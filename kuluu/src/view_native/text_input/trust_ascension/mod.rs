@@ -69,6 +69,9 @@ const TRUST_ROWS: [(&str, u16); 7] = [
 /// 75.DAT help of the editor, one line per type from tank.
 const EDITOR_HELP: u16 = 1106;
 
+/// The highest Kind with a badge; a higher one opens the slot without one.
+const TOP_BADGE_LEVEL: u8 = 15;
+
 const POINTS_ACTION: MenuActionId = MenuActionId(1);
 /// Type t's row sends this plus t.
 const EDITOR_ACTION: u64 = 10;
@@ -450,7 +453,7 @@ fn view_for(editor: &Editor, context: &EditorContext) -> TrustAscensionPanelView
         .map(|slot| match editor.slot_level(context, slot) {
             0 => CelestiteSlot::default(),
             level => CelestiteSlot {
-                level: Some(level),
+                level: (level <= TOP_BADGE_LEVEL).then_some(level),
                 name: name(equipped(slot)),
             },
         })
@@ -480,6 +483,8 @@ fn view_for(editor: &Editor, context: &EditorContext) -> TrustAscensionPanelView
         heading: TRUST_ROWS[editor.kind + 1].0.into(),
         slots,
         list,
+        list_top: editor.top,
+        list_total: owned.len(),
         // The slot row stays marked while the list holds the keys.
         slot_cursor: (editor.slot_level(context, editor.slot) > 0).then_some(editor.slot),
         list_cursor: (editor.focus == Focus::List && !owned.is_empty())

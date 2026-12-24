@@ -122,6 +122,7 @@ impl CharStatus {
     /// (vendor/server/src/map/packets/char_status.cpp).
     pub(crate) const FLAGS4_OFFSET: usize = 0x54;
     pub(crate) const JOB_MASTER_BIT: u8 = 1 << 7;
+    pub(crate) const NAME_TOKENS_OFFSET: usize = 0x52;
     /// `field_57`, the byte the disassembly's own struct puts right before
     /// `Field58Flags` (research/XIClient/src/XIClient/include/Game/Net/Packets/s2c/0x037.h
     /// static_asserts), which LSB fills from the mount effect's power.
@@ -174,6 +175,13 @@ impl CharStatus {
                 .get(Self::FLAGS4_OFFSET)
                 .is_some_and(|b| b & Self::JOB_MASTER_BIT != 0),
         })
+    }
+
+    /// The two Monstrosity name tokens the server echoes (packet bytes 0x56 and
+    /// 0x57). `None` for a body that ends before them.
+    pub fn monster_name_tokens(body: &[u8]) -> Option<[u8; 2]> {
+        let tokens = body.get(Self::NAME_TOKENS_OFFSET..Self::NAME_TOKENS_OFFSET + 2)?;
+        Some([tokens[0], tokens[1]])
     }
 
     /// Seconds until the server force-warps a KO'd player home. Meaningless
@@ -613,6 +621,15 @@ pin_s2c_offset!(
 #[cfg(test)]
 mod cli_status_tests {
     use super::*;
+
+    #[test]
+    fn the_name_tokens_sit_at_packet_bytes_0x56_and_0x57() {
+        let mut body = [0u8; 92];
+        body[0x56 - 4] = 248;
+        body[0x57 - 4] = 1;
+        assert_eq!(CharStatus::monster_name_tokens(&body), Some([248, 1]));
+        assert_eq!(CharStatus::monster_name_tokens(&body[..0x53]), None);
+    }
 
     #[test]
     fn clistatus_reads_stat_block_offsets() {

@@ -17,8 +17,10 @@ use bevy::prelude::*;
 use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
 
 use crate::hud::catalogue_menu::spawn_prepared;
-use crate::hud::chrome::menu_frame;
-use crate::hud::style::{space, text_font, theme, Length};
+use crate::hud::chrome::{menu_frame, spawn_title_row};
+use crate::hud::menu_cell_art::MenuCellArtPlugin;
+use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
+use crate::hud::style::{space, spawn_title, text_font, theme, Length};
 use kuluu_render_ui::catalogue_art::CatalogueArt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -105,6 +107,12 @@ impl BlueSpellEditorUiPlugin {
 
 impl Plugin for BlueSpellEditorUiPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<MenuFieldPlugin>() {
+            app.add_plugins(MenuFieldPlugin);
+        }
+        if !app.is_plugin_added::<MenuCellArtPlugin>() {
+            app.add_plugins(MenuCellArtPlugin);
+        }
         app.init_resource::<BlueSpellView>()
             .add_systems(self.spawn_schedule, (spawn_root, spawn_family_root))
             .add_systems(Update, draw);
@@ -261,36 +269,27 @@ impl<'a> Icons<'a> {
 const ICON_BOX: f32 = 16.0;
 const ICON_TINT: u32 = 0x8080_8080;
 
-/// The Type window: the family names, the highlighted one drawn as the cursor row.
+/// The Type window: the family names, the highlighted one under the cursor.
 fn family_window(window: &mut ChildSpawnerCommands, highlighted: usize) {
     window
         .spawn(frame(COLUMN_WIDTH * 0.6))
         .with_children(|panel| {
-            label(panel, "Magic Spells", 10.0, theme::MUTED);
+            box_title(panel, "Magic Spells");
             for (row, name) in FAMILIES.iter().enumerate() {
                 let selected = row == highlighted;
                 panel
-                    .spawn((
-                        Node {
-                            width: Val::Percent(100.0),
-                            ..default()
-                        },
-                        BackgroundColor(if selected {
-                            theme::CURSOR_BG
-                        } else {
-                            Color::NONE
-                        }),
-                    ))
+                    .spawn(menu_field::cursor_row(selected, selected))
                     .with_children(|entry| {
-                        label(
-                            entry,
-                            *name,
-                            11.0,
-                            if selected { theme::CURSOR } else { theme::TEXT },
-                        );
+                        menu_field::spawn_cursor_row_parts(entry, selected);
+                        label(entry, *name, 11.0, theme::TEXT);
                     });
             }
         });
+}
+
+/// A box title on its top rule.
+fn box_title(panel: &mut ChildSpawnerCommands, text: &str) {
+    spawn_title_row(panel, |row| spawn_title(row, (), text));
 }
 
 const COLUMN_WIDTH: f32 = 152.0;
@@ -336,7 +335,7 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         }
         left.spawn(frame(COLUMN_WIDTH * 1.3))
             .with_children(|points| {
-                label(points, "Total Points/Max", 10.0, theme::MUTED);
+                box_title(points, "Total Points/Max");
                 label(
                     points,
                     format!("{}/{}", data.used, data.max),
@@ -386,9 +385,16 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     }
 }
 
+/// The Type window or the Remove All question holds the cursor.
+fn takes_input_elsewhere(cursor: &Cursor) -> bool {
+    cursor.families.is_some() || cursor.prompt.is_some()
+}
+
 fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let cursor = &data.cursor;
     let active = cursor.focus == Focus::Slots;
+    // The slot cursor stays lit while the choice list takes input; only the pointer leaves.
+    let pointing = active && !takes_input_elsewhere(cursor);
     for (slot, name) in data
         .slots
         .iter()
@@ -396,49 +402,38 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         .skip(cursor.slot_offset)
         .take(VISIBLE_ROWS)
     {
-        let selected = active && slot == cursor.slot;
-        p.spawn((
-            Node {
-                column_gap: space::GUTTER.val(),
-                align_items: AlignItems::Center,
-                width: Val::Percent(100.0),
-                ..default()
-            },
-            BackgroundColor(if selected {
-                theme::CURSOR_BG
-            } else {
-                Color::NONE
-            }),
-        ))
-        .with_children(|line| {
-            line.spawn((
-                Node {
-                    width: Length::points(SLOT_TILE).val(),
-                    justify_content: JustifyContent::Center,
-                    border_radius: BorderRadius::all(space::GUTTER.val()),
-                    ..default()
-                },
-                BackgroundColor(theme::SLOT_TILE),
-            ))
-            .with_children(|tile| {
-                let color = if slot == cursor.slot {
-                    theme::CURSOR
-                } else {
-                    theme::TEXT
-                };
-                label(tile, format!("{:02}", slot + 1), 11.0, color);
+        let lit = slot == cursor.slot;
+        p.spawn(menu_field::cursor_row(lit, lit && pointing))
+            .with_children(|line| {
+                menu_field::spawn_cursor_row_parts(line, lit);
+                line.spawn((
+                    Node {
+                        width: Length::points(SLOT_TILE).val(),
+                        justify_content: JustifyContent::Center,
+                        border_radius: BorderRadius::all(space::GUTTER.val()),
+                        ..default()
+                    },
+                    BackgroundColor(theme::SLOT_TILE),
+                ))
+                .with_children(|tile| {
+                    let color = if slot == cursor.slot {
+                        theme::CURSOR
+                    } else {
+                        theme::TEXT
+                    };
+                    label(tile, format!("{:02}", slot + 1), 11.0, color);
+                });
+                if let Some(name) = name {
+                    icons.spawn(line, data.slot_icons.get(slot).copied().flatten());
+                    label(line, name.clone(), 11.0, theme::TEXT);
+                }
             });
-            if let Some(name) = name {
-                icons.spawn(line, data.slot_icons.get(slot).copied().flatten());
-                label(line, name.clone(), 11.0, theme::TEXT);
-            }
-        });
     }
 }
 
 fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let cursor = &data.cursor;
-    let active = cursor.focus == Focus::Choices;
+    let active = cursor.focus == Focus::Choices && !takes_input_elsewhere(cursor);
     for (row, line) in data
         .choices
         .iter()
@@ -447,29 +442,19 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         .take(VISIBLE_ROWS)
     {
         let selected = active && row == cursor.row;
-        p.spawn((
-            Node {
-                width: Val::Percent(100.0),
-                column_gap: space::GUTTER.val(),
-                ..default()
-            },
-            BackgroundColor(if selected {
-                theme::CURSOR_BG
-            } else {
-                Color::NONE
-            }),
-        ))
-        .with_children(|entry| {
-            icons.spawn(entry, line.icon);
-            let color = if line.set {
-                theme::GOOD
-            } else if !line.enabled {
-                theme::FAINT
-            } else {
-                theme::TEXT
-            };
-            label(entry, line.label.clone(), 11.0, color);
-        });
+        p.spawn(menu_field::cursor_row(selected, selected))
+            .with_children(|entry| {
+                menu_field::spawn_cursor_row_parts(entry, selected);
+                icons.spawn(entry, line.icon);
+                let color = if line.set {
+                    theme::GOOD
+                } else if !line.enabled {
+                    theme::FAINT
+                } else {
+                    theme::TEXT
+                };
+                label(entry, line.label.clone(), 11.0, color);
+            });
     }
 }
 
@@ -518,6 +503,7 @@ fn status_box(
     p: &mut ChildSpawnerCommands,
     status: &crate::hud::status_sidebar::StatusSidebarModel,
 ) {
+    box_title(p, "Status");
     label(p, status.name.clone(), 11.0, theme::TITLE);
     label(p, status.job.clone(), 11.0, theme::TEXT);
     if !status.sub_job.is_empty() {
@@ -558,7 +544,86 @@ fn prompt_box(p: &mut ChildSpawnerCommands, yes: bool) {
     .with_children(|answers| {
         for (text, chosen) in [("Yes", yes), ("No", !yes)] {
             let color = if chosen { theme::CURSOR } else { theme::TEXT };
-            label(answers, text, 11.0, color);
+            let (mut state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Plate);
+            state.lit = chosen;
+            state.pointed = chosen;
+            node.padding = UiRect::horizontal(space::GUTTER.times(2.0).val());
+            answers
+                .spawn((state, node, fill, edge))
+                .with_children(|plate| {
+                    label(plate, text, 11.0, color);
+                    menu_field::spawn_pointer(plate);
+                });
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hud::menu_field::MenuField;
+
+    fn data(cursor: Cursor) -> ViewData {
+        ViewData {
+            cursor,
+            status: None,
+            slots: vec![None, None],
+            slot_icons: vec![None, None],
+            used: 0,
+            max: 55,
+            choices: ["(Remove All)", "Venom Shell"]
+                .map(|label| ChoiceLine {
+                    label: label.to_owned(),
+                    set: false,
+                    enabled: true,
+                    icon: None,
+                })
+                .to_vec(),
+            detail: None,
+            help: String::new(),
+        }
+    }
+
+    /// The `(lit, pointed)` state of every shared row and plate the editor spawns.
+    fn marks(cursor: Cursor) -> Vec<(bool, bool)> {
+        let data = data(cursor);
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &data, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut query = app.world_mut().query::<&MenuField>();
+        query
+            .iter(app.world())
+            .map(|field| (field.lit, field.pointed))
+            .collect()
+    }
+
+    #[test]
+    fn the_cursor_rows_are_shared_rows_and_the_slot_stays_lit_under_the_choices() {
+        let slots = marks(Cursor::default());
+        assert_eq!(slots.len(), 4, "two slots and two choices");
+        assert_eq!(slots.iter().filter(|m| **m == (true, true)).count(), 1);
+        assert_eq!(slots.iter().filter(|m| **m == (false, false)).count(), 3);
+
+        let choices = marks(Cursor {
+            focus: Focus::Choices,
+            row: 1,
+            ..default()
+        });
+        assert_eq!(choices.iter().filter(|m| **m == (true, false)).count(), 1);
+        assert_eq!(choices.iter().filter(|m| **m == (true, true)).count(), 1);
+    }
+
+    #[test]
+    fn the_remove_all_question_takes_the_pointer_with_it() {
+        let asked = marks(Cursor {
+            prompt: Some(false),
+            ..default()
+        });
+        assert_eq!(asked.len(), 6, "rows plus the Yes and No plates");
+        assert_eq!(asked.iter().filter(|m| m.1).count(), 1);
+    }
 }

@@ -7,6 +7,8 @@ use bevy::ui_widgets::Button;
 
 use crate::hud::item_grid;
 use crate::hud::item_ui::{text_font, theme};
+use crate::hud::style::text_size;
+use bevy::text::LetterSpacing;
 
 use kuluu_render_ui::ui_element_atlas::{UiAlphaMaterial, UiElementAtlas, UiElementDatRoot};
 
@@ -60,9 +62,6 @@ pub(crate) fn compact_count_node() -> Node {
     }
 }
 
-/// Text size of a compact row's name and value.
-const ROW_TEXT_PX: f32 = 13.0;
-
 /// Spawns one compact item row: the cursor bar, the slot plate with the item
 /// icon and its stack count, and the clipped name. Each bundle carries the
 /// owner's marks for the part it updates. The returned row takes further
@@ -106,7 +105,8 @@ pub(crate) fn spawn_compact_item_row<'a>(
             clip.spawn((
                 name,
                 Text::new(""),
-                text_font(ROW_TEXT_PX),
+                text_font(text_size::LIST),
+                LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
                 TextColor(theme::TEXT),
                 super::row_label_layout(),
             ));
@@ -120,7 +120,8 @@ pub(crate) fn row_value(mark: impl Bundle) -> impl Bundle {
     (
         mark,
         Text::new(""),
-        text_font(ROW_TEXT_PX),
+        text_font(text_size::LIST),
+        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
         TextColor(theme::TEXT),
         TextLayout {
             justify: Justify::Right,

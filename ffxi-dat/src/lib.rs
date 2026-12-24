@@ -35,6 +35,7 @@ pub mod generator;
 pub mod install;
 #[path = "../../ffxi-install/src/install_detect.rs"]
 pub mod install_detect;
+pub mod instinct;
 pub mod item_dat;
 pub mod job_points;
 pub mod journal_metadata;

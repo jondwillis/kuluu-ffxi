@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 
 use super::{INVITE_ICON_PX, ROW_POINTER_SIZE};
+use crate::hud::menu_cell_art::OWNED_POINTER_SIZE as SIDE_POINTER;
 use crate::hud::style::{theme, Length};
 use crate::hud::HudCursorArt;
 use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
@@ -23,12 +24,9 @@ impl PartyArtSources<'_> {
     }
 }
 
-/// The size of the shared side-pointer geometry, in points.
-const SIDE_POINTER: Vec2 = Vec2::new(24.0, 14.0);
-
 /// Draws the shared side pointer inside a row pointer box.
 /// The reference marker is a half-size arrow cell, so the shared geometry
-/// shrinks to the box height and stays centred on it.
+/// shrinks to fit the box and stays centred on it.
 pub(super) fn spawn_row_pointer(pointer: &mut ChildSpawnerCommands) {
     let size = ROW_POINTER_SIZE;
     let fit = (size.x / SIDE_POINTER.x).min(size.y / SIDE_POINTER.y);

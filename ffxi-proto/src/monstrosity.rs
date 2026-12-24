@@ -165,6 +165,9 @@ pub struct MonstrosityState {
     pub records: [Option<MonstrosityRecord>; 2],
     pub profile: Option<MonstrosityProfile>,
     pub levels: Option<MonstrosityLevels>,
+    /// The worn name tokens from s2c 0x037, which the server keeps current
+    /// after a naming request.
+    pub name_tokens: [u8; 2],
 }
 
 impl MonstrosityState {
@@ -206,6 +209,12 @@ impl MonstrosityState {
                 changed
             }
         }
+    }
+
+    pub fn apply_name_tokens(&mut self, tokens: [u8; 2]) -> bool {
+        let changed = self.name_tokens != tokens;
+        self.name_tokens = tokens;
+        changed
     }
 
     /// Drops everything received; returns whether anything was held.
@@ -257,9 +266,12 @@ pub struct MonstrosityEdit {
     /// Sets the tier mask bit. The reference never sent it.
     pub change_tier: bool,
     pub instincts: [SlotEdit; INSTINCT_SLOTS],
-    /// Requested name token; an unedited token is written as zero without its mask bit.
+    /// Requested name token; `None` writes `worn_tokens` without the mask bit.
     pub token_1: Option<u8>,
     pub token_2: Option<u8>,
+    /// The tokens now worn. A naming request writes both bytes, so an unedited
+    /// one carries its value here without a mask bit.
+    pub worn_tokens: [u8; 2],
 }
 
 impl MonstrosityEdit {
@@ -304,8 +316,8 @@ impl MonstrosityEdit {
             };
             body[12 + 2 * slot..14 + 2 * slot].copy_from_slice(&value.to_le_bytes());
         }
-        body[36] = self.token_1.unwrap_or(0);
-        body[37] = self.token_2.unwrap_or(0);
+        body[36] = self.token_1.unwrap_or(self.worn_tokens[0]);
+        body[37] = self.token_2.unwrap_or(self.worn_tokens[1]);
         Ok(MonstrosityEditRequest { body })
     }
 }
@@ -553,6 +565,33 @@ mod tests {
         let mut expected = packet_164("0253f7030000000017000800020100");
         expected.replace_range(80..84, "0200");
         let want = body_of(&expected);
+        assert_eq!(edit.encode().unwrap().body().as_slice(), want.as_slice());
+    }
+
+    #[test]
+    fn a_naming_request_writes_the_other_token_without_its_mask_bit() {
+        // Captured: Descriptor 1 = Abashed while Descriptor 2 already is.
+        let edit = MonstrosityEdit {
+            species: 1,
+            token_1: Some(1),
+            worn_tokens: [0, 1],
+            ..Default::default()
+        };
+        assert_eq!(edit.mask(), MASK_TOKEN_1);
+        let want = body_of(&packet_164(
+            "0253940200000000170008000100000000000000000000000000000000000000000000000000000001010000",
+        ));
+        assert_eq!(edit.encode().unwrap().body().as_slice(), want.as_slice());
+        let edit = MonstrosityEdit {
+            species: 1,
+            token_2: Some(1),
+            worn_tokens: [248, 0],
+            ..Default::default()
+        };
+        assert_eq!(edit.mask(), MASK_TOKEN_2);
+        let want = body_of(&packet_164(
+            "02530702000000001700100001000000000000000000000000000000000000000000000000000000f8010000",
+        ));
         assert_eq!(edit.encode().unwrap().body().as_slice(), want.as_slice());
     }
 

@@ -1194,11 +1194,11 @@
   {
    "family": "status",
    "scenario": "Status window: upper panel position and height",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu upper panel top 47 px and height 214; reference 17 and 188, covering the help-bar name box.",
+   "reason": "Kuluu 6d2484df8: top 17 against 17 px, height 188 against 188. The help-bar show-through is its own row.",
    "bead": "kuluu-next-zqlo.31.12",
-   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/status_{ref,kuluu}.png",
+   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{status_kuluu,status_ref}.png",
    "identity": "november"
   },
   {
@@ -1209,6 +1209,16 @@
    "reason": "After !hide the reference draws the own body at alpha 0.38 with no own nameplate; Kuluu draws it opaque (alpha 0.99) with the nameplate, because it does not decode the s2c 0x037 invisible flag.",
    "bead": "kuluu-next-4u07p",
    "evidence": "2026-12-24 implement-c399-w59 paired, Southern San d'Oria (-90,-7,75), reference pin 4cb22de1a baseline (Surveyfour), Kuluu build 453615431 (Surveyfoun), shared xi-trial; artifacts/implement-c399-w59/{alpha_reference.txt,alpha_kuluu.txt,tap_hide_on.json,tap_hide_off.json,identity.txt,mosaic_ref_over_kuluu_O_H_U_I.png,frames}",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status window: help bar hidden behind the upper panel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 6d2484df8: the help-bar name text and bottom rule show through the upper panel; the reference shows neither.",
+   "bead": "kuluu-next-zqlo.31.16",
+   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/crop_status_bleed.png",
    "identity": "november"
   }
  ]

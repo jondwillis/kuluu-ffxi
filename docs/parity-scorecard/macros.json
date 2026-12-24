@@ -249,11 +249,10 @@
   {
    "family": "macros",
    "scenario": "Edit Macros set view: grid panel and macro cell size",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu grid 858 px wide with 84 px cells at 86 px pitch; reference 480, 40 and 48.",
+   "status": "matched",
+   "reason": "Grid 478x82 at x 16 against 480x87; cells 40x32 at pitch 48 in both. Flat plates are presentation inside the tolerance.",
    "bead": "kuluu-next-zqlo.31.2",
-   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/macros4_{ref,kuluu}.png",
+   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/m06_kuluu.png vs artifacts/implement-084c-w87/macros4_ref.png",
    "identity": "november"
   },
   {
@@ -261,9 +260,9 @@
    "scenario": "Edit Macros editor and its Options menus: padding, panel size and menu style",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Line text starts at x 25 against 46; Options menus are flat, with the title inside the panel; set menu 129x99 against 111x78.",
+   "reason": "Editor panel, fields and line pitch agree. Button Options is 127x66 against 112x74, line Options 112x71 against 112x80, the Macro title is centred (reference right of centre) and the Prev/Next arrows are about a third as wide.",
    "bead": "kuluu-next-zqlo.31.2",
-   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/macros{4,5}_{ref,kuluu}.png",
+   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/{ed,lo,f}.png",
    "identity": "november"
   }
  ]

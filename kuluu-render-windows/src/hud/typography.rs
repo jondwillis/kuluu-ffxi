@@ -89,7 +89,7 @@ type ItalicLabels = Or<(
 fn apply_role_fonts(
     face: Res<HudFont>,
     menu: Res<MenuFont>,
-    menu_labels: Query<Entity, With<MenuLabelFace>>,
+    menu_labels: Query<Entity, Or<(With<MenuLabelFace>, With<super::style::PanelTitle>)>>,
     entity_face: Option<Res<EntityNameFont>>,
     ui_face: Option<Res<UiFont>>,
     owned_faces: (
@@ -173,8 +173,7 @@ fn apply_role_fonts(
         let source = match role.0 {
             EquipRole::StatusName => &named,
             EquipRole::StatusJob | EquipRole::StatusSubJob => &menu_face,
-            EquipRole::StatusTitle
-            | EquipRole::StatusVital(_)
+            EquipRole::StatusVital(_)
             | EquipRole::StatusILvl
             | EquipRole::StatusAttr(_)
             | EquipRole::StatusCombat

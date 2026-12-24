@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zqlo.31.7",
+  "actor": "implement-084c-w105",
+  "date": "2026-12-24",
+  "method": "Viewed stored 1280x720 reference frames. No client launched and no Kuluu build.",
+  "frames": [
+    {
+      "path": "artifacts/survey-568a-title/bard-paid-choice-ref.png",
+      "identities": "docs/npc-title-selection-observations-20261122.json (reference 4cb22de1, game 30261102_0, baseline)",
+      "shows": "Moozo-Koozo title selection with two rows"
+    },
+    {
+      "path": "artifacts/weekly-exchange-survey-portal/ref-exact-choices.png",
+      "identities": "Stored survey frame; its launch identities were not found in docs/",
+      "shows": "Sparks exchange list, three visible rows with a scrollbar and an item card above"
+    }
+  ],
+  "observed_event_choice_menu": {
+    "place": "Lower left, standing on the chat log. No centred box.",
+    "panel": "Menu window chrome: striped translucent body with a bright top rule.",
+    "title": "None. The prompt is the first line inside the panel.",
+    "rows": "Plain text rows. No pill, no row box.",
+    "cursor": "Animated hand at the row's left end, overhanging the panel edge. No visible focus bar or label tint on the cursor row in either frame.",
+    "selection_colour": "Labels keep their own colour: white, or the item colour.",
+    "inner_boxes": "None.",
+    "prompt_marker": "Not in these frames. The chat-log arrow is kuluu-next-zdd.34."
+  },
+  "kuluu_ownership": "The baseline profile draws this menu in hud/event_query.rs, not in hud/dialog.rs. The centred panel draws item-grid frames, text entry, hidden-HUD selections, raw-frame diagnostics and every frame of the enhanced profile. The reference has no centred counterpart for them.",
+  "shared_component_gaps": [
+    "menu_list draws a focus bar and tints the cursor label; the reference event selection shows the hand only.",
+    "menu_list labels are single-colour text; they cannot draw coloured runs or coloured element icons."
+  ]
+}

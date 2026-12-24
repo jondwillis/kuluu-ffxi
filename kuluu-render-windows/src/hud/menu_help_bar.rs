@@ -132,7 +132,8 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                     MenuHelpTitle,
                     Text::new(""),
                     text_nowrap(),
-                    style::text_font(14.0),
+                    style::text_font(style::text_size::HELP),
+                    bevy::text::LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
                     TextColor(theme::TITLE),
                 ));
                 title
@@ -246,6 +247,8 @@ fn root_entry_help(label: &str) -> &'static str {
         "Items" => "View current inventory.",
         "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
         "Equipment" => "Equip weapons and armor.",
+        // DAT 55651 entry 700.
+        super::command_menu::CUSTOMIZATION_ROW => "Customize monster.",
         // docs/config-client-local-paired-observations-20261130.json.
         "Status" => "View status.",
         "Party" => "Organize party settings.",

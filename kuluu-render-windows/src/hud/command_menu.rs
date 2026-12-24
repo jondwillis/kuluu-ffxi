@@ -223,6 +223,12 @@ fn project_root_context(
 }
 
 const HOUSE_ROW: &str = "Mog House";
+const EQUIPMENT_ROW: usize = 1;
+/// The row that replaces Equipment for a monipulator.
+pub const CUSTOMIZATION_ROW: &str = "Customization";
+/// Rows the reference draws dim for a monipulator
+/// (docs/monstrosity-paired-observations-20261202.json step 3).
+const MONIPULATOR_DIM_ROWS: [&str; 2] = ["Synthesis", "Party"];
 /// Entry of the menu help table that refuses the Mog House row to a visitor.
 const HOUSE_REFUSAL_HELP: u16 = 42;
 
@@ -234,6 +240,8 @@ pub(crate) struct RootMenuModel {
     /// The help line of the Mog House row while it is refused, in another
     /// player's house. Empty without an install.
     house_refusal: Option<String>,
+    /// The monipulator rows are on show: Synthesis and Party are refused.
+    monipulator: bool,
 }
 
 impl Default for RootMenuModel {
@@ -261,12 +269,18 @@ impl RootMenuModel {
             config_entries,
             page_hint: profile == CommandMenuProfile::Enhanced,
             house_refusal: None,
+            monipulator: false,
         }
     }
 
     /// The refusal help when `label` is the Mog House row of a visitor.
     pub(crate) fn house_refusal(&self, label: &str) -> Option<&str> {
         self.house_refusal.as_deref().filter(|_| label == HOUSE_ROW)
+    }
+
+    /// Whether the monipulator rows refuse `label`.
+    pub(crate) fn monipulator_refusal(&self, label: &str) -> bool {
+        self.monipulator && MONIPULATOR_DIM_ROWS.contains(&label)
     }
 
     /// The reference help bar never draws a page-key hint, so only the enhanced profile does.
@@ -321,6 +335,25 @@ impl DynamicMenu {
 
     pub fn root_other_page_cursor(&self, cursor: usize) -> usize {
         self.root.other_page_cursor(cursor)
+    }
+
+    pub fn root_entry_at(&self, cursor: usize) -> Option<&'static str> {
+        self.root.entries().get(cursor).copied()
+    }
+
+    pub fn has_monipulator_root(&self) -> bool {
+        self.root.monipulator
+    }
+
+    /// Swaps in the monipulator rows of the main menu. The Customization
+    /// feature owns the call; without it the rows never change.
+    pub fn set_monipulator_root(&mut self, monipulator: bool) {
+        self.root.monipulator = monipulator;
+        self.root.entries[EQUIPMENT_ROW] = if monipulator {
+            CUSTOMIZATION_ROW
+        } else {
+            ROOT_ENTRIES[EQUIPMENT_ROW]
+        };
     }
 }
 

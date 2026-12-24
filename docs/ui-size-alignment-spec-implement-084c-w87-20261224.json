@@ -28,7 +28,7 @@
       248
      ],
      "kuluu": [
-      1168,
+      1160,
       54,
       1256,
       248
@@ -44,9 +44,9 @@
       54
      ],
      "kuluu": [
-      1184,
+      1176,
       44,
-      1236,
+      1240,
       54
      ],
      "same_text": false
@@ -67,7 +67,8 @@
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/mainmenu_ref.png"
   },
   "config_root": {
    "frame": "config1",
@@ -97,7 +98,7 @@
       272
      ],
      "kuluu": [
-      1168,
+      1160,
       54,
       1256,
       272
@@ -113,9 +114,9 @@
       54
      ],
      "kuluu": [
-      1184,
+      1172,
       44,
-      1234,
+      1244,
       54
      ],
      "same_text": false
@@ -136,7 +137,8 @@
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/config1_ref.png"
   },
   "magic_list": {
    "frame": "magic",
@@ -166,7 +168,7 @@
       184
      ],
      "kuluu": [
-      1168,
+      1160,
       54,
       1256,
       184
@@ -182,9 +184,9 @@
       54
      ],
      "kuluu": [
-      1174,
+      1172,
       44,
-      1242,
+      1246,
       54
      ],
      "same_text": false
@@ -205,7 +207,8 @@
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/magic_ref.png"
   },
   "status_menu": {
    "frame": "status",
@@ -235,7 +238,7 @@
       262
      ],
      "kuluu": [
-      1168,
+      1160,
       54,
       1256,
       262
@@ -251,9 +254,9 @@
       54
      ],
      "kuluu": [
-      1188,
+      1172,
       44,
-      1230,
+      1244,
       54
      ],
      "same_text": false
@@ -274,7 +277,8 @@
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/status_ref.png"
   },
   "item_menu": {
    "frame": "itemmenu",
@@ -288,7 +292,7 @@
       96
      ],
      "kuluu": [
-      1030,
+      1142,
       44,
       1276,
       96
@@ -304,9 +308,9 @@
       88
      ],
      "kuluu": [
-      1045,
+      1160,
       54,
-      1180,
+      1256,
       88
      ],
      "same_text": true
@@ -320,9 +324,9 @@
       54
      ],
      "kuluu": [
-      1141,
+      1192,
       44,
-      1168,
+      1230,
       54
      ],
      "same_text": false
@@ -336,14 +340,15 @@
       70
      ],
      "kuluu": [
-      1014,
+      1128,
       54,
-      1046,
+      1168,
       70
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/itemmenu_ref.png"
   },
   "sort_menu": {
    "frame": "sortmenu",
@@ -406,13 +411,14 @@
      ],
      "kuluu": [
       1132,
-      72,
+      68,
       1168,
-      90
+      85
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/sortmenu_ref.png"
   },
   "items_list": {
    "frame": "items",
@@ -424,12 +430,6 @@
       48,
       200,
       237
-     ],
-     "kuluu": [
-      16,
-      47,
-      197,
-      236
      ],
      "same_text": false
     },
@@ -465,7 +465,8 @@
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/items_ref.png"
   },
   "item_description": {
    "frame": "items",
@@ -477,12 +478,6 @@
       642,
       382,
       697
-     ],
-     "kuluu": [
-      16,
-      479,
-      382,
-      535
      ],
      "same_text": false
     },
@@ -502,7 +497,8 @@
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/items_ref.png"
   },
   "help_bar": {
    "frame": "items",
@@ -587,7 +583,8 @@
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/items_ref.png"
   },
   "network_bar": {
    "frame": "mainmenu",
@@ -595,12 +592,6 @@
     "panel": {
      "kind": "marked",
      "ref": [
-      1152,
-      16,
-      1263,
-      43
-     ],
-     "kuluu": [
       1152,
       16,
       1263,
@@ -624,7 +615,8 @@
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/mainmenu_ref.png"
   },
   "status_window": {
    "frame": "status",
@@ -637,12 +629,6 @@
       128,
       205
      ],
-     "kuluu": [
-      16,
-      47,
-      128,
-      261
-     ],
      "same_text": false
     },
     "lower": {
@@ -652,12 +638,6 @@
       208,
       128,
       295
-     ],
-     "kuluu": [
-      16,
-      265,
-      128,
-      355
      ],
      "same_text": false
     },
@@ -671,9 +651,9 @@
      ],
      "kuluu": [
       19,
-      56,
+      24,
       126,
-      258
+      204
      ],
      "same_text": false
     },
@@ -687,13 +667,14 @@
      ],
      "kuluu": [
       52,
-      44,
-      91,
-      54
+      13,
+      92,
+      23
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/status_ref.png"
   },
   "equipment_window": {
    "frame": "equipment",
@@ -706,12 +687,6 @@
       128,
       238
      ],
-     "kuluu": [
-      16,
-      47,
-      128,
-      236
-     ],
      "same_text": false
     },
     "grid_panel": {
@@ -722,12 +697,6 @@
       310,
       238
      ],
-     "kuluu": [
-      131,
-      47,
-      310,
-      236
-     ],
      "same_text": false
     },
     "list_panel": {
@@ -737,12 +706,6 @@
       46,
       497,
       238
-     ],
-     "kuluu": [
-      314,
-      47,
-      497,
-      236
      ],
      "same_text": false
     },
@@ -770,12 +733,6 @@
       186,
       91
      ],
-     "kuluu": [
-      153,
-      57,
-      187,
-      90
-     ],
      "same_text": false
     },
     "grid_cell_next": {
@@ -786,15 +743,10 @@
       220,
       91
      ],
-     "kuluu": [
-      187,
-      57,
-      220,
-      90
-     ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/equipment_ref.png"
   },
   "macro_set": {
    "frame": "macros4",
@@ -823,12 +775,6 @@
       59,
       83
      ],
-     "kuluu": [
-      8,
-      48,
-      92,
-      84
-     ],
      "same_text": false
     },
     "cell_next": {
@@ -838,12 +784,6 @@
       51,
       107,
       83
-     ],
-     "kuluu": [
-      94,
-      48,
-      178,
-      84
      ],
      "same_text": false
     },
@@ -857,13 +797,14 @@
      ],
      "kuluu": [
       22,
-      58,
-      60,
-      72
+      52,
+      56,
+      66
      ],
      "same_text": true
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/macros4_ref.png"
   },
   "macro_set_options": {
    "frame": "macros4",
@@ -876,12 +817,6 @@
       1263,
       209
      ],
-     "kuluu": [
-      1142,
-      120,
-      1271,
-      219
-     ],
      "same_text": false
     },
     "rows": {
@@ -893,14 +828,15 @@
       208
      ],
      "kuluu": [
-      1150,
-      128,
+      1163,
+      140,
       1256,
-      218
+      208
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/macros4_ref.png"
   },
   "macro_editor": {
    "frame": "macros5",
@@ -929,12 +865,6 @@
       380,
       141
      ],
-     "kuluu": [
-      19,
-      106,
-      365,
-      129
-     ],
      "same_text": false
     },
     "line2": {
@@ -944,12 +874,6 @@
       146,
       380,
       170
-     ],
-     "kuluu": [
-      19,
-      134,
-      365,
-      156
      ],
      "same_text": false
     },
@@ -962,10 +886,10 @@
       140
      ],
      "kuluu": [
-      24,
-      108,
+      42,
+      120,
       240,
-      128
+      140
      ],
      "same_text": true
     },
@@ -977,12 +901,6 @@
       249,
       105
      ],
-     "kuluu": [
-      92,
-      77,
-      212,
-      101
-     ],
      "same_text": false
     },
     "button_field": {
@@ -993,15 +911,10 @@
       110,
       105
      ],
-     "kuluu": [
-      19,
-      77,
-      83,
-      101
-     ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/macros5_ref.png"
   },
   "macro_line_options": {
    "frame": "macros5",
@@ -1014,12 +927,6 @@
       1262,
       123
      ],
-     "kuluu": [
-      1157,
-      48,
-      1270,
-      146
-     ],
      "same_text": false
     },
     "rows": {
@@ -1031,10 +938,10 @@
       118
      ],
      "kuluu": [
-      1150,
-      62,
+      1162,
+      55,
       1256,
-      144
+      118
      ],
      "same_text": false
     },
@@ -1047,14 +954,15 @@
       54
      ],
      "kuluu": [
-      1148,
-      62,
-      1205,
-      76
+      1184,
+      43,
+      1232,
+      54
      ],
      "same_text": false
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/macros5_ref.png"
   },
   "config_page_gameplay": {
    "frame": "configpage",
@@ -1115,11 +1023,1068 @@
       180,
       99
      ],
+     "same_text": false
+    }
+   },
+   "ref_file": "artifacts/implement-084c-w87/configpage_ref.png"
+  },
+  "macro_book_list": {
+   "frame": "macros2",
+   "ref_file": "artifacts/implement-084c-w87/macros2_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      384
+     ],
      "kuluu": [
-      90,
+      1142,
+      44,
+      1276,
+      384
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1168,
+      54,
+      1256,
+      372
+     ],
+     "kuluu": [
+      1168,
+      54,
+      1256,
+      372
+     ],
+     "same_text": true
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "kuluu": [
+      1128,
+      54,
+      1167,
+      70
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_book_options": {
+   "frame": "macros3",
+   "ref_file": "artifacts/implement-084c-w87/macros3_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1052,
+      44,
+      1166,
+      148
+     ],
+     "kuluu": [
+      1052,
+      44,
+      1166,
+      148
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1068,
+      54,
+      1158,
+      138
+     ],
+     "kuluu": [
+      1068,
+      54,
+      1158,
+      138
+     ],
+     "same_text": true
+    }
+   }
+  },
+  "macro_editor_prev": {
+   "frame": "editor_prev",
+   "ref_file": "artifacts/implement-084c-w91/editor_prev_ref.png",
+   "parts": {
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      0,
+      56,
+      26,
+      76
+     ],
+     "kuluu": [
+      0,
+      56,
+      26,
+      76
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_editor_name": {
+   "frame": "cursor1",
+   "ref_file": "artifacts/implement-084c-w91/cursor1_ref.png",
+   "parts": {
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      94,
+      82,
+      126,
+      101
+     ],
+     "kuluu": [
+      94,
+      82,
+      126,
+      101
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_editor_line1": {
+   "frame": "cursor2",
+   "ref_file": "artifacts/implement-084c-w91/cursor2_ref.png",
+   "parts": {
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      2,
+      119,
+      34,
+      138
+     ],
+     "kuluu": [
+      2,
+      119,
+      34,
+      138
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_line_options_focus": {
+   "frame": "lineopt_focus",
+   "ref_file": "artifacts/implement-084c-w91/lineopt_focus_ref.png",
+   "parts": {
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1130,
+      66,
+      1162,
+      85
+     ],
+     "kuluu": [
+      1130,
+      66,
+      1162,
+      85
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "friend_list": {
+   "frame": "friendlist",
+   "ref_file": "artifacts/communications-568a/friend-list-empty.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      390,
+      300
+     ],
+     "kuluu": [
+      10,
+      45,
+      390,
+      300
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      40,
+      72,
+      300,
+      96
+     ],
+     "kuluu": [
+      40,
+      72,
+      300,
+      96
+     ],
+     "same_text": true
+    },
+    "side_panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      110
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      110
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "friend_online_stat": {
+   "frame": "friendstat",
+   "ref_file": "artifacts/communications-568a/friend-list-online.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      778,
+      45,
+      1154,
+      116
+     ],
+     "kuluu": [
+      778,
+      45,
+      1154,
+      116
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "blacklist": {
+   "frame": "blist",
+   "ref_file": "artifacts/implement-084c-w95/02-blist-two.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      390,
+      300
+     ],
+     "kuluu": [
+      10,
+      45,
+      390,
+      300
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      28,
+      50,
+      200,
+      92
+     ],
+     "kuluu": [
+      28,
+      50,
+      200,
+      92
+     ],
+     "same_text": true
+    },
+    "cursor_bar": {
+     "kind": "marked",
+     "ref": [
+      16,
+      49,
+      375,
+      64
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "blacklist_options": {
+   "frame": "blistopt",
+   "ref_file": "artifacts/implement-084c-w95/04-blist-options.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      45,
+      1264,
+      76
+     ],
+     "same_text": false
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1176,
+      43,
+      1240,
+      54
+     ],
+     "kuluu": [
+      1176,
+      43,
+      1240,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1128,
+      54,
+      1167,
+      72
+     ],
+     "kuluu": [
+      1128,
+      54,
+      1167,
+      72
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "concierge_list": {
+   "frame": "concierge",
+   "ref_file": "artifacts/implement-b978-w39/concierge/reference-list.png",
+   "parts": {
+    "title_box": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      382,
+      104
+     ],
+     "same_text": false
+    },
+    "list_box": {
+     "kind": "marked",
+     "ref": [
+      16,
+      106,
+      382,
+      296
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "marked",
+     "ref": [
+      18,
+      110,
+      375,
+      125
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      40,
+      130,
+      360,
+      184
+     ],
+     "kuluu": [
+      40,
+      130,
+      360,
+      184
+     ],
+     "same_text": true
+    },
+    "filter_panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      136
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      136
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "concierge_row_cursor": {
+   "frame": "conciergerow",
+   "ref_file": "artifacts/implement-b978-w39/concierge/reference-row-cursor.png",
+   "parts": {
+    "cursor_bar": {
+     "kind": "marked",
+     "ref": [
+      18,
+      126,
+      375,
+      142
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "search_name": {
+   "frame": "name",
+   "ref_file": "artifacts/implement-084c-w103/name_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      116
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      116
+     ],
+     "same_text": false
+    },
+    "field": {
+     "kind": "marked",
+     "ref": [
+      1165,
+      70,
+      1261,
+      86
+     ],
+     "same_text": false
+    },
+    "buttons": {
+     "kind": "marked",
+     "ref": [
+      1153,
+      93,
+      1260,
+      109
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1130,
+      70,
+      1163,
+      87
+     ],
+     "kuluu": [
+      1130,
+      70,
+      1163,
+      87
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "search_name_ok": {
+   "frame": "name_ok",
+   "ref_file": "artifacts/implement-084c-w103/name_ok_ref.png",
+   "parts": {
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1118,
+      93,
+      1153,
+      110
+     ],
+     "kuluu": [
+      1118,
+      93,
+      1153,
+      110
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "search_level": {
+   "frame": "level",
+   "ref_file": "artifacts/implement-084c-w103/level_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      136
+     ],
+     "kuluu": [
+      1142,
+      44,
+      1276,
+      136
+     ],
+     "same_text": false
+    },
+    "min_field": {
+     "kind": "marked",
+     "ref": [
+      1163,
+      85,
+      1190,
+      101
+     ],
+     "same_text": false
+    },
+    "max_field": {
+     "kind": "marked",
+     "ref": [
+      1224,
+      85,
+      1251,
+      101
+     ],
+     "same_text": false
+    },
+    "buttons": {
+     "kind": "marked",
+     "ref": [
+      1153,
+      108,
+      1262,
+      124
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1128,
+      85,
+      1163,
+      101
+     ],
+     "kuluu": [
+      1128,
+      85,
+      1163,
+      101
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "blue_magic_set": {
+   "frame": "blue",
+   "ref_file": "artifacts/xfr0.11-blue-detail-ref/s08_513_ref.png",
+   "parts": {
+    "status_box": {
+     "kind": "marked",
+     "ref": [
+      16,
+      46,
+      128,
+      233
+     ],
+     "same_text": false
+    },
+    "points_box": {
+     "kind": "marked",
+     "ref": [
+      16,
+      241,
+      128,
+      294
+     ],
+     "same_text": false
+    },
+    "slot_list": {
+     "kind": "marked",
+     "ref": [
+      132,
+      51,
+      311,
+      234
+     ],
+     "same_text": false
+    },
+    "spell_list": {
+     "kind": "marked",
+     "ref": [
+      314,
+      51,
+      494,
+      234
+     ],
+     "same_text": false
+    },
+    "detail_box": {
+     "kind": "marked",
+     "ref": [
+      132,
+      242,
+      495,
+      343
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      332,
+      72,
+      480,
+      232
+     ],
+     "kuluu": [
+      332,
+      72,
+      480,
+      232
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      288,
       88,
-      172,
+      318,
+      107
+     ],
+     "kuluu": [
+      288,
+      88,
+      318,
+      107
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "automaton_equipment": {
+   "frame": "automaton",
+   "ref_file": "artifacts/cf72-w28/ref/u1.png",
+   "parts": {
+    "status_box": {
+     "kind": "marked",
+     "ref": [
+      16,
+      46,
+      128,
+      234
+     ],
+     "same_text": false
+    },
+    "grid_panel": {
+     "kind": "marked",
+     "ref": [
+      132,
+      50,
+      312,
+      237
+     ],
+     "same_text": false
+    },
+    "list_panel": {
+     "kind": "marked",
+     "ref": [
+      315,
+      50,
+      494,
+      234
+     ],
+     "same_text": false
+    },
+    "detail_box": {
+     "kind": "marked",
+     "ref": [
+      132,
+      241,
+      494,
+      295
+     ],
+     "same_text": false
+    },
+    "grid_cell": {
+     "kind": "marked",
+     "ref": [
+      154,
+      91,
+      186,
+      123
+     ],
+     "same_text": false
+    },
+    "grid_cell_next": {
+     "kind": "marked",
+     "ref": [
+      188,
+      91,
+      220,
+      123
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      336,
+      56,
+      470,
+      233
+     ],
+     "kuluu": [
+      336,
+      56,
+      470,
+      233
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "event_choice": {
+   "frame": "eventchoice",
+   "ref_file": "artifacts/survey-568a-title/bard-paid-choice-ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      445,
+      390,
+      538
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      44,
+      476,
+      300,
+      514
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      12,
+      474,
+      44,
+      495
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "check_view": {
+   "frame": "check",
+   "ref_file": "artifacts/implement-084c-w109/check-self-ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      205,
+      240
+     ],
+     "kuluu": [
+      10,
+      45,
+      205,
+      240
+     ],
+     "same_text": false
+    },
+    "cell": {
+     "kind": "marked",
+     "ref": [
+      40,
+      59,
+      71,
+      90
+     ],
+     "same_text": false
+    },
+    "cell_next": {
+     "kind": "marked",
+     "ref": [
+      74,
+      59,
+      105,
+      90
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "linkshell_form_list": {
+   "frame": "lsform",
+   "ref_file": "artifacts/implement-084c-w109/linkshell-ref-list.png",
+   "parts": {
+    "title_box": {
+     "kind": "marked",
+     "ref": [
+      17,
+      50,
+      381,
       100
+     ],
+     "same_text": false
+    },
+    "list_box": {
+     "kind": "marked",
+     "ref": [
+      17,
+      105,
+      381,
+      295
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      36,
+      112,
+      200,
+      218
+     ],
+     "kuluu": [
+      36,
+      112,
+      200,
+      218
+     ],
+     "same_text": true
+    }
+   }
+  },
+  "synthesis": {
+   "frame": "synth",
+   "ref_file": "artifacts/implement-084c-w109/synthesis-ref-open.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      17,
+      51,
+      195,
+      140
+     ],
+     "same_text": false
+    },
+    "cell": {
+     "kind": "marked",
+     "ref": [
+      22,
+      69,
+      55,
+      103
+     ],
+     "same_text": false
+    },
+    "cell_next": {
+     "kind": "marked",
+     "ref": [
+      56,
+      69,
+      90,
+      103
+     ],
+     "same_text": false
+    },
+    "list_panel": {
+     "kind": "marked",
+     "ref": [
+      200,
+      50,
+      383,
+      236
+     ],
+     "same_text": false
+    },
+    "card": {
+     "kind": "marked",
+     "ref": [
+      17,
+      242,
+      381,
+      294
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "trade": {
+   "frame": "trade",
+   "ref_file": "artifacts/implement-b978-w40/trade-ref-tr7.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      17,
+      50,
+      193,
+      137
+     ],
+     "same_text": false
+    },
+    "cell": {
+     "kind": "marked",
+     "ref": [
+      22,
+      68,
+      55,
+      101
+     ],
+     "same_text": false
+    },
+    "cell_next": {
+     "kind": "marked",
+     "ref": [
+      56,
+      68,
+      89,
+      101
+     ],
+     "same_text": false
+    },
+    "list_panel": {
+     "kind": "marked",
+     "ref": [
+      201,
+      47,
+      383,
+      234
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "status_profile": {
+   "frame": "profile",
+   "ref_file": "artifacts/implement-084c-w113/profile_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      129,
+      49,
+      382,
+      226
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      132,
+      50,
+      360,
+      222
+     ],
+     "kuluu": [
+      132,
+      50,
+      360,
+      222
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "currencies": {
+   "frame": "currencies",
+   "ref_file": "artifacts/implement-084c-w113/currencies_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      390,
+      300
+     ],
+     "kuluu": [
+      10,
+      45,
+      390,
+      300
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      56,
+      56,
+      340,
+      284
+     ],
+     "kuluu": [
+      56,
+      56,
+      340,
+      284
+     ],
+     "same_text": true
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      20,
+      58,
+      52,
+      78
+     ],
+     "kuluu": [
+      20,
+      58,
+      52,
+      78
      ],
      "same_text": false
     }
@@ -1160,7 +2125,8 @@
      ],
      "same_text": true
     }
-   }
+   },
+   "ref_file": "artifacts/implement-084c-w87/hud_ref.png"
   }
  }
 }

@@ -311,6 +311,9 @@ impl SessionState {
             AgentEvent::MonstrosityRecordReceived { record } => {
                 self.monstrosity.apply_record(*record)
             }
+            AgentEvent::MonstrosityNameReceived { tokens } => {
+                self.monstrosity.apply_name_tokens(*tokens)
+            }
             AgentEvent::MonstrosityMiscReceived { misc } => {
                 self.monstrosity.apply_misc((**misc).clone())
             }

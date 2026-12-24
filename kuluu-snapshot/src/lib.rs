@@ -2110,6 +2110,10 @@ pub struct SceneSnapshot {
     /// whenever the main job is not Monstrosity.
     #[serde(default)]
     pub self_monster: Option<SelfMonster>,
+    /// The main-job monster record with its species levels and variants; None
+    /// until s2c 0x044 and 0x063 type 3 arrive.
+    #[serde(default)]
+    pub monster_roster: Option<MonsterRoster>,
     /// The Colonization block of s2c 0x071 mode 3; None until it arrives.
     #[serde(default)]
     pub colonization: Option<ColonizationInfo>,
@@ -2127,6 +2131,53 @@ pub struct SelfMonster {
     pub level: u8,
     pub rank: u8,
     pub infamy: u16,
+    /// The two Naming words worn, as their indices; 0 is no word.
+    pub name_tokens: [u8; 2],
+}
+
+/// What the Species and Faculties lists read: the current record and what the
+/// player owns.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MonsterRoster {
+    /// The sub-job flag of the s2c 0x044 record; a c2s 0x102 request echoes it.
+    pub sub: bool,
+    /// The tier byte of the record; a c2s 0x102 request echoes it.
+    pub tier: u8,
+    pub species: u16,
+    /// Levels by species index; 128 entries until the type 4 block arrives.
+    pub levels: Vec<u8>,
+    /// Variant ownership, lowest bit first; variant N is species 0x100 + N.
+    pub variants: Vec<u8>,
+    /// Equipped instinct values of the record; zero is an empty slot.
+    pub instincts: [u16; 12],
+    /// Two bits for each of 256 species, lowest first: the instinct tiers owned.
+    pub instinct_tiers: Vec<u8>,
+    /// Special instinct ownership, lowest bit first; bit N is value 0x300 + N.
+    pub special_instincts: Vec<u8>,
+}
+
+impl MonsterRoster {
+    pub fn owns_variant(&self, variant: u16) -> bool {
+        self.variants
+            .get(usize::from(variant / 8))
+            .is_some_and(|byte| byte >> (variant % 8) & 1 != 0)
+    }
+
+    /// Whether the instinct value is owned: value `3 * species + tier` below
+    /// 0x300, a special instinct from there on.
+    pub fn owns_instinct(&self, value: u16) -> bool {
+        let Some(special) = value.checked_sub(0x300) else {
+            let species = value / 3;
+            let owned = self
+                .instinct_tiers
+                .get(usize::from(species / 4))
+                .map_or(0, |byte| byte >> (species % 4 * 2) & 0b11);
+            return u16::from(owned) > value % 3;
+        };
+        self.special_instincts
+            .get(usize::from(special / 8))
+            .is_some_and(|byte| byte >> (special % 8) & 1 != 0)
+    }
 }
 
 /// The coalition ranks and Bayld of s2c 0x071 mode 3.
@@ -5855,6 +5906,7 @@ mod tests {
             self_automaton: None,
             received_miscdata_job_operands: None,
             self_monster: None,
+            monster_roster: None,
             spell_recasts: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
@@ -6872,6 +6924,7 @@ mod tests {
             "maze_tabulae",
             "self_conflict",
             "self_monster",
+            "monster_roster",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7026,7 +7079,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -95,9 +95,12 @@ const PANE_WIDTH: f32 = 184.0;
 const UPPER_HEIGHT: f32 = 190.0;
 use crate::hud::item_grid::{spawn_item_cell_sized, spawn_stack_count, CellOverlay, CellSize};
 
+/// The title of the identity box, on its top rule.
+#[derive(Component)]
+struct StatusTitle;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum EquipRole {
-    StatusTitle,
     StatusName,
     StatusJob,
     StatusSubJob,
@@ -288,7 +291,7 @@ fn equipment_frame(
     let (mut node, background, border) = menu_frame();
     node.width = pt(width);
     node.flex_shrink = 0.0;
-    node.padding = UiRect::all(pt(3.0));
+    node.padding = UiRect::all(super::status_sidebar::IDENTITY_PADDING.val());
     node.row_gap = pt(0.0);
     if let Some(height) = height {
         node.height = pt(height);
@@ -320,7 +323,10 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
             .with_children(|left| {
                 left.spawn(equipment_frame(STATUS_WIDTH, Some(UPPER_HEIGHT)))
                     .with_children(|status| {
-                        spawn_text(status, EquipRole::StatusTitle, 11.0, theme::MUTED);
+                        // On the top rule, so the lines below get the whole box.
+                        super::chrome::spawn_title_row(status, |row| {
+                            style::spawn_title(row, StatusTitle, "Status");
+                        });
                         spawn_text(status, EquipRole::StatusName, 11.0, theme::TITLE);
                         spawn_text(status, EquipRole::StatusJob, 10.0, theme::PANEL_HIGHLIGHT);
                         spawn_text(status, EquipRole::StatusSubJob, 10.0, theme::TEXT);
@@ -732,9 +738,9 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: C
         entity.insert(super::typography::MenuLabelFace);
     }
     entity.insert((
-        bevy::text::LineHeight::Px(size + 2.0),
+        super::status_sidebar::value_line_height(size),
         TextLayout {
-            justify: if matches!(role, EquipRole::StatusTitle | EquipRole::StorageTitle) {
+            justify: if role == EquipRole::StorageTitle {
                 Justify::Center
             } else {
                 Justify::Left
@@ -1261,7 +1267,6 @@ fn role_value(
         })
     };
     match role {
-        EquipRole::StatusTitle => ("Status".to_string(), theme::MUTED, true),
         EquipRole::StatusName => (summary.name.clone(), theme::TITLE, true),
         EquipRole::StatusJob => (summary.job.clone(), theme::PANEL_HIGHLIGHT, true),
         EquipRole::StatusSubJob => (
@@ -1855,6 +1860,42 @@ mod tests {
                 .display,
             Display::None
         );
+    }
+
+    #[test]
+    fn the_status_title_takes_no_row_of_the_identity_box() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_equipment_screen);
+        app.update();
+        let world = app.world_mut();
+        let title = world
+            .query_filtered::<Entity, With<StatusTitle>>()
+            .single(world)
+            .unwrap();
+        let mut node = title;
+        while world.get::<super::super::chrome::TitleRow>(node).is_none() {
+            node = world.get::<ChildOf>(node).expect("in a title row").parent();
+        }
+        assert_eq!(
+            world.get::<Node>(node).unwrap().position_type,
+            PositionType::Absolute
+        );
+        let name = world
+            .query::<(Entity, &EquipText)>()
+            .iter(world)
+            .find(|(_, text)| text.0 == EquipRole::StatusName)
+            .map(|(entity, _)| entity)
+            .unwrap();
+        let identity = world.get::<ChildOf>(name).unwrap().parent();
+        let rows = world
+            .get::<Children>(identity)
+            .unwrap()
+            .iter()
+            .filter(|child| world.get::<EquipText>(*child).is_some())
+            .count();
+        assert_eq!(rows, 4 + 3 + status_panel::PRIMARY_ATTRS.len());
     }
 
     /// A level 21 Warrior keeps the above-level and other-job weapons in the

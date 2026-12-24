@@ -1001,6 +1001,14 @@ class MenuSeekTest(unittest.TestCase):
         with self.assertRaises(pd.DriveError) as cm:
             self.run_seek("Nope")
         self.assertIn("cursor on", str(cm.exception))
+        self.assertIn("rows read: 'A'", str(cm.exception))
+
+    def test_default_deadline_covers_a_slow_second_page(self):
+        slow_press, rows_a_page = 1.1, 12
+        worst = (rows_a_page + 1) + 1 + rows_a_page
+        self.assertGreater(pd.Pair.SEEK_TIMEOUT, worst * slow_press)
+        args = pd.build_parser().parse_args(["menu-seek", "Macros"])
+        self.assertEqual(args.timeout, pd.Pair.SEEK_TIMEOUT)
 
     def test_guarded_label_is_refused_without_pressing(self):
         pair, st, top = self.pair()

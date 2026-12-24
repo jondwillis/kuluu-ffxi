@@ -1357,6 +1357,8 @@ class Pair:
         return out
 
     GUARDED_LABELS = ("Shut Down", "Log Out")
+    # A reference row takes about 1.1 s of key and readback, and a row on root page 2 needs up to 26 presses.
+    SEEK_TIMEOUT = 45.0
 
     def _seek_label(self, side, read, press, label, page_key, timeout, settle):
         """Seek `label` on one side by reading the cursor label after every key.
@@ -1376,8 +1378,10 @@ class Pair:
             return got
 
         def fail(why, at):
+            read_rows = ", ".join(sorted(repr(row) for row in seen))
             raise DriveError(f"{side}: menu row {label!r} not reached ({why}); cursor on {at.get('label')!r} "
-                             f"(row {at.get('row')}, {at.get('title')!r}) after {presses} presses, {paged} page keys")
+                             f"(row {at.get('row')}, {at.get('title')!r}) after {presses} presses, {paged} page keys; "
+                             f"rows read: {read_rows}")
         at = top()
         while True:
             lap = (at.get("length") or 0) + 1
@@ -1429,7 +1433,7 @@ class Pair:
                 raise DriveError(f"menu_seek refuses to target {name!r}")
         return kul, ref
 
-    def menu_seek(self, label, page_key="left", timeout=20.0, settle=0.15, side="both",
+    def menu_seek(self, label, page_key="left", timeout=SEEK_TIMEOUT, settle=0.15, side="both",
                   kuluu_label=None, reference_label=None):
         """Put each side's top-level menu cursor on its row label, paging when needed.
 
@@ -1770,7 +1774,7 @@ def run_step(pair, step):
     elif verb == "menu_goto":
         return {"menu_goto": pair.menu_goto(step["label"], step.get("reset", True), step.get("max_steps", 40), step.get("mirror_ref", False))}
     elif verb == "menu_seek":
-        return {"menu_seek": pair.menu_seek(step["label"], step.get("page_key", "left"), step.get("timeout", 20.0), side=step.get("side", "both"),
+        return {"menu_seek": pair.menu_seek(step["label"], step.get("page_key", "left"), step.get("timeout", Pair.SEEK_TIMEOUT), side=step.get("side", "both"),
                                             kuluu_label=step.get("kuluu_label"), reference_label=step.get("reference_label"))}
     elif verb == "font_color_set":
         return {"font_color_set": pair.font_color_set(step["row"], step["rgb"], step.get("apply", False), step.get("reset", True))}
@@ -1912,7 +1916,7 @@ def build_parser():
     ms = sub.add_parser("menu-seek", parents=[common], help="seek a menu row label on each side, paging when needed")
     ms.add_argument("label")
     ms.add_argument("--page-key", default="left")
-    ms.add_argument("--timeout", type=float, default=20.0)
+    ms.add_argument("--timeout", type=float, default=Pair.SEEK_TIMEOUT)
     ms.add_argument("--kuluu-label", help="Kuluu row label, overriding LABEL on the Kuluu side")
     ms.add_argument("--reference-label", help="reference row label, overriding LABEL on the reference side")
     mg = sub.add_parser("menu-goto", parents=[common], help="move the Kuluu menu cursor to a row label and verify it")

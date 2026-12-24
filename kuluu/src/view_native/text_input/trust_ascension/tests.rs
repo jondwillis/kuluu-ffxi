@@ -259,3 +259,20 @@ fn the_case_enables_the_types_and_row_1_also_needs_its_owner() {
         [true, false, false, false, false, false, false]
     );
 }
+
+#[test]
+fn a_kind_above_the_top_badge_level_draws_no_badge() {
+    let mut table = table();
+    table.kind[0][..3].copy_from_slice(&[TOP_BADGE_LEVEL, TOP_BADGE_LEVEL + 1, 31]);
+    let catalogue = catalogue();
+    let context = EditorContext {
+        table: Some(&table),
+        main_level: 99,
+        catalogue: &catalogue,
+    };
+    let view = view_for(&Editor::new(0, true), &context);
+    let badges: Vec<Option<u8>> = view.slots[..3].iter().map(|slot| slot.level).collect();
+    assert_eq!(badges, [Some(TOP_BADGE_LEVEL), None, None]);
+    assert_eq!(view.slots[1].name, "Celestite 4", "the slot stays open");
+    assert_eq!(view.slot_cursor, Some(0));
+}

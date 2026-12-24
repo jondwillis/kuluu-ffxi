@@ -16,13 +16,17 @@ pub const MENU_FONT: &[u8] =
 
 const BOLD_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");
 
+/// The face of HUD body text. Bold matches the weight of the reference lettering; its advance and
+/// vertical metrics equal [`DEJAVU_SANS_MONO`], so [`text_width_px`] holds for both.
+pub const UI_BODY_FONT: &[u8] = BOLD_FONT;
+
 #[derive(Resource, Default)]
 pub struct UiFont(pub Handle<Font>);
 
 pub fn load_ui_font(mut fonts: ResMut<Assets<Font>>, mut ui_font: ResMut<UiFont>) {
     // Parse errors surface later in the text pipeline under Parley; the
     // unit tests below gate the bundled bytes at build time instead.
-    ui_font.0 = fonts.add(Font::from_bytes(DEJAVU_SANS_MONO.to_vec()));
+    ui_font.0 = fonts.add(Font::from_bytes(UI_BODY_FONT.to_vec()));
 }
 
 /// Selects owned or client-install artwork for HUD roles with both providers.
@@ -701,6 +705,26 @@ mod tests {
                 (got - want).abs() < f32::EPSILON,
                 "'{ch}' advances {got} em, not {want} em"
             );
+        }
+    }
+
+    #[test]
+    fn the_body_face_keeps_the_advance_and_line_of_the_measured_face() {
+        let measured = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");
+        let body = FontArc::try_from_slice(UI_BODY_FONT).expect("valid ttf");
+        assert_eq!(body.units_per_em(), measured.units_per_em());
+        assert_eq!(body.ascent_unscaled(), measured.ascent_unscaled());
+        assert_eq!(body.height_unscaled(), measured.height_unscaled());
+        for ch in (' '..='~').chain(['\u{2026}', '\u{2605}']) {
+            assert_eq!(
+                body.h_advance_unscaled(body.glyph_id(ch)),
+                measured.h_advance_unscaled(measured.glyph_id(ch)),
+                "{ch}"
+            );
+        }
+        for index in 0..ffxi_dat::dmsg::ELEMENT_ICON_COUNT as u8 {
+            let icon = ElementIcon::from_index(index).expect("icon");
+            assert_ne!(body.glyph_id(icon.glyph()).0, 0, "{icon:?}");
         }
     }
 

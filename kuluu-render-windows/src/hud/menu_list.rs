@@ -32,15 +32,26 @@ pub(super) const ROW_HEIGHT: Length = Length::points(16.0);
 const POINTER_ROOM: Length = Length::points(4.0);
 /// Room at each row's right, and between the parts of a row.
 pub(super) const ROW_END: Length = Length::points(6.0);
-pub(super) const LABEL_SIZE: Length = Length::points(12.0);
+pub(super) const LABEL_SIZE: Length = Length::points(12.5);
 const NOTE_SIZE: Length = Length::points(10.0);
 /// Marks a row that opens a list with the right key.
 const SIDEWAYS_MARK: &str = ">";
 const PILL_SIDEWAYS_MARK: &str = "\u{25ba}";
 /// Room between a question and its answers.
 const QUESTION_GAP: Length = Length::points(24.0);
-/// Room between a list frame's rules and its first and last rows.
+/// Room between a list frame's rules and its first and last rows, for windows that size
+/// their own frame.
 pub(super) const FRAME_PADDING: Length = Length::points(4.0);
+/// [`FRAME_PADDING`] of the shared [`frame`]. The reference's first row starts just under
+/// the title on the top rule.
+pub(super) const LIST_PADDING: Length = Length::points(1.0);
+/// Room left of a pill button. The reference pill starts about 17 points inside its window,
+/// which leaves the side pointer inside the frame edge.
+const PILL_ROW_INDENT: Length = Length::points(16.0);
+/// Room right of a pill button, in place of [`ROW_END`].
+const PILL_ROW_END: Length = Length::points(2.0);
+/// Room between a pill button's left end and its label.
+pub(super) const PILL_ROW_LABEL_INSET: Length = Length::points(2.0);
 /// The focus bar leaves a thin gap to the next row.
 pub(super) const FOCUS_BAR_HEIGHT: Length = Length::points(14.0);
 const FOCUS_BAR_RADIUS: Length = Length::points(3.0);
@@ -221,7 +232,7 @@ pub(super) fn frame() -> (MenuList, Node, BackgroundColor, (BorderColor, PanelCh
     let (mut node, fill, border) = menu_frame();
     node.display = Display::None;
     node.min_width = style::space::PANEL_WIDTH.val();
-    node.padding = UiRect::vertical(FRAME_PADDING.val());
+    node.padding = UiRect::vertical(LIST_PADDING.val());
     (MenuList::default(), node, fill, border)
 }
 
@@ -462,6 +473,8 @@ fn place_label_cell(row: &MenuListRow, cell_node: &mut Mut<Node>) {
         slot_pill::PILL_LABEL_INSET.val()
     } else if row.leading_icon {
         style::space::TOP_ROW.times(1.25).val()
+    } else if row.pill {
+        PILL_ROW_LABEL_INSET.val()
     } else {
         LABEL_INSET.val()
     };
@@ -604,9 +617,18 @@ fn draw_menu_lists(
                 node.min_width = row_width;
             }
             let row = list.rows.get(slot);
-            let indent = row.and_then(|row| row.indent).unwrap_or(POINTER_ROOM).val();
+            let pill_bar = row.is_some_and(|row| row.pill) && list.question.is_none();
+            let (indent, end) = if pill_bar {
+                (PILL_ROW_INDENT, PILL_ROW_END)
+            } else {
+                (POINTER_ROOM, ROW_END)
+            };
+            let indent = row.and_then(|row| row.indent).unwrap_or(indent).val();
             if node.padding.left != indent {
                 node.padding.left = indent;
+            }
+            if node.padding.right != end.val() {
+                node.padding.right = end.val();
             }
             set_display(
                 &mut node,
@@ -1104,7 +1126,13 @@ mod tests {
             assert_eq!(world.get::<Node>(icon).unwrap().display, Display::None);
             assert_eq!(
                 world.get::<Node>(cell).unwrap().padding.left,
-                LABEL_INSET.val()
+                PILL_ROW_LABEL_INSET.val()
+            );
+            let row = shown(world, entity)[slot].entity;
+            let padding = world.get::<Node>(row).unwrap().padding;
+            assert_eq!(
+                (padding.left, padding.right),
+                (PILL_ROW_INDENT.val(), PILL_ROW_END.val())
             );
         }
     }

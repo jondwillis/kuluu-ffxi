@@ -29,10 +29,12 @@ pub enum MenuRoute {
     AlterEgo,
     /// Status > Trust Ascension and its Celestite windows.
     TrustAscension,
+    /// The Customization row a monipulator has in place of Equipment.
+    Customization,
 }
 
 impl MenuRoute {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 16] = [
         Self::WorldCommands,
         Self::Magic,
         Self::Abilities,
@@ -48,6 +50,7 @@ impl MenuRoute {
         Self::Progression,
         Self::AlterEgo,
         Self::TrustAscension,
+        Self::Customization,
     ];
 
     pub const fn root_label(self) -> &'static str {
@@ -67,6 +70,7 @@ impl MenuRoute {
             Self::Progression => "Progression",
             Self::AlterEgo => "Alter Ego Points",
             Self::TrustAscension => "Trust Ascension",
+            Self::Customization => "Customization",
         }
     }
 
