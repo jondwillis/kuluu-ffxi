@@ -1,0 +1,461 @@
+{
+ "bead": "kuluu-next-fk50.189",
+ "actor": "implement-084c-w30",
+ "date": "2026-12-24",
+ "host": "laptop (MacBook M1 Max)",
+ "question": "What does the reference apply between a generator's stored element colour and the drawn colour for the day-of-week and moon-phase tables, and for the West Ronfaure pond sheets (miz1)?",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --timing, 1280x720",
+  "kuluu": "commit 07d964cc8 build, --menu-profile baseline --timing, 1280x720",
+  "server": "own local server slot 0 (--why time); clock moved only there",
+  "zone": "100 West Ronfaure, ROM/0/120.DAT",
+  "evidence": "artifacts/implement-084c-w30"
+ },
+ "premise_correction": "The five miz1 sheets author neither table (no sec3 0x4E, no 0x4F). They author a time-of-day alpha track (sec2 0x63 'tika', armed by sec3 0x3F) that peaks at 1.689, and a distance fade (sec3 0x2E). The weekday and moon-phase loop in Kuluu does not run for them. The pond excess is a missing cap on the time-of-day and distance factor.",
+ "rule_1_drawn_alpha": {
+  "statement": "drawn element alpha = stored element alpha * min(1, F), where F = time-of-day alpha track sample * distance fade. The cap acts on the product F, after the distance fade, not on the track sample alone and not on the final alpha. rgb is not scaled by F.",
+  "range": "F scales alpha for 0 <= F < 1. F >= 1 leaves the stored alpha unchanged.",
+  "where": "alpha only, at draw time. The stored colour word never changes with time of day or distance.",
+  "other_factors": "kuluu-render-effects/src/zone_clouds.rs tint_from_tracks already caps the star sheets this way and puts the weather weight inside the cap. This run did not measure a weather transition.",
+  "basis": [
+   "Measured coverage of paired equal draws (pair_coverage below).",
+   "Existing record docs/effects-haze-strength-reanalysis-impl-haze-w52-20261206.json states the same rule for the shared alpha helper of the haze fan.",
+   "The reference translation has two callers of that helper: the shared element draw-state routine and the haze fan. This is scope evidence from reading, not an observation of other draw paths."
+  ]
+ },
+ "rule_2_tables": {
+  "statement": "The weekday entry (sec3 0x4E, 8 RGBA) and the moon-phase entry (sec3 0x4F, 12 RGBA) multiply the stored element colour, each channel by byte/128, alpha included. The result is the stored colour word, so rule 1 then applies to its alpha.",
+  "index": "Weekday 0 = Firesday to 7 = Darksday. Phase entry = round(12 * frac(moonday/84 - 0.5)) mod 12, moon-day 0 = full moon; entry 6 is full. Kuluu's moon_phase_frame gives the same entry in all five cells.",
+  "kuluu_state": "Same rule within one colour step: Kuluu uses 2 * byte/255, which is 1.0039 times byte/128 for each table. No change needed for tolerance.",
+  "cells": {
+   "wd5_p10_21h": {
+    "inputs": "weekday 5, moon-day 71, phase entry 4",
+    "vana": "20:56",
+    "ike1": {
+     "ref_stored_argb": "463a3a3a",
+     "ref_factor": 1.4341,
+     "kuluu_factor_rgba": [
+      0.2275,
+      0.2275,
+      0.2275,
+      0.3943
+     ],
+     "kuluu_distance_alpha": 1.0
+    },
+    "kas1": {
+     "ref_stored_argb": "006c4680",
+     "ref_factor": 1.0
+    },
+    "moon": {
+     "ref_stored_argb": "6c644680",
+     "ref_factor": 1.0,
+     "kuluu_factor_rgba": [
+      0.3952,
+      0.2767,
+      0.5059,
+      0.4269
+     ],
+     "kuluu_distance_alpha": 1.0
+    },
+    "kasa": {
+     "ref_stored_argb": "006c4680",
+     "ref_factor": 1.0
+    }
+   },
+   "wd6_p10_21h_rot0": {
+    "inputs": "weekday 6, moon-day 72, phase entry 4",
+    "vana": "20:43",
+    "moon": {
+     "ref_stored_argb": "6cb2b2b2",
+     "ref_factor": 1.0,
+     "kuluu_factor_rgba": [
+      0.7035,
+      0.7035,
+      0.7035,
+      0.4269
+     ],
+     "kuluu_distance_alpha": 1.0
+    },
+    "kasa": {
+     "ref_stored_argb": "00808080",
+     "ref_factor": 1.0
+    },
+    "kas1": {
+     "ref_stored_argb": "00808080",
+     "ref_factor": 1.0
+    },
+    "ike1": {
+     "ref_stored_argb": "463a3a3a",
+     "ref_factor": 1.4448,
+     "kuluu_factor_rgba": [
+      0.2275,
+      0.2275,
+      0.2275,
+      0.3967
+     ],
+     "kuluu_distance_alpha": 1.0
+    }
+   },
+   "wd0_p10_21h_rot0": {
+    "inputs": "weekday 0, moon-day 74, phase entry 5",
+    "vana": "20:49",
+    "ike1": {
+     "ref_stored_argb": "463a3a3a",
+     "ref_factor": 1.4394,
+     "kuluu_factor_rgba": [
+      0.2275,
+      0.2275,
+      0.2275,
+      0.3952
+     ],
+     "kuluu_distance_alpha": 1.0
+    },
+    "kas1": {
+     "ref_stored_argb": "12804646",
+     "ref_factor": 1.0
+    },
+    "kasa": {
+     "ref_stored_argb": "12804646",
+     "ref_factor": 1.0
+    },
+    "moon": {
+     "ref_stored_argb": "6c804646",
+     "ref_factor": 1.0,
+     "kuluu_factor_rgba": [
+      0.5059,
+      0.2767,
+      0.2767,
+      0.4269
+     ],
+     "kuluu_distance_alpha": 1.0
+    }
+   },
+   "wd6_p6_21h_rot0": {
+    "inputs": "weekday 6, moon-day 44, phase entry 0",
+    "vana": "20:49",
+    "kasa": {
+     "ref_stored_argb": "00808080",
+     "ref_factor": 1.0
+    },
+    "kas1": {
+     "ref_stored_argb": "00808080",
+     "ref_factor": 1.0
+    },
+    "moon": {
+     "ref_stored_argb": "6cb2b2b2",
+     "ref_factor": 1.0,
+     "kuluu_factor_rgba": [
+      0.7035,
+      0.7035,
+      0.7035,
+      0.4269
+     ],
+     "kuluu_distance_alpha": 1.0
+    },
+    "ike1": {
+     "ref_stored_argb": "463a3a3a",
+     "ref_factor": 1.44,
+     "kuluu_factor_rgba": [
+      0.2275,
+      0.2275,
+      0.2275,
+      0.3953
+     ],
+     "kuluu_distance_alpha": 1.0
+    }
+   },
+   "wd2_p0_21h_rot0": {
+    "inputs": "weekday 2, moon-day 0, phase entry 6",
+    "vana": "20:50",
+    "ike1": {
+     "ref_stored_argb": "463a3a3a",
+     "ref_factor": 1.4387,
+     "kuluu_factor_rgba": [
+      0.2275,
+      0.2275,
+      0.2275,
+      0.3951
+     ],
+     "kuluu_distance_alpha": 1.0
+    },
+    "moon": {
+     "ref_stored_argb": "80464680",
+     "ref_factor": 1.0,
+     "kuluu_factor_rgba": [
+      0.2767,
+      0.2767,
+      0.5059,
+      0.5059
+     ],
+     "kuluu_distance_alpha": 1.0
+    },
+    "kas1": {
+     "ref_stored_argb": "28464680",
+     "ref_factor": 1.0
+    },
+    "kasa": {
+     "ref_stored_argb": "28464680",
+     "ref_factor": 1.0,
+     "kuluu_factor_rgba": [
+      0.2767,
+      0.2767,
+      0.5059,
+      0.1581
+     ],
+     "kuluu_distance_alpha": 1.0
+    }
+   }
+  },
+  "tables_dat": "zone 100 weat/fine/moon and weat/suny/moon, generators moon, kasa, kas1 only; base colour 80808080. The Kuluu census of the first four cells queried 'moon' only, so kasa has a Kuluu reading in the last cell only. Kuluu kas1 is left out: the id query returned another generator with the same id."
+ },
+ "pair_coverage": {
+  "method": "The reference render target was dumped after each miz1 draw. Each sheet is drawn twice with equal state, so per pixel both draws have the same coverage a, and a = 1 - sum(second gain)/sum(first gain) needs no source colour. Model: a = min(1, 2*Ta*Fa) * 4*Da with mean texel alpha Ta 0.134 (kaw1) and interior vertex alpha Da 100/255.",
+  "rows": [
+   {
+    "cell": "wd6_p6_15h",
+    "sheet": "ike1",
+    "ref_factor": 1.662,
+    "measured_coverage_per_draw": 0.1122,
+    "by_column_strip": [
+     0.113,
+     0.118,
+     0.116,
+     0.11
+    ],
+    "model_stored_alpha_only": 0.1154,
+    "model_capped_factor": 0.1154,
+    "model_uncapped_factor": 0.1917
+   },
+   {
+    "cell": "wd6_p6_15h",
+    "sheet": "ike2",
+    "ref_factor": 1.61,
+    "measured_coverage_per_draw": 0.051,
+    "by_column_strip": [
+     null,
+     0.051,
+     0.051,
+     0.051
+    ],
+    "model_stored_alpha_only": 0.0461,
+    "model_capped_factor": 0.0461,
+    "model_uncapped_factor": 0.0743
+   },
+   {
+    "cell": "wd6_p6_15h",
+    "sheet": "ike3",
+    "ref_factor": 1.139,
+    "measured_coverage_per_draw": 0.058,
+    "by_column_strip": [
+     0.06,
+     0.06,
+     0.059,
+     0.056
+    ],
+    "model_stored_alpha_only": 0.0626,
+    "model_capped_factor": 0.0626,
+    "model_uncapped_factor": 0.0713
+   },
+   {
+    "cell": "near",
+    "sheet": "ike1",
+    "ref_factor": 1.608,
+    "measured_coverage_per_draw": 0.1095,
+    "by_column_strip": [
+     0.093,
+     0.104,
+     0.115,
+     0.118
+    ],
+    "model_stored_alpha_only": 0.1154,
+    "model_capped_factor": 0.1154,
+    "model_uncapped_factor": 0.1855
+   },
+   {
+    "cell": "near",
+    "sheet": "ike2",
+    "ref_factor": 1.608,
+    "measured_coverage_per_draw": 0.0457,
+    "by_column_strip": [
+     0.053,
+     0.053,
+     0.046,
+     0.036
+    ],
+    "model_stored_alpha_only": 0.0461,
+    "model_capped_factor": 0.0461,
+    "model_uncapped_factor": 0.0742
+   },
+   {
+    "cell": "near",
+    "sheet": "ike3",
+    "ref_factor": 1.068,
+    "measured_coverage_per_draw": 0.0592,
+    "by_column_strip": [
+     0.05,
+     0.058,
+     0.063,
+     0.06
+    ],
+    "model_stored_alpha_only": 0.0626,
+    "model_capped_factor": 0.0626,
+    "model_uncapped_factor": 0.0669
+   },
+   {
+    "cell": "water_steep",
+    "sheet": "ike1",
+    "ref_factor": 1.34,
+    "measured_coverage_per_draw": 0.1253,
+    "by_column_strip": [
+     0.128,
+     0.133,
+     0.124,
+     0.115
+    ],
+    "model_stored_alpha_only": 0.1154,
+    "model_capped_factor": 0.1154,
+    "model_uncapped_factor": 0.1546
+   },
+   {
+    "cell": "water_far",
+    "sheet": "ike1",
+    "ref_factor": 0.54,
+    "measured_coverage_per_draw": 0.0649,
+    "by_column_strip": [
+     0.063,
+     0.064,
+     0.067,
+     0.068
+    ],
+    "model_stored_alpha_only": 0.1154,
+    "model_capped_factor": 0.0622,
+    "model_uncapped_factor": 0.0622
+   },
+   {
+    "cell": "water_far",
+    "sheet": "ike3",
+    "ref_factor": 0.847,
+    "measured_coverage_per_draw": 0.0551,
+    "by_column_strip": [
+     0.055,
+     0.055,
+     0.054,
+     0.057
+    ],
+    "model_stored_alpha_only": 0.0626,
+    "model_capped_factor": 0.053,
+    "model_uncapped_factor": 0.053
+   }
+  ],
+  "excluded": "layers15 ike1: column strips gave -0.44 to 0.45, so that pair is not usable. ikm1 and ikm2 add too little light in every cell for this method."
+ },
+ "pond_luma": {
+  "rows": [
+   {
+    "cell": "wd6_p6_15h",
+    "region_xyxy_1280x720": [
+     1090,
+     275,
+     1270,
+     330
+    ],
+    "ref_luma": 47.8,
+    "kuluu_luma": 61.8,
+    "ratio": 1.293,
+    "ratio_predicted_from_missing_cap": 1.26
+   },
+   {
+    "cell": "near",
+    "region_xyxy_1280x720": [
+     900,
+     150,
+     1270,
+     300
+    ],
+    "ref_luma": 22.5,
+    "kuluu_luma": 27.2,
+    "ratio": 1.208,
+    "ratio_predicted_from_missing_cap": 1.18
+   },
+   {
+    "cell": "near",
+    "region_xyxy_1280x720": [
+     800,
+     420,
+     1200,
+     620
+    ],
+    "ref_luma": 32.4,
+    "kuluu_luma": 41.2,
+    "ratio": 1.272,
+    "ratio_predicted_from_missing_cap": 1.273
+   },
+   {
+    "cell": "water_steep",
+    "region_xyxy_1280x720": [
+     700,
+     150,
+     1100,
+     500
+    ],
+    "ref_luma": 16.0,
+    "kuluu_luma": 18.5,
+    "ratio": 1.152,
+    "ratio_predicted_from_missing_cap": 1.11
+   },
+   {
+    "cell": "water_steep",
+    "region_xyxy_1280x720": [
+     20,
+     320,
+     560,
+     560
+    ],
+    "ref_luma": 20.6,
+    "kuluu_luma": 23.8,
+    "ratio": 1.153,
+    "ratio_predicted_from_missing_cap": 1.111
+   },
+   {
+    "cell": "water_far",
+    "region_xyxy_1280x720": [
+     100,
+     60,
+     1100,
+     560
+    ],
+    "ref_luma": 39.6,
+    "kuluu_luma": 40.5,
+    "ratio": 1.022,
+    "ratio_predicted_from_missing_cap": 1.0
+   }
+  ],
+  "note": "Prediction replays the reference layers with coverage times F and no cap. Predicted and measured agree within 0.04. The bed under the sheets matches: in a regression of the Kuluu excess on bed and sheet light the bed coefficient is -0.03 to -0.10."
+ },
+ "independence_of_tables": "At the w19 pose the streamR ratio was 1.283 and 1.295 (weekday 5, phase entry 4) and 1.293 (weekday 6, phase entry 0, fresh logins). miz1 stored colours are the same in every cell.",
+ "rejected_causes": {
+  "depth_bias": "Excess stays at pitch -0.93 over water (water_steep).",
+  "sheet_light": "The solved ike1 source colour at 15:44 matches landscape ambient plus 1.5 * sun * N.L.",
+  "mesh_or_draw_count": "646 distinct triangles, no overlap; two draws per sheet in both clients."
+ },
+ "not_decided": [
+  "The TFACTOR word was not read; the plain build does not log it. Drawn alpha is derived from the target.",
+  "The cap is measured on the MMB draw path only (miz1). D3m, sprite-sheet and sky elements are unmeasured.",
+  "Order of the cap and the blend-0x44 TFACTOR promotion.",
+  "Residual 0 to 4 percent luma over the prediction.",
+  "ike2 bounding radius: reference factor is 3 to 9 percent above Kuluu when its distance fade is active (unequal x and z scale with yaw).",
+  "Vana 12 was not captured in this run; docs/water-surface-paired-observations-implement-084c-w19-20261224.json has the noon and 23:00 before-state.",
+  "By day the reference moon elements read factor 1.0 while they are not drawn; Kuluu reads 0. No visible effect was seen."
+ ],
+ "scope_scan": {
+  "method": "DAT walk of the pinned game: generators that arm sec3 0x3F with a 0x63 track of that id anywhere in the same file above 1.0. It ignores directory scope, so counts are an upper estimate.",
+  "files": 157,
+  "examples": {
+   "star/star, pole, sta1": "peak 1.34, up to 137 files",
+   "moon/moon, kasa, kas1": "peak 1.02 to 2.12",
+   "suny/sun4, cld2 and clod/cld3": "peak 5.8 to 6.6 (a few ROM4 zones)",
+   "boxl/*": "peak 1.17, three files"
+  }
+ },
+ "reason_class": "needs-fix"
+}
