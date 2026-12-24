@@ -757,7 +757,7 @@ def main():
         if args.fps_divisor != 2:
             print(f'[run-reference] frame pacing: divisor {args.fps_divisor} ({60 // args.fps_divisor} FPS), not the baseline 30 FPS; '
                   'do not record timing, motion, animation, particle, audio, or packet-order evidence from this launch '
-                  '(relaunch with --timing for that)', flush=True)
+                  '(relaunch with --timing for that)', file=sys.stderr, flush=True)
     except (OSError, ValueError) as error:
         ap.error(str(error))
     registry = runtime.parent / 'windowed.reg'
