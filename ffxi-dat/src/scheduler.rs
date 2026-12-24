@@ -1387,8 +1387,8 @@ pub enum StageKind {
 
     /// 0x42 (U) / 0x43 (V) - move the overlay texture offset on one axis from its current value
     /// to [`OverlayStage::Offset`] over `duration_frames`, wrapped with `fmod(v, 2.0)`. A stage
-    /// with 0 frames does nothing, and nothing resets the offset at expiry. The offset at rest
-    /// is 0.
+    /// with 0 frames sets the offset to its value at once. Nothing resets the offset at expiry;
+    /// a routine restarts its scroll with a 0-frame stage of value 0. The offset at rest is 0.
     OverlayOffset,
 
     /// 0x55, or 0x41 which omits the record's trailing dword - [`Self::OverlayTexture`] on the
