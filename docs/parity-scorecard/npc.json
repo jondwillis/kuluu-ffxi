@@ -4570,11 +4570,10 @@
   {
    "family": "npc",
    "scenario": "Event 36 (Ceizak): overhead names on event actors Ygnas, Fremilla and Heartwing",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 6cb48d56d draws names on the original Ygnas and the maids; the reference draws none there, but does draw one on the second Ygnas of the Trust lines. 0x00E is identical; the rule is not established.",
+   "status": "matched",
+   "reason": "Kuluu ba30d773e names only the Trust Ygnas among the event actors, as the stored reference frames do; Fremilla, Cynthia, Heartwings and the original Ygnas have no name.",
    "bead": "kuluu-next-f6s0.67.84",
-   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json; artifacts/implement-084c-w141/pair-e10-e16.png, ref-trust-ygnas-named.png",
+   "evidence": "docs/ui-check-event36-monstrosity-kuluu-implement-084c-w180-20261224.json; artifacts/implement-084c-w180/sheet-cs-1.png, sheet-cs-2.png vs artifacts/implement-084c-w141/pair-e10-e16.png, pair-alter-ego-and-maids.png",
    "identity": "november"
   },
   {

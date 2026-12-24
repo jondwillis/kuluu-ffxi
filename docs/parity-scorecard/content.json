@@ -830,15 +830,11 @@
    "family": "content",
    "scenario": "Monstrosity: species change and instinct equip in the Customization menu",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.23.2",
-   "evidence": "docs/monstrosity-kuluu-check-implement-084c-w119-20261224.json; Kuluu 6d2484df8 vs ref 4cb22de, game 30261102_0, xi-trial, 2026-12-24; artifacts/implement-084c-w119/06-species_kuluu.png artifacts/implement-084c-w119/13-equipped_kuluu.png artifacts/implement-084c-w119/r04-species_ref.png artifacts/implement-084c-w119/r06-lapinion_ref.png",
+   "bead": "kuluu-next-f6s0.27.23.3",
+   "evidence": "docs/ui-check-event36-monstrosity-kuluu-implement-084c-w180-20261224.json; artifacts/implement-084c-w180/sheet-fac-1.png, sheet-ra.png",
    "reason_class": "needs-fix",
-   "reason": "Species change, instinct equip, toggle remove, Remove All and cost total work. Differ: species list opens on the filter row, no green current row or icons, 22 rows, blank species help, stays open after a pick, variant Lv 0; Faculties skips the grid focus; Remove all? defaults Yes; instinct help overflows; status panel covers the window title.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-f6s0.27.23.2",
-    "kuluu-next-f6s0.27.23.3"
-   ]
+   "reason": "Kuluu ba30d773e: list behaviour, paging, prompt, equip, remove, cost limit and packets match. Differ: side panel lacks Attack, Defense, resists and species icon and stacks the grid under the stats; list x 133 vs 313; no Customization title; Type/Refine rows lack right arrow; Remove all? is vertical top-right, reference horizontal lower-left.",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -880,8 +876,8 @@
    "scenario": "Monstrosity: Naming descriptor lists and name change",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.23.16",
-   "evidence": "docs/monstrosity-kuluu-check-implement-084c-w119-20261224.json; Kuluu 6d2484df8 vs ref 4cb22de, game 30261102_0, xi-trial, 2026-12-24; artifacts/implement-084c-w119/18-d1-list_kuluu.png artifacts/implement-084c-w119/27-d2-abashed_kuluu.png artifacts/implement-084c-w77/06-desc1-focus.png",
-   "reason": "Lists, paging, apply on Enter, nameplate and status panel words match. Differ: the word list replaces the Descriptor submenu at the screen right instead of standing beside the grid, no preview from the submenu, and the status panel covers the window title.",
+   "evidence": "docs/ui-check-event36-monstrosity-kuluu-implement-084c-w180-20261224.json; artifacts/implement-084c-w180/sheet-nm.png",
+   "reason": "Kuluu ba30d773e: submenu kept, list preview, focus, paging and Escape match. Differ: side panel lacks Attack, Defense, resists and species icon; list x 133 vs 313; no Customization title. Name change not rechecked.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
