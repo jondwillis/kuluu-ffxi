@@ -7,6 +7,7 @@
 //! of nodes.
 
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 
 use super::list::{
     ListCursor, ListPage, ListPageCursors, STATE_CHIME, STATE_HOLD, STATE_MASK, STATE_ON,
@@ -19,20 +20,27 @@ use super::{open_page, ConfigFieldValues, ConfigPageHelp, ConfigPageId, ConfigPa
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor, POINTER_COLUMN};
-use crate::hud::menu_list::ROW_HEIGHT;
-use crate::hud::style::{self, space, theme, Length};
+use crate::hud::menu_list::{LABEL_SIZE as TITLE_SIZE, ROW_HEIGHT};
+use crate::hud::style::{self, space, text_size, theme, Length};
+use crate::hud::typography::MenuLabelFace;
 use kuluu_render_ui::input_mode::InputMode;
 
-/// The reference window spans a little under a third of a 1280 px frame.
-pub(super) const PAGE_WIDTH: Length = Length::points(372.0);
 pub(super) const HEADING_INDENT: Length = Length::points(8.0);
 const HAIRLINE: Length = Length::points(1.0);
-const LABEL_SIZE: Length = Length::points(12.0);
 const ICON_SIZE: Length = Length::points(9.0);
 const ICON_WIDTH: Length = Length::points(30.0);
 const ICON_HEIGHT: Length = Length::points(12.0);
 const ICON_GAP: Length = Length::points(6.0);
 const SOUND_SIZE: Length = Length::points(5.0);
+/// The width a toggle row leaves its label: the pane less the frame border,
+/// the pointer column, the icon and the scroll bar.
+const LABEL_ROOM_PT: f32 = space::LIST_PANE_WIDTH.pt()
+    - 2.0 * HAIRLINE.pt()
+    - POINTER_COLUMN.pt()
+    - ICON_WIDTH.pt()
+    - space::GUTTER.pt()
+    - ICON_GAP.pt()
+    - space::SCROLL_BAR_WIDTH.pt();
 
 const ICON_OFF: Color = Color::srgb_u8(122, 86, 52);
 const ICON_ON: Color = Color::srgb_u8(54, 96, 196);
@@ -96,14 +104,26 @@ struct ListSoundMark(usize);
 #[derive(Component)]
 struct ListThumb;
 
-fn label(text: &str, color: Color) -> impl Bundle {
+/// The text of a row in a Config page or colour list: the item list role,
+/// whose size the reference draws these rows at.
+pub(in crate::hud) fn row_label(text: &str, color: Color) -> impl Bundle {
     (
         Text::new(text),
-        style::text_font(LABEL_SIZE),
+        style::text_font(text_size::LIST),
+        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        TextLayout::no_wrap(),
         TextColor(color),
         style::text_outline(),
         bevy::picking::Pickable::IGNORE,
     )
+}
+
+/// The letter spacing of a row label in `room_pt`: the list tracking, or
+/// tighter for a label that would run past the window.
+pub(in crate::hud) fn row_tracking_px(label: &str, room_pt: f32) -> f32 {
+    let chars = label.chars().count().max(1) as f32;
+    let width = kuluu_render_ui::ui_font::text_width_px(label, text_size::LIST.pt());
+    ((room_pt - width) / chars).min(text_size::NARROW_TRACKING_PX)
 }
 
 fn spawn_list_window(mut commands: Commands) {
@@ -163,7 +183,16 @@ pub(super) fn spawn_title(window: &mut ChildSpawnerCommands, title: impl Bundle)
             ])),
         ))
         .with_children(|strip| {
-            style::spawn_outlined(strip, Node::default(), title, "", LABEL_SIZE, theme::TEXT);
+            // The reference draws page titles bold oblique, as the menu face does.
+            style::spawn_outlined_tracked(
+                strip,
+                Node::default(),
+                (title, MenuLabelFace),
+                "",
+                TITLE_SIZE,
+                theme::TEXT,
+                text_size::RULE_TITLE_TRACKING_PX,
+            );
         });
 }
 
@@ -194,7 +223,7 @@ fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {
             menu_cell_art::spawn_pointer_anchor(cell);
             spawn_icon(cell, slot);
         });
-        row.spawn((ListLabel(slot), label("", theme::TEXT)));
+        row.spawn((ListLabel(slot), row_label("", theme::TEXT)));
         row.spawn((
             ListSoundMark(slot),
             Node {
@@ -300,7 +329,16 @@ fn set_text(text: &mut Mut<Text>, want: &str) {
 #[derive(bevy::ecs::system::SystemParam)]
 struct RowParts<'w, 's> {
     pointers: Query<'w, 's, (&'static ListPointer, &'static mut MenuCellCursor)>,
-    labels: Query<'w, 's, (&'static ListLabel, &'static mut Text), Without<ListIconText>>,
+    labels: Query<
+        'w,
+        's,
+        (
+            &'static ListLabel,
+            &'static mut Text,
+            &'static mut LetterSpacing,
+        ),
+        Without<ListIconText>,
+    >,
     icons: Query<'w, 's, (&'static ListIcon, &'static mut BackgroundColor)>,
     icon_texts: Query<'w, 's, (&'static ListIconText, &'static mut Text), Without<ListLabel>>,
     marks: Query<'w, 's, (&'static ListSoundMark, &'static mut Visibility)>,
@@ -334,8 +372,10 @@ fn style_list_rows(
             *cell = want;
         }
     }
-    for (slot, mut text) in &mut parts.labels {
-        set_text(&mut text, row_at(slot.0).map_or("", |row| row.label));
+    for (slot, mut text, mut spacing) in &mut parts.labels {
+        let label = row_at(slot.0).map_or("", |row| row.label);
+        set_text(&mut text, label);
+        spacing.set_if_neq(LetterSpacing::Px(row_tracking_px(label, LABEL_ROOM_PT)));
     }
     let state_of = |slot: usize| row_at(slot).map(|row| values.get(row.key) & STATE_MASK);
     for (slot, mut fill) in &mut parts.icons {
@@ -527,6 +567,36 @@ mod tests {
             window.single(world).unwrap().width,
             space::LIST_PANE_WIDTH.val()
         );
+    }
+
+    #[test]
+    fn toggle_rows_take_the_item_list_text_and_the_title_the_menu_face() {
+        let mut app = app(ConfigPageId::ChatFilters);
+        let world = app.world_mut();
+        let mut rows = world.query_filtered::<(&TextFont, &LetterSpacing), With<ListLabel>>();
+        for (font, spacing) in rows.iter(world) {
+            assert_eq!(font.font_size, text_size::LIST.into());
+            let LetterSpacing::Px(px) = spacing else {
+                panic!("row tracking is in pixels");
+            };
+            assert!(*px <= text_size::NARROW_TRACKING_PX);
+        }
+        let mut title = world.query_filtered::<&TextFont, (With<ListTitle>, With<MenuLabelFace>)>();
+        assert_eq!(title.single(world).unwrap().font_size, TITLE_SIZE.into());
+    }
+
+    #[test]
+    fn only_a_label_past_the_row_room_is_condensed() {
+        assert_eq!(
+            row_tracking_px("Say", LABEL_ROOM_PT),
+            text_size::NARROW_TRACKING_PX
+        );
+        let long = "Others' synthesis and fishing results";
+        let spacing = row_tracking_px(long, LABEL_ROOM_PT);
+        assert!(spacing < text_size::NARROW_TRACKING_PX, "{spacing}");
+        let width = kuluu_render_ui::ui_font::text_width_px(long, text_size::LIST.pt())
+            + spacing * long.chars().count() as f32;
+        assert!(width <= LABEL_ROOM_PT + 0.01, "{width}");
     }
 
     #[test]

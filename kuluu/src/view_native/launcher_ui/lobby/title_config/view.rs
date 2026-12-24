@@ -2,7 +2,7 @@
 //! six rows, and the help line of the cursor row.
 
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, text_size, theme};
+use kuluu_render::hud::style::{space, text_size, theme, Length};
 
 use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry};
@@ -18,6 +18,13 @@ const POINTER_COLOR: Color = theme::CURSOR;
 const CHOICE_FILL: Color = theme::CURSOR_BG;
 const TRACK_FILL: Color = theme::FRAME_EDGE;
 const TRACK_BACK: Color = theme::CELL_BG;
+/// The window's share of the screen width.
+const WINDOW_WIDTH_PERCENT: f32 = 29.0;
+/// The Title Music icons sit close, so that all of them fit inside the window
+/// as in the reference.
+const ICON_PAD: Length = space::GUTTER.times(3.0);
+const ICON_GAP: Length = space::GUTTER.times(2.0);
+const CHOICE_PAD: Length = space::MARGIN;
 
 /// Opens, redraws and closes the window as the open marker, the cursor and
 /// the values change, and keeps the help bar on the cursor row.
@@ -56,7 +63,7 @@ pub(super) fn sync_title_config_view(
                 position_type: PositionType::Absolute,
                 left: Val::Percent(8.0),
                 top: Val::Percent(14.0),
-                width: Val::Percent(29.0),
+                width: Val::Percent(WINDOW_WIDTH_PERCENT),
                 flex_direction: FlexDirection::Column,
                 row_gap: space::MARGIN.val(),
                 padding: UiRect::all(space::MARGIN.val()),
@@ -92,7 +99,11 @@ fn spawn_row(
                 .spawn(Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
-                    column_gap: space::MARGIN.val(),
+                    column_gap: if row == ConfigRow::TitleMusic {
+                        ICON_GAP.val()
+                    } else {
+                        space::MARGIN.val()
+                    },
                     padding: UiRect::left(space::MARGIN.times(2.0).val()),
                     ..default()
                 })
@@ -138,30 +149,44 @@ fn spawn_controls(
                     &text,
                     choice == usize::from(settings.music),
                     pointed,
+                    ICON_PAD,
                 );
             }
         }
         ConfigRow::Volume => spawn_slider(controls, settings.volume, None),
         ConfigRow::AspectRatio => spawn_slider(controls, settings.aspect, Some("(16:9)")),
         ConfigRow::LogoutDestination => {
-            spawn_choice(controls, "Title Screen", !settings.logout_to_roster, false);
+            spawn_choice(
+                controls,
+                "Title Screen",
+                !settings.logout_to_roster,
+                false,
+                CHOICE_PAD,
+            );
             spawn_choice(
                 controls,
                 "Select Character",
                 settings.logout_to_roster,
                 false,
+                CHOICE_PAD,
             );
         }
-        ConfigRow::Gamepad => spawn_choice(controls, "Gamepad", false, false),
-        ConfigRow::Display => spawn_choice(controls, "Display", false, false),
+        ConfigRow::Gamepad => spawn_choice(controls, "Gamepad", false, false, CHOICE_PAD),
+        ConfigRow::Display => spawn_choice(controls, "Display", false, false, CHOICE_PAD),
     }
 }
 
-fn spawn_choice(controls: &mut ChildSpawnerCommands, text: &str, selected: bool, pointed: bool) {
+fn spawn_choice(
+    controls: &mut ChildSpawnerCommands,
+    text: &str,
+    selected: bool,
+    pointed: bool,
+    pad_x: Length,
+) {
     controls
         .spawn((
             Node {
-                padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+                padding: UiRect::axes(pad_x.val(), space::GUTTER.val()),
                 border: UiRect::all(space::GUTTER.val()),
                 border_radius: BorderRadius::MAX,
                 ..default()
@@ -232,4 +257,44 @@ pub(super) fn despawn_title_config(
         commands.entity(root).despawn();
     }
     commands.remove_resource::<TitleConfigOpen>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The narrowest baseline window the lobby lays out for.
+    const BASE_SCREEN_WIDTH: f32 = 1280.0;
+
+    #[test]
+    fn the_title_music_icons_fit_inside_the_window() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|window| {
+                spawn_row(
+                    window,
+                    ConfigRow::TitleMusic,
+                    false,
+                    ConfigCursor::default(),
+                    &TitleConfig::default(),
+                );
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let labels: Vec<String> = world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .map(|(text, _)| text.0.clone())
+            .collect();
+        for icon in ["*", "1", "2", "3", "4", "5", "6", "?"] {
+            assert!(labels.iter().any(|label| label == icon), "{icon}");
+        }
+        // Each icon is at most a text size wide inside its padding and border.
+        let icon = text_size::BODY.pt() + 2.0 * (ICON_PAD.pt() + space::GUTTER.pt());
+        let count = MUSIC_CHOICES as f32;
+        let row = space::MARGIN.pt() * 2.0 + count * icon + (count - 1.0) * ICON_GAP.pt();
+        let inside = BASE_SCREEN_WIDTH * WINDOW_WIDTH_PERCENT / 100.0 - 2.0 * space::MARGIN.pt();
+        assert!(row <= inside, "{row} > {inside}");
+    }
 }

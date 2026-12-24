@@ -11,6 +11,7 @@
 //! values restyle the existing nodes.
 
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 
 use super::{
     open_list, ColorListCursor, ConfigListCursors, ConfigListId, EditorFocus, LogRow, RowGroup,
@@ -19,7 +20,9 @@ use super::{
 use super::{ConfigSubmenuIdExt, RowGroupExt};
 use crate::hud::chrome::menu_frame;
 use crate::hud::config_page::ConfigFieldValuesExt;
-use crate::hud::config_page::{ConfigFieldValues, ConfigPagePresenterSet, ConfigPageText};
+use crate::hud::config_page::{
+    row_label, row_tracking_px, ConfigFieldValues, ConfigPagePresenterSet, ConfigPageText,
+};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
 use crate::hud::menu_list::ROW_HEIGHT;
@@ -37,6 +40,13 @@ const CHIP_GAP: Length = Length::points(10.0);
 const ARROW_WIDTH: Length = Length::points(10.0);
 const ARROW_HEIGHT: Length = Length::points(5.0);
 const LIST_INDENT: Length = Length::points(28.0);
+/// The width a colour row leaves its label: the pane less the frame border,
+/// the row indent and the scroll bar with its margin.
+const COLOR_LABEL_ROOM_PT: f32 = space::LIST_PANE_WIDTH.pt()
+    - 2.0 * HAIRLINE.pt()
+    - LIST_INDENT.pt()
+    - INDENT.pt()
+    - space::SCROLL_BAR_WIDTH.pt();
 /// The reference spaces Font Colors rows wider than menu rows.
 const COLOR_ROW_HEIGHT: Length = ROW_HEIGHT.plus(space::GUTTER);
 const SAMPLE_HEIGHT: Length = ROW_HEIGHT.times(3.0);
@@ -397,7 +407,7 @@ fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
                         ))
                         .with_children(|cell| {
                             menu_cell_art::spawn_pointer_anchor(cell);
-                            cell.spawn((ColorSlotText { slot }, label("", theme::TEXT)));
+                            cell.spawn((ColorSlotText { slot }, row_label("", theme::TEXT)));
                         });
                     }
                 });
@@ -641,7 +651,15 @@ type ListTexts<'w, 's> = ParamSet<
         Query<'static, 'static, &'static mut Text, With<LogTitle>>,
         Query<'static, 'static, (&'static LogChipText, &'static mut Text)>,
         Query<'static, 'static, (&'static mut Text, &'static mut TextColor), With<ColorSampleText>>,
-        Query<'static, 'static, (&'static ColorSlotText, &'static mut Text)>,
+        Query<
+            'static,
+            'static,
+            (
+                &'static ColorSlotText,
+                &'static mut Text,
+                &'static mut LetterSpacing,
+            ),
+        >,
         Query<'static, 'static, (&'static LogLabelText, &'static mut Text)>,
     ),
 >;
@@ -790,9 +808,13 @@ fn style_color_list(
         set!(text.0, want);
         set!(color.0, rgb(levels));
     }
-    for (slot, mut text) in &mut texts.p3() {
+    for (slot, mut text, mut spacing) in &mut texts.p3() {
         let want = list.get(colors.top + slot.slot).map_or("", |row| row.label);
         set!(text.0, want.to_string());
+        spacing.set_if_neq(LetterSpacing::Px(row_tracking_px(
+            want,
+            COLOR_LABEL_ROOM_PT,
+        )));
     }
     // The scroll bar shows only when rows are cut off.
     for (mut node, line, slot) in &mut nodes.p6() {
