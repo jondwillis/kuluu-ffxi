@@ -74,6 +74,7 @@ struct FfxiInstance {
     ambient_from_material: f32,
     composite_gain: f32,
     light_multiplier: f32,
+    outline_tag: f32,
     overlay_colour: vec4<f32>,
     overlay_offset: vec2<f32>,
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.

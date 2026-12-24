@@ -177,6 +177,8 @@ fn the_reference_viewer_keeps_lights_and_the_baseline_fade_without_enhancements(
     assert!(!reference.enabled::<EnhancedLampFlickerPlugin>());
     assert!(!reference.enabled::<crate::graphics::enhanced::EnhancedBloomPlugin>());
     assert!(reference.enabled::<BaselineActorFadePlugin>());
+    assert!(reference.enabled::<crate::actor_outline::ActorOutlinePlugin>());
+    assert!(reference.enabled::<crate::outline_pass::OutlinePassPlugin>());
     assert!(reference.enabled::<ZonePointLightsPlugin>());
     assert!(reference.enabled::<crate::ViewerCorePlugin<EmptySource>>());
 }

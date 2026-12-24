@@ -105,6 +105,8 @@ struct FfxiInstance {
     ambient_from_material: f32,
     composite_gain: f32,
     light_multiplier: f32,
+    // Scene alpha of the opaque body draw while an outline pass needs it, else zero.
+    outline_tag: f32,
     overlay_colour: vec4<f32>,
     overlay_offset: vec2<f32>,
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
@@ -342,6 +344,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let body = shade_body(in, rec);
     if (!body.kept) {
         discard;
+    }
+    @if(FFXI_OPAQUE_BODY)
+    if (rec.outline_tag > 0.0) {
+        return vec4<f32>(body.colour.rgb, rec.outline_tag);
     }
     return body.colour;
 }

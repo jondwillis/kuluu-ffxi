@@ -55,6 +55,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         cib: dir.first_cib(),
         body_waist: None,
         fixed_light: dir.first_fixed_light(),
+        outline: dir.first_outline().map(Arc::new),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -359,6 +360,10 @@ fn compose_npc(
         fixed_light: base
             .first_fixed_light()
             .or_else(|| appearance.first_fixed_light()),
+        outline: base
+            .first_outline()
+            .or_else(|| appearance.first_outline())
+            .map(Arc::new),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),

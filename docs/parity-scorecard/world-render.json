@@ -9217,10 +9217,9 @@
    "bead": "kuluu-next-w7r7.43",
    "identity": "november",
    "scenario": "Monster family atmo Atomos (model 2325) (group 554): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "artifacts/implement-b978-w22/w7r7.43/at.jpg, rim.jpg | reference baseline game 30261102_0, local synthetic provider",
-   "reason": "On e8bfbe25f the bodies and the purple fog while engaged agree. The reference also draws a purple rim on silhouette edges at idle and after disengage; Kuluu draws none.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "artifacts/implement-084c-w49/w7r7.43/idle-pair-zoom.png; artifacts/implement-084c-w49/w7r7.43/disengaged-pair-zoom.png; artifacts/implement-084c-w49/w7r7.43/idle5; artifacts/implement-084c-w49/w7r7.43/dis1; artifacts/implement-084c-w49/w7r7.43/h9; artifacts/implement-084c-w49/w7r7.43/eng1; artifacts/implement-084c-w49/w7r7.43/spike-width-idle.txt; artifacts/implement-084c-w49/w7r7.43/purple-counts.txt; artifacts/implement-b978-w22/w7r7.43/rim.jpg | Kuluu a44b14ec4, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "On a44b14ec4 the purple rim is drawn at idle and after disengage, and not on the engaged fog. Live pairs: spike rim 9.2 px over both sides against 8.5 (mean of 8 idle pairs), mean rim colour within 4 bytes. Purple pixels above the chat window: idle 3962 against 3390, held after disengage 915 against 972. The count follows the pose, which the two clients do not share: on 6 pairs of the moving mob it is 2006 against 2979. Body and fog agree as before."
   },
   {
    "family": "world-render",

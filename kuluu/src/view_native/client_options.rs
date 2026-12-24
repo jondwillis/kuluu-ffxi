@@ -786,8 +786,12 @@ impl LocalSettingsStore<'_> {
                 })
             }
             LocalSetting::Blur(wanted) => {
-                let blurred =
-                    wanted.unwrap_or_else(|| self.read(local_settings::BLUR_EFFECT, 1) == 0);
+                let blurred = wanted.unwrap_or_else(|| {
+                    self.read(
+                        local_settings::BLUR_EFFECT,
+                        local_settings::BLUR_EFFECT_INITIAL,
+                    ) == 0
+                });
                 self.write(local_settings::BLUR_EFFECT, u16::from(blurred));
                 notice(if blurred {
                     BLURRING_ENABLED

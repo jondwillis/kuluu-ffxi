@@ -194,6 +194,9 @@ pub struct FfxiInstance {
     /// vertex alpha.
     pub composite_gain: f32,
     pub light_multiplier: f32,
+    /// Scene alpha that the opaque body draw writes in place of one, so that
+    /// [`crate::outline_pass`] finds the visible pixels of the actor. Zero outside an outline.
+    pub outline_tag: f32,
     /// Body overlay colour as `byte / 255`, read only by the overlay draw
     /// ([`FfxiSkinnedMaterial::overlay`]). Zero at rest.
     pub overlay_colour: Vec4,
@@ -219,6 +222,7 @@ impl Default for FfxiInstance {
             ambient_from_material: 0.0,
             composite_gain: 0.0,
             light_multiplier: 1.0,
+            outline_tag: 0.0,
             overlay_colour: Vec4::ZERO,
             overlay_offset: Vec2::ZERO,
             ambient_tint: Vec3::ONE,
@@ -487,6 +491,14 @@ impl FfxiSkinRegistry {
         }
     }
 
+    /// Sets the scene alpha of the opaque body draw; see [`FfxiInstance::outline_tag`].
+    pub fn set_instance_outline_tag(&mut self, slot: u32, tag: f32) {
+        if self.instances[slot as usize].outline_tag != tag {
+            self.instances[slot as usize].outline_tag = tag;
+            self.instance_meta[slot as usize].epoch = self.next_epoch();
+        }
+    }
+
     /// Sets the overlay colour and offset that the part's overlay draw reads.
     pub fn set_instance_overlay(&mut self, slot: u32, colour: Vec4, offset: Vec2) {
         let inst = &mut self.instances[slot as usize];
@@ -616,6 +628,9 @@ pub struct FfxiSkinnedMaterialKey {
 
 /// Fragment shader def of the overlay variant in `skinned_ffxi.wesl`.
 const BODY_OVERLAY_DEF: &str = "FFXI_BODY_OVERLAY";
+/// Fragment shader def of a body draw without blending, whose alpha can carry
+/// [`FfxiInstance::outline_tag`].
+const OPAQUE_BODY_DEF: &str = "FFXI_OPAQUE_BODY";
 
 #[derive(Resource, Default)]
 pub struct FfxiSkinnedMaterialCache {
@@ -1052,6 +1067,7 @@ impl Material for FfxiSkinnedMaterial {
 
         descriptor.primitive.cull_mode = None;
 
+        mark_opaque_body(descriptor);
         if key.bind_group_data.depth_only {
             make_depth_only_main_pass(descriptor);
         }
@@ -1060,6 +1076,16 @@ impl Material for FfxiSkinnedMaterial {
         }
 
         Ok(())
+    }
+}
+
+/// Lets the body draw write an outline tag into the scene alpha. A blended draw must not: its
+/// alpha is the blend factor.
+fn mark_opaque_body(descriptor: &mut RenderPipelineDescriptor) {
+    if let Some(fragment) = descriptor.fragment.as_mut() {
+        if fragment.targets.iter().flatten().all(|t| t.blend.is_none()) {
+            fragment.shader_defs.push(OPAQUE_BODY_DEF.into());
+        }
     }
 }
 
@@ -1357,6 +1383,30 @@ mod tests {
                 "{name} must resolve its instance slot via MeshTag (get_tag)"
             );
         }
+    }
+
+    #[test]
+    fn only_an_unblended_body_draw_can_write_an_outline_tag() {
+        use bevy::render::render_resource::{ColorTargetState, FragmentState, TextureFormat};
+        let marked = |blend| {
+            let mut descriptor = RenderPipelineDescriptor {
+                fragment: Some(FragmentState {
+                    targets: vec![Some(ColorTargetState {
+                        format: TextureFormat::Rgba16Float,
+                        blend,
+                        write_mask: ColorWrites::ALL,
+                    })],
+                    ..default()
+                }),
+                ..default()
+            };
+            mark_opaque_body(&mut descriptor);
+            let defs = descriptor.fragment.unwrap().shader_defs;
+            defs.contains(&OPAQUE_BODY_DEF.into())
+        };
+        assert!(marked(None));
+        assert!(!marked(Some(BlendState::ALPHA_BLENDING)));
+        assert!(include_str!("skinned_ffxi.wesl").contains(&format!("@if({OPAQUE_BODY_DEF})")));
     }
 
     // min_size feeds both the bind-group layout validation and the GPU buffer
