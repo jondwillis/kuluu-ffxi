@@ -1,9 +1,11 @@
-//! The body overlay stages of routines: a texture drawn again over the actor's body.
+//! The body overlay stages of routines: a texture drawn again over an actor's body.
 //!
 //! Stages 0x54 and 0x40 attach a texture to the routine's actor for the stage's frames. Stage 0x46
 //! moves the overlay colour, and stages 0x42 and 0x43 move the texture offset on U and V.
+//! Stages 0x55, 0x41, 0x47, 0x44 and 0x45 do the same on the routine's target.
 //! The stage rules are on `ffxi_dat::scheduler::StageKind::OverlayTexture`. The level-up
-//! routine (`main` in ROM/13/35.DAT) uses all of them to draw its blue-white glow.
+//! routine (`main` in ROM/13/35.DAT) uses the actor's set to draw its blue-white glow. Blizzard IV
+//! (`tsp0` in ROM/11/25.DAT) uses the target's set to draw ice over the body it hits.
 //!
 //! The state sits on the wire entity, so it outlives a look publication that replaces the
 //! render root. While a texture is attached, each body part gets an overlay draw: a child
@@ -210,7 +212,8 @@ pub struct OverlayTextureSources<'w, 's> {
 impl OverlayTextureSources<'_, '_> {
     /// Finds the texture `ev` names in the routine's DAT, then the actor's model DATs, then
     /// the global effect DAT, the order sound stages search. The level-up texture `hit3` is in
-    /// the global one. Each tier is searched by DatId and then by internal name.
+    /// the global one. Each tier is searched by DatId and then by internal name. A target stage
+    /// also searches from the routine's actor: the target's own DATs are not a tier.
     fn resolve(&mut self, ev: &SchedulerStageEvent) -> Option<Handle<Image>> {
         let model_assets = self
             .children
@@ -241,7 +244,21 @@ impl OverlayTextureSources<'_, '_> {
     }
 }
 
-/// Applies each overlay stage to the routine's own actor.
+/// The actor whose overlay `ev` changes. `None` for any other stage, and for a target stage of a
+/// routine without a target.
+fn overlay_owner(ev: &SchedulerStageEvent) -> Option<Entity> {
+    match ev.stage.stage.kind {
+        StageKind::OverlayTexture | StageKind::OverlayColour | StageKind::OverlayOffset => {
+            Some(ev.actor)
+        }
+        StageKind::OverlayTextureOnTarget
+        | StageKind::OverlayColourOnTarget
+        | StageKind::OverlayOffsetOnTarget => ev.target,
+        _ => None,
+    }
+}
+
+/// Applies each overlay stage to the routine's actor or target, as the stage kind selects.
 pub fn dispatch_routine_overlay_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     mut commands: Commands,
@@ -252,43 +269,39 @@ pub fn dispatch_routine_overlay_stages(
     let mut started: Vec<(Entity, RoutineBodyOverlay)> = Vec::new();
     for ev in events.read() {
         let stage = &ev.stage.stage;
-        if !matches!(
-            stage.kind,
-            StageKind::OverlayTexture | StageKind::OverlayColour | StageKind::OverlayOffset
-        ) || !roots.contains(ev.actor)
-        {
+        let Some(owner) = overlay_owner(ev).filter(|owner| roots.contains(*owner)) else {
             continue;
-        }
-        let index = match started.iter().position(|(e, _)| *e == ev.actor) {
+        };
+        let index = match started.iter().position(|(e, _)| *e == owner) {
             Some(index) => index,
             None => {
-                let current = overlays.get(ev.actor).cloned().unwrap_or_default();
-                started.push((ev.actor, current));
+                let current = overlays.get(owner).cloned().unwrap_or_default();
+                started.push((owner, current));
                 started.len() - 1
             }
         };
         let overlay = &mut started[index].1;
         match (stage.kind, stage.overlay) {
-            (StageKind::OverlayColour, Some(OverlayStage::Colour(to))) => {
+            (_, Some(OverlayStage::Colour(to))) => {
                 overlay.start_colour(to, stage.duration_u16());
             }
-            (StageKind::OverlayOffset, Some(OverlayStage::Offset { axis, value })) => {
+            (_, Some(OverlayStage::Offset { axis, value })) => {
                 overlay.start_offset(axis, value, stage.duration_u16());
             }
-            (StageKind::OverlayTexture, _) => {
+            (StageKind::OverlayTexture | StageKind::OverlayTextureOnTarget, _) => {
                 let Some(texture) = sources.resolve(ev) else {
                     debug!(
                         target: "routine_overlay",
                         "texture {:?} not found for {:?}",
                         String::from_utf8_lossy(&stage.id),
-                        ev.actor
+                        owner
                     );
                     continue;
                 };
                 debug!(
                     target: "routine_overlay",
                     "attached: actor {:?} texture {} for {} frames",
-                    ev.actor,
+                    owner,
                     String::from_utf8_lossy(&stage.id),
                     stage.duration_u16()
                 );
@@ -550,5 +563,115 @@ mod tests {
             .instance(slot)
             .clone();
         assert_eq!(instance.overlay_colour, Vec4::ZERO);
+    }
+
+    /// The bytes of a stage at delay 0, with a zero dword after its payload.
+    fn stage_bytes(opcode: u8, duration: u16, payload: [u8; 4]) -> Vec<u8> {
+        let mut bytes = vec![opcode, 4, 0, 0, 0, 0];
+        bytes.extend_from_slice(&duration.to_le_bytes());
+        bytes.extend_from_slice(&payload);
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        bytes
+    }
+
+    /// A caster and its target, each with a render root. Only the caster holds the texture `ice `.
+    fn dispatch_rig() -> (App, Entity, Entity) {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Update, dispatch_routine_overlay_stages);
+        let mut assets = ActionAssets::default();
+        assets.images.insert(
+            *b"ice ",
+            ffxi_dat::texture::DecodedTexture::palettized(1, 1, vec![0x80; 4]),
+        );
+        let world = app.world_mut();
+        let root = world.spawn_empty().id();
+        let caster = world.spawn((FfxiRenderRoot(root), assets)).id();
+        let root = world.spawn_empty().id();
+        let target = world.spawn(FfxiRenderRoot(root)).id();
+        (app, caster, target)
+    }
+
+    fn send_stages(app: &mut App, caster: Entity, target: Option<Entity>, stages: &[Vec<u8>]) {
+        let mut body = vec![0u8; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+        body.extend(stages.iter().flatten());
+        let scheduler = ffxi_dat::scheduler::Scheduler::parse(*b"tsp0", &body).unwrap();
+        assert_eq!(scheduler.stages.len(), stages.len());
+        for (stage_slot, stage) in scheduler.stages.iter().enumerate() {
+            app.world_mut().write_message(SchedulerStageEvent {
+                identity: crate::routine_timeline::RoutineStageIdentity {
+                    routine_instance: 1,
+                    stage_slot,
+                },
+                actor: caster,
+                target,
+                stage: *stage,
+                scheduler: *b"tsp0",
+            });
+        }
+        app.update();
+    }
+
+    #[test]
+    fn target_stages_overlay_the_target_and_detach_at_the_stage_end() {
+        let (mut app, caster, target) = dispatch_rig();
+        send_stages(
+            &mut app,
+            caster,
+            Some(target),
+            &[
+                stage_bytes(0x47, 0, [100, 128, 128, 16]),
+                stage_bytes(0x45, 100, 1.0f32.to_le_bytes()),
+                stage_bytes(0x44, 100, (-0.5f32).to_le_bytes()),
+                stage_bytes(0x41, 134, *b"ice "),
+            ],
+        );
+        assert!(app.world().get::<RoutineBodyOverlay>(caster).is_none());
+        let mut overlay = app
+            .world_mut()
+            .get_mut::<RoutineBodyOverlay>(target)
+            .expect("the target holds the overlay");
+        assert_eq!(overlay.attached().map(|a| a.name), Some(*b"ice "));
+        assert_eq!(overlay.colour(), [128, 128, 100, 16]);
+        overlay.advance(100.0);
+        assert_eq!(overlay.offset(), [-0.5, 1.0]);
+        assert!(overlay.attached().is_some());
+        overlay.advance(34.0);
+        assert_eq!(overlay.attached(), None);
+    }
+
+    #[test]
+    fn actor_stages_leave_the_target_alone() {
+        let (mut app, caster, target) = dispatch_rig();
+        send_stages(
+            &mut app,
+            caster,
+            Some(target),
+            &[
+                stage_bytes(0x46, 0, [100, 128, 128, 16]),
+                stage_bytes(0x40, 134, *b"ice "),
+            ],
+        );
+        assert!(app.world().get::<RoutineBodyOverlay>(target).is_none());
+        let overlay = app.world().get::<RoutineBodyOverlay>(caster).unwrap();
+        assert_eq!(overlay.attached().map(|a| a.name), Some(*b"ice "));
+        assert_eq!(overlay.colour(), [128, 128, 100, 16]);
+    }
+
+    #[test]
+    fn target_stages_without_a_target_change_no_actor() {
+        let (mut app, caster, target) = dispatch_rig();
+        send_stages(
+            &mut app,
+            caster,
+            None,
+            &[
+                stage_bytes(0x47, 0, [100, 128, 128, 16]),
+                stage_bytes(0x41, 134, *b"ice "),
+            ],
+        );
+        assert!(app.world().get::<RoutineBodyOverlay>(caster).is_none());
+        assert!(app.world().get::<RoutineBodyOverlay>(target).is_none());
     }
 }
