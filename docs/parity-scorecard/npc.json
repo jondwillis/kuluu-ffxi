@@ -4464,11 +4464,10 @@
   {
    "family": "npc",
    "scenario": "Camera after the Dangruf Wadi geyser event",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 1e3686f16: before the event the eye stays at seat height (y-down 1.352, reference 0.652; pitch 0.145 against 0.359). After it pitch is -0.40 and -0.43 (reference -0.199), yaw -0.556 matches.",
+   "status": "matched",
+   "reason": "Kuluu 6cb48d56d: before the event eye y-down 0.651 against 0.652; after it pitch -0.22 to -0.30 against -0.199 and yaw -0.55 to -0.56 against -0.556, within 0.1 rad in 4 of 4 runs.",
    "bead": "kuluu-next-f6s0.67.74",
-   "evidence": "docs/camera-seat-main-check-implement-084c-w89-20261224.json; artifacts/implement-084c-w89/",
+   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json; artifacts/implement-084c-w129/",
    "identity": "november"
   },
   {

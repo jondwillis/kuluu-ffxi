@@ -306,10 +306,10 @@
    "scenario": "Third-person camera pulled in by props behind it (Ru'Lude Gardens trees)",
    "status": "different",
    "bead": "kuluu-next-wws.33",
-   "evidence": "docs/camera-seat-main-check-implement-084c-w89-20261224.json; artifacts/implement-084c-w89/",
+   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json; artifacts/implement-084c-w129/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 1e3686f16 matches the recorded spot (1.352/1.139/0.02) and 11 of 12 placements. At (-9,3,118) rot 96 the eye is 3.42 back, pitch -20.7 (reference 4.0, -17.34), 4 of 4 runs."
+   "reason": "Kuluu 6cb48d56d matches the recorded spot and 11 of 12 placements. At (-12.75,2.5,115.5) rot 224 the eye is 1.62 back, pitch 0 (reference 3.0, -14.84), 4 of 4 runs: it is pulled in during the placement rise and not pushed out."
   },
   {
    "family": "combat",
@@ -1746,11 +1746,10 @@
   {
    "family": "combat",
    "scenario": "Self knockback by a mob skill (Forest Funguar Full-Force Blow, level 1): input lock and displacement on the knocked-back player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.7.9",
-   "evidence": "docs/knockback-self-paired-observations-implement-084c-w64-20261224.json (artifacts/implement-084c-w64/knockback/; Kuluu d80a40e16, local lazy slot, both --timing)",
-   "reason_class": "needs-fix",
-   "reason": "Build d80a40e16: the input lock matches (about 0.75 s against 0.8 s, then walking resumes). Displacement differs: reference 1.40 y in 0.82 s on every hit, Kuluu 0.0 to 2.95 y. Cause: the reference terrain walker scales the shove by frame time as if it were a speed.",
+   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json; artifacts/implement-084c-w129/",
+   "reason": "Kuluu 6cb48d56d: 1.406 y in about 0.82 s on 7 no-key hits (reference 1.399 to 1.405 y); forward held adds nothing and walking resumes after the shove.",
    "identity": "november"
   },
   {
