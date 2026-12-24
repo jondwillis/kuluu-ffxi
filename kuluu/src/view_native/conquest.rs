@@ -495,6 +495,11 @@ mod tests {
         snapshot.zone_generation += 1;
         snapshot.conquest_world = None;
         snapshot.conquest_points = None;
+        assert_eq!(snapshot.zone_id, Some(232), "an arrival into the same zone");
+        world.run_system_once(request_conquest).unwrap();
+        assert!(matches!(rx.try_recv(), Ok(AgentCommand::RequestConquest)));
+        // A second arrival before the answer drops the pending request and asks again.
+        world.resource_mut::<SceneState>().snapshot.zone_generation += 1;
         world.run_system_once(request_conquest).unwrap();
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::RequestConquest)));
     }

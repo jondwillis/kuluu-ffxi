@@ -7325,6 +7325,20 @@ fn conquest_receipts_preserve_unknown_and_clear_on_disconnect() {
         state.conquest_world.as_ref().unwrap().receipt,
         world.receipt
     );
+    // Each arrival clears the data, also one into the current zone.
+    for _ in 0..2 {
+        assert!(state.apply_event(&event));
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: None,
+            to: 100,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        assert_eq!(state.zone_id, Some(100));
+        assert!(state.conquest_world.is_none());
+        assert!(state.conquest_points.is_none());
+    }
+    assert!(state.apply_event(&event));
     assert!(state.apply_event(&AgentEvent::Disconnected {
         reason: "test".into()
     }));
