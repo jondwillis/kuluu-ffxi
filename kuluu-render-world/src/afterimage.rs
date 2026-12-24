@@ -14,8 +14,17 @@
 //! - Pass: it runs after the scene and the world-space name plates and before the HUD. The
 //!   history is drawn with alpha `min(2A, 255) / 255` and colour `RGB / 128`, sampled in the
 //!   UV window `[1 - f, f]`. The first frame after a new drive seeds the history.
+//! - Event 518 (zone 51, `event_518_shot_blend` in that record), where one routine starts a
+//!   drive and a camera route: the first frame of the new shot still holds the old one, whose
+//!   weight then falls by about `2A / 255` per 30 Hz frame. So the seed is the frame shown
+//!   before the cut.
 //!
 //! Kuluu choices the record leaves open:
+//! - While an event runs and the pass is off, it keeps each finished frame. A drive that starts
+//!   then blends from that frame, so a camera cut of the same routine blends from the outgoing
+//!   shot. A drive that replaces a running one seeds from the current frame.
+//! - A drive of no duration takes its target on the frame of its stage, the frame on which a
+//!   camera route of the same routine first draws.
 //! - The reference feeds back once per 30 Hz frame. Kuluu scales alpha, tint and zoom by the
 //!   frame time, so the trail has the 30 Hz length at any frame rate.
 //! - The reset trigger of the reference is unidentified, so a zone change or a disconnect
@@ -36,7 +45,9 @@ use ffxi_dat::scheduler::{Afterimage, Scheduler, StageKind};
 use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID};
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_render_effects::cutscene_control::scheduler_speed_ratio;
-use kuluu_render_effects::scheduler_runtime::{SchedulerStageEvent, ROUTINE_FPS};
+use kuluu_render_effects::scheduler_runtime::{
+    tick_active_schedulers, SchedulerStageEvent, ROUTINE_FPS,
+};
 use kuluu_snapshot::{CutsceneCue, ViewerEvent};
 
 /// The reference renders, and so feeds the history back, at this rate.
@@ -88,7 +99,7 @@ impl AfterimageState {
 
     /// Starts a drive to `target` over `duration_frames` routine frames, already scaled by the
     /// routine's speed. A running drive first ends at its own target. A duration of zero or
-    /// less writes the target on the next [`Self::advance`].
+    /// less writes the target at once.
     pub fn start(&mut self, target: Afterimage, duration_frames: i16) {
         if let Some(running) = self.drive.take() {
             self.current = running.target;
@@ -101,6 +112,9 @@ impl AfterimageState {
             remaining_frames: total_frames,
         });
         self.generation = self.generation.wrapping_add(1);
+        if total_frames == 0.0 {
+            self.advance(0.0);
+        }
     }
 
     /// Steps the drive by `frames` routine frames. The reference steps by 2 at 30 Hz.
@@ -152,8 +166,9 @@ pub struct AfterimageBlend {
 impl AfterimageBlend {
     /// The blend for `state` over a frame of `dt` seconds, or `None` when the pass is off.
     ///
-    /// Each value is compounded over the reference frames that `dt` covers. At 30 Hz this is
-    /// the reference blend unchanged.
+    /// Each value is compounded over the reference frames that `dt` covers, so the history
+    /// keeps the same weight after the same time. At 30 Hz this is the reference blend
+    /// unchanged.
     pub fn of(state: Afterimage, dt: f32) -> Option<Self> {
         let strength = state.strength();
         if strength == 0 {
@@ -170,14 +185,56 @@ impl AfterimageBlend {
         let span = if span > 0.0 { span.powf(steps) } else { span };
         Some(Self {
             tint,
-            alpha: 1.0 - (1.0 - alpha).powf(steps),
+            alpha: alpha.powf(steps),
             window_start: (1.0 - span) / 2.0,
             span,
         })
     }
 }
 
-/// Steps before it starts, so a drive's first visible step lands on the frame after its stage.
+/// What the history texture holds before a frame's pass.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum History {
+    #[default]
+    Empty,
+    /// The last frame shown with the pass off.
+    Held,
+    /// The last blended or seeded frame of the drive with this generation.
+    Fed(u64),
+}
+
+/// What the pass does with one frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PassPlan {
+    Release,
+    /// Copies the frame into the history, after blending the history over it if `blend` is set.
+    Copy {
+        blend: bool,
+        holds: History,
+    },
+}
+
+impl PassPlan {
+    /// `drive` is the generation of the state that draws, `None` while the pass is off.
+    fn of(history: History, drive: Option<u64>, event_runs: bool) -> Self {
+        let Some(generation) = drive else {
+            return if event_runs {
+                Self::Copy {
+                    blend: false,
+                    holds: History::Held,
+                }
+            } else {
+                Self::Release
+            };
+        };
+        Self::Copy {
+            blend: history == History::Held || history == History::Fed(generation),
+            holds: History::Fed(generation),
+        }
+    }
+}
+
+/// Steps before it starts, so a ramp's first visible step lands on the frame after its stage.
 fn advance_afterimage(time: Res<Time>, mut state: ResMut<AfterimageState>) {
     if state.is_driving() {
         state.advance(time.delta_secs() * ROUTINE_FPS);
@@ -448,7 +505,9 @@ impl Plugin for AfterimagePlugin {
                     queue_afterimage_cues.run_if(resource_exists::<EventLog>),
                     fire_afterimage_cues,
                 )
-                    .chain(),
+                    .chain()
+                    // A stage takes effect on the frame it fires, with the routine's camera.
+                    .after(tick_active_schedulers),
             );
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -484,7 +543,8 @@ mod render {
     use bevy::render::view::{ExtractedView, ViewTarget};
     use bevy::render::{Extract, RenderApp, RenderStartup};
 
-    use super::{AfterimageBlend, AfterimageState};
+    use super::{AfterimageBlend, AfterimageState, History, PassPlan};
+    use crate::cutscene::CutsceneMode;
     use crate::shot_dissolve::SceneCameraDissolve;
     use kuluu_render_core::processed_frame_order::{
         configure_processed_frame_order, ProcessedFramePass,
@@ -521,6 +581,7 @@ mod render {
         camera: Option<Entity>,
         blend: Option<AfterimageBlend>,
         generation: u64,
+        event_runs: bool,
     }
 
     fn extract_afterimage(
@@ -529,7 +590,9 @@ mod render {
         time: Extract<Res<Time>>,
         operator_cameras: Extract<Query<Entity, With<OperatorCamera>>>,
         scene: Extract<Option<Res<SceneCameraDissolve>>>,
+        mode: Extract<Option<Res<CutsceneMode>>>,
     ) {
+        data.event_runs = mode.as_ref().is_some_and(|mode| mode.active);
         data.camera = scene
             .as_ref()
             .map(|scene| scene.camera)
@@ -551,8 +614,7 @@ mod render {
         uniform: UniformBuffer<AfterimageUniform>,
         history: Option<(Texture, TextureView)>,
         history_key: Option<(Entity, u32, u32, TextureFormat)>,
-        /// The drive generation the history was seeded for; `None` when it holds no frame.
-        seeded_for: Option<u64>,
+        holds: History,
         /// The blend and copy pipelines for the view format they were queued for.
         pipelines: Option<(
             TextureFormat,
@@ -598,7 +660,7 @@ mod render {
                 old.destroy();
             }
             self.history_key = None;
-            self.seeded_for = None;
+            self.holds = History::Empty;
         }
     }
 
@@ -637,7 +699,7 @@ mod render {
             uniform: UniformBuffer::default(),
             history: None,
             history_key: None,
-            seeded_for: None,
+            holds: History::Empty,
             pipelines: None,
         });
     }
@@ -733,10 +795,11 @@ mod render {
         {
             return;
         }
-        let Some(blend) = data.blend else {
+        let drive = data.blend.map(|_| data.generation);
+        if PassPlan::of(gpu.holds, drive, data.event_runs) == PassPlan::Release {
             gpu.release_history();
             return;
-        };
+        }
 
         let format = target.main_texture_format();
         gpu.ensure_history(&device, camera, target.main_texture().size(), format);
@@ -755,23 +818,29 @@ mod render {
             return;
         };
 
-        let [red, green, blue] = blend.tint;
-        gpu.uniform.set(AfterimageUniform {
-            tint: Vec4::new(red, green, blue, blend.alpha),
-            window: Vec4::new(blend.window_start, blend.span, 0.0, 0.0),
-        });
-        gpu.uniform.write_buffer(&device, &queue);
-        let Some(uniform) = gpu.uniform.binding() else {
-            return;
-        };
         let Some((_, history)) = &gpu.history else {
             return;
         };
         let history = history.clone();
+        // Read after `ensure_history`: a rebuilt history holds no frame.
+        let PassPlan::Copy {
+            blend: draws,
+            holds,
+        } = PassPlan::of(gpu.holds, drive, data.event_runs)
+        else {
+            return;
+        };
 
-        // A new drive, or a history with no frame, skips the blend: the copy below seeds the
-        // history from this frame.
-        if gpu.seeded_for == Some(data.generation) {
+        if let Some(blend) = data.blend.filter(|_| draws) {
+            let [red, green, blue] = blend.tint;
+            gpu.uniform.set(AfterimageUniform {
+                tint: Vec4::new(red, green, blue, blend.alpha),
+                window: Vec4::new(blend.window_start, blend.span, 0.0, 0.0),
+            });
+            gpu.uniform.write_buffer(&device, &queue);
+            let Some(uniform) = gpu.uniform.binding() else {
+                return;
+            };
             let post_process = target.post_process_write();
             crate::nameplate_final_pass::note_main_texture_flip();
             let group = device.create_bind_group(
@@ -798,7 +867,7 @@ mod render {
             &BindGroupEntries::sequential((target.main_texture_view(),)),
         );
         draw_full_screen(&mut ctx, copy_pipeline, &group, &history, "afterimage_copy");
-        gpu.seeded_for = Some(data.generation);
+        gpu.holds = holds;
     }
 }
 
@@ -883,12 +952,56 @@ mod tests {
     }
 
     #[test]
-    fn a_zero_duration_writes_the_target_on_the_first_step() {
+    fn a_zero_duration_writes_the_target_on_its_start_frame() {
         let mut state = AfterimageState::default();
         state.start(BLON, 0);
-        assert_eq!(state.current(), Afterimage::NONE);
-        state.advance(0.0);
         assert_eq!(state.current(), BLON);
+        assert!(!state.is_driving());
+    }
+
+    /// The frames of event 518: off during the old shot, then a drive on the frame of the cut.
+    #[test]
+    fn a_drive_that_starts_from_off_blends_the_frame_before_it() {
+        let off = PassPlan::of(History::Empty, None, true);
+        assert_eq!(
+            off,
+            PassPlan::Copy {
+                blend: false,
+                holds: History::Held
+            }
+        );
+        assert_eq!(
+            PassPlan::of(History::Held, Some(1), true),
+            PassPlan::Copy {
+                blend: true,
+                holds: History::Fed(1)
+            }
+        );
+        assert_eq!(
+            PassPlan::of(History::Fed(1), Some(1), true),
+            PassPlan::Copy {
+                blend: true,
+                holds: History::Fed(1)
+            }
+        );
+    }
+
+    #[test]
+    fn a_drive_without_a_held_or_own_frame_seeds_from_the_current_one() {
+        for history in [History::Empty, History::Fed(1)] {
+            assert_eq!(
+                PassPlan::of(history, Some(2), true),
+                PassPlan::Copy {
+                    blend: false,
+                    holds: History::Fed(2)
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn the_pass_holds_no_frame_outside_an_event() {
+        assert_eq!(PassPlan::of(History::Held, None, false), PassPlan::Release);
     }
 
     #[test]
@@ -901,13 +1014,12 @@ mod tests {
         assert!((blend.span - 0.96).abs() < 1e-5);
     }
 
-    /// Two 60 Hz frames fade the trail as much as one 30 Hz frame.
+    /// Two 60 Hz frames keep as much of the history as one 30 Hz frame.
     #[test]
     fn the_blend_compounds_to_the_30_hz_trail() {
         let reference = AfterimageBlend::of(BLON, 1.0 / 30.0).unwrap();
         let half = AfterimageBlend::of(BLON, 1.0 / 60.0).unwrap();
-        let keep = |alpha: f32| 1.0 - alpha;
-        assert!((keep(half.alpha).powi(2) - keep(reference.alpha)).abs() < 1e-5);
+        assert!((half.alpha.powi(2) - reference.alpha).abs() < 1e-5);
         assert!((half.span.powi(2) - reference.span).abs() < 1e-5);
         assert!((half.tint[0].powi(2) - reference.tint[0]).abs() < 1e-5);
     }

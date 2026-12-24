@@ -691,5 +691,12 @@
  "friction": [
   "No ready tool lists the 0x45 scheduler calls of every event; a control-flow walk script had to be written (build/implement-9e1d-r18/sched_calls.py).",
   "A first byte scan mis-attributed tags to events because the tag is inline in the 0x45 instruction."
- ]
+ ],
+ "event_518_shot_blend": {
+  "bead": "kuluu-next-f6s0.67.68",
+  "provenance": "Live reference observation, 2026-12-23, pin 4cb22de, game 30261102_0, 30 FPS, 3 of 3 runs: zone 51 !cs 518, Enter on the 'Do not...interfere...' line. Routine s002 (DAT 71202) stages 0x0E (RGB 128, A 90, zoom 1.0, duration 0), then camera route c002.",
+  "seed": "The first frame of the c002 shot still holds the outgoing shot, so the history is seeded from a frame shown before the cut. The order inside the reference (stage, seed, camera) is inferred from pixels.",
+  "decay": "The outgoing shot's weight falls by 0.71 to 0.76 per 30 Hz frame (2A/255 = 0.706), is under 5% after 9 to 10 frames (0.30 to 0.37 s), and is not visible after about 14 frames.",
+  "other_cuts": "The cut inside c002 about 1.55 s later blends the same way. The cuts before s002 and after s003 (0x0E A 0) are hard."
+ }
 }
