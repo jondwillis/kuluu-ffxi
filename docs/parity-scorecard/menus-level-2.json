@@ -651,11 +651,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Items: item card footer line (linkshell name and charge timer)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.22",
-   "evidence": "docs/static-alias-sample-survey-8d0c-w58-20261208.json (item5inf); build/survey-8d0c-w58/items/montage_{ref,kuluu}.png, montage2_{ref,kuluu}.png; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv5 pair",
-   "reason_class": "needs-fix",
-   "reason": "Plain item cards match in rows and order. Linkshell and Linkpearl cards end with a right-aligned <name> line in the reference; Kuluu omits it. The Hatchling shield timer line is right-aligned cyan in the reference and left-aligned white in Kuluu, with a different timer text.",
+   "evidence": "docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json; artifacts/implement-084c-w62/linkshell_ref.png, linkshell_kuluu.png, linkpearl_ref.png, linkpearl_kuluu.png, sh_ref.png, sh_kuluu.png",
+   "reason": "Paired 2026-12-24, Kuluu d80a40e16: Linkshell and Linkpearl name lines and the Hatchling Shield charge line match text, right alignment, colour and line count.",
    "identity": "november"
   },
   {

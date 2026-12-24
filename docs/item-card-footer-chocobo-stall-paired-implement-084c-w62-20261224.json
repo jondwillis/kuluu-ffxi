@@ -1,0 +1,75 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.27.69.1",
+  "kuluu-next-ucg3.22",
+  "kuluu-next-f6s0.27.7.20"
+ ],
+ "worker": "implement-084c-w62",
+ "date": "2026-12-24",
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0, FFXiMain.dll d809ebe33301, baseline profile, 15 FPS",
+  "kuluu": "commit d80a40e16 (batch binary), baseline menu profile, 15 FPS",
+  "server": "shared xi-trial, LSB 73e01519",
+  "characters": "Trialbr (charid 42, reference), Trialbk (43, Kuluu), accounts tp2ref1202 and tp2nat1202"
+ },
+ "fixture": {
+  "setup": "char_storage.inventory 30->40; bag slot 31 item 513 and slot 32 item 515 with extdata of linkshell 5; chocobo rows as in docs/chocobo-naming-conditions-paired-implement-084c-w35-20261224.json; linkshell equipped by a char_equip row (slot 16).",
+  "linkshell_signature": "The server writes the packed name from char_inventory.signature. With signature '' the wire name is empty and neither client draws a name line. The trial used signature 'Surveyls'.",
+  "hourglass": "!exec i=player:addItem({id=4237})i:setExData({flags=1,startTime=1796000000,endTime=1796001800,zoneId=185}); void case: flags=0 on the same item.",
+  "restore": "Added items, equip rows and chocobo rows deleted; inventory 30; positions restored."
+ },
+ "results": {
+  "hourglass_live": {
+   "reference": "<DynamisSan : 2026, Nov. 29 17:23:20>",
+   "kuluu": "<DynamisSan : 2026, Nov. 29 17:23:20>",
+   "verdict": "matched, right-aligned, same colour and line count"
+  },
+  "hourglass_void": {
+   "observation": "Both draw the same line grey.",
+   "verdict": "matched"
+  },
+  "linkshell_and_linkpearl": {
+   "reference": "right-aligned <Surveyls> as the last line",
+   "kuluu": "same",
+   "verdict": "matched"
+  },
+  "hatchling_shield": {
+   "reference": "<1/1 0:30/[24:00:00, 0:30]> right-aligned cyan",
+   "kuluu": "same",
+   "verdict": "matched"
+  },
+  "chocobo_case_A_color0_appearance0": {
+   "reference": "bare yellow chocobo",
+   "kuluu": "no chocobo; actor 17719577 is drawn as a Hume male: race 1, look [0,1,0,0,0]",
+   "reference_look": [
+    32,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "verdict": "failed"
+  },
+  "chocobo_case_B_color1_appearance7": {
+   "reference": "black, large beak, talons and tail, no gear",
+   "kuluu": "Hume male in iron gear: race 1, look [1,1,1,1,1]",
+   "reference_look": [
+    33,
+    1,
+    1,
+    1,
+    0,
+    1
+   ],
+   "verdict": "failed"
+  }
+ },
+ "chocobo_analysis": {
+  "first_difference": "Race word of actor 17719577 after the event write: Kuluu 1, reference 32 (case A) or 33 (case B). Case B legs also differ: Kuluu 1, reference 0.",
+  "routine": "ROM/21/39.DAT, block of 17719577, offset 25: b6 0d with operands 0x1004 to 0x1009, that is Work_Zone words 4 to 9.",
+  "open": "Which code writes Work_Zone 4..9 before the routine, and why Kuluu's values differ, was not traced.",
+  "effect": "Commit 570e3e88b makes the result worse than before: the stall actor was a saddled chocobo and is now a person. Contract 1 (part words) stayed untested because the event write overrides the server look."
+ },
+ "frames": "artifacts/implement-084c-w62/{hg,hgvoid,linkshell,linkpearl,sh,chocoA,chocoB}_{ref,kuluu}.png"
+}

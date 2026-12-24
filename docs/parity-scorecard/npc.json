@@ -4509,9 +4509,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24, Kuluu 07d964cc8, equal stage 4 fixture rows: the reference stall chocobo is bare; the Kuluu stall chocobo wears a neck harness and a saddle, in both talks.",
+   "reason": "Paired 2026-12-24, Kuluu d80a40e16: the reference stall chocobo is bare; Kuluu draws the stall actor as a Hume male (event look race 1, reference 32).",
    "bead": "kuluu-next-f6s0.27.7.20",
-   "evidence": "docs/chocobo-naming-conditions-paired-implement-084c-w35-20261224.json other_observations; artifacts/implement-084c-w35/N_ref.png, N_kuluu.png, Z_ref.png, Z_kuluu.png",
+   "evidence": "docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json; artifacts/implement-084c-w62/chocoA_ref.png, chocoA_kuluu.png",
    "identity": "november"
   },
   {
@@ -4519,9 +4519,9 @@
    "scenario": "Chocobo raising: the trainer stall chocobo shows its colour and large beak, talons and tail",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Fixture color 1, appearance 7: the reference stall chocobo is black with large beak, talons and tail; Kuluu draws it yellow and plain. Event 823 rewrites the look with 0xB6 case 0x0D, which Kuluu steps over.",
+   "reason": "Paired 2026-12-24, Kuluu d80a40e16, color 1 appearance 7: the reference chocobo is black with features; Kuluu draws the stall actor as a Hume male (race 1, reference 33).",
    "bead": "kuluu-next-f6s0.27.7.20",
-   "evidence": "docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json",
+   "evidence": "docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json; artifacts/implement-084c-w62/chocoB_ref.png, chocoB_kuluu.png",
    "identity": "november"
   }
  ]
