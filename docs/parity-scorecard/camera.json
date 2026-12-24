@@ -202,6 +202,30 @@
    "reason_class": null,
    "reason": "60 s with no input after !pos: at 135.7 chase pitch 0.35876 +-0.000002 and feet y -49.98316 constant (before the fix pitch rose 0.57 to 0.91 and feet cycled); at 103.7 pitch 0.35874 and feet y -50.2008 constant. Same pitch as the reference zone-in look (0.359).",
    "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera after !pos -550 -4 -7.5 7 (Attohwa Chasm, ground slope): eye stays behind the player",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.12",
+   "evidence": "Paired 2026-12-24, reference pin 4cb22de baseline and Kuluu 87d551f9e, shared xi-trial, 2 arrivals per side: yaw -1.5708 both, eye within 0.02 yalm; golden camera-yaw-pos-attohwa-550-w43; artifacts/implement-c399-w43/A1.json, A2.json, golden-checks.log",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera after !pos -556 -4 -7.5 7 (Attohwa Chasm, ground slope): eye ends in front of the player",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.12",
+   "evidence": "Paired 2026-12-24, reference pin 4cb22de baseline and Kuluu 87d551f9e, shared xi-trial, 2 arrivals per side: yaw 1.571 both, eye within 0.001 yalm; golden camera-yaw-pos-attohwa-556-w43; artifacts/implement-c399-w43/B1.json, B2.json, golden-checks.log",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera after !pos -136.9 0 -65.58 234 (Bastok Mines, wall behind the player): eye pulled in behind",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.12",
+   "evidence": "Paired 2026-12-24, reference pin 4cb22de baseline and Kuluu 87d551f9e, shared xi-trial, 2 arrivals per side: yaw -1.5708 both, eye (-137.42,-1.14,-65.58) both; golden camera-yaw-pos-bastok-mines-wall-w43; artifacts/implement-c399-w43/C1.json, C2.json, golden-checks.log",
+   "identity": "november"
   }
  ]
 }
