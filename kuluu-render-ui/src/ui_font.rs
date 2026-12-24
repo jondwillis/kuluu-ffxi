@@ -16,9 +16,9 @@ pub const MENU_FONT: &[u8] =
 
 const BOLD_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");
 
-/// The face of HUD body text. Bold matches the weight of the reference lettering; its advance and
-/// vertical metrics equal [`DEJAVU_SANS_MONO`], so [`text_width_px`] holds for both.
-pub const UI_BODY_FONT: &[u8] = BOLD_FONT;
+/// The face of HUD body text. At the [`crate::ui_style::text_size`] roles, bold stems are heavier
+/// than the reference lettering (docs/ui-text-weight-measure-implement-084c-w152-20261224.json).
+pub const UI_BODY_FONT: &[u8] = DEJAVU_SANS_MONO;
 
 #[derive(Resource, Default)]
 pub struct UiFont(pub Handle<Font>);
@@ -726,19 +726,10 @@ mod tests {
     }
 
     #[test]
-    fn the_body_face_keeps_the_advance_and_line_of_the_measured_face() {
-        let measured = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");
+    fn the_body_face_is_the_regular_weight_and_draws_the_element_icons() {
+        assert_eq!(UI_BODY_FONT, DEJAVU_SANS_MONO);
+        assert_ne!(UI_BODY_FONT, BOLD_FONT);
         let body = FontArc::try_from_slice(UI_BODY_FONT).expect("valid ttf");
-        assert_eq!(body.units_per_em(), measured.units_per_em());
-        assert_eq!(body.ascent_unscaled(), measured.ascent_unscaled());
-        assert_eq!(body.height_unscaled(), measured.height_unscaled());
-        for ch in (' '..='~').chain(['\u{2026}', '\u{2605}']) {
-            assert_eq!(
-                body.h_advance_unscaled(body.glyph_id(ch)),
-                measured.h_advance_unscaled(measured.glyph_id(ch)),
-                "{ch}"
-            );
-        }
         for index in 0..ffxi_dat::dmsg::ELEMENT_ICON_COUNT as u8 {
             let icon = ElementIcon::from_index(index).expect("icon");
             assert_ne!(body.glyph_id(icon.glyph()).0, 0, "{icon:?}");
