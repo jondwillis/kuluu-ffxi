@@ -184,7 +184,7 @@ fn name_request(snapshot: &SceneSnapshot, slot: usize, word: u8) -> Option<Monst
 }
 
 fn load_instincts(root: Res<DatRootRes>, mut data: ResMut<InstinctData>) {
-    let root = root.get();
+    let root = root.get().map(|root| &**root);
     data.records = root.and_then(open_instincts).unwrap_or_default();
     data.remove_all_label = root.and_then(|root| {
         MenuTextTable::open_from_root(root, NOTICE_MESSAGE_FILE_ID)

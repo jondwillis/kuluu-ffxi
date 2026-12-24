@@ -112,7 +112,7 @@ struct SpeciesData {
 }
 
 fn load_species(root: Res<DatRootRes>, mut data: ResMut<SpeciesData>) {
-    let root = root.get();
+    let root = root.get().map(|root| &**root);
     data.table = root.and_then(MonipulatorTable::open).unwrap_or_default();
     data.order = root.and_then(open_species_order).unwrap_or_default();
     data.words = root.and_then(open_name_words).unwrap_or_default();
