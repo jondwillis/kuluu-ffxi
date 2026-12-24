@@ -1426,6 +1426,26 @@
    "bead": "kuluu-next-f6s0.27.97",
    "evidence": "docs/compact-chat-window-line-lifetime-20261223.json; artifacts/implement-1462-w79/",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Speaker panel: the pinned row sits between the log window rules with no side borders or own fill",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: window top rule, row, one lower rule, window fill. Kuluu 6cb48d56d: a 1 px box on four sides with a darker fill. Fix written uncompiled on kuluu-next-zqlo.31.10.",
+   "bead": "kuluu-next-zqlo.31.10",
+   "evidence": "docs/ui-flat-box-observations-implement-084c-w136-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: channel tabs are light cells with dark labels and an orange selected cell",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: grey tabs with rounded top corners, dark labels, orange selected tab. Kuluu 6cb48d56d: dark square cells with white labels, gold selected cell. Size and order match. Fix written uncompiled on kuluu-next-zqlo.31.10.",
+   "bead": "kuluu-next-zqlo.31.10",
+   "evidence": "docs/ui-flat-box-observations-implement-084c-w136-20261224.json",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,64 @@
+{
+ "bead": "kuluu-next-zqlo.31.10",
+ "actor": "implement-084c-w136",
+ "date": "2026-12-24",
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0, baseline profile, 1280x720, 15 FPS, control-port capture",
+  "kuluu": "commit 6cb48d56d (build/implement-084c-w116/bin/kuluu-6cb48d56d), default features, baseline menu profile, 2560x1440, key-drive capture, --config-set chat_filter_say=2 log1_resize_time=27",
+  "server": "shared xi-trial, Surveyfivr (reference) and Surveyfivn (Kuluu), Zeruhn Mines (172)"
+ },
+ "frames_dir": "artifacts/implement-084c-w136",
+ "units": "px at 1280x720. Kuluu 2560x1440 values are halved.",
+ "limits": [
+  "The five enhancement boxes are not in the default-feature build, so no Kuluu frame shows them.",
+  "Treasure pool and pointer hover were not captured again; stored observations cover them.",
+  "The /logout frame was lost: a GM character logs out at once. The stored countdown observation covers it.",
+  "Stored reference frames under artifacts/survey-e1c4-yn and survey-e1c4-xc are not on the laptop."
+ ],
+ "boxes": {
+  "speaker_panel": {
+   "situation": "Say=Hold; own /s line, then 11 (reference) or 12 (Kuluu) /echo lines",
+   "reference": {"frame": "speaker_ref.png", "crop": "speaker_ref_crop.png", "crop_box": [0, 528, 1280, 584], "shows": "pinned row between the log window's own top rule and one lower rule; no side borders; the window fill continues behind the row", "top_rule_y": [538, 540], "row_y": [541, 554], "lower_rule_y": [555, 557], "lower_rule_rgb": [189, 181, 229], "x": [16, 1150], "text": "16 px line pitch, same face, size and colour as log rows"},
+   "kuluu": {"frame": "speaker_kuluu.png", "crop": "speaker_kuluu_crop.png", "crop_box_2560": [0, 1056, 2560, 1168], "shows": "a 1 px box on all four sides with its own darker fill, over the window top rule", "box": [17, 536, 1149, 554], "text": "16 px line pitch"},
+   "decision": "shared-chrome",
+   "note": "The frame is the log window chrome plus one divider rule, not a window of its own."
+  },
+  "log_view": {
+   "situation": "F, then Enter: full-screen log",
+   "reference": {"frame": "fulllog_ref.png", "crop": "tabs_ref_crop.png", "crop_box": [0, 32, 420, 60], "shows": "tabs above the panel with rounded top corners and no window frame", "strip": [16, 39, 383, 50], "tab_fill_rgb": [148, 149, 161], "selected_fill_rgb": [143, 89, 18], "label_rgb": [60, 62, 72], "selected_label_rgb": [47, 0, 0], "labels": "italic, clipped to fixed tab widths"},
+   "kuluu": {"frame": "fulllog_kuluu.png", "crop": "tabs_kuluu_crop.png", "crop_box_2560": [0, 64, 860, 120], "shows": "flat dark cells with white labels and a gold selected cell; no 1 px box", "strip": [16, 41, 414, 53]},
+   "decision": "own-tab-shape",
+   "note": "Not the standard frame and not plain text. Size and order already match; the cell fill and label colours differ."
+  },
+  "cast_bar": {
+   "situation": "/ma \"Cure\" <me>",
+   "reference": {"frame": "cast_ref.png", "shows": "a Casting Time gauge in window chrome at the upper left [16, 45, 143, 69]; no centred spell-name bar"},
+   "kuluu": {"shows": "the centred bar is behind the enhanced-cast-bar feature"},
+   "decision": "no-counterpart"
+  },
+  "zone_flash": {
+   "situation": "!zone 230",
+   "reference": {"frame": "zone_ref.png", "shows": "a '=== Area: Southern San d'Oria ===' log line and 'Downloading data' in the help bar; no zone name banner"},
+   "kuluu": {"shows": "ZoneFlashPlugin is added only outside CommandMenuProfile::Baseline"},
+   "decision": "no-counterpart"
+  },
+  "logout_countdown": {
+   "situation": "/logout",
+   "reference": {"evidence": "docs/floorless-and-session-exit-paired-observations-implement-ec11-w9-20261205.json", "shows": "countdown as log lines 'Executing logout in N seconds.'; no banner"},
+   "kuluu": {"shows": "the banner is behind the enhanced-shutdown-counter feature"},
+   "decision": "no-counterpart"
+  },
+  "entity_hover_card": {
+   "situation": "pointer over an actor",
+   "reference": {"evidence": "docs/pointer-hover-observations.md", "shows": "a white ring around the pointer; no card"},
+   "kuluu": {"shows": "the card is behind the enhanced-entity-hover-card feature"},
+   "decision": "no-counterpart"
+  },
+  "treasure_pool": {
+   "situation": "items in the treasure pool",
+   "reference": {"evidence": "scorecard row 'Treasure pool: always-visible item box in the baseline view'", "shows": "no list by itself; the pool window opens from the Treasure command"},
+   "kuluu": {"shows": "the list is behind the enhanced-treasure-list feature"},
+   "decision": "no-counterpart"
+  }
+ }
+}
