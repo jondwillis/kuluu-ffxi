@@ -6,7 +6,9 @@ use kuluu_render::dat_mzb::{
 };
 use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
 use kuluu_render::SceneState;
-use kuluu_snapshot::{EntityKind, Stage, Vec3 as WireVec3};
+use kuluu_snapshot::{
+    CutsceneActor, CutsceneCue, EntityKind, Stage, Vec3 as WireVec3, ViewerEvent,
+};
 
 use kuluu_render::hud::downloading_indicator::{spawn_downloading_indicator, DownloadingIndicator};
 
@@ -22,6 +24,12 @@ const FADE_HOLD_MIN_SECS: f32 = 0.35;
 /// the camera. The session starts the cutscene on the release, and its first cues follow within
 /// a few frames.
 const EVENT_REVEAL_SECS: f32 = 0.8;
+
+/// How long a zone-in event that ended under the black still counts as running, so that an event
+/// that follows it can arrive. The Manaclipper's second event came 0.52 s after the first ended
+/// (docs/landed-check-implement-8d80-w16-20261223.json). One 0.41 s send interval and a server
+/// round trip fit inside it; the margin above that is a choice.
+const FOLLOW_ON_GRACE_SECS: f32 = 1.5;
 
 const MAX_HOLD_SECS: f32 = 15.0;
 
@@ -92,7 +100,8 @@ enum ZoneOverlayFade {
 /// What the zone-in cutscene asks of the overlay on this frame.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct EventArrival {
-    /// A cutscene is running or waiting to start, and the own position is real.
+    /// A cutscene is running or waiting to start, or one that ran under the black may still be
+    /// followed, and the own position is real.
     holds: bool,
     /// The arrival's Streaming phase has ended.
     stream_done: bool,
@@ -106,6 +115,32 @@ impl ZoneOverlayFade {
             ZoneOverlayFade::Holding { .. } | ZoneOverlayFade::StreamHold { .. } => 1.0,
             ZoneOverlayFade::FadingIn { elapsed } => 1.0 - (elapsed / FADE_IN_SECS).clamp(0.0, 1.0),
         }
+    }
+}
+
+/// The time since a zone-in event last ran under the black overlay.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+struct FollowOnGrace {
+    quiet_secs: Option<f32>,
+}
+
+impl FollowOnGrace {
+    /// Records this frame and returns whether an event runs or may still follow one. Only an
+    /// event under the black starts the wait, and a new load drops it.
+    fn observe(&mut self, running: bool, fade: ZoneOverlayFade, dt: f32) -> bool {
+        match fade {
+            ZoneOverlayFade::FadingOut { .. } => self.quiet_secs = None,
+            ZoneOverlayFade::Holding { .. } | ZoneOverlayFade::StreamHold { .. } if running => {
+                self.quiet_secs = Some(0.0)
+            }
+            _ => {
+                self.quiet_secs = self
+                    .quiet_secs
+                    .map(|quiet| quiet + dt)
+                    .filter(|quiet| *quiet < FOLLOW_ON_GRACE_SECS)
+            }
+        }
+        running || self.quiet_secs.is_some()
     }
 }
 
@@ -411,12 +446,34 @@ fn publish_zone_arrival(
 /// Keeps the own character undrawn while a zone-in event is queued or running. A session that
 /// opens at the first zone frame marks the event; its end releases the character, which then
 /// fades in as an ordinary arrival. The own model reappears after the ferry arrival cutscene
-/// that way, as the reference draws it.
+/// that way, as the reference draws it. An event that shows the player by name ends the hold at
+/// that cue instead. Only that cue does: the ferry script also runs on the player's own block.
 fn hold_self_for_zone_in_event(
     time: Res<Time>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
+    events: Res<kuluu_render::EventLog>,
+    scene: Res<SceneState>,
     mut arrival: ResMut<ZoneArrivalState>,
+    mut cursor: Local<u64>,
 ) {
+    let self_id = scene.snapshot.self_char_id;
+    for (index, event) in events.recent_with_index() {
+        if index < *cursor {
+            continue;
+        }
+        match event {
+            ViewerEvent::CutsceneStarted { .. } => arrival.begin_event(),
+            ViewerEvent::Cutscene {
+                cue:
+                    CutsceneCue::ActorHide {
+                        target,
+                        hide: false,
+                    },
+            } if names_local_player(self_id, *target) => arrival.show_self_for_event(),
+            _ => {}
+        }
+    }
+    *cursor = events.pushed_total;
     if cutscene.active {
         arrival.hold_self_for_event();
     } else {
@@ -425,21 +482,33 @@ fn hold_self_for_zone_in_event(
     arrival.advance_event_release(time.delta());
 }
 
+fn names_local_player(self_id: Option<u32>, target: CutsceneActor) -> bool {
+    match target {
+        CutsceneActor::LocalPlayer => true,
+        CutsceneActor::Entity { server_id } => self_id == Some(server_id),
+    }
+}
+
 /// How long an arrival's own position may stay unplaced, with a cutscene running, before the
 /// viewer releases the held cutscene. Right after a zone change the snapshot position is
 /// unplaced for a moment before the LOGIN position lands.
 const UNPLACED_RELEASE_SECS: f32 = 2.5;
 
-/// Tells the session once per arrival that the zone finished streaming, which releases a held
-/// zone-in cutscene. A character that stays unplaced with a cutscene running is the first-login
-/// case: the cutscene must run to place it, and the overlay waits for that placement.
+/// Tells the session once per arrival that the zone finished streaming, which releases the held
+/// zone-in events. A character that stays unplaced with a cutscene running has a zone-in event
+/// that must run to place it (first login, the Manaclipper), and the overlay waits for that
+/// placement. The session then gets [`AgentCommand::ZoneInPlacementRelease`], which runs that
+/// event without ending the arrival.
+///
+/// [`AgentCommand::ZoneArrivalReady`]: kuluu_session::state::AgentCommand::ZoneArrivalReady
+/// [`AgentCommand::ZoneInPlacementRelease`]: kuluu_session::state::AgentCommand::ZoneInPlacementRelease
 fn report_zone_arrival_ready(
     time: Res<Time>,
     arrival: Res<ZoneArrivalState>,
     scene: Res<SceneState>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
     cmd_tx: Option<Res<super::input::CommandTx>>,
-    mut sent: Local<u32>,
+    mut reports: Local<ArrivalReports>,
     mut unplaced_secs: Local<f32>,
 ) {
     let unplaced = !position_is_real(&scene.snapshot.self_pos.pos);
@@ -448,25 +517,46 @@ fn report_zone_arrival_ready(
     } else {
         *unplaced_secs = 0.0;
     }
-    let ready = arrival.phase == ZoneArrivalPhase::Ready || *unplaced_secs >= UNPLACED_RELEASE_SECS;
-    if !ready || arrival.generation == 0 || *sent == arrival.generation {
+    let generation = arrival.generation;
+    if generation == 0 {
         return;
     }
     let Some(cmd_tx) = cmd_tx else {
         return;
     };
-    if cmd_tx
-        .0
-        .try_send(kuluu_session::state::AgentCommand::ZoneArrivalReady)
-        .is_ok()
+    if *unplaced_secs >= UNPLACED_RELEASE_SECS
+        && reports.placement != generation
+        && cmd_tx
+            .0
+            .try_send(kuluu_session::state::AgentCommand::ZoneInPlacementRelease)
+            .is_ok()
     {
         tracing::info!(
-            generation = arrival.generation,
-            phase = ?arrival.phase,
+            generation,
+            "zone-in: released the zone-in event to place the player"
+        );
+        reports.placement = generation;
+    }
+    if arrival.phase == ZoneArrivalPhase::Ready
+        && reports.ready != generation
+        && cmd_tx
+            .0
+            .try_send(kuluu_session::state::AgentCommand::ZoneArrivalReady)
+            .is_ok()
+    {
+        tracing::info!(
+            generation,
             "zone-in: reported the arrival ready to the session"
         );
-        *sent = arrival.generation;
+        reports.ready = generation;
     }
+}
+
+/// The arrival generation each report was last sent for.
+#[derive(Default)]
+struct ArrivalReports {
+    placement: u32,
+    ready: u32,
 }
 
 fn drive_zone_overlay_fade(
@@ -482,9 +572,10 @@ fn drive_zone_overlay_fade(
     mut stash: ResMut<HudVisibilityStash>,
     mut fired: ResMut<PositionTimeoutFired>,
     mut hud_roots: Query<(Entity, &mut Visibility), HudRootFilter>,
-    (screen_fade, mut recent_dark): (
+    (screen_fade, mut recent_dark, mut follow_on): (
         Option<Res<kuluu_render::cutscene::ScreenFade>>,
         Local<RecentScreenDark>,
+        Local<FollowOnGrace>,
     ),
 ) {
     let stage = scene.snapshot.stage;
@@ -520,6 +611,7 @@ fn drive_zone_overlay_fade(
     let hold = hold_for_spawn(pos_real, correctable, fired.0);
 
     let dt = time.delta_secs();
+    let event_holds = follow_on.observe(cutscene.active, *fade, dt);
     if let ZoneOverlayFade::Holding { elapsed } = *fade {
         if hold {
             let next = elapsed + dt;
@@ -550,7 +642,7 @@ fn drive_zone_overlay_fade(
 
     let prev = *fade;
     let event = EventArrival {
-        holds: cutscene.active && pos_real,
+        holds: event_holds && pos_real,
         stream_done: arrival.phase == ZoneArrivalPhase::Ready,
     };
     *fade = step(*fade, dt, ready, event);
@@ -664,6 +756,53 @@ mod tests {
             y: 0.0,
             z: -0.001
         }));
+    }
+
+    /// Runs `frames` of 0.1 s from the black stream hold, as `drive_zone_overlay_fade` does, with
+    /// the event running where `running` says so. Returns the alpha after each frame.
+    fn alphas_over(frames: usize, running: impl Fn(usize) -> bool) -> Vec<f32> {
+        let mut fade = ZoneOverlayFade::StreamHold {
+            released_secs: None,
+        };
+        let mut grace = FollowOnGrace::default();
+        (0..frames)
+            .map(|frame| {
+                let event = EventArrival {
+                    holds: grace.observe(running(frame), fade, 0.1),
+                    stream_done: false,
+                };
+                fade = step(fade, 0.1, true, event);
+                fade.alpha()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_follow_on_event_keeps_the_black_across_the_gap() {
+        let alphas = alphas_over(60, |frame| !(5..9).contains(&frame));
+        assert!(alphas.iter().all(|alpha| *alpha == 1.0), "{alphas:?}");
+    }
+
+    #[test]
+    fn an_event_that_nothing_follows_reveals_after_the_grace() {
+        let alphas = alphas_over(60, |frame| frame < 5);
+        let first_clear = alphas.iter().position(|alpha| *alpha < 1.0).unwrap();
+        let soonest = 5 + ((FOLLOW_ON_GRACE_SECS + EVENT_REVEAL_SECS) / 0.1) as usize - 1;
+        assert!(
+            (soonest..soonest + 4).contains(&first_clear),
+            "first clear frame {first_clear}"
+        );
+    }
+
+    #[test]
+    fn an_event_outside_the_black_or_before_a_new_load_leaves_no_grace() {
+        let mut grace = FollowOnGrace::default();
+        assert!(grace.observe(true, ZoneOverlayFade::Idle, 0.1));
+        assert!(!grace.observe(false, ZoneOverlayFade::Idle, 0.1));
+        let black = ZoneOverlayFade::Holding { elapsed: 0.0 };
+        assert!(grace.observe(true, black, 0.1));
+        assert!(grace.observe(false, black, 0.1));
+        assert!(!grace.observe(false, ZoneOverlayFade::FadingOut { elapsed: 0.0 }, 0.1));
     }
 
     const CUTSCENE_WAITING: EventArrival = EventArrival {
@@ -988,5 +1127,66 @@ mod tests {
                 assert!(dots.iter().all(|alpha| *alpha == 0.0), "{dots:?}");
             }
         }
+    }
+
+    fn zone_in_app() -> App {
+        let mut app = App::new();
+        let mut arrival = ZoneArrivalState::default();
+        arrival.publish(ZoneArrivalPhase::Loading);
+        arrival.publish(ZoneArrivalPhase::Streaming);
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<kuluu_render::EventLog>()
+            .init_resource::<SceneState>()
+            .insert_resource(arrival)
+            .add_systems(Update, hold_self_for_zone_in_event);
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
+        app
+    }
+
+    fn frame_with(app: &mut App, event: ViewerEvent) -> bool {
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(event);
+        app.update();
+        app.world().resource::<ZoneArrivalState>().withholds_self()
+    }
+
+    fn show(target: CutsceneActor) -> ViewerEvent {
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::ActorHide {
+                target,
+                hide: false,
+            },
+        }
+    }
+
+    #[test]
+    fn a_zone_in_event_that_shows_the_player_ends_the_hold() {
+        let mut app = zone_in_app();
+        assert!(frame_with(
+            &mut app,
+            ViewerEvent::CutsceneStarted { event_id: 3535 }
+        ));
+        assert!(!frame_with(&mut app, show(CutsceneActor::LocalPlayer)));
+        app.update();
+        assert!(!app.world().resource::<ZoneArrivalState>().withholds_self());
+    }
+
+    /// The ferry arrival (zone 248 event 202) shows no actor, and another actor's show does not
+    /// release the player.
+    #[test]
+    fn a_zone_in_event_without_a_player_show_keeps_the_hold() {
+        let mut app = zone_in_app();
+        assert!(frame_with(
+            &mut app,
+            ViewerEvent::CutsceneStarted { event_id: 202 }
+        ));
+        assert!(frame_with(
+            &mut app,
+            show(CutsceneActor::Entity { server_id: 8 })
+        ));
     }
 }

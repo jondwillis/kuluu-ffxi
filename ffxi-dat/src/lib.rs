@@ -57,6 +57,7 @@ pub mod pol1;
 pub mod primer;
 mod qualified_text;
 pub mod race_names;
+pub mod region_markers;
 pub mod resource_dir;
 pub mod roe_category;
 pub mod roe_objective;

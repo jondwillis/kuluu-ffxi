@@ -1,0 +1,267 @@
+//! The markers of the Besieged, Campaign and Colonization maps: which ones
+//! show, where the map opens and how each is drawn.
+//!
+//! Positions, label sides, kinds and names all come from the install
+//! (`ffxi_dat::region_markers`). The emblems are Kuluu's own.
+
+use std::sync::Arc;
+
+use bevy::prelude::*;
+use ffxi_dat::region_markers::{
+    read_region_markers, RegionMarker, RegionMarkerKind, RegionMarkerMap,
+};
+use ffxi_dat::DatRoot;
+use kuluu_snapshot::ConquestControl;
+
+use super::conquest_cursor::{ConquestCursor, MapView};
+use super::conquest_map::ConquestMapLocations;
+use super::conquest_presenter::{spawn_marker, Crest, MarkerStyle};
+use super::region_maps::RegionMap;
+use super::style::{self, Length};
+
+const REGION_NAME_FILE: u32 = 55654;
+const ZONE_NAME_FILE: u32 = 55661;
+
+const EMBLEM: Length = Length::points(22.0);
+const ORB: Length = Length::points(12.0);
+
+/// The sprites of the Campaign map's four seats.
+const SPRITE_SAN_DORIA: u16 = 4;
+const SPRITE_BASTOK: u16 = 5;
+const SPRITE_WINDURST: u16 = 6;
+
+impl RegionMap {
+    const fn marker_map(self) -> RegionMarkerMap {
+        match self {
+            Self::Besieged => RegionMarkerMap::Besieged,
+            Self::Campaign => RegionMarkerMap::Campaign,
+            Self::Colonization => RegionMarkerMap::Colonization,
+        }
+    }
+
+    /// The marker the page opens on when the current zone has none. The
+    /// reference opened Campaign on Jeuno and Colonization on its city, and
+    /// Besieged with the Empire and West Aht Urhgan in view.
+    const fn home_marker(self) -> usize {
+        match self {
+            Self::Campaign => 3,
+            Self::Besieged | Self::Colonization => 0,
+        }
+    }
+}
+
+/// One map's markers with their installed names.
+#[derive(Debug, Clone, Default)]
+pub struct RegionMarkerSet {
+    markers: Vec<(RegionMarker, String)>,
+    points: ConquestMapLocations,
+}
+
+impl RegionMarkerSet {
+    pub fn load(root: &Arc<DatRoot>, map: RegionMap) -> Option<Self> {
+        let markers = read_region_markers(root.root(), map.marker_map())?;
+        let regions = ffxi_dat::MenuTextTable::open_from_root(root, REGION_NAME_FILE);
+        let zones = ffxi_dat::MenuTextTable::open_from_root(root, ZONE_NAME_FILE);
+        Some(Self::new(
+            markers
+                .into_iter()
+                .map(|marker| {
+                    let table = if marker.zone_name { &zones } else { &regions };
+                    let name = table.get(marker.text_id).unwrap_or_default().trim();
+                    (marker, name.to_owned())
+                })
+                .collect(),
+        ))
+    }
+
+    fn new(markers: Vec<(RegionMarker, String)>) -> Self {
+        // An entry the reference never draws must not take the cursor.
+        let points = ConquestMapLocations::of_points(markers.iter().map(|(marker, _)| {
+            if marker.used {
+                Vec2::new(marker.map_x, marker.map_y)
+            } else {
+                Vec2::splat(-1.0)
+            }
+        }));
+        Self { markers, points }
+    }
+
+    pub fn points(&self) -> &ConquestMapLocations {
+        &self.points
+    }
+
+    pub fn name(&self, index: usize) -> Option<&str> {
+        self.markers.get(index).map(|(_, name)| name.as_str())
+    }
+
+    /// Opens on the marker of `zone`, or on the map's home marker.
+    pub fn open(&self, map: RegionMap, zone: Option<u16>, aspect: f32) -> MapView {
+        let current = zone.and_then(|zone| {
+            self.markers
+                .iter()
+                .position(|(marker, _)| marker.used && marker.zone == Some(zone))
+        });
+        let position = self
+            .markers
+            .get(current.unwrap_or(map.home_marker()))
+            .map_or(Vec2::splat(0.5), |(marker, _)| {
+                Vec2::new(marker.map_x, marker.map_y)
+            });
+        MapView::on(ConquestCursor::at(&self.points, position), aspect)
+    }
+
+    /// The marker under the cursor.
+    pub fn selected(view: &MapView) -> Option<usize> {
+        use ffxi_dat::conquest_regions::ConquestMarker;
+        match view.cursor.candidates.first()? {
+            ConquestMarker::Region(index) => Some(*index),
+            ConquestMarker::City(_) => None,
+        }
+    }
+
+    /// Draws the markers that show with `selected` under the cursor. A zone
+    /// of the Besieged and Colonization maps shows only while its region or
+    /// one of that region's zones is selected. A Campaign area always shows,
+    /// and names itself only under the cursor.
+    pub fn spawn(
+        &self,
+        parent: &mut ChildSpawnerCommands,
+        map: RegionMap,
+        selected: Option<usize>,
+        candescence: Option<u8>,
+    ) {
+        let region = selected
+            .and_then(|index| self.markers.get(index))
+            .map(|(marker, _)| marker.region);
+        for (index, (marker, name)) in self.markers.iter().enumerate() {
+            if !marker.used {
+                continue;
+            }
+            let campaign_area = map == RegionMap::Campaign && marker.kind == RegionMarkerKind::Zone;
+            if marker.kind == RegionMarkerKind::Zone
+                && !campaign_area
+                && region != Some(marker.region)
+            {
+                continue;
+            }
+            let label = if campaign_area && selected != Some(index) {
+                ""
+            } else {
+                name.as_str()
+            };
+            let holds_candescence = candescence.is_some_and(|at| usize::from(at) == index);
+            spawn_marker(
+                parent,
+                Vec2::new(marker.map_x, marker.map_y),
+                label,
+                marker.label_side,
+                marker_style(marker, campaign_area, holds_candescence),
+            );
+        }
+    }
+}
+
+fn marker_style(marker: &RegionMarker, campaign_area: bool, candescence: bool) -> MarkerStyle {
+    let orb = |crest| MarkerStyle {
+        size: ORB,
+        round: true,
+        color: style::theme::MUTED,
+        label: style::theme::TEXT,
+        crest,
+    };
+    let emblem = |crest, label| MarkerStyle {
+        size: EMBLEM,
+        round: false,
+        color: style::theme::TEXT,
+        label,
+        crest: Some(crest),
+    };
+    match marker.kind {
+        RegionMarkerKind::Seat => {
+            let crest = match marker.sprite {
+                SPRITE_SAN_DORIA => Crest::Nation(ConquestControl::SanDOria),
+                SPRITE_BASTOK => Crest::Nation(ConquestControl::Bastok),
+                SPRITE_WINDURST => Crest::Nation(ConquestControl::Windurst),
+                _ => Crest::Jeuno,
+            };
+            emblem(crest, style::theme::CITY_LABEL)
+        }
+        RegionMarkerKind::Stronghold => emblem(
+            Crest::Nation(ConquestControl::Beastmen),
+            style::theme::STRONGHOLD_LABEL,
+        ),
+        RegionMarkerKind::Front => MarkerStyle {
+            size: Length::points(0.0),
+            round: false,
+            color: Color::NONE,
+            label: style::theme::FRONT_LABEL,
+            crest: Some(Crest::Blank),
+        },
+        _ if candescence => emblem(Crest::Candescence, style::theme::TEXT),
+        _ if campaign_area => orb(Some(Crest::Unknown)),
+        RegionMarkerKind::Territory | RegionMarkerKind::Zone => orb(None),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ffxi_dat::conquest_regions::LabelSide;
+
+    const ASPECT: f32 = 16.0 / 9.0;
+
+    fn set() -> RegionMarkerSet {
+        let marker = |region, zone, x: f32, kind| {
+            (
+                RegionMarker {
+                    region,
+                    zone,
+                    text_id: 0,
+                    zone_name: false,
+                    map_x: x,
+                    map_y: x,
+                    label_side: LabelSide::Above,
+                    kind,
+                    sprite: 0,
+                    used: true,
+                },
+                format!("at {x}"),
+            )
+        };
+        RegionMarkerSet::new(vec![
+            marker(1, None, 0.1, RegionMarkerKind::Seat),
+            marker(2, None, 0.3, RegionMarkerKind::Territory),
+            marker(2, Some(48), 0.5, RegionMarkerKind::Zone),
+        ])
+    }
+
+    #[test]
+    fn the_map_opens_on_the_current_zone_or_the_home_marker() {
+        let set = set();
+        let view = set.open(RegionMap::Besieged, Some(48), ASPECT);
+        assert_eq!(RegionMarkerSet::selected(&view), Some(2));
+        let view = set.open(RegionMap::Besieged, Some(100), ASPECT);
+        assert_eq!(view.cursor.position, Vec2::splat(0.1));
+        assert_eq!(RegionMarkerSet::selected(&view), Some(0));
+    }
+
+    #[test]
+    fn installed_maps_name_their_markers_when_available() {
+        let Some(root) = super::super::conquest_map::install_with_localities() else {
+            return;
+        };
+        let root = Arc::new(root);
+        let load = |map| RegionMarkerSet::load(&root, map).expect("installed markers");
+        let besieged = load(RegionMap::Besieged);
+        assert_eq!(besieged.name(0), Some("Empire of Aht Urhgan"));
+        assert_eq!(besieged.name(6), Some("Al Zahbi"));
+        let campaign = load(RegionMap::Campaign);
+        assert_eq!(campaign.name(3), Some("Jeuno"));
+        assert_eq!(campaign.name(9), Some("The Norvallen Front"));
+        let colonization = load(RegionMap::Colonization);
+        assert_eq!(colonization.name(0), Some("The Sacred City of Adoulin"));
+        assert_eq!(colonization.name(1), Some("Yahse Hunting Grounds"));
+        assert_eq!(colonization.name(8), Some("Ra'Kaznar"));
+        assert_eq!(colonization.name(9), Some("Western Adoulin"));
+    }
+}

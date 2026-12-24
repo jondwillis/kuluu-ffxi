@@ -43,6 +43,9 @@ pub mod digit_spinner;
 pub mod downloading_indicator;
 pub mod entity_hover_card;
 pub mod equipment_screen;
+// Its rows come from `map_change`, which is itself gated off wasm.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod event_area_picker;
 pub mod event_input_bar;
 pub mod event_item_card;
 pub mod event_item_help;
@@ -78,6 +81,7 @@ pub mod list_view;
 pub mod log_view;
 pub mod own_bazaar;
 pub mod phrase_picker;
+mod region_map_markers;
 pub mod region_maps;
 pub mod search_comment;
 pub mod search_criteria;
