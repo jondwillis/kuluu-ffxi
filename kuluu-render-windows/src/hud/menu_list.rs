@@ -96,9 +96,9 @@ fn pill_label_spacing(row: &MenuListRow) -> f32 {
 
 /// Room left of a pill button. The reference pill starts about 17 points inside its window,
 /// which leaves the side pointer inside the frame edge.
-const PILL_ROW_INDENT: Length = Length::points(16.0);
+pub(super) const PILL_ROW_INDENT: Length = Length::points(16.0);
 /// Room right of a pill button, in place of [`ROW_END`].
-const PILL_ROW_END: Length = Length::points(2.0);
+pub(super) const PILL_ROW_END: Length = Length::points(2.0);
 /// Room between a pill button's left end and its label.
 pub(super) const PILL_ROW_LABEL_INSET: Length = Length::points(2.0);
 /// Room at each end of a centred pill button's label, as wide as the
@@ -479,9 +479,13 @@ pub(super) fn spawn_heading(pane: &mut ChildSpawnerCommands, title: &str, subtit
     ));
 }
 
+/// The width of a pill that holds a picture, as the reference Maze filter
+/// draws it. Its height and row pitch are the list rows' own.
+pub(super) const PICTURE_PILL_WIDTH: Length = Length::points(30.0);
+
 /// The fill of a pill that holds a picture instead of a label, such as a Maze
 /// Monger shape filter: brown under the cursor and blue otherwise. The node
-/// takes its own size and rounds its ends.
+/// rounds its ends.
 pub(super) fn picture_pill_fill(on_cursor: bool) -> BackgroundGradient {
     slot_pill::pill_fill(on_cursor)
 }
