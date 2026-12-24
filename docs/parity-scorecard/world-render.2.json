@@ -10571,11 +10571,11 @@
   {
    "family": "world-render",
    "scenario": "Eschan Portal #1 flare in Escha - Zi'Tah: round light with ring halo and no square backdrop",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu paints the blended layers of the rock wall over the flare, which leaves hard polygon edges; the reference draws all terrain before particles, so its flare stays round with a ring halo. Cause from source and zone data: docs/drawing-menu-cause-specs-implement-8d80-w14-20261223.json.",
+   "reason": "implement-c399-w45 2026-12-24, Kuluu f6b75306f (contains 238ea74d7, blended zone tiles drawn before the other transparent draws) at !pos -344.5 -0.07 -171 288, shared server, against the stored reference pair and Kuluu d9fb4591a: the flare is round with the ring whole and no square quad, as in the reference; the older build draws the square. Judged by eye from one frame triple; Vana time not matched.",
    "bead": "kuluu-next-f6s0.20.41",
-   "evidence": "Paired on local LSB slot 3, Kuluu 20c10a67e (implement-b978-w40), pinned November reference, game 30261102_0; artifacts/implement-b978-w40/q/zitah_portal_quad_pair.png",
+   "evidence": "artifacts/implement-c399-w45/pairs/ref_portal.jpg (reference, Kuluu d9fb4591a, Kuluu f6b75306f); artifacts/implement-8d80-w11/portal/refpair.jpg (reference 4cb22de, game 30261102_0)",
    "identity": "november"
   },
   {

@@ -1670,7 +1670,7 @@
    "family": "content",
    "scenario": "Campaign Region Info: 0x071 mode 2 partial packet (offset 13) is silent and the offset-26 header packet redraws boxes and markers",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.13",
+   "bead": "kuluu-next-zdd.23.19",
    "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/campaign-0x071-kuluu.png; earlier: docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R2",
    "identity": "november",
    "reason_class": "needs-fix",
