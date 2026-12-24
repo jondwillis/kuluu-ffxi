@@ -249,9 +249,9 @@
    "scenario": "Size and alignment: held Ctrl and Alt macro palette",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 63e11bedc: framed strip x 16 to 877, cells 80x32 at pitch 86, bevel, orange cursor cell and pointer.",
+   "reason": "Kuluu ba4aa9e7f, 1280x720, fresh pair 2026-12-24: framed strip x 16 to 877, 80x32 cells at pitch 86, bevel, orange cursor cell, side pointer and header bar as the reference; Kuluu pointer art is its own.",
    "bead": "kuluu-next-zqlo.31.2",
-   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/palette_pair_2x.png",
+   "evidence": "artifacts/implement-0e8f-w15/palette_pair_ctrl.png, palette_pair_alt.png, ref_palette_{ctrl,alt}_ref.png, kuluu_palette_{ctrl,alt}_kuluu.png",
    "identity": "november"
   },
   {
@@ -335,9 +335,9 @@
    "scenario": "UI style: Software keyboard (chrome, key grid, title, pointer, row pitch)",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 63e11bedc: frame x 16 to 350, y 581 to 667 against 582 to 669, above the Say tab; pitch 16 both ways; TAB spans to the last column.",
+   "reason": "Kuluu ba4aa9e7f: frame x 16 to 350, y about 582 to 667 against stored 582 to 669; row and column pitch 16; title on the top rule; TAB spans to the last column; one side pointer.",
    "bead": "kuluu-next-zqlo.31.9",
-   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/softkb_pair_3x.png",
+   "evidence": "artifacts/implement-0e8f-w15/softkb_pair.png, softkeyboard_kuluu.png; reference artifacts/survey-f8a8-w14/ref/sk1.png",
    "identity": "november"
   }
  ]
