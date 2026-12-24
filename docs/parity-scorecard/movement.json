@@ -840,6 +840,16 @@
    "bead": "kuluu-next-0cy.37",
    "evidence": "artifacts/implement-c399-w10 (stop*/full*/probe*-{ref,kuluu}.json, setup-runs/, tilt.py, ref-motion.log.gz, kuluu.log.gz)",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Run into a concave corner and release: resting facing after the release turn (San d'Oria Mog House, rot 215 and 165)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-23 implement-c399-w11, Kuluu 8231450d8 against the stored reference of implement-c399-w1 (pin 4cb22de, game 30261102_0). Resting facing byte after release: rot 215 Kuluu 242, 156, 239 against reference 151-188; rot 165 Kuluu 194, 152, 89 against reference 142-159 (N=3 on Kuluu). The held-corner facing matches; only the rest after release spreads wider.",
+   "bead": "kuluu-next-0cy.41",
+   "evidence": "artifacts/implement-c399-w11/rest.py; artifacts/implement-c399-w1/ref-c2s-mh215.json",
+   "identity": "november"
   }
  ]
 }
