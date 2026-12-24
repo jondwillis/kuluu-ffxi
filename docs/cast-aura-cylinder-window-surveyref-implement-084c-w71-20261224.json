@@ -1,0 +1,19 @@
+{
+  "schema": "observation",
+  "date": "2026-12-24",
+  "observer": "implement-084c-w71",
+  "beads": ["kuluu-next-dwfc.4.7"],
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, 1280x720, baseline profile, --timing",
+  "kuluu": "commit c9645482b, 2560x1440, baseline profile, --timing",
+  "question": "Does the reference give 9 ge30 births again for Sleepga II cast by Surveyref as BLM99 (the implement-084c-w56 caster)?",
+  "answer": "No. 12 births over 0.92 s and ge31 at +0.76 s in both reference casts, equal to Kuluu and to the authored schedule.",
+  "method": "Shared server, West Ronfaure (100), Surveyref (reference) and Surveynat (Kuluu) at the w56 positions, in one party, !changejob BLM 99 (BLM99/BLM49 by the server line). Forest Hare 17186877. Scripts drive.py and births.py from implement-084c-w66.",
+  "casts": {
+    "columns": ["client", "ge30_births", "ge30_window_s", "ge31_after_ge30_s"],
+    "rows": [["reference", 12, 0.92, 0.76], ["reference", 12, 0.93, 0.76], ["kuluu", 12, 0.92, 0.75], ["kuluu", 12, 0.88, 0.74]]
+  },
+  "reference_routine_clock": "eis3 elapsed advances 8 frames per 0.136 s sample, about 60 Hz, in both casts.",
+  "frames": "frame_ref.png (ge30 ages 2 to 26) and frame_kul.png (ages 0 to 25): the same green-yellow cylinder stack around the caster.",
+  "w56_reading": "Not reproduced in 8 reference casts (6 by w66, 2 here, this time on the same character and job). Its sample spacing was 0.068 s, fine enough to count births, and its particle ages ran at 60 Hz. It recorded no routine clock. The cause stays unknown. A transient routine-clock rate on a host at load about 31 is a hypothesis, not tested.",
+  "evidence": "artifacts/implement-084c-w71/"
+}
