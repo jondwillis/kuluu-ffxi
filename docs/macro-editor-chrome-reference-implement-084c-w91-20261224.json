@@ -1,0 +1,86 @@
+{
+  "bead": "kuluu-next-zqlo.31.2",
+  "actor": "implement-084c-w91",
+  "date": "2026-12-24",
+  "identity": {
+    "host": "laptop",
+    "game": "30261102_0",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_launch": "run-reference.py baseline, 15 FPS, 1280x720",
+    "server": "xi-trial (shared)",
+    "character": "Shadenative (charid 8) for the w91 frames"
+  },
+  "frames": {
+    "artifacts/implement-084c-w87/macros1_ref.png": "Macros palette menu (Edit Macro, Edit Equip. Set)",
+    "artifacts/implement-084c-w87/macros2_ref.png": "macro book list",
+    "artifacts/implement-084c-w87/macros3_ref.png": "book Options beside the book list",
+    "artifacts/implement-084c-w87/macros4_ref.png": "macro set grid with button Options",
+    "artifacts/implement-084c-w87/macros5_ref.png": "editor of Ctrl 1, cursor on Prev, line Options",
+    "artifacts/implement-084c-w91/editor_prev_ref.png": "editor of an unnamed macro, cursor on Prev",
+    "artifacts/implement-084c-w91/cursor1_ref.png": "cursor on the name field",
+    "artifacts/implement-084c-w91/cursor2_ref.png": "cursor on line 1",
+    "artifacts/implement-084c-w91/lineopt_focus_ref.png": "line Options focused with the keypad plus"
+  },
+  "units": "pixels of the 1280x720 reference frame; fraction is of frame width (x) or height (y)",
+  "windows": {
+    "title_bar": {
+      "chrome": "the help bar pair: name box at x 17..127, y 17..45, then the help text box. The name box shows 'Edit Macros' for an unnamed macro, else the macro name. A focused Options row puts its help in the text box."
+    },
+    "editor": {
+      "panel": "menu chrome (blue striped fill, bevelled top and bottom rules)",
+      "rect": {"x": 16, "y": 48, "w": 366, "h": 248, "fraction": {"x": 0.0125, "y": 0.067, "w": 0.286, "h": 0.344}},
+      "title": "small outlined 'Macro' on the top rule, right of centre (x about 319..350)",
+      "header": "Prev with a left arrow at the left edge (x 22..75), Next with a right arrow at the right edge (x 318..375), one row, y 58..73",
+      "key_chip": {"x": 35, "y": 79, "w": 75, "h": 27, "style": "flat lighter bevelled plate, label centred"},
+      "name_field": {"x": 127, "y": 79, "w": 123, "h": 27, "style": "black bevelled box"},
+      "lines": {"count": 6, "x": 35, "w": 338, "y_first": 115, "h": 27, "pitch": 30, "style": "black bevelled box, text left inset about 10"},
+      "padding": {"left": 19, "right": 9, "bottom": 4},
+      "text": "white, the menu label weight, cap height about 11"
+    },
+    "selection_and_cursor": {
+      "field": "the menu pointer stands left of the field, outside its left edge; the field fill turns blue. No text colour change and no '> ' text.",
+      "prev_next": "the menu pointer stands left of the label; the label turns orange",
+      "cell": "orange cell fill and orange key label, pointer left of the cell",
+      "options_row": "orange pill and the menu pointer when the window has focus; the orange pill alone while the window is unfocused"
+    },
+    "line_options": {
+      "panel": "menu chrome",
+      "rect": {"x": 1152, "y": 45, "w": 112, "h": 78, "fraction": {"w": 0.0875, "h": 0.108}},
+      "title": "'Options' centred on the top rule",
+      "subtitle": "'+ :Line Edit' line, white, left aligned",
+      "rows": {"style": "pill", "labels": ["Copy Line", "Paste Line", "Delete Line"], "pitch": 16},
+      "placement": "top right, under the Network box; drawn beside the editor without focus until the keypad plus",
+      "font": "bold italic pill label"
+    },
+    "button_options": {
+      "panel": "menu chrome",
+      "rect": {"x": 1152, "y": 133, "w": 112, "h": 78},
+      "title": "'Options' centred on the top rule",
+      "subtitle": "'+ :Button Edit'",
+      "rows": {"style": "pill", "labels": ["Copy", "Paste", "Delete"], "pitch": 16, "disabled": "Paste draws in the dimmed blue label while nothing is copied"}
+    },
+    "book_options": {
+      "panel": "menu chrome",
+      "rect": {"x": 1058, "y": 55, "w": 104, "h": 88},
+      "rows": {"style": "pill", "labels": ["Confirm", "Change Name", "Copy", "Paste", "Delete"], "pitch": 16},
+      "placement": "left of the book list"
+    },
+    "book_list": {
+      "panel": "menu chrome titled 'Macro', x 1152..1264, y 45..376",
+      "rows": {"style": "pill", "count": 20, "pitch": 16}
+    },
+    "set_grid": {
+      "panel": "two menu chrome strips, Ctrl then Alt",
+      "strip": {"x": 17, "w": 478, "h": 40, "y_ctrl": 48, "y_alt": 90},
+      "cells": {"count": 10, "w": 41, "h": 33, "pitch": 48, "style": "bevelled striped plate; name top left, 'Ctrl1' small italic bottom right"},
+      "title_bar": "name box shows the selected macro name; text box shows 'Macro Set Book01 (#1)'"
+    }
+  },
+  "paired_sizes": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json gives the Kuluu to reference ratios before this change.",
+  "not_observed": [
+    "The held-Ctrl palette shown while playing: a control-port key hold drew its help bar but no buttons for a character with no macros. Its button size stays unmeasured; see docs/macro-palette-paired-observations-20261122.json.",
+    "Cursor on the key chip: down from Prev goes to the name field.",
+    "Sound."
+  ],
+  "fixture": "The w91 launch wrote USER/8 on exit. A copy taken after login, before any input, was restored and compared identical."
+}

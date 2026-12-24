@@ -62,7 +62,7 @@ COLOR_RE = re.compile(r"\bColor::srgba?\s*\(")
 CHROME_ROOTS = ("kuluu-render-windows/src/", "kuluu/src/view_native/")
 # The shared chrome and row components, which draw these colours for every window.
 CHROME_OWNERS = tuple(
-    f"kuluu-render-windows/src/hud/{name}" for name in ("chrome", "menu_list", "list_view", "menu_cell_art")
+    f"kuluu-render-windows/src/hud/{name}" for name in ("chrome", "menu_list", "menu_field", "list_view", "menu_cell_art")
 )
 # The launcher UI and the debug and tool HUDs are not game windows.
 CHROME_EXEMPT = (
