@@ -1,0 +1,501 @@
+{
+ "beads": [
+  "kuluu-next-wws.33",
+  "kuluu-next-f6s0.67.74",
+  "kuluu-next-dwfc.7.9"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-084c-w129",
+ "host": "laptop",
+ "kuluu_build": "6cb48d56d (--timing, baseline menu profile)",
+ "character": "Trialkk (Hume M), shared server xi-trial",
+ "reference": "not launched; stored values only",
+ "rulude": {
+  "conventions": "[horizontal distance, height over feet, pitch degrees]",
+  "rows": [
+   {
+    "i": 0,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     0
+    ],
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "kuluu": {
+     "t": 53.86,
+     "p": [
+      -12.75,
+      -2.4,
+      -115.5
+     ],
+     "h": 1.352,
+     "up": 1.139,
+     "pitch": 0.03,
+     "az": -180.0
+    },
+    "login": [
+     [
+      "-12.8,115.5,2.5",
+      "0"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 1,
+    "place": [
+     -12.75,
+     2.402,
+     115.5,
+     0
+    ],
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "kuluu": {
+     "t": 69.07,
+     "p": [
+      -12.75,
+      -2.4,
+      -115.5
+     ],
+     "h": 1.352,
+     "up": 1.139,
+     "pitch": 0.03,
+     "az": -180.0
+    },
+    "login": [
+     [
+      "-12.8,115.5,2.4",
+      "0"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 2,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     32
+    ],
+    "reference": [
+     4,
+     2.64,
+     -20.55
+    ],
+    "kuluu": {
+     "t": 85.39,
+     "p": [
+      -12.75,
+      -2.4,
+      -115.5
+     ],
+     "h": 4.0,
+     "up": 2.64,
+     "pitch": -20.56,
+     "az": 135.0
+    },
+    "login": [
+     [
+      "-12.8,115.5,2.5",
+      "32"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 3,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     64
+    ],
+    "reference": [
+     0.425,
+     1.14,
+     0.03
+    ],
+    "kuluu": {
+     "t": 101.91,
+     "p": [
+      -12.75,
+      -2.4,
+      -115.5
+     ],
+     "h": 0.425,
+     "up": 1.14,
+     "pitch": 0.02,
+     "az": 90.0
+    },
+    "login": [
+     [
+      "-12.8,115.5,2.5",
+      "64"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 4,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     96
+    ],
+    "reference": [
+     4,
+     2.64,
+     -20.55
+    ],
+    "kuluu": {
+     "t": 118.31,
+     "p": [
+      -12.75,
+      -2.4,
+      -115.5
+     ],
+     "h": 4.0,
+     "up": 2.64,
+     "pitch": -20.56,
+     "az": 45.0
+    },
+    "login": [
+     [
+      "-12.8,115.5,2.5",
+      "96"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 5,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     128
+    ],
+    "reference": [
+     4,
+     2.64,
+     -20.55
+    ],
+    "kuluu": {
+     "t": 136.73,
+     "p": [
+      -12.75,
+      -2.4,
+      -115.5
+     ],
+     "h": 4.0,
+     "up": 2.64,
+     "pitch": -20.56,
+     "az": -0.0
+    },
+    "login": [
+     [
+      "-12.8,115.5,2.5",
+      "128"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 6,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     192
+    ],
+    "reference": [
+     4,
+     2.64,
+     -20.55
+    ],
+    "kuluu": {
+     "t": 153.03,
+     "p": [
+      -12.75,
+      -2.4,
+      -115.5
+     ],
+     "h": 4.0,
+     "up": 2.64,
+     "pitch": -20.56,
+     "az": -90.0
+    },
+    "login": [
+     [
+      "-12.8,115.5,2.5",
+      "192"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 7,
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     224
+    ],
+    "reference": [
+     3,
+     1.935,
+     -14.84
+    ],
+    "kuluu": {
+     "t": 169.32,
+     "p": [
+      -12.75,
+      -2.4,
+      -115.5
+     ],
+     "h": 1.618,
+     "up": 1.141,
+     "pitch": -0.02,
+     "az": -142.1
+    },
+    "login": [
+     [
+      "-12.8,115.5,2.5",
+      "224"
+     ]
+    ],
+    "within": false
+   },
+   {
+    "i": 8,
+    "place": [
+     -9,
+     3,
+     118,
+     0
+    ],
+    "reference": [
+     3,
+     1.64,
+     -9.46
+    ],
+    "kuluu": {
+     "t": 186.94,
+     "p": [
+      -9.0,
+      -3.1,
+      -118.0
+     ],
+     "h": 3.0,
+     "up": 1.643,
+     "pitch": -9.52,
+     "az": -180.0
+    },
+    "login": [
+     [
+      "-9.0,118.0,3.0",
+      "0"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 9,
+    "place": [
+     -9,
+     3,
+     118,
+     96
+    ],
+    "reference": [
+     4,
+     2.389,
+     -17.34
+    ],
+    "kuluu": {
+     "t": 203.34,
+     "p": [
+      -9.0,
+      -3.1,
+      -118.0
+     ],
+     "h": 4.0,
+     "up": 2.399,
+     "pitch": -17.47,
+     "az": 45.0
+    },
+    "login": [
+     [
+      "-9.0,118.0,3.0",
+      "96"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 10,
+    "place": [
+     -16.5,
+     2.25,
+     119,
+     0
+    ],
+    "reference": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "kuluu": {
+     "t": 219.83,
+     "p": [
+      -16.55,
+      -2.25,
+      -119.04
+     ],
+     "h": 3.946,
+     "up": 2.64,
+     "pitch": -20.81,
+     "az": -179.4
+    },
+    "login": [
+     [
+      "-16.5,119.0,2.2",
+      "0"
+     ]
+    ],
+    "within": true
+   },
+   {
+    "i": 11,
+    "place": [
+     -16.5,
+     2.25,
+     119,
+     128
+    ],
+    "reference": [
+     3,
+     1.074,
+     1.25
+    ],
+    "kuluu": {
+     "t": 236.15,
+     "p": [
+      -16.55,
+      -2.25,
+      -119.04
+     ],
+     "h": 3.0,
+     "up": 1.074,
+     "pitch": 1.25,
+     "az": -2.8
+    },
+    "login": [
+     [
+      "-16.5,119.0,2.2",
+      "128"
+     ]
+    ],
+    "within": true
+   }
+  ],
+  "result": "11 of 12 within 0.15 yalm and 2 deg. Index 9, which failed on 1e3686f16, reads 4.0/2.399/-17.47. Index 7 (-12.75,2.5,115.5) rot 224 reads 1.618/1.141/-0.02 against 3/1.935/-14.84, 4 of 4 runs; 1e3686f16 read 3.0/1.993/-15.87 there.",
+  "index_7_cause": "Observed in chase_cam trace: during the placement rise the terrain test from look height -1.329 hits 2.08 out and pulls the eye in; later frames keep hitting at about 2.2 and the eye stays 1.62 back. The reference frames also pull in (1.474 at 115 ms) and then push out to 3.0; Kuluu does not push out. The offline replay predicted 3.0/1.926/-14.69."
+ },
+ "attohwa_golden": "camera-yaw-pos-attohwa-551-w348 --require-match: match",
+ "town_camera": {
+  "zone_in": [
+   4.0,
+   2.64,
+   -20.56
+  ],
+  "first_person": [
+   0.5,
+   1.647,
+   -2.86
+  ],
+  "first_person_return": [
+   3.0,
+   2.259,
+   -20.46
+  ],
+  "lock_on_at_fov_76_86": [
+   2.572,
+   1.934,
+   -7.29
+  ],
+  "result": "all within 0.15 yalm and 2 deg of the values in docs/camera-seat-main-check-implement-084c-w89-20261224.json",
+  "frame_time": "perf summaries 28.1 to 29.0 fps at the 30 cap, baseline 33 to 34 ms, on a shared host"
+ },
+ "geyser": {
+  "before_event": {
+   "reference": {
+    "eye_x": -216.161,
+    "eye_y_down": 0.652,
+    "pitch": 0.359
+   },
+   "kuluu": {
+    "eye_x": -216.161,
+    "eye_y_down": 0.651,
+    "pitch": 0.359
+   }
+  },
+  "after_event_reference": {
+   "pitch": -0.199,
+   "yaw": -0.556
+  },
+  "after_event_kuluu": [
+   {
+    "pitch": -0.253,
+    "yaw": -0.558
+   },
+   {
+    "pitch": -0.299,
+    "yaw": -0.552
+   },
+   {
+    "pitch": -0.223,
+    "yaw": -0.556
+   },
+   {
+    "pitch": -0.249,
+    "yaw": -0.554
+   }
+  ],
+  "result": "4 of 4 runs within 0.1 rad; run 2 is at the limit (0.0998). Standoff 3.154 against 3.15. A frame at FOV 76.86 shows the same composition as artifacts/implement-084c-w68/r2_after_ref.png.",
+  "golden": "docs/trial-goldens/camera-after-dangruf-geyser-w129.json (values from the w68 reference motion log); check mode matched"
+ },
+ "knockback": {
+  "setup": "held Forest Funguar 17187262 under a zone:100 lease, skill 424 level 1, character level 1 immortal, position per frame from key-drive world_input drawn_self_pose",
+  "no_key_total_yalms": {
+   "mob_2.5y": [
+    1.406,
+    1.406,
+    1.406,
+    1.406
+   ],
+   "mob_0.5y": [
+    1.406,
+    1.406,
+    1.406
+   ]
+  },
+  "motion_seconds": "0.81 to 0.93",
+  "forward_held": "k9, pressed 0.09 s after shove onset: only the decaying shove until 0.79 s (1.398 y), walking resumes at 0.82 s. k4, pressed before the hit: walk, the same shove tail, walk resumes.",
+  "reference": "1.399 y (1.405 from 0.5 y) over 0.82 s, 24 frames; input ignored until the shove ends (docs/knockback-self-paired-observations-implement-084c-w64-20261224.json)",
+  "discarded": "three samples (k5, k8, k5b) whose 7 s window closed before or during a late mob skill; k5c likewise",
+  "result": "matched"
+ },
+ "evidence": "artifacts/implement-084c-w129/"
+}
