@@ -2868,9 +2868,9 @@
    "scenario": "Monster family yovra (Al'Taieu Omyovra 16912620, model 1148): model draw, idle and approach",
    "status": "matched",
    "bead": "kuluu-next-w7r7.5",
-   "evidence": "docs/effect-mob-recheck-paired-implement-1462-w64-20261222.json; artifacts/implement-1462-w64/yovra",
+   "evidence": "docs/effect-mob-recheck-paired-implement-1462-w64-20261222.json; artifacts/implement-1462-w64/yovra; artifacts/implement-0e8f-w14/yovra/ (sub5_state.txt, sub5.png, sub6_control.png)",
    "identity": "november",
-   "reason": "Paired on 2c7db367b (implement-1462-w64): unengaged view, live engage, walk-in and engaged body match. The nameplate sits 1.4 to 5 percent of frame height above the reference plate and bobs with its joint; scored inside tolerance. The first-sight sub 7 then 6 within 105 ms was not re-run."
+   "reason": "Paired on 2c7db367b (implement-1462-w64): unengaged view, live engage, walk-in and engaged body match. The nameplate sits 1.4 to 5 percent of frame height above the reference plate and bobs with its joint; scored inside tolerance. The first-sight sub 7 then 6 within 105 ms was not re-run. Sub 5 with hidden name: Kuluu draws no plate (implement-0e8f-w14, ba4aa9e7f, against the reference record docs/monster-paired-yovra-implement-0013-w45-20261212.json)."
   },
   {
    "family": "world-render",
