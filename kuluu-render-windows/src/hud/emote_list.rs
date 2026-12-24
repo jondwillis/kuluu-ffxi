@@ -79,14 +79,21 @@ impl EmoteListState {
     }
 
     /// Reinserts `picked` at the row of `shown` numbered `to`, shifting the
-    /// rows between by one.
+    /// rows between by one. An emote that `shown` leaves out, such as a locked
+    /// Job emote, keeps its place in the order.
     pub fn move_to(&mut self, shown: &[DynamicMenuRow], picked: u8, to: usize) {
-        let mut ids: Vec<u8> = shown.iter().filter_map(row_emote).collect();
-        if let Some(from) = ids.iter().position(|&id| id == picked) {
-            let id = ids.remove(from);
-            ids.insert(to.min(ids.len()), id);
-            self.order = ids;
-        }
+        let rows: Vec<u8> = shown.iter().filter_map(row_emote).collect();
+        let Some(from) = rows.iter().position(|&id| id == picked) else {
+            return;
+        };
+        let to = to.min(rows.len() - 1);
+        let mut ids: Vec<u8> = self.ordered().iter().map(|entry| entry.emote_id).collect();
+        ids.retain(|&id| id != picked);
+        let Some(at) = ids.iter().position(|&id| id == rows[to]) else {
+            return;
+        };
+        ids.insert(if to > from { at + 1 } else { at }, picked);
+        self.order = ids;
     }
 
     /// The help bar's title and line, or `None` to keep the menu title.
@@ -446,9 +453,36 @@ mod tests {
         }
     }
 
+    fn listed(ids: &[u8]) -> EmoteListState {
+        EmoteListState {
+            catalogue: ids
+                .iter()
+                .map(|&emote_id| EmoteEntry {
+                    emote_id,
+                    name: String::new(),
+                    help: String::new(),
+                })
+                .collect(),
+            ..Default::default()
+        }
+    }
+
+    /// The Job emote is hidden while the main job has not unlocked it.
+    #[test]
+    fn manual_move_keeps_the_place_of_a_hidden_emote() {
+        const HIDDEN: u8 = ffxi_proto::map::emote::JOB;
+        let mut state = listed(&[1, HIDDEN, 2, 3]);
+        state.move_to(&[row(1), row(2), row(3)], 3, 0);
+        assert_eq!(state.order, [3, 1, HIDDEN, 2]);
+        state.move_to(&[row(3), row(1), row(2)], 3, 1);
+        assert_eq!(state.order, [1, 3, HIDDEN, 2]);
+        state.move_to(&[row(1), row(3), row(2)], 1, 2);
+        assert_eq!(state.order, [3, HIDDEN, 2, 1]);
+    }
+
     #[test]
     fn manual_move_inserts_and_the_inverse_restores() {
-        let mut state = EmoteListState::default();
+        let mut state = listed(&[1, 2, 3]);
         state.move_to(&[row(1), row(2), row(3)], 1, 2);
         assert_eq!(state.order, [2, 3, 1]);
         state.move_to(&[row(2), row(3), row(1)], 1, 0);
