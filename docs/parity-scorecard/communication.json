@@ -1555,11 +1555,9 @@
   {
    "family": "communication",
    "scenario": "Search Results window open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides the compass and the clock while the Search Results window is open; Kuluu 8eadd76ab draws both.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7.6",
-   "evidence": "artifacts/implement-084c-w7/c2_ref.png; artifacts/implement-084c-w7/c2_kuluu.png; artifacts/implement-084c-w7/c10_ref.png; artifacts/implement-084c-w7/c10_kuluu.png (paired 2026-12-23, reference 4cb22de baseline, Kuluu 8eadd76ab, xi-trial zone 103)",
+   "evidence": "artifacts/implement-084c-w9/open_kuluu.png and closed_kuluu.png (Kuluu 20e70fb04) against the stored reference frames artifacts/implement-084c-w7/c2_ref.png and c10_ref.png",
    "identity": "november"
   }
  ]
