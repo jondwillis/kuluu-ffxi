@@ -888,11 +888,11 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Night sky: full-moon disc brightness and edge (Selbina dock, west, 03:58)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.181",
    "reason_class": "needs-fix",
-   "reason": "Re-trial on Kuluu b256ebe72: disc diameter agrees, but the Kuluu disc is brighter (ratio 1.06 to 1.16) and loses most of the crater detail.",
-   "evidence": "docs/moon-disc-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/moon/f_disc.png"
+   "reason": "Paired full moon 2026-12-23 (03:17-03:40): disc mean Kuluu/reference 0.99 to 1.02 per channel on Earthsday and Watersday, same edge radius within 0.5 px, craters as dark as the reference.",
+   "evidence": "docs/moon-disc-paired-implement-084c-w1-20261223.json; artifacts/implement-084c-w1/f_disc.png, c2m/pair_ref.png, c2m/pair_kuluu.png"
   },
   {
    "family": "world-render",
@@ -1026,10 +1026,10 @@
   {
    "family": "world-render",
    "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.181",
-   "evidence": "docs/moon-disc-retrial-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/moon/f1_ref.png, f1_kuluu.png, m3_ref.png, m3_kuluu.png",
-   "reason": "Full-moon disc now overshoots after the halo fix: Kuluu/reference 1.06 to 1.16 on Earthsday 98 percent and 1.15 to 1.16 in R and G on Darksday full. Halo rings from 45 px out agree within 1.7 levels.",
+   "evidence": "docs/moon-disc-paired-implement-084c-w1-20261223.json; artifacts/implement-084c-w1/f_disc.png, c2m/pair_ref.png, c2m/pair_kuluu.png",
+   "reason": "Paired full moon 2026-12-23: disc tint 0.99 to 1.02 per channel on Earthsday and Watersday, halo rings within 1.4 levels, disc centre height within 2 px at equal Vana time and focal.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
