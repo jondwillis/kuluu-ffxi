@@ -10738,11 +10738,10 @@
   {
    "family": "world-render",
    "scenario": "Zone 291 Reisenjima: distant dome hill and water west of the open-sky pose (-250 -85 430)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a large round hill and pale water; Kuluu build b256ebe72 draws neither. Cause not investigated.",
+   "status": "matched",
+   "reason": "Paired 2026-12-23 at the default Clipping Plane: both clients draw the same distant ridge over the dome, at Vana 14:33 and 21:48 (local server, pin 4cb22de1, game 30261102_0, Kuluu 1272299f1). The recorded free-standing dome came from the reference character's saved Clipping Plane 13; at distance 5 (0x3e 12) the reference shows it again. Kuluu's lowered-slider cull is kuluu-next-vxne.15.2.",
    "bead": "kuluu-next-fk50.184",
-   "evidence": "artifacts/implement-3417-w26/z291/r3_pair.png; docs/zone291-sun-retrial-implement-3417-w26-20261223.json",
+   "evidence": "docs/zone291-dome-ridge-clipping-paired-observations-implement-084c-w11-20261223.json; artifacts/implement-084c-w11/pair_day/a_ref.png, pair_day/a_kuluu.png, d5_ref.png",
    "identity": "november"
   },
   {

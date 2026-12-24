@@ -13,6 +13,7 @@ PIN = next(iter(rb.PINS.values()))
 CLOCK_CODE = rb.build_clock_code(PIN)
 MOON_CODE = rb.build_moon_code(PIN)
 OPTION_CODE = rb.build_code(PIN, [pd.EFFECTS_OPTION])
+CLIPPING_CODE = rb.build_code(PIN, [pd.CLIPPING_OPTION])
 TICKS_PER_MINUTE = 3600
 
 
@@ -31,13 +32,14 @@ def moon_reply(proj5):
 class FakeRef(pd.Reference):
     """A Reference whose control port answers state and each readback template from a table."""
 
-    def __init__(self, zone=230, focal=242.0, hour=16, minute=30, effects=0x3FFFF, broken=()):
+    def __init__(self, zone=230, focal=242.0, hour=16, minute=30, effects=0x3FFFF, clipping=25, broken=()):
         super().__init__(1)
         self.broken = set(broken)
         self.lua = {
             CLOCK_CODE: clock_reply(hour, minute),
             MOON_CODE: moon_reply(focal / pd.FOCAL_PER_PROJECTION),
             OPTION_CODE: {"sig": list(PIN["signature"][1:]), "options": {str(pd.EFFECTS_OPTION): effects}},
+            CLIPPING_CODE: {"sig": list(PIN["signature"][1:]), "options": {str(pd.CLIPPING_OPTION): clipping}},
         }
         self.zone = zone
 
@@ -53,11 +55,12 @@ class FakeRef(pd.Reference):
 
 
 class FakeKuluu(pd.Kuluu):
-    def __init__(self, zone=230, focal=242.0, hour=16.5, status="ok"):
+    def __init__(self, zone=230, focal=242.0, hour=16.5, clipping=25, status="ok"):
         super().__init__(None, None)
         self.replies = {
             "world_input": {"status": status, "zone_id": zone, "camera": {"view_focal": focal}},
             "sun_screen": {"status": "ok", "hour": hour},
+            "config": {"status": "ok", "options": {"clipping_plane": clipping}},
         }
 
     def query(self, name, **fields):
@@ -87,7 +90,7 @@ class PreflightTests(unittest.TestCase):
         result = self.run_pair(FakeRef(), FakeKuluu())
         rows = by_field(result["rows"])
         self.assertTrue(result["ok"])
-        for name in ("zone", "focal", "vana_hour"):
+        for name in ("zone", "focal", "vana_hour", "clipping"):
             self.assertEqual(rows[name]["status"], "match", name)
         self.assertEqual(rows["focal"]["ref"], 242.0)
         self.assertEqual(rows["vana_hour"]["ref"], 16.5)
@@ -95,6 +98,11 @@ class PreflightTests(unittest.TestCase):
             self.assertEqual(rows[name]["status"], "unavailable", name)
         self.assertTrue(rows["effects"]["kuluu"].startswith("unavailable"))
         self.assertEqual(rows["effects"]["ref"], 0x3FFFF)
+
+    def test_clipping_plane_difference_fails(self):
+        result = self.run_pair(FakeRef(clipping=13), FakeKuluu())
+        self.assertEqual(by_field(result["rows"])["clipping"]["status"], "differ")
+        self.assertIn("clipping", result["failed"])
 
     def test_focal_difference_fails(self):
         result = self.run_pair(FakeRef(focal=242.0), FakeKuluu(focal=350.0))

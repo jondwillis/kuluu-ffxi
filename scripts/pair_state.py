@@ -264,6 +264,7 @@ def _table(mapping):
 
 CONFIG_OPTIONS = {
     "damage_display": (0x13, _same),                       # Log 0, Both 1, Screen 2 on both sides
+    "clipping_plane": (0x3E, _same),                       # slider position 0 to 25 on both sides
     "shadows": (0x3A, _table({2: 0, 0: 1, 1: 2})),         # reference High 2, Normal 0, Off 1; Kuluu High 0, Normal 1, Off 2
     "weapon_effect": (0xBE, _on_zero),
     "area_display": (0xC0, _on_one),

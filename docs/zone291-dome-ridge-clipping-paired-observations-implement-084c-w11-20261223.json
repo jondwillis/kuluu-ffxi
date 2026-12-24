@@ -1,0 +1,48 @@
+{
+ "schema": "paired observation",
+ "bead": "kuluu-next-fk50.184",
+ "worker": "implement-084c-w11",
+ "date": "2026-12-23",
+ "inputs": {
+  "host": "laptop",
+  "server": "local slot 2 synthetic provider (--why weather; not LSB-produced behaviour)",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu_build": "1272299f1 (main), target/debug/kuluu, minimal-ui",
+  "zone": 291,
+  "pose": "!exec player:setPos(-250,-85,430,123,291), weather 1, look-rot 123, pitch 0.1, focal 350",
+  "characters": "reference Surveyfour (charid 15), Kuluu Surveyfoun (charid 16)"
+ },
+ "cause": "The reference half of the recorded trial ran with Surveyfour's saved Clipping Plane (option 0x3e) at 13, not the default 25. The setting is kept per character in the game install's USER/f directory, so it outlived the trial that changed it. Kuluu ran at the default.",
+ "content": {
+  "dome": "zone MMB placement tama at (-550.76,-83.38,225.58), mesh bounds radius 80, 363 yalms from the pose.",
+  "ridge": "zone MMB placements en_ya_* (LOD-flagged, far 1000), 500 to 800 yalms. It is drawn over the lower half of the dome.",
+  "water": "the pale fogged valley floor that shows once the ridge and far foliage are culled.",
+  "particles": "generators /f_hi/effe/tam0/tm10,tm11,wa10,wa11 sit on the same position; they are not the dome outline."
+ },
+ "paired_default": {
+  "setting": "reference 0x3e 25, Kuluu clipping_plane 25",
+  "result": "Same ridge silhouette and the same dome hump at Vana 14:33 and 21:48. Neither client draws the free-standing dome.",
+  "frames": ["artifacts/implement-084c-w11/pair_day/a_ref.png", "artifacts/implement-084c-w11/pair_day/a_kuluu.png", "artifacts/implement-084c-w11/pair_d10/a_ref.png", "artifacts/implement-084c-w11/pair_d10/a_kuluu.png"]
+ },
+ "reference_lowered": {
+  "setting": "/localsettings distance 5 (0x3e 12)",
+  "result": "The ridge is culled and the dome stands alone, as in the recorded r3 and r5 frames.",
+  "frames": ["artifacts/implement-084c-w11/d10_ref.png", "artifacts/implement-084c-w11/d5_ref.png"]
+ },
+ "reference_cull_draw_log": {
+  "method": "FFXI_DRAWLOG world translations matched to MZB placements; view matrix fitted from the logged view translation; view depth of the nearest corner of each placement's transformed MMB bounds, en_ya and tama only.",
+  "nearest_corner_depth_yalms": {
+   "0x3e 0": "drawn up to 248, not drawn from 337",
+   "0x3e 12": "drawn up to 364, not drawn from 370",
+   "0x3e 13": "drawn up to 370, not drawn from 373 to 448 across four views",
+   "0x3e 20": "drawn up to 448, not drawn from 454",
+   "0x3e 22": "drawn up to 463, not drawn from 461",
+   "0x3e 25": "drawn up to 706, the farthest placement in view"
+  },
+  "reading": "Below position 25 the data fit 500 x (position + 25) / 50 yalms of view depth. Position 25 does not fit that line. The rule is a fit to one zone and pose, not a confirmed constant.",
+  "logs": "artifacts/implement-084c-w11/draws/"
+ },
+ "follow_up": "kuluu-next-vxne.15.2: Kuluu at a lowered Clipping Plane culls LOD-flagged placements on eye distance (source reading, not observed here).",
+ "restore": "Surveyfour left at 0x3e 25 (the default), read back before shutdown. The saved value before this trial was 13."
+}
