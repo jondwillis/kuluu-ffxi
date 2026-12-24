@@ -1,0 +1,681 @@
+{
+ "beads": [
+  "kuluu-next-fk50.47",
+  "kuluu-next-uz2z"
+ ],
+ "actor": "implement-084c-w216",
+ "date": "2026-12-24",
+ "title": "First-person near-camera fade: paired observation",
+ "folder_note": "Bead fk50.47 names artifacts/parity-survey-near-camera-november/. This run used artifacts/implement-084c-w216/.",
+ "identities": {
+  "reference_pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, build/reference-november",
+  "game": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "kuluu": "commit 3f9a1151d, build/implement-084c-w194/bin/kuluu-3f9a1151d, sha256 1af71481bd4dd30b2612d55a3c8ae7379afcd3ec4445fad42bb6cf484c5180a5",
+  "server": "shared xi-trial",
+  "characters": "Surveyfivr (sv5ref1114, charid 17, Hume M) reference; Surveyfivn (sv5nat1114, charid 18, Hume M) Kuluu",
+  "host": "MacBookPro (laptop)"
+ },
+ "settings": {
+  "reference": "launcher baseline; artifacts/implement-084c-w216/logs/reference-profile.json (FX off, nameplates off modifications, empty texture and DAT overrides); 15 FPS; Clipping Plane 25; focal 280",
+  "kuluu": "--menu-profile baseline, minimal-ui graphics profile, 15 FPS, Standard keyboard, KULUU_WINDOW_HIDDEN=1; focal set to 280 by pair_drive preflight --match-focal; Clipping Plane 25",
+  "capture": "reference control screenshot 1280x720; Kuluu key-drive PNG 2560x1440, halved for analysis"
+ },
+ "inputs": [
+  "!exec player:setPos(159,-2,158.7,0,230) observer; !exec player:setPos(160,-2,158.7,128,230) other actor",
+  "Reference first person: key v. Kuluu first person: numpad5 (Standard keyboard).",
+  "Per sample: !exec player:setPos(159+s,-2,158.7,128) for the moved character; negative s moves it from the camera actor toward the eye.",
+  "Reference read per frame: eye [[0x10457aac]+0x50]+0x44, actor +0x664 (proximity factor) and +0x59c (opacity), offsets from docs/near-camera-actor-fade-reference-impl-hide-w60-20261205.json.",
+  "Kuluu read: key-drive world_input near_camera_fade and camera.view_translation."
+ ],
+ "first_person_geometry": "In both clients the first-person eye is 0.5 yalm behind the own actor origin (reference 158.494, Kuluu 158.5) and 1.65 above the feet. Horizontal eye distance h = s + 0.5. The Bead's separations 0 to 4 are therefore all opaque; negative s reaches the fade.",
+ "alpha_method": "alpha = 1 - slope of the high-pass luma of the frame on the high-pass luma of the no-actor frame captured seconds before, inside the changed pixels. The scene darkens during the trial, so only these adjacent pairs are used for alpha.",
+ "pc_samples": [
+  {
+   "separation_yalm": 4.0,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    163.0,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 4.5058,
+    "proximity_factor_read": 1,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s4_ref.png"
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 4.5,
+    "near_camera_fade_read": 1.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s4_kuluu.png"
+   },
+   "nameplate": "drawn in both"
+  },
+  {
+   "separation_yalm": 2.0,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    161.0,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 2.5058,
+    "proximity_factor_read": 1,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s2_ref.png"
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 2.5,
+    "near_camera_fade_read": 1.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s2_kuluu.png"
+   },
+   "nameplate": "drawn in both"
+  },
+  {
+   "separation_yalm": 1.0,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    160.0,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 1.5058,
+    "proximity_factor_read": 1,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s1_ref.png",
+    "frame_alpha_estimate": 1.0,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_ref/bg_s1_ref.png",
+     "artifacts/implement-084c-w216/pc_pairs_ref/s1_ref.png"
+    ]
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 1.5,
+    "near_camera_fade_read": 1.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s1_kuluu.png",
+    "frame_alpha_estimate": 0.9,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/bg_s1_kuluu.png",
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/s1_kuluu.png"
+    ]
+   },
+   "nameplate": "drawn in both"
+  },
+  {
+   "separation_yalm": 0.9,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    159.9,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 1.4057,
+    "proximity_factor_read": 1,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s0.9_ref.png"
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 1.4,
+    "near_camera_fade_read": 1.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s0.9_kuluu.png"
+   },
+   "nameplate": "drawn in both"
+  },
+  {
+   "separation_yalm": 0.75,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    159.75,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 1.2557,
+    "proximity_factor_read": 1,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s0.75_ref.png"
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 1.25,
+    "near_camera_fade_read": 1.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s0.75_kuluu.png"
+   },
+   "nameplate": "drawn in both"
+  },
+  {
+   "separation_yalm": 0.6,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    159.6,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 1.1057,
+    "proximity_factor_read": 1,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s0.6_ref.png"
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 1.1,
+    "near_camera_fade_read": 1.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s0.6_kuluu.png"
+   },
+   "nameplate": "drawn in both"
+  },
+  {
+   "separation_yalm": 0.5,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    159.5,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 1.0058,
+    "proximity_factor_read": 1,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s0.5_ref.png"
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 1.0,
+    "near_camera_fade_read": 1.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s0.5_kuluu.png"
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": 0.0,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    159.0,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.5058,
+    "proximity_factor_read": 1,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s0_ref.png",
+    "frame_alpha_estimate": 1.0,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_ref/bg_s0_ref.png",
+     "artifacts/implement-084c-w216/pc_pairs_ref/s0_ref.png"
+    ]
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.5,
+    "near_camera_fade_read": 1.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s0_kuluu.png",
+    "frame_alpha_estimate": 1.0,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/bg_s0_kuluu.png",
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/s0_kuluu.png"
+    ]
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": -0.05,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    158.95,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.4558,
+    "proximity_factor_read": 0.8527,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s-0.05_ref.png",
+    "frame_alpha_estimate": 1.0,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_ref/bg_s-0.05_ref.png",
+     "artifacts/implement-084c-w216/pc_pairs_ref/s-0.05_ref.png"
+    ]
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.45,
+    "near_camera_fade_read": 0.8333,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s-0.05_kuluu.png",
+    "frame_alpha_estimate": 1.0,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/bg_s-0.05_kuluu.png",
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/s-0.05_kuluu.png"
+    ]
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": -0.1,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    158.9,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.4058,
+    "proximity_factor_read": 0.6861,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s-0.1_ref.png",
+    "frame_alpha_estimate": 0.83,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_ref/bg_s-0.1_ref.png",
+     "artifacts/implement-084c-w216/pc_pairs_ref/s-0.1_ref.png"
+    ]
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.4,
+    "near_camera_fade_read": 0.6666,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s-0.1_kuluu.png",
+    "frame_alpha_estimate": 0.92,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/bg_s-0.1_kuluu.png",
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/s-0.1_kuluu.png"
+    ]
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": -0.15,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    158.85,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.3558,
+    "proximity_factor_read": 0.5194,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s-0.15_ref.png",
+    "frame_alpha_estimate": 0.62,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_ref/bg_s-0.15_ref.png",
+     "artifacts/implement-084c-w216/pc_pairs_ref/s-0.15_ref.png"
+    ]
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.35,
+    "near_camera_fade_read": 0.5,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s-0.15_kuluu.png",
+    "frame_alpha_estimate": 0.81,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/bg_s-0.15_kuluu.png",
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/s-0.15_kuluu.png"
+    ]
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": -0.2,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    158.8,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.3058,
+    "proximity_factor_read": 0.3527,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s-0.2_ref.png",
+    "frame_alpha_estimate": 0.42,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_ref/bg_s-0.2_ref.png",
+     "artifacts/implement-084c-w216/pc_pairs_ref/s-0.2_ref.png"
+    ]
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.3,
+    "near_camera_fade_read": 0.3333,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s-0.2_kuluu.png",
+    "frame_alpha_estimate": 0.65,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/bg_s-0.2_kuluu.png",
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/s-0.2_kuluu.png"
+    ]
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": -0.25,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    158.75,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.2558,
+    "proximity_factor_read": 0.1861,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s-0.25_ref.png",
+    "frame_alpha_estimate": 0.21,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_ref/bg_s-0.25_ref.png",
+     "artifacts/implement-084c-w216/pc_pairs_ref/s-0.25_ref.png"
+    ]
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.25,
+    "near_camera_fade_read": 0.1667,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s-0.25_kuluu.png",
+    "frame_alpha_estimate": 0.63,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/bg_s-0.25_kuluu.png",
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/s-0.25_kuluu.png"
+    ]
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": -0.3,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    158.7,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.2058,
+    "proximity_factor_read": 0.0194,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s-0.3_ref.png",
+    "frame_alpha_estimate": 0.0,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_ref/bg_s-0.3_ref.png",
+     "artifacts/implement-084c-w216/pc_pairs_ref/s-0.3_ref.png"
+    ]
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.2,
+    "near_camera_fade_read": 0.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s-0.3_kuluu.png",
+    "frame_alpha_estimate": 0.0,
+    "alpha_frames": [
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/bg_s-0.3_kuluu.png",
+     "artifacts/implement-084c-w216/pc_pairs_kuluu/s-0.3_kuluu.png"
+    ]
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": -0.35,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    158.65,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.1558,
+    "proximity_factor_read": 0,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s-0.35_ref.png"
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.15,
+    "near_camera_fade_read": 0.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s-0.35_kuluu.png"
+   },
+   "nameplate": "absent in both"
+  },
+  {
+   "separation_yalm": -0.5,
+   "observer_actor_xyz": [
+    159,
+    -2,
+    158.7
+   ],
+   "moved_actor_xyz": [
+    158.5,
+    -2,
+    158.7
+   ],
+   "reference": {
+    "horizontal_eye_distance": 0.0058,
+    "proximity_factor_read": 0,
+    "opacity_field_read": 1,
+    "frame": "artifacts/implement-084c-w216/pc_ref/s-0.5_ref.png"
+   },
+   "kuluu": {
+    "horizontal_eye_distance": 0.0,
+    "near_camera_fade_read": 0.0,
+    "frame": "artifacts/implement-084c-w216/pc_kuluu/s-0.5_kuluu.png"
+   },
+   "nameplate": "absent in both"
+  }
+ ],
+ "transitions_pc": {
+  "both_clients": {
+   "transparent_to_visible_h": [
+    0.206,
+    0.256
+   ],
+   "partial_to_opaque_h": [
+    0.406,
+    0.456
+   ],
+   "as_separation_yalm": {
+    "transparent": [
+     -0.3,
+     -0.25
+    ],
+    "opaque": [
+     -0.1,
+     -0.05
+    ]
+   }
+  },
+  "note": "The factor is (h-0.2)/0.3 in both clients. The reference display alpha follows min(1, 1.25*factor). Kuluu draws more opaque at partial factors: see opacity_gap."
+ },
+ "opacity_gap": {
+  "factor": [
+   0.667,
+   0.5,
+   0.333,
+   0.167
+  ],
+  "reference_alpha_estimate": [
+   0.83,
+   0.62,
+   0.42,
+   0.21
+  ],
+  "kuluu_alpha_estimate": [
+   0.92,
+   0.81,
+   0.65,
+   0.63
+  ],
+  "frames": "s-0.15, s-0.2 and s-0.25 pairs show the backdrop clearly through the reference head and weakly through the Kuluu head. The NPC h 0.25 and 0.35 pairs agree.",
+  "inferred_cause_unverified": "kuluu-render-actors/src/actor_visibility.rs actor_colour_blend_alpha draws min(1,1.25f)^0.57 in a linear-light blend. The exponent was fitted on a dark body over a brighter backdrop (implement-b978-w38). This scene is a lit body over a dark backdrop."
+ },
+ "nameplate": {
+  "pc": "Drawn at h 1.106 and above, absent at h 1.006 and below, in both clients. The plate is gone before the model starts to fade, so no plate fade was observed.",
+  "npc": "Rumoie's plate is drawn at h 2.5 and at the top edge at h 1.19 in both clients. It is above the frame when closer."
+ },
+ "third_person": {
+  "separation_1": "Camera 3 yalm behind, eye 2.26 above feet (Kuluu 2.22, pitch set by key-drive). Actor h 4.0, opaque in both.",
+  "near_eye": "Actor moved 0.3 from the eye: factor 0.333 in both (reference +0x664, Kuluu near_camera_fade). The actor is below the view, so no pixels show it.",
+  "frames": [
+   "artifacts/implement-084c-w216/third_ref/",
+   "artifacts/implement-084c-w216/third_kuluu/"
+  ],
+  "also_seen": "At separation 1 the reference stacks the two overlapping nameplates; Kuluu draws one on top of the other."
+ },
+ "npc": {
+  "identity": "Rumoie, id 17719605, index 309, zone 230 (149.696, -2, 151.631); observer moved to x = NPCx - h + 0.506, facing +x",
+  "samples": [
+   {
+    "label": "h3.0",
+    "reference_h": 2.5049,
+    "reference_factor": 1,
+    "kuluu_fade": 1.0,
+    "frames": [
+     "artifacts/implement-084c-w216/npc_ref/h3.0_ref.png",
+     "artifacts/implement-084c-w216/npc_kuluu/h3.0_kuluu.png"
+    ]
+   },
+   {
+    "label": "h1.2",
+    "reference_h": 1.1899,
+    "reference_factor": 1,
+    "kuluu_fade": 1.0,
+    "frames": [
+     "artifacts/implement-084c-w216/npc_ref/h1.2_ref.png",
+     "artifacts/implement-084c-w216/npc_kuluu/h1.2_kuluu.png"
+    ]
+   },
+   {
+    "label": "h0.9",
+    "reference_h": 0.8899,
+    "reference_factor": 1,
+    "kuluu_fade": 1.0,
+    "frames": [
+     "artifacts/implement-084c-w216/npc_ref/h0.9_ref.png",
+     "artifacts/implement-084c-w216/npc_kuluu/h0.9_kuluu.png"
+    ]
+   },
+   {
+    "label": "h0.45",
+    "reference_h": 0.4399,
+    "reference_factor": 0.7997,
+    "kuluu_fade": 0.8133,
+    "frames": [
+     "artifacts/implement-084c-w216/npc_ref/h0.45_ref.png",
+     "artifacts/implement-084c-w216/npc_kuluu/h0.45_kuluu.png"
+    ]
+   },
+   {
+    "label": "h0.35",
+    "reference_h": 0.3399,
+    "reference_factor": 0.4663,
+    "kuluu_fade": 0.48,
+    "frames": [
+     "artifacts/implement-084c-w216/npc_ref/h0.35_ref.png",
+     "artifacts/implement-084c-w216/npc_kuluu/h0.35_kuluu.png"
+    ]
+   },
+   {
+    "label": "h0.25",
+    "reference_h": 0.2399,
+    "reference_factor": 0.133,
+    "kuluu_fade": 0.1467,
+    "frames": [
+     "artifacts/implement-084c-w216/npc_ref/h0.25_ref.png",
+     "artifacts/implement-084c-w216/npc_kuluu/h0.25_kuluu.png"
+    ]
+   },
+   {
+    "label": "h0.15",
+    "reference_h": 0.1399,
+    "reference_factor": 0,
+    "kuluu_fade": 0.0,
+    "frames": [
+     "artifacts/implement-084c-w216/npc_ref/h0.15_ref.png",
+     "artifacts/implement-084c-w216/npc_kuluu/h0.15_kuluu.png"
+    ]
+   }
+  ]
+ },
+ "monster": {
+  "identity": "Orcish Fodder, id 17186886, index 70, zone 100 West Ronfaure at (-448.685, -49.5, 397.006), standing; observer placed at the same height, facing +x",
+  "h": [
+   2.0,
+   0.44,
+   0.34,
+   0.24
+  ],
+  "reference_factor": [
+   1.0,
+   0.8012,
+   0.4678,
+   0.1345
+  ],
+  "kuluu_fade": [
+   1.0,
+   0.8143,
+   0.481,
+   0.1476
+  ],
+  "frames": [
+   "artifacts/implement-084c-w216/monster_ref/",
+   "artifacts/implement-084c-w216/monster_kuluu/"
+  ],
+  "not_passive": "The level 11 reference character drew aggro, so this Orc was engaged, not passive. A red damage overlay covers the reference h0.45 frame.",
+  "rabbit": "Wild Rabbit 17186822: reference factor stays 1 at h 0.44 in first person. The vertical gate applies to a low actor. Not repeated in Kuluu."
+ },
+ "not_covered": [
+  "Large-model rule (kuluu-next-dwfc.5.31)",
+  "a bright backdrop behind the faded body in this run",
+  "Elvaan, Tarutaru, Mithra and Galka observers or targets"
+ ],
+ "scorecard": "No row changed."
+}
