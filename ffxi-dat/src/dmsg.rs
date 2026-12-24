@@ -1305,9 +1305,9 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
                     i += len - 1;
                 }
             }
-            // A definite article before anything but a literal item prints
-            // nothing; its bytes must not read as position codes.
-            CC_INLINE_TAG if article_slot_kind(bytes, i) == Some(ARTICLE_KIND_DEFINITE) => {
+            // An article slot that names no item prints nothing. Its bytes and
+            // the space after it must not read as position codes or as a tag.
+            CC_INLINE_TAG if article_slot_kind(bytes, i).is_some() => {
                 i += ARTICLE_SLOT_LEN - 1;
             }
             // A malformed tag drops only the 0x01, like other control bytes.
