@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-zdd.6",
+  "title": "Party submenus: Kuluu check of Languages, Alarm Type, Find Member and View Request (solo)",
+  "follows": "docs/party-submenu-observations-implement-084c-w13-20261223.json",
+  "identity": {
+    "date": "2026-12-24",
+    "actor": "implement-084c-w14",
+    "host": "laptop",
+    "kuluu": "07d964cc8 (run-client.py --executable, minimal-ui, baseline profile, 15 FPS)",
+    "game": "30261102_0",
+    "server": "xi-trial (shared)",
+    "character": "Surveynat (charid 10), solo, West Ronfaure (100), seek party already raised"
+  },
+  "evidence": "artifacts/implement-084c-w14/ (k_*_kuluu.png, cmp_*.png with reference left and Kuluu right, kuluu_0db.log, kuluu_run2_c2s.log)",
+  "languages": [
+    "Five rows, five help lines, green '!' and red underline on enabled rows, English only at start, cursor wraps and is remembered, menu stays open on Enter, Enter on the only enabled row keeps it on.",
+    "No c2s 0x0DB on Enter, on an unpressed leave, or after a row toggled twice. French on and leave: one 0x0DB, Param 0x0A. French off and leave: one 0x0DB, Param 0x02.",
+    "Bytes: db145a01000001000500000a0000000000000000000000000000000000000000000000000a000000 and db147a01000001000500000a00000000000000000000000000000000000000000000000002000000. Against the reference captures, bytes 2..3 (sequence) and the config words differ. The config words equal this character's login s2c 0x0B4 (word 0x0A000005, filters 0).",
+    "A relog read the mask 0x02 back from s2c 0x0B4.",
+    "Presentation: Kuluu draws the language letter beside the row pill, green when enabled and grey when not; the reference draws it white inside the pill."
+  ],
+  "alarm_type": [
+    "OFF and 1..7 help lines, stays open on select, underline moves to the chosen row, reopens on the last cursor row (5) with the underline on 3, no c2s packet.",
+    "Difference: Kuluu draws a 'Party' title on the list; the reference draws none (kuluu-next-zdd.6.10)."
+  ],
+  "find_member": [
+    "Results open at once, help title 'Party', '[1]' own row with 'E', chat 'Search result: Only one person found in this region.', Options five rows with Send Message and Invite dim, Escape returns to Party on Find Member.",
+    "Difference: criteria menu dims no rows and keeps the Party list drawn (kuluu-next-zdd.6.9)."
+  ],
+  "view_request": [
+    "'[0]', help title 'Search', chat 'Search result: 0 people found in all known areas.', Down keeps the header, Enter opens the criteria menu, compass and clock hidden, Escape returns to View Request, no map c2s packet.",
+    "Difference: criteria menu dims no rows and keeps the Party list drawn (kuluu-next-zdd.6.9)."
+  ],
+  "not_observed": [
+    "Find Member with other seekers, zero results or a second page in Kuluu",
+    "Leader, leader-alone and member variants",
+    "Alarm sound and preview"
+  ],
+  "fixture_changes": "Languages English only at start and end. Alarm Type OFF at start and end."
+}
