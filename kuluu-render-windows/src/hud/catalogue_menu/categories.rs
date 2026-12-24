@@ -11,23 +11,15 @@ pub(super) fn spawn(
     surface
         .spawn((CataloguePanel, right_menu_column()))
         .with_children(|column| {
-            column.spawn((
-                Text::new(if route == MenuRoute::Magic {
-                    "Magic Spells"
-                } else {
-                    "Abilities"
-                }),
-                style::text_font(style::text_size::SMALL),
-                style::text_outline(),
-                TextColor(style::theme::TEXT),
-                TextLayout::justify(Justify::Center),
-                Node {
-                    width: Val::Percent(100.0),
-                    ..default()
-                },
-            ));
+            let title = if route == MenuRoute::Magic {
+                "Magic Spells"
+            } else {
+                "Abilities"
+            };
             let (_, mut node, fill, border) = menu_list::frame();
             node.display = Display::Flex;
+            // The title stands above the frame.
+            node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
             column
                 .spawn((
                     category_list(&root.rows, cursor, focused),
@@ -36,6 +28,7 @@ pub(super) fn spawn(
                     border,
                 ))
                 .with_children(|panel| {
+                    chrome::spawn_title_row(panel, |row| style::spawn_title(row, (), title));
                     menu_list::spawn_slots(panel, root.rows.len(), |hit, slot| {
                         hit.insert(Row {
                             sort: false,
@@ -59,6 +52,43 @@ mod tests {
         MenuVerticalPolicy,
     };
     use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
+
+    #[test]
+    fn the_category_title_sits_on_the_list_frame_top_rule() {
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("category-title");
+        providers.register(MenuRoute::Magic, owner).unwrap();
+        providers
+            .publish(
+                MenuRoute::Magic,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Wrap,
+                "Magic List".into(),
+                vec![],
+            )
+            .unwrap();
+        let root = providers
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .unwrap();
+        let mut world = World::new();
+        world
+            .commands()
+            .spawn(Node::default())
+            .with_children(|surface| spawn(surface, MenuRoute::Magic, root, 0, true));
+        world.flush();
+        let (list, node) = world
+            .query_filtered::<(Entity, &Node), With<MenuList>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(node.margin.top, style::space::TITLE_PROTRUSION.val());
+        let parent = world
+            .query_filtered::<&ChildOf, With<chrome::TitleRow>>()
+            .single(&world)
+            .unwrap()
+            .parent();
+        assert_eq!(parent, list);
+    }
 
     #[test]
     fn completed_grid_keeps_categories_and_anchored_content_independent() {

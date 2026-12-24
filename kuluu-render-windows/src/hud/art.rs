@@ -14,7 +14,7 @@ fn publish_fonts(mut fonts: Option<ResMut<Assets<Font>>>, mut published: ResMut<
         return;
     }
     let body = fonts.add(Font::from_bytes(
-        kuluu_render_ui::ui_font::DEJAVU_SANS_MONO.to_vec(),
+        kuluu_render_ui::ui_font::UI_BODY_FONT.to_vec(),
     ));
     let title = fonts.add(Font::from_bytes(super::typography::MENU_FONT.to_vec()));
     published.publish(body, title);

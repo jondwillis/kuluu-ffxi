@@ -1225,7 +1225,7 @@ pub fn update_chat_panel(
         let row_lines = visible_row_lines(&filtered, scroll_offset);
 
         for child in panel_children.iter() {
-            let Ok((row, row_children, row_computed, mut row_visibility, mut row_node, mut row_bg)) =
+            let Ok((row, row_children, _, mut row_visibility, mut row_node, mut row_bg)) =
                 rows.get_mut(child)
             else {
                 continue;
@@ -1247,11 +1247,7 @@ pub fn update_chat_panel(
                 row_bg.0 = want_bg;
             }
             let want_indent = line.map_or(0.0, continuation_indent_px);
-            // The row's own border box is the panel's text width, so the share
-            // the face's narrower cell would add comes off the right edge.
-            let row_width = row_computed.size().x * row_computed.inverse_scale_factor();
-            let slack = row_width * (1.0 - CHAT_WRAP_WIDTH_FRACTION);
-            let want_reserve = pt(line.map_or(0.0, indent_reserve_px) + slack);
+            let want_reserve = pt(line.map_or(0.0, indent_reserve_px));
             if row_node.padding.right != want_reserve {
                 row_node.padding.right = want_reserve;
             }
@@ -1485,15 +1481,6 @@ impl ChatPalette {
             .map_or_else(|| lit_default(channel), |(_, color)| *color)
     }
 }
-
-/// The reference draws log text on an 8.3 px cell at 1280x720, measured over
-/// the 129-character Home Point line (1071 px; artifacts/chat-cf72-w6/
-/// ref-ev2-open03.png). The Kuluu face advances 0.6 em of the body size, a
-/// narrower cell, so the same panel fits more columns. Text wraps within this
-/// share of the row so a line holds the reference's column count.
-const REFERENCE_LOG_CELL_PX: f32 = 8.3;
-const CHAT_WRAP_WIDTH_FRACTION: f32 =
-    style::text_size::BODY.pt() * style::MONO_ADVANCE_EM / REFERENCE_LOG_CELL_PX;
 
 /// The indent the reference gives every line of one message after the first,
 /// for a break inside the message and for a wrapped line: two cells
@@ -4724,13 +4711,11 @@ mod tests {
         assert!(
             event
                 .iter()
-                .any(|&(_, edge, row)| edge > row * CHAT_WRAP_WIDTH_FRACTION - reserve + 1.0),
+                .any(|&(_, edge, row)| edge > row - reserve + 1.0),
             "an event line never broke inside the former reserve: {event:?}"
         );
         assert!(
-            event
-                .iter()
-                .all(|&(_, edge, row)| edge <= row * CHAT_WRAP_WIDTH_FRACTION + cell),
+            event.iter().all(|&(_, edge, row)| edge <= row + cell),
             "{event:?}"
         );
 
@@ -4743,13 +4728,14 @@ mod tests {
         );
     }
 
-    /// The reference fits 135 cells in the 1124 px row at 1280x720: the Home
-    /// Point line breaks after 129 cells because 'teleport' needs 138.
+    /// The reference fits 135 cells of 8.3 px in the 1124 px row at 1280x720
+    /// (artifacts/chat-cf72-w6/ref-ev2-open03.png). The Kuluu cell is wider at
+    /// the reference glyph height, so the row holds nine tenths of that count.
     #[test]
-    fn the_wrap_width_holds_the_reference_column_count() {
+    fn the_wrap_width_holds_nine_tenths_of_the_reference_column_count() {
         let cell = style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
-        let columns = (1124.0 * CHAT_WRAP_WIDTH_FRACTION / cell).floor();
-        assert!((129.0..138.0).contains(&columns), "{columns}");
+        let columns = (1124.0 / cell).floor();
+        assert!((0.9 * 135.0..=135.0).contains(&columns), "{columns}");
     }
 
     #[test]

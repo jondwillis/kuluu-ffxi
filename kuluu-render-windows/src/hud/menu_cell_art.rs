@@ -454,10 +454,12 @@ fn update_owned_list_pointer(
                     kuluu_render_ui::pointer_marks::FocusedRowPointer,
                     Node {
                         position_type: PositionType::Absolute,
-                        left: Length::points(-26.0).val(),
-                        top: Length::points(2.0).val(),
-                        width: Length::points(24.0).val(),
-                        height: Length::points(14.0).val(),
+                        // The anchor sits a point up and left of the row's cell: the tip
+                        // meets the cell, and the pointer is centred on it.
+                        left: Length::points(1.0 - OWNED_POINTER_SIZE.x).val(),
+                        top: Length::points(-1.0).val(),
+                        width: Length::points(OWNED_POINTER_SIZE.x).val(),
+                        height: Length::points(OWNED_POINTER_SIZE.y).val(),
                         ..default()
                     },
                     GlobalZIndex(POINTER_Z),
@@ -480,6 +482,11 @@ fn update_owned_list_pointer(
     }
 }
 
+/// The box of the shared scalable pointer geometry, in points. Its tip is the right edge.
+/// The height leaves the drawn pointer near the reference's 16 rows, since its translucent
+/// corners fade out.
+pub(crate) const OWNED_POINTER_SIZE: Vec2 = Vec2::new(30.0, 18.0);
+
 /// Spawns the shared scalable pointer geometry.
 pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
     use crate::hud::style::{theme, Length};
@@ -493,18 +500,18 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
     };
     let rotation = || UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4));
     pointer.spawn((
-        diamond(6.0, 2.0, 4.0),
+        diamond(7.0, 2.5, 5.5),
         BackgroundColor(theme::TEXT),
         rotation(),
     ));
     pointer.spawn((
-        diamond(4.0, 3.0, 5.0),
+        diamond(5.0, 3.5, 6.5),
         BackgroundColor(theme::FRAME_BG.with_alpha(1.0)),
         rotation(),
     ));
     pointer.spawn((
         OwnedCursorDiamond,
-        diamond(4.0, 3.0, 5.0),
+        diamond(5.0, 3.5, 6.5),
         BackgroundColor(theme::TEXT),
         rotation(),
     ));
@@ -513,10 +520,10 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
         width: Val::ZERO,
         height: Val::ZERO,
         border: UiRect {
-            left: Length::points(14.0).val(),
+            left: Length::points(18.0).val(),
             right: Val::ZERO,
-            top: Length::points(7.0).val(),
-            bottom: Length::points(7.0).val(),
+            top: Length::points(9.0).val(),
+            bottom: Length::points(9.0).val(),
         },
         ..default()
     };
@@ -529,7 +536,7 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
     pointer
         .spawn(Node {
             position_type: PositionType::Absolute,
-            left: Length::points(10.0).val(),
+            left: Length::points(12.0).val(),
             top: Val::ZERO,
             ..default()
         })
@@ -539,22 +546,22 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
                 left: Length::points(1.5).val(),
                 top: Length::points(2.0).val(),
                 border: UiRect {
-                    left: Length::points(10.5).val(),
+                    left: Length::points(13.5).val(),
                     right: Val::ZERO,
-                    top: Length::points(5.0).val(),
-                    bottom: Length::points(5.0).val(),
+                    top: Length::points(7.0).val(),
+                    bottom: Length::points(7.0).val(),
                 },
                 ..wedge_node()
             };
             wedge.spawn((inner(), wedge_color(theme::FRAME_BG.with_alpha(1.0))));
             wedge.spawn((inner(), wedge_color(theme::CURSOR.with_alpha(0.35))));
             for (phase, top, height) in [
-                (0, 6.0, 1.0),
-                (1, 4.0, 5.0),
-                (2, 2.0, 9.0),
-                (3, 0.0, 14.0),
+                (0, 8.0, 2.0),
+                (1, 6.0, 6.0),
+                (2, 3.0, 12.0),
+                (3, 0.0, 18.0),
                 (4, 0.0, 0.0),
-                (5, 0.0, 7.0),
+                (5, 0.0, 9.0),
             ] {
                 wedge
                     .spawn((
@@ -562,7 +569,7 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
                         Node {
                             position_type: PositionType::Absolute,
                             top: Length::points(top).val(),
-                            width: Length::points(14.0).val(),
+                            width: Length::points(18.0).val(),
                             height: Length::points(height).val(),
                             overflow: Overflow::clip(),
                             ..default()
@@ -607,6 +614,30 @@ fn animate_owned_list_pointer(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_owned_pointer_fills_its_box_to_the_tip() {
+        use crate::hud::style::points_of;
+        assert_eq!(OWNED_POINTER_SIZE, Vec2::new(30.0, 18.0));
+        let mut world = World::new();
+        world
+            .commands()
+            .spawn(Node::default())
+            .with_children(spawn_owned_pointer_graphic);
+        world.flush();
+        let wedge = world
+            .query::<&Node>()
+            .iter(&world)
+            .filter(|node| node.width == Val::ZERO)
+            .filter_map(|node| {
+                Some((
+                    points_of(node.border.left)?,
+                    points_of(node.border.top)? + points_of(node.border.bottom)?,
+                ))
+            })
+            .fold((0.0_f32, 0.0_f32), |a, b| (a.0.max(b.0), a.1.max(b.1)));
+        assert!((wedge.0 - 18.0).abs() < 1e-4 && (wedge.1 - OWNED_POINTER_SIZE.y).abs() < 1e-4);
+    }
 
     #[test]
     fn owned_list_cursor_tracks_focus_and_recovers_after_despawn() {
