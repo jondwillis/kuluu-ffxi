@@ -2185,6 +2185,12 @@ pub struct SynthesisResult {
     pub receipt: u64,
 }
 
+/// Whether an s2c 0x06F result code reports a made product: a success or a
+/// desynthesis success (docs/synthesis-observations.md).
+pub fn synthesis_made_product(result: u8) -> bool {
+    matches!(result, 0x00 | 0x0C)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConquestControl {
     Neutral,

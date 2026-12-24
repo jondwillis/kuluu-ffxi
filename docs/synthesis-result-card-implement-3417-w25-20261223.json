@@ -1,0 +1,18 @@
+{
+  "beads": ["kuluu-next-vvvg7"],
+  "actor": "implement-3417-w25",
+  "date": "2026-12-23",
+  "question": "When does the reference show the synthesis result item card, for how long, and does a failure show one?",
+  "identities": "Reference pin 4cb22de1 November baseline app --timing (30 FPS), local server slot 0, Southern San d'Oria, Surveysixr, Fire crystal + bronze ingot.",
+  "method": "Screenshots every 0.02-0.9 s from the synthesis command, with a packet tap on s2c 0x06F (artifacts/implement-3417-w25/life.py, fail.py).",
+  "observations": {
+    "success_1": "0x06F 16.34 s; card opening at 16.44 s, shown through 21.34 s, gone at 22.29 s.",
+    "success_2": "0x06F 17.13 s; card opening at 17.33 s, full 17.73-22.12 s, closing at 22.63 s, gone at 23.0 s.",
+    "content": "Item icon, name 'Bronze sheet', description 'Bronze forged into a sheet.', lower left over the chat log, above the result line. Same layout as the item detail card.",
+    "failure": "SYNTH_SUCCESS_RATE -200: 'Synthesis failed. You lost the crystal you were using.' and no card.",
+    "high_quality": "artifacts/implement-3417-w23/r1r.png (HQ1) shows the same card."
+  },
+  "rule": "The crafter's card opens on a success 0x06F and closes about 5.3 s later. No card on a failure.",
+  "not_observed": "Desynthesis success (assumed the same), another player's synthesis, input that dismisses the card, items with badges.",
+  "raw": "artifacts/implement-3417-w25/"
+}

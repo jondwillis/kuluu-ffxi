@@ -75,6 +75,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(self_fishing::FishingPresentationPlugin::new(s))
             .add(item_screen::ItemsWindowPlugin::new(s))
             .add(crate::hud::detail_badges::DetailBadgesPlugin)
+            .add(crate::hud::synthesis_result_card::SynthesisResultCardPlugin)
             .add(navigation_hud::NavigationHudPlugin::new(s))
             .add(shop::ShopPresentationPlugin::new(s))
             .add(dialog::DialogPresentationPlugin::new(s))
