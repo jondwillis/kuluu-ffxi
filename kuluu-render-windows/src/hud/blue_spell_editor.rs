@@ -13,14 +13,18 @@
 mod model;
 
 use bevy::prelude::*;
+use bevy::text::{LetterSpacing, LineHeight};
 
 use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
 
 use crate::hud::catalogue_menu::spawn_prepared;
 use crate::hud::chrome::{menu_frame, spawn_title_row};
+use crate::hud::item_screen::DETAIL_LINE_PX;
+use crate::hud::list_view::row_label_layout;
 use crate::hud::menu_cell_art::MenuCellArtPlugin;
 use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
-use crate::hud::style::{space, spawn_title, text_font, theme, Length};
+use crate::hud::menu_list::{LIST_PADDING, TITLED_PANE_PADDING};
+use crate::hud::style::{space, spawn_title, text_font, text_size, theme, Length};
 use kuluu_render_ui::catalogue_art::CatalogueArt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -272,7 +276,7 @@ const ICON_TINT: u32 = 0x8080_8080;
 /// The Type window: the family names, the highlighted one under the cursor.
 fn family_window(window: &mut ChildSpawnerCommands, highlighted: usize) {
     window
-        .spawn(frame(COLUMN_WIDTH * 0.6))
+        .spawn(titled_frame(space::PANEL_WIDTH))
         .with_children(|panel| {
             box_title(panel, "Magic Spells");
             for (row, name) in FAMILIES.iter().enumerate() {
@@ -281,7 +285,7 @@ fn family_window(window: &mut ChildSpawnerCommands, highlighted: usize) {
                     .spawn(menu_field::cursor_row(selected, selected))
                     .with_children(|entry| {
                         menu_field::spawn_cursor_row_parts(entry, selected);
-                        label(entry, *name, 11.0, theme::TEXT);
+                        list_label(entry, *name, theme::TEXT);
                     });
             }
         });
@@ -292,57 +296,95 @@ fn box_title(panel: &mut ChildSpawnerCommands, text: &str) {
     spawn_title_row(panel, |row| spawn_title(row, (), text));
 }
 
-const COLUMN_WIDTH: f32 = 152.0;
-const SLOT_TILE: f32 = 22.0;
+/// The reference draws the slot list 179 and the spell list 180 wide
+/// (artifacts/xfr0.11-blue-detail-ref/s08_513_ref.png). The detail pane spans both.
+const LIST_WIDTH: Length = Length::points(180.0);
+/// Height of the reference Total Points/Max box, in the same frame.
+const POINTS_HEIGHT: Length = Length::points(53.0);
+/// Width of the violet tile behind a slot number, in the same frame.
+const SLOT_TILE: Length = Length::points(16.0);
 
-fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, size: f32, color: Color) {
+/// Text of the status, points and question boxes.
+fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
     p.spawn((
         Text::new(text),
-        text_font(Length::points(size)),
+        text_font(text_size::TITLE),
         TextColor(color),
     ));
 }
 
-fn frame(width: f32) -> impl Bundle {
-    frame_parts(width)
+/// Text of a slot or spell row, at the shared list size.
+fn list_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
+    p.spawn((
+        Text::new(text),
+        text_font(text_size::LIST),
+        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        TextColor(color),
+        row_label_layout(),
+    ));
 }
 
+/// Text of the detail pane, which wraps and keeps the item detail line pitch.
+fn detail_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
+    p.spawn((
+        Text::new(text),
+        text_font(text_size::LIST),
+        LineHeight::RelativeToFont(DETAIL_LINE_PX / text_size::LIST.pt()),
+        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        TextColor(color),
+    ));
+}
+
+/// A box of rows. Rows touch, so that their pitch is the shared row height.
 fn frame_parts(
-    width: f32,
+    width: Length,
 ) -> (
     Node,
     BackgroundColor,
     (BorderColor, crate::hud::chrome::PanelChrome),
 ) {
     let (mut node, background, border) = menu_frame();
-    node.width = Length::points(width).val();
+    node.width = width.val();
     node.flex_shrink = 0.0;
     node.flex_direction = FlexDirection::Column;
-    node.padding = UiRect::all(space::GUTTER.plus(space::GUTTER).val());
+    node.row_gap = Val::ZERO;
+    node.padding = UiRect::axes(space::GUTTER.times(2.0).val(), LIST_PADDING.val());
     (node, background, border)
+}
+
+/// [`frame_parts`] with room under the title on the top rule.
+fn titled_frame(
+    width: Length,
+) -> (
+    Node,
+    BackgroundColor,
+    (BorderColor, crate::hud::chrome::PanelChrome),
+) {
+    let mut frame = frame_parts(width);
+    frame.0.padding.top = TITLED_PANE_PADDING.val();
+    frame
 }
 
 fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     root.spawn(Node {
         flex_direction: FlexDirection::Column,
         row_gap: space::GUTTER.val(),
+        margin: UiRect::right(space::GUTTER.val()),
         ..default()
     })
     .with_children(|left| {
         if let Some(status) = &data.status {
-            left.spawn(frame(COLUMN_WIDTH * 1.3))
+            left.spawn(titled_frame(space::PANEL_WIDTH))
                 .with_children(|panel| status_box(panel, status));
         }
-        left.spawn(frame(COLUMN_WIDTH * 1.3))
-            .with_children(|points| {
-                box_title(points, "Total Points/Max");
-                label(
-                    points,
-                    format!("{}/{}", data.used, data.max),
-                    11.0,
-                    theme::TEXT,
-                );
-            });
+        let mut points_frame = titled_frame(space::PANEL_WIDTH);
+        points_frame.0.height = POINTS_HEIGHT.val();
+        points_frame.0.justify_content = JustifyContent::FlexEnd;
+        points_frame.0.align_items = AlignItems::FlexEnd;
+        left.spawn(points_frame).with_children(|points| {
+            box_title(points, "Total Points/Max");
+            label(points, format!("{}/{}", data.used, data.max), theme::TEXT);
+        });
     });
     // The detail pane sits under the slot and choice columns and spans both of them.
     root.spawn(Node {
@@ -361,14 +403,14 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
             })
             .with_children(|lists| {
                 lists
-                    .spawn(frame(COLUMN_WIDTH))
+                    .spawn(frame_parts(LIST_WIDTH))
                     .with_children(|slots| slot_column(slots, data, icons));
                 lists
-                    .spawn(frame(COLUMN_WIDTH))
+                    .spawn(frame_parts(LIST_WIDTH))
                     .with_children(|choices| choice_column(choices, data, icons));
             });
         if data.detail.is_some() {
-            let mut detail = frame_parts(COLUMN_WIDTH);
+            let mut detail = frame_parts(LIST_WIDTH);
             // Zero base width keeps the wrapped text from widening the lists above it;
             // the minimum width then stretches the pane to the full width of both columns.
             detail.0.width = Length::points(0.0).val();
@@ -380,7 +422,7 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         }
     });
     if let Some(yes) = data.cursor.prompt {
-        root.spawn(frame(COLUMN_WIDTH))
+        root.spawn(frame_parts(LIST_WIDTH))
             .with_children(|prompt| prompt_box(prompt, yes));
     }
 }
@@ -408,7 +450,7 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                 menu_field::spawn_cursor_row_parts(line, lit);
                 line.spawn((
                     Node {
-                        width: Length::points(SLOT_TILE).val(),
+                        width: SLOT_TILE.val(),
                         justify_content: JustifyContent::Center,
                         border_radius: BorderRadius::all(space::GUTTER.val()),
                         ..default()
@@ -421,11 +463,11 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                     } else {
                         theme::TEXT
                     };
-                    label(tile, format!("{:02}", slot + 1), 11.0, color);
+                    label(tile, format!("{:02}", slot + 1), color);
                 });
                 if let Some(name) = name {
                     icons.spawn(line, data.slot_icons.get(slot).copied().flatten());
-                    label(line, name.clone(), 11.0, theme::TEXT);
+                    list_label(line, name.clone(), theme::TEXT);
                 }
             });
     }
@@ -453,7 +495,7 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                 } else {
                     theme::TEXT
                 };
-                label(entry, line.label.clone(), 11.0, color);
+                list_label(entry, line.label.clone(), color);
             });
     }
 }
@@ -469,9 +511,9 @@ fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
         ..default()
     })
     .with_children(|header| {
-        label(header, detail.name.clone(), 11.0, theme::TITLE);
+        detail_label(header, detail.name.clone(), theme::TITLE);
         if let Some(family) = &detail.family {
-            label(header, format!("({family})"), 11.0, theme::MUTED);
+            detail_label(header, format!("({family})"), theme::MUTED);
         }
     });
     // Each body line is its own text node, so Bevy wraps it at the pane width on word
@@ -482,7 +524,7 @@ fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
             padding: UiRect::left(space::GUTTER.val()),
             ..default()
         })
-        .with_children(|body| label(body, line.to_string(), 11.0, theme::TEXT));
+        .with_children(|body| detail_label(body, line.to_string(), theme::TEXT));
     }
     let mut facts = Vec::new();
     if let Some(level) = detail.level {
@@ -495,7 +537,7 @@ fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
         facts.push(format!("Blue Magic Points {points}"));
     }
     if !facts.is_empty() {
-        label(p, facts.join(" "), 11.0, theme::MUTED);
+        detail_label(p, facts.join(" "), theme::MUTED);
     }
 }
 
@@ -504,10 +546,10 @@ fn status_box(
     status: &crate::hud::status_sidebar::StatusSidebarModel,
 ) {
     box_title(p, "Status");
-    label(p, status.name.clone(), 11.0, theme::TITLE);
-    label(p, status.job.clone(), 11.0, theme::TEXT);
+    label(p, status.name.clone(), theme::TITLE);
+    label(p, status.job.clone(), theme::TEXT);
     if !status.sub_job.is_empty() {
-        label(p, status.sub_job.clone(), 11.0, theme::TEXT);
+        label(p, status.sub_job.clone(), theme::TEXT);
     }
     for (name, value) in &status.lines {
         p.spawn(Node {
@@ -516,7 +558,7 @@ fn status_box(
             ..default()
         })
         .with_children(|line| {
-            label(line, *name, 11.0, theme::MUTED);
+            label(line, *name, theme::MUTED);
             // A gear or buff bonus follows the base value as "+N" and is drawn green.
             match value.split_once(' ') {
                 Some((base, bonus)) if bonus.starts_with('+') => {
@@ -525,18 +567,18 @@ fn status_box(
                         ..default()
                     })
                     .with_children(|pair| {
-                        label(pair, base, 11.0, theme::TEXT);
-                        label(pair, bonus, 11.0, theme::GOOD);
+                        label(pair, base, theme::TEXT);
+                        label(pair, bonus, theme::GOOD);
                     });
                 }
-                _ => label(line, value.clone(), 11.0, theme::TEXT),
+                _ => label(line, value.clone(), theme::TEXT),
             }
         });
     }
 }
 
 fn prompt_box(p: &mut ChildSpawnerCommands, yes: bool) {
-    label(p, "Remove all set blue magic spells?", 11.0, theme::TITLE);
+    label(p, "Remove all set blue magic spells?", theme::TITLE);
     p.spawn(Node {
         column_gap: Length::points(12.0).val(),
         ..default()
@@ -551,7 +593,7 @@ fn prompt_box(p: &mut ChildSpawnerCommands, yes: bool) {
             answers
                 .spawn((state, node, fill, edge))
                 .with_children(|plate| {
-                    label(plate, text, 11.0, color);
+                    label(plate, text, color);
                     menu_field::spawn_pointer(plate);
                 });
         }
@@ -615,6 +657,33 @@ mod tests {
         });
         assert_eq!(choices.iter().filter(|m| **m == (true, false)).count(), 1);
         assert_eq!(choices.iter().filter(|m| **m == (true, true)).count(), 1);
+    }
+
+    #[test]
+    fn the_boxes_take_the_reference_widths_and_the_rows_the_list_size() {
+        let mut view = data(Cursor::default());
+        view.status = None;
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut boxes = app
+            .world_mut()
+            .query_filtered::<&Node, With<crate::hud::chrome::PanelChrome>>();
+        let boxes: Vec<&Node> = boxes.iter(app.world()).collect();
+        let width = |length: Length| boxes.iter().filter(|n| n.width == length.val()).count();
+        assert_eq!(width(space::PANEL_WIDTH), 1, "the points box");
+        assert_eq!(width(LIST_WIDTH), 2, "the slot and spell lists");
+        assert!(boxes.iter().all(|n| n.row_gap == Val::ZERO));
+        let mut fonts = app.world_mut().query::<(&Text, &TextFont)>();
+        let (_, spell) = fonts
+            .iter(app.world())
+            .find(|(text, _)| text.0 == "Venom Shell")
+            .expect("spell row");
+        assert_eq!(spell.font_size, text_size::LIST.into());
     }
 
     #[test]
