@@ -961,8 +961,9 @@
    "scenario": "Melee lines name the attacker (two mob families attacking at a reive)",
    "status": "matched",
    "bead": "kuluu-next-ptu4.5",
-   "evidence": "artifacts/implement-b978-w40/recheck37/reive-chat-log.json, reive-action-events.jsonl and reive-names.png: Kuluu on 4c9df2602 names Knotted Root and Bounding Chapuli lines by the acting entity (33 Root and 103 Chapuli miss lines, no mismatch; Root and Chapuli hit and defeat lines); reference half ref-chatlog-reive.json in artifacts/parity-survey-61fc/w8",
-   "identity": "november"
+   "evidence": "artifacts/implement-b978-w40/recheck37/reive-chat-log.json, reive-action-events.jsonl and reive-names.png: Kuluu on 4c9df2602 names Knotted Root and Bounding Chapuli lines by the acting entity (33 Root and 103 Chapuli miss lines, no mismatch; Root and Chapuli hit and defeat lines); reference half ref-chatlog-reive.json in artifacts/parity-survey-61fc/w8; artifacts/implement-0e8f-w21/reive/ (Kuluu ba4aa9e7f, baseline and enhanced profiles, 2026-12-24)",
+   "identity": "november",
+   "reason": "On ba4aa9e7f, chat line senders equal the acting entity (0 mismatches) with a Carbuncle pet and a Shantotto trust in the party. Baseline: Knotted Root, Bounding Chapuli and Carbuncle lines. Enhanced: Chapuli, Carbuncle, Shantotto and own lines; no Knotted Root attack occurred in the enhanced runs."
   },
   {
    "family": "combat",

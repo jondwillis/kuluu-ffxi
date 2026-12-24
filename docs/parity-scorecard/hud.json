@@ -13,8 +13,9 @@
    "scenario": "Compass clock line inside the Mog House",
    "status": "matched",
    "bead": "kuluu-next-ucg3.2",
-   "evidence": "artifacts/implement-b978-w40/recheck37/mh-clock-ref-room-town.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-b978-w40/recheck37/mh-clock-ref-room-town.png; artifacts/implement-0e8f-w21/mh/ (Kuluu ba4aa9e7f, Lower Jeuno Rent-a-Room, 2026-12-24)",
+   "identity": "november",
+   "reason": "On ba4aa9e7f the room shows day icon and time with no cell through a walk-in entry, floor change and walk-out exit, the town clock shows the cell, and 23:53 to 0:12 changes the day icon in the room. One entry fade frame shows a flat screen with '7:12 (?-?)' (unresolved cell, not the town cell); no reference frame of that transition exists."
   },
   {
    "family": "hud",

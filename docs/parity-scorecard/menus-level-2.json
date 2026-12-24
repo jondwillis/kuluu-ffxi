@@ -118,9 +118,9 @@
    "scenario": "Equipment: items the job cannot equip shown dim",
    "status": "matched",
    "bead": "kuluu-next-sh9s",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json (reference); artifacts/parity-survey-20261111/ref-t1/e01-equip.png, e02-slot.png; docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/cor-equip_kuluu.png, trialB/mon-overview2_kuluu.png, mon-slot_kuluu.png)",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json (reference); artifacts/parity-survey-20261111/ref-t1/e01-equip.png, e02-slot.png; docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19); artifacts/implement-0e8f-w21/sh9s/equip_open_kuluu.png, dim_selected_kuluu.png, dim_enter_kuluu.png (Kuluu ba4aa9e7f, 2026-12-24)",
    "identity": "november",
-   "reason": "Kuluu dims Chakram in the COR Main overview list and Onion Sword in the MNK overview and Main slot list, with equipped rows green, matching the stored reference frames. Reference Enter on a dim row was not observed and not activated."
+   "reason": "Kuluu dims unequippable rows in the overview and Main slot list and equipped rows green. On ba4aa9e7f, Enter on a dim Main-slot row keeps the list, cursor row 1 and equipment unchanged, matching the stored reference golden equipment-dim-row-enter-stays-list-implement-e595-w11."
   },
   {
    "family": "menus-level-2",
