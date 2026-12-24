@@ -1,0 +1,39 @@
+{
+ "id": "event-vm-batch3-check-implement-084c-w96-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w96",
+ "identity": {"kuluu_commit": "3bdcb4df7", "reference": "xi-on-anything pin 4cb22de1, November build, baseline", "game": "30261102_0", "server": "shared xi-trial, host MacBook", "characters": "Shadenative (Kuluu), Shadecheck (reference)", "settings": "baseline, --timing (30 FPS)"},
+ "continuation_page": {
+  "bead": "kuluu-next-f6s0.67.83",
+  "inputs": "!zone 256, !cs 5204, Enter about every 6 s",
+  "reference_source": "stored lines in docs/event-dialog-continuation-and-text-codes-implement-084c-w69-20261224.json",
+  "kuluu": {"mode": 152, "text": "My stomach-womach demands recompense!"},
+  "result": "matched",
+  "evidence": "artifacts/implement-084c-w96/kuluu-chat-256-5204.json"
+ },
+ "text_codes": {
+  "bead": "kuluu-next-f6s0.67.75",
+  "inputs": "!zone 210, !cs 70, one Enter per message on both clients",
+  "reference_rerun_reason": "The stored record quotes two fragments; acceptance compares all three messages.",
+  "compared": "All three mode 152 messages read the same text on both clients; the reference keeps a trailing newline on messages 2 and 3.",
+  "includes": ["status_noun=1{KO},status_adj=1{KO'd}", "(ind us_item=128){a console}setlocal 1 (def us_item=128){the console}", "art_bitem=1{ }"],
+  "result": "matched",
+  "evidence": "artifacts/implement-084c-w96/kuluu-chat-210-70.json, ref-chat-210-70.json, ref-210-70.png"
+ },
+ "actor_animation_speed": {
+  "bead": "kuluu-next-f6s0.67.78",
+  "inputs": "!zone 261, !cs 36, Enter through the event; actor 17846786 walks after the line 'Kyyyaaaaaaahhhh!'",
+  "method": "scripts/motion_trace.py on both clients; steady-state run0 windows, frames unwrapped over extent 16",
+  "windows": [
+   {"leg": "first walk, after 0x91", "reference": {"ground_yalm_s": 7.25, "run0_fps": 27.10, "frames_per_yalm": 3.74}, "kuluu": {"ground_yalm_s": 7.27, "run0_fps": 21.07, "frames_per_yalm": 2.90}},
+   {"leg": "second walk", "reference": {"ground_yalm_s": 8.79, "run0_fps": 32.94, "frames_per_yalm": 3.75}, "kuluu": {"ground_yalm_s": 9.02, "run0_fps": 25.94, "frames_per_yalm": 2.88}}
+  ],
+  "matched": "Ground speed and the run clip choice.",
+  "different": "Kuluu plays the run clip at 0.77 to 0.79 times the reference rate.",
+  "likely_cause": "Inference: the 0.8 factor on the context animation speed (docs/event-op-91-actor-speed-implement-084c-w76-20261224.json) is not applied. 30 x 7.25 / (0.8 x 10) = 27.2 fps, and 30 x 7.27 / 10 = 21.8 fps.",
+  "not_observed": "Reference context +0x168/+0x16C and actor +0x98/+0x94 were not read. The clip rate without 0x91 was not measured.",
+  "other_observation": "Kuluu draws nameplates on the event actors Fremilla, Heartwing and Ygnas; the reference frames show none.",
+  "result": "different",
+  "evidence": "artifacts/implement-084c-w96/r91-walk.json, k91-walk.json, r.py, walk/"
+ }
+}

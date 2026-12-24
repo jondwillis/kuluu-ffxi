@@ -4474,11 +4474,10 @@
   {
    "family": "npc",
    "scenario": "Event dialog status and article text codes: GM Home event 70",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints empty status words and garbage article forms. Kuluu f1cd9d174, 2026-12-23.",
+   "status": "matched",
+   "reason": "Kuluu 3bdcb4df7 and the reference print the same three messages, with status words and article forms.",
    "bead": "kuluu-next-f6s0.67.75",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "evidence": "docs/event-vm-batch3-check-implement-084c-w96-20261224.json; artifacts/implement-084c-w96/kuluu-chat-210-70.json, ref-chat-210-70.json",
    "identity": "november"
   },
   {
@@ -4546,11 +4545,10 @@
   {
    "family": "npc",
    "scenario": "Event dialog continuation page omits the speaker name: Western Adoulin event 5204",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference prints the second page of a split message without a speaker name; Kuluu d80a40e16 prefixes 'Tuffle-Buffle : '.",
+   "status": "matched",
+   "reason": "Kuluu 3bdcb4df7 prints 'My stomach-womach demands recompense!' with no speaker name, mode 152, as the stored reference line.",
    "bead": "kuluu-next-f6s0.67.83",
-   "evidence": "docs/event-vm-b7-npc-name-kuluu-check-implement-084c-w59-20261224.json",
+   "evidence": "docs/event-vm-batch3-check-implement-084c-w96-20261224.json; artifacts/implement-084c-w96/kuluu-chat-256-5204.json",
    "identity": "november"
   },
   {
@@ -4561,6 +4559,16 @@
    "reason": "Kuluu 34cf95d98: the door opens for the walk and is closed behind the player, same shot as the reference. 2026-12-24.",
    "bead": "kuluu-next-f6s0.67.82",
    "evidence": "docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json (build_check); artifacts/implement-084c-w83/pair-243.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x91 actor animation speed paces the walk clip: Ceizak event 36",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Same ground speed (7.25 yalm/s) and run clip, but Kuluu 3bdcb4df7 plays run0 at 21.1 fps against 27.1 fps in the reference.",
+   "bead": "kuluu-next-f6s0.67.78",
+   "evidence": "docs/event-vm-batch3-check-implement-084c-w96-20261224.json; artifacts/implement-084c-w96/r91-walk.json, k91-walk.json",
    "identity": "november"
   }
  ]
