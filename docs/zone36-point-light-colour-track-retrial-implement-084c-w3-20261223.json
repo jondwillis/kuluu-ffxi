@@ -1,0 +1,19 @@
+{
+ "actor": "implement-084c-w3",
+ "date": "2026-12-23",
+ "bead": "kuluu-next-w7r7.155",
+ "identity": "Kuluu commit 260935b47, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), --timing, focal 242. Reference half is the stored implement-3417-w29 pair (pin 4cb22de1); no reference client was launched.",
+ "method": "Empyreal Paradox (36), setPos(-524,-120,518), !addtime to about Vana 2:30, synmob hold 799 then hold 1309 at (-520,-120,518), one aggressive 799 capture for melee.",
+ "stored_reference": "artifacts/implement-3417-w29/frames/p36_two_pcs.png, p36_h1309.png (left halves)",
+ "kuluu_frames": "artifacts/implement-084c-w3/frames/m799c_kuluu.png, m1309b_kuluu.png, m799melee_kuluu.png, h1309_pair.png, pc_cmp.png, mob_cmp.png",
+ "mean_rgb_vana_3_33_model_1309": {
+  "mob_legs": {"reference": [62, 96, 144], "kuluu": [56, 90, 137]},
+  "mob_torso": {"reference": [76, 95, 110], "kuluu": [83, 106, 119]},
+  "pc_hair": {"reference": [148, 162, 130], "kuluu": [150, 163, 130]},
+  "pc_body": {"reference": [22, 39, 60], "kuluu": [28, 40, 55]}
+ },
+ "results": {
+  "799 and 1309": "matched: actors and PC are dim teal-blue as in the reference; melee capture keeps the same tone",
+  "floor": "not part of these rows: Kuluu floor is greyer with red and green patches against a deeper blue reference floor (box mean reference 76,150,188, Kuluu 78,142,154); present before this change"
+ }
+}
