@@ -7,15 +7,15 @@ use ffxi_dat::instinct::{open_instincts, Instinct};
 use ffxi_dat::menu_text::{MenuTextTable, NOTICE_MESSAGE_FILE_ID};
 use ffxi_dat::monipulator::open_species_families;
 use ffxi_proto::monstrosity::{MonstrosityEdit, SlotEdit, INSTINCT_SLOTS};
-use kuluu_render::hud::menu_navigation::{MenuActionId, MenuRoute};
+use kuluu_render::hud::menu_navigation::{MenuActionId, MenuProviders, MenuRoute};
 use kuluu_render::{InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::SceneSnapshot;
 
 use super::monstrosity_filter::{follow_menus, InstinctFilter};
 use super::monstrosity_menu::{
-    COST_FILTER_ACTION, DESCRIPTOR_PAGES, FACULTIES_PAGE, REMOVE_ALL_PAGE, SPECIES_PAGE,
-    TYPE_FILTER_ACTION,
+    level_cursor, COST_FILTER_ACTION, DESCRIPTOR_PAGES, FACULTIES_GRID_PAGE, FACULTIES_PAGE,
+    REMOVE_ALL_PAGE, SPECIES_CONFIRM_PAGE, SPECIES_PAGE, TYPE_FILTER_ACTION,
 };
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use crate::view_native::input::CommandTx;
@@ -24,6 +24,8 @@ use crate::view_native::{AppPhase, DatRootRes};
 /// The "Yes" of the Remove All question. Instinct rows use their value as the
 /// action, so this is above every value.
 pub const REMOVE_ALL_ACTION: MenuActionId = MenuActionId(0x1002);
+/// The "Yes" of the species question.
+pub const SPECIES_CONFIRM_ACTION: MenuActionId = MenuActionId(0x1003);
 
 /// The Feretory, the only zone where the reference sends a request.
 pub const FERETORY_ZONE: u16 = 285;
@@ -85,11 +87,18 @@ pub fn cost_limit(level: u8, tier: u8) -> u32 {
 pub struct MonsterEdit {
     species: Option<u16>,
     slots: [SlotEdit; INSTINCT_SLOTS],
+    /// The instinct last equipped; the list opens there from an empty slot.
+    pub last_picked: Option<u16>,
     cooldown: f32,
     zone_generation: u64,
 }
 
 impl MonsterEdit {
+    #[cfg(test)]
+    pub fn species(&self) -> Option<u16> {
+        self.species
+    }
+
     /// The instinct value of each slot with the unsent choices applied.
     pub fn effective(&self, stored: &[u16; INSTINCT_SLOTS]) -> [u16; INSTINCT_SLOTS] {
         std::array::from_fn(|slot| match self.slots[slot] {
@@ -108,11 +117,13 @@ impl MonsterEdit {
     }
 
     /// Picks an instinct row. An equipped instinct is removed; another goes into
-    /// the first empty slot. `false` when nothing changed: it is already chosen,
-    /// no slot is empty, or the total would pass `limit`.
+    /// `target`, the grid slot under the cursor, or the first empty slot without
+    /// one. `false` when nothing changed: it is already chosen, no slot takes it,
+    /// or the total would pass `limit`.
     pub fn choose_instinct(
         &mut self,
         value: u16,
+        target: Option<usize>,
         stored: &[u16; INSTINCT_SLOTS],
         limit: u32,
         cost_of: impl Fn(u16) -> u32,
@@ -125,7 +136,10 @@ impl MonsterEdit {
         if effective.contains(&value) {
             return false;
         }
-        let Some(slot) = effective.iter().position(|&held| held == 0) else {
+        let target = target
+            .filter(|&slot| slot < INSTINCT_SLOTS)
+            .or_else(|| effective.iter().position(|&held| held == 0));
+        let Some(slot) = target else {
             return false;
         };
         let before = self.slots[slot];
@@ -207,10 +221,11 @@ fn reset(mut edit: ResMut<MonsterEdit>, mut filter: ResMut<InstinctFilter>) {
     *filter = InstinctFilter::default();
 }
 
-fn apply_choices(
+pub(super) fn apply_choices(
     scene: Option<Res<SceneState>>,
     data: Res<InstinctData>,
     mode: Option<ResMut<InputMode>>,
+    providers: Option<Res<MenuProviders>>,
     command: Option<Res<CommandTx>>,
     mut actions: MessageReader<ProviderMenuAction>,
     mut edit: ResMut<MonsterEdit>,
@@ -227,7 +242,7 @@ fn apply_choices(
         edit.zone_generation = snapshot.zone_generation;
     }
     let level = kuluu_render::snapshot::self_jobs(snapshot).map_or(0, |jobs| jobs.main_level);
-    let mut close_page = false;
+    let mut pops = 0;
     for action in actions.read() {
         let projection = action.selection.projection;
         if projection.route != MenuRoute::Customization {
@@ -240,7 +255,7 @@ fn apply_choices(
         match projection.page {
             SPECIES_PAGE => {
                 edit.species = value;
-                close_page = true;
+                pops = 1;
             }
             FACULTIES_PAGE if action.action == TYPE_FILTER_ACTION => {
                 let owned = data
@@ -258,16 +273,34 @@ fn apply_choices(
                 else {
                     continue;
                 };
-                edit.choose_instinct(
+                let slot = mode.as_deref().and_then(grid_slot);
+                let changed = edit.choose_instinct(
                     record.value,
+                    slot,
                     &roster.instincts,
                     cost_limit(level, roster.tier),
                     |value| data.cost(value),
                 );
+                if changed {
+                    edit.last_picked = Some(record.value);
+                    // Back to the grid the list was opened from.
+                    pops += usize::from(slot.is_some());
+                }
+            }
+            SPECIES_CONFIRM_PAGE if action.action == SPECIES_CONFIRM_ACTION => {
+                let picked = mode
+                    .as_deref()
+                    .zip(providers.as_deref())
+                    .and_then(|(mode, providers)| picked_species(mode, providers));
+                if picked.is_some() {
+                    edit.species = picked;
+                    // The question and the list both close.
+                    pops = 2;
+                }
             }
             REMOVE_ALL_PAGE if action.action == REMOVE_ALL_ACTION => {
                 edit.remove_all(&roster.instincts);
-                close_page = true;
+                pops = 1;
             }
             page => {
                 let Some(slot) = DESCRIPTOR_PAGES.iter().position(|&list| list == page) else {
@@ -280,18 +313,31 @@ fn apply_choices(
                     if let Err(error) = command.0.try_send(AgentCommand::EditMonstrosity { edit }) {
                         warn!("naming request not sent: {error}");
                     }
-                    close_page = true;
+                    pops = 1;
                 }
             }
         }
     }
-    if close_page {
+    if pops > 0 {
         if let Some(mut mode) = mode {
             if let InputMode::Menu(stack) = &mut *mode {
-                stack.pop();
+                for _ in 0..pops {
+                    stack.pop();
+                }
             }
         }
     }
+}
+
+fn grid_slot(mode: &InputMode) -> Option<usize> {
+    level_cursor(mode, FACULTIES_GRID_PAGE)
+}
+
+/// The species under the list cursor that the question asks about.
+fn picked_species(mode: &InputMode, providers: &MenuProviders) -> Option<u16> {
+    let projection = providers.projection(MenuRoute::Customization, SPECIES_PAGE)?;
+    let row = projection.rows.get(level_cursor(mode, SPECIES_PAGE)?)?;
+    u16::try_from(row.id.0).ok()
 }
 
 fn send_edit(
@@ -351,10 +397,10 @@ mod tests {
     fn an_equip_over_the_limit_changes_nothing() {
         let cost = |value: u16| u32::from(value);
         let mut edit = MonsterEdit::default();
-        assert!(edit.choose_instinct(6, &EMPTY, 11, cost));
-        assert!(!edit.choose_instinct(7, &EMPTY, 11, cost));
+        assert!(edit.choose_instinct(6, None, &EMPTY, 11, cost));
+        assert!(!edit.choose_instinct(7, None, &EMPTY, 11, cost));
         assert_eq!(edit.effective(&EMPTY)[..2], [6, 0]);
-        assert!(edit.choose_instinct(5, &EMPTY, 11, cost));
+        assert!(edit.choose_instinct(5, None, &EMPTY, 11, cost));
         assert_eq!(edit.total_cost(&EMPTY, cost), 11);
     }
 
@@ -365,10 +411,10 @@ mod tests {
         stored[0] = 3;
         stored[2] = 4;
         let mut edit = MonsterEdit::default();
-        assert!(edit.choose_instinct(5, &stored, 100, cost));
-        assert!(!edit.choose_instinct(5, &stored, 100, cost));
+        assert!(edit.choose_instinct(5, None, &stored, 100, cost));
+        assert!(!edit.choose_instinct(5, None, &stored, 100, cost));
         assert_eq!(edit.effective(&stored)[..3], [3, 5, 4]);
-        assert!(edit.choose_instinct(3, &stored, 100, cost));
+        assert!(edit.choose_instinct(3, None, &stored, 100, cost));
         assert_eq!(edit.effective(&stored)[..3], [0, 5, 4]);
         edit.remove_all(&stored);
         assert_eq!(
@@ -381,10 +427,10 @@ mod tests {
     #[test]
     fn an_instinct_request_sets_mask_four_only_in_the_feretory() {
         let mut edit = MonsterEdit::default();
-        assert!(edit.choose_instinct(3, &EMPTY, 100, |_| 2));
+        assert!(edit.choose_instinct(3, None, &EMPTY, 100, |_| 2));
         assert_eq!(edit.take_request(&monipulator(230)), None);
         assert!(edit.is_empty());
-        assert!(edit.choose_instinct(3, &EMPTY, 100, |_| 2));
+        assert!(edit.choose_instinct(3, None, &EMPTY, 100, |_| 2));
         let request = edit
             .take_request(&monipulator(FERETORY_ZONE))
             .expect("request");
@@ -426,5 +472,16 @@ mod tests {
             (request.species, request.tier, request.mask()),
             (0x103, 2, 1)
         );
+    }
+
+    #[test]
+    fn an_equip_goes_into_the_grid_slot_under_the_cursor() {
+        let cost = |_| 1;
+        let mut stored = EMPTY;
+        stored[7] = 3;
+        let mut edit = MonsterEdit::default();
+        assert!(edit.choose_instinct(5, Some(7), &stored, 1, cost));
+        assert_eq!(edit.effective(&stored)[7], 5);
+        assert_eq!(edit.effective(&stored)[0], 0);
     }
 }

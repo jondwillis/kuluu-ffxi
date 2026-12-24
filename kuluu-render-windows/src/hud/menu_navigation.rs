@@ -28,6 +28,9 @@ pub enum MenuVerticalPolicy {
     /// A window of this many rows that only Up and Down move through, both
     /// clamping. The page's owner sets `DynamicMenu::paged_start`.
     Scrolled(u8),
+    /// Rows laid out this many wide. Left and Right wrap inside a line, Up and
+    /// Down inside a column. The rows fill every line.
+    Grid(u8),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

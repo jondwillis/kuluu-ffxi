@@ -237,6 +237,22 @@ impl FromWorld for ScanlineTexture {
     }
 }
 
+/// The fill and edge of an item cell under a grid cursor: none without one,
+/// filled while it holds a slot, and edged too while the arrows move it.
+pub fn grid_cell_colors(here: bool, focused: bool) -> (BackgroundColor, BorderColor) {
+    let fill = if here {
+        style::theme::CURSOR_BG
+    } else {
+        style::theme::CELL_BG
+    };
+    let edge = if here && focused {
+        style::theme::CURSOR
+    } else {
+        style::theme::CELL_EDGE
+    };
+    (BackgroundColor(fill), BorderColor::all(edge))
+}
+
 /// A menu window box under the reference chrome: [`window_frame`]'s node and
 /// fill, its border bundled with [`PanelChrome::MENU`] (kuluu-next-zdd.22).
 ///
