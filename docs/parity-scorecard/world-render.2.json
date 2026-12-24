@@ -10887,6 +10887,14 @@
    "bead": "kuluu-next-f6s0.20.41",
    "evidence": "artifacts/implement-c399-w45/pairs/sel_band_pier_crop.png; artifacts/implement-c399-w45/pairs/ref_sel.jpg; artifacts/implement-c399-w32/ref/sel3/pair.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Throne Room event 32004 replayed in the same zone visit: participant actors are not requested again and the Shadow Lord shows earlier by the same event frames as in the reference",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.6.4",
+   "evidence": "artifacts/implement-c399-w57/ref-32004-summary.txt, artifacts/implement-c399-w57/kul-32004-summary.txt",
+   "identity": "c399-w57-453615431"
   }
  ]
 }
