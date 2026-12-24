@@ -528,6 +528,16 @@ const EYE_CLEARANCE_MOVED: f32 = 0.01;
 /// focus rises toward the body.
 const PLACEMENT_LOOK_RISE: f32 = 0.5;
 
+/// Each reference frame, the look point keeps this share of its gap to the body as it rises from a
+/// placement. The reference kept 0.44 to 0.47 at Dangruf Wadi and 0.23 to 0.48 at Ru'Lude Gardens.
+/// Shares from 0.28 to 0.65 all rest within tolerance of the recorded eyes there
+/// (docs/camera-placement-rise-replay-implement-084c-w104-20261224.json).
+const PLACEMENT_RISE_KEEP: f32 = 0.45;
+
+/// Reference frames the rise from a placement takes. The last one closes what the share leaves,
+/// under 0.002 yalm.
+const PLACEMENT_RISE_FRAMES: u32 = 8;
+
 /// A player who walked this far from a placement has left it, so its terrain test is dropped, yalms.
 const PLACEMENT_LEFT_YALMS: f32 = 0.5;
 
@@ -788,7 +798,8 @@ pub fn step_camera_on_terrain_frame(mut inputs: CameraInputs, mut rig: ResMut<Ca
 /// the pivot (the player), not the glide origin, so wall pull-in is measured
 /// from where the camera is actually looking. The BVH rebuilds ~1 s after
 /// zone geometry goes quiet; until then there is no ray and the boom runs
-/// unclipped.
+/// unclipped. A placement seated meanwhile is settled against it when it
+/// arrives ([`settle_placement`]).
 ///
 /// Boom-length easing (not position) snaps in fast when a wall appears and
 /// eases out slow when it clears, so the camera does not jitter at wall
@@ -1224,6 +1235,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 && !tilted
                 && !zoomed
                 && manual_yaw == 0.0
+                && qe_catch == 0.0
                 && Vec2::new(placement.base.x, placement.base.z).distance(pivot_xz)
                     <= PLACEMENT_LEFT_YALMS
         })
@@ -1307,11 +1319,16 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // The placement pose meets the terrain on the first frame that has zone collision, which after
     // `!pos` comes well after the seat. Its result replaces this frame's eye.
     let placed = match (placement, settled) {
-        (Some(placement), Some(terrain)) => test_placement(placement, &mut trail, &terrain),
+        (Some(placement), Some(terrain)) => {
+            settle_placement(placement, pivot, outer_pull, &mut trail, &terrain)
+        }
         _ => None,
     };
     let eye = match (placed, settled) {
-        (Some(placed), _) => placed,
+        (Some((placed, holdoff)), _) => {
+            eye_holdoff = holdoff;
+            placed
+        }
         (None, Some(terrain)) => finish_free_eye(start, eye, pivot, &terrain),
         (None, None) => eye,
     };
@@ -1527,18 +1544,77 @@ fn meet_terrain(
     keep_clearance(start, eye, look, world)
 }
 
-/// [`meet_terrain`] on a placement pose: `Some` where geometry between its look point and its eye
-/// moves the eye. A hit nearer the look point than [`EYE_HIT_STANDOFF`] carries the eye past it,
-/// which leaves the camera in front of the player, as the reference's does.
-fn test_placement(
+/// The free eye, and its height holdoff, that a placement pose ends on once its look point has risen
+/// to `look`. `None` where no geometry moved it on the way, which leaves this frame's own eye.
+///
+/// Reference observation
+/// (docs/camera-placement-rise-replay-implement-084c-w104-20261224.json): the reference has the zone
+/// collision from its first frame. It tests the placement pose from the low look point, and the eye
+/// then runs its normal frames while the look point rises. So the eye rides the rise and stays under
+/// an overhang, where an eye that rose without collision is above its edge and gets pulled in.
+/// Kuluu's collision can arrive after the rise, so those frames all run here in one solve.
+///
+/// A first hit nearer the look point than [`EYE_HIT_STANDOFF`] carries the eye past it, which leaves
+/// the camera in front of the player, as the reference's does. That eye runs its frames as they are
+/// drawn. So does an eye whose look point has no rise to run, as on a seed above the floor.
+fn settle_placement(
     placement: Placement,
+    look: Vec3,
+    outer_pull: bool,
     trail: &mut EyeTrail,
     world: &impl CameraGeometry,
-) -> Option<Vec3> {
-    let look = placement.base + Vec3::Y * PLACEMENT_LOOK_RISE;
-    let eye = look + placement.offset;
-    let met = meet_terrain(eye, eye, look, 0.0, false, trail, world);
-    (met != eye).then_some(met)
+) -> Option<(Vec3, f32)> {
+    *trail = EyeTrail::default();
+    let low_look = placement.base + Vec3::Y * PLACEMENT_LOOK_RISE;
+    let seat = low_look + placement.offset;
+    let mut eye = meet_terrain(seat, seat, low_look, 0.0, false, trail, world);
+    let carried_past = (eye - low_look).dot(placement.offset) < 0.0;
+    let mut touched = eye != seat;
+    if carried_past || look.y <= low_look.y {
+        return touched.then_some((eye, 0.0));
+    }
+    let seconds = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let band = FreeBand {
+        tilted: false,
+        outer_pull,
+    };
+    let mut rising = low_look;
+    let mut height = EyeHeight {
+        gap: (eye.y - low_look.y).abs(),
+        holdoff: 0.0,
+    };
+    for frame in 1..=PLACEMENT_RISE_FRAMES {
+        rising = if frame == PLACEMENT_RISE_FRAMES {
+            look
+        } else {
+            look.lerp(rising, PLACEMENT_RISE_KEEP)
+        };
+        let start = eye;
+        let (met, holdoff) = if trail.recovering {
+            touched = true;
+            let eased = trail.recover(start, rising, seconds);
+            (keep_clearance(start, eased, rising, world), 0.0)
+        } else {
+            let (moved, held) = follow_free_eye_band(
+                start,
+                rising,
+                seconds,
+                placement.offset,
+                Some(height),
+                band,
+                &mut 0.0,
+            );
+            let met = meet_terrain(start, moved, rising, held.holdoff, false, trail, world);
+            touched |= met != moved || trail.recovering;
+            (met, held.holdoff)
+        };
+        eye = finish_free_eye(Some(start), met, rising, world);
+        height = EyeHeight {
+            gap: (eye.y - rising.y).abs(),
+            holdoff,
+        };
+    }
+    touched.then_some((eye, height.holdoff))
 }
 
 /// The eye's rise this solve owes a tilt, yalms, or `None` when no tilt moved it. `pitch` is last

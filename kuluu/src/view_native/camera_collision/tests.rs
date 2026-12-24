@@ -2420,6 +2420,165 @@ fn a_player_who_walked_off_the_placement_drops_its_terrain_test() {
     assert!(eye.x < -1.0, "{eye}");
 }
 
+/// A wall across x = -`back`, behind a camera seated on -x, from `low` to `high`.
+fn wall_behind(back: f32, low: f32, high: f32) -> [[Vec3; 3]; 2] {
+    let corner = |y: f32, z: f32| Vec3::new(-back, y, z);
+    [
+        [corner(low, -5.0), corner(low, 5.0), corner(high, 5.0)],
+        [corner(low, -5.0), corner(high, 5.0), corner(high, -5.0)],
+    ]
+}
+
+/// A level face at `height` that starts `back` behind the player and runs on past the camera.
+fn slab_behind(back: f32, height: f32) -> [[Vec3; 3]; 2] {
+    let corner = |x: f32, z: f32| Vec3::new(-x, height, z);
+    let far = back + 5.0;
+    [
+        [corner(back, -5.0), corner(far, -5.0), corner(far, 5.0)],
+        [corner(back, -5.0), corner(far, 5.0), corner(back, 5.0)],
+    ]
+}
+
+fn eye_after(app: &mut App, camera: Entity, frames: usize) -> Vec3 {
+    for _ in 0..frames {
+        app.update();
+    }
+    camera_of(app, camera).translation
+}
+
+/// The eye before the collision of `world` arrives, on the frame it arrives, and at rest, for a
+/// `!pos` whose placement lies `seed` over the feet the body settles on. The feet settle on the
+/// origin and the look point 1.14 over them, both as at the recorded spots.
+fn eyes_after_placement(seed: f32, world: Vec<[Vec3; 3]>) -> [Vec3; 3] {
+    let (mut app, player, camera) = lock_app(false, Vec3::Y * seed, Vec3::Z * 50.0);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        TEST_FRAME * 2,
+    ));
+    app.world_mut().entity_mut(player).insert(BakedActor {
+        min_mesh_y: 0.0,
+        actor_height: 1.9,
+        skeleton_span: Some(1.9),
+    });
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    app.update();
+    app.world_mut()
+        .get_mut::<Transform>(player)
+        .unwrap()
+        .translation = Vec3::ZERO;
+    let blind = eye_after(&mut app, camera, 45);
+    app.insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+        world,
+    ))));
+    let arrival = eye_after(&mut app, camera, 1);
+    [blind, arrival, eye_after(&mut app, camera, 60)]
+}
+
+/// Ru'Lude Gardens (-9, 3, 118) rotation 96
+/// (docs/camera-zone-in-collision-seat-observations-20261223.json): the reference eye rests 4.0 back
+/// and 2.389 up, under an overhang. An eye that rose without collision sits over its edge, and the
+/// ray from the look point meets the edge 4.16 out.
+#[test]
+fn a_late_collision_leaves_the_eye_under_an_overhang_at_the_reference_distance() {
+    const EDGE: f32 = 3.889;
+    const UNDERSIDE: f32 = 2.559;
+    let mut world = wall_behind(EDGE, UNDERSIDE, 6.0).to_vec();
+    world.extend(slab_behind(EDGE, UNDERSIDE));
+    let look = Vec3::Y * 1.14;
+    let [blind, arrival, rest] = eyes_after_placement(0.1, world.clone());
+    let edge = CollisionBvh::from_world_triangles(world).ray_cast(
+        look,
+        (blind - look).normalize(),
+        blind.distance(look),
+    );
+    assert!(edge.is_some(), "the edge hides the risen eye {blind}");
+    for eye in [arrival, rest] {
+        assert!(
+            eye.distance(Vec3::new(-4.0, 2.389, 0.0)) < 0.03,
+            "{eye} from {blind}"
+        );
+    }
+}
+
+/// Dangruf Wadi `!pos -213.1 3 93.3`
+/// (docs/dangruf-geyser-camera-implement-084c-w68-20261224.json): from the low look point the
+/// reference eye comes off a ledge to 3.061 back and 1.148 over the look point. It then rides the
+/// rise of the look point, where a settled look point sees over the ledge.
+#[test]
+fn an_eye_pulled_off_a_ledge_rides_the_rise_of_its_look_point() {
+    const SEED: f32 = -0.061;
+    const BACK: f32 = 3.061;
+    const OVER_LOOK: f32 = 1.148;
+    let world = wall_behind(3.529, -1.0, 2.0).to_vec();
+    let bvh = CollisionBvh::from_world_triangles(world.clone());
+    let chase = ChaseCamera::default();
+    let placement = Placement {
+        base: Vec3::Y * SEED,
+        offset: Vec3::new(-chase.pitch.cos(), chase.pitch.sin(), 0.0) * chase.orbit_radius(),
+    };
+    let low_look = placement.base + Vec3::Y * PLACEMENT_LOOK_RISE;
+    let settle = |look| {
+        settle_placement(placement, look, true, &mut EyeTrail::default(), &bvh)
+            .expect("the ledge moves the eye")
+            .0
+    };
+    for look in [low_look, Vec3::Y * 1.14] {
+        let eye = settle(look);
+        let reference = look + Vec3::new(-BACK, OVER_LOOK, 0.0);
+        assert!(eye.distance(reference) < 0.01, "{eye} against {reference}");
+    }
+
+    let [blind, arrival, rest] = eyes_after_placement(SEED, world);
+    assert!((blind.x + 4.0).abs() < 0.01, "{blind}");
+    for eye in [arrival, rest] {
+        let reference = Vec3::new(-BACK, 1.14 + OVER_LOOK, 0.0);
+        assert!(eye.distance(reference) < 0.01, "{eye} against {reference}");
+    }
+}
+
+/// Ru'Lude Gardens (-12.75, 2.5, 115.5) rotation 0
+/// (docs/camera-zone-in-collision-seat-observations-20261223.json): a planter box traps the
+/// reference eye level behind it, 1.352 back and 1.139 up. The settled look point sees over the box.
+#[test]
+fn a_low_box_behind_a_placement_still_traps_the_eye() {
+    const FACE: f32 = 1.852;
+    const TOP: f32 = 1.25;
+    let mut world = wall_behind(FACE, -1.0, TOP).to_vec();
+    world.extend(slab_behind(FACE, TOP));
+    let [blind, arrival, rest] = eyes_after_placement(-0.098, world);
+    assert!((blind.x + 4.0).abs() < 0.01, "{blind}");
+    assert!(arrival.x > -FACE && arrival.y < TOP, "{arrival}");
+    assert!(
+        rest.distance(Vec3::new(-1.352, 1.139, 0.0)) < 0.01,
+        "{rest}"
+    );
+}
+
+/// A Q/E turn made while the zone collision loads moves the camera off its placement pose, so a post
+/// behind that pose no longer matters.
+#[test]
+fn a_rotate_turn_before_the_collision_arrives_keeps_its_bearing() {
+    let (mut app, _, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    app.update();
+    owe(&mut app, 0.5);
+    for _ in 0..90 {
+        app.update();
+    }
+    let turned = camera_of(&app, camera).translation;
+    let post = wall_behind(2.0, -1.0, 5.0)
+        .map(|triangle| triangle.map(|p| Vec3::new(p.x, p.y, p.z * 0.1)))
+        .to_vec();
+    app.insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+        post,
+    ))));
+    app.update();
+    let eye = camera_of(&app, camera).translation;
+    assert!(turned.z.abs() > 1.0, "the turn swung the eye: {turned}");
+    assert!(eye.distance(turned) < 0.01, "{eye} against {turned}");
+}
+
 /// The rays from the look point of the Yorcia site P spot (kuluu-next-0cy.37), fitted to the
 /// reference's two held poses: the level eye stops at standoff 1.026 and the tilted one at 0.101
 /// with pitch 0.455. A ray steeper than 0.69 hits within [`EYE_HIT_STANDOFF`].
