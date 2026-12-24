@@ -169,17 +169,38 @@ pub fn spawn_outlined(
     color: Color,
 ) {
     let size = size.into();
-    parent.spawn(container).with_children(|outlined| {
-        spawn_outline_layers(
-            outlined,
-            main,
-            text,
-            size,
-            color,
-            None,
-            OutlineSpacing::default(),
-        );
+    let hug = places_content_off_origin(&container);
+    parent.spawn(container).with_children(|outer| {
+        let layers = |outlined: &mut ChildSpawnerCommands| {
+            spawn_outline_layers(
+                outlined,
+                main,
+                text,
+                size,
+                color,
+                None,
+                OutlineSpacing::default(),
+            );
+        };
+        if hug {
+            outer.spawn(Node::default()).with_children(layers);
+        } else {
+            layers(outer);
+        }
     });
+}
+
+/// The stroke copies are absolute and measure from the container's corner, so
+/// a container that aligns or pads its text needs a text-sized node around the
+/// layers for them to follow.
+fn places_content_off_origin(container: &Node) -> bool {
+    !matches!(
+        container.justify_content,
+        JustifyContent::Default | JustifyContent::Start | JustifyContent::FlexStart
+    ) || matches!(
+        container.align_items,
+        AlignItems::Center | AlignItems::End | AlignItems::FlexEnd
+    ) || container.padding != Node::default().padding
 }
 
 /// Wraps outlined text to the parent's content width, including unbroken words.
@@ -723,6 +744,43 @@ mod tests {
             .iter()
             .all(|(text, height)| text.as_str() == "Veridical Conflux"
                 && **height == LineHeight::Px(12.0)));
+    }
+
+    #[test]
+    fn aligned_outlined_text_keeps_its_strokes_in_a_text_sized_node() {
+        #[derive(Component)]
+        struct Main;
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|parent| {
+                spawn_outlined(
+                    parent,
+                    Node {
+                        justify_content: JustifyContent::FlexEnd,
+                        min_width: Val::Rem(2.0),
+                        ..default()
+                    },
+                    Main,
+                    "6%",
+                    11.0,
+                    theme::TEXT,
+                );
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let holder = world
+            .query_filtered::<&ChildOf, With<Main>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        assert_eq!(world.get::<Node>(holder), Some(&Node::default()));
+        let strokes: Vec<_> = world
+            .query_filtered::<&ChildOf, With<OutlineStroke>>()
+            .iter(world)
+            .map(ChildOf::parent)
+            .collect();
+        assert_eq!(strokes, [holder; 8]);
     }
 
     #[test]

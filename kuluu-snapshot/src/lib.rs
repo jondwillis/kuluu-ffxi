@@ -7466,6 +7466,17 @@ impl UnityInfoValues {
         let rank = if any_points { greater + 1 } else { 0 };
         Some(UnityStanding { rank, points })
     }
+
+    /// The ranking list of the current (`partial`) or previous period: each
+    /// Unity and its standing, most points first and equal points in id order.
+    /// None until both arrays of the period have arrived.
+    pub fn ranking(&self, partial: bool) -> Option<Vec<(u8, UnityStanding)>> {
+        let mut rows = (1..=11)
+            .map(|unity| Some((unity, self.standing(unity, partial)?)))
+            .collect::<Option<Vec<_>>>()?;
+        rows.sort_by_key(|(unity, standing)| (std::cmp::Reverse(standing.points), *unity));
+        Some(rows)
+    }
 }
 
 #[cfg(test)]
@@ -7492,6 +7503,34 @@ mod map_marker_mask_tests {
 #[cfg(test)]
 mod unity_info_tests {
     use super::*;
+
+    #[test]
+    fn a_ranking_list_orders_by_points_then_id_and_shares_tied_ranks() {
+        let mut members = [1u32; 12];
+        let mut points = [0u32; 12];
+        // Word n is Unity n+1 (the reference reads one word early).
+        for (word, value) in [(0, 7), (1, 9), (2, 7), (3, 12)] {
+            points[word] = value;
+        }
+        members[4] = 0;
+        points[4] = 80;
+        let values = UnityInfoValues {
+            members: [Some(members); 2],
+            points: [Some(points); 2],
+            ..Default::default()
+        };
+        let ranking = values.ranking(true).unwrap();
+        let head: Vec<_> = ranking
+            .iter()
+            .take(5)
+            .map(|(unity, standing)| (*unity, standing.rank, standing.points))
+            .collect();
+        assert_eq!(
+            head,
+            [(4, 1, 12), (2, 2, 9), (1, 3, 7), (3, 3, 7), (5, 5, 0)]
+        );
+        assert_eq!(ranking.len(), 11);
+    }
 
     fn run_g() -> UnityInfoValues {
         let prev = [3, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41];

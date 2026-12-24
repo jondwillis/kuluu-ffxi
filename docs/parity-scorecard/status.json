@@ -881,10 +881,9 @@
   {
    "family": "status",
    "scenario": "Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
-   "status": "missing",
-   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case unity-ranking",
-   "reason": "Reference opens Ranking Information with two paged lists of rank, Unity name and points; Kuluu opens no Unity submenu, so no ranking page exists.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "artifacts/implement-3417-w1/ref-unity/{r1,r3,r4,r8}.png vs kul-unity/{k2b,k3,k4b,k5}.png; ref 4cb22de1 30261102_0 baseline, Kuluu eb2d3d422",
+   "reason": "2026-12-23 implement-3417-w1: paired on a local server with staged unity_system rows. Submenu help, Ranking Information rows, both lists (11 rows, 8 visible, ranks, names, pt, 999999 cap), Left/Right swap, scroll and Escape match the reference. Kuluu keeps the status card visible around the translucent window.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.21.6"
   },

@@ -1,5 +1,5 @@
-//! The Status > Unity > Unity Information page, drawn as the left
-//! information window.
+//! The Status > Unity pages drawn as the left information window: Unity
+//! Information, Ranking Information and its two ranking lists.
 //!
 //! The Unity owner publishes the rows through the shared provider projection
 //! and describes the current setting in [`UnityInfoView`]. This plugin draws
@@ -17,7 +17,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
-    MenuRoute, MenuRowId, MenuRowSelection,
+    MenuProviderRow, MenuRoute, MenuRowId, MenuRowSelection,
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock};
@@ -27,8 +27,23 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 /// The page of the Unity route that this plugin draws.
 pub const UNITY_INFO_PAGE: MenuPageId = MenuPageId(1);
 
+/// The Ranking Information page.
+pub const RANKING_PAGE: MenuPageId = MenuPageId(2);
+
+/// The Ranking Results list, then the Partial Ranking Results list.
+pub const LIST_PAGES: [MenuPageId; 2] = [MenuPageId(3), MenuPageId(4)];
+
+/// Rows of a ranking list drawn at once. The reference draws eight and
+/// scrolls through the other three.
+const LIST_VISIBLE: usize = 8;
+
 /// The heading inside the window.
 pub const HEADING: &str = "Unity Information";
+
+const RANKING_HEADING: &str = "Ranking Information";
+
+/// The headings of the two ranking lists, in [`LIST_PAGES`] order.
+pub const LIST_TITLES: [&str; 2] = ["Ranking Results", "Partial Ranking Results"];
 
 /// Heading of the Unity Points box shown beside the Unity submenu.
 pub const POINTS_HEADING: &str = "Unity Points";
@@ -50,6 +65,10 @@ const VALUE_COLUMN: Length = Length::points(250.0);
 const ORB_LEFT: Length = Length::points(22.0);
 const ORB_LIT: Length = Length::points(14.0);
 const ORB_DIM: Length = Length::points(8.0);
+const RANK_COLUMN: Length = Length::points(41.0);
+const POINTS_COLUMN: Length = Length::points(70.0);
+const ARROW_INSET: Length = Length::points(10.0);
+const SCROLLBAR_WIDTH: Length = Length::points(5.0);
 
 /// The text color of the cursor row, sampled from the reference.
 const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.47, 0.80, 1.0));
@@ -69,6 +88,8 @@ pub struct UnityInfoView {
     pub current_setting: Option<MenuRowId>,
     /// The value drawn in the column right of an information row's label.
     pub values: Vec<(MenuRowId, String)>,
+    /// The rank and points columns of each ranking list, in row order.
+    pub lists: [Vec<(String, String)>; 2],
 }
 
 #[derive(Component)]
@@ -81,6 +102,10 @@ struct DrawKey {
     cursor: usize,
     current: Option<MenuRowId>,
     values: Vec<(MenuRowId, String)>,
+    page: MenuPageId,
+    columns: Vec<(String, String)>,
+    /// The first ranking row drawn.
+    top: usize,
 }
 
 #[derive(Component)]
@@ -123,11 +148,11 @@ impl Plugin for UnityInfoPresentationPlugin {
     }
 }
 
-/// The open Unity Information page and its cursor.
+/// The open Unity page that this plugin draws, and its cursor.
 fn open_page<'a>(
     mode: Option<&InputMode>,
     dynamic: Option<&'a DynamicMenu>,
-) -> Option<(usize, &'a MenuProjection)> {
+) -> Option<(MenuPageId, usize, &'a MenuProjection)> {
     let InputMode::Menu(stack) = mode? else {
         return None;
     };
@@ -135,11 +160,19 @@ fn open_page<'a>(
     let MenuKind::Provided { route, page } = level.kind else {
         return None;
     };
-    if route != MenuRoute::Unity || page != UNITY_INFO_PAGE {
+    let drawn = [UNITY_INFO_PAGE, RANKING_PAGE].contains(&page) || LIST_PAGES.contains(&page);
+    if route != MenuRoute::Unity || !drawn {
         return None;
     }
     let projection = dynamic?.provider_projection(level.kind)?;
-    Some((level.cursor, projection))
+    Some((page, level.cursor, projection))
+}
+
+/// The first row drawn after `cursor` moves: the window moves only as far as
+/// the cursor pushes it.
+fn follow_cursor(top: usize, cursor: usize, total: usize) -> usize {
+    top.clamp((cursor + 1).saturating_sub(LIST_VISIBLE), cursor)
+        .min(total.saturating_sub(LIST_VISIBLE))
 }
 
 /// True while the Unity submenu of Status is the current menu level.
@@ -240,7 +273,7 @@ fn update_surface(
     view: Res<UnityInfoView>,
     surfaces: Query<(Entity, &Surface)>,
 ) {
-    let Some((cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref()) else {
+    let Some((page, cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref()) else {
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -256,6 +289,17 @@ fn update_surface(
         cursor,
         current: view.current_setting,
         values: view.values.clone(),
+        page,
+        columns: list_index(page)
+            .map(|list| view.lists[list].clone())
+            .unwrap_or_default(),
+        top: list_index(page).map_or(0, |_| {
+            let top = surfaces
+                .iter()
+                .find(|(_, surface)| surface.0.page == page)
+                .map_or(0, |(_, surface)| surface.0.top);
+            follow_cursor(top, cursor, projection.rows.len())
+        }),
     };
     if surfaces.iter().any(|(_, surface)| surface.0 == key) {
         return;
@@ -266,6 +310,10 @@ fn update_surface(
     spawn_surface(&mut commands, key, projection);
 }
 
+fn list_index(page: MenuPageId) -> Option<usize> {
+    LIST_PAGES.iter().position(|list| *list == page)
+}
+
 fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProjection) {
     let (mut node, background, border) = chrome::menu_frame();
     node.position_type = PositionType::Absolute;
@@ -274,7 +322,15 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     node.width = WINDOW_WIDTH.val();
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::vertical(TOP_PADDING.val());
+    if key.page == RANKING_PAGE {
+        // The reference draws the Ranking Information window as tall as its lists.
+        node.min_height = ROW_HEIGHT.times(LIST_VISIBLE as f32 + 1.5).val();
+    }
+    if let Some(list) = list_index(key.page) {
+        return spawn_list(commands, (node, background, border), list, key, projection);
+    }
     let (cursor, current) = (key.cursor, key.current);
+    let ranking = key.page == RANKING_PAGE;
     let values = key.values.clone();
     commands
         .spawn((
@@ -288,7 +344,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
         ))
         .with_children(|panel| {
             panel.spawn((
-                Text::new(HEADING),
+                Text::new(if ranking { RANKING_HEADING } else { HEADING }),
                 style::text_font(text_size::BODY),
                 style::text_outline(),
                 TextColor(theme::TEXT),
@@ -302,6 +358,15 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                 // The setting rows are the enabled ones; the rest only inform.
                 let setting = row.enabled;
                 let selected = setting && index == cursor;
+                if ranking {
+                    panel
+                        .spawn(row_bundle(index, row, projection, SETTING_INSET.val()))
+                        .with_children(|line| {
+                            spawn_orb(line, false);
+                            line.spawn(text(&row.label, selected));
+                        });
+                    continue;
+                }
                 let mut line = panel.spawn(Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
@@ -354,6 +419,143 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                     }
                 });
             }
+        });
+}
+
+fn text(label: &str, selected: bool) -> impl Bundle {
+    (
+        Text::new(label),
+        style::text_font(text_size::BODY),
+        style::text_outline(),
+        TextColor(if selected { CURSOR_ROW } else { theme::TEXT }),
+    )
+}
+
+/// A pointer row of a ranking page.
+fn row_bundle(
+    index: usize,
+    row: &MenuProviderRow,
+    projection: &MenuProjection,
+    inset: Val,
+) -> impl Bundle {
+    (
+        Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            min_height: ROW_HEIGHT.val(),
+            padding: UiRect::left(inset).with_right(TEXT_INSET.val()),
+            ..default()
+        },
+        Row {
+            index,
+            selection: MenuRowSelection {
+                projection: projection.key,
+                row: row.id,
+            },
+        },
+        Button,
+        Hovered::default(),
+    )
+}
+
+/// One ranking list: a heading between the arrows that swap the lists, then
+/// eight rows of rank, Unity name and points beside a scrollbar.
+fn spawn_list(
+    commands: &mut Commands,
+    (node, background, border): (Node, BackgroundColor, impl Bundle),
+    list: usize,
+    key: DrawKey,
+    projection: &MenuProjection,
+) {
+    let (cursor, top) = (key.cursor, key.top);
+    let columns = key.columns.clone();
+    let total = projection.rows.len();
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Surface(key),
+            CoversCompassClock,
+            node,
+            background,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|panel| {
+            panel
+                .spawn(Node {
+                    justify_content: JustifyContent::SpaceBetween,
+                    min_height: ROW_HEIGHT.val(),
+                    padding: UiRect::horizontal(ARROW_INSET.val()),
+                    ..default()
+                })
+                .with_children(|head| {
+                    head.spawn(text("\u{25C0}", false));
+                    head.spawn(text(LIST_TITLES[list], false));
+                    head.spawn(text("\u{25B6}", false));
+                });
+            for (index, row) in projection
+                .rows
+                .iter()
+                .enumerate()
+                .skip(top)
+                .take(LIST_VISIBLE)
+            {
+                let selected = index == cursor;
+                let (rank, points) = columns.get(index).cloned().unwrap_or_default();
+                panel
+                    .spawn(row_bundle(index, row, projection, SETTING_INSET.val()))
+                    .with_children(|line| {
+                        spawn_orb(line, false);
+                        line.spawn((
+                            Node {
+                                width: RANK_COLUMN.val(),
+                                ..default()
+                            },
+                            children![text(&rank, selected)],
+                        ));
+                        line.spawn((
+                            Node {
+                                flex_grow: 1.0,
+                                ..default()
+                            },
+                            children![text(&row.label, selected)],
+                        ));
+                        line.spawn((
+                            Node {
+                                min_width: POINTS_COLUMN.val(),
+                                ..default()
+                            },
+                            children![text(&points, selected)],
+                        ));
+                    });
+            }
+            let Some((thumb_top, height)) =
+                super::list_view::thumb_geometry_for(top, total, LIST_VISIBLE)
+            else {
+                return;
+            };
+            panel
+                .spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        right: Val::ZERO,
+                        top: ROW_HEIGHT.val(),
+                        bottom: Val::ZERO,
+                        width: SCROLLBAR_WIDTH.val(),
+                        ..default()
+                    },
+                    BackgroundColor(theme::CELL_BG),
+                ))
+                .with_child((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        width: Val::Percent(100.0),
+                        top: Val::Percent(thumb_top * 100.0),
+                        height: Val::Percent(height * 100.0),
+                        ..default()
+                    },
+                    BackgroundColor(theme::FRAME_EDGE),
+                ));
         });
 }
 
@@ -414,9 +616,19 @@ fn pointer_intents(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_list_window_moves_only_when_the_cursor_leaves_it() {
+        assert_eq!(follow_cursor(0, 7, 11), 0);
+        assert_eq!(follow_cursor(0, 8, 11), 1);
+        assert_eq!(follow_cursor(3, 9, 11), 3);
+        assert_eq!(follow_cursor(3, 2, 11), 2);
+        assert_eq!(follow_cursor(3, 0, 11), 0);
+        assert_eq!(follow_cursor(0, 10, 11), 3);
+    }
     use crate::hud::menu_navigation::{
-        MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
-        MenuRowAction, MenuSurface, MenuVerticalPolicy,
+        MenuPageContent, MenuPresentation, MenuProviderId, MenuProviders, MenuRowAction,
+        MenuSurface, MenuVerticalPolicy,
     };
     use kuluu_render_ui::input_mode::MenuStack;
 

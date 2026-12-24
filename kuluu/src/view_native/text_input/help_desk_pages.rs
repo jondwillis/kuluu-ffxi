@@ -293,6 +293,7 @@ fn content(rows: Vec<MenuProviderRow>) -> MenuPageContent {
             underlined_row: None,
             retain_route_root: false,
             untitled_list: false,
+            sideways: None,
         },
     }
 }

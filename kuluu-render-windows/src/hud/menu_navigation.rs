@@ -70,6 +70,8 @@ pub struct MenuPresentation {
     pub underlined_row: Option<MenuRowId>,
     /// Name the page in the help bar only: the list draws no title.
     pub untitled_list: bool,
+    /// The page that Left or Right shows in place of this one.
+    pub sideways: Option<MenuPageId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -686,6 +688,7 @@ mod tests {
                 underlined_row: None,
                 retain_route_root: false,
                 untitled_list: false,
+                sideways: None,
             }
         );
         let generation = providers.generation;
@@ -901,6 +904,7 @@ mod tests {
                 underlined_row: None,
                 retain_route_root: false,
                 untitled_list: false,
+                sideways: None,
             },
         };
         let custom = providers
@@ -962,6 +966,7 @@ mod tests {
                         underlined_row: None,
                         retain_route_root: false,
                         untitled_list: false,
+                        sideways: None,
                     },
                 },
             )

@@ -442,6 +442,7 @@ fn category_list(nation: Option<u8>) -> MenuPageContent {
         vertical: MenuVerticalPolicy::Wrap,
         presentation: MenuPresentation {
             untitled_list: true,
+            sideways: None,
             ..default()
         },
     }

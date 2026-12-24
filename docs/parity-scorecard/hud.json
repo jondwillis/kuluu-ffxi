@@ -401,11 +401,10 @@
   {
    "family": "hud",
    "scenario": "Casting Time pane percent: one outlined number, no ghost copy",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows one percent. Kuluu draws dark outline copies left of the right-aligned number.",
+   "status": "matched",
+   "reason": "2026-12-23 implement-3417-w1: fresh Kuluu cast (274d89a61 build, Teleport-Holla, Minimum) shows one percent number like the stored reference frame.",
    "bead": "kuluu-next-dwfc.9.2",
-   "evidence": "artifacts/implement-3417-w7/blend/cast2_ref.png, cast2_kuluu.png, cast_pane_crop.png; ref 4cb22de1 baseline, Kuluu 1cea3390f, shared server",
+   "evidence": "artifacts/implement-3417-w1/kul-cast/cast_kuluu.png vs artifacts/implement-3417-w7/blend/cast2_ref.png",
    "identity": "november"
   }
  ]
