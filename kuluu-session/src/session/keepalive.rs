@@ -1522,28 +1522,10 @@ impl<'a> Keepalive<'a> {
             // Server events own the dialog surface; LSB also
             // blocks 0x05E/0x100 while InEvent.
             if self.dialog_session.active_end().is_none() {
-                self.local_menu.set_nomad(self.ctx.mog.myroom.is_none());
-                self.local_menu.set_house(
-                    kuluu_snapshot::mog_house_is_home(
-                        Some(self.ctx.current_zone_id),
-                        self.ctx.mog.nation,
-                    ),
-                    self.ctx.mog.house_open,
-                );
-                let on_second_floor = self
+                let dialog = self
                     .ctx
                     .mog
-                    .myroom
-                    .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
-                self.local_menu.set_remodel(
-                    on_second_floor || self.ctx.mog.mh_2f_unlocked == Some(true),
-                    self.ctx
-                        .mog
-                        .owns_key_item(ffxi_proto::map::myroom_remodel::PATIO_KEY_ITEM),
-                );
-                self.local_menu
-                    .set_layout_floor(self.ctx.mog.layout_floor());
-                let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
+                    .open_mog_menu(&mut self.local_menu, self.ctx.current_zone_id);
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
             }
             return true;
