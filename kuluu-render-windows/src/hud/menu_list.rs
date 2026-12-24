@@ -1865,7 +1865,7 @@ mod tests {
     fn a_pill_label_takes_white_ink_and_the_soft_edge_and_a_plain_row_keeps_the_ring() {
         assert_eq!(theme::PILL_TEXT, Color::WHITE);
         assert!(theme::PILL_SHADOW.alpha() < style::OUTLINE_STROKE.alpha());
-        let (mut app, list) = app(MenuList {
+        let (app, list) = app(MenuList {
             rows: vec![MenuListRow::pill("Auto"), MenuListRow::new("Sort")],
             ..default()
         });
