@@ -1139,8 +1139,32 @@ impl SessionState {
         }
     }
 
-    /// Party invitations, the party table and party member lists.
+    /// Whether the player is in a party, as the party window titles it. A
+    /// GROUP_LIST for a lone player also carries party number 0, so the number
+    /// alone does not decide: there must be another member or the leader flag.
+    fn own_in_party(&self) -> bool {
+        self.party.iter().any(|member| {
+            Some(member.id) == self.char_id
+                && member.party_no != ffxi_proto::decode::NO_PARTY
+                && (member.is_party_leader || self.party.len() > 1)
+        })
+    }
+
+    /// Applies a party event, then drops the treasure pool if the event ended
+    /// the player's own membership. A member who stays keeps the pool; the
+    /// server sends no slot clears to the one who leaves.
     pub(super) fn apply_party_event(&mut self, event: &AgentEvent) -> bool {
+        let was_in_party = self.own_in_party();
+        let mut changed = self.apply_party_roster_event(event);
+        if was_in_party && !self.own_in_party() && !self.treasure_pool.is_empty() {
+            self.treasure_pool.clear();
+            changed = true;
+        }
+        changed
+    }
+
+    /// Party invitations, the party table and party member lists.
+    fn apply_party_roster_event(&mut self, event: &AgentEvent) -> bool {
         match event {
             AgentEvent::PartyInvitation { from, .. } => {
                 let changed = self.party_invite != *from;
