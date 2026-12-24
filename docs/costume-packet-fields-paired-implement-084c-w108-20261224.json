@@ -1,0 +1,211 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.35.2"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-084c-w108",
+ "identities": {
+  "reference": "4cb22de, build/reference-november, game 30261102_0, baseline, 1280x720, --timing (30 FPS)",
+  "kuluu": "commit 3bdcb4df7 (build/implement-084c-w88/bin/kuluu-3bdcb4df7), baseline menu, minimal-ui, --timing, game 30261102_0",
+  "server": "shared xi-trial",
+  "fixture": "Shadecheck (reference, charid 7), Shadenative (Kuluu, charid 8); no job or gear change"
+ },
+ "inputs": "Southern San d'Oria. !exec player:addStatusEffect(xi.effect.COSTUME,{power=N,duration=300,origin=player}) on each character's own client; removal !exec player:delStatusEffect(xi.effect.COSTUME). Frames at !pos 123.4 0 80 230 (reference) and 123.4 0 82 230 (Kuluu).",
+ "evidence": "artifacts/implement-084c-w108/ (tap_*.json, ent_*.json, kuluu_trace.log, sheet_ref.png, sheet_kuluu.png)",
+ "offset_convention": "Both tools print the full subpacket, 4-byte header included. body offset = printed offset - 4.",
+ "fields": {
+  "0x00D": {
+   "printed_offset": "0x30",
+   "body_offset": "0x2C",
+   "type": "u16 LE",
+   "subject": "the actor in body 0x00 (other player)"
+  },
+  "0x037": {
+   "printed_offset": "0x44",
+   "body_offset": "0x40",
+   "type": "u16 LE",
+   "subject": "self"
+  }
+ },
+ "values": {
+  "none": "00 00",
+  "power_31": "1f 00",
+  "power_268": "0c 01",
+  "removed": "00 00"
+ },
+ "other_byte_diffs_vs_removed": {
+  "0x00D": "only printed 0x02 (subpacket sequence) and 0x30-0x31; update mask byte at printed 0x0A is 0x14 on apply and removal",
+  "0x037": "printed 0x02 (sequence), 0x04 (ff->7f in one of the three copies per change), 0x40 (moves on every change, not costume-specific), 0x44-0x45"
+ },
+ "position_only_packets": {
+  "observed": "0x00D with update mask 0x01 (64 bytes) sent while costumed and walking carries the costume value at the same offset",
+  "example": "0d203d0008000000010401e1e9e6fa4200000080feecaa420000000032320000000000000000000000000000000000001f000000000000000000000000000000"
+ },
+ "states": {
+  "none": {
+   "reference_drawn": "player (Mithra, equipped gear)",
+   "reference_entity": [
+    {
+     "id": 7,
+     "costume": 0,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12296,
+     "Legs": 16392,
+     "Feet": 20488,
+     "Main": 25025
+    },
+    {
+     "id": 8,
+     "costume": 0,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12288,
+     "Legs": 16384,
+     "Feet": 20480,
+     "Main": 24597
+    }
+   ],
+   "packet_0x00D_other_reference_rx": "0d3603000800000001041f00cdccf642000000000000a44200000000323264000002000000000000000180000000000000000000000000000000000000000000000010040000000000070010082000300040005015600070008053686164656e617469766500000000000000",
+   "packet_0x037_self_reference_rx": "37300d00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200640000000000000020000801000020a0030001cdfc2e0000000000000000000000000000000000000000100400007b000000",
+   "frames": "artifacts/implement-084c-w108/open0_{ref,kuluu}.png"
+  },
+  "costume_31": {
+   "reference_drawn": "mandragora, self and other",
+   "reference_entity": [
+    {
+     "id": 7,
+     "costume": 31,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12296,
+     "Legs": 16392,
+     "Feet": 20488,
+     "Main": 25025
+    },
+    {
+     "id": 8,
+     "costume": 31,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12288,
+     "Legs": 16384,
+     "Feet": 20480,
+     "Main": 24597
+    }
+   ],
+   "packet_0x00D_other_reference_rx": "0d2e560008000000010414000000000000000000000000000000000000006400000200000000000000018000000000001f00000000000000000000000000000000001004000000000007001008200030004000501560007000800000",
+   "packet_0x037_self_reference_rx": "373051007fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200640000000000000020000801000020a0030022cdfc2e1f00000000000000000000000000000000000000100400007b000000",
+   "frames": "artifacts/implement-084c-w108/t1_c31_{ref,kuluu}.png"
+  },
+  "removed_after_31": {
+   "reference_drawn": "player, equipped gear",
+   "reference_entity": [
+    {
+     "id": 7,
+     "costume": 0,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12296,
+     "Legs": 16392,
+     "Feet": 20488,
+     "Main": 25025
+    },
+    {
+     "id": 8,
+     "costume": 0,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12288,
+     "Legs": 16384,
+     "Feet": 20480,
+     "Main": 24597
+    }
+   ],
+   "packet_0x00D_other_reference_rx": "0d2e990008000000010414000000000000000000000000000000000000006400000200000000000000018000000000000000000000000000000000000000000000001004000000000007001008200030004000501560007000800000",
+   "packet_0x037_self_reference_rx": "37309600ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200640000000000000020000801000020a0030040cdfc2e0000000000000000000000000000000000000000100400007b000000",
+   "frames": "artifacts/implement-084c-w108/t2_off_{ref,kuluu}.png"
+  },
+  "costume_268": {
+   "reference_drawn": "long-eared spotted rabbit, same model as Monstrosity model 268; self and other",
+   "reference_entity": [
+    {
+     "id": 7,
+     "costume": 268,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12296,
+     "Legs": 16392,
+     "Feet": 20488,
+     "Main": 25025
+    },
+    {
+     "id": 8,
+     "costume": 268,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12288,
+     "Legs": 16384,
+     "Feet": 20480,
+     "Main": 24597
+    }
+   ],
+   "packet_0x00D_other_reference_rx": "0d2ec10008000000010414000000000000000000000000000000000000006400000200000000000000018000000000000c01000000000000000000000000000000001004000000000007001008200030004000501560007000800000",
+   "packet_0x037_self_reference_rx": "3730bc007fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200640000000000000020000801000020a0030052cdfc2e0c01000000000000000000000000000000000000100400007b000000",
+   "frames": "artifacts/implement-084c-w108/t3_c268_{ref,kuluu}.png"
+  },
+  "removed_after_268": {
+   "reference_drawn": "player, equipped gear",
+   "reference_entity": [
+    {
+     "id": 7,
+     "costume": 0,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12296,
+     "Legs": 16392,
+     "Feet": 20488,
+     "Main": 25025
+    },
+    {
+     "id": 8,
+     "costume": 0,
+     "race": 7,
+     "Head": 4096,
+     "Body": 8200,
+     "Hands": 12288,
+     "Legs": 16384,
+     "Feet": 20480,
+     "Main": 24597
+    }
+   ],
+   "packet_0x00D_other_reference_rx": "0d2eec0008000000010414000000000000000000000000000000000000006400000200000000000000018000000000000000000000000000000000000000000000001004000000000007001008200030004000501560007000800000",
+   "packet_0x037_self_reference_rx": "3730e600ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200640000000000000020000801000020a0030064cdfc2e0000000000000000000000000000000000000000100400007b000000",
+   "frames": "artifacts/implement-084c-w108/t4_off_{ref,kuluu}.png"
+  }
+ },
+ "mapping": {
+  "31": "mandragora (NPC model 31)",
+  "268": "rabbit, identical to the model drawn for Monstrosity model 268 (artifacts/implement-084c-w97/mon/feretory2_ref.png)"
+ },
+ "reference_state": "Entity memory: CostumeId (entity +0x166 in the addon field table) equals the packet value; Race and Look keep the gear values. The control 'entities' query reports look [0] and race null under a costume. The actor pointer changes on apply and removal.",
+ "other_changes_seen": "Nameplate keeps the player name and icon. Camera and nameplate follow the smaller model. Shadow is under the drawn creature. Motion set not examined.",
+ "kuluu": "Draws the player model in every state; Costume icon shown.",
+ "answer": "Confirmed from captured packets: 0x00D body 0x2C u16 and 0x037 body 0x40 u16 carry the costume id. The value is the drawn model id for both powers tested. 0 restores gear. The look block is unchanged.",
+ "not_observed": [
+  "0x00D zone-in spawn of an already costumed player",
+  "a packet that carries 0 while the costume is still active",
+  "mounts",
+  "costume ids other than 31 and 268",
+  "Kuluu loading NPC model 31 or 268 for a player"
+ ]
+}
