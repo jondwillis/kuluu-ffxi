@@ -746,6 +746,7 @@ pub struct HostControlRequests<'w, 's> {
     zone_lod: Option<Res<'w, kuluu_render::zone_lod_readout::ZoneLodReadout>>,
     lock_on: Option<Res<'w, kuluu_render::lock_on::LockOn>>,
     death_prompt: Option<Res<'w, kuluu_render::hud::death_prompt::DeathPromptSelection>>,
+    yes_no: Option<Res<'w, kuluu_render::hud::yes_no_prompt::YesNoPrompt>>,
     particles: Option<Res<'w, kuluu_render::particle_sim::ParticleSimulator>>,
     distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
     rings: Option<Res<'w, kuluu_render::distortion_ring::RingDrawLog>>,
