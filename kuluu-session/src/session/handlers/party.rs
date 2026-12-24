@@ -1,6 +1,7 @@
 //! Server-to-client `party` packet handlers.
 
 use super::super::*;
+use crate::event_dialog::group_roster::GROUP_ZERO_KINDS;
 use ffxi_proto::map::s2c;
 
 /// Opcodes this module owns.
@@ -37,6 +38,7 @@ pub(super) fn handle(
         npc_name_resolver,
         sysmes_resolver: sysmes,
         party_poll,
+        party_names,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -102,6 +104,11 @@ pub(super) fn handle(
                     zones = ?tbl.members.iter().map(|m| (m.unique_no, m.zone_no)).collect::<Vec<_>>(),
                     "0x0C8 GROUP_TBL (party definition)",
                 );
+                // Kuluu keeps the party list only; other Kinds select other lists.
+                if matches!(tbl.kind, decode::GroupKind::Unknown(_)) {
+                    return true;
+                }
+                party_names.table(tbl.members.iter().map(|m| m.unique_no));
                 chat_receipts.party_mut().replace(
                     tbl.members.iter().map(|m| (m.unique_no, m.party_no)),
                     self_char_id,
@@ -189,12 +196,20 @@ pub(super) fn handle(
                     zone_no = attrs.zone_no,
                     "0x0DD GROUP_LIST",
                 );
+                if !GROUP_ZERO_KINDS.contains(&attrs.kind) {
+                    return true;
+                }
+                party_names.list(
+                    attrs.unique_no,
+                    attrs.unique_no == self_char_id,
+                    extra.name.is_some(),
+                );
                 chat_receipts.party_mut().set_party(
                     attrs.unique_no,
                     extra.party_no,
                     attrs.unique_no == self_char_id,
                 );
-                let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
+                let _ = event_tx.send(AgentEvent::PartyListReceived {
                     member: party_member_from_attrs(&attrs, Some(&extra)),
                 });
             }

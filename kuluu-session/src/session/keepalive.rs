@@ -1256,6 +1256,19 @@ impl<'a> Keepalive<'a> {
             }
         }
 
+        // LSB drops the request during an event, as at zone-in.
+        if keepalive_due
+            && self.enterzone_seen
+            && self.ctx.party_names.any_nameless()
+            && !self.group_list_deferred
+            && self.ctx.pending_event_end.is_empty()
+            && !self.ctx.mog.zone_in_event_queued()
+        {
+            payload.extend(build_subpacket_group_list_req(self.sub_seq));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            tracing::info!("sent 0x076 GROUP_LIST_REQ (party record without a name)");
+        }
+
         let key_item_updates =
             if self.enterzone_seen && self.ctx.self_pos_seeded && self.pending_maprect.is_none() {
                 self.pending_key_items_seen.prepare(
