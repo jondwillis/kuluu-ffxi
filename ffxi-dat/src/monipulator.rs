@@ -4,6 +4,7 @@
 use crate::chunk::walk;
 use crate::client_profile::ITEM_BYTE_SHIFT;
 use crate::item_dat::ITEM_DAT_MONIPULATOR;
+use crate::key_item_text::text;
 use crate::le_read::{read_u16_le, read_u32_le};
 
 /// Item id of species 0.
@@ -16,6 +17,9 @@ const SKILL_SLOTS: usize = 16;
 /// A slot is a skill id word, a level byte and a byte whose meaning is not
 /// established. An id of 0 is an unused slot.
 const SKILL_SLOT_BYTES: usize = 4;
+/// The string table after the skill slots, in the `d_msg` entry layout. Its
+/// first string is the species' help line.
+const HELP_TABLE_OFFSET: usize = SKILLS_OFFSET + SKILL_SLOTS * SKILL_SLOT_BYTES;
 
 /// VTABLE/FTABLE file id of the DAT that holds the species list order
 /// (`ROM/118/114.DAT`, game 30261102_0).
@@ -158,6 +162,9 @@ pub struct MonsterSkill {
 pub struct MonipulatorSpecies {
     pub name: String,
     pub skills: Vec<MonsterSkill>,
+    /// The line the Species list shows for this species: its name, "Variant
+    /// (Base)", or a sentence. Empty when the record holds none.
+    pub help: String,
 }
 
 #[derive(Debug, Default)]
@@ -204,6 +211,10 @@ impl MonipulatorTable {
         Some(MonipulatorSpecies {
             name: String::from_utf8_lossy(name).into_owned(),
             skills,
+            help: record
+                .get(HELP_TABLE_OFFSET..)
+                .and_then(|table| text(table, 0))
+                .unwrap_or_default(),
         })
     }
 }
@@ -220,12 +231,19 @@ mod tests {
         second[NAME_OFFSET..NAME_OFFSET + 6].copy_from_slice(b"Rabbit");
         second[SKILLS_OFFSET..SKILLS_OFFSET + 12]
             .copy_from_slice(&[1, 1, 1, 0xff, 0, 0, 0, 0, 2, 1, 10, 0xff]);
+        // One string field: count, then its offset and type.
+        let help = &mut second[HELP_TABLE_OFFSET..];
+        help[..4].copy_from_slice(&1u32.to_le_bytes());
+        help[4..8].copy_from_slice(&12u32.to_le_bytes());
+        help[12..16].copy_from_slice(&1u32.to_le_bytes());
+        help[40..53].copy_from_slice(b"Ram (Sheep)\0\0");
         for byte in &mut record {
             *byte = byte.rotate_left(ITEM_BYTE_SHIFT);
         }
         let table = MonipulatorTable::parse(record);
         let rabbit = table.species(1).expect("species 1");
         assert_eq!(rabbit.name, "Rabbit");
+        assert_eq!(rabbit.help, "Ram (Sheep)");
         assert_eq!(
             rabbit.skills,
             [

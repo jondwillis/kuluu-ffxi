@@ -214,8 +214,17 @@ pub fn model_is_luopan(look: Option<&EntityLook>) -> bool {
 }
 
 /// Whether the model alone withholds another actor's overhead name.
-pub fn model_withholds_overhead_name(look: Option<&EntityLook>) -> bool {
-    model_suppresses_name(look) || model_is_luopan(look)
+///
+/// `server_look` is the look an event replaced, or `None` when the drawn `look`
+/// is the server's own. The model class counts from the server's look: an actor
+/// that arrived with a nameless model stays nameless in the look and name an
+/// event gives it, and one that arrived with an ordinary model is named
+/// (docs/event36-nameplate-rule-static-research-implement-084c-w164-20261224.json).
+pub fn model_withholds_overhead_name(
+    look: Option<&EntityLook>,
+    server_look: Option<&EntityLook>,
+) -> bool {
+    model_suppresses_name(server_look.or(look)) || model_is_luopan(look)
 }
 
 #[cfg(test)]
@@ -231,18 +240,40 @@ mod tests {
                 EntityLook::InitializedAppearance { modelid },
             ] {
                 assert!(model_is_luopan(Some(&look)), "{modelid}");
-                assert!(model_withholds_overhead_name(Some(&look)), "{modelid}");
+                assert!(
+                    model_withholds_overhead_name(Some(&look), None),
+                    "{modelid}"
+                );
                 assert!(!model_suppresses_name(Some(&look)), "{modelid}");
             }
         }
         for modelid in [0, 337, 2849, 2866] {
             let look = EntityLook::Standard { modelid };
-            assert!(!model_withholds_overhead_name(Some(&look)), "{modelid}");
+            assert!(
+                !model_withholds_overhead_name(Some(&look), None),
+                "{modelid}"
+            );
         }
-        assert!(model_withholds_overhead_name(Some(&EntityLook::Standard {
-            modelid: 0x32
-        })));
+        assert!(model_withholds_overhead_name(
+            Some(&EntityLook::Standard { modelid: 0x32 }),
+            None
+        ));
         assert!(!model_is_luopan(None));
+    }
+
+    /// Event 36 of zone 261 gives the original Ygnas and the alter ego the same
+    /// model. The first arrived as model 52, the second as model 2714.
+    #[test]
+    fn an_event_look_keeps_the_server_model_class_for_the_overhead_name() {
+        let standard = |modelid| EntityLook::Standard { modelid };
+        let withheld = |look, server| model_withholds_overhead_name(Some(&look), Some(&server));
+        assert!(withheld(standard(2706), standard(52)), "the original Ygnas");
+        assert!(withheld(standard(2716), standard(52)), "a maid");
+        assert!(!withheld(standard(2706), standard(2714)), "the alter ego");
+        assert!(
+            !withheld(standard(52), standard(2714)),
+            "an event's own nameless model does not count"
+        );
     }
 
     #[test]

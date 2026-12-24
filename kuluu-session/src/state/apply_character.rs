@@ -1112,6 +1112,11 @@ impl SessionState {
                 if entity.look == look {
                     return false;
                 }
+                if let Some(server_look) = entity.look {
+                    self.overwritten_server_looks
+                        .entry(*id)
+                        .or_insert(server_look);
+                }
                 entity.look = look;
                 true
             }

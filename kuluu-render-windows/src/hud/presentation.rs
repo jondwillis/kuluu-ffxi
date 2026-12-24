@@ -11,11 +11,11 @@ use bevy::prelude::*;
 
 use crate::hud::{
     auction, automaton_equipment, bazaar_view, blue_spell_editor, chat_mode_label, chat_panel,
-    check_view, currencies, death_prompt, delivery, dialog, equipment_screen, item_grid,
-    item_screen, key_item_window, maze_monger, menu, menu_help_bar, navigation_hud, network_status,
-    party_frame, party_member_list, pet_gauge, player_search, row_options, self_fishing, shop,
-    status_panel, status_ribbon, status_sidebar, target_panel, treasure_roll, treasure_window,
-    yes_no_prompt,
+    check_view, currencies, death_prompt, delivery, dialog, equipment_screen, item_drop_confirm,
+    item_grid, item_screen, key_item_window, maze_monger, menu, menu_help_bar, navigation_hud,
+    network_status, party_frame, party_member_list, pet_gauge, player_search, row_options,
+    self_fishing, shop, status_panel, status_ribbon, status_sidebar, target_panel, treasure_roll,
+    treasure_window, yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -61,6 +61,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(yes_no_prompt::YesNoPromptPlugin::new(s))
             .add(auction::AuctionPresentationPlugin::new(s))
             .add(menu::MainMenuPresentationPlugin::new(s))
+            .add(item_drop_confirm::ItemDropConfirmPlugin::new(s))
             .add(crate::hud::emote_list::EmoteListUiPlugin::new(s))
             .add(crate::hud::equip_set::EquipSetViewPlugin::new(s))
             .add(item_grid::StackCountArtPlugin)
