@@ -80,3 +80,34 @@ fn upper_jeuno_event_70_places_the_player_before_its_walk() {
     };
     assert_eq!(actions.first(), Some(&SceneAction::PlayerSnap(placed)));
 }
+
+/// Ru'Lude Gardens (zone 243) event 58 turns the player toward Wolfgang with
+/// 0x4A, then walks it 0.5 yalm along the heading that 0x3A reads.
+#[test]
+fn rulude_event_58_walks_along_the_turned_heading() {
+    const START: EventPosition = EventPosition {
+        x: -29_563,
+        y: 2_002,
+        z: 66_483,
+        heading: 2493,
+    };
+    let Some(actions) = run_scene(243, 58, START) else {
+        eprintln!("skipped: no retail DAT install or event");
+        return;
+    };
+    let walked = actions
+        .iter()
+        .filter_map(|action| match action {
+            SceneAction::PlayerPosition(p) => Some(*p),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    // The reference's first walk ends at -29.122, 66.249.
+    assert!(
+        walked
+            .iter()
+            .any(|p| (p.x + 29_122).abs() <= 100 && (p.z - 66_249).abs() <= 100),
+        "no walk step reaches the reference point: {:?}",
+        &walked[..walked.len().min(8)]
+    );
+}

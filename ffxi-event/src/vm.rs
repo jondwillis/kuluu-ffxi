@@ -4167,6 +4167,7 @@ impl EventVm {
                 OP_YAW => {
                     let actor = ActorLookup(self.eventgetcode2(YAW_ACTOR_OFS));
                     let heading = self.getworkofs(YAW_HEADING_OFS, 0);
+                    self.set_work_heading(actor, heading);
                     self.cues.push(EventCue::ActorFace { actor, heading });
                     self.advance(op);
                 }
