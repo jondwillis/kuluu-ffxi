@@ -1748,9 +1748,9 @@
    "scenario": "Self knockback by a mob skill (Forest Funguar Full-Force Blow, level 1): input lock and displacement on the knocked-back player",
    "status": "different",
    "bead": "kuluu-next-dwfc.7.9",
-   "evidence": "docs/lock-bundle-yzry-paired-observations-w29-20261204.json Y3 (survey-yzry-w29; local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu 3c9eb242 saved profile; Surveyfour vs Surveyfoun, zone 100; synthetic provider, lock server GM command)",
+   "evidence": "docs/knockback-self-paired-observations-implement-084c-w64-20261224.json (artifacts/implement-084c-w64/knockback/; Kuluu d80a40e16, local lazy slot, both --timing)",
    "reason_class": "needs-fix",
-   "reason": "Reference: walking speed falls from 5.0 to 0.2 yalm/s over about 0.65 s after the 0x028 knockback level 1 hit and resumes about 0.75 s after it (2 of 2 runs). Kuluu: the knockbacks event arrives but pose speed stays 4.5 to 5 yalm/s with no stall or shove (2 of 2 runs). Rule and fix contract on dwfc.7.9.",
+   "reason": "Build d80a40e16: the input lock matches (about 0.75 s against 0.8 s, then walking resumes). Displacement differs: reference 1.40 y in 0.82 s on every hit, Kuluu 0.0 to 2.95 y. Cause: the reference terrain walker scales the shove by frame time as if it were a speed.",
    "identity": "november"
   },
   {
