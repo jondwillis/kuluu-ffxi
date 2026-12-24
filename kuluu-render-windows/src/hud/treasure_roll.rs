@@ -76,12 +76,17 @@ pub fn spawn_roll_slot(row: &mut ChildSpawnerCommands) {
                 display: Display::None,
                 ..default()
             },
-            Text::new(HEADER),
-            style::text_font(style::text_size::VALUE),
-            TextColor(theme::CURSOR),
-            style::text_outline(),
-            TextLayout::no_wrap(),
-        ));
+        ))
+        .with_children(|header| {
+            style::spawn_outlined(
+                header,
+                Node::default(),
+                (),
+                HEADER,
+                style::text_size::VALUE,
+                theme::CURSOR,
+            );
+        });
         slot.spawn((
             Node {
                 min_width: CELL_WIDTH.val(),
@@ -93,14 +98,14 @@ pub fn spawn_roll_slot(row: &mut ChildSpawnerCommands) {
             BorderColor::all(style::OUTLINE_STROKE),
         ))
         .with_children(|cell| {
-            cell.spawn((
+            style::spawn_outlined(
+                cell,
+                Node::default(),
                 TreasureRollCell,
-                Text::new(NO_DECISION),
-                style::text_font(style::text_size::VALUE),
-                TextColor(Color::WHITE),
-                style::text_outline(),
-                TextLayout::no_wrap(),
-            ));
+                NO_DECISION,
+                style::text_size::VALUE,
+                Color::WHITE,
+            );
         });
     });
 }
@@ -113,7 +118,6 @@ fn update_roll_cells(
     mut slots: Query<(&ChildOf, &Children, &mut Visibility), With<TreasureRollSlot>>,
     mut headers: Query<&mut Node, With<TreasureRollHeader>>,
     mut texts: Query<&mut Text, With<TreasureRollCell>>,
-    cells: Query<&Children, Without<TreasureRollSlot>>,
 ) {
     let snap = &state.snapshot;
     let slot = highlighted_slot(&mode, snap)
@@ -143,7 +147,7 @@ fn update_roll_cells(
                     node.display = want;
                 }
             }
-            for text_entity in cells.get(child).into_iter().flat_map(|c| c.iter()) {
+            for text_entity in hosts.iter_descendants(child) {
                 if let Ok(mut text) = texts.get_mut(text_entity) {
                     if text.0 != value {
                         text.0.clone_from(&value);

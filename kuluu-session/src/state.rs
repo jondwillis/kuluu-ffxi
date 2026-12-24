@@ -619,8 +619,8 @@ pub struct SessionState {
     pub chat_dropped: u64,
 
     /// The 10 treasure-pool slots, indexed by `TrophyItemIndex`. Cleared on
-    /// zone change: a player's lot/pass state only lives as long as they stay
-    /// in the zone and party
+    /// zone change and when the player leaves the party: a player's lot/pass
+    /// state only lives as long as they stay in the zone and party
     /// (research/XiPackets/world/server/0x00D2).
     #[serde(default)]
     pub treasure_pool: Vec<Option<TreasurePoolSlot>>,

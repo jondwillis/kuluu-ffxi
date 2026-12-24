@@ -3,10 +3,11 @@
 //! - The Cast Lot / Pass window hangs at the right of the selected pool row,
 //!   with no title, as on the reference. The generic menu pane does not draw
 //!   it (see `menu::generic_menu_suppressed`).
-//! - The pool window closes when the pool becomes empty, when the player
-//!   leaves the party, or after a zone change. The Commands list it came from
-//!   comes back without its Treasure row, as on the reference. The party and
-//!   zone cases are not observed on the reference.
+//! - The pool window closes when the pool becomes empty or after a zone
+//!   change. The session empties the pool when the player leaves the party, so
+//!   that case closes it too. Another member who leaves does not close it. The
+//!   Commands list it came from comes back, without its Treasure row once the
+//!   pool is empty.
 
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -46,27 +47,9 @@ pub struct TreasureDecisionWindow;
 #[derive(Component, Clone, Copy)]
 struct TreasureDecisionRow(usize);
 
-/// What held when the pool window opened. `None` while it is closed.
+/// The zone generation when the pool window opened. `None` while it is closed.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-struct PoolWindowSession(Option<PoolWindowContext>);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct PoolWindowContext {
-    zone_generation: u64,
-    in_party: bool,
-}
-
-impl PoolWindowContext {
-    fn of(snap: &SceneSnapshot) -> Self {
-        Self {
-            zone_generation: snap.zone_generation,
-            in_party: snap
-                .party
-                .iter()
-                .any(|member| Some(member.id) != snap.self_char_id),
-        }
-    }
-}
+struct PoolWindowSession(Option<u64>);
 
 const COMMANDS_ROOT: MenuKind = MenuKind::Provided {
     route: MenuRoute::WorldCommands,
@@ -99,15 +82,14 @@ enum Settled {
     Closed,
 }
 
-/// Closes the pool window when the pool empties, the player leaves the party
-/// or the zone changes, and drops the Treasure row from the Commands list
-/// once the pool is empty. `opened` tracks the window across frames.
+/// Closes the pool window when the pool empties or the zone changes, and drops
+/// the Treasure row from the Commands list once the pool is empty. `opened`
+/// tracks the window across frames.
 fn settle_pool_window(
     stack: &mut MenuStack,
     snap: &SceneSnapshot,
-    opened: &mut Option<PoolWindowContext>,
+    opened: &mut Option<u64>,
 ) -> Settled {
-    let now = PoolWindowContext::of(snap);
     let mut changed = false;
     match stack
         .levels
@@ -116,10 +98,8 @@ fn settle_pool_window(
     {
         None => *opened = None,
         Some(at) => {
-            let was = *opened.get_or_insert(now);
-            let close = snap.treasure_pool.is_empty()
-                || now.zone_generation != was.zone_generation
-                || (was.in_party && !now.in_party);
+            let was = *opened.get_or_insert(snap.zone_generation);
+            let close = snap.treasure_pool.is_empty() || snap.zone_generation != was;
             if close {
                 *opened = None;
                 if at == 0 {
@@ -385,19 +365,17 @@ mod tests {
     }
 
     #[test]
-    fn leaving_the_party_or_zoning_closes_the_window() {
+    fn another_member_leaving_keeps_the_window_but_zoning_closes_it() {
         let mut stack = pool_stack();
         let mut opened = None;
         settle_pool_window(&mut stack, &snapshot(2), &mut opened);
-        let mut solo = snapshot(2);
-        solo.party.retain(|member| member.id == 1);
+        let mut alone = snapshot(2);
+        alone.party.retain(|member| member.id == 1);
         assert_eq!(
-            settle_pool_window(&mut stack, &solo, &mut opened),
-            Settled::Changed
+            settle_pool_window(&mut stack, &alone, &mut opened),
+            Settled::Unchanged
         );
-        assert_eq!(kinds(&stack), [COMMANDS_ROOT]);
-        // The pool still holds items, so the Treasure row stays.
-        assert!(stack.commands.unwrap().treasure);
+        assert_eq!(stack.levels.len(), 3);
 
         let mut stack = pool_stack();
         let mut opened = None;
@@ -409,6 +387,8 @@ mod tests {
             Settled::Changed
         );
         assert_eq!(kinds(&stack), [COMMANDS_ROOT]);
+        // The pool still holds items, so the Treasure row stays.
+        assert!(stack.commands.unwrap().treasure);
     }
 
     #[test]
