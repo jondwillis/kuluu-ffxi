@@ -2345,6 +2345,8 @@ pub enum MapOp {
         y_milli: i32,
         label: String,
     },
+    /// Load zone `map_id`'s map page without a window.
+    PageLoad { map_id: u16 },
     /// Close the Map screen.
     Close,
     /// Set or animate the open map window's view.
@@ -2661,6 +2663,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::MapOpen { .. }
         | EventCue::MapMarker { .. }
         | EventCue::MapClose
+        | EventCue::MapPageLoad { .. }
         | EventCue::MapMarkerRemove { .. }
         | EventCue::MapView { .. } => unreachable!("map cues resolve before this match"),
         EventCue::Emote {
@@ -2951,6 +2954,7 @@ impl CutsceneScope {
                         y_milli,
                         label,
                     },
+                    MapOp::PageLoad { map_id } => AgentEvent::MapPageLoaded { map_id },
                     MapOp::Close => AgentEvent::MapClosed,
                     MapOp::View(view) => AgentEvent::MapViewSet(view),
                     MapOp::RemoveMarker { map_id, slot } => {
@@ -5350,6 +5354,9 @@ fn map_op(cue: &EventCue) -> Option<MapOp> {
             x_milli,
             y_milli,
             label: map_marker_label(&name),
+        },
+        EventCue::MapPageLoad { map_id } => MapOp::PageLoad {
+            map_id: map_id as u16,
         },
         EventCue::MapClose => MapOp::Close,
         EventCue::MapView {

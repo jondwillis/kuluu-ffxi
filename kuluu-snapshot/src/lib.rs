@@ -5157,6 +5157,11 @@ pub enum ViewerEvent {
     /// The house Moogle's Change Jobs row opened the job chooser: the reference starts
     /// the Moogle's own `job0` routine, a turn then a spinning loop that outlasts the menu.
     MoogleJobMenuOpened,
+
+    /// Event script 0xA8 case 0: the zone's map page loads without a window.
+    MapPageLoaded {
+        map_id: u16,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

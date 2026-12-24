@@ -4,15 +4,22 @@
 //! opens on a zone whose map key item the player lacks, and draws a NO MAP
 //! parchment (docs/map-ownership-observations.md). The ownership itself is
 //! `kuluu_render::minimap::retail::MapOwnership`; this plugin only words it.
+//!
+//! An event that loads a zone's map the player lacks prints `There is no map
+//! for this area.` (docs/event-map-slot-reset-static-research-implement-084c-w51-20261224.json).
 
 use bevy::prelude::*;
+use ffxi_dat::main_dll::ZoneMapRecord;
 use ffxi_dat::xistring::{format_text, refusal_text};
 use kuluu_render::hud::event_map_preview::{DenyReason, EventMapPreview, EventMapPreviewSet};
 use kuluu_render::hud::map_screen::{map_open, MapScreenState};
 use kuluu_render::hud::zone_flash::ZoneNameResolver;
 use kuluu_render::input_mode::InputMode;
-use kuluu_render::minimap::retail::{MapOwnership, MapOwnershipSet};
-use kuluu_render::SceneState;
+use kuluu_render::minimap::retail::{
+    MapCalibration, MapOwnership, MapOwnershipSet, MinimapDatRoot,
+};
+use kuluu_render::{EventLog, SceneState};
+use kuluu_snapshot::ViewerEvent;
 
 use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use super::command_surface::{CommandFeedback, MessageResource};
@@ -96,6 +103,60 @@ fn announce_refused_preview(
     }));
 }
 
+/// How many of the events from `cursor` on load a map the player lacks: 0x89
+/// (`MapOpen`, which names no submap) and 0xA8 (`MapPageLoaded`). A zone
+/// without a map row has no map to own.
+fn unowned_event_maps(
+    events: &EventLog,
+    cursor: &mut u64,
+    owned_key_items: &[u16],
+    mut record: impl FnMut(u16) -> Option<ZoneMapRecord>,
+) -> usize {
+    let total = events.pushed_total;
+    let first_global = total - events.recent.len() as u64;
+    let lacked = events
+        .recent
+        .iter()
+        .skip((*cursor).saturating_sub(first_global) as usize)
+        .filter(|event| match event {
+            ViewerEvent::MapOpen { map_id, .. } | ViewerEvent::MapPageLoaded { map_id } => {
+                record(*map_id)
+                    .is_none_or(|row| MapOwnership::of(Some(&row), owned_key_items).no_map)
+            }
+            _ => false,
+        })
+        .count();
+    *cursor = total;
+    lacked
+}
+
+/// Emits the line for each event map load the player cannot show.
+fn announce_unowned_event_map(
+    events: Res<EventLog>,
+    scene_state: Res<SceneState>,
+    root: Res<MinimapDatRoot>,
+    mut calibration: ResMut<MapCalibration>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut cursor: Local<u64>,
+) {
+    // Without an install there is no map table to judge ownership from.
+    if root.0.is_none() {
+        return;
+    }
+    let lacked = unowned_event_maps(
+        &events,
+        &mut cursor,
+        &scene_state.snapshot.key_items,
+        |zone| calibration.event_record(&root, zone, 0).map(|(_, row)| row),
+    );
+    for _ in 0..lacked {
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+            MessageResource::Refusals,
+            refusal_text::NO_MAP_FOR_AREA as u16,
+        )));
+    }
+}
+
 /// Owns the no-map line. Without it the Map window still shows its parchment.
 pub struct MapOwnershipNoticePlugin;
 
@@ -109,6 +170,15 @@ impl Plugin for MapOwnershipNoticePlugin {
                 .run_if(resource_exists::<MapOwnership>)
                 .run_if(resource_exists::<MapScreenState>)
                 .run_if(resource_exists::<SceneState>),
+        )
+        .add_systems(
+            Update,
+            announce_unowned_event_map
+                .before(CommandFeedbackSet)
+                .run_if(resource_exists::<EventLog>)
+                .run_if(resource_exists::<SceneState>)
+                .run_if(resource_exists::<MinimapDatRoot>)
+                .run_if(resource_exists::<MapCalibration>),
         )
         .add_systems(
             Update,
@@ -192,6 +262,34 @@ mod tests {
         open_map(&mut app);
         app.update();
         assert!(emitted(&mut app).is_empty());
+    }
+
+    #[test]
+    fn an_event_that_loads_an_unowned_map_counts_once_per_load() {
+        let row = |zone| ZoneMapRecord {
+            zone_id: zone,
+            sub_zone_id: 0,
+            file_id: 5481,
+            key_item: Some(402),
+            size: 640,
+            x_offset: -272,
+            y_offset: -208,
+        };
+        let mut events = EventLog::default();
+        events.push(ViewerEvent::MapPageLoaded { map_id: 102 });
+        events.push(ViewerEvent::MapOpen {
+            map_id: 0,
+            tutorial: false,
+        });
+        events.push(ViewerEvent::MapClosed);
+        // Zone 0 has no map row.
+        let record = |zone: u16| (zone != 0).then(|| row(zone));
+
+        let mut cursor = 0;
+        assert_eq!(unowned_event_maps(&events, &mut cursor, &[], record), 2);
+        assert_eq!(unowned_event_maps(&events, &mut cursor, &[], record), 0);
+        let mut cursor = 0;
+        assert_eq!(unowned_event_maps(&events, &mut cursor, &[402], record), 1);
     }
 
     #[test]

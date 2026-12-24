@@ -1065,6 +1065,7 @@ impl SessionState {
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapMarkerRemoved { .. }
+            | AgentEvent::MapPageLoaded { .. }
             | AgentEvent::MapViewSet(_)
             | AgentEvent::EventTimerSet { .. }
             | AgentEvent::EventQueryConfirmSet(_)

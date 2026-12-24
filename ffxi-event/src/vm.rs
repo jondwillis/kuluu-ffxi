@@ -451,6 +451,7 @@ const OP_OPEN_MAP_PAGE: u8 = 0x8D;
 const OP_MAP_MARKER: u8 = 0x8B;
 const OP_MAP_PAGE_MARKER: u8 = 0xB8;
 const OP_MAP_MARKER_REMOVE: u8 = 0xB9;
+const OP_MAP_SLOT_RESET: u8 = 0xA8;
 const OP_MAP_TUTORIAL: u8 = 0xC8;
 const OP_HIDE_HUD: u8 = 0x67;
 const OP_SHOW_HUD: u8 = 0x68;
@@ -827,6 +828,11 @@ const OPEN_MAP_PAGE_OFS: usize = 3; // 0x008D
 const MAP_MARKER_REMOVE_CASE_OFS: usize = 1;
 const MAP_MARKER_REMOVE_ID_OFS: usize = 2;
 const MAP_MARKER_REMOVE_SLOT_OFS: usize = 6;
+/// 0xA8 operands: the case byte, then zone and slot work operands
+/// (docs/event-map-slot-reset-static-research-implement-084c-w51-20261224.json).
+const MAP_SLOT_RESET_CASE_OFS: usize = 1;
+const MAP_SLOT_RESET_ID_OFS: usize = 2;
+const MAP_SLOT_RESET_SLOT_OFS: usize = 4;
 const CHOCOBO_CASE_OFS: usize = 1; // 0x007E
 const CHOCOBO_TARGET_OFS: usize = 2;
 const CHOCOBO_MOUNT_ID_OFS: usize = 6;
@@ -4405,6 +4411,28 @@ impl EventVm {
                             map_id: Some(self.getworkofs(MAP_MARKER_REMOVE_ID_OFS, 0)),
                             slot,
                         }),
+                        1 => self
+                            .cues
+                            .push(EventCue::MapMarkerRemove { map_id: None, slot }),
+                        _ => {}
+                    }
+                    self.advance(op);
+                }
+                // 0xA8 opens no window. Case 0 loads the zone's map page,
+                // clears one event marker slot and unloads the page; case 1
+                // only clears the slot on the loaded page
+                // (docs/event-map-slot-reset-static-research-implement-084c-w51-20261224.json).
+                OP_MAP_SLOT_RESET => {
+                    let slot = self.getworkofs(MAP_SLOT_RESET_SLOT_OFS, 0) as u16;
+                    match self.byte_at(MAP_SLOT_RESET_CASE_OFS) {
+                        0 => {
+                            let map_id = self.getworkofs(MAP_SLOT_RESET_ID_OFS, 0);
+                            self.cues.push(EventCue::MapPageLoad { map_id });
+                            self.cues.push(EventCue::MapMarkerRemove {
+                                map_id: Some(map_id),
+                                slot,
+                            });
+                        }
                         1 => self
                             .cues
                             .push(EventCue::MapMarkerRemove { map_id: None, slot }),
@@ -10294,6 +10322,37 @@ mod tests {
                 tutorial: false
             }]
         );
+    }
+
+    /// 0xA8 case 0 loads the named zone's page and clears the slot, case 1
+    /// clears it on the loaded page, and another case only advances.
+    #[test]
+    fn map_slot_reset_loads_the_page_and_clears_the_slot() {
+        for (case, expected) in [
+            (
+                0,
+                vec![
+                    EventCue::MapPageLoad { map_id: 111 },
+                    EventCue::MapMarkerRemove {
+                        map_id: Some(111),
+                        slot: 2,
+                    },
+                ],
+            ),
+            (
+                1,
+                vec![EventCue::MapMarkerRemove {
+                    map_id: None,
+                    slot: 2,
+                }],
+            ),
+            (2, vec![]),
+        ] {
+            let data = vec![OP_MAP_SLOT_RESET, case, 0x00, 0x80, 0x01, 0x80, OP_END];
+            let mut e = vm(data, vec![111, 2]);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            assert_eq!(e.take_cues(), expected, "case {case}");
+        }
     }
 
     /// 0xB8 reads 0x8B's operands two bytes later, after its page operand.
