@@ -10759,11 +10759,11 @@
   {
    "family": "world-render",
    "scenario": "Metalworks first event of a zone visit (cs 930): the furnace arch behind the actors shows its dark door as in the reference",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu shows a hole with the sky colour in the arch on the first cs 930 after zone-in; correct outside the event and in later runs",
+   "reason": "Kuluu 82cbe04b3, fresh zone-in then !cs 930 with no setPos: the arch shows the dark furnace door as in the reference frame of implement-c399-w9 (guildent-parts01, 3 placements, drawn)",
    "bead": "kuluu-next-f6s0.67.69",
-   "evidence": "artifacts/implement-c399-w9/forge/fresh2-grid.png",
+   "evidence": "artifacts/implement-0e8f-w2/forge/kids_cmp.png",
    "identity": "november"
   },
   {
