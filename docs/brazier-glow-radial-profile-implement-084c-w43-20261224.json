@@ -521,8 +521,230 @@
   "note": "Added blue is near zero or negative in both: the blue baseline gain is approximate."
  },
  "answer": "The 20-30 px ring holds most of the area deficit (63 of 115 px, 55 percent); 30-45 px holds 38 percent and 10-20 px 19 percent; the 0-10 px core has a surplus of 10 px. Added luma ratio: 1.00 at 0-10, 0.90 at 10-20, 0.81 at 20-30, 0.85 at 30-45, 0.98-1.00 from 45 to 110 px. Without a baseline the same annulus reads 0.94, 0.91, 0.95 and all other rings 1.00.",
- "hypothesis": "Not measured. The loss is an annulus of the flame body with an equal centre and halo. A lower quad alpha or layer count would scale the flame's rings alike, so neither fits well. Clamp order does not fit: sums of non-negative ADD layers saturate to the same byte either way, and the annulus is far from 255. Of the listed causes only a smaller effective footprint (quad size) fits the shape, but the measured quad extents and scales are equal (implement-084c-w36). That leaves how the sheet texture is sampled across the quad (mip level, filter, texel alpha), which no measurement has compared. Kuluu renders at twice the resolution, which can select a finer mip level.",
- "next_check": "Capture the same view with a 1x (1280x720) Kuluu framebuffer and recompute this profile: it removes both the downscale difference and the mip-level difference. If the annulus stays low, compare the decoded hi12 and fir3 mip chain and sampler with the reference's bound textures. The clamp-order check named before is not supported by this profile.",
+ "hypothesis": "Not measured. The loss is an annulus of the flame body with an equal centre and halo. A lower quad alpha or layer count would scale the flame's rings alike, so neither fits well. Clamp order does not fit: sums of non-negative ADD layers saturate to the same byte either way, and the annulus is far from 255. Of the listed causes only a smaller effective footprint (quad size) fits the shape, but the measured quad extents and scales are equal (implement-084c-w36). That leaves how the sheet texture is sampled across the quad (mip level, filter, texel alpha), which no measurement has compared. Kuluu renders at twice the resolution, which can select a finer mip level. Correction (see blend_space_check): Kuluu's particle sheets have no mips, so mip level is not a candidate on the Kuluu side.",
+ "next_check": "Blend space is ruled out. Capture the same view with a 1x (1280x720) Kuluu framebuffer and recompute the radial profile, which removes the 2x render and area downscale. If the annulus stays low, rasterize hi12, fir3 and fmk1 offline from the DAT texels and the w36 quad values with byte math, and compare both clients per ring to find which client departs.",
  "row_decision": "different, needs-fix (unchanged)",
- "evidence_root": "artifacts/implement-084c-w43/radial/ (radial.py, radial.json, lossless FFV1 crops x 1078-1280, y 43-287 per session and client); target dumps in artifacts/implement-084c-w43/target_dumps_and_drawlogs.tar.gz. The full frames in build/implement-084c-w43/ are scratch; the crops replace them."
+ "evidence_root": "artifacts/implement-084c-w43/radial/ (radial.py, radial.json, lossless FFV1 crops x 1078-1280, y 43-287 per session and client); target dumps in artifacts/implement-084c-w43/target_dumps_and_drawlogs.tar.gz. The full frames in build/implement-084c-w43/ are scratch; the crops replace them.",
+ "blend_space_check": {
+  "question": "Is the annulus deficit a blend-space difference (an add in linear light against an add of display bytes)?",
+  "answer": "No. Kuluu's flame sheets already blend display bytes.",
+  "static_path": {
+   "spawn": "kuluu-render-effects/src/particle_sim.rs:2981 spawn_actor_auto_run_particles -> start_actor_auto_run -> spawn_actor_local_generator (:3179), for the actor's hi12 and fir3 generators; a textured sprite sheet takes D3mDrawPath::D3m (:512).",
+   "material": "FfxiParticleMaterial::for_def (ffxi_particle_material.rs:295), AlphaMode::Add, PATH_D3M_TEXTURED; byte_space_eligible (:464) is true; byte_space_particles.rs:199 mark_byte_space_materials sets the flag; specialize retargets the pipeline (ffxi_particle_material.rs:610, byte_space_particles.rs:102).",
+   "system_and_target": "byte_space_transparent_pass (byte_space_particles.rs:383) draws the run into a per-view Rgba8Unorm scratch (SCRATCH_FORMAT :69, seeded through its Rgba8UnormSrgb view), then restores touched pixels into the Rgba16Float view target. Plugin added in kuluu-render/src/lib.rs:496; needs HDR (kuluu-render-gfx/src/graphics/operator_camera.rs:66), one sample and no OIT.",
+   "shader": "ffxi_particle.wesl BYTE_SPACE_TARGET: the textured stage runs on the re-encoded texel and the output is encode(colour) x alpha with ONE/ONE.",
+   "evidence_of_use": "Static read, plus byte_space_particle_pass in the measured client's perf lines (build/implement-084c-w43/ku3.log). The pipeline of this one draw was not read back. The measured build 07d964cc8 has the same byte_space_eligible body."
+  },
+  "size_of_the_effect_that_is_not_the_cause": {
+   "method": "Per pixel and dump pair, B = reference pre-torch byte and T = reference added byte: predicted added = encode(decode(B)+decode(T)) - B (sRGB curve), ring means in Rec601 luma over 12 pairs. T is the sum of all layers treated as one source; saturated pixels hide part of the source. Script artifacts/implement-084c-w43/radial/linear_add.py.",
+   "rings": [
+    {
+     "ring_px": [
+      0,
+      10
+     ],
+     "background_rgb": [
+      48.0,
+      36.2,
+      50.0
+     ],
+     "reference_added_rgb": [
+      177.7,
+      125.8,
+      7.1
+     ],
+     "linear_add_added_rgb": [
+      138.1,
+      96.9,
+      1.8
+     ],
+     "predicted_ratio": 0.77,
+     "measured_ratio": 1.0024,
+     "measured_se": 0.0167,
+     "within_2_se": false
+    },
+    {
+     "ring_px": [
+      10,
+      20
+     ],
+     "background_rgb": [
+      29.7,
+      29.3,
+      41.6
+     ],
+     "reference_added_rgb": [
+      83.2,
+      49.1,
+      3.4
+     ],
+     "linear_add_added_rgb": [
+      68.1,
+      37.1,
+      1.0
+     ],
+     "predicted_ratio": 0.781,
+     "measured_ratio": 0.9011,
+     "measured_se": 0.0065,
+     "within_2_se": false
+    },
+    {
+     "ring_px": [
+      20,
+      30
+     ],
+     "background_rgb": [
+      27.1,
+      31.3,
+      46.3
+     ],
+     "reference_added_rgb": [
+      59.9,
+      26.5,
+      3.2
+     ],
+     "linear_add_added_rgb": [
+      49.9,
+      17.7,
+      0.9
+     ],
+     "predicted_ratio": 0.751,
+     "measured_ratio": 0.8101,
+     "measured_se": 0.0182,
+     "within_2_se": false
+    },
+    {
+     "ring_px": [
+      30,
+      45
+     ],
+     "background_rgb": [
+      24.3,
+      28.3,
+      41.9
+     ],
+     "reference_added_rgb": [
+      37.1,
+      15.7,
+      2.2
+     ],
+     "linear_add_added_rgb": [
+      28.8,
+      9.7,
+      0.7
+     ],
+     "predicted_ratio": 0.7,
+     "measured_ratio": 0.8503,
+     "measured_se": 0.0193,
+     "within_2_se": false
+    },
+    {
+     "ring_px": [
+      45,
+      60
+     ],
+     "background_rgb": [
+      22.9,
+      28.3,
+      41.8
+     ],
+     "reference_added_rgb": [
+      23.2,
+      9.8,
+      1.5
+     ],
+     "linear_add_added_rgb": [
+      15.5,
+      5.0,
+      0.5
+     ],
+     "predicted_ratio": 0.596,
+     "measured_ratio": 0.9814,
+     "measured_se": 0.0238,
+     "within_2_se": false
+    },
+    {
+     "ring_px": [
+      60,
+      80
+     ],
+     "background_rgb": [
+      22.9,
+      28.9,
+      44.5
+     ],
+     "reference_added_rgb": [
+      17.9,
+      7.7,
+      1.3
+     ],
+     "linear_add_added_rgb": [
+      10.9,
+      3.8,
+      0.4
+     ],
+     "predicted_ratio": 0.552,
+     "measured_ratio": 0.9962,
+     "measured_se": 0.0132,
+     "within_2_se": false
+    },
+    {
+     "ring_px": [
+      80,
+      110
+     ],
+     "background_rgb": [
+      23.1,
+      29.9,
+      46.5
+     ],
+     "reference_added_rgb": [
+      8.2,
+      3.4,
+      0.5
+     ],
+     "linear_add_added_rgb": [
+      4.1,
+      1.4,
+      0.1
+     ],
+     "predicted_ratio": 0.459,
+     "measured_ratio": 0.9808,
+     "measured_se": 0.0222,
+     "within_2_se": false
+    },
+    {
+     "ring_px": [
+      110,
+      220
+     ],
+     "background_rgb": [
+      24.4,
+      33.2,
+      53.5
+     ],
+     "reference_added_rgb": [
+      0.8,
+      0.3,
+      0.0
+     ],
+     "linear_add_added_rgb": [
+      0.4,
+      0.1,
+      0.0
+     ],
+     "predicted_ratio": 0.521,
+     "measured_ratio": 0.8766,
+     "measured_se": 0.1888,
+     "within_2_se": true
+    }
+   ],
+   "reading": "No ring from 0 to 110 px is inside 2 SE. A linear-light add would read 0.77, 0.78, 0.75, 0.70, 0.60 from the centre out: lower than measured everywhere and worsening outward, where the measured ratio returns to 1.00. Only the 110-220 ring, with almost no light and SE 0.19, is inside."
+  },
+  "texture_note": {
+   "correction": "The mip-level hypothesis above is wrong for Kuluu. Particle sheet textures have one level: kuluu-render-gfx/src/dat_d3m.rs convert() builds Rgba8UnormSrgb with bilinear mag and min.",
+   "remaining_difference": "Kuluu's sampler therefore filters RGB in linear light and the shader re-encodes; a fixed-function stage on stored bytes would filter the bytes. encode(mean(decode)) is never below mean(bytes), so this can only brighten Kuluu, the wrong sign for the deficit. Alpha is not converted.",
+   "reference_state": "The reference draw logs show the torch sheets as DXT3 with mag/min filter 2/2 (linear). The mip filter and level count are not logged."
+  }
+ }
 }
