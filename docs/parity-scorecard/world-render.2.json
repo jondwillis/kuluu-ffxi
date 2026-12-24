@@ -10852,11 +10852,11 @@
   {
    "family": "world-render",
    "scenario": "Zeruhn Mines wooden structure by !pos -111 1 50: same parts as the reference",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The water wheel (kom1/sui2, MMB suis) samples the pulley image kassya1 on all parts in Kuluu; the reference draws the wheel part with suisya1 planks.",
+   "reason": "With the kom1/sui2 wheel at the same angle (within 0.1 deg), the blade carries the plank texture in both clients and the blades and timbers in view are the same in three angles 15 degrees apart at pose g and at a level pitch.",
    "bead": "kuluu-next-fk50.191",
-   "evidence": "docs/zeruhn-water-wheel-observations-implement-084c-w41-20261224.json (implement-084c-w41 2026-12-24, shared server, Kuluu 238ea74d7, reference 4cb22de, game 30261102_0)",
+   "evidence": "artifacts/implement-084c-w63/g_sheet.png, g_angles.json, level_sheet.png, level_angles.json (implement-084c-w63 2026-12-24, shared server zone 172, Kuluu d80a40e16, reference 4cb22de baseline, game 30261102_0, focal 350)",
    "identity": "november"
   },
   {
