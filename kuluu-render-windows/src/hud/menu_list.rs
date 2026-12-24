@@ -96,6 +96,10 @@ pub(super) struct MenuListRow {
     pub leading_dot: Option<Color>,
     /// Draws a rule under the row, as Mode Switch marks the active mode.
     pub underlined: bool,
+    /// Centres the label in the row.
+    pub centered: bool,
+    /// A letter drawn inside the right end of the row.
+    pub trailing: Option<String>,
 }
 
 impl MenuListRow {
@@ -118,6 +122,8 @@ impl MenuListRow {
             indent: None,
             leading_dot: None,
             underlined: false,
+            centered: false,
+            trailing: None,
         }
     }
 
@@ -156,6 +162,7 @@ pub(super) struct MenuListSlot(pub usize);
 enum RowPart {
     Question,
     Label,
+    Trailing,
     Note,
     NoteArrow,
     Mark,
@@ -320,6 +327,19 @@ pub(super) fn spawn_slots(
                         LABEL_SIZE,
                         theme::TEXT,
                     );
+                    cell.spawn((
+                        RowPart::Trailing,
+                        Node {
+                            display: Display::None,
+                            margin: UiRect::new(Val::Auto, LABEL_INSET.val(), Val::ZERO, Val::ZERO),
+                            ..default()
+                        },
+                        Text::new(""),
+                        style::text_font(NOTE_SIZE),
+                        TextColor(theme::TEXT),
+                        TextLayout::no_wrap(),
+                        style::text_outline(),
+                    ));
                 });
             slot_pill::spawn_note_icon(row);
             row.spawn((
@@ -421,6 +441,56 @@ fn set_display(node: &mut Mut<Node>, want: Display) {
 fn set_text(text: &mut Mut<Text>, want: &str) {
     if text.0 != want {
         text.0 = want.into();
+    }
+}
+
+/// Aligns a row's label cell: its alignment, label inset and width.
+fn place_label_cell(row: &MenuListRow, cell_node: &mut Mut<Node>) {
+    let justify = if row.centered {
+        JustifyContent::Center
+    } else {
+        JustifyContent::FlexStart
+    };
+    if cell_node.justify_content != justify {
+        cell_node.justify_content = justify;
+    }
+    let inset = if row.centered {
+        Val::ZERO
+    } else if let Some(inset) = row.label_inset {
+        inset.val()
+    } else if row.slot_pill.is_some() || row.leading_dot.is_some() {
+        slot_pill::PILL_LABEL_INSET.val()
+    } else if row.leading_icon {
+        style::space::TOP_ROW.times(1.25).val()
+    } else {
+        LABEL_INSET.val()
+    };
+    if cell_node.padding.left != inset {
+        cell_node.padding.left = inset;
+    }
+    let (width, grow) = match row.label_width {
+        Some(width) => (width.val(), 0.0),
+        None => (Val::Auto, 1.0),
+    };
+    if cell_node.width != width {
+        cell_node.width = width;
+    }
+    if cell_node.flex_grow != grow {
+        cell_node.flex_grow = grow;
+    }
+    if cell_node.flex_shrink != if grow == 0.0 { 0.0 } else { 1.0 } {
+        cell_node.flex_shrink = if grow == 0.0 { 0.0 } else { 1.0 };
+    }
+}
+
+/// Shows the letter at a row's right end, or hides it.
+fn draw_trailing(trailing: Option<&str>, node: &mut Mut<Node>, text: &mut Mut<Text>) {
+    match trailing {
+        Some(letter) => {
+            set_display(node, Display::Flex);
+            set_text(text, letter);
+        }
+        None => set_display(node, Display::None),
     }
 }
 
@@ -588,31 +658,7 @@ fn draw_menu_lists(
                     let Some(row) = row else {
                         continue;
                     };
-                    let inset = if let Some(inset) = row.label_inset {
-                        inset.val()
-                    } else if row.slot_pill.is_some() || row.leading_dot.is_some() {
-                        slot_pill::PILL_LABEL_INSET.val()
-                    } else if row.leading_icon {
-                        style::space::TOP_ROW.times(1.25).val()
-                    } else {
-                        LABEL_INSET.val()
-                    };
-                    if cell_node.padding.left != inset {
-                        cell_node.padding.left = inset;
-                    }
-                    let (width, grow) = match row.label_width {
-                        Some(width) => (width.val(), 0.0),
-                        None => (Val::Auto, 1.0),
-                    };
-                    if cell_node.width != width {
-                        cell_node.width = width;
-                    }
-                    if cell_node.flex_grow != grow {
-                        cell_node.flex_grow = grow;
-                    }
-                    if cell_node.flex_shrink != if grow == 0.0 { 0.0 } else { 1.0 } {
-                        cell_node.flex_shrink = if grow == 0.0 { 0.0 } else { 1.0 };
-                    }
+                    place_label_cell(row, &mut cell_node);
                     let on_cursor = list.cursor == Some(slot);
                     let (want, radius) = if row.pill || row.slot_pill.is_some() {
                         (slot_pill::pill_fill(on_cursor), slot_pill::PILL_RADIUS)
@@ -638,6 +684,11 @@ fn draw_menu_lists(
                         cell_node.border_radius = radius;
                     }
                     for &part in cell_children {
+                        if let Ok((RowPart::Trailing, mut node, mut text, _)) = parts.get_mut(part)
+                        {
+                            draw_trailing(row.trailing.as_deref(), &mut node, &mut text);
+                            continue;
+                        }
                         if let Ok((mut dot, mut dot_fill)) = dots.get_mut(part) {
                             let shown = row.leading_dot.is_some();
                             set_display(
@@ -704,7 +755,7 @@ fn draw_menu_lists(
                         },
                     ),
                     RowPart::Mark => draw_mark(row, &mut node, &mut text, &mut color),
-                    RowPart::Label | RowPart::Question => {}
+                    RowPart::Label | RowPart::Trailing | RowPart::Question => {}
                 }
             }
         }

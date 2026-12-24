@@ -1092,6 +1092,10 @@ fn is_root_column(kind: MenuKind) -> bool {
 /// The least pane width of a menu kind. A longer label widens the pane.
 fn pane_width_for(kind: MenuKind) -> f32 {
     match kind {
+        // The reference draws this list about half the Party menu's width
+        // (docs/party-submenu-observations-implement-084c-w13-20261223.json
+        // `alarm_type`).
+        MenuKind::PartyAlarmType => style::space::PANEL_WIDTH.times(0.5).pt(),
         kind if is_root_column(kind)
             || matches!(kind, MenuKind::EquipmentStorage | MenuKind::EquipmentChoice) =>
         {
@@ -2197,6 +2201,10 @@ pub(super) fn update_main_menu(
         // neither has the Synthesis side menu. Its help bar keeps the name.
         MenuKind::EquipmentChoice => String::new(),
         kind if kind == crate::hud::synthesis::SynthesisPage::Root.kind() => String::new(),
+        // The reference Alarm Type list has no frame title
+        // (docs/party-submenu-observations-implement-084c-w13-20261223.json
+        // `alarm_type.window_title`).
+        MenuKind::PartyAlarmType => String::new(),
         MenuKind::KeyItemExamine { id } => {
             super::key_item_detail::key_item_examine_prompt(id, key_item_texts)
         }
@@ -2332,13 +2340,16 @@ pub(super) fn update_main_menu(
                     && list_idx == usize::from(dynamic.party_alarm));
             want.rows.push(MenuListRow {
                 enabled: !disabled,
-                note: provided.and_then(|row| row.note.clone()).or_else(|| {
-                    language.map(|row| match spoken {
-                        true => format!("{} !", row.letter),
-                        false => row.letter.to_string(),
-                    })
+                // Every language row keeps the mark's room, so the rows line up.
+                note: provided
+                    .and_then(|row| row.note.clone())
+                    .or_else(|| language.map(|_| "!".to_owned())),
+                note_tint: language.map(|_| match spoken {
+                    true => PARTY_LANGUAGE_MARK,
+                    false => Color::NONE,
                 }),
-                note_tint: spoken.then_some(PARTY_LANGUAGE_MARK),
+                trailing: language.map(|row| row.letter.to_string()),
+                centered: view.kind == MenuKind::PartyAlarmType,
                 underlined: party_mark
                     || projection.zip(provided).is_some_and(|(projection, row)| {
                         projection.presentation.underlined_row == Some(row.id)
@@ -3308,6 +3319,24 @@ mod tests {
         assert!(q
             .iter(app.world())
             .all(|l| l.linebreak == LineBreak::NoWrap));
+    }
+
+    #[test]
+    fn the_alarm_list_has_no_title_and_the_other_party_lists_keep_theirs() {
+        let mut app = root_menu_app(0);
+        for (kind, title) in [
+            (MenuKind::PartyAlarmType, ""),
+            (MenuKind::PartyLanguages, "Party"),
+        ] {
+            let mut stack = MenuStack::root();
+            stack.push(kind);
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+            assert_eq!(title_text(&mut app), title, "{kind:?}");
+        }
+        assert!(
+            pane_width_for(MenuKind::PartyAlarmType) < pane_width_for(MenuKind::PartyLanguages)
+        );
     }
 
     /// The HUD font has no glyphs outside ASCII for the title.
