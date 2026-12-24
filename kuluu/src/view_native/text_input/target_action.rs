@@ -19,9 +19,12 @@ pub(super) struct WorldKeyEffects {
     pub talked_to: Option<u32>,
     /// The admission refusal to print through the shared chat contract.
     pub refusal: Option<ActionRefusal>,
-    /// The confirm played the target window's cue: a sent talk, or one the
-    /// range or mount check refused. The Mog House door opens its list
-    /// without a cue, as the reference did.
+    /// The confirm asks for the target window's cue: a sent talk, or one the
+    /// range or mount check refused. Unverified lead: the cue on a refused
+    /// talk rests on static reading only; no reference run has shown it.
+    /// The Mog House door opens its list without a cue, as the reference did
+    /// (docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json,
+    /// leg `return-to-town`).
     pub confirm_cue: bool,
 }
 

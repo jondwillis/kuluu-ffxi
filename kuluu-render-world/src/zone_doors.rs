@@ -706,9 +706,10 @@ pub struct MogHouseExitChosen;
 /// Runs the `open` routine of the Mog House model's door on the door actor.
 /// Its sound stage requests the cue the reference played on a confirmed exit
 /// and floor change
-/// (docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json). The
-/// routine is the one the model DAT holds; no reference trace named it as the
-/// caller.
+/// (docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json,
+/// `cue_source`). Unverified lead: the routine is the one the model DAT holds,
+/// but no reference trace named it as the caller, and no reference frame
+/// shows whether the leaf swings as it does here.
 pub fn run_mog_house_door_routine(
     mut chosen: MessageReader<MogHouseExitChosen>,
     tracked: Res<TrackedEntities>,

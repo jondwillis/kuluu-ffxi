@@ -478,9 +478,6 @@ fn is_event_cancel_key(
         || bindings.logical_chord_action(ev.key_code, held) == Some(Action::NavCancel)
 }
 
-/// Whether a key-repeat event is dropped before it reaches a choice frame.
-///
-/// The reference confirms and cancels an event window on a fresh press only.
 /// The sound and door outputs of the choice list's inputs. Both are absent
 /// without their owning plugins.
 #[derive(SystemParam)]
@@ -535,6 +532,9 @@ fn leaves_through_mog_house_door(dialog: &kuluu_snapshot::DialogState, choice: u
         && matches!(row, Some(HOME_ROW | CHANGE_FLOORS_ROW))
 }
 
+/// Whether a key-repeat event is dropped before it reaches a choice frame.
+///
+/// The reference confirms and cancels an event window on a fresh press only.
 /// A held key repeats cursor moves, not answers.
 /// A text-entry frame keeps its own key handling, so repeats still type there.
 /// Spec: `docs/event-cancel-input-implement-0013-w43-20261212.json`, `window_cancel_input`.
