@@ -641,6 +641,23 @@ fn app(list: ConfigListId) -> App {
 }
 
 #[test]
+fn the_colour_editor_letters_take_their_channel_tints() {
+    let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
+    let mut texts = app.world_mut().query::<(&Text, &TextColor)>();
+    for (letter, tint) in ["R", "G", "B"]
+        .into_iter()
+        .zip(crate::hud::style::theme::CHANNEL_LETTERS)
+    {
+        let colors: Vec<Color> = texts
+            .iter(app.world())
+            .filter(|(text, _)| text.0 == letter)
+            .map(|(_, color)| color.0)
+            .collect();
+        assert_eq!(colors, [tint], "{letter}");
+    }
+}
+
+#[test]
 fn the_log_list_draws_each_window_state_and_publishes_its_help() {
     let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
     let mut chips = app.world_mut().query::<(&LogChipText, &Text)>();

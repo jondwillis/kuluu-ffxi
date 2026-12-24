@@ -634,6 +634,13 @@ pub mod theme {
     /// The dark corner above a channel tab's angled edge, sampled from the
     /// reference.
     pub const LOG_TAB_NOTCH: Color = Color::srgb_u8(6, 6, 7);
+    /// The R, G and B letters beside colour sliders, sampled from the
+    /// reference's font colour editor.
+    pub const CHANNEL_LETTERS: [Color; 3] = [
+        Color::srgb_u8(157, 69, 38),
+        Color::srgb_u8(106, 155, 114),
+        Color::srgb_u8(108, 106, 167),
+    ];
     /// The line between two channel tabs, sampled from the reference.
     pub const LOG_TAB_SEAM: Color = Color::srgb_u8(121, 120, 131);
     /// The rule under the speaker panel's pinned rows, sampled from the reference.
