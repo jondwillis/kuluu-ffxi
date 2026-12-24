@@ -5197,15 +5197,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family garuda (Abyssea - Konschtat Pavan_Large 16838674, models 21,796): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.157",
-   "evidence": "docs/garuda-dead-routine-kuluu-check-implement-084c-w52-20261224.json | artifacts/implement-084c-w55/garuda/ | docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 0 laptop (synthetic provider, not LSB-produced behaviour), November reference, Kuluu c9645482b baseline --timing",
-   "reason_class": "needs-fix",
-   "reason": "Paired on c9645482b (implement-084c-w55, 4 deaths): idle, approach (2026-12-06), wings, curl, light column, body fade end and nameplate lifetime agree. The death body glow differs: the reference body stays solid and glows until about +2.3 s (box luma 175-189 at +2.25 s); Kuluu draws no glow and fades earlier (96-117).",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-w7r7.157"
-   ]
+   "evidence": "docs/outlined-actor-fade-check-implement-084c-w101-20261224.json | artifacts/implement-084c-w101/ | docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 0 laptop (synthetic provider, not LSB-produced behaviour), November reference, Kuluu 3bdcb4df7 baseline --timing",
+   "reason": "Paired on 3bdcb4df7 (implement-084c-w101, 6 deaths): the body stays solid and glows until the fade end as in the reference; 5 deaths end within 0.23 s. The first death of the process stalled 0.6 s (kuluu-next-w7r7.158). Idle, approach, melee, damage, wings, curl, light column and nameplate agree from earlier trials.",
+   "identity": "november"
   },
   {
    "family": "world-render",

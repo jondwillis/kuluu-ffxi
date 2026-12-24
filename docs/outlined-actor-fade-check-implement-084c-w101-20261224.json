@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-w7r7.157",
+  "actor": "implement-084c-w101",
+  "recorded": "2026-12-24",
+  "identity": {
+    "host": "laptop",
+    "kuluu": "build of commit 3bdcb4df7, --timing, baseline profile",
+    "reference": "build/reference-november, --timing, November game 30261102_0",
+    "server": "local slot 0, released; GM-staged mob, not LSB-produced behaviour",
+    "fixture": "Zone 15, Surveyfour (reference) and Surveyfoun (Kuluu) at x -227.8, y 72.4, z 678.8, preflight --match-focal (350). Pavan 16838674 at x -233.8, NO_MOVE; setUnkillable(false); setHP(0). Titan: the same mob with setModelId(19). Control: setModelId(268), Forest Hare model.",
+    "capture": "ScreenCaptureKit delivered suspended frames only; CGWindowListCreateImage grabber, about 9 fps, 810x478 per window"
+  },
+  "first_finding": "No shader or pipeline error in either Kuluu log. outline_pass.wesl compiled and drew.",
+  "time_origin": "Kuluu log hpp=0 receipt, applied to both windows",
+  "body_gone_seconds_last_solid_then_first_gone": {
+    "g1": {"reference": [2.26, 2.37], "kuluu": [2.73, 2.84]},
+    "g2": {"reference": [2.13, 2.26], "kuluu": [2.34, 2.49]},
+    "g3": {"reference": [2.30, 2.43], "kuluu": [2.36, 2.48]},
+    "g4": {"reference": [2.15, 2.26], "kuluu": [2.32, 2.42]},
+    "g5": {"reference": [2.30, 2.40], "kuluu": [2.35, 2.44]},
+    "g6": {"reference": [2.34, 2.43], "kuluu": [2.29, 2.39]},
+    "titan_t1": {"reference": "2.67", "kuluu": "2.63"},
+    "titan_t2": {"reference": "2.59", "kuluu": "2.72"}
+  },
+  "garuda_body_box_luma_ref_kuluu": {
+    "box": "385,45,435,75 of the 810x478 capture; g5 and g6 excluded, the mob stood off the box",
+    "g1": {"1.5": [148, 126], "2.0": [134, 122], "2.25": [129, 126]},
+    "g2": {"1.5": [158, 140], "2.0": [131, 123]},
+    "g3": {"1.5": [136, 151], "2.0": [127, 131], "2.25": [119, 116]},
+    "g4": {"1.5": [152, 129], "2.0": [139, 133]}
+  },
+  "result": "Kuluu holds a solid glowing body until the fade end, as the reference does. Its late-fade outline is slightly sharper than the reference's.",
+  "outlier": "g1, the first death of the Kuluu process, froze from +0.89 to +1.37 s (max frame 687 ms) and ended 0.47 s late. Follow-up kuluu-next-w7r7.158.",
+  "control": "Forest Hare model: same collapse and no fade in both clients to +4.2 s.",
+  "frames": "artifacts/implement-084c-w101/"
+}
