@@ -1,0 +1,138 @@
+{
+ "id": "transparent-draw-order-check-implement-084c-w23-20261224",
+ "date": "2026-12-24",
+ "beads": [
+  "kuluu-next-fk50.188",
+  "kuluu-next-f6s0.108"
+ ],
+ "observer": "implement-084c-w23",
+ "identity": {
+  "kuluu": "238ea74d7, baseline menu profile, minimal-ui graphics",
+  "reference": "stored halves only, no new launch: pin 4cb22de, game 30261102_0",
+  "server": "ephemeral local slot 3, --why time; not shared-server behaviour"
+ },
+ "change": "Kuluu sorts blended zone tiles at view z - 1200, ground shadows at view z - 600, and leaves every generator key as it was (pinned sheets near -512). The reference order is in docs/water-shadow-observations-implement-084c-w25-20261224.json.",
+ "selbina": {
+  "inputs": "Zone 248, weather 0, Vana 15.75 to 17.1, focal 446, camera distance 4, look-rot 147, pitch -0.35. p3 pitch read back -0.327, as the chase camera moved it.",
+  "reference_frames": "artifacts/implement-084c-w25/ref/",
+  "shadow_over_lit_median": {
+   "note": "Channel sum of medians in a box in the shadow over a box on lit ground, 1280x720.",
+   "p1_pose_46_1.04_-47.5_under_sheets": {
+    "kuluu": 0.537,
+    "reference": 0.5,
+    "reference_source": "the w25 record, after sea1"
+   },
+   "p3_out_60_1.04_-60_under_sheets": {
+    "kuluu": 0.545,
+    "reference_same_box_method": 0.382,
+    "note": "The reference water is darker here than Kuluu (lit 34,107,92 against 55,114,99). That difference is also in the w25 pair, before this change."
+   },
+   "p5_colocated_under_sheets": {
+    "kuluu": 0.52,
+    "reference": 0.513
+   },
+   "p2_edge_no_sheet": {
+    "kuluu": 0.501
+   },
+   "c2_deck": {
+    "kuluu": 0.527,
+    "reference": 0.515
+   },
+   "c1_beach_sand": {
+    "kuluu": 0.309,
+    "reference": 0.292
+   }
+  },
+  "silhouette": "Present and whole at all five poses, with the reference outline. No sand is painted over it at c1_beach.",
+  "other_character_blob": "With Surveyfivr at 46 1.04 -47.5, its blob shows on the sea floor between the feet, as in the stored p5 reference frame.",
+  "sheets_unchanged": {
+   "measure": "Mean RGB of the sheet-covered water (300-420, 330-420) over the bare floor (850-1000, 400-500) at p1_pose",
+   "kuluu_c6ff7e789": [
+    1.011,
+    0.929,
+    0.937
+   ],
+   "kuluu_238ea74d7": [
+    1.003,
+    0.929,
+    0.937
+   ],
+   "reference": [
+    0.971,
+    0.947,
+    0.948
+   ],
+   "note": "The generator filter of the w2 sea2 A/B is not in this build, so that A/B was not repeated."
+  },
+  "frames": [
+   "artifacts/implement-084c-w23/pair_sheet.png (top reference, bottom Kuluu: p1, p3, p2, c2, c1)",
+   "artifacts/implement-084c-w23/p5_sheet.png (first panel reference)",
+   "artifacts/implement-084c-w23/clean.png"
+  ]
+ },
+ "zone_33": {
+  "pose": "!pos 133 -0.5 718",
+  "result": "No ground shadow under the player",
+  "frame": "artifacts/implement-084c-w23/z33.png"
+ },
+ "valkurm": {
+  "inputs": "Zone 103 setPos(-752,-6,216,138), weather 1, --timing, 260 frames at 2 fps over 130 s. Day: Vana 10.4 to 11.3, camera keys Down 2.5 s, Up 0.5 s, Left 0.6 s. Night: Vana 23.3 to 24.2, chase pitch 0.51 and yaw -3.8687 set to the day pose.",
+  "reference_series": "artifacts/implement-3417-w23/surf.json and surf_ref_over_kuluu.png (night, same pose)",
+  "polygon": "Absent in every sampled frame, day and night, through the wet phase. The pale patches in the shallows are absent too.",
+  "night_statistics": {
+   "columns": "kuluu | reference",
+   "shore_luma_sd": [
+    10.35,
+    9.54
+   ],
+   "shore_period_s": [
+    32.0,
+    30.5
+   ],
+   "shore_changed_fraction": [
+    0.376,
+    0.322
+   ],
+   "near_luma_sd": [
+    17.28,
+    16.48
+   ],
+   "near_period_s": [
+    32.0,
+    30.5
+   ],
+   "near_changed_fraction": [
+    0.32,
+    0.328
+   ],
+   "cliff_changed_fraction": [
+    0.0,
+    0.0
+   ],
+   "far_luma_sd": [
+    1.87,
+    1.79
+   ],
+   "far_changed_fraction": [
+    0.03,
+    0.028
+   ],
+   "far_swing_fraction": [
+    0.881,
+    0.587
+   ]
+  },
+  "far_swing_note": "The swing counts pixels whose range passes 20 luma. The Kuluu far box is about 8 luma brighter, so more of its foam line passes that limit. The foam line draws over the water sheets in both.",
+  "frames": [
+   "artifacts/implement-084c-w23/valkurm_night_ref_over_kuluu.png",
+   "artifacts/implement-084c-w23/valkurm_day_sheet.png (top row reference)",
+   "artifacts/implement-084c-w23/valkurm_night_stats.json",
+   "artifacts/implement-084c-w23/valkurm_day_stats.json"
+  ]
+ },
+ "uncertain": [
+  "The Kuluu draw list was not captured; the order is from the sort keys and the frames.",
+  "The Valkurm phases of the two series are not aligned; the comparison is of cadence, range and shape.",
+  "Why the far box is brighter in Kuluu was not examined."
+ ]
+}

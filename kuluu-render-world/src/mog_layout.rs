@@ -994,6 +994,8 @@ fn tint_layout_preview(
         preview.alpha_mode = AlphaMode::Blend;
         preview.material_flags.flags.y = 1.0;
         preview.render_key.depth_write = false;
+        // A preview sorts by its own depth, not with the blended tiles of the room.
+        preview.sort_depth_bias = 0.0;
         commands
             .entity(entity)
             .insert((MeshMaterial3d(materials.add(preview)), PreviewTinted));

@@ -36,6 +36,7 @@ use kuluu_render_actors::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor
 use kuluu_render_actors::routine_colour::RoutineActorColour;
 use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
+use kuluu_render_core::element_sort::GROUND_SHADOW_SORT_BIAS;
 use kuluu_render_gfx::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
 use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
 use kuluu_render_gfx::weather::ZoneViewCamera;
@@ -174,6 +175,10 @@ impl Material for CharacterShadowMaterial {
 
     fn alpha_mode(&self) -> AlphaMode {
         AlphaMode::Premultiplied
+    }
+
+    fn depth_bias(&self) -> f32 {
+        GROUND_SHADOW_SORT_BIAS
     }
 
     fn specialize(
@@ -1519,6 +1524,18 @@ mod tests {
                     "keep {keep} on {ground}: {shown}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn every_shadow_sorts_in_the_ground_shadow_band() {
+        for coplanar in [true, false] {
+            let material = CharacterShadowMaterial {
+                texture: Handle::default(),
+                params: Vec4::ZERO,
+                coplanar,
+            };
+            assert_eq!(Material::depth_bias(&material), GROUND_SHADOW_SORT_BIAS);
         }
     }
 
