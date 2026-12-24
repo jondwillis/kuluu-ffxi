@@ -540,11 +540,10 @@
    "needs": [
     "kuluu-next-zm81.49"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired observers of the same third-player sword kill, 3 kills: the reference plays se006066 1.91-2.02 s after the killing 0x028, Kuluu 1.06-1.08 s (about 0.9 s early).",
+   "status": "matched",
+   "reason": "Two same-kill paired observers: the reference opens se006066 1.87 and 1.95 s after the killing 0x028 and Kuluu requests it 1.86 and 1.84 s after.",
    "bead": "kuluu-next-zm81.49",
-   "evidence": "docs/battle-end-sword-observer-implement-3417-w24-20261223.json; artifacts/implement-3417-w24/kills | Kuluu a097f4db4; reference pin 4cb22de1 November baseline app, FFXI_DATS_TRACE=1; local server West Ronfaure, implement-3417-w24 2026-12-23",
+   "evidence": "docs/battle-end-sword-observer-trace-implement-3417-w25-20261223.json; artifacts/implement-3417-w25 | Kuluu da48f250c; reference pin 4cb22de1 November baseline app, FFXI_DATS_TRACE=1; local server West Ronfaure 2026-12-23",
    "identity": "november-instrumented-audio"
   }
  ]
