@@ -2491,14 +2491,11 @@ fn visible_window(kind: MenuKind, total: usize) -> usize {
     }
 }
 
-/// The drawn rows of a [`MenuVerticalPolicy::Paged`] or
-/// [`MenuVerticalPolicy::Scrolled`] page as `(end, start)`.
+/// The drawn rows of a [`MenuVerticalPolicy::Paged`] page as `(end, start)`.
 fn paged_viewport(kind: MenuKind, dynamic: &DynamicMenu) -> Option<(usize, usize)> {
     let projection = dynamic.provider_projection(kind)?;
     use super::menu_navigation::MenuVerticalPolicy;
-    let (MenuVerticalPolicy::Paged(rows) | MenuVerticalPolicy::Scrolled(rows)) =
-        projection.vertical
-    else {
+    let MenuVerticalPolicy::Paged(rows) = projection.vertical else {
         return None;
     };
     let (total, rows) = (projection.rows.len(), usize::from(rows));

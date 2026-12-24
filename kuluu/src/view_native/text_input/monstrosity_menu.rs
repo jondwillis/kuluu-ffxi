@@ -12,6 +12,9 @@
 //! docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json.
 //! The species question, the list paging and the grid focus are in
 //! docs/monstrosity-species-faculties-camera-reference-implement-084c-w137-20261224.json.
+//! The instinct list's paging, its opening row, a refused pick and the focus
+//! after Remove All are in
+//! docs/monstrosity-species-faculties-open-points-reference-implement-084c-w162-20261224.json.
 
 use bevy::prelude::*;
 use ffxi_dat::monipulator::{
@@ -251,7 +254,8 @@ fn sync_word_cursor(
 }
 
 /// The page on top that sets its own first cursor, the Species and instinct
-/// lists' scroll positions, and the grid cursor kept between visits.
+/// lists' scroll positions, the grid cursor kept between visits, and the
+/// instinct list row last under the cursor, kept while Faculties is open.
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 struct PageOpen {
     page: Option<MenuPageId>,
@@ -261,6 +265,7 @@ struct PageOpen {
     /// from a question above one is not a new opening.
     listed: [bool; 2],
     grid: usize,
+    faculties_row: Option<MenuRowId>,
 }
 
 /// The pages whose first cursor [`sync_page_open`] sets.
@@ -294,7 +299,7 @@ fn slot_value(scene: Option<&SceneState>, edit: &MonsterEdit, slot: usize) -> Op
 
 /// The Species list opens on the current species as its first row, and each
 /// question on No. The grid opens where it was left. The instinct list opens on
-/// the instinct of the grid cell, or else on the one last equipped.
+/// the instinct of the grid cell, or else on the row last under its cursor.
 fn sync_page_open(
     scene: Option<Res<SceneState>>,
     providers: Res<MenuProviders>,
@@ -318,6 +323,9 @@ fn sync_page_open(
     };
     if !customization_on_stack(&mode) {
         open.faculties = WordCursor::default();
+    }
+    if !page_on_stack(&mode, FACULTIES_GRID_PAGE) {
+        open.faculties_row = None;
     }
     for (index, page) in [SPECIES_PAGE, FACULTIES_PAGE].into_iter().enumerate() {
         if !page_on_stack(&mode, page) {
@@ -349,12 +357,11 @@ fn sync_page_open(
                 .and_then(|roster| row_of(MenuRowId(u64::from(roster.species)))),
             FACULTIES_GRID_PAGE => Some(open.grid.min(GRID_SLOTS - 1)),
             // From an empty cell, or with the instinct filtered out, the list
-            // falls back to the last pick and then to its first row.
+            // falls back to the row last under its cursor, then to its first.
             FACULTIES_PAGE => slot.zip(edit.as_deref()).map(|(slot, edit)| {
-                [slot_value(scene.as_deref(), edit, slot), edit.last_picked]
-                    .into_iter()
-                    .flatten()
-                    .find_map(|value| row_of(MenuRowId(u64::from(value))))
+                slot_value(scene.as_deref(), edit, slot)
+                    .and_then(|value| row_of(MenuRowId(u64::from(value))))
+                    .or_else(|| open.faculties_row.and_then(row_of))
                     .unwrap_or(0)
             }),
             _ => None,
@@ -377,27 +384,30 @@ fn sync_page_open(
     };
     match page {
         FACULTIES_GRID_PAGE => open.grid = cursor,
-        FACULTIES_PAGE => {
-            if opened && first.is_some() {
-                open.faculties = from_cursor;
+        SPECIES_PAGE | FACULTIES_PAGE => {
+            let list = if page == SPECIES_PAGE {
+                &mut open.species
             } else {
-                // A filter can shorten the list under an unmoved cursor.
-                open.faculties.follow(cursor, total);
-            }
-        }
-        SPECIES_PAGE => {
+                &mut open.faculties
+            };
             if opened {
-                open.species = from_cursor;
-            } else if open.species.cursor != cursor {
-                let paged = open.species.follow_paged(cursor, total);
+                *list = from_cursor;
+            } else {
+                // Also follows a filter that shortens the list under the cursor.
+                let paged = list.follow_paged(cursor, total);
                 if let (true, InputMode::Menu(stack)) = (paged != cursor, &mut *mode) {
                     if let Some(level) = stack.current_mut() {
                         level.cursor = paged;
+                        cursor = paged;
                     }
                 }
             }
-            if dynamic.paged_start != open.species.start {
-                dynamic.paged_start = open.species.start;
+            let start = list.start;
+            if dynamic.paged_start != start {
+                dynamic.paged_start = start;
+            }
+            if page == FACULTIES_PAGE {
+                open.faculties_row = projection.rows.get(cursor).map(|row| row.id);
             }
         }
         _ => {}
@@ -559,6 +569,12 @@ fn project_list(
             _ => words.start,
         };
         let mut model = list_model(&providers, &dynamic, &records, shown, start)?;
+        if let (FACULTIES_PAGE, Some(scene), Some(edit)) =
+            (shown.0, scene.as_deref(), edit.as_deref())
+        {
+            let slot = level_cursor(&mode, FACULTIES_GRID_PAGE);
+            dim_unaffordable(&mut model.rows, slot, &scene.snapshot, edit, &records);
+        }
         if let (Some(grid), Some(edit)) = (grid, edit.as_deref()) {
             let value = slot_value(scene.as_deref(), edit, grid.cursor);
             model.detail = Some(instinct_detail(&records, value.map(u64::from)));
@@ -567,6 +583,32 @@ fn project_list(
     });
     if list.0 != model {
         list.0 = model;
+    }
+}
+
+/// Draws grey each instinct row whose cost does not fit the grid slot `slot`.
+/// The row stays enabled for Enter, which returns to the grid. The reference
+/// was observed with empty slots only; for a filled one, the cost it holds
+/// counts as free.
+fn dim_unaffordable(
+    rows: &mut [MonsterListRow],
+    slot: Option<usize>,
+    snapshot: &SceneSnapshot,
+    edit: &MonsterEdit,
+    data: &InstinctData,
+) {
+    let Some(roster) = snapshot.monster_roster.as_ref() else {
+        return;
+    };
+    let level = kuluu_render::snapshot::self_jobs(snapshot).map_or(0, |jobs| jobs.main_level);
+    let limit = cost_limit(level, roster.tier);
+    for row in rows.iter_mut().filter(|row| row.id.0 < TYPE_ROW.0) {
+        let fits = u16::try_from(row.id.0).is_ok_and(|value| {
+            edit.affords(value, slot, &roster.instincts, limit, |held| {
+                data.cost(held)
+            })
+        });
+        row.enabled &= fits;
     }
 }
 
@@ -806,10 +848,18 @@ fn species_page(
     list_page(MenuVerticalPolicy::Paged(MONSTER_LIST_ROWS), rows)
 }
 
-/// The species question's answers. The shared Yes | No window draws them.
-fn species_question() -> MenuPageContent {
-    let answer = |id, label: &str, action| row(id, label.into(), String::new(), true, action);
-    list_page(
+/// The help of the Species list row under the cursor, empty off that list.
+fn species_row_help(mode: Option<&InputMode>, list: &MenuPageContent) -> String {
+    mode.and_then(|mode| level_cursor(mode, SPECIES_PAGE))
+        .and_then(|cursor| list.rows.get(cursor))
+        .map_or_else(String::new, |row| row.help.clone())
+}
+
+/// The species question's answers. The shared Yes | No window draws them. The
+/// help line keeps `help`, the asked species', and the title box is blank.
+fn species_question(help: String) -> MenuPageContent {
+    let answer = |id, label: &str, action| row(id, label.into(), help.clone(), true, action);
+    let mut question = list_page(
         MenuVerticalPolicy::SideBySide,
         vec![
             answer(
@@ -819,7 +869,9 @@ fn species_question() -> MenuPageContent {
             ),
             answer(NO_ROW, "No", MenuRowAction::ClosePage),
         ],
-    )
+    );
+    question.title = String::new();
+    question
 }
 
 /// The twelve slots of the instinct grid. Each opens the list.
@@ -965,11 +1017,11 @@ fn faculties_page(
                 )
             }),
     );
-    list_page(MenuVerticalPolicy::Scrolled(MONSTER_LIST_ROWS), rows)
+    list_page(MenuVerticalPolicy::Paged(MONSTER_LIST_ROWS), rows)
 }
 
-fn remove_all_question() -> MenuPageContent {
-    let answer = |id, label: &str, action| row(id, label.into(), String::new(), true, action);
+fn remove_all_question(help: String) -> MenuPageContent {
+    let answer = |id, label: &str, action| row(id, label.into(), help.clone(), true, action);
     let mut question = page(
         "Remove all?",
         vec![
@@ -1077,22 +1129,21 @@ fn publish(
         .as_ref()
         .map(|roster| owned_species(&data.order, roster))
         .unwrap_or_default();
+    let species_list = species_page(
+        &species,
+        &data.order,
+        snapshot
+            .monster_roster
+            .as_ref()
+            .map(|roster| roster.species),
+        |code| data.table.species(code),
+        help(FILTER_HELP),
+        snapshot.zone_id == Some(FERETORY_ZONE),
+    );
+    let asked_help = species_row_help(mode.as_deref(), &species_list);
     let pages = [
         (MenuPageId::ROOT, root_page(help)),
-        (
-            SPECIES_PAGE,
-            species_page(
-                &species,
-                &data.order,
-                snapshot
-                    .monster_roster
-                    .as_ref()
-                    .map(|roster| roster.species),
-                |code| data.table.species(code),
-                help(FILTER_HELP),
-                snapshot.zone_id == Some(FERETORY_ZONE),
-            ),
-        ),
+        (SPECIES_PAGE, species_list),
         (
             FACULTIES_PAGE,
             faculties_page(
@@ -1107,8 +1158,8 @@ fn publish(
                 snapshot.zone_id == Some(FERETORY_ZONE),
             ),
         ),
-        (REMOVE_ALL_PAGE, remove_all_question()),
-        (SPECIES_CONFIRM_PAGE, species_question()),
+        (REMOVE_ALL_PAGE, remove_all_question(help(FACULTIES_HELP))),
+        (SPECIES_CONFIRM_PAGE, species_question(asked_help)),
         (FACULTIES_GRID_PAGE, grid_page(help(FACULTIES_HELP))),
         (NAMING_PAGE, naming_page(help(NAMING_HELP))),
     ];
@@ -1403,7 +1454,7 @@ mod tests {
                     true,
                 ),
             ),
-            (REMOVE_ALL_PAGE, remove_all_question()),
+            (REMOVE_ALL_PAGE, remove_all_question(String::new())),
         ] {
             providers
                 .publish_presented(MenuRoute::Customization, OWNER, page, content)
@@ -1476,7 +1527,7 @@ mod tests {
             ]
         );
         assert_eq!(page.rows[3].help, "702");
-        assert_eq!(page.vertical, MenuVerticalPolicy::Scrolled(11));
+        assert_eq!(page.vertical, MenuVerticalPolicy::Paged(11));
         assert_eq!(
             instinct_icons(&page.rows)[0],
             (
@@ -1683,7 +1734,8 @@ mod tests {
         let providers = published(vec![
             (MenuPageId::ROOT, root_page(|index| index.to_string())),
             (SPECIES_PAGE, species_list(1)),
-            (SPECIES_CONFIRM_PAGE, species_question()),
+            (SPECIES_CONFIRM_PAGE, species_question(String::new())),
+            (REMOVE_ALL_PAGE, remove_all_question(String::new())),
             (FACULTIES_GRID_PAGE, grid_page("Select faculties.".into())),
             (
                 FACULTIES_PAGE,
@@ -1939,10 +1991,230 @@ mod tests {
         confirm(&mut app);
         assert_eq!(at(&app), (FACULTIES_PAGE, 4));
         cancel(&mut app);
-        // An empty cell opens on the last pick.
+        // An empty cell opens on the row last under the cursor.
         right(&mut app);
         confirm(&mut app);
         assert_eq!(at(&app), (FACULTIES_PAGE, 4));
+    }
+
+    #[test]
+    fn left_and_right_page_the_instinct_list_by_eleven_and_clamp() {
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        // The three fixed rows and 30 instincts. The last window starts at 22.
+        let data = InstinctData {
+            records: (3..33)
+                .map(|value| ffxi_dat::instinct::Instinct {
+                    value,
+                    name: format!("i{value}"),
+                    log_name: format!("i{value}"),
+                    description: String::new(),
+                    cost: 1,
+                })
+                .collect(),
+            remove_all_label: None,
+            families: Vec::new(),
+        };
+        let owned = MonsterRoster {
+            instinct_tiers: vec![0xFF; 16],
+            ..roster()
+        };
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .publish_presented(
+                MenuRoute::Customization,
+                OWNER,
+                FACULTIES_PAGE,
+                faculties_page(
+                    Some(&owned),
+                    &data,
+                    &InstinctFilter::default(),
+                    std::array::from_fn(|_| String::new()),
+                    true,
+                ),
+            )
+            .unwrap();
+        confirm(&mut app);
+        let shown = |app: &App| (at(app).1, app.world().resource::<DynamicMenu>().paged_start);
+        for _ in 0..4 {
+            down(&mut app);
+        }
+        assert_eq!(shown(&app), (4, 0));
+        right(&mut app);
+        assert_eq!(shown(&app), (15, 11));
+        right(&mut app);
+        assert_eq!(shown(&app), (26, 22));
+        right(&mut app);
+        assert_eq!(shown(&app), (32, 22));
+        right(&mut app);
+        assert_eq!(shown(&app), (32, 22));
+        left(&mut app);
+        assert_eq!(shown(&app), (21, 11));
+        left(&mut app);
+        assert_eq!(shown(&app), (10, 0));
+        left(&mut app);
+        assert_eq!(shown(&app), (0, 0));
+        left(&mut app);
+        assert_eq!(shown(&app), (0, 0));
+    }
+
+    fn equipped(app: &App) -> [u16; 2] {
+        let stored = app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .monster_roster
+            .as_ref()
+            .unwrap()
+            .instincts;
+        let slots = app.world().resource::<MonsterEdit>().effective(&stored);
+        [slots[0], slots[1]]
+    }
+
+    fn store_in_first_cell(app: &mut App, value: u16) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .monster_roster
+            .as_mut()
+            .unwrap()
+            .instincts[0] = value;
+        app.update();
+    }
+
+    #[test]
+    fn the_equipped_row_from_its_own_cell_removes_and_returns_to_the_grid() {
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        store_in_first_cell(&mut app, 3);
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_PAGE, 3));
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 0));
+        assert_eq!(equipped(&app), [0, 0]);
+    }
+
+    #[test]
+    fn an_instinct_another_cell_holds_changes_nothing_and_returns_to_the_grid() {
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        store_in_first_cell(&mut app, 3);
+        right(&mut app);
+        confirm(&mut app);
+        for _ in 0..3 {
+            down(&mut app);
+        }
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 1));
+        assert_eq!(equipped(&app), [3, 0]);
+    }
+
+    #[test]
+    fn a_too_costly_instinct_returns_to_the_grid_and_equips_nothing() {
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        app.world_mut().resource_mut::<InstinctData>().records[1].cost = 200;
+        confirm(&mut app);
+        for _ in 0..4 {
+            down(&mut app);
+        }
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 0));
+        assert_eq!(equipped(&app), [0, 0]);
+    }
+
+    #[test]
+    fn a_too_costly_instinct_row_is_dim() {
+        let mut data = instinct_data();
+        // The limit of the harness character is 50.
+        for record in &mut data.records {
+            record.cost = 30;
+        }
+        let providers = published(vec![(
+            FACULTIES_PAGE,
+            faculties_page(
+                Some(&roster()),
+                &data,
+                &InstinctFilter::default(),
+                std::array::from_fn(|_| String::new()),
+                true,
+            ),
+        )]);
+        let mut snapshot = monipulator(FERETORY_ZONE);
+        snapshot.monster_roster.as_mut().unwrap().instincts[0] = 3;
+        let enabled = |slot| {
+            let mut model = list_model(
+                &providers,
+                &DynamicMenu::default(),
+                &data,
+                (FACULTIES_PAGE, Some(0), None),
+                0,
+            )
+            .expect("list");
+            dim_unaffordable(
+                &mut model.rows,
+                Some(slot),
+                &snapshot,
+                &MonsterEdit::default(),
+                &data,
+            );
+            model.rows.iter().map(|row| row.enabled).collect::<Vec<_>>()
+        };
+        // Filled cell, then an empty one.
+        assert_eq!(enabled(0), [true, true, true, true, true]);
+        assert_eq!(enabled(1), [true, true, true, true, false]);
+    }
+
+    #[test]
+    fn remove_all_returns_to_the_grid_on_yes_and_stays_in_the_list_on_no() {
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        store_in_first_cell(&mut app, 3);
+        right(&mut app);
+        confirm(&mut app);
+        down(&mut app);
+        down(&mut app);
+        confirm(&mut app);
+        assert_eq!(at(&app), (REMOVE_ALL_PAGE, 1));
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_PAGE, 2));
+        assert_eq!(equipped(&app), [3, 0]);
+        confirm(&mut app);
+        up(&mut app);
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 1));
+        assert_eq!(equipped(&app), [0, 0]);
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_PAGE, 2));
+    }
+
+    #[test]
+    fn an_empty_cell_reopens_on_the_last_cursor_row_while_faculties_is_open() {
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        confirm(&mut app);
+        for _ in 0..4 {
+            down(&mut app);
+        }
+        cancel(&mut app);
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_PAGE, 4));
+        cancel(&mut app);
+        cancel(&mut app);
+        let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
+            panic!("menu");
+        };
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Customization,
+            page: FACULTIES_GRID_PAGE,
+        });
+        app.update();
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_PAGE, 0));
+    }
+
+    #[test]
+    fn the_species_question_keeps_the_row_help_and_blanks_the_title() {
+        let mut list = species_list(1);
+        list.rows[3].help = "Behemoth".into();
+        let open = stack_of(&[(SPECIES_PAGE, 3), (SPECIES_CONFIRM_PAGE, 1)]);
+        let question = species_question(species_row_help(Some(&open), &list));
+        assert!(question.title.is_empty());
+        assert!(question.rows.iter().all(|row| row.help == "Behemoth"));
     }
 
     #[test]
