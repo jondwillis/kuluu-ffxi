@@ -125,7 +125,7 @@ Callers from the lobby loop `0x10246c80`:
 4. Wait 10 frames.
 5. On success: close `hncansel`, `hnwarnin`, `hnhead`, `hnyesno`, `hnnaming`, then `0x102413f0` closes `hn1exist`..`hn3exist` and `hn1blank`..`hn3blank`. Fade out, close `hnbackwi`, return the result.
 6. On -2, or on a failure with last error 0x14b: close the same screens and return -2. The lobby takes its exit path (`0x1024702f`).
-7. On another failure: return it. -1 returns to the character list.
+7. On another failure: return it. -1 returns to the title menu (corrected 2026-12-24; see [Answers](#answers-to-questions-4-and-5-static-2026-12-24)).
 
 Layouts and instances (descriptor table from `0x10376e6c`, stride 0x2c):
 
@@ -261,7 +261,67 @@ A multi-world fixture must give each content record the world of its roster entr
 1. Does any layout DAT open `hnhead` or a row screen? No: see [Layout-DAT chaining](#layout-dat-chaining-static-survey-67d9-w24-2026-12-05). The `hnbackwi` backdrop is the only hn* window that appears.
 2. What is the 0x30-byte `hnhead` row format? It is not the 0x28-byte handle record.
 3. What do table 0xa id 0x2a and table 8 id 0xcc show, and what fills `hnhead` +0x14, +0x18 and +0x34?
-4. What is last error 0x14b (331), the condition that sends the lobby to its exit path?
-5. What is the character list entry +0x64 word passed as the mode 3 parameter? It does not appear to be a handle.
+4. What is last error 0x14b (331), the condition that sends the lobby to its exit path? Answered [below](#question-4-last-error-0x14b).
+5. What is the character list entry +0x64 word passed as the mode 3 parameter? It does not appear to be a handle. Answered [below](#question-5-list-field-0x64).
 6. Should the host emulate PlayOnline's link (slot 183 sets content +0x10 and the handle slot byte)? This needs the argument order of slots 183 and 184, which this research did not confirm.
 7. Which bits of handle +0x00 do slot 174 callers compare, and what do they mean?
+
+## Answers to questions 4 and 5 (static, 2026-12-24)
+
+Worker: `implement-0e8f-w18`, Bead `kuluu-next-f6s0.32.1.2`. Host: `JonathaMini8044` (Mac mini). No client was launched.
+Identity: pin `4cb22de1`, game `30261102_0`, `FFXiMain.dll` SHA-256 `d809ebe3...48fb`, generated translation `generated/build.json` 2026-11-02.
+Addresses are evidence locators for this build only.
+
+### Question 4: last error 0x14b
+
+It is the lobby server's refusal code 331, "the game's data has been updated" (box FFXI-3331). It is not a PlayOnline handle error.
+
+- **Set by:** a view-socket error reply `0x04`. The client stores the reply's u32 at offset 0x20 unchanged as the lobby error.
+  Evidence: `0x10115ea0`, stores at `0x10115f66`, `0x10115fc2`, `0x1011616d` and `0x1011629e`.
+  No instruction in the lobby code writes the constant 331; the code only compares with it.
+- **Read by:** the last-error getter (`0x100db130` to `0x100efa60`). It prefers the server code, then the platform or socket error, then 113.
+  The handle path (`0x100ee2a0`, states 14 to 21) writes only the platform error: -1 or the negative slot result. That gives a POL box, not 331.
+- **When at world entry:** `0x10241200` runs lobby login again, then the character select request, then the handle states.
+  A 331 reply to the login or to the select request reaches the test at `0x102412ad`. Both come before the handle states.
+- **Then:** the FFXI-3331 box shows with one OK. After OK the backdrop closes and the lobby takes its exit path (`0x1024702f`).
+  That path closes the lobby connection and ends the lobby with result -1 (`0x1066a25c`). It does not open the title menu.
+- **Other codes:** the result is -1, and the lobby loop goes back to the title menu (`0x10246ed8` to `0x10246df5`, title menu `0x10241ce0`).
+- **Result -2 without 331:** not possible from `0x10241200`. The operation returns -2 only when network mode 0x13 or 2 fails.
+  `0x10241200` passes arguments that run modes 1 and 3 only (`0x1023cb60`, return at `0x1023d0e6`).
+- **Same test elsewhere:** Create Character (`0x1023ba10`, `0x1023bb94`, `0x1023bf52`) and two other character operations (`0x1023c9b7`, `0x10245189`).
+  In Create Character and in the operation at `0x10245189`, 331 also closes the screens and returns -2.
+
+Observed anchors:
+
+- `docs/lobby-refusal-paired-observations-20261202.json` case A-331: a staged 331 at the first lobby login shows the FFXI-3331 box. After OK the app exits.
+  That site exits on every failure (`0x10246def`), and case A2-332 also exits. It confirms the box and the exit path, not the 331 test.
+- The same record, case B-208: a select refusal with 208 returns to the title menu. This agrees with the -1 route.
+- `docs/pol-stub-handle-paired-observations-w56-20261204.json`: `no-handle` ends in POL-0001 and `unlinked` in FFXI-3113. Neither is 331.
+  POL-0001 agrees with the -1 that state 14 stores.
+
+Not observed: 331 at world entry. To watch it, stage `0x04` code 331 for the select request with `scripts/lobby_provider.py`.
+Expect the FFXI-3331 box, then an app exit after OK. A POL stub reply cannot cause it.
+
+### Question 5: list field +0x64
+
+It is the character's slot number, 0 to 15, in the lobby server's 16-entry character list. It is not a handle, a content index or an id.
+
+- **Set by:** the roster builder `0x1023f1c0`, which runs after a successful lobby operation and when the title menu opens. It walks server slots 0 to 15.
+  It skips slots with no character and appends each used slot as the next 0xb0-byte row. It stores the server slot number in the row (`0x1023f315`).
+  A row number and its slot number therefore differ when an empty slot comes first.
+- **Create Character variant:** `[[0x103611bc] + 0x80]` is the same kind of value. It is the slot of the last operation (`0x100db170`).
+  Create Character takes the first unused slot (`0x1023f530`) and passes it to the reserve and create operations.
+- **Read by, 1:** the select request `0x07` (`0x101157e0`, `0x10116889`). The slot picks the 0x8c-byte server record that gives the content id, character id and name.
+- **Read by, 2:** the content lookup `0x100efee0`. The slot picks the content id, character id and world that must match a PlayOnline content record.
+  The handle and content index in the status request come from that content record, not from +0x64.
+- **Read by, 3:** `0x10244c00` uses the same field to name the character for its operation (`0x10245111`).
+- **Player sees:** nothing direct. The slot number is not drawn by this path. Its effect is that the highlighted character is the one that enters the world.
+
+Observed anchors: the `one-slot` run sends handle 0, chr 0. The `three-slots-blanks` run sends handle 2, chr 1 for the trial character.
+In the second run the fixture put that character at content index 1 on handle 2. Both values follow the content table, as this rule requires.
+
+### Kuluu comparison (source read only)
+
+- Question 5: no difference. Kuluu drops empty slots and selects by character id, so row and slot numbers cannot be mixed.
+- Question 4: a difference. Kuluu routes every select refusal, including 331, to the title menu. A 331 at the name check returns to the name stage.
+  The reference leaves the lobby in both cases. Kuluu's settled counterpart for that exit is its login form (`kuluu-next-f6s0.32.14`).
