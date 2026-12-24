@@ -4,13 +4,17 @@
 use bevy::prelude::*;
 
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 use super::item_ui::set_icon;
 use super::style::{self, space, theme};
 
 pub const GRID_SLOTS: usize = 12;
 /// The reference lays the slots out four wide.
 const GRID_COLUMNS: u16 = 4;
-const CELL: style::Length = style::Length::points(24.0);
+const CELL: CellSize = CellSize {
+    frame: 24.0,
+    icon: 22.0,
+};
 const TEXT_SIZE: style::Length = style::Length::points(11.0);
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -59,24 +63,16 @@ pub(super) fn spawn_monster_grid(panel: &mut ChildSpawnerCommands) {
             })
             .with_children(|grid| {
                 for slot in 0..GRID_SLOTS {
-                    grid.spawn((
-                        Node {
-                            width: CELL.val(),
-                            height: CELL.val(),
-                            border: UiRect::all(style::pt(1.0)),
-                            ..default()
-                        },
-                        BorderColor::all(theme::FRAME_EDGE),
-                    ))
-                    .with_child((
+                    spawn_item_cell_sized(
+                        grid,
+                        (),
                         GridIcon(slot),
-                        ImageNode::default().with_color(Color::NONE),
-                        Node {
-                            width: Val::Percent(100.0),
-                            height: Val::Percent(100.0),
-                            ..default()
-                        },
-                    ));
+                        (),
+                        CellOverlay::Name(""),
+                        Handle::default(),
+                        CELL,
+                        |_| {},
+                    );
                 }
             });
             root.spawn((
@@ -94,8 +90,8 @@ pub(super) fn update_monster_grid(
     dat_root: Option<Res<ItemDatRoot>>,
     images: Option<ResMut<Assets<Image>>>,
     mut cache: ResMut<ItemIconCache>,
-    mut root: Query<&mut Node, With<GridRoot>>,
-    mut icons: Query<(&GridIcon, &mut ImageNode)>,
+    mut root: Query<&mut Node, (With<GridRoot>, Without<GridIcon>)>,
+    mut icons: Query<(&GridIcon, &mut ImageNode, &mut Node), Without<GridRoot>>,
     mut cost: Query<&mut Text, With<GridCost>>,
 ) {
     let display = if grid.0.is_some() {
@@ -120,9 +116,17 @@ pub(super) fn update_monster_grid(
     let (Some(dat_root), Some(mut images)) = (dat_root, images) else {
         return;
     };
-    for (slot, mut image) in &mut icons {
+    for (slot, mut image, mut node) in &mut icons {
         let handle =
             model.items[slot.0].and_then(|item| cache.ensure(item, &dat_root, &mut images));
+        let shown = if handle.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != shown {
+            node.display = shown;
+        }
         set_icon(&mut image, handle);
     }
 }
