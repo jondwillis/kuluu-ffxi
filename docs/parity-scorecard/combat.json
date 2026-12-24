@@ -1903,9 +1903,9 @@
    "scenario": "Interaction pair: K.O. with a player trade window open (window closes on both clients, refusal line)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.72.7.2",
-   "evidence": "artifacts/implement-3417/trade-ko (tk0, tk1, tl0, tl1); reference 4cb22de baseline, Kuluu b256ebe72",
+   "evidence": "artifacts/implement-c399-w8/K1/ (Kuluu falls) and artifacts/implement-c399-w8/K2/ (reference falls): pair_ref.png and pair_kuluu.png",
    "identity": "november",
-   "reason": "Paired 2026-12-23 in both K.O. directions: both clients close the window and print the fall line, then red 'You cannot trade with <partner> at this time.'"
+   "reason": "Paired 2026-12-23 implement-c399-w8, shared xi-trial, reference 4cb22de baseline game 30261102_0, Kuluu 19c04faa4. K.O. in both directions with the window open (!exec player:setHP(0)): both windows close and both clients print red 'You cannot trade with X at this time.' after 'falls to the ground.'."
   },
   {
    "family": "combat",

@@ -1,0 +1,24 @@
+{
+ "name": "trade-ko-window-open-f6s0-72-7-2",
+ "specs": [
+  {
+   "name": "falls",
+   "path": "chat",
+   "contains": "falls to the ground."
+  },
+  {
+   "name": "refusal",
+   "path": "chat",
+   "contains": "You cannot trade with"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-f6s0.72.7.2: chat of the side that is K.O. with a player trade window open. Check on a Kuluu launch with no earlier trade or K.O. line; the window state is input_mode world with the K.O. window (read by eye, no shared path).",
+ "recorded_at": 1798085511,
+ "ref": {
+  "falls": true,
+  "refusal": true
+ },
+ "ref_missing": []
+}
