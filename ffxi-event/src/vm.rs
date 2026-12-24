@@ -32,9 +32,9 @@ use crate::cue::{
     STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
 };
 use crate::opcode_meta::{
-    OPCODE_META, OP_B7, OP_CHOCOBO_RACE_DATA, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO,
-    OP_LOADROOM, OP_LOOKSET, OP_MENU, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET,
-    OP_STATUSSET, OP_STRINGOPS, OP_SUBSCHED, OP_WINDOW,
+    OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
+    OP_MENU, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET, OP_STRINGOPS,
+    OP_SUBSCHED, OP_WINDOW,
 };
 use crate::server_cancel::{ServerCancel, ServerCancelOutcome};
 
@@ -1258,7 +1258,7 @@ pub struct EventVm {
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
     /// a host that never installs it, where case 9 writes 0 as for a closed pane.
     casting_time: Option<crate::CastingTimeReadout>,
-    /// The race data [`OP_CHOCOBO_RACE_DATA`] reads. `None` in a host without
+    /// The race data opcode 0xBF reads. `None` in a host without
     /// a provider, where every read writes 0.
     chocobo_race_data: Option<crate::ChocoboRaceData>,
     /// The zone's range rects 0x82 RANGE_RECT hit-tests against
@@ -4628,7 +4628,7 @@ impl EventVm {
                     self.setworkofs(1, LANGUAGE_CODE_ENGLISH, 0);
                     self.advance(op);
                 }
-                OP_CHOCOBO_RACE_DATA => {
+                crate::opcode_meta::OP_CHOCOBO_RACE_DATA => {
                     if !self.step_chocobo_race_data() {
                         return StepResult::Unimplemented(op);
                     }

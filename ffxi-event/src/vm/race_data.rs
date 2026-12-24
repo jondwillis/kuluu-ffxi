@@ -6,8 +6,8 @@
 
 use ffxi_vocab::chocobo_race_data::ChocoboRaceData;
 
-use super::{EventVm, OP_CHOCOBO_RACE_DATA};
-use crate::opcode_meta::sub_size;
+use super::EventVm;
+use crate::opcode_meta::{sub_size, OP_CHOCOBO_RACE_DATA};
 
 const SUB_OFS: usize = 1;
 const INDEX_OFS: usize = 4;
