@@ -444,8 +444,9 @@ use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, ReqLogoutKind};
 /// commit lands the new one); only a picker with no pending switch closes on
 /// the main target going away.
 /// Keys a modal world owner that ran before [`text_input_system`] consumed
-/// this frame (e.g. `DeathUiPlugin`'s KO prompt). The World and Menu handlers
-/// skip them; `text_input_system` clears the set every frame.
+/// this frame (e.g. `DeathUiPlugin`'s KO prompt). The World, Menu,
+/// PassiveCursor and SubTarget handlers skip them; `text_input_system` clears
+/// the set every frame.
 #[derive(Resource, Default)]
 pub struct WorldKeyClaims(Vec<Key>);
 
@@ -473,6 +474,22 @@ impl WorldKeyClaims {
     pub fn contains(&self, key: &Key) -> bool {
         self.0.contains(key)
     }
+}
+
+/// Whether the sub-target cursor leaves `key` alone. TradeUiPlugin's
+/// trade_key_system owns Trade's target pick, and TextTokenPlugin owns a held
+/// line's pick. An earlier owner claims the key that opened the cursor, as
+/// InventoryMenuPlugin does on Use; that key confirms nothing.
+fn sub_target_key_taken(
+    action: kuluu_render::input_mode::SubTargetAction,
+    claimed: &[Key],
+    key: &Key,
+) -> bool {
+    use kuluu_render::input_mode::SubTargetAction;
+    matches!(
+        action,
+        SubTargetAction::Trade { .. } | SubTargetAction::HeldLine
+    ) || claimed.contains(key)
 }
 
 pub(crate) fn text_input_system(
@@ -710,14 +727,8 @@ pub(crate) fn text_input_system(
             }
             // TradeUiPlugin's trade_key_system owns the open pane.
             InputMode::Trade => {}
-            // TradeUiPlugin's trade_key_system owns Trade's target pick, and
-            // TextTokenPlugin owns a held line's pick.
             InputMode::SubTarget(state)
-                if matches!(
-                    state.action,
-                    kuluu_render::input_mode::SubTargetAction::Trade { .. }
-                        | kuluu_render::input_mode::SubTargetAction::HeldLine
-                ) => {}
+                if sub_target_key_taken(state.action, &claimed, &ev.logical_key) => {}
             InputMode::SubTarget(state) => {
                 if !slash_writers
                     .provider_menu
