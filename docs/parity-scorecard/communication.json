@@ -1543,6 +1543,14 @@
    "bead": "kuluu-next-1yjl.71",
    "evidence": "docs/untargeted-emote-observations-20261223.json; artifacts/implement-3417/emotes/own_and_other_lines.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: /sea and /search text commands take all, job, level range and name words",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.5",
+   "evidence": "artifacts/implement-084c-w7/paired-search.json",
+   "identity": "november"
   }
  ]
 }
