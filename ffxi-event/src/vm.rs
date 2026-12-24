@@ -1559,6 +1559,9 @@ struct MoveHold {
 /// 0x0031.md divides it by 60.0 for per-second motion.
 const WAIT_UNITS_PER_SEC: f32 = 60.0;
 
+/// Absorbs the f32 residue when whole frame steps sum to a hold's length.
+const HOLD_EXPIRED_UNITS: f32 = 1.0e-3;
+
 /// The wait clock of one frame: the whole sixtieths of its time, at least one.
 /// A 34 ms frame is 2.04 sixtieths and counts 2, as the reference counter does.
 /// A frame with no time passed counts nothing.
@@ -2673,7 +2676,7 @@ impl EventVm {
             || self.pending_move_starts.contains(&actor)
     }
 
-    /// True while a host-armed hold for `(actor, key)` still has frames left,
+    /// True while a host-armed timed hold for `(actor, key)` still exists,
     /// a motion hold is still pending its renderer finish report, or the
     /// action was started by this VM's own loader in the current batch, before
     /// the host armed its hold from the cue.
@@ -2682,7 +2685,7 @@ impl EventVm {
         if self
             .action_holds
             .iter()
-            .any(|h| h.actor == actor && h.key == key && h.remaining_units > 0.0)
+            .any(|h| h.actor == actor && h.key == key)
         {
             return true;
         }
@@ -2757,9 +2760,7 @@ impl EventVm {
     /// polls for the actor its operand names.
     fn actor_animation_running(&self, actor: ActorLookup) -> bool {
         let actor = self.resolve_hold_actor(actor);
-        self.action_holds
-            .iter()
-            .any(|h| h.actor == actor && h.remaining_units > 0.0)
+        self.action_holds.iter().any(|h| h.actor == actor)
             || self.pending_action_holds.iter().any(|(a, _)| *a == actor)
             || self.pending_action_starts.iter().any(|(a, _)| *a == actor)
     }
@@ -2888,10 +2889,14 @@ impl EventVm {
             let mut signals = self.event_signals.lock().unwrap();
             signals.music_load_units = (signals.music_load_units - hold_dt).max(0.0);
         }
+        // A routine outlives the update in which its wait reaches 0 by one
+        // more, so a hold that expired on the previous update goes now.
+        // docs/event-0x55-wait-count-static-trace-implement-0e8f-w23-20261224.json
+        self.action_holds
+            .retain(|h| h.remaining_units > HOLD_EXPIRED_UNITS);
         for hold in &mut self.action_holds {
             hold.remaining_units -= hold_dt;
         }
-        self.action_holds.retain(|h| h.remaining_units > 0.0);
         for hold in &mut self.move_holds {
             hold.remaining_units -= hold_dt;
         }
@@ -7199,6 +7204,7 @@ mod tests {
                 "op 0x{op:02X} parks on its hold"
             );
             e.tick(1.1);
+            e.tick(0.0);
             assert_eq!(
                 e.step(),
                 StepResult::Done,
@@ -7255,6 +7261,7 @@ mod tests {
             "a running animation parks the yield"
         );
         e.tick(1.1);
+        e.tick(0.0);
         assert_eq!(e.step(), StepResult::Done, "an expired hold falls through");
     }
 
@@ -7573,6 +7580,7 @@ mod tests {
             "the zone hold parks the wait"
         );
         e.tick(1.1);
+        e.tick(0.0);
         assert_eq!(
             e.step(),
             StepResult::Done,
@@ -7633,6 +7641,7 @@ mod tests {
             "half a second in still holds"
         );
         e.tick(0.6);
+        e.tick(0.0);
         assert_eq!(
             e.step(),
             StepResult::Done,
@@ -7716,6 +7725,7 @@ mod tests {
         e.hold_action_pending(ActorLookup(ACTOR), key);
         e.hold_action(ActorLookup(ACTOR), key, WAIT_UNITS_PER_SEC);
         e.tick(1.1);
+        e.tick(0.0);
         assert_eq!(
             e.step(),
             StepResult::Done,
@@ -7875,6 +7885,7 @@ mod tests {
             "the armed hold keeps the wait parked"
         );
         e.tick(1.1);
+        e.tick(0.0);
         assert_eq!(
             e.step(),
             StepResult::Done,
@@ -7900,6 +7911,38 @@ mod tests {
             StepResult::Waiting,
             "0x55 must read actor @3 and key @11"
         );
+    }
+
+    #[test]
+    fn a_timed_hold_releases_the_update_after_its_wait_reaches_zero() {
+        const ACTOR: u32 = 0x010E_6032;
+        let key: [u8; 4] = *b"abcd";
+        for (dt, units, advances_on) in [
+            (0.034_f32, 60.0, 31),
+            (1.0 / 15.0, 60.0, 16),
+            (1.0 / 60.0, 60.0, 61),
+            (0.034, 30.0, 16),
+        ] {
+            let mut data = vec![OP_WAITLOADSCHEDULER];
+            data.extend_from_slice(&0u16.to_le_bytes());
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(&0u32.to_le_bytes());
+            data.extend_from_slice(&key);
+            data.push(OP_END);
+            let mut e = vm(data, vec![]);
+            e.hold_action(ActorLookup(ACTOR), key, units);
+            assert_eq!(e.step(), StepResult::Waiting);
+            let mut updates = 1;
+            loop {
+                e.tick(dt);
+                if e.step() == StepResult::Done {
+                    break;
+                }
+                updates += 1;
+                assert!(updates < 200, "the hold never released at dt {dt}");
+            }
+            assert_eq!(updates, advances_on, "dt {dt} units {units}");
+        }
     }
 
     #[test]
