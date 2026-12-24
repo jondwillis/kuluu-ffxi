@@ -5648,7 +5648,10 @@ struct ParticleDraw {
     // Stage 1's F argument (TEXTUREFACTOR): the generator colour after the time-of-day,
     // day-of-week and moon-phase modulations, in raw byte/255 space.
     factor_rgb: Vec3,
+    // The stored element alpha, without the time-of-day sample or the weather weight.
     factor_alpha: f32,
+    // The time-of-day alpha sample times the weather weight. See `drawn_alpha`.
+    fade: f32,
     world: Vec3,
     // The actor fit of the particle's attach frame, which multiplies the drawn mesh.
     model_fit: Vec3,
@@ -5742,19 +5745,18 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater — 0x3C/0x3D/0x3E
     // assign the particle's colour channel from a time-of-day curve, 0x3F multiplies alpha.
     // This is the sun's authored dawn/noon/dusk ramp: the disc is not tinted by a formula.
-    let mut alpha = alpha;
+    let mut tod_alpha = 1.0;
     for (channel, track) in g.tracks.tod_color.iter().enumerate() {
         let Some(track) = track.as_ref().filter(|_| g.def.tod_color_driven[channel]) else {
             continue;
         };
         let v = track.sample(clock.day_fraction);
         match channel {
-            TOD_ALPHA_CHANNEL => {
-                alpha *= v;
-            }
+            TOD_ALPHA_CHANNEL => tod_alpha *= v,
             _ => rgb[channel] = v,
         }
     }
+    let mut alpha = alpha;
     // research/xim Particle.kt getColor() — the day-of-week tint is applied first,
     // then the moon-phase tint, each as a 2x modulate (out = min(1, out * 2 * c)). Both use
     // Color.modulateInPlace (Color.kt), which scales alpha too, and NOT the rgb-only
@@ -5794,7 +5796,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     } else {
         1.0
     };
-    let factor_alpha = tfactor_alpha(&g.def, g.draw_path, alpha) * alpha_lift * g.alpha_scale;
+    let factor_alpha = tfactor_alpha(&g.def, g.draw_path, alpha) * alpha_lift;
 
     ParticleDraw {
         model_fit: particle_frame(g, p).model_fit,
@@ -5810,8 +5812,17 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
             .map(|t| t.sample_from(progress, Some(p.scale_z_seed))),
         factor_rgb: rgb,
         factor_alpha,
+        fade: tod_alpha * g.alpha_scale,
         world,
     }
+}
+
+// The alpha an element draws with. The reference caps the product of the time-of-day sample,
+// the weather weight and the distance fade at 1, on alpha only
+// (docs/celestial-modulate-observations-implement-084c-w30-20261224.json,
+// rule_1_drawn_alpha). `tint_from_tracks` caps the star sheets the same way.
+fn drawn_alpha(draw: &ParticleDraw, distance_alpha: f32) -> f32 {
+    draw.factor_alpha * (draw.fade * distance_alpha).min(1.0)
 }
 
 // The depth-axis scale rebuild_mesh applies. A flat sprite quad has z = 0, so its depth scale
@@ -6087,7 +6098,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                     scale: [spatial(draw.scale.x), spatial(draw.scale.y)],
                     scale_z: Some(spatial(depth_scale(g, axial, &draw))),
                     factor_rgb: draw.factor_rgb.to_array().map(color),
-                    factor_alpha: color(draw.factor_alpha * m),
+                    factor_alpha: color(drawn_alpha(&draw, m)),
                     rotation: p.rotation.to_array().map(spatial),
                     cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
                     uv: p.uv.to_array().map(spatial),
@@ -6382,7 +6393,7 @@ fn rebuild_mesh_shifted(
         .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
 
     for p in &g.particles {
-        let mut draw = particle_draw(g, p, clock);
+        let draw = particle_draw(g, p, clock);
         // sec3 0x2E DrawDistanceUpdater: fade the element's alpha by camera distance and cull
         // it at zero (research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp
         // CYyGenerator::ElemIdle case 0x2E; research/xim ParticleUpdaters.kt
@@ -6392,7 +6403,7 @@ fn rebuild_mesh_shifted(
         if m == 0.0 {
             continue;
         }
-        draw.factor_alpha *= m;
+        let alpha = drawn_alpha(&draw, m);
         let weights = weighted::weights(
             g,
             particle_progress(p),
@@ -6458,7 +6469,7 @@ fn rebuild_mesh_shifted(
                     None => *vertex,
                 };
                 colors.push(color.to_array());
-                factors.push(draw.factor_rgb.extend(draw.factor_alpha).to_array());
+                factors.push(draw.factor_rgb.extend(alpha).to_array());
             }
             indices.extend(tpl.indices.iter().map(|&idx| base + idx));
         }
@@ -7736,6 +7747,31 @@ mod tests {
         );
     }
 
+    #[test]
+    fn time_of_day_and_distance_alpha_is_capped_at_one() {
+        const STORED: f32 = 70.0 / 255.0;
+        let mut d = def(ROUTINE_FPS, 1.0, 1);
+        d.init_color = [1.0, 1.0, 1.0, STORED];
+        d.tod_color_driven[TOD_ALPHA_CHANNEL] = true;
+        let mut g = live(d, ROUTINE_FPS);
+        advance(&mut g, 2.0);
+        let clock = CelestialClock::default();
+        let stored = expected_factor_alpha(STORED);
+        for (time_of_day, distance, expected) in [
+            (1.662, 1.0, stored),
+            (1.6125, 0.8312, stored),
+            (1.3725, 0.3932, stored * 1.3725 * 0.3932),
+        ] {
+            g.tracks.tod_color[TOD_ALPHA_CHANNEL] = Some(ramp(time_of_day, time_of_day));
+            let draw = particle_draw(&g, &g.particles[0], &clock);
+            let alpha = drawn_alpha(&draw, distance);
+            assert!(
+                (alpha - expected).abs() < 1e-6,
+                "{time_of_day} x {distance}: {alpha}, expected {expected}"
+            );
+        }
+    }
+
     /// One colour on every template vertex, so a stage-chain expectation is a single number
     /// per particle instead of a gradient.
     fn set_template_color(g: &mut LiveGenerator, rgba: Vec4) {
@@ -7746,7 +7782,7 @@ mod tests {
     // multiplies against the template colour.
     fn drawn_factor(g: &LiveGenerator, clock: &CelestialClock) -> Vec4 {
         let draw = particle_draw(g, &g.particles[0], clock);
-        draw.factor_rgb.extend(draw.factor_alpha)
+        draw.factor_rgb.extend(drawn_alpha(&draw, 1.0))
     }
 
     // Outside the tester, mesh particles must draw at their authored alpha: no slider
@@ -17620,7 +17656,7 @@ mod tests {
             pos: Vec3::ZERO,
         };
         let g = &sim.generators[0];
-        let full = particle_draw(g, &g.particles[0], &clock).factor_alpha;
+        let full = drawn_alpha(&particle_draw(g, &g.particles[0], &clock), 1.0);
         let before = mesh_key(g, cam, &clock);
 
         sim.set_generator_alpha_scale(root, 0.5);
@@ -17628,7 +17664,7 @@ mod tests {
         assert_eq!(scales, [0.5, 0.5, 1.0]);
 
         let g = &sim.generators[0];
-        let half = particle_draw(g, &g.particles[0], &clock).factor_alpha;
+        let half = drawn_alpha(&particle_draw(g, &g.particles[0], &clock), 1.0);
         assert!((half - full * 0.5).abs() < 1e-6);
         assert!(needs_rebuild(&before, &mesh_key(g, cam, &clock)));
     }
