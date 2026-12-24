@@ -1252,6 +1252,7 @@ mod tests {
             settings.ui_scale,
             settings.chat_layout,
             settings.debug_chat,
+            settings.vibration,
         );
         assert_eq!(settings.preset, QualityPreset::Low);
         settings.cycle(GraphicsField::Preset, 1);
@@ -1260,7 +1261,8 @@ mod tests {
                 settings.minimap_radar,
                 settings.ui_scale,
                 settings.chat_layout,
-                settings.debug_chat
+                settings.debug_chat,
+                settings.vibration
             ),
             preferences
         );
@@ -1271,7 +1273,8 @@ mod tests {
                 settings.minimap_radar,
                 settings.ui_scale,
                 settings.chat_layout,
-                settings.debug_chat
+                settings.debug_chat,
+                settings.vibration
             ),
             preferences
         );
