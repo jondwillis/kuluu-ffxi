@@ -150,6 +150,15 @@
    "bead": "kuluu-next-zdd.23.22",
    "evidence": "artifacts/implement-c399-w65/log/observations.json; artifacts/implement-c399-w65/log/b_fresh/pair_ref.png; artifacts/implement-c399-w65/log/b_fresh/pair_kuluu.png; reference 4cb22de baseline, Kuluu 56bde294f, Mac mini",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Trade, Synthesis and Check grids: one bevelled slot cell (empty, filled, focused)",
+   "status": "matched",
+   "reason": "Cell art, pitch, filled item, orange focus, Cancel focus and framed pointer agree with the reference frames. Delivery Box and a focused View Wares were not reached.",
+   "bead": "kuluu-next-zqlo.31.8",
+   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_syn.png, pair_trd.png, pair_chk.png",
+   "identity": "november"
   }
  ]
 }
