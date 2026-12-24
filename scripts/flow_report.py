@@ -1174,13 +1174,21 @@ def commit_days(since):
 
 
 def host_files():
-    """Return every readable host flow file: this host's and each peer's."""
+    """Return one host flow file for this host and one for each peer.
+
+    A directory holds the files of one machine. A machine whose hostname changed leaves a file for each
+    name, and each file counts the same transcripts, so only the newest file of a directory is read.
+    """
     found = {}
     for directory in [flow_dir(), *peer_dirs()]:
+        newest = None
         for path in sorted(Path(directory).glob('*.json')) if Path(directory).is_dir() else []:
             data = read_json(path, None)
             if isinstance(data, dict) and data.get('host') and 'days' in data:
-                found.setdefault(data['host'], data)
+                if newest is None or data.get('updated', 0) > newest.get('updated', 0):
+                    newest = data
+        if newest:
+            found.setdefault(newest['host'], newest)
     return found
 
 

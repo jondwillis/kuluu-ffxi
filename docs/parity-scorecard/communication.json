@@ -1543,6 +1543,24 @@
    "bead": "kuluu-next-1yjl.71",
    "evidence": "docs/untargeted-emote-observations-20261223.json; artifacts/implement-3417/emotes/own_and_other_lines.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: /sea and /search text commands take all, job, level range and name words",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.5",
+   "evidence": "artifacts/implement-084c-w7/paired-search.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results window open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides the compass and the clock while the Search Results window is open; Kuluu 8eadd76ab draws both.",
+   "bead": "kuluu-next-zdd.7.6",
+   "evidence": "artifacts/implement-084c-w7/c2_ref.png; artifacts/implement-084c-w7/c2_kuluu.png; artifacts/implement-084c-w7/c10_ref.png; artifacts/implement-084c-w7/c10_kuluu.png (paired 2026-12-23, reference 4cb22de baseline, Kuluu 8eadd76ab, xi-trial zone 103)",
+   "identity": "november"
   }
  ]
 }

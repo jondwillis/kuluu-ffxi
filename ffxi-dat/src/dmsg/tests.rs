@@ -47,6 +47,22 @@ fn game_symbols_and_the_log_mode_decode() {
     );
 }
 
+/// A log-mode operand in the double-byte lead range (here 0x92) is consumed
+/// with its code. It adds no text and never pairs with the byte after it.
+/// Nyzul Isle's floor objective line starts this way.
+#[test]
+fn a_log_mode_operand_in_the_lead_byte_range_adds_no_text() {
+    let mut bytes = vec![CC_LOG_MODE, 0x92];
+    bytes.extend_from_slice(b"Floor ");
+    bytes.extend_from_slice(&[CC_NUM, 0x00]);
+    bytes.extend_from_slice(b" objective");
+    let entry = decode_dialog_entry(&bytes);
+    assert_eq!(
+        (entry.text.as_str(), entry.log_mode),
+        ("Floor {Num:0} objective", Some(0x92))
+    );
+}
+
 #[test]
 fn standard_double_byte_characters_decode() {
     assert_eq!(

@@ -13,10 +13,10 @@
    "family": "world-render",
    "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
    "status": "different",
-   "bead": "kuluu-next-f6s0.61",
-   "evidence": "docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json; artifacts/implement-3417-w26/surf/t_sheet.png, line.png",
+   "bead": "kuluu-next-f6s0.108",
+   "evidence": "docs/valkurm-surf-draw-order-implement-084c-w2-20261223.json; artifacts/implement-084c-w2/kul_sheet.png, iso.png, ref4.png",
    "reason_class": "needs-fix",
-   "reason": "Motion matches. The offshore foam line (generator ums2) is drawn under the water sheets in Kuluu and the wet-sand sheet umk2 shows a hard straight-edged wedge; both follow from the pinned-draw sort order.",
+   "reason": "Motion, 31 s cadence and the offshore foam line match. The wet-sand sheet umk2 still shows a hard straight-edged bright polygon on the sand that the reference does not show; draw order does not remove it.",
    "identity": "november"
   },
   {
