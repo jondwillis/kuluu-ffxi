@@ -284,11 +284,10 @@
   {
    "family": "lobby",
    "scenario": "Character login: active character setup presentation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111/ref-tt1/tt-o.png and nat-tt1/tt-u.png; Kuluu build ca7b284b099aa9c5",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows a Setting up PlayOnline active character box and progress bar. Kuluu shows a black Downloading data screen. Stills do not establish timing or progress calculation.",
+   "evidence": "docs/lobby-rescore-observations-implement-3417-w17-20261223.json",
+   "reason": "2026-12-23 implement-3417-w17 on a097f4db4: Kuluu shows the title backdrop with 'Setting up PlayOnline active character. (2)' and a progress bar, black, then the world with 'Downloading data..', as the recorded reference. Duration and progress arithmetic not compared.",
    "identity": "november"
   },
   {
@@ -311,11 +310,16 @@
    "family": "lobby",
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "2026-12-14 paired: Kuluu Config window has the six reference rows, order, help lines (245-257,270) and cursor; Escape closes; Logout Destination choice is stored. Title music, volume and aspect are stored without a consumer; Gamepad and Display buttons do nothing; cross-launch persistence not shown (isolated settings dir).",
+   "bead": "kuluu-next-f6s0.32.1.5",
+   "evidence": "docs/lobby-rescore-observations-implement-3417-w17-20261223.json",
    "reason_class": "needs-fix",
-   "reason": "needs-fix",
-   "identity": "november"
+   "reason": "2026-12-23 on a097f4db4: rows, order, help and logout destination match. Title music and volume have no consumer (.5), aspect ratio has no consumer (.8), Gamepad and Display buttons do nothing (.9).",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-f6s0.32.1.5",
+    "kuluu-next-f6s0.32.1.8",
+    "kuluu-next-f6s0.32.1.9"
+   ]
   },
   {
    "family": "lobby",
