@@ -705,12 +705,11 @@
   {
    "family": "transport",
    "scenario": "Runic Portal: floor glyph and departure cutscene",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.15",
-   "evidence": "artifacts/implement-8d80-w16/runic-idle-glyph.png, runic-departure-montage.png, runic-departure-frames/ (Kuluu d9fb4591a, shared server) against artifacts/survey-8409-f/cases/rp/01-talk/rk.png and 07-accept/sheet-r.png",
-   "identity": "november",
-   "reason": "Kuluu d9fb4591a draws the idle floor glyph as the reference does, and the player is placed and walks into the circle. Still differs: no kneel is seen, the departure camera move starts about 10 s after Yes (reference 13.5 s), and the white fade is much stronger. No stray free-camera frame was seen. The camera roll is not scored until kuluu-next-dwfc.5.47.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w38/rp/ref/ (reference 2026-12-24, event 101, burst.json), rp/pairs_ref.jpg, rp/pairs_kuluu_w32.jpg, rp/sweep_pairs.jpg, rp/idle_pair.jpg against artifacts/implement-c399-w32/rp/depart/ (Kuluu e314751e4, event 120, same departure scene)",
+   "identity": "c399-w38-f6b75306f",
+   "reason": "Kuluu matches the reference: idle floor glyph, fade-in framing, walk into the circle, glyph growth with light column, kneel, camera move and white-out. White-out to black reaches full white (mean luminance 255) in both and lasts about 1.6 s. White peak follows the camera move by 3.3 s (reference) and 3.1 s (Kuluu). Within tolerance: the afterimage trail during the camera sweep is weaker in Kuluu."
   },
   {
    "family": "transport",
