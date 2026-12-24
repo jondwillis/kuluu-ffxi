@@ -14,6 +14,7 @@ use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{text_font, theme, EQUIPPED};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view;
+use crate::hud::menu_list;
 use crate::hud::style::{space, Length, WINDOW_Z};
 use kuluu_render_core::components::InGameEntity;
 
@@ -504,11 +505,7 @@ fn build_filter(parent: &mut ChildSpawnerCommands, shapes: &[Vec<(u8, u8)>], cur
                         border_radius: BorderRadius::MAX,
                         ..default()
                     },
-                    BackgroundColor(if index == cursor {
-                        theme::CURSOR_BG
-                    } else {
-                        theme::CELL_BG
-                    }),
+                    menu_list::picture_pill_fill(index == cursor),
                 ))
                 .with_children(|button| build_shape(button, shape));
             }
@@ -552,6 +549,27 @@ fn pulse(time: Res<Time>, mut held: Query<(&HeldCell, &mut BackgroundColor)>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_filter_pill_is_lit_only_under_the_cursor() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|parent| {
+                build_filter(parent, &[vec![(0, 0)], vec![(0, 0)]], 1);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let mut pills = world.query::<(&FilterButton, &BackgroundGradient)>();
+        for (button, fill) in pills.iter(world) {
+            assert_eq!(*fill, menu_list::picture_pill_fill(button.0 == 1));
+        }
+        assert_eq!(pills.iter(world).count(), 2);
+        assert_ne!(
+            menu_list::picture_pill_fill(true),
+            menu_list::picture_pill_fill(false)
+        );
+    }
 
     fn list(cursor: usize) -> App {
         let mut app = App::new();
