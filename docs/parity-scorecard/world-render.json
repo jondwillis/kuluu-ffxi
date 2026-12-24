@@ -4137,7 +4137,7 @@
    "bead": "kuluu-next-dwfc.5.6.3",
    "evidence": "docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json; ref 4cb22de1 baseline, game 30261102_0; Kuluu 07d964cc8; shared xi-trial; chars Lobbyrone/Lobbykone; 2026-12-24",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 paired burst: both clients draw the recovered HP number with equal size and lifetime. Different: reference adds a blue trailing echo (cur1) during the bounce, rests 15 px (720 lines) lower with a smaller bounce, and its fill is more cyan. Reference census holds one cur0 and one cur1 element while the number shows; Kuluu holds none. Specification in the record.",
+   "reason": "2026-12-24 paired burst: both clients draw the recovered HP number with equal size and lifetime. Different: reference adds a blue trailing echo (cur1) during the bounce, rests it 0.11 yalm lower than damage (12 to 15 px at 720 lines), bounces less, and fills it cyan (191,253,254). Reference census holds one cur0 and one cur1 element while the number shows; Kuluu holds none. Specification in the record.",
    "identity": "november"
   },
   {
