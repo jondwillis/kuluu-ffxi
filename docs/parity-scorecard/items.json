@@ -824,6 +824,16 @@
    "bead": "kuluu-next-aznvw",
    "evidence": "docs/tactics-pearl-refusal-paired-implement-084c-w34-20261224.json; artifacts/implement-084c-w38/pearl-submenu_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items window: cursor row after a page key or a reopen",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu moves the cursor 10 rows on Left/Right and keeps the old scroll on reopen; the reference keeps the row on the page and reopens with the cursor row on top. Fix written uncompiled.",
+   "bead": "kuluu-next-ucg3.25",
+   "evidence": "docs/items-cursor-row-rule-implement-084c-w78-20261224.json ; artifacts/implement-084c-w78/paged_ref.png ; artifacts/implement-084c-w78/paged_kuluu.png",
+   "identity": "november"
   }
  ]
 }

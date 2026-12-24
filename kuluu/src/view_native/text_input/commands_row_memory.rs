@@ -34,13 +34,13 @@ pub struct EngagedCommandMemory {
     pub command: Option<WorldCommand>,
 }
 
-/// The inventory row and scroll position the Items list reopens on. The
-/// reference reopens on the last row used
-/// (artifacts/implement-b978-w40/recheck34). A new character starts on row 1.
+/// The inventory row the Items list reopens on. The reference reopens on the
+/// last row used (artifacts/implement-b978-w40/recheck34) and scrolls it to
+/// the top (docs/items-cursor-row-rule-implement-084c-w78-20261224.json).
+/// A new character starts on row 1.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ItemsRowMemory {
     pub row: usize,
-    pub start: usize,
     owner: Option<u32>,
 }
 
@@ -214,7 +214,7 @@ fn remember_config_category_row(
     });
 }
 
-/// Reopens the Items list of the inventory where it was left.
+/// Reopens the Items list of the inventory on the row where it was left.
 fn remember_items_row(
     mut mode: ResMut<InputMode>,
     scene: Res<SceneState>,
@@ -250,11 +250,12 @@ fn remember_items_row(
     };
     let inventory = bag.0 == ffxi_proto::map::container::LOC_INVENTORY;
     if !std::mem::replace(&mut *was_open, true) && inventory && level.cursor == 0 {
-        level.cursor = memory.row;
-        viewport.0.start = memory.start;
+        let total = kuluu_render::hud::menu::items_window_rows(&scene.snapshot, bag.0, &[]).len();
+        level.cursor = memory.row.min(total.saturating_sub(1));
+        viewport.0 = kuluu_render::hud::item_screen::ListViewport::reopened(level.cursor, total);
     }
     if inventory {
-        (memory.row, memory.start) = (level.cursor, viewport.0.start);
+        memory.row = level.cursor;
     }
 }
 
@@ -741,14 +742,17 @@ mod tests {
     }
 
     #[test]
-    fn the_items_list_reopens_on_its_last_row_and_scroll() {
+    fn the_items_list_reopens_on_its_last_row_at_the_top_of_the_page() {
         use kuluu_render::hud::item_screen::{ItemListViewport, ItemScreenContainer};
         let mut app = App::new();
         app.init_resource::<ItemsRowMemory>()
             .init_resource::<ItemScreenContainer>()
             .init_resource::<ItemListViewport>()
             .insert_resource(InputMode::World)
-            .insert_resource(SceneState::default())
+            .insert_resource(SceneState {
+                snapshot: inventory_of(28),
+                ..Default::default()
+            })
             .add_systems(Update, remember_items_row);
         let open = |app: &mut App| {
             let mut stack = MenuStack::root();
@@ -770,6 +774,33 @@ mod tests {
             unreachable!()
         };
         assert_eq!(stack.levels.last().unwrap().cursor, 14);
-        assert_eq!(app.world().resource::<ItemListViewport>().start, 5);
+        assert_eq!(app.world().resource::<ItemListViewport>().start, 14);
+    }
+
+    fn inventory_of(count: u16) -> kuluu_snapshot::SceneSnapshot {
+        let items = (0..count)
+            .map(|i| kuluu_snapshot::InventoryItem {
+                container: 0,
+                index: i as u8 + 1,
+                item_no: 4096 + i,
+                quantity: 1,
+                locked: false,
+                unselectable: false,
+                lock_flg: 0,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            })
+            .collect();
+        kuluu_snapshot::SceneSnapshot {
+            containers: vec![kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 30,
+                items,
+            }],
+            ..Default::default()
+        }
     }
 }
