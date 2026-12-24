@@ -66,9 +66,9 @@
    "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
    "status": "matched",
    "bead": "kuluu-next-45l.4",
-   "evidence": "artifacts/implement-0e8f-w15/tunnel-clean.txt, tunnel_seq_top.png, night/t-seq-02.png, r18-ref-t-seq-02.png",
+   "evidence": "artifacts/implement-0e8f-w15/tunnel-clean.txt, tunnel_seq_top.png, night/t-seq-02.png, r18-ref-t-seq-02.png | artifacts/implement-0e8f-w22/south-w2/measure.json, pair.png, s-00.png to s-07.png vs artifacts/45l-r18/ref-r18/s-seq-00.png to s-seq-05.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu ba4aa9e7f against the stored r18 reference half, clean frames 02 to 05: right lamp glass 1.00 RGB, near glow 1.00 within 24 px, wall pools 0.94 to 1.04. The earlier right-lamp excess came from reference frames 00 and 01, where the help banner covers that lamp.",
+   "reason": "Kuluu ba4aa9e7f against the stored r18 reference half, clean frames 02 to 05: right lamp glass 1.00 RGB, near glow 1.00 within 24 px, wall pools 0.94 to 1.04. The earlier right-lamp excess came from reference frames 00 and 01, where the help banner covers that lamp. South pose 2026-12-24, Kuluu ba4aa9e7f, local server, forced weather 2, Vana 20:29, Lightningday waning crescent 17% as r18: all six South boxes (two walls, open ground, three lantern glass) 1.00 to 1.04 of reference luma, six frames of reference against eight of Kuluu, no HUD over a box. The earlier 0.70 to 1.36 gaps came from natural weather and date. Lantern glass 1 s luma RSD is higher in Kuluu (2.7 to 4.1% against 1.4 to 1.7%), eight samples only.",
    "identity": "november"
   },
   {

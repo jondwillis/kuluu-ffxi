@@ -136,11 +136,12 @@
   {
    "family": "mog-house",
    "scenario": "Remodel: row enabled, style list, confirm and result line",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-f6s0.24.6",
-   "evidence": "artifacts/implement-b978-w61/remodel/k_help_kuluu.png, k_list_kuluu.png, k_confirm_kuluu.png, k_result_kuluu.png vs artifacts/parity-survey-remodel-reference/*-verified.png",
-   "reason": "Paired 2026-12-23 against the stored reference frames: Remodel active with its help, five rows with Mog Patio dim without the plan, Make changes? with No focused, the result line once and the Moogle menu with Remodel selected.",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w22/remodel/m4list-00.png, m5moogle-00.png, d2confirm-00.png vs artifacts/survey-8409-n/ref/h00-remodel.png",
+   "reason": "DIFFERS 2026-12-24, Kuluu ba4aa9e7f, 2F unlocked: Commands > Mog House draws Remodel dim and Enter does nothing (m4list). Only the menu from talking to the Moogle enables it (m5moogle). AgentCommand::OpenMogMenu (kuluu-session/src/session/keepalive/commands.rs) does not call local_menu.set_remodel. The reference opens Remodel from Commands > Mog House. Through the Moogle talk the five rows and the Make changes? confirm still agree; the result line was not re-run.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "mog-house",
@@ -701,8 +702,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.6",
    "identity": "november",
-   "evidence": "artifacts/implement-b978-w61/remodel/p_list_kuluu.png, p_result_kuluu.png vs docs/world-npc-mog-house-paired-observations-20261128.json case Mog Patio",
-   "reason": "With key item 3051 the Mog Patio row is selectable, asks Make changes? and prints the result line, as the recorded reference does."
+   "evidence": "artifacts/implement-b978-w61/remodel/p_list_kuluu.png, p_result_kuluu.png vs docs/world-npc-mog-house-paired-observations-20261128.json case Mog Patio | artifacts/implement-0e8f-w22/remodel/d1patio-00.png, d2confirm-00.png, d3afterNo-00.png, d4esc-00.png vs artifacts/survey-c8a2/wr/ref/r01.png, r02.png",
+   "reason": "With key item 3051 the Mog Patio row is selectable, asks Make changes? and prints the result line, as the recorded reference does. Cancel 2026-12-24, Kuluu ba4aa9e7f: No at Make changes? returns to the list on Mog Patio with no result line and an unchanged house flag, as the reference frames; Escape returns to the Moogle menu on Remodel."
   },
   {
    "family": "mog-house",
