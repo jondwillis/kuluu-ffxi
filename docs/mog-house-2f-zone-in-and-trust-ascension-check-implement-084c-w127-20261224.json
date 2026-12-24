@@ -1,0 +1,33 @@
+{
+ "schema": "kuluu-check/1",
+ "date": "2026-12-24",
+ "worker": "implement-084c-w127",
+ "beads": ["kuluu-next-f6s0.24.38", "kuluu-next-f6s0.27.2.5.4", "kuluu-next-f6s0.24.39"],
+ "identities": {
+  "kuluu_commit": "6cb48d56d",
+  "profile": "baseline",
+  "graphics": "minimal-ui; 30 FPS (--timing) for the Mog House and Manaclipper runs, 15 FPS for Trust Ascension",
+  "keyboard": "Standard",
+  "audio": "muted",
+  "game_version": "30261102_0",
+  "reference_halves": ["artifacts/implement-084c-w83/e-*_ref.png", "docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json"]
+ },
+ "fixture": {
+  "server": "local LSB slot 0 (--why inject), taken twice and discarded at release",
+  "character": "Shadecheck (charid 7, nation San d'Oria); chars.moghouse=7 zone 230 pos 0,0,0; char_stats.mhflag=7 for the unlock, 0 for Trust Ascension; restored afterwards",
+  "injections": ["synthetic/trust-ascension-equipment-0x08f-slots.bin", "synthetic/trust-ascension-equipment-0x08f-probe.bin", "synthetic/trust-ascension-celestite-0x08f.bin", "synthetic/trust-ascension-celestite-0x08f-after-register.bin"]
+ },
+ "reference_launched": false,
+ "golden": "none: no reference attached; the stored frames covered every scenario and the deciding points are frame appearance",
+ "results": [
+  {"point": "Mog House 2F unlock zone-in", "result": "agrees: black under the Downloading bar, black after it, then a fade to the first Moogle shot; arrival ready 7.7 s after LOGIN and no 30 s spawn warning", "frames": ["artifacts/implement-084c-w127/mh-early.png", "artifacts/implement-084c-w127/mh-montage.png"]},
+  {"point": "Manaclipper arrival control ('!pos 0 0 0 3' then '!pos 0 0 0 4')", "result": "agrees: black from zone-in to arrival ready, then the ship shot and the pier", "frames": ["artifacts/implement-084c-w127/mc-montage.png"]},
+  {"point": "Moogle pose in the first 3535 shot", "result": "differs: the reference holds both paws out; Kuluu's arms hang", "frames": ["artifacts/implement-084c-w127/mh-moogle-pair.png", "artifacts/implement-084c-w127/mh-moogle-kuluu.png"]},
+  {"point": "fe_main Status panel", "result": "kept at the left, as the reference", "frames": ["artifacts/implement-084c-w127/a2.png", "artifacts/implement-084c-w127/o4.png"]},
+  {"point": "fe_main help-bar title", "result": "differs: Kuluu draws 'Trust Ascension' and it shows through the translucent Status panel over the name and job; the reference shows no text there", "frames": ["artifacts/implement-084c-w127/femain-title-pair.png"]},
+  {"point": "Type editor slot names, list scrollbar and paging", "result": "agrees: names on one line, scrollbar above 11 rows, Right pages the list", "frames": ["artifacts/implement-084c-w127/t1.png", "artifacts/implement-084c-w127/t2.png", "artifacts/implement-084c-w127/t3.png"]},
+  {"point": "Probe table", "result": "agrees on the badge: no Lv badge for Kind above 15. Kuluu lists no rows for the unknown items the reference marks with dots; the data is out of range and used for decoding only", "frames": ["artifacts/implement-084c-w127/pr1.png"]},
+  {"point": "Outside the Mog House: fe_main help, editor, refusal on a usable row", "result": "agrees", "frames": ["artifacts/implement-084c-w127/o1.png", "artifacts/implement-084c-w127/o34.png"]},
+  {"point": "after-register inject with the Tank editor open", "result": "agrees: slot 1 changes from Celestite (Acc.) to Celestite (Evasion) at once", "frames": ["artifacts/implement-084c-w127/c12.png"]}
+ ]
+}

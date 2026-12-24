@@ -954,10 +954,10 @@
    "scenario": "Status > Trust Ascension window with the unlock: category list and Celestite pane",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/trust-ascension-editor-kuluu-check-implement-084c-w80-20261224.json; reference half docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json; Kuluu 34cf95d98, local lock server slot 0 (synthetic provider), game 30261102_0; artifacts/implement-084c-w80/ a4_kuluu.png, k1_kuluu.png; reference artifacts/implement-084c-w54/r03_femain.png, t1.png",
+   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/femain-title-pair.png; artifacts/implement-084c-w54/r03_femain.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The windows open with the same seven rows and Celestite pane. First difference: the reference keeps the Status panel at the left of the category list; Kuluu does not draw it. Slot names longer than 'Celestite (Acc.)' also wrap and overlap the next slot row."
+   "reason": "Kuluu 6cb48d56d, local slot (synthetic provider): seven rows, Status panel, editor panes and slot names agree. One difference: on the category list Kuluu draws the help-bar title 'Trust Ascension', which shows through the Status panel over the name and job; the reference shows none."
   },
   {
    "family": "status",
@@ -990,12 +990,11 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension type editor from s2c 0x08F zero, probe and slots fixtures, inside and outside the Mog House (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/trust-ascension-editor-kuluu-check-implement-084c-w80-20261224.json; reference half docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json; Kuluu 34cf95d98, local lock server slot 0 (synthetic provider), game 30261102_0; artifacts/implement-084c-w80/ k1_kuluu.png, o2_kuluu.png, pr1_kuluu.png, s1_kuluu.png",
+   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/t1.png; artifacts/implement-084c-w127/t3.png; artifacts/implement-084c-w127/pr1.png; artifacts/implement-084c-w127/o34.png; artifacts/implement-084c-w54/t1.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Keys, packets, list colours and the Mog House refusal agree. First difference: slot names longer than 'Celestite (Acc.)' wrap to two lines and overlap the next slot row. Also no list scrollbar, and the probe table draws Lv27-Lv31 badges where the reference draws none."
+   "reason": "Kuluu 6cb48d56d, local slot (synthetic provider): slot names on one line, list scrollbar and paging, no badge for Kind above 15, refusal outside the Mog House. Kuluu lists no rows for the probe table's unknown items (decoding fixture only)."
   },
   {
    "family": "status",
@@ -1038,20 +1037,19 @@
    "scenario": "Status > Trust Ascension with the unlock (level 99, key items 3361 and 3375, Mog House): window opens with Alter Ego Points and type list (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/trust-ascension-row-after-enter-kuluu.png; earlier: docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_status_ref.png b1_status_kul.png b1_ta2_ref.png",
+   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/a2.png; artifacts/implement-084c-w127/femain-title-pair.png; artifacts/implement-084c-w54/r03_femain.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu dbbb5b05e opens the menu with the seven rows and Alter Ego Points works with key item 3361 (artifacts/implement-b978-w69/fe_main.png). The six type rows stay dim with key item 3375 (kuluu-next-f6s0.27.2.5.4), where the reference enables them."
+   "reason": "Kuluu 6cb48d56d, local slot (synthetic provider): the menu opens, the six type rows are enabled with 3375 and open editors. One difference: the help-bar title 'Trust Ascension' shows through the Status panel; the reference shows none."
   },
   {
    "family": "status",
    "scenario": "Trust Ascension Celestite registration, slot expansion and Alter Ego Points category from s2c 0x08F/0x08E injects (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/trust-ascension-row-after-enter-kuluu.png; earlier: docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_trust-ascension-equipment-0x08f-slots_ref.png b1_fp0_ref.png b1_fp1_ref.png b1_trust-ascension-equipment-0x08f-slots_kul.png",
+   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/c12.png; artifacts/implement-084c-w127/t2.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): the Status row stays dim at level 99 with key items 3361 and 3375; Enter opens nothing. Earlier: Reference fe_equip shows slot rows plus six Celestite rows (owned ones green); the after-register inject relabels slot 0 to Celestite (Evasion) live; the slots inject shows Support Lv1-Lv6 with locked rows dim; fp_cat shows HP/MP, Attributes and Skills with 46/1000 after the spend inject. Kuluu shows no fe_main, fe_equip or fp_cat window and the injects change nothing visible.",
+   "reason": "Kuluu 6cb48d56d, local slot (synthetic provider): the after-register inject relabels Tank slot 1 to Celestite (Evasion) live, and the slots inject shows Support Lv1-Lv6. The Alter Ego Points category is covered by the kuluu-next-f6s0.27.70.4 rows.",
    "needs": [
     "kuluu-next-f6s0.27.2.5.2",
     "kuluu-next-f6s0.27.2.5.3",

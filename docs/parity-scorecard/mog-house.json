@@ -1114,11 +1114,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House 2F unlock zone-in: black holds until the first Moogle shot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 34cf95d98 waits 30 s on the origin spawn, then shows the room without the Moogle for about 6 s; the reference fades from black to the Moogle. 2026-12-24.",
+   "status": "matched",
+   "reason": "Kuluu 6cb48d56d holds black through the Downloading bar and fades to the first Moogle shot, as the reference; no spawn wait. Manaclipper arrival still holds black.",
    "bead": "kuluu-next-f6s0.24.38",
-   "evidence": "docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json (build_check); artifacts/implement-084c-w83/d-montage.png, e-montage.png, e-reveal.png",
+   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/mh-early.png; artifacts/implement-084c-w127/mc-montage.png; artifacts/implement-084c-w83/e-montage.png",
    "identity": "november"
   },
   {
@@ -1128,6 +1127,16 @@
    "reason": "Both clients keep the Door: Back to Town target after Stay and after Escape.",
    "bead": "kuluu-next-zm81.54",
    "evidence": "docs/mog-house-exit-residuals-kuluu-check-implement-084c-w98-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 2F unlock event: Moogle arm pose in the first shot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference holds both paws out; Kuluu 6cb48d56d's Moogle hangs its arms.",
+   "bead": "kuluu-next-f6s0.24.39",
+   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/mh-moogle-pair.png; artifacts/implement-084c-w83/e-montage.png",
    "identity": "november"
   }
  ]
