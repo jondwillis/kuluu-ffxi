@@ -64,11 +64,11 @@
   {
    "family": "world-render",
    "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-45l.4",
-   "evidence": "Kuluu check against the stored r18 reference half (artifacts/45l-r18 ref-r18/t-seq-00..05.png, boxes.json): !pos -126 -62 273 100 heading 0, pitch -0.359 look-rot 0, !setweather 2 (the r18 manifest weather), Vana 20:08-20:11. Frames artifacts/implement-8d80-w21/n45l/. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend), baseline, 30 FPS 1280x720, local slot 0 --why time (synthetic provider)",
+   "evidence": "artifacts/implement-0e8f-w15/tunnel-clean.txt, tunnel_seq_top.png, night/t-seq-02.png, r18-ref-t-seq-02.png",
    "reason_class": "needs-fix",
-   "reason": "Right lamp glass is brighter in Kuluu: mean RGB 1.13/1.12/1.08 of the reference, upper pane 1.18, and near-glow luma 1.16 to 1.20 within 24 px. The reference right lamp flickers over luma 97 to 163 (12 frames); Kuluu stays at 156 to 176. Pools are close: pillar M red 1.02, pillar L red 1.12, wall right of lamp red 1.07 and 1.11, far corridor 1.04, floor blue 1.11.",
+   "reason": "Kuluu ba4aa9e7f against the stored r18 reference half, clean frames 02 to 05: right lamp glass 1.00 RGB, near glow 1.00 within 24 px, wall pools 0.94 to 1.04. The earlier right-lamp excess came from reference frames 00 and 01, where the help banner covers that lamp.",
    "identity": "november"
   },
   {
@@ -7622,15 +7622,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family cloud_of_darkness (Cloud_of_Darkness 17977400, reisenjima_sanctorium, model 2942): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.78",
-   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06 | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json survey-67d9-p153 2026-12-06 | docs/monster-glow-paired-observations-20261211-w-pair-6.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), reference --reference-root reference/xi-on-anything baseline game 30261102_0 control port 54910, Kuluu target/debug/kuluu sha256 f6eaee8c --menu-profile baseline --graphics-profile saved, both characters at one spot in zone 270 stand-in, one shared synmob, w-pair-6 2026-12-11 | docs/cloud-of-darkness-paired-implement-1462-w91-20261223.json | reference with model-draws.patch, Kuluu 147bba66e, local slot 0, implement-1462-w91 2026-12-23 | docs/monster-model-draws-implement-c399-w66-20261224.json; frames artifacts/implement-c399-w66/f/me2.jpg, eng2_noshadow.jpg; implement-c399-w66 2026-12-24, Mac mini local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), reference pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd",
-   "reason_class": "needs-fix",
-   "reason": "The body (147 opaque draws) and the particles agree at idle and engaged. Engaged differs: the dark sheet of the reference is the mob's ground shadow as a flat quad of half width 8.9 yalms. The reference sizes an engaged actor's shadow from skeleton box 1; Kuluu uses box 0 in every state and lays the small terrain blob.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-w7r7.78"
-   ]
+   "evidence": "artifacts/implement-0e8f-w1/z270; docs/monster-model-draws-implement-c399-w66-20261224.json; local slot 0, synthetic provider synmob, not LSB-produced behaviour",
+   "reason": "The one recorded difference, the melee ground sheet, now draws in Kuluu d9d068aa9 (skeleton box 1 while engaged). Body and particles agreed in the c399-w66 record; idle and dead show no large shadow.",
+   "identity": "november"
   },
   {
    "family": "world-render",

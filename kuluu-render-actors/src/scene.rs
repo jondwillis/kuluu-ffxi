@@ -5,6 +5,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::light::FogVolume;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
+use ffxi_actor::ground_tilt::{status_box_index, STATUS_BOXES};
 use kuluu_snapshot::EntityKind;
 
 use kuluu_render_core::components::{
@@ -128,12 +129,14 @@ impl ContactSizeLocator {
     }
 }
 
-/// The box the ground shadow of an actor is sized from: its skeleton's first authored box, whatever
-/// the actor's pose or status (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
+/// The boxes the ground shadow of an actor is sized from. The server status picks one of the
+/// skeleton's authored boxes, whatever the pose
+/// (docs/monster-model-draws-implement-c399-w66-20261224.json).
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub struct ShadowCaster {
-    /// The corners in the wire entity's space at the model scale; absent without an authored box.
-    pub corners: Option<[Vec3; 8]>,
+    /// The corners of each status box in the wire entity's space at the model scale; absent
+    /// without that authored box.
+    boxes: [Option<[Vec3; 8]>; STATUS_BOXES],
     /// A model of at most one triangle casts no shadow.
     pub casts_nothing: bool,
 }
@@ -143,17 +146,24 @@ impl ShadowCaster {
     pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
         // Authored boxes are in model space, before the quarter turn that the root joint gives a pose.
         let basis = kuluu_render_gfx::skeleton_instance::pc_pivot_rotation();
-        let corners = skeleton.bounding_boxes.first().map(|b| {
-            box_corners(
+        let boxes = std::array::from_fn(|index| {
+            let b = skeleton.bounding_boxes.get(index)?;
+            let corners = box_corners(
                 Vec3::new(b.x_min, b.y_min, b.z_min),
                 Vec3::new(b.x_max, b.y_max, b.z_max),
             )
-            .map(|corner| basis * (corner * model_scale))
+            .map(|corner| basis * (corner * model_scale));
+            corners.iter().all(|c| c.is_finite()).then_some(corners)
         });
         Self {
-            corners: corners.filter(|corners| corners.iter().all(|c| c.is_finite())),
+            boxes,
             casts_nothing: false,
         }
+    }
+
+    /// The corners that size the shadow of an actor with this server status.
+    pub fn corners(&self, server_status: u8) -> Option<[Vec3; 8]> {
+        self.boxes[status_box_index(server_status)]
     }
 
     pub fn with_triangles(self, triangles: usize) -> Self {
@@ -1309,7 +1319,7 @@ mod tests {
             bounding_boxes: Vec::new(),
             look_at_limits: Vec::new(),
         };
-        assert_eq!(ShadowCaster::from_skeleton(&skeleton, 1.0).corners, None);
+        assert_eq!(ShadowCaster::from_skeleton(&skeleton, 1.0).corners(0), None);
         // Model 1505's first box. The reference puts it at x -1.5..1 and z -6..6 at heading 0
         // (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
         let first = BoundingBox {
@@ -1328,7 +1338,7 @@ mod tests {
         let caster = ShadowCaster::from_skeleton(&skeleton, 2.0);
         assert!(caster.with_triangles(1).casts_nothing);
         assert!(!caster.with_triangles(64).casts_nothing);
-        let corners = caster.corners.unwrap();
+        let corners = caster.corners(0).unwrap();
         let low = corners.into_iter().reduce(Vec3::min).unwrap();
         let high = corners.into_iter().reduce(Vec3::max).unwrap();
         assert!((low - Vec3::new(-3.0, 0.0, -12.0)).length() < 1e-4, "{low}");
@@ -1336,6 +1346,12 @@ mod tests {
             (high - Vec3::new(2.0, 12.4, 12.0)).length() < 1e-4,
             "{high}"
         );
+        // The engaged status takes the second box, and a status without a box none.
+        let engaged = caster.corners(1).unwrap();
+        let low = engaged.into_iter().reduce(Vec3::min).unwrap();
+        assert!((low - Vec3::new(-3.0, 0.0, -18.0)).length() < 1e-4, "{low}");
+        assert_eq!(caster.corners(2), None);
+        assert_eq!(caster.corners(33), caster.corners(0));
     }
 
     #[test]

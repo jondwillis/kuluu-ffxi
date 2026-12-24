@@ -230,5 +230,191 @@
     "Implement independently in a later session from the address-free specification.",
     "Pair reached native/reference motion, preemption, rendered output and cleanup with matched settings before fidelity closure.",
     "No complete actor pipeline, live timing, external-clock lifetime, transport or numerical whole-client fidelity claim is made."
-  ]
+  ],
+  "acceptance_audit_20261224": {
+    "actor": "implement-0e8f-w20",
+    "bead": "kuluu-next-f6s0.18.11.8.6",
+    "kind": "Audit of the parent acceptance plus static reading. No client was launched and nothing was built.",
+    "identity": {
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game_version": "30261102_0",
+      "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+    },
+    "supersedes": "The older identity, limits and remaining_acceptance sections stay as the October record. For the current pin, read this section.",
+    "october_to_november": {
+      "result": "None of the functions named in the evidence fields below is in the changed-region list of docs/ffximain-november-changes-implement-0e8f-w4-20261224.json. Each has the same entry and byte ranges in both metadata files.",
+      "host_clock": "host/frame.c has the SHA-256 recorded in host_clock_probe, so the clock helper source is unchanged at the November pin.",
+      "limit": "The function maps do not show a changed operand of equal length (kuluu-next-g7j8.18). Clauses 1 and 3 were read directly in the November listing, so they do not depend on this."
+    },
+    "clauses": [
+      {
+        "clause": 1,
+        "question": "Which external clocks progress during task preemption",
+        "verdict": "met",
+        "basis": "November: live record for the event-owned part, static reading for the external part",
+        "rule": [
+          "Event-owned values stop. A task that is not selected does not step its wait, goal or movement budget. A MOVE that lost one frame to a higher-priority task did not step on that frame and resumed at the same goal.",
+          "Resource routines continue. A started routine is its own entry in the game's frame task list, apart from the event task records. Each frame it takes the effect manager's frame delta from its remaining time and adds it to its elapsed time. The step reads no event task state.",
+          "The routine waits (0x53 and 0x55) only ask whether a live routine matches the resource and the two actors. They hold no clock. The answer is read only when the waiting task is selected, so a routine that ends during preemption releases the wait on the next selected run.",
+          "A routine stops for its own reasons: its resource is not resident, it was ended, or its entry is paused. No event opcode handler calls the pause helpers directly.",
+          "The integer delivery clock is published once per frame whether or not an event task is selected. The 0xB2 record timer that consumes it moves only when its record runs.",
+          "Model projection runs each frame for every event actor, also with no movement task."
+        ],
+        "locators": [
+          "docs/event-npc-move-provider-live-implement-846d-r46-20261221.json phases 'preemption by another task, and speed change' and 'no active task', providers.model_projection",
+          "docs/event-delivery-clock-readiness-providers-20261220.md 'Publication rule' and 'Mode 0'",
+          "docs/event-motion-ownership-observations.json ownership (October)"
+        ],
+        "evidence": {
+          "routine_step": "0x10057e10 (slot 0x1032c880), delta at effect manager +0xeb0, remaining +0x98, elapsed +0x94",
+          "delta_publication": "0x10069f90 calls the wrapped getter 0x10014cf0 at 0x1006a000",
+          "task_list_runner": "0x10074c30, pause word +0x22",
+          "pause_helpers": "0x10074a30, 0x10074a50 through 0x10085820 and 0x100858f0",
+          "wait_0x53": "0x100b4e10 through actor model slot +0x2a0 (0x10084d40) to 0x10057010",
+          "wait_0x55": "0x100b4af0 through 0x10062ed0 to 0x10057010",
+          "event_selection": "0x100bcd10"
+        },
+        "limits": [
+          "The routine half is static; no trace shows a routine running while its waiting task is preempted.",
+          "A routine can select a second, integer clock instead of the frame delta. Its producer was not identified.",
+          "The map-routine wait 0x54 asks the map manager; that provider was not followed.",
+          "Callers of the pause helpers were listed, not explained."
+        ],
+        "next_check": "kuluu-next-f6s0.18.11.8.10, case 2"
+      },
+      {
+        "clause": 2,
+        "question": "How shared actor transforms reach model and packet owners",
+        "verdict": "met",
+        "basis": "November, live",
+        "rule": [
+          "Model: each frame while event projection is on, position and yaw copy from the actor's shared work record to the model. Yaw is wrapped into one turn. Projection starts at the first event yield and ends with the event.",
+          "Packets: the work record does not feed the player's position packet. During the event the entity position stays where the event began, and c2s 0x015 carries it.",
+          "At the event end the entity position becomes the model position one frame later when mode bit 0 is clear; with the bit set the model returns to the entity position.",
+          "Opcode 0x47 sends authored operands, not the work record or the model position."
+        ],
+        "locators": [
+          "docs/event-npc-move-provider-live-implement-846d-r46-20261221.json providers.model_projection, phases 'projection mode before the first yield', 'player actor' and 'event end'",
+          "docs/event-player-end-position-implement-b978-w36-20261223.json rule and observations",
+          "docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json witnesses[0]"
+        ],
+        "limits": [
+          "The packet mode bit in the end rule comes from static reading.",
+          "The pass that resets MOVE2 work height to the ground is not identified; kuluu-next-f6s0.18.11.8.2.4 owns it."
+        ],
+        "next_check": "none for this clause"
+      },
+      {
+        "clause": 3,
+        "question": "What acknowledgement changes",
+        "verdict": "met",
+        "basis": "November, static reading, with one stored live trace that agrees",
+        "rule": [
+          "0x47 sends c2s 0x05C with the authored position and heading, sets two pending marks and advances to its poll. A failed packet allocation changes nothing and retries. Sending does not move the entity.",
+          "The release mark clears on s2c 0x052 mode 1. That packet changes no position.",
+          "The position mark clears on the local player's s2c position packet (0x05B or 0x065) with position mode 1 or 2. Mode 1 also writes the replied position and heading to the entity. Mode 2 clears the mark and moves nothing.",
+          "The 0x47 poll advances only when both marks are clear. The marks are shared by all event tasks, and event start clears both.",
+          "0x43 uses the release mark only. s2c 0x05C writes eight event values and clears neither mark."
+        ],
+        "live_agreement": "Qulun Dome event 50: c2s 0x05C left at 735220.384. The entity was still at the start point at .392 and .423 and at the replied point at .457. The model was already there. The 0x05B end left 12 frames after the send. The trace holds c2s packets only, so the reply packet itself is not in it.",
+        "locators": [
+          "artifacts/implement-c399-w27/q148-frames.txt and q148-packets.json",
+          "docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json witnesses[0]",
+          "docs/event-pending-hold-live-observations.json release_packet_alone_acknowledges (October)"
+        ],
+        "evidence": {
+          "opcode_0x47": "0x100b62b0",
+          "sender": "0x100a05e0",
+          "position_reply": "0x1009ee60, mode table 0x1009f29c, writer 0x1009ecc0, mark clears 0x1009f00f and 0x1009f05d",
+          "release": "0x100a2093 in 0x100a2050",
+          "event_start_clear": "0x100aed14 and 0x100aed1a",
+          "event_values": "0x100a00f0",
+          "marks": "release 0x10486758, position 0x10480c5f"
+        },
+        "kuluu": "EventVm::ack_server in ffxi-event/src/vm.rs releases the SendXzy hold on the server ack alone. Read from source at a20d83e23, not run.",
+        "limits": [
+          "A missing or cancelled acknowledgement was not observed; kuluu-next-f6s0.18.28 owns it."
+        ],
+        "next_check": "kuluu-next-f6s0.18.11.8.9"
+      },
+      {
+        "clause": 4,
+        "question": "Port frame wrapper effective mode and supplied deltas at baseline",
+        "verdict": "met",
+        "basis": "November, live delta plus host source",
+        "rule": [
+          "The wrapper replaces the delta only when the player's frame-rate divisor is 0. The baseline divisor is 2, so every caller gets the game's own delta and the split, whole and flip choices have no effect.",
+          "The live delta at 30 FPS was 2.0 on normal frames and 3, 4 or 10 on single stalled frames. The movement step grew with it: delta times speed over 60.",
+          "The default 15 FPS trial launch uses divisor 4. It is also the game's own delta, but it is not the baseline rate."
+        ],
+        "locators": [
+          "docs/event-npc-move-provider-live-implement-846d-r46-20261221.json identity.profile and providers.frame_delta, step_length",
+          "reference/xi-on-anything/host/frame.c frame_dt_value and frame_present; host/host64.c frame_present call",
+          "scripts/run-reference.py prepare_profile"
+        ],
+        "limits": [
+          "The mode comes from the launch settings and source; the wrapper's own state was not read back.",
+          "WAIT remainders were read live at 2.0 per update in docs/event-wait-arm-after-scheduler-20261215.json."
+        ],
+        "next_check": "none"
+      },
+      {
+        "clause": 5,
+        "question": "Complete scenarios and remaining provider assumptions recorded",
+        "verdict": "met",
+        "basis": "November",
+        "locators": [
+          "docs/event-npc-move-provider-live-implement-846d-r46-20261221.json scenarios, phases and uncertainties",
+          "docs/event-forecast-live-lifecycle-observations.json contract and unexecuted",
+          "docs/event-delivery-clock-readiness-providers-20261220.md 'Limits that stay open'",
+          "the limits fields of this section"
+        ],
+        "remaining_assumptions": [
+          "Terrain query failure and a closed zone-resource gate were never reached live.",
+          "The routine's second clock and the 0x54 provider are not identified."
+        ],
+        "next_check": "none"
+      },
+      {
+        "clause": 6,
+        "question": "Reached Kuluu and reference motion and cleanup paired with matched settings",
+        "verdict": "unmet in part",
+        "met_part": [
+          "Planar walks: docs/event-npc-walk-paired-survey-67d9-r6-20261206.json, docs/event-npc-walk-height-paired-w-impl-g-20261213.json, docs/event-npc-walk-detzo-wyvern-paired-w-impl-j-20261213.json",
+          "Movement budget: docs/event-smove-budget-paired-w117-20261220.json",
+          "Speed change by a priority task: docs/event-dialog-and-speed-preemption-paired-w124-20261220.json",
+          "MOVE2 legs: npc scorecard rows on kuluu-next-f6s0.18.11.8.5 and .8.7",
+          "Player position at the event end: docs/event-player-end-position-implement-b978-w36-20261223.json"
+        ],
+        "unmet_part": [
+          {
+            "case": "MOVE2 preempted mid-leg and resumed",
+            "owner": "kuluu-next-f6s0.18.11.8.8"
+          },
+          {
+            "case": "MOVE2 per-frame height over uneven ground",
+            "owner": "kuluu-next-f6s0.18.11.8.2.4"
+          },
+          {
+            "case": "0x47 position reply and hold",
+            "owner": "kuluu-next-f6s0.18.11.8.9"
+          },
+          {
+            "case": "Removal of event-spawned NPCs at the event end, and a routine that runs through preemption of its waiting task",
+            "owner": "kuluu-next-f6s0.18.11.8.10"
+          }
+        ],
+        "next_check": "The four owner Beads. No row moves on this audit."
+      }
+    ],
+    "october_remaining_acceptance_status": [
+      "1 external clocks: clause 1",
+      "2 projection, submission and acknowledgement: clauses 2 and 3",
+      "3 effective port mode: clause 4",
+      "4 implementation: done in 05e99ce4 for walks; the 0x47 hold is kuluu-next-f6s0.18.11.8.9",
+      "5 pairing: clause 6",
+      "6 claim limits: still apply to whole-client fidelity"
+    ],
+    "ready_to_close": "Yes for the research Bead: clauses 1 to 5 are met and each open part of clause 6 has an owner Bead."
+  }
 }

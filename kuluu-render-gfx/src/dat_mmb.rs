@@ -48,7 +48,7 @@ pub struct MmbHandleCache {
 pub struct MmbLoadQueue {
     pub pending: std::collections::VecDeque<LoadMmbRequest>,
 
-    pub last_eval_pos: Option<Vec3>,
+    pub last_eval_pos: MmbLoadOrigins,
 
     pub budget_deferred: bool,
 }
@@ -63,13 +63,17 @@ fn mmb_repass_needed(
     parse_completed: bool,
     budget_deferred: bool,
     draw_distance_changed: bool,
-    last_eval_pos: Option<Vec3>,
-    self_pos: Option<Vec3>,
+    last_eval: MmbLoadOrigins,
+    now: MmbLoadOrigins,
 ) -> bool {
     if new_events || parse_completed || budget_deferred || draw_distance_changed {
         return true;
     }
-    match (last_eval_pos, self_pos) {
+    mmb_origin_moved(last_eval.player, now.player) || mmb_origin_moved(last_eval.view, now.view)
+}
+
+fn mmb_origin_moved(last_eval_pos: Option<Vec3>, pos: Option<Vec3>) -> bool {
+    match (last_eval_pos, pos) {
         (Some(prev), Some(now)) => {
             prev.distance_squared(now) > MMB_REEVAL_MOVE_YALMS * MMB_REEVAL_MOVE_YALMS
         }
@@ -481,29 +485,57 @@ impl MmbLoadRadii {
     }
 }
 
-/// The point placement loads are ordered and gated from. An event scene map holds
-/// placements in its own coordinates, far from the player's zone position, so the
-/// view camera stands in until the scene ends.
-fn mmb_load_origin(
+/// The points placement loads are ordered and gated from: a placement loads when it is
+/// inside its load radius of either one.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct MmbLoadOrigins {
+    pub player: Option<Vec3>,
+    pub view: Option<Vec3>,
+}
+
+impl MmbLoadOrigins {
+    fn iter(self) -> impl Iterator<Item = Vec3> {
+        self.player.into_iter().chain(self.view)
+    }
+}
+
+/// An event camera can look far past the player's load radius, so the view camera is a
+/// second origin while a cutscene runs. In free roam it is not one: for some frames at
+/// zone-in its position is stale, and placements loaded around it stay loaded. An event
+/// scene map holds placements in its own coordinates, so the player's zone position does
+/// not count there.
+fn mmb_load_origins(
     scene_map: bool,
+    cutscene_active: bool,
     self_pos: Option<Vec3>,
     view_pos: Option<Vec3>,
-) -> Option<Vec3> {
+) -> MmbLoadOrigins {
     if scene_map {
-        view_pos.or(self_pos)
+        MmbLoadOrigins {
+            player: None,
+            view: view_pos.or(self_pos),
+        }
     } else {
-        self_pos
+        MmbLoadOrigins {
+            player: self_pos,
+            view: view_pos.filter(|_| cutscene_active),
+        }
     }
 }
 
 /// Queue order: entity spawns first, then zone placements by distance over their own
-/// load radius. A key above 1 lies outside that radius, as does every later key.
-fn mmb_load_order_key(req: &LoadMmbRequest, self_pos: Vec3, radii: MmbLoadRadii) -> f32 {
-    if is_zone_placement(req) {
-        mmb_dist_sq_xz(req, self_pos) / radii.radius_sq(req).max(f32::MIN_POSITIVE)
-    } else {
-        -1.0
+/// load radius, from the nearer origin. A key above 1 lies outside that radius, as does
+/// every later key. With no origin, nothing is gated.
+fn mmb_load_order_key(req: &LoadMmbRequest, origins: MmbLoadOrigins, radii: MmbLoadRadii) -> f32 {
+    if !is_zone_placement(req) {
+        return -1.0;
     }
+    let radius_sq = radii.radius_sq(req).max(f32::MIN_POSITIVE);
+    origins
+        .iter()
+        .map(|origin| mmb_dist_sq_xz(req, origin) / radius_sq)
+        .reduce(f32::min)
+        .unwrap_or(0.0)
 }
 
 /// Where a model request attaches: its caller-owned parent, its tracked world
@@ -543,10 +575,11 @@ pub fn process_load_mmb_requests(
         Option<Res<crate::dat_mzb::ClippingPlane>>,
     ),
     draw: Res<crate::dat_mzb::DrawDistance>,
-    (self_q, view_q, scene): (
+    (self_q, view_q, scene, cutscene): (
         Query<&GlobalTransform, With<kuluu_render_core::components::IsSelf>>,
         Query<&GlobalTransform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
         Option<Res<kuluu_render_core::snapshot::SceneState>>,
+        Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
     ),
     mut in_flight: ResMut<MmbLoadInFlight>,
     actor_root: Res<kuluu_render_core::dat_root::ActorDatRoot>,
@@ -581,8 +614,9 @@ pub fn process_load_mmb_requests(
     let scene_map = scene
         .as_deref()
         .is_some_and(|s| s.snapshot.event_scene_zone.is_some());
-    let self_pos = mmb_load_origin(
+    let origins = mmb_load_origins(
         scene_map,
+        cutscene.is_some_and(|mode| mode.active),
         self_q.single().ok().map(|t| t.translation()),
         view_q.single().ok().map(|t| t.translation()),
     );
@@ -592,21 +626,20 @@ pub fn process_load_mmb_requests(
         queue.budget_deferred,
         draw.is_changed(),
         queue.last_eval_pos,
-        self_pos,
+        origins,
     ) {
         return;
     }
-    queue.last_eval_pos = self_pos;
+    queue.last_eval_pos = origins;
     queue.budget_deferred = false;
 
     let radii = MmbLoadRadii::new(
         draw.world,
         settings.draw_distance_scale * clipping.map_or(1.0, |c| c.world),
     );
-    if let Some(self_pos) = self_pos {
+    if origins.iter().next().is_some() {
         queue.pending.make_contiguous().sort_by(|a, b| {
-            mmb_load_order_key(a, self_pos, radii)
-                .total_cmp(&mmb_load_order_key(b, self_pos, radii))
+            mmb_load_order_key(a, origins, radii).total_cmp(&mmb_load_order_key(b, origins, radii))
         });
     }
 
@@ -639,12 +672,10 @@ pub fn process_load_mmb_requests(
         std::collections::VecDeque::with_capacity(queue.pending.len());
 
     while let Some(req) = queue.pending.pop_front() {
-        if let Some(self_pos) = self_pos {
-            if mmb_load_order_key(&req, self_pos, radii) > 1.0 {
-                retained.push_back(req);
-                retained.append(&mut queue.pending);
-                break;
-            }
+        if mmb_load_order_key(&req, origins, radii) > 1.0 {
+            retained.push_back(req);
+            retained.append(&mut queue.pending);
+            break;
         }
 
         let asset = (req.file_id, req.chunk_idx);
@@ -1195,37 +1226,146 @@ fn mesh_debug_bundle(
 #[cfg(test)]
 mod tests {
     use super::{
-        drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origin,
+        drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origins,
         mmb_repass_needed, submesh_alpha_mode, submesh_sort_bias, submesh_texture, LoadMmbRequest,
-        LoadedMmb, MmbLoadRadii, MmbParseCache, NamedTexture, MMB_REEVAL_MOVE_YALMS,
+        LoadedMmb, MmbLoadOrigins, MmbLoadRadii, MmbParseCache, NamedTexture,
+        MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
     use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
     use ffxi_dat::mzb::NO_SUB_AREA_LINK;
     use ffxi_dat::texture::{DecodedTexture, TexFormat};
 
+    const NOWHERE: MmbLoadOrigins = MmbLoadOrigins {
+        player: None,
+        view: None,
+    };
+
+    fn player_at(player: Option<Vec3>) -> MmbLoadOrigins {
+        MmbLoadOrigins { player, view: None }
+    }
+
     #[test]
     fn repass_triggers_on_events_parses_budget_or_settings() {
-        assert!(mmb_repass_needed(true, false, false, false, None, None));
-        assert!(mmb_repass_needed(false, true, false, false, None, None));
-        assert!(mmb_repass_needed(false, false, true, false, None, None));
-        assert!(mmb_repass_needed(false, false, false, true, None, None));
-        assert!(!mmb_repass_needed(false, false, false, false, None, None));
+        assert!(mmb_repass_needed(
+            true, false, false, false, NOWHERE, NOWHERE
+        ));
+        assert!(mmb_repass_needed(
+            false, true, false, false, NOWHERE, NOWHERE
+        ));
+        assert!(mmb_repass_needed(
+            false, false, true, false, NOWHERE, NOWHERE
+        ));
+        assert!(mmb_repass_needed(
+            false, false, false, true, NOWHERE, NOWHERE
+        ));
+        assert!(!mmb_repass_needed(
+            false, false, false, false, NOWHERE, NOWHERE
+        ));
     }
 
     #[test]
     fn a_scene_map_loads_placements_from_the_view_camera() {
-        let player = Some(Vec3::new(12.0, 0.0, 540.0));
-        let view = Some(Vec3::new(-20.0, 1.0, 285.0));
-        assert_eq!(mmb_load_origin(false, player, view), player);
-        assert_eq!(mmb_load_origin(true, player, view), view);
-        assert_eq!(mmb_load_origin(true, player, None), player);
+        let player_pos = Vec3::new(12.0, 0.0, 540.0);
+        let view_pos = Vec3::new(-20.0, 1.0, 285.0);
+        let (player, view) = (Some(player_pos), Some(view_pos));
+        for cutscene_active in [false, true] {
+            assert_eq!(
+                mmb_load_origins(true, cutscene_active, player, view),
+                MmbLoadOrigins {
+                    player: None,
+                    view: Some(view_pos),
+                }
+            );
+        }
+        assert_eq!(
+            mmb_load_origins(true, true, player, None).view,
+            Some(player_pos)
+        );
 
         let radii = MmbLoadRadii::new(crate::dat_mzb::DrawDistance::default().world, 1.0);
         let hall = zone_placement_at(Vec3::new(-20.0, 0.0, 300.0));
-        let key = |o: Option<Vec3>| mmb_load_order_key(&hall, o.unwrap(), radii);
-        assert!(key(player) > 1.0, "the player is out of the scene's range");
-        assert!(key(view) <= 1.0, "the camera is inside it");
+        let key = |o: MmbLoadOrigins| mmb_load_order_key(&hall, o, radii);
+        assert!(
+            key(player_at(player)) > 1.0,
+            "the player is out of the scene's range"
+        );
+        assert!(
+            key(mmb_load_origins(true, true, player, view)) <= 1.0,
+            "the camera is inside it"
+        );
+        let beside_player = zone_placement_at(Vec3::new(12.0, 0.0, 540.0));
+        let near_view = Some(Vec3::new(-20.0, 1.0, -100.0));
+        assert!(
+            mmb_load_order_key(
+                &beside_player,
+                mmb_load_origins(true, true, player, near_view),
+                radii
+            ) > 1.0,
+            "a scene map ignores the player"
+        );
+    }
+
+    /// Metalworks cs 930: the event camera looks at the furnace door while the player stays
+    /// at the arrival point, past the door's authored far distance of 60.
+    fn furnace_door() -> (LoadMmbRequest, Option<Vec3>, Option<Vec3>) {
+        let mut door = lod_flagged_placement_at(Vec3::new(-95.1, 0.0, 0.0));
+        door.lod.as_mut().unwrap().thresholds.far_sq = 60.0 * 60.0;
+        let player = Some(Vec3::new(-9.168, 0.0, 0.0));
+        let view = Some(Vec3::new(-87.0, 1.5, 13.5));
+        (door, player, view)
+    }
+
+    #[test]
+    fn a_cutscene_camera_loads_the_placements_it_looks_at() {
+        let (door, player, view) = furnace_door();
+        let radii = MmbLoadRadii::new(crate::dat_mzb::DrawDistance::default().world, 1.0);
+        let both = mmb_load_origins(false, true, player, view);
+        assert!(mmb_load_order_key(&door, player_at(player), radii) > 1.0);
+        assert!(mmb_load_order_key(&door, both, radii) <= 1.0);
+
+        let by_player = zone_placement_at(Vec3::new(-9.0, 0.0, 0.0));
+        assert!(mmb_load_order_key(&by_player, both, radii) < 0.001);
+    }
+
+    #[test]
+    fn free_roam_loads_only_from_the_player() {
+        let (door, player, view) = furnace_door();
+        let radii = MmbLoadRadii::new(crate::dat_mzb::DrawDistance::default().world, 1.0);
+        let origins = mmb_load_origins(false, false, player, view);
+        assert_eq!(origins, player_at(player));
+        assert!(mmb_load_order_key(&door, origins, radii) > 1.0);
+        assert_eq!(
+            mmb_load_origins(false, false, None, view),
+            NOWHERE,
+            "free roam never gates loads from the camera"
+        );
+    }
+
+    #[test]
+    fn a_camera_cut_triggers_a_pass_only_during_a_cutscene() {
+        let (_, player, view) = furnace_door();
+        let cut = Some(Vec3::new(40.0, 1.5, 13.5));
+        for (cutscene_active, repass) in [(true, true), (false, false)] {
+            let before = mmb_load_origins(false, cutscene_active, player, view);
+            let after = mmb_load_origins(false, cutscene_active, player, cut);
+            assert_eq!(
+                mmb_repass_needed(false, false, false, false, before, after),
+                repass,
+                "cutscene_active={cutscene_active}"
+            );
+        }
+        assert!(
+            mmb_repass_needed(
+                false,
+                false,
+                false,
+                false,
+                mmb_load_origins(false, false, player, view),
+                mmb_load_origins(false, true, player, view),
+            ),
+            "the start of a cutscene must re-evaluate"
+        );
     }
 
     #[test]
@@ -1233,18 +1373,14 @@ mod tests {
         let prev = Some(Vec3::new(10.0, 0.0, 10.0));
         let near = Some(Vec3::new(10.0 + MMB_REEVAL_MOVE_YALMS * 0.5, 0.0, 10.0));
         let far = Some(Vec3::new(10.0 + MMB_REEVAL_MOVE_YALMS * 2.0, 0.0, 10.0));
-        assert!(!mmb_repass_needed(false, false, false, false, prev, prev));
-        assert!(!mmb_repass_needed(false, false, false, false, prev, near));
-        assert!(mmb_repass_needed(false, false, false, false, prev, far));
-
-        assert!(
-            mmb_repass_needed(false, false, false, false, None, prev),
-            "self appearing must re-evaluate"
-        );
-        assert!(
-            mmb_repass_needed(false, false, false, false, prev, None),
-            "self disappearing must re-evaluate"
-        );
+        let moved = |last, now| {
+            mmb_repass_needed(false, false, false, false, player_at(last), player_at(now))
+        };
+        assert!(!moved(prev, prev));
+        assert!(!moved(prev, near));
+        assert!(moved(prev, far));
+        assert!(moved(None, prev), "self appearing must re-evaluate");
+        assert!(moved(prev, None), "self disappearing must re-evaluate");
     }
 
     fn zone_placement_at(pos: Vec3) -> LoadMmbRequest {
@@ -1308,23 +1444,23 @@ mod tests {
 
     #[test]
     fn lod_flagged_placement_loads_within_its_far_distance() {
-        let self_pos = Vec3::ZERO;
+        let origin = player_at(Some(Vec3::ZERO));
         // Past the draw-distance radius (188.75) but inside sqrt(0.5) * 1000 * 1.25.
         let far_sea = Vec3::new(500.0, 0.0, 0.0);
-        assert!(mmb_load_order_key(&zone_placement_at(far_sea), self_pos, RADII) > 1.0);
-        assert!(mmb_load_order_key(&lod_flagged_placement_at(far_sea), self_pos, RADII) <= 1.0);
+        assert!(mmb_load_order_key(&zone_placement_at(far_sea), origin, RADII) > 1.0);
+        assert!(mmb_load_order_key(&lod_flagged_placement_at(far_sea), origin, RADII) <= 1.0);
         let beyond = Vec3::new(900.0, 0.0, 0.0);
-        assert!(mmb_load_order_key(&lod_flagged_placement_at(beyond), self_pos, RADII) > 1.0);
+        assert!(mmb_load_order_key(&lod_flagged_placement_at(beyond), origin, RADII) > 1.0);
     }
 
     #[test]
     fn unflagged_lod_placement_keeps_the_draw_distance_radius() {
-        let self_pos = Vec3::ZERO;
+        let origin = player_at(Some(Vec3::ZERO));
         let mut req = lod_flagged_placement_at(Vec3::new(200.0, 0.0, 0.0));
         if let Some(lod) = req.lod.as_mut() {
             lod.uses_lod_rendering = false;
         }
-        assert!(mmb_load_order_key(&req, self_pos, RADII) > 1.0);
+        assert!(mmb_load_order_key(&req, origin, RADII) > 1.0);
     }
 
     #[test]
@@ -1336,33 +1472,22 @@ mod tests {
 
     #[test]
     fn entity_spawns_sort_ahead_of_any_zone_placement() {
-        let self_pos = Vec3::ZERO;
+        let origin = player_at(Some(Vec3::ZERO));
         let entity = mmb_load_order_key(
             &entity_spawn_at(Vec3::new(500.0, 0.0, 500.0)),
-            self_pos,
+            origin,
             RADII,
         );
-        let nearest_prop = mmb_load_order_key(
-            &zone_placement_at(Vec3::new(0.1, 0.0, 0.0)),
-            self_pos,
-            RADII,
-        );
+        let nearest_prop =
+            mmb_load_order_key(&zone_placement_at(Vec3::new(0.1, 0.0, 0.0)), origin, RADII);
         assert!(entity < nearest_prop);
     }
 
     #[test]
     fn nearer_zone_placement_sorts_first() {
-        let self_pos = Vec3::ZERO;
-        let near = mmb_load_order_key(
-            &zone_placement_at(Vec3::new(5.0, 0.0, 0.0)),
-            self_pos,
-            RADII,
-        );
-        let far = mmb_load_order_key(
-            &zone_placement_at(Vec3::new(50.0, 0.0, 0.0)),
-            self_pos,
-            RADII,
-        );
+        let origin = player_at(Some(Vec3::ZERO));
+        let near = mmb_load_order_key(&zone_placement_at(Vec3::new(5.0, 0.0, 0.0)), origin, RADII);
+        let far = mmb_load_order_key(&zone_placement_at(Vec3::new(50.0, 0.0, 0.0)), origin, RADII);
         assert!(near < far);
     }
 
