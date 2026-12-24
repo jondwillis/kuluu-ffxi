@@ -270,12 +270,11 @@
   {
    "family": "communication",
    "scenario": "Search Results: selecting the self result opens the row Options menu",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7.3",
-   "evidence": "artifacts/survey-c79a/search/row-menu.png and row-return.png; artifacts/parity-survey-61fc/g1/sa1nc.png",
+   "evidence": "docs/search-result-options-observations-20261223.json; artifacts/implement-3417/search-options; reference 4cb22de baseline; Kuluu b256ebe72",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The November reference opens Tell, Request, Cancel Request, Send Message, and Invite on the self result. Tell starts focused, Send Message is dim, and Escape returns to results. The retained Kuluu comparison has no result list for /sea all. Action outcomes and comment display remain outside this observation."
+   "reason": "Paired 2026-12-23: Tell, Request, Cancel Request, Send Message, Invite on the own row, Tell lit, Send Message and Invite dim in both clients; Escape returns to the same row."
   },
   {
    "family": "communication",
@@ -468,12 +467,11 @@
   {
    "family": "communication",
    "scenario": "Search Results row Options: Tell pre-fills and sends, Invite delivers the party invitation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7.3",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-row, sea-r-tellsend, sea-r-invite (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/search-result-options-observations-20261223.json; artifacts/implement-3417/search-options; reference 4cb22de baseline; Kuluu b256ebe72",
    "identity": "november",
-   "reason": "Reference Options menu offers Tell, Request, Cancel Request, Send Message, Invite. Tell pre-fills '/tell Surveynat ' and delivers; Invite gives Kuluu 'Surveyref invites you to join a party.'. Kuluu has no Search Results window.",
-   "reason_class": "needs-fix"
+   "reason": "Paired 2026-12-23: Tell pre-fills '/tell NAME ' and the reference received the message; Request, Cancel Request and Invite print the reference lines and the other client received each of them."
   },
   {
    "family": "communication",
@@ -496,12 +494,11 @@
   {
    "family": "communication",
    "scenario": "Search result Options displays another player’s registered comment",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7.4",
-   "evidence": "artifacts/survey-search94/b-chat.json seq 7–14, a-chat.json seq 1–9, options-settled.png and k-search.png; baseline reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Full fixture, settings and cleanup: kuluu-next-zdd.7.4.",
+   "evidence": "docs/search-result-options-observations-20261223.json; artifacts/implement-3417/search-options; reference 4cb22de baseline; Kuluu b256ebe72",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference displays the selected player’s comment in the log on Options open, and repeats it on reopening; the empty-comment control emits no comment. Kuluu /sea reports unsupported, so the result and comment path is unreachable. Its downstream comment decoder was not directly tested."
+   "reason": "Paired 2026-12-23: opening Options on a player with a comment prints the header and the filled comment lines in green (mode 204) in both clients; the own row prints nothing."
   },
   {
    "family": "communication",

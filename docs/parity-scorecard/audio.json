@@ -498,12 +498,11 @@
   {
    "family": "audio",
    "scenario": "Party battle music start when a party member (not the observer) engages",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-21yvj",
-   "evidence": "artifacts/implement-3417-w9/party (A1, A2 reference observer; B1, B2 Kuluu observer) | Kuluu commit 1cea3390f baseline --timing --sound master 0; reference pin 4cb22de1 November baseline app --timing --sound with FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times); shared server West Ronfaure, pair sv4ref1114 and sv4nat1114, implement-3417-w9 2026-12-23",
+   "evidence": "artifacts/implement-3417/music/mate1.txt; artifacts/implement-3417-w9/party (A1, A2 reference observer)",
    "identity": "november",
-   "reason": "Anchor: the observer's party-claim flag for the mate's mob (first hit). Reference observer opens music103 1.37 and 1.30 s after it (5.4 and 6.2 s after the mate's attack command). Kuluu observer changes track 3.36 and 3.35 s after it and starts 103 at 4.58 and 4.58 s, about 3.2 s late. Cause: kuluu-render-effects/src/audio/bgm_switch.rs PARTY_ENGAGE_LAG_SECS 3.35 counts the reference 4.7 s from the claim instead of the attack command; about 0.1 s (fade and gap give 1.23 s) matches. Return to 109 after the mate's fight: reference 1.62 and 1.38 s after the claim drops, Kuluu 1.22 and 1.21 s.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu b256ebe72, 2026-12-23: track 103 starts 1.21 s after the party claim of the mate's mob (reference 1.30 and 1.37 s), and the field track returns 1.27 s after the claim drops (reference 1.38 and 1.62 s). One Kuluu sample."
   },
   {
    "family": "audio",
@@ -517,11 +516,10 @@
   {
    "family": "audio",
    "scenario": "Battle end cleanup: zone change inside the battle-end hold after a solo kill (sheathe cue and zone music)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: after the zone-out packet 0x00B it opens no se006084 sheathe cue and no zone-100 track; the battle track holds until music107 of the new zone opens. Kuluu after 0x00B: sfx 6084 at +0.05 s, transition to 109 at +0.54 s, 109 started at +1.75 s, then 107 at +4.75 s. The !pos runs give the same outcome. Likely code: kuluu-render-actors/src/self_battle_status.rs cancel on zone_generation drops applied engage, which starts the sheathe and returns BGM to the field track.",
+   "status": "matched",
+   "reason": "Kuluu b256ebe72, 2026-12-23: after s2c 0x00B no sheathe cue and no field track; the battle track holds until the new zone's track 107 starts, as in the reference. The start follows the zone load (Kuluu 4.3 s, reference 5.5 s after 0x00B).",
    "bead": "kuluu-next-txo02",
-   "evidence": "artifacts/implement-3417-w9/end (L-zone-ref, L-zone-kul; Z-ref, Z-ref2, Z-kul) | Kuluu commit 1cea3390f baseline --timing --sound master 0; reference pin 4cb22de1 November baseline app --timing --sound with FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times); shared server West Ronfaure, pair sv4ref1114 and sv4nat1114, implement-3417-w9 2026-12-23. Server mob DEATH listener moves the killer to zone 230",
+   "evidence": "artifacts/implement-3417/music/zone1.txt; artifacts/implement-3417-w9/end/L-zone-ref.txt",
    "identity": "november"
   },
   {

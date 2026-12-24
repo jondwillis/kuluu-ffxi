@@ -796,21 +796,19 @@
   {
    "family": "targeting",
    "scenario": "<stnpc> sub-target candidate radius: a mob past 50 yalms from the camera eye is not in the Tab ring",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-23 implement-3417-w11, local server, reference 4cb22de baseline game 30261102_0, Kuluu 1cea3390f. Reference drops a mob at about 50.7 yalms or more from the camera eye (47.8 from the player) and keeps one at 50.2. Kuluu keeps every mob within 50 yalms of the player.",
+   "status": "matched",
+   "reason": "Same fixture as the recorded reference half, 2026-12-23: Kuluu b256ebe72 keeps the mob at 49.7 yalms from the camera eye and drops it at 50.7, as the reference does.",
    "bead": "kuluu-next-f6s0.37.15",
-   "evidence": "artifacts/implement-3417-w11/stnpc-readbacks.json",
+   "evidence": "artifacts/implement-3417/stnpc/kuluu-readbacks.json; artifacts/implement-3417-w11/stnpc-readbacks.json",
    "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "<stnpc> with no candidate: refusal line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-23 implement-3417-w11, local server, reference 4cb22de baseline game 30261102_0, Kuluu 1cea3390f. With no mob in view, /ma Dia <stnpc> prints red 'You must specify a valid target.' on the reference and 'Unable to see any qualified targets.' on Kuluu.",
+   "status": "matched",
+   "reason": "2026-12-23: Kuluu b256ebe72 prints 'You must specify a valid target.' in the error mode 123, the red line of the reference.",
    "bead": "kuluu-next-f6s0.37.15",
-   "evidence": "artifacts/implement-3417-w11/empty2/pair_ref.png; artifacts/implement-3417-w11/empty/pair_kuluu.png",
+   "evidence": "artifacts/implement-3417/stnpc/kuluu-readbacks.json; artifacts/implement-3417-w11/empty2/pair_ref.png",
    "identity": "november"
   }
  ]

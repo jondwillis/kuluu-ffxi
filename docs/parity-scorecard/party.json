@@ -335,12 +335,11 @@
   {
    "family": "party",
    "scenario": "Member List row Options window rows, help and Tell prefill",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.6.2.5",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case member-list-options; artifacts/implement-3417-w4 (ml, tell frames); Kuluu at 6e87c9e39",
+   "evidence": "docs/search-result-options-observations-20261223.json; artifacts/implement-3417/search-options; reference 4cb22de baseline; Kuluu b256ebe72",
    "identity": "november",
-   "reason": "Rows, order, dim Send Message, Tell help and Tell prefill match cases/ml-r/opt0. Still differs or unverified: the Send Message and Invite help lines are empty, and Request and Cancel Request help lines reuse the Link menu text without a frame check (opt1-4 frames unreadable: /Volumes/Kuluu dropped).",
-   "reason_class": "needs-fix"
+   "reason": "Paired 2026-12-23: all five rows, the dim Invite on a party member and the five help lines agree with the reference frames; Tell pre-fills the name."
   },
   {
    "family": "party",
