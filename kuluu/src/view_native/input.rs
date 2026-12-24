@@ -2711,11 +2711,8 @@ pub fn dispatch_movement_system(
 
     x += turn_dx;
     y += turn_dy;
-    // The shove rides the same step as a run so the walker's wall slide and
-    // grounding apply to it; the victim faces the attacker once as it lands
+    // The victim faces the attacker once as the shove lands
     // (KnockBackInstance init `faceToward(source)`).
-    x += shove.x;
-    y += shove.y;
     if let Some(source) = knockback.face_toward {
         let dx = source.x - basis_pos.x;
         let dy = source.y - basis_pos.y;
@@ -2747,7 +2744,18 @@ pub fn dispatch_movement_system(
     }
     let wall_dx = x - basis_pos.x;
     let wall_dy = y - basis_pos.y;
-    move_intent.travel = bevy::math::Vec2::new(wall_dx, -wall_dy);
+    // The shove rides the same step as a run so the walker's wall slide and grounding apply
+    // to it. It is a distance, not a rate, so the walker takes it apart from the run.
+    let shove = if locals.placement_holds_travel() {
+        bevy::math::Vec2::ZERO
+    } else {
+        shove
+    };
+    locals
+        .walker
+        .reference
+        .owe(Vec3::new(shove.x, 0.0, -shove.y));
+    move_intent.travel = bevy::math::Vec2::new(wall_dx + shove.x, -(wall_dy + shove.y));
     let res = super::walker::terrain_policy::step(
         *env.terrain_policy,
         &env.collision,
@@ -4245,6 +4253,120 @@ mod tests {
             free.last().expect("ticks").1,
             free.first().expect("ticks").1,
             "the keys must move the player once the departure ends"
+        );
+    }
+
+    /// [`zone_slab_collision`] at height zero with the contact metadata the reference walker needs:
+    /// without it every tick falls back to the smoothed stepper.
+    fn zone_slab_contact_collision(
+        file_id: Option<u32>,
+    ) -> kuluu_render::dat_mzb::MzbCollisionGeometry {
+        use kuluu_render::dat_mzb::{
+            build_collision_geometry, MzbCollisionGeometry, MzbInstance, MzbSubMesh,
+            TerrainContactGrid, TerrainContactPlacement,
+        };
+        const HALF: f32 = 10.0;
+        let sub = MzbSubMesh {
+            positions: vec![
+                [-HALF, 0.0, -HALF],
+                [HALF, 0.0, -HALF],
+                [HALF, 0.0, HALF],
+                [-HALF, 0.0, HALF],
+            ],
+            indices: vec![0, 1, 2, 0, 2, 3],
+            tri_terrain: vec![0, 0],
+            tri_normal: vec![[0.0, 1.0, 0.0], [0.0, 1.0, 0.0]],
+            tri_camera_transparent: vec![false, false],
+            tri_contact_valid: Vec::new(),
+            flags: 0,
+        };
+        let inst = MzbInstance {
+            submesh_idx: 0,
+            bevy_transform: bevy::prelude::Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+            contact: Some(TerrainContactPlacement {
+                source_order_supported: true,
+                world_transform: Mat4::IDENTITY,
+                normal_transform: Mat3::IDENTITY,
+                reverse_winding: false,
+                deferred: false,
+                object_index: Some(0),
+                source_cell: (16, 16),
+                vertical_bounds: [-1.0, 1.0],
+                grid: TerrainContactGrid {
+                    width: 32,
+                    depth: 32,
+                    extended: false,
+                },
+                map_number: 0,
+                place_code: false,
+            }),
+        };
+        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], file_id))
+    }
+
+    /// A forward key held through a knockback adds nothing to it under the reference walker, and
+    /// walks again once the lock is off.
+    #[test]
+    fn a_held_forward_key_adds_nothing_to_a_knockback() {
+        use crate::view_native::walker::terrain_policy::TerrainPolicy;
+        use kuluu_render::frame_clock::ROUTINE_FPS;
+        use kuluu_render::knockback_shove::KnockbackShove;
+        const CALL_SECONDS: f32 = 0.037;
+        let mut drive = MoveDrive::new();
+        let file_id = drive
+            .app
+            .world()
+            .resource::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id;
+        drive
+            .app
+            .insert_resource(zone_slab_contact_collision(file_id))
+            .insert_resource(TerrainPolicy::Reference)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_secs_f32(CALL_SECONDS),
+            ));
+        drive.run(SETTLE_TICKS);
+        let (_, start) = drive.tick();
+        drive.press(KeyCode::KeyW);
+        let mut shove = KnockbackShove::new(None, 1, Vec3::ZERO, Vec3::X).expect("a level 1 shove");
+        while shove.active() {
+            let step = shove.step(None, CALL_SECONDS * ROUTINE_FPS);
+            let mut kb = drive
+                .app
+                .world_mut()
+                .resource_mut::<kuluu_render::ffxi_actor_render::SelfKnockback>();
+            kb.pending = step.truncate();
+            kb.active = true;
+            drive.tick();
+        }
+        drive.release(KeyCode::KeyW);
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::ffxi_actor_render::SelfKnockback>()
+            .active = false;
+        let settled = drive.run(SETTLE_TICKS).last().expect("ticks").1;
+        assert!(
+            drive
+                .app
+                .world()
+                .resource::<DispatchLocals>()
+                .walker
+                .reference
+                .active
+        );
+        assert!(
+            (settled - start - Vec2::new(1.41, 0.0)).length() < 0.01,
+            "{start:?} -> {settled:?}"
+        );
+        drive.press(KeyCode::KeyW);
+        let walked = drive.run(SETTLE_TICKS).last().expect("ticks").1;
+        assert!(
+            (walked - settled).length() > 0.5,
+            "{settled:?} -> {walked:?}"
         );
     }
 

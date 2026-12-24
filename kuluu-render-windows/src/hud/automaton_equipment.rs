@@ -17,10 +17,12 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 use kuluu_snapshot::{SceneSnapshot, SelfAutomaton, Stage};
 
-use crate::hud::chrome::menu_frame;
+use crate::hud::chrome::{menu_frame, spawn_title_row};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{text_font, theme, EQUIPPED};
-use crate::hud::style::Length;
+use crate::hud::menu_cell_art::MenuCellArtPlugin;
+use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
+use crate::hud::style::{spawn_title, Length};
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -91,6 +93,12 @@ impl AutomatonEquipmentUiPlugin {
 
 impl Plugin for AutomatonEquipmentUiPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<MenuFieldPlugin>() {
+            app.add_plugins(MenuFieldPlugin);
+        }
+        if !app.is_plugin_added::<MenuCellArtPlugin>() {
+            app.add_plugins(MenuCellArtPlugin);
+        }
         app.init_resource::<AutomatonScreen>()
             .init_resource::<AutomatonHelp>()
             .init_resource::<AutomatonCatalog>()
@@ -375,8 +383,8 @@ const UPPER_HEIGHT: f32 = 200.0;
 const CELL: f32 = 31.0;
 const PICKER_WIDTH: f32 = 60.0;
 
-/// The Element picker: one pill per element in `ELEMENTS` order, with the highlighted
-/// pill carrying the arrow cursor.
+/// The Element picker: one pill per element in `ELEMENTS` order, with the pointer at
+/// the highlighted pill.
 fn build_picker(root: &mut ChildSpawnerCommands, selected: usize) {
     let (mut node, background, border) = menu_frame();
     node.width = px(PICKER_WIDTH);
@@ -388,36 +396,26 @@ fn build_picker(root: &mut ChildSpawnerCommands, selected: usize) {
         .with_children(|picker| {
             for element in 0..ELEMENTS.len() {
                 let active = element == selected;
+                let (mut state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Plate);
+                state.lit = active;
+                state.pointed = active;
+                node.height = px(13.0);
+                node.width = Val::Percent(100.0);
+                node.padding = UiRect::horizontal(px(2.0));
+                node.border_radius = BorderRadius::MAX;
                 picker
                     .spawn((
                         AutomatonPickerRow(element),
                         Button,
                         Hovered::default(),
-                        Node {
-                            height: px(13.0),
-                            width: Val::Percent(100.0),
-                            align_items: AlignItems::Center,
-                            column_gap: px(2.0),
-                            padding: UiRect::horizontal(px(2.0)),
-                            border_radius: BorderRadius::MAX,
-                            ..default()
-                        },
-                        BackgroundColor(if active {
-                            theme::CURSOR_BG
-                        } else {
-                            theme::CELL_BG
-                        }),
+                        state,
+                        node,
+                        fill,
+                        edge,
                     ))
                     .with_children(|row| {
-                        if active {
-                            label(row, "▸", 9.0, theme::CURSOR);
-                        } else {
-                            row.spawn(Node {
-                                width: px(6.0),
-                                ..default()
-                            });
-                        }
                         dot(row, element);
+                        menu_field::spawn_pointer(row);
                     });
             }
         });
@@ -453,7 +451,7 @@ fn build(root: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog, 
 }
 
 fn status_column(p: &mut ChildSpawnerCommands, automaton: Option<&SelfAutomaton>) {
-    label(p, "Status", 10.0, theme::MUTED);
+    spawn_title_row(p, |row| spawn_title(row, (), "Status"));
     let Some(a) = automaton else {
         return;
     };
@@ -476,31 +474,33 @@ fn status_column(p: &mut ChildSpawnerCommands, automaton: Option<&SelfAutomaton>
     }
 }
 
+/// Whether the grid or the list holds the cursor, not the picker or the question.
+fn takes_pointer(cursor: &Cursor) -> bool {
+    cursor.picker.is_none() && cursor.prompt.is_none()
+}
+
 fn cell(p: &mut ChildSpawnerCommands, slot: usize, view: &View, art: &mut Art) {
     let selected = view.cursor.slot == slot;
-    let edge = if selected {
-        theme::CURSOR
-    } else {
-        theme::CELL_EDGE
-    };
     let icon = view
         .automaton
         .as_ref()
         .and_then(|a| a.item_in_slot(slot))
         .and_then(|id| art.icon(id));
+    let (mut state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Plate);
+    state.lit = selected;
+    state.pointed = selected && view.cursor.focus == Focus::Slots && takes_pointer(&view.cursor);
+    node.width = px(CELL);
+    node.height = px(CELL);
     let mut cell = p.spawn((
         AutomatonCell(slot),
         Button,
         Hovered::default(),
-        Node {
-            width: px(CELL),
-            height: px(CELL),
-            border: UiRect::all(px(1.0)),
-            ..default()
-        },
-        BackgroundColor(theme::CELL_BG),
-        BorderColor::all(edge),
+        state,
+        node,
+        fill,
+        edge,
     ));
+    cell.with_children(menu_field::spawn_pointer);
     if let Some(handle) = icon {
         cell.with_children(|c| {
             c.spawn((
@@ -577,57 +577,53 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
     let equipped: Vec<u16> = (0..SLOT_COUNT).filter_map(|s| a.item_in_slot(s)).collect();
     for (index, row) in rows.iter().enumerate().skip(cursor.offset).take(LIST_ROWS) {
         let selected = active && index == cursor.row;
+        let (state, mut node, fill, edge) =
+            menu_field::cursor_row(selected, selected && takes_pointer(cursor));
+        if matches!(*row, ListRow::Filter) {
+            node.justify_content = JustifyContent::FlexEnd;
+        }
         p.spawn((
             AutomatonListRow(index),
             Button,
             Hovered::default(),
-            Node {
-                column_gap: px(3.0),
-                align_items: AlignItems::Center,
-                justify_content: if matches!(*row, ListRow::Filter) {
-                    JustifyContent::FlexEnd
-                } else {
-                    JustifyContent::Default
-                },
-                width: Val::Percent(100.0),
-                ..default()
-            },
-            BackgroundColor(if selected {
-                theme::CURSOR_BG
-            } else {
-                Color::NONE
-            }),
+            state,
+            node,
+            fill,
+            edge,
         ))
-        .with_children(|line| match *row {
-            ListRow::Filter => {
-                label(line, "Element ▸", 10.0, theme::TITLE);
-            }
-            ListRow::RemoveAll => {
-                label(line, "(Remove All)", 11.0, theme::TEXT);
-            }
-            ListRow::Item(id) => {
-                if let Some(handle) = art.icon(id) {
-                    line.spawn((
-                        ImageNode::new(handle),
-                        Node {
-                            width: px(14.0),
-                            height: px(14.0),
-                            ..default()
-                        },
-                    ));
+        .with_children(|line| {
+            menu_field::spawn_cursor_row_parts(line, selected);
+            match *row {
+                ListRow::Filter => {
+                    label(line, "Element ▸", 10.0, theme::TITLE);
                 }
-                let name = catalog.get(id).map_or_else(String::new, |e| e.name.clone());
-                let color = if equipped.contains(&id) {
-                    EQUIPPED
-                } else if active
-                    && slot_family(cursor.slot) == SlotFamily::Attachment
-                    && !attachment_fits(catalog, a, cursor.slot, id)
-                {
-                    theme::FAINT
-                } else {
-                    theme::TEXT
-                };
-                label(line, name, 11.0, color);
+                ListRow::RemoveAll => {
+                    label(line, "(Remove All)", 11.0, theme::TEXT);
+                }
+                ListRow::Item(id) => {
+                    if let Some(handle) = art.icon(id) {
+                        line.spawn((
+                            ImageNode::new(handle),
+                            Node {
+                                width: px(14.0),
+                                height: px(14.0),
+                                ..default()
+                            },
+                        ));
+                    }
+                    let name = catalog.get(id).map_or_else(String::new, |e| e.name.clone());
+                    let color = if equipped.contains(&id) {
+                        EQUIPPED
+                    } else if active
+                        && slot_family(cursor.slot) == SlotFamily::Attachment
+                        && !attachment_fits(catalog, a, cursor.slot, id)
+                    {
+                        theme::FAINT
+                    } else {
+                        theme::TEXT
+                    };
+                    label(line, name, 11.0, color);
+                }
             }
         });
     }
@@ -726,6 +722,7 @@ fn cost_icons(p: &mut ChildSpawnerCommands, entry: &PuppetEntry) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu_field::MenuField;
     use kuluu_render_ui::input_mode::MenuStack;
 
     fn automaton_mode() -> InputMode {
@@ -785,5 +782,63 @@ mod tests {
             prompt_for(&automaton_mode(), &screen),
             Some((REMOVE_ALL_QUESTION.to_owned(), 1))
         );
+    }
+
+    fn marked<M: Component>(app: &mut App) -> Vec<(bool, bool)> {
+        let mut query = app.world_mut().query_filtered::<&MenuField, With<M>>();
+        query
+            .iter(app.world())
+            .map(|field| (field.lit, field.pointed))
+            .collect()
+    }
+
+    #[test]
+    fn the_element_picker_uses_shared_plates_with_one_pointer() {
+        let mut app = App::new();
+        app.add_systems(Update, |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build_picker(root, 2));
+        });
+        app.update();
+        let rows = marked::<AutomatonPickerRow>(&mut app);
+        assert_eq!(rows.len(), ELEMENTS.len());
+        assert_eq!(rows.iter().filter(|m| **m == (true, true)).count(), 1);
+    }
+
+    #[test]
+    fn grid_cells_point_only_while_the_grid_holds_the_cursor() {
+        for (focus, pointed) in [(Focus::Slots, true), (Focus::List, false)] {
+            let view = View {
+                cursor: Cursor { focus, ..default() },
+                automaton: None,
+                catalog: false,
+            };
+            let mut app = App::new();
+            app.init_resource::<ItemDatRoot>()
+                .init_resource::<ItemIconCache>()
+                .insert_resource(Assets::<Image>::default())
+                .add_systems(
+                    Update,
+                    move |mut commands: Commands,
+                          dat_root: Res<ItemDatRoot>,
+                          mut icons: ResMut<ItemIconCache>,
+                          mut images: ResMut<Assets<Image>>| {
+                        let mut art = Art {
+                            dat_root: &dat_root,
+                            icons: &mut icons,
+                            images: &mut images,
+                        };
+                        commands.spawn(Node::default()).with_children(|root| {
+                            cells_column(root, &view, &PuppetCatalog::default(), &mut art)
+                        });
+                    },
+                );
+            app.update();
+            let cells = marked::<AutomatonCell>(&mut app);
+            assert_eq!(cells.len(), SLOT_COUNT);
+            assert_eq!(cells.iter().filter(|m| m.0).count(), 1);
+            assert_eq!(cells.iter().any(|m| m.1), pointed);
+        }
     }
 }

@@ -241,6 +241,20 @@ pub fn observed_motion_speed(ground_speed_yps: f32, speed_base: u8) -> Option<f3
     })
 }
 
+/// The share of its event context's animation speed that an actor takes while the event runs
+/// (docs/event-op-91-actor-speed-implement-084c-w76-20261224.json).
+const EVENT_ACTOR_SPEED_SCALE: f32 = 0.8;
+
+/// Motion speed of an actor whose event set its animation speed, in yalms per second, which must be
+/// positive. The paired run clip rates of both walks fit this
+/// (docs/event-vm-batch3-check-implement-084c-w96-20261224.json).
+pub fn event_motion_speed(ground_speed_yps: f32, animation_speed_yps: f32) -> f32 {
+    motion_speed_over(
+        ground_speed_yps,
+        animation_speed_yps * EVENT_ACTOR_SPEED_SCALE,
+    )
+}
+
 /// Motion speed over an animation speed given in yalms per second, which must be positive.
 pub fn motion_speed_over(ground_speed_yps: f32, animation_speed_yps: f32) -> f32 {
     (ground_speed_yps.max(0.0) / animation_speed_yps).min(MAX_MOTION_SPEED)
@@ -251,13 +265,18 @@ mod tests {
     use super::*;
     use crate::npc_presentation_motion::LocomotionGait;
 
-    /// Zone 261 event 36 walks at MainSpeed 75, 7.5 yalms per second, over the
-    /// 10.0 animation speed that 0x91 sets.
+    /// Zone 261 event 36 after 0x91 sets 10.0: the reference covers 7.25 yalms per second while
+    /// its run clip plays at 27.10 of its 30 nominal frames per second.
     #[test]
     fn an_animation_speed_paces_the_clip_from_the_ground_speed() {
-        let (gait, rate) = locomotion_for_motion_speed(motion_speed_over(7.5, 10.0));
-        assert_eq!(gait, crate::npc_presentation_motion::LocomotionGait::Run);
-        assert_eq!(rate, 0.75);
+        let (gait, rate) = locomotion_for_motion_speed(event_motion_speed(7.25, 10.0));
+        assert_eq!(gait, LocomotionGait::Run);
+        assert!((rate * 30.0 - 27.10).abs() < 0.15, "{rate}");
+    }
+
+    #[test]
+    fn an_actor_without_an_animation_speed_keeps_its_full_speed_base() {
+        assert_eq!(observed_motion_speed(7.25, 50), Some(1.45));
     }
 
     #[test]

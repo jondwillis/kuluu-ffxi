@@ -486,6 +486,9 @@ pub struct LoadedActor {
     /// CLIP_WARN line's `model=` field.
     model_dat: String,
 
+    /// The race config of a model built by [`load_mount_race`]; `None` for every other model.
+    chocobo_race: Option<u8>,
+
     /// The model's Cib Info chunk when its primary DAT carries one (vekien/xi-model-viewer
     /// ui/js/dat/inspect.js parseInspectInfo). Mounts are None on purpose: their Info layout is
     /// the `mount` variant, whose +0x0A byte is a pose type, not a scale (research/xim
@@ -1218,6 +1221,13 @@ fn mount_equipment_table_index(race: u8) -> Option<u8> {
         .find_map(|&(r, table)| (r == race).then_some(table))
 }
 
+/// Whether the actor's idle clip is `chi?`: a mounted rider, its mount, and any actor drawn from a
+/// chocobo race config, such as a trainer's stall bird. Those race DATs ship `chi0` and no `idl?`
+/// clip (docs/chocobo-stall-motion-question-implement-084c-w100-20261224.json).
+fn idles_on_chocobo_clip(mounted: bool, chocobo_race: Option<u8>) -> bool {
+    mounted || chocobo_race.is_some()
+}
+
 /// A mount built from a PC race config: the skeleton and its `chi?`/run/walk
 /// clips come from the race DAT, the body parts from the race's equipment table
 /// row at the ids in `models`, one for each of slots 1 to 5. Body 0 carries the
@@ -1282,6 +1292,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         rejected_clips,
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
+        chocobo_race: Some(race),
         // The mount's own Info chunk uses the `mount` layout (rotation/poseType at +0x02/+0x0A,
         // research/xim resource/InfoSection.kt readMountDefinition); parsing it with the info
         // layout would misread poseType as a scale byte, so mounts carry no CIB.
@@ -1864,6 +1875,7 @@ pub fn load_pc_with_sub_model(
         rejected_clips,
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
+        chocobo_race: None,
         cib: race_cib,
         body_waist: Some(body_waist),
         fixed_light: None,
@@ -2230,6 +2242,7 @@ pub struct FfxiRenderActor {
     rejected_clips: Vec<DatId>,
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
     model_dat: String,
+    chocobo_race: Option<u8>,
     coordinator: SkeletonAnimationCoordinator,
     motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
@@ -4297,6 +4310,7 @@ pub fn make_render_actor(
         rejected_clips: loaded.rejected_clips.clone(),
         rejected_routines: loaded.rejected_routines.clone(),
         model_dat: loaded.model_dat.clone(),
+        chocobo_race: loaded.chocobo_race,
         coordinator: SkeletonAnimationCoordinator::new(),
         motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
@@ -4401,6 +4415,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         rejected_clips: Vec::new(),
         rejected_routines: Vec::new(),
         model_dat: String::new(),
+        chocobo_race: None,
         cib,
         body_waist: None,
         fixed_light: None,
@@ -8897,7 +8912,7 @@ pub fn tick_live_ffxi_actors(
                 .and_then(|cutscene| cutscene.animation_speed(world_id))
                 .map(|animation_speed| {
                     crate::actor_motion::locomotion_for_motion_speed(
-                        crate::actor_motion::motion_speed_over(sample.speed, animation_speed),
+                        crate::actor_motion::event_motion_speed(sample.speed, animation_speed),
                     )
                 });
             let speed_locomotion = if drives_from_self_input {
@@ -9009,7 +9024,10 @@ pub fn tick_live_ffxi_actors(
                 rest: rest_kind,
                 fishing_phase,
                 special,
-                mount_or_chocobo: snap.is_some_and(|s| s.mount_or_chocobo),
+                mount_or_chocobo: idles_on_chocobo_clip(
+                    snap.is_some_and(|s| s.mount_or_chocobo),
+                    actor.chocobo_race,
+                ),
                 battle_mode: modes.battle,
                 idle_mode: modes.idle,
                 walking_mode: modes.walking,
@@ -9996,6 +10014,7 @@ mod actor_texture_tests {
             rejected_clips: Vec::new(),
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
+            chocobo_race: None,
             cib: None,
             body_waist: None,
             fixed_light: None,
@@ -10609,6 +10628,7 @@ mod mesh_dedup_tests {
             rejected_clips: Vec::new(),
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
+            chocobo_race: None,
             cib: None,
             body_waist: None,
             fixed_light: None,
@@ -19693,6 +19713,21 @@ mod look_key_tests {
             anisotropy: 1,
         };
         assert!(!mount.differs_only_in_seat(&pc_key(false, 8)));
+    }
+
+    #[test]
+    fn chocobo_races_and_mounted_riders_idle_on_the_chocobo_clip() {
+        let idle = |mounted, chocobo_race| {
+            let inputs = ActorAnimInputs {
+                mount_or_chocobo: idles_on_chocobo_clip(mounted, chocobo_race),
+                ..Default::default()
+            };
+            actor_state::idle_animation_id(&inputs)[0].as_str()
+        };
+        assert_eq!(idle(false, Some(32)), "chi?");
+        assert_eq!(idle(false, Some(33)), "chi?");
+        assert_eq!(idle(true, None), "chi?");
+        assert_eq!(idle(false, None), "idl?");
     }
 
     #[test]
