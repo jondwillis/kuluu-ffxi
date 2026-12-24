@@ -358,6 +358,22 @@ impl SearchCrypto {
         self.encode_selector_request([0, 0, shell_id, 0], client_key, seed)
     }
 
+    /// TCP_ID_LIST for up to [`ID_LIST_MAX`] of `ids`.
+    pub fn encode_id_list_request(&mut self, ids: &[u32], client_key: u32) -> Vec<u8> {
+        let ids = &ids[..ids.len().min(ID_LIST_MAX)];
+        // The key word at `len - 0x18` follows the ids; frames stay on the
+        // cipher's eight-byte words.
+        let len = (ID_LIST_IDS_OFFSET + 4 * ids.len() + SERVER_KEY_FROM_END).next_multiple_of(8);
+        self.encode_request(len, ID_LIST_REQUEST_TYPE, client_key, client_key, |frame| {
+            frame[ID_LIST_COUNT_OFFSET..ID_LIST_COUNT_OFFSET + 2]
+                .copy_from_slice(&(ids.len() as u16).to_le_bytes());
+            for (i, id) in ids.iter().enumerate() {
+                let at = ID_LIST_IDS_OFFSET + 4 * i;
+                frame[at..at + 4].copy_from_slice(&id.to_le_bytes());
+            }
+        })
+    }
+
     /// The search comment of the character `id`, on a connection of its own.
     pub fn encode_player_comment_request(&mut self, id: u32, client_key: u32) -> Vec<u8> {
         self.encode_player_comment_request_seeded(id, client_key, client_key)
@@ -1016,6 +1032,15 @@ impl PlayerSearchRequest {
         }
     }
 }
+
+/// TCP_ID_LIST: the search server answers with the listed characters.
+/// The layout is the one `vendor/server` reads: a u16 count at 0x10, then
+/// that many u32 character ids from 0x12. LSB takes at most
+/// [`ID_LIST_MAX`] ids.
+pub const ID_LIST_REQUEST_TYPE: u8 = 0x01;
+pub const ID_LIST_COUNT_OFFSET: usize = 0x10;
+pub const ID_LIST_IDS_OFFSET: usize = 0x12;
+pub const ID_LIST_MAX: usize = 20;
 
 /// The name field of a [`PlayerSearchRequest::RequestList`].
 const REQUEST_LIST_NAME_LEN: usize = 16;
@@ -2149,6 +2174,23 @@ mod tests {
             assert!(server.validate(&frame), "{count} names");
             let listed = rd_u16(&frame, PLAYER_SEARCH_CONDITIONS_OFFSET + 2);
             assert_eq!(usize::from(listed), count.min(REQUEST_LIST_MAX));
+        }
+    }
+
+    #[test]
+    fn id_list_request_reaches_the_server_with_its_ids() {
+        for count in [1, 2, ID_LIST_MAX + 5] {
+            let ids: Vec<u32> = (100..100 + count as u32).collect();
+            let mut frame = SearchCrypto::new().encode_id_list_request(&ids, 7);
+            let mut server = LsbServer::new();
+            server.decrypt(&mut frame);
+            assert!(server.validate(&frame), "{count} ids");
+            assert_eq!(frame[REQUEST_TYPE_OFFSET], ID_LIST_REQUEST_TYPE);
+            let listed = usize::from(rd_u16(&frame, ID_LIST_COUNT_OFFSET));
+            assert_eq!(listed, count.min(ID_LIST_MAX));
+            for (i, id) in ids.iter().take(listed).enumerate() {
+                assert_eq!(rd_u32(&frame, ID_LIST_IDS_OFFSET + 4 * i), *id);
+            }
         }
     }
 

@@ -2922,6 +2922,18 @@ fn decode_miscdata_status_icons(
     Some(slots)
 }
 
+/// The occupied slots of a [`decode_miscdata_status_icons`] answer, in the earlier event form.
+fn status_icons_event(slots: &[(u16, u32)]) -> AgentEvent {
+    // The server fills an unused slot with this id.
+    const PLACEHOLDER: u16 = 0x00FF;
+    let (icons, expiries) = slots
+        .iter()
+        .filter(|&&(icon, _)| icon != 0 && icon != PLACEHOLDER)
+        .copied()
+        .unzip();
+    AgentEvent::StatusIconsUpdated { icons, expiries }
+}
+
 // vendor/server/src/map/packets/s2c/0x119_abil_recast.h recasttimer_t: Timer
 // (remaining seconds) and TimerId (recast group id) per entry, at the offsets
 // ffxi_proto::decode::AbilRecast pins to the header. Returns (recast_id,
@@ -3473,6 +3485,19 @@ const GM_TELL_CANCEL: &str = "Canceled.";
 /// (docs/speaker-gmtell-trigger-research-20261201.md, paired observation).
 const GM_TELL_SLOTS_FULL: &str =
     "Currently four GMTELL's have been received. This GMTELL was invalidated.";
+
+/// The answer of [`AgentCommand::PlayerSearchEmptyList`]: no rows, without a query.
+fn empty_player_search(revision: u64, scope: kuluu_snapshot::PlayerSearchScope) -> [AgentEvent; 2] {
+    [
+        AgentEvent::PlayerSearchRequested { revision, scope },
+        AgentEvent::PlayerSearchResults {
+            revision,
+            scope,
+            total: 0,
+            players: Vec::new(),
+        },
+    ]
+}
 
 /// The current form of [`AgentCommand::CustomMenuRespond`].
 fn custom_menu_answer(title: String, option: Option<String>) -> AgentCommand {

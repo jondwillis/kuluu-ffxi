@@ -3021,6 +3021,7 @@ impl SessionState {
             | AgentEvent::RoeCompletedPageReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
             | AgentEvent::StatusTimerSlotsReceived { .. }
+            | AgentEvent::StatusIconsUpdated { .. }
             | AgentEvent::AbilityRecastsUpdated { .. }
             | AgentEvent::JobInfoUpdated { .. }
             | AgentEvent::MonstrosityRecordReceived { .. }
@@ -3570,6 +3571,14 @@ pub enum AgentEvent {
     /// Every s2c 0x063 type 9 slot, as [`SessionState::status_timer_slots`] holds it.
     StatusTimerSlotsReceived {
         slots: Vec<(u16, u32)>,
+    },
+    /// The earlier form of [`AgentEvent::StatusTimerSlotsReceived`], sent after it: the occupied
+    /// slots alone. [`SessionState`] ignores it, because the ribbon takes its ids from
+    /// [`AgentEvent::SelfStatusEffectsReceived`]. It stays because this vocabulary only grows.
+    StatusIconsUpdated {
+        icons: Vec<u16>,
+        #[serde(default)]
+        expiries: Vec<u32>,
     },
 
     AbilityRecastsUpdated {
@@ -5591,6 +5600,19 @@ pub enum AgentCommand {
     /// Drop one received party request, or all of them when `id` is `None`.
     PartyRequestDelete {
         id: Option<u32>,
+    },
+    /// An empty answer for a list view, without a query. The Mute List and Recruit List views
+    /// sent it before [`AgentCommand::MuteListSearch`] and [`AgentCommand::PartyRequestSearch`].
+    /// It stays accepted because this vocabulary only grows.
+    PlayerSearchEmptyList {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+    },
+    /// The earlier form of [`AgentCommand::PartyRequestSearch`], by character id. No ids answers
+    /// at once with an empty list. It stays accepted because this vocabulary only grows.
+    PlayerSearchIds {
+        revision: u64,
+        ids: Vec<u32>,
     },
     /// `/mutelist`: a player search for the muted characters.
     MuteListSearch {

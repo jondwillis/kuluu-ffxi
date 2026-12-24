@@ -5849,6 +5849,63 @@ fn miscdata_status_icons_keeps_every_slot_in_place() {
 }
 
 #[test]
+fn a_status_packet_sends_the_earlier_icon_event_beside_the_slots() {
+    use crate::state::{SessionState, Stage};
+    let mut data = vec![0u8; 4 + 64 + 128];
+    data[0..2].copy_from_slice(&0x0009u16.to_le_bytes());
+    for (slot, icon) in [33u16, 0x00FF, 12].into_iter().enumerate() {
+        data[4 + 2 * slot..6 + 2 * slot].copy_from_slice(&icon.to_le_bytes());
+    }
+    let events = sub_packet_events(ffxi_proto::map::s2c::MISCDATA, &data);
+    let slots = events
+        .iter()
+        .position(|event| matches!(event, AgentEvent::StatusTimerSlotsReceived { .. }))
+        .expect("timer slots");
+    let sent = serde_json::to_value(&events[slots + 1]).unwrap();
+    assert_eq!(
+        sent,
+        serde_json::json!({"type": "status_icons_updated", "icons": [33, 12], "expiries": [0, 0]})
+    );
+
+    let mut state = SessionState {
+        char_id: Some(7),
+        stage: Stage::InZone,
+        ..Default::default()
+    };
+    state.apply_event(&AgentEvent::SelfStatusEffectsReceived {
+        char_id: 7,
+        effects: std::array::from_fn(|slot| (slot == 0).then_some(521)),
+    });
+    for event in &events {
+        state.apply_event(event);
+    }
+    assert_eq!(state.status_icons, [521], "the ribbon keeps the 0x037 ids");
+}
+
+#[test]
+fn the_earlier_player_search_commands_still_read_and_answer() {
+    use kuluu_snapshot::PlayerSearchScope;
+    let read = |json: &str| serde_json::from_str::<AgentCommand>(json).expect("command");
+    assert!(matches!(
+        read(r#"{"cmd":"player_search_ids","revision":3,"ids":[18,19]}"#),
+        AgentCommand::PlayerSearchIds { revision: 3, ids } if ids == [18, 19]
+    ));
+    let AgentCommand::PlayerSearchEmptyList { revision, scope } =
+        read(r#"{"cmd":"player_search_empty_list","revision":4,"scope":"World"}"#)
+    else {
+        panic!("player_search_empty_list");
+    };
+    let mut state = crate::state::SessionState::default();
+    for event in empty_player_search(revision, scope) {
+        assert!(state.apply_event(&event));
+    }
+    let view = crate::wire_translate::state_to_snapshot(&state).player_search;
+    assert_eq!((view.revision, view.scope), (4, PlayerSearchScope::World));
+    assert_eq!(view.state, kuluu_snapshot::PlayerSearchState::Rows);
+    assert!(view.rows.is_empty());
+}
+
+#[test]
 fn status_icon_expiry_recovers_remaining_seconds() {
     let now_unix = 1_700_000_000u64;
     let vana_now = (now_unix - super::VANA_EPOCH_UNIX) as u32;
