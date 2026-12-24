@@ -8912,7 +8912,7 @@ pub fn tick_live_ffxi_actors(
                 .and_then(|cutscene| cutscene.animation_speed(world_id))
                 .map(|animation_speed| {
                     crate::actor_motion::locomotion_for_motion_speed(
-                        crate::actor_motion::motion_speed_over(sample.speed, animation_speed),
+                        crate::actor_motion::event_motion_speed(sample.speed, animation_speed),
                     )
                 });
             let speed_locomotion = if drives_from_self_input {
