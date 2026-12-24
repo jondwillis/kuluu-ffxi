@@ -179,6 +179,8 @@ pub(super) struct MenuListRow {
     pub centered: bool,
     /// A letter drawn inside the right end of the row.
     pub trailing: Option<String>,
+    /// A picture drawn before the label, such as an item icon.
+    pub icon: Option<Handle<Image>>,
 }
 
 impl MenuListRow {
@@ -204,6 +206,7 @@ impl MenuListRow {
             underlined: false,
             centered: false,
             trailing: None,
+            icon: None,
         }
     }
 
@@ -241,6 +244,13 @@ pub(super) enum NoteIcon {
     /// A red arrow, as the reference Tell row draws before its recipient.
     Arrow,
 }
+
+/// The side of a row's picture, inside the focus bar.
+const ROW_ICON_SIZE: Length = Length::points(16.0);
+
+/// The picture node of a row slot.
+#[derive(Component)]
+struct RowIcon;
 
 /// The rule under the active Mode Switch row, red as in the reference.
 const UNDERLINE_WIDTH: Length = Length::points(2.0);
@@ -299,7 +309,11 @@ impl Plugin for MenuListPlugin {
         add_icon_cells(app);
         app.add_systems(
             Update,
-            ((draw_menu_lists, draw_label_spans).chain(), wrap_questions)
+            (
+                (draw_menu_lists, draw_label_spans).chain(),
+                draw_row_icons,
+                wrap_questions,
+            )
                 .in_set(MenuListSet)
                 .before(style::sync_title_strokes),
         );
@@ -465,6 +479,17 @@ pub(super) fn spawn_slots(
                     menu_cell_art::spawn_list_pointer_anchor(cell);
                     slot_pill::spawn_icon(cell);
                     slot_pill::spawn_leading_dot(cell);
+                    cell.spawn((
+                        RowIcon,
+                        Node {
+                            display: Display::None,
+                            width: ROW_ICON_SIZE.val(),
+                            height: ROW_ICON_SIZE.val(),
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                        ImageNode::default(),
+                    ));
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
                     style::spawn_outlined(
@@ -526,6 +551,42 @@ pub(super) fn spawn_slots(
             ));
         });
         mark(&mut row, slot);
+    }
+}
+
+/// Shows each row's picture, or hides its node.
+fn draw_row_icons(
+    lists: Query<(&MenuList, &Children), Changed<MenuList>>,
+    slots: Query<(&MenuListSlot, &Children)>,
+    cells: Query<&Children>,
+    mut icons: Query<(&mut Node, &mut ImageNode), With<RowIcon>>,
+) {
+    for (list, list_children) in &lists {
+        for (slot, children) in list_children.iter().filter_map(|row| slots.get(row).ok()) {
+            let handle = list.rows.get(slot.0).and_then(|row| row.icon.as_ref());
+            for part in children
+                .iter()
+                .filter_map(|cell| cells.get(cell).ok())
+                .flat_map(|parts| parts.iter())
+            {
+                let Ok((mut node, mut image)) = icons.get_mut(part) else {
+                    continue;
+                };
+                set_display(
+                    &mut node,
+                    if handle.is_some() {
+                        Display::Flex
+                    } else {
+                        Display::None
+                    },
+                );
+                if let Some(handle) = handle {
+                    if image.image != *handle {
+                        image.image = handle.clone();
+                    }
+                }
+            }
+        }
     }
 }
 

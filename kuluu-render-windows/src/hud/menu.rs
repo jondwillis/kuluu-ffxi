@@ -315,6 +315,8 @@ pub struct DynamicMenu {
     pub paged_start: usize,
     /// Provider rows the owner marks as set, such as an active filter.
     pub set_rows: Vec<(MenuRoute, MenuPageId, MenuRowId)>,
+    /// Provider rows that draw an item's icon before their label.
+    pub row_icons: Vec<(MenuRoute, MenuPageId, MenuRowId, u16)>,
 }
 
 impl DynamicMenu {
@@ -331,6 +333,18 @@ impl DynamicMenu {
         self.set_rows
             .contains(&(route, page, row))
             .then_some(SET_ROW_TINT)
+    }
+
+    fn row_icon(&self, kind: MenuKind, row: MenuRowId) -> Option<u16> {
+        let MenuKind::Provided { route, page } = kind else {
+            return None;
+        };
+        self.row_icons
+            .iter()
+            .find(|&&(at_route, at_page, at_row, _)| {
+                (at_route, at_page, at_row) == (route, page, row)
+            })
+            .map(|&(.., item)| item)
     }
 
     pub fn provider_projection(&self, kind: MenuKind) -> Option<&MenuProjection> {
@@ -2161,6 +2175,9 @@ pub(super) fn update_main_menu(
         key_item_texts,
         equip_sets,
         macro_library,
+        mut item_icons,
+        item_root,
+        mut images,
     } = row_sources;
     let Ok(mut node) = menu_q.single_mut() else {
         return;
@@ -2373,6 +2390,15 @@ pub(super) fn update_main_menu(
                     }),
                 pill: menu_kind_draws_pill(&view.kind),
                 label_tint: provided.and_then(|row| dynamic.set_row_tint(view.kind, row.id)),
+                icon: provided
+                    .and_then(|row| dynamic.row_icon(view.kind, row.id))
+                    .and_then(|item| {
+                        item_icons.as_deref_mut()?.ensure(
+                            item,
+                            item_root.as_deref()?,
+                            images.as_deref_mut()?,
+                        )
+                    }),
                 ..MenuListRow::new(format_row_body(
                     view.kind,
                     list_idx,
@@ -2410,6 +2436,9 @@ pub(super) struct MenuRowSources<'w> {
     key_item_texts: Option<Res<'w, super::key_item_detail::KeyItemDescriptions>>,
     equip_sets: Option<Res<'w, super::equip_set::EquipmentSets>>,
     macro_library: Option<Res<'w, crate::hud::macro_bar::MacroLibrary>>,
+    item_icons: Option<ResMut<'w, super::item_dat_root::ItemIconCache>>,
+    item_root: Option<Res<'w, super::item_dat_root::ItemDatRoot>>,
+    images: Option<ResMut<'w, Assets<Image>>>,
 }
 
 /// The menu pane's title row and the full-width rule it shows when untitled.
@@ -2447,10 +2476,14 @@ fn visible_window(kind: MenuKind, total: usize) -> usize {
     }
 }
 
-/// The drawn rows of a [`MenuVerticalPolicy::Paged`] page as `(end, start)`.
+/// The drawn rows of a [`MenuVerticalPolicy::Paged`] or
+/// [`MenuVerticalPolicy::Scrolled`] page as `(end, start)`.
 fn paged_viewport(kind: MenuKind, dynamic: &DynamicMenu) -> Option<(usize, usize)> {
     let projection = dynamic.provider_projection(kind)?;
-    let super::menu_navigation::MenuVerticalPolicy::Paged(rows) = projection.vertical else {
+    use super::menu_navigation::MenuVerticalPolicy;
+    let (MenuVerticalPolicy::Paged(rows) | MenuVerticalPolicy::Scrolled(rows)) =
+        projection.vertical
+    else {
         return None;
     };
     let (total, rows) = (projection.rows.len(), usize::from(rows));
