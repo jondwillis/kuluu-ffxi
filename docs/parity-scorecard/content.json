@@ -935,12 +935,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Odyssean Passage from the Feretory opens the zone list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.14",
-   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) Odyssean Passage step",
-   "reason": "The reference opens the Search by Area zone window after 'Stalk prey' and waits for a pick. Kuluu does not implement that window (event opcode 0xCC case 0x10) or its wait (case 0x11), and stops at the wait. Cause: docs/leftover-cause-specs-implement-8d80-w19-20261223.json.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w35/checks/mon3.png, artifacts/implement-c399-w35/checks/mon4.png, artifacts/implement-c399-w35/checks/mon8.png, artifacts/implement-c399-w35/checks/mon9.png, artifacts/f6s0.27.23.13/ref/s12_f.png, artifacts/f6s0.27.23.13/ref/s12_g.png",
+   "reason": "Kuluu e314751e4 against the stored reference frames s12_f and s12_g: Stalk prey opens Search by Area with region counts, then the area page with Lv N~, then the Proceed box; Yes zones to West Ronfaure. Cancel returns to the passage menu (reference cancel not captured). Counts and rows follow each character's visited zones.",
+   "identity": "c399-w35-e314751e4"
   },
   {
    "family": "content",
@@ -1427,9 +1426,9 @@
    "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.47",
-   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
+   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221 (reference); artifacts/implement-c399-w32/cs (Kuluu e314751e4, pose_compare.txt, cs5/cs6/cs8/cs11 frames)",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 48, cs 5 to 11: Kuluu now plays scene cameras, not a black screen. Cue timing is shifted (cs5 opening path 10 s late, cs6 interior cut at 10 s vs 22 s, cs8 at 6 s vs 18 s, cs11 at 4 s vs 10 s) and extra shots appear (cs5 t=4 and t=6, cs8 t=36, cs11 t=20 and t=44). Kuluu renders grey fog and placeholder billboard icons instead of the Al Zahbi models, cs13 t=3 renders black, and roll on the cs5 opening path has the opposite sign of the reference (+0.0566 vs -0.0571). At matching positions the rotations match.",
+   "reason": "implement-c399-w32 2026-12-24, Kuluu e314751e4 against the stored r50 reference: shot poses, order, spacing (within 1 s), roll (-0.055 vs -0.056, +0.137 vs +0.140, -0.154 vs -0.162) and scene models now match for cs 5, 6, 8 and 11. Remaining: the r50 reference draws a red tint on the cs 5 opening flight and Kuluu draws it blue-grey; not re-checked with a same-time reference capture.",
    "identity": "november"
   },
   {
@@ -1597,21 +1596,19 @@
   {
    "family": "content",
    "scenario": "Besieged Region Info with synthetic 0x05E: Orders line and Battle Status force rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference /bmap in Al Zahbi shows 'Orders: Intercept Enemy' and three force rows (Mamool Ja Savages Advancing, Troll Mercenaries Attacking, Undead Swarm Retreating) plus map labels. Kuluu shows only the 'Orders:' and 'Battle Status:' headings; it does not decode the 0x05E Besieged block.",
+   "evidence": "artifacts/implement-8d80-w1/bes-shim.png vs docs/lock-bundle-4y3c-paired-observations-20261203.json A1",
+   "reason": "Matched: Intercept Enemy, the three force rows with states, Imperial Standing and map labels, as the stored reference half (synthetic shim data). Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Besieged Region Info with synthetic 0x05E: force level field (Lv 5, 7, 12)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference prints Lv 5, Lv 7 and Lv 12 on the force rows; level 12 needs no special case. Kuluu prints no levels.",
+   "evidence": "artifacts/implement-8d80-w1/bes-shim.png vs docs/lock-bundle-4y3c-paired-observations-20261203.json A1",
+   "reason": "Matched: Lv 5, 7 and 12. Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
    "identity": "november"
   },
   {
@@ -1682,12 +1679,11 @@
   {
    "family": "content",
    "scenario": "Besieged Region Info returns to the LSB zero state (Defend Al Zahbi, forces Lv 1 Defending) after the 0x05E shim is disabled and the zone changes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R1",
+   "evidence": "artifacts/implement-c399-w33/s_on_kuluu.png, s_off_kuluu.png; reference docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json R1",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference shows the zero state after shim disable plus !zone 256; Kuluu Besieged page shows only the Orders and Battle Status headings in both states (no 0x05E decoder)."
+   "reason": "Shim on shows the staged forces; after shim disable and !zone 48 the page shows Defend Al Zahbi, three Lv 1 Defending forces and Imperial Standing 0, as the stored reference half (which used !zone 256). Kuluu e314751e4, local shim server, 2026-12-24."
   },
   {
    "family": "content",
@@ -2309,11 +2305,10 @@
   {
    "family": "content",
    "scenario": "Colonization page fields supplied by s2c 0x071 mode 3 (Coalition Rank nibbles, Bayld)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/lock-bundle-4y3c-q2-paired-observations-w75-20261204.json; artifacts/survey-a0a0-w75/ (r_col1, k_col1, k_col2, r_col_noshim, tap1.json)",
-   "reason_class": "needs-fix",
-   "reason": "Reference 0x071 mode 3 (204 bytes) draws the Coalition Rank box (packed nibbles 2-7 at payload offset 16) and the Bayld value (last dword, 123456). Eight middle dwords draw nothing visible. Kuluu receives 0x071 but draws no rank box, no Bayld value and no marker labels. Reference keeps the page without a new packet when the shim is off.",
+   "evidence": "artifacts/implement-8d80-w1/col-shim.png vs docs/lock-bundle-4y3c-q2-paired-observations-w75-20261204.json",
+   "reason": "Matched: ranks 2 to 7, Bayld 123456 and the area markers with labels, as the stored reference half (synthetic shim data). Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
    "identity": "november"
   },
   {
@@ -2825,12 +2820,11 @@
   {
    "family": "content",
    "scenario": "Einherjar event 4 ejection warp: black hold 1.15 s in the reference against 0.58 s in Kuluu, total fade 2.9 s against 2.3 s (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.7",
-   "evidence": "docs/einherjar-event4-survey-131d-w130-20261206.json (survey-131d-w130; local lock slot 3 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.event4_fade_timeline",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both fade out and in about 0.8 to 0.9 s and end at the gate, but the reference holds black for 1.14 to 1.19 s and Kuluu for 0.56 to 0.60 s. The hold contains the server round trip of the 0x47 position tag, which Kuluu sends at once and the reference sends on its periodic datagram (that the queue accounts for the whole gap is inferred)."
+   "evidence": "artifacts/implement-c399-w35/event4/, docs/einherjar-event4-survey-131d-w130-20261206.json",
+   "identity": "c399-w35-e314751e4",
+   "reason": "Kuluu e314751e4 on shared xi-trial now sends the 0x47 position tag on its periodic datagram. Black hold in three settled runs 1.14, 1.10 and 1.37 s (the 1.37 run had a 0.38 s round trip), a fourth 0.75 s (other send-grid phase), against the stored reference 1.14 to 1.19 s (synthetic provider). Hold = send-grid wait + round trip + 0.5 s in all four runs; fade to two thirds of the new scene 2.5 to 3.2 s (median 2.8) against 2.84 to 2.94 s. The reference round trip was not logged."
   },
   {
    "family": "content",

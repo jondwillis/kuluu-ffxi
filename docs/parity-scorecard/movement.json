@@ -863,6 +863,34 @@
    "bead": "kuluu-next-0cy.29",
    "evidence": "docs/rid-door-stall-actor-contact-implement-c399-w30-20261224.json",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn into the lower corner: slide path and end point",
+   "status": "matched",
+   "reason": "3 clean runs each. Largest Kuluu path deviation 0.049-0.056 yalm against a limit of 0.18. Rest points within 0.161 yalm of a reference rest point against a limit of 0.175.",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/convex-wall-paired-observations-implement-c399-w29-20261224.json (implement-c399-w29; Mac mini, Kuluu f76a67d93, reference 4cb22de/30261102_0, results.turn)",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): lock-on strafe with forward around the lower corner: end point and drawn facing",
+   "status": "matched",
+   "reason": "3 clean runs each. Rest points within 0.169 yalm (limit 0.29). Facing during hold and at rest inside the reference range widened by 0.098 rad. No reversals. The path is not part of this row.",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/convex-wall-paired-observations-implement-c399-w29-20261224.json (implement-c399-w29; Mac mini, Kuluu f76a67d93, reference 4cb22de/30261102_0, results.strafe4)",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn into the lower corner: drawn facing while held and after release",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Release facing and reversals agree. Rest facing is -3.12 in the reference (3 of 3) and -1.89 or -0.96 in Kuluu. Kuluu minimum facing while held is -3.53 (2 of 3) against a limit of -3.52.",
+   "bead": "kuluu-next-0cy.42",
+   "evidence": "docs/convex-wall-paired-observations-implement-c399-w29-20261224.json (implement-c399-w29; Mac mini, Kuluu f76a67d93, reference 4cb22de/30261102_0, results.turn)",
+   "identity": "november"
   }
  ]
 }

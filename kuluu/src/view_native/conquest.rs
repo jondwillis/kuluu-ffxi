@@ -67,16 +67,17 @@ fn publish_region_info(
 ) {
     let conquest = presenters.conquest.is_some_and(|value| value.0);
     let maps = presenters.maps.is_some();
-    let ready = input.is_some()
-        && (conquest || maps)
-        && scene.is_some_and(|scene| {
-            scene.snapshot.stage == Stage::InZone
-                && scene.snapshot.self_char_id.is_some_and(|id| id != 0)
+    let snapshot = scene
+        .as_deref()
+        .map(|scene| &scene.snapshot)
+        .filter(|snapshot| {
+            snapshot.stage == Stage::InZone && snapshot.self_char_id.is_some_and(|id| id != 0)
         });
-    if !ready {
+    let ready = input.is_some() && (conquest || maps);
+    let (true, Some(snapshot)) = (ready, snapshot) else {
         providers.clear_route(MenuRoute::RegionInfo);
         return;
-    }
+    };
     let row = |index: u64, label: &str, page: Option<MenuPageId>| MenuProviderRow {
         note: None,
         id: MenuRowId(index),
@@ -114,7 +115,7 @@ fn publish_region_info(
             RegionMap::ALL
                 .into_iter()
                 .filter(|_| maps)
-                .map(|map| (map.page(), map.title(), map.pending_help().to_owned())),
+                .map(|map| (map.page(), map.title(), map.help(snapshot).to_owned())),
         );
     for (page, title, help) in pages {
         providers
@@ -243,6 +244,7 @@ fn request_conquest(
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render::hud::region_maps::AWAITING_HELP;
     use kuluu_snapshot::{ConquestControl, ConquestPoints, ConquestWorld};
 
     /// An in-zone app with the Region Info provider and the given presenters.
@@ -281,7 +283,7 @@ mod tests {
     }
 
     #[test]
-    fn each_map_row_opens_its_titled_page_with_the_pending_help() {
+    fn each_map_row_opens_its_titled_page_with_its_help() {
         let app = region_info_app(Some(true), true);
         let row = |label: &str, page| (label.to_owned(), true, MenuRowAction::OpenPage(page));
         assert_eq!(
@@ -295,11 +297,8 @@ mod tests {
         );
         let providers = app.world().resource::<MenuProviders>();
         for (map, help) in [
-            (RegionMap::Besieged, ""),
-            (
-                RegionMap::Campaign,
-                "Now obtaining information from server.",
-            ),
+            (RegionMap::Besieged, AWAITING_HELP),
+            (RegionMap::Campaign, AWAITING_HELP),
             (RegionMap::Colonization, ""),
         ] {
             let page = providers

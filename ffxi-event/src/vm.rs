@@ -37,8 +37,8 @@ use crate::cue::{
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
-    OP_MENU, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET, OP_STRINGOPS,
-    OP_SUBSCHED, OP_WINDOW,
+    OP_MENU, OP_MOGHOUSE_VISIT, OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET,
+    OP_STRINGOPS, OP_SUBSCHED, OP_WINDOW,
 };
 use crate::server_cancel::{ServerCancel, ServerCancelOutcome};
 
@@ -98,6 +98,15 @@ pub enum EventTextInputKind {
     /// 0x71 cases 0x00, 0x30 and 0x32: the reply is text. Case 0x01 sends it
     /// as c2s 0x060 PASSWARDS; case 0x31 copies it to a work string.
     Text,
+}
+
+/// The zone window 0xCC case 0x10 opens: the event's two filter operands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AreaPicker {
+    /// Ordinary mode lists a zone whose size is at least this.
+    pub size: i32,
+    /// Lists the zones that have a Belligerency cap, and ignores `size`.
+    pub belligerency: bool,
 }
 
 /// The pick in a 0x71 0x40 list window: what 0x71 0x41 stores for the script.
@@ -428,6 +437,14 @@ const OP_ITEM_CARD: u8 = 0x93;
 const ITEM_CARD_WORK_OFS: usize = 1;
 /// 0xCC cases 0, 1 and 3 share the 0x93 card; their item id is at +2.
 const ITEMINFO_ITEM_OFS: usize = 2;
+/// 0xCC cases 0x10 and 0x11: the zone window and its wait, both read from the
+/// handler at FFXiMain.dll 0x100b9d90
+/// (docs/leftover-cause-specs-implement-8d80-w19-20261223.json).
+const ITEMINFO_AREA_OPEN: u8 = 0x10;
+const ITEMINFO_AREA_WAIT: u8 = 0x11;
+const AREA_SIZE_OFS: usize = 2;
+const AREA_MODE_OFS: usize = 4;
+const AREA_RESULT_OFS: usize = 2;
 const OP_ACTOR_FLAG_2F: u8 = 0x2F;
 const OP_ACTOR_FLAG_61: u8 = 0x61;
 const OP_ACTOR_FLAG_7C: u8 = 0x7C;
@@ -843,6 +860,20 @@ const WORK_STR_WRITE_LEN: usize = 64;
 const WORK_ZONE_LEN: usize = 96;
 /// String writes start below this zone word, as the reference limits them.
 const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
+
+/// Alliance member slots of the reference's party table.
+pub const MOG_VISIT_SLOTS: usize = 20;
+
+/// The server id of each member with an open Mog House, by alliance display slot. The local
+/// player's slot stays `None`.
+pub type MogVisitMembers = [Option<u32>; MOG_VISIT_SLOTS];
+
+const MOG_VISIT_MASK: u8 = 1;
+const MOG_VISIT_PICK: u8 = 2;
+const MOG_VISIT_MASK_OFS: usize = 2;
+const MOG_VISIT_CHOICE_OFS: usize = 2;
+const MOG_VISIT_ID_OFS: usize = 4;
+
 const WORK_ZONE_BASE: u32 = 4096;
 /// [`OP_WINDOW`] case 9: read the Casting Time pane's remaining units.
 const CASTING_TIME_READ: u8 = 0x09;
@@ -1268,6 +1299,8 @@ pub struct EventVm {
     player_name: Option<[u8; 16]>,
     /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
     event_data_entry_67: Option<u32>,
+    /// Alliance members with an open Mog House, read by [`OP_MOGHOUSE_VISIT`].
+    mog_visit_members: MogVisitMembers,
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
     /// a host that never installs it, where case 9 writes 0 as for a closed pane.
     casting_time: Option<crate::CastingTimeReadout>,
@@ -1346,6 +1379,10 @@ struct EventSignals {
     list_window: Option<i32>,
     /// The pick 0x71 0x41 stores once the window closes.
     list_pick: Option<(i32, Option<ListSelection>)>,
+    /// The open 0xCC 0x10 zone window.
+    area_picker: Option<AreaPicker>,
+    /// The closed zone window's result, which case 0x11 stores. 0 is a cancel.
+    area_pick: i16,
     /// The four event string slots. s2c 0x033 and 0x05D fill all four,
     /// [`OP_WINDOW`] case 4 writes one, case 1 reads one, and a `<1c><n>`
     /// text code prints slot n. The reference keeps two tables here, but every
@@ -1418,6 +1455,8 @@ impl Default for EventSignals {
             text_server_wait: false,
             list_window: None,
             list_pick: None,
+            area_picker: None,
+            area_pick: 0,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             name_slots: [NameSlot::default(); NAME_SLOTS],
             string_tables: std::array::from_fn(|_| None),
@@ -1754,6 +1793,7 @@ impl EventVm {
             player_race: None,
             player_name: None,
             event_data_entry_67: None,
+            mog_visit_members: [None; MOG_VISIT_SLOTS],
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
             current_zone: 0,
@@ -1899,6 +1939,20 @@ impl EventVm {
         }
     }
 
+    /// The zone window the player has not answered.
+    pub fn area_picker(&self) -> Option<AreaPicker> {
+        self.event_signals.lock().unwrap().area_picker
+    }
+
+    /// Close the open zone window with the picked zone id. 0 is the cancel
+    /// path.
+    pub fn answer_area_picker(&mut self, zone: i16) {
+        let mut signals = self.event_signals.lock().unwrap();
+        if signals.area_picker.take().is_some() {
+            signals.area_pick = zone;
+        }
+    }
+
     /// s2c 0x052 case 3 (CancelInput) clears the string window's server wait
     /// that 0x71 case 0x02 polls.
     pub fn acknowledge_text_server_wait(&mut self) {
@@ -1973,7 +2027,7 @@ impl EventVm {
         if self.force_cancelled {
             return Park::None;
         }
-        if self.frame_displayed() || self.text_input().is_some() {
+        if self.frame_displayed() || self.text_input().is_some() || self.area_picker().is_some() {
             return Park::Frame;
         }
         if self.completion_pending() {
@@ -2221,6 +2275,13 @@ impl EventVm {
     pub fn set_player_race(&mut self, race: u8) {
         self.player_race = Some(race);
         let mut land = |child: &mut EventVm| child.set_player_race(race);
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the members that [`OP_MOGHOUSE_VISIT`] offers. Child VMs read the same list.
+    pub fn set_mog_visit_members(&mut self, members: MogVisitMembers) {
+        self.mog_visit_members = members;
+        let mut land = |child: &mut EventVm| child.set_mog_visit_members(members);
         self.for_each_child_vm(&mut land);
     }
 
@@ -2535,7 +2596,13 @@ impl EventVm {
     /// has not published — is Type 0, retail's value when the entity has no
     /// back-ptr.
     fn actor_type(&self, actor: ActorLookup) -> u8 {
-        if actor.is_local_player() {
+        // On the zone player block the event entity is the local player, whoever spoke. The
+        // Runic Portal departure loads its kneel there (zone 50 event 101, request ordinal 24).
+        let on_player_block = self
+            .scene
+            .as_ref()
+            .is_some_and(|scene| scene.actor == ffxi_dat::event_dat::ZONE_PLAYER_ACTOR);
+        if actor.is_local_player() || (actor.is_event_entity() && on_player_block) {
             return 0;
         }
         if actor.is_event_entity() {
@@ -5162,6 +5229,24 @@ impl EventVm {
                         (OP_ITEMINFO, 0x00 | 0x01 | 0x03) => {
                             self.set_item_card(self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16);
                         }
+                        // Opens the zone window and runs on; case 0x11 waits.
+                        (OP_ITEMINFO, ITEMINFO_AREA_OPEN) => {
+                            let picker = AreaPicker {
+                                size: self.getworkofs(AREA_SIZE_OFS, 0),
+                                belligerency: self.getworkofs(AREA_MODE_OFS, 0) != 0,
+                            };
+                            let mut signals = self.event_signals.lock().unwrap();
+                            signals.area_picker = Some(picker);
+                            signals.area_pick = 0;
+                        }
+                        (OP_ITEMINFO, ITEMINFO_AREA_WAIT) => {
+                            if self.area_picker().is_some() {
+                                self.update_yielded = true;
+                                return StepResult::Waiting;
+                            }
+                            let zone = self.event_signals.lock().unwrap().area_pick;
+                            self.setworkofs(AREA_RESULT_OFS, i32::from(zone), 0);
+                        }
                         _ => {}
                     }
                     if sub_yields(op, sub) {
@@ -5185,6 +5270,16 @@ impl EventVm {
                         .keep_after_end();
                     self.cues.push(EventCue::PresentationKeep);
                     self.advance(op);
+                }
+                OP_MOGHOUSE_VISIT => {
+                    let Some(&sub) = self.event_data.get(self.exec_pointer + 1) else {
+                        return StepResult::Unimplemented(op);
+                    };
+                    let Some(width) = crate::opcode_meta::sub_size(op, sub) else {
+                        return StepResult::Unimplemented(op);
+                    };
+                    self.run_mog_visit(sub);
+                    self.exec_pointer += width as usize;
                 }
                 op if op as usize >= OPCODE_META.len() => {
                     self.finished = true;
@@ -5210,6 +5305,29 @@ impl EventVm {
             .get(self.exec_pointer + 1)
             .and_then(|&sub| crate::opcode_meta::sub_size(op, sub))
             .unwrap_or(fixed)
+    }
+
+    /// Case 1 stores a bit for each open member slot. Case 2 turns the picked slot at +2
+    /// into that member's id at +4, or 0.
+    fn run_mog_visit(&mut self, sub: u8) {
+        match sub {
+            MOG_VISIT_MASK => {
+                let mask = self
+                    .mog_visit_members
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, member)| member.is_some())
+                    .fold(0_i32, |mask, (slot, _)| mask | (1 << slot));
+                self.setworkofs(MOG_VISIT_MASK_OFS, mask, 0);
+            }
+            MOG_VISIT_PICK => {
+                let member = usize::try_from(self.getworkofs(MOG_VISIT_CHOICE_OFS, 0))
+                    .ok()
+                    .and_then(|slot| self.mog_visit_members.get(slot).copied().flatten());
+                self.setworkofs(MOG_VISIT_ID_OFS, member.unwrap_or(0) as i32, 0);
+            }
+            _ => {}
+        }
     }
 
     fn advance(&mut self, op: u8) {
@@ -8656,26 +8774,48 @@ mod tests {
         assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
     }
 
+    /// Case 0x10 opens the window without a yield; case 0x11 holds at its own
+    /// offset until the pick, then stores it over the size operand.
     #[test]
-    fn input_wait_polls_stop_rather_than_advancing_unanswered() {
-        let (op, sub) = (OP_ITEMINFO, 0x11u8);
-        let width = crate::opcode_meta::sub_size(op, sub)
-            .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
-            as usize;
-        let mut data = vec![op, sub];
-        data.extend(std::iter::repeat_n(0u8, width - 2));
-        data.push(OP_END);
+    fn a_zone_window_holds_until_the_pick_and_stores_it() {
+        let mut data = vec![OP_ITEMINFO, 0x10, 0, 0, 1, 0];
+        data.extend_from_slice(&[OP_ITEMINFO, 0x11, 2, 0, OP_END]);
         let mut e = vm(data, vec![]);
+        {
+            let mut actor = e.actor_state.lock().unwrap();
+            actor.work_local[0] = 2;
+            actor.work_local[1] = 1;
+            actor.work_local[2] = 77;
+        }
+        for _ in 0..3 {
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), 6);
+            assert_eq!(e.park(), Park::Frame);
+        }
         assert_eq!(
-            e.step(),
-            StepResult::Unimplemented(op),
-            "op 0x{op:02X} sub 0x{sub:02X} must stop for input"
+            e.area_picker(),
+            Some(AreaPicker {
+                size: 2,
+                belligerency: true
+            })
         );
-        assert_eq!(
-            e.exec_pointer(),
-            0,
-            "op 0x{op:02X} sub 0x{sub:02X} must not advance"
-        );
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 77);
+        e.answer_area_picker(100);
+        assert_eq!(e.area_picker(), None);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 100);
+    }
+
+    #[test]
+    fn a_cancelled_zone_window_stores_zero() {
+        let mut data = vec![OP_ITEMINFO, 0x10, 0, 0, 1, 0];
+        data.extend_from_slice(&[OP_ITEMINFO, 0x11, 2, 0, OP_END]);
+        let mut e = vm(data, vec![]);
+        e.actor_state.lock().unwrap().work_local[2] = 77;
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.answer_area_picker(0);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
     }
 
     /// An unhandled non-jumping opcode of size 1 is skipped by its size and
@@ -12920,6 +13060,46 @@ mod tests {
         );
     }
 
+    /// 0xC2: case 1 marks each open member slot, and case 2 turns the picked slot into the id.
+    #[test]
+    fn mog_house_visit_writes_the_member_mask_and_the_picked_id() {
+        const MASK: usize = 1;
+        const CHOICE: usize = 2;
+        const PICK: usize = 3;
+        let data = vec![
+            OP_MOGHOUSE_VISIT,
+            MOG_VISIT_MASK,
+            MASK as u8,
+            0,
+            OP_MOGHOUSE_VISIT,
+            MOG_VISIT_PICK,
+            CHOICE as u8,
+            0,
+            PICK as u8,
+            0,
+            OP_END,
+        ];
+        let mut members: MogVisitMembers = [None; MOG_VISIT_SLOTS];
+        members[1] = Some(0x0101);
+        members[3] = Some(0x0303);
+        for (open, choice, mask, id) in [
+            (members, 1, 0b1010, 0x0101),
+            (members, 3, 0b1010, 0x0303),
+            (members, 0, 0b1010, 0),
+            (members, 2, 0b1010, 0),
+            (members, 20, 0b1010, 0),
+            ([None; MOG_VISIT_SLOTS], 1, 0, 0),
+        ] {
+            let mut e = vm(data.clone(), vec![]);
+            e.set_mog_visit_members(open);
+            e.actor_state.lock().unwrap().work_local[CHOICE] = choice;
+            assert_eq!(e.step(), StepResult::Done);
+            let work = e.actor_state.lock().unwrap().work_local;
+            assert_eq!([work[MASK], work[PICK]], [mask, id], "choice {choice}");
+            assert_eq!(e.exec_pointer(), 10);
+        }
+    }
+
     /// 0xB5 case 0: the event entity's display name becomes the work string the
     /// +2 operand selects; the canonical rename is a 0xB4 case 0 right before
     /// it (research/XiEvents/OpCodes/0x00B5.md).
@@ -13687,5 +13867,29 @@ mod tests {
         assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 3);
         e.attach_scene(dat, NPC, crate::vm::scene::EventPosition::default());
         assert_eq!(e.operand_value(ENTITY_RACE_OPERAND, &[]), 0, "NPC block");
+    }
+
+    /// The 0x5B/0x66 load gate reads the event entity's Type. On the zone player block that is
+    /// the local player's 0, not the Type of the NPC that started the event: a standard-look
+    /// NPC is Type 2, which 0x66 refuses.
+    #[test]
+    fn the_event_entity_on_the_zone_player_block_has_the_player_type() {
+        const STANDARD_NPC_TYPE: u8 = 2;
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![])],
+        });
+        let mut e = vm(vec![OP_END], vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([
+            (u32::from(e.speaker_index), STANDARD_NPC_TYPE),
+            (NPC, STANDARD_NPC_TYPE),
+        ]));
+        e.attach_scene(
+            dat.clone(),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
+        );
+        assert_eq!(e.actor_type(ActorLookup::EVENT_ENTITY), 0);
+        e.attach_scene(dat, NPC, crate::vm::scene::EventPosition::default());
+        assert_eq!(e.actor_type(ActorLookup::EVENT_ENTITY), STANDARD_NPC_TYPE);
     }
 }

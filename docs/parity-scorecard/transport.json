@@ -633,9 +633,9 @@
    "scenario": "Manaclipper arrival at Sunset Docks: load screen, arrival cutscene and pier order",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.13",
-   "evidence": "artifacts/implement-8d80-w16/manaclipper-arrival-montage.png, manaclipper-arrival-frames/, manaclipper-arrival-log.txt, manaclipper-pier-camera-collapsed.png (Kuluu d9fb4591a, local server --why transport) against artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png",
+   "evidence": "artifacts/implement-c399-w33/t_sheet.jpg, t_void.png; reference artifacts/survey-8409-f/cases/mc/06-ride-arrive",
    "identity": "november",
-   "reason": "Kuluu d9fb4591a: black with 'Downloading data', black with log through event 12 and the start of event 10, then the ship shot, then the pier; no pier or void frame before the shot. Still differs: event 10 opens at +0.0 s but the screen stays black about 7 s, so only about 5 s of the 10 s ship shot shows (reference about 10 s). At the pier the chase camera collapses onto the player, who is faded out, where the reference frames the player from behind.",
+   "reason": "Kuluu e314751e4 (2026-12-24, local transport server, --timing on a loaded host): about 1 s black with the Downloading data bar, then about 9 s of world frames from the unplaced origin (open water) under the status bar, then the ship shot and the pier. The reference stays black until the ship shot.",
    "reason_class": "needs-fix"
   },
   {

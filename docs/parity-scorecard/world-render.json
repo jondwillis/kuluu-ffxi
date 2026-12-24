@@ -1415,11 +1415,11 @@
   {
    "family": "world-render",
    "scenario": "Event door (Port Bastok Departures Exit, event 141): door state after the event ends",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.8.9",
-   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "evidence": "artifacts/implement-c399-w32/door (closed_back_kuluu.png), Kuluu e314751e4; reference docs/solo-event-scene-paired-observations-20261202.json trial event-door",
    "identity": "november",
-   "reason_class": "needs-fix",
+   "reason_class": "n/a",
    "reason": "The reference door is closed again after the event; Kuluu leaves the door leaves open in screenshots through 65 s."
   },
   {

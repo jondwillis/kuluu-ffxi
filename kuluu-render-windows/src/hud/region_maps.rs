@@ -3,19 +3,18 @@
 //! The observed reference pages are recorded in
 //! `docs/slash-command-november-followup-observations.json` under
 //! `region_maps`. Each page opens on its expansion map with its titled help
-//! line and its panels. This slice draws the data-pending state: panel
-//! labels without values. A value that has not been received stays absent;
-//! it is never shown as zero. Markers, the map cursor and received data are
-//! not drawn yet.
+//! line, its markers, a map cursor and its panels. A value that has not been
+//! received stays absent; it is never shown as zero.
 //!
-//! The map geography is game content. The panels are Kuluu-drawn.
+//! The map geography, marker places and names are game content. The panels,
+//! emblems and the order words are Kuluu's.
 
 use std::sync::Arc;
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use ffxi_dat::DatRoot;
-use kuluu_snapshot::{CampaignInfluence, SceneSnapshot};
+use kuluu_snapshot::{BesiegedInfo, CampaignInfluence, ColonizationInfo, SceneSnapshot};
 
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::SceneState;
@@ -23,14 +22,59 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::UiElementDatRoot;
 
 use super::conquest_cursor::{MapView, MAP_SIDE};
-use super::conquest_map::{load_map_image, ConquestMapLocations};
-use super::conquest_presenter::{map_panel_frame, panel_text, place_map, points_box_frame};
+use super::conquest_map::load_map_image;
+use super::conquest_presenter::{
+    held_direction, map_panel_frame, panel_text, place_anchor, place_map, points_box_frame,
+    spawn_cursor, CursorNode, MapNode,
+};
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
+use super::region_map_markers::RegionMarkerSet;
 use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
 
 const POINTS_LABEL_SIZE: Length = Length::points(10.0);
+
+/// The help lines of a Besieged page without data: entries 6 and 5 of the
+/// region message table (install file 55648, `ROM/165/72.DAT`), which the
+/// reference shows before an answer and after an unavailable one.
+pub const AWAITING_HELP: &str = "Now obtaining information from server.";
+pub const CALCULATING_HELP: &str = "Server is now calculating regional influences.";
+
+/// The strongholds of the s2c 0x05E block in its order, each with the index
+/// of its marker on the Besieged map.
+const STRONGHOLDS: [(usize, &str); 3] = [
+    (2, "Mamool Ja Savages"),
+    (3, "Troll Mercenaries"),
+    (4, "Undead Swarm"),
+];
+
+/// Order words the reference showed for the values it was given: 1 to 3 from
+/// docs/lock-bundle-4y3c-paired-observations-20261203.json A1, and 4, which
+/// an idle server sends (docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json).
+/// Other values are unobserved and show nothing.
+const STRONGHOLD_ORDERS: [&str; 5] = ["", "Advancing", "Attacking", "Retreating", "Defending"];
+const AL_ZAHBI_ORDERS: [&str; 2] = ["Defend Al Zahbi", "Intercept Enemy"];
+
+/// The coalitions in the order of s2c 0x071 mode 3, as the reference lists
+/// them (artifacts/parity-survey-61fc/w9/pairs/ri12.png).
+const COALITIONS: [&str; 6] = [
+    "Pioneers'",
+    "Peacekeepers'",
+    "Couriers'",
+    "Scouts'",
+    "Inventors'",
+    "Mummers'",
+];
+
+/// A stronghold's forces bar fills once per this many, in three tiers.
+const FORCES_TIER: u8 = 100;
+const BAR_WIDTH: Length = Length::points(90.0);
+const BAR_HEIGHT: Length = Length::points(4.0);
+
+fn order_word(words: &[&'static str], order: u8) -> &'static str {
+    words.get(usize::from(order)).copied().unwrap_or_default()
+}
 
 /// One of the three expansion maps that Region Info opens besides Conquest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -65,12 +109,13 @@ impl RegionMap {
         }
     }
 
-    /// The help line while the page has no received data. The reference
-    /// showed it only on Campaign; Besieged and Colonization had none.
-    pub const fn pending_help(self) -> &'static str {
-        match self {
-            Self::Campaign => "Now obtaining information from server.",
-            Self::Besieged | Self::Colonization => "",
+    /// The help line for what `snapshot` holds. Campaign keeps the waiting
+    /// line; its table is not drawn yet. Colonization had no line.
+    pub fn help(self, snapshot: &SceneSnapshot) -> &'static str {
+        match (self, snapshot.conquest_world.as_ref()) {
+            (Self::Campaign, _) | (Self::Besieged, None) => AWAITING_HELP,
+            (Self::Besieged, Some(world)) if world.besieged.is_none() => CALCULATING_HELP,
+            (Self::Besieged | Self::Colonization, _) => "",
         }
     }
 
@@ -80,14 +125,6 @@ impl RegionMap {
             Self::Besieged => (53416, "menumap m_ex3_rg"),
             Self::Campaign => (53443, "menumap m_ex4_rg"),
             Self::Colonization => (53569, "menumap m_ex5_rg"),
-        }
-    }
-
-    /// Headings of the context panel at the upper right.
-    fn panel_headings(self) -> &'static [&'static str] {
-        match self {
-            Self::Besieged => &["Orders:", "Battle Status:"],
-            Self::Campaign | Self::Colonization => &[],
         }
     }
 
@@ -106,11 +143,12 @@ impl RegionMap {
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RegionMapsPresentationReady;
 
-/// Loads each map texture once per install.
+/// Loads each map texture and marker table once per install.
 #[derive(Resource, Default)]
 pub struct RegionMapContent {
     source: Option<Arc<DatRoot>>,
     images: Vec<(RegionMap, Option<Handle<Image>>)>,
+    markers: Vec<(RegionMap, Arc<RegionMarkerSet>)>,
 }
 
 impl RegionMapContent {
@@ -120,15 +158,7 @@ impl RegionMapContent {
         root: Option<&Arc<DatRoot>>,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
-        let same_source = match (&self.source, root) {
-            (Some(old), Some(new)) => Arc::ptr_eq(old, new),
-            (None, None) => true,
-            _ => false,
-        };
-        if !same_source {
-            self.source = root.cloned();
-            self.images.clear();
-        }
+        self.sync_source(root);
         let root = root?;
         if let Some((_, image)) = self.images.iter().find(|(entry, _)| *entry == map) {
             return image.clone();
@@ -137,6 +167,33 @@ impl RegionMapContent {
         let image = load_map_image(root, file, name, images);
         self.images.push((map, image.clone()));
         image
+    }
+
+    /// Empty when the install's tables cannot be read.
+    fn markers(&mut self, map: RegionMap, root: Option<&Arc<DatRoot>>) -> Arc<RegionMarkerSet> {
+        self.sync_source(root);
+        let Some(root) = root else {
+            return Arc::default();
+        };
+        if let Some((_, set)) = self.markers.iter().find(|(entry, _)| *entry == map) {
+            return set.clone();
+        }
+        let set = Arc::new(RegionMarkerSet::load(root, map).unwrap_or_default());
+        self.markers.push((map, set.clone()));
+        set
+    }
+
+    fn sync_source(&mut self, root: Option<&Arc<DatRoot>>) {
+        let same_source = match (&self.source, root) {
+            (Some(old), Some(new)) => Arc::ptr_eq(old, new),
+            (None, None) => true,
+            _ => false,
+        };
+        if !same_source {
+            self.source = root.cloned();
+            self.images.clear();
+            self.markers.clear();
+        }
     }
 }
 
@@ -176,17 +233,25 @@ fn clear_campaign_view(
     view.cleared_at = Some(held);
 }
 
+/// What the spawned surface shows. The surface respawns when it changes.
 #[derive(Clone, PartialEq)]
 struct SurfaceKey {
     map: RegionMap,
     image: Option<Handle<Image>>,
-    /// The value in the Besieged points box; None until s2c 0x05E carries the
-    /// block.
-    imperial_standing: Option<u32>,
+    /// The marker under the cursor.
+    selected: Option<usize>,
+    /// None until s2c 0x05E carries the block.
+    besieged: Option<BesiegedInfo>,
+    /// None until s2c 0x071 mode 3 arrives.
+    colonization: Option<ColonizationInfo>,
 }
 
 #[derive(Component)]
 struct Surface(SurfaceKey);
+
+/// The open page's cursor and scroll. Empty while no page is open.
+#[derive(Resource, Default)]
+struct RegionView(Option<(RegionMap, MapView)>);
 
 pub struct RegionMapsPresentationPlugin;
 
@@ -195,6 +260,7 @@ impl Plugin for RegionMapsPresentationPlugin {
         app.insert_resource(RegionMapsPresentationReady)
             .init_resource::<RegionMapContent>()
             .init_resource::<CampaignView>()
+            .init_resource::<RegionView>()
             .add_message::<RegionInfoRequested>()
             .add_systems(
                 Update,
@@ -224,56 +290,91 @@ fn open_map(mode: &InputMode) -> Option<RegionMap> {
     }
 }
 
+#[derive(bevy::ecs::system::SystemParam)]
+struct PageSources<'w, 's> {
+    mode: Option<Res<'w, InputMode>>,
+    scene: Option<Res<'w, SceneState>>,
+    source: Option<Res<'w, UiElementDatRoot>>,
+    windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
+    time: Option<Res<'w, Time>>,
+    keys: Option<Res<'w, ButtonInput<KeyCode>>>,
+}
+
 fn sync_surface(
     mut commands: Commands,
-    mode: Option<Res<InputMode>>,
-    source: Option<Res<UiElementDatRoot>>,
+    sources: PageSources,
     mut content: ResMut<RegionMapContent>,
     images: Option<ResMut<Assets<Image>>>,
-    windows: Query<&Window, With<PrimaryWindow>>,
-    scene: Option<Res<SceneState>>,
+    mut view: ResMut<RegionView>,
     surfaces: Query<(Entity, &Surface)>,
+    mut maps: Query<&mut Node, (With<MapNode>, Without<CursorNode>)>,
+    mut cursors: Query<&mut Node, With<CursorNode>>,
 ) {
     let despawn_all = |commands: &mut Commands| {
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
     };
-    let Some(map) = mode.as_deref().and_then(open_map) else {
+    let Some(map) = sources.mode.as_deref().and_then(open_map) else {
+        view.0 = None;
         despawn_all(&mut commands);
         return;
     };
-    let root = source.as_ref().and_then(|source| source.0.clone());
+    let root = sources.source.as_ref().and_then(|source| source.0.clone());
     let image = images.and_then(|mut images| content.image(map, root.as_ref(), &mut images));
-    let imperial_standing = scene
-        .as_deref()
-        .filter(|_| map == RegionMap::Besieged)
-        .and_then(|scene| scene.snapshot.conquest_world.as_ref()?.besieged)
-        .map(|besieged| besieged.imperial_standing);
-    let key = SurfaceKey {
-        map,
-        image,
-        imperial_standing,
-    };
-    if !surfaces.is_empty() && surfaces.iter().all(|(_, surface)| surface.0 == key) {
-        return;
-    }
-    despawn_all(&mut commands);
-    let aspect = windows
+    let markers = content.markers(map, root.as_ref());
+    let aspect = sources
+        .windows
         .single()
         .ok()
         .filter(|window| window.height() > 0.0)
         .map_or(16.0 / 9.0, |window| window.width() / window.height());
-    spawn_map(&mut commands, &key, aspect);
-    spawn_context_panel(&mut commands, &key);
+    let snapshot = sources.scene.as_deref().map(|scene| &scene.snapshot);
+    if view.0.as_ref().is_none_or(|(open, _)| *open != map) {
+        let zone = snapshot.and_then(|snapshot| snapshot.zone_id);
+        view.0 = Some((map, markers.open(map, zone, aspect)));
+    }
+    let Some((_, map_view)) = &mut view.0 else {
+        return;
+    };
+    let direction = sources.keys.as_deref().map_or(Vec2::ZERO, held_direction);
+    let seconds = sources.time.as_deref().map_or(0.0, Time::delta_secs);
+    map_view.advance(markers.points(), direction, seconds, aspect);
+    map_view.cover(aspect);
+
+    let key = SurfaceKey {
+        map,
+        image,
+        selected: RegionMarkerSet::selected(map_view),
+        besieged: snapshot
+            .filter(|_| map == RegionMap::Besieged)
+            .and_then(|snapshot| snapshot.conquest_world.as_ref()?.besieged),
+        colonization: snapshot
+            .filter(|_| map == RegionMap::Colonization)
+            .and_then(|snapshot| snapshot.colonization),
+    };
+    if !surfaces.is_empty() && surfaces.iter().all(|(_, surface)| surface.0 == key) {
+        for mut node in &mut maps {
+            place_map(&mut node, map_view);
+        }
+        for mut node in &mut cursors {
+            place_anchor(&mut node, map_view.cursor.position);
+        }
+        return;
+    }
+    despawn_all(&mut commands);
+    spawn_map(&mut commands, &key, &markers, map_view);
+    match map {
+        RegionMap::Besieged => spawn_besieged_panel(&mut commands, &key, &markers),
+        RegionMap::Colonization => spawn_ranks_panel(&mut commands, &key),
+        RegionMap::Campaign => {}
+    }
     spawn_points(&mut commands, &key);
 }
 
-/// The map scrolled to its middle, over the Map screen's scrim and with its
-/// image alpha, so the page covers the scene and the world HUD as the Map
-/// screen does. Marker data would choose the opening point; without it the
-/// page opens where the Conquest map opens without a current zone marker.
-fn spawn_map(commands: &mut Commands, key: &SurfaceKey, aspect: f32) {
+/// The map over the Map screen's scrim and with its image alpha, so the page
+/// covers the scene and the world HUD as the Map screen does.
+fn spawn_map(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSet, view: &MapView) {
     let root = commands
         .spawn((
             InGameEntity,
@@ -300,38 +401,156 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, aspect: f32) {
     let Some(image) = key.image.clone() else {
         return;
     };
-    let view = MapView::open(&ConquestMapLocations::default(), None, aspect);
     let mut node = Node {
         position_type: PositionType::Absolute,
         width: Val::Vh(MAP_SIDE * 100.0),
         height: Val::Vh(MAP_SIDE * 100.0),
         ..default()
     };
-    place_map(&mut node, &view);
-    commands.entity(root).with_child((
-        ImageNode {
-            image,
-            image_mode: NodeImageMode::Stretch,
-            color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
+    place_map(&mut node, view);
+    let candescence = key.besieged.map(|besieged| besieged.astral_candescence);
+    commands.entity(root).with_children(|root| {
+        root.spawn((
+            MapNode,
+            ImageNode {
+                image,
+                image_mode: NodeImageMode::Stretch,
+                color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
+                ..default()
+            },
+            node,
+        ))
+        .with_children(|map| {
+            markers.spawn(map, key.map, key.selected, candescence);
+            spawn_cursor(map, view.cursor.position, key.selected.is_some());
+        });
+    });
+}
+
+fn line(panel: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color, indent: bool) {
+    let margin = if indent {
+        UiRect::left(style::space::GUTTER.val())
+    } else {
+        UiRect::ZERO
+    };
+    panel.spawn(panel_text(
+        text,
+        color,
+        Node {
+            margin,
             ..default()
         },
-        node,
     ));
 }
 
-fn spawn_context_panel(commands: &mut Commands, key: &SurfaceKey) {
-    let headings = key.map.panel_headings();
-    if headings.is_empty() {
-        return;
-    }
+/// Al Zahbi's orders and the three forces, or the stronghold under the cursor.
+fn spawn_besieged_panel(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSet) {
+    let stronghold = key
+        .selected
+        .and_then(|selected| STRONGHOLDS.iter().position(|(at, _)| *at == selected));
     commands
         .spawn((
             Surface(key.clone()),
             map_panel_frame(HudPlace::at(HudRegion::RightMenus)),
         ))
         .with_children(|panel| {
-            for heading in headings {
-                panel.spawn(panel_text(*heading, style::theme::TITLE, Node::default()));
+            let title = style::theme::TITLE;
+            let text = style::theme::TEXT;
+            let Some(index) = stronghold else {
+                line(panel, "Orders:", title, false);
+                if let Some(data) = &key.besieged {
+                    let orders = order_word(&AL_ZAHBI_ORDERS, data.al_zahbi_orders);
+                    line(panel, orders, text, true);
+                }
+                line(panel, "Battle Status:", title, false);
+                if let Some(data) = &key.besieged {
+                    for ((_, name), force) in STRONGHOLDS.iter().zip(&data.strongholds) {
+                        line(panel, *name, text, false);
+                        line(
+                            panel,
+                            format!(
+                                "Lv {} {}",
+                                force.overview_level,
+                                order_word(&STRONGHOLD_ORDERS, force.overview_orders)
+                            ),
+                            text,
+                            true,
+                        );
+                    }
+                }
+                return;
+            };
+            let place = markers.name(STRONGHOLDS[index].0).unwrap_or_default();
+            line(panel, place, title, false);
+            let Some(data) = &key.besieged else {
+                return;
+            };
+            let force = data.strongholds[index];
+            line(panel, format!("Forces: {}", force.forces), text, false);
+            spawn_forces_bar(panel, force.forces);
+            let orders = order_word(&STRONGHOLD_ORDERS, force.orders);
+            line(panel, format!("Orders: {orders}"), text, false);
+            line(panel, format!("Level: {}", force.level), text, false);
+            // The two counts of the block; the reference names them in art,
+            // and these words follow the server's field names.
+            line(panel, format!("Mirrors: {}", force.counts[0]), text, false);
+            line(
+                panel,
+                format!("Prisoners: {}", force.counts[1]),
+                text,
+                false,
+            );
+        });
+}
+
+fn spawn_forces_bar(panel: &mut ChildSpawnerCommands, forces: u8) {
+    let (fill, under) = match forces / FORCES_TIER {
+        0 => (style::theme::GOOD, Color::BLACK.with_alpha(0.6)),
+        1 => (style::theme::WARN, style::theme::GOOD),
+        _ => (style::theme::DANGER, style::theme::WARN),
+    };
+    let share = f32::from(forces % FORCES_TIER) / f32::from(FORCES_TIER);
+    panel
+        .spawn((
+            Node {
+                width: BAR_WIDTH.val(),
+                height: BAR_HEIGHT.val(),
+                ..default()
+            },
+            BackgroundColor(under),
+        ))
+        .with_child((
+            Node {
+                width: Val::Percent(share * 100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+            BackgroundColor(fill),
+        ));
+}
+
+fn spawn_ranks_panel(commands: &mut Commands, key: &SurfaceKey) {
+    let Some(data) = key.colonization else {
+        return;
+    };
+    commands
+        .spawn((
+            Surface(key.clone()),
+            map_panel_frame(HudPlace::at(HudRegion::RightMenus)),
+        ))
+        .with_children(|panel| {
+            line(panel, "Coalition Rank", style::theme::TITLE, false);
+            for (name, rank) in COALITIONS.iter().zip(data.coalition_ranks) {
+                panel
+                    .spawn(Node {
+                        justify_content: JustifyContent::SpaceBetween,
+                        column_gap: style::space::GUTTER.val(),
+                        ..default()
+                    })
+                    .with_children(|row| {
+                        line(row, *name, style::theme::TEXT, true);
+                        line(row, format!(": {rank}"), style::theme::TEXT, false);
+                    });
             }
         });
 }
@@ -340,8 +559,13 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
     let Some(label) = key.map.points_label() else {
         return;
     };
+    let value = match key.map {
+        RegionMap::Besieged => key.besieged.map(|data| data.imperial_standing.to_string()),
+        RegionMap::Colonization => key.colonization.map(|data| data.bayld.to_string()),
+        RegionMap::Campaign => None,
+    };
     // The reference opens the Imperial Standing box only once data arrived.
-    if key.map == RegionMap::Besieged && key.imperial_standing.is_none() {
+    if key.map == RegionMap::Besieged && value.is_none() {
         return;
     }
     commands
@@ -352,9 +576,9 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
             panel
                 .spawn(panel_text(label, style::theme::TITLE, Node::default()))
                 .insert(style::text_font(POINTS_LABEL_SIZE));
-            if let Some(value) = key.imperial_standing {
+            if let Some(value) = value {
                 panel.spawn(panel_text(
-                    value.to_string(),
+                    value,
                     style::theme::TEXT,
                     Node {
                         align_self: AlignSelf::End,
@@ -369,7 +593,7 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::MenuStack;
-    use kuluu_snapshot::{BesiegedInfo, ConquestControl, ConquestWorld};
+    use kuluu_snapshot::{BesiegedStronghold, ConquestControl, ConquestWorld};
 
     fn page(page: MenuPageId) -> InputMode {
         InputMode::Menu(MenuStack::direct(MenuKind::Provided {
@@ -413,29 +637,41 @@ mod tests {
         assert_eq!(open_map(&InputMode::World), None);
     }
 
+    fn sorted_texts(app: &mut App) -> Vec<String> {
+        let mut shown = texts(app);
+        shown.sort();
+        shown
+    }
+
+    fn besieged_world(besieged: Option<BesiegedInfo>) -> ConquestWorld {
+        ConquestWorld {
+            ranks: [1; 3],
+            controls: [ConquestControl::Neutral; 19],
+            influence: [0; 19],
+            tally_days: 0,
+            receipt: 1,
+            besieged,
+        }
+    }
+
     #[test]
     fn each_page_shows_its_labels_without_values_until_data_arrives() {
         let mut app = App::new();
         app.insert_resource(page(RegionMap::Besieged.page()))
             .add_plugins(RegionMapsPresentationPlugin);
         app.update();
-        let mut shown = texts(&mut app);
-        shown.sort();
-        assert_eq!(shown, ["Battle Status:", "Orders:"]);
+        assert_eq!(sorted_texts(&mut app), ["Battle Status:", "Orders:"]);
         // The map layer and the context panel.
         assert_eq!(surfaces(&mut app), 2);
         app.update();
         assert_eq!(surfaces(&mut app), 2);
 
-        app.insert_resource(page(RegionMap::Campaign.page()));
-        app.update();
-        assert!(texts(&mut app).is_empty());
-        assert_eq!(surfaces(&mut app), 1);
-
-        app.insert_resource(page(RegionMap::Colonization.page()));
-        app.update();
-        assert_eq!(texts(&mut app), ["Bayld"]);
-        assert_eq!(surfaces(&mut app), 2);
+        for map in [RegionMap::Campaign, RegionMap::Colonization] {
+            app.insert_resource(page(map.page()));
+            app.update();
+            let points = map.points_label();
+            assert_eq!(texts(&mut app), points.into_iter().collect::<Vec<_>>());
+        }
 
         app.insert_resource(InputMode::World);
         app.update();
@@ -443,7 +679,7 @@ mod tests {
     }
 
     #[test]
-    fn the_imperial_standing_box_opens_with_the_besieged_block() {
+    fn besieged_data_fills_the_orders_the_forces_and_the_imperial_box() {
         let mut app = App::new();
         app.add_plugins(RegionMapsPresentationPlugin)
             .init_resource::<SceneState>()
@@ -451,25 +687,85 @@ mod tests {
         app.update();
         assert!(!texts(&mut app).contains(&"Imperial Standing".into()));
 
+        let force = |overview_level, overview_orders| BesiegedStronghold {
+            overview_level,
+            overview_orders,
+            ..Default::default()
+        };
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
-            .conquest_world = Some(ConquestWorld {
-            ranks: [1; 3],
-            controls: [ConquestControl::Neutral; 19],
-            influence: [0; 19],
-            tally_days: 0,
-            receipt: 1,
-            besieged: Some(BesiegedInfo {
-                al_zahbi_orders: 0,
-                astral_candescence: 1,
-                strongholds: Default::default(),
-                imperial_standing: 4321,
-            }),
+            .conquest_world = Some(besieged_world(Some(BesiegedInfo {
+            al_zahbi_orders: 1,
+            astral_candescence: 1,
+            strongholds: [force(5, 1), force(7, 2), force(12, 3)],
+            imperial_standing: 4321,
+        })));
+        app.update();
+        let shown = texts(&mut app);
+        for text in [
+            "Intercept Enemy",
+            "Mamool Ja Savages",
+            "Lv 5 Advancing",
+            "Troll Mercenaries",
+            "Lv 7 Attacking",
+            "Undead Swarm",
+            "Lv 12 Retreating",
+            "Imperial Standing",
+            "4321",
+        ] {
+            assert!(shown.iter().any(|shown| shown == text), "{text}: {shown:?}");
+        }
+    }
+
+    #[test]
+    fn colonization_data_fills_the_ranks_and_bayld() {
+        let mut app = App::new();
+        app.add_plugins(RegionMapsPresentationPlugin)
+            .init_resource::<SceneState>()
+            .insert_resource(page(RegionMap::Colonization.page()));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .colonization = Some(ColonizationInfo {
+            coalition_ranks: [2, 3, 4, 5, 6, 7],
+            bayld: 123_456,
         });
         app.update();
         let shown = texts(&mut app);
-        assert!(shown.contains(&"Imperial Standing".into()) && shown.contains(&"4321".into()));
+        for text in [
+            "Coalition Rank",
+            "Pioneers'",
+            ": 2",
+            "Mummers'",
+            ": 7",
+            "Bayld",
+            "123456",
+        ] {
+            assert!(shown.iter().any(|shown| shown == text), "{text}: {shown:?}");
+        }
+    }
+
+    #[test]
+    fn the_help_line_follows_the_besieged_answer() {
+        let mut snapshot = SceneSnapshot::default();
+        assert_eq!(RegionMap::Besieged.help(&snapshot), AWAITING_HELP);
+        snapshot.conquest_world = Some(besieged_world(None));
+        assert_eq!(RegionMap::Besieged.help(&snapshot), CALCULATING_HELP);
+        snapshot.conquest_world = Some(besieged_world(Some(BesiegedInfo::default())));
+        assert_eq!(RegionMap::Besieged.help(&snapshot), "");
+        assert_eq!(RegionMap::Colonization.help(&snapshot), "");
+        assert_eq!(RegionMap::Campaign.help(&snapshot), AWAITING_HELP);
+    }
+
+    #[test]
+    fn installed_help_lines_match_when_available() {
+        let Some(root) = super::super::conquest_map::install_with_localities() else {
+            return;
+        };
+        let messages = ffxi_dat::MenuTextTable::open_from_root(&root, 55648);
+        assert_eq!(messages.get(5), Some(CALCULATING_HELP));
+        assert_eq!(messages.get(6), Some(AWAITING_HELP));
     }
 
     #[test]

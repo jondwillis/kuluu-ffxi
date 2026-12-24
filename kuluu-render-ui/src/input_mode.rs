@@ -274,6 +274,15 @@ impl SubTargetState {
 
 pub const DIALOG_MAX_CHOICE: u32 = 7;
 
+/// The pages of an event's zone window: the region page, and the area page of
+/// the region opened from it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct AreaPickCursor {
+    pub regions: crate::menu_nav::ListFocus,
+    /// The open region's index in the map catalog and its area page.
+    pub open: Option<(usize, crate::menu_nav::ListFocus)>,
+}
+
 /// The filter box beside an event's list window.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ListCursor {
@@ -293,6 +302,8 @@ pub struct DialogCursor {
     pub entry: Option<String>,
     /// The language filter of an event's list window.
     pub list: ListCursor,
+    /// The page and cursor of an event's zone window.
+    pub area: AreaPickCursor,
     /// Commands parent retained while its asynchronous Mog House dialog owns input.
     pub mog_house_origin: Option<MogHouseMenuOrigin>,
 }

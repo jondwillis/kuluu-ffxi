@@ -624,12 +624,12 @@
   {
    "family": "craft",
    "scenario": "Fishing: player ground shadow includes the cast rod",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7w8w",
-   "evidence": "docs/fishing-paired-observations-20261202.json case S1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
+   "evidence": "artifacts/implement-c399-w32/rod (side2_ref.png, side3_kuluu.png, day.jpg); Kuluu e314751e4 against reference 4cb22de baseline, game 30261102_0, shared server, Selbina shallows Vana 6:20-7:17",
    "reason": "Reference shadow shows the rod as a thin line while cast; Kuluu shadow omits it. Idle shadows match (no rod drawn).",
    "identity": "november",
-   "reason_class": "needs-fix"
+   "reason_class": "n/a"
   },
   {
    "family": "craft",
@@ -1238,6 +1238,16 @@
    "status": "matched",
    "bead": "kuluu-next-vvvg7",
    "evidence": "docs/synthesis-result-card-kuluu-implement-084c-w6-20261223.json artifacts/implement-084c-w6/s4open.png artifacts/implement-084c-w6/s4close.png artifacts/implement-084c-w6/s1_card_fullframe.png artifacts/implement-084c-w6/f1sheet.png artifacts/implement-3417-w25/s4sheet.png; Kuluu 8eadd76ab",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: rod shadow ends cleanly at the far end of the player silhouette",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-c399-w32 2026-12-24, Kuluu e314751e4: the rod shadow reaches the silhouette frame edge and continues as a straight tail along it (Vana 6:44, side-on) or bends at its end; the reference line has no tail.",
+   "bead": "kuluu-next-7w8w",
+   "evidence": "artifacts/implement-c399-w32/rod/side_kuluu.png, side3_kuluu.png; reference side2_ref.png",
    "identity": "november"
   }
  ]

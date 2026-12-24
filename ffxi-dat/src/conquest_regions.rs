@@ -25,7 +25,7 @@ pub enum LabelSide {
 }
 
 impl LabelSide {
-    fn from_marker(value: u8) -> Self {
+    pub(crate) fn from_marker(value: u8) -> Self {
         match value {
             1 => Self::Below,
             2 => Self::Left,
@@ -92,7 +92,8 @@ pub fn read_conquest_regions(root: &Path) -> Option<ConquestLocations> {
     parse_conquest_regions(bytes.get(start..end)?)
 }
 
-fn parse_conquest_regions(data: &[u8]) -> Option<ConquestLocations> {
+/// The offset in `.data` of the region label records, found by content.
+pub(crate) fn label_anchor(data: &[u8]) -> Option<usize> {
     let mut signature = Vec::new();
     for (marker, label) in (5_u16..9).zip(4_u16..8) {
         signature.extend_from_slice(&marker.to_le_bytes());
@@ -105,9 +106,11 @@ fn parse_conquest_regions(data: &[u8]) -> Option<ConquestLocations> {
         .enumerate()
         .filter_map(|(i, bytes)| (bytes == signature).then_some(i));
     let labels = matches.next()?;
-    if matches.next().is_some() {
-        return None;
-    }
+    matches.next().is_none().then_some(labels)
+}
+
+fn parse_conquest_regions(data: &[u8]) -> Option<ConquestLocations> {
+    let labels = label_anchor(data)?;
     let markers = labels.checked_add(MARKER_OFFSET)?;
     let u16_at = |offset: usize| -> Option<u16> {
         Some(u16::from_le_bytes(
