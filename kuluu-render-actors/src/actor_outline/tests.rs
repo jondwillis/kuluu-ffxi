@@ -6,6 +6,7 @@ use kuluu_render_gfx::outline_pass::{outline_tag, ActorOutlines, BLUR_EFFECT};
 use kuluu_render_gfx::skinned_ffxi_material::{FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry};
 
 use super::publish_actor_outlines;
+use crate::actor_arrival::DEPARTED_GAIN;
 use crate::ffxi_actor_render::render_actor_with_outline_for_test;
 
 fn outline() -> ModelOutline {
@@ -51,6 +52,13 @@ fn tag(app: &App, slot: u32) -> f32 {
         .outline_tag
 }
 
+fn set_gain(app: &mut App, slot: u32, gain: f32) {
+    app.world_mut()
+        .resource_mut::<FfxiSkinRegistry>()
+        .set_instance_composite_gain(slot, gain);
+    app.update();
+}
+
 fn published(app: &App) -> usize {
     app.world().resource::<ActorOutlines>().0.len()
 }
@@ -68,6 +76,22 @@ fn each_outlined_actor_in_view_gets_its_own_tag() {
     let mut tags = [tag(&app, first), tag(&app, second)];
     tags.sort_by(f32::total_cmp);
     assert_eq!(tags, [outline_tag(0), outline_tag(1)]);
+}
+
+#[test]
+fn a_fading_actor_keeps_its_outline_until_its_fade_hides_it() {
+    let mut app = outline_app();
+    let (_, slot) = spawn_actor(&mut app, Some(outline()), true);
+    for (gain, alpha) in [(0.0, 1.0), (0.75, 0.75), (0.01, 0.01), (1.0, 1.0)] {
+        set_gain(&mut app, slot, gain);
+        assert_eq!(
+            app.world().resource::<ActorOutlines>().0[0].body_alpha,
+            alpha
+        );
+        assert_eq!(tag(&app, slot), outline_tag(0));
+    }
+    set_gain(&mut app, slot, DEPARTED_GAIN);
+    assert_eq!((published(&app), tag(&app, slot)), (0, 0.0));
 }
 
 #[test]

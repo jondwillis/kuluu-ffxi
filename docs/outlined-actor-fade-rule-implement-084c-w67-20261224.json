@@ -1,0 +1,194 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-w7r7.157",
+ "related": [
+  "kuluu-next-w7r7.43",
+  "kuluu-next-s99b"
+ ],
+ "actor": "implement-084c-w67",
+ "date": "2026-12-24",
+ "question": "Why does the reference Garuda body stay solid and glow until about +2.3 s, while the Kuluu body turns translucent from about +1.75 s?",
+ "answer": "The Garuda model carries a kind 0x5E outline list. The reference fades only the sharp body image of such an actor. The blurred copies under it do not fade, and the untinted one is opaque, so the body stays solid until its alpha is 0 and then goes in one frame. Kuluu c9645482b had no outline pass. Main now has one (a44b14ec4), but it skips a fading actor. Stages 0x46, 0x40 and 0x43 are not the cause: Kuluu has drawn them since 49e4c59f3, before the paired build.",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline",
+  "static": "build/reference-november generated C, FFXiMain image base 0x10000000, read as evidence only",
+  "frames": "artifacts/implement-084c-w55/garuda, deaths d1, d2 and d5, Kuluu c9645482b (GM-staged mob, not LSB-produced behaviour)",
+  "clients": "No client was launched and nothing was compiled for this record."
+ },
+ "rule": {
+  "inputs": "An actor whose model has a 0x5E chunk, with blureffect on; its colour alpha a, 0 to 128, from any fade.",
+  "steps": [
+   "a = 0: the actor is not drawn at all, and neither is its outline.",
+   "The body is drawn opaque into its own image. The image is reduced to 256x256.",
+   "The ring copies are laid over the scene at the strength that the chunk lists. a does not scale them.",
+   "The last entry draws the reduced image unshifted and untinted, without blending, where its alpha is above 0x60. a does not scale it.",
+   "The sharp image is blended on top with alpha 2a/255, times its own alpha."
+  ],
+  "visible_result": "While a falls from 128 to 0 the body changes from sharp to blurred and stays solid, with its tinted halo at full strength. At a = 0 body and halo vanish together in one frame.",
+  "garuda_3413_main": "0x29 moves a from 128 to 0 over frames 88 to 139 (1.47 to 2.32 s after the routine start). The body is solid until frame 139.",
+  "scope": "Every fade that acts through the actor colour alpha, in and out. The frames show only this fade-out."
+ },
+ "properties": {
+  "white_green_glow": "The halo of the 0x5E ring: 6 copies, entry 0 ff ff 80 0c, entry 1 c0 c0 c0 0c, entries 2 to 5 80 80 80 at 0c and 0a. The 0x46/0x40/0x43 overlay adds light only at frames 44 to 128.",
+  "solid_look": "The opaque untinted copy.",
+  "end_time": "The frame where the 0x29 alpha reaches 0. Kuluu uses the same curve on the same actor."
+ },
+ "stages": {
+  "0x40": "Attaches the texture 'un  ' to the caster for 84 frames from frame 44. The body is drawn a second time, additive and scaled by alpha, with the texture mapped by the normal. Colour is 2 x texture x 2 x overlay colour, and so is alpha.",
+  "0x46": "Moves the overlay colour of the caster. Alpha 25 at frame 79 adds at most about 0.2 of the texture. It falls to 0 over frames 102 to 128, and the texture detaches at frame 128.",
+  "0x43": "Moves the V offset of that texture to 0.6 over frames 44 to 128, then back to 0 over 168 to 172, when no texture is attached. 0x42 is the U offset.",
+  "with_0x29": "The overlay is part of the body image. It ends 11 frames before the body does, so it cannot hold the body solid.",
+  "kuluu": "kuluu-render-actors routine_overlay.rs draws all three. The unhandled-stage warnings in the 2026-12-06 record predate it."
+ },
+ "evidence_levels": {
+  "established_by_reading": [
+   "The colour alpha reaches only the final composite, and a = 0 skips the actor",
+   "The reduce step discards the alpha it is given and uses 0x80",
+   "The last copy has blending off and alpha reference 0x60",
+   "The three overlay stages and their targets (texture, colour, V offset)",
+   "The model DAT has the 0x5E chunk with 7 entries"
+  ],
+  "seen_in_frames": [
+   "Mean luma of box (605,80,675,130), last solid frame then first gone frame: d1 175 at +2.23 s, 43 at +2.33 s; d2 179 at +2.39 s, 48 at +2.48 s; d5 175 at +2.46 s, 44 at +2.54 s. The body goes within one capture frame.",
+   "Kuluu ramps instead: d1 191 at +1.57 s to 49 at +2.48 s",
+   "The reference body blurs during the fade (glow-zoom.png)"
+  ],
+  "not_measured": [
+   "A draw log of a fading 0x5E actor",
+   "A fade-in of a 0x5E actor",
+   "A 0x5E actor with a constant translucent visibility"
+  ]
+ },
+ "reader_locators": {
+  "note": "Evidence only.",
+  "actor_draw_alpha_test": "0x1002b8ef",
+  "outline_sequence": "0x1002c18b to 0x1002c1d6",
+  "reduce_alpha_setter": "0x10038a70 ignores its argument and stores 0x80808080",
+  "reduce": "0x10038a80",
+  "copies": "0x10038e10",
+  "composite": "0x1001d3b0",
+  "overlay_state": "0x10025c40"
+ },
+ "corrects": "docs/atomos-rim-cause-implement-084c-w49-20261224.json, outline_pass.downsample: 'Alpha is multiplied by twice the actor colour alpha' does not hold. The reduce step always uses the neutral alpha.",
+ "census": {
+  "method": "A Python walk of every ROM DAT of the baseline install; stages counted from byte 0x40 of each kind 0x07 chunk.",
+  "files_read": 52412,
+  "stages": {
+   "0x29": {
+    "stages": 8856,
+    "files": 3431
+   },
+   "0x40": {
+    "stages": 205,
+    "files": 190
+   },
+   "0x41": {
+    "stages": 147,
+    "files": 145
+   },
+   "0x42": {
+    "stages": 185,
+    "files": 84
+   },
+   "0x43": {
+    "stages": 557,
+    "files": 259
+   },
+   "0x44": {
+    "stages": 43,
+    "files": 19
+   },
+   "0x45": {
+    "stages": 294,
+    "files": 147
+   },
+   "0x46": {
+    "stages": 979,
+    "files": 287
+   },
+   "0x47": {
+    "stages": 578,
+    "files": 221
+   },
+   "0x54": {
+    "stages": 101,
+    "files": 96
+   }
+  },
+  "outline_models": {
+   "files_with_two_or_more_entries": 68,
+   "files": [
+    "ROM/119/58.DAT",
+    "ROM/119/59.DAT",
+    "ROM/119/60.DAT",
+    "ROM/119/61.DAT",
+    "ROM/119/62.DAT",
+    "ROM/119/63.DAT",
+    "ROM/119/76.DAT",
+    "ROM/123/10.DAT",
+    "ROM/125/73.DAT",
+    "ROM/142/99.DAT",
+    "ROM/152/61.DAT",
+    "ROM/156/32.DAT",
+    "ROM/156/50.DAT",
+    "ROM/159/41.DAT",
+    "ROM/159/51.DAT",
+    "ROM/159/82.DAT",
+    "ROM/207/10.DAT",
+    "ROM/213/28.DAT",
+    "ROM/239/65.DAT",
+    "ROM/250/54.DAT",
+    "ROM/257/71.DAT",
+    "ROM/258/48.DAT",
+    "ROM/259/0.DAT",
+    "ROM/259/14.DAT",
+    "ROM/302/65.DAT",
+    "ROM/309/101.DAT",
+    "ROM/309/102.DAT",
+    "ROM/309/103.DAT",
+    "ROM/309/104.DAT",
+    "ROM/309/105.DAT",
+    "ROM/309/114.DAT",
+    "ROM/310/4.DAT",
+    "ROM/313/64.DAT",
+    "ROM/335/63.DAT",
+    "ROM/335/77.DAT",
+    "ROM/343/12.DAT",
+    "ROM/343/13.DAT",
+    "ROM/343/14.DAT",
+    "ROM/343/16.DAT",
+    "ROM/343/17.DAT",
+    "ROM/343/3.DAT",
+    "ROM/346/51.DAT",
+    "ROM/346/52.DAT",
+    "ROM/346/53.DAT",
+    "ROM/346/54.DAT",
+    "ROM/346/55.DAT",
+    "ROM/352/114.DAT",
+    "ROM/363/22.DAT",
+    "ROM/363/59.DAT",
+    "ROM/97/66.DAT",
+    "ROM/97/67.DAT",
+    "ROM/97/68.DAT",
+    "ROM/97/69.DAT",
+    "ROM/97/70.DAT",
+    "ROM/97/71.DAT",
+    "ROM/97/72.DAT",
+    "ROM/97/73.DAT",
+    "ROM/97/86.DAT",
+    "ROM3/10/30.DAT",
+    "ROM3/10/31.DAT",
+    "ROM3/10/32.DAT",
+    "ROM3/10/45.DAT",
+    "ROM3/8/29.DAT",
+    "ROM4/1/122.DAT",
+    "ROM9/1/21.DAT",
+    "ROM9/1/27.DAT",
+    "ROM9/1/79.DAT",
+    "ROM9/1/80.DAT"
+   ]
+  },
+  "finding": "Both rules are general. The outline list is on all the avatar models, so avatar fades change with this rule too. The target-side overlay stages 0x41, 0x44, 0x45 and 0x47 are common and have no Kuluu handler."
+ },
+ "rows_changed": "none"
+}

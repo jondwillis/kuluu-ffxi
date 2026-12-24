@@ -152,10 +152,17 @@ impl DialogFrame {
     }
 
     /// The frame with every segment shown: how a message the script ran past
-    /// reads in the log.
+    /// reads in the log. No segment of it was logged before, so it has no
+    /// appended part.
     pub fn finished(self) -> DialogFrame {
         match self.segments.len().checked_sub(1) {
-            Some(last) if last > 0 => self.at_segment(last).unwrap_or(self),
+            Some(last) if last > 0 => match self.at_segment(last) {
+                Some(shown) => DialogFrame {
+                    appended_from: None,
+                    ..shown
+                },
+                None => self,
+            },
             _ => self,
         }
     }

@@ -107,6 +107,7 @@ mod tests {
                 cutscene: true,
                 zoning: false,
                 mog_house_exit: false,
+                zone_load: false,
             };
         }
         app.world_mut()

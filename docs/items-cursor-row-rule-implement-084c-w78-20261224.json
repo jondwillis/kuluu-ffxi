@@ -1,0 +1,35 @@
+{
+  "bead": "kuluu-next-ucg3.25",
+  "date": "2026-12-24",
+  "identity": {
+    "kuluu": "d80a40e16",
+    "reference": "4cb22de1 (build/reference-november), game 30261102_0",
+    "server": "shared xi-trial, pair sv5ref1114 / sv5nat1114, baseline profile, both 1280x720, 15 FPS"
+  },
+  "setup": "Both bags hold the same 28 rows in slot order: Linkshell, Bronze Sword, items 4096-4103, Linkshell slot, items 4104-4121. Ten rows to a page, so the last page top is row 18. Rows and tops count from 0.",
+  "readback": "Reference: reference_menu.py item list row (handler u16 top at 0x1E, end of page at 0x1C, window cursor is the row on the page). Kuluu: key-drive menu_stack cursor; Kuluu scroll top from frames.",
+  "rule": {
+    "page_keys": "Right or Left moves the page top by 10, clamped to 0 and the last page top, and the cursor keeps its row on the page. When the top cannot move, Right goes to the last row and Left to the first row.",
+    "reopen": "Escape and Enter, or closing the whole menu and opening it again, keeps the cursor row and puts it at the top of the page, clamped to the last page top."
+  },
+  "first_difference": "Kuluu moves the cursor by 10 rows and clamps it, so it leaves the page row when the page top is clamped, and it reopens with the old scroll top instead of the cursor row at the top.",
+  "reference_traces": {
+    "from_row_0": "Right (10,top 10), Right (18,18), Right (27,18), Left (17,8), Left (9,0), Left (0,0)",
+    "from_row_4": "Right (14,10), Right (22,18), Right (27,18), Left (17,8), Left (9,0), Left (0,0)",
+    "from_row_9": "Right (19,10), Right (27,18), Right (27,18), Left (17,8), Left (9,0), Left (0,0)",
+    "reopen_row_and_top": "(0,0), (4,4), (8,8), (14,14), (17,17), (18,18), (24,18), (27,18)",
+    "after_reopen": "(17,17) Down (18,17) Left (8,7)"
+  },
+  "kuluu_d80a40e16_differences": {
+    "from_row_0": "second Right 20, ref 18; second Left 7, ref 9",
+    "from_row_4": "second Right 24, ref 22; second Left 7, ref 9",
+    "from_row_9": "second Left 7, ref 9; the Right presses matched",
+    "reopen": "row 14 reopens with top 5 (row last on the page), ref top 14"
+  },
+  "goldens": [
+    "docs/trial-goldens/items-cursor-row-page-right-twice.json",
+    "docs/trial-goldens/items-cursor-row-reopen-then-page-left.json"
+  ],
+  "not_observed": "Usable Items and the treasure pool share the Kuluu key handler and take the same page rule; the reference was not observed there. A bag of one page or less was not observed.",
+  "evidence": "artifacts/implement-084c-w78/ (paged_ref.png, paged_kuluu.png, reopen_ref.png, reopen_kuluu.png)"
+}

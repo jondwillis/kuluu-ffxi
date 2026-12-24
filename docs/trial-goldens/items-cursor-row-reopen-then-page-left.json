@@ -1,0 +1,14 @@
+{
+ "name": "items-cursor-row-reopen-then-page-left",
+ "specs": [
+  "cursor.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Items, 28 rows: row 1, Down 14, Escape, Enter, Left (ref pin 4cb22de1)",
+ "recorded_at": 1798120756,
+ "ref": {
+  "cursor.row": 4
+ },
+ "ref_missing": []
+}

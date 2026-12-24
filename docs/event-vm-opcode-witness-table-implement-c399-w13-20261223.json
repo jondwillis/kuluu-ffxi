@@ -3,11 +3,11 @@
  "bead": "kuluu-next-f6s0.67.1",
  "method": "Paired status comes from docs/feature-census-discovery-audit.json surface event-vm-opcodes (observed = a paired scorecard row). Witnesses come from a successor walk (scripts/event_dat_flag_scan.py successors, widths from event-op-widths) over event DATs of zones 0-299, game 30261102_0, shortest path from each event entry. A static hit is a hypothesis: a wrong width can desync it. 0x83, 0xAA, 0xBF and 0x30 are members of list B.",
  "counts": {
-  "excluded": 5,
+  "excluded": 4,
   "unpaired": 15,
   "paired": 30,
   "unpaired-no-witness": 2,
-  "gap": 1
+  "gap": 2
  },
  "opcodes": [
   {
@@ -332,9 +332,9 @@
   },
   {
    "opcode": "0x91",
-   "audit_disposition": "excluded",
-   "status": "excluded",
-   "detail": "Sets the own actor's movement speed base from value @1 times a scale. Excluded 2026-12-09 (survey-131d-n525): No shipped event uses opcode 0x91 (gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2', excluded 2026-12-07 by user decision, w245 scan and w280 extension)."
+   "audit_disposition": "gap",
+   "status": "gap",
+   "detail": "Sets the executing event actor's animation speed, the pace of its walk animation, to value @1 times 10.0 yalms per second. Zone 261 event 36 uses it through a requested entry."
   },
   {
    "opcode": "0x92",

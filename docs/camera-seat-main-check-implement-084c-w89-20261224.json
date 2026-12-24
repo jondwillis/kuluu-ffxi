@@ -1,0 +1,508 @@
+{
+ "beads": [
+  "kuluu-next-wws.33",
+  "kuluu-next-f6s0.67.74"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-084c-w89",
+ "host": "laptop",
+ "kuluu_build": "1e3686f16 (build/implement-084c/bin/kuluu-1e3686f16), --timing, baseline menu profile",
+ "character": "Trialkk (Hume M size 1, the race and size of Surveyfoun and Surveyfour; Surveyfoun was leased on the other host)",
+ "reference": "not launched; stored values only",
+ "conventions": "[horizontal distance, height over feet, pitch degrees] for Ru'Lude and town camera",
+ "rulude": {
+  "source": "docs/camera-zone-in-collision-seat-observations-20261223.json",
+  "result": "11 of 12 placements within 0.15 yalm and 2 deg; (-9,3,118) rot 96 reads 3.42 against 4.0 in 4 of 4 runs",
+  "rows": [
+   {
+    "run": "1a",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     0
+    ],
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "kuluu": [
+     1.352,
+     1.139,
+     0.02
+    ],
+    "within": true
+   },
+   {
+    "run": "1a",
+    "place": [
+     -12.75,
+     2.402,
+     115.5,
+     0
+    ],
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "kuluu": [
+     1.352,
+     1.139,
+     0.02
+    ],
+    "within": true
+   },
+   {
+    "run": "1a",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     32
+    ],
+    "reference": [
+     4,
+     2.64,
+     -20.55
+    ],
+    "kuluu": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "within": true
+   },
+   {
+    "run": "1a",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     64
+    ],
+    "reference": [
+     0.425,
+     1.14,
+     0.03
+    ],
+    "kuluu": [
+     0.425,
+     1.14,
+     0.02
+    ],
+    "within": true
+   },
+   {
+    "run": "1a",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     96
+    ],
+    "reference": [
+     4,
+     2.64,
+     -20.55
+    ],
+    "kuluu": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "within": true
+   },
+   {
+    "run": "1a",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     128
+    ],
+    "reference": [
+     4,
+     2.64,
+     -20.55
+    ],
+    "kuluu": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "within": true
+   },
+   {
+    "run": "1a",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     192
+    ],
+    "reference": [
+     4,
+     2.64,
+     -20.55
+    ],
+    "kuluu": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "within": true
+   },
+   {
+    "run": "1b",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     224
+    ],
+    "reference": [
+     3,
+     1.935,
+     -14.84
+    ],
+    "kuluu": [
+     3.0,
+     1.993,
+     -15.88
+    ],
+    "within": true
+   },
+   {
+    "run": "1b",
+    "place": [
+     -9,
+     3,
+     118,
+     0
+    ],
+    "reference": [
+     3,
+     1.64,
+     -9.46
+    ],
+    "kuluu": [
+     3.0,
+     1.633,
+     -9.33
+    ],
+    "within": true
+   },
+   {
+    "run": "1b",
+    "place": [
+     -9,
+     3,
+     118,
+     96
+    ],
+    "reference": [
+     4,
+     2.389,
+     -17.34
+    ],
+    "kuluu": [
+     3.422,
+     2.431,
+     -20.68
+    ],
+    "within": false
+   },
+   {
+    "run": "1b",
+    "place": [
+     -16.5,
+     2.25,
+     119,
+     0
+    ],
+    "reference": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "kuluu": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "within": true
+   },
+   {
+    "run": "1b",
+    "place": [
+     -16.5,
+     2.25,
+     119,
+     128
+    ],
+    "reference": [
+     3,
+     1.074,
+     1.25
+    ],
+    "kuluu": [
+     3.0,
+     1.07,
+     1.35
+    ],
+    "within": true
+   },
+   {
+    "run": "2",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     0
+    ],
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "kuluu": [
+     1.352,
+     1.14,
+     0.02
+    ],
+    "within": true
+   },
+   {
+    "run": "2",
+    "place": [
+     -12.75,
+     2.402,
+     115.5,
+     0
+    ],
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "kuluu": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "within": true
+   },
+   {
+    "run": "2",
+    "place": [
+     -12.75,
+     2.5,
+     115.5,
+     224
+    ],
+    "reference": [
+     3,
+     1.935,
+     -14.84
+    ],
+    "kuluu": [
+     3.0,
+     1.993,
+     -15.87
+    ],
+    "within": true
+   },
+   {
+    "run": "2",
+    "place": [
+     -16.5,
+     2.25,
+     119,
+     0
+    ],
+    "reference": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "kuluu": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "within": true
+   },
+   {
+    "run": "3",
+    "place": [
+     -9,
+     3,
+     118,
+     96
+    ],
+    "reference": [
+     4,
+     2.389,
+     -17.34
+    ],
+    "kuluu": [
+     3.421,
+     2.432,
+     -20.69
+    ],
+    "within": false
+   },
+   {
+    "run": "3",
+    "place": [
+     -9,
+     3,
+     118,
+     96
+    ],
+    "reference": [
+     4,
+     2.389,
+     -17.34
+    ],
+    "kuluu": [
+     3.424,
+     2.43,
+     -20.65
+    ],
+    "within": false
+   },
+   {
+    "run": "3",
+    "place": [
+     -9,
+     3,
+     118,
+     96
+    ],
+    "reference": [
+     4,
+     2.389,
+     -17.34
+    ],
+    "kuluu": [
+     3.422,
+     2.431,
+     -20.68
+    ],
+    "within": false
+   },
+   {
+    "run": "3",
+    "place": [
+     -16.5,
+     2.25,
+     119,
+     0
+    ],
+    "reference": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "kuluu": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "within": true
+   }
+  ]
+ },
+ "town_camera": {
+  "source": "artifacts/parity-survey-61fc/w8/notes.md",
+  "place": "Southern San d'Oria (159,-2,158.7) rot 227",
+  "zone_in": {
+   "reference": [
+    3.998,
+    2.64,
+    -20.55
+   ],
+   "kuluu": [
+    4.0,
+    2.64,
+    -20.56
+   ]
+  },
+  "first_person": {
+   "reference": [
+    0.506,
+    1.649,
+    -2.89
+   ],
+   "kuluu": [
+    0.5,
+    1.647,
+    -2.86
+   ]
+  },
+  "first_person_return": {
+   "reference": [
+    2.999,
+    2.259,
+    -20.46
+   ],
+   "kuluu": [
+    3.0,
+    2.259,
+    -20.46
+   ]
+  },
+  "lock_on_fulchia_at_fov_76_86": {
+   "reference": [
+    2.649,
+    1.962,
+    -7.6
+   ],
+   "kuluu": [
+    2.577,
+    1.942,
+    -7.36
+   ]
+  },
+  "note": "At FOV 57.5 the lock reads 3.52 back: the lock distance follows the zoom, so compare it at the stored FOV 76.86."
+ },
+ "town_frame_time": "Ru'Lude and San d'Oria steady perf summaries 29.4 to 29.5 fps at the 30 FPS cap, max 35 to 39 ms. Zone loads spike to 440 ms. No stored reference value.",
+ "geyser": {
+  "source": "docs/dangruf-geyser-camera-implement-084c-w68-20261224.json",
+  "runs": 2,
+  "before_event": {
+   "reference": {
+    "eye_x": -216.161,
+    "eye_y_down": 0.652,
+    "look_y_down": 1.8,
+    "pitch": 0.359
+   },
+   "kuluu": {
+    "eye_x": -216.161,
+    "eye_y_down": 1.352,
+    "look_y_down": 1.8,
+    "pitch": 0.145
+   }
+  },
+  "after_event": {
+   "reference": {
+    "pitch": -0.199,
+    "yaw": -0.556
+   },
+   "kuluu": [
+    {
+     "pitch": -0.402,
+     "yaw": -0.556
+    },
+    {
+     "pitch": -0.429,
+     "yaw": -0.555
+    }
+   ]
+  },
+  "result": "main fails: the eye x and yaw agree; the eye keeps the placement height while the look point rises 0.7, and the final pitch is 0.20 to 0.23 low"
+ }
+}

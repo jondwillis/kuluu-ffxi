@@ -1619,6 +1619,10 @@ pub struct DialogState {
     /// there on.
     #[serde(default)]
     pub appended_from: u32,
+    /// The frame shows a segment after its message's first, so its chat line
+    /// takes no speaker prefix.
+    #[serde(default)]
+    pub continues_message: bool,
     /// Where the event line asks to be drawn, from its entry's `0x02`/`0x03`
     /// codes; `None` keeps the default narration position.
     #[serde(default)]
@@ -1918,6 +1922,12 @@ pub enum CutsceneCue {
     /// 0xD9: raise the sound-effect concurrency limit, or restore it.
     SoundEffectLimit {
         raised: bool,
+    },
+    /// Set the ground speed `actor`'s locomotion clip is authored for, until the
+    /// event ends. `speed` is the raw 0x91 operand.
+    ActorAnimationSpeed {
+        actor: CutsceneActor,
+        speed: i32,
     },
 }
 

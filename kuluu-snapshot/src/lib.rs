@@ -4818,6 +4818,10 @@ pub enum CutsceneCue {
     /// 0xD9: raise the sound-effect concurrency limit, or restore it. The limit
     /// is restored at [`ViewerEvent::CutsceneEnded`], a zone change or session loss.
     SoundEffectLimit { raised: bool },
+    /// 0x91: the ground speed `actor`'s locomotion clip is authored for, until
+    /// [`ViewerEvent::CutsceneEnded`]. `speed` is the raw operand; the renderer
+    /// scales it with `ffxi_event::vm::scene::EVENT_ANIMATION_SPEED_SCALE`.
+    ActorAnimationSpeed { actor: CutsceneActor, speed: i32 },
 }
 
 /// The text one 0x028 result shows over its target.

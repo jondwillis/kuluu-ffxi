@@ -380,6 +380,8 @@ const OP_LOCAL_PLAYER_SCHEDULER: u8 = 0x7D;
 // Non-scene NPC choreography: the same cues the scene path (vm/scene.rs) emits
 // when the event carries scene data. 0x1F itself is the sub-byte `OP_MOVE`.
 const OP_MAIN_SPEED: u8 = 0x32;
+const OP_ANIMATION_SPEED: u8 = 0x91;
+const ANIMATION_SPEED_OFS: usize = 1;
 // research/XiEvents/OpCodes/0x0031.md CodeSMOVE requires player movement and MoveTime support.
 const OP_SMOVE: u8 = 0x31;
 // 0xDA stores the event-data provider's entry 67 through the operand at +1
@@ -4211,6 +4213,14 @@ impl EventVm {
                 // Scene and non-scene movement read the same actor-owned speed.
                 OP_MAIN_SPEED => {
                     self.set_movement_speed(self.getworkofs(MAIN_SPEED_OFS, 0));
+                    self.advance(op);
+                }
+                OP_ANIMATION_SPEED => {
+                    let speed = self.getworkofs(ANIMATION_SPEED_OFS, 0);
+                    self.cues.push(EventCue::ActorAnimationSpeed {
+                        actor: ActorLookup::EVENT_ENTITY,
+                        speed,
+                    });
                     self.advance(op);
                 }
                 OP_SMOVE => return StepResult::Unimplemented(op),
@@ -9883,6 +9893,19 @@ mod tests {
                 },
                 speed: 10,
                 spatial: false,
+            }]
+        );
+    }
+
+    /// Zone 261 event 36 runs `91 01 80` in entry 23 of actor 0x1105202, where
+    /// reference 1 is 1.
+    #[test]
+    fn animation_speed_names_the_executing_actor() {
+        assert_eq!(
+            cues_of(OP_ANIMATION_SPEED, &[0x01, 0x80], vec![0, 1]),
+            [EventCue::ActorAnimationSpeed {
+                actor: ActorLookup::EVENT_ENTITY,
+                speed: 1,
             }]
         );
     }

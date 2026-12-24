@@ -234,15 +234,31 @@ pub fn self_motion_speed(packet_speed: u8, speed_base: u8, walking: bool) -> f32
 /// `None` for a zero base, which carries no authored rate.
 pub fn observed_motion_speed(ground_speed_yps: f32, speed_base: u8) -> Option<f32> {
     (speed_base != 0).then(|| {
-        let base_yps = f32::from(speed_base) * kuluu_snapshot::speed::SPEED_TO_YPS;
-        (ground_speed_yps.max(0.0) / base_yps).min(MAX_MOTION_SPEED)
+        motion_speed_over(
+            ground_speed_yps,
+            f32::from(speed_base) * kuluu_snapshot::speed::SPEED_TO_YPS,
+        )
     })
+}
+
+/// Motion speed over an animation speed given in yalms per second, which must be positive.
+pub fn motion_speed_over(ground_speed_yps: f32, animation_speed_yps: f32) -> f32 {
+    (ground_speed_yps.max(0.0) / animation_speed_yps).min(MAX_MOTION_SPEED)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::npc_presentation_motion::LocomotionGait;
+
+    /// Zone 261 event 36 walks at MainSpeed 75, 7.5 yalms per second, over the
+    /// 10.0 animation speed that 0x91 sets.
+    #[test]
+    fn an_animation_speed_paces_the_clip_from_the_ground_speed() {
+        let (gait, rate) = locomotion_for_motion_speed(motion_speed_over(7.5, 10.0));
+        assert_eq!(gait, crate::npc_presentation_motion::LocomotionGait::Run);
+        assert_eq!(rate, 0.75);
+    }
 
     #[test]
     fn base_speed_runs_at_the_authored_rate() {

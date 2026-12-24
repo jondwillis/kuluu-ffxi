@@ -306,10 +306,10 @@
    "scenario": "Third-person camera pulled in by props behind it (Ru'Lude Gardens trees)",
    "status": "different",
    "bead": "kuluu-next-wws.33",
-   "evidence": "artifacts/parity-survey-61fc/w8/cam-log.jsonl; artifacts/implement-b978-w44/rulude.png; artifacts/implement-b978-w44/rulude-mmb.png",
+   "evidence": "docs/camera-seat-main-check-implement-084c-w89-20261224.json; artifacts/implement-084c-w89/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 781bb1f29 at (-12.75,2.5,115.5) keeps the eye at 4.0 yalm, 2.64 up, behind the tree; the recorded reference pose is 1.35 yalm, 1.14 up, pitch 0. //zonegeom source mmb does not change the pose."
+   "reason": "Kuluu 1e3686f16 matches the recorded spot (1.352/1.139/0.02) and 11 of 12 placements. At (-9,3,118) rot 96 the eye is 3.42 back, pitch -20.7 (reference 4.0, -17.34), 4 of 4 runs."
   },
   {
    "family": "combat",

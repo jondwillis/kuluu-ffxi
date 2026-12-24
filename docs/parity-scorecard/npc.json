@@ -4466,9 +4466,9 @@
    "scenario": "Camera after the Dangruf Wadi geyser event",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu view stays pitched down after the event. Kuluu f1cd9d174, 2026-12-23.",
+   "reason": "Kuluu 1e3686f16: before the event the eye stays at seat height (y-down 1.352, reference 0.652; pitch 0.145 against 0.359). After it pitch is -0.40 and -0.43 (reference -0.199), yaw -0.556 matches.",
    "bead": "kuluu-next-f6s0.67.74",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "evidence": "docs/camera-seat-main-check-implement-084c-w89-20261224.json; artifacts/implement-084c-w89/",
    "identity": "november"
   },
   {
@@ -4528,9 +4528,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24, Kuluu d80a40e16: the reference stall chocobo is bare; Kuluu draws the stall actor as a Hume male (event look race 1, reference 32).",
+   "reason": "Kuluu 1e3686f16, case A: look words match the stored reference ([32,0,1,0,0,0]) but the stall chocobo is not drawn (0 of 36 meshes visible, no motion layer); the reference draws it bare.",
    "bead": "kuluu-next-f6s0.27.7.20",
-   "evidence": "docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json; artifacts/implement-084c-w62/chocoA_ref.png, chocoA_kuluu.png",
+   "evidence": "docs/chocobo-stall-lookset-check-implement-084c-w85-20261224.json; artifacts/implement-084c-w85/A_1e3686f16_kuluu.png, artifacts/implement-084c-w62/chocoA_ref.png",
    "identity": "november"
   },
   {
@@ -4538,9 +4538,9 @@
    "scenario": "Chocobo raising: the trainer stall chocobo shows its colour and large beak, talons and tail",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24, Kuluu d80a40e16, color 1 appearance 7: the reference chocobo is black with features; Kuluu draws the stall actor as a Hume male (race 1, reference 33).",
+   "reason": "Kuluu 1e3686f16, case B: look words match the stored reference ([33,1,1,1,0,1]) but the stall chocobo is not drawn (0 of 36 meshes visible); the reference draws it black with features.",
    "bead": "kuluu-next-f6s0.27.7.20",
-   "evidence": "docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json; artifacts/implement-084c-w62/chocoB_ref.png, chocoB_kuluu.png",
+   "evidence": "docs/chocobo-stall-lookset-check-implement-084c-w85-20261224.json; artifacts/implement-084c-w85/B_1e3686f16_kuluu.png, artifacts/implement-084c-w62/chocoB_ref.png",
    "identity": "november"
   },
   {

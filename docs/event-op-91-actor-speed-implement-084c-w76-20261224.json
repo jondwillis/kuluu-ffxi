@@ -1,0 +1,50 @@
+{
+  "schema": "event-op-91-actor-speed/1",
+  "bead": "kuluu-next-f6s0.67.78",
+  "actor": "implement-084c-w76",
+  "date": "2026-12-24",
+  "identity": {
+    "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, static reading only; no client was run",
+    "game": "30261102_0"
+  },
+  "method": "Static reading of the handlers for opcodes 0x32, 0x91 and 0x1F, the event context setup, the per-frame actor update and the locomotion clock, plus the event DAT of zone 261. Nothing here is observed in a client.",
+  "addresses": {
+    "opcode_0x91_handler": "0x100B9B70",
+    "opcode_0x32_handler": "0x100B5A10",
+    "opcode_0x1F_handler": "0x100B2EA0",
+    "context_setup": "0x100BD1A0",
+    "context_actor_attach": "0x100BCDD0",
+    "per_frame_actor_update": "0x1008E3F0",
+    "locomotion_clock": "0x100C8930"
+  },
+  "rules": {
+    "operands": "Width 3. One 16-bit work operand at +1. The opcode has no actor operand.",
+    "actor": "The actor whose event context runs the script. In a requested entry that is the requested actor.",
+    "value": "The work value times 10.0, in yalms per second. It is the context's animation speed, a second field beside the MainSpeed that 0x32 writes (work value times 0.1).",
+    "walk_step": "The 0x1F MOVE step reads MainSpeed only. 0x91 does not change the ground speed of a walk.",
+    "initial_value": "Context setup stores 5.0 and the actor attach replaces it with the actor's own animation speed.",
+    "while_event_runs": "Each frame the actor object takes 0.8 times the context animation speed and 0.8 times the context MainSpeed, in place of its own two speed fields.",
+    "effect": "The locomotion clip clock divides the actor's travel by its animation speed, so a larger value plays the clip slower.",
+    "reset": "The value lives in the event context. After the event the actor update uses the actor's own speed fields again."
+  },
+  "shipped_use": {
+    "zone": 261,
+    "event": 36,
+    "master_block": "0x110522D",
+    "actor": "0x1105202",
+    "entry": "request entry 23 (no event id), event data offset 0xF4",
+    "instructions": "0x32 with reference 17 (75, so 7.5 yalms per second), a walk, 0x33, then 0x91 at offset 0x103 with reference 1 (1, so 10.0), then six more walk legs"
+  },
+  "kuluu": {
+    "implementation": "The event VM sends an animation-speed cue for the executing actor. The renderer holds it until CutsceneEnded and picks the actor's locomotion clip and rate from measured ground speed over this value.",
+    "differences": [
+      "The 0.8 factor is not applied. Kuluu applies it to neither field, and whether it cancels depends on which travel the locomotion clock measures.",
+      "A value of zero or less keeps the server speed base. The reference result for zero is not established and no shipped event uses it.",
+      "The local player's animation speed is not changed. No shipped event runs 0x91 on the player."
+    ]
+  },
+  "open_questions": [
+    "The paced clip rate on the legs after 0x91 in both clients.",
+    "Whether the reference picks the walk or the run clip from this value. Kuluu uses its existing rule: walk at half the animation speed or less."
+  ]
+}
