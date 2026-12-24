@@ -1599,21 +1599,19 @@
   {
    "family": "content",
    "scenario": "Besieged Region Info with synthetic 0x05E: Orders line and Battle Status force rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference /bmap in Al Zahbi shows 'Orders: Intercept Enemy' and three force rows (Mamool Ja Savages Advancing, Troll Mercenaries Attacking, Undead Swarm Retreating) plus map labels. Kuluu shows only the 'Orders:' and 'Battle Status:' headings; it does not decode the 0x05E Besieged block.",
+   "evidence": "artifacts/implement-8d80-w1/bes-shim.png vs docs/lock-bundle-4y3c-paired-observations-20261203.json A1",
+   "reason": "Matched: Intercept Enemy, the three force rows with states, Imperial Standing and map labels, as the stored reference half (synthetic shim data). Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Besieged Region Info with synthetic 0x05E: force level field (Lv 5, 7, 12)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A1 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference prints Lv 5, Lv 7 and Lv 12 on the force rows; level 12 needs no special case. Kuluu prints no levels.",
+   "evidence": "artifacts/implement-8d80-w1/bes-shim.png vs docs/lock-bundle-4y3c-paired-observations-20261203.json A1",
+   "reason": "Matched: Lv 5, 7 and 12. Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
    "identity": "november"
   },
   {
@@ -2314,11 +2312,10 @@
   {
    "family": "content",
    "scenario": "Colonization page fields supplied by s2c 0x071 mode 3 (Coalition Rank nibbles, Bayld)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/lock-bundle-4y3c-q2-paired-observations-w75-20261204.json; artifacts/survey-a0a0-w75/ (r_col1, k_col1, k_col2, r_col_noshim, tap1.json)",
-   "reason_class": "needs-fix",
-   "reason": "Reference 0x071 mode 3 (204 bytes) draws the Coalition Rank box (packed nibbles 2-7 at payload offset 16) and the Bayld value (last dword, 123456). Eight middle dwords draw nothing visible. Kuluu receives 0x071 but draws no rank box, no Bayld value and no marker labels. Reference keeps the page without a new packet when the shim is off.",
+   "evidence": "artifacts/implement-8d80-w1/col-shim.png vs docs/lock-bundle-4y3c-q2-paired-observations-w75-20261204.json",
+   "reason": "Matched: ranks 2 to 7, Bayld 123456 and the area markers with labels, as the stored reference half (synthetic shim data). Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
    "identity": "november"
   },
   {
