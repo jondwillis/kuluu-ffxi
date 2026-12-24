@@ -152,10 +152,10 @@ fn release_and_reset_cues_keep_three_passes_per_map_load() {
     assert_eq!(count(&EventCue::SceneReset), 2);
 }
 
-/// Every observed selector added 100 (6, 30, 31, 34, 104, 106, 234, 540, 744).
-/// The static rule maps selectors from 600 below 700 into the high block.
+/// The static rule puts every selector from 600 up in the high block. Zone 261
+/// event 36 loads 712 and then 705, its own zone.
 #[test]
-fn scene_file_id_adds_100_outside_the_600_block() {
+fn scene_file_id_switches_block_at_600() {
     for (selector, file_id) in [
         (6, 106),
         (31, 131),
@@ -164,8 +164,10 @@ fn scene_file_id_adds_100_outside_the_600_block() {
         (599, 699),
         (600, 83_791),
         (699, 83_890),
-        (700, 800),
-        (744, 844),
+        (700, 83_891),
+        (705, 83_896),
+        (712, 83_903),
+        (744, 83_935),
     ] {
         assert_eq!(scene_resource_file_id(selector), file_id, "{selector}");
     }

@@ -8865,6 +8865,13 @@ pub fn tick_live_ffxi_actors(
                 snap.map(|s| s.animation),
                 &actor.engage,
             );
+            // An event poses its actors by the status that its script writes, not by the server's.
+            let engaged = context
+                .cutscene
+                .as_ref()
+                .filter(|_| !is_self)
+                .and_then(|cutscene| cutscene.event_engaged(world_id))
+                .unwrap_or(engaged);
             // A Defeated result latches the death path on this frame (.agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines"); the 0x0E hp_pct
             // takes over from there. While the `dead` routine is queued but its
             // fall-over has not started, hold idle instead of flashing cor? for the gap frame;

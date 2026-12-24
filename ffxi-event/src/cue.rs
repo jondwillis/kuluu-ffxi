@@ -629,7 +629,8 @@ pub enum EventCue {
     },
     /// 0x7E CHOCOBO/MOUNT: put the target on or off a mount by writing its
     /// `StatusEvent` (research/XiEvents/OpCodes/0x007E.md). `mount_id` is
-    /// carried only by the non-chocobo mount cases.
+    /// carried only by the non-chocobo mount cases. The door opcodes and 0xAC
+    /// case 1 write the same field: a door status, or 1 for the battle idle.
     Mount {
         target: ActorLookup,
         status_event: u8,
