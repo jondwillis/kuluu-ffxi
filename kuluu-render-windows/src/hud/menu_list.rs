@@ -7,7 +7,8 @@
 //! cursor row, dim labels on disabled rows, and a mark on a row that opens a
 //! list sideways. A row can ask for a pill button, or for a slot pill, which
 //! shows the row when it has no label. A list that asks a question shows it on the first line, with
-//! the answers side by side under it.
+//! the answers side by side under it. A list can change how it marks the
+//! cursor row, and a row can draw its label in coloured spans.
 //!
 //! A list owns no menu state and reads no input. Its owner keeps the cursor,
 //! and adds its own components to the rows for pointer hits.
@@ -19,10 +20,12 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
-use super::chrome::{menu_frame, PanelChrome};
+use super::chrome::{menu_frame, spawn_title_row, PanelChrome};
+use super::icon_cell::{add_icon_cells, sync_line_runs, IconShadow, LineRun, RunChild, RunStyle};
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::style::{self, theme, Length};
 use super::typography::MenuLabelFace;
+use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
 /// Row pitch of every menu list.
 pub(super) const ROW_HEIGHT: Length = Length::points(16.0);
@@ -71,9 +74,37 @@ pub(super) struct MenuList {
     pub focused: bool,
 }
 
+/// How a list marks its cursor row, beside the pointer. Pill rows keep their
+/// lit pill under every variant. A list node without one marks with the bar.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
+#[allow(dead_code)] // For the event choice and Currencies lists.
+pub(super) enum CursorRow {
+    /// A focus bar, and the label in the focus colour.
+    #[default]
+    Bar,
+    /// No bar, and the label keeps its colour, as the reference event choice
+    /// window draws.
+    Plain,
+    /// No bar, and the label and note in this colour, as the reference
+    /// Currencies rows draw.
+    Tinted(Color),
+}
+
+/// One part of a label drawn in several colours. A span that is exactly one
+/// [`kuluu_render_ui::ui_font::ElementIcon::cell`] draws as that icon in its
+/// element colour.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct LabelSpan {
+    pub text: String,
+    /// The span's colour. `None` follows the row's label colour.
+    pub color: Option<Color>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct MenuListRow {
     pub label: String,
+    /// Draws these spans in place of [`Self::label`] when there are any.
+    pub spans: Vec<LabelSpan>,
     /// Why the row is disabled, or what it is set to.
     pub note: Option<String>,
     /// The note's colour in place of the shared note colour.
@@ -117,6 +148,7 @@ impl MenuListRow {
     pub fn new(label: impl Into<String>) -> Self {
         Self {
             label: label.into(),
+            spans: Vec::new(),
             note: None,
             note_tint: None,
             note_icon: None,
@@ -136,6 +168,24 @@ impl MenuListRow {
             centered: false,
             trailing: None,
         }
+    }
+
+    /// A row for text from the game, whose element icons keep their element
+    /// colours.
+    #[allow(dead_code)] // For the event choice window.
+    pub fn game_text(raw: &str) -> Self {
+        let mut row = Self::new(drawable_text(raw));
+        let runs = tint_runs(raw);
+        if runs.iter().any(|run| matches!(run, TextRun::Element(_))) {
+            row.spans = runs
+                .iter()
+                .map(|run| LabelSpan {
+                    text: run.drawn().into_owned(),
+                    color: None,
+                })
+                .collect();
+        }
+        row
     }
 
     /// A pill button row.
@@ -169,6 +219,15 @@ const NOTE_ARROW_COLOR: Color = Color::srgb_u8(204, 40, 28);
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct MenuListSlot(pub usize);
 
+/// The runs of a label drawn in spans. The label text stays empty while there
+/// are any, and [`draw_label_spans`] draws them under it.
+#[derive(Component, Default, PartialEq)]
+struct LabelRuns(Vec<LineRun>);
+
+/// A span or icon under a label or under one of its outline strokes.
+#[derive(Component, Clone)]
+struct LabelRunPart;
+
 #[derive(Component, Clone, Copy)]
 enum RowPart {
     Question,
@@ -201,9 +260,10 @@ impl Plugin for MenuListPlugin {
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
+        add_icon_cells(app);
         app.add_systems(
             Update,
-            (draw_menu_lists, wrap_questions)
+            ((draw_menu_lists, draw_label_spans).chain(), wrap_questions)
                 .in_set(MenuListSet)
                 .before(style::sync_title_strokes),
         );
@@ -285,6 +345,46 @@ pub(super) fn present_with_min_width(
     list.set_if_neq(want.unwrap_or_default());
 }
 
+/// The line under a list title, which names what the keypad plus or the list
+/// acts on.
+#[derive(Component)]
+pub(super) struct MenuSubtitle;
+
+/// Spawns the title on a list frame's top rule, and the "+ : <name>" line
+/// under it when `subtitle` names one. Spawn it before [`spawn_slots`].
+pub(super) fn spawn_heading(pane: &mut ChildSpawnerCommands, title: &str, subtitle: Option<&str>) {
+    spawn_title_row(pane, |row| style::spawn_title(row, (), title));
+    let Some(name) = subtitle else {
+        return;
+    };
+    pane.spawn((
+        MenuSubtitle,
+        Node {
+            height: ROW_HEIGHT.val(),
+            margin: UiRect::horizontal(ROW_END.val()),
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        Text::new(format!("+ : {name}")),
+        style::text_font(LABEL_SIZE),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+        style::text_outline(),
+    ));
+}
+
+/// A list that is one pill button, such as the Check window's View Wares.
+/// The pointer shows while `focused`.
+#[allow(dead_code)] // For the Check window.
+pub(super) fn pill_button(label: &str, focused: bool) -> MenuList {
+    MenuList {
+        question: None,
+        rows: vec![MenuListRow::pill(label)],
+        cursor: focused.then_some(0),
+        focused,
+    }
+}
+
 /// Spawns the question line and `slots` hidden rows under a list node. `mark`
 /// adds the owner's components to each row.
 pub(super) fn spawn_slots(
@@ -333,7 +433,7 @@ pub(super) fn spawn_slots(
                     style::spawn_outlined(
                         cell,
                         Node::default(),
-                        (RowPart::Label, MenuLabelFace),
+                        (RowPart::Label, MenuLabelFace, LabelRuns::default()),
                         "",
                         LABEL_SIZE,
                         theme::TEXT,
@@ -392,15 +492,30 @@ pub(super) fn spawn_slots(
     }
 }
 
-fn label_color(list: &MenuList, slot: usize, row: &MenuListRow) -> Color {
+fn label_color(list: &MenuList, mark: CursorRow, slot: usize, row: &MenuListRow) -> Color {
     if !row.enabled {
         theme::MUTED
     } else if let Some(tint) = row.label_tint {
+        match mark {
+            CursorRow::Tinted(_) => cursor_tint(list, mark, slot).unwrap_or(tint),
+            CursorRow::Bar | CursorRow::Plain => tint,
+        }
+    } else if let Some(tint) = cursor_tint(list, mark, slot) {
         tint
-    } else if list.cursor == Some(slot) {
-        FOCUS_TINT
     } else {
         theme::TEXT
+    }
+}
+
+/// The colour the cursor gives row `slot`'s text, if it gives one.
+fn cursor_tint(list: &MenuList, mark: CursorRow, slot: usize) -> Option<Color> {
+    if list.cursor != Some(slot) {
+        return None;
+    }
+    match mark {
+        CursorRow::Bar => Some(FOCUS_TINT),
+        CursorRow::Plain => None,
+        CursorRow::Tinted(tint) => Some(tint),
     }
 }
 
@@ -510,9 +625,15 @@ fn draw_trailing(trailing: Option<&str>, node: &mut Mut<Node>, text: &mut Mut<Te
 #[allow(clippy::type_complexity)]
 fn draw_menu_lists(
     mut lists: Query<
-        (&MenuList, &mut Node, &Children, Option<&AnswerLayout>),
         (
-            Or<(Changed<MenuList>, Changed<AnswerLayout>)>,
+            &MenuList,
+            &mut Node,
+            &Children,
+            Option<&AnswerLayout>,
+            Option<&CursorRow>,
+        ),
+        (
+            Or<(Changed<MenuList>, Changed<AnswerLayout>, Changed<CursorRow>)>,
             Without<MenuListSlot>,
             Without<RowPart>,
         ),
@@ -532,6 +653,7 @@ fn draw_menu_lists(
         (&RowPart, &mut Node, &mut Text, &mut TextColor),
         (Without<MenuList>, Without<MenuCellCursor>),
     >,
+    mut label_runs: Query<&mut LabelRuns>,
     holders: Query<
         &Children,
         (
@@ -563,7 +685,8 @@ fn draw_menu_lists(
         ),
     >,
 ) {
-    for (list, mut list_node, list_children, answer_layout) in &mut lists {
+    for (list, mut list_node, list_children, answer_layout, mark) in &mut lists {
+        let mark = mark.copied().unwrap_or_default();
         let (direction, wrap, justify, gap) =
             if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
                 (
@@ -685,7 +808,10 @@ fn draw_menu_lists(
                     let (want, radius) = if row.pill || row.slot_pill.is_some() {
                         (slot_pill::pill_fill(on_cursor), slot_pill::PILL_RADIUS)
                     } else {
-                        (focus_fill(on_cursor), FOCUS_BAR_RADIUS)
+                        (
+                            focus_fill(on_cursor && mark == CursorRow::Bar),
+                            FOCUS_BAR_RADIUS,
+                        )
                     };
                     if *fill != want {
                         *fill = want;
@@ -736,10 +862,10 @@ fn draw_menu_lists(
                         .flat_map(|layers| layers.iter());
                     for label in labels {
                         if let Ok((RowPart::Label, _, mut text, mut color)) = parts.get_mut(label) {
-                            set_text(&mut text, &row.label);
-                            let want = label_color(list, slot, row);
-                            if color.0 != want {
-                                color.0 = want;
+                            let want = label_color(list, mark, slot, row);
+                            draw_label(row, want, &mut text, &mut color);
+                            if let Ok(mut runs) = label_runs.get_mut(label) {
+                                runs.set_if_neq(label_line_runs(row, want));
                             }
                         }
                     }
@@ -751,23 +877,11 @@ fn draw_menu_lists(
                     continue;
                 };
                 match part {
-                    RowPart::Note => match row.note.as_deref() {
-                        Some(note) => {
-                            set_display(&mut node, Display::Flex);
-                            node.width = if row.detail_column {
-                                Val::Percent(50.0)
-                            } else {
-                                Val::Auto
-                            };
-                            color.0 = match row.note_tint {
-                                Some(tint) => tint,
-                                None if row.detail_column => theme::TEXT,
-                                None => theme::FAINT,
-                            };
-                            set_text(&mut text, note);
-                        }
-                        None => set_display(&mut node, Display::None),
-                    },
+                    RowPart::Note => {
+                        let tinted = matches!(mark, CursorRow::Tinted(_)) && row.enabled;
+                        let under = cursor_tint(list, mark, slot).filter(|_| tinted);
+                        draw_note(row, under, &mut node, &mut text, &mut color);
+                    }
                     RowPart::NoteArrow => set_display(
                         &mut node,
                         if row.note.is_some() && row.note_icon == Some(NoteIcon::Arrow) {
@@ -778,6 +892,131 @@ fn draw_menu_lists(
                     ),
                     RowPart::Mark => draw_mark(row, &mut node, &mut text, &mut color),
                     RowPart::Label | RowPart::Trailing | RowPart::Question => {}
+                }
+            }
+        }
+    }
+}
+
+/// Writes a row's label text in `want`. A spanned label keeps no text of its
+/// own.
+fn draw_label(row: &MenuListRow, want: Color, text: &mut Mut<Text>, color: &mut Mut<TextColor>) {
+    set_text(
+        text,
+        if row.spans.is_empty() {
+            row.label.as_str()
+        } else {
+            ""
+        },
+    );
+    if color.0 != want {
+        color.0 = want;
+    }
+}
+
+/// A row's spans as line runs, the spans without a colour in `want`.
+fn label_line_runs(row: &MenuListRow, want: Color) -> LabelRuns {
+    LabelRuns(
+        row.spans
+            .iter()
+            .map(|span| LineRun::from_segment(&span.text, span.color.unwrap_or(want)))
+            .collect(),
+    )
+}
+
+/// Shows a row's note, or hides it. `cursor_tint` colours the note of a tinted
+/// cursor row.
+fn draw_note(
+    row: &MenuListRow,
+    cursor_tint: Option<Color>,
+    node: &mut Mut<Node>,
+    text: &mut Mut<Text>,
+    color: &mut Mut<TextColor>,
+) {
+    let Some(note) = row.note.as_deref() else {
+        set_display(node, Display::None);
+        return;
+    };
+    set_display(node, Display::Flex);
+    node.width = if row.detail_column {
+        Val::Percent(50.0)
+    } else {
+        Val::Auto
+    };
+    color.0 = match row.note_tint.or(cursor_tint) {
+        Some(tint) => tint,
+        None if row.detail_column => theme::TEXT,
+        None => theme::FAINT,
+    };
+    set_text(text, note);
+}
+
+/// Draws each spanned label's runs under its text, and the same runs in the
+/// stroke colour under each outline copy. It runs every frame for spanned
+/// labels, because the typography provider changes their font after a redraw.
+fn draw_label_spans(
+    mut commands: Commands,
+    labels: Query<(Entity, Ref<LabelRuns>, &ChildOf)>,
+    holders: Query<&Children>,
+    strokes: Query<(), With<style::OutlineStroke>>,
+    mut fonts: Query<&mut TextFont>,
+    mut parts: Query<RunChild, With<LabelRunPart>>,
+) {
+    for (label, runs, holder) in &labels {
+        if runs.0.is_empty() && !runs.is_changed() {
+            continue;
+        }
+        let Ok(font) = fonts.get(label).cloned() else {
+            continue;
+        };
+        let outline: Vec<LineRun> = runs
+            .0
+            .iter()
+            .map(|run| match run {
+                LineRun::Text(text, _) => LineRun::Text(text.clone(), style::OUTLINE_STROKE),
+                other => other.clone(),
+            })
+            .collect();
+        let style = RunStyle {
+            font: font.clone(),
+            line_height: default(),
+        };
+        let stroke_layers = holders
+            .get(holder.parent())
+            .into_iter()
+            .flatten()
+            .copied()
+            .filter(|layer| strokes.contains(*layer));
+        for layer in stroke_layers {
+            let children = holders.get(layer).ok();
+            sync_line_runs(
+                &mut commands,
+                layer,
+                children,
+                &outline,
+                false,
+                (LabelRunPart, IconShadow),
+                &style,
+                &mut parts,
+            );
+        }
+        let children = holders.get(label).ok();
+        sync_line_runs(
+            &mut commands,
+            label,
+            children,
+            &runs.0,
+            false,
+            LabelRunPart,
+            &style,
+            &mut parts,
+        );
+        for layer in holders.get(holder.parent()).into_iter().flatten() {
+            for child in holders.get(*layer).into_iter().flatten() {
+                if let Ok(mut have) = fonts.get_mut(*child) {
+                    if have.font != font.font {
+                        have.font = font.font.clone();
+                    }
                 }
             }
         }
@@ -845,7 +1084,12 @@ pub(super) mod probe {
 
     /// Draws lists without the pointer art, which needs image assets.
     pub fn add_draw(app: &mut App) {
-        app.add_systems(Update, draw_menu_lists.in_set(MenuListSet));
+        app.add_systems(
+            Update,
+            (draw_menu_lists, draw_label_spans)
+                .chain()
+                .in_set(MenuListSet),
+        );
     }
 
     /// The question the list on `list` shows.
@@ -904,7 +1148,18 @@ pub(super) mod probe {
                 Some(Shown {
                     slot,
                     entity,
-                    label: world.get::<Text>(label)?.0.clone(),
+                    label: match world.get::<LabelRuns>(label) {
+                        Some(runs) if !runs.0.is_empty() => runs
+                            .0
+                            .iter()
+                            .map(|run| match run {
+                                LineRun::Text(text, _) => text.clone(),
+                                LineRun::Icon(icon) => icon.cell(),
+                                LineRun::Lit(..) | LineRun::Rank(_) => String::new(),
+                            })
+                            .collect(),
+                        _ => world.get::<Text>(label)?.0.clone(),
+                    },
                     color: world.get::<TextColor>(label)?.0,
                     note,
                     sideways,
@@ -924,6 +1179,8 @@ pub(super) mod probe {
 mod tests {
     use super::probe::shown;
     use super::*;
+    use crate::hud::icon_cell::drawn_runs;
+    use kuluu_render_ui::ui_font;
 
     fn app(list: MenuList) -> (App, Entity) {
         let mut app = App::new();
@@ -1103,6 +1360,15 @@ mod tests {
                 BorderRadius::all(FOCUS_BAR_RADIUS.val())
             );
         }
+    }
+
+    #[test]
+    fn a_pill_button_holds_the_cursor_only_while_focused() {
+        let button = pill_button("View Wares", true);
+        assert_eq!(button.rows, [MenuListRow::pill("View Wares")]);
+        assert_eq!((button.cursor, button.focused), (Some(0), true));
+        let resting = pill_button("View Wares", false);
+        assert_eq!((resting.cursor, resting.focused), (None, false));
     }
 
     #[test]
@@ -1322,5 +1588,103 @@ mod tests {
         let node = app.world().get::<Node>(list).expect("list node");
         assert_eq!(node.flex_direction, FlexDirection::Column);
         assert_eq!(shown(app.world(), list).len(), 2);
+    }
+
+    #[test]
+    fn a_plain_or_tinted_cursor_row_draws_no_bar() {
+        let (mut app, list) = app(MenuList {
+            rows: rows(&["Yes", "No"]),
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        });
+        assert_eq!(bars(&app, list), [false, true]);
+        app.world_mut().entity_mut(list).insert(CursorRow::Plain);
+        app.update();
+        assert_eq!(bars(&app, list), [false, false]);
+        assert_eq!(shown(app.world(), list)[1].color, theme::TEXT);
+        app.world_mut()
+            .entity_mut(list)
+            .insert(CursorRow::Tinted(theme::CURSOR_ROW_TEXT));
+        app.update();
+        assert_eq!(bars(&app, list), [false, false]);
+        let shown_rows = shown(app.world(), list);
+        assert_eq!(shown_rows[1].color, theme::CURSOR_ROW_TEXT);
+        assert_eq!(shown_rows[0].color, theme::TEXT);
+        assert!(shown_rows[1].pointer);
+    }
+
+    #[test]
+    fn a_coloured_span_keeps_its_colour_under_the_cursor() {
+        let red = Color::srgb_u8(200, 0, 0);
+        let icon = ui_font::ElementIcon::Fire;
+        let mut row = MenuListRow::new("Red plain");
+        row.spans = vec![
+            LabelSpan {
+                text: "Red".into(),
+                color: Some(red),
+            },
+            LabelSpan {
+                text: icon.cell(),
+                color: None,
+            },
+            LabelSpan {
+                text: " plain".into(),
+                color: None,
+            },
+        ];
+        let (mut app, list) = app(MenuList {
+            rows: vec![row],
+            cursor: Some(0),
+            focused: true,
+            ..default()
+        });
+        let label = app
+            .world_mut()
+            .query::<(Entity, &LabelRuns)>()
+            .iter(app.world())
+            .find(|(_, runs)| !runs.0.is_empty())
+            .expect("spanned label")
+            .0;
+        assert_eq!(
+            drawn_runs(app.world(), label),
+            [
+                ("Red".to_string(), red),
+                (icon.cell(), theme::element_icon(icon)),
+                (" plain".to_string(), FOCUS_TINT),
+            ]
+        );
+        assert_eq!(
+            shown(app.world(), list)[0].label,
+            format!("Red{} plain", icon.cell())
+        );
+    }
+
+    #[test]
+    fn game_text_splits_spans_only_for_element_icons() {
+        assert!(MenuListRow::game_text("None.").spans.is_empty());
+        let fire = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32).unwrap();
+        let row = MenuListRow::game_text(&format!("Cost {fire}5"));
+        let spans: Vec<&str> = row.spans.iter().map(|span| span.text.as_str()).collect();
+        assert_eq!(spans, ["Cost ", &ui_font::ElementIcon::Fire.cell(), "5"]);
+    }
+
+    #[test]
+    fn a_heading_draws_its_subtitle_line_only_when_named() {
+        let mut app = App::new();
+        for subtitle in [Some("Line Edit"), None] {
+            app.world_mut()
+                .commands()
+                .spawn(Node::default())
+                .with_children(|pane| spawn_heading(pane, "Options", subtitle));
+        }
+        app.update();
+        let lines: Vec<String> = app
+            .world_mut()
+            .query_filtered::<&Text, With<MenuSubtitle>>()
+            .iter(app.world())
+            .map(|text| text.0.clone())
+            .collect();
+        assert_eq!(lines, ["+ : Line Edit"]);
     }
 }

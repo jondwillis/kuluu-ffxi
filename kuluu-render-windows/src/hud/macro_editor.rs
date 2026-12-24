@@ -11,7 +11,7 @@
 use crate::hud::chat_panel::segment_chat_line;
 use bevy::prelude::*;
 
-use crate::hud::chrome::spawn_title_row;
+use crate::hud::chrome::{clear_title, spawn_title_row_at, TitlePlace};
 use crate::hud::item_ui::{text_font, theme};
 use crate::hud::macro_bar::{
     Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
@@ -29,9 +29,9 @@ use kuluu_render_ui::input_mode::{ChatBuffer, InputMode, MenuKind};
 pub use kuluu_render_ui::menu_nav::MacroBookAsk;
 
 pub const EDITOR_EMPTY_TITLE: &str = "Edit Macros";
-pub const BUTTON_EDIT_LABEL: &str = "+ : Button Edit";
+pub const BUTTON_EDIT_LABEL: &str = "Button Edit";
 pub const BUTTON_EDIT_OPTIONS: &[&str] = &["Copy", "Paste", "Delete"];
-pub const LINE_EDIT_LABEL: &str = "+ : Line Edit";
+pub const LINE_EDIT_LABEL: &str = "Line Edit";
 pub const LINE_EDIT_OPTIONS: &[&str] = &["Copy Line", "Paste Line", "Delete Line"];
 /// Help text per option.
 pub const BUTTON_EDIT_HELP: &[&str] = &[
@@ -312,7 +312,7 @@ struct BookOptionsWindow;
 /// Spawns the book Options window; it anchors beside the book list row.
 fn spawn_macro_book_options(mut commands: Commands) {
     let (list, mut node, fill, border) = menu_list::frame();
-    node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
+    clear_title(&mut node);
     node.position_type = PositionType::Absolute;
     node.right = Val::Percent(100.0);
     node.top = Val::ZERO;
@@ -327,9 +327,7 @@ fn spawn_macro_book_options(mut commands: Commands) {
             GlobalZIndex(style::WINDOW_Z + 1),
         ))
         .with_children(|pane| {
-            crate::hud::chrome::spawn_title_row(pane, |row| {
-                style::spawn_title(row, (), "Options");
-            });
+            menu_list::spawn_heading(pane, "Options", None);
             menu_list::spawn_slots(pane, MACRO_BOOK_OPTIONS.len(), |_, _| {});
         });
 }
@@ -546,7 +544,7 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
         });
 }
 
-/// A titled Options window: the "+ : ..." line over its pill rows. It draws no
+/// A titled Options window: the "+ : <name>" line over its pill rows. It draws no
 /// focus of its own until the keypad plus gives it input.
 fn spawn_options_window(
     commands: &mut Commands,
@@ -570,20 +568,7 @@ fn spawn_options_window(
             GlobalZIndex(style::WINDOW_Z + 1),
         ))
         .with_children(|pane| {
-            spawn_title_row(pane, |row| style::spawn_title(row, (), "Options"));
-            pane.spawn((
-                Node {
-                    height: menu_list::ROW_HEIGHT.val(),
-                    margin: UiRect::horizontal(menu_list::ROW_END.val()),
-                    align_items: AlignItems::Center,
-                    ..default()
-                },
-                Text::new(subtitle),
-                text_font(menu_list::LABEL_SIZE),
-                TextColor(theme::TEXT),
-                TextLayout::no_wrap(),
-                style::text_outline(),
-            ));
+            menu_list::spawn_heading(pane, "Options", Some(subtitle));
             menu_list::spawn_slots(pane, rows, |_, _| {});
         });
 }
@@ -679,7 +664,9 @@ fn spawn_edit_window(mut commands: Commands) {
             ZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|w| {
-            spawn_title_row(w, |row| style::spawn_title(row, (), "Macro"));
+            spawn_title_row_at(w, TitlePlace::RightOfCentre, |row| {
+                style::spawn_title(row, (), "Macro")
+            });
             w.spawn(Node {
                 justify_content: JustifyContent::SpaceBetween,
                 height: menu_list::ROW_HEIGHT.val(),

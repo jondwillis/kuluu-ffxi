@@ -11,7 +11,8 @@
 //! edge from [`PANEL_EDGE`], so they never restore a box frame under the
 //! reference chrome.
 
-use crate::hud::style::pt;
+use crate::hud::style::{self, pt};
+use crate::hud::{list_view, menu_list};
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
@@ -304,6 +305,26 @@ pub struct TitleRule {
 #[derive(Component)]
 pub struct TitleRuleFull;
 
+/// Where a title sits on the top rule.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TitlePlace {
+    #[default]
+    Centred,
+    /// Near the right end, as the reference "Macro" editor title sits.
+    RightOfCentre,
+}
+
+/// How many times longer the left side of the rule is than the right side
+/// under [`TitlePlace::RightOfCentre`], from the reference editor frame
+/// (artifacts/implement-084c-w91/editor_prev_ref.png).
+const RIGHT_TITLE_RULE_SHARE: f32 = 10.0;
+
+/// Keeps a stacked box's title, which stands above its frame, clear of the box
+/// over it.
+pub fn clear_title(node: &mut Node) {
+    node.margin.top = space::TITLE_PROTRUSION.val();
+}
+
 /// Spawns a [`TitleRow`] in a panel that has [`PanelChrome`]. `title` spawns
 /// the title text, for example with `style::spawn_title`. Returns the row
 /// entity so a panel can tag it.
@@ -311,13 +332,26 @@ pub fn spawn_title_row(
     panel: &mut ChildSpawnerCommands,
     title: impl FnOnce(&mut ChildSpawnerCommands),
 ) -> Entity {
+    spawn_title_row_at(panel, TitlePlace::Centred, title)
+}
+
+/// [`spawn_title_row`] with the title at `place`.
+pub fn spawn_title_row_at(
+    panel: &mut ChildSpawnerCommands,
+    place: TitlePlace,
+    title: impl FnOnce(&mut ChildSpawnerCommands),
+) -> Entity {
+    let left_grow = match place {
+        TitlePlace::Centred => 1.0,
+        TitlePlace::RightOfCentre => RIGHT_TITLE_RULE_SHARE,
+    };
     // Each side is clear at both ends and solid between `from` and `to`
     // percent of its length. The outer end has the longer fade.
-    let side = |margin: UiRect, from: f32, to: f32| {
+    let side = |margin: UiRect, grow: f32, from: f32, to: f32| {
         (
             TitleRule { from, to },
             Node {
-                flex_grow: 1.0,
+                flex_grow: grow,
                 flex_basis: Val::ZERO,
                 height: pt(RULE_HEIGHT),
                 margin,
@@ -356,11 +390,100 @@ pub fn spawn_title_row(
                 },
                 rule(TOP_RULE),
             ));
-            row.spawn(side(UiRect::right(gap), 35.0, 88.0));
+            row.spawn(side(UiRect::right(gap), left_grow, 35.0, 88.0));
             title(row);
-            row.spawn(side(UiRect::left(gap), 12.0, 65.0));
+            row.spawn(side(UiRect::left(gap), 1.0, 12.0, 65.0));
         })
         .id()
+}
+
+/// Side of the picture's plate in [`spawn_picture_title`].
+const PICTURE_PLATE: Length = Length::points(32.0);
+const PICTURE_INSET: Length = Length::points(8.0);
+/// Room between the picture's plate and the title beside it.
+const PICTURE_TITLE_GAP: Length = Length::points(24.0);
+
+/// Spawns a title box's content: a picture on a slot plate, and the title
+/// beside it. The picture carries `picture` and stays hidden until the caller
+/// gives it an image.
+pub(super) fn spawn_picture_title(
+    panel: &mut ChildSpawnerCommands,
+    picture: impl Bundle,
+    title: &str,
+) {
+    panel
+        .spawn(Node {
+            width: Val::Percent(100.0),
+            align_items: AlignItems::Center,
+            column_gap: PICTURE_TITLE_GAP.val(),
+            padding: UiRect::left(PICTURE_INSET.val()),
+            ..default()
+        })
+        .with_children(|row| {
+            let (_, mut plate, face, border) = list_view::slot_plate();
+            plate.width = PICTURE_PLATE.val();
+            plate.height = PICTURE_PLATE.val();
+            row.spawn((plate, face, border)).with_child((
+                picture,
+                ImageNode::default(),
+                Node {
+                    width: Val::Percent(100.0),
+                    height: Val::Percent(100.0),
+                    display: Display::None,
+                    ..default()
+                },
+            ));
+            style::spawn_outlined(
+                row,
+                Node::default(),
+                (),
+                title,
+                style::text_size::BODY,
+                style::theme::TEXT,
+            );
+        });
+}
+
+/// The lavender of a heading band, from left to right.
+const HEADING_BAND_STOPS: [Color; 3] = [
+    Color::srgb_u8(108, 101, 150),
+    Color::srgb_u8(108, 93, 135),
+    Color::srgb_u8(108, 93, 120),
+];
+const HEADING_BAND_INSET: Length = Length::points(6.0);
+
+/// Marks a heading band.
+#[derive(Component)]
+pub(super) struct HeadingBand;
+
+/// Spawns a full-width band that heads a page or one of its sections, such as
+/// the Status pages' names. `text` supplies the [`Text`] and the owner's marks.
+#[allow(dead_code)] // For the Status pages.
+pub(super) fn spawn_heading_band(parent: &mut ChildSpawnerCommands, text: impl Bundle) {
+    let [left, middle, right] = HEADING_BAND_STOPS;
+    parent
+        .spawn((
+            HeadingBand,
+            Node {
+                width: Val::Percent(100.0),
+                height: menu_list::ROW_HEIGHT.val(),
+                flex_shrink: 0.0,
+                align_items: AlignItems::Center,
+                padding: UiRect::horizontal(HEADING_BAND_INSET.val()),
+                ..default()
+            },
+            BackgroundGradient::from(LinearGradient::to_right(vec![
+                ColorStop::percent(left, 0.0),
+                ColorStop::percent(middle, 50.0),
+                ColorStop::percent(right, 100.0),
+            ])),
+        ))
+        .with_child((
+            text,
+            style::text_font(style::text_size::BODY.pt()),
+            TextColor(style::theme::TEXT),
+            style::text_outline(),
+        ));
 }
 
 /// Reference scanline period in UI pixels: two bright rows, two dark rows.
@@ -760,6 +883,48 @@ mod tests {
             .id()
     }
 
+    #[derive(Component)]
+    struct Marked;
+
+    #[test]
+    fn a_picture_title_hides_its_picture_until_it_has_an_image() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|p| spawn_picture_title(p, Marked, "Title"));
+        });
+        app.update();
+        let mut pictures = app
+            .world_mut()
+            .query_filtered::<(&Node, &ChildOf), With<Marked>>();
+        let (picture, plate) = pictures.single(app.world()).unwrap();
+        assert_eq!(picture.display, Display::None);
+        let plate = app.world().get::<Node>(plate.parent()).unwrap();
+        assert_eq!(plate.width, PICTURE_PLATE.val());
+        let mut texts = app.world_mut().query::<&Text>();
+        assert!(texts.iter(app.world()).any(|text| text.0 == "Title"));
+    }
+
+    #[test]
+    fn a_heading_band_spans_its_window_and_holds_its_text() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|p| spawn_heading_band(p, (Marked, Text::new("Profile"))));
+        });
+        app.update();
+        let mut titles = app
+            .world_mut()
+            .query_filtered::<(&Text, &ChildOf), With<Marked>>();
+        let (text, band) = titles.single(app.world()).unwrap();
+        assert_eq!(text.0, "Profile");
+        let band = app.world().entity(band.parent());
+        assert!(band.contains::<HeadingBand>());
+        assert_eq!(band.get::<Node>().unwrap().width, Val::Percent(100.0));
+    }
+
     fn layer_count(app: &mut App, panel: Entity) -> usize {
         let world = app.world_mut();
         world
@@ -808,6 +973,30 @@ mod tests {
                 });
             })
             .id()
+    }
+
+    #[test]
+    fn a_title_right_of_centre_takes_a_longer_left_rule() {
+        let mut app = app();
+        for place in [TitlePlace::Centred, TitlePlace::RightOfCentre] {
+            app.world_mut()
+                .commands()
+                .spawn(Node::default())
+                .with_children(|panel| {
+                    spawn_title_row_at(panel, place, |row| {
+                        row.spawn(Text::new("Macro"));
+                    });
+                });
+        }
+        app.update();
+        let world = app.world_mut();
+        let mut grows: Vec<f32> = world
+            .query_filtered::<&Node, With<TitleRule>>()
+            .iter(world)
+            .map(|node| node.flex_grow)
+            .collect();
+        grows.sort_by(f32::total_cmp);
+        assert_eq!(grows, [1.0, 1.0, 1.0, RIGHT_TITLE_RULE_SHARE]);
     }
 
     fn title_rules(app: &mut App) -> Vec<Visibility> {
