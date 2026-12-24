@@ -5703,11 +5703,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family monoceros (Abyssea - Uleguerand Indrik 17813923, models 2227,2434): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Reference entity list holds Indrik at the right place and its nameplate shows, but no model is drawn in idle, chase, damage or death (about 40 s, repeated alone for 8 s). Kuluu draws the white horned beast, its approach, hits and death fall. The mob is not visible in the reference, so the animation phases cannot be compared. Cause unknown (reference model-load defect or a Kuluu model the original does not draw). Bead kuluu-next-fk50.121 holds the diagnosis.",
+   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/indrik_idle_pair.png, indrik_melee_pair.png, indrik_death_gargouille_idle.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
+   "reason": "The reference draws the Indrik model; idle, melee and death fall agree.",
    "identity": "november"
   },
   {
@@ -6035,13 +6034,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family gargouille (Gargouille 17813569): model, idle, chase-in and melee: wing pose (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "Body, leg stance, approach and melee match, but the reference holds the wings spread to the sides in idle and melee while Kuluu draws them folded against the back.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.16"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/indrik_death_gargouille_idle.png, gargouille_melee_pair.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
+   "reason": "Both clients hold the wings spread in idle and melee."
   },
   {
    "family": "world-render",
@@ -6105,11 +6100,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family titan (Abyssea - Tahrongi Bhumi 16961904, skeleton titan): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same cracked stone body with lava seams and blue sashes, idle, walk, melee, damage crouch and death beam. The reference lights the body tan; Kuluu draws it dark purple-brown while the terrain tone matches. Bead kuluu-next-fk50.126 (needs-fix).",
+   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/titan_pair.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
+   "reason": "The stone body has the same tan tone as the reference (crop means within 2 levels); idle, walk, melee, damage and death already agreed.",
    "identity": "november"
   },
   {
@@ -7468,11 +7462,11 @@
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 799): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m799_1309_paradox.jpg, m799_1309_mines.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Same armoured body, shield, sword and sparkles. In Empyreal Paradox the reference lights actors dim teal-blue and Kuluu lights them warm and bright: armour crop mean RGB 57,87,112 vs 87,108,125, player hair 127,143,124 vs 177,167,142, floor 41,54,91 vs 95,110,137. In Bastok Mines the same models match. The cause is zone 36 lighting of actors and floor, not the model.",
+   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/p36_two_pcs.png, p36_h1309.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
+   "reason": "Same model. In Empyreal Paradox the reference draws actors dim teal-blue and Kuluu draws them warm and cream. The tiles bind point lights c004-c006, whose colour follows time-of-day tracks (dim blue); Kuluu uses the static white colour.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.28"
+    "kuluu-next-w7r7.155"
    ]
   },
   {
@@ -7491,11 +7485,11 @@
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 1309): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m799_1309_paradox.jpg, m799_1309_mines.jpg; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Same armoured body, shield, sword and sparkles. In Empyreal Paradox the reference lights actors dim teal-blue and Kuluu lights them warm and bright: armour crop mean RGB 57,87,112 vs 87,108,125, player hair 127,143,124 vs 177,167,142, floor 41,54,91 vs 95,110,137. In Bastok Mines the same models match. The cause is zone 36 lighting of actors and floor, not the model.",
+   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/p36_two_pcs.png, p36_h1309.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
+   "reason": "Same model. In Empyreal Paradox the reference draws actors dim teal-blue and Kuluu draws them warm and cream. The tiles bind point lights c004-c006, whose colour follows time-of-day tracks (dim blue); Kuluu uses the static white colour.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.28"
+    "kuluu-next-w7r7.155"
    ]
   },
   {

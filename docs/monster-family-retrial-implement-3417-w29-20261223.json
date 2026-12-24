@@ -1,0 +1,25 @@
+{
+ "actor": "implement-3417-w29",
+ "date": "2026-12-23",
+ "identity": "Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
+ "results": {
+  "titan 16961904": "matched: idle body crop mean RGB ref 130,87,72 vs Kuluu 132,86,71 at Vana 4:27; the other phases already agreed on the 2026-12-06 pair",
+  "gargouille 17813569": "matched: wings spread in idle and melee in both",
+  "monoceros Indrik 17813923": "matched: the reference draws the model; idle, melee and death fall agree",
+  "humes 799 and 1309": "differs: Kuluu PCs and mobs warm and cream, reference dim teal-blue (kuluu-next-w7r7.155)"
+ },
+ "zone36_light": {
+  "zone_dat": "ROM3/0/35.DAT (file 136)",
+  "actor_record": "d_si/ev01/<weather> 0000: sun 105,128,160; ambient 74,108,106; indoor direction 0,127,0; diffuse mul 2.0",
+  "zone_wide_record": "d_si/weat/<weather> 0000: sun 204,219,179; ambient 135,184,118",
+  "tile_point_lights": [
+   "c004",
+   "c005",
+   "c006"
+  ],
+  "reference_light_argb": "800e3264 (particle census, Vana 2:05-2:30)",
+  "kuluu_light": "static colour 80808080 (white); time tracks tmrr/tmgg/tmbb ignored",
+  "cause": "kuluu-render-gfx/src/zone_point_lights.rs:374 and ffxi-dat/src/generator.rs:619"
+ },
+ "observed_not_scored": "At the first zone-in to 36 from Bastok Mines the Kuluu planet floor was much darker than the reference (400,600,900,700 mean 25,43,50 vs 65,125,157); after a second zone-in it agreed. Cause not isolated, not repeated."
+}
