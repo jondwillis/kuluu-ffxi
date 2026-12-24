@@ -278,6 +278,36 @@ fn activate(
     result
 }
 
+/// Replaces the current page with `page`, from its first row. The parent
+/// list's cursor moves to the row that opens `page`, so Cancel lands there.
+fn show_sideways(
+    providers: &MenuProviders,
+    stack: &mut MenuStack,
+    route: MenuRoute,
+    page: MenuPageId,
+) {
+    let depth = stack.levels.len();
+    if let Some(parent) = depth.checked_sub(2).and_then(|i| stack.levels.get_mut(i)) {
+        if let MenuKind::Provided {
+            page: parent_page, ..
+        } = parent.kind
+        {
+            let opener = providers.projection(route, parent_page).and_then(|list| {
+                list.rows
+                    .iter()
+                    .position(|row| row.action == MenuRowAction::OpenPage(page))
+            });
+            if let Some(row) = opener {
+                parent.cursor = row;
+            }
+        }
+    }
+    if let Some(level) = stack.current_mut() {
+        level.kind = MenuKind::Provided { route, page };
+        level.cursor = 0;
+    }
+}
+
 fn navigate(
     providers: &MenuProviders,
     stack: &mut MenuStack,
@@ -312,6 +342,12 @@ fn navigate(
     let Some(projection) = providers.projection(route, page) else {
         return result;
     };
+    if let (NavigationInput::Left | NavigationInput::Right, Some(sideways)) =
+        (&input, projection.presentation.sideways)
+    {
+        show_sideways(providers, stack, route, sideways);
+        return result;
+    }
     match input {
         NavigationInput::Up
         | NavigationInput::Down
@@ -1274,6 +1310,58 @@ pub(super) mod tests {
             page: super::super::help_desk_pages::PRIMER_TOPICS,
         });
         assert!(!step_help_desk_topic(&mut stack, 6, 1));
+    }
+
+    #[test]
+    fn left_and_right_swap_sibling_pages_and_move_the_parent_cursor() {
+        let (parent, first, second) = (MenuPageId::ROOT, MenuPageId(1), MenuPageId(2));
+        use kuluu_render::hud::menu_navigation::{MenuPageContent, MenuPresentation};
+        let mut providers = MenuProviders::default();
+        providers.register(ROUTE, OWNER).unwrap();
+        let content = |rows, sideways| MenuPageContent {
+            title: "Lists".into(),
+            rows,
+            vertical: MenuVerticalPolicy::Wrap,
+            presentation: MenuPresentation {
+                sideways,
+                ..default()
+            },
+        };
+        let pages = [
+            (
+                parent,
+                content(
+                    vec![
+                        row(1, true, MenuRowAction::OpenPage(first)),
+                        row(2, true, MenuRowAction::OpenPage(second)),
+                    ],
+                    None,
+                ),
+            ),
+            (
+                first,
+                content(vec![row(3, true, MenuRowAction::ReadOnly)], Some(second)),
+            ),
+            (
+                second,
+                content(vec![row(4, true, MenuRowAction::ReadOnly)], Some(first)),
+            ),
+        ];
+        for (page, content) in pages {
+            providers
+                .publish_presented(ROUTE, OWNER, page, content)
+                .unwrap();
+        }
+        let kind = |page| MenuKind::Provided { route: ROUTE, page };
+        let (_, mut stack) = fixture();
+        stack.push(kind(first));
+        let opener = stack.levels.len() - 2;
+        navigate(&providers, &mut stack, NavigationInput::Right);
+        assert_eq!(stack.current().unwrap().kind, kind(second));
+        assert_eq!(stack.levels[opener].cursor, 1);
+        navigate(&providers, &mut stack, NavigationInput::Left);
+        assert_eq!(stack.current().unwrap().kind, kind(first));
+        assert_eq!(stack.levels[opener].cursor, 0);
     }
 
     #[test]

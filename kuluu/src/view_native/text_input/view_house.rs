@@ -732,6 +732,7 @@ fn publish(
                     underlined_row: None,
                     retain_route_root: false,
                     untitled_list: false,
+                    sideways: None,
                 },
             },
         )
@@ -2888,6 +2889,7 @@ mod tests {
                     underlined_row: None,
                     retain_route_root: false,
                     untitled_list: false,
+                    sideways: None,
                 },
             };
             let key = providers

@@ -757,7 +757,7 @@ mod tests {
                     parent,
                     Node {
                         justify_content: JustifyContent::FlexEnd,
-                        min_width: Val::Px(40.0),
+                        min_width: Val::Rem(2.0),
                         ..default()
                     },
                     Main,

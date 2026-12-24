@@ -29,6 +29,9 @@ const OWNER: MenuProviderId = MenuProviderId("native-unity");
 
 /// The Unity Information page.
 pub const INFO_PAGE: MenuPageId = kuluu_render::hud::unity_info::UNITY_INFO_PAGE;
+use kuluu_render::hud::unity_info::{LIST_PAGES, LIST_TITLES, RANKING_PAGE};
+
+const RANKING_HEADING: &str = "Ranking Information";
 
 /// The menu text entry of "no Unity". Entries 419 to 429 name Unity 1 to 11.
 const NO_UNITY_ENTRY: u16 = 418;
@@ -218,7 +221,13 @@ fn pages(
                 true,
                 MenuRowAction::OpenPage(INFO_PAGE),
             ),
-            row(2, "Ranking Info".into(), "", true, MenuRowAction::ReadOnly),
+            row(
+                2,
+                "Ranking Info".into(),
+                "Display information about Unity rankings.",
+                true,
+                MenuRowAction::OpenPage(RANKING_PAGE),
+            ),
             row(3, "Unity Lists".into(), "", true, MenuRowAction::ReadOnly),
         ],
         MenuSurface::Generic,
@@ -271,6 +280,87 @@ fn pages(
     [(MenuPageId::ROOT, menu), (INFO_PAGE, info_page)]
 }
 
+/// The Ranking Information page and its two lists. Left and Right swap one
+/// list for the other. A list whose arrays have not arrived has no rows.
+fn ranking_pages(
+    info: &kuluu_snapshot::UnityInfoValues,
+    names: &UnityNames,
+    owned: bool,
+) -> [(MenuPageId, MenuPageContent); 3] {
+    let surface = if owned {
+        MenuSurface::FeatureOwned
+    } else {
+        MenuSurface::Generic
+    };
+    let menu = page(
+        RANKING_HEADING,
+        LIST_TITLES
+            .iter()
+            .zip(LIST_PAGES)
+            .enumerate()
+            .map(|(index, (title, list))| {
+                row(
+                    index as u64 + 1,
+                    (*title).into(),
+                    "",
+                    true,
+                    MenuRowAction::OpenPage(list),
+                )
+            })
+            .collect(),
+        surface,
+    );
+    let list = |index: usize| {
+        let rows = info
+            .ranking(index == 1)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(unity, standing)| {
+                let name = names.name(unity).unwrap_or_default();
+                let label = if owned {
+                    name.to_owned()
+                } else {
+                    let rank = rank_text(standing.rank);
+                    format!("{rank} {name} {}", pt_text(standing.points))
+                };
+                row(u64::from(unity), label, "", true, MenuRowAction::ReadOnly)
+            })
+            .collect();
+        let mut content = page(RANKING_HEADING, rows, surface);
+        content.vertical = MenuVerticalPolicy::Wrap;
+        content.presentation.sideways = Some(LIST_PAGES[1 - index]);
+        content
+    };
+    [
+        (RANKING_PAGE, menu),
+        (LIST_PAGES[0], list(0)),
+        (LIST_PAGES[1], list(1)),
+    ]
+}
+
+/// The rank and points columns of each list, in row order.
+fn ranking_columns(info: &kuluu_snapshot::UnityInfoValues) -> [Vec<(String, String)>; 2] {
+    [false, true].map(|partial| {
+        info.ranking(partial)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(_, standing)| (rank_text(standing.rank), pt_text(standing.points)))
+            .collect()
+    })
+}
+
+fn rank_text(rank: u32) -> String {
+    if rank == 0 {
+        NO_RANKING.to_owned()
+    } else {
+        rank.to_string()
+    }
+}
+
+fn pt_text(points: u32) -> String {
+    format!("{}pt", points.min(MAX_SHOWN_POINTS))
+}
+
 /// The most points the page draws.
 const MAX_SHOWN_POINTS: u32 = 999_999;
 
@@ -279,7 +369,7 @@ fn standing_text(rank: u32, points: u32) -> String {
     if rank == 0 {
         return NO_RANKING.to_owned();
     }
-    format!("{rank}  {}pt", points.min(MAX_SHOWN_POINTS))
+    format!("{rank}  {}", pt_text(points))
 }
 
 /// The value of each information row from the received Unity values.
@@ -351,12 +441,25 @@ fn publish(
             .filter(|_| !preparing)
             .map(|scene| info_values(&scene.snapshot.unity_info, affiliation))
             .unwrap_or_default();
+        let lists = scene
+            .as_deref()
+            .map(|scene| ranking_columns(&scene.snapshot.unity_info))
+            .unwrap_or_default();
         view.set_if_neq(UnityInfoView {
             current_setting: current,
             values,
+            lists,
         });
     }
-    for (page, content) in pages(name, preference.0, presenter.is_some(), preparing) {
+    let owned = presenter.is_some();
+    let info = scene
+        .as_deref()
+        .map(|scene| scene.snapshot.unity_info.clone())
+        .unwrap_or_default();
+    for (page, content) in pages(name, preference.0, owned, preparing)
+        .into_iter()
+        .chain(ranking_pages(&info, &names, owned))
+    {
         providers
             .publish_presented(MenuRoute::Unity, OWNER, page, content)
             .expect("Unity owns its pages");
@@ -615,6 +718,36 @@ mod tests {
         assert_eq!(info.rows[ACTIVE_ROW].label, "\u{25CF} Active");
         assert_eq!(info.rows[INACTIVE_ROW].label, "\u{25CB} Inactive");
         assert!(info.rows[..ACTIVE_ROW].iter().all(|row| !row.enabled));
+    }
+
+    #[test]
+    fn each_ranking_list_holds_the_eleven_unities_with_rank_and_points() {
+        let (mut app, _rx) = app();
+        app.insert_resource(UnityInfoPresentationAvailable);
+        let values = kuluu_snapshot::UnityInfoValues {
+            members: [Some([1; 12]); 2],
+            points: [Some([1; 12]), Some([2_000_000; 12])],
+            ..Default::default()
+        };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .unity_info = values;
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        let menu = providers
+            .projection(MenuRoute::Unity, RANKING_PAGE)
+            .unwrap();
+        let labels: Vec<_> = menu.rows.iter().map(|row| row.label.as_str()).collect();
+        assert_eq!(labels, LIST_TITLES);
+        let partial = providers
+            .projection(MenuRoute::Unity, LIST_PAGES[1])
+            .unwrap();
+        assert_eq!(partial.rows.len(), 11);
+        assert_eq!(partial.presentation.sideways, Some(LIST_PAGES[0]));
+        let lists = &app.world().resource::<UnityInfoView>().lists;
+        assert_eq!(lists[0][10], ("1".to_owned(), "1pt".to_owned()));
+        assert_eq!(lists[1][0], ("1".to_owned(), "999999pt".to_owned()));
     }
 
     #[test]
