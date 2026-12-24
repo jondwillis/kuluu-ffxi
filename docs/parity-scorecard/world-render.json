@@ -14,9 +14,9 @@
    "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
    "status": "different",
    "bead": "kuluu-next-f6s0.61",
-   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/water-and-control-regions.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference surf moved across the shore. The same Kuluu patch stayed nearly still. The cliff control stayed still in both.",
+   "evidence": "artifacts/implement-8d80-w12/r135/; artifacts/survey-84df-valkurm-motion/water-and-control-regions.json; docs/landed-check-implement-8d80-w12-20261223.json",
+   "reason_class": "undecided",
+   "reason": "Kuluu batch33 (d9fb4591a) now moves: over 70 s from a stationary player camera (player:setPos -752 -6 216 138), a foam line rolls in from the sea and washes up the sand twice (artifacts/implement-8d80-w12/r135/surf-strip.png), so the earlier static-surf observation no longer holds. Not scored: the reference c403 frames are not on this host or in the shared index, only their motion statistics, and the player camera cannot reproduce those regions, so amplitude and cadence are not compared.",
    "identity": "november"
   },
   {
@@ -474,12 +474,11 @@
   {
    "family": "world-render",
    "scenario": "Reisenjima Ethereal Ingress #1 registration shimmer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.8",
-   "evidence": "artifacts/portal-568a/{r2,k1}/event.png; pinned November reference and isolated Minimum Kuluu build SHA 591c1356.",
+   "evidence": "artifacts/implement-8d80-w12/r138/; artifacts/portal-568a/r2/event.png; docs/landed-check-implement-8d80-w12-20261223.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows a bright circular flare with surrounding motes. Kuluu displays a dark rectangular backdrop with a small light gradient at the ingress."
+   "reason": "Kuluu batch33 (d9fb4591a) draws the circular flare with concentric rings, rainbow rim, streaks and motes around the player with the registration line, at the reference framing, with no dark rectangle. Kuluu's core reads slightly larger; inside tolerance. Compared with artifacts/portal-568a/r2/event.png."
   },
   {
    "family": "world-render",
@@ -1328,11 +1327,10 @@
   {
    "family": "world-render",
    "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.6.4",
-   "evidence": "docs/effects-cutscene-paired-observations-20261202.json; docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2, re-trial 2026-12-03: still different)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows blizzard fog during the event and restores natural weather after; Kuluu shows no event weather.",
+   "evidence": "artifacts/implement-8d80-w12/r143/; artifacts/survey-4ce9-w26/ref/; docs/landed-check-implement-8d80-w12-20261223.json",
+   "reason": "Kuluu batch33 (d9fb4591a), !cs 151 under natural snow: the blizzard set (weat/bliz) loads at scene start, the white-out matches artifacts/survey-4ce9-w26/ref/w2-ref-e60.png, and natural snow returns before the scene closes (ScriptEnded).",
    "identity": "november"
   },
   {
@@ -2237,11 +2235,10 @@
   {
    "family": "world-render",
    "scenario": "Riftworn Pyxis model has no black quad behind it",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.11",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws an opaque black rectangle behind the pyxis; the reference draws none.",
+   "evidence": "artifacts/implement-8d80-w12/r147/; artifacts/survey-4ce9-w32/ref/q2-a.png; docs/landed-check-implement-8d80-w12-20261223.json",
+   "reason": "Kuluu batch33 (d9fb4591a) draws the Qufim pyxis 17293811 (setStatus 2 then 0, !pos 150 -20 147) with no black quad, as the reference does in artifacts/survey-4ce9-w32/ref/q2-a.png.",
    "identity": "november"
   },
   {

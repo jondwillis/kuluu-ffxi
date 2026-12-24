@@ -154,15 +154,11 @@
    "family": "npc",
    "scenario": "Home Point: teleport menus and map preview",
    "status": "different",
-   "bead": "kuluu-next-zdd.70",
-   "evidence": "docs/home-point-preview-paired-observations-implement-b978-w39-20261223.json; artifacts/implement-b978-w39/hp/",
+   "bead": "kuluu-next-zdd.126",
+   "evidence": "docs/home-point-preview-paired-observations-implement-b978-w39-20261223.json; artifacts/implement-8d80-w12/r101/; docs/landed-check-implement-8d80-w12-20261223.json",
    "reason_class": "needs-fix",
-   "reason": "Menus, sheet brightness, beginner ticks, registered crystal, own bead and the fade-out on event end now agree (Kuluu 0efb55516); the reference has no fade-in and no dots for other players. Open: the reference draws a crystal at the unregistered #97 marker (zdd.126), and Kuluu's fade-out has no frame-exact live capture (zdd.70).",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-zdd.70",
-    "kuluu-next-zdd.126"
-   ]
+   "reason": "Menus, sheet brightness, beginner ticks, registered crystal, own bead, no fade-in and no dots for other players agree. The Escape fade-out now agrees too: Kuluu batch33 (d9fb4591a) closes the menu, then fades the sheet linearly over about 0.33 s of client time (frames artifacts/implement-8d80-w12/r101/f000004-f000007, rendered at about 7 fps on a loaded host). Only open difference: the reference draws a crystal at the unregistered #97 marker and Kuluu draws none (kuluu-next-zdd.126).",
+   "identity": "november"
   },
   {
    "family": "npc",

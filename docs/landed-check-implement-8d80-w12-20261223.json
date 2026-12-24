@@ -1,0 +1,65 @@
+{
+ "actor": "implement-8d80-w12",
+ "date": "2026-12-23",
+ "kuluu": "batch33 (d9fb4591a plus an uncommitted sky cloud-blend change), shared server xi-trial, char 21 Surveysixn, --timing, minimal-ui, baseline menu profile",
+ "reference": "stored halves only; no reference client was launched",
+ "rows": [
+  {
+   "bead": "kuluu-next-zm81.14",
+   "scenario": "Symphonic Curator song list: rows per window and Next page paging",
+   "result": "matched",
+   "reference_frames": "artifacts/survey-485f/w59/ref/lst1.png, lst7.png",
+   "kuluu_frames": "artifacts/implement-8d80-w12/r4/r4g.png to r4k.png",
+   "observed": "Three rows per window with a scroll bar. Same order: Don't change at all, Track: Mog House, Track: Vana'diel March, then Track: ??? rows, ending in Next page. Enter on Next page opens the next page on row 0.",
+   "fixture": "Orchestrion (426) inserted by SQL into Mog Safe slot 1 of char 21 with the placed extra; chars.moghouse 21, pos_zone 230. GM visibility left on."
+  },
+  {
+   "bead": "kuluu-next-zdd.70",
+   "scenario": "Home Point: teleport menus and map preview",
+   "result": "different",
+   "reference": "docs/home-point-preview-paired-observations-implement-b978-w39-20261223.json (fade-out: ten frames, about 0.33 s, after the menu closes)",
+   "kuluu_frames": "artifacts/implement-8d80-w12/r101/",
+   "observed": "Escape on the Current region preview of Home Point #1: menu gone at frame 4, sheet-region mean red 110.5 at frame 4, 93.7, 81.2, 72.3 at frames 5 to 7 (client time 0.71, 0.86, 0.97, 1.26 s). Linear, about 0.33 s. The fade agrees.",
+   "open_difference": "#97 crystal only (kuluu-next-zdd.126); not re-checked on this character.",
+   "missing": "artifacts/implement-b978-w39/hp/ is not on this host or in the shared index."
+  },
+  {
+   "bead": "kuluu-next-f6s0.20.8",
+   "scenario": "Reisenjima Ethereal Ingress #1 registration shimmer",
+   "result": "matched",
+   "reference_frames": "artifacts/portal-568a/r2/event.png (fetched with artifact_store.py fetch portal-568a)",
+   "kuluu_frames": "artifacts/implement-8d80-w12/r138/",
+   "observed": "!zone 291, player:setPos(-495.5,-19.2999,-476.48,0), talk to actor 17969979. Flare with concentric rings, rainbow rim, streaks and motes, no dark rectangle; same first line. Core slightly larger than the reference still.",
+   "not_checked": "The Ru'Aun magenta-beam finding in the Bead notes belongs to the Escha portals row, not this one."
+  },
+  {
+   "bead": "kuluu-next-f6s0.31.11",
+   "scenario": "Riftworn Pyxis model has no black quad behind it",
+   "result": "matched",
+   "reference_frames": "artifacts/survey-4ce9-w32/ref/q2-a.png",
+   "kuluu_frames": "artifacts/implement-8d80-w12/r147/",
+   "observed": "Qufim 126, pyxis 17293811 after setStatus(2) then (0): chest and light column drawn with no black quad. The 12-03 Kuluu frame kuluu/q2-a.png shows the quad.",
+   "fixture": "zone:126 lease held for the span; pyxis set back to status 2."
+  },
+  {
+   "bead": "kuluu-next-dwfc.6.4",
+   "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard",
+   "result": "matched",
+   "reference_frames": "artifacts/survey-4ce9-w26/ref/w2-ref-e60.png, w2-ref-e130.png",
+   "kuluu_frames": "artifacts/implement-8d80-w12/r143/",
+   "observed": "Natural weather 12 (snow) from 0x00A; !cs 151 alone, no !setweather. weat/bliz loads at scene start, white-out at 60 s matches the reference, weat/snow loads 60 s later and the session closes ScriptEnded.",
+   "unscored": "After the event Kuluu's camera sees the player from the side; the reference after frame is from behind. Start poses differed, so this is not judged here (see kuluu-next-yxn4.90)."
+  },
+  {
+   "bead": "kuluu-next-f6s0.61",
+   "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
+   "result": "not scored (stays different, reason corrected)",
+   "reference": "artifacts/survey-84df-valkurm-motion/water-and-control-regions.json (statistics only)",
+   "kuluu_frames": "artifacts/implement-8d80-w12/r135/ (66 frames, 1 per second, weather_number 8)",
+   "observed": "A foam line rolls from the sea onto the sand and washes up the beach around frames 28-34 and 60-69. Surf-region mean brightness 91-146 against 93-111 on the cliff control.",
+   "missing": "reference/.../fly329/vegetation/mov2/fixed-ref-*.png (c403 frames) is not on this host or in the shared index.",
+   "next_check": "On the host that holds fly329/vegetation/mov2, publish it; or capture the reference from the same player pose, then compare amplitude and the 1800-tick cadence over 120 s in both clients."
+  }
+ ],
+ "cleanup": "Client stopped by key-drive port 51432 (pid 12417). Char 21 restored from the before-dump of all charid tables and chars; the after-dump is identical. zone:126 lease released; pyxis status set back to 2."
+}
