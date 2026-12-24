@@ -1,0 +1,49 @@
+{
+ "bead": "kuluu-next-0cy.29",
+ "title": "Open zone 47 door first-walk stall: actor contact ignores height",
+ "actor": "implement-c399-w30",
+ "date": "2026-12-24",
+ "identity": {
+  "kuluu": "f76a67d93 (target/debug/kuluu, built 2026-12-24 01:04)",
+  "reference": "not re-run; stored slice S1a of docs/rid-door-lift-contact-reference-w-res-t-20261213.json; static reading of pin 4cb22de, game 30261102_0",
+  "server": "local lazy LSB slot 0",
+  "character": "Surveysixn (21)",
+  "host": "Mac mini"
+ },
+ "method": "In-zone !pos 0.345 -7.16 3.0 47 (also with a zone reload), door 16969768 held at Status 8, numpad8 1.35 s toward -y; per-frame Kuluu render and contact trace. Runs with a render frame gap of 0.1 s or more are rejected.",
+ "result": {
+  "first_walks_with_overhead_npcs": "12 of 12 clean runs stall: the walker stops at y -0.94..-1.03 for 0.45..0.56 s (15 or 16 actor_block frames, the 30-tick contact budget); 2 more rejected runs also block",
+  "later_walks_with_overhead_npcs": "5 clean: 4 free (they start inside the overlap, so the budget on that actor is already spent), 1 blocks (it starts outside)",
+  "with_overhead_npcs_hidden": "5 clean first walks and 3 clean later walks, no actor_block frame, no stall",
+  "door": "Status 8 on every poll of every run"
+ },
+ "gate": {
+  "actors": [
+   {
+    "id": 16969767,
+    "name": "Map",
+    "x": 0.278,
+    "y": -1.411,
+    "z": -14.707
+   },
+   {
+    "id": 16969766,
+    "name": "Sheadon",
+    "x": 0.34,
+    "y": -4.12,
+    "z": -12.232
+   }
+  ],
+  "player_floor_z": -7.163,
+  "cause": "Kuluu contact_blocks measures horizontal distance only, so upper-deck NPCs block the lower deck"
+ },
+ "reference_rule": {
+  "basis": "identified binary: FFXiMain.dll routine at guest address 0x100a8770 (retained actor contact), read in the pinned recompilation",
+  "rule": "The candidate distance is the squared length of all three components of (actor position - projected position). The nearest candidate within 64 (8 yalms) is kept. The move is dropped when the square root of that 3D distance, minus both actor sizes, is below 0.",
+  "agrees_with": "slice S1a walks under the same NPCs in uniform 0.175 steps"
+ },
+ "limits": [
+  "The 2026-12-13 report of one step per second for 2.5 s was not reproduced in that form; that build had the older per-tick contact.",
+  "No live reference run of an actor directly above the player beyond S1a."
+ ]
+}
