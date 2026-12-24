@@ -4039,8 +4039,6 @@ impl EventVm {
                     }
                     self.advance(op);
                 }
-                // Unsupported cases skip the declared width to avoid decoding operands as
-                // opcodes; this fallback is not retail's non-advancing unknown-case path.
                 OP_ACTOR_EFFECT => {
                     if let Some(cue) = self.actor_effect_cue() {
                         self.cues.push(cue);
@@ -4061,6 +4059,8 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
+                // Unsupported cases skip the declared width to avoid decoding operands as
+                // opcodes; this fallback is not retail's non-advancing unknown-case path.
                 OP_MAGIC_TWIN => {
                     let case = self.byte_at(MAGIC_TWIN_CASE_OFS);
                     let actor1 = ActorLookup(self.eventgetcode2(MAGIC_TWIN_ACTOR1_OFS));

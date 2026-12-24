@@ -138,10 +138,10 @@ pub const CANCEL_ROW: &str = "Cancel";
 pub const MOG_SAFE_ROW: &str = "Mog Safe";
 pub const MOG_SAFE2_ROW: &str = "Mog Safe 2";
 
-/// The rows of the placed-furnishing menu, after Enter over a placed item
-/// (docs/mog-layout-reference-observations-20261216.json).
 /// The first row of a placed mannequin's menu.
 pub const EQUIP_ROW: &str = "Equip";
+/// The rows of the placed-furnishing menu, after Enter over a placed item
+/// (docs/mog-layout-reference-observations-20261216.json).
 pub const REARRANGE_ROW: &str = "Rearrange";
 pub const REMOVE_ROW: &str = "Remove";
 
