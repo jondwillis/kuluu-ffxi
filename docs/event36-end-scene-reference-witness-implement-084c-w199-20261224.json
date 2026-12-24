@@ -1,0 +1,49 @@
+{
+ "id": "event36-end-scene-reference-witness-implement-084c-w199-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w199",
+ "beads": ["kuluu-next-f6s0.67.90"],
+ "identity": {
+  "game": "30261102_0",
+  "reference": "xi-on-anything pin 4cb22de1, build/reference-november, profile baseline, --timing (29.2 samples/s from 400 to 500 s)",
+  "kuluu": "build/implement-084c-w181/bin/kuluu-63e11bedc (batch 9, without the parked fix), --timing, minimal-ui 30 FPS (perf summaries 29.6 fps at most; mean 29.1 including load)",
+  "server": "shared xi-trial; characters Lobbyrone (reference) and Lobbykone (Kuluu), GM 5, placed in zone 261"
+ },
+ "method": {
+  "scenario": "!cs 36 in zone 261, Enter every 6 s on both clients, steps adapted from artifacts/implement-084c-w182/ev.py (run.py and tail.py in the artifact directory). Times are seconds after !cs 36.",
+  "lookup_key": "Not the private call-through build of the 20261215 record (this lane does not compile). A read-only control-port Lua listener walked the resource manager's loaded top-level list every frame and logged each root key added or removed, plus the manager's current-key word. The list was located by a static reading of the lookup in the generated code; it reported the zone 261 root 83896 before the event.",
+  "file_opened": "The reference ran on an APFS clone of the game install. The access time of ROM9/0/15.DAT (83903), ROM9/0/8.DAT (83896), ROM/1/50.DAT (361) and ROM/1/57.DAT (368) was set behind the modification time, so the next read updates it. Polled every 0.05 s. Kuluu read the unchanged install.",
+  "positions": "scripts/motion_trace.py reference, place.drawn each frame. Converted to control-port axes: x = drawn[0], y = -drawn[2], z (height) = -drawn[1]; the player's drawn and control-port positions agree under this conversion."
+ },
+ "answers": {
+  "q1_mapload_selector": {
+   "selector_712": "At 484.6 s: root 83903 added and 83896 removed in one frame; ROM9/0/15.DAT read at 484.7 s.",
+   "selector_705": "At about 516.3 s (event end): root 83896 added and 83903 removed; ROM9/0/8.DAT read at 516.3 s.",
+   "rule": "Both the registered key and the opened file follow selector + 83191. The rule 'at least 700 adds 100' does not hold at 712 or 705: files 812 and 805 are not in the install and no such root appeared.",
+   "limits": "The selectors themselves come from the static script reading, not from a live read of the handler. The observed key is the key of the registered root, not the lookup argument. A lookup of an id that does not resolve leaves no root and would not be seen. The 20261215 title-screen observation (744 to key 844) is not re-measured and not explained; 844 is not in the install.",
+   "verdict": "supports the parked fix"
+  },
+  "q2_heights": {
+   "observation": "Drawn positions (control-port axes), constant from 433 to 478 s: 17846829 (277.848, -234.936, -50.000), 17846782 (277.848, -234.936, -50.000), 17846783 (277.148, -230.414, -50.000). The player's drawn height in the same frames is 0.000.",
+   "limits": "The floor height under the two spots is from the static zone collision reading, not measured here.",
+   "verdict": "supports the parked fix"
+  },
+  "q3_pictures": {
+   "beast_408_416": "17846786 walks from (300.54, -240.80, 1.18) at 408.0 s to (279.23, -236.66, 0.00) by 411.5 s and then stands. Positions each 0.5 s: 408.0 (300.54,-240.80,1.18); 408.5 (297.70,-241.50,0.78); 409.0 (294.08,-242.33,0.70); 409.5 (290.68,-242.44,0.54); 410.0 (287.14,-241.31,0.25); 410.5 (283.89,-239.49,0.02); 411.0 (280.73,-237.55,0.00); 411.5 to 416.0 (279.23,-236.66,0.00). Frames show a low tilted camera from 408 to 413 s with the beast passing from 410 s, then the beast's back with small green leaves from 413.5 s.",
+   "book": "433 s: black with narration, no book yet in this run. 452 s: open book on black. 466 s: turning pages. 470 to 474 s: closed book. 476 to 484 s: black.",
+   "second_map": "486 to 500 s: a cave with terrain under the monsters.",
+   "after_event": "The zone 261 map is back.",
+   "kuluu_batch_9": "408 to 411.5 s: a level wide view, not the reference's tilted camera, and no beast. 412 to 416 s: the beast close up, with a much larger green plant body than the reference shows. 433 s: black with narration. 452 and 472 s: top-down terrain with a black disc; 466 s: top-down terrain; no book. 486 and 500 s: bare sky, the monster without terrain. After the event: zone map back.",
+   "limits": "Kuluu's entities query returned (0,0,0) for 17846786 at every sample, so no Kuluu actor position was read. One run; the clients are not frame-locked.",
+   "verdict": "supports the parked fix for the book and the second map; does not decide the beast or the 408 to 412 s camera difference"
+  }
+ },
+ "evidence": {
+  "directory": "artifacts/implement-084c-w199",
+  "frames": "run1/r-<seconds>.png (reference), run1/k-<seconds>.png (Kuluu), run1/r-tail*.png and k-tail*.png (after the event)",
+  "sheets": ["sheet-ref-408-416.png", "sheet-ref-late.png", "sheet-kuluu-run.png", "sheet-kuluu-412-416.png"],
+  "logs": ["run1/keys.jsonl", "run1/poll.jsonl", "run1/r*.json", "run.log", "reference-profile.json", "chars-before.tsv", "chars-after.tsv"]
+ },
+ "cleanup": "Both clients ended by their launch PIDs after stop_client.py port lookups returned 3; char_flags.disconnecting reset; both character rows restored and read back; game clone removed; leases and reservation released.",
+ "result": "selector and height rules witnessed in the reference; no Kuluu change"
+}
