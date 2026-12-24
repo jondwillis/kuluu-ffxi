@@ -2571,11 +2571,10 @@
   {
    "family": "world-render",
    "scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.5",
-   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json",
-   "reason_class": "needs-fix",
-   "reason": "Silver Knife sd03 lamps by live-element census: reference drops 77 to 32 within 0.3 s of leaving far and restarts from new emissions on return; Kuluu keeps a steady 68/86 count with no kill and no emission pause, even at 262 yalms.",
+   "evidence": "artifacts/implement-c399-w17/sd03_census.json, reentry.py; reference docs/distance-fade-reentry-ref-census-survey-0a90-w2-20261204.json (pin 4cb22de, game 30261102_0); Kuluu f1cd9d174 --timing, local server slot 0 (synthetic provider, not LSB-produced behaviour), JonathaMini8044; implement-c399-w17 2026-12-23",
+   "reason": "Kuluu f1cd9d174 by sd03 live-element census (zone 283, night): leaving far drops 93 to 38 at once (reference 77 to 32), the rest decay without new emission and reach 0 in about 6 s on a 10 s stay (reference about 6 s), and on return the count restarts from new emissions and ramps to 86 (reference 35 to 86). Same at 262 yalms.",
    "identity": "november"
   },
   {
@@ -2611,9 +2610,9 @@
    "scenario": "Monster family Bomb (La Theine Plateau Grenade 17195387, model 280): held idle, chase-run locomotion and arrival melee",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04",
+   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w21.json; pin 4cb22de1 baseline game 30261102_0 (the November reference install), Kuluu Kuluu exe sha256 cecfb080 at repo c2f862c0 (dirty tree) --graphics-profile saved; local server slot 2 (synthetic provider, not LSB-produced behaviour); both characters side by side, mob held 10-14 yalms ahead then released with updateEnmity; capture_windows (reference, ~21 fps) and capture_keydrive (Kuluu, 8 fps); survey-0a90-w21 2026-12-04 | artifacts/implement-c399-w17/regress_bomb_kuluu.png, regress_bomb_ref_w21.jpg; Kuluu f1cd9d174 --timing, local server slot 0 (synthetic provider, not LSB-produced behaviour), JonathaMini8044; implement-c399-w17 2026-12-23",
    "identity": "november",
-   "reason": "same red bobbing bomb floats to the player and hits (purple hit burst) in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate)."
+   "reason": "same red bobbing bomb floats to the player and hits (purple hit burst) in both clients. Contact sheets of 6 frames from each client over the chase; the first frames show the held idle pose at distance. Different frame times, so no frame-exact timing. Kuluu frames are darker (lighting row is separate). Haze auto-run re-check (f1cd9d174): g0y1 haze now live; idle smoke, chase and melee burst still match the stored reference sheet, no visible haze artifact."
   },
   {
    "family": "world-render",
@@ -4131,9 +4130,9 @@
    "scenario": "Throne Room event 32004 (!cs 32004 1): yam_ generator census over 45 s (0x5A mt00 absent in both)",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.6.1",
-   "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
+   "evidence": "artifacts/implement-c399-w17/ev32004.json, ev.py, ev32004_kuluu_frames.png; reference docs/generator-kinds-survey-131d-w133-20261206.json (pin 4cb22de1, game 30261102_0); Kuluu f1cd9d174 --timing, local server slot 0 (synthetic provider, not LSB-produced behaviour), JonathaMini8044; implement-c399-w17 2026-12-23",
    "reason_class": "needs-fix",
-   "reason": "Reference yam_ ds00 135 of 198 samples (max 28), un01 135 (max 140), un00 135 (max 24), fr00 once. Kuluu never lists ds00, un01 or fr00 and lists un00 in 5 samples (max 12). dn00, gp00, jk01, sh00-sh04, kpk0, kpk1 agree in max live count. Neither client instantiates mt00 (kind 0x5A), matching static research.",
+   "reason": "Re-trial Kuluu f1cd9d174 (205 samples in 50 s): ds00 now starts (195 samples, max 22; reference 135 of 198, max 28) and fr00 is listed once, as in the reference. un00 and un01 still end at 4.0 s (4 samples each, un00 max 6, un01 max 30; reference 135 samples, max 24 and 140). ds00, fe00 and fe01 also stay live and drawn on the hidden Shadow Lord NPC after the event ends (about 30 s); the reference counts for ds00 imply it ends there (inference).",
    "identity": "november"
   },
   {
@@ -6339,8 +6338,8 @@
    "identity": "november",
    "scenario": "Monster family acuex (Acuex model 2570): model, idle and melee (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
-   "reason": "Same body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06 | artifacts/implement-c399-w17/regress_acuex_kuluu.png, regress_acuex_idle.png; Kuluu f1cd9d174 --timing, local server slot 0 (synthetic provider, not LSB-produced behaviour), JonathaMini8044; implement-c399-w17 2026-12-23",
+   "reason": "Same body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed. Haze auto-run re-check (f1cd9d174, Kuluu-only; the w190 reference frames are not on this host): body, idle pose and melee swings as recorded; the census showed no dst1 generator.",
    "reason_class": null
   },
   {
