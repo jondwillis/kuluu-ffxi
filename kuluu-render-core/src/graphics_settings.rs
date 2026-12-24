@@ -471,6 +471,7 @@ pub enum GraphicsField {
     UiScale,
     CameraSpring,
     ChatLayout,
+    Vibration,
     DebugChat,
     Fullscreen,
     Windowed,
@@ -535,6 +536,7 @@ impl GraphicsField {
             GraphicsField::UiScale => "UI Scale",
             GraphicsField::CameraSpring => "Camera Spring",
             GraphicsField::ChatLayout => "Chat Layout",
+            GraphicsField::Vibration => "Vibration",
             GraphicsField::DebugChat => "Debug Chat",
             GraphicsField::Fullscreen => "Fullscreen",
             GraphicsField::Windowed => "Windowed",
@@ -719,9 +721,9 @@ pub struct GraphicsSettings {
     pub draw_distance_scale: f32,
     pub vsync: bool,
 
-    /// Gamepad vibration for DAT rumble generators (kuluu-render-world/src/rumble.rs). Retail's
-    /// config carries a Vibration toggle; on by default — with no pad connected the system
-    /// is a silent no-op.
+    /// Controller vibration from effects and party calls (kuluu-render-world/src/rumble.rs).
+    /// The reference sets this outside the game (docs/controller-vibration-research-20261202.md
+    /// section 4), so the Config row is Kuluu's. On by default.
     #[serde(default = "default_vibration")]
     pub vibration: bool,
     /// 0 disables the cap (framepace Auto); RETAIL_FPS-adjacent slots otherwise.
@@ -1396,6 +1398,7 @@ impl GraphicsSettings {
             GraphicsField::UiScale => format!("{:.0}%", self.ui_scale * 100.0),
             GraphicsField::CameraSpring => self.toggle_label(field, self.camera_spring),
             GraphicsField::ChatLayout => self.chat_layout.label(),
+            GraphicsField::Vibration => self.toggle_label(field, self.vibration),
             GraphicsField::DebugChat => self.toggle_label(field, self.debug_chat),
 
             GraphicsField::DynamicLights => {
@@ -1590,6 +1593,7 @@ impl GraphicsSettings {
                 let debug_chat = self.debug_chat;
                 let ui_scale = self.ui_scale;
                 let vsync = self.vsync;
+                let vibration = self.vibration;
                 let fps_cap = self.fps_cap;
                 let was_dlss = matches!(self.anti_aliasing, AaMode::Dlss);
                 let dlss_quality = self.dlss_quality;
@@ -1614,6 +1618,7 @@ impl GraphicsSettings {
                 self.chat_layout = chat_layout;
                 self.debug_chat = debug_chat;
                 self.vsync = vsync;
+                self.vibration = vibration;
                 self.fps_cap = fps_cap;
                 self.dlss_quality = dlss_quality;
                 self.dlss_supported = dlss_supported;
@@ -1707,6 +1712,11 @@ impl GraphicsSettings {
             GraphicsField::CameraSpring => {
                 if delta != 0 {
                     self.camera_spring = !self.camera_spring;
+                }
+            }
+            GraphicsField::Vibration => {
+                if delta != 0 {
+                    self.vibration = !self.vibration;
                 }
             }
             GraphicsField::DebugChat => {
@@ -1854,6 +1864,7 @@ impl GraphicsSettings {
             self.ui_scale,
             self.chat_layout,
             self.debug_chat,
+            self.vibration,
         );
         *self = Self::for_level(QualityPreset::Minimum, self.fidelity);
         (
@@ -1861,6 +1872,7 @@ impl GraphicsSettings {
             self.ui_scale,
             self.chat_layout,
             self.debug_chat,
+            self.vibration,
         ) = config;
         self.dlss_supported = dlss_supported;
         self.dlss_menu_enabled = dlss_menu_enabled;
@@ -2031,6 +2043,7 @@ pub const CONFIG_SECTIONS: &[GraphicsSection] = &[
             GraphicsField::MinimapRadar,
             GraphicsField::UiScale,
             GraphicsField::ChatLayout,
+            GraphicsField::Vibration,
         ],
     },
     GraphicsSection {

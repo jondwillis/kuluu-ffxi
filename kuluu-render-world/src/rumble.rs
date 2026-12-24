@@ -450,6 +450,14 @@ mod tests {
     }
 
     #[test]
+    fn vibration_off_from_the_start_sends_nothing() {
+        let (mut app, _) = output_app();
+        app.world_mut().resource_mut::<GraphicsSettings>().vibration = false;
+        assert_eq!(sent(&mut app, 128.0), Vec::<f32>::new());
+        assert_eq!(sent(&mut app, 0.0), Vec::<f32>::new());
+    }
+
+    #[test]
     fn sources_sum_their_strength() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
