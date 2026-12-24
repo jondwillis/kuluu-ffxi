@@ -1,0 +1,41 @@
+{
+ "title": "Mog House exit hold and fade: Kuluu d80a40e16 against the stored reference half",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w59",
+ "bead": "kuluu-next-zm81.54",
+ "host": "laptop, load average about 30 (other builds)",
+ "reference_record": "docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json reference_fade_curve (reference not launched here)",
+ "identity": {
+  "kuluu_commit": "d80a40e16",
+  "executable_sha256": "ba39a6be99ca9fbff810d56e2ffa4d99c738e8e39d00887c45c58994e280eddf",
+  "game": "30261102_0",
+  "server": "shared xi-trial",
+  "character": "Surveyfivn (charid 18)",
+  "settings": "baseline menu, minimal-ui, --timing 30 FPS, muted, resize 640x360 logical (1280x720 frames), --chat-keep-visible"
+ },
+ "method": "capture_burst (150 frames) on one key-drive connection, Enter 0.7 s later; t = started_unix_s + request_s - host time before Enter (about 50 ms uncertainty). Brightness: mean luma of the HUD-free crop x800-1270 y100-340, divided by the pre-Enter mean. Black: first frame with whole-frame mean luma under 1.",
+ "samples": [
+  {"run": "s1-floors-1to2", "fade_first_below_0.97_s": 1.279, "black_s": 2.247, "brightness_at_1.74": 0.41, "intermediate_frames": 34, "largest_step": 0.077, "achieved_fps": 28.2, "max_gap_s": 0.113},
+  {"run": "s2-floors-2to1", "fade_first_below_0.97_s": 1.259, "black_s": 2.232, "brightness_at_1.74": 0.42, "intermediate_frames": 34, "largest_step": 0.058, "achieved_fps": 29.0, "max_gap_s": 0.064},
+  {"run": "s3-floors-1to2", "fade_first_below_0.97_s": 1.395, "black_s": 2.222, "brightness_at_1.74": 0.40, "intermediate_frames": 20, "largest_step": 0.14, "max_gap_s": 0.127, "note": "frames dropped near the fade start; HUD flash for one frame at 2.339"},
+  {"run": "s4-floors-2to1", "fade_first_below_0.97_s": 1.272, "black_s": 2.244, "brightness_at_1.74": 0.42, "intermediate_frames": 30, "largest_step": 0.099, "max_gap_s": 0.102},
+  {"run": "s5-entered-from", "fade_first_below_0.97_s": 1.296, "black_s": 2.206, "brightness_at_1.74": 0.38, "intermediate_frames": 27, "largest_step": 0.073, "max_gap_s": 0.1, "note": "HUD flash for one frame at 2.295"},
+  {"run": "s6-entered-from", "fade_first_below_0.97_s": 1.268, "black_s": 2.206, "brightness_at_1.74": 0.39, "intermediate_frames": 26, "largest_step": 0.064, "max_gap_s": 0.064}
+ ],
+ "acceptance": {
+  "menu_and_target_box_drawn_at_1.0_s": "pass, 6 of 6",
+  "door_arrow_drawn_at_1.0_s": "FAIL: Kuluu draws no target arrow on the Mog House door, before or after the confirm. It draws one on the Moogle. Read statically: the synthetic door entity (kuluu-session mh_door_entity) has no NameplateLocator, so target_cursor.rs nameplate_anchor returns None.",
+  "hud_gone_by_1.4_s": "pass, 6 of 6",
+  "gradual_fade": "pass: 20 to 34 intermediate frames, largest step 0.14",
+  "brightness_0.5_at_1.74_s_within_0.15": "pass: 0.38 to 0.42",
+  "black_at_2.25_s_within_0.25": "pass: 2.206 to 2.247",
+  "world_does_not_reappear_before_loading_overlay": "pass: the scene stays black. In 2 of 6 the HUD (not the scene) flashes for one frame before the loading overlay.",
+  "one_0x05E": "pass: one mog-house exit 0x05E for each of the six confirms; none for Stay or cancel"
+ },
+ "open_points": {
+  "nameplates_after_hud_close": "Own and Moogle nameplates stay drawn and darken with the scene. The reference hides the own name with the HUD at about 1.21 s.",
+  "target_on_stay_or_cancel": "Kuluu keeps the door target after Escape and after Stay in your room. Reference not observed."
+ },
+ "frames": "artifacts/implement-084c-w59/ (s1 to s6, frames from -0.2 to 2.7 s; strip*.png, s45.png, s3-flash.png, s5-flash.png)",
+ "result": "different"
+}
