@@ -1,0 +1,1320 @@
+{
+ "windows": {
+  "items_scroll": {
+   "frame": "itemdesc",
+   "ref_file": "artifacts/implement-084c-w115/itemdesc_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      200,
+      237
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      37,
+      52,
+      190,
+      237
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      0,
+      54,
+      17,
+      72
+     ],
+     "same_text": false
+    },
+    "scroll_track": {
+     "kind": "marked",
+     "ref": [
+      193,
+      50,
+      199,
+      235
+     ],
+     "same_text": false
+    },
+    "scroll_thumb": {
+     "kind": "marked",
+     "ref": [
+      193,
+      51,
+      199,
+      113
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "item_description_static": {
+   "frame": "itemdesc",
+   "ref_file": "artifacts/implement-084c-w115/itemdesc_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      464,
+      382,
+      536
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      66,
+      468,
+      350,
+      533
+     ],
+     "same_text": false
+    },
+    "icon": {
+     "kind": "marked",
+     "ref": [
+      24,
+      476,
+      56,
+      508
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "chat_log_static": {
+   "frame": "chatlog",
+   "ref_file": "artifacts/implement-084c-w115/chatlog_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      539,
+      1150,
+      704
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      19,
+      543,
+      800,
+      702
+     ],
+     "same_text": true
+    }
+   }
+  },
+  "party_solo": {
+   "frame": "chatlog",
+   "ref_file": "artifacts/implement-084c-w115/chatlog_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      670,
+      1264,
+      704
+     ],
+     "same_text": false
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1194,
+      667,
+      1221,
+      676
+     ],
+     "same_text": false
+    },
+    "name": {
+     "kind": "rows",
+     "ref": [
+      1153,
+      676,
+      1198,
+      689
+     ],
+     "same_text": false
+    },
+    "hp_bar": {
+     "kind": "marked",
+     "ref": [
+      1180,
+      683,
+      1252,
+      690
+     ],
+     "same_text": false
+    },
+    "mp_bar": {
+     "kind": "marked",
+     "ref": [
+      1203,
+      693,
+      1257,
+      699
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "party_two": {
+   "frame": "party2",
+   "ref_file": "artifacts/implement-084c-w115/party2_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      650,
+      1264,
+      704
+     ],
+     "same_text": false
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1191,
+      647,
+      1224,
+      657
+     ],
+     "same_text": false
+    },
+    "member1_hp": {
+     "kind": "marked",
+     "ref": [
+      1180,
+      663,
+      1252,
+      671
+     ],
+     "same_text": false
+    },
+    "member1_mp": {
+     "kind": "marked",
+     "ref": [
+      1203,
+      673,
+      1257,
+      678
+     ],
+     "same_text": false
+    },
+    "member2_hp": {
+     "kind": "marked",
+     "ref": [
+      1181,
+      684,
+      1253,
+      692
+     ],
+     "same_text": false
+    },
+    "member2_mp": {
+     "kind": "marked",
+     "ref": [
+      1204,
+      694,
+      1258,
+      699
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "compass_static": {
+   "frame": "chatlog",
+   "ref_file": "artifacts/implement-084c-w115/chatlog_ref.png",
+   "parts": {
+    "compass": {
+     "kind": "marked",
+     "ref": [
+      50,
+      477,
+      129,
+      517
+     ],
+     "same_text": false
+    },
+    "clock": {
+     "kind": "rows",
+     "ref": [
+      37,
+      521,
+      115,
+      535
+     ],
+     "same_text": false
+    },
+    "moon": {
+     "kind": "marked",
+     "ref": [
+      26,
+      522,
+      36,
+      534
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "drop_confirm": {
+   "frame": "dropconfirm",
+   "ref_file": "artifacts/implement-084c-w115/dropconfirm_ref.png",
+   "parts": {
+    "item_panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      46,
+      1264,
+      90
+     ],
+     "same_text": false
+    },
+    "confirm_panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      124,
+      1264,
+      166
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1170,
+      131,
+      1256,
+      161
+     ],
+     "same_text": true
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1132,
+      144,
+      1168,
+      163
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_book_list": {
+   "frame": "macrobook",
+   "ref_file": "artifacts/implement-084c-w115/macrobook_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      44,
+      1264,
+      378
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1174,
+      54,
+      1256,
+      374
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1188,
+      44,
+      1232,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1134,
+      52,
+      1168,
+      73
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "equipset_list": {
+   "frame": "equipset",
+   "ref_file": "artifacts/implement-084c-w115/equipset_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1152,
+      44,
+      1264,
+      378
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1174,
+      54,
+      1256,
+      374
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1176,
+      44,
+      1244,
+      54
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1134,
+      52,
+      1168,
+      73
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "equipset_options": {
+   "frame": "equipset_options",
+   "ref_file": "artifacts/implement-084c-w115/equipset_options_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      1057,
+      55,
+      1160,
+      193
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1076,
+      60,
+      1158,
+      188
+     ],
+     "same_text": true
+    },
+    "title": {
+     "kind": "title",
+     "ref": [
+      1090,
+      52,
+      1140,
+      61
+     ],
+     "same_text": false
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      1040,
+      60,
+      1074,
+      78
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "equipset_edit": {
+   "frame": "equipset_edit",
+   "ref_file": "artifacts/implement-084c-w115/equipset_edit_ref.png",
+   "parts": {
+    "grid_panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      49,
+      197,
+      238
+     ],
+     "same_text": false
+    },
+    "list_panel": {
+     "kind": "marked",
+     "ref": [
+      200,
+      49,
+      383,
+      237
+     ],
+     "same_text": false
+    },
+    "lower_panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      240,
+      383,
+      296
+     ],
+     "same_text": false
+    },
+    "grid_cell": {
+     "kind": "marked",
+     "ref": [
+      39,
+      57,
+      73,
+      91
+     ],
+     "same_text": false
+    },
+    "grid_cell_next": {
+     "kind": "marked",
+     "ref": [
+      73,
+      57,
+      107,
+      91
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      221,
+      72,
+      370,
+      234
+     ],
+     "same_text": false
+    },
+    "scroll_track": {
+     "kind": "marked",
+     "ref": [
+      376,
+      50,
+      383,
+      236
+     ],
+     "same_text": false
+    },
+    "scroll_thumb": {
+     "kind": "marked",
+     "ref": [
+      376,
+      50,
+      383,
+      139
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_palette_ctrl": {
+   "frame": "palette_ctrl",
+   "ref_file": "artifacts/implement-084c-w115/palette_ctrl_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      877,
+      90
+     ],
+     "same_text": false
+    },
+    "cell": {
+     "kind": "marked",
+     "ref": [
+      19,
+      51,
+      99,
+      83
+     ],
+     "same_text": false
+    },
+    "cell_next": {
+     "kind": "marked",
+     "ref": [
+      106,
+      51,
+      186,
+      83
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "macro_palette_alt": {
+   "frame": "palette_alt",
+   "ref_file": "artifacts/implement-084c-w115/palette_alt_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      877,
+      90
+     ],
+     "same_text": false
+    },
+    "cell": {
+     "kind": "marked",
+     "ref": [
+      19,
+      51,
+      99,
+      83
+     ],
+     "same_text": false
+    },
+    "cell_next": {
+     "kind": "marked",
+     "ref": [
+      106,
+      51,
+      186,
+      83
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_chat_filters": {
+   "frame": "config_chatfilters",
+   "ref_file": "artifacts/implement-084c-w115/config_chatfilters_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      382,
+      296
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "rows",
+     "ref": [
+      22,
+      50,
+      130,
+      68
+     ],
+     "same_text": true
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      80,
+      68,
+      370,
+      293
+     ],
+     "same_text": true
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      20,
+      68,
+      48,
+      86
+     ],
+     "same_text": false
+    },
+    "scroll_track": {
+     "kind": "marked",
+     "ref": [
+      375,
+      50,
+      382,
+      295
+     ],
+     "same_text": false
+    },
+    "scroll_thumb": {
+     "kind": "marked",
+     "ref": [
+      375,
+      51,
+      382,
+      113
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_effects": {
+   "frame": "config_effects",
+   "ref_file": "artifacts/implement-084c-w115/config_effects_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      382,
+      296
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "rows",
+     "ref": [
+      22,
+      50,
+      130,
+      68
+     ],
+     "same_text": true
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      80,
+      68,
+      370,
+      293
+     ],
+     "same_text": true
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      20,
+      68,
+      48,
+      86
+     ],
+     "same_text": false
+    },
+    "scroll_track": {
+     "kind": "marked",
+     "ref": [
+      375,
+      50,
+      382,
+      295
+     ],
+     "same_text": false
+    },
+    "scroll_thumb": {
+     "kind": "marked",
+     "ref": [
+      375,
+      51,
+      382,
+      238
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_misc": {
+   "frame": "config_misc",
+   "ref_file": "artifacts/implement-084c-w115/config_misc_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      400,
+      420
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "rows",
+     "ref": [
+      20,
+      50,
+      140,
+      68
+     ],
+     "same_text": true
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      28,
+      70,
+      330,
+      340
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_misc2": {
+   "frame": "config_misc2",
+   "ref_file": "artifacts/implement-084c-w115/config_misc2_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      400,
+      420
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "rows",
+     "ref": [
+      20,
+      50,
+      140,
+      68
+     ],
+     "same_text": true
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      28,
+      70,
+      330,
+      340
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_misc3": {
+   "frame": "config_misc3",
+   "ref_file": "artifacts/implement-084c-w115/config_misc3_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      400,
+      420
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "rows",
+     "ref": [
+      20,
+      50,
+      140,
+      68
+     ],
+     "same_text": true
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      28,
+      70,
+      330,
+      340
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_misc4": {
+   "frame": "config_misc4",
+   "ref_file": "artifacts/implement-084c-w115/config_misc4_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      400,
+      420
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "rows",
+     "ref": [
+      20,
+      50,
+      140,
+      68
+     ],
+     "same_text": true
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      28,
+      70,
+      330,
+      340
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_mousecam": {
+   "frame": "config_mousecam",
+   "ref_file": "artifacts/implement-084c-w115/config_mousecam_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      400,
+      420
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "rows",
+     "ref": [
+      20,
+      50,
+      140,
+      68
+     ],
+     "same_text": true
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      28,
+      70,
+      330,
+      340
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_global": {
+   "frame": "config_global",
+   "ref_file": "artifacts/implement-084c-w115/config_global_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      400,
+      420
+     ],
+     "same_text": false
+    },
+    "header": {
+     "kind": "rows",
+     "ref": [
+      20,
+      50,
+      140,
+      68
+     ],
+     "same_text": true
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      28,
+      70,
+      330,
+      340
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_gamepad": {
+   "frame": "config_gamepad",
+   "ref_file": "artifacts/implement-084c-w115/config_gamepad_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      500,
+      715
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      30,
+      70,
+      200,
+      690
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "windows_shared": {
+   "frame": "windows_shared",
+   "ref_file": "artifacts/implement-084c-w115/windows_shared_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      405,
+      320
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      30,
+      78,
+      360,
+      230
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "windows_window1": {
+   "frame": "windows_w1",
+   "ref_file": "artifacts/implement-084c-w115/windows_w1_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      405,
+      320
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      30,
+      78,
+      360,
+      260
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "windows_window2": {
+   "frame": "windows_w2",
+   "ref_file": "artifacts/implement-084c-w115/windows_w2_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      10,
+      45,
+      405,
+      320
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      30,
+      78,
+      360,
+      260
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_log_window1": {
+   "frame": "log_w1_chat",
+   "ref_file": "artifacts/implement-084c-w115/log_w1_chat_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      382,
+      296
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      75,
+      68,
+      380,
+      290
+     ],
+     "same_text": true
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      18,
+      68,
+      50,
+      86
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "fontcolors_chat": {
+   "frame": "fontcolors_chat",
+   "ref_file": "artifacts/implement-084c-w115/fontcolors_chat_ref.png",
+   "parts": {
+    "preview_panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      49,
+      382,
+      103
+     ],
+     "same_text": false
+    },
+    "list_panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      106,
+      382,
+      311
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      44,
+      108,
+      372,
+      305
+     ],
+     "same_text": true
+    },
+    "cursor": {
+     "kind": "cursor",
+     "ref": [
+      8,
+      110,
+      40,
+      128
+     ],
+     "same_text": false
+    },
+    "scroll_track": {
+     "kind": "marked",
+     "ref": [
+      375,
+      107,
+      382,
+      309
+     ],
+     "same_text": false
+    },
+    "scroll_thumb": {
+     "kind": "marked",
+     "ref": [
+      375,
+      109,
+      382,
+      277
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "fontcolors_editor": {
+   "frame": "fontcolors_editor",
+   "ref_file": "artifacts/implement-084c-w115/fontcolors_editor_ref.png",
+   "parts": {
+    "editor_panel": {
+     "kind": "marked",
+     "ref": [
+      16,
+      48,
+      382,
+      105
+     ],
+     "same_text": false
+    },
+    "slider_r": {
+     "kind": "marked",
+     "ref": [
+      236,
+      61,
+      306,
+      68
+     ],
+     "same_text": false
+    },
+    "slider_g": {
+     "kind": "marked",
+     "ref": [
+      236,
+      72,
+      306,
+      80
+     ],
+     "same_text": false
+    },
+    "slider_b": {
+     "kind": "marked",
+     "ref": [
+      236,
+      82,
+      306,
+      90
+     ],
+     "same_text": false
+    },
+    "ok": {
+     "kind": "marked",
+     "ref": [
+      308,
+      59,
+      341,
+      92
+     ],
+     "same_text": false
+    },
+    "cancel": {
+     "kind": "marked",
+     "ref": [
+      344,
+      59,
+      377,
+      92
+     ],
+     "same_text": false
+    }
+   }
+  },
+  "config_font_colors_list": {
+   "frame": "config_fontcolors",
+   "ref_file": "artifacts/implement-084c-w115/config_fontcolors_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      150
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1170,
+      54,
+      1256,
+      134
+     ],
+     "same_text": true
+    }
+   }
+  },
+  "config_windows_list": {
+   "frame": "config_windows",
+   "ref_file": "artifacts/implement-084c-w115/config_windows_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      120
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1170,
+      54,
+      1256,
+      100
+     ],
+     "same_text": true
+    }
+   }
+  },
+  "config_log_list": {
+   "frame": "config_log",
+   "ref_file": "artifacts/implement-084c-w115/config_log_ref.png",
+   "parts": {
+    "panel": {
+     "kind": "panel",
+     "ref": [
+      1142,
+      44,
+      1276,
+      135
+     ],
+     "same_text": false
+    },
+    "rows": {
+     "kind": "rows",
+     "ref": [
+      1170,
+      54,
+      1256,
+      118
+     ],
+     "same_text": true
+    }
+   }
+  }
+ }
+}

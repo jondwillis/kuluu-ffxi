@@ -1,0 +1,2580 @@
+{
+ "bead": "kuluu-next-zqlo.31.15",
+ "date": "2026-12-24",
+ "half": "reference only; no Kuluu launch, no compile",
+ "host": "laptop (Apple M1 Max, macOS 27)",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline (15 FPS pacing)",
+  "character": "Surveythrr (13), WHM99/WHM49, 30 of 40 inventory items, 6082 gil",
+  "party_partner": "Surveythrn (14), a second reference client",
+  "frame": "1280x720, UI resolution 1280x720, control-port capture"
+ },
+ "settings": {
+  "server": "shared xi-trial",
+  "zone": "West Ronfaure (100), landing point of !zone 100",
+  "config_matched_w87": "damage_display 1, clipping_plane 25, shadows 1, weapon_effect 1, area_display 1, party_icon_display 1, icon_type 1, furniture_camera_collision 1, timer_display 0",
+  "config_differs_w87": "target_expressions 0 here, 1 in the w87 record (no window depends on it).",
+  "config_windows_default": {
+   "shared": {
+    "Multi-window": "Vertical",
+    "Timestamp": "00:00",
+    "Window Type": 1,
+    "Window Effect": "ON"
+   },
+   "window_1_and_2": {
+    "Reactive window sizing": "ON",
+    "Maximum lines displayed": 10,
+    "Minimum lines displayed": 0,
+    "Window Width": "Max",
+    "Resize Time": "Max"
+   }
+  },
+  "config_windows_for_chat_log_static_and_item_description_static": {
+   "shared": {
+    "Multi-window": "OFF",
+    "Timestamp": "00:00",
+    "Window Type": 1,
+    "Window Effect": "ON"
+   },
+   "window_1": {
+    "Reactive window sizing": "OFF",
+    "Maximum lines displayed": 10,
+    "Minimum lines displayed": 0,
+    "Window Width": "Max",
+    "Resize Time": "Max"
+   }
+  },
+  "restore": "Both values were set back in game and read back from frames windows_w1_restored and windows_shared_restored. USER/d and USER/e were restored from backup (identical)."
+ },
+ "method": {
+  "tool": "scripts/ui_box_measure.py",
+  "spec": "docs/ui-size-alignment-spec-round2-implement-084c-w115-20261224.json",
+  "frames": "artifacts/implement-084c-w115/<frame>_ref.png",
+  "units": "pixels of a 1280x720 frame",
+  "marked": "Parts of kind marked are boxes read from the frame at 4x to 6x. Error about 1 px."
+ },
+ "kuluu_half": {
+  "frames": "Capture each name below into one directory E=artifacts/<actor>; capture writes <name>_kuluu.png.",
+  "script_vars": "Run each block with: python3 scripts/pair_drive.py script - <<EOF ... EOF. $E is the frame directory.",
+  "measure": "python3 scripts/ui_box_measure.py build/<actor>/spec.json --frames $E --ref-root <main checkout> --overlay build/<actor>/ov --out build/<actor>/round2.json ; first run the committed spec (all parts list as unread), then copy it and add a kuluu box to each part from the frames.",
+  "fixture": "Use Surveythrr or a character with at least 11 inventory items; a usable item in row 1 is not needed. Log in, !zone 100.",
+  "not_verified": "The steps were written from the reference key presses. No step ran on Kuluu. menu_goto and menu_seek labels and the left/right presses in chat_state_setup may need correction.",
+  "macro_palette": "pair_drive has no bare ctrl or alt key and Kuluu key-drive resolves no bare modifier. Send to the key-drive port a chord with a key that has no bind, for example {\"key\":\"f12\",\"modifiers\":[\"ctrl\"],\"down\":true}, capture palette_ctrl, then send {\"reset\":true}. Repeat with alt for palette_alt. Unverified: confirm the palette appears.",
+  "steps": {
+   "chat_state_setup": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Windows"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Shared"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "key",
+     "keys": [
+      "right",
+      "right"
+     ],
+     "gap": 0.5
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Window 1"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "key",
+     "keys": [
+      "right"
+     ]
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "chat_log_static, party_solo, compass_static": [
+    {
+     "do": "sleep",
+     "s": 2
+    },
+    {
+     "do": "capture",
+     "name": "chatlog",
+     "out": "$E"
+    }
+   ],
+   "items_scroll, item_description_static": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Items"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "itemdesc",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "drop_confirm (cursor starts on No; escape cancels; never press enter on it)": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Items"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "itemmenu",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "down"
+     ]
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "dropconfirm",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "macro_book_list": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Macros"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Edit Macro"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "macrobook",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "equipset_list, equipset_options, equipset_edit (change nothing)": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Macros"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Edit Equip. Set"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "equipset",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "equipset_options",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "equipset_edit",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_chat_filters": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Chat Filters"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_chatfilters",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_misc": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Misc."
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_misc",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_misc2": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Misc. 2"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_misc2",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_misc3": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Misc. 3"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_misc3",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_misc4": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Misc. 4"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_misc4",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_effects": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Effects"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_effects",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_mousecam": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Mouse/Cam."
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_mousecam",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_global": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Global"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_global",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_gamepad": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Gamepad"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "config_gamepad",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_font_colors_list, fontcolors_chat, fontcolors_editor (cancel the editor)": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Font Colors"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "config_fontcolors",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "fontcolors_chat",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "fontcolors_editor",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_windows_list, windows_shared, windows_window1, windows_window2 (capture before chat_state_setup: these frames show the default state)": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Windows"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "config_windows",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "windows_shared",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Window 1"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "windows_w1",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Window 2"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "windows_w2",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "config_log_list, config_log_window1": [
+    {
+     "do": "key",
+     "keys": [
+      "subtract"
+     ]
+    },
+    {
+     "do": "menu_seek",
+     "label": "Config"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "menu_goto",
+     "label": "Log"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "capture",
+     "name": "config_log",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "key",
+     "keys": [
+      "enter"
+     ]
+    },
+    {
+     "do": "sleep",
+     "s": 1
+    },
+    {
+     "do": "capture",
+     "name": "log_w1_chat",
+     "out": "$E"
+    },
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    }
+   ],
+   "party_two (after a second character joined: /pcmd add <name> then /join; both in zone 100)": [
+    {
+     "do": "key",
+     "keys": [
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape",
+      "escape"
+     ],
+     "gap": 0.5
+    },
+    {
+     "do": "sleep",
+     "s": 2
+    },
+    {
+     "do": "capture",
+     "name": "party2",
+     "out": "$E"
+    }
+   ]
+  }
+ },
+ "reference_inputs_differing_from_steps": {
+  "menu_navigation": "Keys used: subtract, up/down, right (page 2 of the main menu keeps the row index), enter, escape. Menus remember the last row.",
+  "drop_confirm": "Items, enter, enter (Use/Drop), down, enter; cursor on No; escape.",
+  "palette": "Control command key lctrl or lalt down=true, wait 1.2 s, capture, down=false. Palette showed Book01 set 3.",
+  "party_two": "/pcmd add Surveythrn (Surveythrr); /join (Surveythrn); partner !zone 100; left with /pcmd leave."
+ },
+ "observations": [
+  "The compass and clock sit just above the chat log and move with its height: clock bottom 534 with the log top at 539.",
+  "The log hides or shrinks when idle while Reactive window sizing is ON; the default-state frames differ in chat height.",
+  "The item description box sits directly above the chat log: bottom 536, log top 539.",
+  "Held Ctrl and held Alt show one row of ten buttons, 80x32, pitch about 86, panel 861x42 at (16,48). Edit Macro cells are 40x32.",
+  "Command lists on the right (macro books, equipment sets, config submenus, drop confirmation) are 112 px wide at x 1152; equipment set Options is 103 px wide at x 1057.",
+  "Config pages are 366 px wide at x 16; heights differ per page (248 to 315). Gamepad is 424x481.",
+  "Scroll bar: 6 to 7 px wide on the right inside edge of the list panel; the track spans the panel height."
+ ],
+ "values": {
+  "items_scroll": {
+   "panel": {
+    "x": 16,
+    "y": 48,
+    "width": 184,
+    "height": 189,
+    "box": [
+     16,
+     48,
+     200,
+     237
+    ]
+   },
+   "rows": {
+    "box": [
+     37,
+     57,
+     156,
+     230
+    ],
+    "row_pitch": 18.5,
+    "text_left": 37,
+    "first_top": 57,
+    "cap_height": 11,
+    "count": 9
+   },
+   "cursor": {
+    "x": 0,
+    "width": 16,
+    "height": 16,
+    "box": [
+     0,
+     54,
+     16,
+     70
+    ]
+   },
+   "scroll_track": {
+    "x": 193,
+    "y": 50,
+    "width": 6,
+    "height": 185,
+    "box": [
+     193,
+     50,
+     199,
+     235
+    ]
+   },
+   "scroll_thumb": {
+    "x": 193,
+    "y": 51,
+    "width": 6,
+    "height": 62,
+    "box": [
+     193,
+     51,
+     199,
+     113
+    ]
+   }
+  },
+  "item_description_static": {
+   "panel": {
+    "x": 16,
+    "y": 464,
+    "width": 366,
+    "height": 72,
+    "box": [
+     16,
+     464,
+     382,
+     536
+    ]
+   },
+   "rows": {
+    "box": [
+     68,
+     468,
+     346,
+     530
+    ],
+    "row_pitch": 17,
+    "text_left": 68,
+    "first_top": 468,
+    "cap_height": 12.5,
+    "count": 4
+   },
+   "icon": {
+    "x": 24,
+    "y": 476,
+    "width": 32,
+    "height": 32,
+    "box": [
+     24,
+     476,
+     56,
+     508
+    ]
+   }
+  },
+  "chat_log_static": {
+   "panel": {
+    "x": 16,
+    "y": 539,
+    "width": 1134,
+    "height": 165,
+    "box": [
+     16,
+     539,
+     1150,
+     704
+    ]
+   },
+   "rows": {
+    "box": [
+     21,
+     543,
+     762,
+     698
+    ],
+    "row_pitch": 16,
+    "text_left": 21,
+    "first_top": 543,
+    "cap_height": 12.0,
+    "count": 10,
+    "text_width": 741
+   }
+  },
+  "party_solo": {
+   "panel": {
+    "x": 1152,
+    "y": 670,
+    "width": 112,
+    "height": 34,
+    "box": [
+     1152,
+     670,
+     1264,
+     704
+    ]
+   },
+   "title": {
+    "box": [
+     1196,
+     669,
+     1219,
+     675
+    ],
+    "text_left": 1196,
+    "first_top": 669,
+    "cap_height": 6,
+    "count": 1
+   },
+   "name": {
+    "box": [
+     1155,
+     677,
+     1198,
+     689
+    ],
+    "text_left": 1155,
+    "first_top": 677,
+    "cap_height": 12,
+    "count": 1
+   },
+   "hp_bar": {
+    "x": 1180,
+    "y": 683,
+    "width": 72,
+    "height": 7,
+    "box": [
+     1180,
+     683,
+     1252,
+     690
+    ]
+   },
+   "mp_bar": {
+    "x": 1203,
+    "y": 693,
+    "width": 54,
+    "height": 6,
+    "box": [
+     1203,
+     693,
+     1257,
+     699
+    ]
+   }
+  },
+  "party_two": {
+   "panel": {
+    "x": 1152,
+    "y": 650,
+    "width": 112,
+    "height": 54,
+    "box": [
+     1152,
+     650,
+     1264,
+     704
+    ]
+   },
+   "title": {
+    "box": [
+     1193,
+     648,
+     1222,
+     655
+    ],
+    "text_left": 1193,
+    "first_top": 648,
+    "cap_height": 7,
+    "count": 1
+   },
+   "member1_hp": {
+    "x": 1180,
+    "y": 663,
+    "width": 72,
+    "height": 8,
+    "box": [
+     1180,
+     663,
+     1252,
+     671
+    ]
+   },
+   "member1_mp": {
+    "x": 1203,
+    "y": 673,
+    "width": 54,
+    "height": 5,
+    "box": [
+     1203,
+     673,
+     1257,
+     678
+    ]
+   },
+   "member2_hp": {
+    "x": 1181,
+    "y": 684,
+    "width": 72,
+    "height": 8,
+    "box": [
+     1181,
+     684,
+     1253,
+     692
+    ]
+   },
+   "member2_mp": {
+    "x": 1204,
+    "y": 694,
+    "width": 54,
+    "height": 5,
+    "box": [
+     1204,
+     694,
+     1258,
+     699
+    ]
+   }
+  },
+  "compass_static": {
+   "compass": {
+    "x": 50,
+    "y": 477,
+    "width": 79,
+    "height": 40,
+    "box": [
+     50,
+     477,
+     129,
+     517
+    ]
+   },
+   "clock": {
+    "box": [
+     39,
+     523,
+     110,
+     532
+    ],
+    "text_left": 39,
+    "first_top": 523,
+    "cap_height": 9,
+    "count": 1
+   },
+   "moon": {
+    "x": 26,
+    "y": 522,
+    "width": 10,
+    "height": 12,
+    "box": [
+     26,
+     522,
+     36,
+     534
+    ]
+   }
+  },
+  "drop_confirm": {
+   "item_panel": {
+    "x": 1152,
+    "y": 46,
+    "width": 112,
+    "height": 44,
+    "box": [
+     1152,
+     46,
+     1264,
+     90
+    ]
+   },
+   "confirm_panel": {
+    "x": 1152,
+    "y": 124,
+    "width": 112,
+    "height": 42,
+    "box": [
+     1152,
+     124,
+     1264,
+     166
+    ]
+   },
+   "rows": {
+    "box": [
+     1170,
+     131,
+     1198,
+     156
+    ],
+    "row_pitch": 16,
+    "text_left": 1170,
+    "first_top": 131,
+    "cap_height": 9.5,
+    "count": 2,
+    "text_width": 28
+   },
+   "cursor": {
+    "x": 1136,
+    "width": 32,
+    "height": 16,
+    "box": [
+     1136,
+     146,
+     1168,
+     162
+    ]
+   }
+  },
+  "macro_book_list": {
+   "panel": {
+    "x": 1152,
+    "y": 44,
+    "width": 112,
+    "height": 334,
+    "box": [
+     1152,
+     44,
+     1264,
+     378
+    ]
+   },
+   "rows": {
+    "box": [
+     1174,
+     56,
+     1222,
+     370
+    ],
+    "row_pitch": 16,
+    "text_left": 1174,
+    "first_top": 56,
+    "cap_height": 10.0,
+    "count": 20,
+    "text_width": 48
+   },
+   "title": {
+    "box": [
+     1192,
+     47,
+     1232,
+     53
+    ],
+    "text_left": 1192,
+    "first_top": 47,
+    "cap_height": 6,
+    "count": 1
+   },
+   "cursor": {
+    "x": 1137,
+    "width": 29,
+    "height": 16,
+    "box": [
+     1137,
+     54,
+     1166,
+     70
+    ]
+   }
+  },
+  "equipset_list": {
+   "panel": {
+    "x": 1152,
+    "y": 44,
+    "width": 112,
+    "height": 334,
+    "box": [
+     1152,
+     44,
+     1264,
+     378
+    ]
+   },
+   "rows": {
+    "box": [
+     1174,
+     54,
+     1221,
+     370
+    ],
+    "row_pitch": 16,
+    "text_left": 1174,
+    "first_top": 54,
+    "cap_height": 10.0,
+    "count": 20,
+    "text_width": 47
+   },
+   "title": {
+    "box": [
+     1179,
+     47,
+     1240,
+     53
+    ],
+    "text_left": 1179,
+    "first_top": 47,
+    "cap_height": 6,
+    "count": 1
+   },
+   "cursor": {
+    "x": 1137,
+    "width": 27,
+    "height": 16,
+    "box": [
+     1137,
+     54,
+     1164,
+     70
+    ]
+   }
+  },
+  "equipset_options": {
+   "panel": {
+    "x": 1057,
+    "y": 55,
+    "width": 103,
+    "height": 138,
+    "box": [
+     1057,
+     55,
+     1160,
+     193
+    ]
+   },
+   "rows": {
+    "box": [
+     1076,
+     61,
+     1158,
+     184
+    ],
+    "row_pitch": 16,
+    "text_left": 1076,
+    "first_top": 61,
+    "cap_height": 9.0,
+    "count": 8,
+    "text_width": 82
+   },
+   "title": {
+    "box": [
+     1091,
+     54,
+     1135,
+     60
+    ],
+    "text_left": 1091,
+    "first_top": 54,
+    "cap_height": 6,
+    "count": 1
+   },
+   "cursor": {
+    "x": 1042,
+    "width": 32,
+    "height": 16,
+    "box": [
+     1042,
+     61,
+     1074,
+     77
+    ]
+   }
+  },
+  "equipset_edit": {
+   "grid_panel": {
+    "x": 16,
+    "y": 49,
+    "width": 181,
+    "height": 189,
+    "box": [
+     16,
+     49,
+     197,
+     238
+    ]
+   },
+   "list_panel": {
+    "x": 200,
+    "y": 49,
+    "width": 183,
+    "height": 188,
+    "box": [
+     200,
+     49,
+     383,
+     237
+    ]
+   },
+   "lower_panel": {
+    "x": 16,
+    "y": 240,
+    "width": 367,
+    "height": 56,
+    "box": [
+     16,
+     240,
+     383,
+     296
+    ]
+   },
+   "grid_cell": {
+    "x": 39,
+    "y": 57,
+    "width": 34,
+    "height": 34,
+    "box": [
+     39,
+     57,
+     73,
+     91
+    ]
+   },
+   "grid_cell_next": {
+    "x": 73,
+    "y": 57,
+    "width": 34,
+    "height": 34,
+    "box": [
+     73,
+     57,
+     107,
+     91
+    ]
+   },
+   "rows": {
+    "box": [
+     222,
+     75,
+     355,
+     230
+    ],
+    "row_pitch": 18.0,
+    "text_left": 222,
+    "first_top": 75,
+    "cap_height": 11,
+    "count": 9
+   },
+   "scroll_track": {
+    "x": 376,
+    "y": 50,
+    "width": 7,
+    "height": 186,
+    "box": [
+     376,
+     50,
+     383,
+     236
+    ]
+   },
+   "scroll_thumb": {
+    "x": 376,
+    "y": 50,
+    "width": 7,
+    "height": 89,
+    "box": [
+     376,
+     50,
+     383,
+     139
+    ]
+   }
+  },
+  "macro_palette_ctrl": {
+   "panel": {
+    "x": 16,
+    "y": 48,
+    "width": 861,
+    "height": 42,
+    "box": [
+     16,
+     48,
+     877,
+     90
+    ]
+   },
+   "cell": {
+    "x": 19,
+    "y": 51,
+    "width": 80,
+    "height": 32,
+    "box": [
+     19,
+     51,
+     99,
+     83
+    ]
+   },
+   "cell_next": {
+    "x": 106,
+    "y": 51,
+    "width": 80,
+    "height": 32,
+    "box": [
+     106,
+     51,
+     186,
+     83
+    ]
+   }
+  },
+  "macro_palette_alt": {
+   "panel": {
+    "x": 16,
+    "y": 48,
+    "width": 861,
+    "height": 42,
+    "box": [
+     16,
+     48,
+     877,
+     90
+    ]
+   },
+   "cell": {
+    "x": 19,
+    "y": 51,
+    "width": 80,
+    "height": 32,
+    "box": [
+     19,
+     51,
+     99,
+     83
+    ]
+   },
+   "cell_next": {
+    "x": 106,
+    "y": 51,
+    "width": 80,
+    "height": 32,
+    "box": [
+     106,
+     51,
+     186,
+     83
+    ]
+   }
+  },
+  "config_chat_filters": {
+   "panel": {
+    "x": 16,
+    "y": 48,
+    "width": 366,
+    "height": 248,
+    "box": [
+     16,
+     48,
+     382,
+     296
+    ]
+   },
+   "header": {
+    "box": [
+     25,
+     55,
+     110,
+     64
+    ],
+    "text_left": 25,
+    "first_top": 55,
+    "cap_height": 9,
+    "count": 1,
+    "text_width": 85
+   },
+   "rows": {
+    "box": [
+     83,
+     70,
+     349,
+     291
+    ],
+    "row_pitch": 16,
+    "text_left": 83,
+    "first_top": 70,
+    "cap_height": 11.0,
+    "count": 14,
+    "text_width": 265
+   },
+   "cursor": {
+    "x": 20,
+    "width": 28,
+    "height": 16,
+    "box": [
+     20,
+     69,
+     48,
+     85
+    ]
+   },
+   "scroll_track": {
+    "x": 375,
+    "y": 50,
+    "width": 7,
+    "height": 245,
+    "box": [
+     375,
+     50,
+     382,
+     295
+    ]
+   },
+   "scroll_thumb": {
+    "x": 375,
+    "y": 51,
+    "width": 7,
+    "height": 62,
+    "box": [
+     375,
+     51,
+     382,
+     113
+    ]
+   }
+  },
+  "config_effects": {
+   "panel": {
+    "x": 16,
+    "y": 48,
+    "width": 366,
+    "height": 248,
+    "box": [
+     16,
+     48,
+     382,
+     296
+    ]
+   },
+   "header": {
+    "box": [
+     25,
+     55,
+     79,
+     64
+    ],
+    "text_left": 25,
+    "first_top": 55,
+    "cap_height": 9,
+    "count": 1,
+    "text_width": 54
+   },
+   "rows": {
+    "box": [
+     83,
+     70,
+     274,
+     291
+    ],
+    "row_pitch": 16,
+    "text_left": 83,
+    "first_top": 70,
+    "cap_height": 11.0,
+    "count": 14,
+    "text_width": 189
+   },
+   "cursor": {
+    "x": 20,
+    "width": 28,
+    "height": 16,
+    "box": [
+     20,
+     69,
+     48,
+     85
+    ]
+   },
+   "scroll_track": {
+    "x": 375,
+    "y": 50,
+    "width": 7,
+    "height": 245,
+    "box": [
+     375,
+     50,
+     382,
+     295
+    ]
+   },
+   "scroll_thumb": {
+    "x": 375,
+    "y": 51,
+    "width": 7,
+    "height": 187,
+    "box": [
+     375,
+     51,
+     382,
+     238
+    ]
+   }
+  },
+  "config_misc": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 299,
+    "box": [
+     16,
+     45,
+     382,
+     344
+    ]
+   },
+   "header": {
+    "box": [
+     24,
+     56,
+     58,
+     65
+    ],
+    "text_left": 24,
+    "first_top": 56,
+    "cap_height": 9,
+    "count": 1,
+    "text_width": 34
+   },
+   "rows": {
+    "box": [
+     36,
+     83,
+     330,
+     329
+    ],
+    "row_pitch": 16,
+    "text_left": 36,
+    "first_top": 83,
+    "cap_height": 9.0,
+    "count": 16
+   }
+  },
+  "config_misc2": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 315,
+    "box": [
+     16,
+     45,
+     382,
+     360
+    ]
+   },
+   "header": {
+    "box": [
+     24,
+     56,
+     70,
+     65
+    ],
+    "text_left": 24,
+    "first_top": 56,
+    "cap_height": 9,
+    "count": 1,
+    "text_width": 46
+   },
+   "rows": {
+    "box": [
+     36,
+     83,
+     330,
+     340
+    ],
+    "row_pitch": 16,
+    "text_left": 36,
+    "first_top": 83,
+    "cap_height": 9.0,
+    "count": 16
+   }
+  },
+  "config_misc3": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 287,
+    "box": [
+     16,
+     45,
+     382,
+     332
+    ]
+   },
+   "header": {
+    "box": [
+     24,
+     56,
+     69,
+     65
+    ],
+    "text_left": 24,
+    "first_top": 56,
+    "cap_height": 9,
+    "count": 1,
+    "text_width": 45
+   },
+   "rows": {
+    "box": [
+     36,
+     82,
+     291,
+     317
+    ],
+    "row_pitch": 16.0,
+    "text_left": 36,
+    "first_top": 82,
+    "cap_height": 9,
+    "count": 15
+   }
+  },
+  "config_misc4": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 251,
+    "box": [
+     16,
+     45,
+     382,
+     296
+    ]
+   },
+   "header": {
+    "box": [
+     24,
+     56,
+     69,
+     65
+    ],
+    "text_left": 24,
+    "first_top": 56,
+    "cap_height": 9,
+    "count": 1,
+    "text_width": 45
+   },
+   "rows": {
+    "box": [
+     36,
+     81,
+     314,
+     138
+    ],
+    "row_pitch": 15,
+    "text_left": 36,
+    "first_top": 81,
+    "cap_height": 9.0,
+    "count": 4
+   }
+  },
+  "config_mousecam": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 251,
+    "box": [
+     16,
+     45,
+     382,
+     296
+    ]
+   },
+   "header": {
+    "box": [
+     24,
+     54,
+     125,
+     63
+    ],
+    "text_left": 24,
+    "first_top": 54,
+    "cap_height": 9,
+    "count": 1,
+    "text_width": 101
+   },
+   "rows": {
+    "box": [
+     36,
+     83,
+     284,
+     281
+    ],
+    "row_pitch": 19,
+    "text_left": 36,
+    "first_top": 83,
+    "cap_height": 9.0,
+    "count": 12
+   }
+  },
+  "config_global": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 251,
+    "box": [
+     16,
+     45,
+     382,
+     296
+    ]
+   },
+   "header": {
+    "box": [
+     25,
+     56,
+     69,
+     65
+    ],
+    "text_left": 25,
+    "first_top": 56,
+    "cap_height": 9,
+    "count": 1,
+    "text_width": 44
+   },
+   "rows": {
+    "box": [
+     36,
+     83,
+     329,
+     185
+    ],
+    "row_pitch": 16,
+    "text_left": 36,
+    "first_top": 83,
+    "cap_height": 9.0,
+    "count": 6
+   }
+  },
+  "config_gamepad": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 424,
+    "height": 481,
+    "box": [
+     16,
+     45,
+     440,
+     526
+    ]
+   },
+   "rows": {
+    "box": [
+     30,
+     81,
+     173,
+     508
+    ],
+    "row_pitch": 22,
+    "text_left": 30,
+    "first_top": 81,
+    "cap_height": 9.0,
+    "count": 20
+   }
+  },
+  "windows_shared": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 251,
+    "box": [
+     16,
+     45,
+     382,
+     296
+    ]
+   },
+   "rows": {
+    "box": [
+     36,
+     83,
+     327,
+     217
+    ],
+    "row_pitch": 15.0,
+    "text_left": 36,
+    "first_top": 83,
+    "cap_height": 9,
+    "count": 9
+   }
+  },
+  "windows_window1": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 251,
+    "box": [
+     16,
+     45,
+     382,
+     296
+    ]
+   },
+   "rows": {
+    "box": [
+     36,
+     83,
+     332,
+     254
+    ],
+    "row_pitch": 16.0,
+    "text_left": 36,
+    "first_top": 83,
+    "cap_height": 9,
+    "count": 11
+   }
+  },
+  "windows_window2": {
+   "panel": {
+    "x": 16,
+    "y": 45,
+    "width": 366,
+    "height": 251,
+    "box": [
+     16,
+     45,
+     382,
+     296
+    ]
+   },
+   "rows": {
+    "box": [
+     36,
+     83,
+     332,
+     254
+    ],
+    "row_pitch": 16.0,
+    "text_left": 36,
+    "first_top": 83,
+    "cap_height": 10,
+    "count": 11
+   }
+  },
+  "config_log_window1": {
+   "panel": {
+    "x": 16,
+    "y": 48,
+    "width": 366,
+    "height": 248,
+    "box": [
+     16,
+     48,
+     382,
+     296
+    ]
+   },
+   "rows": {
+    "box": [
+     81,
+     69,
+     359,
+     275
+    ],
+    "row_pitch": 16.0,
+    "text_left": 81,
+    "first_top": 69,
+    "cap_height": 13,
+    "count": 13,
+    "text_width": 278
+   },
+   "cursor": {
+    "x": 19,
+    "width": 31,
+    "height": 16,
+    "box": [
+     19,
+     69,
+     50,
+     85
+    ]
+   }
+  },
+  "fontcolors_chat": {
+   "preview_panel": {
+    "x": 16,
+    "y": 49,
+    "width": 366,
+    "height": 54,
+    "box": [
+     16,
+     49,
+     382,
+     103
+    ]
+   },
+   "list_panel": {
+    "x": 16,
+    "y": 106,
+    "width": 366,
+    "height": 205,
+    "box": [
+     16,
+     106,
+     382,
+     311
+    ]
+   },
+   "rows": {
+    "box": [
+     47,
+     111,
+     325,
+     305
+    ],
+    "row_pitch": 18.0,
+    "text_left": 47,
+    "first_top": 111,
+    "cap_height": 13,
+    "count": 11,
+    "text_width": 278
+   },
+   "cursor": {
+    "x": 8,
+    "width": 29,
+    "height": 16,
+    "box": [
+     8,
+     111,
+     37,
+     127
+    ]
+   },
+   "scroll_track": {
+    "x": 375,
+    "y": 107,
+    "width": 7,
+    "height": 202,
+    "box": [
+     375,
+     107,
+     382,
+     309
+    ]
+   },
+   "scroll_thumb": {
+    "x": 375,
+    "y": 109,
+    "width": 7,
+    "height": 168,
+    "box": [
+     375,
+     109,
+     382,
+     277
+    ]
+   }
+  },
+  "fontcolors_editor": {
+   "editor_panel": {
+    "x": 16,
+    "y": 48,
+    "width": 366,
+    "height": 57,
+    "box": [
+     16,
+     48,
+     382,
+     105
+    ]
+   },
+   "slider_r": {
+    "x": 236,
+    "y": 61,
+    "width": 70,
+    "height": 7,
+    "box": [
+     236,
+     61,
+     306,
+     68
+    ]
+   },
+   "slider_g": {
+    "x": 236,
+    "y": 72,
+    "width": 70,
+    "height": 8,
+    "box": [
+     236,
+     72,
+     306,
+     80
+    ]
+   },
+   "slider_b": {
+    "x": 236,
+    "y": 82,
+    "width": 70,
+    "height": 8,
+    "box": [
+     236,
+     82,
+     306,
+     90
+    ]
+   },
+   "ok": {
+    "x": 308,
+    "y": 59,
+    "width": 33,
+    "height": 33,
+    "box": [
+     308,
+     59,
+     341,
+     92
+    ]
+   },
+   "cancel": {
+    "x": 344,
+    "y": 59,
+    "width": 33,
+    "height": 33,
+    "box": [
+     344,
+     59,
+     377,
+     92
+    ]
+   }
+  },
+  "config_font_colors_list": {
+   "panel": {
+    "x": 1152,
+    "y": 44,
+    "width": 112,
+    "height": 94,
+    "box": [
+     1152,
+     44,
+     1264,
+     138
+    ]
+   },
+   "rows": {
+    "box": [
+     1170,
+     54,
+     1249,
+     129
+    ],
+    "row_pitch": 16.0,
+    "text_left": 1170,
+    "first_top": 54,
+    "cap_height": 9,
+    "count": 5,
+    "text_width": 79
+   }
+  },
+  "config_windows_list": {
+   "panel": {
+    "x": 1152,
+    "y": 44,
+    "width": 112,
+    "height": 62,
+    "box": [
+     1152,
+     44,
+     1264,
+     106
+    ]
+   },
+   "rows": {
+    "box": [
+     1170,
+     54,
+     1234,
+     97
+    ],
+    "row_pitch": 16.5,
+    "text_left": 1170,
+    "first_top": 54,
+    "cap_height": 10,
+    "count": 3,
+    "text_width": 64
+   }
+  },
+  "config_log_list": {
+   "panel": {
+    "x": 1152,
+    "y": 44,
+    "width": 112,
+    "height": 62,
+    "box": [
+     1152,
+     44,
+     1264,
+     106
+    ]
+   },
+   "rows": {
+    "box": [
+     1170,
+     54,
+     1234,
+     97
+    ],
+    "row_pitch": 17.0,
+    "text_left": 1170,
+    "first_top": 54,
+    "cap_height": 10,
+    "count": 3,
+    "text_width": 64
+   }
+  }
+ },
+ "not_captured": [
+  {
+   "what": "Config > Advanced sub-pages",
+   "why": "A port addition with no original counterpart; only its submenu list was framed (config_advanced)."
+  },
+  {
+   "what": "Font Colors and Log Settings groups other than Chat",
+   "why": "Same layout as the Chat group."
+  },
+  {
+   "what": "Every Kuluu frame",
+   "why": "This dispatch is the reference half."
+  }
+ ]
+}
