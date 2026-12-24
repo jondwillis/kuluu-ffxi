@@ -373,8 +373,7 @@ fn navigate(
                 if let Some(level) = stack.current_mut() {
                     level.cursor = next;
                 }
-            }
-            if count > 0 && along {
+            } else if count > 0 && along {
                 let cursor = level.cursor.min(count - 1);
                 let back = matches!(input, NavigationInput::Up | NavigationInput::Left);
                 let next = match (back, projection.vertical) {
