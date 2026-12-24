@@ -18,8 +18,7 @@ pub(super) fn spawn(
             };
             let (_, mut node, fill, border) = menu_list::frame();
             node.display = Display::Flex;
-            // The title stands above the frame.
-            node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
+            menu_list::place_titled_pane(&mut node);
             column
                 .spawn((
                     category_list(&root.rows, cursor, focused),
@@ -81,7 +80,7 @@ mod tests {
             .query_filtered::<(Entity, &Node), With<MenuList>>()
             .single(&world)
             .unwrap();
-        assert_eq!(node.margin.top, style::space::TITLE_PROTRUSION.val());
+        assert_eq!(node.margin.top, menu_list::TITLED_PANE_MARGIN.val());
         let parent = world
             .query_filtered::<&ChildOf, With<chrome::TitleRow>>()
             .single(&world)

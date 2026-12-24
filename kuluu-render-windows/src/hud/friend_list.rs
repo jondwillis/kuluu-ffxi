@@ -392,8 +392,7 @@ fn update_friend_panels(
                 })
                 .with_children(|header| {
                     // The reference opens with the column header selected.
-                    let (bar, node, fill, _) = list_view::row_bar();
-                    header.spawn((bar, node, fill, Visibility::Inherited));
+                    list_view::spawn_column_header_bar(header, true);
                     for column in MESSAGE_COLUMNS {
                         text_line(header, column, theme::TEXT);
                     }
