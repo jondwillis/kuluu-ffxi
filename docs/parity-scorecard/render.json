@@ -3,12 +3,11 @@
   {
    "family": "render",
    "scenario": "Platea Triumphus Waypoint: ring, orb and ground glow",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.19",
-   "evidence": "artifacts/implement-c399-w69/adouli (night, a1, on2, high, off, hidden frame pairs), identity.json",
+   "evidence": "artifacts/implement-0e8f-w1/z256 (night_d6_kuluu.png, spot_new.png, spot_ref.png, npc_side_kuluu.png); reference artifacts/implement-c399-w69/adouli/night_ref.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24 on cb3b4f1fd, Vana 20:26: glow and floor agree (0.98-1.02), but Kuluu still draws the dark spot (spot box 812,362,822,370: R 0.74, G 0.90, B 0.89). The reference floor takes the player's silhouette there, so the ground mesh accepts shadows; the reference draws no ground shadow for the Waypoint actor, also with Shadows High."
+   "reason": "Kuluu d9d068aa9 takes no ground shadow for the Waypoint (packet no-shadow bit). Night frame at Vana 20:51, setPos(3,0,-3,0), camera distance 6: no dark spot and the same glow as the stored reference frame. The player silhouette and NPC 17825913's small shadow remain. Compared by eye on equal crops."
   },
   {
    "family": "render",
