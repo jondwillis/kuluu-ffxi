@@ -15,7 +15,8 @@ pub enum HudFace {
 }
 
 /// Catalogue counter cells, small section headings, compass cardinals and the "Downloading data"
-/// label use the selected HUD face.
+/// label use the selected HUD face, as do the text nodes of the enhanced boxes (cast bar, zone
+/// flash, logout countdown, hover card and treasure pool).
 #[derive(Component)]
 pub struct CatalogueItalic;
 
