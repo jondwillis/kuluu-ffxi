@@ -349,11 +349,9 @@
   {
    "family": "input",
    "scenario": "pad R1 opens the Software Keyboard when Config > Misc. 4 is Full",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.8.10",
-   "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 26ec8c1a2 maps RB to pad function 12: from the field with the option on it requests the software keyboard, and it takes a screenshot only while windows are hidden (live checked). No keyboard is drawn yet (kuluu-next-vxne.8.10).",
+   "evidence": "artifacts/implement-c399-w15/sk_full_open.png, sk_steps.png, sk_b.png against artifacts/survey-f8a8-w14/ref/sk1.png; RB opens the Full keyboard with the same key order and grouping; typing, wrap, menu key, Backspace, SHIFT, SPACE, Enter send, East cancel and Option Off checked. Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
    "identity": "november-virtual-gamepad"
   },
   {

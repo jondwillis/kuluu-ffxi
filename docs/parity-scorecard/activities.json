@@ -65,9 +65,9 @@
   {
    "family": "activities",
    "scenario": "Chocobo Circuit grandstand: spectator race event with commentary and result lines",
-   "status": "missing",
-   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case circuit-spectator",
-   "reason": "Reference starts event 210 at race start with the announcer close-up, the race scene, commentary and the finishing order with the per-quill winnings line; Kuluu shows nothing for the whole race window.",
+   "status": "different",
+   "evidence": "artifacts/implement-c399-w15/race_montage.png, race_montage2.png against artifacts/survey-c8a2/wv/ref/race4.png, race18.png, race23.png; Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
+   "reason": "Kuluu now runs event 210 to its end: announcer, lineup, item commentary, halfway mark, finishing order and winnings. Still different: jockeys run without chocobos, the track is not drawn for part of the race (flat background), and Sakura's kana line draws as boxes.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.27.5.1"

@@ -267,11 +267,9 @@
   {
    "family": "hud",
    "scenario": "Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.17",
-   "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ and kul/ *-poolwin",
-   "reason_class": "needs-fix",
-   "reason": "Reference hint reads '+ :Spoils Options' with a drawn Done button; Kuluu prints 'F :Spoils Options', Done without button chrome, an extra '- : page' hint, and leaves an empty Help bar frame after Escape. Baseline must show the reference key label, button chrome and no residual Help bar frame.",
+   "evidence": "artifacts/implement-c399-w15/poolwin.png, done_hover.png, done_click.png, pool_world.png against artifacts/survey-e1c4-xc/ref/ref1280-poolwin.png and ref1280-esc.png at 1280x720: '+ :Spoils Options', Done pill, click on Done does nothing, no Help bar frame in the world. Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
    "identity": "november"
   },
   {
@@ -405,6 +403,16 @@
    "reason": "2026-12-23 implement-3417-w1: fresh Kuluu cast (274d89a61 build, Teleport-Holla, Minimum) shows one percent number like the stored reference frame.",
    "bead": "kuluu-next-dwfc.9.2",
    "evidence": "artifacts/implement-3417-w1/kul-cast/cast_kuluu.png vs artifacts/implement-3417-w7/blend/cast2_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool Option box heading is not covered by the Network box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the whole 'Option' heading below the Network box. In Kuluu the Network box covers the upper half of the heading.",
+   "bead": "kuluu-next-yxn4.17",
+   "evidence": "artifacts/implement-c399-w15/option_cmp.png (reference left, Kuluu right); Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
    "identity": "november"
   }
  ]
