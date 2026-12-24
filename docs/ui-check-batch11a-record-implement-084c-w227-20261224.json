@@ -1,0 +1,113 @@
+{
+  "actor": "implement-084c-w227",
+  "date": "2026-12-24",
+  "beads": [
+    "kuluu-next-zqlo.31.33",
+    "kuluu-next-zqlo.31.29",
+    "kuluu-next-zqlo.31.27",
+    "kuluu-next-zqlo.31.36"
+  ],
+  "identity": "Kuluu build ff6675e15 (batch 11, branch implement-084c-w211), baseline profile, 1280x720 (captures halved), game 30261102_0, private local server slot 1 seeded --from trial, Trialjk and Surveynat, laptop. No reference launched; stored reference frames.",
+  "evidence": "artifacts/implement-084c-w227/",
+  "fixture_notes": "Private database only, removed at release: !addquest 0..40, completeMission 0..14, inventory size 50 then tabulas 28672/28704, learnMazeVoucher/Rune, !addallmonstrosity, !changejob WHM 99. Auto-disconnect by --config-set auto_disconnect=0 on the idle client; connection lost by docker pause of the local map container for 75 s.",
+  "points": [
+    {
+      "bead": ".31.36",
+      "window": "Quests root",
+      "result": "matched",
+      "observed": "Each label on one line; reference order and columns; no overlap. Cursor is a '>' glyph, not the hand pointer (kuluu-next-zqlo.31.44).",
+      "frames": "quests_kuluu.png"
+    },
+    {
+      "bead": ".31.29",
+      "window": "Status > Unity points box",
+      "result": "matched",
+      "observed": "Title left, value right.",
+      "frames": "unity_kuluu.png"
+    },
+    {
+      "bead": ".31.29/.27",
+      "window": "connection lost",
+      "result": "partly",
+      "observed": "Width 512 px, text left-aligned, pointer left of OK; Enter returns to the launcher. Height 109 against about 208 (kuluu-next-zqlo.31.39).",
+      "frames": "lost_kuluu.png"
+    },
+    {
+      "bead": ".31.29/.27",
+      "window": "auto-disconnect dialog",
+      "result": "matched in width, alignment, pointer",
+      "observed": "Width 512, left-aligned, pointer; Enter ends the process. Height 93 against 207 (kuluu-next-zqlo.31.39).",
+      "frames": "autodisc_kuluu.png"
+    },
+    {
+      "bead": ".31.29",
+      "window": "Maze type filter pills",
+      "result": "partly",
+      "observed": "Brown cursor pill, blue pills with pictures, pointer. Width and pitch 21 against 16 remain (kuluu-next-zqlo.31.37).",
+      "frames": "filt_kuluu.png"
+    },
+    {
+      "bead": ".31.27",
+      "window": "mission journal long list",
+      "result": "as described",
+      "observed": "Shared-width scroll bar on the completed-mission list. Quest lists draw no bar. Vana'Bout long list not reached; Help Desk, Merit and Unity ranking bars passed in batch 9b.",
+      "frames": "mlist_kuluu.png"
+    },
+    {
+      "bead": ".31.33-1",
+      "window": "help bar with Items open",
+      "result": "matched",
+      "observed": "Help caption sits in a break of the top rule.",
+      "frames": "items_kuluu.png"
+    },
+    {
+      "bead": ".31.33-2",
+      "window": "/s + Tab phrase picker",
+      "result": "matched placement",
+      "observed": "Picker starts about 25 px right of the input edge. It draws a side pointer the reference crop does not (kuluu-next-zqlo.31.43).",
+      "frames": "phrase_kuluu.png"
+    },
+    {
+      "bead": ".31.33-3",
+      "window": "Edit Equip Set piece list",
+      "result": "matched",
+      "observed": "Pale yellow Remove and Keep rows, arrow after Storage Options, icons.",
+      "frames": "es2_kuluu.png"
+    },
+    {
+      "bead": ".31.33-4",
+      "window": "Config Key Assignment",
+      "result": "partly",
+      "observed": "Panel x16..381 as observed; title overflows the edge by about 3 px (kuluu-next-zqlo.31.40).",
+      "frames": "keyassign_kuluu.png, keyassign_title_2x.png"
+    },
+    {
+      "bead": ".31.33-5",
+      "window": "Equipment focused plate; Mog mannequin",
+      "result": "partly",
+      "observed": "Equipment focused plate is orange. Equipment slot labels upright (kuluu-next-zqlo.31.42). Mannequin dim plates and italic labels NOT checked: no Mog House fixture run.",
+      "frames": "equip_kuluu.png"
+    },
+    {
+      "bead": ".31.33-6",
+      "window": "Maze filter pointer",
+      "result": "matched",
+      "observed": "Pointer left of the cursor pill. The voucher list has none (kuluu-next-zqlo.31.41).",
+      "frames": "filt_kuluu.png, maze3_kuluu.png"
+    },
+    {
+      "bead": ".31.33-7",
+      "window": "Monstrosity Species list",
+      "result": "partly",
+      "observed": "Scroll bar drawn. Title box text does not scroll (not implemented).",
+      "frames": "species_kuluu.png"
+    },
+    {
+      "bead": ".31.33-8",
+      "window": "Map Markers pills",
+      "result": "matched",
+      "observed": "A named icon pill takes the pill ink. Chat selector not opened.",
+      "frames": "mk3_kuluu.png, markers_kuluu.png"
+    }
+  ]
+}

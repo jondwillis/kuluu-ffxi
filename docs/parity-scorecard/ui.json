@@ -237,11 +237,11 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: Edit Equip Set grid window",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu 3f9a1151d: pitch 18, icons, no set title agree. Faint slot labels, white Remove/Keep with no box, no header arrow; scroll bar not seen (list of four rows).",
+   "reason": "2026-12-24 implement-084c-w227, Kuluu ff6675e15 against stored reference frames: pitch, icons, pale yellow Remove/Keep and the header arrow agree.",
    "bead": "kuluu-next-zqlo.31.24",
-   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/equipset_pair_3x.png",
+   "evidence": "docs/ui-check-batch11a-record-implement-084c-w227-20261224.json; artifacts/implement-084c-w227/es2_kuluu.png; artifacts/implement-084c-w179/crop_equipset.png",
    "identity": "november"
   },
   {
@@ -373,9 +373,9 @@
    "scenario": "UI style: Maze type filter pill strip (colour states, size, pointer)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu 3f9a1151d: brown cursor pill and blue others as filt_ref; pills about 1.67 times as wide at pitch 21 against 16, and no hand pointer.",
+   "reason": "2026-12-24 implement-084c-w227, Kuluu ff6675e15 against stored reference frames: colour states and pointer match; pills are wider at pitch 21 against 16.",
    "bead": "kuluu-next-zqlo.31.37",
-   "evidence": "docs/ui-check-batch10-dedupe-implement-084c-w206-20261224.json",
+   "evidence": "docs/ui-check-batch11a-record-implement-084c-w227-20261224.json; artifacts/implement-084c-w227/filt_kuluu.png",
    "identity": "november"
   }
  ]
