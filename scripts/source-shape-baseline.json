@@ -315,7 +315,7 @@
    "description": "window_frame/framed_box calls and theme chrome colour uses outside the shared chrome and row components",
    "crates": {
     "kuluu": 8,
-    "kuluu-render-windows": 131
+    "kuluu-render-windows": 127
    },
    "files": {
     "kuluu-render-windows/src/hud/cast_bar.rs": 4,
@@ -348,7 +348,6 @@
     "kuluu-render-windows/src/hud/party_frame/owned_art.rs": 2,
     "kuluu-render-windows/src/hud/party_member_list.rs": 2,
     "kuluu-render-windows/src/hud/player_search.rs": 3,
-    "kuluu-render-windows/src/hud/software_keyboard/view.rs": 4,
     "kuluu-render-windows/src/hud/speaker_panel.rs": 2,
     "kuluu-render-windows/src/hud/status_panel.rs": 1,
     "kuluu-render-windows/src/hud/status_ribbon.rs": 3,
