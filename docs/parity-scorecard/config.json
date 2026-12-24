@@ -1942,12 +1942,11 @@
   {
    "family": "config",
    "scenario": "Chat Language Filter ON masks a dictionary term in another player's search comment",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7.4",
-   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[3]; reference ON: 'test ???? comment' (mode 204), OFF plain; Kuluu has no search comment text request or viewer | survey-4ce9-w51 2026-12-03 (fe921da4): masking needs the udw2 patch (idle-activity-dic-mask.patch, slots 362/363) AND vulgar2.dic in PlayOnlineViewer/data/dic; the plain pin never masks. Baseline for filter trials = patched build plus dictionary.",
+   "evidence": "artifacts/implement-3417/search-options/ma1_kuluu.png; docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[3]",
    "identity": "november",
-   "reason": "Kuluu does not show other players' search comments (zdd.7.4); mask also needs vxne.37.",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-23: with the retail dictionary beside the game folder and the filter ON, Kuluu prints the word as '????' in the comment lines (mode 204), as the recorded reference half does."
   },
   {
    "family": "config",

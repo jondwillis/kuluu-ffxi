@@ -439,11 +439,10 @@
   {
    "family": "party",
    "scenario": "Party Request sender line, View Request options (Tell, Send Message, Clear History) and /recruitlist",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12.2",
-   "evidence": "docs/party-request-packets-20261220.json; artifacts/implement-3417-w4 (rl, clearq, cleared frames); Kuluu at 6e87c9e39",
-   "reason_class": "needs-fix",
-   "reason": "Sender line, /recruitlist list and Clear History (question with No default, deleted line, [0]) match the recorded text. Still differs: Send Message does nothing, and the Options help lines other than Tell are empty (reference lines not read).",
+   "evidence": "docs/search-result-options-observations-20261223.json; artifacts/implement-3417/search-options (vr0-vr4, sm3_ref, ma1)",
+   "reason": "Paired 2026-12-23: sender line, /recruitlist list, the five View Request rows and their help, Delete Request, Clear History, and the 'Friend's Name:' line of Send Message agree.",
    "identity": "november"
   },
   {
