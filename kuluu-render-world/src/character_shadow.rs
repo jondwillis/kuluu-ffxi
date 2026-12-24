@@ -409,8 +409,10 @@ fn routine_shadow_gain(alpha: f32) -> f32 {
 }
 
 /// Lays the collision triangles around `feet` into `out`, as `DrawTerrainShadow` and
-/// `DrawProjectedTextureShadow` do: down-facing triangles and triangles with every vertex
-/// beyond the gray falloff are skipped; `uv_of` maps a vertex's offset from the feet.
+/// `DrawProjectedTextureShadow` do: down-facing triangles, triangles with every vertex
+/// beyond the gray falloff, and triangles of a collision mesh whose flags word is not 0
+/// (docs/empyreal-paradox-floor-draws-implement-c399-w63-20261224.json) are skipped; `uv_of`
+/// maps a vertex's offset from the feet.
 fn push_terrain_triangles(
     geom: &MzbCollisionGeometry,
     feet: Vec3,
@@ -421,8 +423,8 @@ fn push_terrain_triangles(
 ) {
     let min = feet.xz() - Vec2::splat(half_span);
     let max = feet.xz() + Vec2::splat(half_span);
-    geom.for_each_triangle_near(min, max, |tri, normal| {
-        if normal.y < 0.0 {
+    geom.for_each_triangle_near(min, max, |tri, normal, mesh_flags| {
+        if normal.y < 0.0 || mesh_flags != 0 {
             return;
         }
         let gray = tri.map(|v| shadow_gray(v.y - feet.y));
@@ -1714,6 +1716,42 @@ mod tests {
         let mut out = ShadowMeshData::default();
         push_terrain_triangles(&geom, Vec3::ZERO, 1.0, 1.0, |_| Vec2::ZERO, &mut out);
         assert_eq!(out.positions.len(), 6);
+    }
+
+    /// The Empyreal Paradox arena floor is one such mesh: the player stands on it without a
+    /// shadow.
+    #[test]
+    fn a_flagged_collision_mesh_grounds_but_takes_no_shadow() {
+        use kuluu_render_gfx::dat_mzb::{build_collision_geometry, MzbInstance, MzbSubMesh};
+        let floor = |flags: u16| {
+            let sub = MzbSubMesh {
+                positions: vec![[-4.0, 0.0, -4.0], [-4.0, 0.0, 4.0], [4.0, 0.0, 4.0]],
+                indices: vec![0, 1, 2],
+                tri_terrain: vec![0],
+                tri_normal: vec![[0.0, 1.0, 0.0]],
+                tri_camera_transparent: vec![false],
+                tri_contact_valid: Vec::new(),
+                flags,
+            };
+            let instance = MzbInstance {
+                submesh_idx: 0,
+                bevy_transform: Transform::IDENTITY,
+                water_height_bevy: None,
+                lighting: None,
+                sub_area_link: 0,
+                contact: None,
+            };
+            MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[instance], None))
+        };
+        let feet = Vec3::new(-1.0, 0.0, 1.0);
+        for (flags, vertices) in [(0, 3), (1, 0), (2, 0)] {
+            let geom = floor(flags);
+            let mut out = ShadowMeshData::default();
+            push_terrain_triangles(&geom, feet, 1.0, 1.0, |_| Vec2::ZERO, &mut out);
+            assert_eq!(out.positions.len(), vertices, "flags {flags}");
+            assert_eq!(geom.ground_raycast(feet.xz(), 10.0), Some(0.0));
+            assert_eq!(geom.camera_triangles().len(), 1);
+        }
     }
 
     #[test]
