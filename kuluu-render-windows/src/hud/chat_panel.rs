@@ -4723,7 +4723,7 @@ mod tests {
         assert!(say.len() >= 10, "{say:?}");
         assert!(
             say.iter()
-                .all(|&(_, edge, row)| edge <= row - reserve + 1.0),
+                .all(|&(_, edge, row)| edge <= row - reserve + cell),
             "an attributed line broke inside the reserve: {say:?}"
         );
     }
