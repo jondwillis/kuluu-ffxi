@@ -1,0 +1,77 @@
+{
+ "bead": "kuluu-next-fk50.182",
+ "date": "2026-12-23",
+ "method": "Reference /clock on a lazy local server (slot 1). !addtime stepped one Vana'diel day (3456 s) per probe, then !zone 234 to re-read the clock. All 84 cycle days read; no conflicting reads.",
+ "cycle_day": "(days since the Vana'diel epoch 886/1/1 + 38) mod 84, equal to Kuluu moon_phase_label daysmod",
+ "percent": "round(abs(cycle_day - 42) / 42 * 100) on all 84 days, equal to Kuluu",
+ "line_format": "Vana'diel: Y/M/D, Weekday, H:MM\\n              <name> (<percent>%)",
+ "phases": [
+  {
+   "name": "Full Moon",
+   "first_cycle_day": 80,
+   "last_cycle_day": 2,
+   "days": 7,
+   "first_percent": 90,
+   "last_percent": 95
+  },
+  {
+   "name": "Waning Gibbous",
+   "first_cycle_day": 3,
+   "last_cycle_day": 16,
+   "days": 14,
+   "first_percent": 93,
+   "last_percent": 62
+  },
+  {
+   "name": "Last Quarter Moon",
+   "first_cycle_day": 17,
+   "last_cycle_day": 23,
+   "days": 7,
+   "first_percent": 60,
+   "last_percent": 45
+  },
+  {
+   "name": "Waning Crescent",
+   "first_cycle_day": 24,
+   "last_cycle_day": 37,
+   "days": 14,
+   "first_percent": 43,
+   "last_percent": 12
+  },
+  {
+   "name": "New Moon",
+   "first_cycle_day": 38,
+   "last_cycle_day": 44,
+   "days": 7,
+   "first_percent": 10,
+   "last_percent": 5
+  },
+  {
+   "name": "Waxing Crescent",
+   "first_cycle_day": 45,
+   "last_cycle_day": 58,
+   "days": 14,
+   "first_percent": 7,
+   "last_percent": 38
+  },
+  {
+   "name": "First Quarter Moon",
+   "first_cycle_day": 59,
+   "last_cycle_day": 65,
+   "days": 7,
+   "first_percent": 40,
+   "last_percent": 55
+  },
+  {
+   "name": "Waxing Gibbous",
+   "first_cycle_day": 66,
+   "last_cycle_day": 79,
+   "days": 14,
+   "first_percent": 57,
+   "last_percent": 88
+  }
+ ],
+ "evidence": [
+  "artifacts/implement-3417-w20/moon-clock-lines.jsonl"
+ ]
+}
