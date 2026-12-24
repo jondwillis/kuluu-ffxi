@@ -829,11 +829,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: species change and instinct equip in the Customization menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.3",
-   "evidence": "docs/ui-check-event36-monstrosity-kuluu-implement-084c-w180-20261224.json; artifacts/implement-084c-w180/sheet-fac-1.png, sheet-ra.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu ba30d773e: list behaviour, paging, prompt, equip, remove, cost limit and packets match. Differ: side panel lacks Attack, Defense, resists and species icon and stacks the grid under the stats; list x 133 vs 313; no Customization title; Type/Refine rows lack right arrow; Remove all? is vertical top-right, reference horizontal lower-left.",
+   "evidence": "docs/ui-check-batch10b-record-implement-084c-w204-20261224.json; artifacts/implement-084c-w204/04-species.png, 17-equipped.png, 19-prompt.png",
+   "reason": "Kuluu 3f9a1151d: side panel, list position, title box, header arrows, Remove all? prompt, equip, cost, species change and 0x102 packets match the stored reference. Inside tolerance: Yes/No box x 16 vs 130, no list scrollbar, +5 white vs green.",
    "identity": "november"
   },
   {
@@ -874,12 +873,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Naming descriptor lists and name change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.16",
-   "evidence": "docs/ui-check-event36-monstrosity-kuluu-implement-084c-w180-20261224.json; artifacts/implement-084c-w180/sheet-nm.png",
-   "reason": "Kuluu ba30d773e: submenu kept, list preview, focus, paging and Escape match. Differ: side panel lacks Attack, Defense, resists and species icon; list x 133 vs 313; no Customization title. Name change not rechecked.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ui-check-batch10b-record-implement-084c-w204-20261224.json; artifacts/implement-084c-w204/25-naming-open.png, 26-desc1.png, s-desc2.png, 27-named.png",
+   "reason": "Kuluu 3f9a1151d: submenu kept, list beside the grid for both descriptors, focus row, side panel, title box and name change match artifacts/implement-084c-w77/05 and 06.",
+   "identity": "november"
   },
   {
    "family": "content",
