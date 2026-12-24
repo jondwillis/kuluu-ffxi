@@ -15,7 +15,6 @@ use crate::hud::equipment_screen::EQUIP_GRID;
 use crate::hud::exchange_panes::{cell_node, CELL_PX, PANE_WIDTH_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
-use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
 use crate::hud::menu::{MainMenuRow, ProviderMenuRow};
 use crate::hud::menu_cell_art::{
@@ -83,6 +82,10 @@ struct GridTitle;
 #[derive(Component)]
 struct PieceWindow;
 
+/// Holds the grid window and, to its right, the piece list.
+#[derive(Component)]
+struct EditRow;
+
 #[derive(Component, Clone, Copy)]
 struct SetCell(EquipmentIndex);
 
@@ -144,31 +147,27 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             node.top = Val::ZERO;
         });
 
-    titled_list(
+    let pieces = titled_list(
         &mut commands,
-        (
-            PieceWindow,
-            HudPlace::at(HudRegion::RightMenus),
-            GlobalZIndex(style::WINDOW_Z),
-            kuluu_render_core::components::InGameEntity,
-        ),
+        (PieceWindow, GlobalZIndex(style::WINDOW_Z)),
         "Storage Options",
         PIECE_ROWS,
         |_, _| {},
     );
+    // The top edges of the two windows line up, as in the reference.
+    commands
+        .entity(pieces)
+        .entry::<Node>()
+        .and_modify(|mut node| node.margin = UiRect::ZERO);
 
     let placeholder = transparent_placeholder(&mut images);
     let (mut node, fill, border) = crate::hud::chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.top = style::space::BELOW_TOP_ROW.val();
-    node.left = style::space::MARGIN.val();
     node.display = Display::None;
     node.width = style::pt(PANE_WIDTH_PX);
     node.min_height = GRID_PANE_HEIGHT.val();
     node.align_items = AlignItems::Center;
-    commands
+    let grid = commands
         .spawn((
-            kuluu_render_core::components::InGameEntity,
             GridWindow,
             node,
             fill,
@@ -192,7 +191,24 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                         }
                     });
             }
-        });
+        })
+        .id();
+
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            EditRow,
+            Node {
+                position_type: PositionType::Absolute,
+                top: style::space::BELOW_TOP_ROW.val(),
+                left: style::space::MARGIN.val(),
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: style::space::GUTTER.val(),
+                ..default()
+            },
+        ))
+        .add_children(&[grid, pieces]);
 }
 
 fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: Handle<Image>) {
@@ -593,6 +609,30 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(marks(&mut app), (0, 0));
+    }
+
+    #[test]
+    fn the_piece_list_sits_beside_the_grid() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows);
+        app.update();
+        let world = app.world_mut();
+        let (row, direction, children) = world
+            .query_filtered::<(Entity, &Node, &Children), With<EditRow>>()
+            .single(world)
+            .map(|(row, node, children)| (row, node.flex_direction, children.to_vec()))
+            .unwrap();
+        assert_eq!(direction, FlexDirection::Row);
+        assert_eq!(children.len(), 2);
+        assert!(world.get::<GridWindow>(children[0]).is_some());
+        assert!(world.get::<PieceWindow>(children[1]).is_some());
+        for child in children {
+            assert_eq!(world.get::<ChildOf>(child).unwrap().parent(), row);
+            let node = world.get::<Node>(child).unwrap();
+            assert_eq!(node.position_type, PositionType::Relative);
+            assert_eq!(node.margin, UiRect::ZERO);
+        }
     }
 
     #[test]
