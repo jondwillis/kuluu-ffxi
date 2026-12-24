@@ -897,7 +897,7 @@ fn update_naming_form(
         let want = match (focus.channel() == Some(label.0), form.adjusting) {
             (true, Some(_)) => style::theme::CURSOR,
             (true, None) => FOCUS_TINT,
-            (false, _) => style::theme::TEXT,
+            (false, _) => style::theme::CHANNEL_LETTERS[label.0],
         };
         if color.0 != want {
             color.0 = want;
@@ -1383,6 +1383,15 @@ mod tests {
         for (cursor, field) in NamingField::ALL.into_iter().enumerate() {
             open(&mut app, cursor);
             assert_eq!(marked(&mut app), [field]);
+            let world = app.world_mut();
+            for (label, color) in world
+                .query::<(&NamingSliderLabel, &TextColor)>()
+                .iter(world)
+            {
+                if field.channel() != Some(label.0) {
+                    assert_eq!(color.0, style::theme::CHANNEL_LETTERS[label.0]);
+                }
+            }
         }
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
