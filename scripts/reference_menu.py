@@ -7,7 +7,8 @@ the game build. A different pin, or code bytes that differ from the recorded sig
 
 The layout comes from static reading of the pinned build (kuluu-next-k8se, survey-67d9-w12) and is
 unchecked live. Uncertain: whether the item title text is the visible row label, the window filter
-for menu levels, and the absolute row of dynamic lists (Magic, Items).
+for menu levels, and the absolute row of the Magic list.
+The item list row (window "inventor") was checked live on 2026-12-24 (kuluu-next-ucg3.25).
 
 Usage:
   python3 scripts/reference_menu.py --port PORT
@@ -59,6 +60,10 @@ PINS = {
         "list_top": 0x38,
         "list_total": 0x40,
         "list_base": 0x54,
+        # The item list handler (window "inventor"), uint16 fields: the row after the last drawn one and the
+        # first drawn row, both counted from 0. The window cursor is the selected row's place on the page.
+        "items_end": 0x1C,
+        "items_top": 0x1E,
         "walk_limit": 64,
         # Code bytes that must match before any read: the menu-name pattern site.
         "signature": (0x101613B2, 0x850C488B, 0x8B1F74C9),
@@ -127,6 +132,9 @@ local ok, err = pcall(function()
       if h ~= 0 and m.read_uint32(h + @LOWNER@) == w then
         e.list = { selected = m.read_int32(h + @LSEL@), top = m.read_int32(h + @LTOP@),
           total = m.read_int32(h + @LTOTAL@), base = m.read_int32(h + @LBASE@) }
+      end
+      if h ~= 0 and e.name and e.name:find("inventor", 1, true) then
+        e.items = { stop = m.read_uint16(h + @IEND@), top = m.read_uint16(h + @ITOP@) }
       end
       out.windows[#out.windows + 1] = e
     end
@@ -204,7 +212,7 @@ def build_code(pin):
         "@IIDX@": p["item_index"], "@IHELP@": "%d, %d" % p["item_help"],
         "@ITITLE@": "%d, %d" % p["item_title"], "@WHAND@": p["w_handler"], "@LOWNER@": p["list_owner"],
         "@LSEL@": p["list_selected"], "@LTOP@": p["list_top"], "@LTOTAL@": p["list_total"],
-        "@LBASE@": p["list_base"],
+        "@LBASE@": p["list_base"], "@IEND@": p["items_end"], "@ITOP@": p["items_top"],
     }
     code = TEMPLATE
     for key, value in subs.items():
@@ -356,10 +364,21 @@ def list_row(w):
 DRAWN_ORDER = {"charlnk": (0, 3, 4, 8, 1, 2, 5, 7, 6)}
 
 
+def items_row(w):
+    """The absolute 0-based row of the item list, or None when its handler does not agree with the cursor."""
+    items = w.get("items") or {}
+    stop, top, cursor, length = items.get("stop"), items.get("top"), w.get("cursor"), w.get("length")
+    if short_name(w.get("name")) != "inventor" or None in (stop, top, cursor, length):
+        return None
+    return top + cursor - 1 if stop == top + length and 1 <= cursor <= length else None
+
+
 def level_of(w):
     """One normalised level: the row counts from 0 in drawn order, like the Kuluu menu_stack cursor."""
     cursor, length = w.get("cursor"), w.get("length")
-    row = list_row(w)
+    row = items_row(w)
+    if row is None:
+        row = list_row(w)
     if row is None and cursor is not None and length and 1 <= cursor <= length:
         row = cursor - 1
     order = DRAWN_ORDER.get(short_name(w.get("name")))

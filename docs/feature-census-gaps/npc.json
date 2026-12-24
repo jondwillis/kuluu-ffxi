@@ -1362,7 +1362,7 @@
   },
   {
    "family": "npc",
-   "scenario": "Event actor setters opcode 0x91 and opcode 0xAE sub 2 (no shipped event uses them)",
+   "scenario": "Event actor setter opcode 0xAE sub 2 (no shipped event uses it)",
    "basis": "docs/census/event-vm-opcodes.md",
    "owner_bead": "kuluu-next-f6s0.67.1",
    "priority": 4,
@@ -1371,6 +1371,18 @@
    "parent": "Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
    "reason": "Excluded 2026-12-07 by user decision (survey-131d session): no shipped event uses this branch. The w245 opcode scan and the survey-131d-w280 extension found no event script in game 30261102_0 that reaches it, and no event parameter or synthetic-provider route selects it; only a patched event DAT outside Git could run it. Kuluu may still implement the handler; this gap no longer blocks --check-census.",
    "evidence": "Split from the parent gap; scan evidence in the parent blocker_note (survey-131d-w280)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor animation speed (event opcode 0x91) paces the named actor's walk animation as in the reference",
+   "basis": "docs/event-op-91-actor-speed-implement-084c-w76-20261224.json",
+   "owner_bead": "kuluu-next-f6s0.67.78",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "parent": "Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
+   "reachability": "Zone 261 event 36 ('!zone 261', '!cs 36'), actor 0x1105202.",
+   "evidence": "Zone 261 event 36 requests entry 23 of actor 0x1105202, which runs 0x91 (docs/event-vm-list-b-width-check-implement-c399-w21-20261223.json). No paired trial yet."
   },
   {
    "family": "npc",

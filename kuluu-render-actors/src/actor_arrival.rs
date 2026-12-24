@@ -33,6 +33,10 @@
 //!   against it.
 //! * Other transparent draws order against the actor as one unit at its anchor distance.
 //! * Coplanar surfaces of the same actor can blend twice where both pass the depth test.
+//!
+//! An outlined actor ([`crate::actor_outline`]) does not blend. The reference puts an opaque copy
+//! of the reduced image under its composite, so its body stays solid until its alpha is zero. Its
+//! parts keep the opaque material during the fade, and the outline pass applies the alpha.
 
 use std::collections::HashMap;
 
@@ -46,6 +50,7 @@ use bevy::render::render_phase::{sort_phase_system, ViewSortedRenderPhases};
 use bevy::render::sync_world::MainEntity;
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 
+use crate::actor_outline::OutlinedActors;
 use crate::actor_visibility::ActorVisibility;
 use crate::ffxi_actor_render::{
     finish_actor_reveal, poll_load_actor_tasks, tick_morph_in, ActorLookPublished,
@@ -179,7 +184,7 @@ pub enum WholeActorFadeKind {
 pub use crate::despawn_sequence::CORPSE_FADE_SECS;
 /// Composite gain of a finished departure. The shader treats zero gain as opaque, so the
 /// invisible actor keeps the smallest positive gain.
-const DEPARTED_GAIN: f32 = f32::MIN_POSITIVE;
+pub(crate) const DEPARTED_GAIN: f32 = f32::MIN_POSITIVE;
 
 impl WholeActorFade {
     /// The composite gain for this fade, or `None` when the actor draws directly again.
@@ -226,9 +231,12 @@ impl WholeActorFade {
     }
 }
 
-/// A part that draws blended into the composite of its actor.
+/// A part that draws into the composite of its actor.
 #[derive(Component, Debug)]
-pub struct WholeActorFadePart;
+pub struct WholeActorFadePart {
+    /// The part keeps the opaque material, because its actor is outlined.
+    solid: bool,
+}
 
 /// The depth-only sibling of a [`WholeActorFadePart`], spawned as its child.
 #[derive(Component, Debug)]
@@ -441,12 +449,14 @@ fn begin_whole_actor_fade(
     mut registry: ResMut<FfxiSkinRegistry>,
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
+    outlined: OutlinedActors,
 ) {
     let Ok((fade, colour, visibility)) = fades.get(trigger.event().event_target()) else {
         return;
     };
     let gain = fade.composed_gain(colour, visibility).unwrap_or(0.0);
     let departed = fade.invisible(colour);
+    let solid = !departed && outlined.contains(fade.actor_root);
     let tint = routine_ambient_tint(colour);
     let Ok(root_children) = children.get(fade.actor_root) else {
         return;
@@ -458,18 +468,20 @@ fn begin_whole_actor_fade(
         let texture = materials
             .get(&material.0)
             .and_then(|m| m.base_color_texture.clone());
-        let blended = material_cache.get_for_phase(texture.clone(), true, &mut materials);
-        let depth = material_cache.get_depth_only(texture, &mut materials);
         registry.set_instance_composite_gain(slot.0, gain);
         registry.set_instance_ambient_tint(slot.0, tint);
-        commands.entity(part).insert((
-            MeshMaterial3d(blended),
-            WholeActorFadePart,
-            WholeActorFadeSort {
-                anchor: fade.actor_root,
-                depth: false,
-            },
-        ));
+        let body = material_cache.get_for_phase(texture.clone(), !solid, &mut materials);
+        commands
+            .entity(part)
+            .insert((MeshMaterial3d(body), WholeActorFadePart { solid }));
+        if solid {
+            continue;
+        }
+        let depth = material_cache.get_depth_only(texture, &mut materials);
+        commands.entity(part).insert(WholeActorFadeSort {
+            anchor: fade.actor_root,
+            depth: false,
+        });
         // An invisible actor needs no depth draw.
         if departed {
             continue;
@@ -505,11 +517,16 @@ fn tick_whole_actor_fade(
         Option<&ActorVisibility>,
     )>,
     children: Query<&Children>,
-    parts: Query<(&FfxiInstanceSlot, Option<&RenderLayers>), With<WholeActorFadePart>>,
+    parts: Query<(
+        &FfxiInstanceSlot,
+        &WholeActorFadePart,
+        Option<&RenderLayers>,
+    )>,
     depth_layers: Query<Option<&RenderLayers>, With<WholeActorFadeDepth>>,
     mut registry: ResMut<FfxiSkinRegistry>,
     selves: Query<(), With<IsSelf>>,
     mut published: MessageReader<ActorLookPublished>,
+    outlined: OutlinedActors,
 ) {
     let republished: Vec<Entity> = published.read().map(|look| look.wire_entity).collect();
     for (wire, mut fade, colour, visibility) in &mut fades {
@@ -564,12 +581,15 @@ fn tick_whole_actor_fade(
             fade.kind = WholeActorFadeKind::Routine;
         }
         let departed = fade.invisible(colour);
+        let solid = !departed && outlined.contains(fade.actor_root);
         let tint = routine_ambient_tint(colour);
         let mut lacks_depth = false;
+        let mut wrong_material = false;
         for &part in root_children {
-            let Ok((slot, layers)) = parts.get(part) else {
+            let Ok((slot, drawn, layers)) = parts.get(part) else {
                 continue;
             };
+            wrong_material |= drawn.solid != solid;
             lacks_depth |= !children
                 .get(part)
                 .is_ok_and(|siblings| siblings.iter().any(|s| depth_layers.contains(s)));
@@ -594,8 +614,9 @@ fn tick_whole_actor_fade(
             }
         }
         // A colour that rises from alpha 0 shows an actor whose depth siblings are gone.
-        // Without them its far surfaces blend over its near ones. The insert rebuilds them.
-        if lacks_depth && !departed {
+        // Without them its far surfaces blend over its near ones. An outlined actor changes
+        // material when its colour reaches or leaves alpha 0. The insert rebuilds both.
+        if wrong_material || (lacks_depth && !departed && !solid) {
             commands.entity(wire).insert(*fade);
         }
     }
@@ -751,6 +772,8 @@ mod tests {
     use bevy::render::view::{ExtractedView, RetainedViewEntity};
 
     use super::*;
+    use kuluu_render_core::config_values::ConfigFieldValues;
+    use kuluu_render_gfx::outline_pass::{ActorOutlines, BLUR_EFFECT};
     use kuluu_render_gfx::skinned_ffxi_material::FfxiInstance;
 
     const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 30);
@@ -1330,6 +1353,83 @@ mod tests {
         set_routine_alpha(&mut app, wire, 0.0, 128, 26.0, 26);
         next_frame(&mut app);
         assert_opaque(&mut app, &parts);
+    }
+
+    /// A render actor on `root` whose model lists two outline copies.
+    fn give_outline(app: &mut App, root: Entity, parts: &[(Entity, u32)]) {
+        let mut payload = vec![0u8; 12];
+        payload[1] = 3;
+        for _ in 0..3 {
+            payload.extend(50.0f32.to_le_bytes());
+            payload.extend([0xff, 0xff, 0x80, 0x0c]);
+        }
+        let actor = crate::ffxi_actor_render::render_actor_with_outline_for_test(
+            parts.iter().map(|&(_, slot)| slot).collect(),
+            ffxi_dat::fixed_light::ModelOutline::parse(&payload),
+        );
+        app.world_mut().entity_mut(root).insert(actor);
+        app.init_resource::<ActorOutlines>();
+    }
+
+    /// Whether every part keeps the opaque material under a fade.
+    fn fades_solid(app: &mut App, parts: &[(Entity, u32)]) -> bool {
+        let solid = |&(part, _): &(Entity, u32)| {
+            let drawn = app.world().get::<WholeActorFadePart>(part).unwrap();
+            assert_eq!(drawn.solid, !blended(app, part));
+            drawn.solid
+        };
+        let solid = parts.iter().all(solid);
+        solid && depth_draws(app).is_empty()
+    }
+
+    #[test]
+    fn an_outlined_actor_fades_solid_until_its_alpha_is_zero() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        give_outline(&mut app, root, &parts);
+        let wire = app.world_mut().spawn(FfxiRenderRoot(root)).id();
+        next_frame(&mut app);
+
+        for frame in [1.0, 25.0, 50.0] {
+            set_routine_alpha(&mut app, wire, 128.0, 0, frame, 51);
+            next_frame(&mut app);
+            assert!(fades_solid(&mut app, &parts), "fade-out frame {frame}");
+        }
+        for &(_, slot) in &parts {
+            let alpha = gain(&mut app, slot);
+            assert!(alpha > DEPARTED_GAIN && alpha < 0.05, "{alpha}");
+        }
+
+        set_routine_alpha(&mut app, wire, 128.0, 0, 51.0, 51);
+        assert!(!fades_solid(&mut app, &parts));
+        assert!(depth_draws(&mut app).is_empty());
+        assert_eq!(gain(&mut app, parts[0].1), DEPARTED_GAIN);
+
+        set_routine_alpha(&mut app, wire, 0.0, 128, 13.0, 26);
+        assert!(fades_solid(&mut app, &parts));
+        set_routine_alpha(&mut app, wire, 0.0, 128, 26.0, 26);
+        next_frame(&mut app);
+        assert_opaque(&mut app, &parts);
+    }
+
+    #[test]
+    fn an_outlined_actor_blends_while_the_blur_setting_is_off() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        give_outline(&mut app, root, &parts);
+        app.init_resource::<ConfigFieldValues>();
+        let wire = app.world_mut().spawn(FfxiRenderRoot(root)).id();
+        set_routine_alpha(&mut app, wire, 128.0, 0, 25.0, 51);
+        next_frame(&mut app);
+        assert!(fades_solid(&mut app, &parts));
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(BLUR_EFFECT, 0);
+        next_frame(&mut app);
+        assert!(!fades_solid(&mut app, &parts));
+        assert_eq!(depth_draws(&mut app), parts);
     }
 
     #[test]

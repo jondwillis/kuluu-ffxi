@@ -23,11 +23,13 @@ pub struct HudHidden {
     pub zoning: bool,
     /// A Mog House exit fade runs (`kuluu_render_world::mog_house_exit_hold`).
     pub mog_house_exit: bool,
+    /// The client's zone loading overlay holds the HUD.
+    pub zone_load: bool,
 }
 
 impl HudHidden {
     pub fn any(&self) -> bool {
-        self.manual || self.cutscene || self.zoning || self.mog_house_exit
+        self.manual || self.cutscene || self.zoning || self.mog_house_exit || self.zone_load
     }
 }
 
@@ -36,6 +38,14 @@ pub struct HudHideExempt;
 
 #[derive(Resource, Default)]
 pub struct HudHideStash(HashMap<Entity, Visibility>);
+
+impl HudHideStash {
+    /// The visibility `entity` gets back, while [`apply_hud_hidden`] hides it. Another
+    /// suppressor that saves visibility reads this, so it does not save `Hidden`.
+    pub fn original(&self, entity: Entity) -> Option<Visibility> {
+        self.0.get(&entity).copied()
+    }
+}
 
 /// A HUD surface is a root node or a node placed in a layout region. The
 /// layout nodes stay visible, so an exempt surface below them stays visible.

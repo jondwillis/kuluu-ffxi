@@ -1,0 +1,184 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-dwfc.4.42",
+ "actor": "implement-084c-w74",
+ "date": "2026-12-24",
+ "question": "What do scheduler stages 0x41, 0x44, 0x45 and 0x47 do?",
+ "answer": "They are the body overlay stages of the routine's target, one for one with the caster set. 0x41 attaches a texture, 0x47 moves the overlay colour, 0x44 moves the U offset and 0x45 the V offset. The twin guess holds. A fifth stage belongs to the set: 0x55 is the target twin of 0x54. The earlier census did not count it.",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0",
+  "static": "build/reference-november, FFXiMain image base 0x10000000, read as evidence only",
+  "dats": "build/game-installs/30261102_0, 52412 ROM DAT files",
+  "clients": "No client was launched and nothing was compiled for this record."
+ },
+ "rules": {
+  "actor": "The one actor that is the routine's current target when the stage runs. It is not the caster and not every target. If the routine has no target, or the target is not a model-bearing actor, the stage does nothing. A routine that repeats a 0x31..0x32 block changes its target on each pass, so the stages in the block reach each target in turn.",
+  "span": "delay is the u16 at +4 and duration the s16 at +6, in 1/60 s ticks. The duration is scaled by the routine's own speed factor, as for the caster set.",
+  "stages": {
+   "0x41": {
+    "twin": "0x40",
+    "size": 16,
+    "fields": "+8 texture name, 4 characters. +12 zero.",
+    "effect": "Attaches the texture to the target's body for the duration. At the end it removes the texture only if the target still holds that same texture. A zero name attaches nothing."
+   },
+   "0x55": {
+    "twin": "0x54",
+    "size": 20,
+    "fields": "+8 texture name, +12 zero, +16 a mode dword, 0x44 or 0x48.",
+    "effect": "As 0x41. The mode dword is stored on the target. 0x40 and 0x41 store 0x48."
+   },
+   "0x47": {
+    "twin": "0x46",
+    "size": 16,
+    "fields": "+8 colour bytes B, G, R, A.",
+    "effect": "Moves the target's overlay colour from its current value to this one over the duration, each channel truncated. 0 ticks sets it at once."
+   },
+   "0x44": {
+    "twin": "0x42",
+    "size": 16,
+    "fields": "+8 f32 U offset.",
+    "effect": "Moves the U offset from its current value to this one over the duration, wrapped at 2.0. 0 ticks does nothing."
+   },
+   "0x45": {
+    "twin": "0x43",
+    "size": 16,
+    "fields": "+8 f32 V offset.",
+    "effect": "As 0x44, on V."
+   }
+  },
+  "difference_from_caster_set": "Only the actor. Each pair builds the same task with the same fields. The texture lookup also starts from the routine, not from the target.",
+  "draw": "The state is the same per-actor overlay state, so the draw is the one in docs/level-up-presentation-reference-observations-20261207.md: additive, texture mapped by the world normal, 2 x texture x 2 x colour."
+ },
+ "evidence_levels": {
+  "established_by_reading": [
+   "The actor each stage resolves, the task it builds and the payload field it reads, for all ten stages",
+   "The U and V selection of 0x44 and 0x45",
+   "The detach test at the end of 0x41 and 0x55",
+   "The overlay draw sets its additive blend from constants"
+  ],
+  "counted_in_dats": [
+   "Stage counts, sizes and mode dwords",
+   "The routines, frames and payloads of the witnesses"
+  ],
+  "inferred": [
+   "The mode dword has no visible effect. It has a setter and a getter on the actor; no caller of the getter on an actor was found, but virtual calls were not traced exhaustively."
+  ],
+  "not_observed": [
+   "Any of these stages in a running reference client"
+  ]
+ },
+ "census": {
+  "files_read": 52412,
+  "files_with_a_target_stage": 223,
+  "stages": {
+   "0x41": {
+    "stages": 147,
+    "files": 145
+   },
+   "0x44": {
+    "stages": 43,
+    "files": 19
+   },
+   "0x45": {
+    "stages": 294,
+    "files": 147
+   },
+   "0x47": {
+    "stages": 578,
+    "files": 221
+   },
+   "0x55": {
+    "stages": 74,
+    "files": 73
+   }
+  },
+  "mode_dword_0x55": {
+   "0x44": 67,
+   "0x48": 7
+  },
+  "malformed": "ROM/64/21.DAT and ROM/64/29.DAT are among the 223. Each has one 0x41, 0x45 and 0x47 with other sizes in a chunk with an unreadable name. They look like misread data, not stages.",
+  "agreement": "The counts of the four stages equal those of implement-084c-w67.",
+  "users": "Blizzard IV and V, Thunder IV and V, Break, Breakga, Curse, all Paeons, Ballads, Minnes, Minuets and Etudes, weapon skills of every race, and mob skills.",
+  "evidence": "artifacts/implement-084c-w74/tcensus.json, made by tcensus.py there"
+ },
+ "witnesses": {
+  "frames": "Frames are 1/60 s after the start of the effect routine `main`, computed from the DAT delays. A called routine can start a few frames later; measure it.",
+  "colours": "RGBA bytes",
+  "list": [
+   {
+    "action": "Thunder Thrust, weapon skill 113, polearm",
+    "file": "33349, ROM/76/91.DAT (Hume M; each later race base adds 768)",
+    "routine": "main",
+    "stages": "0x45 V to 0.5 over 50-120; 0x47 to (48,48,0,128) over 50-80; 0x41 `8221` over 50-110",
+    "visible": "frames 50 to 110, full from 80",
+    "why": "The caster and the target differ, and alpha is full."
+   },
+   {
+    "action": "Dark Harvest, weapon skill 97, scythe",
+    "file": "33289, ROM/76/62.DAT (Hume M; same race step)",
+    "routine": "main",
+    "stages": "0x45 V to 0.5 over 90-150; 0x47 to (78,78,78,128) over 90-115; 0x41 `4231` over 90-150",
+    "visible": "frames 90 to 150, full from 115",
+    "why": "The caster and the target differ, and alpha is full."
+   },
+   {
+    "action": "Break, spell 255",
+    "file": "3055, ROM/12/0.DAT",
+    "routine": "tkm0, called from tgt0 at frame 100",
+    "stages": "0x55 `st  ` mode 0x44 over 102-209; 0x47 to (128,128,128,34) over 181-202",
+    "visible": "frames 181 to 209, at about a quarter strength",
+    "why": "Mode 0x44: it tests whether the mode dword changes the blend."
+   },
+   {
+    "action": "Blizzard IV, spell 152",
+    "file": "2952, ROM/11/25.DAT",
+    "routine": "tsp0, called from main at frame 89",
+    "stages": "0x47 to (100,128,128,16) over 91-120; 0x55 `ice ` mode 0x44 over 164-298; 0x47 alpha to 0 over 225-285",
+    "visible": "frames 164 to 285, at about an eighth strength",
+    "why": "A second mode 0x44 case with a long span."
+   },
+   {
+    "action": "Army's Paeon, spell 378, on self",
+    "file": "3178, ROM/12/53.DAT",
+    "routine": "hit1, called from main at frame 15",
+    "stages": "0x47 to (98,78,0,128) over 125-150; 0x45 V to 1.0 over 125-225; 0x41 `hp11` over 125-225",
+    "visible": "frames 125 to 225, full from 150",
+    "why": "The easiest to trigger and bright, but the caster is the target, so it cannot show which actor the stage selects."
+   },
+   {
+    "action": "Metallic Body, spell 517, on self",
+    "file": "3438, ROM/161/51.DAT",
+    "routine": "trg0, called through sub0 at frame 31",
+    "stages": "0x47 alpha to 28 over 33-63, 98 over 73-83, 38 over 85-97, 0 over 106-125; 0x41 `mt  ` over 34-106; 0x44 U to -0.3 over 54-125",
+    "visible": "frames 34 to 106, strongest at 83",
+    "why": "The player spell for the U offset."
+   }
+  ]
+ },
+ "kuluu": {
+  "before": "All five bytes parsed as StageKind::Unknown and drew nothing. No other Kuluu path drew them.",
+  "change": "StageKind gains OverlayTextureOnTarget, OverlayColourOnTarget and OverlayOffsetOnTarget. routine_overlay.rs puts the same overlay state on the routine's target.",
+  "limit": "Kuluu plays a 0x31..0x32 block once, for one target. An area action therefore shows the overlay on that target only (StageKind::TargetLoopNext)."
+ },
+ "open_questions": [
+  "Does mode 0x44 change the blend in the reference frames? Compare Break or Blizzard IV with Thunder Thrust.",
+  "Two routines that move the overlay colour of one actor at once: the reference can drop the second move when another routine owns a task on that actor. The condition was not traced. The caster set has the same question."
+ ],
+ "reader_locators": {
+  "note": "Evidence only.",
+  "jump_table": "0x1005dc1c, index byte - 2",
+  "0x41": "0x1005bc43",
+  "0x44_0x45": "0x1005bb84",
+  "0x47": "0x1005b2a4",
+  "0x55": "0x1005bbff",
+  "caster_set": "0x40 0x1005bc51, 0x42 and 0x43 0x1005bb38, 0x46 0x1005b22b, 0x54 0x1005bc28",
+  "routine_actor": "0x10062770",
+  "routine_target": "0x100627d0",
+  "texture_task": "0x100617b0, end 0x10061730",
+  "offset_task": "0x100615b0",
+  "colour_task": "0x1005f6c0",
+  "mode_setter": "0x100a4950",
+  "overlay_draw": "0x10025c40"
+ },
+ "rows_changed": "none"
+}

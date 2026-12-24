@@ -10,6 +10,8 @@ Publication writes `ActorLookPublished` after the root and its parts spawn. `Act
 
 `BaselineActorFadePlugin` owns arrival unless the enhanced owner is selected. It presents the observed composite ramp below as a per-actor depth prepass. Each part gets a depth-only child draw, then draws blended where its surface is nearest. A render-world pass sorts all draws of one actor at its root position, depth draws first. The part's instance `composite_gain` carries the doubled composite vertex alpha. The publication frame uses vertex alpha 8, and each 1/30 s of elapsed time adds 8. After 15 steps the parts return to the opaque material and the depth draws despawn. Removal, replacement, and wire despawn perform the same cleanup.
 
+An actor whose model lists outline copies (kind `0x5E`) does not blend. Its parts keep the opaque material until the alpha is 0, and the outline pass mixes the sharp body over the reduced one ([rule](outlined-actor-fade-rule-implement-084c-w67-20261224.json)).
+
 A routine colour at alpha 0 also despawns the depth draws. When the colour rises again, the fade is inserted again with its clock kept, which rebuilds them.
 
 This approximation differs from an intermediate target. The reference also writes the actor's depth to the scene depth surface (docs/actor-fade-draw-order-implement-1462-w47-20261222.json). Other transparent draws order against the actor as one unit. Coplanar surfaces of one actor can blend twice. The second first-frame composite is not implemented. The ramp follows elapsed time, not counted frames; the reference basis is unresolved at other frame rates.

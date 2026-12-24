@@ -17,11 +17,17 @@
 //! - Only HDR views with one sample per pixel get the outline. The other view formats clamp or
 //!   average the tag.
 //!
+//! A fading actor stays solid until its alpha is zero. Only the sharp image fades; the copies
+//! under it do not, and the untinted one is opaque
+//! (`docs/outlined-actor-fade-rule-implement-084c-w67-20261224.json`). So an outlined actor draws
+//! its body opaque and tagged at every alpha above zero, and [`ActorOutline::body_alpha`] mixes
+//! the sharp body over the reduced one.
+//!
 //! Differences from the reference:
-//! - An actor that fades in or out draws blended and carries no tag, so it has no outline
-//!   until it is opaque. The reference fades both together.
-//! - The reference mixes the reduced image into the body, which makes the body blocky. Here the
-//!   body stays sharp.
+//! - The untinted copy also covers a few pixels outside the silhouette in the reference. Here it
+//!   shows only inside the body.
+//! - At the silhouette, the reference shows the scene through a fading body where the reduced
+//!   image is thin. Here the sharp body stays there.
 
 use bevy::asset::{embedded_asset, AssetServer};
 use bevy::camera::{MainPassResolutionOverride, Viewport};
@@ -111,10 +117,18 @@ pub fn ring_copies(outline: &ModelOutline, seconds: f32) -> Vec<RingCopy> {
         .collect()
 }
 
+/// The outline of one actor in one frame.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ActorOutline {
+    pub copies: Vec<RingCopy>,
+    /// Alpha of the sharp body over the reduced one. One while the actor does not fade.
+    pub body_alpha: f32,
+}
+
 /// The outlined actors of this frame. The actor at index `i` carries [`outline_tag`]`(i)`.
 #[derive(Resource, ExtractResource, Clone, Debug, Default, PartialEq)]
 #[extract_app(RenderApp)]
-pub struct ActorOutlines(pub Vec<Vec<RingCopy>>);
+pub struct ActorOutlines(pub Vec<ActorOutline>);
 
 /// Mirror of `Outline` in outline_pass.wesl.
 #[derive(ShaderType, Clone, Debug)]
@@ -123,19 +137,22 @@ struct OutlineUniform {
     tag: f32,
     copies: u32,
     filter_width: f32,
+    body_alpha: f32,
     shift: [Vec4; MAX_COPIES],
     colour: [Vec4; MAX_COPIES],
 }
 
 impl OutlineUniform {
     /// `region` is the main pass rectangle in the scene texture: corner in xy, size in zw.
-    fn new(region: Vec4, index: usize, copies: &[RingCopy]) -> Self {
+    fn new(region: Vec4, index: usize, outline: &ActorOutline) -> Self {
+        let copies = &outline.copies;
         let scale = region.w / REFERENCE_VIEW_HEIGHT;
         let mut uniform = Self {
             region,
             tag: outline_tag(index),
             copies: copies.len().min(MAX_COPIES) as u32,
             filter_width: REFERENCE_FILTER_PIXELS * scale,
+            body_alpha: outline.body_alpha,
             shift: [Vec4::ZERO; MAX_COPIES],
             colour: [Vec4::ZERO; MAX_COPIES],
         };
@@ -342,10 +359,10 @@ fn outline_pass(
     let region = main_pass_region(viewport.as_ref(), UVec2::new(size.width, size.height));
     let reduce_layout = cache.get_bind_group_layout(&gpu.reduce_layout);
     let ring_layout = cache.get_bind_group_layout(&gpu.ring_layout);
-    for (index, copies) in outlines.0.iter().enumerate() {
+    for (index, outline) in outlines.0.iter().enumerate() {
         let uniform = device.create_buffer_with_data(&BufferInitDescriptor {
             label: Some("actor_outline_uniform"),
-            contents: &OutlineUniform::new(region, index, copies).bytes(),
+            contents: &OutlineUniform::new(region, index, outline).bytes(),
             usage: BufferUsages::UNIFORM,
         });
         let reduce_bind = device.create_bind_group(
@@ -461,12 +478,16 @@ mod tests {
 
     #[test]
     fn a_taller_view_scales_the_shift_and_each_actor_has_its_own_tag() {
-        let copies = ring_copies(&atomos(), 0.0);
+        let outline = ActorOutline {
+            copies: ring_copies(&atomos(), 0.0),
+            body_alpha: 0.5,
+        };
         let region = main_pass_region(None, UVec2::new(2560, 1440));
-        let uniform = OutlineUniform::new(region, 2, &copies);
+        let uniform = OutlineUniform::new(region, 2, &outline);
         assert_eq!(uniform.copies, 7);
         assert!((uniform.shift[0].y - 12.25).abs() < 1e-3);
         assert_eq!(uniform.filter_width, 4.0);
+        assert_eq!(uniform.body_alpha, 0.5);
         assert_eq!(uniform.tag, outline_tag(2));
         assert_ne!(outline_tag(1), outline_tag(2));
     }

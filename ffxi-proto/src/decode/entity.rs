@@ -828,6 +828,11 @@ impl LookData {
     /// (vendor/server/src/map/packets/s2c/0x051_grap_list.cpp GP_SERV_COMMAND_GRAP_LIST::GP_SERV_COMMAND_GRAP_LIST).
     const GRAP_ID_FACE_RACE_MASK: u16 = 0x00FF;
     const GRAP_ID_RACE_SHIFT: u32 = 8;
+    /// In the last slot this is not equipment: `GrapIDTbl[0]` is then a whole
+    /// NPC model id (monster form, costume) that replaces the equipped look.
+    /// Reference observation:
+    /// docs/monstrosity-species-record-layout-implement-084c-w70-20261224.json.
+    const GRAP_ID_WHOLE_MODEL: u16 = 0xFFFF;
 
     pub fn decode_char_pc(body: &[u8]) -> Option<Self> {
         Self::decode_grap_id_tbl(body, Self::CHAR_PC_GRAP_OFFSET)
@@ -845,13 +850,17 @@ impl LookData {
         if slot0 == 0 {
             return None;
         }
+        let raw_slot = |i: usize| -> u16 {
+            let p = off + 2 * i;
+            u16::from_le_bytes([body[p], body[p + 1]])
+        };
+        if raw_slot(Self::GRAP_ID_TBL_SLOTS - 1) == Self::GRAP_ID_WHOLE_MODEL {
+            return Some(LookData::Standard { modelid: slot0 });
+        }
         let face = (slot0 & Self::GRAP_ID_FACE_RACE_MASK) as u8;
         let race = ((slot0 >> Self::GRAP_ID_RACE_SHIFT) & Self::GRAP_ID_FACE_RACE_MASK) as u8;
 
-        let read_slot = |i: usize| -> u16 {
-            let p = off + 2 * i;
-            u16::from_le_bytes([body[p], body[p + 1]]) & Self::GRAP_ID_MODEL_MASK
-        };
+        let read_slot = |i: usize| raw_slot(i) & Self::GRAP_ID_MODEL_MASK;
         Some(LookData::Equipped {
             face,
             race,
@@ -1752,6 +1761,20 @@ mod look_data_tests {
         };
         assert_eq!(LookData::decode_grap_list(&grap_list), Some(expected));
         assert_eq!(LookData::decode_char_pc(&char_pc), Some(expected));
+    }
+
+    #[test]
+    fn a_filled_last_slot_makes_the_first_slot_a_whole_model() {
+        const RABBIT_MODEL: u16 = 268;
+        let mut tbl = vec![0u8; LookData::GRAP_ID_TBL_LEN];
+        tbl[..2].copy_from_slice(&RABBIT_MODEL.to_le_bytes());
+        tbl[LookData::GRAP_ID_TBL_LEN - 2..].copy_from_slice(&[0xFF, 0xFF]);
+        assert_eq!(
+            LookData::decode_grap_list(&tbl),
+            Some(LookData::Standard {
+                modelid: RABBIT_MODEL
+            })
+        );
     }
 
     #[test]

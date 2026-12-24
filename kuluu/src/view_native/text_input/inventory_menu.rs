@@ -183,7 +183,7 @@ pub(super) fn inventory_key(
     // Left/Right shift cursor and page together by a full row count
     // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
     use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey};
-    use kuluu_render::hud::item_screen::{page_cursor, step_cursor};
+    use kuluu_render::hud::item_screen::step_cursor;
     if let MenuKind::ItemRetrieve {
         index, quantity, ..
     } = kind
@@ -287,9 +287,10 @@ pub(super) fn inventory_key(
         None
     };
     if let Some(forward) = page {
-        t.item_viewport.page(forward, entry_count);
         if let Some(level) = stack.current_mut() {
-            level.cursor = page_cursor(level.cursor, entry_count, forward);
+            level.cursor = t
+                .item_viewport
+                .page_keeping_row(level.cursor, entry_count, forward);
         }
         return InventoryKey::Claimed(None);
     }

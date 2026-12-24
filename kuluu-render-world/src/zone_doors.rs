@@ -13,6 +13,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+use bevy::camera::primitives::Aabb;
 use bevy::prelude::*;
 use bevy::tasks::futures_lite::future;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
@@ -26,6 +27,7 @@ use ffxi_dat::DatRoot;
 use ffxi_proto::decode::{animation, DoorId};
 use kuluu_snapshot::EntityLook;
 
+use crate::target_cursor::TargetCursorAnchor;
 use kuluu_render_actors::scene::TrackedEntities;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_effects::scheduler_runtime::{
@@ -746,6 +748,63 @@ pub fn run_mog_house_door_routine(
     }
 }
 
+/// How far up the Mog House door's leaves the target arrow's tip rests, from the
+/// sill. Measured on the reference's closed doors: 0.42 on 2F and 0.50 on 1F
+/// (docs/mog-house-door-arrow-and-names-reference-implement-084c-w65-20261224.json,
+/// `door_arrow`).
+const MH_DOOR_CURSOR_HEIGHT: f32 = 0.46;
+
+/// The arrow's point on a door whose leaf corners, shut and in world space, are
+/// `corners`: centred across the leaves at [`MH_DOOR_CURSOR_HEIGHT`].
+fn door_cursor_point(corners: impl Iterator<Item = Vec3>) -> Option<Vec3> {
+    let (min, max) = corners
+        .map(|c| (c, c))
+        .reduce(|(min, max), (c, _)| (min.min(c), max.max(c)))?;
+    let centre = (min + max) * 0.5;
+    Some(Vec3::new(
+        centre.x,
+        min.y + (max.y - min.y) * MH_DOOR_CURSOR_HEIGHT,
+        centre.z,
+    ))
+}
+
+/// Gives the Mog House door actor the target arrow's point. The actor is a bare
+/// point with no skeleton, so the point comes from the leaves of the model's door.
+/// The shut pose keeps the arrow still while they swing.
+pub fn anchor_mog_house_door_cursor(
+    tracked: Res<TrackedEntities>,
+    doors: Res<ZoneDoors>,
+    leaves: Query<(&ZoneDoorMesh, &Aabb)>,
+    anchors: Query<&TargetCursorAnchor>,
+    mut commands: Commands,
+) {
+    let (Some(&door), Some(dir)) = (
+        tracked.by_id.get(&kuluu_snapshot::MH_DOOR_NPC_ID),
+        doors.first_holding(&SWING_ROUTINES.open),
+    ) else {
+        return;
+    };
+    let four_cc = u32::from_le_bytes(dir.root);
+    let corners = leaves
+        .iter()
+        .filter(|(mesh, _)| mesh.0.four_cc == four_cc)
+        .flat_map(|(mesh, aabb)| {
+            let shut = mesh.0.posed_transform(DoorPose::default());
+            let (centre, half) = (Vec3::from(aabb.center), Vec3::from(aabb.half_extents));
+            (0..8).map(move |corner| {
+                let side = |bit: u8| if corner & bit == 0 { -1.0 } else { 1.0 };
+                shut.transform_point3(centre + half * Vec3::new(side(1), side(2), side(4)))
+            })
+        });
+    let Some(point) = door_cursor_point(corners) else {
+        return;
+    };
+    let anchor = TargetCursorAnchor(point);
+    if anchors.get(door).ok() != Some(&anchor) {
+        commands.entity(door).try_insert(anchor);
+    }
+}
+
 /// Enqueue `routine` on `entity`, carrying the directory's assets so its sound, particle and
 /// stage 0x73 stages resolve against the directory. A routine the directory does not hold
 /// enqueues nothing.
@@ -973,7 +1032,8 @@ impl Plugin for ZoneDoorsPlugin {
                     animate_zone_door_leaves,
                 )
                     .chain(),
-            );
+            )
+            .add_systems(Update, anchor_mog_house_door_cursor);
     }
 }
 
@@ -2649,5 +2709,19 @@ mod tests {
                 "{path:?} adds on stored bytes"
             );
         }
+    }
+
+    #[test]
+    fn the_mog_house_door_arrow_rests_on_the_middle_of_its_leaves() {
+        // Two leaves of one doorway, each 2 across and 3 tall.
+        let corners = [
+            Vec3::new(-2.0, 0.0, 5.0),
+            Vec3::new(0.0, 3.0, 5.0),
+            Vec3::new(0.0, 0.0, 5.0),
+            Vec3::new(2.0, 3.0, 5.0),
+        ];
+        let point = door_cursor_point(corners.into_iter()).expect("leaves present");
+        assert!((point - Vec3::new(0.0, 3.0 * MH_DOOR_CURSOR_HEIGHT, 5.0)).length() < 1e-5);
+        assert_eq!(door_cursor_point(std::iter::empty()), None);
     }
 }
