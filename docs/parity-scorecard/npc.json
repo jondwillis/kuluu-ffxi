@@ -4353,41 +4353,41 @@
   {
    "family": "npc",
    "scenario": "Event VM 0x16 sine term of the player walk target: Ru'Lude Gardens event 58",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Arithmetic agrees, but the walk ends 0.9 yalm from the reference point because 0x3A reads the pre-turn heading. Kuluu 19c04faa4, 2026-12-23.",
+   "reason": "Walk ends at -29.122,66.248 against reference -29.122,66.249. Kuluu 92ca53c0b, 2026-12-24, stored reference half implement-c399-w13.",
    "bead": "kuluu-next-f6s0.67.71",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "evidence": "artifacts/implement-c399-w22/summary.json",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Event VM 0x17 cosine term of the player walk target: Ru'Lude Gardens event 58",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Arithmetic agrees, but the walk ends 0.9 yalm from the reference point because 0x3A reads the pre-turn heading. Kuluu 19c04faa4, 2026-12-23.",
+   "reason": "Walk ends at -29.122,66.248 against reference -29.122,66.249. Kuluu 92ca53c0b, 2026-12-24, stored reference half implement-c399-w13.",
    "bead": "kuluu-next-f6s0.67.71",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "evidence": "artifacts/implement-c399-w22/summary.json",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Event VM 0x3A reads the player heading after the event turn: Ru'Lude Gardens event 58",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu uses the heading from before the turn; the player walks backwards. No line prints after \"Follow me.\" (cause not established). Kuluu 19c04faa4, 2026-12-23.",
+   "reason": "0x3A reads the turned heading; the walk matches. A later walk grinds on the Guard Post door (kuluu-next-f6s0.67.73 family), a separate row. Kuluu 92ca53c0b, 2026-12-24, stored reference half implement-c399-w13.",
    "bead": "kuluu-next-f6s0.67.71",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "evidence": "artifacts/implement-c399-w22/summary.json",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Event VM 0x36 places the player event entity before its next walk: Upper Jeuno event 70",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the world pose for the walk and the dialogue stalls at the third line. Kuluu 19c04faa4, 2026-12-23.",
+   "reason": "Player at -57.211/96.48/8.2 at the first line and the dialogue runs to its end, 2 of 2 runs. Kuluu 92ca53c0b, 2026-12-24, stored reference half implement-c399-w13.",
    "bead": "kuluu-next-f6s0.67.70",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "evidence": "artifacts/implement-c399-w22/summary.json",
    "identity": "november"
   },
   {
