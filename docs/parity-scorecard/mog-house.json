@@ -382,12 +382,11 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.139",
-   "evidence": "docs/mog-house-job-change-effect-observations-20261214.json (reference) ; docs/mog-house-job-change-moogle-motion-20261215.json ; docs/mog-house-camera-framing-observations-20261215.json ; docs/mog-house-job-change-effect-paired-20261218.json (paired at focal 566, implement-2660-w26)",
-   "reason": "Paired trial 2026-12-18 at equal restored focal 566 (reference cnf.dat slot 0x49 = 566, Kuluu camera.view_focal 566): frame size and camera seat now match (player 460 vs 470 px, Moogle 137 vs 132 px at 1280x720). The player is hidden and fades back in within about 0.15 s, the floor ring and pillar are present, and the Moogle stays in place. The effect still differs: Kuluu adds a black smoke burst absent in the reference, blows out the pillar and floor to saturated white, lacks the wide expanding bubble ring, starts about 0.5 s early and runs about 0.6 s longer (4.6 vs 4.0 s); the Moogle idle motion is a front-facing vertical bob against the reference side-to-side turn. kuluu-next-fk50.139 owns the remaining fix.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-3417-w13/moogle/ (ref_cj.png, ref_again.png, ref_after_storage.png; Kuluu a4ea20575 kuluu_cj.png, kuluu_after_close.png, kuluu_again.png); artifacts/implement-3417-w6/fx/ (paired effect, Kuluu 1cea3390f)",
+   "reason": "Paired 2026-12-23 (implement-3417-w6): no smoke burst, narrow pillar, floor ring, wide bubble ring, hide interval and fade-in agree with the reference. Moogle motion (implement-3417-w13, Kuluu a4ea20575 vs reference 4cb22de): picking Change Jobs starts the Moogle's job0 (turn, jump, spinning loop), which outlasts the menu and restarts on a new pick, as in the reference.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
