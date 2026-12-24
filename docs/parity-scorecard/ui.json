@@ -102,6 +102,44 @@
    "bead": "kuluu-next-zqlo.31.16",
    "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{crop_mainmenu_title,crop_itemmenu_title}.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: Search criteria Name and Level forms (field boxes, buttons, pointer, size)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Name field has no box unless typing; OK/Cancel row 0.6 of reference width; labels smaller",
+   "bead": "kuluu-next-zqlo.31.6",
+   "evidence": "docs/ui-check-set-search-event-style-implement-084c-w130-20261224.json; artifacts/implement-084c-w130/search-boxes.json; Kuluu 6cb48d56d",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: Blue Magic set editor (box widths, rows, pointer, size)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Status box 1.76x wide, slot and spell lists 0.82 to 0.84, text cap height 0.67",
+   "bead": "kuluu-next-zqlo.31.6",
+   "evidence": "docs/ui-check-set-search-event-style-implement-084c-w130-20261224.json; artifacts/implement-084c-w130/blue-boxes.json; Kuluu 6cb48d56d",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: Automaton equipment window (boxes, cell grid, rows, pointer, size)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Cell grid 20 px left of the reference; text cap height 0.67",
+   "bead": "kuluu-next-zqlo.31.6",
+   "evidence": "docs/ui-check-set-search-event-style-implement-084c-w130-20261224.json; artifacts/implement-084c-w130/automaton-boxes.json; Kuluu 6cb48d56d",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: event choice window, one window and one hand, row pitch and size",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.7",
+   "evidence": "docs/ui-check-set-search-event-style-implement-084c-w130-20261224.json; artifacts/implement-084c-w130/event-baseline-boxes.json; Kuluu 6cb48d56d",
+   "identity": "november"
   }
  ]
 }
