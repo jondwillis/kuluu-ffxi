@@ -4593,6 +4593,11 @@ pub enum AgentCommand {
         icon: u16,
     },
 
+    /// The client's applied battle status changed. The reactor holds an engage
+    /// that follows the player's killing blow until this reports idle.
+    BattleStatusApplied {
+        engaged: bool,
+    },
     /// c2s 0x0F2 GP_CLI_COMMAND_SUBMAPCHANGE — report a client-side sub-area
     /// latch change (the geometry-driven boundary crossing lives in
     /// `ffxi-dat`/`kuluu-render`; this is only the wire report). Sent with

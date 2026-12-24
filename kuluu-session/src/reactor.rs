@@ -196,6 +196,10 @@ const FOLLOW_CANCEL_LOG_MODE: u8 = 121;
 
 const ENGAGE_ACCEPT_TIMEOUT: Duration = Duration::from_secs(2);
 
+/// Upper bound on the battle-end engage hold: the client's busy safety timer of
+/// 1800 ticks at 60 ticks per second.
+const BATTLE_END_HOLD_LIMIT: Duration = Duration::from_secs(30);
+
 /// How long the client holds a crossed zone line before its 0x05E goes out. In
 /// the pinned reference the request leaves 1.18-1.54 s after the trigger locks
 /// the player, as the screen's fade to black nears full black.
@@ -295,6 +299,12 @@ pub struct Reactor {
     /// `ENGAGE_ACCEPT_TIMEOUT`.
     engage_wait: Duration,
 
+    /// Whether the client last reported an applied engaged status. A host that
+    /// reports nothing never holds an engage.
+    applied_engaged: bool,
+    /// Time since the player's killing blow, while the applied status is still engaged.
+    battle_end_hold: Option<Duration>,
+
     /// The time left until a chair ends with a mode 2 request.
     chair_off: Option<Duration>,
 
@@ -334,6 +344,8 @@ impl Reactor {
             target_locked: automates_player_input,
             follow_leader_seen: false,
             engage_wait: Duration::ZERO,
+            applied_engaged: false,
+            battle_end_hold: None,
             chair_off: None,
             fishing: FishingMachine::new(automates_player_input),
             fishing_phase_pub: None,
@@ -464,6 +476,9 @@ impl Reactor {
                 heading: target.heading,
                 expiry: Instant::now() + Duration::from_millis(*duration_ms as u64),
             });
+        }
+        if self.killed_engaged_target(ev) {
+            self.battle_end_hold = Some(Duration::ZERO);
         }
         let was_attacking = self.state.self_server_status == ffxi_proto::decode::animation::ATTACK;
         self.state.apply_event(ev);
@@ -631,6 +646,9 @@ impl Reactor {
                 seconds_until_homepoint: Some(_)
             }
         );
+        if died || matches!(ev, AgentEvent::ZoneChanged { .. }) {
+            self.battle_end_hold = None;
+        }
         if (died || matches!(ev, AgentEvent::ZoneChanged { .. }))
             && !matches!(self.goal, Goal::Idle)
         {
@@ -641,6 +659,28 @@ impl Reactor {
         }
         out.extend(self.detect_threshold_events(ev));
         out
+    }
+
+    /// Whether `ev` is the player's action defeating the engaged target while the
+    /// client still shows the engaged status.
+    fn killed_engaged_target(&self, ev: &AgentEvent) -> bool {
+        let AgentEvent::ActionStarted {
+            actor_id,
+            target_id: Some(target),
+            outcome: Some(outcome),
+            ..
+        } = ev
+        else {
+            return false;
+        };
+        let engaged = match self.goal {
+            Goal::Engaged { target_id, .. } | Goal::Engaging { target_id, .. } => Some(target_id),
+            _ => None,
+        };
+        self.applied_engaged
+            && outcome.defeated()
+            && self.state.char_id == Some(*actor_id)
+            && engaged == Some(*target)
     }
 
     fn detect_aggro_edge(&self, ev: &AgentEvent) -> Vec<AgentEvent> {
@@ -735,6 +775,31 @@ impl Reactor {
                 };
                 self.follow_leader_seen = self.entity_target_info(target_id).is_some();
                 CommandRouting::absorbed_with_goal(snapshot_goal(&self.goal))
+            }
+            // The reference ignores an engage between the player's killing blow
+            // and battle end, and one of its two runs printed this line
+            // (docs/battle-end-reengage-hold-implement-e757-w128-20261220.json).
+            AgentCommand::Engage { .. } if self.battle_end_hold.is_some() => CommandRouting {
+                forward: None,
+                derived_events: vec![AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::System,
+                        sender: "<client>".into(),
+                        text: "You must wait longer to perform that action.".into(),
+                        server_ts: 0,
+                        relation: None,
+                        result: None,
+                        battle: None,
+                    },
+                }],
+            },
+            AgentCommand::BattleStatusApplied { engaged } => {
+                self.applied_engaged = engaged;
+                if !engaged {
+                    self.battle_end_hold = None;
+                }
+                CommandRouting::default()
             }
             AgentCommand::Engage { target_id } => {
                 // Already engaged, the server treats the Attack as a
@@ -897,6 +962,11 @@ impl Reactor {
 
     /// Advance fishing with measured elapsed time; movement retains its configured step policy.
     pub fn tick_elapsed(&mut self, elapsed: Duration) -> TickOutput {
+        // A lost report must not hold engage for good.
+        self.battle_end_hold = self
+            .battle_end_hold
+            .map(|held| held + elapsed)
+            .filter(|held| *held < BATTLE_END_HOLD_LIMIT);
         let request = self.advance_zoneline_request(elapsed);
         let mut out = if let Some(out) = self.tick_override() {
             out

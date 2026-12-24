@@ -3574,6 +3574,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::MarkKeyItemsSeen { .. } => (),
         AgentCommand::CancelBuff { .. } => (),
         AgentCommand::ReportSubArea { .. } => (),
+        AgentCommand::BattleStatusApplied { .. } => (),
         AgentCommand::CutsceneMotionDone { .. } => (),
         AgentCommand::EndEvent { .. } => (),
         AgentCommand::ZoneArrivalReady => (),

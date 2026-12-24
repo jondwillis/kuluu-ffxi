@@ -1,0 +1,36 @@
+{
+ "beads": [
+  "kuluu-next-zm81.46"
+ ],
+ "actor": "implement-3417-w22",
+ "date": "2026-12-24",
+ "question": "Does Kuluu drop an engage sent inside the battle-end hold, and still end battle?",
+ "identity": {
+  "kuluu": "implement-3417-w22 branch build (parent 0ab7f8508 plus the engage hold), run-client.py baseline --timing --sound --master-volume 0.001, character Lobbykone",
+  "reference": "stored half: docs/battle-end-reengage-hold-implement-e757-w128-20261220.json",
+  "fixture": "shared server, zone:100 lease. Forest Hares 17186911 and 17186912 left at X's spawn point, both NO_MOVE and unkillable, Y 1.9 yalms from X. X released with setUnkillable(false) and setHP(1). The driver engaged Y 2 to 5 ms after the killing 0x028 reached the log, and again about 8 s later."
+ },
+ "observations": {
+  "run_a": {
+   "hold_line": "You must wait longer to perform that action. (once)",
+   "engage_in_hold": "not accepted: player status 0, no sheathe cancel",
+   "apply_s": 1.321,
+   "sheathe_6084_s": 1.922,
+   "bgm109_started_s": 2.524,
+   "later_engage": "accepted, 0x058 and status 1"
+  },
+  "run_b": {
+   "c2s_action_log": "no Attack on Y between the killing 0x028 and the later engage; an unrelated 0x058 arrived at +0.40 s",
+   "apply_s": 1.037,
+   "sheathe_6084_s": 1.644,
+   "bgm109_started_s": 2.283,
+   "later_engage": "Attack sent and accepted"
+  }
+ },
+ "reference_stored": {
+  "bgm109_open_s": 2.49
+ },
+ "result": "matched: the engage inside the hold is dropped and battle ends on the reference timing.",
+ "limits": "One mob family. The reference printed the line in one of its two runs; Kuluu prints it each time. The hold arms only on the player's own killing blow.",
+ "artifacts": "artifacts/implement-3417-w22"
+}

@@ -86,6 +86,7 @@ pub use kuluu_render_actors::routine_colour;
 pub use kuluu_render_actors::routine_overlay;
 pub use kuluu_render_actors::routine_timeline;
 pub use kuluu_render_actors::scene;
+pub use kuluu_render_actors::self_battle_status;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::skeleton_authority;
 #[cfg(not(target_arch = "wasm32"))]
