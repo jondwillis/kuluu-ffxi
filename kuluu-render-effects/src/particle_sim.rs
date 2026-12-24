@@ -5417,6 +5417,10 @@ pub fn sync_particle_meshes(
             g.element_xy_scale = haze::mesh_view_scale(scene_cot);
         }
         projected::set_footprint(g, footprint_spread, collision.as_deref(), &clock);
+        // Before every draw gate below: a culled or hidden generator's elements still end.
+        if has_camera {
+            end_elements_beyond_far(g, cam_pos, &clock);
+        }
         g.view_depth_axis = has_camera.then(|| (cam_pos, cam_rot * Vec3::NEG_Z));
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
@@ -5957,6 +5961,27 @@ fn draw_distance_alpha(
         .def
         .draw_distance_band
         .map_or(1.0, |band| band.alpha(distance))
+}
+
+/// The sec3 0x2E kill flag: each element beyond `far` has its life run out, so the next update
+/// expires it through the ordinary reap, sec4 included. A singleton does not age, so the flag
+/// has no effect on it (docs/distance-fade-kill-flag-static-research-20261203.md, finding 3).
+/// The reference applies this after the element's aging step, and it has no effect on emission.
+fn end_elements_beyond_far(g: &mut LiveGenerator, cam_pos: Vec3, clock: &CelestialClock) {
+    if !g.def.draw_distance_kill || g.def.is_singleton() {
+        return;
+    }
+    let Some(far) = g.def.draw_distance_far else {
+        return;
+    };
+    for index in 0..g.particles.len() {
+        let draw = particle_draw(g, &g.particles[index], clock);
+        let world = g.entity_world.transform_point(draw.world);
+        if draw_distance(g, &draw, world, cam_pos) > far {
+            let p = &mut g.particles[index];
+            p.age_frames = p.age_frames.max(p.life_frames);
+        }
+    }
 }
 
 /// The distance that the sec3 0x2E, 0x48 and 0x6E updaters read.
@@ -7042,6 +7067,7 @@ mod tests {
             screen_flash: None,
             draw_distance_near: None,
             draw_distance_far: None,
+            draw_distance_kill: false,
             draw_distance_band: None,
             weight_distance_band: None,
             position_x_track: None,
@@ -9547,6 +9573,59 @@ mod tests {
         let mmb = assets.mmbs.get(&def.mesh_id).expect("sea1 links an MMB");
         let radius = Vec3::from_array(mmb.bounds_half_extent).length();
         assert!((radius - 28.79).abs() < 0.01, "radius {radius}");
+    }
+
+    // A lamp glow with the kill flag (file 693 sb01: 10 to 40, finite life) and the same element
+    // without it, at one camera distance inside `far` and one beyond.
+    #[test]
+    fn distance_kill_flag_ends_only_elements_beyond_far() {
+        const FAR: f32 = 40.0;
+        let clock = CelestialClock::default();
+        let make = |kill: bool| {
+            let mut d = def(120.0, 1.0, 1);
+            d.draw_distance_near = Some(10.0);
+            d.draw_distance_far = Some(FAR);
+            d.draw_distance_kill = kill;
+            let mut g = live(d, 0.0);
+            g.child_factories.push(child_factory(true));
+            emit(&mut g, 120.0);
+            g.stopped = true;
+            g
+        };
+        let step = |g: &mut LiveGenerator, distance: f32| {
+            let at = particle_world(g, &g.particles[0]);
+            end_elements_beyond_far(g, at + Vec3::X * distance, &clock);
+            advance(g, 1.0);
+        };
+
+        let mut g = make(true);
+        step(&mut g, FAR - 1.0);
+        assert_eq!(g.particles.len(), 1, "inside far the element stays");
+        assert!(g.pending_expiry_spawns.is_empty());
+        step(&mut g, FAR + 1.0);
+        assert!(g.particles.is_empty(), "beyond far the next update ends it");
+        assert_eq!(g.pending_expiry_spawns.len(), 1, "sec4 runs");
+
+        let mut g = make(false);
+        step(&mut g, FAR + 1.0);
+        assert_eq!(g.particles.len(), 1, "without the flag it only fades out");
+        assert!(g.pending_expiry_spawns.is_empty());
+    }
+
+    // The Kazham window glow br00 carries the flag on a life-0 element, which never ages.
+    #[test]
+    fn distance_kill_flag_leaves_a_singleton_standing() {
+        let mut d = def(0.0, 1.0, 1);
+        d.draw_distance_near = Some(30.0);
+        d.draw_distance_far = Some(40.0);
+        d.draw_distance_kill = true;
+        let mut g = live(d, 0.0);
+        emit(&mut g, f32::INFINITY);
+        g.stopped = true;
+        let at = particle_world(&g, &g.particles[0]);
+        end_elements_beyond_far(&mut g, at + Vec3::X * 100.0, &CelestialClock::default());
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
     }
 
     // sec3 0x2E DrawDistanceUpdater: the element's alpha fades linearly from full at `near`
