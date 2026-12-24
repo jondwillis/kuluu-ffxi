@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-dwfc.4.42",
+ "actor": "implement-084c-w102",
+ "date": "2026-12-24",
+ "identity": {
+  "kuluu": "commit 3bdcb4df7 (build batch 3), run-client.py --timing, baseline profile",
+  "reference": "pin 4cb22de1, game 30261102_0, run-reference.py --timing, baseline profile",
+  "server": "shared xi-trial, West Ronfaure (zone 100) under a zone:100 lease"
+ },
+ "method": {
+  "actor": "Surveynat (Kuluu client, Hume M) performs each action; Surveyref (reference client) observes the same event. Camera focal 242 on both.",
+  "reference_frames": "Reference control `capture` command in a loop, about 10 fps. ScreenCaptureKit delivered no frames because every window on the host was shrunk to a thumbnail.",
+  "kuluu_frames": "key-drive capture_burst, 10 to 15 fps.",
+  "clock": "Seconds after the Kuluu action send, one host monotonic clock."
+ },
+ "results": {
+  "armys_paeon_self": {
+   "first_cast": "Both clients draw the golden pattern on the body. Onset 11.90 s reference, 11.88 s Kuluu. Gone 13.03 s reference, 13.02 to 13.14 s Kuluu. The pattern scrolls on V in both.",
+   "second_cast": "First difference. Kuluu draws the pattern at one fixed V position for the whole span. The reference repeats the first cast's scroll.",
+   "cause_inference": "Kuluu keeps the offset from the last routine (1.0), so the second move from 1.0 to 1.0 is static. Whether the reference resets the offset or adds the stage value to it is not established."
+  },
+  "thunder_thrust": "Unverified. No overlay is visible in the reference or Kuluu frames on a Scarab Beetle at 1280x720. The expected colour (48,48,0) is dim; the beetle pose moves between frames.",
+  "break": "Unverified. The stone particles of the spell cover the beetle for most of the overlay span. After they fade, both clients show the same idle brightness cycle.",
+  "level_up_control": "The leveller shows the body glow in both clients, after the banner. Kuluu shows thin blue-white streaks, as the 2026-12-21 check of kuluu-next-o9ra.1 recorded before this change. The reference glow is broader and brighter; that difference predates this change."
+ },
+ "evidence": "artifacts/implement-084c-w102/ (pa1, pa2, br1, br2, tt3, lv sheets and shot.json)"
+}
