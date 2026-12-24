@@ -1246,7 +1246,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "implement-c399-w32 2026-12-24, Kuluu e314751e4: the rod shadow reaches the silhouette frame edge and continues as a straight tail along it (Vana 6:44, side-on) or bends at its end; the reference line has no tail.",
-   "bead": "kuluu-next-7w8w",
+   "bead": "kuluu-next-me59l",
    "evidence": "artifacts/implement-c399-w32/rod/side_kuluu.png, side3_kuluu.png; reference side2_ref.png",
    "identity": "november"
   }

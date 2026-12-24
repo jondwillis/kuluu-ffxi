@@ -1623,11 +1623,11 @@
   {
    "family": "content",
    "scenario": "Campaign Region Info with synthetic 0x071 mode 2: Controlled Areas, Allied Notes and front markers",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/campaign-0x071-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A2 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.19",
+   "evidence": "artifacts/implement-c399-w39/bes/p1_campaign_ref.png, artifacts/implement-c399-w39/bes/p2_ref.png, artifacts/implement-c399-w39/bes/k_p1_campaign_kuluu.png, artifacts/implement-c399-w39/bes/k_p2_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still 'Now obtaining information from server.' after every 0x071 mode 2 fixture. Earlier: Reference shows Controlled Areas 7/6/5/8, Allied Notes 12345 and front markers (Norvallen, Derfland, Aragoneu, Jeuno, Quadav, Yagudo). Kuluu stays on 'Now obtaining information from server.'; it has no 0x071 mode 2 decoder.",
+   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: same injection; Kuluu draws no Controlled Areas, Allied Notes, owner colours or area panel.",
    "identity": "november"
   },
   {
@@ -3229,6 +3229,26 @@
    "reason": "The Abyssea zone-in ejection notice is white in both clients.",
    "bead": "kuluu-next-f6s0.27.76",
    "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged Region Info stronghold hover panel: layout and labels",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-c399-w39 2026-12-24: values agree (forces 120, Lv 7, mirrors 5, prisoners 8); title, rows, labels and alignment differ.",
+   "bead": "kuluu-next-zdd.23.18",
+   "evidence": "artifacts/implement-c399-w39/bes/n4_halvung_ref.png, artifacts/implement-c399-w39/bes/k_h4_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Colonization Region Info top panel follows the marker under the cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-c399-w39 2026-12-24: reference shows Coalition Rank on the city, Col. Rate and Bivouacs on an area and no panel on empty map; Kuluu always shows Coalition Rank.",
+   "bead": "kuluu-next-zdd.23.18",
+   "evidence": "artifacts/implement-c399-w39/bes/q1_colon_ref.png, artifacts/implement-c399-w39/bes/q2_ref.png, artifacts/implement-c399-w39/bes/q3_ref.png, artifacts/implement-c399-w39/bes/k_q2_kuluu.png",
    "identity": "november"
   }
  ]
