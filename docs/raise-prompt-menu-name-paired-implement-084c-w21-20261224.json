@@ -1,0 +1,38 @@
+{
+  "bead": "kuluu-next-zm81.40",
+  "actor": "implement-084c-w21",
+  "kind": "paired observation",
+  "identity": {
+    "reference_source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "kuluu_commit": "c6ff7e789",
+    "kuluu_binary": "build/implement-084c/bin/kuluu-c6ff7e789",
+    "host": "laptop",
+    "server": "local slot 0 (lazy), released after the run",
+    "characters": {"reference": "Shadecheck", "kuluu": "Shadenative"}
+  },
+  "inputs": {
+    "profiles": "reference baseline, Kuluu minimal-ui with the baseline menu profile, both 15 FPS",
+    "zone": "Southern San d'Oria (230), !pos -110 0 -55",
+    "preflight": "zone, focal 386 (--match-focal), Vana hour and Clipping Plane 25 matched; weekday, Effects word and anon unavailable",
+    "gm_line": "!exec player:timer(3000,function(p)p:sendRaise(3)end) player:setHP(0)",
+    "send_order": "reference first, Kuluu about 2.6 s later",
+    "golden": "docs/trial-goldens/raise-prompt-menu.json, path menu"
+  },
+  "steps": [
+    {"run": 1, "step": "K.O., before the offer", "reference": {"menu": "dead", "status": 3, "hp": 0}, "kuluu": {"menu": null, "input_mode": "world", "status": 3}},
+    {"run": 1, "step": "Raise box up", "wait_exit": {"reference": 0, "kuluu": 0}, "reference": {"menu": "resynus"}, "kuluu": {"menu": "resynus", "input_mode": "world"}, "frames": ["artifacts/implement-084c-w21/run1-offer_ref.png", "artifacts/implement-084c-w21/run1-offer_kuluu.png"]},
+    {"run": 1, "step": "after Enter on Yes", "reference": {"menu": "", "status": 0}, "kuluu": {"menu": null, "input_mode": "world", "status": 0}, "frames": ["artifacts/implement-084c-w21/run1-after-yes_ref.png", "artifacts/implement-084c-w21/run1-after-yes_kuluu.png"]},
+    {"run": 2, "step": "K.O., before the offer", "reference": {"menu": "dead", "status": 3, "hp": 0}, "kuluu": {"menu": null, "input_mode": "world", "status": 3}},
+    {"run": 2, "step": "Raise box up", "wait_exit": {"reference": 0, "kuluu": 0}, "reference": {"menu": "resynus"}, "kuluu": {"menu": "resynus", "input_mode": "world"}, "golden_check_kuluu_only": "match, exit 0", "frames": ["artifacts/implement-084c-w21/run2-offer_ref.png", "artifacts/implement-084c-w21/run2-offer_kuluu.png", "artifacts/implement-084c-w21/run2-cursor-no_ref.png", "artifacts/implement-084c-w21/run2-cursor-no_kuluu.png"]},
+    {"run": 2, "step": "after Enter on No", "reference": {"menu": "dead", "status": 3}, "kuluu": {"menu": null, "input_mode": "world", "status": 3}, "frames": ["artifacts/implement-084c-w21/run2-after-no_ref.png", "artifacts/implement-084c-w21/run2-after-no_kuluu.png"]},
+    {"run": 2, "step": "Back to Home Point confirmation box", "reference": {"menu": "comyn", "status": 3}, "kuluu": {"menu": null, "input_mode": "world", "status": 3}, "frames": ["artifacts/implement-084c-w21/run2-homepoint_ref.png", "artifacts/implement-084c-w21/run2-homepoint_kuluu.png"]},
+    {"run": 2, "step": "after Yes, at the home point", "reference": {"menu": "", "status": 0}, "kuluu": {"menu": null, "input_mode": "world", "status": 0}, "frames": ["artifacts/implement-084c-w21/run2-alive_ref.png", "artifacts/implement-084c-w21/run2-alive_kuluu.png"]}
+  ],
+  "answer": {
+    "raise_box_menu_name": "resynus",
+    "result": "Both clients report resynus while the Raise box is up, in two runs. The name clears after Yes and after No.",
+    "alias_conflict": "docs/static-alias-reaudit-b1c-survey-8d0c-w68-20261208.json files resynus under Menu > Synthesis. The reference reports resynus at the Raise box, so that entry does not identify the name. This run did not read the reference menu name at Menu > Synthesis.",
+    "outside_the_bead": "The reference reports dead at the K.O. window (also after No) and comyn at the Return to Home Point box. Kuluu reports null at both."
+  }
+}

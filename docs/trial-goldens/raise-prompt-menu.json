@@ -1,0 +1,14 @@
+{
+ "name": "raise-prompt-menu",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Raise answer box up (K.O., raise offered); kuluu-next-zm81.40",
+ "recorded_at": 1798099001,
+ "ref": {
+  "menu": "resynus"
+ },
+ "ref_missing": []
+}
