@@ -1,0 +1,101 @@
+{
+ "title": "Mog House exit residuals: Kuluu 3bdcb4df7 check, and door target after Stay or cancel in both clients",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w98",
+ "bead": "kuluu-next-zm81.54",
+ "reference_record": "docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json reference_fade_curve; docs/mog-house-door-arrow-and-names-reference-implement-084c-w65-20261224.json",
+ "identity": {
+  "kuluu_commit": "3bdcb4df7",
+  "executable": "build/implement-084c-w88/bin/kuluu-3bdcb4df7",
+  "reference": "build/reference-november (--timing)",
+  "game": "30261102_0",
+  "server": "shared xi-trial",
+  "characters": "Surveyfivn (18) Kuluu, Surveyfivr (17) reference",
+  "settings": "baseline, 30 FPS, muted; Kuluu resized to 640x360 logical (1280x720 frames), --chat-keep-visible"
+ },
+ "method": "capture_burst (150 frames, 30 fps) on one key-drive connection, Enter 0.7 s later; t = started_unix_s + request_s - host time before Enter. Scripts and frames -0.2 to 2.7 s: artifacts/implement-084c-w98/. Camera yaw 3.75 rad so the door is clear of the menu. Load average about 28 during part of the run; a quiet hold covered s5 to s8.",
+ "samples": [
+  {
+   "run": "s1",
+   "choice": "floors 1F-2F",
+   "black_s": 2.235,
+   "brightness_at_1.74": 0.37,
+   "intermediate_frames": 34,
+   "largest_step": 0.076
+  },
+  {
+   "run": "s2",
+   "choice": "floors 2F-1F",
+   "black_s": 2.279,
+   "brightness_at_1.74": 0.451,
+   "intermediate_frames": 19,
+   "largest_step": 0.081
+  },
+  {
+   "run": "s3",
+   "choice": "floors 1F-2F",
+   "black_s": 2.27,
+   "brightness_at_1.74": 0.371,
+   "intermediate_frames": 24,
+   "largest_step": 0.119
+  },
+  {
+   "run": "s4",
+   "choice": "floors 2F-1F",
+   "black_s": 2.29,
+   "brightness_at_1.74": 0.427,
+   "intermediate_frames": 20,
+   "largest_step": 0.101
+  },
+  {
+   "run": "s5",
+   "choice": "entered from",
+   "black_s": 2.214,
+   "brightness_at_1.74": 0.357,
+   "intermediate_frames": 30,
+   "largest_step": 0.132
+  },
+  {
+   "run": "s6",
+   "choice": "entered from",
+   "black_s": 2.24,
+   "brightness_at_1.74": 0.374,
+   "intermediate_frames": 32,
+   "largest_step": 0.089
+  },
+  {
+   "run": "s7",
+   "choice": "floors 1F-2F",
+   "black_s": 2.26,
+   "brightness_at_1.74": 0.358,
+   "intermediate_frames": 28,
+   "largest_step": 0.088
+  },
+  {
+   "run": "s8",
+   "choice": "floors 2F-1F",
+   "black_s": 2.253,
+   "brightness_at_1.74": 0.403,
+   "intermediate_frames": 26,
+   "largest_step": 0.069
+  }
+ ],
+ "acceptance": {
+  "menu_target_box_and_door_arrow_at_1.0_s": "pass, 8 of 8; arrow on the middle of the door on 1F and 2F",
+  "hud_gone_by_1.4_s": "pass, 8 of 8",
+  "own_and_moogle_names_gone_by_1.4_s": "pass, 8 of 8",
+  "gradual_fade": "pass in 7 of 8 (20 to 34 intermediate frames); s2 has 19 at 22.8 achieved fps. Largest step 0.132.",
+  "brightness_at_1.74_s": "0.357 to 0.451 (required 0.35 to 0.65)",
+  "black_at_2.25_s_within_0.25": "pass: 2.214 to 2.279",
+  "no_hud_or_world_frame_after_black": "pass, 8 of 8: after black only the 'Downloading data' line draws",
+  "hud_back_after_zone_in": "pass",
+  "one_0x05E": "pass: one mog-house exit 0x05E per confirm, 8 of 8"
+ },
+ "stay_or_cancel": {
+  "question": "Target box and door arrow 1 s after 'Stay in your room' and after Escape",
+  "reference": "Both keep the Door: Back to Town target box and the door arrow; still drawn 4 s after Escape.",
+  "kuluu": "Both keep the door target.",
+  "frames": "artifacts/implement-084c-w98/menu_ref.png, after-stay_ref.png, after-escape_ref.png, after-escape-4s_ref.png, kuluu-stay-enter.png, kuluu-stay-escape.png"
+ },
+ "result": "matched"
+}
