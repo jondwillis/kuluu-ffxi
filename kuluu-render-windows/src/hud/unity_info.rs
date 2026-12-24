@@ -322,6 +322,10 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     node.width = WINDOW_WIDTH.val();
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::vertical(TOP_PADDING.val());
+    if key.page == RANKING_PAGE {
+        // The reference draws the Ranking Information window as tall as its lists.
+        node.min_height = ROW_HEIGHT.times(LIST_VISIBLE as f32 + 1.5).val();
+    }
     if let Some(list) = list_index(key.page) {
         return spawn_list(commands, (node, background, border), list, key, projection);
     }
@@ -356,7 +360,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                 let selected = setting && index == cursor;
                 if ranking {
                     panel
-                        .spawn(row_bundle(index, row, projection, TEXT_INSET.val()))
+                        .spawn(row_bundle(index, row, projection, SETTING_INSET.val()))
                         .with_children(|line| {
                             spawn_orb(line, false);
                             line.spawn(text(&row.label, selected));
