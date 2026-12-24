@@ -519,7 +519,7 @@
    "scenario": "Hold W into the Port San d'Oria step rims (zone 232) at wide request angles: rendered facing after the slide",
    "status": "matched",
    "bead": "kuluu-next-0cy.11",
-   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: rot 48 from (55.58,-93.84), 10 runs: facing after release reference -0.50..2.82, Kuluu -0.32..2.80 rad (negative half turn 4/10 Kuluu, 1/10 reference; release-phase dependent on both). Rot 118 from (-4.67,22.36), 3 runs: reference 1.64,-2.19,2.20; Kuluu 1.63,-2.37,-2.37. artifacts/implement-c399-w1/{ref,kul}-wideA*.txt, wideC*.txt",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: rot 48 from (55.58,-93.84), 10 runs: facing after release reference -0.50..2.82, Kuluu -0.32..2.80 rad (negative half turn 4/10 Kuluu, 1/10 reference; release-phase dependent on both). Rot 118 from (-4.67,22.36), 3 runs: reference 1.64,-2.19,2.20; Kuluu 1.63,-2.37,-2.37. artifacts/implement-c399-w1/{ref,kul}-wideA*.txt, wideC*.txt. Re-check 2026-12-23 implement-c399-w23, Kuluu dcf7fbfa2, rot 48, 20 more runs each: negative half turn (below -1 rad) 6/20 Kuluu, 3/20 reference (pooled 10/30 against 4/30, Fisher p=0.13: no clear side bias); rest byte reference 249..113 (through 0), Kuluu 248..114. artifacts/implement-c399-w23/runs-wide48.jsonl",
    "identity": "november"
   },
   {
@@ -840,11 +840,9 @@
   {
    "family": "movement",
    "scenario": "Run into a concave corner and release: resting facing after the release turn (San d'Oria Mog House, rot 215 and 165)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-23 implement-c399-w11, Kuluu 8231450d8 against the stored reference of implement-c399-w1 (pin 4cb22de, game 30261102_0). Resting facing byte after release: rot 215 Kuluu 242, 156, 239 against reference 151-188; rot 165 Kuluu 194, 152, 89 against reference 142-159 (N=3 on Kuluu). The held-corner facing matches; only the rest after release spreads wider.",
+   "status": "matched",
    "bead": "kuluu-next-0cy.41",
-   "evidence": "artifacts/implement-c399-w11/rest.py; artifacts/implement-c399-w1/ref-c2s-mh215.json",
+   "evidence": "paired 2026-12-23 implement-c399-w23, Kuluu dcf7fbfa2, reference 4cb22de/30261102_0: rest facing byte after numpad8 5 s release. Rot 215, N=10 each: reference 150..58 (through 0), Kuluu 147..38; release turns -76..94 against -82..71. Rot 165, N=20 each: reference 100..219, Kuluu 89..229; release turns -61..66 against -71..76. The rest depends on the release phase of the corner jitter on both clients (not deterministic on the reference). Release facing agrees, and both turn either way. At rot 165 Kuluu drew turns over 41 bytes in 14/20 against 5/20: its held jitter repeats exact positions, so releases land on few states; the all-held-frame prediction reaches rest 78..239 on the reference and 79..239 on Kuluu. artifacts/implement-c399-w23/{drive,analyze,phase}.py, runs-mh215.jsonl, runs-mh165.jsonl",
    "identity": "november"
   }
  ]
