@@ -120,14 +120,15 @@ type TabParts<'w, 's> = Query<
 /// chat frame's bottom border, so one rule separates log and input.
 fn chat_input_bar() -> (
     ChatInputBar,
-    crate::hud::chrome::PanelChrome,
     Node,
-    BackgroundColor,
-    BorderColor,
+    (
+        crate::hud::chrome::PanelChrome,
+        BackgroundColor,
+        BorderColor,
+    ),
 ) {
     (
         ChatInputBar,
-        crate::hud::chrome::PanelChrome::PLAIN,
         Node {
             width: Val::Percent(100.0),
             height: pt(INPUT_HEIGHT_PX),
@@ -143,8 +144,7 @@ fn chat_input_bar() -> (
             display: Display::None,
             ..default()
         },
-        BackgroundColor(theme::FRAME_BG),
-        BorderColor::all(theme::FRAME_EDGE),
+        crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::PLAIN),
     )
 }
 
@@ -512,6 +512,15 @@ fn show_tab(tab_q: &mut TabNodes, parts: &mut TabParts, tab: Option<TabContent>)
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::ChatBuffer;
+
+    #[test]
+    fn the_input_bar_takes_the_shared_hud_chrome() {
+        let mut world = World::new();
+        let bar = world.spawn(chat_input_bar()).id();
+        let chrome = world.get::<crate::hud::chrome::PanelChrome>(bar).unwrap();
+        assert!(!chrome.is_menu_window());
+        assert_eq!(world.get::<BackgroundColor>(bar).unwrap().0, Color::NONE);
+    }
 
     #[test]
     fn a_prompt_leads_the_draft_in_its_own_colour() {
