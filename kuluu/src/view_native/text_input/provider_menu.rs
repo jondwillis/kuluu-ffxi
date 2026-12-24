@@ -45,6 +45,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::settings_menu::SettingsMenuPlugin)
             .add(super::commands_row_memory::CommandsRowMemoryPlugin)
             .add(super::equipment_menu::EquipmentMenuPlugin)
+            .add(super::monstrosity_menu::MonstrosityCustomizationPlugin)
+            .add(super::monstrosity_edit::MonstrosityEditPlugin)
             .add(super::automaton_menu::AutomatonEquipmentMenuPlugin)
             .add(super::inventory_menu::InventoryMenuPlugin)
             .add(super::maze_monger::MazeMongerPlugin)
@@ -640,6 +642,9 @@ impl ProviderMenuBridge<'_> {
         };
         if level.kind != MenuKind::Root {
             return false;
+        }
+        if dynamic.has_monipulator_root() && dynamic.root_entry_disabled_at(level.cursor) {
+            return true;
         }
         let Some(route) = dynamic.root_provider_route(level.cursor) else {
             return false;

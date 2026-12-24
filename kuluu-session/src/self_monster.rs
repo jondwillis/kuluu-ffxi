@@ -21,3 +21,28 @@ pub(crate) fn self_monster(
         infamy: profile.infamy,
     })
 }
+
+pub(crate) fn monster_roster(
+    monstrosity: &ffxi_proto::monstrosity::MonstrosityState,
+) -> Option<kuluu_snapshot::MonsterRoster> {
+    let record = monstrosity.main()?;
+    let profile = monstrosity.profile.as_ref()?;
+    let mut levels = profile.levels.clone();
+    let mut variants = Vec::new();
+    let mut special_instincts = Vec::new();
+    if let Some(block) = monstrosity.levels.as_ref() {
+        levels.extend_from_slice(&block.levels);
+        variants = block.variant_ownership.clone();
+        special_instincts = block.instinct_bits.clone();
+    }
+    Some(kuluu_snapshot::MonsterRoster {
+        sub: record.sub,
+        tier: record.tier,
+        species: profile.species,
+        levels,
+        variants,
+        instincts: record.instincts,
+        instinct_tiers: profile.instinct_ownership.clone(),
+        special_instincts,
+    })
+}

@@ -364,7 +364,7 @@ impl DynamicMenu {
         let Some(label) = self.root.entries().get(cursor) else {
             return true;
         };
-        if self.root.house_refusal(label).is_some() {
+        if self.root.house_refusal(label).is_some() || self.root.monipulator_refusal(label) {
             return true;
         }
         if let Some(route) = self.root_provider_route(cursor) {
