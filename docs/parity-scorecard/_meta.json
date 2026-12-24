@@ -84,6 +84,17 @@
    "status": "candidate",
    "host_changes": "Upstream ff-on-anything/xi-on-anything v0.4.28 with the fork patches re-applied (kuluu-next-kva4.1), built at /Users/jon/src/xi-ref-candidate; select it with run-reference.py --reference-root. See docs/reference-pin-update.md.",
    "scope": "No row uses this identity until a paired trial on the candidate records it; rows keep their november identity (kuluu-next-kva4.2)."
+  },
+  "c399-w35-e314751e4": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline (stored halves only; no reference launch)",
+   "kuluu_commit": "e314751e4",
+   "kuluu_binary": "build/implement-c399-w26/kuluu-e314751e4 (branch implement-c399-w26)",
+   "kuluu_profile": "baseline, minimal-ui, 30 FPS, 1280x720",
+   "host": "Mac mini",
+   "date": "2026-12-24"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
