@@ -351,6 +351,7 @@ pub fn reset_interaction_flags_on_zone_change(
         *mog_house_pose = None;
     }
     let in_mog_house = state.snapshot.myroom.is_some();
+    let in_room = state.snapshot.entered_by_room_login();
     let facing_yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
     if switched || zoned_in {
         *autorun = AutoRun::default();
@@ -381,7 +382,7 @@ pub fn reset_interaction_flags_on_zone_change(
     // change and every other zone-in do not
     // (docs/mog-house-camera-exit-paired-implement-b978-w38-20261223.json).
     // Zone-out publishes no zone and no Mog House, so the pose outlives it.
-    let kept = mog_house_pose.filter(|_| !in_mog_house);
+    let kept = mog_house_pose.filter(|_| !in_room);
     // Except for that exit, every zone-in puts the reference camera back to its login pose: behind
     // the character's new facing at the resting pitch and distance. Its zoom is kept.
     // Snap rather than smooth: the player teleported, so a lerp would smear the eye across the
@@ -392,7 +393,7 @@ pub fn reset_interaction_flags_on_zone_change(
             chase.pitch = kuluu_render::camera::first_person_default_pitch();
         }
         _ => {
-            (chase.distance, chase.pitch) = ChaseCamera::zone_in_seat(in_mog_house);
+            (chase.distance, chase.pitch) = ChaseCamera::zone_in_seat(in_room);
             if let Some((_, standoff)) = kept {
                 // The eye keeps the resting rise over the anchor at the kept standoff.
                 let (resting, resting_pitch) = ChaseCamera::zone_in_seat(false);
@@ -5950,7 +5951,7 @@ mod tests {
             app.update();
             let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
             chase.yaw = kuluu_render::yaw_for_heading(192) + TURN;
-            chase.distance = ChaseCamera::MOG_HOUSE_STANDOFF;
+            chase.distance = ChaseCamera::ROOM_STANDOFF;
             app.update();
         };
         let cross = |app: &mut App, myroom: Option<kuluu_snapshot::MyRoom>| {
@@ -5965,7 +5966,7 @@ mod tests {
         turned_in_house(&mut app);
         assert!((cross(&mut app, None) - TURN).abs() < 1e-4);
         let chase = app.world().resource::<ChaseCamera>();
-        assert_eq!(chase.distance, ChaseCamera::MOG_HOUSE_STANDOFF);
+        assert_eq!(chase.distance, ChaseCamera::ROOM_STANDOFF);
         assert!(chase.pitch > ChaseCamera::default().pitch);
         turned_in_house(&mut app);
         assert_eq!(cross(&mut app, Some(room)), 0.0);
@@ -5973,6 +5974,46 @@ mod tests {
         publish(&mut app, Some(TOWN), None, 95);
         app.update();
         assert_eq!(cross(&mut app, None), 0.0);
+    }
+
+    /// The Feretory's room login seats the near eye; Mog Garden, a like instance zone with an
+    /// ordinary login, and an ordinary field zone seat the resting one.
+    #[test]
+    fn a_room_login_seats_the_near_camera_and_other_zones_the_resting_one() {
+        const FERETORY: u16 = 285;
+        const MOG_GARDEN: u16 = 280;
+        const WEST_RONFAURE: u16 = 100;
+        let mut app = App::new();
+        app.init_resource::<kuluu_render::EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<CameraMode>()
+            .init_resource::<AutoRun>()
+            .init_resource::<LockOn>()
+            .init_resource::<Target>()
+            .init_resource::<kuluu_render::combat_stance::RestStance>()
+            .insert_resource(ChaseCamera::default())
+            .add_systems(Update, reset_interaction_flags_on_zone_change);
+        app.update();
+        for (zone, room_login) in [
+            (WEST_RONFAURE, false),
+            (FERETORY, true),
+            (MOG_GARDEN, false),
+            (FERETORY, true),
+            (WEST_RONFAURE, false),
+        ] {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            state.snapshot.zone_id = Some(zone);
+            state.snapshot.room_login = room_login;
+            app.update();
+            let chase = app.world().resource::<ChaseCamera>();
+            let (standoff, rise) = if room_login { (3.0, 1.0) } else { (4.0, 1.5) };
+            assert_eq!(chase.distance, standoff, "zone {zone}");
+            assert!(
+                (chase.distance * chase.pitch.tan() - rise).abs() < 1e-5,
+                "zone {zone}"
+            );
+        }
     }
 
     // An in-place re-zone keeps zone_id, so only the ZoneChanged event can trigger the

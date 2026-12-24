@@ -2404,6 +2404,9 @@ pub(super) fn update_main_menu(
                         projection.presentation.underlined_row == Some(row.id)
                     }),
                 pill: menu_kind_draws_pill(&view.kind),
+                badge: (view.kind == MenuKind::FriendList)
+                    .then(|| super::friend_list::row_badge(list_idx))
+                    .flatten(),
                 label_tint: provided.and_then(|row| dynamic.set_row_tint(view.kind, row.id)),
                 icon: provided
                     .and_then(|row| dynamic.row_icon(view.kind, row.id))

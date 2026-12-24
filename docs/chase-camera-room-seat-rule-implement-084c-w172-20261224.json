@@ -1,0 +1,101 @@
+{
+  "schema": "kuluu.reference-static-rule.v1",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w172",
+  "bead": "kuluu-next-fk50.4.1",
+  "question": "Which input selects the 3.0 / +1.0 chase seat against the 4.0 / +1.5 seat in the reference, and which zones or states have it?",
+  "identity": {
+    "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november",
+    "method": "Static reading of the translated client, build/reference-november/generated/all (funcs_002.c sha256 c8dc294f95af42fb...). No client ran and nothing was compiled.",
+    "locator": "The seat offset is a vector constant. Search the zone-in step for the pair -3.0 and -1.5, and the seat routine for the pair -4.0 and -2.0."
+  },
+  "rule": [
+    "The login state in the zone-in packet (s2c 0x00A LoginState) selects the seat. MYROOM (1) gives stand-off 3.0 and eye = pivot + 1.0. GAME (2) gives stand-off 4.0 and eye = pivot + 1.5.",
+    "The zone id, the room model number, the character model, race, size, job and the monipulator word do not take part in the choice.",
+    "The seat is applied once, on the first world step after the zone-in, when the own character exists. The room offset is then cleared.",
+    "A later same-zone reposition (s2c 0x05B, modes that reset the camera) seats with the cleared offset. That is the ordinary 4.0 / +1.5 seat, also inside a room."
+  ],
+  "evidence_chain": [
+    {
+      "step": "Seat routine",
+      "reading": "It takes an actor-local offset (back, up). An all-zero offset is replaced by 4.0 back and 2.0 up. The look point starts 0.5 above the actor origin. So the default is 4.0 and +1.5.",
+      "agrees_with": "The recorded motion log of implement-084c-w137 starts each zone-in at eye 2.0 and look 0.5 above the feet with stand-off 4.0 (zones 234, 100, 190), then eases to the model's pivot."
+    },
+    {
+      "step": "Room offset",
+      "reading": "The first world step passes 3.0 back and 1.5 up when the room flag is set. With the same 0.5 look start that is 3.0 and +1.0.",
+      "agrees_with": "Feretory (five models, w137) and the own Mog House (docs/mog-house-camera-framing-observations-20261215.json): both 3.0 and +1.0."
+    },
+    {
+      "step": "Room flag",
+      "reading": "Zone teardown clears it. Zone setup sets it in exactly one place, when the client's room state bit is set. The same branch loads the room model by its packet number.",
+      "agrees_with": null
+    },
+    {
+      "step": "Room state bit",
+      "reading": "Only the 0x00A handler sets it, by LoginState: 1, 4 and 5 set it; 2, 3 and every other value do not. The world step also needs the in-world bit, which 1 and 2 set and 4 and 5 do not. So 1 is the only ordinary world entry with the room seat.",
+      "agrees_with": null
+    },
+    {
+      "step": "Server",
+      "reading": "vendor/server 0x00a_login.cpp sends MYROOM for a Mog House, and for zone 285 with room number 0x02D9. Every other zone-in sends GAME.",
+      "agrees_with": "The Feretory reads 3.0, and zones 100, 190, 234 and the town after a Mog House (!zone 231) read 4.0."
+    }
+  ],
+  "candidates": [
+    {
+      "candidate": "Per-zone data value",
+      "result": "Rejected. The seat path reads no zone data. The DAT records of 285, 100, 190 and 234 were therefore not compared."
+    },
+    {
+      "candidate": "Monipulator state",
+      "result": "Rejected. The path does not read it, and a monipulator Treant in zone 100 reads 4.0."
+    },
+    {
+      "candidate": "Indoor or narrow camera mode shared with the Mog House",
+      "result": "Confirmed in part: the Mog House shares it. It is the login state and not a room size or an indoor test."
+    },
+    {
+      "candidate": "Preset set by an event or by the zone-in",
+      "result": "The zone-in sets it. The camera return at event end uses a zero offset, so it gives the ordinary seat. One event opcode form carries its own offset."
+    }
+  ],
+  "next_check": {
+    "how": "Read the reference stand-off with FFXI_MOTIONLOG, as docs/monstrosity-species-faculties-camera-reference-implement-084c-w137-20261224.json describes.",
+    "witnesses": [
+      {
+        "state": "Feretory zone-in",
+        "reach": "!addallmonstrosity, then !pos -358 -3.15 -470 285",
+        "expected": "3.0 / +1.0",
+        "status": "observed (w137)"
+      },
+      {
+        "state": "Own Mog House zone-in",
+        "reach": "Enter by a residence door, or the fixture row in docs/mog-house-camera-framing-observations-20261215.json. !zone and !pos with a zone id cannot reach it, because they clear the Mog House id.",
+        "expected": "3.0 / +1.0",
+        "status": "observed for 1F (implement-9e1d-w5); 2F and visited rooms are predicted"
+      },
+      {
+        "state": "Mog Garden",
+        "reach": "!zone 280",
+        "expected": "4.0 / +1.5 on this server, which sends GAME there",
+        "status": "predicted; a reading by private or instance zone would say 3.0"
+      },
+      {
+        "state": "Same-zone reposition in the Feretory",
+        "reach": "In 285: !pos -358 -3.15 -470 (no zone id, so s2c 0x05B)",
+        "expected": "4.0 / +1.5",
+        "status": "predicted; a reading by zone would say 3.0"
+      }
+    ]
+  },
+  "kuluu": {
+    "change": "The session reports the MYROOM login state as SceneSnapshot::room_login, and the zone-in seat follows it. The Mog House keeps its seat, and the Feretory gets the same one.",
+    "unchanged": "Kuluu's same-zone reposition keeps its present rule: 3.0 in a Mog House, 4.0 elsewhere, the Feretory included. The static reading predicts 4.0 in a Mog House too. No observation covers it."
+  },
+  "open": [
+    "The same-zone reposition inside a room was not observed. w137 did not record which !pos form its Feretory rows used.",
+    "Leaving a Mog House through its exit keeps the turned camera, because the exit request stores the current offset. Whether a Feretory exit does that was not traced. Kuluu seats the ordinary pose there.",
+    "One zone-in path waits for the own model and then seats again with a zero offset. The character state that selects it was not identified. The recorded Feretory and Mog House zone-ins did not take it."
+  ]
+}

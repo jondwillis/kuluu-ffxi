@@ -64,6 +64,31 @@ const STAR_SPANS: &[pixel_shape::Span] = &[
     [1.0, 12.0, 3.0, 2.0],
     [10.0, 12.0, 3.0, 2.0],
 ];
+/// Menu row badge glyphs, on the badge's point grid.
+const LIST_BADGE: &[pixel_shape::Span] = &[
+    [3.0, 4.0, 2.0, 1.0],
+    [6.0, 4.0, 6.0, 1.0],
+    [3.0, 7.0, 2.0, 1.0],
+    [6.0, 7.0, 6.0, 1.0],
+    [3.0, 10.0, 2.0, 1.0],
+    [6.0, 10.0, 6.0, 1.0],
+];
+const MESSAGE_BADGE: &[pixel_shape::Span] = &[
+    [4.0, 3.0, 7.0, 1.0],
+    [3.0, 4.0, 9.0, 5.0],
+    [4.0, 9.0, 7.0, 1.0],
+    [5.0, 10.0, 2.0, 1.0],
+    [5.0, 11.0, 1.0, 1.0],
+];
+const PULSE_BADGE: &[pixel_shape::Span] = &[
+    [2.0, 7.0, 3.0, 1.0],
+    [5.0, 5.0, 1.0, 3.0],
+    [6.0, 3.0, 1.0, 3.0],
+    [7.0, 4.0, 1.0, 7.0],
+    [8.0, 9.0, 1.0, 3.0],
+    [9.0, 7.0, 1.0, 3.0],
+    [10.0, 7.0, 3.0, 1.0],
+];
 const GLYPH_COLOR: Color = Color::srgb_u8(50, 80, 150);
 const STAR_COLOR: Color = Color::srgb_u8(230, 196, 70);
 /// Message column widths, from the reference column starts (8, 88, 160, 224
@@ -124,6 +149,16 @@ pub struct FriendListState {
     pub entries: Vec<FriendEntry>,
     pub messages: Vec<FriendMessage>,
     pub online: OnlineStatus,
+}
+
+/// The badge glyph of a Friend List menu row: a list, a speech balloon, and
+/// the pulse line of the online status.
+pub(super) fn row_badge(row: usize) -> Option<&'static [pixel_shape::Span]> {
+    FriendView::from_row(row).map(|view| match view {
+        FriendView::ToList => LIST_BADGE,
+        FriendView::Messages => MESSAGE_BADGE,
+        FriendView::OnlineStat => PULSE_BADGE,
+    })
 }
 
 /// The help bar's title box over the To List and Messages views: the FFXI ID
@@ -667,6 +702,21 @@ mod tests {
             .map(|(mark, _)| mark.0)
             .collect();
         assert_eq!(shown, [0]);
+    }
+
+    #[test]
+    fn every_friend_list_menu_row_has_its_own_badge() {
+        let badges: Vec<_> = (0..FRIEND_LIST_ENTRIES.len())
+            .map(|row| row_badge(row).expect("a badge"))
+            .collect();
+        assert_ne!(badges[0], badges[1]);
+        assert_ne!(badges[1], badges[2]);
+        assert_eq!(row_badge(FRIEND_LIST_ENTRIES.len()), None);
+        let inside = crate::hud::menu_list::BADGE_SIZE.pt();
+        assert!(badges
+            .iter()
+            .flat_map(|glyph| glyph.iter())
+            .all(|[x, y, w, h]| x + w <= inside && y + h <= inside));
     }
 
     #[test]
