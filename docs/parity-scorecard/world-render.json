@@ -7451,13 +7451,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 799): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/p36_two_pcs.png, p36_h1309.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
-   "reason": "Same model. In Empyreal Paradox the reference draws actors dim teal-blue and Kuluu draws them warm and cream. The tiles bind point lights c004-c006, whose colour follows time-of-day tracks (dim blue); Kuluu uses the static white colour.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.155"
-   ]
+   "status": "matched",
+   "evidence": "docs/zone36-point-light-colour-track-retrial-implement-084c-w3-20261223.json | artifacts/implement-084c-w3/frames/h1309_pair.png, m799c_kuluu.png, m799melee_kuluu.png | Kuluu commit 260935b47 against the stored implement-3417-w29 reference frames, local slot 2 (synthetic provider synmob, not LSB-produced behaviour)",
+   "reason": "Re-trial with the w7r7.155 fix: point lights follow their time-of-day colour tracks, and Kuluu draws actors dim teal-blue as the stored reference does."
   },
   {
    "family": "world-render",
@@ -7474,13 +7470,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 1309): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-retrial-implement-3417-w29-20261223.json | artifacts/implement-3417-w29/frames/p36_two_pcs.png, p36_h1309.png | Kuluu commit b256ebe72, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider, not LSB-produced behaviour), both clients --timing, focal matched at 242",
-   "reason": "Same model. In Empyreal Paradox the reference draws actors dim teal-blue and Kuluu draws them warm and cream. The tiles bind point lights c004-c006, whose colour follows time-of-day tracks (dim blue); Kuluu uses the static white colour.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.155"
-   ]
+   "status": "matched",
+   "evidence": "docs/zone36-point-light-colour-track-retrial-implement-084c-w3-20261223.json | artifacts/implement-084c-w3/frames/h1309_pair.png, m799c_kuluu.png, m799melee_kuluu.png | Kuluu commit 260935b47 against the stored implement-3417-w29 reference frames, local slot 2 (synthetic provider synmob, not LSB-produced behaviour)",
+   "reason": "Re-trial with the w7r7.155 fix: point lights follow their time-of-day colour tracks, and Kuluu draws actors dim teal-blue as the stored reference does."
   },
   {
    "family": "world-render",
