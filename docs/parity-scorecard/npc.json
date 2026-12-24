@@ -4503,21 +4503,21 @@
   {
    "family": "npc",
    "scenario": "Event 50 draws the local player during the event: Qulun Dome",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu does not draw the own character or nameplate from the menu to the event end; the reference does. 2026-12-24.",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "Kuluu 34cf95d98: own character and nameplate drawn at the menu and during the walk for a !cs sent during streaming, as the stored reference half. 2026-12-24.",
    "bead": "kuluu-next-f6s0.67.81",
-   "evidence": "artifacts/implement-c399-w31/q148b_menu.png",
+   "evidence": "docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json (build_check); artifacts/implement-084c-w83/b-stream1_kuluu.png, a-walk-montage.png",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Event script door opens while the player walks through: Qulun Dome event 50",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu door 17383471 stays closed (anim 9) during the walk; the reference opens it (status 8). 2026-12-24.",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "Kuluu 34cf95d98: door _440 runs open and closes 3.4 s later while the player walks through; leaf timing matched the reference at c9645482b (w58).",
    "bead": "kuluu-next-f6s0.67.82",
-   "evidence": "artifacts/implement-c399-w31/q148_walk1.png",
+   "evidence": "docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json (build_check); artifacts/implement-084c-w83; artifacts/implement-084c-w58/paired-door-148.png",
    "identity": "november"
   },
   {
@@ -4551,6 +4551,16 @@
    "reason": "The reference prints the second page of a split message without a speaker name; Kuluu d80a40e16 prefixes 'Tuffle-Buffle : '.",
    "bead": "kuluu-next-f6s0.67.83",
    "evidence": "docs/event-vm-b7-npc-name-kuluu-check-implement-084c-w59-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event script door opens and closes around the player walk: Ru'Lude Gardens event 58",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "Kuluu 34cf95d98: the door opens for the walk and is closed behind the player, same shot as the reference. 2026-12-24.",
+   "bead": "kuluu-next-f6s0.67.82",
+   "evidence": "docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json (build_check); artifacts/implement-084c-w83/pair-243.png",
    "identity": "november"
   }
  ]

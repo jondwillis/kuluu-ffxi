@@ -48,5 +48,20 @@
    "walk_crossing": "Not checked: the player cannot cross either door in Kuluu until the f6s0.67.73 walk fix is in the build."
   },
   "golden": "None recorded. The door state is not a pair_drive state path and both rows were decided on frames and the Kuluu log."
+ },
+ "build_check": {
+  "actor": "implement-084c-w83",
+  "date": "2026-12-24",
+  "host": "laptop",
+  "kuluu": "34cf95d98 (contains 1c41f12f7, a767657f0, 7d14941aa, 22b6e5fb3), --timing",
+  "reference": "stored implement-084c-w58 halves (r148a, r243); live only for the Mog House scenario, pin 4cb22de1",
+  "evidence": "artifacts/implement-084c-w83/",
+  "self_visibility": "Matched. '!cs 50' during streaming (session opened 2.1 s before arrival ready): world and own character drawn under the Downloading bar (b-stream1), at the menu (a-menu-late) and during the walk (a-walk-montage).",
+  "door_event_50": "Matched. From the north start the log shows 'zone_doors: _440 runs open' and 'runs clos' 3.4 s later, and the walk ends south of the door at (60.2,-10.6). The south start was matched by w58.",
+  "door_event_58": "Matched. Log: _6ra runs open, runs clos 42 s later after the player passes, then _6r9 open and clos. The door is closed behind the player in the same shot as the reference (pair-243.png: r243/w140 and c-16).",
+  "mog_house_2f_unlock": "World shows early, not because of the event_keeps_black gate. Spawn (0,0,0) reads as unplaced; after 30 s Kuluu logs 'zone-in: the running event did not set a spawn position within 30s' and lifts the overlay. The room shows without the Moogle under the streaming bar for about 6 s (d-montage.png). The reference holds black until the bar leaves and fades in to the Moogle (e-montage.png, e-reveal.png). Filed kuluu-next-f6s0.24.38.",
+  "manaclipper_arrival": "Black holds. Local server, '!pos 0 0 0 3' then '!pos 0 0 0 4' (route gave events 13 then 11, the Purgonorgo arrival). Black with the bar from zone-in to arrival ready, then the ship shot and the pier; no void or pier frame between (f-montage.png).",
+  "late_first_event": "The arrival events come in the LOGIN packet, so they start at zone-in. Only a GM '!cs' starts a first event more than 1.35 s into streaming; it then keeps the world and player drawn, as the reference does (r148a).",
+  "golden": "None. Door state and drawn-self are not pair_drive state paths."
  }
 }
