@@ -405,7 +405,6 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         MenuKind::ConfigCategories => {
             config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
         }
-        MenuKind::EmoteList => "Select an emote.".to_string(),
         MenuKind::Status => status_help(None, cursor).to_string(),
         _ => "Select an option.".to_string(),
     }
@@ -839,6 +838,25 @@ pub fn update_menu_help_bar(
                     .is_some_and(|screen| screen.0.prompt.is_some()) =>
         {
             (None, false)
+        }
+        // The Emote List helps the focused emote and names its sort steps,
+        // also while its pick is open.
+        mode if crate::hud::emote_list::shown_stack(mode).is_some()
+            && sources.emote_list.is_some() =>
+        {
+            let content = crate::hud::emote_list::shown_stack(mode)
+                .and_then(|stack| stack.current())
+                .zip(sources.emote_list.as_ref())
+                .map(|(level, emotes)| {
+                    let (title, hint) = emotes.help(dynamic.rows.get(level.cursor));
+                    BarContent {
+                        title: title
+                            .map_or_else(|| help_bar_title(level.kind).to_string(), str::to_string),
+                        counter: None,
+                        hint,
+                    }
+                });
+            (content, true)
         }
         InputMode::Menu(stack) => (
             stack.active_level().map(|l| {
@@ -1390,6 +1408,7 @@ pub struct HelpSources<'w> {
     status_text: Option<Res<'w, crate::hud::status_text::StatusText>>,
     trade: Option<Res<'w, crate::hud::trade::TradeState>>,
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
+    emote_list: Option<Res<'w, crate::hud::emote_list::EmoteListState>>,
     macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
     macro_library: Option<Res<'w, crate::hud::macro_bar::MacroLibrary>>,
     config_page: Option<Res<'w, crate::hud::config_page::ConfigPageHelp>>,

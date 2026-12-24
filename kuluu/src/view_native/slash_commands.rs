@@ -1203,14 +1203,7 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "[number]",
         summary: "lock your style to an equipment set",
-        handler: |c| {
-            if c.rest.is_empty() {
-                style_lock(StyleLockMode::Set)
-            } else {
-                // No equipment set exists to take the style from.
-                command_error(c)
-            }
-        },
+        handler: lock_style_set_command,
     },
     Command {
         names: &["lockstyle"],
@@ -1667,6 +1660,26 @@ fn equip_set_command(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
+/// Bare `/lockstyleset` asks for the set the server holds; a number takes the
+/// style from that saved equipment set.
+fn lock_style_set_command(c: &SlashCtx) -> SlashOutcome {
+    let mut words = c.rest.split_whitespace();
+    let Some(first) = words.next() else {
+        return style_lock(StyleLockMode::Set);
+    };
+    let set = first
+        .parse::<usize>()
+        .ok()
+        .filter(|n| (1..=kuluu_render::hud::equip_set::SET_COUNT).contains(n));
+    match (set, words.next()) {
+        (Some(n), None) => SlashOutcome::LockStyleSet {
+            set: u8::try_from(n - 1).unwrap_or(0),
+            line: c.line.to_owned(),
+        },
+        _ => command_error(c),
+    }
+}
+
 /// A retail command Kuluu answers only in part. The reference output for the
 /// missing form is unknown, so the player sees nothing and the log names the
 /// command.
@@ -1849,6 +1862,13 @@ pub enum SlashOutcome {
     EquipSet {
         set: u8,
         echo: bool,
+        line: String,
+    },
+    /// `/lockstyleset N`: lock the style to zero-based stored set `set`. The
+    /// apply step answers a set with no page file with the command error that
+    /// echoes `line`.
+    LockStyleSet {
+        set: u8,
         line: String,
     },
     /// `/macro book N` or `/macro set N`: switch the active zero-based book
@@ -4112,6 +4132,16 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn lockstyleset_names_a_zero_based_set() {
+        for (line, want) in [("/lockstyleset 1", 0), ("/lockstyleset 200", 199)] {
+            match parse_knowing(line, None) {
+                SlashOutcome::LockStyleSet { set, .. } => assert_eq!(set, want, "{line}"),
+                other => panic!("{line}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
     fn shorthand_words_refuse_as_the_reference_does() {
         for line in [
             "/pet",
@@ -4128,7 +4158,9 @@ pub(crate) mod tests {
             "/equipset 201",
             "/equipset 1 loud",
             "/lockstyleset zzz",
-            "/lockstyleset 1",
+            "/lockstyleset 0",
+            "/lockstyleset 201",
+            "/lockstyleset 1 2",
             "/returntrust",
             "/returntrust Zzzqq",
             "/returnfaith Shantotto",

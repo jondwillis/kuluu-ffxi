@@ -1254,9 +1254,12 @@ pub fn refresh_dynamic_menu_rows(
     active_bag: Res<crate::hud::item_screen::ItemScreenContainer>,
     key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
     equipment_order: Option<Res<super::equipment_screen::EquipmentItemOrder>>,
+    emote_list: Option<Res<super::emote_list::EmoteListState>>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
-    let active_kind = match mode.menu_presentation() {
+    // The Emote List keeps its rows while its pick is open.
+    let presented = super::emote_list::shown_stack(&mode).map(|_| MenuKind::EmoteList);
+    let active_kind = presented.or_else(|| match mode.menu_presentation() {
         InputMode::Menu(stack) => stack.current().and_then(|level| {
             if level.kind == MenuKind::EquipmentStorage {
                 stack
@@ -1269,7 +1272,7 @@ pub fn refresh_dynamic_menu_rows(
             }
         }),
         _ => None,
-    };
+    });
 
     let Some(kind) = active_kind.filter(|k| is_dynamic(*k)) else {
         if !dynamic.rows.is_empty() {
@@ -1318,7 +1321,9 @@ pub fn refresh_dynamic_menu_rows(
         MenuKind::Items => items_window_rows(snap, active_bag.0, &sort.order),
         MenuKind::KeyItemCategories => key_item_category_rows(key_item_texts.as_deref()),
         MenuKind::KeyItems { section } => key_item_rows(snap, key_item_texts.as_deref(), section),
-        MenuKind::EmoteList => emote_rows(snap),
+        MenuKind::EmoteList => emote_list
+            .as_deref()
+            .map_or_else(Vec::new, |emotes| emote_rows(snap, emotes)),
         MenuKind::UsableItems => usable_item_rows(snap),
         MenuKind::TreasurePool => treasure_pool_rows(snap),
         MenuKind::ItemAction {
@@ -1484,7 +1489,7 @@ fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
         // Key items keep id order: ascending global id groups the 512-id
         // tables together (whether reference sections match the tables is an
         // open question, bead kuluu-h7x retail_unknowns). Emotes keep the
-        // scraped-table (id) order.
+        // Emote List window's order.
         MenuKind::Items
         | MenuKind::UsableItems
         | MenuKind::TreasurePool
@@ -1571,25 +1576,30 @@ pub fn key_item_rows(
         .collect()
 }
 
-/// One row per canned emote from the scraped LSB table (id order): label +
-/// "/command" column. HELM-only ids are server-initiated and skipped; the Job
-/// row appears only when the 0x11A bitfield unlocks the current main job's
-/// gesture (bit = job id - 1).
-pub fn emote_rows(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<DynamicMenuRow> {
+/// One row per emote of the catalogue, in the window's order. HELM-only ids
+/// are server-initiated and skipped; the Job row appears only when the 0x11A
+/// bitfield unlocks the current main job's gesture (bit = job id - 1).
+pub fn emote_rows(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    emotes: &super::emote_list::EmoteListState,
+) -> Vec<DynamicMenuRow> {
     use ffxi_proto::map::emote;
     let main_job = kuluu_render_core::snapshot::self_jobs(snap).map_or(0, |jobs| jobs.main);
-    ffxi_vocab::emote_names::EMOTES
-        .iter()
-        .filter(|&&(id, _)| !emote::HELM_ONLY.contains(&id))
-        .filter(|&&(id, _)| {
-            id != emote::JOB
+    emotes
+        .ordered()
+        .into_iter()
+        .filter(|entry| !emote::HELM_ONLY.contains(&entry.emote_id))
+        .filter(|entry| {
+            entry.emote_id != emote::JOB
                 || snap
                     .emote_jobs
                     .is_some_and(|bits| ffxi_proto::decode::EmoteList::job_bit_set(bits, main_job))
         })
-        .map(|&(id, name)| DynamicMenuRow {
-            label: format!("{name} (/{})", emote_command_word(id)),
-            action: DynamicMenuAction::Emote { emote_id: id },
+        .map(|entry| DynamicMenuRow {
+            label: entry.name.clone(),
+            action: DynamicMenuAction::Emote {
+                emote_id: entry.emote_id,
+            },
         })
         .collect()
 }
@@ -2079,6 +2089,10 @@ fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pan
         return None;
     }
     let view = current_view(stack)?;
+    // `EmoteListUiPlugin` draws its own window.
+    if view.kind == MenuKind::EmoteList {
+        return None;
+    }
     // The Set Spells editor draws its own title in the help bar; the reference shows no list.
     if view.kind == MenuKind::BlueSpells {
         return None;
@@ -3775,9 +3789,13 @@ mod tests {
     fn emote_rows_skip_helm_and_gate_job_on_0x11a_bits() {
         use ffxi_proto::map::emote;
         let mut snap = kuluu_snapshot::SceneSnapshot::default();
-        let rows = emote_rows(&snap);
-        assert!(rows.iter().any(|r| r.label == "Wave (/wave)"));
-        assert!(rows.iter().any(|r| r.label == "Aim (/aim)"));
+        let emotes = super::super::emote_list::EmoteListState {
+            catalogue: super::super::emote_list::fallback_catalogue(),
+            ..Default::default()
+        };
+        let rows = emote_rows(&snap, &emotes);
+        assert!(rows.iter().any(|r| r.label == "/wave"));
+        assert!(rows.iter().any(|r| r.label == "/aim"));
         assert!(
             !rows.iter().any(|r| r.label.contains("Logging")),
             "HELM-only emotes are server-initiated"
@@ -3791,17 +3809,20 @@ mod tests {
         snap.self_char_id = Some(1);
         snap.party = vec![war_party_member(1)];
         snap.emote_jobs = Some(0);
-        assert!(!emote_rows(&snap).iter().any(is_job), "WAR bit not set");
+        assert!(
+            !emote_rows(&snap, &emotes).iter().any(is_job),
+            "WAR bit not set"
+        );
         snap.emote_jobs = Some(1 << 0);
         assert!(
-            emote_rows(&snap).iter().any(is_job),
+            emote_rows(&snap, &emotes).iter().any(is_job),
             "WAR main + WAR gesture bit shows the Job row"
         );
 
         snap.party[0].main_job = 33;
         snap.emote_jobs = Some(u32::MAX);
         assert!(
-            !emote_rows(&snap).iter().any(is_job),
+            !emote_rows(&snap, &emotes).iter().any(is_job),
             "wire-supplied main job past the u32 bit width reads locked (no shift panic)"
         );
     }

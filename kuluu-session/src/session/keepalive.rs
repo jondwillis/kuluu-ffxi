@@ -557,6 +557,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::Heal { .. }
             | AgentCommand::Sit { .. } => self.status_command(cmd).await,
             AgentCommand::StyleLock { .. }
+            | AgentCommand::StyleLockSet { .. }
             | AgentCommand::Equip { .. }
             | AgentCommand::EditAutomatonSet { .. }
             | AgentCommand::RemoveAllAutomatonAttachments { .. }

@@ -61,6 +61,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(yes_no_prompt::YesNoPromptPlugin::new(s))
             .add(auction::AuctionPresentationPlugin::new(s))
             .add(menu::MainMenuPresentationPlugin::new(s))
+            .add(crate::hud::emote_list::EmoteListUiPlugin::new(s))
             .add(crate::hud::equip_set::EquipSetViewPlugin::new(s))
             .add(item_grid::StackCountArtPlugin)
             .add(status_panel::StatusPresentationPlugin::new(s))

@@ -561,17 +561,19 @@ pub(super) fn update_compass_dots(
     let mut pending = HashMap::new();
     // A job fallback without the support job would latch a wrong gate before CLISTATUS arrives.
     let jobs = kuluu_render_core::snapshot::self_jobs_with_support(&scene.snapshot);
-    // The Map hides the Compass; closing it shows the Compass again.
-    #[cfg(not(target_arch = "wasm32"))]
-    let map_hides = input_mode
+    // The Map hides the Compass; closing it shows the Compass again. The
+    // Emote List window hides it too.
+    let emote_list_hides = input_mode
         .as_deref()
-        .is_some_and(crate::hud::map_screen::map_open);
+        .is_some_and(|mode| crate::hud::emote_list::shown_stack(mode).is_some());
+    #[cfg(not(target_arch = "wasm32"))]
+    let map_hides = emote_list_hides
+        || input_mode
+            .as_deref()
+            .is_some_and(crate::hud::map_screen::map_open);
     // Wasm omits the map presenter, so it cannot hide the Compass.
     #[cfg(target_arch = "wasm32")]
-    let map_hides = {
-        let _ = input_mode;
-        false
-    };
+    let map_hides = emote_list_hides;
     latch.step(
         basis.is_some() && jobs.is_some() && !map_hides,
         scene.snapshot.zone_generation,

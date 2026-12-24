@@ -5063,6 +5063,12 @@ pub enum AgentCommand {
         mode: StyleLockMode,
     },
 
+    /// `/lockstyleset N`: lock the style to a saved equipment set (c2s 0x053).
+    /// Entry `i` is equip slot `i`, main to feet.
+    StyleLockSet {
+        items: [StyleLockItem; ffxi_proto::map::style_lock::ITEM_COUNT],
+    },
+
     /// Invite a character by name to the party (c2s 0x06E). The name resolves
     /// to a character id from known entities and party members; an unknown
     /// name sends nothing, as on the reference (kuluu-next-5te.1).
@@ -5623,6 +5629,14 @@ impl HealMode {
             HealMode::Off => 2,
         }
     }
+}
+
+/// One item of a style set. A slot the set does not hold is all zero.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StyleLockItem {
+    pub container: u8,
+    pub index: u8,
+    pub item_no: u16,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
