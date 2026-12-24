@@ -2088,6 +2088,7 @@ impl<'a> Keepalive<'a> {
         } else {
             self.pending_maprect = Some((std::time::Instant::now(), ZMRQ_LE));
             self.mog_exit_sent_at = kind.fades_out().then(std::time::Instant::now);
+            let _ = self.event_tx.send(AgentEvent::MogHouseExitRequested);
         }
     }
 

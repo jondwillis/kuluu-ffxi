@@ -327,6 +327,8 @@ pub fn reset_interaction_flags_on_zone_change(
     mut prev_zone: Local<Option<Option<u16>>>,
     mut next_event: Local<u64>,
     mut mog_house_pose: Local<Option<(f32, f32)>>,
+    // The door menu's exit request left and its zone-in has not been seated yet.
+    mut mog_exit_requested: Local<bool>,
     // A camera reseat waiting for the new zone's position; true once the zone id changed.
     mut reseat: Local<Option<bool>>,
     mut autorun: ResMut<AutoRun>,
@@ -341,14 +343,24 @@ pub fn reset_interaction_flags_on_zone_change(
     // Every zone-in reports ZoneChanged, including a re-entry into the same zone, which leaves
     // zone_id unchanged.
     let zoned_in = events.is_some_and(|events| {
-        let seen = events.recent_with_index().any(|(i, ev)| {
-            i >= *next_event && matches!(ev, kuluu_snapshot::ViewerEvent::ZoneChanged { .. })
-        });
+        let mut seen = false;
+        for (_, event) in events
+            .recent_with_index()
+            .filter(|(i, _)| *i >= *next_event)
+        {
+            match event {
+                kuluu_snapshot::ViewerEvent::ZoneChanged { .. } => seen = true,
+                kuluu_snapshot::ViewerEvent::MogHouseExitRequested => *mog_exit_requested = true,
+                kuluu_snapshot::ViewerEvent::ZoneLineRefused => *mog_exit_requested = false,
+                _ => {}
+            }
+        }
         *next_event = events.pushed_total;
         seen
     });
     if state.snapshot.stage == kuluu_snapshot::Stage::Disconnected {
         *mog_house_pose = None;
+        *mog_exit_requested = false;
     }
     let in_mog_house = state.snapshot.myroom.is_some();
     let in_room = state.snapshot.entered_by_room_login();
@@ -378,11 +390,14 @@ pub fn reset_interaction_flags_on_zone_change(
         return;
     }
     *reseat = None;
-    // Leaving a Mog House keeps the camera's turn from the character and its standoff; a floor
-    // change and every other zone-in do not
-    // (docs/mog-house-camera-exit-paired-implement-b978-w38-20261223.json).
+    // Leaving a Mog House by its door menu keeps the camera's turn from the character and its
+    // standoff; a floor change and every other zone-in, a GM zone change out of the house
+    // included, do not
+    // (docs/mog-house-camera-exit-paired-implement-b978-w38-20261223.json,
+    // docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json).
     // Zone-out publishes no zone and no Mog House, so the pose outlives it.
-    let kept = mog_house_pose.filter(|_| !in_room);
+    let by_door = std::mem::take(&mut *mog_exit_requested);
+    let kept = mog_house_pose.filter(|_| by_door && !in_room);
     // Except for that exit, every zone-in puts the reference camera back to its login pose: behind
     // the character's new facing at the resting pitch and distance. Its zoom is kept.
     // Snap rather than smooth: the player teleported, so a lerp would smear the eye across the
@@ -2392,9 +2407,10 @@ pub fn dispatch_movement_system(
             // The reference camera goes behind the placed facing, as on zone entry
             // (observed for GM `!pos`; event placements are not yet compared).
             chase.yaw = kuluu_render::yaw_for_heading(heading);
+            // A reposition takes the resting seat inside a room too
+            // (docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json).
             if matches!(*camera_mode, CameraMode::Chase) {
-                (chase.distance, chase.pitch) =
-                    ChaseCamera::zone_in_seat(state.snapshot.myroom.is_some());
+                (chase.distance, chase.pitch) = ChaseCamera::zone_in_seat(false);
             }
             chase.snap_to_anchor = true;
             // A run held through the placement re-aims behind the new facing.
@@ -3704,6 +3720,51 @@ mod tests {
         assert_eq!(prediction.pos.x, SMALL_MOVE);
         assert!(prediction.teleported);
         assert!(app.world().resource::<ChaseCamera>().snap_to_anchor);
+    }
+
+    /// The login seats the near eye in a Mog House; a same-zone reposition there seats the
+    /// resting one, as in the Feretory and outside a room.
+    #[test]
+    fn a_reposition_inside_a_room_seats_the_resting_camera() {
+        let mog_house = kuluu_snapshot::MyRoom {
+            model: 0,
+            sub_map: 0,
+        };
+        for (myroom, room_login) in [(Some(mog_house), true), (None, true), (None, false)] {
+            let (mut app, _commands) = movement_app();
+            app.init_resource::<kuluu_render::snapshot::EventLog>();
+            app.add_systems(
+                Update,
+                note_server_reposition_system.before(dispatch_movement_system),
+            );
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.myroom = myroom;
+                state.snapshot.room_login = room_login;
+            }
+            app.update();
+            {
+                let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+                (chase.distance, chase.pitch) = ChaseCamera::zone_in_seat(true);
+            }
+            app.world_mut()
+                .resource_mut::<kuluu_render::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::SelfRepositioned {
+                    pos: kuluu_snapshot::Vec3 {
+                        x: 1.5,
+                        y: 0.0,
+                        z: 0.0,
+                    },
+                    heading: 64,
+                });
+            app.update();
+            let chase = app.world().resource::<ChaseCamera>();
+            assert_eq!(chase.distance, 4.0, "{myroom:?} {room_login}");
+            assert!(
+                (chase.distance * chase.pitch.tan() - 1.5).abs() < 1e-5,
+                "{myroom:?} {room_login}"
+            );
+        }
     }
 
     fn movement_app() -> (App, mpsc::Receiver<AgentCommand>) {
@@ -5954,6 +6015,12 @@ mod tests {
             chase.distance = ChaseCamera::ROOM_STANDOFF;
             app.update();
         };
+        let leave_by_door = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<kuluu_render::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::MogHouseExitRequested);
+            app.update();
+        };
         let cross = |app: &mut App, myroom: Option<kuluu_snapshot::MyRoom>| {
             publish(app, None, None, 0);
             app.update();
@@ -5964,12 +6031,30 @@ mod tests {
         };
 
         turned_in_house(&mut app);
+        leave_by_door(&mut app);
         assert!((cross(&mut app, None) - TURN).abs() < 1e-4);
         let chase = app.world().resource::<ChaseCamera>();
         assert_eq!(chase.distance, ChaseCamera::ROOM_STANDOFF);
         assert!(chase.pitch > ChaseCamera::default().pitch);
         turned_in_house(&mut app);
+        leave_by_door(&mut app);
         assert_eq!(cross(&mut app, Some(room)), 0.0);
+        // A zone change with no door-menu request, as a GM zone change, seats the resting pose.
+        turned_in_house(&mut app);
+        assert_eq!(cross(&mut app, None), 0.0);
+        let chase = app.world().resource::<ChaseCamera>();
+        assert_eq!(
+            (chase.distance, chase.pitch),
+            ChaseCamera::zone_in_seat(false)
+        );
+        // A refused request does not carry over to the next zone change.
+        turned_in_house(&mut app);
+        leave_by_door(&mut app);
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ZoneLineRefused);
+        app.update();
+        assert_eq!(cross(&mut app, None), 0.0);
         // A town zone-in that follows a town frame starts behind the character again.
         publish(&mut app, Some(TOWN), None, 95);
         app.update();

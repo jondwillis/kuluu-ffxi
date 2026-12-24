@@ -5294,6 +5294,11 @@ pub enum ViewerEvent {
     MapPageLoaded {
         map_id: u16,
     },
+
+    /// The client sent the Mog House exit request. The camera keeps its pose
+    /// across the zone change that answers it, unless
+    /// [`ViewerEvent::ZoneLineRefused`] comes first.
+    MogHouseExitRequested,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
