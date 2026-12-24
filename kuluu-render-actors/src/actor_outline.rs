@@ -91,7 +91,7 @@ fn publish_actor_outlines(
             .filter(|_| enabled && published.len() < MAX_OUTLINED_ACTORS)
             .and_then(|outline| {
                 Some(ActorOutline {
-                    copies: ring_copies(outline, time.elapsed_secs()),
+                    copies: ring_copies(outline, time.elapsed_secs_wrapped()),
                     body_alpha: body_alpha(&registry, actor)?,
                 })
             })
