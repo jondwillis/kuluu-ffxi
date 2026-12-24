@@ -1,0 +1,116 @@
+{
+ "schema": "kuluu.ui-check/1",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w130",
+ "beads": [
+  "kuluu-next-zqlo.31.6",
+  "kuluu-next-zqlo.31.7"
+ ],
+ "identities": {
+  "kuluu_commit": "6cb48d56d",
+  "reference": "stored halves only: docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json, docs/event-dialog-panel-style-reference-implement-084c-w105-20261224.json",
+  "game": "30261102_0",
+  "server": "local slot 1, --why db",
+  "frame": "2560x1440 key-drive capture halved to 1280x720"
+ },
+ "box_files": [
+  "artifacts/implement-084c-w130/search-boxes.json",
+  "artifacts/implement-084c-w130/blue-boxes.json",
+  "artifacts/implement-084c-w130/automaton-boxes.json",
+  "artifacts/implement-084c-w130/event-baseline-boxes.json"
+ ],
+ "note": "Hand-read boxes (parts of kind 'marked') are accurate to about 2 px. Ratios are Kuluu / reference.",
+ "windows": {
+  "search_criteria": {
+   "verdict": "different, needs-fix",
+   "frames": [
+    "artifacts/implement-084c-w130/searchrows_kuluu.png",
+    "artifacts/implement-084c-w130/name_kuluu.png",
+    "artifacts/implement-084c-w130/name_edit_kuluu.png",
+    "artifacts/implement-084c-w130/name_ok_kuluu.png",
+    "artifacts/implement-084c-w130/level_kuluu.png",
+    "artifacts/implement-084c-w130/level_edit_kuluu.png"
+   ],
+   "pass": [
+    "One pointer on a focused field or button; none while a field is typed in",
+    "Name and Level rows, order and panel position and width match",
+    "Level number boxes within 0.94 to 1.01"
+   ],
+   "differences": [
+    "Name field draws no box unless it is typed in: with the cursor on it, or on OK, only a thin line remains (name_kuluu.png, name_ok_kuluu.png; crop 1142,44,1276,116). The reference keeps a 16 px field.",
+    "Name panel height 47 against 72 while not typing (0.65); 0.86 while typing; Level panel 77 against 88 (0.875)",
+    "OK and Cancel row width 0.58 to 0.60, height 0.69 to 0.75",
+    "'Name' label, OK and Cancel use a much smaller face than the reference"
+   ]
+  },
+  "blue_magic_set": {
+   "verdict": "different, needs-fix",
+   "frames": [
+    "artifacts/implement-084c-w130/blue_slots_kuluu.png",
+    "artifacts/implement-084c-w130/blue_kuluu.png",
+    "artifacts/implement-084c-w130/blue_down_kuluu.png",
+    "artifacts/implement-084c-w130/blue_spell_kuluu.png"
+   ],
+   "pass": [
+    "One pointer in slot and spell lists; slot bar stays lit",
+    "Boxes, rows and order match, including the 'Type >' row, '(Remove All)' and the detail box"
+   ],
+   "differences": [
+    "Status and Total Points boxes width 197 against 112 (1.76)",
+    "Slot list width 0.84, spell list width 0.82, detail box width 0.84 and x +84",
+    "Text cap height 0.67; row pitch 20 against 18 (1.11)",
+    "'Type >' is left aligned and '(Remove All)' is white; the reference right-aligns 'Type' and tints '(Remove All)'"
+   ],
+   "faults": [
+    "Help bar clips the start of the Set Spells line: 'et blue magic spells...' (blue_slots_kuluu.png, crop 100,10,900,35). No reference frame of this line was compared."
+   ]
+  },
+  "automaton_equipment": {
+   "verdict": "different, needs-fix",
+   "frames": [
+    "artifacts/implement-084c-w130/automatongrid_kuluu.png",
+    "artifacts/implement-084c-w130/automaton_kuluu.png",
+    "artifacts/implement-084c-w130/automaton_row_kuluu.png",
+    "artifacts/implement-084c-w130/element_picker_kuluu.png",
+    "artifacts/implement-084c-w130/remove_all_kuluu.png"
+   ],
+   "pass": [
+    "One pointer on the grid, list, Element picker and Remove All question",
+    "Status, grid, list and detail boxes within 0.89 to 1.08; rows, order and 18 px pitch match"
+   ],
+   "differences": [
+    "Cell grid is left aligned in its panel: first cell x 134 against 154 (-20 px)",
+    "Text cap height 0.67",
+    "Attachment list draws no scroll bar"
+   ],
+   "faults": [
+    "On a head cell the pointer covers the Status box HP value (automatongrid_kuluu.png, crop 16,46,165,100). The reference pointer on a grid cell is not observed."
+   ]
+  },
+  "event_choice_baseline": {
+   "verdict": "matched",
+   "frames": [
+    "artifacts/implement-084c-w130/eventbaseline_kuluu.png",
+    "artifacts/implement-084c-w130/hp_step2_kuluu.png"
+   ],
+   "pass": [
+    "One window and one hand, lower left, prompt first line, plain rows, no inner box, no focus bar",
+    "Panel height 0.99; row pitch 20 against 21 (0.95); cap height 1.05"
+   ]
+  },
+  "event_dialog_panel_enhanced": {
+   "verdict": "no reference counterpart; not scored",
+   "frames": [
+    "artifacts/implement-084c-w130/enh_step1_kuluu.png",
+    "artifacts/implement-084c-w130/eventchoice_kuluu.png"
+   ],
+   "pass": [
+    "Shared menu_list rows with one hand, no inner box, row labels in event order"
+   ],
+   "differences": [
+    "Rows use the italic menu label face and a focus bar with orange label tint; the event window (baseline and reference) uses an upright face, white labels and no bar",
+    "Row pitch 16 against 20 to 21 in the event window"
+   ]
+  }
+ }
+}
