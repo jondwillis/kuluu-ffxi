@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-f6s0.32.7.17", "kuluu-next-f6s0.32.7.18"],
+ "scope": "Player ground shadow while the Survival Guide departure fades the player (Bastok Mines to Zeruhn Mines, event 8500).",
+ "identity": {
+  "game": "30261102_0",
+  "reference": "xi-on-anything 4cb22de, run-reference.py baseline profile with --timing, 1280x720",
+  "kuluu": "df29538c4 (kuluu-df29538c4), baseline menu profile, --fps-cap 60",
+  "server": "shared xi-trial, Mac mini, 2026-12-24",
+  "characters": "Surveysixr (reference), Surveysixn (Kuluu); the other character was in another zone"
+ },
+ "inputs": "!pos 19.45 0 -111.69 in Bastok Mines, talk to the Survival Guide, Teleportation Assistance, Gustaberg, Zeruhn Mines, 1000 gil.",
+ "method": "Shadow mask: pixels darker than 0.6 of a shadow-free frame of the same run. Ratio: mean luma on the mask over mean luma on the ground ring around it, divided by the same ratio on the shadow-free frame. 1.0 is no shadow.",
+ "reference_observation": {
+  "frames": "artifacts/implement-c399-w48/sg-ref/ref (window capture, about 16 fps)",
+  "opaque": {"f000000": 0.534, "f000040": 0.553},
+  "under_effect_particles": "f000060 to f000098 read 0.76 to 0.89: the light pillars add brightness over the shadow, so these frames do not measure strength.",
+  "end_of_fade": {"f000100": 0.574, "f000102": 0.514, "f000104": 0.495, "f000106": 0.994},
+  "body": "Torso difference from the empty frame: 84 opaque, 22, 10, 3 at f000100, f000102, f000104.",
+  "reading": "The shadow holds the opaque strength until the body is gone, then it is not drawn."
+ },
+ "kuluu_observation": {
+  "frames": "artifacts/implement-c399-w48/sg-kuluu2 (key-drive burst, about 8 fps; camera yaw -0.5, pitch 0.55 to keep the shadow clear of the chat box; Vana night, moonlit ground)",
+  "ratios": {"f000000": 0.501, "f000044": 0.494, "f000045": 0.534, "f000046": 0.617, "f000047": 0.837, "f000048": 0.915, "f000050": 0.999},
+  "body": "The body is still visible, translucent, in f000046 to f000048.",
+  "reading": "The shadow thins with the body and is gone before the body."
+ },
+ "result": "different, needs-fix (kuluu-next-f6s0.32.7.18)",
+ "limits": "One departure per client. The event opcode 0x6C path (CutsceneOpacity) was not observed in a real event; its reference observation stays the race-change preview scene. Other actors' shadows are not observed. The two sides were captured at different Vana hours; the ratio is relative to the ground of the same frame."
+}
