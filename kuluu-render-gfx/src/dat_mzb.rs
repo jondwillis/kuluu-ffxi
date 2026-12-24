@@ -228,6 +228,12 @@ pub struct MzbCollisionBlock {
     /// matching the `tri_normals` fallback convention.
     pub camera_skip: Vec<bool>,
 
+    /// Per triangle, parallel to `indices.chunks(3)`: the flags word of its
+    /// collision mesh ([`MzbSubMesh::flags`]). Ground shadows skip a triangle
+    /// whose word is not 0; grounding and the camera do not read it. Empty or
+    /// short means a clear word.
+    pub tri_mesh_flags: Vec<u16>,
+
     /// Per triangle, parallel to `indices.chunks(3)`: the MZB terrain nibble
     /// (`ffxi_dat::mzb::TerrainType`). Read by [`Self::terrain_nearest`], which
     /// is what the fishing gate asks "is the player facing water". Empty means
@@ -861,13 +867,14 @@ impl MzbCollisionGeometry {
     }
 
     /// Visits every unsuppressed triangle whose grid cells overlap the XZ rectangle
-    /// `[min, max]`, once each, with its vertices and authored normal. A triangle is a
-    /// candidate, not a guaranteed overlap: the cell grid is coarser than the rectangle.
+    /// `[min, max]`, once each, with its vertices, authored normal and mesh flags word
+    /// ([`MzbCollisionBlock::tri_mesh_flags`]). A triangle is a candidate, not a guaranteed
+    /// overlap: the cell grid is coarser than the rectangle.
     pub fn for_each_triangle_near(
         &self,
         min: Vec2,
         max: Vec2,
-        mut visit: impl FnMut([Vec3; 3], Vec3),
+        mut visit: impl FnMut([Vec3; 3], Vec3, u16),
     ) {
         let cell = |v: f32| (v / MZB_GRID_CELL).floor() as i32;
         let mut seen = std::collections::HashSet::new();
@@ -890,7 +897,8 @@ impl MzbCollisionGeometry {
                             Some(n) => *n,
                             None => (v[1] - v[0]).cross(v[2] - v[0]).normalize_or_zero(),
                         };
-                        visit(v, normal);
+                        let flags = block.tri_mesh_flags.get(tri_id).copied().unwrap_or(0);
+                        visit(v, normal, flags);
                     }
                 }
             }
@@ -1428,7 +1436,7 @@ impl MzbCollisionGeometry {
         let lo = Vec2::new(from.x.min(to.x), from.z.min(to.z));
         let hi = Vec2::new(from.x.max(to.x), from.z.max(to.z));
         let mut blocked = false;
-        self.for_each_triangle_near(lo, hi, |[v0, v1, v2], _| {
+        self.for_each_triangle_near(lo, hi, |[v0, v1, v2], _, _| {
             if !blocked {
                 blocked = ray_tri_intersect(from, dir, v0, v1, v2).is_some_and(|t| t <= 1.0);
             }
@@ -1496,6 +1504,7 @@ pub fn build_collision_geometry(
     let mut tri_normals: Vec<Vec3> = Vec::new();
     let mut tri_contacts = Vec::new();
     let mut camera_skip: Vec<bool> = Vec::new();
+    let mut tri_mesh_flags: Vec<u16> = Vec::new();
     let mut tri_terrain: Vec<u8> = Vec::new();
     let mut tri_sub_area: Vec<u32> = Vec::new();
     let mut tri_lighting = Vec::new();
@@ -1551,6 +1560,7 @@ pub fn build_collision_geometry(
                 sub.flags,
                 sub.tri_camera_transparent.get(t).copied().unwrap_or(false),
             ));
+            tri_mesh_flags.push(sub.flags);
             tri_terrain.push(sub.tri_terrain.get(t).copied().unwrap_or_default());
             tri_sub_area.push(inst.sub_area_link);
             tri_lighting.push(inst.lighting);
@@ -1599,6 +1609,7 @@ pub fn build_collision_geometry(
         contact_grid,
         contact_cells,
         camera_skip,
+        tri_mesh_flags,
         tri_terrain,
         tri_sub_area,
         tri_lighting,
@@ -4000,6 +4011,7 @@ pub mod ground_tests {
             contact_grid: None,
             contact_cells: std::collections::HashMap::new(),
             camera_skip: Vec::new(),
+            tri_mesh_flags: Vec::new(),
             tri_terrain: Vec::new(),
             tri_sub_area: Vec::new(),
             tri_lighting: Vec::new(),
@@ -4541,6 +4553,7 @@ pub mod ground_tests {
             vec![false, true, false, true, false, false],
             "the submesh pattern repeats per instance, and flags == 0 vetoes"
         );
+        assert_eq!(geom.tri_mesh_flags, vec![1, 1, 1, 1, 0, 0]);
         assert_eq!(
             geom.camera_triangles().len(),
             geom.tri_count() - 2,

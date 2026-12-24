@@ -284,10 +284,7 @@ pub(super) fn handle(
 
                             look: login.look,
                             npc_state: None,
-                            char_flags: login.graph_size().map(|graph_size| decode::CharFlags {
-                                graph_size,
-                                ..Default::default()
-                            }),
+                            char_flags: self_login_flags(&login),
                             status: 0,
                             mount_id: None,
                             monstrosity: None,
@@ -305,6 +302,17 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// The flags s2c 0x00A gives the own character, when it carries any.
+fn self_login_flags(login: &decode::ServerLogin) -> Option<decode::CharFlags> {
+    let graph_size = login.graph_size();
+    let no_ground_shadow = login.pos_head.no_ground_shadow();
+    (graph_size.is_some() || no_ground_shadow).then(|| decode::CharFlags {
+        graph_size: graph_size.unwrap_or_default(),
+        no_ground_shadow,
+        ..Default::default()
+    })
 }
 
 /// Publish the login form word for the self character when the packet carries one.

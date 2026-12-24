@@ -23,6 +23,8 @@ The user reports disabling them intentionally in the original experiment worktre
 Use `scripts/run-reference.py --reference-profile baseline --accept-agreement` for baseline observations.
 Baseline is the launcher's default. Enhanced reference trials require explicit `--reference-profile enhanced` and separate evidence labeling.
 Each launch owns `build/milestone-evidence/launches/<profile>-<unique>/runtime` settings and a sibling `windowed.reg`.
+Each launch also starts with a new, empty `USER` folder (`runtime/user-settings`), so Title Config, Config and macros show the game defaults.
+To keep settings across a restart, pass `--user-dir build/<actor>/<name>` to both launches. To start from a saved Title Config, pass `--tig-dat <file>`.
 Baseline uses generated settings and an empty texture/DAT override directory.
 It disables known scene/post effects, replacement packs, automatic addon loading, nameplate reshaping, extended draw distance, and forced near LOD.
 It requests unit nameplate scale and unmodified interface shape.
@@ -49,7 +51,10 @@ Their installations and addon-owned writes are not isolated; inspect `shared_pro
 Enhanced textures retain their existing source through explicit `--textures`; the host reads that source without copying it.
 Derived asset caches remain shared and are recorded separately from private host settings.
 Historical `baseline-runtime` evidence remains unchanged and is not a launch input.
-The launcher never reads or copies old `USER` files.
+The launcher passes the folder with the host's `--user-dir` option and refuses a build without it.
+It does not read or write `<install>/USER`, unless `--tig-dat` names a file there; it then only reads that file.
+A direct launch without `--user-dir` uses `<install>/USER`, which every reference on the host shares.
+A frame from such a launch shows saved settings, not defaults.
 
 The port reads `modern.cfg` from its data directory and `fx.txt` from `FFXI_FX_FILE` or its cache.
 Some controls, including `fx` and `filter`, ignore file values; the baseline launcher supplies their environment overrides.

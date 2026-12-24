@@ -1100,6 +1100,7 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         graph_size: f.graph_size,
         npc_motion: f.npc_motion,
         linkshell_color: f.linkshell_color,
+        no_ground_shadow: f.no_ground_shadow,
         charm: f.charm,
         gm_icon: f.gm_icon,
         auto_party: f.auto_party,

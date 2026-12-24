@@ -8491,6 +8491,7 @@
       },
       "layout_source": "Pinned recomp 4cb22de1: 0x05A is sent by Region Info request 0x10098010; the 0x05E callback copies 176 bytes from packet offset 4 (docs/survey-485f-r1-content-mechanisms-20261201.json, Besieged section). LSB src/map/packets/s2c/0x05e_conquest.h (73e01519) is the layout lead for the field order and bit widths.",
       "values_note": "The staged Besieged block with u8 0x9C = 0: the page shows the calculating-influences help and no Imperial Standing box.",
+      "probe_variant": "Only u8 0x9C differs from besieged-0x05e-region-info (0 here, 1 there). Values of that byte other than 0 and 1 are not tried; repeat the run with one to see which the page treats as unavailable.",
       "staging": {
         "note": "Lock server with the shim image. shim enable besieged-0x05e-region-info, then Region Info > Besieged on each client. The reference skips the request when the last 0x05E is 120 clock units old or less; wait before the second open."
       },
