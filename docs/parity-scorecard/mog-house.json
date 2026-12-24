@@ -176,7 +176,7 @@
    "bead": "kuluu-next-smjg.7",
    "evidence": "artifacts/implement-b978-w40/recheck36/mh2f-cutscene-a.jpg, mh2f-cutscene-b.jpg",
    "reason_class": "needs-fix",
-   "reason": "Paired (Kuluu 9783a022d): camera framing and orbit match on all ten lines and the stray disc is gone. Kuluu does not draw the player character during the event: lines 3-5 (orbit view, reference player stands in front of the doors) and lines 7-8 (over-shoulder view) show no player. Mid-event Kuluu reports self drawn=true, anim 4, near-camera fade 1.0, snapshot pos (0.069,-1.082,-0.011).",
+   "reason": "Paired (Kuluu 9783a022d): camera framing and orbit match on all ten lines and the stray disc is gone. Kuluu does not draw the player character during the event (lines 3-5 and 7-8; self drawn=true, anim 4, near-camera fade 1.0). Cause: the zone-in event hold of 4f5bd0e86 keeps the own body withheld until the event ends (from source; the reference release trigger is inferred).",
    "identity": "november"
   },
   {

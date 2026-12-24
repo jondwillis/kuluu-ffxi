@@ -2676,7 +2676,7 @@
    "bead": "kuluu-next-f6s0.28.15.1",
    "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w52.json (survey-4ce9-w52, 9a1e2f18; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
    "reason_class": "needs-fix",
-   "reason": "Reference frames the speakers; Kuluu keeps the ordinary camera and shows a black first frame. See kuluu-next-f6s0.28.15.1.",
+   "reason": "Both clients use the same scene shots (stored frames pair-s5-4 and pair-s5-n). The 2026-12-03 build did not draw interior 460, which event opcode 0x75 opens, so the room was missing; e0d721c5f added it. The black first frame is the authored fade. Awaiting a Kuluu check. See kuluu-next-f6s0.28.15.1.",
    "identity": "november"
   },
   {
