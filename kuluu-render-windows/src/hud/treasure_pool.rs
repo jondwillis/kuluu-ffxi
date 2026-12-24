@@ -13,7 +13,9 @@ use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 use kuluu_snapshot::{TreasureEntry, TreasurePoolSlot};
 
-use crate::hud::style::{self, theme};
+use super::chrome::{PanelChrome, PANEL_EDGE};
+use super::typography::CatalogueItalic;
+use crate::hud::style::{self, space, text_size, theme};
 use kuluu_render_core::snapshot::SceneState;
 
 /// Draws the pool list at the lower left whenever the pool holds items.
@@ -68,15 +70,19 @@ pub fn spawn_treasure_pool(mut commands: Commands) {
                 left: pt(12.0),
                 bottom: pt(240.0),
                 width: pt(TREASURE_PANEL_WIDTH_PX),
-                padding: UiRect::axes(pt(8.0), pt(4.0)),
+                padding: UiRect::axes(
+                    space::GUTTER.times(4.0).val(),
+                    space::GUTTER.times(2.0).val(),
+                ),
                 border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
-                row_gap: pt(1.0),
+                row_gap: space::GUTTER.times(0.5).val(),
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
+            PanelChrome::PLAIN,
+            BackgroundColor(Color::NONE),
+            BorderColor::all(PANEL_EDGE),
         ))
         .with_children(|p| {
             for index in 0..POOL_ROWS {
@@ -87,7 +93,7 @@ pub fn spawn_treasure_pool(mut commands: Commands) {
                         width: Val::Percent(100.0),
                         flex_direction: FlexDirection::Row,
                         justify_content: JustifyContent::SpaceBetween,
-                        column_gap: pt(6.0),
+                        column_gap: space::GUTTER.times(3.0).val(),
                         display: Display::None,
                         ..default()
                     },
@@ -95,14 +101,16 @@ pub fn spawn_treasure_pool(mut commands: Commands) {
                 .with_children(|row| {
                     row.spawn((
                         TreasurePoolRowLabel,
+                        CatalogueItalic,
                         Text::new(""),
-                        style::text_font(12.0),
+                        style::text_font(text_size::VALUE),
                         TextColor(theme::TEXT),
                     ));
                     row.spawn((
                         TreasurePoolRowStatus,
+                        CatalogueItalic,
                         Text::new(""),
-                        style::text_font(12.0),
+                        style::text_font(text_size::VALUE),
                         TextColor(theme::MUTED),
                     ));
                 });
@@ -235,6 +243,28 @@ mod tests {
             winner_lot: 0,
             decisions: Vec::new(),
         }
+    }
+
+    #[test]
+    fn the_box_takes_the_shared_chrome() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.run_system_once(spawn_treasure_pool).unwrap();
+        assert_eq!(
+            world
+                .query_filtered::<(), (With<TreasurePoolPanel>, With<PanelChrome>)>()
+                .iter(&world)
+                .count(),
+            1
+        );
+        assert!(world
+            .query::<&BorderColor>()
+            .iter(&world)
+            .all(|edge| *edge != BorderColor::all(theme::FRAME_EDGE)));
+        assert!(world
+            .query::<&BackgroundColor>()
+            .iter(&world)
+            .all(|fill| fill.0 != theme::FRAME_BG));
     }
 
     #[test]

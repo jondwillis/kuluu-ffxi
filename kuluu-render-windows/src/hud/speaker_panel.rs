@@ -1,10 +1,13 @@
 //! The speaker panel of the chat log: a Chat Filters Hold line that scrolls
-//! out of a full log reappears as a bordered row at the top of the log frame.
+//! out of a full log reappears at the top of the log frame, above a rule.
 //!
 //! Observed in the reference (docs/speaker-panel-paired-observations-20261202.json):
 //! - Only a channel whose Chat Filters row is Hold promotes. The line shows
 //!   in the log as usual and is promoted when a full log would scroll it out.
 //! - A pinned row keeps the channel colour and sender format of the log row.
+//! - The pinned rows sit between the log window's top rule and one lower rule,
+//!   with no side borders and no fill of their own
+//!   (docs/ui-flat-box-observations-implement-084c-w136-20261224.json).
 //! - The panel covers log rows: pinned and log rows together stay at the window's maximum lines,
 //!   and the log shows its own row count again when the last pinned row expires
 //!   (docs/stale-different-rows-recheck-implement-b978-w12-20261222.json, Window 2 idle shrink).
@@ -40,8 +43,8 @@ use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 pub const SPEAKER_MAX_ROWS: usize = 4;
 
 const ROW_PX: f32 = 16.0;
-const BORDER: style::Length = style::Length::points(1.0);
-const FRAME_PADDING: style::Length = style::Length::points(3.0);
+/// Puts a pinned row's text in the column of the log rows below it.
+const FRAME_PADDING: style::Length = style::Length::points(4.0);
 
 /// The Chat Filters row key of each channel that has a Hold state.
 const HOLD_KEYS: [(ChatChannel, ConfigKey); 10] = [
@@ -155,18 +158,18 @@ pub struct SpeakerPanel {
     seen_server: u64,
     seen_toasts: u64,
     seen_zone_entry: Option<ZoneEntry>,
-    /// Height of the pinned rows and their border as laid out; zero while none show.
+    /// Height of the pinned rows and their rule as laid out; zero while none show.
     pub reserved_px: f32,
 }
 
 impl SpeakerPanel {
-    /// The height of the pinned rows without their border.
+    /// The height of the pinned rows without their rule.
     pub fn rows_px(&self) -> f32 {
-        (self.reserved_px - 2.0 * BORDER.pt()).max(0.0)
+        (self.reserved_px - style::space::LOG_DIVIDER.pt()).max(0.0)
     }
 }
 
-/// The bordered frame that holds the pinned rows, absolute at the top of the
+/// The ruled frame that holds the pinned rows, absolute at the top of the
 /// chat panel.
 #[derive(Component)]
 pub(crate) struct SpeakerFrame;
@@ -193,13 +196,12 @@ pub(crate) fn spawn_frame(panel: &mut ChildSpawnerCommands) {
                 right: Val::ZERO,
                 display: Display::None,
                 flex_direction: FlexDirection::Column,
-                border: UiRect::all(BORDER.val()),
+                border: UiRect::bottom(style::space::LOG_DIVIDER.val()),
                 padding: UiRect::horizontal(FRAME_PADDING.val()),
                 overflow: Overflow::clip(),
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
+            BorderColor::all(theme::LOG_DIVIDER),
         ))
         .with_children(|frame| {
             for slot in 0..SPEAKER_MAX_ROWS {
@@ -377,7 +379,7 @@ pub(crate) fn present_speaker_panel(
         } else if measured > 0.0 {
             measured
         } else {
-            lines.len() as f32 * ROW_PX + 2.0 * BORDER.pt()
+            lines.len() as f32 * ROW_PX + style::space::LOG_DIVIDER.pt()
         };
         if speaker.reserved_px != want_px {
             speaker.reserved_px = want_px;

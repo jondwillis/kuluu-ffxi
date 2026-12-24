@@ -528,15 +528,17 @@ const EYE_CLEARANCE_MOVED: f32 = 0.01;
 /// focus rises toward the body.
 const PLACEMENT_LOOK_RISE: f32 = 0.5;
 
-/// Each reference frame, the look point keeps this share of its gap to the body as it rises from a
-/// placement. The reference kept 0.44 to 0.47 at Dangruf Wadi and 0.23 to 0.48 at Ru'Lude Gardens.
-/// Shares from 0.28 to 0.65 all rest within tolerance of the recorded eyes there
-/// (docs/camera-placement-rise-replay-implement-084c-w104-20261224.json).
-const PLACEMENT_RISE_KEEP: f32 = 0.45;
+/// Clock ticks of the first frame of a rise from a placement. Only the lead stage moves on it; the
+/// look point holds.
+const PLACEMENT_LEAD_TICKS: f32 = 3.0;
 
-/// Reference frames the rise from a placement takes. The last one closes what the share leaves,
-/// under 0.002 yalm.
-const PLACEMENT_RISE_FRAMES: u32 = 8;
+/// Clock ticks of each later frame of the rise, on which the look point moves. Reference
+/// observation (docs/camera-placement-push-out-rule-implement-084c-w140-20261224.json): these
+/// counts, fitted to the logged look heights, repeat the runs at Ru'Lude Gardens and Dangruf Wadi;
+/// one of those runs had a slow frame of 4 ticks. The heights matter to about 0.01 yalm: at Ru'Lude
+/// Gardens rotation 224 a look point that much higher let the side test take the eye behind the tip
+/// of a branch, where it stayed.
+const PLACEMENT_RISE_TICKS: [f32; 8] = [3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 2.0, 2.0];
 
 /// A player who walked this far from a placement has left it, so its terrain test is dropped, yalms.
 const PLACEMENT_LEFT_YALMS: f32 = 0.5;
@@ -1319,9 +1321,15 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // The placement pose meets the terrain on the first frame that has zone collision, which after
     // `!pos` comes well after the seat. Its result replaces this frame's eye.
     let placed = match (placement, settled) {
-        (Some(placement), Some(terrain)) => {
-            settle_placement(placement, pivot, outer_pull, &mut trail, &terrain)
-        }
+        (Some(placement), Some(terrain)) => settle_placement(
+            placement,
+            pivot,
+            pivot.y - player_pos.y,
+            &PLACEMENT_RISE_TICKS,
+            outer_pull,
+            &mut trail,
+            &terrain,
+        ),
         _ => None,
     };
     let eye = match (placed, settled) {
@@ -1544,8 +1552,37 @@ fn meet_terrain(
     keep_clearance(start, eye, look, world)
 }
 
+/// The frames of the look point's rise from a placement at `base` up to `look`, each as its seconds
+/// and look point. They run [`follow_focus`]'s two stages. The lead starts `rise` over `base`, as
+/// high as `look` stands over the feet, and the look point [`PLACEMENT_LOOK_RISE`] over it. The lead
+/// moves alone for [`PLACEMENT_LEAD_TICKS`], then both move for each count in `ticks`. A last
+/// reference frame at `look` closes the gap that is left.
+fn placement_rise(
+    base: Vec3,
+    look: Vec3,
+    rise: f32,
+    ticks: &[f32],
+) -> impl Iterator<Item = (f32, Vec3)> + '_ {
+    let seconds = |ticks: f32| ticks / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let low_look = base + Vec3::Y * PLACEMENT_LOOK_RISE;
+    let (lead, _) = follow_focus(
+        base + Vec3::Y * rise,
+        low_look,
+        look,
+        seconds(PLACEMENT_LEAD_TICKS),
+    );
+    ticks
+        .iter()
+        .scan((lead, low_look), move |stages, &ticks| {
+            *stages = follow_focus(stages.0, stages.1, look, seconds(ticks));
+            Some((seconds(ticks), stages.1))
+        })
+        .chain(std::iter::once((seconds(REFERENCE_FRAME_TICKS), look)))
+}
+
 /// The free eye, and its height holdoff, that a placement pose ends on once its look point has risen
-/// to `look`. `None` where no geometry moved it on the way, which leaves this frame's own eye.
+/// to `look`, which stands `rise` over the feet, on frames of `ticks` ([`placement_rise`]). `None`
+/// where no geometry moved it on the way, which leaves this frame's own eye.
 ///
 /// Reference observation
 /// (docs/camera-placement-rise-replay-implement-084c-w104-20261224.json): the reference has the zone
@@ -1560,6 +1597,8 @@ fn meet_terrain(
 fn settle_placement(
     placement: Placement,
     look: Vec3,
+    rise: f32,
+    ticks: &[f32],
     outer_pull: bool,
     trail: &mut EyeTrail,
     world: &impl CameraGeometry,
@@ -1573,22 +1612,15 @@ fn settle_placement(
     if carried_past || look.y <= low_look.y {
         return touched.then_some((eye, 0.0));
     }
-    let seconds = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let band = FreeBand {
         tilted: false,
         outer_pull,
     };
-    let mut rising = low_look;
     let mut height = EyeHeight {
         gap: (eye.y - low_look.y).abs(),
         holdoff: 0.0,
     };
-    for frame in 1..=PLACEMENT_RISE_FRAMES {
-        rising = if frame == PLACEMENT_RISE_FRAMES {
-            look
-        } else {
-            look.lerp(rising, PLACEMENT_RISE_KEEP)
-        };
+    for (seconds, rising) in placement_rise(placement.base, look, rise, ticks) {
         let start = eye;
         let (met, holdoff) = if trail.recovering {
             touched = true;

@@ -1,6 +1,7 @@
 //! Baseline character creation: the reference's ordered stages over the
 //! character preview. The enhanced profile keeps the one-page form instead.
 
+mod crest;
 mod input;
 mod model;
 mod names;
@@ -18,6 +19,7 @@ use model::CreationStage;
 use requests::{CreationRefusal, CreationWorlds, LobbyRequest};
 
 use super::{help_bar, LobbyInputSet};
+use crate::view_native::launcher_backdrop::nation::NationBackdrop;
 use crate::view_native::launcher_ui::async_work::NameChecked;
 use crate::view_native::launcher_ui::char_create_preview::{self, PreviewStyle};
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
@@ -46,11 +48,20 @@ impl Plugin for CharacterCreationPlugin {
             .init_resource::<CreationWorlds>()
             .init_resource::<CreationRefusal>()
             .init_resource::<LobbyRequest>()
+            .init_resource::<NationBackdrop>()
             .add_systems(
                 OnEnter(LauncherState::CharCreate),
                 (begin, view::spawn_root).chain(),
             )
             .add_systems(OnExit(LauncherState::CharCreate), view::despawn_root)
+            .add_systems(
+                OnEnter(LauncherState::CharCreateConfirm),
+                view::spawn_confirm_chrome,
+            )
+            .add_systems(
+                OnExit(LauncherState::CharCreateConfirm),
+                view::despawn_confirm_chrome,
+            )
             .add_systems(
                 Update,
                 (
@@ -59,6 +70,7 @@ impl Plugin for CharacterCreationPlugin {
                     requests::drive,
                     view::rebuild_stage,
                     view::redraw,
+                    show_nation,
                     view::redraw_box,
                     help_bar::scroll,
                 )
@@ -112,13 +124,37 @@ fn begin(
     requests.clear();
 }
 
+/// The nation stage shows the highlighted nation's city and crest. The city is
+/// left as it is off this screen, so the register confirm keeps it.
+fn show_nation(
+    stage: Res<CreationStage>,
+    form: Res<CharCreateForm>,
+    mut backdrop: ResMut<NationBackdrop>,
+    mut crests: Query<(&crest::NationCrest, &mut Node)>,
+) {
+    let shown = (*stage == CreationStage::Nation).then_some(form.nation);
+    backdrop.set_if_neq(NationBackdrop(shown));
+    for (crest, mut node) in &mut crests {
+        let display = if shown == Some(crest.0) {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+}
+
 fn abandon(
     mut commands: Commands,
     mut flow: ResMut<CreationFlow>,
+    mut backdrop: ResMut<NationBackdrop>,
     form: Option<ResMut<CharCreateForm>>,
 ) {
     if let Some(mut form) = form.filter(|_| flow.active) {
         flow.end(&mut form);
+        backdrop.set_if_neq(NationBackdrop(None));
         commands.remove_resource::<NameChecked>();
     }
 }
@@ -141,13 +177,30 @@ mod tests {
             .init_resource::<CreationWorlds>()
             .init_resource::<CreationRefusal>()
             .init_resource::<LobbyRequest>()
+            .init_resource::<NationBackdrop>()
             .insert_resource(CharCreateForm::default())
             .add_systems(
                 OnEnter(LauncherState::CharCreate),
                 (begin, view::spawn_root).chain(),
             )
             .add_systems(OnExit(LauncherState::CharCreate), view::despawn_root)
-            .add_systems(Update, input::keys_system);
+            .add_systems(
+                Update,
+                (
+                    input::keys_system,
+                    show_nation.run_if(in_state(LauncherState::CharCreate)),
+                )
+                    .chain(),
+            )
+            .add_systems(OnEnter(LauncherState::TitleMenu), abandon)
+            .add_systems(
+                OnEnter(LauncherState::CharCreateConfirm),
+                view::spawn_confirm_chrome,
+            )
+            .add_systems(
+                OnExit(LauncherState::CharCreateConfirm),
+                view::despawn_confirm_chrome,
+            );
         goto(&mut app, LauncherState::CharCreate);
         app
     }
@@ -229,6 +282,62 @@ mod tests {
             .resource::<CharCreateForm>()
             .gold_world_pass
             .is_empty());
+    }
+
+    fn city(app: &App) -> Option<u8> {
+        app.world().resource::<NationBackdrop>().0
+    }
+
+    #[test]
+    fn only_the_nation_stage_asks_for_a_city_and_shows_its_crest() {
+        let mut app = creation_app();
+        let crests = [0, 1, 2].map(|nation| {
+            app.world_mut()
+                .spawn((crest::NationCrest(nation), Node::default()))
+                .id()
+        });
+        let shown = |app: &App| {
+            crests.map(|id| app.world().get::<Node>(id).unwrap().display != Display::None)
+        };
+        app.update();
+        assert_eq!(city(&app), None);
+        assert_eq!(shown(&app), [false; 3]);
+        *app.world_mut().resource_mut::<CreationStage>() = CreationStage::Nation;
+        app.update();
+        assert_eq!(city(&app), Some(0));
+        assert_eq!(shown(&app), [true, false, false]);
+        press(&mut app, KeyCode::ArrowDown);
+        assert_eq!(city(&app), Some(1));
+        assert_eq!(shown(&app), [false, true, false]);
+        press(&mut app, KeyCode::Escape);
+        assert_eq!(stage(&app), CreationStage::Race);
+        assert_eq!(city(&app), None);
+    }
+
+    #[test]
+    fn the_city_stays_under_the_confirm_and_ends_with_creation() {
+        let mut app = creation_app();
+        *app.world_mut().resource_mut::<CreationStage>() = CreationStage::Nation;
+        press(&mut app, KeyCode::Enter);
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::CharCreateConfirm
+        );
+        assert_eq!(city(&app), Some(0));
+        let crests = |app: &mut App| {
+            let world = app.world_mut();
+            world
+                .query::<(&crest::NationCrest, &Node)>()
+                .iter(world)
+                .filter(|(_, node)| node.display != Display::None)
+                .map(|(crest, _)| crest.0)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(crests(&mut app), [0]);
+        goto(&mut app, LauncherState::TitleMenu);
+        assert!(crests(&mut app).is_empty());
+        assert_eq!(city(&app), None);
     }
 
     #[test]

@@ -1,0 +1,41 @@
+{
+  "bead": "kuluu-next-zqlo.31.9",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w133",
+  "method": "Measurement of a stored reference frame. No client was launched.",
+  "identities": {
+    "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile with virtual gamepad patch, app sha256 2f2139e713ed0a6a (docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json, survey-f8a8-w14)",
+    "frame": "artifacts/implement-084c-w133/ref-sk1.png, a copy of artifacts/survey-f8a8-w14/ref/sk1.png, 1280x720, sha256 5e0a6dc7bf3aa175d654c355cafd0a8a848d8870a9ff564e26cb0e465d3663ed",
+    "kuluu_before": "artifacts/implement-084c-w133/kuluu-before-chat.png, a copy of artifacts/implement-c399-w15/sk_full_open.png"
+  },
+  "scenario": "Config > Misc. 4 Software Keyboard Full, chat entry opened with pad R1, cursor on the first key",
+  "reference_values": {
+    "units": "pixels of the 1280x720 frame, UI scale 1; edges within 1 px",
+    "frame": {"left": 16, "top": 582, "right": 350, "bottom": 670, "width": 334, "height": 88},
+    "title": {"text": "Keyboard", "on": "top rule, right of centre", "left": 270, "right": 318, "end_inset_from_frame_right": 32},
+    "key_pitch": {"column": 16, "row": 16},
+    "key_diameter": 14,
+    "first_key_cell": {"left": 41, "top": 587, "inset_from_frame": [25, 5], "record_origin": [25, 5]},
+    "last_column_end": 329,
+    "end_inset": 21,
+    "foot_inset": 3,
+    "function_key_pill": "48 units wide, 46x14 drawn",
+    "cursor": "The key under the cursor takes an orange tint of its blue body. A hand pointer stands at its lower right.",
+    "key_colours_80th_percentile_rgb": {
+      "character": [121, 124, 170],
+      "cursor": [146, 91, 51],
+      "disabled_character": [68, 44, 23],
+      "backspace_enter": [158, 133, 139],
+      "tab_shift_space": [140, 188, 149]
+    }
+  },
+  "kuluu_before_values": {
+    "frame": {"left": 16.5, "top": 567, "right": 326, "bottom": 679},
+    "note": "Flat framed box, title inside the frame, no hand pointer, 9 point legends."
+  },
+  "compact": "No reference frame exists. The non-Japanese client greys Compact and holds no key2top art (docs/software-keyboard-research-20261202.md s4).",
+  "not_reproduced": [
+    "Kuluu keeps the shared side pointer, which stands left of the cursor key and not at its lower right.",
+    "The frame bottom is placed on the Kuluu chat input line. The reference keeps a Say tab between them."
+  ]
+}

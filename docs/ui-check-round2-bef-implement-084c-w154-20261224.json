@@ -1,0 +1,123 @@
+{
+ "record": "UI check round 2, launch 1, sections B, E and F",
+ "actor": "implement-084c-w154",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "build": {
+  "commit": "68e021d6d",
+  "binary": "build/implement-084c-w126/bin/kuluu-68e021d6d"
+ },
+ "setup": "local server (--why db), baseline menu, 1280x720 compared from 2x key-drive captures, character Surveynat (NIN 99/WHM 49, inventory 30/30)",
+ "runsheet": "docs/ui-check-round2-runsheet-implement-084c-w143-20261224.md",
+ "runsheet_corrections": [
+  "zsh does not split a command held in a variable, and grep needs -a on the client log to find FFXI_AGENT_LISTEN.",
+  "B: macro set 1 already has the default labels NameSW, InviteSW and LeftAns; no fixture is needed. The set number persists, so press Down on the grid to return to #1.",
+  "B: a held Ctrl or Alt palette draws after the macro windows are closed; the A3 holds were run here.",
+  "E: Friend List needs menu_goto To List and Enter before the friendlist capture.",
+  "E: the Concierge NPC is id 17723854 (index 462); the client names it 'Chat Manual' and names 17723853 (server AMAN_Liaison) 'Linkshell Concierge'. Stand at '!pos 75 0 9.7 231', Tab to 17723854, Enter, Enter, Enter, Down, Enter, Enter.",
+  "E: the target state path is selected_entity.id, not target_id.",
+  "F: the inventory was full. '!delitem 16448' removes one item per call (no count argument); three calls made room for copper ore and a New Linkshell.",
+  "F: synthesis opened on a Wind Crystal, not a Fire Crystal. Trade needs the NPC selected by Tab after '!gotoid 17187496' (Colmaie); four Escapes only move focus to Cancel, Enter on Cancel closes."
+ ],
+ "results": {
+  "zqlo.31.2": {
+   "matched": [
+    "Edit Macros editor 366x251 at 16,45",
+    "line and button Options 112 wide, about 76 to 78 high",
+    "'+ :' subtitle in the menu face",
+    "'Macro' title right of centre",
+    "Prev and Next arrows",
+    "unnamed macro shows 'Edit Macros' in the name box",
+    "set grid 478x82, cells 40x32 at pitch 48, names cut between letters",
+    "book list and book Options pills"
+   ],
+   "differs": [
+    "held macro palette: cells about 84x36 against 80x32, no frame strip, no cursor pointer, flat plates",
+    "Options rows about 4 px higher than the reference",
+    "book Options about 16 px left of the reference"
+   ],
+   "frames": [
+    "artifacts/implement-084c-w154/pair_ed.png",
+    "artifacts/implement-084c-w154/pair_set.png",
+    "artifacts/implement-084c-w154/pair_opt.png",
+    "artifacts/implement-084c-w154/pair_o3.png",
+    "artifacts/implement-084c-w154/pair_pal.png"
+   ]
+  },
+  "zqlo.31.4": {
+   "matched": [
+    "Friend List pane 366x250, FFXI ID in the name box, pane pointer, To List empty notice, Messages header and columns, Online Stat. chooser",
+    "Blacklist pane, rows, cursor bar, Delete options, add and delete",
+    "Concierge picture title box, header bar, three rows, language filter box"
+   ],
+   "differs": [
+    "Friend List menu rows have no icons",
+    "names and notices sit 10 px right and about 6 px low in the Friend List, Blacklist and Concierge panes",
+    "selected Blacklist and Concierge names are gold, reference cream or white (Concierge Surveyls is green in the reference: cause not established)"
+   ],
+   "frames": [
+    "artifacts/implement-084c-w154/pair_e1.png",
+    "artifacts/implement-084c-w154/pair_e2.png",
+    "artifacts/implement-084c-w154/pair_e3.png",
+    "artifacts/implement-084c-w154/pair_e4.png",
+    "artifacts/implement-084c-w154/pair_e5.png",
+    "artifacts/implement-084c-w154/pair_c1.png",
+    "artifacts/implement-084c-w154/pair_c2.png"
+   ]
+  },
+  "zqlo.31.8": {
+   "matched": [
+    "one bevelled cell in Trade, Synthesis and Check grids: empty, filled, focused, Cancel focus, framed pointer",
+    "pointer hides after Check and Trade close"
+   ],
+   "differs": [
+    "Synthesis description panel has no empty icon plate when no item is selected (Trade draws it)",
+    "Check opens on Main with an empty detail box under the grid; the reference frame has View Wares focused (that target had a bazaar, this self check had none)"
+   ],
+   "not_reached": [
+    "Delivery Box (needs a delivery NPC and a live reference)",
+    "focused View Wares (needs a target with an open bazaar)",
+    "linkshell form, equip set cells, bag tabs (zqlo.31.17, not in this binary)"
+   ],
+   "frames": [
+    "artifacts/implement-084c-w154/pair_syn.png",
+    "artifacts/implement-084c-w154/pair_trd.png",
+    "artifacts/implement-084c-w154/pair_chk.png"
+   ]
+  },
+  "zqlo.31.13": {
+   "seen": [
+    "column header bar, pale when unfocused (Concierge, Friend List Messages)",
+    "picture title box (Concierge)",
+    "dark red row bar on name lists (Blacklist, Concierge)",
+    "menu-face subtitle line (Concierge '+ : Languages', macro Options)",
+    "View Wares pill, unfocused only",
+    "title right of centre (Macro editor)"
+   ],
+   "not_reached": [
+    "plum item-list row bar against the item-list reference (section A)",
+    "heading band on status pages (section C)",
+    "blue list header (section I)",
+    "focused View Wares pill with side pointer",
+    "unit tests (no-compile lane)"
+   ]
+  }
+ },
+ "observations": [
+  {
+   "what": "The Concierge listing does not close on Escape or the agent end_event_back command. Only choosing a row opens a dialog with 'Back.', which returns to the listing. The client was restarted to leave. The reference behavior on Cancel was not observed.",
+   "frame": "artifacts/implement-084c-w154/concierge_no_cancel.png"
+  },
+  {
+   "what": "Zone 231 NPC names are shifted against the server ids (17723853 AMAN_Liaison reads 'Linkshell Concierge', 17723854 reads 'Chat Manual'). Cause not established (DAT version against server data).",
+   "frame": "artifacts/implement-084c-w154/target_names.png"
+  },
+  {
+   "what": "Text is larger and bolder than the reference in every window (kuluu-next-zqlo.31.20); not scored. Macro cell names cut one letter earlier ('Nomi' against 'Nomin')."
+  },
+  {
+   "what": "No doubled, restarting or blended animation was seen in any still frame. No burst was taken."
+  }
+ ],
+ "cleanup": "Blacklist names removed, linkshells 101 and 102 and concierge rows 0, 1, 4 deleted (verified 0 rows), bazaar price reset. Added items and three deleted Kunai stay on the discarded local database. Macro Ctrl6 name restored to NameSW in the isolated client profile."
+}

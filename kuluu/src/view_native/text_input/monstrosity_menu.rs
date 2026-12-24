@@ -5,6 +5,8 @@
 //! Bead kuluu-next-f6s0.27.23. The choices are applied by
 //! [`super::monstrosity_edit`].
 //!
+//! The Species, instinct and word lists draw beside the status panel through
+//! [`kuluu_render::hud::monster_list`]; the submenus stay in the menu column.
 //! The two Faculties filter rows open the windows of
 //! [`super::monstrosity_filter`]. The filters and Naming are in
 //! docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json.
@@ -18,10 +20,13 @@ use kuluu_render::hud::command_menu::CommandMenuContextSet;
 use kuluu_render::hud::menu::DynamicMenu;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
-    MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuVerticalPolicy,
-    ProviderMenuInputAvailable,
+    MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
+    MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::monster_grid::{MonsterGrid, MonsterGridModel};
+use kuluu_render::hud::monster_list::{
+    MonsterDetail, MonsterList, MonsterListModel, MonsterListRow, MONSTER_LIST_ROWS,
+};
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::nameplate_marker::OwnNameplateText;
 use kuluu_render::{InputMode, MenuKind, SceneState};
@@ -43,8 +48,6 @@ pub const REMOVE_ALL_PAGE: MenuPageId = MenuPageId(3);
 pub const NAMING_PAGE: MenuPageId = MenuPageId(4);
 /// The word list of each descriptor.
 pub const DESCRIPTOR_PAGES: [MenuPageId; 2] = [MenuPageId(5), MenuPageId(6)];
-/// Rows the reference shows of a word list and of the Species list.
-const WORD_ROWS: u8 = 11;
 
 const SPECIES_ROW: MenuRowId = MenuRowId(1);
 const FACULTIES_ROW: MenuRowId = MenuRowId(2);
@@ -85,6 +88,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
             .init_resource::<MonsterGrid>()
             .init_resource::<WordCursor>()
             .init_resource::<PageOpen>()
+            .init_resource::<MonsterList>()
             .init_resource::<OwnNameplateText>()
             .add_systems(
                 Update,
@@ -100,6 +104,10 @@ impl Plugin for MonstrosityCustomizationPlugin {
                         sync_set_rows,
                         sync_word_cursor,
                         sync_page_open,
+                        project_list
+                            .after(sync_set_rows)
+                            .after(sync_word_cursor)
+                            .after(sync_page_open),
                         project_nameplate,
                     )
                         .after(super::provider_menu::NativeProviderMenuSet::Effects),
@@ -140,7 +148,7 @@ impl WordCursor {
     /// of a whole window moves the window with it, so the cursor keeps its
     /// screen row.
     fn follow(&mut self, cursor: usize, total: usize) {
-        let rows = usize::from(WORD_ROWS);
+        let rows = usize::from(MONSTER_LIST_ROWS);
         let jumped = cursor.abs_diff(self.cursor) == rows
             && !(self.start..self.start + rows).contains(&cursor);
         if jumped {
@@ -203,12 +211,13 @@ fn sync_word_cursor(
     }
 }
 
-/// The page on top that sets its own first cursor, and the Species list's
-/// scroll position.
+/// The page on top that sets its own first cursor, and the scroll positions of
+/// the Species and instinct lists.
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 struct PageOpen {
     page: Option<MenuPageId>,
     species: WordCursor,
+    faculties: WordCursor,
 }
 
 /// The Species list opens on the current species, drawn as its first row, and
@@ -228,11 +237,16 @@ fn sync_page_open(
             MenuKind::Provided {
                 route: MenuRoute::Customization,
                 page,
-            } if page == SPECIES_PAGE || page == REMOVE_ALL_PAGE => Some((page, level.cursor)),
+            } if [SPECIES_PAGE, FACULTIES_PAGE, REMOVE_ALL_PAGE].contains(&page) => {
+                Some((page, level.cursor))
+            }
             _ => None,
         }),
         _ => None,
     };
+    if !customization_on_stack(&mode) {
+        open.faculties = WordCursor::default();
+    }
     let Some((page, mut cursor)) = top else {
         open.page = None;
         return;
@@ -243,13 +257,13 @@ fn sync_page_open(
     let opened = open.page != Some(page);
     if opened {
         open.page = Some(page);
-        let first = if page == REMOVE_ALL_PAGE {
-            Some(NO_ROW)
-        } else {
-            scene
+        let first = match page {
+            REMOVE_ALL_PAGE => Some(NO_ROW),
+            SPECIES_PAGE => scene
                 .as_deref()
                 .and_then(|scene| scene.snapshot.monster_roster.as_ref())
-                .map(|roster| MenuRowId(u64::from(roster.species)))
+                .map(|roster| MenuRowId(u64::from(roster.species))),
+            _ => None,
         };
         let found = first.and_then(|id| projection.rows.iter().position(|row| row.id == id));
         if let (Some(index), InputMode::Menu(stack)) = (found, &mut *mode) {
@@ -259,14 +273,18 @@ fn sync_page_open(
             }
         }
     }
+    let total = projection.rows.len();
+    if page == FACULTIES_PAGE {
+        // A filter can shorten the list under an unmoved cursor.
+        open.faculties.follow(cursor, total);
+    }
     if page != SPECIES_PAGE {
         return;
     }
-    let total = projection.rows.len();
     if opened {
         open.species = WordCursor {
             cursor,
-            start: cursor.min(total.saturating_sub(usize::from(WORD_ROWS))),
+            start: cursor.min(total.saturating_sub(usize::from(MONSTER_LIST_ROWS))),
             page: None,
         };
     } else if open.species.cursor != cursor {
@@ -274,6 +292,116 @@ fn sync_page_open(
     }
     if dynamic.paged_start != open.species.start {
         dynamic.paged_start = open.species.start;
+    }
+}
+
+/// The list beside the status panel: its page, its cursor when it has the
+/// focus, and the opened row of the submenu kept beside a word list.
+fn shown_list(mode: &InputMode) -> Option<(MenuPageId, Option<usize>, Option<usize>)> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    let level = |depth: usize| {
+        let level = stack.levels.len().checked_sub(depth + 1)?;
+        let level = &stack.levels[level];
+        match level.kind {
+            MenuKind::Provided {
+                route: MenuRoute::Customization,
+                page,
+            } => Some((page, level.cursor)),
+            _ => None,
+        }
+    };
+    let (page, cursor) = level(0)?;
+    match page {
+        SPECIES_PAGE | FACULTIES_PAGE => Some((page, Some(cursor), None)),
+        // The instinct list stays drawn under the question.
+        REMOVE_ALL_PAGE => Some((level(1)?.0, None, None)),
+        // The submenu previews the list of the row under its cursor.
+        NAMING_PAGE => Some((*DESCRIPTOR_PAGES.get(cursor)?, None, None)),
+        page if DESCRIPTOR_PAGES.contains(&page) => {
+            Some((page, Some(cursor), level(1).map(|(_, opened)| opened)))
+        }
+        _ => None,
+    }
+}
+
+/// The rows in view of `page`, from `start`.
+fn list_model(
+    providers: &MenuProviders,
+    dynamic: &DynamicMenu,
+    records: &InstinctData,
+    (page, cursor, opened): (MenuPageId, Option<usize>, Option<usize>),
+    start: usize,
+) -> Option<MonsterListModel> {
+    let route = MenuRoute::Customization;
+    let projection = providers.projection(route, page)?;
+    let at = |id| (route, page, id);
+    let rows = projection
+        .rows
+        .iter()
+        .skip(start)
+        .take(usize::from(MONSTER_LIST_ROWS))
+        .map(|row| MonsterListRow {
+            id: row.id,
+            label: row.label.clone(),
+            note: row.note.clone(),
+            enabled: row.enabled,
+            set: dynamic.set_rows.contains(&at(row.id)),
+            icon: dynamic
+                .row_icons
+                .iter()
+                .find(|&&(route, page, id, _)| (route, page, id) == at(row.id))
+                .map(|&(.., item)| item),
+        })
+        .collect();
+    let detail = (page == FACULTIES_PAGE).then(|| {
+        cursor
+            .and_then(|cursor| projection.rows.get(cursor))
+            .and_then(|row| {
+                records
+                    .records
+                    .iter()
+                    .find(|record| u64::from(record.value) == row.id.0)
+            })
+            .map_or_else(MonsterDetail::default, |record| MonsterDetail {
+                item: INSTINCT_ITEM_BASE.checked_add(record.value),
+                text: record.panel_text(),
+            })
+    });
+    let submenu = opened.and_then(|opened| {
+        let rows = &providers.projection(route, NAMING_PAGE)?.rows;
+        Some((rows.iter().map(|row| row.label.clone()).collect(), opened))
+    });
+    Some(MonsterListModel {
+        projection: projection.key,
+        rows,
+        cursor: cursor.and_then(|cursor| cursor.checked_sub(start)),
+        detail,
+        submenu,
+    })
+}
+
+fn project_list(
+    providers: Res<MenuProviders>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    records: Res<InstinctData>,
+    words: Res<WordCursor>,
+    open: Res<PageOpen>,
+    mut list: ResMut<MonsterList>,
+) {
+    let model = mode.zip(dynamic).and_then(|(mode, dynamic)| {
+        let shown = shown_list(&mode)?;
+        let start = match shown.0 {
+            SPECIES_PAGE => open.species.start,
+            FACULTIES_PAGE => open.faculties.start,
+            _ => words.start,
+        };
+        list_model(&providers, &dynamic, &records, shown, start)
+    });
+    if list.0 != model {
+        list.0 = model;
     }
 }
 
@@ -306,9 +434,11 @@ fn reset(
     mut plate: ResMut<OwnNameplateText>,
     mut words: ResMut<WordCursor>,
     mut open: ResMut<PageOpen>,
+    mut list: ResMut<MonsterList>,
     dynamic: Option<ResMut<DynamicMenu>>,
 ) {
     providers.clear_route(MenuRoute::Customization);
+    list.0 = None;
     grid.0 = None;
     plate.0 = None;
     *words = WordCursor::default();
@@ -344,20 +474,35 @@ fn row(
     }
 }
 
+/// The help bar's window title of every Customization page.
+const TITLE: &str = "Customization";
+
+/// A page of the menu column, which draws no title of its own.
 fn page(title: &str, rows: Vec<MenuProviderRow>) -> MenuPageContent {
     MenuPageContent {
         title: title.into(),
         rows,
         vertical: MenuVerticalPolicy::Clamp,
-        presentation: MenuPresentation::default(),
+        presentation: MenuPresentation {
+            untitled_list: true,
+            ..default()
+        },
     }
+}
+
+/// A page whose rows the list window beside the status panel draws.
+fn list_page(vertical: MenuVerticalPolicy, rows: Vec<MenuProviderRow>) -> MenuPageContent {
+    let mut content = page(TITLE, rows);
+    content.vertical = vertical;
+    content.presentation.surface = MenuSurface::FeatureOwned;
+    content
 }
 
 /// The submenu. `help` reads an entry of DAT 55651.
 fn root_page(help: impl Fn(u16) -> String) -> MenuPageContent {
     let entry = |id, label: &str, line, action| row(id, label.into(), help(line), true, action);
     page(
-        "Customization",
+        TITLE,
         vec![
             entry(
                 SPECIES_ROW,
@@ -396,7 +541,7 @@ fn naming_page(help: String) -> MenuPageContent {
             )
         })
         .collect();
-    page("Naming", rows)
+    page(TITLE, rows)
 }
 
 /// A descriptor's word list: the blank row, then every word. A row's action is
@@ -416,10 +561,7 @@ fn word_page(words: &[String], help: String, in_feretory: bool) -> MenuPageConte
             )
         })
         .collect();
-    MenuPageContent {
-        vertical: MenuVerticalPolicy::Paged(WORD_ROWS),
-        ..page("Naming", rows)
-    }
+    list_page(MenuVerticalPolicy::Paged(MONSTER_LIST_ROWS), rows)
 }
 
 /// The owned species in list order as `(code, level)`. A variant takes the
@@ -466,10 +608,7 @@ fn species_page(
         entry.note = Some(format!("Lv{level}"));
         Some(entry)
     }));
-    MenuPageContent {
-        vertical: MenuVerticalPolicy::Scrolled(WORD_ROWS),
-        ..page("Species", rows)
-    }
+    list_page(MenuVerticalPolicy::Scrolled(MONSTER_LIST_ROWS), rows)
 }
 
 /// The rows drawn as set: the current species of the Species list, then each
@@ -513,6 +652,17 @@ fn species_icons(rows: &[MenuProviderRow]) -> Vec<(MenuRoute, MenuPageId, MenuRo
         .collect()
 }
 
+/// The instinct item whose icon each instinct row of the Faculties list draws.
+fn instinct_icons(rows: &[MenuProviderRow]) -> Vec<(MenuRoute, MenuPageId, MenuRowId, u16)> {
+    rows.iter()
+        .filter(|row| row.id.0 < TYPE_ROW.0)
+        .filter_map(|row| {
+            let item = INSTINCT_ITEM_BASE.checked_add(u16::try_from(row.id.0).ok()?)?;
+            Some((MenuRoute::Customization, FACULTIES_PAGE, row.id, item))
+        })
+        .collect()
+}
+
 fn sync_set_rows(
     scene: Option<Res<SceneState>>,
     edit: Res<MonsterEdit>,
@@ -535,10 +685,13 @@ fn sync_set_rows(
     if dynamic.set_rows != want {
         dynamic.set_rows = want;
     }
-    let icons = providers
-        .projection(MenuRoute::Customization, SPECIES_PAGE)
-        .map(|projection| species_icons(&projection.rows))
-        .unwrap_or_default();
+    let rows_of = |page| {
+        providers
+            .projection(MenuRoute::Customization, page)
+            .map_or(&[][..], |projection| &projection.rows[..])
+    };
+    let mut icons = species_icons(rows_of(SPECIES_PAGE));
+    icons.extend(instinct_icons(rows_of(FACULTIES_PAGE)));
     if dynamic.row_icons != icons {
         dynamic.row_icons = icons;
     }
@@ -551,7 +704,7 @@ fn faculties_page(
     roster: Option<&MonsterRoster>,
     data: &InstinctData,
     filters: &InstinctFilter,
-    [type_help, cost_help]: [String; 2],
+    [type_help, cost_help, instinct_help]: [String; 3],
     in_feretory: bool,
 ) -> MenuPageContent {
     let filter = |id, label: &str, help, action| {
@@ -579,24 +732,26 @@ fn faculties_page(
                 row(
                     MenuRowId(u64::from(record.value)),
                     record.name.clone(),
-                    record.panel_text(),
+                    instinct_help.clone(),
                     in_feretory,
                     MenuRowAction::Domain(MenuActionId(u64::from(record.value))),
                 )
             }),
     );
-    page("Faculties", rows)
+    list_page(MenuVerticalPolicy::Scrolled(MONSTER_LIST_ROWS), rows)
 }
 
 fn remove_all_question() -> MenuPageContent {
     let answer = |id, label: &str, action| row(id, label.into(), String::new(), true, action);
-    page(
+    let mut question = page(
         "Remove all?",
         vec![
             answer(YES_ROW, "Yes", MenuRowAction::Domain(REMOVE_ALL_ACTION)),
             answer(NO_ROW, "No", MenuRowAction::ClosePage),
         ],
-    )
+    );
+    question.presentation.untitled_list = false;
+    question
 }
 
 /// The grid and cost line of the monster status panel, unsent choices included.
@@ -684,7 +839,11 @@ fn publish(
                 snapshot.monster_roster.as_ref(),
                 &instincts,
                 &filters,
-                [help(FILTER_HELP), help(COST_FILTER_HELP)],
+                [
+                    help(FILTER_HELP),
+                    help(COST_FILTER_HELP),
+                    help(FACULTIES_HELP),
+                ],
                 snapshot.zone_id == Some(FERETORY_ZONE),
             ),
         ),
@@ -974,7 +1133,7 @@ mod tests {
                     None,
                     &InstinctData::default(),
                     &InstinctFilter::default(),
-                    [String::new(), String::new()],
+                    std::array::from_fn(|_| String::new()),
                     true,
                 ),
             ),
@@ -1031,7 +1190,7 @@ mod tests {
             // Species 1 is a beast.
             families: vec![0, 13],
         };
-        let help = || ["707".to_owned(), "808".to_owned()];
+        let help = || ["707".to_owned(), "808".to_owned(), "702".to_owned()];
         let mut filters = InstinctFilter::default();
         let page = faculties_page(Some(&roster()), &data, &filters, help(), false);
         let rows: Vec<_> = page
@@ -1050,7 +1209,18 @@ mod tests {
                 ("Special", false),
             ]
         );
-        assert_eq!(page.rows[3].help, "I\nCost:2");
+        assert_eq!(page.rows[3].help, "702");
+        assert_eq!(page.vertical, MenuVerticalPolicy::Scrolled(11));
+        assert_eq!(
+            instinct_icons(&page.rows)[0],
+            (
+                MenuRoute::Customization,
+                FACULTIES_PAGE,
+                MenuRowId(3),
+                INSTINCT_ITEM_BASE + 3
+            )
+        );
+        assert_eq!(instinct_icons(&page.rows).len(), 3);
         assert_eq!(page.rows[0].help, "707");
 
         let labels = |filters: &InstinctFilter| -> Vec<String> {
@@ -1073,6 +1243,118 @@ mod tests {
             .collect();
         assert_eq!(marked, [TYPE_ROW, COST_ROW, MenuRowId(4)]);
         assert_eq!(labels(&InstinctFilter::default()), ["I", "II", "Special"]);
+    }
+
+    fn published(pages: Vec<(MenuPageId, MenuPageContent)>) -> MenuProviders {
+        let mut providers = MenuProviders::default();
+        providers.register(MenuRoute::Customization, OWNER).unwrap();
+        for (page, content) in pages {
+            providers
+                .publish_presented(MenuRoute::Customization, OWNER, page, content)
+                .unwrap();
+        }
+        providers
+    }
+
+    fn stack_of(pages: &[(MenuPageId, usize)]) -> InputMode {
+        let kind = |page| MenuKind::Provided {
+            route: MenuRoute::Customization,
+            page,
+        };
+        let mut stack = kuluu_render::MenuStack::direct(kind(pages[0].0));
+        for &(page, _) in &pages[1..] {
+            stack.push(kind(page));
+        }
+        for (level, &(_, cursor)) in stack.levels.iter_mut().zip(pages) {
+            level.cursor = cursor;
+        }
+        InputMode::Menu(stack)
+    }
+
+    /// The reference previews a word list under the focused submenu, then keeps
+    /// the submenu beside the focused list.
+    #[test]
+    fn a_word_list_previews_under_the_submenu_and_keeps_it_when_focused() {
+        let preview = stack_of(&[(NAMING_PAGE, 1)]);
+        assert_eq!(
+            shown_list(&preview),
+            Some((DESCRIPTOR_PAGES[1], None, None))
+        );
+        let focused = stack_of(&[(NAMING_PAGE, 1), (DESCRIPTOR_PAGES[1], 4)]);
+        assert_eq!(
+            shown_list(&focused),
+            Some((DESCRIPTOR_PAGES[1], Some(4), Some(1)))
+        );
+
+        let words: Vec<_> = (0..30).map(|index| format!("w{index}")).collect();
+        let providers = published(vec![
+            (NAMING_PAGE, naming_page(String::new())),
+            (DESCRIPTOR_PAGES[1], word_page(&words, String::new(), true)),
+        ]);
+        let model = list_model(
+            &providers,
+            &DynamicMenu::default(),
+            &InstinctData::default(),
+            (DESCRIPTOR_PAGES[1], Some(14), Some(1)),
+            11,
+        )
+        .expect("list");
+        assert_eq!(model.rows.len(), 11);
+        assert_eq!(model.rows[0].label, "w11");
+        assert_eq!(model.cursor, Some(3));
+        assert_eq!(model.detail, None);
+        assert_eq!(
+            model.submenu,
+            Some((vec!["Descriptor 1".into(), "Descriptor 2".into()], 1))
+        );
+    }
+
+    #[test]
+    fn the_instinct_panel_stays_blank_without_an_instinct_under_the_cursor() {
+        let question = stack_of(&[(FACULTIES_PAGE, 3), (REMOVE_ALL_PAGE, 1)]);
+        assert_eq!(shown_list(&question), Some((FACULTIES_PAGE, None, None)));
+
+        let data = InstinctData {
+            records: vec![ffxi_dat::instinct::Instinct {
+                value: 3,
+                name: "I".into(),
+                log_name: "i".into(),
+                description: "Cost:2".into(),
+                cost: 2,
+            }],
+            remove_all_label: None,
+            families: Vec::new(),
+        };
+        let providers = published(vec![(
+            FACULTIES_PAGE,
+            faculties_page(
+                Some(&roster()),
+                &data,
+                &InstinctFilter::default(),
+                std::array::from_fn(|_| String::new()),
+                true,
+            ),
+        )]);
+        let detail = |cursor| {
+            list_model(
+                &providers,
+                &DynamicMenu::default(),
+                &data,
+                (FACULTIES_PAGE, cursor, None),
+                0,
+            )
+            .expect("list")
+            .detail
+        };
+        assert_eq!(
+            detail(Some(3)),
+            Some(MonsterDetail {
+                item: Some(INSTINCT_ITEM_BASE + 3),
+                text: "I\nCost:2".into(),
+            })
+        );
+        assert_eq!(detail(Some(0)), Some(MonsterDetail::default()));
+        assert_eq!(detail(None), Some(MonsterDetail::default()));
     }
 
     #[test]

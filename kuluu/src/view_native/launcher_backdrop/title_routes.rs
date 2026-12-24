@@ -14,25 +14,17 @@ use kuluu_render::scheduler_runtime::ROUTINE_FPS;
 
 type Name = [u8; 4];
 
-pub(super) struct TitleRoutes {
-    pub scenes: Vec<TitleScene>,
+/// The named chunks of one camera-scene file.
+struct SceneChunks {
     cameras: HashMap<Name, CameraResource>,
     lights: HashMap<Name, WeatherRecord>,
+    schedulers: HashMap<Name, Scheduler>,
 }
 
-pub(super) struct TitleScene {
-    pub name: Name,
-    pub zone: u16,
-    pub expansion: u32,
-    pub end_frame: u32,
-    stages: Vec<TimedStage>,
-}
-
-impl TitleRoutes {
-    pub fn load(root: &DatRoot) -> Result<Self, String> {
-        let loc = root.resolve(23).map_err(|err| err.to_string())?;
-        let bytes = std::fs::read(loc.path_under(root)).map_err(|err| err.to_string())?;
-        Self::parse(&bytes)
+impl SceneChunks {
+    fn read(root: &DatRoot, file_id: u32) -> Result<Vec<u8>, String> {
+        let loc = root.resolve(file_id).map_err(|err| err.to_string())?;
+        std::fs::read(loc.path_under(root)).map_err(|err| err.to_string())
     }
 
     fn parse(bytes: &[u8]) -> Result<Self, String> {
@@ -56,46 +48,87 @@ impl TitleRoutes {
                 schedulers.insert(routine.name, routine);
             }
         }
-        let loop_name = schedulers
+        Ok(Self {
+            cameras,
+            lights,
+            schedulers,
+        })
+    }
+
+    /// The routine that `main` loops on.
+    fn loop_routine(&self) -> Result<&Scheduler, String> {
+        let name = self
+            .schedulers
             .get(b"main")
             .and_then(|routine| routine.stages.iter().find(|t| t.stage.raw_type == 0x73))
-            .ok_or("title main has no loop")?
+            .ok_or("scene main has no loop")?
             .stage
             .id;
-        let selection = schedulers
-            .get(&loop_name)
-            .ok_or("missing title selection routine")?;
+        self.schedulers
+            .get(&name)
+            .ok_or_else(|| "missing scene loop routine".into())
+    }
+
+    fn movie(&self, name: Name) -> Result<&Scheduler, String> {
+        let movie = self.schedulers.get(&name).ok_or("missing scene movie")?;
+        for shot in movie
+            .stages
+            .iter()
+            .filter(|t| t.stage.kind == StageKind::CameraRoute)
+        {
+            if self
+                .cameras
+                .get(&shot.stage.id)
+                .is_none_or(|camera| camera.points.is_empty())
+            {
+                return Err(format!("missing scene camera {:?}", shot.stage.id));
+            }
+        }
+        Ok(movie)
+    }
+}
+
+/// The zone a routine's zone stage names.
+fn zone_of(routine: &Scheduler) -> Result<u16, String> {
+    let stage = routine
+        .stages
+        .iter()
+        .find(|t| t.stage.raw_type == 0x7b)
+        .ok_or("missing scene zone")?;
+    u16::try_from(u32::from_le_bytes(stage.stage.id)).map_err(|_| "invalid scene zone".into())
+}
+
+pub(super) struct TitleRoutes {
+    pub scenes: Vec<TitleScene>,
+    cameras: HashMap<Name, CameraResource>,
+    lights: HashMap<Name, WeatherRecord>,
+}
+
+pub(super) struct TitleScene {
+    pub name: Name,
+    pub zone: u16,
+    pub expansion: u32,
+    pub end_frame: u32,
+    stages: Vec<TimedStage>,
+}
+
+impl TitleRoutes {
+    pub fn load(root: &DatRoot) -> Result<Self, String> {
+        Self::parse(&SceneChunks::read(root, 23)?)
+    }
+
+    fn parse(bytes: &[u8]) -> Result<Self, String> {
+        let chunks = SceneChunks::parse(bytes)?;
         let mut scenes = Vec::new();
         let mut expansion = 0;
-        for timed in &selection.stages {
+        for timed in &chunks.loop_routine()?.stages {
             match timed.stage.raw_type {
                 0xaf => expansion = u32::from_le_bytes(timed.stage.id),
                 0x3b => {
-                    let child = schedulers
-                        .get(&timed.stage.id)
-                        .ok_or("missing title movie")?;
-                    let zone = child
-                        .stages
-                        .iter()
-                        .find(|t| t.stage.raw_type == 0x7b)
-                        .ok_or("missing title zone")?;
-                    let zone = u16::try_from(u32::from_le_bytes(zone.stage.id))
-                        .map_err(|_| "invalid title zone")?;
-                    for shot in child
-                        .stages
-                        .iter()
-                        .filter(|t| t.stage.kind == StageKind::CameraRoute)
-                    {
-                        if cameras
-                            .get(&shot.stage.id)
-                            .is_none_or(|camera| camera.points.is_empty())
-                        {
-                            return Err(format!("missing title camera {:?}", shot.stage.id));
-                        }
-                    }
+                    let child = chunks.movie(timed.stage.id)?;
                     scenes.push(TitleScene {
                         name: child.name,
-                        zone,
+                        zone: zone_of(child)?,
                         expansion,
                         end_frame: child.end_frame(),
                         stages: child.stages.clone(),
@@ -109,8 +142,35 @@ impl TitleRoutes {
         }
         Ok(Self {
             scenes,
-            cameras,
-            lights,
+            cameras: chunks.cameras,
+            lights: chunks.lights,
+        })
+    }
+
+    /// A one-scene file, whose `main` names the zone and whose loop plays a
+    /// single movie.
+    pub fn load_single(root: &DatRoot, file_id: u32) -> Result<Self, String> {
+        let chunks = SceneChunks::parse(&SceneChunks::read(root, file_id)?)?;
+        let main = chunks.schedulers.get(b"main").ok_or("missing scene main")?;
+        let zone = zone_of(main)?;
+        let play = chunks
+            .loop_routine()?
+            .stages
+            .iter()
+            .find(|t| t.stage.raw_type == 0x3b)
+            .ok_or("scene loop plays no movie")?;
+        let movie = chunks.movie(play.stage.id)?;
+        let scenes = vec![TitleScene {
+            name: movie.name,
+            zone,
+            expansion: 0,
+            end_frame: movie.end_frame(),
+            stages: movie.stages.clone(),
+        }];
+        Ok(Self {
+            scenes,
+            cameras: chunks.cameras,
+            lights: chunks.lights,
         })
     }
 }
