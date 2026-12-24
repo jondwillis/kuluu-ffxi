@@ -830,11 +830,15 @@
    "family": "content",
    "scenario": "Monstrosity: species change and instinct equip in the Customization menu",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.23",
+   "bead": "kuluu-next-f6s0.27.23.2",
    "evidence": "artifacts/survey-485f/w8/ref/m2.png, m3.png, m4.png, m6.png, m8.png, m9.png, artifacts/survey-485f/w8/kuluu/mk2.png",
    "reason_class": "needs-fix",
    "reason": "Reference as MON in the Feretory: Main Menu (minus key) lists Status, Customization, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map. Customization offers Species, Faculties, Naming with a 12-slot instinct grid and Cost x/109. Choosing Lapinion changes the model, nameplate and party box (A.M. La...), stats and MP at once; equipping Rabbit instinct I shows 'HP+2% AGI+5 Attack+10, Cost:2', cost 2/109 and AGI +5. Kuluu keeps the human model and name, and the same menu key opened no Customization window. 0x102/0x044/0x063 were not captured (no packet hook run); Kuluu has no 0x102 sender (see the f6s0.27.23 note).",
-   "identity": "november"
+   "identity": "november",
+   "needs": [
+    "kuluu-next-f6s0.27.23.2",
+    "kuluu-next-f6s0.27.23.3"
+   ]
   },
   {
    "family": "content",
@@ -1623,7 +1627,7 @@
    "family": "content",
    "scenario": "Campaign Region Info with synthetic 0x071 mode 2: Controlled Areas, Allied Notes and front markers",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.27.61.2",
+   "bead": "kuluu-next-zdd.23.13",
    "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/campaign-0x071-kuluu.png; earlier: docs/lock-bundle-4y3c-paired-observations-20261203.json member A2 (survey-4ce9-w11 2026-12-03 lock hold, reference 4cb22de1 baseline, Kuluu 5019e07e exe dbbfd6ef, game 30261102_0; synthetic provider/shim data, not LSB-produced behaviour)",
    "reason_class": "needs-fix",
    "reason": "Re-check 2026-12-23 (main 700509b01): still 'Now obtaining information from server.' after every 0x071 mode 2 fixture. Earlier: Reference shows Controlled Areas 7/6/5/8, Allied Notes 12345 and front markers (Norvallen, Derfland, Aragoneu, Jeuno, Quadav, Yagudo). Kuluu stays on 'Now obtaining information from server.'; it has no 0x071 mode 2 decoder.",
@@ -1669,7 +1673,7 @@
    "family": "content",
    "scenario": "Campaign Region Info: 0x071 mode 2 partial packet (offset 13) is silent and the offset-26 header packet redraws boxes and markers",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.61.2",
+   "bead": "kuluu-next-zdd.23.13",
    "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/campaign-0x071-kuluu.png; earlier: docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R2",
    "identity": "november",
    "reason_class": "needs-fix",

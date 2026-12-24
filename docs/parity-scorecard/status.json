@@ -1035,7 +1035,7 @@
    "family": "status",
    "scenario": "Status > Trust Ascension with the unlock (level 99, key items 3361 and 3375, Mog House): window opens with Alter Ego Points and type list (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.2.5",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
    "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/trust-ascension-row-after-enter-kuluu.png; earlier: docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_status_ref.png b1_status_kul.png b1_ta2_ref.png",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -1045,11 +1045,16 @@
    "family": "status",
    "scenario": "Trust Ascension Celestite registration, slot expansion and Alter Ego Points category from s2c 0x08F/0x08E injects (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.2.5",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
    "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/trust-ascension-row-after-enter-kuluu.png; earlier: docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/b1_trust-ascension-equipment-0x08f-slots_ref.png b1_fp0_ref.png b1_fp1_ref.png b1_trust-ascension-equipment-0x08f-slots_kul.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): the Status row stays dim at level 99 with key items 3361 and 3375; Enter opens nothing. Earlier: Reference fe_equip shows slot rows plus six Celestite rows (owned ones green); the after-register inject relabels slot 0 to Celestite (Evasion) live; the slots inject shows Support Lv1-Lv6 with locked rows dim; fp_cat shows HP/MP, Attributes and Skills with 46/1000 after the spend inject. Kuluu shows no fe_main, fe_equip or fp_cat window and the injects change nothing visible."
+   "reason": "Re-check 2026-12-23 (main 700509b01): the Status row stays dim at level 99 with key items 3361 and 3375; Enter opens nothing. Earlier: Reference fe_equip shows slot rows plus six Celestite rows (owned ones green); the after-register inject relabels slot 0 to Celestite (Evasion) live; the slots inject shows Support Lv1-Lv6 with locked rows dim; fp_cat shows HP/MP, Attributes and Skills with 46/1000 after the spend inject. Kuluu shows no fe_main, fe_equip or fp_cat window and the injects change nothing visible.",
+   "needs": [
+    "kuluu-next-f6s0.27.2.5.2",
+    "kuluu-next-f6s0.27.2.5.3",
+    "kuluu-next-f6s0.27.2.5.4"
+   ]
   },
   {
    "family": "status",
