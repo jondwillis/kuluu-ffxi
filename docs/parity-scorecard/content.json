@@ -1427,9 +1427,9 @@
    "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.47",
-   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
+   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221 (reference); artifacts/implement-c399-w32/cs (Kuluu e314751e4, pose_compare.txt, cs5/cs6/cs8/cs11 frames)",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 48, cs 5 to 11: Kuluu now plays scene cameras, not a black screen. Cue timing is shifted (cs5 opening path 10 s late, cs6 interior cut at 10 s vs 22 s, cs8 at 6 s vs 18 s, cs11 at 4 s vs 10 s) and extra shots appear (cs5 t=4 and t=6, cs8 t=36, cs11 t=20 and t=44). Kuluu renders grey fog and placeholder billboard icons instead of the Al Zahbi models, cs13 t=3 renders black, and roll on the cs5 opening path has the opposite sign of the reference (+0.0566 vs -0.0571). At matching positions the rotations match.",
+   "reason": "implement-c399-w32 2026-12-24, Kuluu e314751e4 against the stored r50 reference: shot poses, order, spacing (within 1 s), roll (-0.055 vs -0.056, +0.137 vs +0.140, -0.154 vs -0.162) and scene models now match for cs 5, 6, 8 and 11. Remaining: the r50 reference draws a red tint on the cs 5 opening flight and Kuluu draws it blue-grey; not re-checked with a same-time reference capture.",
    "identity": "november"
   },
   {
