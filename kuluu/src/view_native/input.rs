@@ -418,6 +418,7 @@ pub fn reset_interaction_flags_on_zone_change(
         }
     }
     chase.snap_to_anchor = true;
+    chase.snap_in_zone = false;
     // A repeated zone-in to the same zone keeps the seat of the placement it repeats.
     if zone_changed {
         chase.seat_rise = 0.0;
@@ -2413,6 +2414,8 @@ pub fn dispatch_movement_system(
                 (chase.distance, chase.pitch) = ChaseCamera::zone_in_seat(false);
             }
             chase.snap_to_anchor = true;
+            chase.snap_in_zone = true;
+            chase.seat_shift = Vec2::ZERO;
             // A run held through the placement re-aims behind the new facing.
             // After a refused zone line (0x065 reset, facing +128) the reference
             // walks the held run away from the gate, not back into it.
@@ -2489,6 +2492,9 @@ pub fn dispatch_movement_system(
                 arrival,
                 -floor_z,
             );
+            if chase.snap_in_zone {
+                chase.seat_shift = Vec2::new(arrival.x - settled.x, arrival.z - settled.z);
+            }
             let (x, y) = (settled.x, -settled.z);
             if (floor_z - basis_pos.z).abs() > 1e-3
                 || (x - basis_pos.x).hypot(y - basis_pos.y) > 1e-3
@@ -3720,6 +3726,7 @@ mod tests {
         assert_eq!(prediction.pos.x, SMALL_MOVE);
         assert!(prediction.teleported);
         assert!(app.world().resource::<ChaseCamera>().snap_to_anchor);
+        assert!(app.world().resource::<ChaseCamera>().snap_in_zone);
     }
 
     /// The login seats the near eye in a Mog House; a same-zone reposition there seats the
