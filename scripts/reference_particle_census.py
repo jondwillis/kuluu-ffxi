@@ -12,7 +12,8 @@ one row per (directory, generator id) with instance and live element counts.
 A cloned generator is counted in the row of the generator it was copied from.
 
 `--elements` adds one entry per generator instance with its linked caster and target
-actors, and tags each element with its instance. `--routines` lists the running effect
+actors, and tags each element with its instance. `--scroll` adds each element's texture
+scroll offset `uv` and the camera view matrix `view`, and implies `--elements`. `--routines` lists the running effect
 routines (schedulers) and reads the effect-filter config option 0x92.
 
 Usage:
@@ -67,6 +68,9 @@ PINS = {
         # ele_/ele0 element read scale [1.2, 1.2, 1.4] and colour 0x80808080, its DAT values.
         "element_scale": 0xEC,
         "element_color": 0xF8,
+        # Two floats. Observed live 2026-12-23 (kuluu-next-fk50.102): on the zone 106 falls the
+        # v value divided by the element age matched the DAT scroll step. Not read from code.
+        "element_uv": 0x120,
         # Static reading (kuluu-next-dwfc.5.7). An element's frame is its own birth frame when it
         # holds one, else the frame of the generator that owns it. The view position is the local
         # position, times the position scale, through the frame and then the view matrix.
@@ -179,6 +183,7 @@ local function floats(a, n)
 end
 local filter = @FILTER@
 local want_elements = @WANT_ELEMENTS@
+local want_scroll = @WANT_SCROLL@
 -- Linked actor and command pointers can be stale; a failed read counts as 0.
 local function rd(a)
   if a == nil or a < 65536 then
@@ -316,6 +321,10 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
             m.read_float(elem + @REMAINING@), m.read_float(elem + @LIFE@), instance,
             m.read_float(elem + @SCALE@), m.read_float(elem + @SCALE@ + 4),
             m.read_float(elem + @SCALE@ + 8), m.read_uint32(elem + @COLOR@) }
+          if want_scroll then
+            local e = row.elements[#row.elements]
+            e[11], e[12] = m.read_float(elem + @UV@), m.read_float(elem + @UV@ + 4)
+          end
           local frame = rd(elem + @E_BIRTH@)
           local scale = frame + @BIRTH_SCALE@
           if frame == 0 then
@@ -415,7 +424,7 @@ def chunk_filter(text):
     return f'"{text}"'
 
 
-def build_code(pin, filter_id=None, want_elements=False, want_routines=False):
+def build_code(pin, filter_id=None, want_elements=False, want_routines=False, want_scroll=False):
     subs = {
         "@SIG_ADDRS@": ", ".join(str(addr) for addr, _, _ in pin["signatures"]),
         "@ROOT@": str(pin["resource_root"]),
@@ -434,6 +443,8 @@ def build_code(pin, filter_id=None, want_elements=False, want_routines=False):
         "@MAX_ELEMS@": str(pin["max_elements"]),
         "@STATE@": str(pin["generator_state"]),
         "@WANT_ELEMENTS@": "true" if want_elements else "false",
+        "@WANT_SCROLL@": "true" if want_scroll else "false",
+        "@UV@": str(pin["element_uv"]),
         "@REMAINING@": str(pin["element_remaining"]),
         "@LIFE@": str(pin["element_life"]),
         "@SCALE@": str(pin["element_scale"]),
@@ -576,7 +587,7 @@ def element_placement(raw, view):
     return out
 
 
-def census_of(res, pin, want_elements=False, want_routines=False):
+def census_of(res, pin, want_elements=False, want_routines=False, want_scroll=False):
     if isinstance(res, str):
         res = json.loads(res)
     check_signatures(pin, res["sig"])
@@ -615,6 +626,8 @@ def census_of(res, pin, want_elements=False, want_routines=False):
                     "color_argb": f"{int(e[9]):08x}" if len(e) > 9 else None,
                     **element_placement(placement[i] if i < len(placement) else None, view),
                 })
+                if want_scroll:
+                    elements[-1]["uv"] = [e[10], e[11]] if len(e) > 11 else None
             out["elements"] = elements
             out["instance_list"] = [
                 {
@@ -629,6 +642,8 @@ def census_of(res, pin, want_elements=False, want_routines=False):
             ]
         generators.append(out)
     result = {"type": "particle_census", "generator_nodes": res["generators"], "generators": generators}
+    if want_scroll:
+        result["view"] = _seq(res.get("view"))
     if want_routines:
         if not res.get("task_manager"):
             raise ReadbackError("the task manager is not allocated; is the game past the title?")
@@ -651,9 +666,11 @@ def census_of(res, pin, want_elements=False, want_routines=False):
     return result
 
 
-def census(ctl, pin, filter_id=None, want_elements=False, want_routines=False, config_pin=None):
-    res = ctl.lua(build_code(pin, filter_id, want_elements, want_routines))
-    result = census_of(res, pin, want_elements, want_routines)
+def census(ctl, pin, filter_id=None, want_elements=False, want_routines=False, config_pin=None,
+           want_scroll=False):
+    want_elements = want_elements or want_scroll
+    res = ctl.lua(build_code(pin, filter_id, want_elements, want_routines, want_scroll))
+    result = census_of(res, pin, want_elements, want_routines, want_scroll)
     if want_routines and config_pin is not None:
         value = reference_readback.readback(ctl, config_pin, [EFFECT_FILTER_OPTION], models=False)
         result["effect_filter"] = decode_effect_filter(value["options"][f"{EFFECT_FILTER_OPTION:#x}"])
@@ -666,6 +683,8 @@ def main(argv=None):
     ap.add_argument("--id", help="keep generators and routines whose id or directory is this, for example wata")
     ap.add_argument("--elements", action="store_true",
                     help="list every live element, newest first, with its age, and every instance's actors")
+    ap.add_argument("--scroll", action="store_true",
+                    help="add each element's scroll offset and the camera view matrix; implies --elements")
     ap.add_argument("--routines", action="store_true",
                     help="list running effect routines and decode config option 0x92")
     ap.add_argument("--reference-root", default=None,
@@ -676,7 +695,8 @@ def main(argv=None):
         commit = read_stamp_commit(args.reference_root, args.port)
         pin = lookup_pin(commit, args.game_build)
         config_pin = reference_readback.lookup_pin(commit, args.game_build) if args.routines else None
-        result = census(Control(args.port), pin, args.id, args.elements, args.routines, config_pin)
+        result = census(Control(args.port), pin, args.id, args.elements, args.routines, config_pin,
+                        want_scroll=args.scroll)
     except (ReadbackError, OSError, KeyError, ValueError, RuntimeError) as err:
         print(f"reference_particle_census: {err}", file=sys.stderr)
         return 2

@@ -727,6 +727,26 @@ pub fn build_subpacket_chat_filters(sync: u16, config: u32, low: u32, high: u32)
     buf
 }
 
+/// c2s 0x0DB kind 1, Party > Languages: the config words as the other kinds
+/// carry them, with the language mask as the parameter
+/// (vendor/server/src/map/packets/c2s/0x0db_config_language.h, matched against
+/// the captured reference bytes).
+pub fn build_subpacket_party_languages(
+    sync: u16,
+    config: u32,
+    words: [u32; 2],
+    mask: u8,
+) -> Vec<u8> {
+    let mut buf = build_subpacket_chat_filters(sync, config, words[0], words[1]);
+    buf[CONFIG_LANGUAGE_KIND_OFFSET] = CONFIG_LANGUAGE_KIND_PARTY;
+    buf[CONFIG_LANGUAGE_PARAM_OFFSET..].copy_from_slice(&u32::from(mask).to_le_bytes());
+    buf
+}
+
+const CONFIG_LANGUAGE_KIND_OFFSET: usize = 6;
+const CONFIG_LANGUAGE_KIND_PARTY: u8 = 1;
+const CONFIG_LANGUAGE_PARAM_OFFSET: usize = 36;
+
 /// Characters in one line of the search comment.
 pub const SEARCH_COMMENT_LINE_LEN: usize = 40;
 /// Text bytes in the search comment packet, before its zero byte.

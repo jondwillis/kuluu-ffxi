@@ -8973,7 +8973,7 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.59",
    "identity": "november",
    "scenario": "Monster weapon type clip ink0 and ink1: reference one-shot clip at actor start on weapon legs (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
    "status": "different",
@@ -9819,16 +9819,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.62",
    "identity": "november",
    "scenario": "NPC skeleton group toum (model 2404): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
    "status": "different",
    "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2404.jpg, m2404_wall_patch.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
    "reason": "Mandala, orbs, colours, glow and melee clips match. In Kuluu a patch of wall with stair-stepped edges draws over the effect: it covers the lower half of the left orb and the tip of the left spike (1280x720 frame about x 60-370, y 265-450), stable across frames and gone with the mob. The reference draws the whole orb and spike over the wall. Engaged at the Bastok Mines wall (!pos 112 1 -70 234).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.62"
-   ]
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -10816,6 +10813,44 @@
    "reason": "30 elements per generator on both over the same area; alpha and scale by age agree. Rings not visible in the pond frames.",
    "bead": "kuluu-next-fk50.102",
    "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261223.json; artifacts/implement-084c-w19/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg falls at Vana 22:00 against noon from the lip pose (-260, 101, 463): fall and mist dimming",
+   "status": "matched",
+   "reason": "Night-over-noon mean luma of the fall region, 12 frames per cell: Kuluu over reference 0.985 at Vana 22 and 0.951 at Vana 0. Ground control 1.01. Mist drifts; the mean frames show no wider Kuluu mist.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S2 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines small fall sui2 at (-111, 1.8, 58): generators, live elements and alpha by age",
+   "status": "matched",
+   "reason": "All sui2 generators have equal live counts over 10 samples, and alpha and scale by element age agree. The drips are too small to see in frames.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S10 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure pond sheets (miz1) at !pos -360 -8 -430 at noon and night",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At noon the Kuluu pond water reads 1.2 to 1.28 times the reference luma (ground 1.00); at night 1.14. Kuluu particle alpha is 1.68x the reference stored alpha at noon.",
+   "bead": "kuluu-next-fk50.189",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S11 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines water bank at !pos -111 1 50: no gap between the water sheet and the bank",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a hard-edged dark strip along the water edge where the reference shows water and floor.",
+   "bead": "kuluu-next-fk50.190",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S10 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
    "identity": "november"
   }
  ]

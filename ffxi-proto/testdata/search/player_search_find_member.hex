@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference Party > Find Member, 2026-12-23 (implement-084c-w14).
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace (FFXI_NET_TRACE=2).
+# West Ronfaure (zone 100), Surveyref. Surveyref and Surveynat both seeking. Encrypted frames as sent and received.
+request 4c00000049584646f55933c8cb774ff522338160e0073b290b1175bc280525fc3cec690146a975742691bd3e79783c06c1a2eb82c870ac813389b41c144c42692950a558244b7f5cb9949fce
+response 68000000495846466a8285c121de37d052e9d28902758299abdc4741b1a30ad57b2306c825921984c13cf1b5c277fab67a08213baf23e125a858abb9309d69188cc456cbdb4c1532d6eff1e66be2344a802477803fa5e490609218ae9326bce4ddcaa13bb9949fce

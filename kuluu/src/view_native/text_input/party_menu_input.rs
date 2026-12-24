@@ -40,6 +40,7 @@ fn owns_party_menu(kind: MenuKind) -> bool {
             | MenuKind::PartyDistribution
             | MenuKind::PartyAlliance
             | MenuKind::PartyAlarmType
+            | MenuKind::PartyLanguages
     )
 }
 
@@ -248,6 +249,11 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: b
         }
         MenuKind::PartyDistribution => {
             stack.party_request = Some(PartyIntent::DistributionMethod);
+        }
+        MenuKind::PartyLanguages => {
+            if let Some(row) = kuluu_render::hud::party_menu::LANGUAGE_ROWS.get(cursor) {
+                stack.party_request = Some(PartyIntent::LanguageSelect(row.mask));
+            }
         }
         MenuKind::PartyAlarmType => {
             stack.party_request = Some(PartyIntent::AlarmTypeSelect(cursor as u8));

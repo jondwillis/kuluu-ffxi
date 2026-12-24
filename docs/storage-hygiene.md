@@ -51,6 +51,7 @@ The wrapper sets these values unless the environment already defines them:
 | `KACHE_AUTO_RECOVER_TARGETS`, `KACHE_CLEAN_INCREMENTAL` | `false` | Same reason. |
 | `KACHE_SEPARATE_CHECK_TARGETS` | `0` | `check` and `clippy` keep the selected target directory. |
 | `KACHE_INCREMENTAL_CRATES` | `kuluu` | kuluu compiles incrementally from its first build in a target. Adaptive mode makes the second build a cold seed. A repeat compile took 7 to 21 s against 70 to 95 s. The state is about 1.1 GiB in `incremental.kache-auto`, under the 16 GiB incremental limit. A dev-profile kuluu unit then skips the artifact cache: it is not stored or restored. |
+| `KACHE_ADAPTIVE_INCREMENTAL` | `false` | Adaptive mode keeps incremental state for each other workspace crate that changed since the last build in a target. After a merge that is most crates. Coordinator passes left 7.9 to 13 GiB in the main target and 3.0 GiB in the gate tree; a build lease keeps the sweep away from both. With it off they held 0.95 to 1.9 GiB and 0.71 GiB, and the gate took 185 s against 168 s (laptop, 2026-12-24). Set `KACHE_ADAPTIVE_INCREMENTAL=true` in the environment for a long edit loop in a crate other than kuluu. The wrapper reads it for each compile; the daemon needs no restart. |
 
 kache starts a background daemon on first use. The daemon keeps the settings of the command that started it.
 After a settings change, run `KACHE_CACHE_DIR=<directory> kache daemon stop`; the next build starts a new one.

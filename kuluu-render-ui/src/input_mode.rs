@@ -810,6 +810,8 @@ pub enum MenuKind {
     PartyAlliance,
     /// The party invitation alert sound list.
     PartyAlarmType,
+    /// The party search language list.
+    PartyLanguages,
 
     /// Player Search criteria menu (reference searchma): observed rows and
     /// help; queries stay unavailable until specified (kuluu-next-cfv).
@@ -999,6 +1001,8 @@ pub struct MenuStack {
     pub party_pick: Option<crate::menu_nav::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,
+    /// The masks of the open party language list.
+    pub party_languages: Option<crate::menu_nav::PartyLanguagesEdit>,
     /// The Member List row's Options box, while it is open.
     pub member_options: Option<crate::menu_nav::RowOptions>,
     /// An Options row the player confirmed, with the name it is about. The
@@ -1068,6 +1072,7 @@ impl MenuStack {
             party_request: None,
             party_pick: None,
             party_member_list: None,
+            party_languages: None,
             member_options: None,
             row_action: None,
             level_sync: None,

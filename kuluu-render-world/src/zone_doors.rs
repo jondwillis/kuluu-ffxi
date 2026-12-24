@@ -699,6 +699,40 @@ pub fn trigger_server_door_routines(
     }
 }
 
+/// The player confirmed leaving through the Mog House door.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct MogHouseExitChosen;
+
+/// Runs the `open` routine of the Mog House model's door on the door actor.
+/// Its sound stage requests the cue the reference played on a confirmed exit
+/// and floor change
+/// (docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json,
+/// `cue_source`). Unverified lead: the routine is the one the model DAT holds,
+/// but no reference trace named it as the caller, and no reference frame
+/// shows whether the leaf swings as it does here.
+pub fn run_mog_house_door_routine(
+    mut chosen: MessageReader<MogHouseExitChosen>,
+    tracked: Res<TrackedEntities>,
+    doors: Res<ZoneDoors>,
+    mut commands: Commands,
+) {
+    for _ in chosen.read() {
+        let (Some(&door), Some(dir)) = (
+            tracked.by_id.get(&kuluu_snapshot::MH_DOOR_NPC_ID),
+            doors.first_holding(&SWING_ROUTINES.open),
+        ) else {
+            warn!("zone_doors: no Mog House door routine to run");
+            continue;
+        };
+        commands.entity(door).try_insert(ZoneDoorNpc {
+            four_cc: u32::from_le_bytes(dir.root),
+            animation: animation::OPEN_DOOR,
+            event_animation: None,
+        });
+        swing_door(dir, &SWING_ROUTINES.open, door, door, &mut commands);
+    }
+}
+
 /// Enqueue `routine` on `entity`, carrying the directory's assets so its sound, particle and
 /// stage 0x73 stages resolve against the directory. A routine the directory does not hold
 /// enqueues nothing.
@@ -905,20 +939,24 @@ pub struct ZoneDoorsPlugin;
 
 impl Plugin for ZoneDoorsPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<ZoneDoors>().add_systems(
-            Update,
-            (
-                sync_zone_door_dirs,
-                trigger_event_doors,
-                trigger_server_door_routines,
-                trigger_zone_doors
-                    .before(kuluu_render_effects::scheduler_runtime::tick_active_schedulers),
-                apply_zone_door_stages
-                    .after(kuluu_render_effects::scheduler_runtime::tick_active_schedulers),
-                animate_zone_door_leaves,
-            )
-                .chain(),
-        );
+        app.init_resource::<ZoneDoors>()
+            .add_message::<MogHouseExitChosen>()
+            .add_systems(
+                Update,
+                (
+                    sync_zone_door_dirs,
+                    run_mog_house_door_routine
+                        .before(kuluu_render_effects::scheduler_runtime::tick_active_schedulers),
+                    trigger_event_doors,
+                    trigger_server_door_routines,
+                    trigger_zone_doors
+                        .before(kuluu_render_effects::scheduler_runtime::tick_active_schedulers),
+                    apply_zone_door_stages
+                        .after(kuluu_render_effects::scheduler_runtime::tick_active_schedulers),
+                    animate_zone_door_leaves,
+                )
+                    .chain(),
+            );
     }
 }
 

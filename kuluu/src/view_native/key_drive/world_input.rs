@@ -43,9 +43,10 @@ pub(super) fn log_menu_name(mode: &kuluu_render::InputMode) -> Option<&'static s
 
 /// The reference's menu name for the Raise answer box. Kuluu shows that box in world input with
 /// no menu open, so a paired driver needs this name to wait for the box in both clients before
-/// it answers. Unverified lead: one live trial read `resynus` from the reference control port
-/// under a raise offer, and no tracked record holds it yet. The Tractor box and the K.O. window
-/// report no name: none is recorded for them.
+/// it answers. The reference reported `resynus` while the box was up, in two runs
+/// (docs/raise-prompt-menu-name-paired-implement-084c-w21-20261224.json `answer`).
+/// The K.O. window and the Return to Home Point box report no name here; the same record reads
+/// `dead` and `comyn` for them in the reference. No record holds a name for the Tractor box.
 fn death_prompt_menu_name(
     mode: &kuluu_render::InputMode,
     prompt: &kuluu_render::hud::death_prompt::DeathPromptSelection,

@@ -127,11 +127,9 @@
   {
    "family": "world-render",
    "scenario": "Lamp glow shape at dusk",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.13",
-   "evidence": "Paired live trial 2026-12-14, Selbina G-11 !pos -42 -2 -62 248, Vana 18:44 and 21:49, reference pin 4cb22de1 vs Kuluu b3314a2ec: reference pier lanterns lt01..lt14 draw no star flare or halo (pale unlit face at dusk, dark at night) although the census shows live particles; Kuluu draws a star flare (~300 px) and halos. Old f19 flare not reproduced at this pose (kuluu-next-f6s0.31.13)",
-   "reason_class": "needs-fix",
-   "reason": "Reference pier lanterns show no flare or halo at the measured pose; Kuluu draws a star flare and round halos. Which reference lamp showed the old f19 flare is unidentified.",
+   "evidence": "Paired trial 2026-12-24, Selbina !pos -42 -2 -62 248, camera pitched up, Vana 18:44 and 21:49, reference 4cb22de1 vs Kuluu c6ff7e789: both draw the same star flare on the near lamp and no halo on far lanterns (artifacts/implement-084c-w26/d18*.png, n21*.png; docs/selbina-lantern-glow-paired-implement-084c-w26-20261224.json)",
    "identity": "november"
   },
   {
@@ -5205,7 +5203,7 @@
    "family": "world-render",
    "scenario": "Monster family garuda (Abyssea - Konschtat Pavan_Large 16838674, models 21,796): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-s99b",
    "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and fades the body out by about 2.8 s (entity and nameplate stay until about 17 s; see docs/garuda-dead-routine-spell-effect-research-20261206.md). Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs.",
@@ -9215,16 +9213,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.43",
    "identity": "november",
    "scenario": "Monster family atmo Atomos (model 2325) (group 554): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "artifacts/implement-b978-w22/w7r7.43/at.jpg, rim.jpg | reference baseline game 30261102_0, local synthetic provider",
    "reason": "On e8bfbe25f the bodies and the purple fog while engaged agree. The reference also draws a purple rim on silhouette edges at idle and after disengage; Kuluu draws none.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.43"
-   ]
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",

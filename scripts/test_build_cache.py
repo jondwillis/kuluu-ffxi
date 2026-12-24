@@ -21,6 +21,12 @@ class BuildCache(unittest.TestCase):
         self.assertEqual(child["KACHE_CLEAN_INCREMENTAL"], "false")
         self.assertEqual(child["KACHE_INCREMENTAL_CRATES"], "kuluu")
 
+    def test_only_the_listed_crate_keeps_incremental_state_unless_the_environment_says_otherwise(self):
+        child = cache.environment({"HOME": "/home/agent", "PATH": "/bin"}, executable="/opt/kache")
+        self.assertEqual(child["KACHE_ADAPTIVE_INCREMENTAL"], "false")
+        loop = cache.environment({"HOME": "/home/agent", "KACHE_ADAPTIVE_INCREMENTAL": "true"}, executable="/opt/kache")
+        self.assertEqual(loop["KACHE_ADAPTIVE_INCREMENTAL"], "true")
+
     def test_cache_directory_follows_the_platform(self):
         self.assertEqual(str(cache.cache_directory({"HOME": "/home/agent"}, "darwin")),
                          "/home/agent/Library/Caches/kuluu-kache")

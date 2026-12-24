@@ -13206,3 +13206,26 @@ fn position_update_heading_prefers_the_published_facing_of_this_zone() {
     assert_eq!(position_heading(Some((231, 251)), 231, 221), 251);
     assert_eq!(position_heading(Some((230, 188)), 231, 221), 221);
 }
+
+/// Party > Languages: the reference's c2s 0x0DB for French on and off
+/// (docs/party-submenu-observations-implement-084c-w13-20261223.json), with the
+/// config and filter words the 0x0B4 of that character carried.
+#[test]
+fn party_language_packets_equal_the_reference_bytes() {
+    for (sync, mask, want) in [
+        (
+            0x00f0u16,
+            0x0Au8,
+            "db14f000000001000580000a0000000000001900000000000000000000000000000000000a000000",
+        ),
+        (
+            0x0295,
+            0x02,
+            "db149502000001000580000a00000000000019000000000000000000000000000000000002000000",
+        ),
+    ] {
+        let packet =
+            codec::build_subpacket_party_languages(sync, 0x0A00_8005, [0, 0x0019_0000], mask);
+        assert_eq!(hex(&packet), want);
+    }
+}

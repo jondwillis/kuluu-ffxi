@@ -19,6 +19,13 @@ pub(super) struct WorldKeyEffects {
     pub talked_to: Option<u32>,
     /// The admission refusal to print through the shared chat contract.
     pub refusal: Option<ActionRefusal>,
+    /// The confirm asks for the target window's cue: a sent talk, or one the
+    /// range or mount check refused. Unverified lead: the cue on a refused
+    /// talk rests on static reading only; no reference run has shown it.
+    /// The Mog House door opens its list without a cue, as the reference did
+    /// (docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json,
+    /// leg `return-to-town`).
+    pub confirm_cue: bool,
 }
 
 /// The chat and confirm keys in the world. Confirm talks to an NPC or a door
@@ -64,8 +71,10 @@ pub(super) fn handle_world_key(
         } else {
             None
         };
+        let local_menu = npc.id == kuluu_snapshot::MH_DOOR_NPC_ID;
         if let Some(refusal) = refusal {
             effects.refusal = Some(refusal);
+            effects.confirm_cue = !local_menu;
         } else {
             let sent = cmd_tx.try_send(AgentCommand::Action {
                 target_id: npc.id,
@@ -74,6 +83,7 @@ pub(super) fn handle_world_key(
             });
             if sent.is_ok() {
                 effects.talked_to = Some(npc.id);
+                effects.confirm_cue = !local_menu;
             }
         }
         return None;
@@ -208,11 +218,17 @@ mod tests {
         let scene = scene(vec![
             entity(8, EntityKind::Npc, 2.0),
             entity(9, EntityKind::Npc, 40.0),
+            entity(kuluu_snapshot::MH_DOOR_NPC_ID, EntityKind::Npc, 2.0),
         ]);
         let (tx, _rx) = tokio::sync::mpsc::channel(4);
         for (target, talked_to, refusal) in [
             (8, Some(8), None),
             (9, None, Some(ActionRefusal::OutOfRange)),
+            (
+                kuluu_snapshot::MH_DOOR_NPC_ID,
+                Some(kuluu_snapshot::MH_DOOR_NPC_ID),
+                None,
+            ),
         ] {
             let mut effects = WorldKeyEffects::default();
             handle_world_key(
@@ -228,7 +244,15 @@ mod tests {
                 &scene,
                 &mut effects,
             );
-            assert_eq!(effects, WorldKeyEffects { talked_to, refusal });
+            let confirm_cue = target != kuluu_snapshot::MH_DOOR_NPC_ID;
+            assert_eq!(
+                effects,
+                WorldKeyEffects {
+                    talked_to,
+                    refusal,
+                    confirm_cue
+                }
+            );
         }
     }
 
@@ -271,6 +295,7 @@ mod tests {
                 WorldKeyEffects {
                     talked_to: None,
                     refusal,
+                    confirm_cue: true,
                 }
             );
             assert!(rx.try_recv().is_err(), "no talk is sent on refusal");

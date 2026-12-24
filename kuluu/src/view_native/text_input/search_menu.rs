@@ -70,7 +70,9 @@ pub(super) fn search_menu_input_system(
         if claims.contains(&key) {
             continue;
         }
-        if stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
+        let results = stack.search_results.is_some()
+            && kuluu_render::hud::player_search::holds_results_level(stack);
+        if results || stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
             claims.claim(&key);
             if stack.search_results.is_some() {
                 stack.search_refine = Some(0);

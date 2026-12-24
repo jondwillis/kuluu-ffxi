@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-zdd.6.7",
+  "title": "Party > Find Member: request frame, zero and two seekers, Options for another character",
+  "follows": "docs/party-submenu-observations-implement-084c-w13-20261223.json",
+  "identity": {
+    "date": "2026-12-23",
+    "actor": "implement-084c-w14",
+    "host": "laptop",
+    "reference_pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "run-reference.py baseline, control port 54302, FFXI_NET_TRACE=2",
+    "server": "xi-trial (shared)",
+    "character": "Surveyref (charid 9), solo, West Ronfaure (100)",
+    "second_seeker": "Surveynat (charid 10) in a Kuluu client (build kuluu-1fa8d2e21), same zone, seek party already raised"
+  },
+  "evidence": "artifacts/implement-084c-w14/ (PNG frames, search-frames.txt, tap_b4_french_*.json)",
+  "request": {
+    "type": "SEARCH_ALL, 76-byte frame, 25 condition bytes",
+    "conditions": "7 zero bits; area entries 167, 190, 142, 141, 140, 101, 100 (the Current Region order); area list end tag; flags1 entry 0x8020; player tag FLAGS2 and 0x00008020",
+    "captures": [
+      "ffxi-proto/testdata/search/player_search_find_member.hex",
+      "ffxi-proto/testdata/search/player_search_find_member_none.hex"
+    ]
+  },
+  "behaviour": [
+    "Self seeking only (w13 and here): '[1]', chat 'Search result: Only one person found in this region.'",
+    "Seek party lowered and autogroup still raised: the own row is still found.",
+    "Seek party and autogroup both lowered: '[0]', no rows, the header stays selected, chat 'Search result: 0 people found in this region.', help 'Add condition to search.' under the title 'Party'.",
+    "Two seekers: '[2]', rows Surveynat then Surveyref, each '[    /    ]', name, 'E'; chat 'Search result: 2 people found in this region.'",
+    "Options on another character: Tell, Request, Cancel Request, Send Message and Invite are all lit. On the own row Send Message and Invite are dim.",
+    "The compass and clock are hidden while the results window is open."
+  ],
+  "languages_initial_mask": "s2c 0x0B4 body byte 0x10 carries the party language mask: the reply to French on read 0x0A, to French off 0x02 (tap_b4_french_on.json, tap_b4_french_off.json).",
+  "not_observed": [
+    "More than one page of seekers, another region, a region with more zones than the 76-byte frame holds",
+    "Any Options action, including Tell and Request",
+    "Party leader and leader-alone variants of Find Member"
+  ],
+  "fixture_changes": "Surveyref seek party and autogroup flags lowered and raised again (verified: rows read 'Play Solo' both). Languages French on then off (English only at the end)."
+}

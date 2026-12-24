@@ -248,6 +248,8 @@ pub struct SlashWriters<'w, 's> {
     pub event_log: ResMut<'w, kuluu_render::EventLog>,
 
     pub sfx_event: MessageWriter<'w, kuluu_render::audio::SfxEvent>,
+    /// Absent without the system sound plugin; confirms are then silent.
+    pub sfx_table: Option<Res<'w, kuluu_render::audio::SystemSfxTable>>,
 
     pub screenshot: MessageWriter<'w, super::screenshot::ScreenshotRequest>,
 
@@ -576,6 +578,9 @@ pub(crate) fn text_input_system(
                 if let Some(refusal) = effects.refusal {
                     publish_action_refusal(&mut slash_writers.feedback, refusal);
                 }
+                if effects.confirm_cue {
+                    play_target_confirm(&mut slash_writers);
+                }
                 if let Some(npc) = effects.talked_to {
                     let mut memory = kuluu_render::LastTalkTarget::default();
                     let last = last_talk.as_deref_mut().unwrap_or(&mut memory);
@@ -728,6 +733,7 @@ pub(crate) fn text_input_system(
                 if typed_cursor_key(state, &scene_state, keys, ev) {
                     continue;
                 }
+                let mut confirmed = false;
                 if let Some(next) = chat_over_cursor(&bindings, ev.key_code, state).or_else(|| {
                     handle_sub_target_key(
                         &ev.logical_key,
@@ -738,9 +744,13 @@ pub(crate) fn text_input_system(
                         &cmd_tx.0,
                         slash_writers.item_submission.as_deref(),
                         &mut target,
+                        &mut confirmed,
                     )
                 }) {
                     *mode = next;
+                }
+                if confirmed {
+                    play_target_confirm(&mut slash_writers);
                 }
             }
             // DeliveryUiPlugin's delivery_input_system owns these keys.
@@ -2267,6 +2277,15 @@ fn open_slash_sub_target(
 /// covers the server refusing with a rejection line instead.
 const SWITCH_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(500);
 
+/// The cue of a confirm the target window accepted.
+fn play_target_confirm(writers: &mut SlashWriters) {
+    if let Some(se_id) = writers.sfx_table.as_deref().and_then(|t| t.target_confirm) {
+        writers
+            .sfx_event
+            .write(kuluu_render::audio::SfxEvent::new(se_id));
+    }
+}
+
 /// Retail sub-target cursor keys: Tab/arrows cycle valid candidates in
 /// distance order, Enter fires the pending action at the candidate, Esc
 /// returns to the originating menu with its cursor preserved. A Switch Target
@@ -2286,6 +2305,7 @@ fn handle_sub_target_key(
     cmd_tx: &Sender<AgentCommand>,
     item_boundary: Option<&super::slash_commands::ItemSubmissionBoundary>,
     target: &mut Target,
+    confirmed: &mut bool,
 ) -> Option<InputMode> {
     use ffxi_vocab::valid_target::TargetFlags;
     use kuluu_render::input_mode::SubTargetAction;
@@ -2370,6 +2390,7 @@ fn handle_sub_target_key(
             }
             state.pending_switch = Some(id);
             state.pending_since = Some(std::time::Instant::now());
+            *confirmed = true;
             return None;
         }
         let ground_offset = ground_offset(state, id, &scene_state.snapshot);
@@ -2382,6 +2403,7 @@ fn handle_sub_target_key(
             scene_state,
             item_boundary,
         );
+        *confirmed = submitted == DynamicActionSubmission::Submitted;
         // An Items window use returns to its list. The server's refusal of
         // a sent use arrives while that list is up, as in the reference.
         if let Some(origin) = state.item_origin.take() {
@@ -5331,6 +5353,7 @@ mod sub_target_pick_tests {
             &cmd_tx,
             None,
             &mut Target::default(),
+            &mut false,
         );
         assert!(
             next.is_none(),
@@ -5389,6 +5412,7 @@ mod sub_target_pick_tests {
             &cmd_tx,
             None,
             &mut Target::default(),
+            &mut false,
         );
         assert!(matches!(
             cmd_rx.try_recv(),
@@ -5475,6 +5499,7 @@ mod sub_target_pick_tests {
             let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
             let entities = scene.snapshot.entities.clone();
             let mut target = Target { id: prior };
+            let mut confirmed = false;
             let next = handle_sub_target_key(
                 &key,
                 &Bindings::default(),
@@ -5484,16 +5509,19 @@ mod sub_target_pick_tests {
                 &cmd_tx,
                 None,
                 &mut target,
+                &mut confirmed,
             );
-            (next, target.id)
+            (next, target.id, confirmed)
         };
-        let (next, id) = confirm(None, Key::Enter);
+        let (next, id, confirmed) = confirm(None, Key::Enter);
+        assert!(confirmed);
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
         assert_eq!(id, Some(SELF_ID));
-        let (next, id) = confirm(Some(MOB_ID), Key::Enter);
+        let (next, id, _) = confirm(Some(MOB_ID), Key::Enter);
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
         assert_eq!(id, Some(MOB_ID), "an earlier target stays");
-        let (next, id) = confirm(None, Key::Escape);
+        let (next, id, confirmed) = confirm(None, Key::Escape);
+        assert!(!confirmed, "a cancel plays no confirm cue");
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
         assert_eq!(id, None, "cancel leaves the target unset");
     }
@@ -5555,6 +5583,7 @@ mod sub_target_pick_tests {
             &cmd_tx,
             None,
             &mut Target::default(),
+            &mut false,
         );
         assert!(
             st.pending_switch.is_some(),
@@ -5569,6 +5598,7 @@ mod sub_target_pick_tests {
             &cmd_tx,
             None,
             &mut Target::default(),
+            &mut false,
         );
         assert_eq!(
             st.pending_switch, None,

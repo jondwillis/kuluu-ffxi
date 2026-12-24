@@ -1,0 +1,53 @@
+{
+  "bead": "kuluu-next-f6s0.31.13",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w26",
+  "row": "world-render: Lamp glow shape at dusk",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "kuluu_commit": "c6ff7e789",
+    "server": "ephemeral local server, lazy, --why time",
+    "characters": {"reference": "Shadecheck", "kuluu": "Shadenative"}
+  },
+  "settings": "Both clients --timing (30 FPS), reference baseline profile, Kuluu baseline menu profile and minimal-ui graphics. Camera focal 386, Clipping Plane 25. Reference 1280x720, Kuluu 2560x1440.",
+  "inputs": {
+    "pose": "!pos -42 -2 -62 248",
+    "time": "!addtime on the local server, reference relaunched after each jump; Vana hour matched within 0.02 h by pair_drive preflight",
+    "camera": "pitch 0.313 rad up (the reference upward limit), standoff 3.0, !pos look rotation 231 (view a) and 210 (view b). The Bead gives no yaw or pitch, so this trial chose them.",
+    "extra_pose": "n_back: !pos -42 -2 -72 248, look rotation 192, at Vana 22:09"
+  },
+  "results": {
+    "18:44": {
+      "captured_at_vana": {"view_a": "18:42", "view_b": "18:45"},
+      "observation": "Both clients draw one warm star flare at the lamp head next to the camera, with the same rays and the same hard lower edge. No far lantern draws a halo in either client.",
+      "frames": ["d18a_ref.png", "d18a_kuluu.png", "d18b_ref.png", "d18b_kuluu.png"]
+    },
+    "21:49": {
+      "captured_at_vana": {"view_b": "21:47", "view_a": "21:50"},
+      "observation": "Same result as 18:44. The pole lantern faces are dark in both clients.",
+      "frames": ["n21a_ref.png", "n21a_kuluu.png", "n21b_ref.png", "n21b_kuluu.png"]
+    },
+    "22:09_extra": {
+      "observation": "From the farther pose neither client draws a flare or halo.",
+      "frames": ["n_back_ref.png", "n_back_kuluu.png"]
+    }
+  },
+  "frame_directory": "artifacts/implement-084c-w26/",
+  "measurements": {
+    "method": "Both frames at 1280x720. Mean RGB of the flare region, 43 rows above each client's lower edge.",
+    "d18a_ref_kuluu": [[138, 103, 92], [141, 105, 93]],
+    "n21a_ref_kuluu": [[114, 83, 70], [114, 84, 71]],
+    "d18b_ref_kuluu": [[136, 106, 106], [119, 94, 98]],
+    "n21b_ref_kuluu": [[115, 86, 76], [100, 76, 69]],
+    "lower_edge_row_of_720": {"reference": 53, "kuluu": 44},
+    "note": "The lantern head in view b also sits about 6 rows higher in Kuluu."
+  },
+  "particle_census_at_night": "lt01 and lt02: one instance and 2 live particles in the reference; Kuluu reports drawn elements for both.",
+  "not_established": [
+    "Why the 2026-12-14 trial saw no reference flare. Its frames and camera angles are not available.",
+    "What cuts the flare at a straight lower edge. Both clients do it.",
+    "The reference draw log was not analyzed for the flare draw, because no difference remained."
+  ],
+  "verdict": "matched"
+}

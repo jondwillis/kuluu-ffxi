@@ -2,7 +2,9 @@ use super::*;
 
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 
+use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::dialog::DialogChoiceActivated;
+use kuluu_render::zone_doors::MogHouseExitChosen;
 
 use super::view_house::{MoogleStorageOpen, MoogleStorageRequest};
 
@@ -295,6 +297,7 @@ pub(crate) fn dialog_input_system(
     mut moogle_storage: Option<ResMut<MoogleStorageRequest>>,
     pad_pressed: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
     mut layout: Option<ResMut<kuluu_render::mog_layout::MogLayoutCursor>>,
+    mut cues: DialogCues,
 ) {
     let mut unowned = MoogleStorageRequest::default();
     let event_without_frame = matches!(*mode, InputMode::World)
@@ -334,14 +337,25 @@ pub(crate) fn dialog_input_system(
                 continue;
             }
         }
-        if let Some(next) = handle_dialog_key(
+        let row_before = cursor.cursor;
+        let list = choice_list(scene_state.snapshot.dialog.as_ref()).cloned();
+        let next = handle_dialog_key(
             &ev.logical_key,
             &bindings,
             cursor,
             &mut scene_state,
             &cmd_tx.0,
             moogle_storage.as_deref_mut().unwrap_or(&mut unowned),
-        ) {
+        );
+        if let Some(list) = &list {
+            if cursor.cursor != row_before {
+                cues.play(|t| t.ui_menu_move);
+            } else if bindings.matches_logical(Action::NavConfirm, &ev.logical_key) {
+                let last = (list.choices.len() as u32).saturating_sub(1);
+                cues.confirmed(Some(list), cursor.cursor.min(last));
+            }
+        }
+        if let Some(next) = next {
             *mode = next;
         }
     }
@@ -464,6 +478,60 @@ fn is_event_cancel_key(
         || bindings.logical_chord_action(ev.key_code, held) == Some(Action::NavCancel)
 }
 
+/// The sound and door outputs of the choice list's inputs. Both are absent
+/// without their owning plugins.
+#[derive(SystemParam)]
+pub(crate) struct DialogCues<'w> {
+    table: Option<Res<'w, SystemSfxTable>>,
+    sfx: Option<ResMut<'w, Messages<SfxEvent>>>,
+    exits: Option<ResMut<'w, Messages<MogHouseExitChosen>>>,
+}
+
+impl DialogCues<'_> {
+    fn play(&mut self, pick: fn(&SystemSfxTable) -> Option<u32>) {
+        let (Some(sfx), Some(se_id)) = (
+            self.sfx.as_deref_mut(),
+            self.table.as_deref().and_then(pick),
+        ) else {
+            return;
+        };
+        sfx.write(SfxEvent::new(se_id));
+    }
+
+    /// The row `choice` of `dialog` was confirmed.
+    fn confirmed(&mut self, dialog: Option<&kuluu_snapshot::DialogState>, choice: u32) {
+        if choice_list(dialog).is_none() {
+            return;
+        }
+        self.play(|t| t.ui_menu_confirm);
+        if dialog.is_some_and(|d| leaves_through_mog_house_door(d, choice)) {
+            if let Some(exits) = self.exits.as_deref_mut() {
+                exits.write(MogHouseExitChosen);
+            }
+        }
+    }
+}
+
+/// `dialog` when it draws a list of choice rows. The grid, text entry and
+/// concierge windows are other widgets.
+fn choice_list(
+    dialog: Option<&kuluu_snapshot::DialogState>,
+) -> Option<&kuluu_snapshot::DialogState> {
+    dialog
+        .filter(|d| !d.text_entry && !d.concierge_list && d.grid.is_none() && !d.choices.is_empty())
+}
+
+/// Whether `choice` leaves through the Mog House door to the entry town or to
+/// the other floor. Only an owner's list was observed, so a visitor's rows,
+/// which have no home row, do not count.
+fn leaves_through_mog_house_door(dialog: &kuluu_snapshot::DialogState, choice: u32) -> bool {
+    use kuluu_session::local_menu::{CHANGE_FLOORS_ROW, HOME_ROW, MH_DOOR_NAME};
+    let row = dialog.choices.get(choice as usize).map(String::as_str);
+    dialog.npc_name.as_deref() == Some(MH_DOOR_NAME)
+        && dialog.choices.iter().any(|c| c == HOME_ROW)
+        && matches!(row, Some(HOME_ROW | CHANGE_FLOORS_ROW))
+}
+
 /// Whether a key-repeat event is dropped before it reaches a choice frame.
 ///
 /// The reference confirms and cancels an event window on a fresh press only.
@@ -497,6 +565,7 @@ pub(crate) fn dialog_mouse_system(
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
     mut moogle_storage: Option<ResMut<MoogleStorageRequest>>,
+    mut cues: DialogCues,
 ) {
     for ev in clicks.read() {
         let InputMode::Dialog(cursor) = &mut *mode else {
@@ -512,6 +581,7 @@ pub(crate) fn dialog_mouse_system(
             continue;
         }
         cursor.cursor = ev.choice;
+        cues.confirmed(scene_state.snapshot.dialog.as_ref(), ev.choice);
         if confirm_dialog_choice(ev.choice, &mut scene_state, &cmd_tx.0) {
             let open = MoogleStorageOpen {
                 origin: cursor.mog_house_origin.clone(),
@@ -652,6 +722,43 @@ mod plugin_tests {
                 window: Entity::PLACEHOLDER,
             });
         app.update();
+    }
+
+    /// Enter on the Mog House door's rows: a row move asks for the cursor cue,
+    /// a confirm for the confirm cue, and leaving also runs the door.
+    #[test]
+    fn a_choice_list_cues_row_moves_and_confirms_and_the_door_runs() {
+        use kuluu_session::local_menu::{HOME_ROW, MH_DOOR_NAME, STAY_ROW};
+        let (mut app, _commands) = app(true);
+        app.insert_resource(SystemSfxTable::reference_baseline())
+            .add_message::<MogHouseExitChosen>();
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: kuluu_snapshot::MH_DOOR_NPC_ID,
+            npc_name: Some(MH_DOOR_NAME.into()),
+            prompt: Some("Where to?".into()),
+            choices: vec![STAY_ROW.into(), HOME_ROW.into()],
+            ..Default::default()
+        });
+        app.update();
+        app.update();
+        let mut heard = Vec::new();
+        let mut exits = 0;
+        for key in [Key::ArrowDown, Key::ArrowDown, Key::Enter] {
+            press(&mut app, key);
+            let world = app.world_mut();
+            heard.extend(
+                world
+                    .resource_mut::<Messages<SfxEvent>>()
+                    .drain()
+                    .map(|e| e.se_id),
+            );
+            exits += world
+                .resource_mut::<Messages<MogHouseExitChosen>>()
+                .drain()
+                .count();
+        }
+        assert_eq!(heard, [1, 2], "a press past the last row is silent");
+        assert_eq!(exits, 1);
     }
 
     fn sent(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
@@ -1227,5 +1334,40 @@ mod plugin_tests {
             Some(menu(2, vec![None, Some(marker)]));
         app.update();
         assert_eq!(app.world().resource::<EventMapPreview>().marker(), None);
+    }
+
+    fn door_list(choices: &[&str]) -> DialogState {
+        DialogState {
+            npc_name: Some(kuluu_session::local_menu::MH_DOOR_NAME.to_string()),
+            choices: choices.iter().map(|c| c.to_string()).collect(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn only_the_door_rows_that_leave_or_change_floors_run_the_door() {
+        use kuluu_session::local_menu::{
+            CHANGE_FLOORS_ROW, HOME_ROW, LEAVE_ROW, SELECT_AREA_ROW, STAY_ROW,
+        };
+        let owner = door_list(&[STAY_ROW, HOME_ROW, CHANGE_FLOORS_ROW, SELECT_AREA_ROW]);
+        let leaves: Vec<bool> = (0..4)
+            .map(|row| leaves_through_mog_house_door(&owner, row))
+            .collect();
+        assert_eq!(leaves, [false, true, true, false]);
+        let visitor = door_list(&[STAY_ROW, LEAVE_ROW, CHANGE_FLOORS_ROW]);
+        assert!((0..3).all(|row| !leaves_through_mog_house_door(&visitor, row)));
+        let mut other = owner;
+        other.npc_name = Some("Moogle".into());
+        assert!(!leaves_through_mog_house_door(&other, 1));
+    }
+
+    #[test]
+    fn choice_cues_cover_row_lists_and_not_plain_speech_or_text_entry() {
+        assert!(choice_list(Some(&door_list(&["a"]))).is_some());
+        assert!(choice_list(Some(&door_list(&[]))).is_none());
+        let mut entry = door_list(&["a"]);
+        entry.text_entry = true;
+        assert!(choice_list(Some(&entry)).is_none());
+        assert!(choice_list(None).is_none());
     }
 }

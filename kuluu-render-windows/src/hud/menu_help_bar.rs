@@ -394,13 +394,11 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .get(cursor)
             .map_or("", |row| row.help)
             .to_string(),
-        MenuKind::PartyAlarmType => {
-            if cursor == 0 {
-                crate::hud::party_menu::ALARM_OFF_HELP.to_string()
-            } else {
-                String::new()
-            }
-        }
+        MenuKind::PartyAlarmType => crate::hud::party_menu::alarm_help(cursor),
+        MenuKind::PartyLanguages => crate::hud::party_menu::LANGUAGE_ROWS
+            .get(cursor)
+            .map_or("", |row| row.help)
+            .to_string(),
         MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::ConfigCategories => {
             config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
@@ -585,6 +583,8 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
         role.title()
     } else if kind == MenuKind::PartyDistribution {
         crate::hud::party_menu::DISTRIBUTION_TITLE
+    } else if kind == MenuKind::PartyLanguages {
+        crate::hud::party_menu::LANGUAGES_TITLE
     } else if kind == MenuKind::PartyAlliance {
         crate::hud::party_menu::ALLIANCE_TITLE
     } else if matches!(kind, MenuKind::Blacklist | MenuKind::BlacklistOptions) {

@@ -13,7 +13,8 @@ use kuluu_snapshot::SceneSnapshot;
 
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 pub use kuluu_render_ui::menu_nav::{
-    LevelSyncQuestion, LevelSyncState, PartyIntent, PartyMemberPick, PartyPickAction, PartyRole,
+    LevelSyncQuestion, LevelSyncState, PartyIntent, PartyLanguagesEdit, PartyMemberPick,
+    PartyPickAction, PartyRole,
 };
 
 /// The config word bits the solo Party rows read: seek party (raised by
@@ -43,6 +44,7 @@ impl Plugin for PartyMenuPlugin {
                     remember_party_row
                         .in_set(crate::hud::command_menu::CommandMenuMemorySet)
                         .after(close_party_menu_on_role_change),
+                    remember_party_list_row.in_set(crate::hud::command_menu::CommandMenuMemorySet),
                 ),
             );
     }
@@ -53,8 +55,24 @@ impl Plugin for PartyMenuPlugin {
 /// "Play Solo" and between "Autogroup" and "Play Solo".
 fn project_party_config_flags(
     scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    mode: Option<Res<InputMode>>,
+    values: Option<Res<super::config_page::ConfigFieldValues>>,
     mut dynamic: ResMut<super::menu::DynamicMenu>,
 ) {
+    let alarm = values.as_ref().map_or(0, |values| {
+        values.get_or(super::config_page::ConfigKey::PARTY_INVITATION_SOUND, 0)
+    });
+    if dynamic.party_alarm != alarm {
+        dynamic.party_alarm = alarm;
+    }
+    let languages = match mode.as_deref() {
+        Some(InputMode::Menu(stack)) => stack.party_languages.map(|edit| edit.mask),
+        _ => None,
+    }
+    .unwrap_or(0);
+    if dynamic.party_languages != languages {
+        dynamic.party_languages = languages;
+    }
     let scene_synced = scene
         .as_ref()
         .is_some_and(|scene| level_sync_designee(&scene.snapshot).is_some());
@@ -118,6 +136,8 @@ fn close_party_menu_on_role_change(
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PartyMenuMemory {
     rows: [usize; 3],
+    alarm: usize,
+    languages: usize,
 }
 
 impl PartyMenuMemory {
@@ -128,6 +148,40 @@ impl PartyMenuMemory {
 
     fn set(&mut self, role: PartyRole, row: usize) {
         self.rows[role.memory_slot()] = row;
+    }
+
+    /// The row an Alarm Type or Languages list opens on.
+    pub fn list_row(&self, kind: MenuKind) -> usize {
+        match kind {
+            MenuKind::PartyAlarmType => self.alarm,
+            MenuKind::PartyLanguages => self.languages,
+            _ => 0,
+        }
+    }
+
+    fn set_list_row(&mut self, kind: MenuKind, row: usize) {
+        match kind {
+            MenuKind::PartyAlarmType => self.alarm = row,
+            MenuKind::PartyLanguages => self.languages = row,
+            _ => {}
+        }
+    }
+}
+
+/// Records the row of an open Alarm Type or Languages list; the list reopens
+/// on it (`common.cursor_memory` of the submenu observations).
+fn remember_party_list_row(mode: Option<Res<InputMode>>, mut memory: ResMut<PartyMenuMemory>) {
+    let Some(InputMode::Menu(stack)) = mode.as_deref() else {
+        return;
+    };
+    if let Some(level) = stack.levels.last() {
+        if matches!(
+            level.kind,
+            MenuKind::PartyAlarmType | MenuKind::PartyLanguages
+        ) && memory.list_row(level.kind) != level.cursor
+        {
+            memory.set_list_row(level.kind, level.cursor);
+        }
     }
 }
 
@@ -303,10 +357,13 @@ const fn labels<const N: usize>(rows: &[PartyRow]) -> [&'static str; N] {
     out
 }
 
-const FIND_MEMBER: PartyRow = row(
-    "Find Member",
-    "Search current region for characters who are seeking parties.",
-);
+const FIND_MEMBER: PartyRow = PartyRow {
+    intent: PartyIntent::FindMember,
+    ..row(
+        "Find Member",
+        "Search current region for characters who are seeking parties.",
+    )
+};
 const MEMBER_LIST: PartyRow = PartyRow {
     intent: PartyIntent::MemberList,
     ..row("Member List", "View party member details.")
@@ -358,7 +415,10 @@ const SOLO_ROWS: &[PartyRow] = &[
             "Make yourself available for automatic party formation.",
         )
     },
-    row("Languages", "Set party language."),
+    PartyRow {
+        intent: PartyIntent::Languages,
+        ..row("Languages", "Set party language.")
+    },
     PartyRow {
         intent: PartyIntent::AlarmType,
         ..row(
@@ -371,8 +431,64 @@ const SOLO_ROWS: &[PartyRow] = &[
 /// The Alarm Type list rows, OFF then sounds 1 to 7.
 pub const ALARM_TYPE_LABELS: [&str; 8] = ["OFF", "1", "2", "3", "4", "5", "6", "7"];
 
-/// The help line of the OFF row. The reference lines of the sound rows were not observed.
-pub const ALARM_OFF_HELP: &str = "Turn off audio alerts for party invitations (default).";
+/// The help line of an alert list row
+/// (docs/party-submenu-observations-implement-084c-w13-20261223.json
+/// `alarm_type`).
+pub fn alarm_help(row: usize) -> String {
+    match row {
+        0 => "Turn off audio alerts for party invitations (default).".to_string(),
+        sound => format!("Play sound {sound} when invited to a party."),
+    }
+}
+
+/// A row of the party search language list
+/// (docs/party-submenu-observations-implement-084c-w13-20261223.json
+/// `languages`). `mask` is the bit the server keeps for it.
+pub struct LanguageRow {
+    pub label: &'static str,
+    /// The letter drawn at the right of the row; none for Other.
+    pub letter: &'static str,
+    pub mask: u8,
+    pub help: &'static str,
+}
+
+const fn language(
+    label: &'static str,
+    letter: &'static str,
+    mask: u8,
+    help: &'static str,
+) -> LanguageRow {
+    LanguageRow {
+        label,
+        letter,
+        mask,
+        help,
+    }
+}
+
+pub const LANGUAGE_ROWS: [LanguageRow; 5] = [
+    language("English", "E", 0x02, "Prefer English-speaking parties."),
+    language("French", "F", 0x08, "Prefer French-speaking parties."),
+    language("German", "G", 0x04, "Prefer German-speaking parties."),
+    language("Japanese", "J", 0x01, "Prefer Japanese-speaking parties."),
+    language(
+        "Other",
+        "",
+        0x10,
+        "Able to speak languages other than those listed above.",
+    ),
+];
+
+pub const LANGUAGE_LABELS: [&str; 5] = [
+    LANGUAGE_ROWS[0].label,
+    LANGUAGE_ROWS[1].label,
+    LANGUAGE_ROWS[2].label,
+    LANGUAGE_ROWS[3].label,
+    LANGUAGE_ROWS[4].label,
+];
+
+/// The help title over the language list.
+pub const LANGUAGES_TITLE: &str = "Languages";
 
 const MEMBER_ROWS: &[PartyRow] = &[
     MEMBER_LIST,
@@ -895,5 +1011,22 @@ mod tests {
         let dynamic = app.world().resource::<super::super::menu::DynamicMenu>();
         assert!(!dynamic.party_seek);
         assert!(dynamic.party_auto_party);
+    }
+    #[test]
+    fn each_alert_row_has_its_help_line() {
+        assert_eq!(
+            alarm_help(0),
+            "Turn off audio alerts for party invitations (default)."
+        );
+        assert_eq!(alarm_help(3), "Play sound 3 when invited to a party.");
+    }
+
+    #[test]
+    fn a_list_reopens_on_its_last_row() {
+        let mut memory = PartyMenuMemory::default();
+        memory.set_list_row(MenuKind::PartyAlarmType, 5);
+        memory.set_list_row(MenuKind::PartyLanguages, 1);
+        assert_eq!(memory.list_row(MenuKind::PartyAlarmType), 5);
+        assert_eq!(memory.list_row(MenuKind::PartyLanguages), 1);
     }
 }

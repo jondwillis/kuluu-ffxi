@@ -23,6 +23,8 @@ pub enum InputModeKind {
     Chat,
     Menu,
     Overlay,
+    /// The sub-target cursor, which has its own cues.
+    SubTarget,
     Dialog,
     PassiveCursor,
 }
@@ -34,7 +36,7 @@ impl InputModeKind {
             kuluu_render_ui::input_mode::InputMode::Chat(_) => Self::Chat,
             kuluu_render_ui::input_mode::InputMode::Menu(_) => Self::Menu,
             kuluu_render_ui::input_mode::InputMode::Trade => Self::Overlay,
-            kuluu_render_ui::input_mode::InputMode::SubTarget(_) => Self::Overlay,
+            kuluu_render_ui::input_mode::InputMode::SubTarget(_) => Self::SubTarget,
             kuluu_render_ui::input_mode::InputMode::Dialog(_) => Self::Dialog,
             kuluu_render_ui::input_mode::InputMode::GmTell(_) => Self::Dialog,
             kuluu_render_ui::input_mode::InputMode::DeliveryBox => Self::Dialog,
@@ -110,6 +112,36 @@ fn menu_sound(
     }
 }
 
+/// The sounds of a mode change into or out of the sub-target cursor, or `None`
+/// for any other change.
+///
+/// A cursor opened from the world or a typed line requests the target set and
+/// cycle cues. A cursor that leaves is silent: its confirm cue comes from the
+/// confirm itself, and a cancel has none. A cursor opened from a menu has not
+/// been observed and is silent.
+fn sub_target_sounds(
+    table: &SystemSfxTable,
+    prev: InputModeKind,
+    new: InputModeKind,
+) -> Option<Vec<u32>> {
+    if prev == new || (prev != InputModeKind::SubTarget && new != InputModeKind::SubTarget) {
+        return None;
+    }
+    let typed_open = new == InputModeKind::SubTarget
+        && matches!(
+            prev,
+            InputModeKind::World | InputModeKind::Chat | InputModeKind::PassiveCursor
+        );
+    Some(if typed_open {
+        [table.target_set, table.target_cycle]
+            .into_iter()
+            .flatten()
+            .collect()
+    } else {
+        Vec::new()
+    })
+}
+
 pub fn observe_ui_mode_transitions(
     mode: Res<kuluu_render_ui::input_mode::InputMode>,
     table: Res<SystemSfxTable>,
@@ -122,7 +154,9 @@ pub fn observe_ui_mode_transitions(
         _ => 0,
     };
     let new = (new_kind, new_menu_depth, MenuCursorSpot::of(&mode));
-    if let Some(se_id) = menu_sound(&table, *prev, new) {
+    let sounds = sub_target_sounds(&table, prev.0, new_kind)
+        .unwrap_or_else(|| menu_sound(&table, *prev, new).into_iter().collect());
+    for se_id in sounds {
         writer.write(SfxEvent::new(se_id));
     }
     if new_kind == InputModeKind::Chat && prev.0 != InputModeKind::Chat {
@@ -306,6 +340,37 @@ mod tests {
             },
         ]);
         assert_eq!(heard, vec![14, 2]);
+    }
+
+    fn sub_target() -> kuluu_render_ui::input_mode::InputMode {
+        kuluu_render_ui::input_mode::InputMode::SubTarget(
+            kuluu_render_ui::input_mode::SubTargetState::open(
+                kuluu_render_ui::input_mode::SubTargetAction::PickSub,
+                0,
+                kuluu_render_ui::input_mode::InputMode::World,
+            ),
+        )
+    }
+
+    #[test]
+    fn typed_sub_target_open_plays_the_set_and_cycle_cues_and_leaving_is_silent() {
+        let heard = menu_run(&[&|m| *m = sub_target(), &|m| {
+            *m = kuluu_render_ui::input_mode::InputMode::World
+        }]);
+        assert_eq!(heard, vec![9, 10]);
+    }
+
+    #[test]
+    fn a_sub_target_cursor_opened_from_a_menu_plays_neither_cancel_nor_open_cues() {
+        let heard = menu_run(&[
+            &|m| {
+                *m = kuluu_render_ui::input_mode::InputMode::Menu(
+                    kuluu_render_ui::input_mode::MenuStack::root(),
+                )
+            },
+            &|m| *m = sub_target(),
+        ]);
+        assert_eq!(heard, vec![14]);
     }
 
     #[test]

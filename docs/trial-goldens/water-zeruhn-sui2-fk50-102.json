@@ -1,0 +1,20 @@
+{
+ "name": "water-zeruhn-sui2-fk50-102",
+ "specs": [
+  "particles.sui2.sims.live",
+  "particles.sui2.sim1.live",
+  "particles.sui2.yod1.live",
+  "particles.sui2.sut3.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "zone 172 !pos -111 1 52, Vana about 18:00, local server",
+ "recorded_at": 1798099382,
+ "ref": {
+  "particles.sui2.sims.live": true,
+  "particles.sui2.sim1.live": true,
+  "particles.sui2.yod1.live": true,
+  "particles.sui2.sut3.live": true
+ },
+ "ref_missing": []
+}
