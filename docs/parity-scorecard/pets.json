@@ -73,12 +73,11 @@
   {
    "family": "pets",
    "scenario": "GEO luopan: own luopan pet gauge (name and HP bar beside the party box)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.20",
-   "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w4/pairs/g6.png and g7.png",
+   "evidence": "artifacts/implement-3417-w10/luopan/ (summoned.png, removed.png); docs/trial-goldens/luopan-summoned-f6s0-22-20.json; kuluu-main62 1cea3390f, ref pin 4cb22de1 baseline",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu has no pet status box."
+   "reason": "implement-3417-w10 2026-12-23: paired GEO99 Geo-Regen. Both show 'Luopan' with an HP bar by the Solo box, draining over time, and both remove it after Full Circle. Placement over an expanded log is its own row."
   },
   {
    "family": "pets",
@@ -324,6 +323,16 @@
    "evidence": "build/implement-0013-w32/ref/pc_stay_tgt_ref.png; build/implement-6f5f-w19/u1",
    "identity": "november",
    "reason": "2026-12-14 implement-6f5f-w19: Kuluu now keeps the Abilities category submenu drawn, not interactive, during Pet Command > Stay target selection. Rows, highlight and help text match the reference frame; cancel returns to the Pet Command list and confirm issues the command. Magic targeting is not covered by this evidence."
+  },
+  {
+   "family": "pets",
+   "scenario": "Full Circle: the luopan aura ends when the luopan is removed",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-3417-w10 2026-12-23: reference aura gone 1.3 s after Full Circle; Kuluu draws it past 5 s (gone by 13 s).",
+   "bead": "kuluu-next-eps6k",
+   "evidence": "artifacts/implement-3417-w10/luopan/seq.png, ed_fc4.json",
+   "identity": "november"
   }
  ]
 }

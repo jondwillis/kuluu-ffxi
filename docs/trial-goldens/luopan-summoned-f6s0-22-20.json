@@ -1,0 +1,18 @@
+{
+ "name": "luopan-summoned-f6s0-22-20",
+ "specs": [
+  "entities[name=Luopan].name",
+  "entities[name=Luopan].model.look"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Luopan out: pet gauge visible in both (artifacts/implement-3417-w10/luopan). No gauge state query; records the luopan entity.",
+ "recorded_at": 1798070673,
+ "ref": {
+  "entities[name=Luopan].name": "Luopan",
+  "entities[name=Luopan].model.look": [
+   2856
+  ]
+ },
+ "ref_missing": []
+}

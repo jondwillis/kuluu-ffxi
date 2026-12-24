@@ -165,11 +165,10 @@
   {
    "family": "unsurveyed",
    "scenario": "Carbuncle glow in a stationary West Ronfaure frame",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.16",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
-   "reason_class": "needs-fix",
-   "reason": "Reference Carbuncle has a stronger soft glow and Kuluu is dimmer. The avatar is partly cropped; emitter type and exact boundary need a matched full-actor replay.",
+   "evidence": "artifacts/implement-3417-w10/carbuncle/ (c3/c5 pairs, gall.png, z2.png): West Ronfaure (147,116), focal 302, --timing, kuluu-main62 1cea3390f, ref pin 4cb22de1 baseline",
+   "reason": "implement-3417-w10 2026-12-23: stationary side view of the whole Carbuncle. Body colour matches (chest mean RGB 67,144,164 against 65,143,165), same sparkles and soft ground light. The reference shows no stronger glow; it has a thin dark-blue edge on the silhouette, inside tolerance.",
    "identity": "november"
   },
   {

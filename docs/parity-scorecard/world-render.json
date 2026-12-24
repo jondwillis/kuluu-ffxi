@@ -3738,12 +3738,11 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-eqoj",
-   "evidence": "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json; Kuluu target/debug/kuluu sha256 2829fd1d (main dbc50999) saved profile, key-drive effect_draws; reference draw log of survey-67d9-p31 (pin 4cb22de1 baseline); local slot 0, Surveynat, West Ronfaure held Funguar 4.27 yalms, 2026-12-05 survey-67d9-p38; docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json",
+   "evidence": "artifacts/implement-3417-w10/eqoj/paralyze-mob-sheet.png, bind-mob-sheet.png; Zeruhn Ding Bats 17481729 held at (-64,19); kuluu-main62 1cea3390f, ref pin 4cb22de1 baseline",
    "identity": "november",
    "scenario": "Paralyze and Bind cast on a held mob: ring and mesh-class screen copy (return 0x10043027)",
-   "status": "different",
-   "reason": "Reference draw log holds the mesh-class copy (return 0x10043027, then 0x10043493 for Paralyze and 0x1004360E or 0x100438EF for Bind; displaced triangle draws of 47 and 96 primitives). Kuluu effect_draws showed no screen-copy draw in 153 Paralyze and 163 Bind samples (draw_seq stayed 55) and has no mesh class. Owners fk50.31.2 (mesh class) and fk50.31.3 (ring class).",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "reason": "implement-3417-w10 2026-12-23: paired casts on one held bat. Bind draws the same purple ray ring, rotating needle, swirled orange mesh orb and end flash; Paralyze the same yellow crosses, flash and yellow rings. Phases agree with a send offset of about 0.4 s."
   },
   {
    "family": "world-render",

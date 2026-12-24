@@ -10442,9 +10442,9 @@
    "scenario": "Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "implement-b978-w41 2026-12-23: the mesh class now draws in Kuluu and Barfire matches (own row). Barblizzard, Paralyze and Bind have no Kuluu comparison yet, so this row stays different until they are cast paired.",
-   "bead": "kuluu-next-eqoj",
-   "evidence": "docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md; artifacts/implement-b978-w41/dist-20261223/",
+   "reason": "implement-3417-w10 2026-12-23: phase-matched Barblizzard. In the orange sphere phase the reference smears the caster and textures in horizontal streaks; Kuluu draws them sharp with the caster visible. Barfire, Paralyze and Bind match.",
+   "bead": "kuluu-next-7q903",
+   "evidence": "artifacts/implement-3417-w10/eqoj/barblizzard-sheet.png, barblizzard-sphere-zoom.png",
    "identity": "november"
   },
   {
