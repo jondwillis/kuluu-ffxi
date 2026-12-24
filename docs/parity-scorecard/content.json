@@ -2821,9 +2821,9 @@
    "scenario": "Einherjar event 4 ejection warp: black hold 1.15 s in the reference against 0.58 s in Kuluu, total fade 2.9 s against 2.3 s (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.7",
-   "evidence": "artifacts/implement-c399-w35/event4/, docs/einherjar-event4-survey-131d-w130-20261206.json",
+   "evidence": "artifacts/implement-c399-w35/event4/, artifacts/implement-c399-w61/event4/, docs/einherjar-event4-survey-131d-w130-20261206.json",
    "identity": "c399-w35-e314751e4",
-   "reason": "Kuluu e314751e4 on shared xi-trial now sends the 0x47 position tag on its periodic datagram. Black hold in three settled runs 1.14, 1.10 and 1.37 s (the 1.37 run had a 0.38 s round trip), a fourth 0.75 s (other send-grid phase), against the stored reference 1.14 to 1.19 s (synthetic provider). Hold = send-grid wait + round trip + 0.5 s in all four runs; fade to two thirds of the new scene 2.5 to 3.2 s (median 2.8) against 2.84 to 2.94 s. The reference round trip was not logged."
+   "reason": "Kuluu e314751e4 on shared xi-trial sends the 0x47 position tag on its periodic datagram. Stored black hold 1.14, 1.10, 1.37 and 0.75 s (median 1.12). Five timed reference runs on the Mac mini (w61, same black level): 1.14, 1.10, 1.03, 0.99 and 1.12 s (median 1.10, spread 0.15 s), c2s 0x05C to s2c 0x052 round trip 34-35 ms; one run discarded for a 150 ms client frame. The Kuluu median lies inside the reference range. Open sensitivity: at a looser near-black level (luma under 0.01, central crop) the reference holds 1.08 to 1.17 s and the stored Kuluu frames 1.02 to 1.63 s (median 1.38)."
   },
   {
    "family": "content",
