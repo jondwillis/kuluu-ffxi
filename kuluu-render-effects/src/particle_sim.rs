@@ -6927,7 +6927,6 @@ fn flipbook_index(g: &LiveGenerator, progress: f32) -> usize {
 
 fn flipbook_template(g: &LiveGenerator, idx: usize) -> &SpriteTemplate {
     g.sprite_frames.get(idx).unwrap_or(&g.template)
-    parts: Vec::new(),
 }
 
 fn mmb_sprite_template(mmb: &MmbSpriteMesh) -> Option<SpriteTemplate> {
@@ -7227,6 +7226,7 @@ mod tests {
             age_frames: 0.0,
             emit_window_frames: window,
             mesh: Handle::default(),
+            part_meshes: Vec::new(),
             entity: Entity::PLACEHOLDER,
             auto_run: false,
             orientation: None,
