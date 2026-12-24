@@ -17,6 +17,7 @@ use crate::hud::item_screen::{
     ItemScreenContainer, ItemScreenMode, ItemWindowRoot, BAG_DISPLAY_ORDER, LIST_WIDTH_PX,
 };
 use crate::hud::item_ui::{text_font, theme};
+use crate::hud::menu_cell_art::{bare_cell, BareCell, MenuCellFocus};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -115,12 +116,15 @@ fn spawn_bag_tabs(col: &mut ChildSpawnerCommands) -> Entity {
                     BagTab(i),
                     Button,
                     Hovered::default(),
-                    Node {
-                        padding: UiRect::axes(px(6.0), px(2.0)),
-                        display: Display::None,
-                        ..default()
-                    },
-                    BackgroundColor(theme::CELL_BG),
+                    bare_cell(
+                        Node {
+                            padding: UiRect::axes(px(6.0), px(2.0)),
+                            border: UiRect::all(px(1.0)),
+                            display: Display::None,
+                            ..default()
+                        },
+                        BareCell::default(),
+                    ),
                 ))
                 .with_children(|tab| {
                     tab.spawn((
@@ -143,7 +147,7 @@ pub(crate) fn update_bag_tabs(
     state: Res<SceneState>,
     active_bag: Res<ItemScreenContainer>,
     mut strip_q: Query<&mut Node, (With<BagTabRow>, Without<BagTab>)>,
-    mut tab_q: Query<(&BagTab, &mut Node, &mut BackgroundColor), Without<BagTabRow>>,
+    mut tab_q: Query<(&BagTab, &mut Node, &mut MenuCellFocus), Without<BagTabRow>>,
     mut text_q: Query<(&BagTabText, &mut Text, &mut TextColor)>,
 ) {
     if !items_open(&mode) {
@@ -158,18 +162,13 @@ pub(crate) fn update_bag_tabs(
     if let Ok(mut node) = strip_q.single_mut() {
         set_display(&mut node, strip_visible);
     }
-    for (tab, mut node, mut bg) in tab_q.iter_mut() {
+    for (tab, mut node, mut focus) in tab_q.iter_mut() {
         let visible = strip_visible && tab.0 < bags.len();
         set_display(&mut node, visible);
         if visible {
-            let active = bags[tab.0] == active_bag.0;
-            let want_bg = if active {
-                theme::CURSOR_BG
-            } else {
-                theme::CELL_BG
-            };
-            if bg.0 != want_bg {
-                bg.0 = want_bg;
+            let want = MenuCellFocus(bags[tab.0] == active_bag.0);
+            if *focus != want {
+                *focus = want;
             }
         }
     }
@@ -237,6 +236,19 @@ mod tests {
             app.add_plugins(ItemBagTabsPlugin);
         }
         app
+    }
+
+    #[test]
+    fn every_tab_is_a_shared_cell() {
+        let mut app = app(true);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let cells = world
+            .query_filtered::<&BareCell, With<BagTab>>()
+            .iter(world)
+            .count();
+        assert_eq!(cells, BAG_DISPLAY_ORDER.len());
     }
 
     #[test]
