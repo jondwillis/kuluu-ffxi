@@ -775,7 +775,10 @@ impl Keepalive<'_> {
                 self.dialog_session.motion_done(actor, key);
             }
             AgentCommand::ZoneArrivalReady => {
-                self.zone_arrival_ready = true;
+                self.zone_in_hold.arrival_ready = true;
+            }
+            AgentCommand::ZoneInPlacementRelease => {
+                self.zone_in_hold.placement_released = true;
             }
             AgentCommand::DebugDrive { .. }
             | AgentCommand::DebugHeights

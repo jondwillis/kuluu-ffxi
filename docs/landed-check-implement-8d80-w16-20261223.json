@@ -1,0 +1,95 @@
+{
+ "title": "Landed checks: Stinknix event, docked ferry, Manaclipper arrival, Runic Portal",
+ "actor": "implement-8d80-w16",
+ "date": "2026-12-23",
+ "executable": "build/implement-1462/kuluu-batch33 (Kuluu d9fb4591a plus an uncommitted sky cloud-blend change)",
+ "ancestors_confirmed": [
+  "e0d721c5f",
+  "0532fdf9e",
+  "4f5bd0e86",
+  "b481e7d1f",
+  "90746da43",
+  "a0baa4c3f"
+ ],
+ "reference": "Not launched. Stored reference halves only.",
+ "checks": {
+  "kuluu-next-f6s0.28.15.1": {
+   "server": "local slot, Lua overlay (synthetic provider, not LSB-produced behaviour)",
+   "result": "matched",
+   "observed": "synS 1: first line and first Susuroon line draw interior 460 with the framing of pair-s5-4 and pair-s5-n.",
+   "evidence": [
+    "artifacts/implement-8d80-w16/stinknix-20070-first-line.png",
+    "artifacts/implement-8d80-w16/stinknix-20070-susuroon-line.png",
+    "artifacts/implement-8d80-w16/stinknix-20070-log.txt"
+   ]
+  },
+  "kuluu-next-f6s0.30.11": {
+   "server": "local slot, --why transport",
+   "result": "matched",
+   "observed": "Ship docked at (20.73, 154.23, 3.39). Camera pitched up (chase_pitch -0.313): superstructure, mast and deck rail overhead as in fa/05-in-boarding-area.",
+   "open": "Directly after !pos 20 2 152 50 the Kuluu chase_pitch is 0.249 and looks down; the stored reference frame looks up. Reference camera not read.",
+   "evidence": [
+    "artifacts/implement-8d80-w16/ferry-docked-pitched-up.png",
+    "artifacts/implement-8d80-w16/ferry-docked-pose.json"
+   ]
+  },
+  "kuluu-next-f6s0.30.13": {
+   "server": "local slot, --why transport, !addtime 1476, KI 617, joined the ride with !pos 0 0 0 3",
+   "result": "different (baseline for the fix)",
+   "observed": "No pier or void frame between events 12 and 10. The screen stays black about 7 s into event 10, so about 5 s of the 10 s ship shot shows. At the pier the chase camera collapses onto the player until the camera is turned.",
+   "utc_2026_12_24": {
+    "zone_3_exit_event": [
+     "00:51:55.36",
+     "00:51:56.97"
+    ],
+    "zone_in_00A_event_12": "00:51:59.65",
+    "event_12": [
+     "00:52:00.56",
+     "00:52:06.18"
+    ],
+    "arrival_ready": "00:52:04.27",
+    "event_10": [
+     "00:52:06.70",
+     "00:52:19.98"
+    ],
+    "ship_shot_visible": [
+     "00:52:13.7",
+     "00:52:18.3"
+    ],
+    "pier": "00:52:19.3"
+   },
+   "evidence": [
+    "artifacts/implement-8d80-w16/manaclipper-arrival-montage.png",
+    "artifacts/implement-8d80-w16/manaclipper-arrival-frames/",
+    "artifacts/implement-8d80-w16/manaclipper-arrival-log.txt",
+    "artifacts/implement-8d80-w16/manaclipper-pier-camera-collapsed.png",
+    "artifacts/implement-8d80-w16/manaclipper-pier-after-turn.png"
+   ]
+  },
+  "kuluu-next-f6s0.20.15": {
+   "server": "shared",
+   "result": "different",
+   "observed_seconds_after_yes": {
+    "player_centred": 3.2,
+    "walk": "3.2 to 8",
+    "kneel": "not seen",
+    "departure_camera_move": "about 10.0 (reference sheet 13.5)",
+    "white": "10.4 to 13.6, much stronger than the reference frames",
+    "black": "14.0",
+    "event_closed": 14.2,
+    "zone_change_00A": 25.7
+   },
+   "idle_glyph": "Drawn and matching rp/01-talk/rk.png. particle_census: g0b1 and g0c1 (directory 1pba) live at idle. The reference half of this value was not read.",
+   "stray_free_camera_frame": "None seen.",
+   "camera_roll": "Not scored (kuluu-next-dwfc.5.47).",
+   "zone_change_time": "One earlier departure in the same launch changed zone about 17 s after Yes; this one took 25.7 s on a loaded host.",
+   "evidence": [
+    "artifacts/implement-8d80-w16/runic-idle-glyph.png",
+    "artifacts/implement-8d80-w16/runic-departure-montage.png",
+    "artifacts/implement-8d80-w16/runic-departure-kneel-and-fade.png",
+    "artifacts/implement-8d80-w16/runic-departure-frames/",
+    "artifacts/implement-8d80-w16/runic-departure-log.txt"
+   ]
+  }
+ }
+}

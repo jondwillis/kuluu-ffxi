@@ -4592,9 +4592,15 @@ pub enum AgentCommand {
     EndEvent,
 
     /// The viewer finished streaming the zone it just entered. A player-driven session holds the
-    /// zone-in event of a 0x00A LOGIN until this arrives, so the cutscene starts when the
-    /// reference's does: after the load, not under it. A session without a viewer never waits.
+    /// zone-in event of a 0x00A LOGIN, and an event that follows it during the load, until this
+    /// arrives, so the cutscene starts when the reference's does: after the load, not under it. A
+    /// session without a viewer never waits.
     ZoneArrivalReady,
+
+    /// The viewer's zone load waits for a position that only the held zone-in event can set. The
+    /// session lets that event run and keeps holding the events that follow it until
+    /// [`AgentCommand::ZoneArrivalReady`].
+    ZoneInPlacementRelease,
 
     /// One step back out of a client-local menu tree (the Mog House Moogle and
     /// exit-door menus): pop a level, or end the interaction at the root.

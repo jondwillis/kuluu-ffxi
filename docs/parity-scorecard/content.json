@@ -2833,7 +2833,7 @@
    "evidence": "docs/einherjar-event4-survey-131d-w130-20261206.json (survey-131d-w130; local lock slot 3 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.event4_fade_timeline",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Three paired burst runs: both fade out about 0.8 to 0.9 s and fade in about 0.8 to 0.9 s, and end at the gate within ground snap, but the reference holds black for 1.14 to 1.19 s and Kuluu for 0.56 to 0.60 s. Same event text (none). Decided needs-fix: the hold is reference-determinable; kuluu-next-f6s0.27.69.7 finds the wait that holds it."
+   "reason": "Both fade out and in about 0.8 to 0.9 s and end at the gate, but the reference holds black for 1.14 to 1.19 s and Kuluu for 0.56 to 0.60 s. The hold contains the server round trip of the 0x47 position tag, which Kuluu sends at once and the reference sends on its periodic datagram (that the queue accounts for the whole gap is inferred)."
   },
   {
    "family": "content",
