@@ -12,18 +12,24 @@ use bevy::prelude::*;
 
 use super::{confirm_on_top, piece_rows, EquipmentSets, SetPiece};
 use crate::hud::equipment_screen::EQUIP_GRID;
+use crate::hud::exchange_panes::{cell_node, CELL_PX, PANE_WIDTH_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
-use crate::hud::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
 use crate::hud::menu::{MainMenuRow, ProviderMenuRow};
+use crate::hud::menu_cell_art::{
+    self, spawn_menu_cell, MenuCellArt, MenuCellCursor, MenuCellFocus,
+};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::equip_slot::EquipmentIndex;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+
+/// Height of the grid window, as tall as the reference's grid pane.
+const GRID_PANE_HEIGHT: style::Length = style::Length::points(189.0);
 
 /// Piece-list rows drawn at once; the list pages by this count.
 pub const PIECE_ROWS: usize = 20;
@@ -45,6 +51,9 @@ impl EquipSetViewPlugin {
 
 impl Plugin for EquipSetViewPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
+            app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        }
         app.init_resource::<EquipmentSets>()
             .init_resource::<YesNoPrompt>()
             .add_systems(self.spawn_schedule, spawn_windows)
@@ -154,6 +163,9 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     node.top = style::space::BELOW_TOP_ROW.val();
     node.left = style::space::MARGIN.val();
     node.display = Display::None;
+    node.width = style::pt(PANE_WIDTH_PX);
+    node.min_height = GRID_PANE_HEIGHT.val();
+    node.align_items = AlignItems::Center;
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -184,31 +196,40 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
 }
 
 fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: Handle<Image>) {
-    spawn_item_cell_sized(
-        p,
-        SetCell(slot),
-        SetIcon(slot),
-        SetCellLabel,
-        CellOverlay::Name(slot.abbr()),
-        placeholder,
-        CellSize {
-            frame: 32.0,
-            icon: 32.0,
-        },
-        |cell| {
-            cell.spawn((
-                RemoveMark(slot),
-                Text::new("X"),
-                item_ui::text_font(style::text_size::NAME.pt() * 1.6),
-                TextColor(theme::DANGER),
-                Node {
-                    position_type: PositionType::Absolute,
-                    display: Display::None,
-                    ..default()
-                },
-            ));
-        },
-    );
+    spawn_menu_cell(p, SetCell(slot), MenuCellArt::Slot, cell_node(), |cell| {
+        let placement = || Node {
+            position_type: PositionType::Absolute,
+            ..default()
+        };
+        cell.spawn((
+            SetCellLabel,
+            Text::new(slot.abbr()),
+            item_ui::text_font(style::text_size::SMALL.pt()),
+            TextColor(theme::MUTED),
+            placement(),
+        ));
+        cell.spawn((
+            SetIcon(slot),
+            Node {
+                width: style::pt(CELL_PX),
+                height: style::pt(CELL_PX),
+                flex_shrink: 0.0,
+                display: Display::None,
+                ..placement()
+            },
+            ImageNode::new(placeholder),
+        ));
+        cell.spawn((
+            RemoveMark(slot),
+            Text::new("X"),
+            item_ui::text_font(style::text_size::NAME.pt() * 1.6),
+            TextColor(theme::DANGER),
+            Node {
+                display: Display::None,
+                ..placement()
+            },
+        ));
+    });
 }
 
 /// The set list level under Options or a question, and the open level's
@@ -282,13 +303,14 @@ fn grid_place(mode: &InputMode) -> Option<(u8, EquipmentIndex, bool)> {
     }
 }
 
-/// Shows the grid window with the set's name and the cursor cell.
+/// Shows the grid window with the set's name, and marks the selected cell. The
+/// framed pointer stands on it while the grid takes input.
 fn present_grid(
     mode: Res<InputMode>,
     sets: Res<EquipmentSets>,
     mut window: Query<&mut Node, With<GridWindow>>,
     mut title: Query<&mut Text, With<GridTitle>>,
-    mut cells: Query<(&SetCell, &mut BorderColor)>,
+    mut cells: Query<(&SetCell, &mut MenuCellFocus, &mut MenuCellCursor)>,
 ) {
     let Ok(mut node) = window.single_mut() else {
         return;
@@ -302,7 +324,22 @@ fn present_grid(
     if node.display != display {
         node.display = display;
     }
-    let Some((set, selected, grid_focused)) = place else {
+    for (cell, mut focus, mut cursor) in &mut cells {
+        let selected = place.filter(|(_, selected, _)| *selected == cell.0);
+        let want = MenuCellFocus(selected.is_some());
+        if *focus != want {
+            *focus = want;
+        }
+        let want = if selected.is_some_and(|(.., grid_focused)| grid_focused) {
+            MenuCellCursor::Framed
+        } else {
+            MenuCellCursor::Hidden
+        };
+        if *cursor != want {
+            *cursor = want;
+        }
+    }
+    let Some((set, ..)) = place else {
         return;
     };
     let Some(value) = sets.get(set) else {
@@ -311,20 +348,6 @@ fn present_grid(
     for mut text in &mut title {
         if text.0 != value.name {
             text.0.clone_from(&value.name);
-        }
-    }
-    for (cell, mut border) in &mut cells {
-        let want = if cell.0 == selected {
-            if grid_focused {
-                theme::CURSOR
-            } else {
-                theme::TEXT
-            }
-        } else {
-            theme::CELL_EDGE
-        };
-        if border.left != want {
-            *border = BorderColor::all(want);
         }
     }
 }
@@ -533,6 +556,43 @@ mod tests {
             (0..EQUIP_SET_OPTIONS.len()).collect::<Vec<_>>(),
             "each Options row takes a click"
         );
+    }
+
+    #[test]
+    fn the_grid_marks_one_shared_cell_and_clears_it_when_closed() {
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<EquipmentSets>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows)
+            .add_systems(Update, present_grid);
+        let marks = |app: &mut App| {
+            let cells: Vec<(bool, MenuCellCursor)> = app
+                .world_mut()
+                .query_filtered::<(&MenuCellFocus, &MenuCellCursor), With<SetCell>>()
+                .iter(app.world())
+                .map(|(focus, cursor)| (focus.0, *cursor))
+                .collect();
+            assert_eq!(cells.len(), 16, "every slot is a shared cell");
+            let focused = cells.iter().filter(|(focus, _)| *focus).count();
+            let framed = cells
+                .iter()
+                .filter(|(_, cursor)| *cursor == MenuCellCursor::Framed)
+                .count();
+            (focused, framed)
+        };
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::EquipSetEdit { set: 0 });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack.clone());
+        app.update();
+        assert_eq!(marks(&mut app), (1, 1));
+        stack.push(MenuKind::EquipSetPiece { set: 0, slot: 0 });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert_eq!(marks(&mut app), (1, 0), "the piece list takes the pointer");
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(marks(&mut app), (0, 0));
     }
 
     #[test]
