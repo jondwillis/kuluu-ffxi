@@ -59,7 +59,7 @@ fn spawn_window(mut commands: Commands, bars: Query<&ChildOf, Added<ChatInputBar
         body.position_type = PositionType::Absolute;
         body.left = Val::ZERO;
         body.bottom = pt(MODE_TAB_TOP_PX);
-        body.width = space::PANEL_WIDTH.times(1.4).val();
+        body.width = space::PHRASE_LIST_WIDTH.val();
         commands
             .spawn((
                 PhrasePickerList,
@@ -191,7 +191,7 @@ mod tests {
     }
 
     #[test]
-    fn the_window_stands_on_the_mode_tab() {
+    fn the_window_stands_on_the_mode_tab_at_the_list_width() {
         let mut app = App::new();
         app.add_systems(Update, spawn_window);
         let stack = app.world_mut().spawn_empty().id();
@@ -203,6 +203,7 @@ mod tests {
             .single(app.world())
             .unwrap();
         assert_eq!(node.bottom, pt(MODE_TAB_TOP_PX));
+        assert_eq!(node.width, space::PHRASE_LIST_WIDTH.val());
     }
 
     #[test]
