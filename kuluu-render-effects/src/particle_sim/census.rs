@@ -7,9 +7,9 @@
 use bevy::prelude::*;
 
 use super::{
-    depth_scale, draw_distance_alpha, draw_distance_radius, element_orient, element_view,
-    is_axial_camera_billboard, particle_draw, particle_frame, particle_world, xz_billboard_basis,
-    CelestialClock, LiveGenerator, ParticleBillboard, ParticleSimulator,
+    depth_scale, draw_distance_alpha, draw_distance_radius, drawn_alpha, element_orient,
+    element_view, is_axial_camera_billboard, particle_draw, particle_frame, particle_world,
+    xz_billboard_basis, CelestialClock, LiveGenerator, ParticleBillboard, ParticleSimulator,
 };
 
 /// How a generator was started. The census groups generators of different kinds separately.
@@ -100,7 +100,7 @@ pub struct CensusElement {
     /// The scale of the transform the element's mesh inherits from its parent entity, such
     /// as an actor root. The drawn size is `scale` times this.
     pub parent_scale: Vec3,
-    /// The texture-factor colour and alpha the element draws with, before lighting.
+    /// The texture-factor colour and drawn alpha of the element, before lighting.
     pub factor: Vec4,
     /// The columns of the element's final world matrix in the FFXI frame: the mesh-local x, y and
     /// z axes after scale, the billboard or spin rotation and the parent transform. A mesh-local
@@ -262,7 +262,9 @@ impl ParticleSimulator {
                         uv: p.uv,
                         scale,
                         parent_scale: g.entity_world.scale(),
-                        factor: draw.factor_rgb.extend(draw.factor_alpha),
+                        factor: draw
+                            .factor_rgb
+                            .extend(drawn_alpha(&draw, distance_alpha.unwrap_or(1.0))),
                         world_axes: bevy_axes.map(ffxi_frame),
                         view_axes,
                         owner: g.origin_routine.map(|o| o.owner),
