@@ -445,11 +445,10 @@
   {
    "family": "map",
    "scenario": "Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.4",
-   "evidence": "docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline, Minimum 30 FPS; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-p105 2026-12-06 scenario map-0xA8",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'There is no map for this area.' twice when the event opens the map; Kuluu prints only the dialog text.",
+   "evidence": "docs/event-map-slot-reset-check-implement-084c-w81-20261224.json; reference half docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json scenario map-0xA8; artifacts/implement-084c-w81/cs210-kuluu-34cf95d98.png (Kuluu 34cf95d98, baseline)",
+   "reason": "Kuluu prints the no-map line before and after the treasure dialog, as the stored reference half does; Enter ends the event.",
    "identity": "november"
   },
   {

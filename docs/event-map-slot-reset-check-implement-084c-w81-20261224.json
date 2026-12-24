@@ -1,0 +1,34 @@
+{
+  "schema": "kuluu.kuluu-check/1",
+  "bead": "kuluu-next-f6s0.67.4",
+  "actor": "implement-084c-w81",
+  "date": "2026-12-24",
+  "identity": {
+    "kuluu": "build 34cf95d98, baseline menu profile, Reference Minimum, 15 FPS",
+    "server": "shared xi-trial, character Surveynat",
+    "reference_half": "stored: docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json scenario map-0xA8 (ref pin 4cb22de1, game 30261102_0); no live reference this run, its frame was not on this host"
+  },
+  "scenarios": [
+    {
+      "id": "cs210-no-map",
+      "setup": "!zone 102, !cs 210, Enter",
+      "reference": "'There is no map for this area.' twice around 'There is treasure somewhere in the vicinity of this marker...'; Enter ends the event.",
+      "kuluu": "Chat log: no-map line, treasure line, no-map line. Enter ends the event (input_mode dialog to world).",
+      "result": "matched on text, order and end behavior; line colour not compared",
+      "frame": "artifacts/implement-084c-w81/cs210-kuluu-34cf95d98.png"
+    },
+    {
+      "id": "cs516-unowned",
+      "setup": "!zone 111, !cs 516 without key item 390",
+      "kuluu": "Six 'There is no map for this area.' lines, later than 12 s after the command.",
+      "result": "not scored: the reference on an unowned map is not observed for this event"
+    },
+    {
+      "id": "cs516-owned",
+      "setup": "!addkeyitem 390, !cs 516, 40 s wait",
+      "kuluu": "No line, no window, input_mode world. Player marks A, B, C were not placed this run; the removal writes only MapMarkers.landmarks, not the user slots (by_zone).",
+      "result": "no regression seen"
+    }
+  ],
+  "cleanup": "Key item 390 deleted and read back false; character returned to zone 100 (-428.024, -49.957, 375.0)."
+}
