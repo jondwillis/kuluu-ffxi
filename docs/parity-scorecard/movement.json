@@ -896,6 +896,19 @@
    "bead": "kuluu-next-0cy.44",
    "evidence": "artifacts/implement-c399-w10/full1-ref.json (reference half); artifacts/implement-c399-w46/{full1..6-kuluu.json,tilt-summary.txt,tilt-trace-per-frame.txt,client-tilt.log.gz}",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Held movement input from a Talk send until the event starts or the server releases",
+   "needs": [
+    "kuluu-next-dwfc.7.12"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference stops one frame after the Talk; Kuluu walks until the event cue, and never stops for a Talk answered with 0x052 mode 0",
+   "bead": "kuluu-next-dwfc.7.12",
+   "evidence": "docs/event-movement-gate-paired-observations-implement-0e8f-w26-20261224.json",
+   "identity": "november"
   }
  ]
 }

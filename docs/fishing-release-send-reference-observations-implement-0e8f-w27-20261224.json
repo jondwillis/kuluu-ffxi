@@ -1,0 +1,41 @@
+{
+ "id": "fishing-release-send-reference-observations-implement-0e8f-w27-20261224",
+ "beads": ["kuluu-next-dwfc.2.4"],
+ "kind": "reference observation; one client, local server",
+ "question": "How long after Enter or Esc in the bite wait does the reference send c2s 0x110?",
+ "identity": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing (30 FPS)",
+  "server": "local slot 0 (baseline database), fixture c2s-packet-log-settings, zone 248 only",
+  "character": "Shadecheck (charid 7), Selbina (44.5, 1.04142, -44.5), rod 17391, bait 17396"
+ },
+ "method": {
+  "press": "An addon-host frame listener injected the key (xi.input.inject, held 3 frames) at the first frame at least the delay after the first frame with player status 56. Press time is the inject time.",
+  "send": "The addon-host packet_out event (the buffer the game sends, before encryption) on the same xi.clock. No clock offset enters press-to-send.",
+  "cross_check": "The map log received each 0x110 0.044 to 0.064 s after the client send time. The xi.clock to host-clock offset came from one control round trip of 0.044 s, so it is +/- 0.022 s.",
+  "limits": "Status 56 is read once per frame, so times after it have one frame (0.033 s) of resolution. One launch, one character."
+ },
+ "inputs": ["6 casts: Enter 5.0 s after status 56", "1 cast: Esc 1.0 s after status 56, no other input", "1 cast: Enter 1.0 s after status 56", "1 extra smoke cast: Enter 5.0 s (not counted)"],
+ "values": {
+  "enter_at_5_s_press_to_0x110_s": [0.438, 0.401, 0.491, 0.304, 0.130, 0.339],
+  "min": 0.130,
+  "median": 0.370,
+  "max": 0.491,
+  "smoke_cast_s": 0.345,
+  "enter_at_5_s_status_62_after_56_s": [5.93, 5.881, 5.97, 5.772, 5.601, 5.848],
+  "datagram_interval_s": "0x015 sends mostly 0.41 to 0.42 apart; single gaps from 0.27 to 0.93",
+  "enter_at_1_s": {"press_s_after_56": 1.033, "0x110_s_after_56": 3.286, "0x110_mode": 3, "para": 201, "status_62_s_after_56": 3.75, "chat": "You give up."},
+  "esc_at_1_s": {"press_s_after_56": 1.002, "early_0x110": "none", "next_0x110_s_after_56": 9.654, "next_0x110_mode": 2, "status_62_s_after_56": 10.117, "chat": "You didn't catch anything.", "release_0x110_mode_4_s_after_56": 13.378}
+ },
+ "verdict": {
+  "static_reading_held": true,
+  "note": "The maximum 0.491 s is above the 0.41 s base interval. It is within one interval plus two frames of input latency.",
+  "kuluu": {
+   "press_at_5_s": "0.013 and 0.058 s (artifacts/implement-0e8f-w17/measurements.md): 0.31 to 0.36 s before the reference median",
+   "enter_at_1_s": "2.987 s after status 56 against 3.286 s: inside one send interval",
+   "esc_at_1_s": "Kuluu latches Esc and gives up at 3.0 s; the reference ignores it and the wait runs to its hook check. Different in kind."
+  }
+ },
+ "evidence": "artifacts/implement-0e8f-w27/ (casts.jsonl, smoke.jsonl, map-110.log, fish.py, an.py, reference-profile.json)"
+}
