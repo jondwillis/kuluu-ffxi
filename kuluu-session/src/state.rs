@@ -4546,8 +4546,8 @@ pub enum AgentCommand {
 
     StopMove,
 
-    /// The place the host's collision left the local player during a scripted
-    /// event walk. `blocked` says a wall or obstacle shortened the step.
+    /// The place of the local player on the zone's ground during a scripted
+    /// event walk. `blocked` says a wall or obstacle shortened a 0x5A step.
     EventWalkResolved {
         x: f32,
         y: f32,

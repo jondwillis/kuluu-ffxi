@@ -1,0 +1,16 @@
+{
+  "name": "event-58-rulude-second-walk-f6s0-67-73",
+  "specs": [
+    "drawn_self_pose.pos.x",
+    "drawn_self_pose.pos.y"
+  ],
+  "loose": false,
+  "tol": 0.5,
+  "note": "Zone 243 '!cs 58', one Enter per line, at the line 'I see that you were unsuccessful'. The event reaches it only after the second walk leg passes Door:Guard Post 17772691. Reference place from artifacts/implement-c399-w27/q243-frames.txt (pin 4cb22de1, game 30261102_0), written by hand from that stored run.",
+  "recorded_at": 1798111000,
+  "ref": {
+    "drawn_self_pose.pos.x": 0.0,
+    "drawn_self_pose.pos.y": 84.3
+  },
+  "ref_missing": []
+}

@@ -4457,11 +4457,11 @@
   {
    "family": "npc",
    "scenario": "Event player walk through a door: Qulun Dome event 50",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stops at the door and the event never ends. Kuluu f1cd9d174, 2026-12-23.",
+   "reason": "Scripted walk ends at 60.226,-10.605 as the reference and the event ends by itself (0x05B EndPara 0), 2 of 2. Scope is walk place and event end; the undrawn player and closed door are separate rows. Kuluu f6s0.67.73 build, 2026-12-24, stored reference half implement-c399-w27.",
    "bead": "kuluu-next-f6s0.67.73",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "evidence": "artifacts/implement-c399-w31/q148a.json",
    "identity": "november"
   },
   {
@@ -4497,11 +4497,31 @@
   {
    "family": "npc",
    "scenario": "Event player walk through a door: Ru'Lude Gardens event 58",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Second walk leg passes x -25.5 at north 63.86 (reference 63.87 at x -25.6), reaches -20.3,62.1 and the Esha'ntarl lines print, 2 of 2. Scope is walk place; the door state is a separate row. Kuluu f6s0.67.73 build, 2026-12-24, stored reference half implement-c399-w27.",
+   "bead": "kuluu-next-f6s0.67.73",
+   "evidence": "artifacts/implement-c399-w31/r243b.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 50 draws the local player during the event: Qulun Dome",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stalls on Door:Guard Post in the scripted walk; the reference walks the straight line. Kuluu 92ca53c0b, 2026-12-24.",
-   "bead": "kuluu-next-f6s0.67.73",
-   "evidence": "docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json",
+   "reason": "Kuluu does not draw the own character or nameplate from the menu to the event end; the reference does. 2026-12-24.",
+   "bead": "kuluu-next-f6s0.67.81",
+   "evidence": "artifacts/implement-c399-w31/q148b_menu.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event script door opens while the player walks through: Qulun Dome event 50",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu door 17383471 stays closed (anim 9) during the walk; the reference opens it (status 8). 2026-12-24.",
+   "bead": "kuluu-next-f6s0.67.82",
+   "evidence": "artifacts/implement-c399-w31/q148_walk1.png",
    "identity": "november"
   }
  ]
