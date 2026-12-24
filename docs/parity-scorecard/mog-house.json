@@ -136,15 +136,11 @@
   {
    "family": "mog-house",
    "scenario": "Remodel: row enabled, style list, confirm and result line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.6",
-   "evidence": "artifacts/implement-0e8f-w22/remodel/m4list-00.png, m5moogle-00.png, d2confirm-00.png vs artifacts/survey-8409-n/ref/h00-remodel.png",
-   "reason": "DIFFERS 2026-12-24, Kuluu ba4aa9e7f, 2F unlocked: Commands > Mog House draws Remodel dim and Enter does nothing (m4list). Only the menu from talking to the Moogle enables it (m5moogle). AgentCommand::OpenMogMenu (kuluu-session/src/session/keepalive/commands.rs) does not call local_menu.set_remodel. The reference opens Remodel from Commands > Mog House. Through the Moogle talk the five rows and the Make changes? confirm still agree; the result line was not re-run.",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-f6s0.24.40"
-   ]
+   "evidence": "artifacts/implement-0e8f-w28/remodel/m1commands_kuluu.png, m3list_kuluu.png, m15confirm_kuluu.png, m16result_kuluu.png, m19talk_kuluu.png vs artifacts/survey-8409-n/ref/h00-remodel.png, h01-patio.png, h02-patio-done.png",
+   "reason": "Matched 2026-12-24, Kuluu 45833ec85, shared xi-trial, Surveyfivn, direct login inside the own S. San d'Oria house, mhflag 39: Commands > Mog House draws Remodel enabled, opens the five-row list, Mog Patio dim without key item 3051 and selectable with it, asks Make changes? and prints the result line, as the reference frames. The Moogle talk path agrees.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
