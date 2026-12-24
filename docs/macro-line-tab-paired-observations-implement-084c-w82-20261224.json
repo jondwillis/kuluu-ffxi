@@ -1,0 +1,33 @@
+{
+ "title": "Edit Macros line: Tab opens the auto-translate list under the line with a preview; equipped-item Drop re-check",
+ "date": "2026-12-24",
+ "worker": "implement-084c-w82",
+ "beads": ["kuluu-next-vxne.8.12", "kuluu-next-aznvw"],
+ "identity": {
+  "host": "laptop",
+  "game": "30261102_0",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_launch": "run-reference.py baseline, 15 FPS",
+  "kuluu_commit": "34cf95d98",
+  "kuluu_settings": "run-client.py defaults: baseline menu profile, minimal-ui graphics, Standard keyboard, 15 FPS",
+  "server": "xi-trial (shared)",
+  "characters": {"reference": "Surveysixr", "kuluu": "Surveysixn"}
+ },
+ "reference_observed": {
+  "tab_in_macro_line": "Hardware Tab (reference_text.py keys tab) with '/s ' typed on Ctrl 5 line 3 opens menu fep: [1/44] category list directly under the edited line, over the lines below it.",
+  "category_preview": "The line shows the highlighted category after the caret in green, with lenticular brackets (U+3010, U+3011).",
+  "phrase_preview": "Enter on Greetings lists 20 phrases; the line shows the highlighted 'All right!' in green with no brackets.",
+  "equipped_drop": "Little Worm equipped in ammo: Items menu lists Use and Drop; Enter on Drop leaves the menu on Drop."
+ },
+ "kuluu_observed": {
+  "list_and_phrase_preview": "Same placement; same green phrase preview.",
+  "category_preview": "Two missing-glyph boxes stand where the brackets belong.",
+  "stored_bytes": "mcr.dat line: 2F 73 20 FD 02 02 01 11 FD",
+  "empty_line": "After the phrase on Ctrl 5 line 3, Ctrl 9 line 3 draws empty.",
+  "chat_line": "Tab lists phrases above the chat input, with bracketed category preview.",
+  "equipped_drop": "Use and Drop; Enter on Drop: no confirm, menu stays. Unequipped Hume Slacks: confirm opens, cursor on No. Inventory rows unchanged."
+ },
+ "frames": "artifacts/implement-084c-w82/: r1_ref.png r2_ref.png pairdrop_ref.png pairdrop_kuluu.png l1_kuluu.png l2_kuluu.png tok_kuluu.png committed_kuluu.png ed9_kuluu.png chatlist_kuluu.png sub_kuluu.png hover_kuluu.png enter_kuluu.png confirm_kuluu.png",
+ "not_observed": "Sound. Committed token in the reference line was not repeated; docs/text-coding-paired-observations-20261222.json and the w15 row cover it.",
+ "fixture": "USER/14 and USER/15 restored from copies. char_inventory, char_equip and char_stats rows of charids 20 and 21 are identical before and after. Surveysixn was already dead (hp 0); it was raised in the session and the stored row is unchanged."
+}

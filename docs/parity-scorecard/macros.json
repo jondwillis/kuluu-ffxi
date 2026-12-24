@@ -221,21 +221,29 @@
   {
    "family": "macros",
    "scenario": "Edit Macros auto-translate list: drawn under the edited line, with the highlighted phrase previewed in that line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the list directly under the line being edited and shows the highlighted phrase in that line while the list is open. Kuluu draws the list at the chat-line position in the lower left and shows no preview.",
+   "status": "matched",
+   "reason": "Paired: the list hangs under the edited line in both clients and the highlighted phrase shows green after the caret. The category-level preview's bracket glyphs have their own row (kuluu-next-l1cmj).",
    "bead": "kuluu-next-vxne.8.12",
-   "evidence": "artifacts/build-survey-131d-w532/s9_ref.png against artifacts/implement-c399-w15/m_phr.png; Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
+   "evidence": "docs/macro-line-tab-paired-observations-implement-084c-w82-20261224.json; artifacts/implement-084c-w82/r1_ref.png, r2_ref.png, l1_kuluu.png, l2_kuluu.png; Kuluu 34cf95d98, shared xi-trial, 2026-12-24, implement-084c-w82",
    "identity": "november"
   },
   {
    "family": "macros",
    "scenario": "Edit Macros: an empty line stays empty after the window showed an auto-translate phrase on that line",
+   "status": "matched",
+   "reason": "After a phrase on Ctrl 5 line 3, Ctrl 9 line 3 (empty in mcr.dat) draws empty.",
+   "bead": "kuluu-next-vxne.8.12",
+   "evidence": "docs/macro-line-tab-paired-observations-implement-084c-w82-20261224.json; artifacts/implement-084c-w82/committed_kuluu.png, ed9_kuluu.png; Kuluu 34cf95d98, shared xi-trial, 2026-12-24, implement-084c-w82",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros auto-translate list: the category preview in the edited line draws its brackets",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu keeps drawing the old phrase text on an empty line of another macro (Ctrl 9 line 3 showed the Ctrl 5 phrase; mcr.dat holds that line empty), also after the window is closed and reopened. Display only. Likely cause: set_field_text leaves Text unchanged and only despawns the spans, so the layout is not redone.",
-   "bead": "kuluu-next-vxne.8.12",
-   "evidence": "artifacts/implement-c399-w15/m_fresh9.png; Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
+   "reason": "Reference previews the highlighted category with lenticular brackets; Kuluu's macro line draws two missing-glyph boxes there. The Kuluu chat line draws them correctly.",
+   "bead": "kuluu-next-l1cmj",
+   "evidence": "docs/macro-line-tab-paired-observations-implement-084c-w82-20261224.json; artifacts/implement-084c-w82/r1_ref.png, l1_kuluu.png; Kuluu 34cf95d98, shared xi-trial, 2026-12-24, implement-084c-w82",
    "identity": "november"
   }
  ]
