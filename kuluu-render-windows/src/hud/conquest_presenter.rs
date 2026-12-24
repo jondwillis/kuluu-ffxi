@@ -78,10 +78,10 @@ struct SurfaceKey {
 struct Surface(SurfaceKey);
 
 #[derive(Component)]
-struct MapNode;
+pub(super) struct MapNode;
 
 #[derive(Component)]
-struct CursorNode;
+pub(super) struct CursorNode;
 
 pub struct ConquestPresentationPlugin;
 
@@ -110,7 +110,7 @@ pub fn map_open(mode: &InputMode) -> bool {
 
 /// The held cursor direction. The reference moves the cursor with the
 /// numeric pad; the arrow keys are Kuluu's other menu direction keys.
-fn held_direction(keys: &ButtonInput<KeyCode>) -> Vec2 {
+pub(super) fn held_direction(keys: &ButtonInput<KeyCode>) -> Vec2 {
     let axis = |negative: [KeyCode; 2], positive: [KeyCode; 2]| {
         f32::from(i8::from(keys.any_pressed(positive)) - i8::from(keys.any_pressed(negative)))
     };
@@ -359,7 +359,7 @@ pub(super) fn place_map(node: &mut Node, view: &MapView) {
     }
 }
 
-fn place_anchor(node: &mut Node, position: Vec2) {
+pub(super) fn place_anchor(node: &mut Node, position: Vec2) {
     let (left, top) = (
         Val::Percent(position.x * 100.0),
         Val::Percent(position.y * 100.0),
@@ -371,7 +371,7 @@ fn place_anchor(node: &mut Node, position: Vec2) {
 }
 
 /// A point on the map. Its children are centred on the point.
-fn anchor(position: Vec2) -> Node {
+pub(super) fn anchor(position: Vec2) -> Node {
     let mut node = Node {
         position_type: PositionType::Absolute,
         width: Val::ZERO,
@@ -429,12 +429,12 @@ fn control_color(control: Option<ConquestControl>) -> Color {
     }
 }
 
-struct MarkerStyle {
-    size: Length,
-    round: bool,
-    color: Color,
-    label: Color,
-    crest: Option<Crest>,
+pub(super) struct MarkerStyle {
+    pub size: Length,
+    pub round: bool,
+    pub color: Color,
+    pub label: Color,
+    pub crest: Option<Crest>,
 }
 
 /// The emblem a nation marker carries. The shapes are Kuluu's own vector
@@ -443,9 +443,15 @@ struct MarkerStyle {
 /// Jeuno's white one, a blue disc on Bastok's white frame and a green tree
 /// on Windurst's yellow one (artifacts/w35-pair/ref3/bas.png).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Crest {
+pub(super) enum Crest {
     Nation(ConquestControl),
     Jeuno,
+    /// An area whose controller has not been received.
+    Unknown,
+    /// The holder of the Astral Candescence on the Besieged map.
+    Candescence,
+    /// A name with no marker.
+    Blank,
 }
 
 /// The crest for a marker: nations and the beastmen carry one; neutral and
@@ -473,6 +479,9 @@ fn crest_bar(width: f32, height: f32, color: Color) -> impl Bundle {
 }
 
 fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
+    if crest == Crest::Blank {
+        return;
+    }
     let (face, rim) = match crest {
         Crest::Nation(ConquestControl::Beastmen) => (
             style::theme::TEXT.darker(0.1),
@@ -487,6 +496,9 @@ fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
         ),
         Crest::Nation(control) => (control_color(Some(control)), Color::BLACK.with_alpha(0.7)),
         Crest::Jeuno => (Color::WHITE, style::theme::COIN_EDGE),
+        Crest::Unknown => (Color::BLACK.with_alpha(0.8), style::theme::MUTED),
+        Crest::Candescence => (style::theme::COIN_FACE, style::theme::TEXT),
+        Crest::Blank => (Color::NONE, Color::NONE),
     };
     let ink = style::theme::DANGER.darker(0.35);
     point
@@ -552,6 +564,25 @@ fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
                 face.spawn(crest_bar(44.0, 14.0, grey));
                 face.spawn(crest_bar(18.0, 22.0, grey));
             }
+            Crest::Unknown => {
+                face.spawn((
+                    Text::new("?"),
+                    style::text_font(Length::points(9.0)),
+                    TextColor(style::theme::TEXT),
+                ));
+            }
+            Crest::Candescence => {
+                face.spawn((
+                    Node {
+                        width: Val::Percent(45.0),
+                        height: Val::Percent(45.0),
+                        border_radius: BorderRadius::MAX,
+                        ..default()
+                    },
+                    BackgroundColor(Color::WHITE),
+                ));
+            }
+            Crest::Blank => {}
             Crest::Nation(ConquestControl::Bastok) => {
                 let blue = control_color(Some(ConquestControl::Bastok)).darker(0.2);
                 face.spawn((
@@ -588,7 +619,7 @@ fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
         });
 }
 
-fn spawn_marker(
+pub(super) fn spawn_marker(
     map: &mut ChildSpawnerCommands,
     position: Vec2,
     name: &str,
@@ -616,6 +647,9 @@ fn spawn_marker(
                 BorderColor::all(Color::BLACK.with_alpha(0.7)),
             ));
         }
+        if name.is_empty() {
+            return;
+        }
         point.spawn(side_box(side)).with_children(|label| {
             label.spawn((
                 Text::new(name),
@@ -638,7 +672,7 @@ fn spawn_marker(
 
 /// The hand to the left of the cursor's point, and a hollow square on the
 /// point while it selects nothing.
-fn spawn_cursor(map: &mut ChildSpawnerCommands, position: Vec2, selecting: bool) {
+pub(super) fn spawn_cursor(map: &mut ChildSpawnerCommands, position: Vec2, selecting: bool) {
     map.spawn((CursorNode, anchor(position)))
         .with_children(|point| {
             if !selecting {

@@ -3,11 +3,10 @@
   {
    "family": "menus",
    "scenario": "Region Info > Campaign map view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ; menu reference: artifacts/parity-survey-61fc/w9/notes.md, pairs/ri5.png and ri11.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now opens Campaign with pending help. The reference front and stronghold markers are absent in the Kuluu capture. Compare opening center in a matched fixture.",
+   "evidence": "artifacts/implement-8d80-w1/menu-campaign.png vs artifacts/parity-survey-61fc/w9/pairs/ri5.png",
+   "reason": "Matched: the Jeuno opening centre, area markers, front names, strongholds and waiting help agree with the reference frame. The zone differs; neither zone has a Campaign marker. Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
    "identity": "november"
   },
   {

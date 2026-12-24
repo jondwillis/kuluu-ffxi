@@ -31,6 +31,8 @@ mod besieged;
 pub use besieged::*;
 mod campaign;
 pub use campaign::*;
+mod colonization;
+pub use colonization::*;
 
 mod quest_log;
 pub use quest_log::*;

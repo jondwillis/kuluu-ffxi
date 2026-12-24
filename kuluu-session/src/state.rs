@@ -776,6 +776,9 @@ pub struct SessionState {
     pub conquest_receipt: u64,
     /// The Campaign block; it lasts until logout, across map changes.
     pub campaign: Option<kuluu_snapshot::CampaignInfluence>,
+    /// The Colonization block, cleared with the other Region Info data.
+    #[serde(default)]
+    pub colonization: Option<kuluu_snapshot::ColonizationInfo>,
 
     /// The zones the character has visited, from the last zone-in.
     #[serde(default)]
@@ -2943,6 +2946,7 @@ impl SessionState {
             | AgentEvent::SynthesisResultReceived { .. }
             | AgentEvent::ConquestUpdated { .. }
             | AgentEvent::CampaignInfluenceReceived { .. }
+            | AgentEvent::ColonizationReceived { .. }
             | AgentEvent::UnityEvaluationReceived { .. }
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
@@ -4344,6 +4348,10 @@ pub enum AgentEvent {
     },
     ConquestUpdated {
         data: kuluu_snapshot::ConquestData,
+    },
+    /// The Colonization block (s2c 0x071 mode 3).
+    ColonizationReceived {
+        data: kuluu_snapshot::ColonizationInfo,
     },
     /// One part of the Campaign block (s2c 0x071 mode 2). `zones` starts at
     /// `zone_offset`.
