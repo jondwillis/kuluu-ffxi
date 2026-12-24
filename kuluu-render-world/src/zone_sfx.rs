@@ -391,7 +391,7 @@ fn update_zone_sfx(
         // The SE mixer indexes the falloff through the reference curve. Beds stay centred
         // and in front: their pan and behind-camera factor are unobserved.
         let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
-        let index = se_mixer::volume_index(1.0, falloff, false, mute.effects);
+        let index = se_mixer::volume_index(1.0, falloff, false, mute.effects_level());
         let gain = if mute.sfx {
             0.0
         } else {

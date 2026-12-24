@@ -279,9 +279,9 @@ impl Settings {
     }
 }
 
-/// The title Config values, kept with the launcher store. Title music,
-/// volume and aspect ratio are stored only; the logout destination decides
-/// the screen after `/logout`.
+/// The title Config values, kept with the launcher store. The lobby plays the
+/// title music at the volume, and the logout destination decides the screen
+/// after `/logout`. The aspect ratio is stored only.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct TitleConfig {
     /// 0 is the newest title song, 1 to 6 are the numbered songs, 7 is random.

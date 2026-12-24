@@ -49,7 +49,10 @@ fn escape_closes_and_enter_changes_nothing() {
 
 #[test]
 fn logout_destination_picks_the_screen_after_logout() {
-    let mut cursor = ConfigCursor(2);
+    let mut cursor = ConfigCursor {
+        row: 2,
+        ..Default::default()
+    };
     let mut values = TitleConfig::default();
     assert_eq!(
         TitleSettings(values.clone()).logout_destination(),
@@ -71,34 +74,83 @@ fn logout_destination_picks_the_screen_after_logout() {
     assert_eq!(values, TitleConfig::default());
 }
 
-#[test]
-fn music_and_sliders_clamp_at_their_ends() {
-    let mut values = TitleConfig::default();
-    let mut music = ConfigCursor(0);
-    assert_eq!(music.apply(LobbyKey::Left, &mut values), ConfigEvent::None);
-    for _ in 0..9 {
-        music.apply(LobbyKey::Right, &mut values);
+fn on_row(row: usize) -> ConfigCursor {
+    ConfigCursor {
+        row,
+        ..Default::default()
     }
-    assert_eq!(values.music, 7);
-    let mut volume = ConfigCursor(1);
+}
+
+#[test]
+fn title_music_is_selected_by_confirm_not_by_the_cursor() {
+    let mut values = TitleConfig::default();
+    let mut cursor = ConfigCursor::default();
+    assert_eq!(cursor.apply(LobbyKey::Left, &mut values), ConfigEvent::None);
+    for _ in 0..9 {
+        assert_eq!(
+            cursor.apply(LobbyKey::Right, &mut values),
+            ConfigEvent::None
+        );
+    }
+    assert_eq!((cursor.music, values.music), (7, 0));
     assert_eq!(
-        volume.apply(LobbyKey::Right, &mut values),
+        cursor.apply(LobbyKey::Confirm, &mut values),
+        ConfigEvent::Changed
+    );
+    assert_eq!(values.music, 7);
+    assert_eq!(
+        cursor.apply(LobbyKey::Confirm, &mut values),
+        ConfigEvent::None
+    );
+}
+
+#[test]
+fn the_volume_steps_by_one_only_inside_the_slider() {
+    let mut values = TitleConfig::default();
+    let mut cursor = on_row(1);
+    assert_eq!(cursor.apply(LobbyKey::Left, &mut values), ConfigEvent::None);
+    cursor.apply(LobbyKey::Confirm, &mut values);
+    assert_eq!(
+        cursor.apply(LobbyKey::Right, &mut values),
         ConfigEvent::None
     );
     assert_eq!(
-        volume.apply(LobbyKey::Left, &mut values),
+        cursor.apply(LobbyKey::Left, &mut values),
         ConfigEvent::Changed
     );
-    assert_eq!(values.volume, 95);
+    assert_eq!(values.volume, 99);
+    cursor.apply(LobbyKey::Down, &mut values);
+    assert_eq!(cursor.row(), ConfigRow::Volume);
+    assert_eq!(
+        cursor.apply(LobbyKey::Cancel, &mut values),
+        ConfigEvent::None
+    );
+    assert_eq!(
+        cursor.apply(LobbyKey::Cancel, &mut values),
+        ConfigEvent::Close
+    );
 }
 
 #[test]
 fn the_help_follows_the_highlighted_choice() {
     let mut values = TitleConfig::default();
-    assert_eq!(ConfigRow::TitleMusic.help(&values).0, 251);
-    assert_eq!(ConfigRow::LogoutDestination.help(&values).0, 246);
+    assert_eq!(ConfigRow::TitleMusic.help(&values, 0).0, 251);
+    assert_eq!(ConfigRow::TitleMusic.help(&values, 3).0, 254);
+    assert_eq!(ConfigRow::LogoutDestination.help(&values, 0).0, 246);
     values.logout_to_roster = true;
-    assert_eq!(ConfigRow::LogoutDestination.help(&values).0, 247);
-    assert_eq!(ConfigRow::Volume.help(&values).0, 245);
-    assert_eq!(ConfigRow::AspectRatio.help(&values).0, 248);
+    assert_eq!(ConfigRow::LogoutDestination.help(&values, 0).0, 247);
+    assert_eq!(ConfigRow::Volume.help(&values, 0).0, 245);
+    assert_eq!(ConfigRow::AspectRatio.help(&values, 0).0, 248);
+}
+
+#[test]
+fn the_title_settings_survive_a_store_round_trip() {
+    let values = TitleConfig {
+        music: 2,
+        volume: 58,
+        aspect: 40,
+        logout_to_roster: true,
+    };
+    let text = serde_json::to_string(&values).unwrap();
+    assert_eq!(serde_json::from_str::<TitleConfig>(&text).unwrap(), values);
 }

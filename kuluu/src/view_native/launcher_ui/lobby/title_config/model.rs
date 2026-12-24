@@ -32,8 +32,11 @@ impl TitleSettings {
 /// The title music icons: the newest song, songs 1 to 6, then random.
 pub(super) const MUSIC_CHOICES: usize = 8;
 
-/// Slider step in percent. Unverified lead: the reference step size.
-pub(super) const SLIDER_STEP: u8 = 5;
+/// Volume slider step in percent, as the reference steps it.
+const VOLUME_STEP: u8 = 1;
+
+/// Aspect slider step in percent. Unverified lead: the reference step size.
+const ASPECT_STEP: u8 = 5;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ConfigRow {
@@ -67,12 +70,12 @@ impl ConfigRow {
         }
     }
 
-    /// The help bar entry while the cursor rests on the row. The reference
-    /// shows the entry of the highlighted choice. Unverified lead: the help
-    /// of music icons 1 to 6, which follows the table order.
-    pub(super) fn help(self, settings: &TitleConfig) -> (usize, &'static str) {
+    /// The help bar entry while the cursor rests on the row. The Title Music
+    /// row shows the entry of the icon under `music_cursor`, not of the
+    /// selected one.
+    pub(super) fn help(self, settings: &TitleConfig, music_cursor: u8) -> (usize, &'static str) {
         match self {
-            Self::TitleMusic => entry::title_music_help(settings.music),
+            Self::TitleMusic => entry::title_music_help(music_cursor),
             Self::Volume => entry::TITLE_VOLUME_HELP,
             Self::LogoutDestination if settings.logout_to_roster => entry::LOGOUT_TO_ROSTER_HELP,
             Self::LogoutDestination => entry::LOGOUT_TO_TITLE_HELP,
@@ -92,42 +95,77 @@ pub(super) enum ConfigEvent {
     Close,
 }
 
-/// The cursor row of the open window. It starts on the first row each time.
+/// The cursor of the open window. It starts on the first row and the first
+/// music icon each time.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(super) struct ConfigCursor(pub usize);
+pub(super) struct ConfigCursor {
+    pub row: usize,
+    /// The icon under the Title Music cursor. Confirm selects it.
+    pub music: u8,
+    /// Whether Confirm entered the volume slider, where Left and Right step it.
+    pub editing: bool,
+}
 
 impl ConfigCursor {
     pub(super) fn row(self) -> ConfigRow {
-        ConfigRow::ALL[self.0.min(ConfigRow::ALL.len() - 1)]
+        ConfigRow::ALL[self.row.min(ConfigRow::ALL.len() - 1)]
     }
 
-    /// Applies one key. Up and Down stop at the ends; Left and Right pick a
-    /// value on the cursor row; Escape closes. Unverified lead: whether the
+    /// Applies one key. Up and Down stop at the ends. On Title Music, Left and
+    /// Right move the icon cursor and Confirm selects. On the volume row,
+    /// Confirm enters and leaves the slider; inside it, Up and Down do nothing
+    /// and Escape leaves the slider only. Unverified lead: whether the
     /// reference wraps at the ends.
     pub(super) fn apply(&mut self, key: LobbyKey, settings: &mut TitleConfig) -> ConfigEvent {
+        if self.editing {
+            match key {
+                LobbyKey::Left => return step(self.row(), settings, -1),
+                LobbyKey::Right => return step(self.row(), settings, 1),
+                LobbyKey::Confirm | LobbyKey::Cancel => self.editing = false,
+                LobbyKey::Up | LobbyKey::Down => {}
+            }
+            return ConfigEvent::None;
+        }
         match key {
-            LobbyKey::Up => self.0 = self.0.saturating_sub(1),
-            LobbyKey::Down => self.0 = (self.0 + 1).min(ConfigRow::ALL.len() - 1),
+            LobbyKey::Up => self.row = self.row.saturating_sub(1),
+            LobbyKey::Down => self.row = (self.row + 1).min(ConfigRow::ALL.len() - 1),
             LobbyKey::Cancel => return ConfigEvent::Close,
-            LobbyKey::Left => return step(self.row(), settings, -1),
-            LobbyKey::Right => return step(self.row(), settings, 1),
-            LobbyKey::Confirm => {}
+            LobbyKey::Left => return self.sideways(settings, -1),
+            LobbyKey::Right => return self.sideways(settings, 1),
+            LobbyKey::Confirm => match self.row() {
+                ConfigRow::TitleMusic if settings.music != self.music => {
+                    settings.music = self.music;
+                    return ConfigEvent::Changed;
+                }
+                ConfigRow::Volume => self.editing = true,
+                _ => {}
+            },
         }
         ConfigEvent::None
+    }
+
+    fn sideways(&mut self, settings: &mut TitleConfig, direction: i8) -> ConfigEvent {
+        match self.row() {
+            ConfigRow::TitleMusic => {
+                let next = i16::from(self.music) + i16::from(direction);
+                self.music = next.clamp(0, MUSIC_CHOICES as i16 - 1) as u8;
+                ConfigEvent::None
+            }
+            ConfigRow::Volume => ConfigEvent::None,
+            row => step(row, settings, direction),
+        }
     }
 }
 
 fn step(row: ConfigRow, settings: &mut TitleConfig, direction: i8) -> ConfigEvent {
     let before = settings.clone();
     match row {
-        ConfigRow::TitleMusic => {
-            let next = i16::from(settings.music) + i16::from(direction);
-            settings.music = next.clamp(0, MUSIC_CHOICES as i16 - 1) as u8;
+        ConfigRow::Volume => settings.volume = slide(settings.volume, direction, VOLUME_STEP),
+        ConfigRow::AspectRatio => {
+            settings.aspect = slide(settings.aspect, direction, ASPECT_STEP);
         }
-        ConfigRow::Volume => settings.volume = slide(settings.volume, direction),
-        ConfigRow::AspectRatio => settings.aspect = slide(settings.aspect, direction),
         ConfigRow::LogoutDestination => settings.logout_to_roster = direction > 0,
-        ConfigRow::Gamepad | ConfigRow::Display => {}
+        ConfigRow::TitleMusic | ConfigRow::Gamepad | ConfigRow::Display => {}
     }
     if *settings == before {
         ConfigEvent::None
@@ -136,7 +174,7 @@ fn step(row: ConfigRow, settings: &mut TitleConfig, direction: i8) -> ConfigEven
     }
 }
 
-fn slide(value: u8, direction: i8) -> u8 {
-    let next = i16::from(value) + i16::from(direction) * i16::from(SLIDER_STEP);
+fn slide(value: u8, direction: i8, step: u8) -> u8 {
+    let next = i16::from(value) + i16::from(direction) * i16::from(step);
     next.clamp(0, 100) as u8
 }

@@ -84,7 +84,7 @@ pub(super) fn update_sfx_voices(
     }
     let listeners = listeners.get();
     for (voice, mut sink) in &mut voices {
-        let mix = voice_mix(&voice.request, &listeners, mute.effects);
+        let mix = voice_mix(&voice.request, &listeners, mute.effects_level());
         let level = if mute.sfx {
             0.0
         } else {
