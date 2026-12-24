@@ -1,0 +1,528 @@
+{
+ "bead": "kuluu-next-fk50.155",
+ "actor": "implement-084c-w43",
+ "date": "2026-12-24",
+ "question": "Where in the glow does the Kuluu deficit sit?",
+ "source": "Stored frames of the five pooled sessions (docs/brazier-glow-pooled-sessions-implement-084c-w43-20261224.json). No client or server ran.",
+ "method": {
+  "centre": "Luma-weighted centroid of the pixels where the 12 reference target dumps add luma 120 or more: screen (1261.6, 113.6) at 1280x720, 18 px from the right edge, so the outer rings are cut by the frame.",
+  "rings_px": [
+   0,
+   10,
+   20,
+   30,
+   45,
+   60,
+   80,
+   110,
+   220
+  ],
+  "glow": "Pixels where the dumps add luma 5 or more (11407 px).",
+  "dark_baseline": "Reference pre-torch dump (mean of 12, zone session of the added-layer measurement), scaled for each session, client and channel by the gain measured on 21524 pixels that no torch quad touches. Kuluu has no pre-torch dump. The gain is 0.99-1.27 (ambient differs with Vana time) and differs between the clients by up to 2.5 percent. raw_luma ratios use no baseline and are the check.",
+  "registration": "Kuluu offset per session as in the pooled record.",
+  "check": "Pixels above luma 100 in the box, counted per ring, give per-session ratios 0.896, 0.899, 0.958, 0.852, 0.895, against the pooled area ratios 0.893, 0.898, 0.957, 0.851, 0.894."
+ },
+ "added_luma_by_ring": {
+  "rings_px": [
+   "0-10",
+   "10-20",
+   "20-30",
+   "30-45",
+   "45-60",
+   "60-80",
+   "80-110",
+   "110-220"
+  ],
+  "reference": [
+   116.1,
+   48.891,
+   31.853,
+   18.667,
+   10.187,
+   8.363,
+   3.871,
+   0.959
+  ],
+  "kuluu": [
+   116.391,
+   44.037,
+   25.837,
+   15.881,
+   10.002,
+   8.322,
+   3.788,
+   0.999
+  ],
+  "ratio_per_session_mean_se": [
+   {
+    "per_session": [
+     1.0191,
+     0.9965,
+     1.0568,
+     0.9608,
+     0.9787
+    ],
+    "mean": 1.0024,
+    "se": 0.0167
+   },
+   {
+    "per_session": [
+     0.8919,
+     0.9187,
+     0.905,
+     0.9082,
+     0.8816
+    ],
+    "mean": 0.9011,
+    "se": 0.0065
+   },
+   {
+    "per_session": [
+     0.8359,
+     0.8405,
+     0.7755,
+     0.7571,
+     0.8418
+    ],
+    "mean": 0.8101,
+    "se": 0.0182
+   },
+   {
+    "per_session": [
+     0.8805,
+     0.8341,
+     0.8972,
+     0.7867,
+     0.8528
+    ],
+    "mean": 0.8503,
+    "se": 0.0193
+   },
+   {
+    "per_session": [
+     1.0065,
+     0.9503,
+     1.0637,
+     0.9373,
+     0.9492
+    ],
+    "mean": 0.9814,
+    "se": 0.0238
+   },
+   {
+    "per_session": [
+     0.9823,
+     0.9594,
+     1.0379,
+     1.0092,
+     0.9921
+    ],
+    "mean": 0.9962,
+    "se": 0.0132
+   },
+   {
+    "per_session": [
+     0.947,
+     0.9147,
+     1.026,
+     1.028,
+     0.9882
+    ],
+    "mean": 0.9808,
+    "se": 0.0222
+   },
+   {
+    "per_session": [
+     0.1275,
+     1.0132,
+     1.0096,
+     1.1026,
+     1.1302
+    ],
+    "mean": 0.8766,
+    "se": 0.1888
+   }
+  ],
+  "ratio_with_unscaled_baseline": [
+   {
+    "per_session": [
+     1.0156,
+     0.9976,
+     1.0576,
+     0.9637,
+     0.9806
+    ],
+    "mean": 1.003,
+    "se": 0.0162
+   },
+   {
+    "per_session": [
+     0.8871,
+     0.9289,
+     0.9221,
+     0.919,
+     0.894
+    ],
+    "mean": 0.9102,
+    "se": 0.0083
+   },
+   {
+    "per_session": [
+     0.8294,
+     0.8681,
+     0.8238,
+     0.7952,
+     0.8671
+    ],
+    "mean": 0.8367,
+    "se": 0.0139
+   },
+   {
+    "per_session": [
+     0.87,
+     0.8753,
+     0.9377,
+     0.8362,
+     0.8866
+    ],
+    "mean": 0.8812,
+    "se": 0.0164
+   },
+   {
+    "per_session": [
+     0.9849,
+     0.9753,
+     1.0665,
+     0.9655,
+     0.9723
+    ],
+    "mean": 0.9929,
+    "se": 0.0187
+   },
+   {
+    "per_session": [
+     0.9541,
+     0.9841,
+     1.0514,
+     1.014,
+     1.0031
+    ],
+    "mean": 1.0013,
+    "se": 0.0161
+   },
+   {
+    "per_session": [
+     0.8871,
+     0.9764,
+     1.0529,
+     1.0245,
+     1.0077
+    ],
+    "mean": 0.9897,
+    "se": 0.0285
+   },
+   {
+    "per_session": [
+     0.3643,
+     1.024,
+     1.0614,
+     1.0363,
+     1.0402
+    ],
+    "mean": 0.9052,
+    "se": 0.1354
+   }
+  ],
+  "raw_luma_ratio": [
+   {
+    "per_session": [
+     1.0117,
+     0.9982,
+     1.043,
+     0.9729,
+     0.9855
+    ],
+    "mean": 1.0023,
+    "se": 0.0121
+   },
+   {
+    "per_session": [
+     0.9286,
+     0.9551,
+     0.9511,
+     0.9488,
+     0.9322
+    ],
+    "mean": 0.9432,
+    "se": 0.0053
+   },
+   {
+    "per_session": [
+     0.9089,
+     0.9295,
+     0.9084,
+     0.889,
+     0.9287
+    ],
+    "mean": 0.9129,
+    "se": 0.0075
+   },
+   {
+    "per_session": [
+     0.943,
+     0.9447,
+     0.9731,
+     0.9268,
+     0.9492
+    ],
+    "mean": 0.9474,
+    "se": 0.0075
+   },
+   {
+    "per_session": [
+     0.995,
+     0.9916,
+     1.0219,
+     0.9883,
+     0.9906
+    ],
+    "mean": 0.9975,
+    "se": 0.0062
+   },
+   {
+    "per_session": [
+     0.9879,
+     0.995,
+     1.0159,
+     1.0043,
+     1.001
+    ],
+    "mean": 1.0008,
+    "se": 0.0047
+   },
+   {
+    "per_session": [
+     0.9846,
+     0.9943,
+     1.0124,
+     1.0056,
+     1.0017
+    ],
+    "mean": 0.9997,
+    "se": 0.0048
+   },
+   {
+    "per_session": [
+     0.9875,
+     1.0042,
+     1.011,
+     1.0063,
+     1.0067
+    ],
+    "mean": 1.0031,
+    "se": 0.0041
+   }
+  ]
+ },
+ "area_above_100_by_ring": {
+  "rings_px": [
+   "0-10",
+   "10-20",
+   "20-30",
+   "30-45",
+   "45-60",
+   "60-80",
+   "80-110",
+   "110-220"
+  ],
+  "reference_px": [
+   265.8,
+   350.7,
+   290.5,
+   187.4,
+   46.0,
+   2.7,
+   0.0,
+   0.0
+  ],
+  "kuluu_px": [
+   275.7,
+   328.3,
+   227.4,
+   143.4,
+   47.8,
+   5.1,
+   0.0,
+   0.0
+  ],
+  "deficit_px_mean_se": [
+   {
+    "per_session": [
+     -15.8917,
+     -2.0917,
+     -18.6667,
+     -8.7917,
+     -4.05
+    ],
+    "mean": -9.8983,
+    "se": 3.234
+   },
+   {
+    "per_session": [
+     28.6278,
+     26.25,
+     17.0333,
+     13.9833,
+     25.8083
+    ],
+    "mean": 22.3406,
+    "se": 2.871
+   },
+   {
+    "per_session": [
+     64.5278,
+     49.3583,
+     63.1083,
+     84.825,
+     53.65
+    ],
+    "mean": 63.0939,
+    "se": 6.1325
+   },
+   {
+    "per_session": [
+     42.0028,
+     51.0667,
+     9.4417,
+     76.0167,
+     41.3333
+    ],
+    "mean": 43.9722,
+    "se": 10.678
+   },
+   {
+    "per_session": [
+     0.6,
+     -4.7417,
+     -20.4417,
+     9.3833,
+     6.3833
+    ],
+    "mean": -1.7633,
+    "se": 5.2629
+   },
+   {
+    "per_session": [
+     -1.5056,
+     -3.6667,
+     -4.75,
+     -1.3417,
+     -0.825
+    ],
+    "mean": -2.4178,
+    "se": 0.7591
+   },
+   {
+    "per_session": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "se": 0.0
+   },
+   {
+    "per_session": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "se": 0.0
+   }
+  ],
+  "share_of_net_deficit": [
+   -0.086,
+   0.194,
+   0.547,
+   0.381,
+   -0.015,
+   -0.021,
+   0.0,
+   0.0
+  ],
+  "net_deficit_px": 115.3
+ },
+ "saturated_core": {
+  "reference": {
+   "saturated_px_any": {
+    "per_session": [
+     583.3944,
+     555.6417,
+     529.225,
+     567.425,
+     561.5417
+    ],
+    "mean": 559.4456,
+    "se": 8.8582
+   },
+   "saturated_px_rgb": [
+    559.4,
+    36.3,
+    0.0
+   ],
+   "top1pct_rgb": [
+    254.97,
+    226.16,
+    69.9
+   ]
+  },
+  "kuluu": {
+   "saturated_px_any": {
+    "per_session": [
+     432.6778,
+     432.7417,
+     427.2583,
+     424.4083,
+     439.1417
+    ],
+    "mean": 431.2456,
+    "se": 2.5425
+   },
+   "saturated_px_rgb": [
+    431.2,
+    20.7,
+    0.0
+   ],
+   "top1pct_rgb": [
+    254.75,
+    212.81,
+    68.32
+   ]
+  },
+  "limit": "The Kuluu frames are 2560x1440 area-scaled to 1280x720 and the reference frames are native. A scaled pixel reads 255 only when all four source pixels round to it, so the 255 counts are not like for like."
+ },
+ "mid_ring_added_rgb": {
+  "ring_px": "30-45",
+  "reference": [
+   35.61,
+   13.75,
+   -0.44
+  ],
+  "kuluu": [
+   31.34,
+   11.55,
+   -2.35
+  ],
+  "note": "Added blue is near zero or negative in both: the blue baseline gain is approximate."
+ },
+ "answer": "The 20-30 px ring holds most of the area deficit (63 of 115 px, 55 percent); 30-45 px holds 38 percent and 10-20 px 19 percent; the 0-10 px core has a surplus of 10 px. Added luma ratio: 1.00 at 0-10, 0.90 at 10-20, 0.81 at 20-30, 0.85 at 30-45, 0.98-1.00 from 45 to 110 px. Without a baseline the same annulus reads 0.94, 0.91, 0.95 and all other rings 1.00.",
+ "hypothesis": "Not measured. The loss is an annulus of the flame body with an equal centre and halo. A lower quad alpha or layer count would scale the flame's rings alike, so neither fits well. Clamp order does not fit: sums of non-negative ADD layers saturate to the same byte either way, and the annulus is far from 255. Of the listed causes only a smaller effective footprint (quad size) fits the shape, but the measured quad extents and scales are equal (implement-084c-w36). That leaves how the sheet texture is sampled across the quad (mip level, filter, texel alpha), which no measurement has compared. Kuluu renders at twice the resolution, which can select a finer mip level.",
+ "next_check": "Capture the same view with a 1x (1280x720) Kuluu framebuffer and recompute this profile: it removes both the downscale difference and the mip-level difference. If the annulus stays low, compare the decoded hi12 and fir3 mip chain and sampler with the reference's bound textures. The clamp-order check named before is not supported by this profile.",
+ "row_decision": "different, needs-fix (unchanged)",
+ "evidence_root": "artifacts/implement-084c-w43/radial/ (radial.py, radial.json, lossless FFV1 crops x 1078-1280, y 43-287 per session and client); target dumps in artifacts/implement-084c-w43/target_dumps_and_drawlogs.tar.gz. The full frames in build/implement-084c-w43/ are scratch; the crops replace them."
+}
