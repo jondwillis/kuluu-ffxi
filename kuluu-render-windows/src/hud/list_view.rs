@@ -430,7 +430,8 @@ pub fn name_row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
 #[derive(Component)]
 pub(crate) struct ColumnHeaderBar;
 
-fn header_fill(on_cursor: bool) -> BackgroundGradient {
+/// The fill of a header row's bar: red under the cursor, pale otherwise.
+pub(crate) fn header_fill(on_cursor: bool) -> BackgroundGradient {
     let [left, middle, right] = if on_cursor {
         HEADER_FOCUS_STOPS
     } else {
@@ -441,6 +442,11 @@ fn header_fill(on_cursor: bool) -> BackgroundGradient {
         ColorStop::percent(middle, 50.0),
         ColorStop::percent(right, 100.0),
     ]))
+}
+
+/// A header row's label with the arrow that shows it opens a choice.
+pub(crate) fn header_label(label: &str) -> String {
+    format!("{label}\u{25b8}")
 }
 
 /// Spawns the bar behind a header row: red under the cursor, pale otherwise.
