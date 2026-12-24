@@ -236,6 +236,19 @@ fn the_movement_window_replaces_the_page_and_shows_keys_and_actions() {
 }
 
 #[test]
+fn the_list_window_takes_the_shared_list_width() {
+    let mut app = app();
+    app.update();
+    let width = app
+        .world_mut()
+        .query_filtered::<&Node, With<KeyAssignWindow>>()
+        .single(app.world())
+        .unwrap()
+        .width;
+    assert_eq!(width, crate::hud::style::space::LIST_PANE_WIDTH.val());
+}
+
+#[test]
 fn an_assignment_and_the_end_of_the_list_redraw() {
     let mut app = app();
     {

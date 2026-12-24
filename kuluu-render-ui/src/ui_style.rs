@@ -753,6 +753,9 @@ pub mod theme {
     pub const STRONGHOLD_EMBLEM: [Color; 2] =
         [Color::srgb_u8(217, 77, 71), Color::srgb_u8(107, 26, 26)];
     pub const CURSOR: Color = Color::srgb(1.0, 0.84, 0.36);
+    /// The edge, tint and label of the equipment slot under the cursor, from the
+    /// reference Equipment window (artifacts/implement-084c-w87/equipment_ref.png).
+    pub const EQUIP_CURSOR: Color = Color::srgb_u8(255, 133, 69);
     /// The overhead target arrow's shaded and lit halves and its edge.
     pub const TARGET_ARROW_SHADE: Color = Color::Srgba(css::DARK_GOLDENROD);
     pub const TARGET_ARROW_LIGHT: Color = Color::Srgba(css::WHEAT);

@@ -555,6 +555,8 @@ fn list_model(
     Some(MonsterListModel {
         projection: projection.key,
         rows,
+        start,
+        total: projection.rows.len(),
         cursor: cursor.and_then(|cursor| cursor.checked_sub(start)),
         detail,
         submenu,

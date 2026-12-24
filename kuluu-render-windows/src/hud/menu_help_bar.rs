@@ -12,7 +12,7 @@ use bevy::prelude::*;
 
 pub use marquee::MenuHelpScrollSet;
 
-use crate::hud::chrome::{panel_frame, PanelChrome};
+use crate::hud::chrome::{panel_frame, spawn_title_row_at, PanelChrome, TitlePlace};
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
@@ -244,8 +244,8 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                         TextColor(theme::MUTED),
                     ));
                 });
+                spawn_help_caption(body);
             });
-            spawn_help_caption(p);
             spawn_handle_caption(p);
         });
 }
@@ -317,19 +317,13 @@ pub fn help_row_node() -> Node {
     }
 }
 
-/// Spawns the "Help" caption on the top rule of a help-row surface, over its right end.
+/// Spawns the "Help" caption in a break of the top rule, near the right end of
+/// a panel that has [`PanelChrome`].
 /// Captions share the panel-title outline, including over transparent scenes.
-pub fn spawn_help_caption(surface: &mut ChildSpawnerCommands) {
-    surface
-        .spawn(Node {
-            position_type: PositionType::Absolute,
-            top: (-style::space::TITLE_RULE_OFFSET).val(),
-            right: pt(0.0),
-            width: style::space::PANEL_WIDTH.val(),
-            justify_content: JustifyContent::Center,
-            ..default()
-        })
-        .with_children(|caption| style::spawn_title(caption, MenuHelpCaption, "Help"));
+pub fn spawn_help_caption(panel: &mut ChildSpawnerCommands) {
+    spawn_title_row_at(panel, TitlePlace::RightEnd, |row| {
+        style::spawn_title(row, MenuHelpCaption, "Help")
+    });
 }
 
 /// One-line help for the highlighted entry. "Use an item." / "Select an item."
@@ -2735,6 +2729,29 @@ mod tests {
                 .count(),
             0
         );
+    }
+
+    #[test]
+    fn the_help_caption_breaks_the_help_box_top_rule() {
+        use super::{spawn_menu_help_bar, MenuHelpCaption, MenuHelpTextBox};
+        use bevy::prelude::*;
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_menu_help_bar);
+        app.update();
+        let world = app.world_mut();
+        let caption = world
+            .query_filtered::<Entity, With<MenuHelpCaption>>()
+            .single(world)
+            .unwrap();
+        let mut ancestor = world.get::<ChildOf>(caption).unwrap().parent();
+        while world
+            .get::<crate::hud::chrome::TitleRow>(ancestor)
+            .is_none()
+        {
+            ancestor = world.get::<ChildOf>(ancestor).unwrap().parent();
+        }
+        let panel = world.get::<ChildOf>(ancestor).unwrap().parent();
+        assert!(world.get::<MenuHelpTextBox>(panel).is_some());
     }
 
     #[test]

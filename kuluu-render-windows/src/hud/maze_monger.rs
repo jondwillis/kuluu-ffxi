@@ -14,6 +14,7 @@ use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{text_font, theme, EQUIPPED};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view;
+use crate::hud::menu_cell_art::{self, MenuCellCursor};
 use crate::hud::menu_list;
 use crate::hud::style::{space, Length, WINDOW_Z};
 use kuluu_render_core::components::InGameEntity;
@@ -166,6 +167,9 @@ impl MazeMongerUiPlugin {
 
 impl Plugin for MazeMongerUiPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
+            app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        }
         app.init_resource::<MazePickerView>()
             .add_message::<MazeRowClicked>()
             .add_message::<MazeCellClicked>()
@@ -506,8 +510,18 @@ fn build_filter(parent: &mut ChildSpawnerCommands, shapes: &[Vec<(u8, u8)>], cur
                         ..default()
                     },
                     menu_list::picture_pill_fill(index == cursor),
+                    // The reference points at the pill under the cursor from
+                    // its left.
+                    if index == cursor {
+                        MenuCellCursor::Side
+                    } else {
+                        MenuCellCursor::Hidden
+                    },
                 ))
-                .with_children(|button| build_shape(button, shape));
+                .with_children(|button| {
+                    menu_cell_art::spawn_list_pointer_anchor(button);
+                    build_shape(button, shape);
+                });
             }
         });
 }
@@ -565,6 +579,17 @@ mod tests {
             assert_eq!(*fill, menu_list::picture_pill_fill(button.0 == 1));
         }
         assert_eq!(pills.iter(world).count(), 2);
+        for (button, cursor) in world
+            .query::<(&FilterButton, &MenuCellCursor)>()
+            .iter(world)
+        {
+            let want = if button.0 == 1 {
+                MenuCellCursor::Side
+            } else {
+                MenuCellCursor::Hidden
+            };
+            assert_eq!(*cursor, want);
+        }
         assert_ne!(
             menu_list::picture_pill_fill(true),
             menu_list::picture_pill_fill(false)

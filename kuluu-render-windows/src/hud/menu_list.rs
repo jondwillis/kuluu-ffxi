@@ -271,6 +271,12 @@ impl MenuListRow {
         row
     }
 
+    /// Whether the row draws on a pill, which gives its label the pill ink: a
+    /// pill button or a slot pill with a round or square icon.
+    fn draws_pill(&self) -> bool {
+        self.pill || self.slot_pill.is_some()
+    }
+
     /// A pill button row.
     pub fn pill(label: impl Into<String>) -> Self {
         Self {
@@ -354,7 +360,7 @@ impl Plugin for MenuListPlugin {
         app.add_systems(
             Update,
             (
-                (draw_menu_lists, draw_label_spans, draw_label_strokes).chain(),
+                (draw_menu_lists, draw_label_strokes, draw_label_spans).chain(),
                 draw_row_icons,
                 row_badge::draw,
                 wrap_questions,
@@ -673,7 +679,7 @@ fn label_color(list: &MenuList, mark: CursorRow, slot: usize, row: &MenuListRow)
         }
     } else if let Some(tint) = cursor_tint(list, mark, slot).filter(|_| !row.header) {
         tint
-    } else if row.pill {
+    } else if row.draws_pill() {
         theme::PILL_TEXT
     } else {
         theme::TEXT
@@ -1152,14 +1158,14 @@ fn draw_note(
     set_text(text, note);
 }
 
-/// Draws each spanned label's runs under its text, and the same runs in the
-/// stroke colour under each outline copy. It runs every frame for spanned
+/// Draws each spanned label's runs under its text, and the same runs in each
+/// outline copy's stroke colour under that copy. It runs every frame for spanned
 /// labels, because the typography provider changes their font after a redraw.
 fn draw_label_spans(
     mut commands: Commands,
     labels: Query<(Entity, Ref<LabelRuns>, &ChildOf)>,
     holders: Query<&Children>,
-    strokes: Query<(), With<style::OutlineStroke>>,
+    strokes: Query<&TextColor, (With<style::OutlineStroke>, Without<LabelRunPart>)>,
     mut fonts: Query<&mut TextFont>,
     mut parts: Query<RunChild, With<LabelRunPart>>,
 ) {
@@ -1170,14 +1176,6 @@ fn draw_label_spans(
         let Ok(font) = fonts.get(label).cloned() else {
             continue;
         };
-        let outline: Vec<LineRun> = runs
-            .0
-            .iter()
-            .map(|run| match run {
-                LineRun::Text(text, _) => LineRun::Text(text.clone(), style::OUTLINE_STROKE),
-                other => other.clone(),
-            })
-            .collect();
         let style = RunStyle {
             font: font.clone(),
             line_height: default(),
@@ -1187,9 +1185,16 @@ fn draw_label_spans(
             .get(holder.parent())
             .into_iter()
             .flatten()
-            .copied()
-            .filter(|layer| strokes.contains(*layer));
-        for layer in stroke_layers {
+            .filter_map(|&layer| Some((layer, strokes.get(layer).ok()?.0)));
+        for (layer, stroke) in stroke_layers {
+            let outline: Vec<LineRun> = runs
+                .0
+                .iter()
+                .map(|run| match run {
+                    LineRun::Text(text, _) => LineRun::Text(text.clone(), stroke),
+                    other => other.clone(),
+                })
+                .collect();
             let children = holders.get(layer).ok();
             sync_line_runs(
                 &mut commands,
@@ -1253,7 +1258,7 @@ fn draw_label_strokes(
                     let Some(&offset) = offsets.next() else {
                         break;
                     };
-                    let want = slot_pill::stroke_color(row.pill, offset);
+                    let want = slot_pill::stroke_color(row.draws_pill(), offset);
                     if color.0 != want {
                         color.0 = want;
                     }
@@ -1353,8 +1358,8 @@ pub(super) mod probe {
             Update,
             (
                 draw_menu_lists,
-                draw_label_spans,
                 draw_label_strokes,
+                draw_label_spans,
                 row_badge::draw,
             )
                 .chain()
@@ -2047,6 +2052,44 @@ mod tests {
         assert_eq!(shown_rows[1].color, theme::CURSOR_ROW_TEXT);
         assert_eq!(shown_rows[0].color, theme::TEXT);
         assert!(shown_rows[1].pointer);
+    }
+
+    #[test]
+    fn icon_pills_and_spanned_pills_take_the_pill_ink() {
+        let mut icon = MenuListRow::new("Camp");
+        icon.slot_pill = Some(Color::srgb_u8(200, 0, 0));
+        let mut spanned = MenuListRow::pill("Red plain");
+        spanned.spans = vec![LabelSpan {
+            text: "Red plain".into(),
+            color: None,
+        }];
+        let (app, list) = app(MenuList {
+            rows: vec![icon, spanned],
+            ..default()
+        });
+        let shown = shown(app.world(), list);
+        assert_eq!(shown[0].color, theme::PILL_TEXT);
+
+        let world = app.world();
+        let children = |entity: Entity| world.get::<Children>(entity).into_iter().flatten();
+        for row in &shown {
+            // The outline copies of the label and the span copies under them.
+            let strokes: Vec<Color> = children(row.entity)
+                .flat_map(|cell| children(*cell))
+                .flat_map(|holder| children(*holder))
+                .filter(|layer| world.get::<style::OutlineStroke>(**layer).is_some())
+                .flat_map(|layer| {
+                    std::iter::once(layer)
+                        .chain(children(*layer))
+                        .filter_map(|part| world.get::<TextColor>(*part))
+                        .map(|color| color.0)
+                })
+                .collect();
+            assert!(strokes.contains(&theme::PILL_SHADOW));
+            assert!(strokes
+                .iter()
+                .all(|c| *c == theme::PILL_SHADOW || *c == Color::NONE));
+        }
     }
 
     #[test]
