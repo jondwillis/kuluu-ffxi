@@ -843,6 +843,16 @@
    "bead": "kuluu-next-0cy.41",
    "evidence": "paired 2026-12-23 implement-c399-w23, Kuluu dcf7fbfa2, reference 4cb22de/30261102_0: rest facing byte after numpad8 5 s release. Rot 215, N=10 each: reference 150..58 (through 0), Kuluu 147..38; release turns -76..94 against -82..71. Rot 165, N=20 each: reference 100..219, Kuluu 89..229; release turns -61..66 against -71..76. The rest depends on the release phase of the corner jitter on both clients (not deterministic on the reference). Release facing agrees, and both turn either way. At rot 165 Kuluu drew turns over 41 bytes in 14/20 against 5/20: its held jitter repeats exact positions, so releases land on few states; the all-held-frame prediction reaches rest 78..239 on the reference and 79..239 on Kuluu. artifacts/implement-c399-w23/{drive,analyze,phase}.py, runs-mh215.jsonl, runs-mh165.jsonl",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold in a concave corner and release: share of large release turns (San d'Oria Mog House, rot 165)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-c399-w23, paired, pin 4cb22de, game 30261102_0, Kuluu dcf7fbfa2, Mac mini. Release turns over 41 bytes: Kuluu 14 of 20, reference 5 of 20 (Fisher p about 0.01). Rest ranges agree (reference 100..219, Kuluu 89..229). Kuluu's held jitter repeats exact positions, so releases land on few states (five rests at 89, four at 229).",
+   "bead": "kuluu-next-0cy.42",
+   "evidence": "artifacts/implement-c399-w23/runs-mh165.jsonl; artifacts/implement-c399-w23/analyze.py",
+   "identity": "november"
   }
  ]
 }
