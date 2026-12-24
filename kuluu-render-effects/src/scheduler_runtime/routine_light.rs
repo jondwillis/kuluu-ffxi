@@ -94,6 +94,7 @@ impl RoutineLight {
             attenuation: if theta > 0.0 { theta.recip() } else { 1.0 },
             theta_track: self.theta_track.clone(),
             theta_multiplier,
+            color_tracks: Default::default(),
         }
     }
 }
@@ -197,6 +198,7 @@ mod tests {
             base_range: 16.0,
             base_theta: 20.0,
             range_multiplier: 0.0,
+            color_tracks: [None; 3],
         }
     }
 
