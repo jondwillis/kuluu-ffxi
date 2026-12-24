@@ -10887,6 +10887,28 @@
    "bead": "kuluu-next-f6s0.20.41",
    "evidence": "artifacts/implement-c399-w45/pairs/sel_band_pier_crop.png; artifacts/implement-c399-w45/pairs/ref_sel.jpg; artifacts/implement-c399-w32/ref/sel3/pair.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ground shadow of the player during an effect-routine fade (Survival Guide departure)",
+   "needs": [
+    "kuluu-next-f6s0.32.7.18"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the player's silhouette shadow at opaque strength until the body is gone (shadow/ground 0.53 opaque, 0.50 on the last faded frame). Kuluu df29538c4 thins the shadow with the body and drops it while the body is still visible (0.50, 0.62, 0.84, 0.92, 1.0).",
+   "bead": "kuluu-next-f6s0.32.7.17",
+   "evidence": "docs/event-fade-shadow-paired-implement-c399-w48-20261224.json, artifacts/implement-c399-w48/sg-ref, artifacts/implement-c399-w48/sg-kuluu2",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player character opacity and shadow after a forced Selbina ferry arrival event 202 (normal job)",
+   "status": "matched",
+   "reason": "Forced arrival (!pos 0 0 0 220, then 0 0 0 248 with the ferry ticket). Both clients show the character opaque with a ground shadow before the event, after it (10 s and more) and after one more zone change. Shadow/ground 0.267 reference, 0.272 Kuluu df29538c4.",
+   "bead": "kuluu-next-smjg.15",
+   "evidence": "artifacts/implement-c399-w48/ferry-ref, artifacts/implement-c399-w48/ferry-kuluu, artifacts/implement-c399-w48/ferry-kuluu-after.png",
+   "identity": "november"
   }
  ]
 }
