@@ -187,6 +187,10 @@ pub(super) fn handle(
                         cs.server_status,
                     );
                     let _ = event_tx.send(AgentEvent::SelfFrozenUpdated { frozen: cs.frozen });
+                    let _ = event_tx.send(AgentEvent::SelfServerStatus {
+                        status: cs.server_status,
+                        mount_id: cs.mount_id,
+                    });
                     publish_self_extras(sub.data, cs.unique_no, event_tx);
                     let _ = event_tx.send(AgentEvent::SelfConflictUpdated {
                         petra_count: None,
