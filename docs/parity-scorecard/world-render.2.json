@@ -9822,10 +9822,9 @@
    "bead": "kuluu-next-w7r7.62",
    "identity": "november",
    "scenario": "NPC skeleton group toum (model 2404): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
-   "status": "different",
-   "evidence": "Re-trial 2026-12-22 (implement-b978-w40, paired live): docs/monster-family-retrial-implement-b978-w40-20261222.json; frames artifacts/implement-b978-w40/frames/m2404.jpg, m2404_wall_patch.png; Kuluu 702483805 (kuluu-main15), reference pin 4cb22de1, game 30261102_0, local slot 2 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234), both clients --timing, focal 566",
-   "reason": "Mandala, orbs, colours, glow and melee clips match. In Kuluu a patch of wall with stair-stepped edges draws over the effect: it covers the lower half of the left orb and the tip of the left spike (1280x720 frame about x 60-370, y 265-450), stable across frames and gone with the mob. The reference draws the whole orb and spike over the wall. Engaged at the Bastok Mines wall (!pos 112 1 -70 234).",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/monster-model-draws-implement-c399-w66-20261224.json; paired frames artifacts/implement-c399-w66/f/i2404.jpg and w6.jpg; implement-c399-w66 2026-12-24, Mac mini local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), reference pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd",
+   "reason": "Mandala, orbs and colours match in Cirdas Caverns and at the Bastok Mines wall. The five generators, their live counts and element colours agree. With an orb over the brick patch of the wall, both clients draw the whole orb. The wall patch of 2026-12-22 is gone."
   },
   {
    "family": "world-render",
@@ -10941,6 +10940,16 @@
    "bead": "kuluu-next-w7r7.156",
    "evidence": "artifacts/implement-c399-w60/z36day, artifacts/implement-c399-w60/z36night",
    "identity": "c399-w60-453615431"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ground shadow size of an engaged or dead monster (skeleton box 1 engaged, box 2 dead; models 2942 and 2404 in Cirdas Caverns and Bastok Mines, synmob)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference sizes the shadow of an actor other than the player from the skeleton box of its server status: box 0 idle, box 1 engaged, box 2 dead. Kuluu uses box 0 in every status. In the pinned install 1366 of 2639 models have an engaged box at least 1.25 times the idle one.",
+   "bead": "kuluu-next-w7r7.78",
+   "evidence": "docs/monster-model-draws-implement-c399-w66-20261224.json; implement-c399-w66 2026-12-24, reference pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, local slot 0 (synthetic provider via synmob)",
+   "identity": "november"
   }
  ]
 }
