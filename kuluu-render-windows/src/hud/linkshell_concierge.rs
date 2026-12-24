@@ -12,7 +12,7 @@ use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::list_view;
 use crate::hud::menu_cell_art::FOCUS_TINT;
 use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
-use crate::hud::style::{self, space, text_size, theme};
+use crate::hud::style::{self, space, text_size, theme, Length};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, ListCursor};
 use kuluu_snapshot::{ConciergeLanguageView, ConciergeListingRow};
@@ -54,6 +54,14 @@ fn shell_color(rgba4444: u16) -> Color {
     let channel = |shift: u16| ((rgba4444 >> shift) & 0xF) as u8 * 17;
     Color::srgb_u8(channel(0), channel(4), channel(8))
 }
+
+// Row metrics of the reference list: the dot at 3 points into the pane, the
+// name at 21, and the Lang and Left centres 78 and 38 from the right edge.
+const ROW_INSET: Length = Length::points(3.0);
+const ROW_END: Length = Length::points(18.0);
+const DOT_SIZE: Length = Length::points(14.0);
+const DOT_GAP: Length = Length::points(4.0);
+const COLUMN_WIDTH: Length = Length::points(38.0);
 
 #[derive(Component)]
 struct TitlePicture;
@@ -101,8 +109,8 @@ fn spawn_panels(mut commands: Commands) {
                 position_type: PositionType::Absolute,
                 top: space::BELOW_TOP_ROW.val(),
                 left: space::MARGIN.val(),
-                width: Val::Rem(23.0),
-                min_height: Val::Rem(15.5),
+                width: space::LIST_PANE_WIDTH.val(),
+                min_height: space::LIST_PANE_HEIGHT.val(),
                 flex_direction: FlexDirection::Column,
                 row_gap: space::GUTTER.val(),
                 display: Display::None,
@@ -191,15 +199,15 @@ fn filter_list(list: ListCursor) -> MenuList {
 fn text(value: impl Into<String>, color: Color) -> impl Bundle {
     (
         Text::new(value),
-        style::text_font(text_size::BODY.pt()),
+        style::text_font(text_size::NAME),
         TextColor(color),
     )
 }
 
 fn row_node() -> Node {
     Node {
-        column_gap: Val::Rem(0.4),
-        padding: UiRect::horizontal(Val::Rem(0.3)),
+        column_gap: DOT_GAP.val(),
+        padding: UiRect::new(ROW_INSET.val(), ROW_END.val(), Val::ZERO, Val::ZERO),
         ..list_view::row_node()
     }
 }
@@ -227,7 +235,7 @@ fn columns(
     for value in [language, left] {
         parent.spawn((
             Node {
-                width: Val::Rem(3.0),
+                width: COLUMN_WIDTH.val(),
                 justify_content: JustifyContent::Center,
                 ..default()
             },
@@ -295,6 +303,12 @@ fn update_panels(
     commands.entity(list_body).with_children(|p| {
         p.spawn(row_node()).with_children(|row| {
             list_view::spawn_column_header_bar(row, on_row == 0 && !view.list.in_filter);
+            // The header has no dot, and its label starts with the names.
+            row.spawn(Node {
+                width: DOT_SIZE.val(),
+                flex_shrink: 0.0,
+                ..default()
+            });
             columns(row, "Linkshell", "Lang", "Left", theme::TEXT);
         });
         for (i, entry) in rows.iter().enumerate() {
@@ -306,9 +320,9 @@ fn update_panels(
                 }
                 row.spawn((
                     Node {
-                        width: Val::Rem(0.9),
-                        height: Val::Rem(0.9),
-                        border_radius: BorderRadius::all(Val::Rem(0.45)),
+                        width: DOT_SIZE.val(),
+                        height: DOT_SIZE.val(),
+                        border_radius: BorderRadius::all(Val::Percent(50.0)),
                         ..default()
                     },
                     menu_list::note_icon_fill(shell_color(entry.color)),
@@ -396,6 +410,15 @@ mod tests {
         assert_eq!(menu, [true, true, true]);
         let mut bars = app.world_mut().query::<&list_view::ListRowBar>();
         assert_eq!(bars.iter(app.world()).count(), 1);
+    }
+
+    #[test]
+    fn the_list_column_takes_the_shared_pane_size() {
+        let mut app = open_app(ListCursor::default());
+        let mut panels = app.world_mut().query_filtered::<&Node, With<ListPanel>>();
+        let panel = panels.single(app.world()).unwrap();
+        assert_eq!(panel.width, space::LIST_PANE_WIDTH.val());
+        assert_eq!(panel.min_height, space::LIST_PANE_HEIGHT.val());
     }
 
     #[test]

@@ -12,7 +12,7 @@ use crate::hud::chrome::{self, menu_frame, PanelChrome};
 use crate::hud::list_view;
 use crate::hud::menu::DynamicMenu;
 use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
-use crate::hud::style::{self, space, text_size, theme};
+use crate::hud::style::{self, space, text_size, theme, Length};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -21,6 +21,9 @@ pub const OPTIONS_TITLE: &str = "Options";
 pub const DELETE_LABEL: &str = "Delete";
 pub const DELETE_HELP: &str = "Delete from blacklist.";
 const EMPTY_COLOR: Color = Color::srgb_u8(255, 160, 200);
+/// Reference names start 21 points into the pane, one of them its border.
+const NAME_INSET: Length = Length::points(20.0);
+const NAME_END: Length = Length::points(6.0);
 
 /// Help-bar title and hint of a Blacklist level.
 pub fn help_for(kind: MenuKind) -> (&'static str, &'static str) {
@@ -67,8 +70,8 @@ fn spawn_blacklist_panels(mut commands: Commands) {
     node.position_type = PositionType::Absolute;
     node.top = space::BELOW_TOP_ROW.val();
     node.left = space::MARGIN.val();
-    node.width = Val::Rem(23.0);
-    node.min_height = Val::Rem(15.5);
+    node.width = space::LIST_PANE_WIDTH.val();
+    node.min_height = space::LIST_PANE_HEIGHT.val();
     node.display = Display::None;
     commands
         .spawn((
@@ -195,7 +198,7 @@ fn update_blacklist_panels(
         if names.is_empty() {
             p.spawn((
                 Text::new(EMPTY_TEXT),
-                style::text_font(text_size::BODY.pt()),
+                style::text_font(text_size::NAME),
                 TextColor(EMPTY_COLOR),
             ));
             return;
@@ -208,7 +211,7 @@ fn update_blacklist_panels(
                 list_view::row_color(on_cursor, true)
             };
             p.spawn(Node {
-                padding: UiRect::horizontal(Val::Rem(0.4)),
+                padding: UiRect::new(NAME_INSET.val(), NAME_END.val(), Val::ZERO, Val::ZERO),
                 // These rows have the menu pitch, not the icon row's height.
                 height: menu_list::ROW_HEIGHT.val(),
                 ..list_view::row_node()
@@ -220,7 +223,7 @@ fn update_blacklist_panels(
                 }
                 row.spawn((
                     Text::new(name.clone()),
-                    style::text_font(text_size::SMALL.pt()),
+                    style::text_font(text_size::VALUE),
                     TextColor(color),
                 ));
             });
@@ -283,6 +286,17 @@ mod tests {
         let list = lists.single(app.world()).unwrap();
         assert_eq!(list.rows, [MenuListRow::pill(DELETE_LABEL)]);
         assert!(list.focused);
+    }
+
+    #[test]
+    fn the_list_pane_takes_the_shared_pane_size() {
+        let mut app = open_app(&[MenuKind::Blacklist]);
+        let mut panels = app
+            .world_mut()
+            .query_filtered::<&Node, With<BlacklistPanel>>();
+        let panel = panels.single(app.world()).unwrap();
+        assert_eq!(panel.width, space::LIST_PANE_WIDTH.val());
+        assert_eq!(panel.min_height, space::LIST_PANE_HEIGHT.val());
     }
 
     #[test]

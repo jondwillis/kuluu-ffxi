@@ -1,0 +1,71 @@
+//! Kuluu-owned flat shapes, drawn as rectangles on a point grid so that they
+//! scale with the HUD and do not depend on font glyphs.
+
+use bevy::prelude::*;
+
+use crate::hud::style::pt;
+
+/// One rectangle of a shape, in points: x, y, width, height.
+pub(super) type Span = [f32; 4];
+
+/// A shape node of `width` by `height` points.
+pub(super) fn spawn_shape(
+    parent: &mut ChildSpawnerCommands,
+    width: f32,
+    height: f32,
+    spans: &[Span],
+    color: Color,
+) {
+    parent
+        .spawn(Node {
+            width: pt(width),
+            height: pt(height),
+            flex_shrink: 0.0,
+            ..default()
+        })
+        .with_children(|shape| {
+            for &[x, y, w, h] in spans {
+                shape.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: pt(x),
+                        top: pt(y),
+                        width: pt(w),
+                        height: pt(h),
+                        ..default()
+                    },
+                    BackgroundColor(color),
+                ));
+            }
+        });
+}
+
+/// A sideways triangle in one-point rows. `rows` is odd, and the middle row
+/// is `width` wide.
+pub(super) fn side_triangle(width: f32, rows: u8, points_left: bool) -> Vec<Span> {
+    let middle = f32::from(rows / 2);
+    (0..rows)
+        .map(|row| {
+            let reach = 1.0 - (f32::from(row) - middle).abs() / (middle + 1.0);
+            let w = width * reach;
+            let x = if points_left { width - w } else { 0.0 };
+            [x, f32::from(row), w, 1.0]
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_side_triangle_is_widest_in_the_middle_and_keeps_its_base_side() {
+        let left = side_triangle(18.0, 9, true);
+        assert_eq!(left.len(), 9);
+        assert_eq!(left[4], [0.0, 4.0, 18.0, 1.0]);
+        assert!(left.iter().all(|[x, _, w, _]| (x + w - 18.0).abs() < 1e-4));
+        let right = side_triangle(18.0, 9, false);
+        assert!(right.iter().all(|[x, ..]| *x == 0.0));
+        assert!(right[0][2] < right[4][2]);
+    }
+}
