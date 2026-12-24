@@ -103,7 +103,11 @@ pub enum ActorSubject {
     /// Only the chocobo is built this way in retail — one race per coat colour,
     /// with the body parts coming from the equipment table like a PC's gear.
     /// research/xim poc/Model.kt, RaceGenderConfig.
-    Mount { race: u8 },
+    ///
+    /// `models` are the model ids of part slots 1 to 5, in slot order: head, body,
+    /// tail, legs and feet. A chocobo look carries them in its head to feet words
+    /// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
+    Mount { race: u8, models: [u16; 5] },
 }
 
 #[derive(Message, Debug, Clone)]
@@ -830,6 +834,7 @@ pub enum ActorPrepKey {
     },
     Mount {
         race: u8,
+        models: [u16; 5],
         mipmaps: bool,
         anisotropy: u16,
     },
@@ -979,8 +984,9 @@ fn prep_key(
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
-        ActorSubject::Mount { race } => ActorPrepKey::Mount {
+        ActorSubject::Mount { race, models } => ActorPrepKey::Mount {
             race: *race,
+            models: *models,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
@@ -1168,6 +1174,21 @@ const CHOCOBO_RACE_TABLE: [(u8, u8); 5] = [(32, 12), (33, 13), (34, 14), (35, 15
 /// of the equipment lookup table.
 const MOUNT_BODY_SLOTS: std::ops::RangeInclusive<u8> = 1..=5;
 
+/// The part models of a ridden chocobo, which wears the saddled body (body 0).
+pub const RIDDEN_CHOCOBO_MODELS: [u16; 5] = [0; 5];
+
+/// The part file for one chocobo slot. A model id past the slot's bands draws model 0.
+pub(crate) fn mount_part_file(
+    dll: &ffxi_dat::main_dll::MainDll,
+    table_index: u8,
+    slot: u8,
+    model_id: u16,
+) -> Option<u32> {
+    let model_id = model_id & crate::look_resolver::EQUIP_SLOT_ID_MODEL_MASK;
+    dll.equipment_model_index(table_index, slot, model_id)
+        .or_else(|| dll.equipment_model_index(table_index, slot, 0))
+}
+
 pub fn chocobo_race_for_colour(colour: kuluu_snapshot::ChocoboColour) -> u8 {
     use kuluu_snapshot::ChocoboColour as C;
     let index = match colour {
@@ -1193,8 +1214,10 @@ fn mount_equipment_table_index(race: u8) -> Option<u8> {
 
 /// A mount built from a PC race config: the skeleton and its `chi?`/run/walk
 /// clips come from the race DAT, the body parts from the race's equipment table
-/// row at model id 0 — a rented chocobo wears none of the trait variants.
-pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> {
+/// row at the ids in `models`, one for each of slots 1 to 5. Body 0 carries the
+/// saddle and harness and body 1 does not
+/// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
+pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<LoadedActor, String> {
     kuluu_render_core::perf_probe::note_model_load();
     let dll = main_dll_for_root(root.root())
         .ok_or_else(|| format!("FFXiMain.dll unreadable under {}", root.root().display()))?;
@@ -1216,8 +1239,8 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
     collect_textures(&walk_tree(&skel_bytes), &mut textures);
 
     let mut unrendered: Vec<u32> = Vec::new();
-    for slot in MOUNT_BODY_SLOTS {
-        let Some(file_id) = dll.equipment_model_index(table_index, slot, 0) else {
+    for (slot, model_id) in MOUNT_BODY_SLOTS.zip(models) {
+        let Some(file_id) = mount_part_file(&dll, table_index, slot, model_id) else {
             continue;
         };
         let Some(bytes) = read_dat(root, file_id) else {
@@ -6906,7 +6929,7 @@ pub fn kick_load_actor_tasks(
             let root = resolve_actor_root(root_arc)?;
             let scale_subject = subject.clone();
             let mut loaded = match subject {
-                ActorSubject::Mount { race } => load_mount_race(&root, race),
+                ActorSubject::Mount { race, models } => load_mount_race(&root, race, models),
                 ActorSubject::Npc { file_id, .. } => load_npc(&root, file_id),
                 ActorSubject::InitializedNpc {
                     appearance_file_id, ..
@@ -9999,7 +10022,13 @@ mod actor_texture_tests {
             "an event scale is a separate prepared appearance"
         );
         assert_eq!(
-            actor_model_scale(&ActorSubject::Mount { race: 1 }, Some(cib)),
+            actor_model_scale(
+                &ActorSubject::Mount {
+                    race: 1,
+                    models: RIDDEN_CHOCOBO_MODELS
+                },
+                Some(cib)
+            ),
             1.0
         );
         assert!(
@@ -14229,7 +14258,8 @@ mod pose_resolution_tests {
             return;
         };
         let race = chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow);
-        let actor = load_mount_race(&root, race).expect("yellow chocobo race config");
+        let actor = load_mount_race(&root, race, RIDDEN_CHOCOBO_MODELS)
+            .expect("yellow chocobo race config");
         assert!(
             !actor.skel_meshes.is_empty(),
             "the race config ships no meshes of its own; the body comes from the \
@@ -14251,7 +14281,7 @@ mod pose_resolution_tests {
         let black = chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Black);
         assert_ne!(race, black);
         assert!(
-            load_mount_race(&root, black).is_ok(),
+            load_mount_race(&root, black, RIDDEN_CHOCOBO_MODELS).is_ok(),
             "black chocobo race config"
         );
     }
@@ -14267,7 +14297,8 @@ mod pose_resolution_tests {
             return;
         };
         let race = chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow);
-        let actor = load_mount_race(&root, race).expect("yellow chocobo race config");
+        let actor = load_mount_race(&root, race, RIDDEN_CHOCOBO_MODELS)
+            .expect("yellow chocobo race config");
         let pose = pose_world(
             &actor.skeleton,
             |_| None,
@@ -14297,6 +14328,7 @@ mod pose_resolution_tests {
         let mount = load_mount_race(
             &root,
             chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow),
+            RIDDEN_CHOCOBO_MODELS,
         )
         .expect("yellow chocobo race config");
         let run = DatId::from_str("run?");
@@ -19411,10 +19443,22 @@ mod look_key_tests {
         assert!(armed.differs_only_in_seat(&pc_key(true, 8)));
         let mount = ActorPrepKey::Mount {
             race: 1,
+            models: RIDDEN_CHOCOBO_MODELS,
             mipmaps: true,
             anisotropy: 1,
         };
         assert!(!mount.differs_only_in_seat(&pc_key(false, 8)));
+    }
+
+    #[test]
+    fn chocobo_part_models_are_part_of_the_cache_key() {
+        let quality = kuluu_render_gfx::zone_texture::TextureQuality {
+            mipmaps: true,
+            anisotropy: 1,
+        };
+        let key = |models| prep_key(&ActorSubject::Mount { race: 32, models }, quality);
+        assert!(key(RIDDEN_CHOCOBO_MODELS) != key([0, 1, 0, 0, 0]));
+        assert!(key([0, 1, 0, 0, 0]) == key([0, 1, 0, 0, 0]));
     }
 }
 

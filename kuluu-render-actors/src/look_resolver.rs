@@ -228,7 +228,10 @@ pub(crate) fn equipped_subject(
         return None;
     };
     if crate::ffxi_actor_render::is_chocobo_race(race) {
-        return Some(crate::ffxi_actor_render::ActorSubject::Mount { race });
+        return Some(crate::ffxi_actor_render::ActorSubject::Mount {
+            race,
+            models: [head, body, hands, legs, feet],
+        });
     }
     let race = drawn_look_race(race);
     let mut equipment: Vec<u32> = Vec::new();
@@ -428,6 +431,7 @@ pub fn dispatch_mount_models(
             kuluu_snapshot::Mount::Chocobo { colour } => {
                 crate::ffxi_actor_render::ActorSubject::Mount {
                     race: crate::ffxi_actor_render::chocobo_race_for_colour(colour),
+                    models: crate::ffxi_actor_render::RIDDEN_CHOCOBO_MODELS,
                 }
             }
             // Every non-chocobo mount is an ordinary NPC-shaped model, in one
@@ -713,6 +717,50 @@ mod tests {
             monster_model_look(EntityLook::Standard { modelid: 5 }),
             None
         );
+    }
+
+    /// The looks the zone 230 stall chocobo reads in each case of
+    /// docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json.
+    #[test]
+    fn a_chocobo_look_carries_its_five_part_words() {
+        let f = SyntheticDll::new("chocobo-words", &[(1, 0, &[(HUME_M_FACE_BASE, 32)])]);
+        for (race, head, body, hands, legs, feet) in [(32, 0, 1, 0, 0, 0), (33, 1, 1, 1, 0, 1)] {
+            let look = EntityLook::Equipped {
+                face: 0,
+                race,
+                head,
+                body,
+                hands,
+                legs,
+                feet,
+                main: 0,
+                sub: 0,
+                ranged: 0,
+            };
+            let subject = equipped_subject(&f.dll, 0, look, false, 0, false, None);
+            assert!(
+                matches!(
+                    subject,
+                    Some(crate::ffxi_actor_render::ActorSubject::Mount { race: r, models })
+                        if r == race && models == [head, body, hands, legs, feet]
+                ),
+                "race {race}: {subject:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_chocobo_part_id_past_the_slot_bands_draws_model_zero() {
+        use crate::ffxi_actor_render::mount_part_file;
+        const BODY: u8 = EQUIP_SLOT_BODY;
+        let f = SyntheticDll::new(
+            "chocobo-parts",
+            &[(1, 0, &[(HUME_M_FACE_BASE, 32)]), (1, BODY, &[(5000, 2)])],
+        );
+        assert_eq!(mount_part_file(&f.dll, 1, BODY, 0), Some(5000));
+        assert_eq!(mount_part_file(&f.dll, 1, BODY, 1), Some(5001));
+        assert_eq!(mount_part_file(&f.dll, 1, BODY, 0x2001), Some(5001));
+        assert_eq!(mount_part_file(&f.dll, 1, BODY, 0x0FFF), Some(5000));
     }
 
     #[test]

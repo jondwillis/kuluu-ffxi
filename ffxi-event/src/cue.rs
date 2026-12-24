@@ -689,10 +689,11 @@ pub enum EventCue {
     /// event actor the server published with a placeholder model gets its real
     /// one this way. Pilgrim Moogle (Rabao, event 2001) goes from 52 to 82.
     ActorModel { actor: ActorLookup, model: u16 },
-    /// 0xB6 cases 0x0B and 0x16: give the actor a whole PC look. `face` is the
+    /// 0xB6 cases 0x0B, 0x0D and 0x16: give the actor a whole look. `face` is the
     /// face word, face * 2 + hair. `equipment` is head, body, hands, legs,
     /// feet, main, sub and ranged. Case 0x16 sets the local player's look and
-    /// case 0x0B the event actor's, which has no ranged word. The Ancestry
+    /// case 0x0B the event actor's, which has no ranged word. Case 0x0D, also
+    /// the event actor's, carries only race and head to feet. The Ancestry
     /// Moogle preview writes armour words 8 and weapon words 0
     /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
     ActorLook {
