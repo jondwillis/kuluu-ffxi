@@ -73,6 +73,7 @@ use kuluu_render_actors::routine_overlay::{self, RoutineOverlaySystems};
 mod npc_turn;
 pub mod routine_tree;
 mod screen_add_stage;
+pub use screen_add_stage::ScreenStagePlugin;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod screen_add_stage_tests;
 pub use npc_turn::{turn_routine_for, NpcTurnRoutinePlugin};
@@ -5203,16 +5204,7 @@ impl Plugin for SchedulerRuntimePlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<SchedulerStageEvent>();
         app.add_message::<CutsceneMotionDone>();
-        app.add_message::<crate::cutscene_control::ScreenAddStage>();
-        app.add_message::<crate::cutscene_control::ScreenFadeStage>();
-        app.add_systems(
-            Update,
-            (
-                screen_add_stage::emit_screen_add_stages,
-                screen_add_stage::emit_screen_fade_stages,
-            )
-                .after(tick_active_schedulers),
-        );
+        app.add_plugins(ScreenStagePlugin);
         // The test box's panel mirrors these lines (kuluu animation_test_scene collect_spawn_traces).
         app.add_message::<ParticleSpawnTrace>();
         // Prediction and grounding read this on every target (combat_stance.rs
