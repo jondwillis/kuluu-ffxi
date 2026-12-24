@@ -294,6 +294,26 @@ pub fn unfocused_menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChro
     (node, fill, (border, PanelChrome::MENU_UNFOCUSED))
 }
 
+/// The width of a message box in percent of the screen, from the reference
+/// ending dialog and connection-lost box (512 of 1280 pixels for both,
+/// artifacts/implement-1462-w83/autodisc_ref_dialog_t631.png).
+pub const MESSAGE_BOX_WIDTH_VW: f32 = 40.0;
+
+/// The node of a message box: a centred block of text over its OK button.
+/// The reference centres the block and aligns its lines left, so give it one
+/// text node.
+pub fn message_box_node() -> Node {
+    Node {
+        width: Val::Vw(MESSAGE_BOX_WIDTH_VW),
+        padding: UiRect::axes(Val::Vw(0.8), Val::Vh(1.4)),
+        border: UiRect::all(Val::Vw(0.07)),
+        flex_direction: FlexDirection::Column,
+        align_items: AlignItems::Center,
+        row_gap: Val::Vh(1.2),
+        ..default()
+    }
+}
+
 /// The width of a dialog's OK button in percent of the screen, from the
 /// reference ending dialog (88 of 1280 pixels).
 const OK_BUTTON_WIDTH_VW: f32 = 7.0;
