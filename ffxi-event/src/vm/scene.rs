@@ -20,6 +20,12 @@ use scheduler::{RequestRejection, Scheduler, SchedulerLink, TagStatus, TaskBody,
 // 0x0032.md MainSpeed; 0x0047.md FUNC_XiEvent_OpCode_0x0047.
 pub const EVENT_COORD_UNITS: f32 = 1000.0;
 pub const EVENT_HEADING_UNITS: f32 = 4096.0;
+
+/// The heading of a ground-plane step, in [`EVENT_HEADING_UNITS`].
+fn heading_toward(dx: f32, dz: f32) -> i32 {
+    ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32
+}
+
 pub const EVENT_SPEED_SCALE: f32 = 0.1;
 /// Movement speed of a new actor context, in authored MainSpeed units.
 ///
@@ -1078,8 +1084,7 @@ impl EventVm {
             let distance = planar.hypot(dy);
             let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
             if player || planar > 0.0 {
-                current.heading =
-                    ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
+                current.heading = heading_toward(dx, dz);
             }
             // 0x1F and 0x31 step on the ground plane. 0x5A takes its step
             // along the three-dimensional line to the goal, so a climb
@@ -1131,6 +1136,61 @@ impl EventVm {
         self.scene.as_mut().unwrap().controls_position = true;
         self.scene_actions.push(SceneAction::PlayerSnap(position));
         true
+    }
+
+    /// The event work heading of the task's own actor, which a placement
+    /// without a heading operand keeps.
+    pub(super) fn event_entity_heading(&self) -> Option<i32> {
+        self.scene.as_ref()?;
+        self.loaded_position(ActorLookup::EVENT_ENTITY)
+            .map(|position| position.heading)
+    }
+
+    /// 0x1E, 0x4A and 0x4B write the turned actor's event work heading, which
+    /// 0x3A reads back
+    /// (docs/event-actor-turn-lookat-static-research-implement-9e1d-r15-20261215.json).
+    /// An actor without a work position keeps none.
+    pub(super) fn set_work_heading(&mut self, target: ActorLookup, heading: i32) {
+        let Some(scene) = self.scene.as_ref() else {
+            return;
+        };
+        let Some(actor) = self.reqset_actor(target) else {
+            return;
+        };
+        let state = if actor == ZONE_PLAYER_ACTOR {
+            self.shared_player.clone()
+        } else if actor == scene.actor {
+            Some(self.actor_state.clone())
+        } else {
+            scene.scheduler.get().and_then(|scheduler| {
+                let scheduler = scheduler.lock().unwrap();
+                scheduler
+                    .actors
+                    .get(&actor)
+                    .map(|queue| queue.state.clone())
+            })
+        };
+        if let Some(state) = state {
+            if let Some(position) = &mut state.lock().unwrap().movement.position {
+                position.heading = heading;
+            }
+        }
+    }
+
+    /// The one-shot body turn of 0x1E and 0x4A: the yaw from the actor's work
+    /// position to the target's. Neither turns when either is not loaded.
+    pub(super) fn turn_work_heading_toward(&mut self, actor: ActorLookup, target: ActorLookup) {
+        let Some((from, to)) = self
+            .loaded_position(actor)
+            .zip(self.loaded_position(target))
+        else {
+            return;
+        };
+        let dx = (to.x - from.x) as f32;
+        let dz = (to.z - from.z) as f32;
+        if dx != 0.0 || dz != 0.0 {
+            self.set_work_heading(actor, heading_toward(dx, dz));
+        }
     }
 
     /// A placement made by another actor's script (0x36 or 0xBA) moves the
@@ -1920,6 +1980,7 @@ impl EventVm {
             OP_DTURA => {
                 let actor = ActorLookup(self.eventgetcode2(DTURA_ACTOR_OFS));
                 let target = ActorLookup(self.eventgetcode2(DTURA_TARGET_OFS));
+                self.turn_work_heading_toward(actor, target);
                 self.cues.push(EventCue::ActorLookAt { actor, target });
                 self.advance(op);
             }
@@ -1950,6 +2011,7 @@ impl EventVm {
             // actor stays at its last 0x39 value across the sub 0 at 587.
             OP_LOOK_AND_TALK => {
                 let target = ActorLookup(self.eventgetcode2(LOOK_AND_TALK_TARGET_OFS));
+                self.turn_work_heading_toward(ActorLookup::EVENT_ENTITY, target);
                 self.cues.push(EventCue::ActorLookAt {
                     actor: ActorLookup::EVENT_ENTITY,
                     target,

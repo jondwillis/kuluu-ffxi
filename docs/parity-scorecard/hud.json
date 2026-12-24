@@ -444,6 +444,15 @@
    "bead": "kuluu-next-yxn4.17",
    "evidence": "artifacts/implement-c399-w20/p16-rleave-1s_ref.png against p10-kleave-6s_kuluu.png, p11-kleaver-pool_kuluu.png, p14-rejoin-menu_{ref,kuluu}.png; Kuluu f1cd9d174, 2026-12-23",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Party row TP numeral on a fresh baseline profile and after /partyinfo showtp, hidetp and showtp off in a two-member party",
+   "status": "matched",
+   "reason": "Both clients hide the numeral by default, show it on both rows after showtp, ignore hidetp, and hide it after showtp off. The reference keeps the setting per character in USER cnf.dat byte 0x268. Kuluu dcf7fbfa2, 2026-12-24.",
+   "bead": "kuluu-next-7m8.9.6.7",
+   "evidence": "docs/party-tp-event-c2-paired-implement-c399-w24-20261224.json; artifacts/implement-c399-w24/",
+   "identity": "november"
   }
  ]
 }

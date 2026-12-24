@@ -1,0 +1,16 @@
+{
+ "name": "event-58-rulude-first-walk-f6s0-67-71",
+ "specs": [
+  "drawn_self_pose.pos.x",
+  "drawn_self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 0.1,
+ "note": "Zone 243 '!cs 58', at the fourth line ('What is this envelope?'), after the 0.5 yalm walk. Reference walk end from the paired record docs/event-vm-opcode-paired-implement-c399-w13-20261223.json (pin 4cb22de1, game 30261102_0), written by hand from that stored run.",
+ "recorded_at": 1798090384,
+ "ref": {
+  "drawn_self_pose.pos.x": -29.122,
+  "drawn_self_pose.pos.y": 66.249
+ },
+ "ref_missing": []
+}
