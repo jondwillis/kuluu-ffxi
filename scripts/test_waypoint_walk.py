@@ -255,6 +255,12 @@ class ReferenceWalkTests(unittest.TestCase):
         achieved, info = walker.turn(-0.12)
         self.assertEqual((info["frames"], achieved), (0, -ww.TAP_RAD))
 
+    def test_turn_holds_half_the_frames_at_half_the_frame_rate(self):
+        walker, _ctl = reference_walker(World(0, 0, cam=0.0), fps=15)
+        achieved, info = walker.turn(1.0)
+        self.assertEqual(info["frames"], 5)
+        self.assertAlmostEqual(achieved, 9 * 2 * ww.ARROW_RAD_PER_FRAME)
+
     def test_error_mid_walk_releases_keys_and_reports(self):
         world = World(*LANDING, cam=0.3)
         walker, ctl = reference_walker(world, fail_on="keys")

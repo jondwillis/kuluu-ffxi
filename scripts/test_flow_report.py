@@ -656,6 +656,16 @@ class PeerDataTest(unittest.TestCase):
                  'b': {'updated': now - 3 * 86400, 'flags': [{'key': 'old'}]}}
         self.assertEqual([item['key'] for item in flow_report.current_flags(hosts, now)], ['fresh'])
 
+    def test_a_directory_with_two_hostnames_counts_only_its_newest_file(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            for name, updated in (('old.lan', 100), ('new.local', 200)):
+                (Path(scratch) / f'{name}.json').write_text(json.dumps({'host': name, 'updated': updated, 'days': {}}))
+            peer = Path(scratch) / 'peers' / 'mini'
+            peer.mkdir(parents=True)
+            (peer / 'mini.lan.json').write_text(json.dumps({'host': 'mini.lan', 'updated': 50, 'days': {}}))
+            with mock.patch.dict('os.environ', {'KULUU_FLOW_DIR': scratch, 'KULUU_FLOW_PEERS': ''}):
+                self.assertEqual(sorted(flow_report.host_files()), ['mini.lan', 'new.local'])
+
     def test_peer_dirs_include_ssh_copies(self):
         with tempfile.TemporaryDirectory() as scratch:
             (Path(scratch) / 'peers' / 'mini').mkdir(parents=True)

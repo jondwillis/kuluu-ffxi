@@ -358,8 +358,11 @@ class ReferenceWalker:
     """
     side = "reference"
 
-    def __init__(self, ctl, motionlog=None, walk_key="numpad8", turn_keys=("left", "right"), clock=time.monotonic):
+    def __init__(self, ctl, motionlog=None, walk_key="numpad8", turn_keys=("left", "right"), clock=time.monotonic,
+                 fps=camera_view.ARROW_RATE_FPS):
         self.ctl, self.motionlog, self.walk_key = ctl, motionlog, walk_key
+        # The arrow turn rate is per second, so a frame turns less at a higher frame rate.
+        self.rad_per_frame = ARROW_RAD_PER_FRAME * camera_view.ARROW_RATE_FPS / fps
         self.positive, self.negative = turn_keys
         self.clock = clock
         self.absolute = bool(motionlog)
@@ -370,7 +373,7 @@ class ReferenceWalker:
 
     def describe(self):
         return {"walk_key": self.walk_key, "positive_turn_key": self.positive, "negative_turn_key": self.negative,
-                "motionlog": self.motionlog}
+                "motionlog": self.motionlog, "rad_per_frame": round(self.rad_per_frame, 4)}
 
     def read(self):
         state = self.ctl.call("state") or {}
@@ -383,7 +386,7 @@ class ReferenceWalker:
         return Pose(float(pos["x"]), float(pos["y"]), pos.get("z"), cam, pos.get("heading"))
 
     def turn(self, delta):
-        frames = max(0, round(abs(delta) / ARROW_RAD_PER_FRAME - KEY_LATENCY_FRAMES))
+        frames = max(0, round(abs(delta) / self.rad_per_frame - KEY_LATENCY_FRAMES))
         key = self.positive if delta > 0 else self.negative
         self.ctl.call("key", key=key, down=True)
         try:
@@ -392,7 +395,7 @@ class ReferenceWalker:
         finally:
             self.ctl.call("key", key=key, down=False)
         self.ctl.call("wait", frames=TURN_SETTLE_FRAMES)
-        achieved = (frames + KEY_LATENCY_FRAMES) * ARROW_RAD_PER_FRAME if frames else TAP_RAD
+        achieved = (frames + KEY_LATENCY_FRAMES) * self.rad_per_frame if frames else TAP_RAD
         return math.copysign(achieved, delta), {"key": key, "frames": frames}
 
     def walk(self, seconds):
@@ -514,8 +517,9 @@ def run_side(side, args_like, waypoints, params, emit=None):
         if not port:
             raise WalkError("the reference walk needs its control port")
         ctl = camera_view.Reference(int(port), timeout=args_like.get("timeout", 30.0))
+        fps, _source = camera_view.reference_fps(int(port), args_like.get("fps"))
         walker = ReferenceWalker(ctl, args_like.get("motionlog"), args_like.get("walk_key", "numpad8"),
-                                 tuple(args_like.get("turn_keys", ("left", "right"))))
+                                 tuple(args_like.get("turn_keys", ("left", "right"))), fps=fps)
     elif side == "kuluu":
         port = args_like.get("key_drive")
         if not port:
@@ -548,6 +552,7 @@ def build_parser():
         sp.add_argument("--port", type=int, help="reference control port")
         sp.add_argument("--motionlog", help="the reference's FFXI_MOTIONLOG file: absolute camera heading")
         sp.add_argument("--turn-keys", default="left,right", help="reference keys that raise and lower the heading")
+        sp.add_argument("--fps", type=float, help="reference frame rate; default is the launch record")
         sp.add_argument("--key-drive", type=int, help="Kuluu key-drive port")
         sp.add_argument("--settle", type=float, default=0.5, help="Kuluu wait after a yaw set, seconds")
 
@@ -588,7 +593,8 @@ def main(argv=None):
         params = Params(**values)
         conn = {"port": args.port or os.environ.get("XI_CONTROL_PORT"), "motionlog": args.motionlog,
                 "walk_key": args.walk_key, "turn_keys": args.turn_keys.split(","),
-                "key_drive": args.key_drive or os.environ.get("FFXI_KEY_DRIVE"), "settle": args.settle}
+                "key_drive": args.key_drive or os.environ.get("FFXI_KEY_DRIVE"), "settle": args.settle,
+                "fps": args.fps}
         emit = None if args.quiet else (lambda e: print(json.dumps(e), flush=True))
         trace = run_side(side, conn, waypoints, params, emit)
         if args.cmd == "replay":
