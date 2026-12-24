@@ -2498,9 +2498,9 @@
    "scenario": "Monster family evil weapon: Smite of Rage action pose (raised arms)",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w167-20261206.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu saved launch --fps-cap 60, reference leg 30 fps, Kuluu key-drive burst 30 fps, survey-131d-w167 2026-12-06",
+   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
    "identity": "november",
-   "reason": "Dense capture: both clients show the mob rise on its hind legs with both arms raised about 0.5 s before the hit (reference 5.6-5.9 s, Kuluu 5.6-5.8 s), then a white-gold flash and radial starburst on the player that fades over about 0.6 s (reference 6.2-6.7 s, Kuluu 6.1-6.7 s). The single-frame absence was timing. Kuluu burst is a little less dense; within tolerance."
+   "reason": "Dense paired runs x2: both clients play wz00 and wz10, raise both arms and burst on the player with the same evw_ generators. Single-frame absence was timing."
   },
   {
    "family": "world-render",
@@ -2525,9 +2525,9 @@
    "scenario": "Monster family slime: Fluid Toss bubble burst effect",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w167-20261206.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu saved launch --fps-cap 60, reference leg 30 fps, Kuluu key-drive burst 30 fps, survey-131d-w167 2026-12-06",
+   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
    "identity": "november",
-   "reason": "Dense capture: both clients show the Ooze raise its tendrils, a violet flash at the Ooze, then bubbles and a violet-white burst on the player that fades by about 1 s (reference peak 3.7-3.9 s, Kuluu 3.5-3.8 s). The single-frame absence was timing. Kuluu burst is slightly dimmer with a green tint late in the fade; within tolerance."
+   "reason": "Dense paired runs x2: both clients show the flash, bubbles and violet-white burst on the player with the same slm_ generators. Single-frame absence was timing."
   },
   {
    "family": "world-render",
