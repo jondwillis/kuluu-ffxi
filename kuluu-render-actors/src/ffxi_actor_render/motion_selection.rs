@@ -233,6 +233,38 @@ fn layers_still_looping(
         })
 }
 
+/// Whether a repeated motion waits until its layers have played every loop: the coordinator
+/// counts a wrap after the countdown check, and a layer's playhead can trail the countdown by a
+/// pass.
+fn final_wrap_pending(
+    coordinator: &SkeletonAnimationCoordinator,
+    queue: Option<&ffxi_actor::motion_queue::MotionQueue>,
+    act: &ActionPlayback,
+) -> bool {
+    act.remaining > -LOOP_COUNT_GRACE_FRAMES
+        && layers_still_looping(coordinator, queue, act.clip_id, act.num_loops)
+}
+
+/// Whether an event gesture keeps the pose past its countdown: until its body clip has shown its
+/// last frame, or until the next Motion stage of its routine starts.
+fn holds_event_end(
+    event: Option<EventMotion>,
+    act: &ActionPlayback,
+    queue: Option<&ffxi_actor::motion_queue::MotionQueue>,
+) -> bool {
+    let body = ffxi_actor::motion_queue::MotionRole::try_from(0).expect("body role");
+    event.is_some_and(|event| {
+        let still_plays = || {
+            queue
+                .and_then(|queue| queue.nodes(body).last())
+                .is_some_and(|node| {
+                    node.clip.parameterized_match(&act.clip_id) && node.remaining_loops >= 0
+                })
+        };
+        act.remaining > -event.end_hold_frames() && (event.precedes_motion || still_plays())
+    })
+}
+
 /// Selection state stepped before the tier chain runs.
 struct SteppedSelection {
     action_id: Option<DatId>,
@@ -250,6 +282,9 @@ fn step_selection_state(
     animation_locked: bool,
     name: Option<&str>,
 ) -> SteppedSelection {
+    // A gesture that has ended must not lend its hold to the next action.
+    let event_motion = actor.event_motion.filter(|_| actor.action.is_some());
+    actor.event_motion = event_motion;
     let FfxiRenderActor {
         animations,
         battle_clips,
@@ -351,17 +386,10 @@ fn step_selection_state(
             // the routine's Motion stage owns the clip: keep it selected past its own length
             // instead of releasing to idle. One-shots pin their end frame in the coordinator
             // (num_loops = 1), so this is what holds a buried/emerged pose until the lock lapses.
-            // A repeated motion also waits until its layers have played every loop: the
-            // coordinator counts a wrap after this check, and a layer's playhead can trail
-            // the countdown by a pass.
-            let final_wrap_pending = act.remaining > -LOOP_COUNT_GRACE_FRAMES
-                && layers_still_looping(
-                    coordinator,
-                    prepared_motion.as_ref().map(|state| &state.queue),
-                    act.clip_id,
-                    act.num_loops,
-                );
-            if act.remaining <= 0.0 && !animation_locked && !final_wrap_pending {
+            let queue = prepared_motion.as_ref().map(|state| &state.queue);
+            let end_pending = final_wrap_pending(coordinator, queue, act)
+                || holds_event_end(event_motion, act, queue);
+            if act.remaining <= 0.0 && !animation_locked && !end_pending {
                 match act.settle {
                     Some(settled) => {
                         act.clip_id = settled;
@@ -637,6 +665,7 @@ pub(super) fn select_motion(
         base_replay,
         baseline_motion,
         event_idle,
+        event_motion,
         action_clips,
         side_step_latch,
         rejected_clips,
@@ -679,7 +708,8 @@ pub(super) fn select_motion(
     if let Some(pick) = pick.filter(|_| !animation_locked) {
         let changed = base_pick.replace(pick).is_some_and(|last| last != pick);
         // A dying actor keeps its swing: the death that waits for it decides what follows.
-        let replayed = changed || base_replay.is_due();
+        // An event motion yields to a changed pick only: its own end is the action's countdown.
+        let replayed = changed || (base_replay.is_due() && event_motion.is_none());
         if replayed && !inputs.dead && action.as_ref().is_some_and(|a| a.yields_to_pick) {
             *action = None;
             // The base clip plays again even when it is the clip the queue was last asked for.

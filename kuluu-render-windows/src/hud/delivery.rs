@@ -8,6 +8,7 @@
 //! Rendering reads the snapshot + [`DeliveryScreenState`]; the native input
 //! layer drives focus and emits the delivery `AgentCommand`s.
 
+use crate::hud::chat_input::CARET;
 use crate::hud::style::{self, pt};
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
@@ -1323,9 +1324,6 @@ fn recipient_value_text(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> S
         .or_else(|| d.recipient.clone())
         .unwrap_or_default()
 }
-
-/// The caret glyph, the same bar the shared text field draws.
-const CARET: char = '|';
 
 /// Committed recipient name colour, sampled from the reference's yellow-green
 /// text.

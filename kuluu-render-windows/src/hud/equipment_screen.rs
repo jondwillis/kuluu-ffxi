@@ -94,6 +94,7 @@ const STORAGE_ROWS: usize = super::list_view::LIST_ROWS;
 const STATUS_WIDTH: f32 = 114.0;
 const PANE_WIDTH: f32 = 184.0;
 const UPPER_HEIGHT: f32 = 190.0;
+use crate::hud::combat_readout::{combat_line, load_resist_icons, spawn_resist_rows};
 use crate::hud::item_grid::{spawn_item_cell_sized, spawn_stack_count, CellOverlay, CellSize};
 
 /// The title of the identity box, on its top rule.
@@ -145,9 +146,6 @@ pub(crate) struct EquipScreenRoot;
 
 #[derive(Component)]
 pub(crate) struct EquipStorageBox;
-
-#[derive(Component)]
-struct EquipResistanceIcon(usize);
 
 #[derive(Component)]
 enum EquipStorageFocus {
@@ -205,7 +203,7 @@ impl Plugin for EquipmentUiPlugin {
                         .in_set(EquipmentListSet)
                         .after(super::menu::refresh_dynamic_menu_rows),
                     update_equipment_screen.after(EquipmentListSet),
-                    load_resistance_icons,
+                    load_resist_icons,
                     (
                         cell_plates::retire,
                         cell_plates::draw_owned,
@@ -386,41 +384,14 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         }
                                     });
                                 spawn_text(middle, EquipRole::StatusCombat, 11.0, theme::TEXT);
-                                for row in [[0, 2, 4, 6], [1, 3, 5, 7]] {
-                                    middle
-                                        .spawn(Node {
-                                            flex_direction: FlexDirection::Row,
-                                            ..default()
-                                        })
-                                        .with_children(|line| {
-                                            for element in row {
-                                                line.spawn(Node {
-                                                    flex_direction: FlexDirection::Row,
-                                                    align_items: AlignItems::Center,
-                                                    flex_basis: Val::Percent(25.0),
-                                                    ..default()
-                                                })
-                                                .with_children(|value| {
-                                                    value.spawn((
-                                                        EquipResistanceIcon(element),
-                                                        Node {
-                                                            width: pt(10.0),
-                                                            height: pt(10.0),
-                                                            display: Display::None,
-                                                            ..default()
-                                                        },
-                                                        ImageNode::default(),
-                                                    ));
-                                                    spawn_text(
-                                                        value,
-                                                        EquipRole::Resistance(element),
-                                                        11.0,
-                                                        theme::TEXT,
-                                                    );
-                                                });
-                                            }
-                                        });
-                                }
+                                spawn_resist_rows(middle, |value, element| {
+                                    spawn_text(
+                                        value,
+                                        EquipRole::Resistance(element),
+                                        11.0,
+                                        theme::TEXT,
+                                    );
+                                });
                             });
                         upper
                             .spawn((EquipStorageBox, {
@@ -628,28 +599,6 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                     });
             });
         });
-}
-
-fn load_resistance_icons(
-    atlas: Option<ResMut<kuluu_render_ui::ui_element_atlas::UiElementAtlas>>,
-    dat_root: Option<Res<kuluu_render_ui::ui_element_atlas::UiElementDatRoot>>,
-    mut images: ResMut<Assets<Image>>,
-    mut icons: Query<(&EquipResistanceIcon, &mut Node, &mut ImageNode)>,
-) {
-    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
-        return;
-    };
-    for (element, mut node, mut image) in &mut icons {
-        if node.display != Display::None {
-            continue;
-        }
-        if let Some(handle) =
-            atlas.ensure("menu    frames  ", 106 + element.0, &dat_root, &mut images)
-        {
-            image.image = handle;
-            node.display = Display::Flex;
-        }
-    }
 }
 
 fn load_grid_cell_art(
@@ -1302,7 +1251,7 @@ fn role_value(
         }
         EquipRole::StatusCombat => {
             let s = match snap.stats.as_ref() {
-                Some(st) => format!("Attack {:>3} Defense {:>3}", st.attack, st.defense),
+                Some(st) => combat_line(st.attack, st.defense),
                 None => "Attack   — Defense   —".to_string(),
             };
             (s, theme::TEXT, true)

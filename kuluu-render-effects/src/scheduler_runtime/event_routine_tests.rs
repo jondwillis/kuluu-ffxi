@@ -374,3 +374,33 @@ fn a_motion_with_no_loop_count_holds_without_limit() {
         "a counted motion replaces the hold"
     );
 }
+
+/// Zone 261 event 36, actor 17846781 at 371.8 s: `tlk1` starts before the held `aa7?` stage of
+/// `tlk0`, and the reference never plays that stage
+/// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
+#[test]
+fn a_later_event_routine_ends_the_motion_stages_an_earlier_one_has_left() {
+    let held = stage(132, StageKind::Motion, 0x05, *b"aa7?");
+    let talk = routine(
+        *b"tlk0",
+        vec![marker(0), stage(0, StageKind::Motion, 0x05, *b"aa6?"), held],
+        true,
+    );
+    let last = stage(0, StageKind::Motion, 0x05, *b"aa8?");
+    let end = routine(*b"tlk1", vec![marker(0), last], true);
+    let (mut app, device, child, instances) = motion_app(vec![talk, end]);
+    fire(&mut app, device, instances[1], 0, marker(0));
+    app.update();
+    fire(&mut app, device, instances[1], 1, last);
+    app.update();
+    fire(&mut app, device, instances[0], 2, held);
+    app.update();
+    let actor = app
+        .world()
+        .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+        .unwrap();
+    assert_eq!(
+        actor.active_action_clip(),
+        Some(&ffxi_dat::datid::DatId::from_name(b"aa8?"))
+    );
+}

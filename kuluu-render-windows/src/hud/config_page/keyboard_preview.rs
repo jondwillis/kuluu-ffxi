@@ -11,7 +11,7 @@ use bevy::prelude::*;
 
 use super::ConfigPageIdExt;
 use super::{open_field_page, ConfigKey, ConfigPageCursors, ConfigPageId};
-use crate::hud::chrome::menu_frame;
+use crate::hud::chrome::{menu_frame, opaque_plate};
 use crate::hud::style::{self, text_size, theme, Length};
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -122,7 +122,7 @@ pub(super) fn spawn(window: &mut ChildSpawnerCommands) {
                     bottom: Val::ZERO,
                     ..default()
                 },
-                BackgroundColor(theme::OPAQUE_FRAME_BG),
+                opaque_plate().0,
                 bevy::picking::Pickable::IGNORE,
             ));
             panel
@@ -269,6 +269,19 @@ mod tests {
     use super::super::{ConfigPagePresenterPlugin, PageCursor};
     use super::*;
     use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
+
+    #[test]
+    fn the_preview_backs_its_rows_with_an_opaque_plate() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(spawn);
+        });
+        app.update();
+        let want = opaque_plate().0;
+        let world = app.world_mut();
+        let mut fills = world.query::<&BackgroundColor>();
+        assert!(fills.iter(world).any(|fill| *fill == want));
+    }
 
     fn app(page: ConfigPageId) -> App {
         let mut app = App::new();

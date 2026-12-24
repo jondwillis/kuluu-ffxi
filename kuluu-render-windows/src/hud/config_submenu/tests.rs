@@ -659,6 +659,34 @@ fn parent_node<M: Component>(app: &mut App, levels: usize) -> Node {
 }
 
 #[test]
+fn a_colour_list_points_at_its_first_row_on_first_open_after_a_list_page() {
+    let mut app = App::new();
+    app.add_plugins((
+        crate::hud::config_page::ConfigPagePresenterPlugin::new(Startup),
+        ConfigSubmenuPresenterPlugin::new(Startup),
+    ));
+    let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+    stack.push(MenuKind::ConfigPage(ConfigPageId::ChatFilters));
+    app.insert_resource(InputMode::Menu(stack));
+    app.update();
+    let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+    stack.push(MenuKind::ConfigSubmenu(ConfigSubmenuId::FontColors));
+    stack.push(MenuKind::ConfigList(ConfigListId::FontColors(
+        RowGroup::Chat,
+    )));
+    app.insert_resource(InputMode::Menu(stack));
+    app.update();
+    let world = app.world_mut();
+    let mut cells = world.query::<(&MenuCellCursor, Option<&ColorSlot>)>();
+    let asking: Vec<_> = cells
+        .iter(world)
+        .filter(|(cursor, _)| **cursor != MenuCellCursor::Hidden)
+        .map(|(_, slot)| slot.map(|slot| slot.slot))
+        .collect();
+    assert_eq!(asking, [Some(0)]);
+}
+
+#[test]
 fn log_rows_take_the_menu_pitch_in_the_shared_list_pane() {
     let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
     assert_eq!(parent_node::<LogChip>(&mut app, 1).height, ROW_HEIGHT.val());

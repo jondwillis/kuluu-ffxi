@@ -384,6 +384,11 @@ pub fn update_dialog_panel_system(
     }
 }
 
+/// The edge of an item grid cell: the cursor edge on the chosen one.
+fn cell_edge(selected: bool) -> BorderColor {
+    crate::hud::chrome::grid_cell_colors(selected, true).1
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn update_dialog_grid_system(
     state: Res<SceneState>,
@@ -447,12 +452,7 @@ pub fn update_dialog_grid_system(
         let selected = cell
             .and_then(|c| c.choice)
             .is_some_and(|choice| Some(choice) == cursor);
-        let want_edge = if selected {
-            theme::CURSOR
-        } else {
-            theme::CELL_EDGE
-        };
-        let want_border = BorderColor::all(want_edge);
+        let want_border = cell_edge(selected);
         if *border != want_border {
             *border = want_border;
         }
@@ -712,6 +712,12 @@ mod plugin_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_grid_cell_takes_the_cursor_edge_only_when_chosen() {
+        assert_eq!(cell_edge(true), BorderColor::all(theme::CURSOR));
+        assert_eq!(cell_edge(false), BorderColor::all(theme::CELL_EDGE));
+    }
 
     pub(super) fn d() -> DialogState {
         DialogState {

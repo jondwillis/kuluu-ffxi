@@ -2325,6 +2325,8 @@ pub struct FfxiRenderActor {
     /// The held Motion stage with no loop limit came from an event cue's routine. Only such a
     /// hold ends at an event boundary ([`Self::release_unlimited_motion`]).
     event_hold: bool,
+    /// Set while the action is a Motion stage an event cue started.
+    event_motion: Option<EventMotion>,
     /// The blend, in routine units, that a stage 0x28 asks the next idle selection of the
     /// prepared queue to use ([`Self::transition_to_idle`]).
     idle_blend: Option<f32>,
@@ -3165,10 +3167,24 @@ impl FfxiRenderActor {
     /// replaces it or [`Self::release_unlimited_motion`] ends it. Other counts play as
     /// [`Self::begin_completion_motion`] does
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 3).
+    /// A base pick that changes while it plays replaces it, held or not
+    /// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
     pub fn begin_event_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
         self.hold_unlimited(unlimited, true);
+        self.event_motion = Some(EventMotion::default());
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+        }
+    }
+
+    /// Marks the event motion that just started as followed by another Motion stage of its
+    /// routine, so its last frame stays until that stage plays.
+    pub fn expect_next_event_motion(&mut self) {
+        if let Some(event) = self.event_motion.as_mut() {
+            event.precedes_motion = true;
+        }
     }
 
     /// Ends a motion held without a loop limit that an event cue started. A hold of another
@@ -3303,6 +3319,7 @@ impl FfxiRenderActor {
         self.corpse_hold = None;
         self.routine_corpse = false;
         self.event_hold = false;
+        self.event_motion = None;
         self.idle_blend = None;
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
@@ -3815,6 +3832,25 @@ pub struct CompletionMotion<'a> {
 
 fn half_frames(v: u16) -> f32 {
     v as f32 * 0.5
+}
+
+/// How an event cue's Motion stage ends.
+#[derive(Clone, Copy, Debug, Default)]
+struct EventMotion {
+    /// A later Motion stage of the same routine follows it.
+    precedes_motion: bool,
+}
+
+impl EventMotion {
+    /// The longest time, in skeleton frames, that the last frame of the clip is held after the
+    /// countdown. The routine clock starts its next stage up to 0.12 s after the clip runs out.
+    fn end_hold_frames(self) -> f32 {
+        if self.precedes_motion {
+            8.0
+        } else {
+            4.0
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -4353,6 +4389,7 @@ pub fn make_render_actor(
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
         event_hold: false,
+        event_motion: None,
         idle_blend: None,
         routine_corpse: false,
         seen_alive: false,
@@ -8886,16 +8923,30 @@ pub fn tick_live_ffxi_actors(
             .flatten();
             // Input-driven self and seen PCs pick walk or run from their motion speed and play the clip
             // at its rate (actor_motion::locomotion_for_motion_speed); mounted riders keep the defaults.
-            // An event's 0x91 animation speed replaces every other speed base of its actor.
+            // An event's 0x91 animation speed replaces every other speed base of its actor. An actor
+            // that the event moves without one takes the event default, never its wire speed bytes.
             let event_locomotion = context
                 .cutscene
                 .as_ref()
-                .and_then(|cutscene| cutscene.animation_speed(world_id))
+                .and_then(|cutscene| {
+                    cutscene.animation_speed(world_id).or_else(|| {
+                        (cutscene.is_touched(world_id)
+                            && !drives_from_self_input
+                            && !matches!(
+                                actor.movement_type,
+                                MovementType::Flying | MovementType::Sliding
+                            ))
+                        .then_some(crate::actor_motion::DEFAULT_EVENT_ANIMATION_SPEED_YPS)
+                    })
+                })
                 .map(|animation_speed| {
                     crate::actor_motion::locomotion_for_motion_speed(
                         crate::actor_motion::event_motion_speed(sample.speed, animation_speed),
                     )
                 });
+            let too_slow_to_walk = event_locomotion.is_some()
+                && !drives_from_self_input
+                && !crate::actor_motion::event_move_walks(sample.speed);
             let speed_locomotion = if drives_from_self_input {
                 self_locomotion.filter(|_| !self_reactor_driven)
             } else if snap.is_some_and(|s| s.wire_gait.is_none() && !s.mount_or_chocobo)
@@ -8957,13 +9008,14 @@ pub fn tick_live_ffxi_actors(
                 state
             };
 
-            let moving_flag = if drives_from_self_input && !self_reactor_driven {
+            let selected_moving = if drives_from_self_input && !self_reactor_driven {
                 self_move_moving
             } else if let Some(filtered) = filtered_gait {
                 filtered.gait != crate::npc_presentation_motion::LocomotionGait::Idle
             } else {
                 motion.is_moving(motion_id)
             };
+            let moving_flag = selected_moving && !too_slow_to_walk;
             // Published rates use nominal animation frames; the sampler applies each DAT key rate.
             // Actors without that provider retain their existing wire-base playback policy.
             let playback_rate = if let Some((_, rate)) = event_locomotion.filter(|_| moving_flag) {

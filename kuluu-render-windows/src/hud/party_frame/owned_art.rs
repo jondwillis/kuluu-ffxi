@@ -66,8 +66,7 @@ pub(super) fn spawn_invite_sign(icon: &mut ChildSpawnerCommands) {
             border_radius: BorderRadius::MAX,
             ..at(0.0, 0.0, edge, edge)
         },
-        BackgroundColor(theme::OPAQUE_FRAME_BG),
-        BorderColor::all(theme::FRAME_EDGE),
+        crate::hud::chrome::opaque_plate(),
         Pickable::IGNORE,
     ));
     let bowl_radius = BorderRadius::bottom(Val::Percent(50.0));

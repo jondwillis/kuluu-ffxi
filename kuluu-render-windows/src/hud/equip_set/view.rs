@@ -4,7 +4,7 @@
 //! The reference kept the set list drawn while Options, a question, or the
 //! rename caret was up. The
 //! grid sits at the top left with the piece list beside it and a strip under
-//! both, as the reference lays them out.
+//! both, as the reference lays them out. The grid has no title.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::ecs::system::{EntityCommands, SystemParam};
@@ -15,12 +15,13 @@ use crate::hud::equipment_screen::EQUIP_GRID;
 use crate::hud::exchange_panes::{cell_node, detail_strip, CELL_PX, PANE_WIDTH_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
+use crate::hud::list_view;
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
 use crate::hud::menu::{MainMenuRow, ProviderMenuRow};
 use crate::hud::menu_cell_art::{
-    self, spawn_menu_cell, MenuCellArt, MenuCellCursor, MenuCellFocus,
+    self, spawn_menu_cell, BareCell, MenuCellArt, MenuCellCursor, MenuCellFocus,
 };
-use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use crate::hud::menu_list::{self, MenuList, MenuListRow, ICON_ROW_HEIGHT};
 use crate::hud::style;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::equip_slot::EquipmentIndex;
@@ -33,6 +34,10 @@ const GRID_PANE_HEIGHT: style::Length = style::Length::points(189.0);
 /// Piece-list rows drawn at once; the list pages by this count. The reference
 /// pane beside the grid shows nine rows.
 pub const PIECE_ROWS: usize = 9;
+
+/// The band above the piece rows, where the reference draws the list's
+/// heading inside its pane.
+const PIECE_HEAD_ROOM: style::Length = ICON_ROW_HEIGHT.plus(style::space::GUTTER);
 
 /// Draws the equipment set windows. The client's set owner moves the
 /// cursors and changes the sets; this plugin only reads them.
@@ -78,10 +83,18 @@ struct OptionsWindow;
 struct GridWindow;
 
 #[derive(Component)]
-struct GridTitle;
+struct PieceWindow;
+
+/// The picture of a piece row with no item: the reference draws an empty box
+/// there, which also keeps the labels in one column.
+#[derive(Component)]
+struct BlankPiece(Handle<Image>);
 
 #[derive(Component)]
-struct PieceWindow;
+struct PieceTrack;
+
+#[derive(Component)]
+struct PieceThumb;
 
 /// Holds the grid window and, to its right, the piece list.
 #[derive(Component)]
@@ -162,15 +175,24 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         (PieceWindow, GlobalZIndex(style::WINDOW_Z)),
         "Storage Options",
         PIECE_ROWS,
-        |_, _| {},
+        |row, _| {
+            row.entry::<Node>()
+                .and_modify(|mut node| node.height = ICON_ROW_HEIGHT.val());
+        },
     );
     // The top edges of the two windows line up, as in the reference.
     commands
         .entity(pieces)
+        .insert(BlankPiece(images.add(blank_piece_image())))
+        .with_children(|pane| {
+            pane.spawn((list_view::scrollbar_dock(), ZIndex(1)))
+                .with_children(|dock| list_view::spawn_scrollbar(dock, PieceTrack, PieceThumb));
+        })
         .entry::<Node>()
         .and_modify(|mut node| {
             node.margin = UiRect::ZERO;
             node.min_height = GRID_PANE_HEIGHT.val();
+            node.padding.top = PIECE_HEAD_ROOM.val();
         });
 
     let placeholder = transparent_placeholder(&mut images);
@@ -188,9 +210,6 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|window| {
-            crate::hud::chrome::spawn_title_row(window, |row| {
-                style::spawn_title(row, GridTitle, "");
-            });
             for row in EQUIP_GRID {
                 window
                     .spawn(Node {
@@ -357,13 +376,11 @@ fn grid_place(mode: &InputMode) -> Option<(u8, EquipmentIndex, bool)> {
     }
 }
 
-/// Shows the grid window with the set's name and the strip under it, and marks
-/// the selected cell. The framed pointer stands on it while the grid takes input.
+/// Shows the grid window and the strip under it, and marks the selected
+/// cell. The framed pointer stands on it while the grid takes input.
 fn present_grid(
     mode: Res<InputMode>,
-    sets: Res<EquipmentSets>,
     mut windows: Query<&mut Node, Or<(With<GridWindow>, With<PieceDetail>)>>,
-    mut title: Query<&mut Text, With<GridTitle>>,
     mut cells: Query<(&SetCell, &mut MenuCellFocus, &mut MenuCellCursor)>,
 ) {
     let place = grid_place(&mode);
@@ -390,17 +407,6 @@ fn present_grid(
         };
         if *cursor != want {
             *cursor = want;
-        }
-    }
-    let Some((set, ..)) = place else {
-        return;
-    };
-    let Some(value) = sets.get(set) else {
-        return;
-    };
-    for mut text in &mut title {
-        if text.0 != value.name {
-            text.0.clone_from(&value.name);
         }
     }
 }
@@ -469,24 +475,59 @@ fn present_grid_pieces(
 fn present_piece_list(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
-    mut window: Query<(&mut Node, &mut MenuList), With<PieceWindow>>,
+    mut source: IconSource,
+    mut window: Query<(&mut Node, &mut MenuList, &BlankPiece), With<PieceWindow>>,
+    mut track: Query<&mut Node, (With<PieceTrack>, Without<PieceWindow>)>,
+    mut thumb: Query<&mut Node, PieceThumbOnly>,
 ) {
-    let Ok((mut node, mut list)) = window.single_mut() else {
+    let Ok((mut node, mut list, blank)) = window.single_mut() else {
         return;
+    };
+    let mut icon = |piece: SetPiece| match piece {
+        SetPiece::Item { item_no, .. } => source
+            .cache
+            .ensure(item_no, &source.dat_root, &mut source.images)
+            .unwrap_or_else(|| blank.0.clone()),
+        _ => blank.0.clone(),
     };
     let want = match &*mode {
         InputMode::Menu(stack) => stack.current().and_then(|top| match top.kind {
-            MenuKind::EquipSetEdit { .. } => {
-                Some(piece_list(&scene.snapshot, top.cursor as u8, None))
-            }
-            MenuKind::EquipSetPiece { slot, .. } => {
-                Some(piece_list(&scene.snapshot, slot, Some(top.cursor)))
-            }
+            MenuKind::EquipSetEdit { .. } => Some(piece_list(
+                &scene.snapshot,
+                top.cursor as u8,
+                None,
+                &mut icon,
+            )),
+            MenuKind::EquipSetPiece { slot, .. } => Some(piece_list(
+                &scene.snapshot,
+                slot,
+                Some(top.cursor),
+                &mut icon,
+            )),
             _ => None,
         }),
         _ => None,
     };
-    menu_list::present_with_min_width(&mut node, &mut list, want, style::pt(PANE_WIDTH_PX));
+    if let (Some(page), Ok(mut track), Ok(mut thumb)) =
+        (want.as_ref(), track.single_mut(), thumb.single_mut())
+    {
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, page.start, page.total, PIECE_ROWS);
+    }
+    menu_list::present_with_min_width(
+        &mut node,
+        &mut list,
+        want.map(|page| page.list),
+        style::pt(PANE_WIDTH_PX),
+    );
+}
+
+type PieceThumbOnly = (With<PieceThumb>, Without<PieceTrack>, Without<PieceWindow>);
+
+/// The rows the piece list shows, and where they sit among all of its rows.
+struct PiecePage {
+    list: MenuList,
+    start: usize,
+    total: usize,
 }
 
 /// One page of the piece list. The grid shows it without a cursor.
@@ -494,23 +535,49 @@ fn piece_list(
     snapshot: &kuluu_snapshot::SceneSnapshot,
     slot: u8,
     cursor: Option<usize>,
-) -> MenuList {
+    icon: &mut impl FnMut(SetPiece) -> Handle<Image>,
+) -> PiecePage {
     let rows = piece_rows(snapshot, slot);
     let start = cursor.map_or(0, |c| c - c % PIECE_ROWS);
-    MenuList {
+    let list = MenuList {
         rows: rows
             .iter()
             .skip(start)
             .take(PIECE_ROWS)
             .map(|row| MenuListRow {
                 label_tint: row.worn.then_some(item_ui::EQUIPPED),
+                icon: Some(icon(row.piece)),
+                indent: Some(style::space::GUTTER),
+                label_inset: Some(style::space::GUTTER),
                 ..MenuListRow::new(row.label.clone())
             })
             .collect(),
         cursor: cursor.map(|c| c - start),
         focused: cursor.is_some(),
         ..default()
+    };
+    PiecePage {
+        list,
+        start,
+        total: rows.len(),
     }
+}
+
+/// One texel in the shared cell face's fill.
+fn blank_piece_image() -> Image {
+    let fill = BareCell::default().fill.unwrap_or_default();
+    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+    Image::new(
+        Extent3d {
+            width: 1,
+            height: 1,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        fill.to_srgba().to_u8_array().to_vec(),
+        TextureFormat::Rgba8UnormSrgb,
+        bevy::asset::RenderAssetUsages::default(),
+    )
 }
 
 fn is_own_question(text: &str) -> bool {
@@ -673,6 +740,39 @@ mod tests {
     }
 
     #[test]
+    fn the_piece_rows_take_the_picture_pitch_and_the_list_a_scroll_bar() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows);
+        app.update();
+        let world = app.world_mut();
+        let pane = world
+            .query_filtered::<Entity, With<PieceWindow>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(
+            world.get::<Node>(pane).unwrap().padding.top,
+            PIECE_HEAD_ROOM.val()
+        );
+        let rows: Vec<Val> = world
+            .get::<Children>(pane)
+            .unwrap()
+            .iter()
+            .filter(|child| world.get::<bevy::ui_widgets::Button>(*child).is_some())
+            .map(|child| world.get::<Node>(child).unwrap().height)
+            .collect();
+        assert_eq!(rows, vec![ICON_ROW_HEIGHT.val(); PIECE_ROWS]);
+        let thumb = world
+            .query_filtered::<Entity, With<PieceThumb>>()
+            .single(world)
+            .unwrap();
+        let track = world.get::<ChildOf>(thumb).unwrap().parent();
+        assert!(world.get::<PieceTrack>(track).is_some());
+        let dock = world.get::<ChildOf>(track).unwrap().parent();
+        assert_eq!(world.get::<ChildOf>(dock).unwrap().parent(), pane);
+    }
+
+    #[test]
     fn the_grid_and_the_strip_take_the_shared_pane_sizes() {
         let mut app = App::new();
         app.init_resource::<InputMode>()
@@ -713,10 +813,17 @@ mod tests {
     #[test]
     fn piece_list_pages_and_starts_with_remove_and_keep() {
         let snapshot = kuluu_snapshot::SceneSnapshot::default();
-        let list = piece_list(&snapshot, 0, Some(1));
+        let mut icon = |_: SetPiece| Handle::<Image>::default();
+        let page = piece_list(&snapshot, 0, Some(1), &mut icon);
+        assert_eq!((page.start, page.total), (0, 2));
+        let list = page.list;
+        assert!(
+            list.rows.iter().all(|row| row.icon.is_some()),
+            "every row draws a picture"
+        );
         let labels: Vec<_> = list.rows.iter().map(|r| r.label.as_str()).collect();
         assert_eq!(labels, ["Remove piece.", "Keep same piece."]);
         assert_eq!(list.cursor, Some(1));
-        assert!(!piece_list(&snapshot, 0, None).focused);
+        assert!(!piece_list(&snapshot, 0, None, &mut icon).list.focused);
     }
 }

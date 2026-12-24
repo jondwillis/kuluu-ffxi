@@ -18,7 +18,7 @@ use super::ConfigPageIdExt;
 use super::{open_page, ConfigFieldValues, ConfigPageHelp, ConfigPageId, ConfigPagePresenterSet};
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::menu_cell_art::{self, MenuCellCursor};
+use crate::hud::menu_cell_art::{self, MenuCellCursor, POINTER_COLUMN};
 use crate::hud::menu_list::ROW_HEIGHT;
 use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::InputMode;
@@ -26,8 +26,6 @@ use kuluu_render_ui::input_mode::InputMode;
 /// The reference window spans a little under a third of a 1280 px frame.
 pub(super) const PAGE_WIDTH: Length = Length::points(372.0);
 pub(super) const HEADING_INDENT: Length = Length::points(8.0);
-/// Room left of the labels for the pointer hand.
-const POINTER_GUTTER: Length = Length::points(14.0);
 const HAIRLINE: Length = Length::points(1.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 const ICON_SIZE: Length = Length::points(9.0);
@@ -110,7 +108,7 @@ fn label(text: &str, color: Color) -> impl Bundle {
 
 fn spawn_list_window(mut commands: Commands) {
     let (mut node, background, border) = menu_frame();
-    node.width = PAGE_WIDTH.val();
+    node.width = space::LIST_PANE_WIDTH.val();
     node.display = Display::None;
     node.padding = UiRect::axes(Val::ZERO, space::GUTTER.val());
     // The title and rows form one column; the scroll bar stands beside both.
@@ -174,45 +172,27 @@ fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {
         height: ROW_HEIGHT.val(),
         flex_direction: FlexDirection::Row,
         align_items: AlignItems::Center,
+        padding: UiRect::left(POINTER_COLUMN.val()),
         ..default()
     })
     .with_children(|row| {
+        // The pointer hangs from the icon's left edge, so the row keeps the
+        // pointer column inside the window.
         row.spawn((
             ListPointer(slot),
             MenuCellCursor::Hidden,
             Node {
-                width: POINTER_GUTTER.val(),
-                height: ROW_HEIGHT.val(),
-                border: UiRect::all(HAIRLINE.val()),
-                flex_shrink: 0.0,
-                ..default()
-            },
-        ))
-        .with_children(menu_cell_art::spawn_pointer_anchor);
-        row.spawn((
-            ListIcon(slot),
-            Node {
                 width: ICON_WIDTH.val(),
-                height: ICON_HEIGHT.val(),
-                border: UiRect::all(HAIRLINE.val()),
-                border_radius: BorderRadius::all(Val::Percent(50.0)),
-                margin: UiRect::right(ICON_GAP.val()),
-                justify_content: JustifyContent::Center,
+                height: ROW_HEIGHT.val(),
                 align_items: AlignItems::Center,
+                margin: UiRect::right(space::GUTTER.val()),
                 flex_shrink: 0.0,
                 ..default()
             },
-            BackgroundColor(ICON_OFF),
-            BorderColor::all(ICON_EDGE),
         ))
-        .with_children(|icon| {
-            icon.spawn((
-                ListIconText(slot),
-                Text::new(""),
-                style::text_font(ICON_SIZE),
-                TextColor(theme::TEXT),
-                bevy::picking::Pickable::IGNORE,
-            ));
+        .with_children(|cell| {
+            menu_cell_art::spawn_pointer_anchor(cell);
+            spawn_icon(cell, slot);
         });
         row.spawn((ListLabel(slot), label("", theme::TEXT)));
         row.spawn((
@@ -226,6 +206,33 @@ fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {
             },
             BackgroundColor(theme::DANGER),
             Visibility::Hidden,
+        ));
+    });
+}
+
+fn spawn_icon(cell: &mut ChildSpawnerCommands, slot: usize) {
+    cell.spawn((
+        ListIcon(slot),
+        Node {
+            width: ICON_WIDTH.val(),
+            height: ICON_HEIGHT.val(),
+            border: UiRect::all(HAIRLINE.val()),
+            border_radius: BorderRadius::all(Val::Percent(50.0)),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            flex_shrink: 0.0,
+            ..default()
+        },
+        BackgroundColor(ICON_OFF),
+        BorderColor::all(ICON_EDGE),
+    ))
+    .with_children(|icon| {
+        icon.spawn((
+            ListIconText(slot),
+            Text::new(""),
+            style::text_font(ICON_SIZE),
+            TextColor(theme::TEXT),
+            bevy::picking::Pickable::IGNORE,
         ));
     });
 }
@@ -307,6 +314,11 @@ fn style_list_rows(
     mut parts: RowParts,
 ) {
     let Some((page, list)) = open_list(&mode) else {
+        // A cell left asking in the closed window would take the one pointer
+        // from the next window's cursor row.
+        for (_, mut cell) in &mut parts.pointers {
+            cell.set_if_neq(MenuCellCursor::Hidden);
+        }
         return;
     };
     let cursor = cursors.get(page);
@@ -491,6 +503,33 @@ mod tests {
     }
 
     #[test]
+    fn the_pointer_column_sits_inside_the_window_left_of_the_icons() {
+        let mut app = app(ConfigPageId::Effects);
+        let world = app.world_mut();
+        let cells: Vec<Entity> = world
+            .query_filtered::<Entity, With<ListPointer>>()
+            .iter(world)
+            .collect();
+        assert_eq!(cells.len(), VISIBLE_ROWS);
+        for cell in cells {
+            let row = world.get::<ChildOf>(cell).unwrap().parent();
+            let row = world.get::<Node>(row).unwrap();
+            assert_eq!(row.padding.left, POINTER_COLUMN.val());
+        }
+        let icons: Vec<Entity> = world
+            .query_filtered::<&ChildOf, With<ListIcon>>()
+            .iter(world)
+            .map(ChildOf::parent)
+            .collect();
+        assert!(icons.iter().all(|&e| world.get::<ListPointer>(e).is_some()));
+        let mut window = world.query_filtered::<&Node, With<ListWindow>>();
+        assert_eq!(
+            window.single(world).unwrap().width,
+            space::LIST_PANE_WIDTH.val()
+        );
+    }
+
+    #[test]
     fn scrolling_shows_the_last_rows_and_a_changed_state() {
         let mut app = app(ConfigPageId::ChatFilters);
         *app.world_mut()
@@ -529,5 +568,10 @@ mod tests {
         let mut window = app.world_mut().query_filtered::<&Node, With<ListWindow>>();
         assert_eq!(window.single(app.world()).unwrap().display, Display::None);
         assert_eq!(app.world().resource::<ConfigPageHelp>().0, None);
+        assert_eq!(
+            pointed(&mut app),
+            [0usize; 0],
+            "a closed list asks for no pointer"
+        );
     }
 }
