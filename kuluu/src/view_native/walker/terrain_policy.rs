@@ -66,6 +66,7 @@ fn publish_cadence(
     cadence.frames += u64::from(cadence.advanced);
     cadence.elapsed = locals.walker.reference.elapsed as f32;
     cadence.period = super::reference_motion::FRAME_SECONDS as f32;
+    cadence.span = locals.walker.reference.span;
 }
 
 /// Whether `KULUU_WALKER_BRANCH` is set. It enables the per-tick `walker_branch` log, which names

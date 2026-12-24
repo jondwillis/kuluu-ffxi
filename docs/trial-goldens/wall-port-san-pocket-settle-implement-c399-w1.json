@@ -1,0 +1,16 @@
+{
+ "name": "wall-port-san-pocket-settle-implement-c399-w1",
+ "specs": [
+  "player.position.x=published_self_pose.pos.x",
+  "player.position.y=published_self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 0.25,
+ "note": "Zone 232 concave pocket (kuluu-next-0cy.11): !exec player:setPos(55.58,-12,-93.84,54), numpad8 6 s. Both clients settle near (58.38,-108.75).",
+ "recorded_at": 1798087744,
+ "ref": {
+  "player.position.x": 58.4055,
+  "player.position.y": -108.822
+ },
+ "ref_missing": []
+}

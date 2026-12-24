@@ -797,6 +797,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         kuluu_render::hud::downloading_indicator::DownloadingIndicatorPlugin,
         zone_transition::ZoneTransitionOverlayPlugin,
         zone_streaming_bar::ZoneStreamingBarPlugin,
+        camera_collision::CameraTerrainFramePlugin,
     ))
     .insert_resource(zone_names)
     .insert_resource(ZoneLineResolver::new(|zone_id| {

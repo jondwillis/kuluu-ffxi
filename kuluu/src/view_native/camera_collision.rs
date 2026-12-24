@@ -1,10 +1,11 @@
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use kuluu_render::camera::{chase_swing_step, CameraView};
-use kuluu_render::components::IsSelf;
+use kuluu_render::components::{CurrRenderPos, IsSelf};
 use kuluu_render::dat_mzb::{CameraCollisionSource, DrawDistance, ZoneGeomMode};
 use kuluu_render::mog_house::PlacedFurniture;
-use kuluu_render::scene::BakedActor;
+use kuluu_render::scene::{BakedActor, SelfMotionCadence};
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{
     third_person_anchor_y, yaw_for_heading, CameraMode, ChaseCamera, OperatorCamera,
@@ -539,6 +540,164 @@ const HANDOFF_SETTLED_YALMS: f32 = 1e-3;
 /// A Q/E turn the camera owes lands outright once the catch leaves less than this of it.
 const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 
+/// Everything the camera solve reads and writes, apart from the state it carries.
+#[derive(SystemParam)]
+pub struct CameraInputs<'w, 's> {
+    mode: Res<'w, CameraMode>,
+    view: Option<Res<'w, CameraView>>,
+    settings: Res<'w, kuluu_render::GraphicsSettings>,
+    chase: ResMut<'w, ChaseCamera>,
+    step: Res<'w, kuluu_render::camera::CameraStepSmoothing>,
+    time: Res<'w, Time>,
+    fixed_time: Option<Res<'w, Time<Fixed>>>,
+    cadence: Option<Res<'w, SelfMotionCadence>>,
+    scene_state: Res<'w, SceneState>,
+    cutscene: Res<'w, kuluu_render::cutscene::CutsceneMode>,
+    route_seed: Option<Res<'w, CutsceneCameraOverride>>,
+    zone_bvh: Res<'w, ZoneCollisionBvh>,
+    door_boxes: Option<Res<'w, CameraDoorBoxes>>,
+    elevators: Option<Res<'w, kuluu_render::elevators::ZoneElevators>>,
+    options: Option<Res<'w, ClientOptions>>,
+    placed: Query<'w, 's, Entity, With<PlacedFurniture>>,
+    descendants: Query<'w, 's, &'static Children>,
+    meshes: Query<'w, 's, &'static CollisionBvh>,
+    self_q: Query<
+        'w,
+        's,
+        (
+            &'static Transform,
+            Option<&'static BakedActor>,
+            Option<&'static Children>,
+            Option<&'static CurrRenderPos>,
+        ),
+        (With<IsSelf>, Without<OperatorCamera>),
+    >,
+    cam_q: Query<'w, 's, &'static mut Transform, (With<OperatorCamera>, Without<IsSelf>)>,
+    lock_on: Res<'w, kuluu_render::lock_on::LockOn>,
+    target_q: Query<
+        'w,
+        's,
+        (
+            &'static kuluu_render::components::WorldEntity,
+            &'static Transform,
+            Option<&'static BakedActor>,
+            Option<&'static Children>,
+        ),
+        (Without<IsSelf>, Without<OperatorCamera>),
+    >,
+    view_fov: Res<'w, kuluu_render::ViewFov>,
+    render_q: Query<'w, 's, (&'static FfxiRenderActor, &'static GlobalTransform)>,
+}
+
+impl CameraInputs<'_, '_> {
+    /// Whether the terrain frames drive the camera this frame. The reference moves the actor and
+    /// then its camera once per 30 Hz frame, so a plain follow advances only on those frames and
+    /// the render frames between them draw its two latest poses. A lock, a scripted view, first
+    /// person and a re-seat run on the render frame instead (reference observation:
+    /// docs/camera-crack-frame-ticks-implement-ad37-w43-20261216.json).
+    fn follows_terrain_frames(&self, rig: &CameraRig) -> bool {
+        self.cadence.as_ref().is_some_and(|cadence| cadence.enabled)
+            && matches!(*self.mode, CameraMode::Chase)
+            && !self.cutscene.camera_locked
+            && self.chase.synced_initial
+            && !self.chase.snap_to_anchor
+            && self.lock_on.target_id.is_none()
+            && self.route_seed.as_ref().is_none_or(|seed| seed.0.is_none())
+            && !rig.leash.was_locked
+            && !rig.leash.first_person
+            && rig.leash.handoff.is_none()
+            && rig.drawn.is_some()
+    }
+}
+
+/// The camera state carried between solves. A shared resource when the terrain frames drive the
+/// camera, so both schedules advance the same rig.
+#[derive(Resource, Default)]
+pub struct CameraRig {
+    leash: LeashState,
+    /// The eased wall pull-in distance.
+    smoothed_effective: Option<f32>,
+    /// The poses of the two latest solves, the older first.
+    drawn: Option<[Transform; 2]>,
+}
+
+/// Advances the camera rig on the player's terrain frames, after the fixed movement step
+/// has published them. Without it [`resolve_camera`] solves every render frame.
+pub struct CameraTerrainFramePlugin;
+
+impl Plugin for CameraTerrainFramePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<CameraRig>().add_systems(
+            FixedUpdate,
+            step_camera_on_terrain_frame
+                .after(super::input::stair_capture_system)
+                .run_if(in_state(super::AppPhase::InGame)),
+        );
+    }
+}
+
+/// One 30 Hz terrain frame, as the camera follows it.
+#[derive(Clone, Copy)]
+struct TerrainFrame {
+    seconds: f32,
+    position: Vec3,
+}
+
+/// Draws the camera each render frame, and solves it unless the terrain frames drive it
+/// ([`step_camera_on_terrain_frame`]).
+pub fn resolve_camera(
+    mut inputs: CameraInputs,
+    shared: Option<ResMut<CameraRig>>,
+    mut local: Local<CameraRig>,
+) {
+    let mut shared = shared;
+    let rig: &mut CameraRig = match shared.as_deref_mut() {
+        Some(rig) => rig,
+        None => &mut local,
+    };
+    if !inputs.follows_terrain_frames(rig) {
+        solve_camera(&mut inputs, rig, None);
+        return;
+    }
+    let (Some([older, newer]), Some(cadence)) = (rig.drawn, inputs.cadence.as_ref()) else {
+        return;
+    };
+    // The same blend as the player's Transform, so the camera holds its place beside them.
+    let overstep = inputs
+        .fixed_time
+        .as_ref()
+        .map_or(0.0, |time| time.overstep().as_secs_f32());
+    let alpha = ((cadence.elapsed + overstep) / cadence.period).clamp(0.0, 1.0);
+    if let Ok(mut cam_t) = inputs.cam_q.single_mut() {
+        cam_t.translation = older.translation.lerp(newer.translation, alpha);
+        cam_t.rotation = older.rotation.slerp(newer.rotation, alpha);
+    }
+}
+
+/// Solves the camera on each terrain frame, between the actor's move and the next one, so the held
+/// run reads a follow yaw that does not depend on the render frame timing.
+pub fn step_camera_on_terrain_frame(mut inputs: CameraInputs, mut rig: ResMut<CameraRig>) {
+    let Some(seconds) = inputs
+        .cadence
+        .as_ref()
+        .filter(|cadence| cadence.advanced)
+        .map(|cadence| cadence.span)
+    else {
+        return;
+    };
+    if !inputs.follows_terrain_frames(&rig) {
+        return;
+    }
+    let Ok((_, _, _, Some(position))) = inputs.self_q.single() else {
+        return;
+    };
+    let frame = TerrainFrame {
+        seconds,
+        position: position.0,
+    };
+    solve_camera(&mut inputs, &mut rig, Some(frame));
+}
+
 /// The single chase-camera authority: a leash with slack at both ends, the
 /// camera spring that decides how fast the eye reaches the leash's goal, the
 /// locked-on camera, and the wall pull-in against the zone MZB BVH, with one
@@ -612,47 +771,40 @@ const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 /// while the camera looks at the focus, so however the rig moves the player
 /// stays centered and rotation orbits the focus; with the spring off the eye
 /// sits on the leash's goal and this reduces to the plain centered behavior.
-pub fn resolve_camera(
-    (mode, view): (Res<CameraMode>, Option<Res<CameraView>>),
-    settings: Res<kuluu_render::GraphicsSettings>,
-    mut chase: ResMut<ChaseCamera>,
-    step: Res<kuluu_render::camera::CameraStepSmoothing>,
-    time: Res<Time>,
-    scene_state: Res<SceneState>,
-    (cutscene, route_seed): (
-        Res<kuluu_render::cutscene::CutsceneMode>,
-        Option<Res<CutsceneCameraOverride>>,
-    ),
-    (zone_bvh, door_boxes, elevators, options, placed, descendants, meshes): (
-        Res<ZoneCollisionBvh>,
-        Option<Res<CameraDoorBoxes>>,
-        Option<Res<kuluu_render::elevators::ZoneElevators>>,
-        Option<Res<ClientOptions>>,
-        Query<Entity, With<PlacedFurniture>>,
-        Query<&Children>,
-        Query<&CollisionBvh>,
-    ),
-    self_q: Query<
-        (&Transform, Option<&BakedActor>, Option<&Children>),
-        (With<IsSelf>, Without<OperatorCamera>),
-    >,
-    mut cam_q: Query<&mut Transform, (With<OperatorCamera>, Without<IsSelf>)>,
-    lock_on: Res<kuluu_render::lock_on::LockOn>,
-    target_q: Query<
-        (
-            &kuluu_render::components::WorldEntity,
-            &Transform,
-            Option<&BakedActor>,
-            Option<&Children>,
-        ),
-        (Without<IsSelf>, Without<OperatorCamera>),
-    >,
-    view_fov: Res<kuluu_render::ViewFov>,
-    render_q: Query<(&FfxiRenderActor, &GlobalTransform)>,
-    mut smoothed_effective: Local<Option<f32>>,
-    mut leash_state: Local<LeashState>,
-) {
-    if !matches!(*mode, CameraMode::Chase) {
+fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<TerrainFrame>) {
+    let CameraInputs {
+        mode,
+        view,
+        settings,
+        chase,
+        step,
+        time,
+        scene_state,
+        cutscene,
+        route_seed,
+        zone_bvh,
+        door_boxes,
+        elevators,
+        options,
+        placed,
+        descendants,
+        meshes,
+        self_q,
+        cam_q,
+        lock_on,
+        target_q,
+        view_fov,
+        render_q,
+        ..
+    } = inputs;
+    let chase = &mut **chase;
+    let previous_pose = rig.drawn.take().map(|[_, newer]| newer);
+    let CameraRig {
+        leash: leash_state,
+        smoothed_effective,
+        ..
+    } = rig;
+    if !matches!(**mode, CameraMode::Chase) {
         *smoothed_effective = None;
         *leash_state = LeashState {
             first_person: true,
@@ -670,7 +822,7 @@ pub fn resolve_camera(
         chase.turn_owed = 0.0;
         return;
     }
-    let Ok((self_t, baked, self_children)) = self_q.single() else {
+    let Ok((self_t, baked, self_children, _)) = self_q.single() else {
         *smoothed_effective = None;
         *leash_state = LeashState::default();
         chase.turn_owed = 0.0;
@@ -696,17 +848,19 @@ pub fn resolve_camera(
 
     // Without zone collision there is no camera terrain at all, door boxes included.
     let furniture = camera_furniture(
-        options.is_some_and(|o| o.get(Switch::FurnishingCameraCollision)),
-        &placed,
-        &descendants,
-        &meshes,
+        options
+            .as_ref()
+            .is_some_and(|o| o.get(Switch::FurnishingCameraCollision)),
+        placed,
+        descendants,
+        meshes,
     );
     let terrain = zone_bvh.0.as_ref().map(|zone| CameraWorld {
         zone,
         doors: door_boxes.as_deref().and_then(CameraDoorBoxes::bvh),
         furniture: &furniture,
     });
-    let player_pos = self_t.translation;
+    let player_pos = frame.map_or(self_t.translation, |frame| frame.position);
     let anchor_rise = third_person_anchor_y(baked);
     // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
     // zone-in. The reference has no such estimate. So the focus and eye move with it at once,
@@ -737,7 +891,9 @@ pub fn resolve_camera(
     let anchor_y = Vec3::Y * (anchor_rise - step.offset);
     let player_anchor = player_pos + anchor_y;
     let pivot_xz = Vec2::new(player_pos.x, player_pos.z);
-    let mut dt = time.delta_secs().max(1e-4);
+    let mut dt = frame
+        .map_or_else(|| time.delta_secs(), |frame| frame.seconds)
+        .max(1e-4);
 
     // The return from first person hands the free camera that view: the eye stays where first
     // person put it, and the focus restarts from the first-person look point. The eye then holds
@@ -769,13 +925,7 @@ pub fn resolve_camera(
         .filter(|_| !chase.snap_to_anchor);
     let route_frame = seed.and_then(FreeCameraSeed::drawn);
     if let Some(frame) = seed.map(FreeCameraSeed::frame) {
-        seed_route_frame(
-            &mut leash_state,
-            &mut chase,
-            frame,
-            player_anchor,
-            anchor_rise,
-        );
+        seed_route_frame(leash_state, chase, frame, player_anchor, anchor_rise);
         // A seeded frame starts again from the route, so the free state is one frame's step.
         // Reference observation (docs/event-route-free-camera-cs15-observations-20261220.json,
         // scene_640): the free eye holds 68 to 73 yalms behind the route eye, the two-tick step of
@@ -865,9 +1015,9 @@ pub fn resolve_camera(
             let target_feet = target_t.translation;
             let target_rise = match leash_state.target_rise {
                 Some((id, rise)) if id == target_we.id => Some(rise),
-                _ => point_rise(target_children, &render_q, TARGET_POINT_SLOT, target_feet),
+                _ => point_rise(target_children, render_q, TARGET_POINT_SLOT, target_feet),
             };
-            let player_rise = point_rise(self_children, &render_q, PLAYER_POINT_SLOT, player_pos)
+            let player_rise = point_rise(self_children, render_q, PLAYER_POINT_SLOT, player_pos)
                 .unwrap_or(anchor_y.y);
             let world = LockedWorld {
                 player: player_pos,
@@ -953,7 +1103,9 @@ pub fn resolve_camera(
     // Chase Cam: movement starts a swing round the player toward the point behind the facing, and
     // the swing runs on after the player stops until its dead zone. It turns the rig as Q/E's catch
     // does, so it adds to the band's drag rather than replacing it.
-    let chase_cam = view.is_some_and(|view| *view == CameraView::ChaseCam);
+    let chase_cam = view
+        .as_ref()
+        .is_some_and(|view| **view == CameraView::ChaseCam);
     let moved = leash_state
         .player
         .is_some_and(|last| last.distance_squared(pivot_xz) > CHASE_SWING_MOVE_EPSILON_SQ);
@@ -1205,6 +1357,9 @@ pub fn resolve_camera(
     };
     cam_t.translation = drawn_eye;
     cam_t.look_at(drawn_look, up);
+    // A render-frame solve draws its pose at once, so there is nothing to blend from.
+    let older = frame.and(previous_pose).unwrap_or(*cam_t);
+    rig.drawn = Some([older, *cam_t]);
     tracing::trace!(
         target: "chase_cam",
         elapsed = time.elapsed_secs_f64(),

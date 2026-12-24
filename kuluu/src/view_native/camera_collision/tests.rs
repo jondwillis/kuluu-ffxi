@@ -2256,3 +2256,99 @@ fn a_held_turn_among_furnishings_repeats_the_recorded_reference_eye() {
         );
     }
 }
+
+/// Walks under an eye that starts almost overhead, then reverses, on 30 Hz terrain frames with
+/// `renders[i]` render frames of those durations (milliseconds) between two terrain frames.
+/// Returns the follow yaw after each terrain frame.
+fn overhead_reversal_yaws(renders: &[&[u64]]) -> Vec<f32> {
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render::components::CurrRenderPos;
+    use kuluu_render::scene::SelfMotionCadence;
+
+    let period = 2.0 / super::super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let mut app = App::new();
+    app.add_plugins(MinimalPlugins)
+        .insert_resource(CameraMode::Chase)
+        .insert_resource(kuluu_render::GraphicsSettings::default())
+        .insert_resource(SceneState::default())
+        .init_resource::<ZoneCollisionBvh>()
+        .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())
+        .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+        .init_resource::<kuluu_render::lock_on::LockOn>()
+        .init_resource::<kuluu_render::ViewFov>()
+        .init_resource::<CameraRig>()
+        .insert_resource(SelfMotionCadence {
+            enabled: true,
+            period,
+            span: period,
+            ..Default::default()
+        })
+        .insert_resource(ChaseCamera {
+            synced_initial: true,
+            pitch: 1.55,
+            distance: 3.0,
+            ..Default::default()
+        })
+        .add_systems(Update, resolve_camera);
+    let start = Vec3::new(10.0, 0.0, -4.0);
+    let player = app
+        .world_mut()
+        .spawn((
+            IsSelf,
+            Transform::from_translation(start),
+            CurrRenderPos(start),
+        ))
+        .id();
+    app.world_mut()
+        .spawn((OperatorCamera, Transform::default()));
+    app.update();
+
+    let mut position = start;
+    // Toward the eye and past it, then back and off to one side.
+    let steps = std::iter::repeat_n(Vec3::new(0.02, 0.0, 0.15), 8)
+        .chain([Vec3::new(-0.02, 0.0, -0.15), Vec3::new(0.16, 0.0, 0.05)])
+        .chain(std::iter::repeat_n(Vec3::new(0.16, 0.0, 0.05), 8));
+    steps
+        .enumerate()
+        .map(|(i, delta)| {
+            let previous = position;
+            position += delta;
+            app.world_mut().get_mut::<CurrRenderPos>(player).unwrap().0 = position;
+            app.world_mut().resource_mut::<SelfMotionCadence>().advanced = true;
+            app.world_mut()
+                .run_system_once(step_camera_on_terrain_frame)
+                .unwrap();
+            app.world_mut().resource_mut::<SelfMotionCadence>().advanced = false;
+            let yaw = app.world().resource::<ChaseCamera>().yaw;
+            // The drawn player lags between the two terrain frames by the render phase.
+            for &millis in renders[i % renders.len()] {
+                app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                    std::time::Duration::from_millis(millis),
+                ));
+                app.world_mut()
+                    .get_mut::<Transform>(player)
+                    .unwrap()
+                    .translation = previous.lerp(position, millis as f32 / 100.0);
+                app.update();
+            }
+            assert_eq!(
+                yaw,
+                app.world().resource::<ChaseCamera>().yaw,
+                "a render frame turned the follow yaw"
+            );
+            yaw
+        })
+        .collect()
+}
+
+#[test]
+fn follow_yaw_does_not_depend_on_render_frame_timing() {
+    let steady = overhead_reversal_yaws(&[&[33]]);
+    let turned = steady.last().unwrap() - steady[0];
+    assert!(
+        turned.abs() > 0.2,
+        "the walk turns the follow yaw: {steady:?}"
+    );
+    assert_eq!(steady, overhead_reversal_yaws(&[&[8, 8, 9, 8]]));
+    assert_eq!(steady, overhead_reversal_yaws(&[&[50], &[], &[17, 41]]));
+}

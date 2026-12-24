@@ -154,11 +154,9 @@
   {
    "family": "movement",
    "scenario": "Mog House flat wall: head-on contact in ref-sh79 and nat-sh77",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.11",
-   "evidence": "ref-sh79/nat-sh77 rot 192; per-frame reference and Kuluu wall observations in kuluu-next-0cy.9",
-   "reason_class": "needs-fix",
-   "reason": "In the Mog House pair, the reference position stays near the contact boundary. Kuluu alternates positions in run one and settles at a different offset in run two. Rendered facing was not sampled in this pair. The corrected Port San d’Oria scene is separate.",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: setPos(0,0,0,192), numpad8 3.02-3.23 s. Contact box depth 6.496-6.671 both; release with camera matched turns +1.707/+1.729 rad on back phase, 0 on forward phase, on both. artifacts/implement-c399-w1/{ref,kul}-mh192*.txt, golden docs/trial-goldens/wall-mog-house-head-on-rest-implement-c399-w1.json",
    "identity": "november"
   },
   {
@@ -174,20 +172,20 @@
    "family": "movement",
    "scenario": "Run obliquely into a wall: slide and turn",
    "status": "different",
-   "bead": "kuluu-next-0cy.11",
-   "evidence": "ref-sh79/nat-sh77 rot 215 traces; user recording 06:28",
+   "bead": "kuluu-next-0cy.38",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: Mog House setPos(0,0,0,215), numpad8 5 s; artifacts/implement-c399-w1/{ref,kul}-mh215*.txt, ref-c2s-mh215.json, kul-mhp1.txt",
    "reason_class": "needs-fix",
-   "reason": "Reference slides along the wall and turns its heading during the slide; Kuluu stalls about 0.4 s, then slides with the published heading unchanged.",
+   "reason": "Slide, path and rendered facing now match (no 0.4 s stall; held rendered yaw -0.78 vs -0.80 rad; walker positions within 0.03 mean). Published heading (c2s 0x015) stays on the request byte 221 while the reference sends its filtered facing (218-251).",
    "identity": "november"
   },
   {
    "family": "movement",
    "scenario": "Run into a concave corner",
    "status": "different",
-   "bead": "kuluu-next-0cy.11",
-   "evidence": "ref-sh79/nat-sh77 rot 165/215; both jitter, Kuluu amplitude larger, heading constant",
+   "bead": "kuluu-next-0cy.38",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: Mog House rot 215 and 165, 5 s; artifacts/implement-c399-w1/{ref,kul}-mh215*.txt, mh165*.txt, ref-c2s-mh215.json",
    "reason_class": "needs-fix",
-   "reason": "Both clients jitter in the indoor corner. Kuluu has a wider position range and its published heading stays fixed while the reference heading changes. Rendered Kuluu facing was not sampled.",
+   "reason": "Position cycle now matches (x range 5.30-5.63 both at rot 215, -5.61..-5.30 both at rot 165; means within 0.04, sd within 0.012) and rendered yaw matches (-2.40 vs -2.44 rad). Published heading stays fixed (221 at rot 215, 164 at rot 165) while the reference heading changes.",
    "identity": "november"
   },
   {
@@ -316,22 +314,19 @@
   {
    "family": "movement",
    "scenario": "Hold W into the zone 232 concave pocket at (58.4, -108.8): deflection, settle point and jitter",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/convex-wall-paired-observations-20261202.json cases.plain_hold_W (685a28c2, survey-e1c4-zx)",
-   "reason_class": "needs-fix",
-   "reason": "Both clients deflect about +1 rad and settle within 0.1 u of the same corner with similar heading jitter (sd 0.27-0.31 vs 0.29-0.40). Kuluu position jitter in the pocket is 0.28-0.49 u against 0.11-0.15 u in the reference, the same wider-range difference as the indoor concave corner row.",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: setPos(55.58,-12,-93.84,54), numpad8 6 s, 3 runs; walker frames settle mean (58.38,-108.75) on both, sd 0.042-0.062/0.052-0.073 Kuluu vs 0.035-0.061/0.056-0.077 reference. artifacts/implement-c399-w1/{ref,kul}-pocket*.txt, golden docs/trial-goldens/wall-port-san-pocket-settle-implement-c399-w1.json",
    "identity": "november"
   },
   {
    "family": "movement",
    "scenario": "Yorcia Weald: walking into the bush-tree blocker at site P (yok_bs_tr08) is blocked",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.35",
-   "evidence": "artifacts/implement-1462-w23/yorcia (Kuluu d8bc709b2 local slot 0, baseline profile, 30 FPS; reference half artifacts/zz49/ref/*_run0.txt) | docs/yorcia-removed-bush-paired-observations-20261202.json",
+   "evidence": "artifacts/implement-c399-w2/yorcia (baseline profile, local client on shared xi-trial; reference half artifacts/zz49/ref/P_run*.txt) | docs/trial-goldens/yorcia-site-p-end.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Collision matches: runs that follow the reference route stop at (-505.77..-505.80,-33.20..-33.25). From fresh logins 1 of 3 runs follows it; 2 of 3 turn south-east after the first push-back and never reach the blocker. Cause: camera-relative heading with a near-overhead eye."
+   "reason": "5 fresh-login runs at 30 FPS follow the reference route and end at (-505.96,-33.37), 0.2 yalm from reference (-505.8,-33.25); paths stay within 0.62 yalm of artifacts/zz49/ref/P_run0.txt. Kuluu reaches the blocker about 1 s later after the first push-back (kuluu-next-0cy.36)."
   },
   {
    "family": "movement",
@@ -454,20 +449,20 @@
    "family": "movement",
    "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "status": "different",
-   "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json (survey-f8a8-w31; JonathaMini8044, reference 4cb22de baseline launch baseline-2x5q090t, game 30261102_0, Kuluu c784921b Minimum 30 FPS; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
+   "bead": "kuluu-next-0cy.39",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: setPos(109.2,0,86.0,0), numpad8 6 s, 3 runs; artifacts/implement-c399-w1/{ref,kul}-slide*.txt",
    "reason_class": "needs-fix",
-   "reason": "Reference slides the same path in 3 of 3 runs to (134.1,74.8). Kuluu follows it to about (120,81.8) then sticks near (121.7,81.3) in 2 of 3 runs and wanders to (127.4,86.1) in 1 of 3.",
+   "reason": "Path shape now matches (walker points within 0.19 yalm of the reference path, no sticking). The reference stops for 16 frames at (116.23,85.24) in 6 of 6 runs and Kuluu does not, so Kuluu is 1.9-2.3 yalm ahead after 6 s.",
    "identity": "november"
   },
   {
    "family": "movement",
    "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent",
    "status": "different",
-   "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/convex-wall-fountain-paired-observations-20261202.json (survey-f8a8-w31; JonathaMini8044, reference 4cb22de baseline launch baseline-2x5q090t, game 30261102_0, Kuluu c784921b Minimum 30 FPS; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
+   "bead": "kuluu-next-0cy.38",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: 3 runs; artifacts/implement-c399-w1/{ref,kul}-slide*.txt",
    "reason_class": "needs-fix",
-   "reason": "Reference heading rises to 0.8 and settles at 0.44-0.45 rad along the slide tangent in 3 of 3 runs. Kuluu published heading stays 0.0 in 3 of 3 runs; rendered facing was not sampled.",
+   "reason": "Kuluu published heading now follows the tangent and settles 0.47 rad (reference 0.45-0.46), but lags: at 1.5 s -0.02 vs 0.38, at 3 s 0.42 vs 0.76, and it never reaches the reference 0.8 peak.",
    "identity": "november"
   },
   {
@@ -482,11 +477,9 @@
   {
    "family": "movement",
    "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): Kuluu rendered facing follows the slide tangent",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/movement-wall-paired-observations-survey-5ef9-w75-20261204.json (survey-5ef9-w75; MacBookPro.lan, reference 4cb22de baseline, game 30261102_0, Kuluu minimal-ui 30 FPS self_facing trace; Surveyfour vs Surveyfoun on xi-trial, zone 230)",
-   "reason_class": "needs-fix",
-   "reason": "Reference heading peaks 0.80 and settles 0.45-0.46 rad while sliding on in 3 of 3 runs. Kuluu rendered yaw peaks 0.8-0.98 with it, then falls to about -0.1 and, stuck at (121.7,81.4), ends at 1.59, -0.72 and -0.53 rad in the three runs. No reversal over 1 rad in either client. The facing difference follows from the slide path sticking, tracked under 0cy.11; the 90-degree, request-yaw and seam cases were not run.",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: rendered yaw peaks 0.80 (reference 0.80-0.95) and settles 0.45-0.49 rad (reference 0.45-0.49), no reversal over 1 rad; 5 runs. artifacts/implement-c399-w1/{ref,kul}-slide*.txt, foff*.txt",
    "identity": "november"
   },
   {
@@ -528,11 +521,9 @@
   {
    "family": "movement",
    "scenario": "Hold W into the Port San d'Oria step rims (zone 232) at wide request angles: rendered facing after the slide",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json (survey-solo-w3; JonathaMini8044, reference 4cb22de baseline launch baseline-3nkpl9ev, game 30261102_0, Kuluu target/debug/kuluu b84b64d8 saved profile; Surveysixr vs Surveysixn on xi-trial, zone 232)",
-   "reason_class": "needs-fix",
-   "reason": "Reference heading ends -0.48 (rotation 48) and -2.36/-2.37 (rotation 118, 2 of 2) rad. Kuluu rendered yaw ends 2.60, 1.46 and 1.99 rad: 3.08, 2.46 and 1.92 rad away, and 0.5 rad apart between its own runs. Read after key release, so release-turn variance is part of it; the cause is the facing filter tracked on 0cy.11.",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: rot 48 from (55.58,-93.84), 10 runs: facing after release reference -0.50..2.82, Kuluu -0.32..2.80 rad (negative half turn 4/10 Kuluu, 1/10 reference; release-phase dependent on both). Rot 118 from (-4.67,22.36), 3 runs: reference 1.64,-2.19,2.20; Kuluu 1.63,-2.37,-2.37. artifacts/implement-c399-w1/{ref,kul}-wideA*.txt, wideC*.txt",
    "identity": "november"
   },
   {
@@ -547,21 +538,19 @@
   {
    "family": "movement",
    "scenario": "Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): rendered facing after release",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json (survey-a0a0-w64; MacBookPro.lan, reference 4cb22de baseline, game 30261102_0, Kuluu minimal-ui 30 FPS; Surveyref vs Surveynat on xi-trial, zone 230)",
-   "reason_class": "needs-fix",
-   "reason": "Reference heading jumps to -0.71 rad at release in 3 of 3 runs. Kuluu rendered yaw ends at 0.76 and -1.60 rad in two runs, a different sign each time, so the half-turn tie is not resolved like the reference.",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: 10 runs, release turn values agree by bounce phase: reference -1.55, -0.56, +0.59; Kuluu -1.54..-1.56, -0.56..-0.70, +0.58. artifacts/implement-c399-w1/{ref,kul}-fhead*.txt",
    "identity": "november"
   },
   {
    "family": "movement",
    "scenario": "Convex wall contact: 0.9 yalm off centre at the zone 230 fountain (109.2, 87.0): slide path and facing swing",
    "status": "different",
-   "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json (survey-a0a0-w64; MacBookPro.lan, reference 4cb22de baseline, game 30261102_0, Kuluu minimal-ui 30 FPS; Surveyref vs Surveynat on xi-trial, zone 230)",
+   "bead": "kuluu-next-0cy.39",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: setPos(109.2,0,87.0,0), 6 s, 3 runs; artifacts/implement-c399-w1/{ref,kul}-foff*.txt",
    "reason_class": "needs-fix",
-   "reason": "Reference slides to (133.6,74.3) with heading settling at 0.50 in 3 of 3 runs. Kuluu sticks at (126.4,86.2) in 3 of 3 and its rendered yaw swings from +0.8 to -0.8 while stuck, so the request-versus-tangent flip is exercised only in Kuluu. Same root as the slide-path row.",
+   "reason": "No sticking and no facing swing now; path within 0.19 yalm and heading settles 0.48 rad on both. The reference 16-frame stop at the first rim facet is absent in Kuluu, which ends 2.0-2.3 yalm ahead.",
    "identity": "november"
   },
   {
@@ -576,11 +565,9 @@
   {
    "family": "movement",
    "scenario": "Convex wall contact: hold W against the zone 232 wall edge (from 57.5, -93.84) for 2 s: position while held",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json (survey-a0a0-w65; MacBookPro.lan, reference 4cb22de baseline build/reference-november, game 30261102_0, Kuluu minimal-ui 30 FPS debug build; Surveyref vs Surveynat on xi-trial, zone 232)",
-   "reason_class": "needs-fix",
-   "reason": "Reference position zigzags every 4 frames by 0.32 in x and 0.17 in depth for the whole hold, with heading cycling 1.28 to 1.71. Kuluu published position is fixed at one point after a 2-frame kick.",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: setPos(57.5,-12,-93.84,64), numpad8 4 s: walker frames repeat the reference 4-frame cycle (57.62,-108.18),(57.62,-108.35),(57.94,-108.19),(57.94,-108.36); heading 1.52 mean on both. artifacts/implement-c399-w1/{ref,kul}-edge*.txt",
    "identity": "november"
   },
   {
@@ -768,10 +755,10 @@
    "family": "movement",
    "scenario": "Movement position packet (c2s 0x015) heading byte in a corner and on a straight run (231)",
    "status": "different",
-   "bead": "kuluu-next-0cy.11",
-   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json (live pair: reference baseline game 30261102_0 control port 54320 with c2s tap, Kuluu debug native-window build on main 0acbc259b, --menu-profile baseline; local server slot 0, synthetic provider, not LSB-produced behaviour; impl-cc-w-z 2026-12-13)",
+   "bead": "kuluu-next-0cy.38",
+   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: artifacts/implement-c399-w1/ref-c2s-mh215.json, kul-mhp1.txt",
    "reason_class": "needs-fix",
-   "reason": "Reference sends the filtered heading: 212-226 jittering in the corner, 195 on a straight run. Kuluu sends a constant request byte (221 corner, 192 straight).",
+   "reason": "Still differs: in a concave corner Kuluu sends the constant request byte (221) while the reference sends 215-251 and rests on 188. Straight run now agrees (216 vs 215/216). Re-checked in the Mog House corner, not at the 231 site.",
    "identity": "november"
   },
   {
@@ -835,6 +822,16 @@
    "reason": "Reference and Kuluu end auto-run at gaps 0.2 and 0.55 s, D-then-A and a 4 s hold, and keep it at 1.0 s and on a same-key re-press. The key then moves camera-relative until release.",
    "bead": "kuluu-next-o2ba",
    "evidence": "docs/movement-autorun-reverse-steer-observations-20261223.json, artifacts/implement-b978-w68/o2ba/",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald site P: the held run keeps the reference's pace after the first push-back off the blocker",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Route and end match, but Kuluu alternates two move directions for about 1 s after the push-back and reaches the blocker about 1 s late (distance at the same time up to 3.2 yalm).",
+   "bead": "kuluu-next-0cy.36",
+   "evidence": "artifacts/implement-c399-w2/yorcia; artifacts/zz49/ref/P_run0.txt",
    "identity": "november"
   }
  ]
