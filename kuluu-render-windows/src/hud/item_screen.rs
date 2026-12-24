@@ -6,7 +6,7 @@ use bevy::picking::hover::Hovered;
 use bevy::picking::pointer::{PointerAction, PointerId, PointerInput};
 use bevy::picking::Pickable;
 use bevy::prelude::*;
-use bevy::text::LineHeight;
+use bevy::text::{LetterSpacing, LineHeight};
 use bevy::ui_widgets::Button;
 pub use kuluu_render_ui::hud_hide::CompassClockCluster;
 
@@ -35,7 +35,8 @@ pub(crate) const LIST_WIDTH_PX: f32 = 182.0;
 const COMPANION_GAP_PX: f32 = 2.0;
 
 pub(crate) const DETAIL_WIDTH_PX: f32 = 366.0;
-pub(crate) const DETAIL_FONT_PX: f32 = 13.0;
+/// The description card's lines take the item row text size.
+pub(crate) const DETAIL_FONT_PX: f32 = style::text_size::LIST.pt();
 pub(crate) const DETAIL_LINE_PX: f32 = 16.0;
 pub(crate) const DETAIL_INSET_X: f32 = 7.0;
 pub(crate) const DETAIL_ICON_GAP_PX: f32 = 11.0;
@@ -911,6 +912,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                             Text::new(""),
                             text_font(DETAIL_FONT_PX),
                             LineHeight::Px(DETAIL_LINE_PX),
+                            LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
                             TextLayout::no_wrap(),
                             TextColor(theme::TITLE),
                         ));
@@ -921,6 +923,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                             TintedText::default(),
                             text_font(DETAIL_FONT_PX),
                             LineHeight::Px(DETAIL_LINE_PX),
+                            LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
                             TextColor(theme::TEXT),
                             Node {
                                 width: Val::Percent(100.0),

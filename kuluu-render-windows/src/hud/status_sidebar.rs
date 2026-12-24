@@ -370,14 +370,15 @@ fn spawn_status_sidebar(mut commands: Commands) {
             fill,
             border,
             super::chrome::PanelChrome::PLAIN,
-            // Above the help bar, whose name box the identity frame covers.
-            GlobalZIndex(style::WINDOW_Z + 1),
+            GlobalZIndex(style::WINDOW_Z),
         )
     };
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             StatusSidebar,
+            // The identity frame stands where the help bar's name box is.
+            super::menu_help_bar::CoversHelpName,
             // Before the Status page panel in the same row.
             HudPlace::at(HudRegion::LeftStack).order(-1),
             Node {
@@ -854,7 +855,7 @@ mod tests {
     }
 
     #[test]
-    fn the_identity_frame_covers_the_help_bar_name_box() {
+    fn the_identity_frame_takes_the_help_bar_name_box() {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .insert_resource(InputMode::World)
@@ -866,12 +867,14 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(root.margin.top, (-space::TOP_ROW.plus(space::GUTTER)).val());
-        let layers: Vec<i32> = world
-            .query_filtered::<&GlobalZIndex, With<super::super::chrome::PanelChrome>>()
+        let covers = world
+            .query_filtered::<(), (
+                With<StatusSidebar>,
+                With<super::super::menu_help_bar::CoversHelpName>,
+            )>()
             .iter(world)
-            .map(|layer| layer.0)
-            .collect();
-        assert_eq!(layers, [style::WINDOW_Z + 1; 2]);
+            .count();
+        assert_eq!(covers, 1);
     }
 
     #[test]
