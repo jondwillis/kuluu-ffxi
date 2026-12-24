@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 
+use super::chrome::grid_cell_colors;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 use super::item_ui::set_icon;
@@ -23,6 +24,10 @@ pub struct MonsterGridModel {
     pub items: [Option<u16>; GRID_SLOTS],
     pub cost: u32,
     pub limit: u32,
+    /// The highlighted slot.
+    pub cursor: Option<usize>,
+    /// The arrows move the highlight; a held slot draws dimmer.
+    pub focused: bool,
 }
 
 impl MonsterGridModel {
@@ -39,6 +44,9 @@ pub(super) struct GridRoot;
 
 #[derive(Component)]
 pub(super) struct GridIcon(usize);
+
+#[derive(Component)]
+pub(super) struct GridCell(usize);
 
 #[derive(Component)]
 pub(super) struct GridCost;
@@ -65,7 +73,7 @@ pub(super) fn spawn_monster_grid(panel: &mut ChildSpawnerCommands) {
                 for slot in 0..GRID_SLOTS {
                     spawn_item_cell_sized(
                         grid,
-                        (),
+                        GridCell(slot),
                         GridIcon(slot),
                         (),
                         CellOverlay::Name(""),
@@ -93,6 +101,7 @@ pub(super) fn update_monster_grid(
     mut root: Query<&mut Node, (With<GridRoot>, Without<GridIcon>)>,
     mut icons: Query<(&GridIcon, &mut ImageNode, &mut Node), Without<GridRoot>>,
     mut cost: Query<&mut Text, With<GridCost>>,
+    mut cells: Query<(&GridCell, &mut BackgroundColor, &mut BorderColor)>,
 ) {
     let display = if grid.0.is_some() {
         Display::Flex
@@ -107,6 +116,11 @@ pub(super) fn update_monster_grid(
     let Some(model) = grid.0 else {
         return;
     };
+    for (cell, mut fill, mut edge) in &mut cells {
+        let (want_fill, want_edge) = grid_cell_colors(model.cursor == Some(cell.0), model.focused);
+        fill.set_if_neq(want_fill);
+        edge.set_if_neq(want_edge);
+    }
     for mut text in &mut cost {
         let want = model.cost_line();
         if **text != want {

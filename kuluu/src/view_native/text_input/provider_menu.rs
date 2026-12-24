@@ -310,6 +310,22 @@ fn activate(
     result
 }
 
+/// One arrow press on a [`MenuVerticalPolicy::Grid`] page of `count` rows.
+fn grid_step(cursor: usize, count: usize, columns: usize, input: NavigationInput) -> usize {
+    if count == 0 || columns == 0 {
+        return 0;
+    }
+    let cursor = cursor.min(count - 1);
+    let (line, column) = (cursor - cursor % columns, cursor % columns);
+    match input {
+        NavigationInput::Up => (cursor + count - columns) % count,
+        NavigationInput::Down => (cursor + columns) % count,
+        NavigationInput::Left => line + (column + columns - 1) % columns,
+        NavigationInput::Right => line + (column + 1) % columns,
+        _ => cursor,
+    }
+}
+
 /// Replaces the current page with `page`, from its first row. The parent
 /// list's cursor moves to the row that opens `page`, so Cancel lands there.
 fn show_sideways(
@@ -386,6 +402,13 @@ fn navigate(
         | NavigationInput::Left
         | NavigationInput::Right => {
             let count = projection.rows.len();
+            if let MenuVerticalPolicy::Grid(columns) = projection.vertical {
+                let next = grid_step(level.cursor, count, usize::from(columns), input);
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = next;
+                }
+                return result;
+            }
             let side_by_side = projection.vertical == MenuVerticalPolicy::SideBySide;
             let along =
                 side_by_side == matches!(input, NavigationInput::Left | NavigationInput::Right);
