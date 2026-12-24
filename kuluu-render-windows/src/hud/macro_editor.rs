@@ -588,7 +588,7 @@ fn sync_edit_window(
 }
 
 #[derive(Component)]
-struct EditWindowRoot;
+pub(crate) struct EditWindowRoot;
 
 #[derive(Component)]
 struct EditWindowOptions;
