@@ -1831,6 +1831,14 @@ pub fn dispatch_motion_stages(
             }
             continue;
         }
+        if ev.stage.stage.kind == StageKind::MotionEndRelease && event_routine() {
+            for &child in q_children.get(ev.actor).into_iter().flatten() {
+                if let Ok(mut actor) = q_actors.get_mut(child) {
+                    actor.release_event_motion_end();
+                }
+            }
+            continue;
+        }
         if ev.stage.stage.kind != StageKind::Motion
             || q_scheds
                 .get(ev.actor)
@@ -1918,6 +1926,11 @@ pub fn dispatch_motion_stages(
                         !s.plays_final_motion(ev.identity.routine_instance, ev.identity.stage_slot)
                     }) {
                         actor.expect_next_event_motion();
+                    } else if q_scheds
+                        .get(ev.actor)
+                        .is_ok_and(|s| s.holds_motion_end(ev.identity.routine_instance))
+                    {
+                        actor.hold_event_motion_end();
                     }
                 } else if corpse_motion {
                     actor.begin_corpse_motion(clip, motion);
