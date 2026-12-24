@@ -65,12 +65,15 @@ const PROP_ROUTINES: DoorRoutines = DoorRoutines {
 // that 45 adds is not traced and is not modelled.
 const ARRIVES_OPEN: [u8; 4] = [animation::OPEN_DOOR, 26, 29, 45];
 
-// Animation bytes whose change runs the open routine; 9 runs the close routine and every
-// other change runs nothing (VA 0x1008C8B0, rule 3). The flag of 45 is not modelled.
-const OPENS_ON_CHANGE: [u8; 2] = [animation::OPEN_DOOR, 45];
+// Animation bytes whose change runs the open routine or the close routine; every other change
+// runs nothing (status dispatcher 0x1008C6C0, table 0x1008CC9C,
+// docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json). The flag of 45 is
+// not modelled.
+const OPENS_ON_CHANGE: [u8; 4] = [animation::OPEN_DOOR, 26, 29, 45];
+const CLOSES_ON_CHANGE: [u8; 4] = [animation::CLOSE_DOOR, 27, 30, 46];
 
 // The statuses an event writes to a door: 0x4C/0x4D's pair and 0x8E/0x8F's 45 and 46
-// (docs/reference-citation-events-vm-contracts.json). 46 is recorded and runs no routine.
+// (docs/reference-citation-events-vm-contracts.json).
 const EVENT_DOOR_STATUSES: [u8; 4] = [animation::OPEN_DOOR, animation::CLOSE_DOOR, 45, 46];
 
 /// A door NPC entity, tagged once its FourCC has been matched to a routine set.
@@ -78,14 +81,17 @@ const EVENT_DOOR_STATUSES: [u8; 4] = [animation::OPEN_DOOR, animation::CLOSE_DOO
 pub struct ZoneDoorNpc {
     pub four_cc: u32,
 
-    /// Last animation byte acted on. The server repeats the byte on every 0x0E,
-    /// so only a change is an event.
+    /// Last animation byte the server sent.
     pub animation: u8,
+
+    /// The status whose routine ran last: [`Self::event_animation`] while the event holds
+    /// one, else [`Self::animation`]. The server repeats its byte on every 0x0E, so only a
+    /// change of this status is an event.
+    pub applied: u8,
 
     /// Last StatusEvent the running event wrote for this door (the 0x4C/0x4D/0x4F
     /// cues, research/XiEvents/OpCodes/0x004C.md, 0x004D.md, 0x004F.md).
-    /// Kept off `animation` because the wire byte keeps reporting the
-    /// server's own state and would clobber the event's dedup.
+    /// It takes priority over the wire byte until the event ends.
     pub event_animation: Option<u8>,
 }
 
@@ -182,7 +188,7 @@ impl DoorDir {
             }
         } else if OPENS_ON_CHANGE.contains(&animation) {
             (None, names.open)
-        } else if animation == animation::CLOSE_DOOR {
+        } else if CLOSES_ON_CHANGE.contains(&animation) {
             (None, names.close)
         } else {
             return None;
@@ -546,7 +552,8 @@ pub fn sync_zone_door_dirs(
     doors.load = None;
 }
 
-/// Starts a door's routine when the server's animation byte for it changes.
+/// Starts a door's routine when the status it selects changes: the running event's status
+/// while it holds one, else the server's animation byte.
 ///
 /// The first sighting is not a change: the byte is the door's *state*, so a swinging
 /// door that is already open when it comes into view takes the on-arrival pose
@@ -576,29 +583,33 @@ pub fn trigger_zone_doors(
         let Some(&entity) = tracked.by_id.get(&wire.id) else {
             continue;
         };
-        let on_arrival = match q_npc.get_mut(entity) {
+        let (on_arrival, status) = match q_npc.get_mut(entity) {
             Ok(mut npc) => {
-                if npc.animation == wire.animation {
+                if npc.animation != wire.animation {
+                    npc.animation = wire.animation;
+                }
+                let selected = npc.event_animation.unwrap_or(npc.animation);
+                if selected == npc.applied {
                     continue;
                 }
-                npc.animation = wire.animation;
-                npc.event_animation = None;
-                false
+                npc.applied = selected;
+                (false, selected)
             }
             Err(_) => {
                 commands.entity(entity).try_insert(ZoneDoorNpc {
                     four_cc,
                     animation: wire.animation,
+                    applied: wire.animation,
                     event_animation: None,
                 });
-                true
+                (true, wire.animation)
             }
         };
 
         debug!(
             door = door_label(four_cc),
-            animation = wire.animation,
-            "zone_doors: server door state"
+            animation = status,
+            "zone_doors: door state"
         );
 
         if on_arrival {
@@ -611,7 +622,7 @@ pub fn trigger_zone_doors(
         let Some(dir) = doors.dirs.get(&four_cc) else {
             continue;
         };
-        let Some(routine) = dir.routine_for(wire.animation, on_arrival) else {
+        let Some(routine) = dir.routine_for(status, on_arrival) else {
             continue;
         };
         let label = door_label(four_cc);
@@ -658,16 +669,17 @@ fn swing_door(dir: &DoorDir, routine: &[u8; 4], entity: Entity, commands: &mut C
     );
 }
 
-/// Applies authored event door state (research/XiEvents/OpCodes/0x004C.md).
+/// Records authored event door state (research/XiEvents/OpCodes/0x004C.md).
+/// [`trigger_zone_doors`] runs the routine of the status it selects. An event end releases
+/// the state, and a door whose wire byte differs then swings back to it (0x1008EB72 to
+/// 0x1008EC56, docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json). A
+/// zone change or a disconnect drops the state and runs nothing.
 pub fn trigger_event_doors(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     scene_state: Res<SceneState>,
     table: Res<kuluu_render_core::entity_table::EntityTable>,
     tracked: Res<TrackedEntities>,
-    mut pending_inserts: Local<std::collections::HashMap<Entity, Vec<ActiveScheduler>>>,
-    doors: Res<ZoneDoors>,
     mut q_npc: Query<&mut ZoneDoorNpc>,
-    mut q_scheds: Query<&mut ActiveSchedulers>,
     mut commands: Commands,
     mut last_seen: Local<u64>,
 ) {
@@ -677,17 +689,31 @@ pub fn trigger_event_doors(
     if new_count == 0 {
         return;
     }
+    // A door that gets its component in this pass is not in the query yet.
+    let mut inserted: std::collections::HashMap<Entity, ZoneDoorNpc> = Default::default();
     for ev in events.recent.iter().rev().take(new_count).rev() {
-        if matches!(
-            ev,
-            kuluu_snapshot::ViewerEvent::CutsceneEnded
-                | kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
-                | kuluu_snapshot::ViewerEvent::Disconnected { .. }
-        ) {
-            for mut npc in &mut q_npc {
-                npc.event_animation = None;
+        match ev {
+            kuluu_snapshot::ViewerEvent::CutsceneEnded => {
+                for mut npc in &mut q_npc {
+                    npc.event_animation = None;
+                }
+                for npc in inserted.values_mut() {
+                    npc.event_animation = None;
+                }
+                continue;
             }
-            continue;
+            kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
+                for mut npc in &mut q_npc {
+                    npc.event_animation = None;
+                    npc.applied = npc.animation;
+                }
+                for npc in inserted.values_mut() {
+                    npc.event_animation = None;
+                }
+                continue;
+            }
+            _ => {}
         }
         let kuluu_snapshot::ViewerEvent::Cutscene { cue } = *ev else {
             continue;
@@ -724,34 +750,23 @@ pub fn trigger_event_doors(
             continue;
         };
         match q_npc.get_mut(entity) {
-            Ok(mut npc) => {
-                if npc.event_animation.unwrap_or(npc.animation) == status_event {
-                    continue;
-                }
-                npc.event_animation = Some(status_event);
-            }
+            Ok(mut npc) => npc.event_animation = Some(status_event),
             Err(_) => {
-                commands.entity(entity).try_insert(ZoneDoorNpc {
-                    four_cc,
-                    animation: wire.animation,
-                    event_animation: Some(status_event),
-                });
+                inserted
+                    .entry(entity)
+                    .or_insert(ZoneDoorNpc {
+                        four_cc,
+                        animation: wire.animation,
+                        applied: wire.animation,
+                        event_animation: None,
+                    })
+                    .event_animation = Some(status_event);
             }
         }
-        let Some(dir) = doors.dirs.get(&four_cc) else {
-            continue;
-        };
-        let Some(routine) = dir.routine_for(status_event, false) else {
-            continue;
-        };
-        swing_door(dir, &routine, entity, &mut commands);
-        info!(
-            door = door_label(four_cc),
-            animation = status_event,
-            "zone_doors: event door state"
-        );
     }
-    flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
+    for (entity, npc) in inserted {
+        commands.entity(entity).try_insert(npc);
+    }
 }
 
 /// The pose a routine ends at, per addressed slot — what an on-arrival door
@@ -1403,8 +1418,8 @@ mod tests {
         }
     }
 
-    #[test]
-    fn event_door_override_releases_on_server_change_and_event_end() {
+    /// An app that runs the two door systems on one shut door, and that door's entity.
+    fn event_door_app() -> (App, Entity) {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<TrackedEntities>()
@@ -1421,73 +1436,102 @@ mod tests {
             .resource_mut::<TrackedEntities>()
             .by_id
             .insert(DOOR_ENTITY_ID, npc);
+        wire(&mut app, animation::CLOSE_DOOR);
+        (app, npc)
+    }
+
+    fn wire(app: &mut App, animation: u8) {
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
-            .entities = vec![door_entity(DOOR_ENTITY_ID, animation::CLOSE_DOOR)];
-        let open = kuluu_snapshot::ViewerEvent::Cutscene {
+            .entities = vec![door_entity(DOOR_ENTITY_ID, animation)];
+        app.update();
+    }
+
+    fn log(app: &mut App, event: kuluu_snapshot::ViewerEvent) {
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(event);
+        app.update();
+    }
+
+    fn event_status(status_event: u8) -> kuluu_snapshot::ViewerEvent {
+        kuluu_snapshot::ViewerEvent::Cutscene {
             cue: kuluu_snapshot::CutsceneCue::Mount {
                 target: kuluu_snapshot::CutsceneActor::Entity {
                     server_id: DOOR_ENTITY_ID,
                 },
-                status_event: animation::OPEN_DOOR,
+                status_event,
                 mount_id: None,
             },
-        };
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
-            .push(open.clone());
-        app.update();
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .entities[0]
-            .animation = animation::OPEN_DOOR;
-        app.update();
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .entities[0]
-            .animation = animation::CLOSE_DOOR;
-        app.update();
-        let before = app
-            .world()
+        }
+    }
+
+    fn routines_run(app: &App, npc: Entity) -> usize {
+        app.world()
             .get::<ActiveSchedulers>(npc)
-            .unwrap()
-            .routine_names()
-            .count();
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
-            .push(open.clone());
+            .map_or(0, |scheds| scheds.routine_names().count())
+    }
+
+    /// Port Bastok event 141 writes 8 and never 9, and the wire byte stays 9.
+    #[test]
+    fn an_event_end_closes_a_door_that_the_event_opened() {
+        let (mut app, npc) = event_door_app();
+        log(&mut app, event_status(animation::OPEN_DOOR));
+        assert_eq!(routines_run(&app, npc), 1, "the open routine");
+        log(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        assert_eq!(routines_run(&app, npc), 2, "one close routine");
         app.update();
-        assert_eq!(
-            app.world()
-                .get::<ActiveSchedulers>(npc)
-                .unwrap()
-                .routine_names()
-                .count(),
-            before + 1
+        assert_eq!(routines_run(&app, npc), 2);
+    }
+
+    #[test]
+    fn an_event_end_runs_nothing_for_a_door_that_the_event_closed() {
+        let (mut app, npc) = event_door_app();
+        log(&mut app, event_status(animation::OPEN_DOOR));
+        log(&mut app, event_status(animation::CLOSE_DOOR));
+        let run = routines_run(&app, npc);
+        log(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        assert_eq!(routines_run(&app, npc), run);
+    }
+
+    #[test]
+    fn a_wire_change_during_an_event_waits_for_the_event_end() {
+        let (mut app, npc) = event_door_app();
+        log(&mut app, event_status(animation::OPEN_DOOR));
+        wire(&mut app, animation::OPEN_DOOR);
+        wire(&mut app, animation::CLOSE_DOOR);
+        assert_eq!(routines_run(&app, npc), 1);
+        log(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        assert_eq!(routines_run(&app, npc), 2);
+    }
+
+    #[test]
+    fn a_zone_change_drops_the_event_status_without_a_routine() {
+        let (mut app, npc) = event_door_app();
+        log(&mut app, event_status(animation::OPEN_DOOR));
+        log(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::Disconnected {
+                reason: String::new(),
+            },
         );
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
-            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
-        app.update();
+        assert_eq!(routines_run(&app, npc), 1);
         assert_eq!(
             app.world().get::<ZoneDoorNpc>(npc).unwrap().event_animation,
             None
         );
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
-            .push(open);
-        app.update();
-        assert_eq!(
-            app.world()
-                .get::<ActiveSchedulers>(npc)
-                .unwrap()
-                .routine_names()
-                .count(),
-            before + 2
-        );
+    }
+
+    #[test]
+    fn the_status_table_opens_and_closes_on_change() {
+        let dir = swing_dir(SSANDY_STABLES_SWING_DEG.to_radians());
+        for status in [26, 29] {
+            assert_eq!(dir.routine_for(status, false), Some(SWING_ROUTINES.open));
+        }
+        for status in [27, 30, 46] {
+            assert_eq!(dir.routine_for(status, false), Some(SWING_ROUTINES.close));
+        }
     }
 
     #[test]
