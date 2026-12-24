@@ -20,6 +20,7 @@ use super::item_screen::CoversCompassClock;
 use super::item_ui::{self, text_font, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
+use super::menu_cell_art::{self, MenuCellCursor};
 use super::menu_list::{self, MenuList};
 use super::mog_layout_list::page_top;
 use super::style::{self, pt};
@@ -138,7 +139,7 @@ fn spawn_grid(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
 }
 
 fn unequip_all_button(focused: bool) -> MenuList {
-    menu_list::pill_button("Unequip All", focused)
+    menu_list::centered_pill_button("Unequip All", focused)
 }
 
 /// The plate of a grid cell: dim on a slot the mannequin cannot use.
@@ -147,6 +148,15 @@ fn cell_plate(cell: usize, here: bool) -> (BackgroundColor, BorderColor) {
         unusable_equip_plate_colors()
     } else {
         equip_plate_colors(here)
+    }
+}
+
+/// The pointer of a grid cell. The list level leaves the pointer to the list.
+fn cell_cursor(here: bool, listing: bool) -> MenuCellCursor {
+    if here && !listing {
+        MenuCellCursor::Framed
+    } else {
+        MenuCellCursor::Hidden
     }
 }
 
@@ -162,8 +172,10 @@ fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<
             ..default()
         },
         cell_plate(cell, false),
+        MenuCellCursor::Hidden,
     ))
     .with_children(|plate| {
+        menu_cell_art::spawn_pointer_anchor(plate);
         plate.spawn((
             CellLabel(cell),
             // The reference draws the slot names in italics.
@@ -329,7 +341,12 @@ pub(super) fn update_mannequin_window(
     mut top: Local<usize>,
     mut nodes: ParamSet<(
         Query<&mut Node, With<MogMannequinWindow>>,
-        Query<(&Cell, &mut BackgroundColor, &mut BorderColor)>,
+        Query<(
+            &Cell,
+            &mut BackgroundColor,
+            &mut BorderColor,
+            &mut MenuCellCursor,
+        )>,
         Query<&mut MenuList, With<UnequipAll>>,
         Query<(&ListBar, &mut Visibility)>,
         Query<(&CardLine, &mut Text, &mut Node)>,
@@ -375,14 +392,20 @@ pub(super) fn update_mannequin_window(
     }
     let Some(shown) = shown else {
         *top = 0;
+        // The pointer is shared, so a closed window gives it up.
+        for (.., mut pointer) in &mut nodes.p1() {
+            pointer.set_if_neq(MenuCellCursor::Hidden);
+        }
         return;
     };
     *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len());
     let listed = |slot: usize| shown.rows.get(*top + slot);
-    for (Cell(cell), mut fill, mut border) in &mut nodes.p1() {
-        let (want_fill, want_border) = cell_plate(*cell, shown.cell == Some(*cell));
+    for (Cell(cell), mut fill, mut border, mut pointer) in &mut nodes.p1() {
+        let here = shown.cell == Some(*cell);
+        let (want_fill, want_border) = cell_plate(*cell, here);
         fill.set_if_neq(want_fill);
         border.set_if_neq(want_border);
+        pointer.set_if_neq(cell_cursor(here, shown.row.is_some()));
     }
     for mut list in &mut nodes.p2() {
         list.set_if_neq(unequip_all_button(shown.unequip_all));
@@ -526,6 +549,13 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(*button, unequip_all_button(false));
+    }
+
+    #[test]
+    fn the_focused_grid_cell_takes_the_shared_framed_pointer() {
+        assert_eq!(cell_cursor(true, false), MenuCellCursor::Framed);
+        assert_eq!(cell_cursor(false, false), MenuCellCursor::Hidden);
+        assert_eq!(cell_cursor(true, true), MenuCellCursor::Hidden);
     }
 
     #[test]

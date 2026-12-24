@@ -101,6 +101,9 @@ const PILL_ROW_INDENT: Length = Length::points(16.0);
 const PILL_ROW_END: Length = Length::points(2.0);
 /// Room between a pill button's left end and its label.
 pub(super) const PILL_ROW_LABEL_INSET: Length = Length::points(2.0);
+/// Room at each end of a centred pill button's label, as wide as the
+/// reference mannequin's Unequip All draws it.
+const CENTERED_PILL_LABEL_INSET: Length = Length::points(6.0);
 /// The focus bar leaves a thin gap to the next row.
 pub(super) const FOCUS_BAR_HEIGHT: Length = Length::points(14.0);
 const FOCUS_BAR_RADIUS: Length = Length::points(3.0);
@@ -494,6 +497,16 @@ pub(super) fn pill_button(label: &str, focused: bool) -> MenuList {
     }
 }
 
+/// [`pill_button`] for a pill that stands centred in its parent: the pointer
+/// room on its left is matched on its right.
+pub(super) fn centered_pill_button(label: &str, focused: bool) -> MenuList {
+    let mut button = pill_button(label, focused);
+    for row in &mut button.rows {
+        row.centered = true;
+    }
+    button
+}
+
 /// Spawns the question line and `slots` hidden rows under a list node. `mark`
 /// adds the owner's components to each row.
 pub(super) fn spawn_slots(
@@ -761,7 +774,9 @@ fn place_label_cell(row: &MenuListRow, cell_node: &mut Mut<Node>) {
     if cell_node.justify_content != justify {
         cell_node.justify_content = justify;
     }
-    let inset = if row.centered {
+    let inset = if row.centered && row.pill {
+        CENTERED_PILL_LABEL_INSET.val()
+    } else if row.centered {
         Val::ZERO
     } else if let Some(inset) = row.label_inset {
         inset.val()
@@ -777,7 +792,9 @@ fn place_label_cell(row: &MenuListRow, cell_node: &mut Mut<Node>) {
     if cell_node.padding.left != inset {
         cell_node.padding.left = inset;
     }
-    let end_inset = if row.header {
+    let end_inset = if row.centered && row.pill {
+        CENTERED_PILL_LABEL_INSET.val()
+    } else if row.header {
         LABEL_INSET.val()
     } else {
         Val::ZERO
@@ -932,7 +949,9 @@ fn draw_menu_lists(
             }
             let row = list.rows.get(slot);
             let pill_bar = row.is_some_and(|row| row.pill) && list.question.is_none();
-            let (indent, end) = if pill_bar {
+            let (indent, end) = if pill_bar && row.is_some_and(|row| row.centered) {
+                (PILL_ROW_INDENT, PILL_ROW_INDENT)
+            } else if pill_bar {
                 (PILL_ROW_INDENT, PILL_ROW_END)
             } else {
                 (POINTER_ROOM, ROW_END)
@@ -1745,6 +1764,29 @@ mod tests {
         assert_eq!((button.cursor, button.focused), (Some(0), true));
         let resting = pill_button("View Wares", false);
         assert_eq!((resting.cursor, resting.focused), (None, false));
+    }
+
+    #[test]
+    fn a_centred_pill_button_balances_its_room_on_both_sides() {
+        let (app, list) = app(centered_pill_button("Unequip All", true));
+        let world = app.world();
+        let row = world
+            .get::<Children>(list)
+            .unwrap()
+            .iter()
+            .find(|child| world.get::<MenuListSlot>(*child).is_some())
+            .unwrap();
+        let padding = world.get::<Node>(row).unwrap().padding;
+        assert_eq!(padding.left, padding.right);
+        let cell = world
+            .get::<Children>(row)
+            .unwrap()
+            .iter()
+            .find(|child| world.get::<MenuCellCursor>(*child).is_some())
+            .unwrap();
+        let cell = world.get::<Node>(cell).unwrap();
+        assert_eq!(cell.padding.left, CENTERED_PILL_LABEL_INSET.val());
+        assert_eq!(cell.padding.right, CENTERED_PILL_LABEL_INSET.val());
     }
 
     #[test]
