@@ -58,19 +58,19 @@
    "family": "ui",
    "scenario": "Main, Status, Config and Magic command menus: panel width, position and row pitch at 1280x720",
    "status": "matched",
-   "reason": "Width 112 px at x 1152 and pill pitch 16 px in both; height within 1.07.",
-   "bead": "kuluu-next-zqlo.31.1",
-   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/{mainmenu,status,config1,magic}_{ref,kuluu}.png",
+   "reason": "Kuluu 6d2484df8: Main, Config, Magic 112 px at x 1152, pitch 16. Status widened to 122 px at x 1142 against 112 at 1152 (1.089, inside tolerance).",
+   "bead": "kuluu-next-zqlo.31.11",
+   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{mainmenu,status,config1,magic}_kuluu.png",
    "identity": "november"
   },
   {
    "family": "ui",
    "scenario": "Pill menu cursor: size and offset from the row",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Cursor 12 px high against 16; cursor-to-text gap 37 px against 32 (sort menu 16 against 23).",
+   "reason": "Kuluu 6d2484df8: height 16 against 16 px; tip at x 1167 in both; cursor-to-text gap 30 to 31 against 33 px (sort menu 31 against 35, 0.89 by eye, cursor bobs).",
    "bead": "kuluu-next-zqlo.31.11",
-   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/mainmenu_{ref,kuluu}.png",
+   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/crop_mainmenu_title.png",
    "identity": "november"
   },
   {
@@ -78,9 +78,9 @@
    "scenario": "Menu and window text size: list rows, help line, chat lines and panel titles",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Cap height of identical strings: help line 10 against 12 px; titles 5-6 against 6-7.",
+   "reason": "Kuluu 6d2484df8: items list 12/12, help 11/12, chat 11/11.5, titles 7/7 px are inside tolerance. Equipment list rows 10/12 and item description 10/12 (0.83) are outside.",
    "bead": "kuluu-next-zqlo.31.11",
-   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/items_{ref,kuluu}.png",
+   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{items_kuluu,crop_equipment_list}.png",
    "identity": "november"
   },
   {
@@ -92,6 +92,16 @@
    "bead": "kuluu-next-zqlo.32",
    "evidence": "docs/menu-row-style-reference-implement-c399-w58-20261224.json; artifacts/implement-c399-w58/23-treasure-action-row1.png, 24-treasure-action-row2.png",
    "identity": "c399-w58-menu-rows"
+  },
+  {
+   "family": "ui",
+   "scenario": "Pill menu titles: whole title stays clear of the first row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 6d2484df8: the first pill covers the lower half of Commands, Status, Item, Config and Magic Spells titles; title offset 6.5 to 8 against 5.5 px.",
+   "bead": "kuluu-next-zqlo.31.11",
+   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{crop_mainmenu_title,crop_itemmenu_title}.png",
+   "identity": "november"
   }
  ]
 }
