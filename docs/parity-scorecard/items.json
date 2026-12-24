@@ -249,29 +249,27 @@
   {
    "family": "items",
    "scenario": "Items > Use target selection on self",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.51.3",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-09.png ; 2026-12-24 implement-084c-w34, Kuluu 07d964cc8, no target step: artifacts/implement-084c-w34/potionA-after-use_kuluu.png, artifacts/implement-084c-w34/potionB-after-use_kuluu.png ; reference target step artifacts/implement-084c-w34/select-target_ref.png",
+   "evidence": "artifacts/implement-084c-w38/check.json; artifacts/implement-084c-w38/potion-target-step_kuluu.png; reference artifacts/implement-084c-w34/select-target_ref.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 07d964cc8, 2026-12-24: one Enter on Use sends a Potion use on self with no target step (input_mode never reads sub_target; twice). The reference opens target selection and needs a second Enter. it-09 is not on this host; compared with the 2026-12-24 reference target-step frame."
+   "reason": "Kuluu 2026-12-24: one Enter on Use opens target selection on self and sends nothing; the second Enter sends one item use (Potion, and equipped Tactics Pearl), matching the recorded reference target step."
   },
   {
    "family": "items",
    "scenario": "Items > Use: help text during the target step",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.51.3",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-target-step.png: Select target to use item on. (kuluu-next-zdd.53) ; 2026-12-24 implement-084c-w34, Kuluu 07d964cc8: artifacts/implement-084c-w34/potionA-after-use_kuluu.png, artifacts/implement-084c-w34/potionB-after-use_kuluu.png ; reference artifacts/implement-084c-w34/select-target_ref.png",
+   "evidence": "artifacts/implement-084c-w38/potion-target-step_kuluu.png; reference artifacts/implement-084c-w34/select-target_ref.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 07d964cc8, 2026-12-24: the target step never shows, so its help 'Select target to use item on.' is not seen; after the Enter on Use the help reads 'Select an item.' (Potion, twice)."
+   "reason": "Kuluu 2026-12-24 shows 'Items / Select target to use item on.' during the target step, as the reference frame does."
   },
   {
    "family": "items",
    "scenario": "Items > Use: return to the Items list with the target kept after use",
    "status": "matched",
    "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-after-use.png: Items list back, self target kept (kuluu-next-zdd.53) ; 2026-12-24 implement-084c-w34, Kuluu 07d964cc8: artifacts/implement-084c-w34/potionA-settled_kuluu.png, artifacts/implement-084c-w34/potionB-settled_kuluu.png: Items list back, self target kept",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png ; artifacts/implement-084c-w38/potion-hp500-after-use_kuluu.png: Items list back after the second Enter, self target kept (kuluu-next-zdd.53, rechecked 2026-12-24)",
    "identity": "november"
   },
   {
@@ -631,11 +629,10 @@
   {
    "family": "items",
    "scenario": "Tactics Pearl Use without an adventuring fellow",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.51.3",
-   "evidence": "docs/tactics-pearl-refusal-paired-implement-084c-w34-20261224.json",
-   "reason_class": "needs-fix",
-   "reason": "Both show the casting bar, keep 50/50 charges and print 'Unable to use item.' (mode 122) for 0x029 message 56 with parameter 14811. Kuluu has no target step: one Enter on Use sends the use, where the reference shows 'Select target to use item on.'. The reference item menu has Use and Drop; Kuluu has Use only (separate item-menu difference).",
+   "evidence": "docs/tactics-pearl-refusal-paired-implement-084c-w34-20261224.json; artifacts/implement-084c-w38/check.json; artifacts/implement-084c-w38/pearl-target-step_kuluu.png, artifacts/implement-084c-w38/pearl-after-use_kuluu.png",
+   "reason": "Kuluu 2026-12-24: target step on self, then the second Enter sends the use, the Items list returns and 'Unable to use item.' (mode 122) prints, as in the reference. The item menu's missing Drop row has its own row (kuluu-next-aznvw).",
    "identity": "november"
   },
   {
@@ -818,6 +815,16 @@
    "evidence": "artifacts/implement-e757-w22 (reference: lv0b-sheet2.png; Kuluu: kdef2-sheet.png)",
    "identity": "november",
    "reason": "Same fixture. Reference observer with 0x92 = 0 draws the full burst and rings for a solo user. Kuluu observer with every effect_* row at 0 (read with the config query before the run) draws the same: use animation, then violet star, rings and sparkles in 30 frames. Matches."
+  },
+  {
+   "family": "items",
+   "scenario": "Items > item menu on an equipped item: Use and Drop rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Equipped Tactics Pearl: the reference item menu lists Use and Drop; Kuluu lists Use only.",
+   "bead": "kuluu-next-aznvw",
+   "evidence": "docs/tactics-pearl-refusal-paired-implement-084c-w34-20261224.json; artifacts/implement-084c-w38/pearl-submenu_kuluu.png",
+   "identity": "november"
   }
  ]
 }
