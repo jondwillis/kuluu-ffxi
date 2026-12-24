@@ -303,6 +303,7 @@ impl Keepalive<'_> {
                 if target_id == crate::local_menu::MH_DOOR_ENTITY_ID {
                     if matches!(kind, crate::state::ActionKind::Talk)
                         && self.dialog_session.active_end().is_none()
+                        && !self.mog_exit_pending()
                     {
                         if let Some(myroom) = self.ctx.mog.myroom {
                             let dialog = self.local_menu.open_mh_exit(

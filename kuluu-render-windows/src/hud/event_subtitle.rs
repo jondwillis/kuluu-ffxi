@@ -185,6 +185,7 @@ mod tests {
             manual: false,
             cutscene: cutscene_hidden,
             zoning: false,
+            mog_house_exit: false,
         });
         app.update();
         app
@@ -247,6 +248,7 @@ mod tests {
             manual: false,
             cutscene: true,
             zoning: false,
+            mog_house_exit: false,
         });
         for _ in 0..3 {
             app.update();
