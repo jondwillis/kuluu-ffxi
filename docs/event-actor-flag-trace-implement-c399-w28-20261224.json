@@ -1,0 +1,31 @@
+{
+ "id": "event-actor-flag-trace-implement-c399-w28-20261224",
+ "beads": [
+  "kuluu-next-f6s0.67.7"
+ ],
+ "author": "implement-c399-w28",
+ "date": "2026-12-24",
+ "gap": "npc: Event actor render flags (event opcode 0x33, zone 143 event 60)",
+ "setup": {
+  "host": "JonathaMini8044 (Mac mini), shared with other builds and trials; load near 8 to 11 on 8 CPUs, so frame counts are host frames of a loaded host",
+  "server": "shared xi-trial; LSB player:startEvent via GM !cs, no overlay",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile with --timing (30 FPS), character Surveythrr (charid 13)",
+  "kuluu": "target/debug/kuluu at f76a67d93, baseline menu profile, character Surveythrn (charid 14)",
+  "tool": "scripts/reference_actor_flags_trace.py (per-frame flag words of loaded slots); scripts/reference_readback.py --actor-flags",
+  "raw": "artifacts/implement-c399-w28/ (not tracked)"
+ },
+ "results": {
+  "event_actor": "The event actor of zone 143 event 60 is the player. Kuluu logs that the zone master block resolves the program on actor 0x0000000E, the character's own id. On the reference the player slot (index 1025) is the only slot whose words change between the event line and the end of the event. The reference index is therefore an inference from the trace and the Kuluu resolution, not a direct read of the event object.",
+  "run1": "!cs sent between trace frames 135 and 151. Player +0x120 0x40000200 at rest; 0x40000300 at frame 155; 0x40000380 with +0x124 0x0a010800 (rest 0x0a000800) at frame 165; +0x120 back to 0x40000200 and the u16 at +0x148 0xFFFF at frame 167; +0x124 and +0x148 back to rest at frame 168.",
+  "run2": "!cs sent after frame 1951. +0x120 0x40000380 at frame 1984; 0x40000200 with +0x148 0xFFFF at frame 1986; rest at frame 1987.",
+  "bit_0x200000": "Clear in every loaded slot (8, 396, 397, 403, 430, 434, 443, 1024, 1025) at rest and no change row sets it in either run. Event 60 runs opcode 0x33 with operand 0, a clear of a clear bit.",
+  "kuluu": "actors[index=8] and actors[index=14] (the player) read event_bit false and +0x120 0 after the event; player.status reads 4 in two samples; the session closes ScriptEnded. Kuluu holds only the bits event opcodes edit, so the reference bits 0x100 and 0x80 of +0x120 and 0x10000 of +0x124 have no Kuluu field. No event opcode that writes them is identified, so they are not scored.",
+  "injected_state": "Separate from the event result. Writing +0x120 bit 0x200000 outside an event (slots 8 and 1025, and in a first run all nine loaded slots) holds for one frame; the next frame reads it clear. An injection before the event line therefore cannot witness the 0x33 clear.",
+  "fail_closed": "On the live reference, the recorded pin reads slot 1025 (0x40000200); a pin table with one signature word changed raises 'actor flags code signature mismatch at 0x100b5a49; this is not the recorded build'; --game-build 30261999_0 exits 2 with no address table."
+ },
+ "goldens": [
+  "docs/trial-goldens/event-op33-clear-zone143-ev60-idx8-w28.json"
+ ],
+ "stale_golden": "docs/trial-goldens/event-op33-clear-zone143-ev60-w540-none-a10.json reads actors[index=10], which was not an entity in this run, so its Kuluu-only check fails on a missing value. Use the index 8 golden.",
+ "cleanup": "Both clients ended with /shutdown; chars rows 13 and 14 restored by UPDATE and re-read equal; leases and host reservation released."
+}

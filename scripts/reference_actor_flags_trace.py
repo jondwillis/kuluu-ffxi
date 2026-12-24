@@ -12,8 +12,9 @@ loaded actor slot and records a row when a slot appears, leaves, or changes a fl
 counts host frames since install, so an edge is placed to one game frame. The listener only reads.
 
 `inject` is state injection, not observation: it sets the event render flag bit that opcode 0x33
-edits on the named slots of your own client, so that a following clear operand shows which actor
-it addresses. Label every result that follows it as injected state. A zone change discards it.
+edits on the named slots of your own client. Label every result that follows it as injected state.
+Outside an event the client clears the bit again on the next frame, so an injection made before an
+event line does not reach the event's opcodes.
 """
 import argparse
 import json

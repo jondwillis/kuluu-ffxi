@@ -3681,9 +3681,9 @@
    "scenario": "Event opcode 0x33 operand 0 on a clear bit leaves it clear and the event runs and ends: zone 143 event 60",
    "status": "matched",
    "bead": "kuluu-next-f6s0.67",
-   "evidence": "docs/event-op-33-clear-survey-131d-w540-20261209.json (paired 2026-12-09, survey-131d-w540, local slot 1, pin 4cb22de1, Kuluu debug build of main)",
+   "evidence": "docs/event-actor-flag-trace-implement-c399-w28-20261224.json (paired 2026-12-24, implement-c399-w28, per-frame reference trace, Kuluu f76a67d93); docs/event-op-33-clear-survey-131d-w540-20261209.json; docs/trial-goldens/event-op33-clear-zone143-ev60-idx8-w28.json",
    "reason_class": null,
-   "reason": "Both run event 60 as a short scene (player.status 4 for under 1 s, no dialogue) and keep +0x120 bit 0x200000 clear in every slot before, during and after (reference 0x402200, Kuluu 0). Clear of a set bit not witnessed: no slot starts with the bit set.",
+   "reason": "Both run event 60 as a short scene and leave +0x120 bit 0x200000 clear. The event actor is the player. The reference trace shows changes only on the player slot (bits 0x100 and 0x80 of +0x120, 0x10000 of +0x124, +0x148 0xFFFF), none of them written by 0x33.",
    "identity": "november"
   },
   {
