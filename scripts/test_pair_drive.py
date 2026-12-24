@@ -615,6 +615,11 @@ class CompareGoldenTest(unittest.TestCase):
     def pair(self, ref=None, kuluu=None):
         return pd.Pair(StubSide(ref) if ref is not None else None, StubSide(kuluu) if kuluu is not None else None)
 
+    def test_a_yaw_path_compares_on_the_circle(self):
+        self.assertEqual(pd.diff_values({"camera.chase_yaw": 1.571}, {"camera.chase_yaw": -4.712}, tol=0.05), [])
+        self.assertTrue(pd.diff_values({"camera.chase_yaw": 1.571}, {"camera.chase_yaw": -1.571}, tol=0.05))
+        self.assertTrue(pd.diff_values({"camera.distance": 1.571}, {"camera.distance": -4.712}, tol=0.05))
+
     def test_compare_reports_differences_and_missing(self):
         p = self.pair({"menu": "equip", "cur": 2, "only_ref": 1}, {"menu": "equip", "ui": {"cur": 3}})
         out = p.compare(["menu", "cur=ui.cur", "only_ref"])
