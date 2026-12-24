@@ -1,13 +1,11 @@
 //! Owns the Unity route that Status > Unity opens: the Unity menu, the Unity
-//! Information page with its Unity chat setting, and the c2s 0x118 request
+//! Information page with its Unity chat setting, the Ranking Information
+//! lists, and the c2s 0x118 request
 //! that the setting sends.
 //!
 //! Also owns [`UnityNames`], the Unity names of the install's menu text. The
 //! Chat selector reads them. The reference flow and its packets are in
 //! docs/unity-info-observations-20261201.json.
-//!
-//! The ranking and evaluation rows show labels only: their source is
-//! unqualified.
 
 use bevy::prelude::*;
 use kuluu_render::hud::menu_navigation::{
