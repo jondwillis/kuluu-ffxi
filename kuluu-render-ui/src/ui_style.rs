@@ -586,6 +586,9 @@ pub mod software_keyboard {
     pub const END: Length = Length::points(21.0);
     /// From the last key row to the frame's outer bottom edge.
     pub const FOOT: Length = Length::points(3.0);
+    /// From the chat input line up to the frame's outer bottom edge. The
+    /// reference's chat mode tab stands in this gap.
+    pub const ABOVE_CHAT_INPUT: Length = Length::points(9.0);
     /// The top rule right of the title, which puts the title's end 32 points
     /// inside the frame, after the shared gap between title and rule.
     pub const TITLE_TAIL: Length = Length::points(27.0);
