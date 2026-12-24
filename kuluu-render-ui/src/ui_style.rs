@@ -100,8 +100,15 @@ pub mod space {
     pub const BADGE_OVERLAP: Length = Length::points(1.0);
     /// Thickness of the rule under the speaker panel's pinned rows.
     pub const LOG_DIVIDER: Length = Length::points(2.0);
-    /// Top corner radius of a full-screen log channel tab.
+    /// Top right corner radius of a full-screen log channel tab that shows
+    /// its full width.
     pub const LOG_TAB_RADIUS: Length = Length::points(3.0);
+    /// Width of a full-screen log channel tab.
+    pub const LOG_TAB_WIDTH: Length = Length::points(64.0);
+    /// Visible width of a channel tab that the next tab overlaps.
+    pub const LOG_TAB_STEP: Length = Length::points(30.0);
+    /// Left inset of a channel tab label, clear of the angled corner.
+    pub const LOG_TAB_INSET: Length = Length::points(5.0);
     /// Shared bottom edge of the chat stack and the right column. The
     /// reference draws chat input inside the chat frame, so both end 17
     /// points above the viewport bottom (bottom rule at row 702 of 720).
@@ -624,6 +631,11 @@ pub mod theme {
     pub const LOG_TAB_TEXT: Color = Color::srgb_u8(60, 62, 72);
     pub const LOG_TAB_SELECTED_FILL: Color = Color::srgb_u8(143, 89, 18);
     pub const LOG_TAB_SELECTED_TEXT: Color = Color::srgb_u8(47, 0, 0);
+    /// The dark corner above a channel tab's angled edge, sampled from the
+    /// reference.
+    pub const LOG_TAB_NOTCH: Color = Color::srgb_u8(6, 6, 7);
+    /// The line between two channel tabs, sampled from the reference.
+    pub const LOG_TAB_SEAM: Color = Color::srgb_u8(121, 120, 131);
     /// The rule under the speaker panel's pinned rows, sampled from the reference.
     pub const LOG_DIVIDER: Color = Color::srgb_u8(189, 181, 229);
     /// Search result names of the player and of the player's party, sampled from the reference
