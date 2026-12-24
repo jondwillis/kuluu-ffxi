@@ -25,7 +25,9 @@ impl Plugin for TitleConfigPlugin {
             .add_systems(
                 Update,
                 (
-                    title_config_keys_system.in_set(LobbyInputSet::Config),
+                    title_config_keys_system
+                        .in_set(LobbyInputSet::Config)
+                        .before(AudioSet::Play),
                     sync_title_config_view.after(LobbyInputSet::Screen),
                 )
                     .run_if(in_state(LauncherState::TitleMenu)),

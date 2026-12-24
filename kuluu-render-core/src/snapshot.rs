@@ -14,9 +14,8 @@ pub const CHAT_HISTORY_CAP: usize = 256;
 /// Single render key for zone-keyed DAT resources: inside the Mog House LSB
 /// keeps `zone_id` as the surrounding city, so `zone_id` edges miss the swap.
 ///
-/// A running event's scene map (opcode 0x34) overrides both. The map number
-/// is a zone id, the roster map 744, whose model the reference draws alone
-/// for the Ancestry Moogle scene, or an unlisted scene selector.
+/// A running event's scene map (opcode 0x34) overrides both. Its number is a
+/// scene selector ([`ffxi_dat::zone_dat::scene_map_dat_file_id`]).
 pub fn effective_zone_file_id(snap: &SceneSnapshot) -> Option<u32> {
     if let Some(map) = snap.event_scene_zone {
         return Some(ffxi_dat::zone_dat::scene_map_dat_file_id(map));

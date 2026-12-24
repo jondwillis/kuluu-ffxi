@@ -669,6 +669,11 @@ mod tests {
 
     #[test]
     fn the_pane_pointer_stands_on_one_row_of_each_list_view() {
+        // While the menu itself holds the cursor, the pane draws none.
+        let mut app = view_app(FriendView::ToList, 0);
+        app.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::FriendList)));
+        app.update();
+        assert_eq!(pane_pointers(&mut app), 0);
         for view in [FriendView::ToList, FriendView::Messages] {
             let mut app = view_app(view, 0);
             assert_eq!(pane_pointers(&mut app), 1, "{view:?}");

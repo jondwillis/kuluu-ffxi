@@ -67,6 +67,10 @@ pub struct MonsterListModel {
     pub projection: MenuProjectionKey,
     /// The rows in view.
     pub rows: Vec<MonsterListRow>,
+    /// The position of the first row in view, and the length of the whole list,
+    /// for the scroll bar.
+    pub start: usize,
+    pub total: usize,
     /// The cursor among `rows`. `None` draws a list without focus, which takes
     /// no pointer input.
     pub cursor: Option<usize>,
@@ -89,6 +93,12 @@ struct SubmenuPane;
 
 #[derive(Component)]
 struct ListSlot(usize);
+
+#[derive(Component)]
+struct ListTrack;
+
+#[derive(Component)]
+struct ListThumb;
 
 #[derive(Component)]
 struct DetailPanel;
@@ -125,6 +135,7 @@ impl Plugin for MonsterListPresentationPlugin {
                 Update,
                 (
                     update_lists.before(MenuListSet),
+                    update_scroll_bar,
                     update_row_identities,
                     update_detail,
                 ),
@@ -166,6 +177,10 @@ fn spawn_monster_list(mut commands: Commands) {
                                     row.insert((ListSlot(slot), MainMenuRow { slot }));
                                 },
                             );
+                            list.spawn((list_view::scrollbar_dock(), ZIndex(1)))
+                                .with_children(|dock| {
+                                    list_view::spawn_scrollbar(dock, ListTrack, ListThumb)
+                                });
                         });
                 });
             spawn_detail(column);
@@ -233,6 +248,8 @@ fn list_of(
                 let tint = (row.kind == MonsterRowKind::RemoveAll).then_some(theme::WARN);
                 MenuListRow {
                     note: row.note.clone(),
+                    // The reference draws the level as bright as the name.
+                    note_tint: row.enabled.then_some(theme::TEXT),
                     enabled: row.enabled,
                     label_tint: row.set.then_some(SET_ROW_TINT).or(tint),
                     icon: row.icon.and_then(&mut icon),
@@ -303,6 +320,25 @@ fn update_lists(
             .and_then(|model| model.submenu.as_ref())
             .map(|(labels, opened)| submenu_of(labels, *opened));
         menu_list::present(&mut node, &mut list, want);
+    }
+}
+
+fn update_scroll_bar(
+    model: Res<MonsterList>,
+    mut track: Query<&mut Node, With<ListTrack>>,
+    mut thumb: Query<&mut Node, (With<ListThumb>, Without<ListTrack>)>,
+) {
+    let Some(model) = model.0.as_ref() else {
+        return;
+    };
+    if let (Ok(mut track), Ok(mut thumb)) = (track.single_mut(), thumb.single_mut()) {
+        list_view::apply_scrollbar_page(
+            &mut track,
+            &mut thumb,
+            model.start,
+            model.total,
+            usize::from(MONSTER_LIST_ROWS),
+        );
     }
 }
 
@@ -427,10 +463,57 @@ mod tests {
                 icon: None,
                 kind: MonsterRowKind::Item,
             }],
+            start: 0,
+            total: 1,
             cursor,
             detail: None,
             submenu: None,
         }
+    }
+
+    #[test]
+    fn a_list_longer_than_its_window_draws_the_scroll_bar() {
+        let mut app = App::new();
+        app.insert_resource(MonsterList(Some(model(Some(0)))))
+            .add_systems(Startup, spawn_monster_list)
+            .add_systems(Update, update_scroll_bar);
+        app.update();
+        let shown = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<&Node, With<ListTrack>>()
+                .single(app.world())
+                .unwrap()
+                .display
+        };
+        assert_eq!(shown(&mut app), Display::None, "one row fits");
+        let total = usize::from(MONSTER_LIST_ROWS) * 2;
+        app.world_mut()
+            .resource_mut::<MonsterList>()
+            .0
+            .as_mut()
+            .unwrap()
+            .total = total;
+        app.update();
+        assert_eq!(shown(&mut app), Display::Flex);
+        let height = app
+            .world_mut()
+            .query_filtered::<&Node, With<ListThumb>>()
+            .single(app.world())
+            .unwrap()
+            .height;
+        assert_eq!(height, Val::Percent(50.0));
+    }
+
+    #[test]
+    fn a_level_note_is_as_bright_as_its_name_unless_the_row_is_dim() {
+        let mut model = model(Some(0));
+        model.rows[0].note = Some("Lv99".into());
+        assert_eq!(
+            list_of(&model, |_| None).rows[0].note_tint,
+            Some(theme::TEXT)
+        );
+        model.rows[0].enabled = false;
+        assert_eq!(list_of(&model, |_| None).rows[0].note_tint, None);
     }
 
     #[test]

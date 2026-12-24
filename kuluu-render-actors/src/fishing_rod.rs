@@ -368,6 +368,7 @@ fn reconcile_fishing_anglers(
                 subject: ActorSubject::Npc {
                     file_id,
                     graph_size: 0,
+                    scale_percent: None,
                 },
             });
             commands.entity(rod_e).try_insert(FishingRodModel(file_id));

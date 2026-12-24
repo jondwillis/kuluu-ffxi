@@ -699,8 +699,14 @@ const SET_EVENT_POS_X_OFS: usize = 1;
 const SET_ACTOR_POS_ACTOR_OFS: usize = 1;
 const SET_ACTOR_POS_X_OFS: usize = 5;
 const MOVE_GOAL_X_OFS: usize = 2;
+/// The case of [`OP_SUBSCHED`] that stops an actor's actions as 0xC1 does.
+const SUBSCHED_KILL_LAST_ACTION: u8 = 2;
 /// The case of [`OP_SUBSCHED`] that loads and plays an event motion as 0x5B does.
 const SUBSCHED_EXT_SCHEDULER: u8 = 3;
+/// The case of [`OP_SUBSCHED`] that loads and plays a motion package as 0x66 does.
+const SUBSCHED_EXT_SCHEDULER2: u8 = 4;
+/// The case of [`OP_STATUSSET`] that writes the event entity's `StatusEvent`.
+const STATUSSET_EVENT_STATUS: u8 = 1;
 const SUBSCHED_EXT_SCHEDULER_SIZE: usize = 16;
 const LOADEXTSCHEDULER_FILE_OFS: usize = 1; // 0x005B / 0x0066
 const LOADEXTSCHEDULER_ACTOR1_OFS: usize = 3;
@@ -3870,15 +3876,18 @@ impl EventVm {
                 // A ready or refused load still ends the frame after the op:
                 // event 821 stopped one frame after each 0x5B and 0x66
                 // (docs/event-start-pass-model-wait-20261215.json).
-                // 0x5F case 3 is 0x5B with the case byte before its operands
-                // (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
+                // 0x5F cases 3 and 4 are 0x5B and 0x66 with the case byte before the operands
+                // (docs/event36-end-scene-and-opcode-ac-static-implement-084c-w196-20261224.json).
                 OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 | OP_SUBSCHED
                     if op != OP_SUBSCHED
-                        || self.event_data.get(self.exec_pointer + 1)
-                            == Some(&SUBSCHED_EXT_SCHEDULER) =>
+                        || matches!(
+                            self.event_data.get(self.exec_pointer + 1),
+                            Some(&(SUBSCHED_EXT_SCHEDULER | SUBSCHED_EXT_SCHEDULER2))
+                        ) =>
                 {
                     let shift = usize::from(op == OP_SUBSCHED);
-                    let tpc = op == OP_LOADEXTSCHEDULER2;
+                    let tpc = op == OP_LOADEXTSCHEDULER2
+                        || (op == OP_SUBSCHED && self.byte_at(1) == SUBSCHED_EXT_SCHEDULER2);
                     let operand = self.getworkofs(LOADEXTSCHEDULER_FILE_OFS + shift, 0);
                     let motion = if tpc {
                         tpc_motion_packages(operand).map(ExtSchedulerMotion::Tpc)
@@ -4988,7 +4997,22 @@ impl EventVm {
                                 percent: self.getworkofs(2, 0) as u16,
                             });
                         }
+                        // The entity's pose follows this status while the event runs: 1 is
+                        // the battle idle, 0 the standing idle. Case 0 writes the server
+                        // status, which shows only after the event, so it cues nothing.
+                        (OP_STATUSSET, STATUSSET_EVENT_STATUS) => {
+                            self.emit_status_event_cue(self.getworkofs(2, 0) as u8);
+                        }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        // 0xC1 one byte later, without its frame yield.
+                        (OP_SUBSCHED, SUBSCHED_KILL_LAST_ACTION) => {
+                            let actor =
+                                ActorLookup(self.eventgetcode2(KILL_LAST_ACTION_ACTOR_OFS + 1));
+                            if self.actor_resolved(actor) {
+                                self.cues
+                                    .push(EventCue::ActorStopAction { actor, key: None });
+                            }
+                        }
                         (OP_MENU, LIST_WINDOW_OPEN) => {
                             let argument = self.getworkofs(LIST_WINDOW_ARGUMENT_OFS, 0);
                             {
@@ -5567,9 +5591,9 @@ impl EventVm {
         self.event_signals.lock().unwrap().random.draw()
     }
 
-    /// The door opcodes' `StatusEvent` write, on 0x7E's Mount cue: same field,
-    /// so the session and wire paths 0x7E already owns carry it
-    /// (research/XiEvents/OpCodes/0x004C.md).
+    /// The `StatusEvent` write of the door opcodes and 0xAC case 1, on 0x7E's
+    /// Mount cue: same field, so the session and wire paths 0x7E already owns
+    /// carry it (research/XiEvents/OpCodes/0x004C.md).
     fn emit_status_event_cue(&mut self, status_event: u8) {
         self.cues.push(EventCue::Mount {
             target: ActorLookup::EVENT_ENTITY,
@@ -6988,6 +7012,66 @@ mod tests {
                 key: *b"sor0",
             }]
         );
+    }
+
+    /// Zone 261 event 36 at 0x2151: `5f 04` plays `slo1` of package 162 on the player.
+    #[test]
+    fn subsched_case_4_plays_a_motion_package() {
+        const PACKAGE: u32 = 162;
+        let player = ActorLookup::LOCAL_PLAYER.0.to_le_bytes();
+        let mut o = vec![SUBSCHED_EXT_SCHEDULER2];
+        o.extend_from_slice(&REF0);
+        o.extend_from_slice(&player);
+        o.extend_from_slice(&player);
+        o.extend_from_slice(b"slo1");
+        assert_eq!(
+            cues_of(OP_SUBSCHED, &o, vec![PACKAGE]),
+            [EventCue::ExtScheduler {
+                motion: tpc_motion_packages(PACKAGE as i32).map(ExtSchedulerMotion::Tpc),
+                actor1: ActorLookup::LOCAL_PLAYER,
+                actor2: ActorLookup::LOCAL_PLAYER,
+                key: *b"slo1",
+            }]
+        );
+    }
+
+    /// Zone 261 event 36 at 0x2345: `5f 02` stops the actions of actor 17846796 and the script
+    /// runs on in the same frame.
+    #[test]
+    fn subsched_case_2_stops_the_actor_without_a_yield() {
+        const ACTOR: u32 = 17_846_796;
+        let mut data = vec![OP_SUBSCHED, SUBSCHED_KILL_LAST_ACTION];
+        data.extend_from_slice(&ACTOR.to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([(ACTOR, 2u8)]));
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(
+            e.take_cues(),
+            [EventCue::ActorStopAction {
+                actor: ActorLookup(ACTOR),
+                key: None,
+            }]
+        );
+    }
+
+    /// Actor 17846786 of zone 261 runs `ac 01` with value 1 at 0x00DD and with value 0 at
+    /// 0x00E2. Its reference pose is `btl0` between the two.
+    #[test]
+    fn statusset_case_1_writes_the_event_status() {
+        for (operand, value) in [([0x01, 0x80], 1), ([0x00, 0x80], 0)] {
+            let mut o = vec![STATUSSET_EVENT_STATUS];
+            o.extend_from_slice(&operand);
+            assert_eq!(
+                cues_of(OP_STATUSSET, &o, vec![0, 1]),
+                [EventCue::Mount {
+                    target: ActorLookup::EVENT_ENTITY,
+                    status_event: value,
+                    mount_id: None,
+                }]
+            );
+        }
+        assert!(cues_of(OP_STATUSSET, &[0, 0x01, 0x80], vec![0, 1]).is_empty());
     }
 
     #[test]
@@ -9408,7 +9492,11 @@ mod tests {
         e.set_actor_types(types);
         let mut result = e.step();
         let loads_motion = matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2)
-            || (op == OP_SUBSCHED && operands.first() == Some(&SUBSCHED_EXT_SCHEDULER));
+            || (op == OP_SUBSCHED
+                && matches!(
+                    operands.first(),
+                    Some(&(SUBSCHED_EXT_SCHEDULER | SUBSCHED_EXT_SCHEDULER2))
+                ));
         if loads_motion {
             assert_eq!(result, StepResult::Waiting, "op 0x{op:02X} ends the frame");
             result = e.step();

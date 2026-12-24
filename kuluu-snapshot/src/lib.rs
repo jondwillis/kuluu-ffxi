@@ -4812,9 +4812,9 @@ pub enum CutsceneCue {
         flag: EventActorFlag,
         set: bool,
     },
-    /// Put the target on or off a mount. `status_event` is the `GameStatus`
-    /// value the script writes; `mount_id` is carried only by the non-chocobo
-    /// mount cases.
+    /// Write the target's event status. `status_event` is the `GameStatus` value
+    /// the script writes: a mount, a door state, 1 for the battle idle or 0.
+    /// `mount_id` is carried only by the non-chocobo mount cases.
     Mount {
         target: CutsceneActor,
         status_event: u8,
@@ -5298,6 +5298,11 @@ pub enum ViewerEvent {
     MapPageLoaded {
         map_id: u16,
     },
+
+    /// The client sent the Mog House exit request. The camera keeps its pose
+    /// across the zone change that answers it, unless
+    /// [`ViewerEvent::ZoneLineRefused`] comes first.
+    MogHouseExitRequested,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

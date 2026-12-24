@@ -105,10 +105,12 @@ pub use text_tokens::TextTokenPlugin;
 #[cfg(test)]
 mod chat_over_choice_menu_tests;
 mod dialog;
+mod menu_key_repeat;
 mod query_confirm;
 mod window_lock;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
 pub use gm_tell::GmTellUiPlugin;
+pub use menu_key_repeat::MenuKeyRepeatPlugin;
 pub use window_lock::WindowLockPlugin;
 
 mod event_map;

@@ -595,6 +595,9 @@ pub const FLOOR_NORMAL_MIN: f32 = 0.708;
 /// Length of the upward second segment of [`MzbCollisionGeometry::ground_remote`].
 pub const REMOTE_GROUND_UP_REACH: f32 = 15.0;
 
+/// The noise that the high ray origin of a column query leaves in a hit height, in yalms.
+const COLUMN_HIT_NOISE: f32 = 1e-4;
+
 /// The per-zone span of [`MzbCollisionGeometry::ground_remote`], in yalms.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RemoteGroundWindow {
@@ -947,6 +950,8 @@ impl MzbCollisionGeometry {
     /// and its first hit is the highest floor in that span. If it misses,
     /// segment 2 runs up from `window.start_above` under the point for
     /// [`REMOTE_GROUND_UP_REACH`], and its first hit is the lowest floor there.
+    /// A floor at the end of a segment is not a hit. Zone 261 event 36 places its
+    /// book exactly 50 yalms over the ground, and the book stays there.
     ///
     /// The query has no slope limit: the reference stands a remote actor on a face
     /// steeper than [`FLOOR_NORMAL_MIN`]
@@ -987,19 +992,22 @@ impl MzbCollisionGeometry {
         window: RemoteGroundWindow,
         accepts: impl Fn(Vec3) -> bool,
     ) -> Option<(f32, Vec3)> {
-        let down_span = (ref_y - window.down)..=(ref_y + window.start_above);
+        let down_start = ref_y + window.start_above;
+        let down_end = ref_y - window.down + COLUMN_HIT_NOISE;
         let up_start = ref_y - window.start_above;
-        let up_span = up_start..=(up_start + REMOTE_GROUND_UP_REACH);
+        let up_end = up_start + REMOTE_GROUND_UP_REACH - COLUMN_HIT_NOISE;
         let mut down_hit: Option<(f32, Vec3)> = None;
         let mut up_hit: Option<(f32, Vec3)> = None;
         self.for_each_hit_in_column(xz, |_, _, hit_y, normal| {
             if !accepts(normal) {
                 return;
             }
-            if down_span.contains(&hit_y) && down_hit.is_none_or(|(prev, _)| hit_y > prev) {
+            let on_down = hit_y <= down_start && hit_y > down_end;
+            let on_up = hit_y >= up_start && hit_y < up_end;
+            if on_down && down_hit.is_none_or(|(prev, _)| hit_y > prev) {
                 down_hit = Some((hit_y, normal));
             }
-            if up_span.contains(&hit_y) && up_hit.is_none_or(|(prev, _)| hit_y < prev) {
+            if on_up && up_hit.is_none_or(|(prev, _)| hit_y < prev) {
                 up_hit = Some((hit_y, normal));
             }
         });
@@ -4553,7 +4561,7 @@ pub mod ground_tests {
         );
     }
 
-    /// The column ray starts high, so hit heights carry about 1e-4 yalm of noise.
+    /// Rounds away the column noise ([`COLUMN_HIT_NOISE`]).
     #[cfg(test)]
     fn remote_floor(geom: &MzbCollisionGeometry, window: RemoteGroundWindow) -> Option<f32> {
         geom.ground_remote(Vec2::ZERO, 0.0, window)
@@ -4593,6 +4601,17 @@ pub mod ground_tests {
         let window = RemoteGroundWindow::DEFAULT;
         let geom = two_floors(-51.0, 13.5);
         assert_eq!(remote_floor(&geom, window), None);
+    }
+
+    #[test]
+    fn ground_remote_excludes_a_floor_at_the_end_of_a_segment() {
+        let window = RemoteGroundWindow::DEFAULT;
+        assert_eq!(remote_floor(&slabs(&[(-50.0, Vec3::Y)]), window), None);
+        assert_eq!(
+            remote_floor(&slabs(&[(-49.99, Vec3::Y)]), window),
+            Some(-49.99)
+        );
+        assert_eq!(remote_floor(&slabs(&[(13.0, Vec3::Y)]), window), None);
     }
 
     /// The one triangle under the recorded Valkurm Dunes point has this normal

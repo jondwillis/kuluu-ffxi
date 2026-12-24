@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use kuluu_render::audio::AudioSet;
 
 use super::super::LobbyInputSet;
 use super::input::{close_login_confirm, login_confirm_keys_system};
@@ -18,7 +19,9 @@ impl Plugin for LoginConfirmPlugin {
             .add_systems(
                 Update,
                 (
-                    login_confirm_keys_system.in_set(LobbyInputSet::Prompt),
+                    login_confirm_keys_system
+                        .in_set(LobbyInputSet::Prompt)
+                        .before(AudioSet::Play),
                     sync_login_confirm_view.after(LobbyInputSet::Prompt),
                 )
                     .run_if(in_state(LauncherState::CharList)),

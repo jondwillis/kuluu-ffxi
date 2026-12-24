@@ -5,8 +5,8 @@
    "scenario": "Quests window root: Current, Completed and the Records of Eminence block",
    "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/quest-journal-paired-observations-20261221.json; artifacts/implement-b978-w13/r_root_ref.png; artifacts/implement-b978-w13/k_root_kuluu.png; artifacts/implement-b978-w13/r_current_ref.png; artifacts/implement-b978-w13/k_current_kuluu.png",
-   "reason": "Within tolerance: Paired 2026-12-21 implement-b978-w13: reference November baseline and Kuluu branch build sha256 c60a0f44ca10 (15 FPS, shared xi-trial, same character and quest state). Current and Completed above the Records of Eminence block, the same counter placement, the cursor skips the heading, and Current and Completed open their lists.",
+   "evidence": "docs/ui-check-batch11a-record-implement-084c-w227-20261224.json; artifacts/implement-084c-w227/quests_kuluu.png; artifacts/fidelity-survey-20261104/journals-reference/20-quests.png",
+   "reason": "2026-12-24 implement-084c-w227, Kuluu ff6675e15 against stored reference frames: labels and counters on one line in the reference order and columns. Cursor glyph tracked in kuluu-next-zqlo.31.44.",
    "identity": "november"
   },
   {

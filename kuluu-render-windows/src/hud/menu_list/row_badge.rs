@@ -1,9 +1,11 @@
 //! The round badge at the left end of a menu row: an owned sphere with a
-//! pale glyph, in the focus colours on the cursor row.
+//! pale glyph, in the focus colours on the cursor row. The side pointer of a
+//! badge row stands left of the badge, as the reference's does.
 
 use bevy::prelude::*;
 
-use super::{set_display, slot_pill, MenuList, MenuListSlot, ROW_HEIGHT};
+use super::{set_display, slot_pill, MenuList, MenuListSlot, PILL_ROW_INDENT, ROW_HEIGHT};
+use crate::hud::menu_cell_art::{self, ListMenuPointerAnchor, MenuCellCursor};
 use crate::hud::pixel_shape::{self, Span};
 use crate::hud::style::Length;
 
@@ -37,12 +39,17 @@ pub(super) fn spawn(row: &mut ChildSpawnerCommands) {
     ));
 }
 
-/// Shows each row's badge, or hides it.
+/// Shows each row's badge, or hides it, and moves the row's pointer clear of it.
 pub(super) fn draw(
     mut commands: Commands,
     lists: Query<(&MenuList, &Children), Changed<MenuList>>,
     slots: Query<(&MenuListSlot, &Children)>,
-    mut badges: Query<(&mut RowBadge, &mut Node, &mut BackgroundGradient)>,
+    mut badges: Query<
+        (&mut RowBadge, &mut Node, &mut BackgroundGradient),
+        Without<ListMenuPointerAnchor>,
+    >,
+    cells: Query<&Children, With<MenuCellCursor>>,
+    mut anchors: Query<&mut Node, With<ListMenuPointerAnchor>>,
 ) {
     for (list, list_children) in &lists {
         for row_entity in list_children.iter() {
@@ -54,7 +61,28 @@ pub(super) fn draw(
                 .get(slot.0)
                 .and_then(|row| row.badge)
                 .map(|glyph| (glyph, list.cursor == Some(slot.0)));
+            // The label cell starts past the row's indent, which holds the badge.
+            let clearance = list
+                .rows
+                .get(slot.0)
+                .filter(|row| row.badge.is_some())
+                .map_or(Length::points(0.0), |row| {
+                    row.indent.unwrap_or(PILL_ROW_INDENT)
+                });
+            let left = menu_cell_art::list_anchor_left(clearance);
             for part in parts.iter() {
+                if let Ok(cell_children) = cells.get(part) {
+                    let mut hung = anchors.iter_many_mut(cell_children);
+                    while let Some(anchor) = hung.fetch_next() {
+                        let Ok(mut anchor) = anchor else {
+                            continue;
+                        };
+                        if anchor.left != left {
+                            anchor.left = left;
+                        }
+                    }
+                    continue;
+                }
                 let Ok((mut drawn, mut node, mut fill)) = badges.get_mut(part) else {
                     continue;
                 };

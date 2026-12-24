@@ -174,6 +174,15 @@ pub struct ChaseCamera {
     /// the eye directly behind them instead of smoothing across zones.
     pub snap_to_anchor: bool,
 
+    /// Set with [`Self::snap_to_anchor`] when the server placed the player inside the loaded zone.
+    /// The look point then rises for a frame before the camera meets any geometry, where a
+    /// zone-in tests its pose first.
+    pub snap_in_zone: bool,
+
+    /// The horizontal step from the body back to the position the server gave, in Bevy x and z,
+    /// after geometry there pushed the body aside. A [`Self::snap_in_zone`] seats on that position.
+    pub seat_shift: Vec2,
+
     /// How far the body dropped from its placement seed onto the floor, in yalms. A rig that
     /// seats with no history, on a [`Self::snap_to_anchor`] or during a zone-in, seats this far
     /// up, on the seed, as the reference does. The free eye then holds its height while the
@@ -409,6 +418,8 @@ impl Default for ChaseCamera {
             smoothing: 0.18,
             synced_initial: false,
             snap_to_anchor: false,
+            snap_in_zone: false,
+            seat_shift: Vec2::ZERO,
             seat_rise: 0.0,
             turn_owed: 0.0,
             tilt_axis: 0.0,

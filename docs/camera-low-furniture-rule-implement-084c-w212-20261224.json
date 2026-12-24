@@ -1,0 +1,217 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.35.17"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-084c-w212",
+ "host": "laptop",
+ "kind": "Analysis of the stored w201 reference motion log, zone 230 collision data, and an offline replay. No client was launched and nothing was compiled.",
+ "question": "Why does the reference chase camera keep its seat over the benches at Southern San d'Oria (123.4, 0, 82) facing +x, where Kuluu pulls in?",
+ "answer": [
+  "The surface sets and the solid test agree. The placement order differs.",
+  "Same-zone placement (!pos without a zone, setPos): the reference seats the eye and look point on the requested position, runs one whole frame of the look point's rise, and only then tests the ray from the look point to the eye.",
+  "Zone-in: the reference tests the low pose first, with the look point 0.5 over the feet. At this same spot it is then pulled in, as Kuluu is.",
+  "Kuluu treats both arrivals as a zone-in."
+ ],
+ "rule": {
+  "same_zone_placement": [
+   "Look point starts 0.5 over the requested position. The eye starts 4.0 back and 1.5 over the look point.",
+   "The first drawn frame already holds one frame of rise: at 15 FPS the look point is 0.938 and the eye 2.438 over the feet (body anchor 1.14).",
+   "The first terrain test runs from that risen look point to that risen eye.",
+   "The eye keeps the requested x and z. If geometry pushes the body aside, only the look point eases to the body, by the normal two follow stages."
+  ],
+  "zone_in": "The next camera frame after the seat tests the pose with the look point still at 0.5. The rise starts after that test.",
+  "surfaces": "Zone collision triangles, except those a non-zero mesh flag and the third index word's 0x4000 bit mark as camera-transparent. Kuluu already does this.",
+  "ray": "From the look point to the eye, no radius. A hit puts the eye at the hit plus 0.5 toward the look point. A clearance of 0.17 and a last test with 0.2 follow. Kuluu already does this.",
+  "height": "No rule compares a surface's height with the camera or player. The ray's own height at the surface decides."
+ },
+ "surface_at_the_spot": {
+  "what": "An invisible box round two benches, 1.2 yalms thick and turned 45 degrees. The player at (123.4, 82) stands inside it.",
+  "corners_xz": [
+   [
+    122.38,
+    81.5
+   ],
+   [
+    123.2,
+    80.69
+   ],
+   [
+    127.25,
+    84.78
+   ],
+   [
+    126.43,
+    85.59
+   ]
+  ],
+  "heights": "Solid to the camera from the ground to 0.83. Camera-transparent from 0.83 to 2.4.",
+  "ray_height_at_the_box": "The west face is 0.52 back. From a look point at 0.5 the ray crosses it at 0.70: hit. From 0.938 it crosses at 1.13: clear. With Costume 31 the look point rises only to 0.558, so the ray crosses at 0.74: hit, in both clients."
+ },
+ "kuluu_cause": {
+  "commit": "410dc321d",
+  "bench": "kuluu/src/view_native/camera_collision.rs:1324 calls settle_placement for every seat. Its first meet_terrain (line 1609) tests from PLACEMENT_LOOK_RISE, also on a same-zone placement.",
+  "x125": "The seat uses the body after dispatch_movement_system (kuluu/src/view_native/input.rs, settle_placement at line 2471) moved it out of the box, not the requested position."
+ },
+ "reference_log": {
+  "source": "artifacts/implement-084c-w212/w201-ref-motion.log (copy of the w201 FFXI_MOTIONLOG, pin 4cb22de1, 15 FPS); seconds from its first row; jumps.txt lists each arrival",
+  "columns": [
+   "seconds",
+   "eye_back",
+   "eye_up",
+   "look_up"
+  ],
+  "zone_in_123.4_no_costume": [
+   [
+    81.163,
+    4.0,
+    2.0,
+    0.5
+   ],
+   [
+    81.169,
+    0.057,
+    0.521,
+    0.5
+   ],
+   [
+    81.233,
+    0.095,
+    0.881,
+    0.938
+   ],
+   [
+    81.3,
+    1.831,
+    0.564,
+    1.076
+   ],
+   [
+    81.368,
+    2.768,
+    0.371,
+    1.12
+   ],
+   [
+    81.436,
+    2.91,
+    0.351,
+    1.134
+   ],
+   [
+    81.772,
+    2.994,
+    0.351,
+    1.14
+   ]
+  ],
+  "same_zone_123.4_no_costume": [
+   [
+    375.989,
+    4.0,
+    2.438,
+    0.938
+   ],
+   [
+    376.122,
+    4.0,
+    2.576,
+    1.076
+   ],
+   [
+    376.189,
+    4.0,
+    2.62,
+    1.12
+   ],
+   [
+    376.458,
+    4.0,
+    2.64,
+    1.14
+   ]
+  ],
+  "same_zone_125_no_costume": [
+   [
+    207.989,
+    4.255,
+    2.438,
+    0.938
+   ],
+   [
+    208.123,
+    4.255,
+    2.576,
+    1.076
+   ],
+   [
+    208.46,
+    4.255,
+    2.64,
+    1.14
+   ]
+  ],
+  "same_zone_123.4_costume": [
+   [
+    258.393,
+    0.057,
+    0.561,
+    0.54
+   ],
+   [
+    258.525,
+    0.025,
+    0.552,
+    0.552
+   ],
+   [
+    258.727,
+    0.025,
+    0.558,
+    0.558
+   ]
+  ],
+  "same_zone_125_costume": [
+   [
+    279.085,
+    0.384,
+    0.598,
+    0.54
+   ],
+   [
+    279.622,
+    0.257,
+    0.558,
+    0.558
+   ]
+  ]
+ },
+ "x125": {
+  "answer": "The bench rule does not explain it. A second part of the same placement does: the seat stays on the requested position.",
+  "brief_correction": "The w201 record reads reference 4.255 and Kuluu 3.76. The dispatch brief had the two swapped.",
+  "reference": "Requested (125, 82). The box pushes the body to (125.248, 81.755). The eye stays at (121.0, 82.0), 4.255 from the body.",
+  "kuluu": "Seated 4.0 behind the pushed body, at (121.25, 81.755). w201 measured from the reported position (125, 82), which gives 3.758; it recorded 3.76. The Costume reading fits too: a body-centred seat gives 0.346, and it recorded 0.349."
+ },
+ "offline_replay": {
+  "script": "artifacts/implement-084c-w212/replay.py, run with 'uv run --with numpy python replay.py'; triangles from mzbflags.py",
+  "result": "Frames of 4 ticks repeat the recorded heights and stand-offs within 0.002 for the zone-in and the three arrivals without Costume and Costume at 123.4. Costume at 125 rests 0.221 back against 0.256.",
+  "present_kuluu_order": "Rests 3.0 back and 0.67 up. w201 measured 3.0 and 0.71."
+ },
+ "candidates": {
+  "a surface set or flag that only one client tests": "Rejected. The zone-in at the same spot pulls the reference in.",
+  "a ray radius, or a rule by surface height": "Rejected. A plain ray repeats every recorded frame.",
+  "furniture_camera_collision": "Not involved. It covers placed Mog House furnishings."
+ },
+ "open": [
+  "A same-zone placement keeps the height hold-off of the spot before. After the pulled-in Costume camera at 125, the reference eye at x 110 misses the first 0.438 of the rise and rests 2.202 up (Kuluu 2.64). The fix does not model this.",
+  "The reference holds the look point height for one extra frame after its first risen frame. The fix does not model this."
+ ],
+ "fix": {
+  "status": "written, not compiled or run",
+  "fields": "ChaseCamera::snap_in_zone and seat_shift",
+  "tests": [
+   "a_placement_inside_the_zone_seats_over_low_furniture_as_the_reference_does",
+   "a_zone_in_by_low_furniture_still_tests_its_low_pose"
+  ]
+ }
+}

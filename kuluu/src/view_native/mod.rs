@@ -702,11 +702,14 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_message::<command_feedback::CommandFeedbackEmitted>()
         .add_message::<client_options::OptionCommandIssued>()
         .add_message::<slash_commands::StorageCommandIssued>();
-    app.add_plugins(client_options::OptionCommandsPlugin)
-        .configure_sets(
-            Update,
-            client_options::OptionCommandSet.after(text_input::text_input_system),
-        );
+    app.add_plugins((
+        client_options::OptionCommandsPlugin,
+        text_input::MenuKeyRepeatPlugin,
+    ))
+    .configure_sets(
+        Update,
+        client_options::OptionCommandSet.after(text_input::text_input_system),
+    );
     app.add_plugins((
         key_items::KeyItemsUiPlugin,
         currencies::CurrenciesUiPlugin,

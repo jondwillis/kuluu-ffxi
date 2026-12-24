@@ -2402,6 +2402,98 @@ fn a_seat_with_zone_collision_tests_its_placement_pose_at_once() {
     assert!(eye.x > 0.0 && eye.x < 0.5, "{eye}");
 }
 
+/// The solid lower part of the invisible box round two benches in Southern San d'Oria, 0.83 high.
+/// The camera passes through the part above it.
+fn bench_box() -> CollisionBvh {
+    const TOP: f32 = -0.83;
+    let corners = [
+        (122.38, 81.50),
+        (123.20, 80.69),
+        (127.25, 84.78),
+        (126.43, 85.59),
+    ];
+    let mut triangles = Vec::new();
+    for (i, (x0, z0)) in corners.into_iter().enumerate() {
+        let (x1, z1) = corners[(i + 1) % corners.len()];
+        let [a, b, c, d] = [
+            from_ffxi(x0, 0.0, z0),
+            from_ffxi(x1, 0.0, z1),
+            from_ffxi(x1, TOP, z1),
+            from_ffxi(x0, TOP, z0),
+        ];
+        triangles.extend([[a, b, c], [a, c, d]]);
+    }
+    CollisionBvh::from_world_triangles(triangles)
+}
+
+/// The eye's standoff from the body and its height over the feet on the first frame at 15 FPS and
+/// at rest, for a seat at `requested` whose body stands at `body`, both zone x and z.
+fn seats_by_the_bench(
+    requested: (f32, f32),
+    body: (f32, f32),
+    look_over_feet: f32,
+    in_zone: bool,
+) -> [(f32, f32); 2] {
+    let span = look_over_feet / kuluu_render::nameplate_locator::ANCHOR_SPAN_SCALE;
+    let requested = from_ffxi(requested.0, 0.0, requested.1);
+    let feet = from_ffxi(body.0, 0.0, body.1);
+    let (mut app, player, camera) = lock_app(false, feet, feet + Vec3::Z * 50.0);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        TEST_FRAME * 4,
+    ));
+    app.world_mut().entity_mut(player).insert(BakedActor {
+        min_mesh_y: 0.0,
+        actor_height: span,
+        skeleton_span: Some(span),
+    });
+    app.update();
+    app.insert_resource(ZoneCollisionBvh(Some(bench_box())));
+    {
+        let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+        chase.snap_to_anchor = true;
+        chase.snap_in_zone = in_zone;
+        chase.seat_shift = Vec2::new(requested.x - feet.x, requested.z - feet.z);
+    }
+    [1, 90].map(|frames| {
+        let eye = eye_after(&mut app, camera, frames) - feet;
+        (Vec2::new(eye.x, eye.z).length(), eye.y)
+    })
+}
+
+/// Southern San d'Oria (123.4, 0, 82) and (125, 0, 82) facing +x
+/// (docs/camera-low-furniture-rule-implement-084c-w212-20261224.json). At the first spot the player
+/// stands inside the box. At the second the box pushes the body 0.35 aside, and the seat stays.
+#[test]
+fn a_placement_inside_the_zone_seats_over_low_furniture_as_the_reference_does() {
+    const SPOT: (f32, f32) = (123.4, 82.0);
+    const PUSHED: ((f32, f32), (f32, f32)) = ((125.0, 82.0), (125.248, 81.755));
+    const STANDING: f32 = 1.14;
+    const COSTUMED: f32 = 0.558;
+    for (requested, body, look, first, rest) in [
+        (SPOT, SPOT, STANDING, (4.0, 2.438), (4.0, 2.64)),
+        (PUSHED.0, PUSHED.1, STANDING, (4.255, 2.438), (4.255, 2.64)),
+        (SPOT, SPOT, COSTUMED, (0.057, 0.561), (0.025, 0.558)),
+    ] {
+        let seats = seats_by_the_bench(requested, body, look, true);
+        for ((back, up), (expected_back, expected_up)) in seats.into_iter().zip([first, rest]) {
+            assert!(
+                (back - expected_back).abs() < 0.02 && (up - expected_up).abs() < 0.02,
+                "{requested:?} look {look}: {seats:?}"
+            );
+        }
+    }
+}
+
+/// The reference's zone-in at the same spot tests the low pose, which the box stops: it rests 3.0
+/// back with the eye under the look point.
+#[test]
+fn a_zone_in_by_low_furniture_still_tests_its_low_pose() {
+    const SPOT: (f32, f32) = (123.4, 82.0);
+    let [_, (back, up)] = seats_by_the_bench(SPOT, SPOT, 1.14, false);
+    assert!((back - 3.0).abs() < 0.05, "{back}");
+    assert!(up < 1.0, "{up}");
+}
+
 #[test]
 fn a_player_who_walked_off_the_placement_drops_its_terrain_test() {
     let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
