@@ -222,6 +222,16 @@ impl ReferenceMotion {
             self.updates = self.updates.saturating_add(1);
             let mut requested = displacement * (span / seconds as f64) as f32;
             if actor_blocks(feet, requested) {
+                // A blocked grounded frame ends below with no "frame" line.
+                tracing::trace!(
+                    target: CONTACT_TRACE,
+                    phase = "actor_block",
+                    x = feet.x,
+                    y = feet.y,
+                    z = feet.z,
+                    request_x = requested.x,
+                    request_z = requested.z,
+                );
                 requested = Vec3::ZERO;
             }
             // A grounded actor that has not moved keeps its height without a query. Re-querying
