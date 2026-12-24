@@ -32,7 +32,9 @@ use bevy::shader::ShaderRef;
 
 use ffxi_dat::mzb::TerrainType;
 use kuluu_render_actors::actor_visibility::ActorVisibility;
-use kuluu_render_actors::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
+use kuluu_render_actors::ffxi_actor_render::{
+    CutsceneOpacity, FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
+};
 use kuluu_render_actors::routine_colour::RoutineActorColour;
 use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
@@ -782,6 +784,7 @@ fn update_character_shadows(
             Option<&FfxiRenderRoot>,
             Option<&WorldEntity>,
             Option<&RoutineActorColour>,
+            Option<&CutsceneOpacity>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -876,6 +879,7 @@ fn update_character_shadows(
         root,
         world_entity,
         colour,
+        event_opacity,
     ) in &mut actors
     {
         let model = root.map_or(entity, |root| root.0);
@@ -962,7 +966,8 @@ fn update_character_shadows(
             push_terrain_triangles(&geom, feet, span * 0.5, gain, uv_of, &mut silhouette);
             silhouette_view = Some(camera);
             if is_self {
-                coverage_gain = silhouette_coverage_gain(visibility.copied());
+                coverage_gain =
+                    silhouette_coverage_gain(visibility.copied(), event_opacity.copied());
             }
         } else {
             let corners = caster.and_then(|c| c.corners).map_or(drawn, |corners| {
@@ -984,7 +989,8 @@ fn update_character_shadows(
         }
     }
 
-    // The body draws translucent under Invisible, but its shadow keeps full coverage.
+    // The body draws translucent under Invisible or an event fade, but its shadow keeps full
+    // coverage.
     if let Some(material) = shadow_materials.get(&entities.silhouette_material) {
         if material.params.z != coverage_gain {
             if let Some(mut material) = shadow_materials.get_mut(&entities.silhouette_material) {
@@ -1012,11 +1018,24 @@ fn update_character_shadows(
     }
 }
 
-/// The gain that restores full silhouette coverage from a body drawn at the decision's opacity.
-fn silhouette_coverage_gain(visibility: Option<ActorVisibility>) -> f32 {
-    visibility
+/// The gain that restores full silhouette coverage from a body drawn at a partial opacity, by the
+/// visibility decision or by the event's opacity. The reference keeps the player's shadow as dark
+/// under its translucent preview body as under the opaque one
+/// (docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json). A body at opacity 0 leaves no
+/// coverage to restore.
+fn silhouette_coverage_gain(
+    visibility: Option<ActorVisibility>,
+    event: Option<CutsceneOpacity>,
+) -> f32 {
+    let drawn = visibility
         .filter(|v| v.translucent())
-        .map_or(1.0, |v| 1.0 / v.body_opacity())
+        .map_or(1.0, ActorVisibility::body_opacity)
+        * event.map_or(1.0, CutsceneOpacity::blend_alpha);
+    if drawn > 0.0 {
+        1.0 / drawn
+    } else {
+        1.0
+    }
 }
 
 fn set_shown(
@@ -1047,18 +1066,38 @@ mod tests {
 
     #[test]
     fn a_translucent_body_keeps_its_shadow_at_full_coverage() {
-        let body = ActorVisibility::SelfTranslucent.body_opacity();
-        assert!(
-            (body * silhouette_coverage_gain(Some(ActorVisibility::SelfTranslucent)) - 1.0).abs()
-                < 1e-6
+        for visibility in [
+            ActorVisibility::SelfTranslucent,
+            ActorVisibility::SelfTranslucentNamed,
+        ] {
+            let body = visibility.body_opacity();
+            assert!((body * silhouette_coverage_gain(Some(visibility), None) - 1.0).abs() < 1e-6);
+        }
+        assert_eq!(
+            silhouette_coverage_gain(Some(ActorVisibility::Shown), None),
+            1.0
         );
-        assert!(
-            (body * silhouette_coverage_gain(Some(ActorVisibility::SelfTranslucentNamed)) - 1.0)
-                .abs()
-                < 1e-6
+        assert_eq!(silhouette_coverage_gain(None, None), 1.0);
+    }
+
+    #[test]
+    fn an_event_fade_keeps_the_shadow_at_the_opaque_coverage() {
+        assert_eq!(
+            silhouette_coverage_gain(None, Some(CutsceneOpacity(1.0))),
+            1.0
         );
-        assert_eq!(silhouette_coverage_gain(Some(ActorVisibility::Shown)), 1.0);
-        assert_eq!(silhouette_coverage_gain(None), 1.0);
+        // The Ancestry Moogle's translucent display modes fade the player to 48 of 128.
+        let faded = CutsceneOpacity(48.0 / 128.0);
+        for visibility in [None, Some(ActorVisibility::SelfTranslucent)] {
+            let body = faded.blend_alpha() * visibility.map_or(1.0, ActorVisibility::body_opacity);
+            assert!(body < 1.0);
+            let gain = silhouette_coverage_gain(visibility, Some(faded));
+            assert!((body * gain - 1.0).abs() < 1e-6);
+        }
+        assert_eq!(
+            silhouette_coverage_gain(None, Some(CutsceneOpacity(0.0))),
+            1.0
+        );
     }
 
     #[test]
