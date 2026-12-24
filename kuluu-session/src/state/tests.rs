@@ -3824,6 +3824,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::RoeCompletedPageReceived { .. } => (),
         AgentEvent::ConquestUpdated { .. } => (),
         AgentEvent::CampaignInfluenceReceived { .. } => (),
+        AgentEvent::ColonizationReceived { .. } => (),
         AgentEvent::SynthesisResultReceived { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
         AgentEvent::EntityRemoved { .. } => (),
