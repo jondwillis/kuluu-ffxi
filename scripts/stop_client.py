@@ -17,7 +17,8 @@ A Kuluu copy under any name starting with "kuluu" counts when the PID owns the `
 
 A forced exit leaves a server session for about 65 s; `run-client.py` and `run-reference.py` wait for it.
 For a forced reference exit, also see `reference_stop.py reset-sql`.
-Exit codes: 0 the process is gone; 1 it survived SIGKILL; 2 the PID is not a client, or does not own the port.
+Exit codes: 0 the process is gone; 1 it survived SIGKILL; 2 the PID is not a client, or does not own the port;
+3 the port lookup gave no answer, and nothing was signalled.
 """
 
 import argparse
@@ -31,6 +32,8 @@ import host_capacity
 import reference_stop
 
 DEFAULT_WAIT = 20.0
+# lsof takes about 15 s on this host under load, and did not return in 6 minutes once (2026-12-24).
+LOOKUP_WAIT = 90.0
 TERM_WAIT = 10.0
 KILL_WAIT = 5.0
 
@@ -46,11 +49,19 @@ def alive(pid):
     return not state.startswith("Z")
 
 
+class LookupSlow(Exception):
+    """`lsof` gave no answer for a port in LOOKUP_WAIT seconds."""
+
+
 def listener(port):
-    """The PID that listens on local TCP `port`, or None."""
+    """The PID that listens on local TCP `port`, or None. Raises LookupSlow when `lsof` does not answer.
+
+    An unanswered lookup is not "no listener": the caller would report a running client as exited."""
     try:
         text = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
-                              capture_output=True, text=True).stdout
+                              capture_output=True, text=True, timeout=LOOKUP_WAIT).stdout
+    except subprocess.TimeoutExpired:
+        raise LookupSlow(port) from None
     except OSError:
         return None
     pids = [int(line) for line in text.split() if line.isdigit()]
@@ -117,6 +128,15 @@ def stop(pid, send, *, wait=DEFAULT_WAIT, alive=alive, kill=os.kill,
 
 
 def main(argv=None, clients=host_capacity.running_clients, listener=listener):
+    try:
+        return run(argv, clients, listener)
+    except LookupSlow as slow:
+        print(f"stop_client: lsof gave no answer for port {slow} in {LOOKUP_WAIT:.0f} s; nothing was signalled. "
+              "Run the command again, or give --pid with the PID you read at launch.", file=sys.stderr)
+        return 3
+
+
+def run(argv, clients, listener):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pid", type=int, help="Only a PID you read at launch. A port alone is enough.")
     group = parser.add_mutually_exclusive_group()

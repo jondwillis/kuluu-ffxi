@@ -93,6 +93,14 @@ class StopClient(unittest.TestCase):
             self.assertEqual(stop_client.main(["--key-drive", "9538"], listener=lambda port: None), 0)
         self.assertIn("no listener", output.getvalue())
 
+    def test_an_unanswered_port_lookup_is_an_error_and_not_an_exit(self):
+        def slow(port):
+            raise stop_client.LookupSlow(port)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(stop_client.main(["--key-drive", "9538"], listener=slow), 3)
+        self.assertIn("nothing was signalled", err.getvalue())
+
     def test_a_kept_copy_of_the_binary_is_a_kuluu_client(self):
         import host_capacity
         launch = "--server 127.0.0.1 --auth-port 1 --data-port 2 --view-port 3 --search-port 4 play"
