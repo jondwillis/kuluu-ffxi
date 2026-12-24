@@ -4502,6 +4502,19 @@
    "bead": "kuluu-next-f6s0.67.73",
    "evidence": "docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: the stage 4 chocobo in the trainer stall wears no harness or saddle",
+   "needs": [
+    "kuluu-next-f6s0.27.7.20"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-24, Kuluu 07d964cc8, equal stage 4 fixture rows: the reference stall chocobo is bare; the Kuluu stall chocobo wears a neck harness and a saddle, in both talks.",
+   "bead": "kuluu-next-f6s0.27.7.20",
+   "evidence": "docs/chocobo-naming-conditions-paired-implement-084c-w35-20261224.json other_observations; artifacts/implement-084c-w35/N_ref.png, N_kuluu.png, Z_ref.png, Z_kuluu.png",
+   "identity": "november"
   }
  ]
 }
