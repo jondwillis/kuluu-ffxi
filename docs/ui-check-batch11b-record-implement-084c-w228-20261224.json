@@ -1,0 +1,19 @@
+{
+  "actor": "implement-084c-w228",
+  "date": "2026-12-24",
+  "build": "commit ff6675e15 (build/implement-084c-w211/bin/kuluu-ff6675e15), batch 11 first pass",
+  "setup": "private local lock server (--why db), Surveythrn, baseline profile, 1280x720 compared from 2x key-drive captures, stored reference frames only, no reference launch; laptop",
+  "evidence": "artifacts/implement-084c-w228/",
+  "surfaces": {
+    "search_name_caret": {"bead": "kuluu-next-zqlo.31.6", "result": "matched", "observed": "Caret at field left + 4 px (reference + 3 to 4); typed name starts at the same x.", "frames": "search_caret_pair.png name_edit_kuluu.png"},
+    "friend_list_pointer": {"bead": "kuluu-next-zqlo.31.4", "result": "matched", "observed": "Menu root: pointer left of the To List badge, badge visible. To List and Messages panes: pointer on the pane only.", "frames": "friend_root_pair.png flist_list_kuluu.png flist_msg_kuluu.png"},
+    "equip_set_options": {"bead": "kuluu-next-zqlo.31.17", "result": "matched with a fault", "observed": "Eight pill rows, Paste dim, 'Change Name' fits, left of the set list. In one client the box was not drawn while its menu level was open (not reproduced in a fresh client).", "frames": "eqoptions_pair.png eqaction_kuluu.png", "follow_up": "kuluu-next-zqlo.31.45"},
+    "linkshell_naming_form": {"bead": "kuluu-next-zqlo.31.17", "result": "matched", "observed": "No pointer at Name focus, field lit; pointer on R, OK and Cancel.", "frames": "lsname_pair.png lsok_pair.png lsname_cursor.png"},
+    "emote_list": {"bead": "kuluu-next-9c7g", "result": "partly", "observed": "Window x 16..198 stands on the chat log, chat start line uncovered, no compass or clock, scrolls to /dance4. Option box is 112 px wide but has no 'Option' title.", "frames": "emote_chat_kuluu.png emote_scroll_kuluu.png option_pair.png"},
+    "config_toggles_and_font_colors": {"bead": "kuluu-next-zqlo.31.25", "result": "matched", "observed": "Capitals 11 px on toggle rows and Font Colors Chat rows (reference 11). Chat Filters title 84.5x9.5 px (reference 85x9), italic bold. Longest Chat Filters label ends at x 369 of pane 382. Effects widest label is 210 px against 189 (1.11). Key Assignment title italic bold; its ')' passes the pane edge by 2 px.", "frames": "filters_kuluu.png filters_bottom_kuluu.png effects_kuluu.png fcchat_kuluu.png fc_rows_pair.png keyassign_kuluu.png"},
+    "config_outside_scope": {"result": "different", "observed": "Form page titles (Gameplay, Global, Misc. 2) upright; Chat Filters scroll bar outside the pane at the list end.", "follow_up": "kuluu-next-zqlo.31.46 kuluu-next-zqlo.31.47"},
+    "equip_set_grid": {"bead": "kuluu-next-zqlo.31.24", "result": "partly", "observed": "Slot labels bright italic, Remove/Keep pale yellow with grey box, arrow after Storage Options, scroll bar on the first page (10 Main weapons added by !additem). On the last page (row 11 of 13) the thumb is drawn outside the pane, below and to its right.", "frames": "equipset_edit_crop.png equipset_piece_crop.png eqpiece_bottom_kuluu.png"},
+    "mannequin_and_equipment": {"bead": "kuluu-next-zqlo.31.30", "result": "matched", "observed": "Unequip All centred under the grid (both centres x 107.5), 85 px wide (reference 86), side pointer; framed pointer on the focused cell; focused edge (255,154,82) on the mannequin and (255,133,69) on Equipment (reference 255,132,78). The pointer moving to the list after Enter on a cell was not rechecked (no mannequin gear in the Mog Safe).", "frames": "mq_grid_crop.png mqgrid_kuluu.png mqunequip_kuluu.png equip_kuluu.png"}
+  },
+  "fixtures": "All changes (items, linkshell unequip, mannequin race byte, Mog House position and placements) were on the private local database, removed at release."
+}
