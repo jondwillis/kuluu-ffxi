@@ -4597,6 +4597,16 @@
    "bead": "kuluu-next-1unu7",
    "evidence": "artifacts/implement-084c-w168/ (docs/event36-walk-clip-and-zone-bar-check-implement-084c-w168-20261224.json), Kuluu 03dba39fb",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu plays wlk0 for eight 4.0 yalm/s event runs, holds a gesture through four event walks, misses six gesture groups, and shows idle for 1 to 4 frames between gestures. Actor 17846786's wlk0/run0 changes and the co-located bodies agree with the reference.",
+   "bead": "kuluu-next-f6s0.67.89",
+   "evidence": "artifacts/implement-084c-w182/ (docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json), Kuluu ba30d773e",
+   "identity": "november"
   }
  ]
 }

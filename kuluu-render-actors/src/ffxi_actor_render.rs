@@ -8886,11 +8886,22 @@ pub fn tick_live_ffxi_actors(
             .flatten();
             // Input-driven self and seen PCs pick walk or run from their motion speed and play the clip
             // at its rate (actor_motion::locomotion_for_motion_speed); mounted riders keep the defaults.
-            // An event's 0x91 animation speed replaces every other speed base of its actor.
+            // An event's 0x91 animation speed replaces every other speed base of its actor. An actor
+            // that the event moves without one takes the event default, never its wire speed bytes.
             let event_locomotion = context
                 .cutscene
                 .as_ref()
-                .and_then(|cutscene| cutscene.animation_speed(world_id))
+                .and_then(|cutscene| {
+                    cutscene.animation_speed(world_id).or_else(|| {
+                        (cutscene.is_touched(world_id)
+                            && !drives_from_self_input
+                            && !matches!(
+                                actor.movement_type,
+                                MovementType::Flying | MovementType::Sliding
+                            ))
+                        .then_some(crate::actor_motion::DEFAULT_EVENT_ANIMATION_SPEED_YPS)
+                    })
+                })
                 .map(|animation_speed| {
                     crate::actor_motion::locomotion_for_motion_speed(
                         crate::actor_motion::event_motion_speed(sample.speed, animation_speed),
