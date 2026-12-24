@@ -3,11 +3,19 @@ use kuluu_snapshot::AhListingView;
 
 /// The chat lines `auction_chat_echo_system` publishes for `events`.
 fn echoed(events: &[kuluu_snapshot::ViewerEvent]) -> Vec<kuluu_snapshot::ChatLine> {
+    echoed_from(AuctionScreenState::default(), events)
+}
+
+/// [`echoed`] with the auction screen in `screen`.
+fn echoed_from(
+    screen: AuctionScreenState,
+    events: &[kuluu_snapshot::ViewerEvent],
+) -> Vec<kuluu_snapshot::ChatLine> {
     use kuluu_render_core::snapshot::{EventLog, ToastEvent};
     let mut app = App::new();
     app.init_resource::<EventLog>()
         .init_resource::<AuctionEventCursor>()
-        .init_resource::<AuctionScreenState>()
+        .insert_resource(screen)
         .add_message::<ToastEvent>()
         .add_systems(Update, auction_chat_echo_system);
     for event in events {
@@ -116,7 +124,16 @@ fn a_bid_result_after_the_screen_closes_keeps_the_log_name() {
     state.open();
     state.close();
     assert!(!state.active);
-    assert_eq!(item_wording(&state, 856, false, false), "rabbit hide");
+    let lines = echoed_from(
+        state,
+        &[kuluu_snapshot::ViewerEvent::AuctionBidResult {
+            ok: true,
+            item_no: 856,
+            price: 100,
+            quantity: 1,
+        }],
+    );
+    assert_eq!(lines[0].text, "You buy the rabbit hide for 100 gil.");
 }
 
 #[test]

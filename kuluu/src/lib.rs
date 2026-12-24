@@ -14,6 +14,7 @@ pub mod ability_order_store;
 pub mod audio_store;
 #[cfg(feature = "native-window")]
 pub mod config_store;
+pub mod emote_order_store;
 #[cfg(feature = "native-window")]
 pub mod equip_set_store;
 #[cfg(feature = "native-window")]

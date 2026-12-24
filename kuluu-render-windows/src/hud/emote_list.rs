@@ -15,6 +15,7 @@ use kuluu_render_core::dat_root::ItemDatRoot;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 use super::chrome::apply_panel_chrome;
+use super::list_view;
 use super::menu::{self, DynamicMenu, DynamicMenuAction, DynamicMenuRow};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::style::Length;
@@ -22,9 +23,7 @@ use super::style::Length;
 /// Rows the reference window shows at once.
 const VISIBLE_ROWS: usize = 12;
 const ICON_TINT: Color = Color::srgb_u8(196, 214, 120);
-const SCROLL_TINT: Color = Color::srgb_u8(210, 214, 240);
 const WINDOW_WIDTH: Length = Length::points(140.0);
-const SCROLL_WIDTH: Length = Length::points(3.0);
 
 pub const MANUAL_LABEL: &str = "Manual";
 /// The Option box line that names the key opening it.
@@ -58,8 +57,8 @@ pub enum EmoteSort {
 pub struct EmoteListState {
     /// The installed catalogue in its own order.
     pub catalogue: Vec<EmoteEntry>,
-    /// The Manual order by emote id; empty for the catalogue order. It lasts
-    /// for this run of the client only.
+    /// The Manual order by emote id; empty for the catalogue order. The host
+    /// may keep it across runs.
     pub order: Vec<u8>,
     pub sort: EmoteSort,
     /// First visible row.
@@ -209,6 +208,8 @@ struct EmoteWindow;
 #[derive(Component)]
 struct EmoteRows;
 #[derive(Component)]
+struct EmoteScrollTrack;
+#[derive(Component)]
 struct EmoteScrollThumb;
 #[derive(Component)]
 struct EmoteOptions;
@@ -234,16 +235,18 @@ fn spawn_window(mut commands: Commands) {
             root.spawn((EmoteRows, list, node, fill, border))
                 .with_children(|pane| {
                     menu_list::spawn_slots(pane, VISIBLE_ROWS, |_, _| {});
-                    pane.spawn((
-                        EmoteScrollThumb,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            right: Val::ZERO,
-                            width: SCROLL_WIDTH.val(),
-                            ..default()
-                        },
-                        BackgroundColor(SCROLL_TINT),
-                    ));
+                    // Out of the column flow: the rail runs down the right
+                    // edge beside the rows.
+                    pane.spawn(Node {
+                        position_type: PositionType::Absolute,
+                        top: Val::ZERO,
+                        bottom: Val::ZERO,
+                        right: Val::ZERO,
+                        ..default()
+                    })
+                    .with_children(|rail| {
+                        list_view::spawn_scrollbar(rail, EmoteScrollTrack, EmoteScrollThumb);
+                    });
                 });
         });
     commands
@@ -267,13 +270,54 @@ fn spawn_window(mut commands: Commands) {
 
 type FrameFilter = (
     Or<(With<EmoteWindow>, With<EmoteOptions>)>,
+    Without<EmoteScrollTrack>,
+    Without<EmoteScrollThumb>,
+);
+type TrackFilter = (
+    With<EmoteScrollTrack>,
+    Without<EmoteWindow>,
+    Without<EmoteOptions>,
     Without<EmoteScrollThumb>,
 );
 type ThumbFilter = (
     With<EmoteScrollThumb>,
     Without<EmoteWindow>,
     Without<EmoteOptions>,
+    Without<EmoteScrollTrack>,
 );
+
+/// Pages the list while its scroll grip is held.
+fn drag_grip(
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<EmoteScrollThumb>>,
+    dynamic: Res<DynamicMenu>,
+    mut state: ResMut<EmoteListState>,
+) {
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    if level.kind != MenuKind::EmoteList {
+        return;
+    }
+    if let Some((top, cursor)) = drag.page_for(
+        thumb,
+        state.top,
+        level.cursor,
+        dynamic.rows.len(),
+        VISIBLE_ROWS,
+    ) {
+        state.top = top;
+        level.cursor = cursor;
+        mode.set_changed();
+    }
+}
 
 fn update_window(
     mode: Res<InputMode>,
@@ -282,6 +326,7 @@ fn update_window(
     mut frame_q: Query<&mut Node, FrameFilter>,
     mut rows_q: Query<&mut MenuList, (With<EmoteRows>, Without<EmoteOptionList>)>,
     mut option_q: Query<&mut MenuList, (With<EmoteOptionList>, Without<EmoteRows>)>,
+    mut track_q: Query<&mut Node, TrackFilter>,
     mut thumb_q: Query<&mut Node, ThumbFilter>,
 ) {
     let shown = shown_stack(&mode);
@@ -346,14 +391,8 @@ fn update_window(
             ..default()
         });
     }
-    let share = |n: usize| Val::Percent(100.0 * n as f32 / len.max(1) as f32);
-    for mut node in &mut thumb_q {
-        let top = share(state.top);
-        let height = share(VISIBLE_ROWS.min(len));
-        if node.top != top || node.height != height {
-            node.top = top;
-            node.height = height;
-        }
+    if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, state.top, len, VISIBLE_ROWS);
     }
 }
 
@@ -377,12 +416,16 @@ impl Plugin for EmoteListUiPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        list_view::add_scroll_grip(app);
         app.init_resource::<EmoteListState>()
             .add_systems(self.spawn_schedule, spawn_window)
             .add_systems(
                 Update,
                 (
                     load_catalogue.before(menu::refresh_dynamic_menu_rows),
+                    drag_grip
+                        .run_if(resource_exists::<InputMode>)
+                        .before(update_window),
                     update_window
                         .after(menu::refresh_dynamic_menu_rows)
                         .before(MenuListSet)
@@ -410,6 +453,19 @@ mod tests {
         assert_eq!(state.order, [2, 3, 1]);
         state.move_to(&[row(2), row(3), row(1)], 1, 0);
         assert_eq!(state.order, [1, 2, 3]);
+    }
+
+    #[test]
+    fn the_window_scrolls_with_the_shared_scroll_bar() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_window);
+        app.update();
+        let world = app.world_mut();
+        let mut grips = world.query_filtered::<(), (
+            With<EmoteScrollThumb>,
+            With<kuluu_render_ui::pointer_marks::ScrollGrip>,
+        )>();
+        assert_eq!(grips.iter(world).count(), 1);
     }
 
     #[test]
