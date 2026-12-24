@@ -327,11 +327,10 @@
   {
    "family": "pets",
    "scenario": "Full Circle: the luopan aura ends when the luopan is removed",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-3417-w10 2026-12-23: reference aura gone 1.3 s after Full Circle; Kuluu draws it past 5 s (gone by 13 s).",
+   "status": "matched",
+   "reason": "implement-084c-w61 2026-12-24 paired GEO99 Geo-Regen self cast then Full Circle, West Ronfaure: from the Full Circle glow onset the aura is gone at +1.0 s in both clients (bright pixels back to baseline at +0.98 s reference, +0.96 s Kuluu). Kuluu effect_draws shows no mh/pk/gl aura element 1.7 s after the glow. Neither draws a Luopan body after that.",
    "bead": "kuluu-next-eps6k",
-   "evidence": "artifacts/implement-3417-w10/luopan/seq.png, ed_fc4.json",
+   "evidence": "artifacts/implement-084c-w61/luopan/ (fc_seq.png, zoom.png, kuluu-log.json); ref 4cb22de1 baseline, game 30261102_0; Kuluu d80a40e16; shared xi-trial; Lobbyrone/Lobbykone",
    "identity": "november"
   }
  ]

@@ -2348,11 +2348,20 @@
   {
    "family": "combat",
    "scenario": "Damage number on the player after a monster hit: trailing echo (0x5C dam1) and bounce amplitude",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a dim red echo (dam1 0x962626) during the bounce and bounces about 25 px peak to low at 720 lines; Kuluu draws no echo and its shared bounce table gives about 33 px (27.5 px seen at 14 fps). Settled place and fill match.",
+   "status": "matched",
+   "reason": "implement-084c-w61 2026-12-24 paired Wild Rabbit hit for 6, East Ronfaure, at 720 lines: settled centre 292.0 in both; peak to low 23 reference, 25.5 Kuluu; both draw a red echo during the bounce. A hit dealt for 24 also matches (peak to low 15.5 against 16.5, echo in both). Echo colour and strength differ; they have their own row.",
    "bead": "kuluu-next-dwfc.5.6.3",
-   "evidence": "docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json damage_number; ref 4cb22de1 baseline, game 30261102_0; Kuluu 07d964cc8; shared xi-trial; 2026-12-24",
+   "evidence": "artifacts/implement-084c-w61/damage/; ref 4cb22de1 baseline, game 30261102_0; Kuluu d80a40e16; shared xi-trial",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Damage and recovery number echo: blend and strength (0x5C dam1 and cur1)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "implement-084c-w61 2026-12-24: the reference echo lightens what is behind it, like an additive blend. Kuluu blends it normally. Damage band under a dealt 24: reference adds (127,32,28) to the background, Kuluu (70,3,9) at strength 0.4. Recovery echo over hair: reference pale lavender (212,185,255), Kuluu opaque blue (20,60,220). Lag (one game frame) and visibility agree.",
+   "bead": "kuluu-next-t448a",
+   "evidence": "artifacts/implement-084c-w61/damage/dmg2.png and frames/, cure/s3z.png and k61z.png; ref 4cb22de1 baseline; Kuluu d80a40e16; 2026-12-24",
    "identity": "november"
   }
  ]
