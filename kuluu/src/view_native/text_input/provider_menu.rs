@@ -425,18 +425,12 @@ fn navigate(
                 let cursor = level.cursor.min(count - 1);
                 let back = matches!(input, NavigationInput::Up | NavigationInput::Left);
                 let next = match (back, projection.vertical) {
-                    (
-                        true,
-                        MenuVerticalPolicy::Clamp
-                        | MenuVerticalPolicy::Paged(_)
-                        | MenuVerticalPolicy::Scrolled(_),
-                    ) => cursor.saturating_sub(1),
-                    (
-                        false,
-                        MenuVerticalPolicy::Clamp
-                        | MenuVerticalPolicy::Paged(_)
-                        | MenuVerticalPolicy::Scrolled(_),
-                    ) => (cursor + 1).min(count - 1),
+                    (true, MenuVerticalPolicy::Clamp | MenuVerticalPolicy::Paged(_)) => {
+                        cursor.saturating_sub(1)
+                    }
+                    (false, MenuVerticalPolicy::Clamp | MenuVerticalPolicy::Paged(_)) => {
+                        (cursor + 1).min(count - 1)
+                    }
                     (true, _) => (cursor + count - 1) % count,
                     (false, _) => (cursor + 1) % count,
                 };
