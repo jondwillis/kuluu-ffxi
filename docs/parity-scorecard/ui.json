@@ -78,9 +78,9 @@
    "scenario": "Menu and window text size: list rows, help line, chat lines and panel titles",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 03dba39fb (regular face): list rows and item description inside 0.9 to 1.1. Chat strings 1.09 to 1.16 wide, chat stem 0.86 to 0.88, help x-height 0.875, pill x-height 0.857 and visibly lighter ink.",
+   "reason": "Kuluu 63e11bedc: chat line widths 0.98 to 1.04, cap and x-height inside tolerance; chat stem 0.86 to 0.88 stays below 0.9. Help x-height and pill labels not re-measured.",
    "bead": "kuluu-next-zqlo.31.11",
-   "evidence": "artifacts/implement-084c-w167/text_metrics.json, artifacts/implement-084c-w167/crop_chat_area.png",
+   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/chat_metrics.json",
    "identity": "november"
   },
   {
@@ -108,19 +108,19 @@
    "scenario": "UI style: Search criteria Name and Level forms (field boxes, buttons, pointer, size)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 03dba39fb: panels, field boxes, buttons and pointer now agree. The Name caret sits mid-field (reference left), and labels and buttons use the upright body face, not the italic menu face.",
+   "reason": "Kuluu 63e11bedc: faces, panels, field boxes, buttons and pointer agree. The Name caret is 8 px inside the field against 3 to 4 px.",
    "bead": "kuluu-next-zqlo.31.6",
-   "evidence": "artifacts/implement-084c-w167/search_pairs_2x.png, artifacts/implement-084c-w167/search_boxes.json",
+   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/caret_pair_6x.png",
    "identity": "november"
   },
   {
    "family": "ui",
    "scenario": "UI style: Blue Magic set editor (box widths, rows, pointer, size)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 03dba39fb: box widths and positions now agree. Kuluu draws an extra 'Type >' row under the Type header, (Remove All) is not yellow, and the list has no scrollbar.",
+   "reason": "Kuluu 63e11bedc: one Type header, yellow (Remove All), two scroll bars, equal panel heights, help line whole and still, help width 1.04.",
    "bead": "kuluu-next-zqlo.31.6",
-   "evidence": "artifacts/implement-084c-w167/blue_pair.png, artifacts/implement-084c-w167/blue_states.png",
+   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/blue_pair.png",
    "identity": "november"
   },
   {
@@ -247,11 +247,11 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: held Ctrl and Alt macro palette",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): cells 84x36 against 80x32 (height 1.12), pitch 86 matches; no framed panel around the row (reference 861x42). Text size not scored (kuluu-next-zqlo.31.20).",
+   "reason": "Kuluu 63e11bedc: framed strip x 16 to 877, cells 80x32 at pitch 86, bevel, orange cursor cell and pointer.",
    "bead": "kuluu-next-zqlo.31.2",
-   "evidence": "artifacts/implement-084c-w157/palette_ctrl_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/palette_ctrl_ref.png",
+   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/palette_pair_2x.png",
    "identity": "november"
   },
   {
@@ -333,11 +333,11 @@
   {
    "family": "ui",
    "scenario": "UI style: Software keyboard (chrome, key grid, title, pointer, row pitch)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 03dba39fb: chrome, key grid x and title agree. Row pitch is 18 against about 16 px, so the bottom row and Enter cross the frame's bottom border.",
+   "reason": "Kuluu 63e11bedc: frame x 16 to 350, y 581 to 667 against 582 to 669, above the Say tab; pitch 16 both ways; TAB spans to the last column.",
    "bead": "kuluu-next-zqlo.31.9",
-   "evidence": "artifacts/implement-084c-w167/softkb_pair.png, artifacts/implement-084c-w167/softkb_bottom_2x.png, artifacts/implement-084c-w133/ref-sk1.png",
+   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/softkb_pair_3x.png",
    "identity": "november"
   }
  ]
