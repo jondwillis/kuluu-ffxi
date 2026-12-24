@@ -10,7 +10,8 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpStream;
 
 use ffxi_proto::search::{
-    self, AhHistory, AhListing, PlayerSearchPage, PlayerSearchRequest, SearchCrypto, SearchPlayer,
+    self, AhHistory, AhListing, PlayerComment, PlayerSearchPage, PlayerSearchRequest, SearchCrypto,
+    SearchPlayer,
 };
 
 /// vendor/server/settings/default/network.lua SEARCH_PORT.
@@ -214,22 +215,21 @@ pub async fn player_search(
     .context("player search timed out")?
 }
 
-/// The characters with the given ids (TCP_ID_LIST), on a fresh connection.
-pub async fn id_list(endpoint: &SearchEndpoint, ids: &[u32]) -> Result<PlayerSearchPage> {
+/// The search comment of the player `id`, on a fresh connection.
+pub async fn player_comment(endpoint: &SearchEndpoint, id: u32) -> Result<PlayerComment> {
     tokio::time::timeout(SEARCH_TIMEOUT, async {
         let mut stream = connect(endpoint).await?;
         let mut crypto = SearchCrypto::new();
-        let frame = crypto.encode_id_list_request(ids, next_client_key());
         stream
-            .write_all(&frame)
+            .write_all(&crypto.encode_player_comment_request(id, next_client_key()))
             .await
-            .context("sending id list request")?;
+            .context("sending search comment request")?;
         let answer = read_frame(&mut stream).await?;
         let body = crypto.decrypt_response(&answer)?;
-        Ok(search::parse_player_search(&body)?)
+        Ok(search::parse_player_comment(&body)?)
     })
     .await
-    .context("id list search timed out")?
+    .context("search comment request timed out")?
 }
 
 /// One player search round trip. Every observed answer was one final frame;

@@ -424,6 +424,12 @@ pub mod search_comment {
             Genre::ALL.get(index).copied()
         }
 
+        /// The genre in a comment's type, whose high digit counts the genres
+        /// from 1. EXP Party (0x11) and Others (0x73) were captured.
+        pub fn from_comment_type(kind: u32) -> Option<Genre> {
+            Genre::from_index((kind as usize >> 4).checked_sub(1)?)
+        }
+
         pub fn label(self) -> &'static str {
             match self {
                 Genre::ExpParty => "EXP Party",

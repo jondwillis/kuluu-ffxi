@@ -1099,6 +1099,8 @@ pub struct SessionState {
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
     pub player_search: PlayerSearch,
+    #[serde(default)]
+    pub player_comment: kuluu_snapshot::PlayerCommentView,
 
     /// Server-driven wide-scan (tracking) list, accumulated between the s2c 0x0F6
     /// ListStart/ListEnd frames; `tracked` follows s2c 0x0F5.
@@ -2943,7 +2945,8 @@ impl SessionState {
             | AgentEvent::ZonesVisitedReceived { .. }
             | AgentEvent::PlayerSearchRequested { .. }
             | AgentEvent::PlayerSearchResults { .. }
-            | AgentEvent::PlayerSearchUnavailable { .. } => self.apply_social_event(event),
+            | AgentEvent::PlayerSearchUnavailable { .. }
+            | AgentEvent::PlayerCommentReceived { .. } => self.apply_social_event(event),
             AgentEvent::CharStatsUpdated { .. }
             | AgentEvent::SkillsUpdated { .. }
             | AgentEvent::SynthesisResultReceived { .. }
@@ -3732,6 +3735,10 @@ pub enum AgentEvent {
         id: u32,
         index: u16,
         name: String,
+    },
+    /// The search server sent a player's search comment.
+    PlayerCommentReceived {
+        comment: kuluu_snapshot::PlayerCommentView,
     },
     /// Received requests were dropped by the player: one, or all when `id` is
     /// `None`.
@@ -4783,8 +4790,8 @@ pub enum AgentCommand {
     },
 
     /// c2s 0x05D MOTION: perform a canned emote. `target_id`/`target_index`
-    /// `None` = untargeted (wire UniqueNo/ActIndex 0, per
-    /// research/XiPackets/world/client/0x005D). `mode` is the EmoteMode byte
+    /// `None` = untargeted (wire UniqueNo/ActIndex 0, as the reference sends:
+    /// docs/untargeted-emote-observations-20261223.json). `mode` is the EmoteMode byte
     /// (`ffxi_proto::map::emote::mode`), `param` the emote extra (bell note,
     /// job id + 0x1E, dance variant…).
     Emote {
@@ -5418,11 +5425,18 @@ pub enum AgentCommand {
         name: String,
     },
 
-    /// The characters with these ids, for the View Request list. No ids
-    /// answers at once with an empty result.
-    PlayerSearchIds {
+    /// A player search for the characters whose requests to join are held:
+    /// the View Request list. No names is a query too, with an empty answer.
+    PartyRequestSearch {
         revision: u64,
-        ids: Vec<u32>,
+        names: Vec<String>,
+    },
+    /// Ask the search server for the search comment of the player `id`.
+    /// `revision` is the caller's id for this request and comes back with its
+    /// answer. A player without a comment gives no answer.
+    PlayerComment {
+        revision: u64,
+        id: u32,
     },
     /// Drop one received party request, or all of them when `id` is `None`.
     PartyRequestDelete {

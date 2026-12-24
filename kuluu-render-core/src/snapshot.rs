@@ -88,6 +88,17 @@ pub fn self_jobs(snap: &SceneSnapshot) -> Option<SelfJobs> {
     })
 }
 
+/// Whether the player has left one zone and not reached the next.
+pub fn between_zones(snapshot: &SceneSnapshot) -> bool {
+    use kuluu_snapshot::Stage;
+    snapshot.zone_generation > 0
+        && snapshot.zone_id.is_none()
+        && matches!(
+            snapshot.stage,
+            Stage::InZone | Stage::Zoning | Stage::MapBootstrap
+        )
+}
+
 /// Whether the local player's K.O. is published.
 ///
 /// The local player receives no 0x00D of its own, so its entity `hp_pct` changes only when
@@ -235,6 +246,10 @@ pub struct SceneState {
     /// Horizontal distance from the player back to the camera eye, published with
     /// [`Self::camera_forward_heading`]. The cursor measures bearings from the eye.
     pub camera_standoff: f32,
+
+    /// The camera eye in world space, published each frame by the client
+    /// without marking the state changed.
+    pub camera_eye: Option<Vec3>,
 }
 
 pub const LOCAL_TOAST_CAP: usize = 256;

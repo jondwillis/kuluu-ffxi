@@ -863,6 +863,27 @@ fn myroom_job_packet_layout_matches_lsb_struct() {
     assert_eq!(&keep[4..6], &[0, 0], "None → 0 = keep current job");
 }
 
+/// The reference's own bytes for `/wave`, `/wave` at a player and `/panic motion`
+/// (docs/untargeted-emote-observations-20261223.json).
+#[test]
+fn emote_packets_match_the_reference_bytes() {
+    let cases = [
+        ((0x0101, 0, 0, 8, 0), "5d080101000000000000080000000000"),
+        (
+            (0x017C, 0x12, 0x402, 8, 0),
+            "5d087c01120000000204080000000000",
+        ),
+        ((0x0194, 0, 0, 0x1D, 2), "5d0894010000000000001d0200000000"),
+    ];
+    for ((sync, unique_no, act_index, number, mode), want) in cases {
+        let got: String = build_subpacket_motion(sync, unique_no, act_index, number, mode, 0)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        assert_eq!(got, want);
+    }
+}
+
 /// Pins the c2s 0x05D GP_CLI_COMMAND_MOTION layout
 /// (vendor/server/src/map/packets/c2s/0x05d_motion.h): Mode at byte 11,
 /// BEFORE Param — the s2c 0x05A layout puts Mode after Param, so a

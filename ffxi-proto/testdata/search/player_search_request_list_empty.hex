@@ -1,0 +1,5 @@
+# /recruitlist with no held request.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; FFXI_NET_TRACE=2 socket trace, 2026-12-23.
+# Encrypted frames as sent and received.
+request 4c00000049584646d70101f70eb58f26f4801ec529dfa155e76662f0de5ce14c802fdfb31704a63e9e731cd79aa7f86e1042413659d1ce95c40471d82805ad844222a89be2202aba0bcc72b6
+response 2c000000495846466aa1140786480d4a927a1449d48bf91b30f790203a977e32b992bfa3b7c568260bcc72b6

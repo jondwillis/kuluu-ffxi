@@ -128,6 +128,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         party_requests: s.party_requests.clone(),
         linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
         player_search: player_search_to_wire(&s.player_search),
+        player_comment: s.player_comment.clone(),
         conquest_world: s.conquest_world.clone(),
         conquest_points: s.conquest_points.clone(),
         campaign: s.campaign.clone(),
@@ -1378,6 +1379,8 @@ pub fn party_member_list_to_wire(
                     race: m.race,
                     nation: m.nation,
                     rank: m.rank,
+                    id: m.id,
+                    comment: m.comment(),
                 })
                 .collect(),
         ),
@@ -1424,6 +1427,8 @@ pub fn player_search_to_wire(search: &crate::state::PlayerSearch) -> wire::Playe
                 auto_party: p.has_flag(player_flag::AUTO_PARTY),
                 away: p.has_flag(player_flag::AWAY),
                 languages: p.languages,
+                id: p.id,
+                comment: p.comment(),
             })
             .collect(),
     }

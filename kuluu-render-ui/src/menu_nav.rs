@@ -437,18 +437,35 @@ pub struct SearchResultsFocus {
     pub mute_list: bool,
     /// The Mute List's Delete option or its question, while one is up.
     pub removal: Option<MuteRemoval>,
-    /// The window is the View Request list, whose rows open an Options box.
+    /// The window is the View Request list.
     pub requests: bool,
-    /// The View Request list's Options box or its question, while one is up.
-    pub request_option: Option<RequestOption>,
+    /// A player row's Options box or its question, while one is up.
+    pub row_option: Option<RowOption>,
 }
 
-/// The View Request list's row flow: the Options box, then the question of
-/// its Clear History row.
+/// A player row's flow: the Options box, then the question of its Clear
+/// History row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RequestOption {
-    Rows { cursor: usize },
+pub enum RowOption {
+    Rows(RowOptions),
     ClearHistory { yes: bool },
+}
+
+/// An open Options box and its cursor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RowOptions {
+    pub about: OptionsAbout,
+    pub cursor: usize,
+}
+
+/// The player an Options box is about, which decides its rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OptionsAbout {
+    /// A sender on the View Request list.
+    Requester,
+    Own,
+    PartyMember,
+    Other,
 }
 
 /// What a row of an Options box does.

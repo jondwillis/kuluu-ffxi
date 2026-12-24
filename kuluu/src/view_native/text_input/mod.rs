@@ -14,12 +14,12 @@ use kuluu_render::{
 use super::debug_heights::DebugHeightsRequest;
 use crate::view_native::target_selection::ground_target;
 
+pub(super) use crate::view_native::target_selection::sub_target::{
+    cursor_candidates, gather_sub_target_entities, open_sub_target, open_sub_target_narrowed,
+    open_typed_spell_sub_target,
+};
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
-pub(super) use crate::view_native::target_selection::sub_target::{
-    gather_filtered_sub_targets, gather_sub_target_entities, open_sub_target,
-    open_sub_target_narrowed, open_typed_spell_sub_target,
-};
 
 mod ability_groups;
 mod catalogue_menu;
@@ -57,6 +57,7 @@ pub use key_items_menu::KeyItemsMenuPlugin;
 
 mod party_menu_input;
 mod party_requests;
+mod player_comment;
 pub use party_menu_input::PartyMenuInputPlugin;
 
 mod blacklist_menu;
@@ -990,11 +991,13 @@ fn handle_chat_key(
         } else {
             let under_link_menu = buffer.under_link_menu;
             let under_menu = buffer.under_menu.take();
+            let prompt = buffer.prompt;
             let under_sub_target = buffer.under_sub_target.take();
             let dialog_return = buffer.dialog_return.take();
             *buffer = ChatBuffer::empty();
             buffer.under_link_menu = under_link_menu;
             buffer.under_menu = under_menu;
+            buffer.prompt = prompt;
             buffer.under_sub_target = under_sub_target;
             buffer.dialog_return = dialog_return;
             ChatAction::Stay
@@ -1531,6 +1534,11 @@ fn apply_chat_action_in(
         ChatAction::Submit => {
             if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
                 owner.clear_pending();
+            }
+            if let Some(answer) = party_requests::prompt_answer(mode) {
+                slash_writers.feedback.write_batch(answer);
+                *mode = InputMode::World;
+                return;
             }
             let plain_kind = if let InputMode::Chat(buffer) = mode {
                 let channel = buffer
@@ -2090,6 +2098,7 @@ pub(crate) fn publish_camera_heading_system(
     let Ok(transform) = camera.single() else {
         return;
     };
+    scene_state.bypass_change_detection().camera_eye = Some(transform.translation);
     let forward = transform.forward();
     let yaw = (-forward.x).atan2(-forward.z);
     let heading = kuluu_render::heading_for_yaw(yaw);
@@ -2211,7 +2220,7 @@ fn step_typed_spell_cursor(
 ) {
     use kuluu_render::keybinds::TargetCursorKey as K;
     let flags = ffxi_vocab::valid_target::TargetFlags(state.flags);
-    let ents = gather_filtered_sub_targets(scene, state.candidate_filter);
+    let ents = cursor_candidates(scene, state.candidate_filter, state.typed_spell);
     state.pending_switch = None;
     state.pending_since = None;
     let next = match which {
@@ -2288,7 +2297,7 @@ fn handle_sub_target_key(
     use kuluu_render::sub_target;
 
     let flags = TargetFlags(state.flags);
-    let ents = gather_filtered_sub_targets(scene_state, state.candidate_filter);
+    let ents = cursor_candidates(scene_state, state.candidate_filter, state.typed_spell);
 
     // Entities move and die while the cursor is up; re-park on the nearest
     // valid candidate if ours stopped qualifying.
@@ -5143,6 +5152,28 @@ mod sub_target_pick_tests {
     fn a_typed_cursor_opens_on_the_caster_with_no_target() {
         let mut scene = party_scene();
         assert_eq!(typed_open(&mut scene, None).candidate, Some(SELF_ID));
+    }
+
+    /// The reach follows the camera eye, not the player: a mob near the player
+    /// drops out when the eye is too far, and a farther one stays when it is near.
+    #[test]
+    fn a_typed_cursor_reaches_fifty_yalms_from_the_camera_eye() {
+        let mut scene = party_scene();
+        let at = |scene: &SceneState, id: u32| {
+            let mob = scene.snapshot.entities.iter().find(|e| e.id == id);
+            kuluu_render::ffxi_to_bevy(mob.unwrap().pos)
+        };
+        for (distance, reached) in [(49.7, true), (50.7, false)] {
+            scene.camera_eye = Some(at(&scene, MOB_ID) + bevy::math::Vec3::Y * distance);
+            let shown = cursor_candidates(&scene, None, true)
+                .iter()
+                .find(|e| e.id == MOB_ID)
+                .unwrap()
+                .in_range;
+            assert_eq!(shown, reached, "{distance} yalms");
+        }
+        let menu = cursor_candidates(&scene, None, false);
+        assert!(menu.iter().find(|e| e.id == MOB_ID).unwrap().in_range);
     }
 
     #[test]

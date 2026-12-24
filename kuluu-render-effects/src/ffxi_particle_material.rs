@@ -455,18 +455,19 @@ impl FfxiParticleMaterial {
     ///   Stone ground puff adds about a quarter of white over lit paving, and its linear value
     ///   is nearly invisible there (kuluu-next-dwfc.18).
     ///
-    /// These keep their own analytic additive form: sky layers and the enhanced soft lamp glow.
+    /// Additive sky layers take part too. The moon halo falls on the moon disc and the sun glow on
+    /// the canopy, not only on the dome; added against the dome alone, the halo left the full moon
+    /// at 0.85 of the reference (docs/moon-tint-cause-implement-3417-w16-20261223.json). A view
+    /// without this pass keeps the dome sum of `sky_layer_add`.
+    ///
+    /// The enhanced soft lamp glow keeps its own analytic additive form.
     pub fn byte_space_eligible(&self) -> bool {
         if self.reverse_subtract {
             return self.textured_path();
         }
         match self.alpha_mode {
             AlphaMode::Blend => !self.dest_color,
-            AlphaMode::Add => {
-                (self.textured_path() || self.untextured_path())
-                    && !self.sky_layer
-                    && !self.soft_glow
-            }
+            AlphaMode::Add => (self.textured_path() || self.untextured_path()) && !self.soft_glow,
             _ => false,
         }
     }
@@ -847,6 +848,23 @@ mod tests {
         assert_eq!(layer(D3mBlendMode::Additive), (true, sky.clone()));
         assert!(!layer(D3mBlendMode::Blended).0);
         assert!(!layer(D3mBlendMode::Subtractive).0);
+    }
+
+    /// The moon halo adds to the stored disc behind it.
+    #[test]
+    fn an_additive_sky_layer_composites_on_stored_bytes() {
+        let mut halo = FfxiParticleMaterial::new(
+            D3mBlendMode::Additive,
+            Some(Handle::default()),
+            ParticleFog::Off,
+            0.0,
+            false,
+            D3mDrawPath::D3m,
+            false,
+        );
+        halo.set_sky_layer(&kuluu_render_gfx::skybox::SkyBackdrop::default());
+        halo.set_byte_space_target(true);
+        assert!(halo.byte_space_target());
     }
 
     // Bibiki Bay's sun1 authors op 0x30 offset 20000, a bias near -19342 that sorted the glow

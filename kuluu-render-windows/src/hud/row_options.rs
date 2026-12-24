@@ -1,19 +1,18 @@
-//! The Options box at the upper right that Enter opens on a row of the View
-//! Request list and of the Party Member List, and the Clear History question.
+//! The Options box at the upper right that Enter opens on a player row of the
+//! Search Results window, the View Request list and the Party Member List, and
+//! the Clear History question.
 //!
-//! The rows and their order are in
-//! docs/two-client-social-paired-observations-20261201.json
-//! (`party_request_receiver`) and
-//! docs/two-client-party-filter-paired-observations-20261128.json
-//! (`member-list-options`).
+//! The rows, their order and their help lines are in
+//! docs/search-result-options-observations-20261223.json.
 
 use bevy::prelude::*;
+use kuluu_snapshot::SceneSnapshot;
 
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::style::{self, space};
 use super::yes_no_prompt::YesNoPrompt;
 use kuluu_render_ui::input_mode::InputMode;
-pub use kuluu_render_ui::menu_nav::{RequestOption, RowAction};
+pub use kuluu_render_ui::menu_nav::{OptionsAbout, RowAction, RowOption, RowOptions};
 
 /// Title over the box.
 pub const OPTIONS_TITLE: &str = "Options";
@@ -43,59 +42,136 @@ const TELL: OptionRow = option(
     "Tell",
     "Chat with selected character privately using \"Tell.\"",
 );
-/// An empty help line marks a row whose reference line is not yet read.
-const SEND_MESSAGE: OptionRow = option(RowAction::SendMessage, "Send Message", "");
-const INVITE: OptionRow = option(RowAction::Invite, "Invite", "");
+const REQUEST: OptionRow = option(
+    RowAction::Request,
+    "Request",
+    "Express desire to join another's party.",
+);
+const CANCEL_REQUEST: OptionRow = option(
+    RowAction::CancelRequest,
+    "Cancel Request",
+    "Cancel request to join another's party.",
+);
+const CLEAR_HISTORY: OptionRow = option(
+    RowAction::ClearHistory,
+    "Clear History",
+    "Delete request history.",
+);
+const DELETE_REQUEST: OptionRow = option(
+    RowAction::DeleteRequest,
+    "Delete Request",
+    "Delete current request from history.",
+);
+const SEND_MESSAGE: OptionRow = option(
+    RowAction::SendMessage,
+    "Send Message",
+    "Send friend a PlayOnline message.",
+);
+const INVITE: OptionRow = option(
+    RowAction::Invite,
+    "Invite",
+    "Invite selected character to join your party.",
+);
 
-/// The View Request list's rows.
-pub const REQUEST_ROWS: [OptionRow; 5] = [
-    TELL,
-    option(RowAction::ClearHistory, "Clear History", ""),
-    option(RowAction::DeleteRequest, "Delete Request", ""),
-    SEND_MESSAGE,
-    INVITE,
-];
+const ROW_COUNT: usize = 5;
 
-/// The Member List's rows. Send Message is drawn dim on a party member.
-pub const MEMBER_ROWS: [OptionRow; 5] = [
-    TELL,
-    option(
-        RowAction::Request,
-        "Request",
-        "Express desire to join another's party.",
-    ),
-    option(
-        RowAction::CancelRequest,
-        "Cancel Request",
-        "Cancel request to join another's party.",
-    ),
-    OptionRow {
-        enabled: false,
-        ..SEND_MESSAGE
-    },
-    INVITE,
-];
+/// The rows of the box about one player. The player's own row has Send
+/// Message and Invite dim, and a party member's row has Invite dim.
+pub fn option_rows(about: OptionsAbout) -> [OptionRow; ROW_COUNT] {
+    if about == OptionsAbout::Requester {
+        return [TELL, CLEAR_HISTORY, DELETE_REQUEST, SEND_MESSAGE, INVITE];
+    }
+    [
+        TELL,
+        REQUEST,
+        CANCEL_REQUEST,
+        OptionRow {
+            enabled: about != OptionsAbout::Own,
+            ..SEND_MESSAGE
+        },
+        OptionRow {
+            enabled: about == OptionsAbout::Other,
+            ..INVITE
+        },
+    ]
+}
 
-/// The open box: its rows and cursor, and whether it takes the keys (false
-/// while the Clear History question is up).
-pub fn open_box(mode: &InputMode) -> Option<(&'static [OptionRow], usize, bool)> {
+/// What one key did to an open box.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoxKey {
+    /// The box stays open with this state.
+    Open(RowOptions),
+    Closed,
+    /// An enabled row was confirmed.
+    Picked(RowAction),
+}
+
+/// Applies one key to an open box. The cursor wraps; Enter on a dim row does
+/// nothing.
+pub fn box_key(
+    options: RowOptions,
+    key: &bevy::input::keyboard::Key,
+    bindings: &kuluu_render_ui::keybinds::Bindings,
+) -> BoxKey {
+    use kuluu_render_ui::keybinds::Action;
+    let at = |cursor: usize| {
+        BoxKey::Open(RowOptions {
+            cursor: cursor % ROW_COUNT,
+            ..options
+        })
+    };
+    if bindings.matches_logical(Action::NavCancel, key) {
+        BoxKey::Closed
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        at(options.cursor + 1)
+    } else if bindings.matches_logical(Action::NavUp, key) {
+        at(options.cursor + ROW_COUNT - 1)
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        match option_rows(options.about).get(options.cursor) {
+            Some(row) if row.enabled => BoxKey::Picked(row.action),
+            _ => BoxKey::Open(options),
+        }
+    } else {
+        BoxKey::Open(options)
+    }
+}
+
+/// Who `name` is to the player, for a row outside the View Request list.
+pub fn about_player(snapshot: &SceneSnapshot, name: &str) -> OptionsAbout {
+    use super::player_search::{NameRelation, PartyNames};
+    if snapshot.char_name.as_deref() == Some(name) {
+        return OptionsAbout::Own;
+    }
+    match PartyNames::of(snapshot).relation(name) {
+        NameRelation::Own => OptionsAbout::Own,
+        NameRelation::Party => OptionsAbout::PartyMember,
+        NameRelation::Other => OptionsAbout::Other,
+    }
+}
+
+/// The open box, and whether it takes the keys (false while the Clear
+/// History question is up).
+pub fn open_box(mode: &InputMode) -> Option<(RowOptions, bool)> {
     let InputMode::Menu(stack) = mode else {
         return None;
     };
-    if let Some(cursor) = stack.member_options {
+    if let Some(options) = stack.member_options {
         if super::party_member_list::window_open(mode) {
-            let cursor = usize::from(cursor).min(MEMBER_ROWS.len() - 1);
-            return Some((&MEMBER_ROWS, cursor, true));
+            return Some((options, true));
         }
     }
     if !super::player_search::holds_results_level(stack) {
         return None;
     }
-    match stack.search_results?.request_option? {
-        RequestOption::Rows { cursor } => {
-            Some((&REQUEST_ROWS, cursor.min(REQUEST_ROWS.len() - 1), true))
-        }
-        RequestOption::ClearHistory { .. } => Some((&REQUEST_ROWS, 1, false)),
+    match stack.search_results?.row_option? {
+        RowOption::Rows(options) => Some((options, true)),
+        RowOption::ClearHistory { .. } => Some((
+            RowOptions {
+                about: OptionsAbout::Requester,
+                cursor: 1,
+            },
+            false,
+        )),
     }
 }
 
@@ -104,13 +180,14 @@ pub fn replaces_rows(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
     stack.member_options.is_some()
         || stack
             .search_results
-            .is_some_and(|focus| focus.request_option.is_some())
+            .is_some_and(|focus| focus.row_option.is_some())
 }
 
 /// The help-bar line while a box is open.
 pub fn help_line(mode: &InputMode) -> Option<&'static str> {
-    let (rows, cursor, focused) = open_box(mode)?;
-    Some(if focused { rows[cursor].help } else { "" })
+    let (options, focused) = open_box(mode)?;
+    let row = option_rows(options.about).get(options.cursor).copied()?;
+    Some(if focused { row.help } else { "" })
 }
 
 pub struct RowOptionsPlugin {
@@ -165,7 +242,7 @@ fn spawn_box(mut commands: Commands) {
             style::spawn_title(panel, (), OPTIONS_TITLE);
             panel
                 .spawn((OptionsList, list, body, fill, border))
-                .with_children(|list| menu_list::spawn_slots(list, REQUEST_ROWS.len(), |_, _| {}));
+                .with_children(|list| menu_list::spawn_slots(list, ROW_COUNT, |_, _| {}));
         });
 }
 
@@ -185,16 +262,16 @@ fn update_box(
             node.display = want;
         }
     }
-    let want = open.map(|(rows, cursor, focused)| MenuList {
+    let want = open.map(|(options, focused)| MenuList {
         question: None,
-        rows: rows
+        rows: option_rows(options.about)
             .iter()
             .map(|row| MenuListRow {
                 enabled: row.enabled,
                 ..MenuListRow::pill(row.label)
             })
             .collect(),
-        cursor: Some(cursor),
+        cursor: Some(options.cursor),
         focused,
     });
     for (mut list, mut node) in &mut lists {
@@ -210,8 +287,8 @@ fn update_clear_question(mode: Res<InputMode>, prompt: Option<ResMut<YesNoPrompt
     };
     let want = match &*mode {
         InputMode::Menu(stack) if super::player_search::holds_results_level(stack) => {
-            match stack.search_results.and_then(|focus| focus.request_option) {
-                Some(RequestOption::ClearHistory { yes }) => {
+            match stack.search_results.and_then(|focus| focus.row_option) {
+                Some(RowOption::ClearHistory { yes }) => {
                     Some((CLEAR_QUESTION.to_owned(), usize::from(!yes)))
                 }
                 _ => None,
@@ -238,37 +315,49 @@ mod tests {
     use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
 
     #[test]
-    fn each_box_lists_five_rows_in_reference_order() {
-        let labels = |rows: &[OptionRow]| rows.iter().map(|row| row.label).collect::<Vec<_>>();
+    fn each_box_lists_its_rows_and_dims_what_the_player_cannot_get() {
+        let shown = |about| {
+            option_rows(about)
+                .iter()
+                .map(|row| (row.label, row.enabled))
+                .collect::<Vec<_>>()
+        };
         assert_eq!(
-            labels(&REQUEST_ROWS),
+            shown(OptionsAbout::Requester),
             [
-                "Tell",
-                "Clear History",
-                "Delete Request",
-                "Send Message",
-                "Invite"
+                ("Tell", true),
+                ("Clear History", true),
+                ("Delete Request", true),
+                ("Send Message", true),
+                ("Invite", true)
             ]
         );
-        assert_eq!(
-            labels(&MEMBER_ROWS),
-            [
-                "Tell",
-                "Request",
-                "Cancel Request",
-                "Send Message",
-                "Invite"
-            ]
-        );
-        assert!(!MEMBER_ROWS[3].enabled);
-        assert!(REQUEST_ROWS.iter().all(|row| row.enabled));
+        for (about, message, invite) in [
+            (OptionsAbout::Other, true, true),
+            (OptionsAbout::PartyMember, true, false),
+            (OptionsAbout::Own, false, false),
+        ] {
+            assert_eq!(
+                shown(about),
+                [
+                    ("Tell", true),
+                    ("Request", true),
+                    ("Cancel Request", true),
+                    ("Send Message", message),
+                    ("Invite", invite)
+                ]
+            );
+        }
     }
 
     #[test]
     fn the_member_box_needs_the_list_window_and_names_the_row_under_the_cursor() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Party(crate::hud::party_menu::PartyRole::Member));
-        stack.member_options = Some(0);
+        stack.member_options = Some(RowOptions {
+            about: OptionsAbout::Own,
+            cursor: 0,
+        });
         assert!(open_box(&InputMode::Menu(stack.clone())).is_none());
         stack.party_member_list = Some(0);
         assert_eq!(help_line(&InputMode::Menu(stack)), Some(TELL.help));

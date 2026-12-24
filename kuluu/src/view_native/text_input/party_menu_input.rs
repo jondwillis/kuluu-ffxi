@@ -1,5 +1,6 @@
 use super::*;
-use kuluu_render::hud::row_options::MEMBER_ROWS;
+use kuluu_render::hud::row_options::{self, BoxKey, RowOptions};
+use kuluu_render::menu_nav::OptionsAbout;
 
 use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
 use kuluu_render::hud::party_menu::{
@@ -126,13 +127,19 @@ fn party_menu_key(
     }
     if let Some(cursor) = stack.party_member_list.as_mut() {
         if bindings.matches_logical(Action::NavConfirm, key) {
-            if *cursor
-                < kuluu_render::hud::party_member_list::row_count(
-                    &scene_state.snapshot.party_member_list,
-                )
-            {
-                stack.member_options = Some(0);
-            }
+            let list = &scene_state.snapshot.party_member_list;
+            stack.member_options = list
+                .rows
+                .get(*cursor)
+                .filter(|_| *cursor < kuluu_render::hud::party_member_list::row_count(list))
+                .map(|row| RowOptions {
+                    // Every other row of this list is a member, in this zone or not.
+                    about: match row_options::about_player(&scene_state.snapshot, &row.name) {
+                        OptionsAbout::Own => OptionsAbout::Own,
+                        _ => OptionsAbout::PartyMember,
+                    },
+                    cursor: 0,
+                });
         } else if bindings.matches_logical(Action::NavCancel, key) {
             stack.party_member_list = None;
         } else if bindings.matches_logical(Action::NavDown, key) {
@@ -155,28 +162,20 @@ fn party_menu_key(
     false
 }
 
-/// The Member List row's Options box. Escape returns to the same list row; a
-/// dim row does nothing. Tell closes the box and the list with it.
+/// The Member List row's Options box. Escape and a picked row return to the
+/// same list row.
 fn member_options_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack, scene: &SceneState) {
-    let Some(cursor) = stack.member_options.map(usize::from) else {
+    let Some(options) = stack.member_options.take() else {
         return;
     };
-    let len = MEMBER_ROWS.len();
-    let moved = |to: usize| Some(u8::try_from(to % len).unwrap_or(0));
-    if bindings.matches_logical(Action::NavCancel, key) {
-        stack.member_options = None;
-    } else if bindings.matches_logical(Action::NavDown, key) {
-        stack.member_options = moved(cursor + 1);
-    } else if bindings.matches_logical(Action::NavUp, key) {
-        stack.member_options = moved(cursor + len - 1);
-    } else if bindings.matches_logical(Action::NavConfirm, key) {
-        let row = MEMBER_ROWS[cursor.min(len - 1)];
-        let member = stack
-            .party_member_list
-            .and_then(|index| scene.snapshot.party_member_list.rows.get(index));
-        if let Some(member) = member.filter(|_| row.enabled) {
-            stack.row_action = Some(Box::new((row.action, member.name.clone())));
-            stack.member_options = None;
+    match row_options::box_key(options, key, bindings) {
+        BoxKey::Open(options) => stack.member_options = Some(options),
+        BoxKey::Closed => {}
+        BoxKey::Picked(action) => {
+            stack.row_action = stack
+                .party_member_list
+                .and_then(|index| scene.snapshot.party_member_list.rows.get(index))
+                .map(|member| Box::new((action, member.name.clone())));
         }
     }
 }
@@ -410,35 +409,38 @@ mod tests {
         use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState};
         let mut scene = SceneState::default();
         scene.snapshot.party_member_list.state = PartyMemberListState::Rows;
-        scene.snapshot.party_member_list.rows = vec![PartyMemberListRow::default(); 2];
+        scene.snapshot.party_member_list.rows = ["First", "Second"]
+            .map(|name| PartyMemberListRow {
+                name: name.into(),
+                ..Default::default()
+            })
+            .to_vec();
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Party(PartyRole::Member));
         stack.party_member_list = Some(0);
         press(Key::ArrowDown, &mut stack, &mut scene);
         press(Key::Enter, &mut stack, &mut scene);
         assert_eq!(stack.party_member_list, Some(1));
-        assert_eq!(stack.member_options, Some(0));
+        assert_eq!(stack.member_options.map(|o| o.cursor), Some(0));
         assert_eq!(stack.party_request, None);
         // Escape closes the box and stays on the same row.
         press(Key::Escape, &mut stack, &mut scene);
         assert_eq!(stack.member_options, None);
         assert_eq!(stack.party_member_list, Some(1));
         press(Key::Enter, &mut stack, &mut scene);
-        // Send Message is dim; Tell is confirmed for the row's name.
-        for _ in 0..3 {
+        // Invite is dim; Down wraps from it to Tell, which takes the row's name.
+        for _ in 0..4 {
             press(Key::ArrowDown, &mut stack, &mut scene);
         }
         press(Key::Enter, &mut stack, &mut scene);
         assert_eq!(stack.row_action, None);
-        for _ in 0..2 {
-            press(Key::ArrowDown, &mut stack, &mut scene);
-        }
+        press(Key::ArrowDown, &mut stack, &mut scene);
         press(Key::Enter, &mut stack, &mut scene);
         assert_eq!(
             stack.row_action,
             Some(Box::new((
-                kuluu_render::hud::row_options::RowAction::Tell,
-                String::new(),
+                kuluu_render::menu_nav::RowAction::Tell,
+                "Second".into(),
             )))
         );
         press(Key::Escape, &mut stack, &mut scene);

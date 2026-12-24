@@ -358,20 +358,32 @@ impl SearchCrypto {
         self.encode_selector_request([0, 0, shell_id, 0], client_key, seed)
     }
 
-    /// TCP_ID_LIST for up to [`ID_LIST_MAX`] of `ids`.
-    pub fn encode_id_list_request(&mut self, ids: &[u32], client_key: u32) -> Vec<u8> {
-        let ids = &ids[..ids.len().min(ID_LIST_MAX)];
-        // The key word at `len - 0x18` follows the ids; frames stay on the
-        // cipher's eight-byte words.
-        let len = (ID_LIST_IDS_OFFSET + 4 * ids.len() + SERVER_KEY_FROM_END).next_multiple_of(8);
-        self.encode_request(len, ID_LIST_REQUEST_TYPE, client_key, client_key, |frame| {
-            frame[ID_LIST_COUNT_OFFSET..ID_LIST_COUNT_OFFSET + 2]
-                .copy_from_slice(&(ids.len() as u16).to_le_bytes());
-            for (i, id) in ids.iter().enumerate() {
-                let at = ID_LIST_IDS_OFFSET + 4 * i;
-                frame[at..at + 4].copy_from_slice(&id.to_le_bytes());
-            }
-        })
+    /// The search comment of the character `id`, on a connection of its own.
+    pub fn encode_player_comment_request(&mut self, id: u32, client_key: u32) -> Vec<u8> {
+        self.encode_player_comment_request_seeded(id, client_key, client_key)
+    }
+
+    /// As [`Self::encode_player_comment_request`], with an explicit `len-0x18` word.
+    pub fn encode_player_comment_request_seeded(
+        &mut self,
+        id: u32,
+        client_key: u32,
+        seed: u32,
+    ) -> Vec<u8> {
+        self.encode_request(
+            PLAYER_SEARCH_REQUEST_LEN,
+            PLAYER_COMMENT_REQUEST_TYPE,
+            client_key,
+            seed,
+            |frame| {
+                let end = (PLAYER_COMMENT_REQUEST_ID_OFFSET + size_of::<u32>()) as u16;
+                frame[PLAYER_SEARCH_QUERY_END_OFFSET..PLAYER_SEARCH_QUERY_END_OFFSET + 2]
+                    .copy_from_slice(&end.to_le_bytes());
+                frame[PLAYER_SEARCH_FLAGS_OFFSET] = PLAYER_SEARCH_FLAGS;
+                frame[PLAYER_COMMENT_REQUEST_ID_OFFSET..end as usize]
+                    .copy_from_slice(&id.to_le_bytes());
+            },
+        )
     }
 
     /// A player search with the reference's conditions for `request`.
@@ -391,21 +403,21 @@ impl SearchCrypto {
         seed: u32,
     ) -> Vec<u8> {
         let (request_type, conditions) = request.wire();
-        self.encode_request(
-            PLAYER_SEARCH_REQUEST_LEN,
-            request_type,
-            client_key,
-            seed,
-            |frame| {
-                let end = (PLAYER_SEARCH_CONDITIONS_OFFSET + conditions.len()) as u16;
-                frame[PLAYER_SEARCH_QUERY_END_OFFSET..PLAYER_SEARCH_QUERY_END_OFFSET + 2]
-                    .copy_from_slice(&end.to_le_bytes());
-                frame[PLAYER_SEARCH_FLAGS_OFFSET] = PLAYER_SEARCH_FLAGS;
-                frame[PLAYER_SEARCH_CONDITION_LEN_OFFSET] = conditions.len() as u8;
-                frame[PLAYER_SEARCH_CONDITIONS_OFFSET..][..conditions.len()]
-                    .copy_from_slice(&conditions);
-            },
-        )
+        let names = request.name_list();
+        let names_at = PLAYER_SEARCH_CONDITIONS_OFFSET + conditions.len();
+        let end = names_at + names.len();
+        // Every captured frame was this long. A list of more names than fit
+        // takes whole cipher blocks past it; that length is unobserved.
+        let len = PLAYER_SEARCH_REQUEST_LEN
+            .max((end + SERVER_KEY_FROM_END - CIPHER_SKIP).next_multiple_of(8) + CIPHER_SKIP);
+        self.encode_request(len, request_type, client_key, seed, |frame| {
+            frame[PLAYER_SEARCH_QUERY_END_OFFSET..PLAYER_SEARCH_QUERY_END_OFFSET + 2]
+                .copy_from_slice(&(end as u16).to_le_bytes());
+            frame[PLAYER_SEARCH_FLAGS_OFFSET] = PLAYER_SEARCH_FLAGS;
+            frame[PLAYER_SEARCH_CONDITION_LEN_OFFSET] = conditions.len() as u8;
+            frame[PLAYER_SEARCH_CONDITIONS_OFFSET..names_at].copy_from_slice(&conditions);
+            frame[names_at..end].copy_from_slice(&names);
+        })
     }
 
     fn encode_selector_request(
@@ -643,6 +655,12 @@ pub struct LinkshellMembership {
 }
 
 impl SearchPlayer {
+    /// The type of the player's search comment, or `None` without a comment.
+    pub fn comment(&self) -> Option<u32> {
+        self.comment_type
+            .filter(|_| self.has_flag(player_flag::HAS_COMMENT))
+    }
+
     pub fn has_flag(&self, flag: u16) -> bool {
         self.flags1 & flag != 0
     }
@@ -811,10 +829,8 @@ pub fn parse_player_list_frame(body: &[u8]) -> Result<PlayerListFrame, SearchErr
     })
 }
 
-/// The entries of a decrypted player-list body of type `want`: each a length
-/// byte and its packed fields, from 0x18 to the body end at 0x08. Group-list
-/// and player-search answers share this layout.
-fn scan_player_entries(body: &[u8], want: u8) -> Result<Vec<SearchPlayer>, SearchError> {
+/// The end of a decrypted body of type `want` whose fields reach `min_end`.
+fn checked_body_end(body: &[u8], want: u8, min_end: usize) -> Result<usize, SearchError> {
     if body.len() < MIN_FRAME_LEN {
         return Err(SearchError::TooShort(body.len()));
     }
@@ -822,14 +838,22 @@ fn scan_player_entries(body: &[u8], want: u8) -> Result<Vec<SearchPlayer>, Searc
     if got != want {
         return Err(SearchError::UnexpectedType { got, want });
     }
-    let body_size = rd_u16(body, RESPONSE_BODY_SIZE_OFFSET);
-    let entries_end = body_size as usize;
-    if entries_end < GROUP_LIST_ENTRIES_OFFSET || entries_end > body.len() - HASH_FROM_END {
+    let field = rd_u16(body, RESPONSE_BODY_SIZE_OFFSET);
+    let end = usize::from(field);
+    if end < min_end || end > body.len() - HASH_FROM_END {
         return Err(SearchError::BadBodySize {
-            field: body_size,
+            field,
             actual: body.len(),
         });
     }
+    Ok(end)
+}
+
+/// The entries of a decrypted player-list body of type `want`: each a length
+/// byte and its packed fields, from 0x18 to the body end at 0x08. Group-list
+/// and player-search answers share this layout.
+fn scan_player_entries(body: &[u8], want: u8) -> Result<Vec<SearchPlayer>, SearchError> {
+    let entries_end = checked_body_end(body, want, GROUP_LIST_ENTRIES_OFFSET)?;
     let mut players = Vec::new();
     let mut off = GROUP_LIST_ENTRIES_OFFSET;
     while off < entries_end {
@@ -888,6 +912,11 @@ pub enum PlayerSearchRequest {
     /// the World request with one flags2 condition and no end tag
     /// (`testdata/search/player_search_mute_list.hex`).
     MuteList,
+    /// The players whose requests to join are held, by name: View Request and
+    /// `/recruitlist`. A count and the names follow the conditions
+    /// (`testdata/search/player_search_request_list.hex`). An empty list is
+    /// sent too, and its answer has no rows.
+    RequestList(Vec<String>),
 }
 
 impl PlayerSearchRequest {
@@ -907,6 +936,27 @@ impl PlayerSearchRequest {
     /// frame.
     pub fn fits_frame(&self) -> bool {
         self.wire().1.len() <= PLAYER_SEARCH_MAX_CONDITIONS
+    }
+
+    /// The bytes a [`Self::RequestList`] appends to its conditions.
+    fn name_list(&self) -> Vec<u8> {
+        let Self::RequestList(names) = self else {
+            return Vec::new();
+        };
+        let names = &names[..names.len().min(REQUEST_LIST_MAX)];
+        let mut bytes = (names.len() as u16).to_le_bytes().to_vec();
+        for name in names {
+            let mut field = [0u8; REQUEST_LIST_NAME_LEN];
+            // The last byte stays zero.
+            for (slot, byte) in field[..REQUEST_LIST_NAME_LEN - 1]
+                .iter_mut()
+                .zip(name.bytes())
+            {
+                *slot = byte;
+            }
+            bytes.extend(field);
+        }
+        bytes
     }
 
     /// The request type and the condition bytes, as captured.
@@ -936,6 +986,11 @@ impl PlayerSearchRequest {
                 bits.push(MUTED_SEARCH_FLAG, 32);
                 (TCP_SEARCH_ALL, bits.into_header())
             }
+            Self::RequestList(_) => {
+                let mut bits = ConditionBits::new();
+                bits.push(condition_tag::REQUEST_LIST, 5);
+                (TCP_SEARCH_ALL, bits.into_header())
+            }
             Self::Name(name) => {
                 let mut bits = ConditionBits::empty();
                 bits.push(1, 7);
@@ -956,14 +1011,22 @@ impl PlayerSearchRequest {
     }
 }
 
-/// TCP_ID_LIST: the search server answers with the listed characters.
-/// The layout is the one `vendor/server` reads: a u16 count at 0x10, then
-/// that many u32 character ids from 0x12. LSB takes at most
-/// [`ID_LIST_MAX`] ids.
-pub const ID_LIST_REQUEST_TYPE: u8 = 0x01;
-pub const ID_LIST_COUNT_OFFSET: usize = 0x10;
-pub const ID_LIST_IDS_OFFSET: usize = 0x12;
-pub const ID_LIST_MAX: usize = 20;
+/// The name field of a [`PlayerSearchRequest::RequestList`].
+const REQUEST_LIST_NAME_LEN: usize = 16;
+/// The most names LSB reads (vendor/server/src/search/search_handler.cpp).
+pub const REQUEST_LIST_MAX: usize = 64;
+
+/// The search comment request and answer
+/// (`testdata/search/player_comment.hex`).
+pub const PLAYER_COMMENT_REQUEST_TYPE: u8 = 0x08;
+pub const PLAYER_COMMENT_REQUEST_ID_OFFSET: usize = 0x10;
+pub const PLAYER_COMMENT_RESPONSE_TYPE: u8 = 0x80 | PLAYER_COMMENT_REQUEST_TYPE;
+pub const PLAYER_COMMENT_ID_OFFSET: usize = 0x18;
+pub const PLAYER_COMMENT_LEN_OFFSET: usize = 0x1C;
+pub const PLAYER_COMMENT_TEXT_OFFSET: usize = 0x1E;
+/// Bytes in one line of the space-padded text.
+const PLAYER_COMMENT_LINE_LEN: usize = 40;
+const PLAYER_COMMENT_LINES: usize = 3;
 
 /// Zone ids the ten-bit area field of a query can hold.
 const ZONE_FIELD_LIMIT: u16 = 1 << 10;
@@ -975,6 +1038,8 @@ mod condition_tag {
     pub const LEVELS: u32 = 17;
     /// A search-flags condition: a zero word, a player field tag and a mask.
     pub const FLAGS2: u32 = 25;
+    /// The held-requests condition, five bits wide with no value.
+    pub const REQUEST_LIST: u32 = 24;
     /// Ends every query. A bare world query is the header and this tag.
     pub const END: u32 = 4;
 }
@@ -1061,6 +1126,34 @@ pub fn parse_player_search(body: &[u8]) -> Result<PlayerSearchPage, SearchError>
         total: rd_u16(body, PLAYER_SEARCH_COUNT_OFFSET),
         players,
         is_final: body[RESPONSE_FLAGS_OFFSET] & RESPONSE_FINAL_FLAG != 0,
+    })
+}
+
+/// One player's search comment: three lines without their padding.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerComment {
+    pub id: u32,
+    pub lines: [String; PLAYER_COMMENT_LINES],
+}
+
+/// Parse a decrypted search comment answer.
+pub fn parse_player_comment(body: &[u8]) -> Result<PlayerComment, SearchError> {
+    let end = checked_body_end(
+        body,
+        PLAYER_COMMENT_RESPONSE_TYPE,
+        PLAYER_COMMENT_TEXT_OFFSET,
+    )?;
+    let len = usize::from(rd_u16(body, PLAYER_COMMENT_LEN_OFFSET));
+    let text = &body[PLAYER_COMMENT_TEXT_OFFSET..end.min(PLAYER_COMMENT_TEXT_OFFSET + len)];
+    let text = &text[..text.iter().position(|b| *b == 0).unwrap_or(text.len())];
+    let mut rows = text.chunks(PLAYER_COMMENT_LINE_LEN);
+    Ok(PlayerComment {
+        id: rd_u32(body, PLAYER_COMMENT_ID_OFFSET),
+        lines: std::array::from_fn(|_| {
+            crate::text::decode(rows.next().unwrap_or_default())
+                .trim_end()
+                .to_owned()
+        }),
     })
 }
 
@@ -1958,24 +2051,76 @@ mod tests {
             Err(SearchError::UnexpectedType { .. })
         ));
     }
-}
 
-#[cfg(test)]
-mod id_list_tests {
-    use super::*;
+    const REQUEST_LIST_CAPTURE: &str =
+        include_str!("../testdata/search/player_search_request_list.hex");
+    const REQUEST_LIST_EMPTY_CAPTURE: &str =
+        include_str!("../testdata/search/player_search_request_list_empty.hex");
 
     #[test]
-    fn frame_ends_on_cipher_words_and_keeps_the_client_key() {
-        let mut crypto = SearchCrypto::new();
-        for count in [1, 2, ID_LIST_MAX + 5] {
-            let ids: Vec<u32> = (0..count as u32).collect();
-            let frame = crypto.encode_id_list_request(&ids, 0x1122_3344);
-            assert_eq!(frame.len() % 8, 0);
-            assert!(
-                frame.len()
-                    >= ID_LIST_IDS_OFFSET + 4 * count.min(ID_LIST_MAX) + SERVER_KEY_FROM_END
-            );
-            assert_eq!(&frame[frame.len() - 4..], &0x1122_3344u32.to_le_bytes());
+    fn request_list_searches_replay_the_reference_captures() {
+        let (_, _, page) = replay_player_search(
+            REQUEST_LIST_CAPTURE,
+            PlayerSearchRequest::RequestList(vec!["Surveyfivn".into()]),
+        );
+        assert_eq!(page.total, 1);
+        assert_eq!(page.players[0].name, "Surveyfivn");
+        assert_eq!(page.players[0].comment(), Some(0x11));
+        let (_, _, page) = replay_player_search(
+            REQUEST_LIST_EMPTY_CAPTURE,
+            PlayerSearchRequest::RequestList(Vec::new()),
+        );
+        assert_eq!((page.total, page.players.len()), (0, 0));
+    }
+
+    #[test]
+    fn a_long_request_list_ends_on_whole_cipher_blocks() {
+        for count in [1, 2, 5, REQUEST_LIST_MAX + 5] {
+            let names = (0..count).map(|i| format!("Player{i}")).collect();
+            let mut frame = SearchCrypto::new()
+                .encode_player_search_request(PlayerSearchRequest::RequestList(names), 7);
+            let mut server = LsbServer::new();
+            server.decrypt(&mut frame);
+            assert!(server.validate(&frame), "{count} names");
+            let listed = rd_u16(&frame, PLAYER_SEARCH_CONDITIONS_OFFSET + 2);
+            assert_eq!(usize::from(listed), count.min(REQUEST_LIST_MAX));
         }
+    }
+
+    const COMMENT_CAPTURE: &str = include_str!("../testdata/search/player_comment.hex");
+
+    /// The reference's request holds stale bytes after the id, so the
+    /// comparison stops at the end the request names.
+    #[test]
+    fn player_comment_replays_the_reference_capture() {
+        let (sent, response) = capture(COMMENT_CAPTURE);
+        let mut reference = sent.clone();
+        let mut server = LsbServer::new();
+        server.decrypt(&mut reference);
+        assert!(server.validate(&reference));
+        let client_key = rd_u32(&sent, sent.len() - TRAILER_KEY_SIZE);
+        let seed = rd_u32(&server.key, SERVER_KEY_SPLICE);
+        let mut client = SearchCrypto::new();
+        let mut plain = client.encode_player_comment_request_seeded(18, client_key, seed);
+        LsbServer::new().decrypt(&mut plain);
+        let end = usize::from(rd_u16(&reference, PLAYER_SEARCH_QUERY_END_OFFSET));
+        assert_eq!(plain[..end], reference[..end]);
+
+        let body = client.decrypt_response(&response).expect("decrypt");
+        assert_eq!(
+            parse_player_comment(&body).expect("parse"),
+            PlayerComment {
+                id: 18,
+                lines: [
+                    "Seeking a party for merits now".into(),
+                    "Second line here".into(),
+                    String::new()
+                ],
+            }
+        );
+        assert!(matches!(
+            parse_player_search(&body),
+            Err(SearchError::UnexpectedType { .. })
+        ));
     }
 }

@@ -1,0 +1,5 @@
+# /recruitlist with one held request, from Surveyfivn.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; FFXI_NET_TRACE=2 socket trace, 2026-12-23.
+# Encrypted frames as sent and received.
+request 4c00000049584646f3c7ed30e51c47e9e2a8dcadbf902a07eae91aafb2a457a65642695bc49d258c85d4fad30f28bde3d4e826ba090bbc1e86b31d92a3f333313233c50a9c7bd911354b1f67
+response 58000000495846465d64c5e0c76c28c2ecb0f97f5d647b882867c1a45d737efe13f3b3e76700ea80bdefb7f082c873a2faea9c53553a178652b50891c798bdbbdec77eed0a66010d6e77a5d4afec4e847bb84f62354b1f67

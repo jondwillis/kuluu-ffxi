@@ -506,7 +506,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::AllianceInvite { .. }
             | AgentCommand::PartyRequest { .. }
             | AgentCommand::PartyRequestDelete { .. }
-            | AgentCommand::PlayerSearchIds { .. }
+            | AgentCommand::PartyRequestSearch { .. }
+            | AgentCommand::PlayerComment { .. }
             | AgentCommand::PartyRespond { .. }
             | AgentCommand::PartyLeave
             | AgentCommand::PartyBreakup

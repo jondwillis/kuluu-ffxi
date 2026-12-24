@@ -1,18 +1,18 @@
-//! The Options rows of the View Request list and of the Party Member List.
-//! The key owners record the confirmed row on the menu stack; this owner
-//! carries it out. The received requests themselves belong to the session
-//! (`SessionState::party_requests`).
+//! The Options rows of a search result, the View Request list and the Party
+//! Member List. The key owners record the confirmed row on the menu stack;
+//! this owner carries it out. The received requests themselves belong to the
+//! session (`SessionState::party_requests`).
 //!
 //! Reference behaviour:
-//! docs/two-client-social-paired-observations-20261201.json
-//! (`party_request_receiver`) and
-//! docs/two-client-party-filter-paired-observations-20261128.json
-//! (`member-list-options`).
+//! docs/search-result-options-observations-20261223.json.
 
 use super::player_search::{PlayerSearchSubmit, RequestRows, SearchList, SearchOrigin};
 use super::*;
 
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{CommandFeedback, ERROR_MESSAGE_CHAT_MODE};
 use kuluu_render::hud::row_options::RowAction;
+use kuluu_render::input_mode::ChatPrompt;
 use kuluu_snapshot::{PlayerSearchScope, SceneSnapshot};
 
 /// Carries out the Options rows. Without it those rows close their box and do
@@ -39,8 +39,40 @@ struct Outcome {
     command: Option<AgentCommand>,
     /// Fill the request list again, without the removed requests.
     reopen: Option<RequestRows>,
-    /// Text to prefill in the chat input, which closes the menus.
-    chat: Option<String>,
+    /// The chat line to open over the menus.
+    chat: Option<ChatBuffer>,
+    /// Close the list window: the list it showed is gone.
+    close: bool,
+}
+
+/// The answer to the question the open chat line asks: `None` for an ordinary
+/// line, `Some(None)` for an empty answer, which prints nothing.
+///
+/// Send Message has no PlayOnline service to reach, so it prints the line the
+/// reference prints when that service refuses the message.
+pub(super) fn prompt_answer(mode: &InputMode) -> Option<Option<CommandFeedbackEmitted>> {
+    let InputMode::Chat(buffer) = mode else {
+        return None;
+    };
+    let text = match buffer.prompt? {
+        ChatPrompt::FriendName => "Failed to send. (19)",
+    };
+    Some((!buffer.text.trim().is_empty()).then(|| {
+        CommandFeedbackEmitted(CommandFeedback::ModeLine {
+            log_mode: ERROR_MESSAGE_CHAT_MODE,
+            text: text.to_owned(),
+        })
+    }))
+}
+
+/// The character id of a listed player.
+fn listed_id(scene: &SceneSnapshot, name: &str) -> Option<u32> {
+    let searched = scene.player_search.rows.iter().map(|r| (&r.name, r.id));
+    let members = scene.party_member_list.rows.iter().map(|r| (&r.name, r.id));
+    searched
+        .chain(members)
+        .find(|(listed, _)| *listed == name)?
+        .1
 }
 
 fn outcome(action: RowAction, name: &str, scene: &SceneSnapshot) -> Outcome {
@@ -53,7 +85,7 @@ fn outcome(action: RowAction, name: &str, scene: &SceneSnapshot) -> Outcome {
     };
     let mut out = Outcome::default();
     match action {
-        RowAction::Tell => out.chat = Some(format!("/tell {name} ")),
+        RowAction::Tell => out.chat = Some(ChatBuffer::with_prefix(&format!("/tell {name} "))),
         RowAction::Invite => {
             out.command = Some(AgentCommand::PartyInvite { name: name.into() });
         }
@@ -61,13 +93,8 @@ fn outcome(action: RowAction, name: &str, scene: &SceneSnapshot) -> Outcome {
             out.command = Some(AgentCommand::PartyRequest { name: name.into() });
         }
         RowAction::CancelRequest => {
-            out.command = scene
-                .party
-                .iter()
-                .find(|member| member.name.as_deref() == Some(name))
-                .map(|member| AgentCommand::LinkRequestCancel {
-                    target_id: member.id,
-                });
+            out.command = listed_id(scene, name)
+                .map(|target_id| AgentCommand::LinkRequestCancel { target_id });
         }
         RowAction::DeleteRequest => {
             if let Some(id) = requester() {
@@ -77,10 +104,12 @@ fn outcome(action: RowAction, name: &str, scene: &SceneSnapshot) -> Outcome {
         }
         RowAction::ClearHistory => {
             out.command = Some(AgentCommand::PartyRequestDelete { id: None });
-            out.reopen = Some(RequestRows::Cleared);
+            out.close = true;
         }
         RowAction::SendMessage => {
-            kuluu_session::unimplemented::note("Send Message");
+            let mut chat = ChatBuffer::with_prefix(name);
+            chat.prompt = Some(ChatPrompt::FriendName);
+            out.chat = Some(chat);
         }
     }
     out
@@ -137,8 +166,12 @@ fn apply_row_action(
             list: SearchList::Requests(rows),
         });
     }
-    if let Some(text) = out.chat {
-        *mode = InputMode::Chat(ChatBuffer::with_prefix(&text));
+    if out.close {
+        super::player_search::close_results(&mut mode);
+    }
+    if let Some(mut line) = out.chat {
+        line.under_menu = Some(Box::new(mode.clone()));
+        *mode = InputMode::Chat(line);
     }
 }
 
@@ -171,7 +204,8 @@ mod tests {
             out.command,
             Some(AgentCommand::PartyRequestDelete { id: None })
         ));
-        assert_eq!(out.reopen, Some(RequestRows::Cleared));
+        assert_eq!(out.reopen, None);
+        assert!(out.close);
     }
 
     #[test]
@@ -183,8 +217,13 @@ mod tests {
         assert_eq!(
             outcome(RowAction::Tell, "Shadecheck", &scene())
                 .chat
-                .as_deref(),
-            Some("/tell Shadecheck ")
+                .map(|line| line.text),
+            Some("/tell Shadecheck ".to_owned())
         );
+        let line = outcome(RowAction::SendMessage, "Shadecheck", &scene())
+            .chat
+            .expect("the friend prompt");
+        assert_eq!(line.prompt, Some(ChatPrompt::FriendName));
+        assert_eq!(line.text, "Shadecheck");
     }
 }

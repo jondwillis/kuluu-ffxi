@@ -5090,6 +5090,37 @@ fn advance_engage(
     }
 }
 
+/// Steps the actor's engage machine, which a K.O. stops. A player that falls with its weapons
+/// drawn keeps them in hand on the ground and plays no sheathe; a revive puts them back without
+/// one (reference, sword in hand: kuluu-next-txo02).
+fn step_engage(
+    actor: &mut FfxiRenderActor,
+    want_engaged: bool,
+    dead: bool,
+    elapsed_frames: f32,
+) -> actor_state::EngageAnimationState {
+    let was_dead = actor.inputs.dead;
+    if !actor.weapon_handles.is_empty() && actor.weapons_drawn() {
+        if dead {
+            actor.engage = EngageMachine::Engaged;
+            return actor_state::EngageAnimationState::Engaged;
+        }
+        if was_dead && !want_engaged {
+            actor.engage = EngageMachine::NotEngaged;
+            actor.weapon_holds = WeaponHolds::default();
+        }
+    }
+    advance_engage(
+        &mut actor.engage,
+        want_engaged,
+        actor.engage_routines,
+        &actor.routines,
+        &actor.battle_clips,
+        &actor.animations,
+        elapsed_frames,
+    )
+}
+
 /// The precedence tier that owns a frame's pose selection, walked in declaration order (death
 /// collapse > action > engage overlay > fishing > special > rest > locomotion). A tier claims the
 /// pose only when its clip resolves to at least one usable chunk in this model's sets; a
@@ -8672,15 +8703,7 @@ pub fn tick_live_ffxi_actors(
             let engage_state = {
                 let actor: &mut FfxiRenderActor = &mut actor;
                 let was_sheathing = matches!(actor.engage, EngageMachine::Sheathing { .. });
-                let state = advance_engage(
-                    &mut actor.engage,
-                    engaged,
-                    actor.engage_routines,
-                    &actor.routines,
-                    &actor.battle_clips,
-                    &actor.animations,
-                    elapsed_frames,
-                );
+                let state = step_engage(actor, engaged, dead, elapsed_frames);
                 // Timing evidence: the sheathe starts on the frame the applied battle status falls.
                 if is_self
                     && !was_sheathing
@@ -17187,6 +17210,32 @@ mod pose_resolution_tests {
             assert!(neither_held(&actor), "{:?} held a weapon", actor.engage);
         }
         assert!(matches!(actor.engage, EngageMachine::NotEngaged));
+    }
+
+    #[test]
+    fn a_knocked_out_player_keeps_its_weapons_in_hand_until_a_revive_puts_them_back() {
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 4),
+            keyed_test_anim(b"otd0", 1, 4),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+        for _ in 0..9 {
+            drive_engage(&mut actor, true);
+        }
+        let mut step = |dead: bool| {
+            let state = step_engage(&mut actor, false, dead, 1.0);
+            actor.inputs = inputs_for_pose(PoseState::Idle, false);
+            actor.inputs.engage_state = state;
+            actor.inputs.dead = dead;
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(!matches!(actor.engage, EngageMachine::Sheathing { .. }));
+            weapon_on_hand(&actor, WeaponHand::Main)
+        };
+        for _ in 0..30 {
+            assert!(step(true), "the fall and the corpse keep the weapon");
+        }
+        assert!(!step(false), "the revive puts it back at once");
     }
 
     /// A draw whose routine keeps its actor busy ([`StageKind::BusyFor`]) leaves each weapon where the draw's clip

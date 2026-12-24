@@ -1039,12 +1039,12 @@ impl SessionState {
     }
 
     /// The View Request list: one entry per sender, newest last, and no more
-    /// than one id-list query can ask for.
+    /// than one query can name.
     pub(super) fn apply_party_requests(&mut self, event: &AgentEvent) -> bool {
         match event {
             AgentEvent::PartyRequestReceived { id, index, name } => {
                 self.party_requests.retain(|row| row.id != *id);
-                if self.party_requests.len() >= ffxi_proto::search::ID_LIST_MAX {
+                if self.party_requests.len() >= ffxi_proto::search::REQUEST_LIST_MAX {
                     self.party_requests.remove(0);
                 }
                 self.party_requests.push(kuluu_snapshot::PartyRequestRow {
@@ -1393,6 +1393,10 @@ impl SessionState {
                     revision: *revision,
                     scope: *scope,
                 };
+                true
+            }
+            AgentEvent::PlayerCommentReceived { comment } => {
+                self.player_comment = comment.clone();
                 true
             }
             _ => unreachable!("apply_base_event routes no other event here"),

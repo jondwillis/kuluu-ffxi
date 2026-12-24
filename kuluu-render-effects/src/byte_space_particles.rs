@@ -753,7 +753,7 @@ mod tests {
             .collect();
         assert_eq!(
             flags,
-            [true, true, false, false, true, true, false, false, true, true, false, false],
+            [true, true, false, false, true, true, false, true, true, true, false, false],
             "blended, untextured additive, subtractive, DESTCOLOR, additive D3m sheet, \
              additive MMB, textured subtractive, sky layer, projected, reverse-subtract D3m \
              sheet, untextured reverse subtract, subtract byte 0x41"

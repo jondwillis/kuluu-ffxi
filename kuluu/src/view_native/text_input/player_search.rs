@@ -20,7 +20,9 @@ use kuluu_render::hud::player_search::{
     self as view, AreaRow, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea, SearchAreaTable,
     SearchResultsFocus, ZoneListFocus,
 };
-use kuluu_render::hud::row_options::{RequestOption, RowAction, REQUEST_ROWS};
+use kuluu_render::hud::row_options::{
+    self, BoxKey, OptionsAbout, RowAction, RowOption, RowOptions,
+};
 use kuluu_snapshot::{PlayerSearchScope, PlayerSearchState};
 
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
@@ -62,8 +64,6 @@ pub enum RequestRows {
     #[default]
     All,
     Without(u32),
-    /// Clear History: nothing is left.
-    Cleared,
 }
 
 /// A Delete the player answered Yes to on the Mute List. The owner of the
@@ -254,7 +254,7 @@ enum KeyOutcome {
     Submit(PlayerSearchScope, Option<u16>),
     /// Remove the player of this row and close the Mute List.
     RemoveMute(usize),
-    /// A View Request option, for the player of this row.
+    /// A picked Options row, for the player of this row.
     Act(RowAction, usize),
     CloseToWorld,
 }
@@ -325,8 +325,8 @@ fn search_key(
         if let Some(removal) = focus.removal {
             return removal_key(key, bindings, stack, focus, removal, may_remove);
         }
-        if let Some(option) = focus.request_option {
-            return request_option_key(key, bindings, stack, focus, option);
+        if let Some(option) = focus.row_option {
+            return row_option_key(key, bindings, stack, focus, option);
         }
         if bindings.matches_logical(Action::NavCancel, key) {
             if focus.direct {
@@ -349,76 +349,73 @@ fn search_key(
                 && focus.cursor > 0
             {
                 focus.removal = Some(MuteRemoval::Options);
-            } else if bindings.matches_logical(Action::NavConfirm, key)
-                && focus.requests
-                && focus.cursor > 0
-            {
-                focus.request_option = Some(RequestOption::Rows { cursor: 0 });
+            } else if bindings.matches_logical(Action::NavConfirm, key) && focus.cursor > 0 {
+                let row = snapshot.player_search.rows.get(focus.cursor - 1);
+                focus.row_option = row.map(|row| {
+                    RowOption::Rows(RowOptions {
+                        about: if focus.requests {
+                            OptionsAbout::Requester
+                        } else {
+                            row_options::about_player(snapshot, &row.name)
+                        },
+                        cursor: 0,
+                    })
+                });
             }
         }
-        // Enter on the title or a search row opens unobserved pages, so it stays inert.
         return KeyOutcome::Used;
     }
     KeyOutcome::Unused
 }
 
-/// One key while the View Request Options box or the Clear History question
-/// is up. Escape goes back one step.
-fn request_option_key(
+/// One key while a player row's Options box or the Clear History question is
+/// up. Escape goes back one step, and a picked row returns to the list.
+fn row_option_key(
     key: &Key,
     bindings: &Bindings,
     stack: &mut MenuStack,
     mut focus: SearchResultsFocus,
-    option: RequestOption,
+    option: RowOption,
 ) -> KeyOutcome {
-    let confirm = bindings.matches_logical(Action::NavConfirm, key);
-    let cancel = bindings.matches_logical(Action::NavCancel, key);
     let row = focus.cursor.saturating_sub(1);
+    let back = RowOption::Rows(RowOptions {
+        about: OptionsAbout::Requester,
+        cursor: 1,
+    });
     let mut chosen = None;
-    match option {
-        RequestOption::Rows { .. } if cancel => focus.request_option = None,
-        RequestOption::Rows { cursor } if confirm => {
-            let picked = REQUEST_ROWS[cursor.min(REQUEST_ROWS.len() - 1)];
-            if picked.action == RowAction::ClearHistory {
-                focus.request_option = Some(RequestOption::ClearHistory { yes: false });
-            } else if picked.enabled {
-                focus.request_option = None;
-                chosen = Some(picked.action);
+    focus.row_option = match option {
+        RowOption::Rows(options) => match row_options::box_key(options, key, bindings) {
+            BoxKey::Open(options) => Some(RowOption::Rows(options)),
+            BoxKey::Closed => None,
+            BoxKey::Picked(RowAction::ClearHistory) => Some(RowOption::ClearHistory { yes: false }),
+            BoxKey::Picked(action) => {
+                chosen = Some(action);
+                None
+            }
+        },
+        RowOption::ClearHistory { .. } if bindings.matches_logical(Action::NavCancel, key) => {
+            Some(back)
+        }
+        RowOption::ClearHistory { yes } if bindings.matches_logical(Action::NavConfirm, key) => {
+            if yes {
+                chosen = Some(RowAction::ClearHistory);
+                None
+            } else {
+                Some(back)
             }
         }
-        RequestOption::Rows { cursor } => {
-            let len = REQUEST_ROWS.len();
-            if bindings.matches_logical(Action::NavDown, key) {
-                focus.request_option = Some(RequestOption::Rows {
-                    cursor: (cursor + 1) % len,
-                });
-            } else if bindings.matches_logical(Action::NavUp, key) {
-                focus.request_option = Some(RequestOption::Rows {
-                    cursor: (cursor + len - 1) % len,
-                });
-            }
-        }
-        RequestOption::ClearHistory { yes: true } if confirm => {
-            focus.request_option = None;
-            chosen = Some(RowAction::ClearHistory);
-        }
-        RequestOption::ClearHistory { yes } if !confirm && !cancel => {
-            if [
+        RowOption::ClearHistory { yes } => {
+            let moved = [
                 Action::NavUp,
                 Action::NavDown,
                 Action::NavLeft,
                 Action::NavRight,
             ]
             .into_iter()
-            .any(|action| bindings.matches_logical(action, key))
-            {
-                focus.request_option = Some(RequestOption::ClearHistory { yes: !yes });
-            }
+            .any(|action| bindings.matches_logical(action, key));
+            Some(RowOption::ClearHistory { yes: yes != moved })
         }
-        RequestOption::ClearHistory { .. } => {
-            focus.request_option = Some(RequestOption::Rows { cursor: 1 });
-        }
-    }
+    };
     stack.search_results = Some(focus);
     match chosen {
         Some(action) => KeyOutcome::Act(action, row),
@@ -543,9 +540,9 @@ fn submit_player_search(
         };
         let revision = queries.last_revision + 1;
         let command = match submit.list {
-            SearchList::Requests(rows) => AgentCommand::PlayerSearchIds {
+            SearchList::Requests(rows) => AgentCommand::PartyRequestSearch {
                 revision,
-                ids: request_ids(&scene.snapshot, rows),
+                names: request_names(&scene.snapshot, rows),
             },
             SearchList::Mute => AgentCommand::MuteListSearch { revision },
             SearchList::Query => AgentCommand::PlayerSearch {
@@ -582,16 +579,15 @@ fn submit_player_search(
     }
 }
 
-fn request_ids(snapshot: &kuluu_snapshot::SceneSnapshot, rows: RequestRows) -> Vec<u32> {
+fn request_names(snapshot: &kuluu_snapshot::SceneSnapshot, rows: RequestRows) -> Vec<String> {
     snapshot
         .party_requests
         .iter()
-        .map(|request| request.id)
-        .filter(|id| match rows {
+        .filter(|request| match rows {
             RequestRows::All => true,
-            RequestRows::Without(gone) => *id != gone,
-            RequestRows::Cleared => false,
+            RequestRows::Without(gone) => request.id != gone,
         })
+        .map(|request| request.name.clone())
         .collect()
 }
 
@@ -714,7 +710,7 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResult
     }
 }
 
-fn close_results(mode: &mut InputMode) {
+pub(super) fn close_results(mode: &mut InputMode) {
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
@@ -1215,7 +1211,8 @@ mod tests {
     /// first, and each confirmed row names the player row.
     #[test]
     fn request_rows_open_options_and_clear_history_asks_with_no() {
-        let (table, snapshot) = areas();
+        let (table, mut snapshot) = areas();
+        snapshot.player_search.rows = vec![Default::default()];
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Party(
             kuluu_render::hud::party_menu::PartyRole::Solo,
@@ -1236,17 +1233,20 @@ mod tests {
                 false,
             )
         };
-        let option = |stack: &MenuStack| stack.search_results.unwrap().request_option;
+        let option = |stack: &MenuStack| stack.search_results.unwrap().row_option;
+        let rows = |cursor| {
+            Some(RowOption::Rows(RowOptions {
+                about: OptionsAbout::Requester,
+                cursor,
+            }))
+        };
         key(Key::Enter, &mut stack);
-        assert_eq!(option(&stack), Some(RequestOption::Rows { cursor: 0 }));
+        assert_eq!(option(&stack), rows(0));
         key(Key::ArrowDown, &mut stack);
         key(Key::Enter, &mut stack);
-        assert_eq!(
-            option(&stack),
-            Some(RequestOption::ClearHistory { yes: false })
-        );
+        assert_eq!(option(&stack), Some(RowOption::ClearHistory { yes: false }));
         key(Key::Enter, &mut stack);
-        assert_eq!(option(&stack), Some(RequestOption::Rows { cursor: 1 }));
+        assert_eq!(option(&stack), rows(1));
         key(Key::Enter, &mut stack);
         key(Key::ArrowUp, &mut stack);
         assert_eq!(

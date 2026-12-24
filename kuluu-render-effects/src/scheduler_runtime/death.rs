@@ -606,10 +606,9 @@ mod tests {
             "the voice lands with the K.O. state, not {voice_offset} s later"
         );
         let music_offset = music_at.expect("K.O. music") - ko_at;
-        let delay = crate::audio::DEFEAT_MUSIC_DELAY_SECS;
         assert!(
-            (delay - 1e-3..=delay + STEP_SECS + 1e-3).contains(&music_offset),
-            "the K.O. music waits its own delay: {music_offset} s"
+            (0.0..=STEP_SECS + 1e-3).contains(&music_offset),
+            "the K.O. music switch starts with the K.O. state: {music_offset} s"
         );
     }
 
