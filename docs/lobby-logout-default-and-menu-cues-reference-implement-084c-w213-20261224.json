@@ -1,0 +1,80 @@
+{
+  "beads": ["kuluu-next-f6s0.32.1.11", "kuluu-next-f6s0.32.1.12"],
+  "date": "2026-12-24",
+  "actor": "implement-084c-w213",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline, --timing (30 FPS), --silent-audio, 1280x720",
+    "build": "/Volumes/Kuluu/src/xi-ref-audio with silent-sound-diagnostics.patch and silent-sound-volume-log.patch, FFXI_SOUND_LOG=1",
+    "account": "sv4ref1114 (Surveyfour), shared trial server, laptop",
+    "private_settings": "--game pointed at a private install under build/implement-084c-w213/install: every entry links to the shared install except USER, SYS and TEMP, which were private. USER was empty at launch. The registry held only the launcher's windowed.reg (window and UI size)."
+  },
+  "evidence": {
+    "directory": "artifacts/implement-084c-w213/",
+    "files": "ref-sound.log (sound lines without music and fade steps), steps.jsonl (one row per probed key), step.py (the probe), cfg-open.png, cfg-selchar.png, cfg-titlescr.png, vol50.png, cl-confirm.png, dlg-right.png, dlg-no.png, private-tig.dat, shared-install-tig.dat, reference-profile.json"
+  },
+  "logout_destination": {
+    "default": "Title Screen",
+    "route": "Live read on settings with no saved value: private empty USER folder, first open of title Config (cfg-open.png underlines Title Screen).",
+    "stored_frames_explained": "Title Config is saved in <install>/USER/tig.dat, which every reference launch on a host shares. The shared file holds 1 at byte offset 12. The private file, saved with Title Screen and volume 50, holds 0 there and 50 at offset 4. So the earlier Select Character underline was a saved setting.",
+    "field_meaning": "Offsets 4 (volume) and 12 (logout destination) are inferred from these two files only. Other offsets are not identified.",
+    "logout_check": "With Title Screen saved, /logout from Southern San d'Oria landed on the title menu.",
+    "kuluu": {
+      "owner": "kuluu/src/launcher_store.rs TitleConfig::default (logout_to_roster false)",
+      "state": "Kuluu already matches. No source change is needed.",
+      "pinning_test": "kuluu/src/view_native/launcher_ui/lobby/title_config/tests.rs logout_destination_picks_the_screen_after_logout asserts TitleConfig::default() gives TitleScreen. Not run in this no-build task.",
+      "acceptance_check": "python3 scripts/cargo.py test -p kuluu --lib title_config; the fresh-HOME frame artifacts/implement-084c-w200/config0.png shows Title Screen."
+    }
+  },
+  "menu_cues": {
+    "identity": {
+      "cursor": {"se_id": 1, "file": "sound/win/se/se000/se000001.spw", "buffer_hash": "319aae17"},
+      "confirm": {"se_id": 2, "file": "sound/win/se/se000/se000002.spw", "buffer_hash": "168a2cb0"},
+      "cancel": {"se_id": 3, "file": "sound/win/se/se000/se000003.spw", "buffer_hash": "f0576a66"}
+    },
+    "identity_method": "Each file is opened at its first use and the next play line carries its hash. Later uses show the hash only.",
+    "gain_mB": {"volume_100": -298, "volume_50": -994, "pan": 0, "note": "Same for all three cues. -298 and -994 are the effects curve at indexes 127 and 63. Ambient title-scene sounds also play at -994 at volume 50."},
+    "timing": "One play per key press, 76 to 364 ms after the control-port keys call started (most 80 to 120 ms). That includes the injected key hold and the next frame. No authored delay was seen. The buffer stops about 1.03 s later.",
+    "by_input": [
+      {"screen": "title menu", "input": "Up or Down, wrapping at the ends", "cue": "cursor"},
+      {"screen": "title menu", "input": "Escape", "cue": "cursor", "effect": "the cursor jumps to Back; nothing closes; no cancel cue"},
+      {"screen": "title menu", "input": "Enter on Config, Delete Character or Select Character", "cue": "confirm"},
+      {"screen": "title Config", "input": "Up or Down between rows", "cue": "cursor"},
+      {"screen": "title Config", "input": "Left or Right on the Title Music icons or the Logout Destination buttons", "cue": "cursor"},
+      {"screen": "title Config", "input": "Enter on a Title Music icon or a Logout Destination button", "cue": "confirm"},
+      {"screen": "title Config", "input": "Enter that enters a slider (volume, aspect)", "cue": "confirm"},
+      {"screen": "title Config slider", "input": "Left or Right", "cue": "none"},
+      {"screen": "title Config slider", "input": "Escape", "cue": "cancel"},
+      {"screen": "title Config slider", "input": "Enter", "cue": "confirm"},
+      {"screen": "title Config, aspect row with slider not entered", "input": "Left or Right", "cue": "none"},
+      {"screen": "title Config", "input": "Escape that closes the window", "cue": "cancel", "note": "The log shows the buffer started, stopped and started again within 3 ms. Seen at both closes. It is one audible cue."},
+      {"screen": "Select Character list", "input": "Up, Down, Left, Right (one character; the cursor can move to empty slots)", "cue": "cursor"},
+      {"screen": "Select Character list", "input": "Enter on a character", "cue": "confirm"},
+      {"screen": "Select Character list", "input": "Escape", "cue": "cancel"},
+      {"screen": "Delete Character list", "input": "Escape", "cue": "cancel"},
+      {"screen": "login confirm dialog", "input": "Right to No", "cue": "cursor"},
+      {"screen": "login confirm dialog", "input": "Enter on Yes or on No", "cue": "confirm"},
+      {"screen": "login confirm dialog", "input": "Escape", "cue": "none", "effect": "the dialog stayed open; seen once"}
+    ],
+    "kuluu": {
+      "table": "kuluu-render-core/src/audio_state.rs SystemSfxTable::reference_baseline already maps ui_menu_move 1, ui_menu_confirm 2, ui_menu_cancel 3.",
+      "path_to_reuse": "Write kuluu_render_core::audio_state::SfxEvent::new(table.ui_menu_*) as observe_ui_mode_transitions does in kuluu-render-world/src/system_sound.rs. That observer reads InputMode, which the lobby does not change, so it cannot emit lobby cues. play_sfx_system applies the title volume through AudioMuteState::effects_level.",
+      "owners": "kuluu/src/view_native/launcher_ui/lobby: title_menu/input.rs, title_config/input.rs, roster/input.rs, login_confirm/input.rs. Decide the cue from the model's state change (cursor, editing, action). Take the table and writer as optional params so a profile without the sound plugins still runs.",
+      "related_differences": [
+        "title_menu/model.rs ignores Cancel; the reference moves the cursor to Back.",
+        "login_confirm/model.rs closes the dialog on Cancel; the reference ignored Escape once."
+      ],
+      "acceptance_check": "A unit test per screen asserts the SfxEvent se_id for each row of by_input. Then one scripts/run-client.py --timing launch with a private HOME drives the same keys and reads the audio::sfx 'sfx requested' lines: se_id 1, 2, 3, pan 0, and at title volume 50 the same index 63 that gives the reference -994."
+    },
+    "not_observed": [
+      "Create Character, rename and expansion notice screens.",
+      "Gamepad Settings and Display Settings rows.",
+      "Left or Right past the last Title Music icon, and Up or Down past the ends of title Config.",
+      "Pad input.",
+      "Frame-exact cue latency.",
+      "A second character in the list."
+    ]
+  },
+  "side_effects": "One Enter after the ignored Escape confirmed Yes and logged Surveyfour into Southern San d'Oria; /logout returned to the title. Position unchanged. stop_client.py ended the reference at the title menu after 20 s and reset char_flags.disconnecting. The shared install's USER/tig.dat content is unchanged."
+}
