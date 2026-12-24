@@ -23,10 +23,10 @@
    "scenario": "Emote List window",
    "status": "different",
    "bead": "kuluu-next-9c7g",
-   "evidence": "docs/bead-checks-batch8-implement-084c-w186-20261224.json; artifacts/implement-084c-w186/crop_emote_overlap.png; artifacts/communications-568a/emote-list.png",
+   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/option_pair.png",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu ba30d773e: rows, help, scroll to /dance4 and scroll bar match. The list is lower and narrower (x16..155 y507..703 against x16..197 y481..680) and covers the one-line chat box.",
-   "identity": "november"
+   "reason": "Window width, placement on the chat log and scroll match; the Option box has no 'Option' title.",
+   "identity": "084c-w228-ff6675e15"
   },
   {
    "family": "communication",
@@ -1584,12 +1584,12 @@
   {
    "family": "communication",
    "scenario": "Friend List menu: row icons beside To List, Messages and Online Stat.",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 63e11bedc: the three badges are drawn and tinted, but the side pointer covers the cursor row's badge; the reference draws no pointer on this menu.",
+   "reason": "Kuluu ff6675e15: badges drawn, pointer stands left of the badge, none on the menu while a pane holds the cursor.",
    "bead": "kuluu-next-zqlo.31.4",
-   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/friend_badges_4x.png",
-   "identity": "november"
+   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/friend_root_pair.png",
+   "identity": "084c-w228-ff6675e15"
   },
   {
    "family": "communication",

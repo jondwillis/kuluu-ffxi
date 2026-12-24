@@ -106,12 +106,12 @@
   {
    "family": "ui",
    "scenario": "UI style: Search criteria Name and Level forms (field boxes, buttons, pointer, size)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 63e11bedc: faces, panels, field boxes, buttons and pointer agree. The Name caret is 8 px inside the field against 3 to 4 px.",
+   "reason": "Kuluu ff6675e15: Name caret at field left + 4 px against 3 to 4.",
    "bead": "kuluu-next-zqlo.31.6",
-   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/caret_pair_6x.png",
-   "identity": "november"
+   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/search_caret_pair.png",
+   "identity": "084c-w228-ff6675e15"
   },
   {
    "family": "ui",
@@ -237,12 +237,12 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: Edit Equip Set grid window",
-   "status": "matched",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w227, Kuluu ff6675e15 against stored reference frames: pitch, icons, pale yellow Remove/Keep and the header arrow agree.",
+   "reason": "Grid, labels, piece actions and first page match; on the last page of the piece list the scroll thumb is drawn outside the pane.",
    "bead": "kuluu-next-zqlo.31.24",
-   "evidence": "docs/ui-check-batch11a-record-implement-084c-w227-20261224.json; artifacts/implement-084c-w227/es2_kuluu.png; artifacts/implement-084c-w179/crop_equipset.png",
-   "identity": "november"
+   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/eqpiece_bottom_kuluu.png",
+   "identity": "084c-w228-ff6675e15"
   },
   {
    "family": "ui",
@@ -343,12 +343,12 @@
   {
    "family": "ui",
    "scenario": "Config toggle pages and Font Colors list: row text size and title face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu 3f9a1151d: toggle row capitals 8 px against 11, colour row capitals 9 against 13; Chat Filters and Effects titles upright, reference italic bold.",
+   "reason": "Kuluu ff6675e15: capitals 11 px as the reference; toggle page titles italic bold.",
    "bead": "kuluu-next-zqlo.31.25",
-   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/filters_rows_6x.png artifacts/implement-084c-w203/config_ratios.json",
-   "identity": "november"
+   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/filters_kuluu.png; artifacts/implement-084c-w228/fcchat_kuluu.png",
+   "identity": "084c-w228-ff6675e15"
   },
   {
    "family": "ui",
@@ -387,6 +387,36 @@
    "bead": "kuluu-next-zqlo.31.38",
    "evidence": "docs/menu-fill-helpdesk-and-login-escape-paired-implement-084c-w229-20261224.json",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config form pages (Gameplay, Global, Misc.): window title face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference titles are italic bold; Kuluu titles are upright and thin.",
+   "bead": "kuluu-next-zqlo.31.46",
+   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/global_kuluu.png",
+   "identity": "084c-w228-ff6675e15"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config > Chat Filters: scroll bar stays inside the pane at the end of the list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At the last row the bar stands 4 to 10 px outside the pane.",
+   "bead": "kuluu-next-zqlo.31.47",
+   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/filters_scrollbar.png",
+   "identity": "084c-w228-ff6675e15"
+  },
+  {
+   "family": "ui",
+   "scenario": "Edit Equip. Set: Options box is drawn on every open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "In one client the Options level was open and no box was drawn.",
+   "bead": "kuluu-next-zqlo.31.45",
+   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/eqaction_kuluu.png",
+   "identity": "084c-w228-ff6675e15"
   }
  ]
 }
