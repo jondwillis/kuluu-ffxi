@@ -1903,9 +1903,9 @@
    "scenario": "Interaction pair: K.O. with a player trade window open (window closes on both clients, refusal line)",
    "status": "different",
    "bead": "kuluu-next-f6s0.72.7.2",
-   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json block G7 trade pending; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo c5ac4b38 exe built 21:13 (sha256 prefix recorded in the evidence file), local lock server slot 0 JonathaMini8044 (synthetic provider), survey-67d9-p16 2026-12-05; loaded host, timings indicative",
+   "evidence": "artifacts/implement-3417-w11/ko-kuluu/pair_kuluu.png and pair_ref.png; artifacts/implement-3417-w11/ko-ref/pair_ref.png and pair_kuluu.png",
    "identity": "november",
-   "reason": "Both clients close the trade window on both sides at the fall (about 1.8 s after !hp 0) and show the K.O. window; the partner returns to the Commands menu in both. The reference logs 'You cannot trade with <other> at this time.' on the K.O. player and the partner; Kuluu logs it on the partner only. Defect Bead f6s0.72.7.2 carries the fix.",
+   "reason": "Paired 2026-12-23 implement-3417-w11, local server, reference 4cb22de baseline game 30261102_0, Kuluu 1cea3390f. Windows close on both. The reference prints red 'You cannot trade with X at this time.' after 'falls to the ground.' on the K.O. side and on the partner. Kuluu prints it on neither side.",
    "reason_class": "needs-fix"
   },
   {

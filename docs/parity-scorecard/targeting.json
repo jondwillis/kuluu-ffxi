@@ -164,11 +164,10 @@
   {
    "family": "targeting",
    "scenario": "<stnpc> initial creature selection",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.14",
-   "evidence": "artifacts/implement-b978-w40/recheck34/stnpc.png; artifacts/implement-b978-w40/recheck34/stnpc2.png; earlier: ref-sh84, ref-sh91: <stpc> matches; <stnpc> starts on a different creature; <st>, <stal> not driven",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-22 recheck implement-b978-w40, reference 4cb22de baseline, game 30261102_0: paired with Kuluu 9783a022d (main35). /ma \"Dia\" <stnpc> picked the same creature on both in two samples (Tunnel Worm, Wild Rabbit), but no two-candidate view with matched cameras was staged, so the order rule stays unverified. Unengaged \"/attack <stnpc>\" gave a reference Target box and nothing in Kuluu.",
+   "evidence": "artifacts/implement-3417-w11/stnpc-readbacks.json; artifacts/implement-3417-w11/st4/0/pair_ref.png and pair_kuluu.png",
+   "reason": "Paired 2026-12-23 implement-3417-w11, local server, reference 4cb22de baseline game 30261102_0, Kuluu 1cea3390f. Three on-screen mobs with matched cameras: /ma Dia <stnpc> opens on the same Forest Hare, and Tab and Shift+Tab visit the same ids in the same order.",
    "identity": "november"
   },
   {
@@ -792,6 +791,26 @@
    "reason": "Kuluu 0x01A for spell 798 and for Cure carries a zero offset.",
    "bead": "kuluu-next-f6s0.37.8",
    "evidence": "docs/groundtargetst-pointer-paired-observations-20261202.json gts-9 (reference); Kuluu 3663eb050 map_packet trace, /ma \"Geo-Regen\" <st> then Enter",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> sub-target candidate radius: a mob past 50 yalms from the camera eye is not in the Tab ring",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-23 implement-3417-w11, local server, reference 4cb22de baseline game 30261102_0, Kuluu 1cea3390f. Reference drops a mob at about 50.7 yalms or more from the camera eye (47.8 from the player) and keeps one at 50.2. Kuluu keeps every mob within 50 yalms of the player.",
+   "bead": "kuluu-next-f6s0.37.15",
+   "evidence": "artifacts/implement-3417-w11/stnpc-readbacks.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> with no candidate: refusal line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-23 implement-3417-w11, local server, reference 4cb22de baseline game 30261102_0, Kuluu 1cea3390f. With no mob in view, /ma Dia <stnpc> prints red 'You must specify a valid target.' on the reference and 'Unable to see any qualified targets.' on Kuluu.",
+   "bead": "kuluu-next-f6s0.37.15",
+   "evidence": "artifacts/implement-3417-w11/empty2/pair_ref.png; artifacts/implement-3417-w11/empty/pair_kuluu.png",
    "identity": "november"
   }
  ]
