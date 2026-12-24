@@ -212,6 +212,30 @@ pub fn spawn_outlined(
     );
 }
 
+/// [`spawn_outlined`] with `tracking_px` of letter spacing on every layer.
+pub fn spawn_outlined_tracked(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: impl Into<FontSize>,
+    color: Color,
+    tracking_px: f32,
+) {
+    spawn_outlined_spaced(
+        parent,
+        container,
+        main,
+        text,
+        size.into(),
+        color,
+        OutlineSpacing {
+            letter_spacing: LetterSpacing::Px(tracking_px),
+            ..default()
+        },
+    );
+}
+
 /// [`spawn_outlined`] with the letter spacing of every layer.
 fn spawn_outlined_spaced(
     parent: &mut ChildSpawnerCommands,
