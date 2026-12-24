@@ -130,7 +130,7 @@ fn chat_input_bar() -> (
             height: pt(INPUT_HEIGHT_PX),
             margin: UiRect::top(bar_margin_top(false)),
             padding: UiRect::axes(pt(4.0), pt(4.0)),
-            border: UiRect::all(pt(1.0)),
+            border: UiRect::all(pt(INPUT_BORDER_PX)),
             align_items: AlignItems::Center,
             overflow: Overflow::clip(),
             // A scrolled draft cuts at the padding's inner edge, on a cell boundary.
@@ -144,6 +144,10 @@ fn chat_input_bar() -> (
 }
 
 pub const INPUT_HEIGHT_PX: f32 = 24.0;
+const INPUT_BORDER_PX: f32 = 1.0;
+/// From the bar's lower edge up to the top of the mode tab, which stands on the
+/// inner edge of the bar's top border.
+pub(super) const MODE_TAB_TOP_PX: f32 = INPUT_HEIGHT_PX - INPUT_BORDER_PX + TAB_HEIGHT.pt();
 
 /// The bar's top margin. Without a tab it overlaps the chat frame's bottom
 /// border. With one it leaves the tab a strip of its own under the log.

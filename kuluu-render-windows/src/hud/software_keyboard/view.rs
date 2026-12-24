@@ -8,7 +8,7 @@ use super::model::{
     KeyAction, KeyboardLayout, KeyboardOwner, SoftwareKey, SoftwareKeyboardLayout,
     SoftwareKeyboardState,
 };
-use crate::hud::chat_input::{ChatInputBar, INPUT_HEIGHT_PX};
+use crate::hud::chat_input::{ChatInputBar, MODE_TAB_TOP_PX};
 use crate::hud::chrome::{self, TitleRule};
 use crate::hud::macro_editor::EditWindowRoot;
 use crate::hud::menu_cell_art::{self, FOCUS_TINT};
@@ -90,15 +90,14 @@ pub(super) fn sync_window(
     let (Some(owner), Some(layout), false) = (want, layout.0.as_ref(), shown) else {
         return;
     };
-    // The reference draws the window just above the chat input line, and under
-    // the macro editor's lines.
+    // The reference draws the window above the chat input line's mode tab, and
+    // under the macro editor's lines.
     let (parent, top, bottom) = match owner {
         KeyboardOwner::Chat => {
             let Ok(stack) = chat_bars.single() else {
                 return;
             };
-            let bottom = pt(INPUT_HEIGHT_PX + art::ABOVE_CHAT_INPUT.pt());
-            (stack.parent(), Val::Auto, bottom)
+            (stack.parent(), Val::Auto, pt(MODE_TAB_TOP_PX))
         }
         KeyboardOwner::MacroLine => {
             let Ok(editor) = editors.single() else {

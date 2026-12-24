@@ -6,7 +6,7 @@ use super::view::{
     key_fill, row_tracks, KeyCell, KeyboardTitleRow, KeyboardWindow, FRAME_BORDER, KEY_DIAMETER,
 };
 use super::*;
-use crate::hud::chat_input::{ChatInputBar, INPUT_HEIGHT_PX};
+use crate::hud::chat_input::{ChatInputBar, MODE_TAB_TOP_PX};
 use crate::hud::chrome::{PanelChrome, TitleRow, TitleRule};
 use crate::hud::menu_field::MenuField;
 use crate::hud::menu_list::ROW_HEIGHT;
@@ -275,15 +275,14 @@ fn tab_is_as_wide_as_the_wide_keys_and_holds_its_label() {
 }
 
 #[test]
-fn the_window_stands_above_the_chat_input_where_the_record_places_it() {
+fn the_window_stands_on_the_chat_mode_tab() {
     let mut app = open_window();
     let world = app.world_mut();
     let mut windows = world.query_filtered::<&Node, With<KeyboardWindow>>();
     let frame = windows.single(world).unwrap();
-    let above_stack = INPUT_HEIGHT_PX + art::ABOVE_CHAT_INPUT.pt();
-    assert_eq!(frame.bottom, pt(above_stack));
-    // The recorded frame ends at row 670 of 720.
-    assert_eq!(720.0 - space::BOTTOM.pt() - above_stack, 670.0);
+    assert_eq!(frame.bottom, pt(MODE_TAB_TOP_PX));
+    // The recorded frame ends at row 670 of 720; the tab's top is at row 668.
+    assert_eq!(720.0 - space::BOTTOM.pt() - MODE_TAB_TOP_PX, 668.0);
 }
 
 #[test]
