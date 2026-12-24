@@ -189,29 +189,32 @@
   {
    "family": "communication",
    "scenario": "Friend List > To List empty state ('No friends registered.')",
-   "status": "matched",
-   "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
-   "reason": "The reference Handle window showed the FFXI ID header and “No friends registered.” Kuluu’s Communication menu omitted the Friend List entry.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.4",
+   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/s04_kuluu.png vs artifacts/communications-568a/friend-list-empty.png",
+   "reason": "Pane is 460x314 against 366x251; the Friend List menu is 220 wide against 112; FFXI ID is in the pane, not the name box; no pane pointer.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "communication",
    "scenario": "Friend List > Messages list header",
-   "status": "matched",
-   "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
-   "reason": "The reference Messages window showed From, To, Type and Date above the empty list. Kuluu’s Communication menu omitted the Friend List entry.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.4",
+   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/s05_kuluu.png vs artifacts/communications-568a/friend-list-messages.png",
+   "reason": "Pane is 460x314 against 366x251; the header bar is plum and stops short, where the reference bar is red and full width.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "communication",
    "scenario": "Friend List > Online Stat. chooser (Online, Away, Invisible)",
-   "status": "matched",
-   "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-g.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
-   "reason": "The reference showed Online, Away and Invisible with a star under the current choice. Kuluu’s Communication menu omitted the Friend List entry.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.4",
+   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/s06_kuluu.png vs artifacts/communications-568a/friend-list-online.png",
+   "reason": "Chooser spans x 690-1148, 92 high, against x 784-1150, 66 high, and covers the Friend List menu (220 wide against 112).",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "communication",
@@ -225,11 +228,12 @@
   {
    "family": "communication",
    "scenario": "Blacklist: /blist add <name> hides that player's say and tell; Blacklist window list",
-   "status": "matched",
-   "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json; Kuluu build 30261102_0 live two-client check by implement-ad37-w53 (Surveysevn and Shadenative, 2026-12-16): /blist add printed 'Added to blacklist.', the peer's Say, Tell, Shout and Yell left no log line, /t to the listed name printed the mode-123 refusal, the Blacklist window and Delete side menu matched the recorded layout, Delete printed no line and the chat showed again; /mutelist add opened Search Results [0] with the zero-people line; no reference launched",
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.4",
+   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/bl.png",
    "identity": "november",
-   "reason": "Kuluu adds through c2s 0x03D, prints the s2c 0x042 answer, hides the listed player's Say, Tell, Shout and Yell, and opens the window with the Delete side menu."
+   "reason": "Add, delete, rows and the Delete options agree. The pane is 460x314 against 366x251 and the Options box 24 high against 30.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "communication",
@@ -1476,11 +1480,12 @@
   {
    "family": "communication",
    "scenario": "Linkshell Concierge recruitment listings (s2c 0x048) fill the concierge window: reference opens 'Linkshells Seeking Members' with name, language and members-left rows with colour icons; Kuluu receives the same packets but event 6100 stalls at an unsupported 0x71 and no window opens",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.66.5",
-   "evidence": "docs/linkshell-concierge-listing-kuluu-check-implement-b978-w39-20261223.json vs docs/linkshell-concierge-listing-paired-observations-20261206-w275.json",
-   "reason": "Kuluu opens the Seeking Members window with the three rows in slot order, names, language letters, members-left numbers, colour icons, help bar and language box as the reference does; no Cutscene error. Picking a row is tracked in kuluu-next-f6s0.66.28.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.4",
+   "evidence": "docs/ui-migration-check-batch4-implement-084c-w118-20261224.json; Kuluu 6d2484df8; artifacts/implement-084c-w118/cc.png",
+   "reason": "Rows, order, row pitch and filter box agree. The pane is 460x313 against 366x251, the title box has no item picture and the unfocused column header has no pale bar.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "communication",
