@@ -21,7 +21,6 @@ const SKILL_SLOT_BYTES: usize = 4;
 /// (`ROM/118/114.DAT`, game 30261102_0).
 pub const SPECIES_ORDER_FILE_ID: u32 = 81;
 const ORDER_CHUNK: [u8; 4] = *b"mon_";
-const ORDER_PAYLOAD_OFFSET: usize = 0x30;
 const ORDER_ENTRIES: usize = 512;
 /// Species codes from here on are variants; code `VARIANT_BASE + n` is variant n.
 pub const VARIANT_BASE: u16 = 0x100;
@@ -32,9 +31,7 @@ pub fn parse_species_order(dat: &[u8]) -> Option<Vec<u16>> {
     let chunk = walk(dat)
         .filter_map(Result::ok)
         .find(|chunk| chunk.name == ORDER_CHUNK)?;
-    let table = chunk
-        .data
-        .get(ORDER_PAYLOAD_OFFSET..ORDER_PAYLOAD_OFFSET + ORDER_ENTRIES * 2)?;
+    let table = chunk.data.get(..ORDER_ENTRIES * 2)?;
     Some(
         table
             .chunks_exact(2)
@@ -222,9 +219,9 @@ mod tests {
 
     #[test]
     fn the_order_table_skips_empty_entries() {
-        let mut data = vec![0u8; ORDER_PAYLOAD_OFFSET + ORDER_ENTRIES * 2];
+        let mut data = vec![0u8; ORDER_ENTRIES * 2];
         for (index, code) in [(1usize, 1u16), (2, 0x100), (4, 2)] {
-            let at = ORDER_PAYLOAD_OFFSET + index * 2;
+            let at = index * 2;
             data[at..at + 2].copy_from_slice(&code.to_le_bytes());
         }
         let size_units = (16 + data.len()).div_ceil(16);
