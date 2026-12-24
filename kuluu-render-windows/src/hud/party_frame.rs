@@ -294,7 +294,6 @@ pub fn spawn_party_frames(mut commands: Commands) {
                 // Above the full-screen map, as on the reference.
                 GlobalZIndex(style::WINDOW_Z - 1),
                 place,
-                crate::hud::chrome::PanelChrome::PLAIN,
                 Node {
                     // The title stands above the frame; the margin keeps it
                     // clear of the panel above.
@@ -311,8 +310,7 @@ pub fn spawn_party_frames(mut commands: Commands) {
                     },
                     ..default()
                 },
-                BackgroundColor(theme::FRAME_BG),
-                BorderColor::all(theme::FRAME_EDGE),
+                crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::PLAIN),
             ))
             .with_children(|root| {
                 crate::hud::chrome::spawn_title_row(root, |holder| {
