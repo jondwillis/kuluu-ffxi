@@ -4528,9 +4528,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24, Kuluu d80a40e16: the reference stall chocobo is bare; Kuluu draws the stall actor as a Hume male (event look race 1, reference 32).",
+   "reason": "Kuluu 1e3686f16, case A: look words match the stored reference ([32,0,1,0,0,0]) but the stall chocobo is not drawn (0 of 36 meshes visible, no motion layer); the reference draws it bare.",
    "bead": "kuluu-next-f6s0.27.7.20",
-   "evidence": "docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json; artifacts/implement-084c-w62/chocoA_ref.png, chocoA_kuluu.png",
+   "evidence": "docs/chocobo-stall-lookset-check-implement-084c-w85-20261224.json; artifacts/implement-084c-w85/A_1e3686f16_kuluu.png, artifacts/implement-084c-w62/chocoA_ref.png",
    "identity": "november"
   },
   {
@@ -4538,9 +4538,9 @@
    "scenario": "Chocobo raising: the trainer stall chocobo shows its colour and large beak, talons and tail",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24, Kuluu d80a40e16, color 1 appearance 7: the reference chocobo is black with features; Kuluu draws the stall actor as a Hume male (race 1, reference 33).",
+   "reason": "Kuluu 1e3686f16, case B: look words match the stored reference ([33,1,1,1,0,1]) but the stall chocobo is not drawn (0 of 36 meshes visible); the reference draws it black with features.",
    "bead": "kuluu-next-f6s0.27.7.20",
-   "evidence": "docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json; artifacts/implement-084c-w62/chocoB_ref.png, chocoB_kuluu.png",
+   "evidence": "docs/chocobo-stall-lookset-check-implement-084c-w85-20261224.json; artifacts/implement-084c-w85/B_1e3686f16_kuluu.png, artifacts/implement-084c-w62/chocoB_ref.png",
    "identity": "november"
   },
   {
