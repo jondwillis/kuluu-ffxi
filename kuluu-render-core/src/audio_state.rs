@@ -110,6 +110,19 @@ pub struct SystemSfxTable {
 
     pub ui_menu_cancel: Option<u32>,
 
+    /// A target picked while there was none.
+    pub target_set: Option<u32>,
+
+    /// The target moved from one actor to another.
+    pub target_change: Option<u32>,
+
+    /// The target cycle key moved the target, after the set or change cue.
+    pub target_cycle: Option<u32>,
+
+    /// The target window accepted a confirm: a sub-target pick, or a talk to
+    /// an actor in the world (also one the range or mount check refuses).
+    pub target_confirm: Option<u32>,
+
     pub ui_command_ok: Option<u32>,
 
     pub ui_command_err: Option<u32>,
@@ -124,6 +137,8 @@ impl SystemSfxTable {
     /// entry would play them twice. The level-up pair se012094 and se000007 comes from the
     /// `lvup` routine (scheduler_runtime dispatch_sound_stages). The sound after a win
     /// (se006084 unarmed, se006066 with a sword) is the weapon sheathe (`audio::weapon_draw`).
+    /// The target cues are system sounds 9 and 10, observed at the reference's sound
+    /// wrappers (docs/world-target-sounds-paired-implement-084c-w18-20261223.json).
     /// Other cues stay unmapped until observed.
     pub fn reference_baseline() -> Self {
         Self {
@@ -131,6 +146,10 @@ impl SystemSfxTable {
             ui_menu_move: Some(1),
             ui_menu_confirm: Some(2),
             ui_menu_cancel: Some(3),
+            target_set: Some(9),
+            target_change: Some(10),
+            target_cycle: Some(10),
+            target_confirm: Some(9),
             party_call: Some(17),
             tell_received: Some(40),
             ..Self::default()

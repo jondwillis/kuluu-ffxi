@@ -741,6 +741,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &harness.cmd_tx,
         Some(&crate::view_native::slash_commands::ItemSubmissionBoundary::default()),
         &mut target,
+        &mut false,
     );
     let Some(InputMode::Menu(list)) = next else {
         panic!("the confirm returns to the Items list: {next:?}");
@@ -776,6 +777,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &harness.cmd_tx,
         None,
         &mut Target::default(),
+        &mut false,
     );
     assert!(matches!(next, Some(InputMode::World)), "{next:?}");
 }

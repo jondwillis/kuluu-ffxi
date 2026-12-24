@@ -564,11 +564,10 @@
    "needs": [
     "kuluu-next-zm81.50"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference plays se009021 on both choices; Kuluu requests none.",
+   "status": "matched",
+   "reason": "Kuluu 491c3b43a requests 9021 once on leave to town (2 runs) and on Change floors in both directions, none on Stay, login inside or entry from town. The door leaf swing seen in Kuluu has no reference frame.",
    "bead": "kuluu-next-zm81.50",
-   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; artifacts/implement-084c-w17/ref.log, kuluu.log; reference 4cb22de + silent-sound patches app 30aaa625, game 30261102_0; Kuluu cd9a54d45; implement-084c-w17 2026-12-23",
+   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-instrumented-audio"
   },
   {
@@ -577,61 +576,55 @@
    "needs": [
     "kuluu-next-zm81.51"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference plays se000001 on a row move and se000002 on confirm; Kuluu plays nothing.",
+   "status": "matched",
+   "reason": "Kuluu 491c3b43a requests 1 on each row move and 2 on confirm; opening the list requests nothing.",
    "bead": "kuluu-next-zm81.51",
-   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; artifacts/implement-084c-w17/ref.log, kuluu.log; reference 4cb22de + silent-sound patches app 30aaa625, game 30261102_0; Kuluu cd9a54d45; implement-084c-w17 2026-12-23",
+   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-instrumented-audio"
   },
   {
    "family": "audio",
    "scenario": "World target sound: first target acquisition with Tab",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference requests system sounds 9 and 10 (5 of 5, player and door targets). Kuluu cd9a54d45 requests none (3 of 3).",
+   "status": "matched",
+   "reason": "Kuluu 491c3b43a requests 9 then 10, as the stored reference half (Southern San d'Oria, 3 of 3).",
    "bead": "kuluu-next-zm81.48",
-   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-lldb-sound-probe"
   },
   {
    "family": "audio",
    "scenario": "World target sound: target change with Tab",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference requests system sound 10 twice (5 of 5). Kuluu cd9a54d45 requests none (3 of 3).",
+   "status": "matched",
+   "reason": "Kuluu 491c3b43a requests 10 twice, as the stored reference half (3 of 3).",
    "bead": "kuluu-next-zm81.48",
-   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-lldb-sound-probe"
   },
   {
    "family": "audio",
    "scenario": "Sub-target cursor sound: open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Typed /ma \"Cure\" <stpc>: reference requests 9 and 10 (6 of 6). Kuluu requests 14, the menu open sound (6 of 6).",
+   "status": "matched",
+   "reason": "Typed /ma \"Cure\" <stpc>: Kuluu 491c3b43a requests 9 then 10, as the reference (6 of 6).",
    "bead": "kuluu-next-zm81.48",
-   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-lldb-sound-probe"
   },
   {
    "family": "audio",
    "scenario": "Sub-target cursor sound: confirm",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Enter on the <stpc> cursor: reference requests 9 (3 of 3). Kuluu requests 3, the menu cancel sound (3 of 3).",
+   "status": "matched",
+   "reason": "Enter on the <stpc> cursor: Kuluu 491c3b43a requests 9 once before the cast sounds (3 of 3).",
    "bead": "kuluu-next-zm81.48",
-   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-lldb-sound-probe"
   },
   {
    "family": "audio",
    "scenario": "Sub-target cursor sound: cancel",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Escape on the <stpc> cursor: reference requests no system sound (4 of 4). Kuluu requests 3 (3 of 3).",
+   "status": "matched",
+   "reason": "Escape on the <stpc> cursor: Kuluu 491c3b43a requests no system sound (3 of 3).",
    "bead": "kuluu-next-zm81.48",
-   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-lldb-sound-probe"
   }
  ]

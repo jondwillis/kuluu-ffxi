@@ -1,6 +1,7 @@
 //! Target selection input mapping, request application, and lifecycle cleanup.
 
 use bevy::prelude::*;
+use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::chat_panel::DismissLogRow;
 use kuluu_render::hud::party_frame;
 use kuluu_render::{Action, InputMode, LastTalkTarget, LockOn, OperatorCamera, SceneState, Target};
@@ -101,8 +102,11 @@ pub(crate) fn apply_target_request_system(
     state: Res<SceneState>,
     view_fov: Option<Res<kuluu_render::ViewFov>>,
     cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
+    table: Option<Res<SystemSfxTable>>,
+    mut sfx: Option<ResMut<Messages<SfxEvent>>>,
 ) {
     for request in requests.read() {
+        let before = target.id;
         match request {
             TargetRequest::Clear => target.id = None,
             TargetRequest::Select(id) => target.id = Some(*id),
@@ -160,7 +164,35 @@ pub(crate) fn apply_target_request_system(
             // which runs after the text input that requests it.
             TargetRequest::SubTargetStart { .. } => {}
         }
+        if let (Some(table), Some(sfx)) = (table.as_deref(), sfx.as_deref_mut()) {
+            let cycled = matches!(request, TargetRequest::Cycle(_));
+            for se_id in target_cues(table, before, target.id, cycled) {
+                sfx.write(SfxEvent::new(se_id));
+            }
+        }
     }
+}
+
+/// The sounds one request's target change asks for. A request that leaves the
+/// target alone or drops it is silent. A cycle key adds its own cue after the
+/// set or change cue.
+fn target_cues(
+    table: &SystemSfxTable,
+    before: Option<u32>,
+    after: Option<u32>,
+    cycled: bool,
+) -> impl Iterator<Item = u32> {
+    let moved = after.is_some() && before != after;
+    let set = match before {
+        None => table.target_set,
+        Some(_) => table.target_change,
+    };
+    [
+        set.filter(|_| moved),
+        table.target_cycle.filter(|_| moved && cycled),
+    ]
+    .into_iter()
+    .flatten()
 }
 
 /// Opens the sub-target cursor for queued [`TargetRequest::SubTargetStart`]
@@ -243,4 +275,26 @@ pub(crate) fn cleanup_target_selection_on_exit(
         *mode = InputMode::World;
     }
     sub_target::sync_sub_target_open(&mode, &mut scene_state);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cues(before: Option<u32>, after: Option<u32>, cycled: bool) -> Vec<u32> {
+        target_cues(&SystemSfxTable::reference_baseline(), before, after, cycled).collect()
+    }
+
+    #[test]
+    fn first_target_and_change_play_the_reference_lists() {
+        assert_eq!(cues(None, Some(1), true), [9, 10]);
+        assert_eq!(cues(Some(1), Some(2), true), [10, 10]);
+        assert_eq!(cues(None, Some(1), false), [9]);
+    }
+
+    #[test]
+    fn an_unchanged_or_cleared_target_is_silent() {
+        assert!(cues(Some(1), Some(1), true).is_empty());
+        assert!(cues(Some(1), None, false).is_empty());
+    }
 }
