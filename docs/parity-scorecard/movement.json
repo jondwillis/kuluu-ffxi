@@ -448,11 +448,9 @@
   {
    "family": "movement",
    "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.39",
-   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: setPos(109.2,0,86.0,0), numpad8 6 s, 3 runs; artifacts/implement-c399-w1/{ref,kul}-slide*.txt",
-   "reason_class": "needs-fix",
-   "reason": "Path shape now matches (walker points within 0.19 yalm of the reference path, no sticking). The reference stops for 16 frames at (116.23,85.24) in 6 of 6 runs and Kuluu does not, so Kuluu is 1.9-2.3 yalm ahead after 6 s.",
+   "evidence": "paired with stored reference 4cb22de/30261102_0 (artifacts/implement-c399-w1/ref-slide*.txt); Kuluu 74ade21a4 2026-12-23 at 30 FPS, artifacts/implement-c399-w14/ (kul-A86-*.txt, summary-A.jsonl, identity.json)",
    "identity": "november"
   },
   {
@@ -546,11 +544,9 @@
   {
    "family": "movement",
    "scenario": "Convex wall contact: 0.9 yalm off centre at the zone 230 fountain (109.2, 87.0): slide path and facing swing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.39",
-   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: setPos(109.2,0,87.0,0), 6 s, 3 runs; artifacts/implement-c399-w1/{ref,kul}-foff*.txt",
-   "reason_class": "needs-fix",
-   "reason": "No sticking and no facing swing now; path within 0.19 yalm and heading settles 0.48 rad on both. The reference 16-frame stop at the first rim facet is absent in Kuluu, which ends 2.0-2.3 yalm ahead.",
+   "evidence": "paired with stored reference 4cb22de/30261102_0 (artifacts/implement-c399-w1/ref-foff*.txt); Kuluu 74ade21a4 2026-12-23 at 30 FPS, artifacts/implement-c399-w14/ (kul-A87-*.txt, summary-A.jsonl, identity.json)",
    "identity": "november"
   },
   {
