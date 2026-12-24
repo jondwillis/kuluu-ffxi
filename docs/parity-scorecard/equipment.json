@@ -111,11 +111,11 @@
   {
    "family": "equipment",
    "scenario": "/lockstyleset N with a saved equipment set",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.4",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h22-style-lock",
+   "evidence": "artifacts/implement-3417-w21/{before,after}.png (fresh Kuluu); reference artifacts/implement-3417-w1/ref-lockstyle/{tap1.json,l1.png}",
    "identity": "november",
-   "reason": "/lockstyle retention matches. After saving Set 001 via Macros > Edit Equip. Set, reference /lockstyleset 1 prints 'Style lock mode enabled.' and 'The apperance of your butterfly axe was unable to be locked.'; Kuluu prints '...A command error occurred.'",
+   "reason": "/lockstyleset 1 sends the 136-byte c2s 0x053 set request and prints 'Style lock mode enabled.'; the set's body piece appears on the actor.",
    "reason_class": "needs-fix"
   },
   {

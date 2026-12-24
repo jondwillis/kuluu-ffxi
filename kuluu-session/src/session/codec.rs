@@ -989,16 +989,32 @@ pub fn build_subpacket_gardening(
     buf
 }
 
-/// c2s 0x053 with no items: the form `/lockstyle` sends.
-pub fn build_subpacket_style_lock(sync: u16, mode: crate::state::StyleLockMode) -> Vec<u8> {
-    use ffxi_proto::map::{c2s::LOCK_STYLE, style_lock::BODY_LEN};
+/// c2s 0x053. `/lockstyle` sends a mode with no items; a set request sends
+/// one entry per equip slot, main to feet, and zeros for the rest.
+pub fn build_subpacket_style_lock(
+    sync: u16,
+    mode: u8,
+    items: &[crate::state::StyleLockItem],
+) -> Vec<u8> {
+    use ffxi_proto::map::{
+        c2s::LOCK_STYLE,
+        style_lock::{BODY_LEN, ENTRY_LEN},
+    };
     let mut buf = vec![0u8; 4 + BODY_LEN];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         LOCK_STYLE,
         ((4 + BODY_LEN) / 4) as u16,
         sync,
     ));
-    buf[5] = mode.as_u8();
+    buf[4] = items.len() as u8;
+    buf[5] = mode;
+    let (entries, _) = buf[8..].as_chunks_mut::<ENTRY_LEN>();
+    for (kind, (item, entry)) in items.iter().zip(entries).enumerate() {
+        entry[0] = item.index;
+        entry[1] = kind as u8;
+        entry[2] = item.container;
+        entry[4..6].copy_from_slice(&item.item_no.to_le_bytes());
+    }
     buf
 }
 

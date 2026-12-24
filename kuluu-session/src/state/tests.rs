@@ -3647,6 +3647,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Jump => (),
         AgentCommand::SitChair { .. } => (),
         AgentCommand::StyleLock { .. } => (),
+        AgentCommand::StyleLockSet { .. } => (),
         AgentCommand::ItemSearch { .. } => (),
         AgentCommand::Fish { .. } => (),
         AgentCommand::FishingInput { .. } => (),

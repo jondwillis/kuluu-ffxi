@@ -4,9 +4,12 @@ pub(super) mod tooling;
 use super::*;
 use crate::view_native::client_options::OptionCommandIssued;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
-use crate::view_native::command_surface::CommandFeedback;
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use crate::view_native::slash_commands::{DiagnosticsOutcome, MovementOutcome, StatusMenuOutcome};
+use ffxi_proto::map::style_lock::ITEM_COUNT;
+use kuluu_render::hud::equip_set::{EquipSet, SetPiece};
 use kuluu_render::ParityValue;
+use kuluu_session::state::{StyleLockItem, StyleLockMode};
 
 /// Writers for the typed outcome messages that feature plugins apply in
 /// `SlashSystems::Apply`.
@@ -49,6 +52,24 @@ fn admit_style_lock(
         state.note_sent(mode);
     }
     Some(mode)
+}
+
+/// The style set request's entries for a saved set, main to feet. A kept or
+/// removed slot is all zero. The server reads only the item number and equip
+/// kind, so the saved container and index go out unchecked.
+fn style_items(set: &EquipSet) -> [StyleLockItem; ITEM_COUNT] {
+    std::array::from_fn(|slot| match set.pieces[slot] {
+        SetPiece::Item {
+            item_no,
+            container,
+            index,
+        } => StyleLockItem {
+            container,
+            index,
+            item_no,
+        },
+        SetPiece::Keep | SetPiece::Remove => StyleLockItem::default(),
+    })
 }
 
 /// Apply a parsed slash-command outcome. Disengage (/disengage, /cancel)
@@ -173,6 +194,30 @@ pub(super) fn apply_slash_outcome(
             };
             super::equip_sets::equip_set(&chosen, set, scene_state, &wear, echo);
             return SlashApplyReceipt::default();
+        }
+        SlashOutcome::LockStyleSet { set, line } => {
+            let items = slash_writers
+                .equip_sets
+                .as_deref()
+                .filter(|sets| sets.page_stored(set))
+                .and_then(|sets| sets.get(set))
+                .map(style_items);
+            let Some(items) = items else {
+                return apply_slash_outcome_feedback(
+                    slash_writers,
+                    CommandFeedback::CommandError { echo: line },
+                );
+            };
+            if admit_style_lock(slash_writers, StyleLockMode::Set).is_none() {
+                return apply_slash_outcome_feedback(
+                    slash_writers,
+                    CommandFeedback::game_message(
+                        MessageResource::Errors,
+                        error_message::WAIT_BEFORE_REPEATING,
+                    ),
+                );
+            }
+            SlashOutcome::Command(AgentCommand::StyleLockSet { items })
         }
         SlashOutcome::MacroPalette { book, set } => {
             let Some(root) = slash_writers

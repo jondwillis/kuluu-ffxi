@@ -709,8 +709,17 @@ impl Keepalive<'_> {
     /// Equipment, style lock and job set edits.
     pub(super) async fn equipment_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
+            AgentCommand::StyleLockSet { items } => {
+                let payload = build_subpacket_style_lock(
+                    self.sub_seq,
+                    ffxi_proto::map::style_lock::SET,
+                    &items,
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                self.send_or_report(&payload, "style lock set").await;
+            }
             AgentCommand::StyleLock { mode } => {
-                let payload = build_subpacket_style_lock(self.sub_seq, mode);
+                let payload = build_subpacket_style_lock(self.sub_seq, mode.as_u8(), &[]);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map

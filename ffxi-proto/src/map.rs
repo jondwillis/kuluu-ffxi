@@ -760,9 +760,15 @@ pub mod style_lock {
     /// (docs/slash-command-november-retrial-observations.json).
     pub const ON_SILENT: u8 = 1;
     pub const QUERY: u8 = 2;
+    /// The item entries of an equipment set, as `/lockstyleset N` sent them.
+    pub const SET: u8 = 3;
     pub const ON: u8 = 4;
     /// Bytes after the header.
     pub const BODY_LEN: usize = 132;
+    /// One item entry: index, equip kind, container, pad, item number, pad.
+    pub const ENTRY_LEN: usize = 8;
+    /// The equip slots a set's style covers, main to feet.
+    pub const ITEM_COUNT: usize = 9;
 
     /// s2c 0x11B: the Style Lock mode, one u32 after the header. The reference
     /// read it into Config Misc. 3 and sent no reply
