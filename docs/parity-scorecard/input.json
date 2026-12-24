@@ -357,11 +357,10 @@
   {
    "family": "input",
    "scenario": "force feedback off stops all controller rumble calls",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6fme.2",
-   "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json ; docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference with force feedback off made no XInputSetState call through weapon skill, spell and critical hit (rumble log never created; observed 2026-12-07, survey-131d-w330). Kuluu cannot be put in the off state: GraphicsSettings.vibration has no row and the graphics store never reads it, so every effect still rumbled (kuluu-next-6fme.2).",
+   "evidence": "docs/bead-checks-batch8-implement-084c-w186-20261224.json; docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json",
+   "reason": "2026-12-24 Kuluu ba30d773e, virtual pad: with Vibration Off, Fast Blade, Stone and 14 critical hits made 0 rumble requests; On made 7, 25 and 49. Reference off state made no XInputSetState call.",
    "identity": "november-virtual-gamepad"
   },
   {
