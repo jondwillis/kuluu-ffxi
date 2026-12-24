@@ -4015,11 +4015,11 @@ pub mod ground_tests {
         bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
         let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(48), None).unwrap();
         let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
-        let geom = MzbCollisionGeometry::from_block(build_collision_geometry(
-            &meshes,
-            &instances,
-            Some(file),
-        ));
+        let mut block = build_collision_geometry(&meshes, &instances, Some(file));
+        block.visibility = build_zone_mmb_spawns(&root, file, None, None)
+            .unwrap()
+            .visibility;
+        let geom = MzbCollisionGeometry::from_block(block);
         let entries = |at: Vec3| {
             let active = geom
                 .visibility_list_at(kuluu_render_core::coords::mzb_to_bevy(at))
