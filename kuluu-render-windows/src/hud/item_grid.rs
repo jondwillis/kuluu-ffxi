@@ -2,6 +2,7 @@
 //! a small fallback label, used by the equipment screen's 4x4 slot grid and
 //! the delivery-box 2x4 grid in the dialog panel.
 
+use crate::hud::chrome::grid_cell_colors;
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
@@ -163,8 +164,7 @@ pub(crate) fn spawn_item_cell_sized(
             align_items: AlignItems::Center,
             ..default()
         },
-        BackgroundColor(theme::CELL_BG),
-        BorderColor::all(theme::CELL_EDGE),
+        grid_cell_colors(false, false),
     ))
     .with_children(|c| {
         let placement = Node {
@@ -249,6 +249,15 @@ mod tests {
         let mut q = app.world_mut().query_filtered::<&Children, With<Frame>>();
         let kids = q.single(app.world()).expect("one cell").to_vec();
         (kids, app)
+    }
+
+    #[test]
+    fn a_resting_cell_takes_the_shared_grid_colours() {
+        let (kids, app) = cell(true);
+        let frame = app.world().get::<ChildOf>(kids[0]).unwrap().parent();
+        let (fill, edge) = grid_cell_colors(false, false);
+        assert_eq!(app.world().get::<BackgroundColor>(frame), Some(&fill));
+        assert_eq!(app.world().get::<BorderColor>(frame), Some(&edge));
     }
 
     /// Child order is draw order, and the two overlays want opposite answers:

@@ -30,5 +30,12 @@
  },
  "reference_window": "Linkshell window: help line 'Select a Linkshell, Pearlsack, or Linkpearl.'; title 'Linkshells Seeking Members'; columns Linkshell/Lang/Left; rows Surveyls E 5, AlphaShell E 3, BetaShell J 8 with coloured icons; right-hand language filter View All/Japanese J/English E/Other.",
  "kuluu_result": "Chat line 'Cutscene error: event 6100 in zone 231 stalled at 0x71 (offset 292, unsupported opcode); cancelled.' No window.",
- "frames": "build/survey-131d-w275/s/p4_ref.png, p4_kuluu.png (untracked scratch)"
+ "frames": "build/survey-131d-w275/s/p4_ref.png, p4_kuluu.png (untracked scratch)",
+ "list_cancel": {
+  "actor": "implement-b978-w39",
+  "date": "2026-12-23",
+  "reference": "Escape in the list returns to the menu 'What do you desire?'. Packets of this step were not recorded.",
+  "evidence": "artifacts/implement-b978-w39/concierge-pick/notes.txt (untracked)",
+  "script": "Event 6100 runs cancel-disarm 0x42 (event data offset 200) before the list opens. The poll 0x71 0x41 at offset 292 then writes three destinations; group id 0 takes offset 340: set work 0x13, cancel-arm 0x2E, goto 0x48F, which returns to the menu loop. No 0x43 tag and no event end lie on that path."
+ }
 }
