@@ -1,0 +1,16 @@
+{
+ "name": "water-la-theine-wata-noon-fk50-102",
+ "specs": [
+  "particles.wata.wta4.live",
+  "particles.wata.wta2.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "zone 102 !pos 369.8 51.4 296.8, look-rot 0, pitch down 0.365, standoff 4, Vana about 13:00, clear weather, local server",
+ "recorded_at": 1798097416,
+ "ref": {
+  "particles.wata.wta4.live": true,
+  "particles.wata.wta2.live": true
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,90 @@
+{
+ "schema": "clipping plane skew audit",
+ "bead": "kuluu-next-fk50.187",
+ "worker": "implement-084c-w20",
+ "date": "2026-12-23",
+ "span": {
+  "host": "laptop (MacBookPro.lan) only",
+  "character": "reference Surveyfour (charid 15, install USER/f); local-slot xssv4ref1114 logins use the same folder",
+  "from": "2026-12-01 21:39 (survey-485f-w22 Clipping Plane fog trial: 12 Left presses from 25, never restored)",
+  "to": "2026-12-23 (implement-084c-w11 set 25)",
+  "evidence": [
+   "artifacts/survey-485f/w22/drawlog/r_p0.txt and r_p0_closed.txt (file times 21:39): 265 fogged draws end at 229.52, position 13; step.py and ref.log show the session ended 21:45 with no later slider input",
+   "artifacts/survey-485f/w22/drawlog/l4.txt (21:43): draws still end at 229.52",
+   "artifacts/w57/d3r/game/USER/f/cnf.dat (copy of 2026-12-01 15:41): option 0x3e still 25"
+  ],
+  "mini": "every cnf.dat on the mini reads 25 on 2026-12-23; no mini change is known"
+ },
+ "method": {
+  "saved_value": "little-endian u32 at offset 0xcc of USER/<charid hex>/cnf.dat; confirmed on Surveyfivr: file 24, reference_readback option 0x3e 24, then 25 in both",
+  "row_filter": "docs/parity-scorecard rows whose evidence, identity or reason cites a 2026-12-01 or later doc naming Surveyfour or sv4ref1114 (mini-only docs excluded), or names it with no doc; then a scenery-word filter and a read of the hits",
+  "rows_in_span": 180,
+  "effect_at_13": "far cull at about 380 yalms of view depth; fog end 0.76 of the default"
+ },
+ "rows_reviewed": [
+  {
+   "row": "world-render: Zone 291 distant dome hill and water",
+   "decision": "already re-trialed at 25 by implement-084c-w11; matched"
+  },
+  {
+   "row": "world-render: Fog end in West Ronfaure at Clipping Plane 13",
+   "decision": "unchanged: the row is defined at position 13"
+  },
+  {
+   "row": "world-render: Fog ends per area in Northern San d'Oria at night, Clipping Plane 13",
+   "decision": "unchanged: the row is defined at position 13"
+  },
+  {
+   "row": "world-render: Clipping Plane slider to fog end factor in Kuluu",
+   "decision": "unchanged: each position is set explicitly"
+  },
+  {
+   "row": "config: Clipping Plane slider rows",
+   "decision": "unchanged: each position is set explicitly"
+  },
+  {
+   "row": "world-render: Mount Zhayolm sky brightness, dusk sky hue and cliff light",
+   "decision": "unchanged: reference ran on the mini (/Volumes/Kuluu/src/xi-ref-fog), value 25"
+  },
+  {
+   "row": "world-render: Kazham sea surface sheets",
+   "decision": "unchanged: mini reference, and the decision is the draw-log element colour"
+  },
+  {
+   "row": "world-render: Sun disc and starburst, Selbina dock",
+   "decision": "unchanged: the sun disc does not depend on scenery distance"
+  },
+  {
+   "row": "world-render: Yahse Hunting Grounds ground poses and player height",
+   "decision": "unchanged: canopy and near ground only"
+  },
+  {
+   "row": "world-render: Walk of Echoes self height and terrain view",
+   "decision": "unchanged: the decision is the self stand height on a near platform"
+  },
+  {
+   "row": "world-render: monster family and NPC model rows, 0x039 entity visual rows",
+   "decision": "unchanged: subjects stand near the camera"
+  },
+  {
+   "row": "movement, transport, camera, event camera and cutscene rows",
+   "decision": "unchanged: near terrain, docked ships, interiors or town scenes"
+  },
+  {
+   "row": "different or missing rows in span",
+   "decision": "unchanged: none records missing distant scenery, fog or sky"
+  }
+ ],
+ "rows_changed": [],
+ "saved_values": {
+  "laptop_30261102_0": "25 for every character with a cnf.dat except Surveyfivr (charid 17): 24, set to 25 under lease account:sv5ref1114 with /localsettings distance 25",
+  "laptop_30261006_0": "25 for charids 3 to 7 and 17 (hex folders)",
+  "mini_30261102_0": "25 for every character with a cnf.dat",
+  "per_character": "docs/trial-characters.json fixture notes"
+ },
+ "limits": [
+  "The 180 rows were filtered by citation and scenery words, not re-read frame by frame.",
+  "Trials that used Surveyfour without naming it in a cited doc are not listed.",
+  "No fresh pair was run because no row depends on scenery beyond 380 yalms except Zone 291."
+ ]
+}

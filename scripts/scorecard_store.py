@@ -10,7 +10,8 @@ The row schema is unchanged. `load()` returns the old document shape: meta keys 
 Rows keep their order inside a family. Families load in file name order.
 `save()` writes `json.dumps(obj, indent=1, ensure_ascii=False) + "\\n"` and drops shards of vanished families.
 It does not rewrite a family whose rows are unchanged, even when its files are split or formatted differently.
-`python3 scripts/scorecard_store.py merge` resolves a conflicted Git merge of the shards row by row.
+`python3 scripts/scorecard_store.py merge` resolves a conflicted Git merge of the shards row by row, and the metadata
+key by key.
 `python3 scripts/scorecard_store.py set SCENARIO --status ... --evidence ...` scores one row by its exact scenario text.
 It refuses evidence that cites a path under build/ or inside a worktree. A cited artifacts/ path must be in the main
 checkout or the shared index, and a cited docs/ path must exist. Bead ids, commits, and other text pass.
@@ -236,24 +237,58 @@ def merge_rows(base, ours, theirs):
     return rows, conflicts
 
 
+_ABSENT = object()
+
+
+def merge_meta(base, ours, theirs, take_theirs=False, path=()):
+    """Merge three versions of the metadata by key. Return (value, conflicts); each conflict is a dotted key path.
+
+    A value that one side changed, added, or removed takes that side's version. Objects merge key by key, in our
+    order, then the new keys of theirs. Any other value that both sides changed differently is a conflict.
+    A conflict keeps our version unless `take_theirs` is set.
+    """
+    if ours == theirs or theirs == base:
+        return ours, []
+    if ours == base:
+        return theirs, []
+    if not (isinstance(ours, dict) and isinstance(theirs, dict)):
+        return (theirs if take_theirs else ours), ['.'.join(path)]
+    old = base if isinstance(base, dict) else {}
+    merged, conflicts = {}, []
+    for key in [*ours, *(key for key in theirs if key not in ours)]:
+        value, found = merge_meta(old.get(key, _ABSENT), ours.get(key, _ABSENT), theirs.get(key, _ABSENT),
+                                  take_theirs, (*path, key))
+        conflicts += found
+        if value is not _ABSENT:
+            merged[key] = value
+    return merged, conflicts
+
+
+def _meta_of(doc):
+    return {key: value for key, value in doc.items() if key != 'rows'}
+
+
 def resolve_merge(root=None, take=None):
     """Resolve an in-progress Git merge of the scorecard shards by rows. Return (changed files, conflicts).
 
-    Rows that both sides changed stop the merge unless `take` names the side whose version wins: 'ours' or 'theirs'.
+    The metadata merges by key, so an evidence identity that either side added stays for the rows that cite it.
+    A conflict is a (family, scenario) row key, or (META_NAME, key path) for a metadata value.
+    Rows and values that both sides changed stop the merge unless `take` names the side that wins: 'ours' or 'theirs'.
     """
     base_rev = _git(['merge-base', 'HEAD', 'MERGE_HEAD'], root).decode().strip()
-    ours, theirs = load_at('HEAD', root), load_at('MERGE_HEAD', root)
-    rows, conflicts = merge_rows(load_at(base_rev, root)['rows'], ours['rows'], theirs['rows'])
-    if conflicts and take is None:
-        return [], conflicts
+    base, ours, theirs = load_at(base_rev, root), load_at('HEAD', root), load_at('MERGE_HEAD', root)
+    rows, conflicts = merge_rows(base['rows'], ours['rows'], theirs['rows'])
+    meta, meta_conflicts = merge_meta(_meta_of(base), _meta_of(ours), _meta_of(theirs), take == 'theirs')
+    reported = conflicts + [(META_NAME, path) for path in meta_conflicts]
+    if reported and take is None:
+        return [], reported
     if conflicts and take == 'theirs':
         their_map = {_key(row): row for row in theirs['rows']}
         rows = [their_map.get(_key(row)) if _key(row) in conflicts else row for row in rows]
         rows = [row for row in rows if row is not None]
         known = {_key(row) for row in rows}
         rows += [their_map[key] for key in conflicts if key not in known and key in their_map]
-    ours['rows'] = rows
-    return save(ours, root=root), conflicts
+    return save({**meta, 'rows': rows}, root=root), reported
 
 
 ROW_FIELDS = ('status', 'reason_class', 'reason', 'bead', 'evidence', 'identity', 'intent')
@@ -352,5 +387,6 @@ if __name__ == '__main__':
     for family, scenario in conflicts:
         print(f'conflict: [{family}] {scenario}' + (f' (took {take})' if take else ''))
     if conflicts and not take:
-        sys.exit('both sides changed these rows; compare them, then rerun with --take ours or --take theirs')
+        sys.exit('both sides changed these rows or metadata values; compare them, then rerun with --take ours or '
+                 '--take theirs')
     print('resolved:', ', '.join(changed) or 'no file changed', '- stage docs/parity-scorecard/ and commit')

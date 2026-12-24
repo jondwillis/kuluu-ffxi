@@ -1,0 +1,20 @@
+{
+ "name": "sun-rows-zone291-fk50-186",
+ "specs": [
+  "sun_screen.u",
+  "sun_screen.v",
+  "sun_screen.on_screen",
+  "env.weather.weather"
+ ],
+ "loose": false,
+ "tol": 0.01,
+ "note": "kuluu-next-fk50.186: zone 291 !pos -250 -85 430, camera_view pitch 0.15 look-rot 123 standoff 3, focal 446 both, 1280x720, weather 1, Vana about 17.1 (sun position depends on time; clock not held).",
+ "recorded_at": 1798096680,
+ "ref": {
+  "sun_screen.u": 0.51405,
+  "sun_screen.v": 0.49468,
+  "sun_screen.on_screen": true,
+  "env.weather.weather": 1
+ },
+ "ref_missing": []
+}
