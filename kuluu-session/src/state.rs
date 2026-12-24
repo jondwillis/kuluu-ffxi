@@ -2893,6 +2893,7 @@ impl SessionState {
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::SynthesisEffectStart { .. }
             | AgentEvent::JobChangeEffectStart { .. }
+            | AgentEvent::MoogleJobMenuOpened
             | AgentEvent::DeathTimerUpdated { .. }
             | AgentEvent::PlayTimeSynced { .. }
             | AgentEvent::BlacklistListed { .. }
@@ -3553,6 +3554,9 @@ pub enum AgentEvent {
     JobChangeEffectStart {
         player_id: u32,
     },
+
+    /// The house Moogle's Change Jobs row opened the job chooser.
+    MoogleJobMenuOpened,
 
     /// s2c 0x02F: play the dig motion on `actor_id` and its chocobo.
     ChocoboDigStart {

@@ -509,7 +509,8 @@ impl SessionState {
             | AgentEvent::ChocoboDigStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::SynthesisEffectStart { .. }
-            | AgentEvent::JobChangeEffectStart { .. } => false,
+            | AgentEvent::JobChangeEffectStart { .. }
+            | AgentEvent::MoogleJobMenuOpened => false,
             _ => unreachable!("apply_base_event routes no other event here"),
         }
     }

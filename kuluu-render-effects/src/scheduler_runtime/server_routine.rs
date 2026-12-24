@@ -162,6 +162,7 @@ pub fn dispatch_server_actor_routines(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     global: Option<Res<GlobalEffectDir>>,
+    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     mut cache: ResMut<ActionDatCache>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
@@ -245,6 +246,22 @@ pub fn dispatch_server_actor_routines(
                     continue;
                 };
                 (self_id, self_id, key, zone_id, true)
+            }
+            // The house Moogle plays its own model's routine; no packet names it.
+            kuluu_snapshot::ViewerEvent::MoogleJobMenuOpened => {
+                let Some(moogle) = scene
+                    .as_ref()
+                    .and_then(|s| job_change::house_moogle_id(&s.snapshot))
+                else {
+                    continue;
+                };
+                (
+                    moogle,
+                    moogle,
+                    job_change::HOUSE_MOOGLE_JOB_ROUTINE,
+                    0,
+                    false,
+                )
             }
             _ => continue,
         };
@@ -748,6 +765,54 @@ mod server_routine_tests {
             assets.zone_space_unattached,
             "zone DAT generators place in zone coordinates"
         );
+    }
+
+    /// Picking Change Jobs starts `job0` on the house Moogle, though no packet names it.
+    #[test]
+    fn the_job_menu_starts_job0_on_the_house_moogle() {
+        const MOOGLE: u32 = 0x010E_608D;
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+            .init_resource::<kuluu_render_core::entity_table::EntityTable>()
+            .init_resource::<ActionDatCache>()
+            .insert_resource(GlobalEffectDir {
+                schedulers: vec![Scheduler {
+                    name: job_change::HOUSE_MOOGLE_JOB_ROUTINE,
+                    stages: Vec::new(),
+                }],
+                assets: Default::default(),
+                resource_tree: None,
+            })
+            .add_systems(Update, dispatch_server_actor_routines);
+        let moogle = app.world_mut().spawn(Transform::default()).id();
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(MOOGLE, moogle);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities
+            .push(
+                serde_json::from_value(serde_json::json!({
+                    "id": MOOGLE, "act_index": 141, "kind": "npc", "name": "Moogle",
+                    "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
+                    "bt_target_id": 0
+                }))
+                .expect("a minimal NPC entity"),
+            );
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::MoogleJobMenuOpened);
+        app.update();
+        let started = app
+            .world()
+            .get::<ActiveSchedulers>(moogle)
+            .is_some_and(|s| s.routines.iter().any(|r| &r.name == b"job0"));
+        assert!(started);
     }
 
     // The sparkle models switch their effect by s2c 0x038: each tag is a routine of the

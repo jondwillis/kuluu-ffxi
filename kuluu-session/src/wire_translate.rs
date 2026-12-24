@@ -805,6 +805,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             kind,
             timer,
         }),
+        AgentEvent::MoogleJobMenuOpened => Some(wire::ViewerEvent::MoogleJobMenuOpened),
         AgentEvent::JobChangeEffectStart { player_id } => {
             Some(wire::ViewerEvent::JobChangeEffectStarted { player_id })
         }

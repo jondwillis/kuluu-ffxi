@@ -540,6 +540,7 @@ impl Keepalive<'_> {
                             battle: None,
                         },
                     });
+                    let _ = self.event_tx.send(AgentEvent::MoogleJobMenuOpened);
                 }
                 let _ = self
                     .event_tx
