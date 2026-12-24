@@ -1,0 +1,26 @@
+{
+  "title": "Live Kuluu check of the creation stages: nation scene, crest, text, confirm, world and world-pass",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w175",
+  "beads": ["kuluu-next-7m8.27.1"],
+  "identities": {
+    "kuluu": "commit 03dba39fb, baseline profile, 1280x720 (key-drive frames halved), run-client.py",
+    "server": "shared trial relay behind scripts/lobby_provider.py with fixture two-worlds.json; 0x22 answered locally, No at the confirm, so no 0x21 and no database write",
+    "reference_half": "stored frames artifacts/parity-survey-61fc/w17/t3/ (pin 4cb22de, game 30261102_0, baseline, 2026-11-15)",
+    "frames": "artifacts/implement-084c-w175/kuluu/"
+  },
+  "observed": {
+    "nation_scenes": "San d'Oria, Bastok and Windurst show the same city views as s11afterpass, s12bastok and s13windurst; not black. Bastok and Windurst frames agree in place, direction and distance. The first San d'Oria frame has the same street and distant castle with the gate pillars standing wider apart than the reference, consistent with a later point on the moving route. The scenes keep moving through further camera shots.",
+    "crest": "top right, same position and about the same size as the reference; simpler Kuluu-drawn art",
+    "text_and_help": "heading centred, history block centred with no panel, help 'Select a country to start in.'",
+    "confirm": "city, crest and help bar stay under the Register dialog; rows and text are gone; No returns to the nation stage with Windurst still selected",
+    "escape": "Escape returns to the race stage with a title scene, not a city",
+    "world_and_pass": "name above the world list and the pass field, world and pass help lines, 'Not specified.'; agrees with s09world and s10pass apart from the two fixture worlds"
+  },
+  "faults": [
+    "History text is wrapped a second time in all three nations: each line of the text table breaks again, leaving short orphan lines ('the', 'while', 'capital.'). The block is taller and starts higher than the reference. Frames text-sandoria-ref-kuluu.png, s12-bastok.png, s13-windurst.png.",
+    "The Register confirm shows no visible cursor on No; the reference highlights No. Frames s14-confirm.png, ref-s14confirm.png.",
+    "Race, face, hair, size, job, name, world and pass stages show a standing front view over moving title scenes; the reference shows an animated model in an open field. Frames s01-race.png to s10-pass.png. Already the pose and camera row."
+  ],
+  "not_observed": ["3316 and 3317", "Register Yes", "the reference camera route over time"]
+}

@@ -38,11 +38,11 @@
   {
    "family": "access",
    "scenario": "Create Character: world and world-password stages",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/f02.png, g123.png)",
+   "evidence": "artifacts/implement-084c-w175/kuluu/world.png 2026-12-24 Kuluu 03dba39fb vs artifacts/parity-survey-61fc/w17/t3/ s09world, s10pass; docs/character-creation-nation-live-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "Kuluu has no world list or world pass stage.",
+   "reason": "Name above the world list and pass field, help lines and 'Not specified.' agree; Kuluu lists the two fixture worlds. Pose and backdrop belong to the pose and camera row.",
    "identity": "november"
   },
   {
