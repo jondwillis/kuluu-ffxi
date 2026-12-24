@@ -10758,11 +10758,10 @@
   {
    "family": "world-render",
    "scenario": "Event 518 in Wajaom Woodlands: the first camera shot that starts with the afterimage (routine s002) blends from the outgoing shot as in the reference",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference holds the outgoing shot in the first new frame (old weight about 0.7 per 30 Hz frame); Kuluu cuts hard, 3 of 3 runs each",
+   "status": "matched",
+   "reason": "Kuluu bcc73b6af holds the outgoing shot in the first new frame; old-shot weight reaches 5% at 0.27-0.30 s in 4 runs against 0.29-0.33 s for the reference (3 runs, same fit). Cuts outside the afterimage stay hard and the cut inside c002 blends.",
    "bead": "kuluu-next-f6s0.67.68",
-   "evidence": "artifacts/implement-c399-w9/cs518-cut-ref-3runs.png",
+   "evidence": "artifacts/implement-c399-w16/cs518-cut-ref-kuluu.png; artifacts/implement-c399-w16/cs518-other-cuts-kuluu.png",
    "identity": "november"
   },
   {
