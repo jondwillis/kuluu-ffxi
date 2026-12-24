@@ -1,0 +1,19 @@
+{
+ "actor": "implement-084c-w44",
+ "date": "2026-12-24",
+ "bead": "kuluu-next-zm81.38",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "host": "laptop",
+ "kuluu": {"build_commit": "da16f6343", "fix_commit": "71dde029e", "executable_sha256": "1c3155c32ab022e8ef269ad67b0460362ec401d3530b39ac0a801c8909b210b6", "settings": "baseline, Reference Minimum, 30 FPS, --sound, master volume 0.001, KULUU_SFX_START_LOG=1"},
+ "reference": "Stored half only: docs/trove-venus-audio-paired-20261211.json same_input_open (step 291) and docs/trial-goldens/trove-arena-same-input-confirm-cue-9.json. No reference client was launched.",
+ "fixture": "Local slot 1 (--why db --full), fixture aman-trove-horlais-139 rebuilt with stage-fixture. Venus orb trade, battlefield 25 area 1, chests 17347068-17347077, MimicId 17347077. Kuluu alone; the 2026-12-11 pair used two clients.",
+ "window_method": "pair_drive audio window bounded by hit5 (se 5006) health cues from a sched-0x038-routine inject; nonempty sink starts.",
+ "same_input_open": {"chest": 17347068, "kuluu_starts": [9, 8245, 16037], "request_times_utc": {"9": "10:33:32.877", "8245": "10:33:33.921", "16037": "10:33:34.277"}, "tier_line": "You hear a loud thud, as if a large amount of spoils spontaneously appeared.", "golden_result": {"match": true, "paths": 2, "script_exit": 0}},
+ "controls": {
+  "target_acquisition": {"input": "Tab with no target", "kuluu_starts": [9, 10], "note": "Both requests in the same frame. The stored reference log artifacts/parity-survey-61fc/w18/ref1/client.log opens se000009 and se000010 3 ms apart. Scored under kuluu-next-zm81.48, not here."},
+  "rejected_talk": {"input": "Enter on chest 17347069 from 14 yalms", "kuluu_starts": [9], "line": "Target out of range.", "note": "The reference refusal cue rests on static reading only; live observation is kuluu-next-zm81.53."},
+  "menu_confirm": {"input": "Enter on Commands row Status", "kuluu_starts": [2]}
+ },
+ "snapshot": "trove-chests saved on the laptop 2026-12-24 after the run (~/kuluu-local-snapshots).",
+ "evidence": "artifacts/implement-084c-w44/ (kuluu.log, sfx-windows.log, open.jsonl, open.out, control step files, arena_kuluu.png)"
+}
