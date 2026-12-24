@@ -215,7 +215,7 @@ fn update_blacklist_panels(
             })
             .with_children(|row| {
                 if on_cursor && !dimmed {
-                    let (bar, node, fill, _) = list_view::row_bar();
+                    let (bar, node, fill, _) = list_view::name_row_bar();
                     row.spawn((bar, node, fill, Visibility::Inherited));
                 }
                 row.spawn((
