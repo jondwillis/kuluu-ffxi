@@ -56,11 +56,10 @@
   {
    "family": "mog-house",
    "scenario": "Job change effect and Moogle line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "artifacts/implement-1462-w35/sheet_ref.png (paired 2026-12-22, Kuluu 2d8e5f003 exe f7197dfd9d331c3d, reference 4cb22de, game 30261102_0, 30 FPS): sheet_ref.png sheet_kuluu.png fx-send-times.txt",
-   "reason_class": "needs-fix",
-   "reason": "Moogle line matches. Effect onset (about 1.3 s), player hidden (about 4.0-4.3 s) and reappearance (about 5.5 s) match. Kuluu draws no bubbles from about 2.7 to 4.5 s and draws a shadow under the Moogle while the player is hidden.",
+   "evidence": "artifacts/implement-3417-w6/fx (paired 2026-12-23, Kuluu 1cea3390f, reference 4cb22de baseline, game 30261102_0, focal 386 both, zone 230): run2/sheet_kuluu.jpg, run4/sheet_ref.jpg, run4/sheet_kuluu.jpg, crop_bubbles.jpg, crop_pillar.jpg, run*/times.json",
+   "reason": "Moogle line, ring, pillar, bubble ring, player hide and fade-in match the reference; no smoke burst. From first bubble to fade-in is 2.75 s in both. The Moogle idle turn is scored on the fk50.139 row; the High-shadow silhouette under the Moogle is scored on the Config Shadows row.",
    "identity": "november"
   },
   {
@@ -384,8 +383,8 @@
    "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
    "status": "different",
    "bead": "kuluu-next-fk50.139",
-   "evidence": "docs/mog-house-job-change-effect-observations-20261214.json (reference) ; docs/mog-house-job-change-moogle-motion-20261215.json ; docs/mog-house-camera-framing-observations-20261215.json ; docs/mog-house-job-change-effect-paired-20261218.json (paired at focal 566, implement-2660-w26)",
-   "reason": "Paired trial 2026-12-18 at equal restored focal 566 (reference cnf.dat slot 0x49 = 566, Kuluu camera.view_focal 566): frame size and camera seat now match (player 460 vs 470 px, Moogle 137 vs 132 px at 1280x720). The player is hidden and fades back in within about 0.15 s, the floor ring and pillar are present, and the Moogle stays in place. The effect still differs: Kuluu adds a black smoke burst absent in the reference, blows out the pillar and floor to saturated white, lacks the wide expanding bubble ring, starts about 0.5 s early and runs about 0.6 s longer (4.6 vs 4.0 s); the Moogle idle motion is a front-facing vertical bob against the reference side-to-side turn. kuluu-next-fk50.139 owns the remaining fix.",
+   "evidence": "artifacts/implement-3417-w6/fx (paired 2026-12-23, Kuluu 1cea3390f, reference 4cb22de, game 30261102_0, focal 386 both): idle/idle_moogle.jpg, crop_moogle.jpg",
+   "reason": "Effect visuals and timing match (no smoke burst, narrow pillar, wide bubble ring, same hide and fade-in). The Moogle differs: the reference idle turns it side to side (profile and back views within 0.6 s steps); Kuluu keeps one front facing and only bobs, at rest and during the effect. The Moogle stays in place in both.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
