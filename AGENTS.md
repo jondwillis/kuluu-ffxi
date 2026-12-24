@@ -90,6 +90,7 @@ Load the skill or doc for the work at hand. Each one is the single home of its r
 - Commits format staged Rust through the pre-commit hook. Use `python3 scripts/rust_format.py --fix`, not `cargo fmt`.
 - Run `python3 scripts/check-source-shape.py` to compare structural debt counts with `scripts/source-shape-baseline.json`.
 - Counts may only fall. Run it with `--update` and commit the baseline with the change that lowers a count.
+- `window_chrome_outside_shared` counts, per file, window chrome drawn outside the shared components. A new file starts at 0.
 - Use Beads for current work. Consult historical tasks only when relevant.
 - Add hooks only for a demonstrated need. Do not force conversational or commit behavior through Stop hooks.
 
