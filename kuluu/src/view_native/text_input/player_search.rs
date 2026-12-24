@@ -55,6 +55,9 @@ pub enum SearchList {
     Requests(RequestRows),
     /// The Mute List: a query for the muted characters.
     Mute,
+    /// Party > Find Member: the characters of the region who are seeking
+    /// parties.
+    Seekers,
 }
 
 /// Which held requests a [`SearchList::Requests`] query asks for. A removal
@@ -122,6 +125,7 @@ struct PendingSearch {
     line_scope: PlayerSearchScope,
     mute_list: bool,
     requests: bool,
+    seekers: bool,
 }
 
 /// Owns Search > Area, the area list, the results window and the player
@@ -208,7 +212,7 @@ pub(super) fn player_search_input_system(
                     claims.claim(&key);
                     submits.write(PlayerSearchSubmit {
                         scope,
-                        origin: SearchOrigin::Menu,
+                        origin: menu_origin(stack),
                         filter: SearchFilter::default(),
                         zone,
                         name: None,
@@ -245,6 +249,19 @@ pub(super) fn player_search_input_system(
     }
     if close_to_world {
         *mode = InputMode::World;
+    }
+}
+
+/// Where a search sent from a menu window answers: the Party level the
+/// window stands on, or the Search level.
+pub(super) fn menu_origin(stack: &MenuStack) -> SearchOrigin {
+    if stack
+        .current()
+        .is_some_and(|level| matches!(level.kind, MenuKind::Party(_)))
+    {
+        SearchOrigin::PartyMenu
+    } else {
+        SearchOrigin::Menu
     }
 }
 
@@ -547,6 +564,7 @@ fn submit_player_search(
                 names: request_names(&scene.snapshot, rows),
             },
             SearchList::Mute => AgentCommand::MuteListSearch { revision },
+            SearchList::Seekers => AgentCommand::PartySeekerSearch { revision, zones },
             SearchList::Query => AgentCommand::PlayerSearch {
                 revision,
                 scope: submit.scope,
@@ -578,6 +596,7 @@ fn submit_player_search(
             line_scope,
             mute_list: submit.list == SearchList::Mute,
             requests: matches!(submit.list, SearchList::Requests(_)),
+            seekers: submit.list == SearchList::Seekers,
         });
     }
 }
@@ -616,6 +635,7 @@ enum Reconciled {
         origin: SearchOrigin,
         mute_list: bool,
         requests: bool,
+        seekers: bool,
     },
     /// Drop the query without output.
     Dropped,
@@ -636,6 +656,7 @@ fn reconcile(pending: PendingSearch, snapshot: &kuluu_snapshot::SceneSnapshot) -
             origin: pending.origin,
             mute_list: pending.mute_list,
             requests: pending.requests,
+            seekers: pending.seekers,
         },
         PlayerSearchState::Unavailable => Reconciled::Dropped,
         PlayerSearchState::Idle | PlayerSearchState::Pending => Reconciled::Wait,
@@ -661,6 +682,7 @@ fn reconcile_player_search(
                 origin,
                 mute_list,
                 requests,
+                seekers,
             } => {
                 queries.pending = None;
                 feedback.write(CommandFeedbackEmitted(result_line(scope, total)));
@@ -670,6 +692,7 @@ fn reconcile_player_search(
                     SearchResultsFocus {
                         mute_list,
                         requests,
+                        seekers,
                         ..Default::default()
                     },
                 );
@@ -699,7 +722,10 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResult
                 .current()
                 .is_some_and(|l| matches!(l.kind, MenuKind::Party(_))) =>
         {
-            stack.search_results = Some(window);
+            stack.search_results = Some(SearchResultsFocus {
+                over_party: true,
+                ..window
+            });
         }
         (SearchOrigin::Command, InputMode::World) => {
             let mut stack = MenuStack::direct(MenuKind::Search);
@@ -1060,6 +1086,7 @@ mod tests {
             line_scope: scope,
             mute_list: false,
             requests: false,
+            seekers: false,
         }
     }
 
@@ -1096,6 +1123,7 @@ mod tests {
                 origin: SearchOrigin::Command,
                 mute_list: false,
                 requests: false,
+                seekers: false,
             }
         );
         assert_eq!(
@@ -1222,6 +1250,7 @@ mod tests {
         ));
         stack.search_results = Some(SearchResultsFocus {
             requests: true,
+            over_party: true,
             cursor: 1,
             ..Default::default()
         });

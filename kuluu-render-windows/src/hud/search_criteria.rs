@@ -107,11 +107,12 @@ pub fn refine_cursor(mode: &InputMode) -> Option<usize> {
     let InputMode::Menu(stack) = mode else {
         return None;
     };
-    stack
+    (stack
         .current()
         .is_some_and(|level| level.kind == MenuKind::Search)
-        .then_some(stack.search_refine)
-        .flatten()
+        || super::player_search::holds_results_level(stack))
+    .then_some(stack.search_refine)
+    .flatten()
 }
 
 /// True while a criteria window or the refine menu takes input.

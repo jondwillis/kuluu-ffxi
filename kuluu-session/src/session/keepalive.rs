@@ -522,6 +522,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::PartyRequest { .. }
             | AgentCommand::PartyRequestDelete { .. }
             | AgentCommand::PartyRequestSearch { .. }
+            | AgentCommand::PartySeekerSearch { .. }
+            | AgentCommand::SetPartyLanguages { .. }
             | AgentCommand::PlayerComment { .. }
             | AgentCommand::PartyRespond { .. }
             | AgentCommand::PartyLeave

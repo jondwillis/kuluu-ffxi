@@ -232,6 +232,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         chat_filter_words: s.chat_filter_words,
         config_word: s.config_word,
+        party_languages: s.party_languages,
         own_search_comment: s.own_search_comment.clone(),
         own_bazaar_message: s.own_bazaar_message.clone(),
         check: s.check_result.as_ref().map(check_to_wire),

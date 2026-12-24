@@ -300,6 +300,10 @@ pub struct DynamicMenu {
     /// The install's name for the last Status row
     /// ([`super::status_text::StatusTextPlugin`] sets it).
     pub(crate) status_alter_ego_row: super::status_text::AlterEgoRow,
+    /// The stored party invitation sound, marked on the Alarm Type list.
+    pub party_alarm: u16,
+    /// The mask of the open party language list, whose rows mark it.
+    pub party_languages: u8,
     /// The server's seek-party bit; the solo Seek Party row reads it.
     pub(crate) party_seek: bool,
     /// The server's autogroup bit; the solo Autogroup row reads it.
@@ -860,6 +864,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::PartyDistribution => &super::party_menu::DISTRIBUTION_LABELS,
         MenuKind::PartyAlliance => &super::party_menu::ALLIANCE_LABELS,
         MenuKind::PartyAlarmType => &super::party_menu::ALARM_TYPE_LABELS,
+        MenuKind::PartyLanguages => &super::party_menu::LANGUAGE_LABELS,
         MenuKind::Search => SEARCH_ENTRIES,
         MenuKind::ConfigCategories => CONFIG_CATEGORY_ENTRIES,
         // One blank per row: the currency panel draws the install's labels.
@@ -884,6 +889,10 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Map => &[],
     }
 }
+
+/// The mark of an enabled party language. The reference draws a green '!' there
+/// (docs/party-submenu-observations-implement-084c-w13-20261223.json `languages.behaviour`).
+const PARTY_LANGUAGE_MARK: Color = Color::Srgba(bevy::color::palettes::css::LIME);
 
 const CURRENCY_ROW_SLOTS: [&str; 128] = [""; 128];
 
@@ -922,7 +931,8 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Party(_)
         | MenuKind::PartyDistribution
         | MenuKind::PartyAlliance
-        | MenuKind::PartyAlarmType => "Party",
+        | MenuKind::PartyAlarmType
+        | MenuKind::PartyLanguages => "Party",
         MenuKind::Search => "Search",
         MenuKind::ConfigCategories => "Config",
         MenuKind::Currencies { .. } => "Currencies",
@@ -1066,6 +1076,7 @@ fn is_root_column(kind: MenuKind) -> bool {
             | MenuKind::PartyDistribution
             | MenuKind::PartyAlliance
             | MenuKind::PartyAlarmType
+            | MenuKind::PartyLanguages
             | MenuKind::Search
             | MenuKind::ConfigCategories
             | MenuKind::ConfigSubmenu(_)
@@ -2312,12 +2323,26 @@ pub(super) fn update_main_menu(
             if view.cursor == list_idx && !empty_key_items {
                 want.cursor = Some(list_idx - viewport_start);
             }
+            let language = (view.kind == MenuKind::PartyLanguages)
+                .then(|| super::party_menu::LANGUAGE_ROWS.get(list_idx))
+                .flatten();
+            let spoken = language.is_some_and(|row| dynamic.party_languages & row.mask != 0);
+            let party_mark = spoken
+                || (view.kind == MenuKind::PartyAlarmType
+                    && list_idx == usize::from(dynamic.party_alarm));
             want.rows.push(MenuListRow {
                 enabled: !disabled,
-                note: provided.and_then(|row| row.note.clone()),
-                underlined: projection.zip(provided).is_some_and(|(projection, row)| {
-                    projection.presentation.underlined_row == Some(row.id)
+                note: provided.and_then(|row| row.note.clone()).or_else(|| {
+                    language.map(|row| match spoken {
+                        true => format!("{} !", row.letter),
+                        false => row.letter.to_string(),
+                    })
                 }),
+                note_tint: spoken.then_some(PARTY_LANGUAGE_MARK),
+                underlined: party_mark
+                    || projection.zip(provided).is_some_and(|(projection, row)| {
+                        projection.presentation.underlined_row == Some(row.id)
+                    }),
                 pill: menu_kind_draws_pill(&view.kind),
                 ..MenuListRow::new(format_row_body(
                     view.kind,

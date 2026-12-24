@@ -41,6 +41,8 @@ pub const AREA_HELP: &str = "Select area to search.";
 /// The help line while the results window is open.
 pub const RESULTS_HELP: &str = "Add condition to search.";
 pub const MUTE_LIST_TITLE: &str = "Mute List";
+/// The help title over the Find Member results.
+pub const FIND_MEMBER_TITLE: &str = "Party";
 pub const REMOVE_QUESTION: &str = "Remove from the Mute list?";
 pub const REMOVE_HELP: &str = "Remove from the Mute list.";
 pub const CANNOT_REMOVE_HELP: &str =
@@ -196,7 +198,7 @@ fn search_stack(mode: &InputMode) -> Option<&kuluu_render_ui::input_mode::MenuSt
 pub fn holds_results_level(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
     stack.current().is_some_and(|level| match level.kind {
         MenuKind::Search => true,
-        MenuKind::Party(_) => stack.search_results.is_some_and(|focus| focus.requests),
+        MenuKind::Party(_) => stack.search_results.is_some_and(|focus| focus.over_party),
         _ => false,
     })
 }
@@ -231,6 +233,7 @@ pub fn results_help(mode: &InputMode, may_remove: bool) -> &'static str {
 pub fn results_title(mode: &InputMode) -> &'static str {
     match search_stack(mode).and_then(|stack| stack.search_results) {
         Some(focus) if focus.mute_list => MUTE_LIST_TITLE,
+        Some(focus) if focus.seekers => FIND_MEMBER_TITLE,
         _ => "Search",
     }
 }

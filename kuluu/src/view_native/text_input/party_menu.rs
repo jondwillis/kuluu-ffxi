@@ -8,13 +8,13 @@
 
 use bevy::prelude::*;
 use kuluu_render::audio::SfxEvent;
-use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigFieldValues, ConfigKey};
+use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigKey};
 use kuluu_render::hud::party_menu::{
-    level_sync_designee, LevelSyncQuestion, LevelSyncState, PartyIntent, PartyMemberPick,
-    PartyMemberPickRows, PartyPickAction, PartyRole,
+    level_sync_designee, LevelSyncQuestion, LevelSyncState, PartyIntent, PartyLanguagesEdit,
+    PartyMemberPick, PartyMemberPickRows, PartyMenuMemory, PartyPickAction, PartyRole,
 };
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
-use kuluu_render::input_mode::{InputMode, MenuKind};
+use kuluu_render::input_mode::{InputMode, MenuKind, MenuStack};
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
@@ -39,6 +39,7 @@ impl Plugin for PartyMenuActionsPlugin {
                 Update,
                 (
                     apply_party_request,
+                    send_party_languages,
                     apply_party_pick,
                     apply_level_sync,
                     publish_level_sync_question,
@@ -59,10 +60,10 @@ fn apply_party_request(
     cmd_tx: Option<Res<CommandTx>>,
     target: Option<Res<kuluu_render::Target>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
-    values: Option<Res<ConfigFieldValues>>,
     mut config_edits: MessageWriter<ConfigFieldEdited>,
     mut sfx: MessageWriter<SfxEvent>,
     mut searches: MessageWriter<PlayerSearchSubmit>,
+    memory: Option<Res<PartyMenuMemory>>,
 ) {
     let (Some(mut mode), Some(scene)) = (mode, scene) else {
         return;
@@ -98,11 +99,38 @@ fn apply_party_request(
         }
         PartyIntent::AlarmType => {
             stack.push(MenuKind::PartyAlarmType);
-            if let Some(level) = stack.current_mut() {
-                level.cursor = usize::from(values.as_ref().map_or(0, |values| {
-                    values.get_or(ConfigKey::PARTY_INVITATION_SOUND, 0)
-                }));
+            reopen_list(stack, memory.as_deref());
+        }
+        // The list opens on the mask the server holds; without one there is
+        // nothing to edit.
+        PartyIntent::Languages => {
+            if let Some(mask) = scene.snapshot.party_languages {
+                stack.party_languages = Some(PartyLanguagesEdit { entry: mask, mask });
+                stack.push(MenuKind::PartyLanguages);
+                reopen_list(stack, memory.as_deref());
             }
+        }
+        // Enter toggles the row. The only enabled language stays on
+        // (docs/party-submenu-observations-implement-084c-w13-20261223.json `languages.behaviour`).
+        PartyIntent::LanguageSelect(bit) => {
+            if let Some(edit) = stack.party_languages.as_mut() {
+                if edit.mask != bit {
+                    edit.mask ^= bit;
+                }
+            }
+        }
+        // The reference searched the player's region at once, with no
+        // condition window (docs/party-submenu-observations-implement-084c-w13-20261223.json
+        // `find_member`).
+        PartyIntent::FindMember => {
+            searches.write(PlayerSearchSubmit {
+                scope: kuluu_snapshot::PlayerSearchScope::Region,
+                origin: SearchOrigin::PartyMenu,
+                filter: Default::default(),
+                zone: None,
+                name: None,
+                list: SearchList::Seekers,
+            });
         }
         // The reference played the chosen sound on selection
         // (docs/social-sounds-paired-observations-20261201.json).
@@ -116,7 +144,6 @@ fn apply_party_request(
             {
                 sfx.write(SfxEvent::new(se_id));
             }
-            stack.pop();
         }
         // The menu returns to Commands only when the command left the client.
         PartyIntent::Leave => {
@@ -229,6 +256,66 @@ fn apply_party_request(
                 change: FlagChange::Toggle,
             });
         }
+    }
+}
+
+/// Puts a freshly pushed list on the row it was left on.
+fn reopen_list(stack: &mut MenuStack, memory: Option<&PartyMenuMemory>) {
+    if let (Some(level), Some(memory)) = (stack.current_mut(), memory) {
+        level.cursor = memory.list_row(level.kind);
+    }
+}
+
+/// Sends the party language mask once the list is left with a changed mask.
+/// The reference sent nothing on Enter, and nothing for an unchanged mask
+/// (docs/party-submenu-observations-implement-084c-w13-20261223.json `languages.behaviour`).
+/// Closing every menu at once leaves the list too.
+fn send_party_languages(
+    mode: Option<ResMut<InputMode>>,
+    scene: Option<Res<kuluu_render::SceneState>>,
+    cmd_tx: Option<Res<CommandTx>>,
+    mut held: Local<Option<PartyLanguagesEdit>>,
+) {
+    let Some(mut mode) = mode else {
+        return;
+    };
+    let open = match &*mode {
+        InputMode::Menu(stack) => stack
+            .levels
+            .iter()
+            .any(|level| level.kind == MenuKind::PartyLanguages)
+            .then_some(stack.party_languages)
+            .flatten(),
+        _ => None,
+    };
+    if let Some(edit) = open {
+        *held = Some(edit);
+        return;
+    }
+    let Some(edit) = held.take() else {
+        return;
+    };
+    if let InputMode::Menu(stack) = &mut *mode {
+        stack.party_languages = None;
+    }
+    if edit.mask == edit.entry {
+        return;
+    }
+    let words = scene
+        .and_then(|scene| scene.snapshot.chat_filter_words)
+        .unwrap_or_default();
+    let command = AgentCommand::SetPartyLanguages {
+        mask: edit.mask,
+        words,
+    };
+    if !cmd_tx
+        .as_ref()
+        .is_some_and(|tx| tx.0.try_send(command).is_ok())
+    {
+        tracing::warn!(
+            mask = edit.mask,
+            "party languages: the session took no command"
+        );
     }
 }
 
@@ -762,34 +849,40 @@ mod tests {
         }
     }
 
-    /// Alarm Type opens on the stored choice; picking a row stores it, previews
-    /// its sound and returns to the Party rows.
-    #[test]
-    fn alarm_type_stores_the_picked_row_and_previews_it() {
+    fn list_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(4);
         let mut app = App::new();
         app.add_message::<CommandFeedbackEmitted>()
             .add_message::<ConfigFieldEdited>()
             .add_message::<SfxEvent>()
             .add_message::<PlayerSearchSubmit>()
-            .init_resource::<ConfigFieldValues>()
-            .init_resource::<kuluu_render::SceneState>()
-            .add_systems(Update, apply_party_request);
-        app.world_mut()
-            .resource_mut::<ConfigFieldValues>()
-            .set(ConfigKey::PARTY_INVITATION_SOUND, 3);
+            .init_resource::<PartyMenuMemory>()
+            .insert_resource(CommandTx(tx))
+            .add_systems(Update, (apply_party_request, send_party_languages).chain());
+        let mut scene = kuluu_render::SceneState::default();
+        scene.snapshot.party_languages = Some(0x02);
+        scene.snapshot.chat_filter_words = Some([0, 0x0019_0000]);
+        app.insert_resource(scene);
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Party(PartyRole::Solo));
-        stack.party_request = Some(PartyIntent::AlarmType);
         app.insert_resource(InputMode::Menu(stack));
+        (app, rx)
+    }
+
+    fn request(app: &mut App, intent: PartyIntent) {
+        stack(app).party_request = Some(intent);
         app.update();
+    }
+
+    /// Alarm Type stays open on a picked row, stores it and previews its
+    /// sound, and reopens on the row it was left on.
+    #[test]
+    fn alarm_type_stores_the_picked_row_and_stays_open() {
+        let (mut app, _rx) = list_app();
+        request(&mut app, PartyIntent::AlarmType);
         assert_eq!(top(&app), MenuKind::PartyAlarmType);
-        let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
-            panic!("menu");
-        };
-        assert_eq!(stack.current().unwrap().cursor, 3);
-        stack.party_request = Some(PartyIntent::AlarmTypeSelect(5));
-        app.update();
-        assert_eq!(top(&app), MenuKind::Party(PartyRole::Solo));
+        request(&mut app, PartyIntent::AlarmTypeSelect(5));
+        assert_eq!(top(&app), MenuKind::PartyAlarmType);
         let edits: Vec<_> = app
             .world_mut()
             .resource_mut::<Messages<ConfigFieldEdited>>()
@@ -804,5 +897,76 @@ mod tests {
             .map(|event| event.se_id)
             .collect();
         assert_eq!(played, [38]);
+    }
+
+    fn languages_sent(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<u8> {
+        std::iter::from_fn(|| rx.try_recv().ok())
+            .map(|command| match command {
+                AgentCommand::SetPartyLanguages { mask, words } => {
+                    assert_eq!(words, [0, 0x0019_0000]);
+                    mask
+                }
+                other => panic!("unexpected command: {other:?}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn languages_toggle_and_send_the_changed_mask_on_leave() {
+        let (mut app, mut rx) = list_app();
+        request(&mut app, PartyIntent::Languages);
+        assert_eq!(top(&app), MenuKind::PartyLanguages);
+        // The only enabled language stays on.
+        request(&mut app, PartyIntent::LanguageSelect(0x02));
+        assert_eq!(stack(&mut app).party_languages.unwrap().mask, 0x02);
+        request(&mut app, PartyIntent::LanguageSelect(0x08));
+        request(&mut app, PartyIntent::LanguageSelect(0x04));
+        assert_eq!(stack(&mut app).party_languages.unwrap().mask, 0x0E);
+        assert!(languages_sent(&mut rx).is_empty(), "nothing on Enter");
+        assert!(stack(&mut app).pop());
+        app.update();
+        assert_eq!(languages_sent(&mut rx), [0x0E]);
+    }
+
+    #[test]
+    fn leaving_the_language_list_unchanged_sends_nothing() {
+        let (mut app, mut rx) = list_app();
+        request(&mut app, PartyIntent::Languages);
+        request(&mut app, PartyIntent::LanguageSelect(0x08));
+        request(&mut app, PartyIntent::LanguageSelect(0x08));
+        assert!(stack(&mut app).pop());
+        app.update();
+        assert!(languages_sent(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn closing_every_menu_leaves_the_language_list() {
+        let (mut app, mut rx) = list_app();
+        request(&mut app, PartyIntent::Languages);
+        request(&mut app, PartyIntent::LanguageSelect(0x10));
+        app.insert_resource(InputMode::World);
+        app.update();
+        assert_eq!(languages_sent(&mut rx), [0x12]);
+    }
+
+    #[test]
+    fn find_member_submits_a_region_seeker_search() {
+        let (mut app, _rx) = list_app();
+        request(&mut app, PartyIntent::FindMember);
+        let submits: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<PlayerSearchSubmit>>()
+            .drain()
+            .map(|submit| (submit.scope, submit.origin, submit.list))
+            .collect();
+        assert_eq!(
+            submits,
+            [(
+                kuluu_snapshot::PlayerSearchScope::Region,
+                SearchOrigin::PartyMenu,
+                SearchList::Seekers
+            )]
+        );
+        assert_eq!(top(&app), MenuKind::Party(PartyRole::Solo));
     }
 }

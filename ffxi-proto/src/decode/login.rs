@@ -9,6 +9,11 @@ pub fn player_chat_filter_words(conf_data: &[u8]) -> Option<[u32; 2]> {
     ])
 }
 
+/// The body offset of the party search language mask in s2c 0x0B4, after the
+/// config words (docs/party-submenu-observations-implement-084c-w13-20261223.json
+/// `languages.packet`).
+pub const PARTY_LANGUAGES_OFFSET: usize = 0x10;
+
 /// s2c 0x00A Mog House cluster. Body offsets follow
 /// vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN LoginState; `login_state` values are
 /// the SAVE_LOGIN_STATE enum (h:50-59). `map_number` is the MH interior MODEL id
