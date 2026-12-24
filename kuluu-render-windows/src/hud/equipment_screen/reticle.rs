@@ -481,6 +481,14 @@ mod tests {
         assert_eq!(visibility, Visibility::Inherited);
         assert!(app.world().get::<Reticle>(reticle).is_none());
         assert!(app.world().get::<Children>(reticle).unwrap().len() > 1);
+        let frame = app.world().get::<Children>(reticle).unwrap()[0];
+        assert_eq!(
+            app.world().get::<BorderColor>(frame),
+            Some(&BorderColor::all(
+                crate::hud::style::theme::EQUIP_CURSOR.with_alpha(0.55)
+            )),
+            "the focus edge is the plate's orange"
+        );
 
         if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
             stack.current_mut().unwrap().cursor = EquipmentIndex::Hands as usize;
