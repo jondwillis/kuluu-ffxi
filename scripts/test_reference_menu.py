@@ -100,6 +100,12 @@ class Levels(unittest.TestCase):
         level = rm.menu_levels(reply(window("menuwind", cursor=2, list=lst)), PIN)[0]
         self.assertEqual(level["row"], 1)
 
+    def test_item_list_row_adds_the_scroll_top_and_needs_the_page_end_relation(self):
+        scrolled = window("inventor", cursor=3, length=10, items={"stop": 28, "top": 18})
+        stale = window("inventor", cursor=3, length=10, items={"stop": 2, "top": 18})
+        self.assertEqual(rm.level_of(scrolled)["row"], 20)
+        self.assertEqual(rm.level_of(stale)["row"], 2)
+
     def test_link_menu_reads_title_row_and_length_over_the_full_log(self):
         # Observed live 2026-12-08 (kuluu-next-0v2r.5): window charlnk above fulllog, cursor 1 on 9 rows.
         full = window("fulllog", cursor=1, length=1, flags=131074)

@@ -27,6 +27,32 @@ impl ListViewport {
         self.start = self.start.min(Self::max_start(total));
     }
 
+    /// The first drawn row of a list that reopens on `cursor`: the reference
+    /// draws that row at the top, or as near as the last page allows.
+    pub fn reopened(cursor: usize, total: usize) -> Self {
+        Self {
+            start: cursor.min(Self::max_start(total)),
+        }
+    }
+
+    /// The Items window's Left/Right: the page moves and the cursor keeps its
+    /// row on it. When the page cannot move, the cursor goes to the last or
+    /// first row of the list. Returns the new cursor
+    /// (docs/items-cursor-row-rule-implement-084c-w78-20261224.json).
+    pub fn page_keeping_row(&mut self, cursor: usize, total: usize, forward: bool) -> usize {
+        let last = total.saturating_sub(1);
+        let row = cursor.saturating_sub(self.start);
+        let before = self.start;
+        self.page(forward, total);
+        if self.start != before {
+            (self.start + row).min(last)
+        } else if forward {
+            last
+        } else {
+            0
+        }
+    }
+
     /// Left/Right: the page shifts by a full page in step with the cursor (see
     /// [`page_cursor`]), clamped at both ends, no wrap.
     pub fn page(&mut self, forward: bool, total: usize) {

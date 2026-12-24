@@ -23,7 +23,7 @@ use crate::hud::style;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
 
-pub use crate::hud::list_view::{page_cursor, step_cursor, LIST_ROWS as ITEM_LIST_ROWS};
+pub use crate::hud::list_view::{step_cursor, ListViewport, LIST_ROWS as ITEM_LIST_ROWS};
 
 /// The label colour of the item Manual move picked.
 const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
@@ -2229,28 +2229,48 @@ mod tests {
         let total = 59;
         let mut v = ItemListViewport::default();
         let mut cursor = 0;
-        v.page(true, total);
-        cursor = page_cursor(cursor, total, true);
+        cursor = v.page_keeping_row(cursor, total, true);
         assert_eq!((v.start, cursor), (10, 10));
 
         let mut v = ItemListViewport(list_view::ListViewport { start: 1 });
         let mut cursor = 10;
         for expect in [(11, 20), (21, 30), (31, 40), (41, 50), (49, 58), (49, 58)] {
-            v.page(true, total);
-            cursor = page_cursor(cursor, total, true);
+            cursor = v.page_keeping_row(cursor, total, true);
             v.follow(cursor, total);
             assert_eq!((v.start, cursor), expect);
         }
-        v.page(false, total);
-        cursor = page_cursor(cursor, total, false);
+        cursor = v.page_keeping_row(cursor, total, false);
         v.follow(cursor, total);
         assert_eq!((v.start, cursor), (39, 48));
         for _ in 0..6 {
-            v.page(false, total);
-            cursor = page_cursor(cursor, total, false);
+            cursor = v.page_keeping_row(cursor, total, false);
             v.follow(cursor, total);
         }
         assert_eq!((v.start, cursor), (0, 0), "clamped at the first row");
+    }
+
+    /// The reference rows and page tops of
+    /// docs/items-cursor-row-rule-implement-084c-w78-20261224.json: 28 rows,
+    /// three Rights and three Lefts from row 5.
+    #[test]
+    fn paging_keeps_the_row_on_the_page_until_the_page_cannot_move() {
+        let total = 28;
+        let mut v = ItemListViewport::default();
+        let mut cursor = 4;
+        for (forward, expect) in [
+            (true, (10, 14)),
+            (true, (18, 22)),
+            (true, (18, 27)),
+            (false, (8, 17)),
+            (false, (0, 9)),
+            (false, (0, 0)),
+        ] {
+            cursor = v.page_keeping_row(cursor, total, forward);
+            assert_eq!((v.start, cursor), expect);
+        }
+        for (row, top) in [(0, 0), (4, 4), (17, 17), (24, 18), (27, 18)] {
+            assert_eq!(list_view::ListViewport::reopened(row, total).start, top);
+        }
     }
 
     #[test]
@@ -2258,9 +2278,8 @@ mod tests {
         let mut v = ItemListViewport(list_view::ListViewport { start: 3 });
         v.follow(4, 5);
         assert_eq!(v.start, 0);
-        v.page(true, 5);
+        assert_eq!(v.page_keeping_row(2, 5, true), 4);
         assert_eq!(v.start, 0);
-        assert_eq!(page_cursor(2, 5, true), 4);
     }
 
     #[test]
