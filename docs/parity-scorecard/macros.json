@@ -245,6 +245,26 @@
    "bead": "kuluu-next-l1cmj",
    "evidence": "docs/macro-line-tab-paired-observations-implement-084c-w82-20261224.json; artifacts/implement-084c-w82/r1_ref.png, l1_kuluu.png; Kuluu 34cf95d98, shared xi-trial, 2026-12-24, implement-084c-w82",
    "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros set view: grid panel and macro cell size",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu grid 858 px wide with 84 px cells at 86 px pitch; reference 480, 40 and 48.",
+   "bead": "kuluu-next-zqlo.31.1",
+   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/macros4_{ref,kuluu}.png",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros editor and its Options menus: padding, panel size and menu style",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Line text starts at x 25 against 46; Options menus are flat, with the title inside the panel; set menu 129x99 against 111x78.",
+   "bead": "kuluu-next-zqlo.31.1",
+   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/macros{4,5}_{ref,kuluu}.png",
+   "identity": "november"
   }
  ]
 }

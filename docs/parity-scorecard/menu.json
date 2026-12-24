@@ -57,6 +57,16 @@
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp4.png wp6.png wa2-crop.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 17-wp-expended.png, 19-wa-menu.png",
    "identity": "november",
    "reason": "Re-trial: 'You have expended 15 kinetic units and will be transported to another locale.' and '(15 units)' match the reference."
+  },
+  {
+   "family": "menu",
+   "scenario": "Magic list menu: first row position below the title",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu panel title does not overlap the top border; rows start 12 px lower and the panel is 10 px taller.",
+   "bead": "kuluu-next-zqlo.31.1",
+   "evidence": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json; artifacts/implement-084c-w87/magic_{ref,kuluu}.png",
+   "identity": "november"
   }
  ]
 }
