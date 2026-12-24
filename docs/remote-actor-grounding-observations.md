@@ -86,6 +86,16 @@ A frame hook read the entity table words +0x120 and +0x128, the event exec offse
   The height stays 0.408 for the whole 0x1F leg, over collision that ramps from -0.21 to 0.41.
 - The three runs agree frame for frame in order and height.
 
+### Remote player on a slope too steep to walk
+
+Paired trial, 2026-12-23, Bead kuluu-next-0cy.40, zone 103 at x -752, z 216.
+The record is `docs/two-players-slope-grounding-observations-20261223.json`.
+
+- The server sends a remote player height of -11.634. The reference draws that player at -11.290.
+- The zone collision holds one triangle over the point (read 2026-12-24, game `30261102_0`).
+  Its plane gives -11.290 there. Its Bevy normal is (-0.100, 0.617, 0.780).
+- So the query of rule 3 accepts a face that the walker's 0.708 floor limit rejects.
+
 ## Open questions
 
 - A walking mob on a slope was not observed live.
