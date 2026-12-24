@@ -47,6 +47,7 @@ pub mod map_image;
 pub mod map_marker;
 pub mod menu_text;
 pub mod mmb;
+pub mod monipulator;
 pub mod mzb;
 pub mod npc_names;
 pub mod particle_gen;

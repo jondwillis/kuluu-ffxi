@@ -41,6 +41,8 @@ pub struct CommandsContext {
     pub mounted: bool,
     /// The mount is a chocobo, which can dig.
     pub chocobo: bool,
+    /// The player is a monipulator, which shortens the self action list.
+    pub monipulator: bool,
     /// Set while the engaged-menu owner keeps the list open through a fight.
     pub engaged_menu: Option<EngagedActionMenuToken>,
 }
@@ -103,6 +105,7 @@ impl CommandsContext {
             treasure: !snapshot.treasure_pool.is_empty(),
             mounted: snapshot.self_mount.is_some(),
             chocobo: snapshot.self_mount.is_some_and(|mount| mount.is_chocobo()),
+            monipulator: snapshot.is_monipulator(),
             engaged_menu: None,
         })
     }

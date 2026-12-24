@@ -2089,6 +2089,24 @@ pub struct SceneSnapshot {
     /// The Campaign block s2c 0x071 mode 2 built; None until it arrives.
     #[serde(default)]
     pub campaign: Option<CampaignInfluence>,
+    /// The own monster from s2c 0x063 type 3; None until it arrives and
+    /// whenever the main job is not Monstrosity.
+    #[serde(default)]
+    pub self_monster: Option<SelfMonster>,
+}
+
+/// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
+pub const MONSTROSITY_JOB: u8 = 23;
+
+/// The species a monipulator wears and the record the MON status panel shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SelfMonster {
+    /// Index into the monipulator item records (`ROM/288/67.DAT`).
+    pub species: u16,
+    /// The species level; 0 when the level block has not arrived.
+    pub level: u8,
+    pub rank: u8,
+    pub infamy: u16,
 }
 
 /// Campaign region data assembled from the parts of s2c 0x071 mode 2.
@@ -2626,6 +2644,15 @@ impl SceneSnapshot {
 }
 
 impl SceneSnapshot {
+    /// Whether the player is a monipulator: the zone-in IsMonstrosity word is
+    /// set, or the main job is Monstrosity. Menus, the status panel and the
+    /// self action menu take their monster variants from this.
+    pub fn is_monipulator(&self) -> bool {
+        self.received_self_login_form.is_some_and(|word| word != 0)
+            || self.main_job == MONSTROSITY_JOB
+            || self.received_clistatus_main_job == Some(MONSTROSITY_JOB)
+    }
+
     /// Where the player is drawn: the running event's pose, else its own position.
     pub fn drawn_self_pos(&self) -> Position {
         self.self_drawn_pos.unwrap_or(self.self_pos)
@@ -5743,6 +5770,7 @@ mod tests {
             self_blue_magic_sources: None,
             self_automaton: None,
             received_miscdata_job_operands: None,
+            self_monster: None,
             spell_recasts: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
@@ -6755,6 +6783,7 @@ mod tests {
             "maze_unlocks",
             "maze_tabulae",
             "self_conflict",
+            "self_monster",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -6909,7 +6938,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -7056,6 +7085,24 @@ mod tests {
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
         assert_eq!(bytes.last(), Some(&0));
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 1]).is_err());
+    }
+
+    #[test]
+    fn a_monipulator_is_told_by_the_login_word_or_the_main_job() {
+        let at = |form, job, clistatus| {
+            SceneSnapshot {
+                received_self_login_form: form,
+                main_job: job,
+                received_clistatus_main_job: clistatus,
+                ..Default::default()
+            }
+            .is_monipulator()
+        };
+        assert!(!at(None, 0, None));
+        assert!(!at(Some(0), 1, Some(1)));
+        assert!(at(Some(31), 1, None));
+        assert!(at(Some(0), MONSTROSITY_JOB, None));
+        assert!(at(None, 0, Some(MONSTROSITY_JOB)));
     }
 
     #[test]

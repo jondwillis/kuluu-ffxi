@@ -32,6 +32,7 @@ use kuluu_snapshot::{SceneSnapshot, Stage};
 
 mod input;
 mod model;
+mod monster;
 mod plugin;
 mod publish_ability;
 mod publish_magic;

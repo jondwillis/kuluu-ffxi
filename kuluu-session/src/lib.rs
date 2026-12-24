@@ -38,6 +38,7 @@ pub mod reactor;
 pub mod scene;
 pub mod search_client;
 pub mod search_record;
+mod self_monster;
 pub mod server_message;
 pub mod session;
 pub mod state;

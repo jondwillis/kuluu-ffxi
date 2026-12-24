@@ -560,6 +560,19 @@ pub(super) fn ability_actions(
         let Some(target) = target.as_deref() else {
             continue;
         };
+        // Using a monster skill is not implemented: the reference refuses
+        // one in the Feretory with this line, and its request is unobserved.
+        if page == AbilityCategory::Weapon.page() && scene.snapshot.is_monipulator() {
+            feedback.write(
+                crate::view_native::command_feedback::CommandFeedbackEmitted(
+                    crate::view_native::command_surface::CommandFeedback::game_message(
+                        crate::view_native::command_surface::MessageResource::Errors,
+                        crate::view_native::command_surface::error_message::CANNOT_USE_HERE,
+                    ),
+                ),
+            );
+            continue;
+        }
         // The reference refuses a weapon skill outside battle with the
         // slash path's line; the list stays open and no target step starts.
         if page == AbilityCategory::Weapon.page()

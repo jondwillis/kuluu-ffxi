@@ -50,8 +50,10 @@ struct RequiredCapabilities<'w> {
     item_focus: Option<Res<'w, kuluu_render::hud::item_detail::ItemMenuFocus>>,
 }
 impl RequiredCapabilities<'_> {
-    fn installed(&self, providers: &MenuProviders) -> bool {
-        providers.owner(MenuRoute::Magic).is_some()
+    /// The Magic list hands a monipulator back to legacy routing, so its
+    /// Commands list does not wait for a Magic owner.
+    fn installed(&self, providers: &MenuProviders, monipulator: bool) -> bool {
+        (monipulator || providers.owner(MenuRoute::Magic).is_some())
             && providers.owner(MenuRoute::Abilities).is_some()
             && self.chat.is_some()
             && self.items.is_some()
@@ -192,9 +194,11 @@ fn publish(
             }
         })
     });
-    let Some(context) = context
-        .filter(|_| presenter.is_some() && input.is_some() && capabilities.installed(providers))
-    else {
+    let Some(context) = context.filter(|context| {
+        presenter.is_some()
+            && input.is_some()
+            && capabilities.installed(providers, context.monipulator)
+    }) else {
         providers.clear_route(MenuRoute::WorldCommands);
         return;
     };
@@ -231,7 +235,10 @@ fn publish(
             id: row.command.id(),
             label: row.command.label().into(),
             help: row.command.help(&context).map(help).unwrap_or_default(),
-            enabled: row.enabled && catalogue_row_ready(providers, row.command),
+            // The reference lights Magic on the monipulator's list.
+            enabled: row.enabled
+                && (context.monipulator && row.command == WorldCommand::Magic
+                    || catalogue_row_ready(providers, row.command)),
             action: MenuRowAction::Domain(MenuActionId(row.command.id().0)),
         })
         .collect();
@@ -516,7 +523,7 @@ fn session(
         && presenter.is_some()
         && providers.as_ref().is_some_and(|p| {
             p.owner(MenuRoute::WorldCommands) == Some(OWNER)
-                && capabilities.installed(p)
+                && capabilities.installed(p, scene.snapshot.is_monipulator())
                 && p.projection(MenuRoute::WorldCommands, MenuPageId::ROOT)
                     .is_some()
         });

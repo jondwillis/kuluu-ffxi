@@ -218,8 +218,10 @@ impl WorldCommand {
     pub fn help(self, context: &CommandsContext) -> Option<WorldCommandsHelp> {
         use CommandsTargetKind as Kind;
         let player = matches!(context.target_kind, Kind::SelfPc | Kind::Pc);
+        // The reference's monipulator keeps the plain chat line on itself.
+        let monster_self = context.monipulator && context.target_kind == Kind::SelfPc;
         Some(match self {
-            Self::Chat if player => WorldCommandsHelp::ChatTell,
+            Self::Chat if player && !monster_self => WorldCommandsHelp::ChatTell,
             Self::Chat => WorldCommandsHelp::Chat,
             Self::Magic => WorldCommandsHelp::Magic,
             Self::Abilities => WorldCommandsHelp::Abilities,
@@ -299,6 +301,15 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
             Kind::Mob if !context.engaged => return riding(C::Attack, C::Check),
             _ => {}
         }
+    }
+    // The monipulator's self action list (`mp_pmode`).
+    let on_self = match context.target_kind {
+        Kind::SelfPc => true,
+        Kind::None => context.target.is_none(),
+        _ => false,
+    };
+    if context.monipulator && on_self {
+        return [C::Chat, C::Magic, C::Abilities].map(row).to_vec();
     }
     let mut rows: Vec<CommandRow> = match context.target_kind {
         Kind::Npc => return Vec::new(),
@@ -596,6 +607,7 @@ mod tests {
             treasure: false,
             mounted: false,
             chocobo: false,
+            monipulator: false,
             engaged_menu: None,
         }
     }
@@ -605,6 +617,27 @@ mod tests {
             .iter()
             .map(|row| row.command)
             .collect()
+    }
+
+    #[test]
+    fn a_monipulator_lists_chat_magic_and_abilities_on_itself() {
+        use WorldCommand as C;
+        for kind in [CommandsTargetKind::SelfPc, CommandsTargetKind::None] {
+            let monster = CommandsContext {
+                monipulator: true,
+                ..context(kind)
+            };
+            assert_eq!(commands_of(&monster), [C::Chat, C::Magic, C::Abilities]);
+            assert_eq!(C::Chat.help(&monster), Some(WorldCommandsHelp::Chat));
+        }
+        let other = CommandsContext {
+            monipulator: true,
+            ..context(CommandsTargetKind::Pc)
+        };
+        assert_eq!(
+            commands_of(&other),
+            commands_of(&context(CommandsTargetKind::Pc))
+        );
     }
 
     #[test]

@@ -96,6 +96,31 @@ pub(super) fn category_ids(
     }
 }
 
+/// The counter box under one category's list.
+fn page_counters(
+    snapshot: &SceneSnapshot,
+    mode: Option<&InputMode>,
+    category: AbilityCategory,
+    rows: &[MenuProviderRow],
+    now: u32,
+) -> Vec<CatalogueCounter> {
+    match category {
+        AbilityCategory::Traits => vec![],
+        AbilityCategory::Weapon => snapshot
+            .party
+            .iter()
+            .find(|m| Some(m.id) == snapshot.self_char_id)
+            .filter(|_| snapshot.self_vitals_ready)
+            .map(|m| vec![monster::tp_counter(snapshot.is_monipulator(), m.tp)])
+            .unwrap_or_default(),
+        _ => recast_counters(
+            snapshot,
+            rows.get(selected_cursor(mode, MenuRoute::Abilities, category.page())),
+            now,
+        ),
+    }
+}
+
 pub(super) fn publish_abilities(
     scene: Option<Res<SceneState>>,
     text: Option<Res<OriginalCommandText>>,
@@ -146,9 +171,12 @@ pub(super) fn publish_abilities(
         memory.clear_abilities();
     }
     memory.keep_ability_category_for(context.self_id);
-    let literals = AbilityCategory::ALL
-        .into_iter()
-        .map(|category| catalogue_text.help(ability_help(category)))
+    let snapshot = &scene.snapshot;
+    let monster = snapshot.is_monipulator();
+    let categories = monster::categories(monster);
+    let literals = categories
+        .iter()
+        .map(|&category| catalogue_text.help(monster::help(category, monster)))
         .collect::<Result<Vec<_>, _>>();
     let (Ok(hints), Ok(title)) = (
         literals,
@@ -158,7 +186,6 @@ pub(super) fn publish_abilities(
         models.abilities.clear();
         return;
     };
-    let snapshot = &scene.snapshot;
     if !snapshot.command_data_received
         || snapshot.job_traits_known.is_none()
         || snapshot.mounts_known.is_none()
@@ -186,11 +213,27 @@ pub(super) fn publish_abilities(
     let consulted = abilities_consulted(mode.as_deref());
     let mut pages = Vec::new();
     for category in AbilityCategory::ALL {
+        if !categories.contains(&category) {
+            providers.clear_page(MenuRoute::Abilities, category.page());
+            models.abilities.remove(&category.page());
+            continue;
+        }
         if category == AbilityCategory::Ranged {
             continue;
         }
-        let ids = category_ids(snapshot, &art, category);
-        let ids = ordered_ids(&mut state.order, category.page(), &ids, consulted);
+        let monster_skills = monster && category == AbilityCategory::Weapon;
+        let ids = if monster_skills {
+            monster::skill_ids(snapshot, text)
+        } else {
+            category_ids(snapshot, &art, category)
+        };
+        // Monster skills keep the species record order, and leave the
+        // retained weapon skill order alone.
+        let ids = if monster_skills {
+            ids
+        } else {
+            ordered_ids(&mut state.order, category.page(), &ids, consulted)
+        };
         let built = if category == AbilityCategory::Mount {
             let owned: Vec<u8> = ids.iter().filter_map(|&id| u8::try_from(id).ok()).collect();
             Some(mount_rows(
@@ -198,6 +241,8 @@ pub(super) fn publish_abilities(
                 |id| text.mount_icon(id),
                 &owned,
             ))
+        } else if monster_skills {
+            monster::skill_rows(text, &art, &ids)
         } else {
             category_rows(text, &art, category, &ids)
         };
@@ -222,29 +267,12 @@ pub(super) fn publish_abilities(
         // not, and no Option box from the engaged world-command menu
         // (docs/ws-option-box-observation-implement-e684-w40-20261215.md).
         let (options, world_options) = match category {
+            _ if monster => (CatalogueOptions::None, None),
             AbilityCategory::Job | AbilityCategory::Mount => (CatalogueOptions::Manual, None),
             AbilityCategory::Weapon => (CatalogueOptions::Manual, Some(CatalogueOptions::None)),
             _ => (CatalogueOptions::None, None),
         };
-        let counters = match category {
-            AbilityCategory::Traits => vec![],
-            AbilityCategory::Weapon => snapshot
-                .party
-                .iter()
-                .find(|m| Some(m.id) == snapshot.self_char_id)
-                .filter(|_| snapshot.self_vitals_ready)
-                .map(|m| vec![CatalogueCounter::Tp(m.tp)])
-                .unwrap_or_default(),
-            _ => recast_counters(
-                snapshot,
-                rows.get(selected_cursor(
-                    mode.as_deref(),
-                    MenuRoute::Abilities,
-                    category.page(),
-                )),
-                now,
-            ),
-        };
+        let counters = page_counters(snapshot, mode.as_deref(), category, &rows, now);
         let dim = recast_dim(snapshot, &rows, category, now);
         let model = CataloguePage {
             context: CataloguePageContext::Ordinary,
@@ -299,13 +327,14 @@ pub(super) fn publish_abilities(
             (page, rows, model, page_art)
         })
         .collect();
-    let root: Vec<MenuProviderRow> = AbilityCategory::ALL
-        .into_iter()
+    let root: Vec<MenuProviderRow> = categories
+        .iter()
+        .copied()
         .enumerate()
         .map(|(index, c)| {
             let mut entry = row(
                 c as u64,
-                c.label(),
+                monster::label(c, monster),
                 hints[index],
                 if c == AbilityCategory::Ranged {
                     MenuRowAction::Domain(MenuActionId(RANGED))
@@ -320,6 +349,7 @@ pub(super) fn publish_abilities(
         .collect();
     publish_contextual_ability_categories(
         title,
+        // The list without the trait row is the one the self action menu opens.
         root.iter().skip(1).cloned().collect(),
         &world_surface,
         art_surface,

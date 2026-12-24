@@ -117,6 +117,11 @@ pub enum CatalogueCounter {
     /// Charges ready, drawn above the Next row of a charge ability.
     Charge(u8),
     Tp(u32),
+    /// A monipulator's TP over the TP the highlighted monster skill takes.
+    TpOfCost {
+        tp: u32,
+        cost: u32,
+    },
 }
 /// Native interaction phase. The presenter applies qualified style mappings without inferring permission.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -658,6 +663,11 @@ fn counter_lines(model: &CataloguePage) -> Vec<CounterLine> {
             CatalogueCounter::Charge(value) => vec![CounterLine {
                 label: "Charge",
                 value: value.to_string(),
+                glyph_qualified: false,
+            }],
+            CatalogueCounter::TpOfCost { tp, cost } => vec![CounterLine {
+                label: "TP",
+                value: format!("{tp} / {cost}"),
                 glyph_qualified: false,
             }],
             CatalogueCounter::Tp(value) => vec![CounterLine {

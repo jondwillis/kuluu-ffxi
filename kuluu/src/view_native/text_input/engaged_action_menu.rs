@@ -1470,6 +1470,7 @@ mod tests {
             treasure: false,
             mounted: false,
             chocobo: false,
+            monipulator: false,
             engaged_menu: Some(token),
         };
         app.insert_resource(InputMode::Menu(MenuStack::commands(kept)));
