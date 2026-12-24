@@ -36,6 +36,14 @@ SETTINGS = {
     # worker's repeat kuluu compile ran cold. Force-listing keeps kuluu's state from its first compile.
     # A repeat then took 7-21 s against 70-95 s, for about 1.1 GiB of state per worktree.
     "KACHE_INCREMENTAL_CRATES": "kuluu",
+    # Adaptive mode also keeps incremental state for each other workspace crate that changed since
+    # the last build in that target. A merge changes many crates: coordinator passes left 52 to 73
+    # state folders (7.9 to 13 GiB) in the main target and 3.0 GiB in the gate tree, where a build
+    # lease keeps the sweep away. With it off, the same passes left 0.95 to 1.9 GiB and 0.71 GiB,
+    # kuluu only, and the gate took 185 s against 168 s (laptop, 2026-12-24). A lane builds only a few
+    # times, so the other crates gain little from state. Set it to `true` in the environment for a
+    # long edit loop in another crate.
+    "KACHE_ADAPTIVE_INCREMENTAL": "false",
 }
 
 
