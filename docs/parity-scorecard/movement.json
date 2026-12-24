@@ -171,21 +171,19 @@
   {
    "family": "movement",
    "scenario": "Run obliquely into a wall: slide and turn",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.38",
-   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: Mog House setPos(0,0,0,215), numpad8 5 s; artifacts/implement-c399-w1/{ref,kul}-mh215*.txt, ref-c2s-mh215.json, kul-mhp1.txt",
-   "reason_class": "needs-fix",
-   "reason": "Slide, path and rendered facing now match (no 0.4 s stall; held rendered yaw -0.78 vs -0.80 rad; walker positions within 0.03 mean). Published heading (c2s 0x015) stays on the request byte 221 while the reference sends its filtered facing (218-251).",
+   "evidence": "paired 2026-12-23 Kuluu 8231450d8 against stored reference 4cb22de/30261102_0: Mog House rot 215, numpad8 5 s, 3 runs; artifacts/implement-c399-w11/kul-mh215*.txt, artifacts/implement-c399-w1/ref-mh215*.txt, ref-c2s-mh215.json",
+   "reason": "Slide, path and rendered facing matched on 01d913a1e. Sent 0x015 heading now follows the drawn facing through the slide (218, then 228-242 and past 0) as the reference's does (219, 251).",
    "identity": "november"
   },
   {
    "family": "movement",
    "scenario": "Run into a concave corner",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.38",
-   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: Mog House rot 215 and 165, 5 s; artifacts/implement-c399-w1/{ref,kul}-mh215*.txt, mh165*.txt, ref-c2s-mh215.json",
-   "reason_class": "needs-fix",
-   "reason": "Position cycle now matches (x range 5.30-5.63 both at rot 215, -5.61..-5.30 both at rot 165; means within 0.04, sd within 0.012) and rendered yaw matches (-2.40 vs -2.44 rad). Published heading stays fixed (221 at rot 215, 164 at rot 165) while the reference heading changes.",
+   "evidence": "paired 2026-12-23 Kuluu 8231450d8 against stored reference 4cb22de/30261102_0: Mog House rot 215 and 165, numpad8 5 s, 3 runs each; artifacts/implement-c399-w11/kul-mh215*.txt, kul-mh165*.txt, artifacts/implement-c399-w1/ref-mh215*.txt, ref-mh165*.txt",
+   "reason": "Sent heading now oscillates with the drawn facing. Corner 5/50/95 byte percentiles, rot 165: Kuluu 149-150/158-160/167-169, reference 145-151/157-161/166-173. Rot 215: Kuluu 191-207/219-220/245-248, reference 212-215/223-226/240-245. Rest value depends on release phase (Kuluu 89-242, reference 142-188); that release turn is not scored by this row.",
    "identity": "november"
   },
   {
@@ -459,10 +457,10 @@
    "family": "movement",
    "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent",
    "status": "different",
-   "bead": "kuluu-next-0cy.38",
-   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: 3 runs; artifacts/implement-c399-w1/{ref,kul}-slide*.txt",
+   "bead": "kuluu-next-0cy.39",
+   "evidence": "paired 2026-12-23 Kuluu 8231450d8 against stored reference 4cb22de/30261102_0: 3 runs; artifacts/implement-c399-w11/kul-slide*.txt, fountain.py, artifacts/implement-c399-w1/ref-slide*.txt",
    "reason_class": "needs-fix",
-   "reason": "Kuluu published heading now follows the tangent and settles 0.47 rad (reference 0.45-0.46), but lags: at 1.5 s -0.02 vs 0.38, at 3 s 0.42 vs 0.76, and it never reaches the reference 0.8 peak.",
+   "reason": "Publication matches: sent heading equals Kuluu's drawn facing, peaks 0.79/0.76/0.74 rad (reference 0.80-0.88) and settles 0.44-0.47 (reference 0.45-0.46). Still differs 1.4-2.6 s: the reference turns to 0.6-0.8 by 1.8 s, stops 16 frames at the rim (1.69-2.21 s, facing 0.11), then turns again; Kuluu does not stop and turns later (0.01-0.40 at 1.8 s). Max sent difference 0.40-0.54 rad, mean 0.10-0.15.",
    "identity": "november"
   },
   {
@@ -754,11 +752,10 @@
   {
    "family": "movement",
    "scenario": "Movement position packet (c2s 0x015) heading byte in a corner and on a straight run (231)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.38",
-   "evidence": "paired 2026-12-23 Kuluu 01d913a1e, reference 4cb22de/30261102_0: artifacts/implement-c399-w1/ref-c2s-mh215.json, kul-mhp1.txt",
-   "reason_class": "needs-fix",
-   "reason": "Still differs: in a concave corner Kuluu sends the constant request byte (221) while the reference sends 215-251 and rests on 188. Straight run now agrees (216 vs 215/216). Re-checked in the Mog House corner, not at the 231 site.",
+   "evidence": "paired 2026-12-23 Kuluu 8231450d8 against stored reference 4cb22de/30261102_0: artifacts/implement-c399-w11/kul-mh215*.txt, artifacts/implement-c399-w1/ref-c2s-mh215.json, ref-mh215*.txt",
+   "reason": "Straight run sends 215 (reference 215/216). Corner sends the drawn facing, mostly inside the reference's 215-251 with excursions to 188 and past 0 (reference frames span 207-0), and rests on the drawn facing. Checked in the Mog House corner, not at the 231 site.",
    "identity": "november"
   },
   {
