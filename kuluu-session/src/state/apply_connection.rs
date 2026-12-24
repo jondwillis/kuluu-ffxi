@@ -869,6 +869,7 @@ impl SessionState {
                 away,
                 gm_level,
                 gm_icon,
+                invis,
                 job_master_display,
             } => {
                 let idx = match (id, act_index) {
@@ -961,6 +962,13 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.gm_icon) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.gm_icon = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = invis {
+                        if existing.char_flags.as_ref().map(|f| f.invis) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.invis = *n;
                             changed = true;
                         }
                     }

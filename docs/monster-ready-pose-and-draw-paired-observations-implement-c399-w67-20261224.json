@@ -1,0 +1,106 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.2",
+  "kuluu-next-w7r7.59"
+ ],
+ "worker": "implement-c399-w67",
+ "identity": {
+  "host": "JonathaMini8044 (Mac mini), builds running, load up to 23; no timing verdict",
+  "server": "local slot 0 (lazy, baseline DB), --why other; synthetic fixtures are not LSB-produced behaviour",
+  "reference": "pin 4cb22de1, baseline profile, --timing, game 30261102_0",
+  "kuluu": "commit cb3b4f1fd, .claude/worktrees/implement-c399-w50/target/debug/kuluu, saved graphics profile, baseline menu profile, --timing",
+  "accounts": "sv7ref1114/sv7nat1114 private copies (Surveysevr, Surveysevn)",
+  "date": "2026-12-24"
+ },
+ "method": {
+  "skills": "real mob held 5 yalms away with enmity; one !exec useMobAbility per run, both clients record the same server event; reference window capture (21-28 fps), Kuluu key-drive capture_burst (7.5-15 fps); motion_trace per mob; separate particle census run",
+  "draw": "Cirdas Caverns 270 race mob 17884152 (synmob --race), motion_trace installed before each appearance"
+ },
+ "mobskill": {
+  "ooze_fluid_toss_432_mob_17396050": {
+   "reference_clips": [
+    "cate routine: ma00 loop (limit 40) from about 0.9 s",
+    "wz00 from about 2.1 s"
+   ],
+   "kuluu_clips": [
+    "wz00 only; no ma00 in 2 of 2"
+   ],
+   "generators_both": [
+    "nerm/gnm0",
+    "nerm/gnm1",
+    "slm_/tam0-tam8",
+    "slm_/hit0-hit4",
+    "slm_/gek0-gek2",
+    "slm_/po00",
+    "slm_/po01",
+    "slm_/smk2",
+    "slm_/nam0",
+    "slm_/vib0"
+   ],
+   "reference_only": [
+    "damv/mis0",
+    "damv/mis1 (Miss! popup)"
+   ],
+   "run2_frames": {
+    "reference": "flash f106, bubbles f109-115, burst f118-127",
+    "kuluu": "flash f46, burst f49-52, bubbles to f58"
+   }
+  },
+  "evil_weapon_smite_of_rage_513_mob_17207635": {
+   "reference_clips": [
+    "ma00 loop (limit 20) about 1.0 to 4.6 s",
+    "wz00, wz10"
+   ],
+   "kuluu_clips": [
+    "wz00, wz10; no ma00 in 2 of 2"
+   ],
+   "generators_both": [
+    "nerm/gnm0",
+    "nerm/gnm1",
+    "evw_/om00, ht00, ho00, ho01, vib0, kn00, kn01, k100, k101, k200, tb00, pr00"
+   ],
+   "reference_only": [
+    "damv/mis0",
+    "damv/mis1"
+   ],
+   "run1_frames": {
+    "reference": "arms raised f188-196, burst f204",
+    "kuluu": "arms raised f78-94, burst f102"
+   }
+  },
+  "ready_routine_wire": "s2c 0x028 category 7 carries cmd_arg 'cate'; finish category 11 result message 188, resolution 1, value 0",
+  "cate_layout": "ROM/4/123.DAT (Ooze, model 292): routine cate has two linked routines, nerm and cast; cast holds the Motion stage ma0?"
+ },
+ "weapon_draw": {
+  "clip_identity": "ink? and inf? are the motion of the battle DAT draw routines 'in 0' / 'in 1' (for example ROM/6/44.DAT), not an actor-start clip",
+  "w41_w49_fixture": "the w49 dynamic mob look was [31059,28014,25199,0,0,0,0,0]: its name had overwritten the look words, so it held no weapon. The trace was installed after the spawn and caught ink0 at frame 15",
+  "table": [
+   {
+    "event": "fresh spawn idle (j1-j3, garbled look; i_scythe 1 run)",
+    "reference": "no ink/inf 4 of 4",
+    "kuluu": "no ink/inf 4 of 4"
+   },
+   {
+    "event": "engage on a displayed idle actor (j1-j3; i_scythe)",
+    "reference": "ink0 3 of 3, inf0 1 of 1",
+    "kuluu": "ink0 3 of 3, inf0 1 of 1"
+   },
+   {
+    "event": "engaged actor leaves view range and returns (k1-k3 traced, m1)",
+    "reference": "no ink 4 of 4",
+    "kuluu": "ink0 once 4 of 4; visible arm gesture m1 f153-157"
+   },
+   {
+    "event": "spawn already engaged by the GM command (a1-a3,u1,g1,h1-h3,s1)",
+    "reference": "draw clip 1 of 9 (a1)",
+    "kuluu": "draw clip 9 of 9"
+   }
+  ]
+ },
+ "limits": [
+  "Reference actors hold no clip for about 1 s after they enter the entity list; a draw that ran inside that time would not show.",
+  "Player characters first seen engaged were not observed.",
+  "Kuluu double-starts ink0 on engage in some runs (j1, j3); the reference trace shows one start."
+ ],
+ "artifacts": "artifacts/implement-c399-w67/"
+}

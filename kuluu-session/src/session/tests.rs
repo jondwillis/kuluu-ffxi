@@ -9903,6 +9903,40 @@ fn genuine_effect_dispatch_is_complete_self_qualified_and_precedes_legacy_status
     }
 }
 
+#[test]
+fn self_char_status_sets_and_clears_the_own_invisible_flag() {
+    use crate::state::SessionState;
+    use ffxi_proto::map::s2c;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut state = SessionState {
+        char_id: Some(7),
+        ..Default::default()
+    };
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: crate::state::tests::make_test_entity(7, None, EntityKind::Pc),
+        pos_present: true,
+    });
+    // Flags1 words with and without the invisible bit.
+    let steps = [
+        (7u32, 0x0064_8032u32, true),
+        (8, 0x0064_0032, true),
+        (7, 0x0064_0032, false),
+        (8, 0x0064_8032, false),
+    ];
+    for (actor, flags1, invis) in steps {
+        let mut body = self_effect_source_body(actor);
+        body[0x28..0x2C].copy_from_slice(&flags1.to_le_bytes());
+        for event in sub_packet_events_for_actor(s2c::CHAR_STATUS, &body, &names, 7) {
+            state.apply_event(&event);
+        }
+        assert_eq!(
+            state.entities[0].char_flags.is_some_and(|f| f.invis),
+            invis,
+            "actor {actor} flags {flags1:#x}"
+        );
+    }
+}
+
 #[tokio::test]
 async fn genuine_complete_empty_effect_source_publishes_once_and_empties_the_ribbon() {
     use crate::state::{SessionState, Stage};

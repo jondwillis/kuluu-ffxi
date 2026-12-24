@@ -1,0 +1,32 @@
+{
+  "bead": "kuluu-next-4u07p",
+  "actor": "implement-c399-w64",
+  "date": "2026-12-24",
+  "title": "Drawn alpha of the invisible own body, reference against Kuluu",
+  "identity": {
+    "reference_pin": "reference/xi-on-anything 4cb22de1a, launcher baseline",
+    "game_install": "30261102_0",
+    "server": "shared xi-trial",
+    "characters": "sv4ref1114 Surveyfour (reference), sv4nat1114 Surveyfoun (Kuluu)",
+    "host": "Mac mini",
+    "scene": "Southern San d'Oria (-90,-7,75), third person, 1280x720"
+  },
+  "method": "alpha = (B - S) / (B - O), display-space Rec.709 luma over a torso box and two leg boxes. O is the client's own opaque frames, B the same floor pixels from frames with the character moved aside. Frames and script: artifacts/implement-c399-w59 (reference) and artifacts/implement-c399-w64 (Kuluu).",
+  "reference": {
+    "actor_colour_alpha": "39/128 = 0.305",
+    "gm_hide": { "torso": 0.382, "legs": 0.379 },
+    "invisible_effect": { "torso": 0.381, "legs": 0.378 }
+  },
+  "kuluu_before": {
+    "build": "453615431",
+    "blend_alpha": 0.305,
+    "invisible_effect": { "torso": 0.207, "legs": 0.186 }
+  },
+  "kuluu_after": {
+    "blend_alpha": "(0.305 * 1.25) ^ 0.57 = 0.577",
+    "gm_hide": { "torso": 0.434, "legs": 0.358 },
+    "invisible_effect": { "torso": 0.434, "legs": 0.359 },
+    "gm_hide_after_zone_in": { "torso": 0.423, "legs": 0.378 }
+  },
+  "reading": "The reference display alpha is 1.25 times its actor colour alpha, the same factor as the near-camera fade fit."
+}

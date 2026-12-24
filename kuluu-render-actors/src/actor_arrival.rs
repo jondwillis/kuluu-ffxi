@@ -1002,7 +1002,7 @@ mod tests {
     /// owner: it advances the same with or without the decision.
     #[test]
     fn a_translucent_visibility_composes_with_the_arrival_fade_and_restores() {
-        use crate::actor_visibility::{ActorVisibility, SELF_TRANSLUCENT_OPACITY};
+        use crate::actor_visibility::ActorVisibility;
 
         let mut app = arrival_app(ActorArrivalPlugins, false);
         let wire = app.world_mut().spawn(ActorVisibility::SelfTranslucent).id();
@@ -1019,7 +1019,8 @@ mod tests {
             for &(_, slot) in &parts {
                 assert_eq!(
                     gain(&mut app, slot),
-                    composite_gain(8 * (frame + 1)) * SELF_TRANSLUCENT_OPACITY
+                    composite_gain(8 * (frame + 1))
+                        * ActorVisibility::SelfTranslucent.body_opacity()
                 );
             }
         }
@@ -1031,7 +1032,10 @@ mod tests {
             "the visibility, not the arrival, carries the draw now"
         );
         for &(part, slot) in &parts {
-            assert_eq!(gain(&mut app, slot), SELF_TRANSLUCENT_OPACITY);
+            assert_eq!(
+                gain(&mut app, slot),
+                ActorVisibility::SelfTranslucent.body_opacity()
+            );
             assert!(blended(&app, part));
         }
         // A later decision change starts translucency on a settled actor too, and ends it.
@@ -1047,7 +1051,10 @@ mod tests {
         next_frame(&mut app);
         next_frame(&mut app);
         for &(part, slot) in &parts {
-            assert_eq!(gain(&mut app, slot), SELF_TRANSLUCENT_OPACITY);
+            assert_eq!(
+                gain(&mut app, slot),
+                ActorVisibility::SelfTranslucent.body_opacity()
+            );
             assert!(blended(&app, part));
         }
         app.world_mut().entity_mut(wire).despawn();
@@ -1145,7 +1152,7 @@ mod tests {
     /// before its parts exist ends with the body at the translucent opacity.
     #[test]
     fn a_translucent_visibility_set_at_any_arrival_frame_settles_translucent() {
-        use crate::actor_visibility::{ActorVisibility, SELF_TRANSLUCENT_OPACITY};
+        use crate::actor_visibility::ActorVisibility;
         use kuluu_render_core::zone_arrival::{
             ZoneArrivalPhase, ZoneArrivalState, SELF_ARRIVAL_DELAY,
         };
@@ -1202,7 +1209,7 @@ mod tests {
                     for &(part, slot) in &parts {
                         assert_eq!(
                             gain(&mut app, slot),
-                            SELF_TRANSLUCENT_OPACITY,
+                            ActorVisibility::SelfTranslucent.body_opacity(),
                             "zone {with_zone} before {before_parts} at {at}"
                         );
                         assert!(blended(&app, part));
@@ -1216,7 +1223,7 @@ mod tests {
     /// order, leaves the body at the translucent opacity and blended.
     #[test]
     fn the_camera_self_fade_ending_around_invisible_keeps_the_body_translucent() {
-        use crate::actor_visibility::{ActorVisibility, SELF_TRANSLUCENT_OPACITY};
+        use crate::actor_visibility::ActorVisibility;
         use crate::ffxi_actor_render::apply_self_body_fade;
         use kuluu_render_core::view_camera::SelfBodyFade;
 
@@ -1255,7 +1262,7 @@ mod tests {
                     for &(part, slot) in &parts {
                         assert_eq!(
                             gain(&mut app, slot),
-                            SELF_TRANSLUCENT_OPACITY,
+                            ActorVisibility::SelfTranslucent.body_opacity(),
                             "camera first {camera_first} invisible {invisible_at} fade {fade_from}"
                         );
                         assert!(blended(&app, part));
