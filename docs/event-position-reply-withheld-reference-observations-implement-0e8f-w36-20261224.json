@@ -1,0 +1,18 @@
+{
+ "id": "event-position-reply-withheld-reference-observations-implement-0e8f-w36-20261224",
+ "date": "2026-12-24",
+ "worker": "implement-0e8f-w36",
+ "bead": "kuluu-next-f6s0.18.11.8.9",
+ "kind": "Server source reading only. No reference observation: the withheld-reply fixture cannot be made with a Lua wrapper. No client or server was launched for this reading.",
+ "server_revision": "LandSandBoat 73e015192696e3208d0e3af46215db8fc79fb49c (build/lsb-server; equals LSB_REVISION in scripts/synthetic_provider.py)",
+ "question": "Does the reference pass event opcode 0x47 on s2c 0x052 alone when the position reply is withheld?",
+ "answer": "Not observed.",
+ "reason": {
+  "sender": "src/map/packets/c2s/0x05c_eventendxzy.cpp, GP_CLI_COMMAND_EVENTENDXZY::process (C++ core)",
+  "lines": "Line 70 pushes 0x065 (WPOS2) mode 0x01 EVENT, then 0x05B, when onEventUpdate returns 1 and noPosUpdate is 0. Line 75 pushes 0x065 mode 0x02 CLEAR in every other case. Line 105 pushes 0x052 mode EventRecvPending.",
+  "lua_reach": "Lua selects only EVENT or CLEAR (onEventUpdate return value, or the noPosUpdate local variable). Both branches send 0x065. The recorded static rule says mode 1 or 2 clears the position mark, so CLEAR does not withhold the reply.",
+  "contrast_with_event_update": "docs/event-pending-hold-live-observations.json skipped a reply that the Lua script sends. This reply is not sent by a script."
+ },
+ "possible_route_untested": "A custom C++ map module in a build-image image. Module OnPushPacket (src/map/entities/char_entity.cpp:433) receives each outgoing packet and could rewrite the 0x065 to a mode or packet that clears nothing. It needs a map server compile, which this no-build run did not do.",
+ "implementation_steps": "Unchanged and unverified for a release without a reply. On this server revision the reply always precedes the release, and Kuluu already holds 0x47 until it (artifacts/implement-0e8f-w25/q148-order.txt)."
+}
