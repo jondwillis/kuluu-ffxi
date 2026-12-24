@@ -409,9 +409,9 @@ fn publish_zone_arrival(
 }
 
 /// Keeps the own character undrawn while a zone-in event is queued or running. A session that
-/// opens at the first zone frame marks the event; its end releases the character, which then
-/// fades in as an ordinary arrival. The own model reappears after the ferry arrival cutscene
-/// that way, as the reference draws it.
+/// opens while the character is still withheld marks the event; its end releases the character,
+/// which then fades in as an ordinary arrival. The own model reappears after the ferry arrival
+/// cutscene that way, as the reference draws it.
 fn hold_self_for_zone_in_event(
     time: Res<Time>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
