@@ -1,0 +1,24 @@
+{
+ "name": "search-words-absent-name",
+ "specs": [
+  {
+   "name": "all_scope",
+   "path": "chat",
+   "contains": "Search result: 0 people found in all known areas."
+  },
+  {
+   "name": "area_scope",
+   "path": "chat",
+   "contains": "Search result: 0 people found in this area."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798087205,
+ "ref": {
+  "all_scope": true,
+  "area_scope": true
+ },
+ "ref_missing": []
+}
