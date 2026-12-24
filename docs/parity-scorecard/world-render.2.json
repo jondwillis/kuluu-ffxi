@@ -10736,6 +10736,16 @@
    "bead": "kuluu-next-fk50.171",
    "evidence": "docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json; artifacts/implement-1462-w89/amaura-ref.png, amaura-kuluu-clamp.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 open) on the zone 16 door _0g1: the doorway light brightens the pillar and wall beside it (synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference doorway rises by about 22 luma and lights the pillar and wall; Kuluu dd26cdfaf rises by about 13 and the surroundings stay dark. Kuluu does not decode the point light's stages 0x6F and 0x70, the likely cause. The camera framing differs, so the gap is approximate.",
+   "bead": "kuluu-next-dwfc.24",
+   "evidence": "artifacts/implement-8d80-w15/door_open_ref_kuluu_dd26cdfaf.jpg; docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md",
+   "identity": "november"
   }
  ]
 }
