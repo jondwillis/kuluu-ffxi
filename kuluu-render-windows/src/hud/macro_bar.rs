@@ -18,8 +18,11 @@ use bevy::prelude::*;
 
 use crate::hud::combat_vitals::CombatVitalsFrame;
 use crate::hud::combat_vitals_presentation::CombatVitalsPresentationSet;
-use crate::hud::item_ui::{framed_box, text_font, theme};
+use crate::hud::item_ui::{text_font, theme};
+use crate::hud::menu_cell_art::FOCUS_TINT;
+use crate::hud::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use crate::hud::style::{space, Length};
+use crate::hud::typography::MenuLabelFace;
 
 pub const MACRO_LINES: usize = 6;
 /// Ctrl1-0 then Alt1-0.
@@ -433,6 +436,9 @@ pub struct MacroBarPlugin;
 
 impl Plugin for MacroBarPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<MenuFieldPlugin>() {
+            app.add_plugins(MenuFieldPlugin);
+        }
         app.init_resource::<MacroLibrary>()
             .init_resource::<MacroBarState>()
             .init_resource::<MacroBarHelp>()
@@ -465,31 +471,42 @@ fn spawn_macro_bar(mut commands: Commands) {
         ))
         .with_children(|row| {
             for i in 0..SLOTS_PER_ROW {
-                let (mut node, bg, border) = framed_box();
+                let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Plate);
                 node.width = CELL_W.val();
                 node.height = CELL_H.val();
-                node.overflow = Overflow::clip();
                 node.flex_direction = FlexDirection::Column;
+                node.align_items = AlignItems::Stretch;
                 node.justify_content = JustifyContent::SpaceBetween;
-                row.spawn((MacroBarCell(i), node, bg, border))
+                row.spawn((MacroBarCell(i), state, node, fill, border))
                     .with_children(|cell| {
-                        cell.spawn((
-                            MacroBarName(i),
-                            Text::new(""),
-                            text_font(12.0),
-                            TextColor(theme::TEXT),
-                            TextLayout::no_wrap(),
-                        ));
+                        // The name clips itself: a clipping plate would cut
+                        // its pointer.
+                        cell.spawn(Node {
+                            overflow: Overflow::clip_x(),
+                            ..default()
+                        })
+                        .with_children(|name| {
+                            name.spawn((
+                                MacroBarName(i),
+                                MenuLabelFace,
+                                Text::new(""),
+                                text_font(crate::hud::style::text_size::VALUE),
+                                TextColor(theme::TEXT),
+                                TextLayout::no_wrap(),
+                            ));
+                        });
                         cell.spawn((
                             MacroBarKey(i),
+                            MenuLabelFace,
                             Text::new(""),
-                            text_font(10.0),
-                            TextColor(theme::MUTED),
+                            text_font(crate::hud::style::text_size::SMALL),
+                            TextColor(theme::TEXT),
                             Node {
                                 align_self: AlignSelf::FlexEnd,
                                 ..default()
                             },
                         ));
+                        menu_field::spawn_pointer(cell);
                     });
             }
         });
@@ -524,7 +541,7 @@ fn update_macro_bar(
     library: Res<MacroLibrary>,
     mut help: ResMut<MacroBarHelp>,
     mut root_q: Query<&mut Node, With<MacroBarRoot>>,
-    mut cell_q: Query<(&MacroBarCell, &mut BackgroundColor)>,
+    mut cell_q: Query<(&MacroBarCell, &mut MenuField)>,
     mut name_q: Query<(&MacroBarName, &mut Text), Without<MacroBarKey>>,
     mut key_q: Query<(&MacroBarKey, &mut Text, &mut TextColor), Without<MacroBarName>>,
 ) {
@@ -543,12 +560,8 @@ fn update_macro_bar(
         return;
     };
     root.display = Display::Flex;
-    for (cell, mut bg) in &mut cell_q {
-        bg.0 = if cell.0 == state.cursor {
-            theme::CURSOR_BG
-        } else {
-            theme::CELL_BG
-        };
+    for (cell, mut field) in &mut cell_q {
+        MenuField::set(&mut field, cell.0 == state.cursor, false);
     }
     for (name, mut text) in &mut name_q {
         let label = library
@@ -565,9 +578,9 @@ fn update_macro_bar(
             **text = label;
         }
         color.0 = if key.0 == state.cursor {
-            theme::CURSOR
+            FOCUS_TINT
         } else {
-            theme::MUTED
+            theme::TEXT
         };
     }
 }

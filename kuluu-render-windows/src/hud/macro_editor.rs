@@ -9,18 +9,21 @@
 //! set. An Options box ("+ : Button Edit": Copy, Paste, Delete) sits at the
 //! right; the edit window has "+ : Line Edit".
 use crate::hud::chat_panel::segment_chat_line;
-use crate::hud::style::pt;
 use bevy::prelude::*;
 
-use crate::hud::item_ui::{cursor_prefix, framed_box, text_font, theme};
+use crate::hud::chrome::spawn_title_row;
+use crate::hud::item_ui::{text_font, theme};
 use crate::hud::macro_bar::{
     Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
 };
 use crate::hud::macro_menu::MACRO_BOOK_OPTIONS;
 use crate::hud::menu::MainMenuRow;
+use crate::hud::menu_cell_art::FOCUS_TINT;
+use crate::hud::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::phrase_picker::PhrasePickerView;
-use crate::hud::style;
+use crate::hud::style::{self, space, text_size, Length};
+use crate::hud::typography::MenuLabelFace;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_ui::input_mode::{ChatBuffer, InputMode, MenuKind};
 pub use kuluu_render_ui::menu_nav::MacroBookAsk;
@@ -215,8 +218,11 @@ struct GridName(usize);
 #[derive(Component, Clone, Copy)]
 struct GridKeyLabel(usize);
 
-const CELL_W: f32 = 84.0;
-const CELL_H: f32 = 36.0;
+/// Both Options windows hang at the right margin. The button one starts below
+/// the two button strips.
+const BUTTON_OPTIONS_TOP: Length = space::BELOW_TOP_ROW
+    .plus(menu_field::STRIP_HEIGHT.times(2.0))
+    .plus(space::GUTTER.times(3.0));
 
 /// Presents the editor grid over [`MacroLibrary`] and keeps the library's
 /// active set and the slot memory in step with the editor level.
@@ -237,6 +243,9 @@ impl MacroEditorPlugin {
 
 impl Plugin for MacroEditorPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<MenuFieldPlugin>() {
+            app.add_plugins(MenuFieldPlugin);
+        }
         app.init_resource::<MacroLibrary>()
             .init_resource::<MacroEditorHelp>()
             .init_resource::<MacroEditorMemory>()
@@ -265,7 +274,8 @@ impl Plugin for MacroEditorPlugin {
                     update_edit_window,
                 )
                     .chain()
-                    .in_set(MacroEditorSyncSet),
+                    .in_set(MacroEditorSyncSet)
+                    .before(menu_list::MenuListSet),
             );
     }
 }
@@ -354,7 +364,7 @@ fn present_book_options(
                 .iter()
                 .map(|label| MenuListRow {
                     enabled: *label != "Paste" || library.book_clipboard.is_some(),
-                    ..MenuListRow::new(*label)
+                    ..MenuListRow::pill(*label)
                 })
                 .collect(),
             cursor: Some(cursor),
@@ -464,10 +474,10 @@ fn spawn_macro_grid(mut commands: Commands) {
             MacroGridRoot,
             Node {
                 position_type: PositionType::Absolute,
-                top: pt(48.0),
-                left: pt(8.0),
+                top: space::BELOW_TOP_ROW.val(),
+                left: space::MARGIN.val(),
                 flex_direction: FlexDirection::Column,
-                row_gap: pt(2.0),
+                row_gap: space::GUTTER.val(),
                 display: Display::None,
                 ..default()
             },
@@ -475,80 +485,125 @@ fn spawn_macro_grid(mut commands: Commands) {
         ))
         .with_children(|grid| {
             for row in [MacroRow::Ctrl, MacroRow::Alt] {
-                grid.spawn(Node {
-                    flex_direction: FlexDirection::Row,
-                    column_gap: pt(2.0),
-                    ..default()
-                })
-                .with_children(|cells| {
+                grid.spawn(menu_field::strip()).with_children(|cells| {
                     for col in 0..SLOTS_PER_ROW {
-                        let slot = row.base() + usize::from(col);
-                        let (mut node, bg, border) = framed_box();
-                        node.width = pt(CELL_W);
-                        node.height = pt(CELL_H);
-                        node.flex_direction = FlexDirection::Column;
-                        node.justify_content = JustifyContent::SpaceBetween;
-                        cells
-                            .spawn((GridCell(slot), node, bg, border))
-                            .with_children(|cell| {
-                                cell.spawn((
-                                    GridName(slot),
-                                    Text::new(""),
-                                    text_font(12.0),
-                                    TextColor(theme::TEXT),
-                                    TextLayout::no_wrap(),
-                                ));
-                                cell.spawn((
-                                    GridKeyLabel(slot),
-                                    Text::new(row.slot_label(col)),
-                                    text_font(10.0),
-                                    TextColor(theme::MUTED),
-                                    Node {
-                                        align_self: AlignSelf::FlexEnd,
-                                        ..default()
-                                    },
-                                ));
-                            });
+                        spawn_grid_cell(cells, row, col);
                     }
                 });
             }
         });
 
-    let (mut node, bg, border) = framed_box();
-    node.position_type = PositionType::Absolute;
-    node.top = pt(120.0);
-    node.right = pt(8.0);
+    spawn_options_window(
+        &mut commands,
+        MacroGridOptions,
+        BUTTON_OPTIONS_TOP,
+        BUTTON_EDIT_LABEL,
+        BUTTON_EDIT_OPTIONS.len(),
+    );
+}
+
+/// One button plate: the macro name at the top, its key at the bottom right.
+fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
+    let slot = row.base() + usize::from(col);
+    let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Plate);
+    node.width = menu_field::PLATE_WIDTH.val();
+    node.height = menu_field::PLATE_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
-    node.display = Display::None;
+    node.align_items = AlignItems::Stretch;
+    node.justify_content = JustifyContent::SpaceBetween;
+    cells
+        .spawn((GridCell(slot), state, node, fill, border))
+        .with_children(|cell| {
+            // The name clips itself: a clipping plate would cut its pointer.
+            cell.spawn(Node {
+                overflow: Overflow::clip_x(),
+                ..default()
+            })
+            .with_children(|name| {
+                name.spawn((
+                    GridName(slot),
+                    MenuLabelFace,
+                    Text::new(""),
+                    text_font(text_size::VALUE),
+                    TextColor(theme::TEXT),
+                    TextLayout::no_wrap(),
+                    style::text_outline(),
+                ));
+            });
+            cell.spawn((
+                GridKeyLabel(slot),
+                MenuLabelFace,
+                Text::new(row.slot_label(col)),
+                text_font(text_size::SMALL),
+                TextColor(theme::TEXT),
+                Node {
+                    align_self: AlignSelf::FlexEnd,
+                    ..default()
+                },
+                style::text_outline(),
+            ));
+            menu_field::spawn_pointer(cell);
+        });
+}
+
+/// A titled Options window: the "+ : ..." line over its pill rows. It draws no
+/// focus of its own until the keypad plus gives it input.
+fn spawn_options_window(
+    commands: &mut Commands,
+    marker: impl Component,
+    top: Length,
+    subtitle: &str,
+    rows: usize,
+) {
+    let (list, mut node, fill, border) = menu_list::frame();
+    node.position_type = PositionType::Absolute;
+    node.top = top.val();
+    node.right = space::MARGIN.val();
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
-            MacroGridOptions,
+            marker,
+            list,
             node,
-            bg,
+            fill,
             border,
-            ZIndex(crate::hud::item_ui::WINDOW_Z),
+            GlobalZIndex(style::WINDOW_Z + 1),
         ))
-        .with_children(|p| {
-            p.spawn((
-                Text::new("Options"),
-                text_font(13.0),
-                TextColor(theme::TITLE),
+        .with_children(|pane| {
+            spawn_title_row(pane, |row| style::spawn_title(row, (), "Options"));
+            pane.spawn((
+                Node {
+                    height: menu_list::ROW_HEIGHT.val(),
+                    margin: UiRect::horizontal(menu_list::ROW_END.val()),
+                    align_items: AlignItems::Center,
+                    ..default()
+                },
+                Text::new(subtitle),
+                text_font(menu_list::LABEL_SIZE),
+                TextColor(theme::TEXT),
+                TextLayout::no_wrap(),
+                style::text_outline(),
             ));
-            p.spawn((
-                Text::new(BUTTON_EDIT_LABEL),
-                text_font(12.0),
-                TextColor(theme::MUTED),
-            ));
-            for (row, label) in BUTTON_EDIT_OPTIONS.iter().enumerate() {
-                p.spawn((
-                    ButtonOptionRow(row),
-                    Text::new(format!("  {label}")),
-                    text_font(12.0),
-                    TextColor(theme::TEXT),
-                ));
-            }
+            menu_list::spawn_slots(pane, rows, |_, _| {});
         });
+}
+
+/// An Options window's rows. The cursor row is the focused one, or the row the
+/// window reopens on; Paste is dim while nothing is copied.
+fn options_list(labels: &[&str], focused: Option<usize>, last: usize, can_paste: bool) -> MenuList {
+    MenuList {
+        question: None,
+        rows: labels
+            .iter()
+            .enumerate()
+            .map(|(row, label)| MenuListRow {
+                enabled: row != OPTION_PASTE || can_paste,
+                ..MenuListRow::pill(*label)
+            })
+            .collect(),
+        cursor: Some(focused.unwrap_or(last)),
+        focused: focused.is_some(),
+    }
 }
 
 /// Opens a draft for a fresh edit window, and publishes its help.
@@ -605,135 +660,127 @@ struct EditFieldText(usize);
 #[derive(Component)]
 struct EditKeyLabel;
 
-#[derive(Component, Clone, Copy)]
-struct ButtonOptionRow(usize);
-
-#[derive(Component, Clone, Copy)]
-struct LineOptionRow(usize);
-
-/// One Options row: a cursor while focused, the reopen row lit (frame 13).
-fn option_row(label: &str, row: usize, focused: Option<usize>, last: usize) -> (String, Color) {
-    let text = format!("{}{label}", cursor_prefix(focused == Some(row)));
-    let lit = focused.unwrap_or(last) == row;
-    (text, if lit { theme::CURSOR } else { theme::TEXT })
-}
-
 fn spawn_edit_window(mut commands: Commands) {
-    let (mut node, bg, border) = framed_box();
+    let (mut node, fill, border) = crate::hud::chrome::menu_frame();
     node.position_type = PositionType::Absolute;
-    node.top = pt(48.0);
-    node.left = pt(8.0);
-    node.width = pt(360.0);
-    node.flex_direction = FlexDirection::Column;
-    node.row_gap = pt(4.0);
+    node.top = space::BELOW_TOP_ROW.val();
+    node.left = space::MARGIN.val();
+    node.width = menu_field::FORM_WIDTH.val();
+    node.padding = menu_field::form_padding();
+    node.row_gap = menu_field::FIELD_GAP.val();
     node.display = Display::None;
-    let field_box = |width: Val| {
-        let (mut node, bg, border) = framed_box();
-        node.width = width;
-        node.height = pt(24.0);
-        node.padding = UiRect::horizontal(pt(4.0));
-        // The frame stacks in a column: text sits left, centered vertically.
-        node.justify_content = JustifyContent::Center;
-        (node, bg, border)
-    };
-    let text = |field: usize| {
-        (
-            EditFieldText(field),
-            Text::new(""),
-            text_font(13.0),
-            TextColor(theme::TEXT),
-            TextLayout::no_wrap(),
-        )
-    };
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             EditWindowRoot,
             node,
-            bg,
+            fill,
             border,
             ZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|w| {
+            spawn_title_row(w, |row| style::spawn_title(row, (), "Macro"));
             w.spawn(Node {
                 justify_content: JustifyContent::SpaceBetween,
+                height: menu_list::ROW_HEIGHT.val(),
+                margin: UiRect::bottom(space::GUTTER.val()),
                 ..default()
             })
             .with_children(|row| {
-                for (field, label) in [(FIELD_PREV, "Prev"), (FIELD_NEXT, "Next")] {
-                    row.spawn((
-                        EditField(field),
-                        EditFieldText(field),
-                        Text::new(label),
-                        text_font(13.0),
-                        TextColor(theme::TEXT),
-                        BackgroundColor(Color::NONE),
-                    ));
-                }
+                spawn_header_label(row, FIELD_PREV, "\u{25c4}", "Prev", "");
+                spawn_header_label(row, FIELD_NEXT, "", "Next", "\u{25ba}");
             });
             w.spawn(Node {
-                column_gap: pt(8.0),
+                column_gap: menu_field::KEY_NAME_GAP.val(),
+                // Sets the lines off from the key plate and the name.
+                margin: UiRect::bottom(space::GUTTER.times(3.0).val()),
                 ..default()
             })
             .with_children(|row| {
-                // The key label has its own centered box (frame 22).
-                let (mut node, bg, border) = field_box(pt(64.0));
-                node.align_items = AlignItems::Center;
-                row.spawn((node, bg, border)).with_children(|b| {
-                    b.spawn((
-                        EditKeyLabel,
-                        Text::new(""),
-                        text_font(13.0),
-                        TextColor(theme::TITLE),
-                    ));
-                });
-                row.spawn((EditField(FIELD_NAME), field_box(pt(120.0))))
-                    .with_children(|f| {
-                        f.spawn(text(FIELD_NAME));
+                let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Plate);
+                node.width = menu_field::KEY_PLATE_WIDTH.val();
+                node.height = menu_field::FIELD_HEIGHT.val();
+                node.justify_content = JustifyContent::Center;
+                row.spawn((state, node, fill, border))
+                    .with_children(|plate| {
+                        plate.spawn((
+                            EditKeyLabel,
+                            Text::new(""),
+                            text_font(text_size::NAME),
+                            TextColor(theme::TEXT),
+                            style::text_outline(),
+                        ));
                     });
+                spawn_text_field(row, FIELD_NAME, menu_field::NAME_FIELD_WIDTH.val());
             });
             for field in FIELD_LINE1..=FIELD_LAST {
-                w.spawn((EditField(field), field_box(Val::Percent(100.0))))
-                    .with_children(|f| {
-                        f.spawn(text(field));
-                    });
+                spawn_text_field(w, field, Val::Percent(100.0));
             }
         });
 
-    let (mut node, bg, border) = framed_box();
-    node.position_type = PositionType::Absolute;
-    node.top = pt(48.0);
-    node.right = pt(8.0);
-    node.flex_direction = FlexDirection::Column;
-    node.display = Display::None;
-    commands
-        .spawn((
-            kuluu_render_core::components::InGameEntity,
-            EditWindowOptions,
-            node,
-            bg,
-            border,
-            ZIndex(crate::hud::item_ui::WINDOW_Z),
-        ))
-        .with_children(|p| {
-            p.spawn((
-                Text::new("Options"),
-                text_font(13.0),
-                TextColor(theme::TITLE),
-            ));
-            p.spawn((
-                Text::new(LINE_EDIT_LABEL),
-                text_font(12.0),
-                TextColor(theme::MUTED),
-            ));
-            for (row, label) in LINE_EDIT_OPTIONS.iter().enumerate() {
-                p.spawn((
-                    LineOptionRow(row),
-                    Text::new(format!("  {label}")),
-                    text_font(12.0),
-                    TextColor(theme::TEXT),
-                ));
+    spawn_options_window(
+        &mut commands,
+        EditWindowOptions,
+        space::BELOW_TOP_ROW,
+        LINE_EDIT_LABEL,
+        LINE_EDIT_OPTIONS.len(),
+    );
+}
+
+/// Prev or Next, with the arrow on its outer side.
+fn spawn_header_label(
+    row: &mut ChildSpawnerCommands,
+    field: usize,
+    before: &str,
+    label: &str,
+    after: &str,
+) {
+    let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Label);
+    node.column_gap = space::GUTTER.val();
+    let arrow = |glyph: &str| {
+        (
+            Text::new(glyph),
+            text_font(text_size::SMALL),
+            TextColor(theme::DANGER),
+        )
+    };
+    row.spawn((EditField(field), state, node, fill, border))
+        .with_children(|head| {
+            if !before.is_empty() {
+                head.spawn(arrow(before));
             }
+            head.spawn((
+                EditFieldText(field),
+                MenuLabelFace,
+                Text::new(label),
+                text_font(text_size::NAME),
+                TextColor(theme::TEXT),
+                style::text_outline(),
+            ));
+            if !after.is_empty() {
+                head.spawn(arrow(after));
+            }
+            menu_field::spawn_pointer(head);
+        });
+}
+
+/// The name box or one command line box.
+fn spawn_text_field(parent: &mut ChildSpawnerCommands, field: usize, width: Val) {
+    let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Text);
+    node.width = width;
+    node.height = menu_field::FIELD_HEIGHT.val();
+    node.padding = UiRect::horizontal(menu_field::FIELD_INSET.val());
+    parent
+        .spawn((EditField(field), state, node, fill, border))
+        .with_children(|f| {
+            f.spawn((
+                EditFieldText(field),
+                Text::new(""),
+                text_font(text_size::NAME),
+                TextColor(theme::TEXT),
+                TextLayout::no_wrap(),
+            ));
+            menu_field::spawn_pointer(f);
         });
 }
 
@@ -796,7 +843,11 @@ fn set_field_text(
         .despawn_related::<Children>()
         .with_children(|line| {
             for (run, colour) in runs {
-                line.spawn((TextSpan::new(run), text_font(13.0), TextColor(colour)));
+                line.spawn((
+                    TextSpan::new(run),
+                    text_font(text_size::NAME),
+                    TextColor(colour),
+                ));
             }
         });
 }
@@ -807,16 +858,13 @@ fn update_edit_window(
     mode: Res<InputMode>,
     draft: Res<MacroEditDraft>,
     mut root_q: Query<&mut Node, (With<EditWindowRoot>, Without<EditWindowOptions>)>,
-    mut options_q: Query<&mut Node, (With<EditWindowOptions>, Without<EditWindowRoot>)>,
-    mut field_q: Query<(&EditField, &mut BackgroundColor)>,
+    mut options_q: Query<(&mut MenuList, &mut Node), With<EditWindowOptions>>,
+    mut field_q: Query<(&EditField, &mut MenuField)>,
     mut text_q: Query<(Entity, &EditFieldText, &mut Text, &mut TextColor), Without<EditKeyLabel>>,
     mut key_q: Query<&mut Text, (With<EditKeyLabel>, Without<EditFieldText>)>,
     focus: Res<MacroOptionsFocus>,
+    clipboard: Res<MacroClipboard>,
     picker: Option<Res<PhrasePickerView>>,
-    mut option_q: Query<
-        (&LineOptionRow, &mut Text, &mut TextColor),
-        (Without<EditFieldText>, Without<EditKeyLabel>),
-    >,
 ) {
     let open = edit_window_on_top(&mode);
     let display = if open.is_some() {
@@ -824,42 +872,44 @@ fn update_edit_window(
     } else {
         Display::None
     };
-    for mut node in root_q.iter_mut().chain(options_q.iter_mut()) {
+    for mut node in &mut root_q {
         if node.display != display {
             node.display = display;
         }
     }
+    let want = open.map(|_| {
+        options_list(
+            LINE_EDIT_OPTIONS,
+            focus.line,
+            focus.line_last,
+            clipboard.line.is_some(),
+        )
+    });
+    for (mut list, mut node) in &mut options_q {
+        menu_list::present(&mut node, &mut list, want.clone());
+    }
     let Some((_, _, slot, cursor)) = open else {
+        for (_, mut state) in &mut field_q {
+            MenuField::set(&mut state, false, false);
+        }
         return;
     };
+    for (field, mut state) in &mut field_q {
+        let lit = field.0 == cursor;
+        MenuField::set(&mut state, lit, lit && focus.line.is_none());
+    }
     let picker_changed = picker.as_ref().is_some_and(|view| view.is_changed());
-    if !mode.is_changed() && !draft.is_changed() && !focus.is_changed() && !picker_changed {
+    if !mode.is_changed() && !draft.is_changed() && !picker_changed {
         return;
     }
     let preview = picker.as_ref().and_then(|view| view.preview.as_deref());
-    for (row, mut text, mut color) in &mut option_q {
-        let (shown, tint) =
-            option_row(LINE_EDIT_OPTIONS[row.0], row.0, focus.line, focus.line_last);
-        if **text != shown {
-            **text = shown;
-        }
-        color.0 = tint;
-    }
-    for (field, mut bg) in &mut field_q {
-        let lit = field.0 == cursor && field.0 >= FIELD_NAME;
-        bg.0 = match (lit, field.0 >= FIELD_NAME) {
-            (true, _) => theme::CURSOR_BG,
-            (false, true) => theme::CELL_BG,
-            (false, false) => Color::NONE,
-        };
-    }
     for (entity, field, mut text, mut color) in &mut text_q {
         if field.0 >= FIELD_NAME {
             let runs = field_runs(&draft, field.0, cursor, preview);
             set_field_text(&mut commands, entity, &mut text, runs);
         }
         color.0 = if field.0 == cursor && field.0 < FIELD_NAME {
-            theme::CURSOR
+            FOCUS_TINT
         } else {
             theme::TEXT
         };
@@ -884,16 +934,12 @@ fn update_macro_grid(
     mode: Res<InputMode>,
     library: Res<MacroLibrary>,
     mut root_q: Query<&mut Node, (With<MacroGridRoot>, Without<MacroGridOptions>)>,
-    mut options_q: Query<&mut Node, (With<MacroGridOptions>, Without<MacroGridRoot>)>,
-    mut cell_q: Query<(&GridCell, &mut BackgroundColor)>,
+    mut options_q: Query<(&mut MenuList, &mut Node), With<MacroGridOptions>>,
+    mut cell_q: Query<(&GridCell, &mut MenuField)>,
     mut name_q: Query<(&GridName, &mut Text), Without<GridKeyLabel>>,
     mut key_q: Query<(&GridKeyLabel, &mut TextColor), Without<GridName>>,
     focus: Res<MacroOptionsFocus>,
     clipboard: Res<MacroClipboard>,
-    mut option_q: Query<
-        (&ButtonOptionRow, &mut Text, &mut TextColor),
-        (Without<GridName>, Without<GridKeyLabel>),
-    >,
 ) {
     let open = editor_on_top(&mode);
     let display = if open.is_some() {
@@ -901,42 +947,34 @@ fn update_macro_grid(
     } else {
         Display::None
     };
-    for mut node in root_q.iter_mut().chain(options_q.iter_mut()) {
+    for mut node in &mut root_q {
         if node.display != display {
             node.display = display;
         }
     }
-    let Some((_, _, cursor)) = open else {
-        return;
-    };
-    if !mode.is_changed() && !library.is_changed() && !focus.is_changed() && !clipboard.is_changed()
-    {
-        return;
-    }
-    for (row, mut text, mut color) in &mut option_q {
-        let (shown, tint) = option_row(
-            BUTTON_EDIT_OPTIONS[row.0],
-            row.0,
+    let want = open.map(|_| {
+        options_list(
+            BUTTON_EDIT_OPTIONS,
             focus.button,
             focus.button_last,
-        );
-        let lit = tint == theme::CURSOR;
-        let tint = if row.0 == OPTION_PASTE && clipboard.button.is_none() && !lit {
-            theme::MUTED
-        } else {
-            tint
-        };
-        if **text != shown {
-            **text = shown;
-        }
-        color.0 = tint;
+            clipboard.button.is_some(),
+        )
+    });
+    for (mut list, mut node) in &mut options_q {
+        menu_list::present(&mut node, &mut list, want.clone());
     }
-    for (cell, mut bg) in &mut cell_q {
-        bg.0 = if cell.0 == cursor {
-            theme::CURSOR_BG
-        } else {
-            theme::CELL_BG
-        };
+    let Some((_, _, cursor)) = open else {
+        for (_, mut state) in &mut cell_q {
+            MenuField::set(&mut state, false, false);
+        }
+        return;
+    };
+    for (cell, mut state) in &mut cell_q {
+        let lit = cell.0 == cursor;
+        MenuField::set(&mut state, lit, lit && focus.button.is_none());
+    }
+    if !mode.is_changed() && !library.is_changed() {
+        return;
     }
     for (name, mut text) in &mut name_q {
         let label = library
@@ -949,9 +987,9 @@ fn update_macro_grid(
     }
     for (key, mut color) in &mut key_q {
         color.0 = if key.0 == cursor {
-            theme::CURSOR
+            FOCUS_TINT
         } else {
-            theme::MUTED
+            theme::TEXT
         };
     }
 }
@@ -959,6 +997,7 @@ fn update_macro_grid(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::chrome::PanelChrome;
     use kuluu_render_ui::input_mode::MenuStack;
 
     /// Frames 09-20: row wrap, row changes, and set paging through the edges.
@@ -1189,28 +1228,74 @@ mod tests {
         let mut app = app();
         open(&mut app, 0);
         app.update();
-        let tints = |app: &mut App| {
-            let mut rows = app
-                .world_mut()
-                .query::<(&ButtonOptionRow, &TextColor)>()
-                .iter(app.world())
-                .map(|(row, color)| (row.0, color.0))
-                .collect::<Vec<_>>();
-            rows.sort_by_key(|(row, _)| *row);
-            rows.into_iter().map(|(_, color)| color).collect::<Vec<_>>()
+        let rows = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<&MenuList, With<MacroGridOptions>>()
+                .single(app.world())
+                .unwrap()
+                .clone()
         };
+        let list = rows(&mut app);
         assert_eq!(
-            tints(&mut app),
-            [theme::CURSOR, theme::MUTED, theme::TEXT],
+            list.rows.iter().map(|r| r.enabled).collect::<Vec<_>>(),
+            [true, false, true],
             "nothing copied"
         );
+        assert!(list.rows.iter().all(|r| r.pill));
+        assert_eq!((list.cursor, list.focused), (Some(OPTION_COPY), false));
         app.world_mut().resource_mut::<MacroClipboard>().button = Some(Macro::default());
         app.update();
-        assert_eq!(
-            tints(&mut app),
-            [theme::CURSOR, theme::TEXT, theme::TEXT],
-            "after Copy"
-        );
+        assert!(rows(&mut app).rows[OPTION_PASTE].enabled, "after Copy");
+    }
+
+    /// Every editor window draws the shared menu chrome, and the shared
+    /// pointer leaves the fields when the Options window takes input.
+    #[test]
+    fn editor_windows_use_the_shared_chrome_and_boxes() {
+        let mut app = app();
+        let chrome = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<(), (
+                    With<PanelChrome>,
+                    Or<(
+                        With<EditWindowRoot>,
+                        With<EditWindowOptions>,
+                        With<MacroGridOptions>,
+                    )>,
+                )>()
+                .iter(app.world())
+                .count()
+        };
+        assert_eq!(chrome(&mut app), 3);
+        let pointed = |app: &mut App| {
+            app.world_mut()
+                .query::<(&EditField, &MenuField)>()
+                .iter(app.world())
+                .filter(|(_, state)| state.pointed)
+                .map(|(field, _)| field.0)
+                .collect::<Vec<_>>()
+        };
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::MacroEditor { book: 0, set: 0 });
+        stack.push(MenuKind::MacroEdit {
+            book: 0,
+            set: 0,
+            slot: 0,
+        });
+        stack.current_mut().unwrap().cursor = FIELD_LINE1;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert_eq!(pointed(&mut app), [FIELD_LINE1]);
+        app.world_mut().resource_mut::<MacroOptionsFocus>().line = Some(OPTION_COPY);
+        app.update();
+        assert!(pointed(&mut app).is_empty());
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert!(app
+            .world_mut()
+            .query::<&MenuField>()
+            .iter(app.world())
+            .all(|state| !state.lit && !state.pointed));
     }
 
     /// The book Options window hangs from the book list row, dims Paste until

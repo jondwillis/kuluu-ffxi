@@ -691,8 +691,8 @@ pub(super) fn spawn_cursor(map: &mut ChildSpawnerCommands, position: Vec2, selec
                 .spawn(side_box(LabelSide::Left))
                 .with_children(|hand| {
                     hand.spawn(Node {
-                        width: Length::points(24.0).val(),
-                        height: Length::points(14.0).val(),
+                        width: Length::points(super::menu_cell_art::OWNED_POINTER_SIZE.x).val(),
+                        height: Length::points(super::menu_cell_art::OWNED_POINTER_SIZE.y).val(),
                         flex_shrink: 0.0,
                         margin: side_margin(LabelSide::Left),
                         ..default()

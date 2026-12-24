@@ -209,10 +209,10 @@ fn load_list_pointer(
             pointer
                 .spawn(Node {
                     position_type: PositionType::Absolute,
-                    left: Length::points(-26.0).val(),
-                    top: Length::points(2.0).val(),
-                    width: Length::points(24.0).val(),
-                    height: Length::points(14.0).val(),
+                    left: Length::points(-2.0 - super::menu_cell_art::OWNED_POINTER_SIZE.x).val(),
+                    top: Val::ZERO,
+                    width: Length::points(super::menu_cell_art::OWNED_POINTER_SIZE.x).val(),
+                    height: Length::points(super::menu_cell_art::OWNED_POINTER_SIZE.y).val(),
                     ..default()
                 })
                 .with_children(super::menu_cell_art::spawn_owned_pointer_graphic);

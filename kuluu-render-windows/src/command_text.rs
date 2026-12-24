@@ -28,6 +28,7 @@ pub struct OriginalCommandText {
     pair: Option<Result<OriginalCommandTextTable, CommandTextError>>,
     mounts: MountText,
     monsters: MonipulatorTable,
+    monster_words: Vec<String>,
 }
 
 /// The mount names and help lines of the same source, indexed by mount number.
@@ -61,6 +62,11 @@ impl OriginalCommandText {
     /// missing or holds no such species.
     pub fn monster_species(&self, species: u16) -> Option<MonipulatorSpecies> {
         self.monsters.species(species)
+    }
+
+    /// The Naming words by index; empty without an install.
+    pub fn monster_name_words(&self) -> &[String] {
+        &self.monster_words
     }
 
     pub fn table(&self) -> Result<&OriginalCommandTextTable, OriginalCommandTextUnavailable<'_>> {
@@ -133,6 +139,9 @@ fn refresh_command_text(root: Option<Res<ItemDatRoot>>, mut cache: ResMut<Origin
         mounts,
         monsters: source
             .and_then(|root| MonipulatorTable::open(root))
+            .unwrap_or_default(),
+        monster_words: source
+            .and_then(|root| ffxi_dat::monipulator::open_name_words(root))
             .unwrap_or_default(),
     };
 }

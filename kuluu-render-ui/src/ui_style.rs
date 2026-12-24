@@ -365,12 +365,16 @@ fn spawn_outline_layers(
     }
 }
 
+/// The text of a panel title. The typography provider gives it the menu face.
+#[derive(Component)]
+pub struct PanelTitle;
+
 /// Spawns an outlined panel title, for example in a `chrome::spawn_title_row`.
 pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text: &str) {
     spawn_outlined(
         holder,
         Node::default(),
-        marker,
+        (marker, PanelTitle),
         text,
         text_size::TITLE,
         theme::TEXT,
@@ -506,12 +510,14 @@ pub mod bar {
 
 /// Shared HUD text roles, sized to reference glyph heights at 1:1 UI pixels
 /// (docs/hud-reference-baseline.md, kuluu-next-q7y.5). Panels use these roles
-/// instead of picking sizes independently.
+/// instead of picking sizes independently. The bundled faces have capitals of
+/// 0.73 em, so a role is its reference cap height over 0.73
+/// (docs/ui-size-alignment-paired-implement-084c-w87-20261224.json).
 pub mod text_size {
     use super::Length;
 
     /// Panel titles on the top rule ("Solo", "Target", "Help").
-    pub const TITLE: Length = Length::points(10.0);
+    pub const TITLE: Length = Length::points(11.0);
     /// Character names in status panels.
     pub const NAME: Length = Length::points(13.0);
     /// HP, MP, and TP values.
@@ -519,7 +525,14 @@ pub mod text_size {
     /// Secondary labels and readouts.
     pub const SMALL: Length = Length::points(9.0);
     /// Chat log and chat input lines (16 point reference pitch).
-    pub const BODY: Length = Length::points(13.0);
+    pub const BODY: Length = Length::points(15.0);
+    /// Names and values of item list rows.
+    pub const LIST: Length = Length::points(15.0);
+    /// The help bar's name and hint.
+    pub const HELP: Length = Length::points(15.0);
+    /// Letter spacing, in logical pixels, of [`LIST`] and [`HELP`] text. It holds their advance
+    /// near the reference's narrower proportional lettering.
+    pub const NARROW_TRACKING_PX: f32 = -0.6;
 }
 
 /// Our "blue" window theme: a translucent navy frame with a light steel-blue
@@ -823,6 +836,28 @@ mod tests {
         assert_eq!((-space::MARGIN).val(), Val::Rem(-16.0 / ROOT_SIZE));
         // A larger root size scales every length with it.
         assert!((at(space::MARGIN.val(), 2.0 * ROOT_SIZE) - 32.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn text_roles_reach_nine_tenths_of_the_reference_cap_height() {
+        use ab_glyph::{Font as _, FontArc};
+        let font = FontArc::try_from_slice(crate::ui_font::UI_BODY_FONT).expect("valid ttf");
+        let cap = font.outline(font.glyph_id('H')).expect("H outline");
+        let cap_em = cap.bounds.height().abs() / font.height_unscaled();
+        let cap_em = cap_em * crate::ui_font::line_height_px(1.0);
+        for (role, reference_cap) in [
+            (text_size::TITLE, 7.0),
+            (text_size::BODY, 12.0),
+            (text_size::LIST, 12.0),
+            (text_size::HELP, 12.0),
+        ] {
+            let ratio = role.pt() * cap_em / reference_cap;
+            assert!((0.9..=1.15).contains(&ratio), "{role:?} {ratio}");
+        }
+        assert_eq!(text_size::TITLE.pt(), 11.0);
+        assert_eq!(text_size::BODY.pt(), 15.0);
+        assert_eq!(text_size::LIST.pt(), 15.0);
+        assert_eq!(text_size::HELP.pt(), 15.0);
     }
 
     #[test]
