@@ -1,0 +1,69 @@
+{
+ "date": "2026-12-24",
+ "actor": "implement-084c-w206",
+ "build": "commit 3f9a1151d (build/implement-084c-w194/bin/kuluu-3f9a1151d)",
+ "setup": "local server (--why db, lazy), Shadenative, baseline menu profile unless stated, 1280x720 halved from key-drive captures; stored reference frames only, no reference launch. Fixtures: GM status effects, trust Valaineral, Maze Tabula M01 and char_unlocks by SQL on the private database.",
+ "evidence": "artifacts/implement-084c-w206/",
+ "chat_and_help": {
+  "bead": "kuluu-next-zqlo.31.31",
+  "references": [
+   "artifacts/implement-084c-w87/hud_ref.png",
+   "artifacts/implement-084c-w87/itemmenu_ref.png",
+   "artifacts/implement-084c-w87/equipment_ref.png",
+   "artifacts/implement-084c-w153/pchat_long_ref.png"
+  ],
+  "matched": [
+   "help bar: two boxes with a gap, Help caption (menu1, items1, equip1.png)",
+   "long help line scrolls at UI scale 2.0 (help1, help2.png)",
+   "composer: grey Say tab, framed input, caret (compose1.png)",
+   "chat log panel; Chat Range panel over the Target panel (range1.png)",
+   "status ribbon chips",
+   "enhanced profile, Tabbed: Chat and Log tabs click, Auto toggles, selected and on use the cursor cell colours (autoclick.png)"
+  ],
+  "not_checked": [
+   "status ribbon tooltip (feature enhanced-buff-tooltips is not in this check)",
+   "Friend List handle caption"
+  ]
+ },
+ "hud_and_single_uses": {
+  "bead": "kuluu-next-zqlo.31.32",
+  "references": [
+   "artifacts/implement-084c-w87/hud_ref.png",
+   "artifacts/implement-084c-w87/status_ref.png",
+   "artifacts/implement-084c-w115/party2_ref.png",
+   "artifacts/implement-b978-w39/maze/filt_ref.png"
+  ],
+  "matched": [
+   "network status and compass",
+   "solo box, two-member party box (trust5.png)",
+   "target panel (target1.png)",
+   "zone streaming bar (zoning2.png)",
+   "status sidebar (status1.png)",
+   "member list and Player Search mark badge (members, search2.png)",
+   "colour editor (fc2.png)",
+   "keyboard preview plate (kbd.png)",
+   "minimap box, enhanced profile, //minimap show (mini.png)",
+   "Maze filter pill fill states (maze4, maze6.png)"
+  ],
+  "not_checked": [
+   "linkshell member emblem (no linkshell on the fixture)",
+   "dialog item grid",
+   "Vana'Bout list scrollbar (needs a packet injection)",
+   "minimap reset X button"
+  ]
+ },
+ "faults": [
+  {
+   "surface": "Maze type filter pills",
+   "differs": "width about 50 px at pitch 21 against 30 px at 16; no hand pointer",
+   "owner": "kuluu-render-windows/src/hud/maze_monger.rs",
+   "bead": "kuluu-next-zqlo.31.37"
+  },
+  {
+   "surface": "status ribbon under menu windows",
+   "differs": "Kuluu draws the icons behind the window; itemmenu_ref draws one on top",
+   "owner": "kuluu-render-windows/src/hud/status_ribbon.rs",
+   "bead": "kuluu-next-zqlo.31.38"
+  }
+ ]
+}

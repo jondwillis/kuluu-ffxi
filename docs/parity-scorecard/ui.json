@@ -339,6 +339,34 @@
    "bead": "kuluu-next-zqlo.31.9",
    "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/softkb_pair_3x.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: chat log, composer mode tab, help bar and status ribbon on the shared chrome",
+   "status": "matched",
+   "reason": "2026-12-24 Kuluu 3f9a1151d against stored reference frames: help bar is two boxes with the Help caption as itemmenu_ref; grey Say tab, framed input and caret as pchat_long_ref; log panel and Chat Range panel unchanged; ribbon chips unchanged. The ribbon layer order is tracked in kuluu-next-zqlo.31.38.",
+   "bead": "kuluu-next-zqlo.31.31",
+   "evidence": "docs/ui-check-batch10-dedupe-implement-084c-w206-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: target panel, party box, network status and single-use marks and plates on the shared chrome",
+   "status": "matched",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: party box of two, solo box, network status, zone streaming bar and status sidebar as the stored reference frames; target panel, search marks, keyboard preview, colour editor and minimap box draw one consistent chrome.",
+   "bead": "kuluu-next-zqlo.31.32",
+   "evidence": "docs/ui-check-batch10-dedupe-implement-084c-w206-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: Maze type filter pill strip (colour states, size, pointer)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: brown cursor pill and blue others as filt_ref; pills about 1.67 times as wide at pitch 21 against 16, and no hand pointer.",
+   "bead": "kuluu-next-zqlo.31.37",
+   "evidence": "docs/ui-check-batch10-dedupe-implement-084c-w206-20261224.json",
+   "identity": "november"
   }
  ]
 }
