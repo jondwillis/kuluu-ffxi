@@ -1,0 +1,36 @@
+{
+  "bead": "kuluu-next-zqlo.31.5",
+  "actor": "implement-084c-w113",
+  "date": "2026-12-24",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline (15 FPS pacing)",
+    "frame": "1280x720",
+    "character": "Surveyfivr (WAR 11 / RDM 5), Zeruhn Mines",
+    "manifest": "artifacts/implement-084c-w113/reference-profile.json"
+  },
+  "frames": "artifacts/implement-084c-w113/{currencies,currencies-scrolled,status-list,profile,job-levels,combat,craft}_ref.png (SHA256SUMS)",
+  "inputs": "numpad- (main menu), Enter (Status), Enter on a page row; Enter on Currencies",
+  "currencies": {
+    "chrome": "striped menu window, no title; the help bar name box reads Currencies",
+    "box_px": "x 16..382, y 47..295; width 0.286 and height 0.344 of the frame",
+    "rows": "8 rows, pitch 29 px, first row centre y 68; dot centre x 63, label left x 73, value right edge about x 365",
+    "selection": "hand pointer left of the dot (x 25..55), pink label and value, no focus bar; the dot keeps its colour",
+    "scroll": "bar at the right edge; the cursor stays on the last row while the list scrolls"
+  },
+  "status_pages": {
+    "chrome": "striped menu window, the same width on every page: x 131..382 (251 px), y 47 to the last row",
+    "heading": "lavender band inside the top rule, y 49..63, white text at x 138; Profile repeats the band for Monstrosity (y 172..188)",
+    "selection": "none; the pages have no cursor",
+    "profile": "row pitch 16 px; row centres 74, 90, 106, 122 (Nation, Race, Home Point, Rank), gauge 135 (x 222..358), Mastery Rank and Mentor 160, Gladiator Rank 199, Prestige 215; panel bottom 224",
+    "grids": "row pitch 14 px; text left x 140; Job Levels and Combat Skills put the second name at x 260; Craft Skills puts the rank at x 240 and the level right edge at x 374",
+    "colours": "main job yellow, support job blue, combat skill values blue at the cap"
+  },
+  "differences_left_in_shared_components": [
+    "menu_list cursor row draws an orange focus bar and orange label; the reference Currencies row is pink text with no bar (kuluu-next-zqlo.31.13)",
+    "no shared heading band component; status_panel keeps its own (kuluu-next-zqlo.31.13)",
+    "text size and weight of the page cells (kuluu-next-zqlo.31.11)"
+  ],
+  "not_observed": "Magic Skills, Master Levels and Currencies 2 pages in this run"
+}

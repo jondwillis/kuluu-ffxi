@@ -1,6 +1,7 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
+use crate::hud::menu_list::{FOCUS_BAR_HEIGHT, FRAME_PADDING, ROW_END, ROW_HEIGHT};
 use crate::hud::overlay::ActiveOverlay;
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
@@ -290,12 +291,19 @@ pub fn job_row_emphasis(
 const STATUS_PAGE_ROWS: usize = 11;
 /// Cells per row: (name, value) twice, or (name, -, rank, level) for crafts.
 const STATUS_PAGE_SLOTS: usize = 4;
+/// Room between the two (name, value) pairs of a row.
+const PAIR_GAP: style::Length = style::Length::points(10.0);
+/// Room between the panel edge and its text.
+const TEXT_INSET: style::Length = ROW_END.plus(style::space::GUTTER);
 
 #[derive(Component)]
 pub struct StatusPagePanel;
 
 #[derive(Component)]
 pub struct StatusPageTitle;
+
+#[derive(Component)]
+struct SectionBand;
 
 /// The Profile page body, shown only while the Profile page is open.
 #[derive(Component)]
@@ -336,8 +344,6 @@ pub struct StatusPageCell {
     pub slot: usize,
 }
 
-/// Reference frames: a titled panel under the help bar, aligned with its
-/// text segment, beside the Status list.
 /// Draws the Status pages beside the Status list from [`StatusPageOpen`] and
 /// the snapshot. The HUD keeps the page selection, so omitting this plugin
 /// leaves the Status menu navigable without the side panel.
@@ -364,9 +370,19 @@ impl Plugin for StatusPresentationPlugin {
     }
 }
 
+/// Reference Status pages: a menu window of one width beside the Status
+/// window, headed by a band that carries the page name.
 pub fn spawn_status_page_panel(mut commands: Commands) {
-    let (mut node, bg, border) = style::window_frame();
+    let (mut node, fill, border) = crate::hud::chrome::menu_frame();
     node.flex_direction = FlexDirection::Column;
+    node.width = PAGE_PANEL_WIDTH.val();
+    node.padding = UiRect::new(
+        Val::ZERO,
+        Val::ZERO,
+        style::space::GUTTER.val(),
+        FRAME_PADDING.val(),
+    );
+    node.row_gap = Val::ZERO;
     node.display = Display::None;
     commands
         .spawn((
@@ -374,26 +390,22 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
             StatusPagePanel,
             // Beside the Status window.
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack).order(1),
-            crate::hud::chrome::PanelChrome::PLAIN,
             node,
-            bg,
+            fill,
             border,
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|p| {
-            p.spawn((
-                StatusPageTitle,
-                Text::new(""),
-                style::text_font(14.0),
-                TextColor(theme::TITLE),
-            ));
+            spawn_band(p, (StatusPageTitle, Text::new("")));
             spawn_profile_body(p);
             for row in 0..STATUS_PAGE_ROWS {
                 p.spawn((
                     StatusPageRow(row),
                     Node {
                         flex_direction: FlexDirection::Row,
-                        column_gap: pt(12.0),
+                        align_items: AlignItems::Center,
+                        height: FOCUS_BAR_HEIGHT.val(),
+                        padding: UiRect::horizontal(TEXT_INSET.val()),
                         ..default()
                     },
                 ))
@@ -406,10 +418,13 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
                         };
                         r.spawn((
                             StatusPageCell { row, slot },
-                            Node::default(),
+                            Node {
+                                flex_shrink: 0.0,
+                                ..default()
+                            },
                             Text::new(""),
-                            TextLayout::justify(justify),
-                            style::text_font(13.0),
+                            TextLayout::new(justify, bevy::text::LineBreak::NoWrap),
+                            style::text_font(style::text_size::VALUE),
                             TextColor(theme::TEXT),
                         ));
                     }
@@ -418,10 +433,44 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
         });
 }
 
+/// A full-width heading band: the page name, and Profile's Monstrosity section.
+fn spawn_band(parent: &mut ChildSpawnerCommands, text: impl Bundle) {
+    parent
+        .spawn((
+            SectionBand,
+            Node {
+                width: Val::Percent(100.0),
+                height: ROW_HEIGHT.val(),
+                flex_shrink: 0.0,
+                align_items: AlignItems::Center,
+                padding: UiRect::horizontal(TEXT_INSET.val()),
+                ..default()
+            },
+            BackgroundColor(SECTION_BAND),
+        ))
+        .with_child((
+            text,
+            style::text_font(style::text_size::VALUE),
+            TextColor(theme::TEXT),
+        ));
+}
+
+/// One Profile line at the menu row pitch.
+fn profile_line(column_gap: f32) -> Node {
+    Node {
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        column_gap: pt(column_gap),
+        height: ROW_HEIGHT.val(),
+        padding: UiRect::horizontal(TEXT_INSET.val()),
+        ..default()
+    }
+}
+
 fn profile_text(p: &mut ChildSpawnerCommands, label: &str) {
     p.spawn((
         Text::new(label),
-        style::text_font(13.0),
+        style::text_font(style::text_size::VALUE),
         TextColor(theme::TEXT),
     ));
 }
@@ -430,7 +479,7 @@ fn profile_value(p: &mut ChildSpawnerCommands, value: ProfileValue) {
     p.spawn((
         value,
         Text::new(""),
-        style::text_font(13.0),
+        style::text_font(style::text_size::VALUE),
         TextColor(theme::TEXT),
     ));
 }
@@ -443,19 +492,12 @@ fn spawn_profile_body(p: &mut ChildSpawnerCommands) {
         Node {
             display: Display::None,
             flex_direction: FlexDirection::Column,
-            row_gap: pt(5.0),
             width: Val::Percent(100.0),
             ..default()
         },
     ))
     .with_children(|body| {
-        body.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: pt(4.0),
-            ..default()
-        })
-        .with_children(|row| {
+        body.spawn(profile_line(4.0)).with_children(|row| {
             profile_text(row, "Nation:");
             row.spawn((
                 ProfileFlag::Nation,
@@ -483,40 +525,22 @@ fn spawn_profile_body(p: &mut ChildSpawnerCommands) {
             profile_value(row, ProfileValue::Nation);
         });
 
-        body.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: pt(4.0),
-            ..default()
-        })
-        .with_children(|row| {
+        body.spawn(profile_line(4.0)).with_children(|row| {
             profile_text(row, "Race:");
             profile_value(row, ProfileValue::Race);
         });
 
-        body.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: pt(2.0),
-            ..default()
-        })
-        .with_children(|row| {
+        body.spawn(profile_line(2.0)).with_children(|row| {
             profile_text(row, "Home Point:");
             profile_value(row, ProfileValue::HomePoint);
         });
 
-        body.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: pt(4.0),
-            ..default()
-        })
-        .with_children(|row| {
+        body.spawn(profile_line(4.0)).with_children(|row| {
             profile_text(row, "Rank:");
             profile_value(row, ProfileValue::Rank);
             row.spawn((
                 Text::new("Rank Points"),
-                style::text_font(13.0),
+                style::text_font(style::text_size::VALUE),
                 TextColor(theme::TEXT),
                 Node {
                     margin: UiRect::left(pt(8.0)),
@@ -530,8 +554,9 @@ fn spawn_profile_body(p: &mut ChildSpawnerCommands) {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
             column_gap: pt(3.0),
-            margin: UiRect::axes(pt(0.0), pt(2.0)),
-            padding: UiRect::left(pt(58.0)),
+            height: ROW_HEIGHT.val(),
+            margin: UiRect::bottom(ROW_HEIGHT.times(0.5).val()),
+            padding: UiRect::new(pt(90.0), pt(24.0), Val::ZERO, Val::ZERO),
             ..default()
         })
         .with_children(|row| {
@@ -564,18 +589,12 @@ fn spawn_profile_body(p: &mut ChildSpawnerCommands) {
             row.spawn((cap(), BackgroundColor(GAUGE_CAP)));
         });
 
-        body.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: pt(4.0),
-            ..default()
-        })
-        .with_children(|row| {
+        body.spawn(profile_line(4.0)).with_children(|row| {
             profile_text(row, "Mastery Rank:");
             profile_value(row, ProfileValue::MasteryRank);
             row.spawn((
                 Text::new("Mentor:"),
-                style::text_font(13.0),
+                style::text_font(style::text_size::VALUE),
                 TextColor(theme::TEXT),
                 Node {
                     margin: UiRect::left(pt(12.0)),
@@ -615,40 +634,14 @@ fn spawn_profile_body(p: &mut ChildSpawnerCommands) {
             });
         });
 
-        body.spawn((
-            Node {
-                width: Val::Percent(100.0),
-                padding: UiRect::axes(pt(2.0), pt(2.0)),
-                ..default()
-            },
-            BackgroundColor(SECTION_BAND),
-        ))
-        .with_children(|band| {
-            band.spawn((
-                Text::new("Monstrosity"),
-                style::text_font(13.0),
-                TextColor(theme::TEXT),
-            ));
-        });
+        spawn_band(body, Text::new("Monstrosity"));
 
-        body.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: pt(12.0),
-            ..default()
-        })
-        .with_children(|row| {
+        body.spawn(profile_line(12.0)).with_children(|row| {
             profile_text(row, "Gladiator Rank:");
             profile_value(row, ProfileValue::GladiatorRank);
         });
 
-        body.spawn(Node {
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: pt(12.0),
-            ..default()
-        })
-        .with_children(|row| {
+        body.spawn(profile_line(12.0)).with_children(|row| {
             profile_value(row, ProfileValue::PrestigeLabel);
             profile_value(row, ProfileValue::Prestige);
         });
@@ -760,8 +753,8 @@ pub fn craft_skill_entries(
         .collect()
 }
 
-/// Width of the Profile panel, wider than the pair grids for the gauge row.
-const PROFILE_PANEL_WIDTH: f32 = 250.0;
+/// Width of every Status page panel in the reference.
+const PAGE_PANEL_WIDTH: style::Length = style::Length::points(250.0);
 /// Rank points the gauge fills at. The reference gauge was empty at rank
 /// points zero only, so the full scale is unobserved.
 pub const RANK_POINTS_FULL: u16 = 5000;
@@ -864,12 +857,11 @@ pub struct StatusPageGrid {
     pub title: &'static str,
     pub widths: [f32; STATUS_PAGE_SLOTS],
     pub rows: Vec<[(String, RowEmphasis); STATUS_PAGE_SLOTS]>,
-    pub panel_width: Option<f32>,
     pub profile: Option<ProfileView>,
 }
 
-const PAIR_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [110.0, 24.0, 110.0, 24.0];
-const CRAFT_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [100.0, 0.0, 110.0, 40.0];
+const PAIR_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [86.0, 24.0, 86.0, 24.0];
+const CRAFT_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [100.0, 0.0, 100.0, 34.0];
 const PROFILE_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [70.0, 110.0, 0.0, 0.0];
 
 fn pair_rows(
@@ -903,7 +895,6 @@ fn skill_grid(title: &'static str, entries: Vec<(&'static str, u16, bool)>) -> S
     StatusPageGrid {
         title,
         widths: PAIR_WIDTHS,
-        panel_width: None,
         profile: None,
         rows,
     }
@@ -921,13 +912,11 @@ pub fn status_page_grid(
             title: "Profile",
             widths: PROFILE_WIDTHS,
             rows: Default::default(),
-            panel_width: Some(PROFILE_PANEL_WIDTH),
             profile: Some(profile_view(snap, text)),
         }),
         StatusPageOpen::JobLevels => Some(StatusPageGrid {
             title: "Job Levels",
             widths: PAIR_WIDTHS,
-            panel_width: None,
             profile: None,
             rows: pair_rows(
                 job_level_entries(snap, overlay)
@@ -948,7 +937,6 @@ pub fn status_page_grid(
         StatusPageOpen::MasterLevels => Some(StatusPageGrid {
             title: "Master Levels",
             widths: PROFILE_WIDTHS,
-            panel_width: None,
             profile: None,
             rows: Default::default(),
         }),
@@ -967,7 +955,6 @@ pub fn status_page_grid(
         StatusPageOpen::CraftSkills => Some(StatusPageGrid {
             title: "Craft Skills",
             widths: CRAFT_WIDTHS,
-            panel_width: None,
             profile: None,
             rows: craft_skill_entries(snap)
                 .into_iter()
@@ -1096,10 +1083,6 @@ pub fn update_status_page_panel(
     let Some(grid) = grid else {
         return;
     };
-    let want_width = grid.panel_width.map_or(Val::Auto, pt);
-    if panel.width != want_width {
-        panel.width = want_width;
-    }
     if let Ok(mut title) = title_q.single_mut() {
         if **title != *grid.title {
             **title = grid.title.to_string();
@@ -1128,6 +1111,15 @@ pub fn update_status_page_panel(
         }
         if node.width != pt(width) {
             node.width = pt(width);
+        }
+        // Crafts have no first value, so their rank column takes no gap.
+        let gap = if cell.slot == 2 && grid.widths[1] > 0.0 {
+            PAIR_GAP.val()
+        } else {
+            Val::ZERO
+        };
+        if node.margin.left != gap {
+            node.margin.left = gap;
         }
         let (want_text, emphasis) = grid
             .rows
@@ -1671,7 +1663,6 @@ mod tests {
         )
         .unwrap();
         assert_eq!(grid.title, "Profile");
-        assert_eq!(grid.panel_width, Some(PROFILE_PANEL_WIDTH));
         assert!(grid.rows.is_empty());
         let view = grid.profile.as_ref().unwrap();
         assert_eq!(profile_help(&snap, &text), "Title: New Adventurer");
@@ -1780,6 +1771,27 @@ mod tests {
         assert_eq!(view.prestige, None);
         assert_eq!(view.rank_points_pct, None);
         assert_eq!(profile_help(&snap, &text), "Title: —");
+    }
+
+    #[test]
+    fn page_panel_spawns_with_the_shared_chrome_and_heading_bands() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_status_page_panel);
+        app.update();
+        let (chrome, width) = app
+            .world_mut()
+            .query_filtered::<(&crate::hud::chrome::PanelChrome, &Node), With<StatusPagePanel>>()
+            .single(app.world())
+            .map(|(chrome, node)| (*chrome, node.width))
+            .unwrap();
+        assert!(chrome.is_menu_window());
+        assert_eq!(width, PAGE_PANEL_WIDTH.val());
+        let mut bands = app.world_mut().query_filtered::<(), With<SectionBand>>();
+        assert_eq!(
+            bands.iter(app.world()).count(),
+            2,
+            "page name and Monstrosity"
+        );
     }
 
     #[test]
