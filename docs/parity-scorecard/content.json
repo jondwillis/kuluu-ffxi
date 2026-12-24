@@ -1680,12 +1680,11 @@
   {
    "family": "content",
    "scenario": "Besieged Region Info returns to the LSB zero state (Defend Al Zahbi, forces Lv 1 Defending) after the 0x05E shim is disabled and the zone changes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.15",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/besieged-shim-kuluu.png; earlier: docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R1",
+   "evidence": "artifacts/implement-c399-w33/s_on_kuluu.png, s_off_kuluu.png; reference docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json R1",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still empty Orders and Battle Status headings under the 0x05E shim. Earlier: Reference shows the zero state after shim disable plus !zone 256; Kuluu Besieged page shows only the Orders and Battle Status headings in both states (no 0x05E decoder)."
+   "reason": "Shim on shows the staged forces; after shim disable and !zone 48 the page shows Defend Al Zahbi, three Lv 1 Defending forces and Imperial Standing 0, as the stored reference half (which used !zone 256). Kuluu e314751e4, local shim server, 2026-12-24."
   },
   {
    "family": "content",
