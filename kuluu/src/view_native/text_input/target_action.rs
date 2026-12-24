@@ -20,8 +20,11 @@ pub(super) struct WorldKeyEffects {
     /// The admission refusal to print through the shared chat contract.
     pub refusal: Option<ActionRefusal>,
     /// The confirm asks for the target window's cue: a sent talk, or one the
-    /// range or mount check refused. Unverified lead: the cue on a refused
-    /// talk rests on static reading only; no reference run has shown it.
+    /// range or mount check refused. The reference played the same cue on a
+    /// talk refused for range
+    /// (docs/mog-house-door-leaf-and-refused-talk-observations-implement-084c-w29-20261224.json,
+    /// `case_b_refused_talk`). Unverified lead: the cue on a mount refusal
+    /// rests on static reading only; no reference run has shown it.
     /// The Mog House door opens its list without a cue, as the reference did
     /// (docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json,
     /// leg `return-to-town`).

@@ -707,9 +707,10 @@ pub struct MogHouseExitChosen;
 /// Its sound stage requests the cue the reference played on a confirmed exit
 /// and floor change
 /// (docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json,
-/// `cue_source`). Unverified lead: the routine is the one the model DAT holds,
-/// but no reference trace named it as the caller, and no reference frame
-/// shows whether the leaf swings as it does here.
+/// `cue_source`). The reference swings both leaves open on those choices
+/// (docs/mog-house-door-leaf-and-refused-talk-observations-implement-084c-w29-20261224.json,
+/// `case_a_door_leaf`). Unverified lead: the routine is the one the model DAT
+/// holds, but no reference trace named it as the caller.
 pub fn run_mog_house_door_routine(
     mut chosen: MessageReader<MogHouseExitChosen>,
     tracked: Res<TrackedEntities>,
