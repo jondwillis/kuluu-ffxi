@@ -58,6 +58,11 @@ impl LineRun {
 #[require(InlineImage)]
 pub struct IconCell(pub ElementIcon);
 
+/// An icon cell in an outline stroke copy. It draws in the stroke colour, so it
+/// outlines the icon and keeps the copy's layout.
+#[derive(Component, Clone, Copy)]
+pub struct IconShadow;
+
 /// The white mask of each icon glyph, in [`ElementIcon`] index order. The
 /// `InlineImage` colour tints it.
 #[derive(Resource)]
@@ -171,13 +176,17 @@ pub fn cell_size_px(font_size: f32) -> Vec2 {
 pub fn fit_icon_cells(
     rem: Option<Res<RemSize>>,
     images: Option<Res<ElementIconImages>>,
-    mut cells: Query<(&IconCell, &TextFont, &mut InlineImage)>,
+    mut cells: Query<(&IconCell, Has<IconShadow>, &TextFont, &mut InlineImage)>,
 ) {
     let rem = rem.map_or_else(RemSize::default, |rem| *rem);
-    for (cell, font, mut image) in &mut cells {
+    for (cell, shadow, font, mut image) in &mut cells {
         let size = cell_size_px(font.font_size.eval(Vec2::ZERO, rem));
         let want = InlineImage {
-            color: theme::element_icon(cell.0),
+            color: if shadow {
+                kuluu_render_ui::ui_style::OUTLINE_STROKE
+            } else {
+                theme::element_icon(cell.0)
+            },
             image: images
                 .as_ref()
                 .map_or_else(|| image.image.clone(), |images| images.get(cell.0)),
