@@ -1,0 +1,16 @@
+{
+ "name": "wall-mog-house-head-on-rest-implement-c399-w1",
+ "specs": [
+  "player.position.x=published_self_pose.pos.x",
+  "player.position.y=published_self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 0.2,
+ "note": "San d'Oria Mog House north wall (kuluu-next-0cy.11): from (0,0) !exec player:setPos(0,0,0,192), camera behind, numpad8 3.1 s, release. Rest depth is 6.50 or 6.66 by release phase on both clients (tol 0.2); reference 6.496.",
+ "recorded_at": 1798087682,
+ "ref": {
+  "player.position.x": 0.00304346,
+  "player.position.y": 6.671
+ },
+ "ref_missing": []
+}
