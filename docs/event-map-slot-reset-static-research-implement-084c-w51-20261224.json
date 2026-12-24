@@ -1,0 +1,16 @@
+{
+ "schema": "kuluu.static-research/1",
+ "bead": "kuluu-next-f6s0.67.4",
+ "actor": "implement-084c-w51",
+ "date": "2026-12-24",
+ "identity": "reference pin 4cb22de1, build/reference-november generated C read as evidence; event DAT of game 30261102_0",
+ "findings": {
+  "layout": "Opcode 0xA8 (handler f_100b9780) is 6 bytes: case u8 at +1, zone work operand at +2, slot work operand at +4. A case above 1 only advances.",
+  "case_0": "Loads the zone's map page through the routine 0x89 and 0x8B also call (f_100b2570, load mode 4), clears event marker slot `slot` of marker kind 1 (the kind 0x8B writes) and its name, then unloads the page (f_100b2a60). No window opens.",
+  "case_1": "Clears the slot on the page already loaded; no load and no unload.",
+  "no_map": "When no owned map table entry matches the zone, the load (f_101fb060) calls f_101f9cc0 and returns without loading. This is the path inferred to print 'There is no map for this area.'; the string lookup itself was not decoded.",
+  "repeat_cache": "f_100b2570 skips a load whose mode and zone equal the last one. 0x89 uses mode 1, 0xA8 and 0x8B after an unload use mode 4.",
+  "event_210": "Zone 102 master block event 210 (ROM/20/39.DAT): with work 0x1005 = 0 it runs 0xA8 case 0 (zone = work 0x1004), a wait, 0x89 on work 0x1004, then 0x8B on work 0x1004, then one dialog line. The paired observation of two no-map lines (docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json) is read as one from 0xA8 and one from 0x89; this split is inferred, not observed."
+ },
+ "not_covered": "Whether 0x8B prints its own line on an unowned map. 0x89 on an unowned map returns before it loads, so the reference opens no window; Kuluu's window behaviour there is unchanged."
+}

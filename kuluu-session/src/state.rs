@@ -3039,6 +3039,7 @@ impl SessionState {
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapMarkerRemoved { .. }
+            | AgentEvent::MapPageLoaded { .. }
             | AgentEvent::MapViewSet(_)
             | AgentEvent::EventTimerSet { .. }
             | AgentEvent::EventQueryConfirmSet(_)
@@ -4031,6 +4032,11 @@ pub enum AgentEvent {
     /// Event script 0x8A CLOSE_MAP (research/XiEvents/OpCodes/0x008A.md):
     /// close the Map screen.
     MapClosed,
+
+    /// Event script 0xA8 case 0: the zone's map page loads without a window.
+    MapPageLoaded {
+        map_id: u16,
+    },
 
     /// Event script 0xB9: clear an event marker slot. `map_id` `None` means
     /// the event map that is open; a named zone also ends an open event map.

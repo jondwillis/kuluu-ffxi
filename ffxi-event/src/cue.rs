@@ -723,6 +723,9 @@ pub enum EventCue {
     Timer { units: Option<u32> },
     /// 0xB4 case 6: whether the selection window answers itself.
     QueryConfirm(QueryConfirm),
+    /// 0xA8 case 0: the zone's map page loads without a window. The client
+    /// prints its no-map line when the player lacks that map.
+    MapPageLoad { map_id: i32 },
     /// 0xC8 and 0x8D name a signed submap; 0x89 leaves it unspecified.
     MapOpen {
         map_id: i32,
@@ -739,8 +742,8 @@ pub enum EventCue {
     },
     /// 0x8A CLOSE_MAP: close the map window (research/XiEvents/OpCodes/0x008A.md).
     MapClose,
-    /// 0xB9 cases 0 and 1: clear an event marker slot's position and label.
-    /// Case 0 names the zone and also ends any open event map. Case 1 has
+    /// 0xB9 cases 0 and 1, and 0xA8: clear an event marker slot's position and
+    /// label. Case 0 names the zone and also ends any open event map. Case 1 has
     /// `map_id` `None` and clears the slot on the map that is open.
     MapMarkerRemove { map_id: Option<i32>, slot: u16 },
     /// 0x30: the event's presentation state stays after the event ends, so the
