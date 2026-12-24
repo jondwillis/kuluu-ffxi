@@ -1,0 +1,317 @@
+{
+ "bead": "kuluu-next-fk50.102",
+ "actor": "implement-084c-w19",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, --timing, port 54300, Surveyref",
+  "kuluu": "build/implement-084c/bin/kuluu-c6ff7e789 (main c6ff7e789), --timing, baseline, Surveynat",
+  "server": "local lock server slot 1 (--why weather); not LSB shared-server behaviour",
+  "frames": "artifacts/implement-084c-w19",
+  "census": "reference_particle_census.py --scroll (uv and view matrix); Kuluu key-drive particle_census"
+ },
+ "S2": {
+  "pose": "zone 106 !pos -260 101 463; reference eye (-262.98, 98.37..98.39, 463.33), pitch about 0.02, yaw 0.112 rad, standoff 3; Kuluu camera_view --pitch 0.021 --look-rot 3 --distance 3",
+  "cells": {
+   "s2m-noon": "Vana 12.3 to 12.8, 12 frames per client over 30 s",
+   "s2m-night22": "Vana 22.2 to 22.6, 12 frames per client over 30 s",
+   "s2m-night": "Vana 0.2 to 0.8, 12 frames; reference yaw 0.070"
+  },
+  "mean_luma_1280x720": {
+   "s2m-noon/ref": {
+    "fall": {
+     "mean": 179.4,
+     "min": 170.0,
+     "max": 190.5,
+     "n": 12
+    },
+    "ground": {
+     "mean": 153.31,
+     "min": 151.1,
+     "max": 155.3,
+     "n": 12
+    },
+    "mistL": {
+     "mean": 121.08,
+     "min": 93.0,
+     "max": 145.3,
+     "n": 12
+    },
+    "mistR": {
+     "mean": 109.45,
+     "min": 80.7,
+     "max": 141.6,
+     "n": 12
+    },
+    "cliffL": {
+     "mean": 63.05,
+     "min": 50.0,
+     "max": 80.5,
+     "n": 12
+    }
+   },
+   "s2m-noon/kuluu": {
+    "fall": {
+     "mean": 183.81,
+     "min": 176.2,
+     "max": 191.2,
+     "n": 12
+    },
+    "ground": {
+     "mean": 152.37,
+     "min": 150.3,
+     "max": 154.3,
+     "n": 12
+    },
+    "mistL": {
+     "mean": 122.82,
+     "min": 93.8,
+     "max": 148.1,
+     "n": 12
+    },
+    "mistR": {
+     "mean": 113.17,
+     "min": 84.1,
+     "max": 145.6,
+     "n": 12
+    },
+    "cliffL": {
+     "mean": 67.51,
+     "min": 58.5,
+     "max": 78.8,
+     "n": 12
+    }
+   },
+   "s2m-night22/ref": {
+    "fall": {
+     "mean": 124.57,
+     "min": 111.9,
+     "max": 138.5,
+     "n": 12
+    },
+    "ground": {
+     "mean": 89.29,
+     "min": 88.4,
+     "max": 90.3,
+     "n": 12
+    },
+    "mistL": {
+     "mean": 97.32,
+     "min": 82.2,
+     "max": 119.1,
+     "n": 12
+    },
+    "mistR": {
+     "mean": 60.79,
+     "min": 47.4,
+     "max": 73.5,
+     "n": 12
+    },
+    "cliffL": {
+     "mean": 39.37,
+     "min": 31.5,
+     "max": 53.7,
+     "n": 12
+    }
+   },
+   "s2m-night22/kuluu": {
+    "fall": {
+     "mean": 125.76,
+     "min": 114.6,
+     "max": 135.7,
+     "n": 12
+    },
+    "ground": {
+     "mean": 89.83,
+     "min": 89.1,
+     "max": 91.2,
+     "n": 12
+    },
+    "mistL": {
+     "mean": 74.28,
+     "min": 57.8,
+     "max": 103.8,
+     "n": 12
+    },
+    "mistR": {
+     "mean": 86.35,
+     "min": 61.3,
+     "max": 105.3,
+     "n": 12
+    },
+    "cliffL": {
+     "mean": 31.14,
+     "min": 22.2,
+     "max": 46.8,
+     "n": 12
+    }
+   },
+   "s2m-night/ref": {
+    "fall": {
+     "mean": 125.82,
+     "min": 114.4,
+     "max": 137.6,
+     "n": 12
+    },
+    "ground": {
+     "mean": 90.63,
+     "min": 90.3,
+     "max": 91.0,
+     "n": 12
+    },
+    "mistL": {
+     "mean": 79.33,
+     "min": 44.5,
+     "max": 104.2,
+     "n": 12
+    },
+    "mistR": {
+     "mean": 68.7,
+     "min": 39.2,
+     "max": 89.6,
+     "n": 12
+    },
+    "cliffL": {
+     "mean": 33.52,
+     "min": 24.7,
+     "max": 39.8,
+     "n": 12
+    }
+   },
+   "s2m-night/kuluu": {
+    "fall": {
+     "mean": 122.65,
+     "min": 114.5,
+     "max": 129.0,
+     "n": 12
+    },
+    "ground": {
+     "mean": 90.93,
+     "min": 90.5,
+     "max": 91.3,
+     "n": 12
+    },
+    "mistL": {
+     "mean": 80.08,
+     "min": 56.7,
+     "max": 105.4,
+     "n": 12
+    },
+    "mistR": {
+     "mean": 63.45,
+     "min": 42.2,
+     "max": 90.8,
+     "n": 12
+    },
+    "cliffL": {
+     "mean": 36.58,
+     "min": 24.3,
+     "max": 52.2,
+     "n": 12
+    }
+   }
+  },
+  "night_over_noon_kuluu_over_reference": {
+   "fall (600,0,720,100)": {
+    "vana22": 0.985,
+    "vana00": 0.951
+   },
+   "ground (100,480,400,600)": {
+    "vana22": 1.012,
+    "vana00": 1.009
+   },
+   "mistL (380,150,560,330)": {
+    "vana22": 0.752,
+    "vana00": 0.995
+   },
+   "mistR (760,150,940,330)": {
+    "vana22": 1.374,
+    "vana00": 0.893
+   }
+  },
+  "mist": "the side mist regions swing between the two night sets in opposite directions; the 12-frame mean images show no wider Kuluu mist. The earlier single-frame width is mist drift.",
+  "result": "matched"
+ },
+ "S10": {
+  "pose": "zone 172 !pos -111 1 50 172 (and -111 1 52, pitch -0.3, look-rot 192, standoff 3, reference and Kuluu eye y 2.68, z 49.0)",
+  "frames": [
+   "artifacts/implement-084c-w19/s10-sui2/f_ref.png",
+   "artifacts/implement-084c-w19/s10-sui2/f_kuluu.png",
+   "artifacts/implement-084c-w19/s10-sui2/g_ref.png",
+   "artifacts/implement-084c-w19/s10-sui2/g_kuluu.png"
+  ],
+  "census": "artifacts/implement-084c-w19/s10-age-0..9.json (10 samples): all sui2 generators have equal live counts (sims 8, sib1 4, sut1 10, sut2 8, sut3 22, yod1 2, yod4 4, sim1-3 1); alpha and y scale by element age agree (sim1-3 ages 8 to 112 and 409 to 435); yod scroll rate ratio 0.975",
+  "golden": "docs/trial-goldens/water-zeruhn-sui2-fk50-102.json",
+  "limit": "the drips are too small to see in the frames; census comparison",
+  "result": "matched",
+  "other_finding": "dark gap along the water bank in Kuluu only (kuluu-next-fk50.190)"
+ },
+ "S11": {
+  "pose": "zone 100 !pos -360 -8 -430 100, pitch -0.3, look-rot 64, standoff 3 (reference eye -360.03, -11.59, -427.0)",
+  "frames": [
+   "artifacts/implement-084c-w19/s11-noon/p0_ref.png .. p5",
+   "artifacts/implement-084c-w19/s11-night/p0_ref.png .. p5",
+   "artifacts/implement-084c-w19/s11-noon/b_ref.png (second pose)"
+  ],
+  "cells": {
+   "noon": "Vana 12.3, 6 frames",
+   "night": "Vana 23.3, 6 frames; a River Crab nameplate overlaps the right stream region in both clients"
+  },
+  "mean_luma_1280x720": {
+   "s11-noon/ref": {
+    "streamR": 65.6,
+    "streamL": 62.44,
+    "ground": 103.31,
+    "sky": 37.51
+   },
+   "s11-noon/kuluu": {
+    "streamR": 81.49,
+    "streamL": 66.77,
+    "ground": 103.5,
+    "sky": 37.58
+   },
+   "s11-night/ref": {
+    "streamR": 46.93,
+    "streamL": 33.13,
+    "ground": 63.38,
+    "sky": 18.05
+   },
+   "s11-night/kuluu": {
+    "streamR": 53.39,
+    "streamL": 33.8,
+    "ground": 63.56,
+    "sky": 19.43
+   }
+  },
+  "noon_kuluu_over_reference": {
+   "streamR (1090,275,1270,330)": 1.242,
+   "streamL (20,245,200,265)": 1.069,
+   "pose b leftstream (40,292,400,325)": 1.209,
+   "pose b farR (860,262,1000,285)": 1.281,
+   "ground (400,600,880,700)": 1.002
+  },
+  "night_kuluu_over_reference": {
+   "streamR": 1.138,
+   "streamL": 1.02,
+   "ground": 1.003
+  },
+  "census": "miz1 ikm1, ikm2, ike1, ike2, ike3: 2 elements each on both, same positions, scale and rgb. Kuluu factor alpha over the reference stored alpha is 1.68 at noon (ikm1 0.381/0.227, ike1 0.460/0.275) and 1.33 at night. The reference stored alpha is the same at noon and night.",
+  "golden": "docs/trial-goldens/water-ronfaure-miz1-fk50-102.json",
+  "result": "different, needs-fix (kuluu-next-fk50.189)"
+ },
+ "coverage": {
+  "S1": "covered (20261223)",
+  "S2": "matched here",
+  "S3": "matched (20261223)",
+  "S4": "covered",
+  "S5": "matched (20261223)",
+  "S6": "matched (20261223)",
+  "S7": "covered",
+  "S8": "matched (20261223)",
+  "S9": "covered",
+  "S10": "matched here",
+  "S11": "different here",
+  "S12": "covered",
+  "S13": "covered"
+ }
+}

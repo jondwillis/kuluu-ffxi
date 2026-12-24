@@ -1,0 +1,22 @@
+{
+ "name": "water-ronfaure-miz1-fk50-102",
+ "specs": [
+  "particles.miz1.ikm1.live",
+  "particles.miz1.ikm2.live",
+  "particles.miz1.ike1.live",
+  "particles.miz1.ike2.live",
+  "particles.miz1.ike3.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "zone 100 !pos -360 -8 -430, local server",
+ "recorded_at": 1798101062,
+ "ref": {
+  "particles.miz1.ikm1.live": true,
+  "particles.miz1.ikm2.live": true,
+  "particles.miz1.ike1.live": true,
+  "particles.miz1.ike2.live": true,
+  "particles.miz1.ike3.live": true
+ },
+ "ref_missing": []
+}

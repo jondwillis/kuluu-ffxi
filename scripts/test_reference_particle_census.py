@@ -209,6 +209,21 @@ class ParticleCensus(unittest.TestCase):
         self.assertIn("if true then", code)
         self.assertNotIn("@", code)
 
+    def test_scroll_adds_offsets_and_view_only_on_request(self):
+        element = [1.0, 2.0, 3.0, 30.0, 40.0, 1, 1.0, 1.0, 1.0, 0x80808080, 0.25, -0.5]
+        row = {"id": "wta4", "directory": "wata", "nodes": 1, "clones": 0, "instances": 1,
+               "running": 1, "live_particles": 1, "elements": [element]}
+        view = [float(i % 5 == 0) for i in range(16)]
+        reply = {"sig": GOOD_SIG, "root": 1234, "generators": 1, "rows": [row], "view": view}
+        plain = pc.census_of(reply, PIN, want_elements=True)
+        self.assertNotIn("view", plain)
+        self.assertNotIn("uv", plain["generators"][0]["elements"][0])
+        out = pc.census_of(reply, PIN, want_elements=True, want_scroll=True)
+        self.assertEqual(out["view"], view)
+        self.assertEqual(out["generators"][0]["elements"][0]["uv"], [0.25, -0.5])
+        self.assertIn("local want_scroll = false", pc.build_code(PIN))
+        self.assertIn("local want_scroll = true", pc.build_code(PIN, None, True, False, True))
+
     def test_effect_filter_decode(self):
         out = pc.decode_effect_filter(0x20005)
         self.assertEqual(out["value"], "0x20005")
