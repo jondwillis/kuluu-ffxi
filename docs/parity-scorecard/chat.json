@@ -1430,31 +1430,41 @@
   {
    "family": "chat",
    "scenario": "Speaker panel: the pinned row sits between the log window rules with no side borders or own fill",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference: window top rule, row, one lower rule, window fill. Kuluu 6cb48d56d: a 1 px box on four sides with a darker fill. Fix written uncompiled on kuluu-next-zqlo.31.10.",
+   "reason": "2026-12-24 Kuluu ba30d773e: top rule, pinned row, one lower rule, window fill; 9 log rows plus 1.",
    "bead": "kuluu-next-zqlo.31.10",
-   "evidence": "docs/ui-flat-box-observations-implement-084c-w136-20261224.json",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/speaker_c_kuluu.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Full-screen log: channel tabs are light cells with dark labels and an orange selected cell",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference: grey tabs with rounded top corners, dark labels, orange selected tab. Kuluu 6cb48d56d: dark square cells with white labels, gold selected cell. Size and order match. Fix written uncompiled on kuluu-next-zqlo.31.10.",
+   "reason": "2026-12-24 Kuluu ba30d773e: order, widths, colours, italic clipped labels and angled edge agree.",
    "bead": "kuluu-next-zqlo.31.10",
-   "evidence": "docs/ui-flat-box-observations-implement-084c-w136-20261224.json",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/fulllog_kuluu.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Chat input: a long draft keeps the chat mode label in view",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 Kuluu ba30d773e: the mode tab (63x12) stays at the input's left edge above the draft and covers no log line.",
+   "bead": "kuluu-next-zqlo.31.21",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/composer_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input: the software keyboard and phrase picker keep the mode tab visible",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 68e021d6d: the inline 'Say>' prompt scrolls out of view with a long draft ('y>' remains). The reference keeps a 'Say' tab above the input while the text scrolls.",
+   "reason": "2026-12-24 Kuluu ba30d773e: both are drawn over the mode tab; the reference keyboard ends at y 669, above the tab.",
    "bead": "kuluu-next-zqlo.31.21",
-   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/pchat_crops.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_softkb_tab.png artifacts/implement-084c-w179/crop_picker.png",
    "identity": "november"
   }
  ]
