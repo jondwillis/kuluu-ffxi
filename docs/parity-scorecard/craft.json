@@ -274,12 +274,11 @@
   {
    "family": "craft",
    "scenario": "Synthesis: HQ result line and HQ flash",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.17",
-   "evidence": "artifacts/implement-3417-w23/r1r.png artifacts/implement-3417-w23/k9k.png artifacts/implement-3417-w23/k9k2.png; Kuluu build a097f4db4",
+   "evidence": "artifacts/implement-0e8f-w14/hq/ (sheet_kuluu_run1.jpg, run1/f000319.png, run1/timestamps.json); reference artifacts/implement-3471-w235/hq1_sheet_ref.png and hq1/ref",
    "identity": "november",
-   "reason": "Fire HQ1 pairs: result line, ring burst, star rays, glow and crossed ellipses match on the crafter. The Wind HQ1 end burst with the full-screen green wash (seen on the reference by implement-3471-w235) is still not captured in Kuluu.",
-   "reason_class": "needs-fix"
+   "reason": "implement-0e8f-w14 2026-12-24, Kuluu ba4aa9e7f, Wind crystal + arrowwood log HQ1: white spiral, wide burst and full-screen green wash (background additive delta R3-6 G15-22 B7-11 against reference R3-6 G18-24 B9-12) and 'You synthesized 2 pieces of arrowwood lumber.'; burst start time against 0x030 not checked (stored reference has no stamp)."
   },
   {
    "family": "craft",
