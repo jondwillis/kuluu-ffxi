@@ -744,6 +744,81 @@ fn a_closed_door_box_holds_the_rendered_eye_and_an_open_one_does_not() {
     );
 }
 
+/// The rig's final eye behind a low wall whose collision comes in `late` frames after the seat, with
+/// the player `moved` yalms along the wall by then. The wall stands 1.85 yalms behind the player and
+/// 1.5 yalms high. The seat's low ray meets it, and a risen eye looks over it.
+fn eye_behind_a_low_wall(late: usize, moved: f32) -> Vec3 {
+    let player = Vec3::new(4.0, 1.0, -6.0);
+    let (mut app, me, cam) = lock_app(false, player, player + Vec3::Z * 50.0);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_secs_f64(1.0 / 30.0),
+    ));
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    for _ in 0..late {
+        app.update();
+    }
+    app.world_mut()
+        .get_mut::<Transform>(me)
+        .unwrap()
+        .translation
+        .z += moved;
+    // Heading 0 faces +x, so the camera seats on -x.
+    let corner = |y: f32, z: f32| Vec3::new(player.x - 1.85, player.y + y, player.z + z);
+    app.insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+        vec![
+            [corner(-5.0, -50.0), corner(1.5, -50.0), corner(1.5, 50.0)],
+            [corner(-5.0, -50.0), corner(1.5, 50.0), corner(-5.0, 50.0)],
+        ],
+    ))));
+    for _ in 0..120 {
+        app.update();
+    }
+    camera_of(&app, cam).translation - app.world().get::<Transform>(me).unwrap().translation
+}
+
+/// docs/camera-zone-in-collision-seat-observations-20261223.json: the reference eye ends 0.5 yalms
+/// in front of the wall at the look point's height, whether the collision is there from the seat
+/// frame or comes in later.
+#[test]
+fn a_seat_behind_a_low_wall_traps_the_eye_level_with_the_look_point() {
+    for late in [0, 1, 30] {
+        let eye = eye_behind_a_low_wall(late, 0.0);
+        let distance = Vec2::new(eye.x, eye.z).length();
+        assert!(
+            (distance - 1.35).abs() < 0.02,
+            "{late}: distance {distance}"
+        );
+        let rise = eye.y - third_person_anchor_y(None);
+        assert!(rise.abs() < 0.02, "{late}: rise {rise}");
+    }
+}
+
+/// A frame that the zone's load holds up steps the fresh rig no further than an ordinary one.
+#[test]
+fn a_slow_frame_after_the_seat_does_not_carry_the_rig_ahead() {
+    let rise_after = |seconds: f64| {
+        let (mut app, _me, cam) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+        app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+        for _ in 0..2 {
+            app.update();
+        }
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_secs_f64(seconds),
+        ));
+        app.update();
+        camera_of(&app, cam).translation.y
+    };
+    let (slow, ordinary) = (rise_after(0.25), rise_after(1.0 / 30.0));
+    assert!((slow - ordinary).abs() < 1e-3, "{slow} against {ordinary}");
+}
+
+#[test]
+fn a_rig_the_player_has_walked_away_from_its_seat_keeps_its_eye() {
+    let eye = eye_behind_a_low_wall(30, 2.0);
+    let rise = eye.y - third_person_anchor_y(None);
+    assert!(rise > 1.0, "the free eye looks over the wall, rise {rise}");
+}
+
 #[test]
 fn focus_follow_matches_recorded_reference_motion_and_settles() {
     let fixture: serde_json::Value =
@@ -914,7 +989,6 @@ fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
         })
         .add_systems(Update, resolve_camera);
 
-    // A first update starts the clock, so the snap frame has its two ticks.
     app.update();
     let player_pos = Vec3::new(10.0, 1.0, -4.0);
     app.world_mut()
@@ -940,7 +1014,7 @@ fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
         "zone-in yaw follows player heading"
     );
 
-    let anchor = player_pos + Vec3::Y * third_person_anchor_y(None) * (1.0 - 0.75 * 0.75);
+    let anchor = player_pos + Vec3::Y * SEAT_LOOK_RISE;
     let expected_dist = chase.orbit_radius();
     let cos_p = chase.pitch.cos();
     let sin_p = chase.pitch.sin();
