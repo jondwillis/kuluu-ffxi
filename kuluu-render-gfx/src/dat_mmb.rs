@@ -913,6 +913,7 @@ pub fn process_load_mmb_requests(
                         )
                         .with_light_bindings(req.light_bindings)
                         .with_area(req.area_id)
+                        .with_sort_depth_bias(submesh_sort_bias(alpha_mode))
                     };
                     // A vertex-blend section sways per placement, so each placement owns
                     // its material and drives the blend factor through it.
@@ -1124,6 +1125,14 @@ fn submesh_alpha_mode(zone_mesh_name: &str, blending: u16, has_texture: bool) ->
     }
 }
 
+/// Only a blended submesh draws in the sorted transparent phase, so only it takes a band there.
+fn submesh_sort_bias(alpha_mode: AlphaMode) -> f32 {
+    match alpha_mode {
+        AlphaMode::Blend => kuluu_render_core::element_sort::ZONE_TILE_SORT_BIAS,
+        _ => 0.0,
+    }
+}
+
 fn push_system_msg(
     toasts: &mut MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
     text: String,
@@ -1187,8 +1196,8 @@ fn mesh_debug_bundle(
 mod tests {
     use super::{
         drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origin,
-        mmb_repass_needed, submesh_alpha_mode, submesh_texture, LoadMmbRequest, LoadedMmb,
-        MmbLoadRadii, MmbParseCache, NamedTexture, MMB_REEVAL_MOVE_YALMS,
+        mmb_repass_needed, submesh_alpha_mode, submesh_sort_bias, submesh_texture, LoadMmbRequest,
+        LoadedMmb, MmbLoadRadii, MmbParseCache, NamedTexture, MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
     use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
@@ -1372,6 +1381,15 @@ mod tests {
         let (mode, t) = submesh_alpha_mode("kabuse_m", 0x8000, true);
         assert_eq!(mode, AlphaMode::Blend);
         assert_eq!(t, 0.0);
+    }
+
+    #[test]
+    fn a_blended_submesh_sorts_in_the_zone_tile_band() {
+        use kuluu_render_core::element_sort::ZONE_TILE_SORT_BIAS;
+        let (blended, _) = submesh_alpha_mode("kabuse_m", 0x8000, true);
+        let (opaque, _) = submesh_alpha_mode("ground01", 0x0000, true);
+        assert_eq!(submesh_sort_bias(blended), ZONE_TILE_SORT_BIAS);
+        assert_eq!(submesh_sort_bias(opaque), 0.0);
     }
 
     #[test]

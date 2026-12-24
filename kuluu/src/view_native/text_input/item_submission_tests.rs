@@ -51,17 +51,21 @@ fn app(enabled: bool, capacity: usize) -> (App, Receiver<AgentCommand>) {
     (app, rx)
 }
 
+fn enter(key: Key) -> KeyboardInput {
+    KeyboardInput {
+        key_code: KeyCode::Enter,
+        logical_key: key,
+        state: ButtonState::Pressed,
+        text: None,
+        repeat: false,
+        window: Entity::PLACEHOLDER,
+    }
+}
+
 fn press(app: &mut App, key: Key) {
     app.world_mut()
         .resource_mut::<Messages<KeyboardInput>>()
-        .write(KeyboardInput {
-            key_code: KeyCode::Enter,
-            logical_key: key,
-            state: ButtonState::Pressed,
-            text: None,
-            repeat: false,
-            window: Entity::PLACEHOLDER,
-        });
+        .write(enter(key));
     app.update();
 }
 
@@ -84,6 +88,11 @@ fn item(command: AgentCommand) {
 }
 
 fn open_item(app: &mut App) {
+    open_item_with(app, |app| press(app, Key::Enter));
+}
+
+/// Opens the Use row of the Potion's submenu and confirms it with `confirm`.
+fn open_item_with(app: &mut App, confirm: impl Fn(&mut App)) {
     let rows = {
         let scene = app.world().resource::<SceneState>();
         kuluu_render::hud::menu::item_action_rows(&scene.snapshot, 0, 5, 4112)
@@ -99,7 +108,7 @@ fn open_item(app: &mut App) {
         item_no: 4112,
     });
     app.insert_resource(InputMode::Menu(stack));
-    press(app, Key::Enter);
+    confirm(app);
     assert!(matches!(
         app.world().resource::<InputMode>(),
         InputMode::SubTarget(_)
@@ -127,6 +136,37 @@ fn item_native_routes_send_once_through_selected_plugin() {
     assert!(rx.try_recv().is_err());
     app.update();
     assert!(rx.try_recv().is_err());
+}
+
+/// The Items owner claims the Enter that opens the target cursor, so one press
+/// of Use shows the cursor and only the next press sends the item.
+#[test]
+fn one_enter_on_use_from_the_items_owner_waits_for_a_second_enter() {
+    for pad in [false, true] {
+        let (mut app, mut rx) = app(true, 8);
+        app.add_plugins(InventoryMenuPlugin);
+        let confirm = |app: &mut App| {
+            if pad {
+                app.world_mut()
+                    .resource_mut::<Messages<crate::view_native::gamepad_input::PadKeyEvent>>()
+                    .write(crate::view_native::gamepad_input::PadKeyEvent(enter(
+                        Key::Enter,
+                    )));
+                app.update();
+            } else {
+                press(app, Key::Enter);
+            }
+        };
+        open_item_with(&mut app, confirm);
+        assert!(rx.try_recv().is_err(), "pad {pad}");
+        confirm(&mut app);
+        item(rx.try_recv().unwrap());
+        assert!(rx.try_recv().is_err());
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("the Items list returns after the use");
+        };
+        assert_eq!(stack.current().map(|l| l.kind), Some(MenuKind::Items));
+    }
 }
 
 #[test]

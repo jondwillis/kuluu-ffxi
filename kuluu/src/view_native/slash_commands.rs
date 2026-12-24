@@ -1,6 +1,7 @@
 use bevy::prelude::{App, Plugin, Resource};
 use ffxi_dat::spell_info::MagicType;
 use ffxi_vocab::valid_target::TargetFlags;
+use kuluu_render::name_claim::{in_team_block, PC_COLOR_SIDES};
 use kuluu_render::Preset;
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
@@ -1067,30 +1068,67 @@ impl Plugin for StorageCommandsPlugin {
     }
 }
 
-macro_rules! conflict_commands {
-    ($(($name:literal, $summary:literal)),* $(,)?) => {
-        &[$(Command {
-            names: &[$name],
-            set: CommandSet::Retail,
-            usage: "",
-            summary: $summary,
-            // Kuluu has no Conflict state, so every form is outside Conflict.
-            // The in-Conflict actions stay with kuluu-next-1yjl.14.
-            handler: |_| SlashOutcome::Feedback(CommandFeedback::game_message(
-                MessageResource::Errors,
-                error_message::ONLY_IN_CONFLICT,
-            )),
-        }),*]
-    };
+/// Whether an allegiance puts the player in a Conflict match, where `<petra>`
+/// and `<gatebreach>` expand and the Conflict commands act: the team block
+/// without its two sides that play no match.
+pub(crate) fn in_conflict(allegiance: u8) -> bool {
+    in_team_block(allegiance) && !PC_COLOR_SIDES.contains(&allegiance)
+}
+
+fn refuse_outside_conflict() -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::Errors,
+        error_message::ONLY_IN_CONFLICT,
+    ))
+}
+
+/// `/sprint` and `/scout` in a Conflict match ask the server for the action on
+/// the player, whatever the Petra count, and print nothing
+/// (docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json, T3).
+/// Unverified lead: the reference was not observed with an argument, and Kuluu
+/// ignores one.
+fn conflict_self_action(c: &SlashCtx, kind: ActionKind) -> SlashOutcome {
+    let me = c
+        .self_char_id
+        .and_then(|id| c.entities.iter().find(|e| e.id == id));
+    match me {
+        Some(me) if in_conflict(me.char_flags.allegiance) => {
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id: me.id,
+                target_index: me.act_index,
+                kind,
+            })
+        }
+        _ => refuse_outside_conflict(),
+    }
 }
 
 /// The Ballista commands. Outside Conflict the reference refuses each with
 /// one local line and sends nothing
-/// (docs/slash-command-november-retrial-observations.json).
-pub(crate) const CONFLICT_COMMANDS: &[Command] = conflict_commands![
-    ("quarry", "Conflict: mark a quarry"),
-    ("scout", "Conflict: scout"),
-    ("sprint", "Conflict: sprint"),
+/// (docs/slash-command-november-retrial-observations.json). Unverified lead:
+/// `/quarry` was not observed inside a match, so Kuluu refuses it there too.
+pub(crate) const CONFLICT_COMMANDS: &[Command] = &[
+    Command {
+        names: &["quarry"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "Conflict: mark a quarry",
+        handler: |_| refuse_outside_conflict(),
+    },
+    Command {
+        names: &["scout"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "Conflict: scout",
+        handler: |c| conflict_self_action(c, ActionKind::Scout),
+    },
+    Command {
+        names: &["sprint"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "Conflict: sprint",
+        handler: |c| conflict_self_action(c, ActionKind::Sprint),
+    },
 ];
 
 /// Owns the Conflict-only words: registers [`CONFLICT_COMMANDS`] with the
@@ -4756,6 +4794,63 @@ pub(crate) mod tests {
                 "{line}"
             );
         }
+    }
+
+    #[test]
+    fn sprint_and_scout_act_on_the_player_in_a_conflict_match() {
+        let mut app = App::new();
+        app.add_plugins(ConflictCommandsPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        let at = |line: &str, allegiance: u8| {
+            let mut me = crate::view_native::text_input::text_tokens::tests::named_entity(7, "Me");
+            me.act_index = 0x400;
+            me.char_flags.allegiance = allegiance;
+            parse_slash_with(
+                line,
+                registry,
+                &test_surface(),
+                &[me],
+                origin(),
+                None,
+                None,
+                Some(7),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::default(),
+                None,
+                None,
+                SlashFacts::default(),
+            )
+        };
+        let refused = |out: &SlashOutcome| {
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::ONLY_IN_CONFLICT,
+                    ..
+                })
+            )
+        };
+        for (line, want) in [
+            ("/sprint", ActionKind::Sprint),
+            ("/scout", ActionKind::Scout),
+        ] {
+            let got = at(line, 3);
+            assert!(
+                matches!(
+                    &got,
+                    SlashOutcome::Command(AgentCommand::Action {
+                        target_id: 7,
+                        target_index: 0x400,
+                        kind,
+                    }) if kind.action_id() == want.action_id()
+                ),
+                "{line}: {got:?}"
+            );
+            assert!(refused(&at(line, 0)), "{line}");
+        }
+        assert!(refused(&at("/quarry", 3)));
+        assert!(refused(&at("/quarry", 0)));
     }
 
     /// A second owner for the same party words is rejected.

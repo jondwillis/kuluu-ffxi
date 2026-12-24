@@ -476,12 +476,11 @@
   {
    "family": "audio",
    "scenario": "World Talk Enter on a Venus chest plays confirmation sound 9",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zm81.38",
-   "evidence": "docs/trove-venus-audio-paired-20261211.json",
+   "evidence": "docs/trove-venus-confirm-cue-kuluu-check-20261224.json",
    "identity": "november-instrumented-audio",
-   "reason": "Both clients select an in-range chest and use Enter. Reference plays sound 9 before 8245 and 16037. Kuluu starts neither a sound 9 sink nor another confirmation cue.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu da16f6343 (fix 71dde029e), 2026-12-24: Enter on an in-range Venus chest starts sound 9 once, then 8245 and 16037; golden trove-arena-same-input-confirm-cue-9 matched against the stored 2026-12-11 reference half."
   },
   {
    "family": "audio",

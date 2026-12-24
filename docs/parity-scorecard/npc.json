@@ -153,11 +153,10 @@
   {
    "family": "npc",
    "scenario": "Home Point: teleport menus and map preview",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.126",
-   "evidence": "docs/home-point-preview-paired-observations-implement-b978-w39-20261223.json; artifacts/implement-8d80-w12/r101/; docs/landed-check-implement-8d80-w12-20261223.json",
-   "reason_class": "needs-fix",
-   "reason": "Menus, sheet brightness, beginner ticks, registered crystal, own bead, no fade-in and no dots for other players agree. The Escape fade-out now agrees too: Kuluu batch33 (d9fb4591a) closes the menu, then fades the sheet linearly over about 0.33 s of client time (frames artifacts/implement-8d80-w12/r101/f000004-f000007, rendered at about 7 fps on a loaded host). Only open difference: the reference draws a crystal at the unregistered #97 marker and Kuluu draws none (kuluu-next-zdd.126).",
+   "evidence": "docs/home-point-preview-crystal-rule-implement-084c-w27-20261224.json; artifacts/implement-084c-w38/check.json; artifacts/implement-084c-w38/hp-none/, artifacts/implement-084c-w38/hp-bit97/",
+   "reason": "Kuluu 2026-12-24 draws a marker for every Home Point of the map (no bit and bit 97, Southern San d'Oria, same places as the reference). Unregistered markers and the hovered label pulse in phase (fit period 1.85 to 1.87 s, rise 0.36 to 0.37 s, fall 1.49 to 1.50 s); registered #97 is steady. Menus, brightness, ticks and fade-out agreed before.",
    "identity": "november"
   },
   {
@@ -3212,12 +3211,11 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: naming from the trainer menu at stage 4, accepted-name line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.19",
-   "evidence": "docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json (survey-8d0c-w18, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe, baseline menu profile) section part1_retire_11273.naming_via_trainer_menu",
+   "evidence": "docs/chocobo-naming-conditions-paired-implement-084c-w35-20261224.json; artifacts/implement-084c-w35/{Z,N}_{ref,kuluu}.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "On 2026-12-08 the reference printed 'Your chocobo seems to like its new name!' and Kuluu 'should grow accustomed'. Kuluu d9fb4591a printed the first line once on 2026-12-23. The event picks the line from char_chocobos.conditions, which neither run compared, so this may be a fixture difference."
+   "reason": "Paired 2026-12-24, Kuluu 07d964cc8, equal fixture rows: conditions 0 printed 'seems to like its new name!' and conditions 8 printed 'should grow accustomed to its name in no time.' in both clients."
   },
   {
    "family": "npc",
@@ -4502,6 +4500,29 @@
    "reason": "Kuluu stalls on Door:Guard Post in the scripted walk; the reference walks the straight line. Kuluu 92ca53c0b, 2026-12-24.",
    "bead": "kuluu-next-f6s0.67.73",
    "evidence": "docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: the stage 4 chocobo in the trainer stall wears no harness or saddle",
+   "needs": [
+    "kuluu-next-f6s0.27.7.20"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-24, Kuluu 07d964cc8, equal stage 4 fixture rows: the reference stall chocobo is bare; the Kuluu stall chocobo wears a neck harness and a saddle, in both talks.",
+   "bead": "kuluu-next-f6s0.27.7.20",
+   "evidence": "docs/chocobo-naming-conditions-paired-implement-084c-w35-20261224.json other_observations; artifacts/implement-084c-w35/N_ref.png, N_kuluu.png, Z_ref.png, Z_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: the trainer stall chocobo shows its colour and large beak, talons and tail",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixture color 1, appearance 7: the reference stall chocobo is black with large beak, talons and tail; Kuluu draws it yellow and plain. Event 823 rewrites the look with 0xB6 case 0x0D, which Kuluu steps over.",
+   "bead": "kuluu-next-f6s0.27.7.20",
+   "evidence": "docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json",
    "identity": "november"
   }
  ]

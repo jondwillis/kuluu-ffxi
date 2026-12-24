@@ -559,9 +559,9 @@
    "family": "party",
    "scenario": "Party > Languages: toggle French and leave",
    "status": "matched",
-   "reason": "Same five rows, help lines, marks, toggle rules and one 0x0DB per changed leave. Kuluu draws the language letter beside the row pill (green or grey), the reference white inside it.",
+   "reason": "Same five rows, help lines, marks, toggle rules and one 0x0DB per changed leave. The language letter is inside the row pill and the mark outside it, as the reference.",
    "bead": "kuluu-next-zdd.6.5",
-   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_lang_fr.png, artifacts/implement-084c-w14/cmp_lang_only.png, artifacts/implement-084c-w14/k_lang_help_sheet.png, artifacts/implement-084c-w14/kuluu_0db.log",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8 (toggle and packet) and da16f6343 (presentation), artifacts/implement-084c-w14/kuluu_0db.log, artifacts/implement-084c-w33/cmp_lang.png",
    "identity": "november"
   },
   {
@@ -576,11 +576,10 @@
   {
    "family": "party",
    "scenario": "Party > Alarm Type: list window header",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a 'Party' title on the Alarm Type list; the reference draws no title.",
+   "status": "matched",
+   "reason": "No title, a narrow list and centred labels, as the reference.",
    "bead": "kuluu-next-zdd.6.10",
-   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_al_sel3.png",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu da16f6343, artifacts/implement-084c-w33/cmp_al.png, artifacts/implement-084c-w33/alarm_kuluu.png",
    "identity": "november"
   },
   {
@@ -604,11 +603,10 @@
   {
    "family": "party",
    "scenario": "Party > Find Member and View Request: Search criteria menu from the results header",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu dims no rows (reference: Request, Friend, Linkshell 2, Ballista from Find Member; all but Request of these from View Request) and keeps the Party list drawn under the Search list.",
+   "status": "matched",
+   "reason": "From Find Member Request, Friend, Linkshell 2 and Ballista are dim, from View Request Friend, Linkshell 2 and Ballista, and the Search list replaces the Party list. Commands > Search dim state not observed.",
    "bead": "kuluu-next-zdd.6.9",
-   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_fm_crit_menu.png, artifacts/implement-084c-w14/cmp_vr_crit.png",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu da16f6343, artifacts/implement-084c-w33/fm_crit_kuluu.png, artifacts/implement-084c-w33/vr_crit_kuluu.png, artifacts/implement-084c-w14/cmp_fm_crit_menu.png, artifacts/implement-084c-w14/cmp_vr_crit.png",
    "identity": "november"
   }
  ]

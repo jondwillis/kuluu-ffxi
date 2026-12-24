@@ -238,12 +238,11 @@
   {
    "family": "instances",
    "scenario": "/sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.97",
-   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t3 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json T3; artifacts/implement-084c-w38/sprint-scout-0x01A-out.log, artifacts/implement-084c-w38/sprint-scout-chat_log.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: at allegiance 3, Petra 0, 3 and mode3 states, /sprint sends 0x01A action 0x16 and /scout action 0x17 (28 bytes, target self); at allegiance 0 it prints line 123 and sends nothing. Kuluu prints '/sprint: not supported yet' and '/scout: not supported yet' and sends no 0x01A in every state. Re-trial 2026-12-12 (w-retrial-1): owner f6s0.27.2.2 was the observation Bead; /sprint and /scout are still unregistered in the Kuluu source, so no launch. kuluu-next-1yjl.24 then registered the words with the Conflict-only refusal line for every state (a59db544d). The actions inside a match are kuluu-next-1yjl.97."
+   "reason": "Synthetic provider, not LSB-produced behaviour. Kuluu 2026-12-24: at allegiance 3 (Petra 0, 3, 0) /sprint and /scout each send one 28-byte c2s 0x01A to self with action 0x16 or 0x17 and print no line; at allegiance 0 both print line 123 and send nothing, as T3."
   },
   {
    "family": "instances",
@@ -398,18 +397,19 @@
    "family": "instances",
    "scenario": "Ballista: scoreboard widget under rendered self 0x037 allegiance 8 and 9 in zone 286 (synthetic shim, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.2.37",
-   "evidence": "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json (survey-131d-w160, local slot 0, shim image xi-survey-shim:73e01519, pin 4cb22de, game 30261102_0, baseline profile)",
+   "bead": "kuluu-next-f6s0.27.2.39",
+   "evidence": "docs/ballista-zone286-allegiance-8-9-paired-observations-20261224.json ; artifacts/implement-084c-w45/ (a8team, a9team, a8b, a9, z286-noe6 pairs); Kuluu da16f6343, synthetic provider with xi-survey-shim:73e01519, implement-084c-w45 2026-12-24",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now draws the scoreboard under allegiance 8 and 9 in zone 286 (unit test), not yet paired: the shim image is needed. The extra element of 8 and 9 is not identified."
+   "reason": "Paired 2026-12-24: the scoreboard matches under 8 and 9 (no 0x0E6: '0 -0', 'x 0'; team data: 'Set 1', marks, crests, '75 -60', 'x 2'; nation data: hidden on both). The reference also draws a second element (two 'Base' rows, a gauge, a star 'x 00'); Kuluu draws none."
   },
   {
    "family": "instances",
    "scenario": "Ballista: allegiance 8 and 9 with 0x0E6 in zone 104 control draws no scoreboard (synthetic shim, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json (survey-131d-w160, local slot 0, shim image xi-survey-shim:73e01519, pin 4cb22de, game 30261102_0, baseline profile)",
-   "identity": "november"
+   "evidence": "docs/ballista-zone286-allegiance-8-9-paired-observations-20261224.json ; artifacts/implement-084c-w45/control.png ; artifacts/implement-084c-w45/a3.png (positive control); Kuluu da16f6343, synthetic provider, 2026-12-24",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.2.37"
   },
   {
    "family": "instances",

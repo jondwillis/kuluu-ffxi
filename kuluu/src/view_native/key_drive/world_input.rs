@@ -41,19 +41,33 @@ pub(super) fn log_menu_name(mode: &kuluu_render::InputMode) -> Option<&'static s
     }
 }
 
-/// The reference's menu name for the Raise answer box. Kuluu shows that box in world input with
-/// no menu open, so a paired driver needs this name to wait for the box in both clients before
-/// it answers. The reference reported `resynus` while the box was up, in two runs
-/// (docs/raise-prompt-menu-name-paired-implement-084c-w21-20261224.json `answer`).
-/// The K.O. window and the Return to Home Point box report no name here; the same record reads
-/// `dead` and `comyn` for them in the reference. No record holds a name for the Tractor box.
+/// The reference's menu name for its shared Yes/No prompt
+/// (docs/help-desk-mentor-primer-observations-20261221.json `menu_names`). The Return to Home
+/// Point box reports it too
+/// (docs/raise-prompt-menu-name-paired-implement-084c-w21-20261224.json `steps`).
+const YES_NO_MENU_NAME: &str = "comyn";
+
+/// The reference's menu name for the KO windows. Kuluu shows them in world input with no menu
+/// open, so a paired driver needs these names to wait for a window in both clients before it
+/// answers. The reference reported `dead` at the K.O. window, `resynus` at the Raise box and
+/// `comyn` at the Return to Home Point box
+/// (docs/raise-prompt-menu-name-paired-implement-084c-w21-20261224.json `steps`). No record
+/// holds a name for the Tractor box.
 fn death_prompt_menu_name(
     mode: &kuluu_render::InputMode,
     prompt: &kuluu_render::hud::death_prompt::DeathPromptSelection,
+    knocked_out: bool,
 ) -> Option<&'static str> {
-    (matches!(mode, kuluu_render::InputMode::World)
-        && prompt.offer() == Some(kuluu_snapshot::DeathMenuOffer::Raise))
-    .then_some("resynus")
+    use kuluu_snapshot::DeathMenuOffer;
+    if !matches!(mode, kuluu_render::InputMode::World) {
+        return None;
+    }
+    match prompt.offer() {
+        Some(DeathMenuOffer::Raise) => Some("resynus"),
+        Some(DeathMenuOffer::Tractor) => None,
+        None if prompt.confirming() => Some(YES_NO_MENU_NAME),
+        None => knocked_out.then_some("dead"),
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, serde::Serialize)]
@@ -284,11 +298,17 @@ pub(super) fn full_reading(
         translation: view.translation,
     });
     let mut reading = world_input_response(scene, target, mode, phase, camera);
-    if reading["menu"].is_null() {
-        reading["menu"] = mode
-            .zip(controls.death_prompt.as_deref())
-            .and_then(|(mode, prompt)| death_prompt_menu_name(mode, prompt))
-            .into();
+    let knocked_out = scene.is_some_and(kuluu_render::hud::death_prompt::is_dead);
+    let death = mode
+        .zip(controls.death_prompt.as_deref())
+        .and_then(|(mode, prompt)| death_prompt_menu_name(mode, prompt, knocked_out));
+    // The shared prompt draws over whatever level holds the question.
+    let asking = controls
+        .yes_no
+        .as_deref()
+        .is_some_and(|prompt| prompt.0.is_some());
+    if let Some(name) = death.or(asking.then_some(YES_NO_MENU_NAME)) {
+        reading["menu"] = name.into();
     }
     if let Some(camera) = reading["camera"].as_object_mut() {
         camera.insert(
@@ -348,34 +368,74 @@ mod tests {
         assert!(near_camera_fade_json(None, [])["self"].is_null());
     }
 
-    /// Only the Raise answer box has a name, and only while it takes the world keys.
+    /// Each KO window has its name while it takes the world keys, and the shared Yes/No prompt
+    /// has its own.
     #[test]
-    fn the_query_names_the_raise_box_while_it_takes_the_world_keys() {
+    fn the_query_names_the_ko_windows_and_the_yes_no_prompt() {
         use crate::view_native::key_drive::{KeyDrivePlugin, KeyDriveQueue, KeyMsg};
         use bevy::prelude::*;
         use kuluu_render::hud::death_prompt::DeathPromptSelection;
+        use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
         use kuluu_render::{InputMode, SceneState, Target};
         use kuluu_snapshot::DeathMenuOffer::{Raise, Tractor};
         use std::sync::{Arc, Mutex};
 
-        let menu = |offer, mode: InputMode| {
+        let menu = |prompt: DeathPromptSelection, mode: InputMode, hp_pct: u8, asking: bool| {
             let (reply, mut receiver) = tokio::sync::oneshot::channel();
             let queue = vec![KeyMsg::ReadWorldInput(reply)];
-            let mut prompt = DeathPromptSelection::default();
-            prompt.sync(offer);
+            let mut scene = SceneState::default();
+            scene.snapshot.self_char_id = Some(1);
+            scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
+                id: 1,
+                act_index: 0,
+                name: None,
+                hp: 0,
+                mp: 0,
+                tp: 0,
+                hp_pct,
+                mp_pct: 0,
+                zone_no: 0,
+                main_job: 0,
+                main_job_lv: 0,
+                sub_job: 0,
+                sub_job_lv: 0,
+                is_party_leader: false,
+                is_alliance_leader: false,
+                party_no: 0,
+                in_mog_house: false,
+                is_level_sync: false,
+            }];
             let mut app = App::new();
             app.add_plugins((MinimalPlugins, KeyDrivePlugin::default()))
                 .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(queue))))
-                .init_resource::<SceneState>()
+                .insert_resource(scene)
                 .init_resource::<Target>()
                 .insert_resource(mode)
-                .insert_resource(prompt);
+                .insert_resource(prompt)
+                .insert_resource(YesNoPrompt(asking.then(|| ("Sure?".into(), 1))));
             app.update();
             receiver.try_recv().unwrap()["menu"].clone()
         };
-        assert_eq!(menu(Some(Raise), InputMode::World), "resynus");
-        assert!(menu(Some(Tractor), InputMode::World).is_null());
-        assert!(menu(None, InputMode::World).is_null());
-        assert!(menu(Some(Raise), InputMode::Trade).is_null());
+        let offered = |offer| {
+            let mut prompt = DeathPromptSelection::default();
+            prompt.sync(offer);
+            prompt
+        };
+        let home_point = || {
+            let mut prompt = offered(None);
+            prompt.open_confirm();
+            prompt
+        };
+        let world = InputMode::World;
+        assert_eq!(
+            menu(offered(Some(Raise)), world.clone(), 0, false),
+            "resynus"
+        );
+        assert_eq!(menu(offered(None), world.clone(), 0, false), "dead");
+        assert_eq!(menu(home_point(), world.clone(), 0, false), "comyn");
+        assert!(menu(offered(Some(Tractor)), world.clone(), 0, false).is_null());
+        assert!(menu(offered(None), world.clone(), 100, false).is_null());
+        assert!(menu(offered(Some(Raise)), InputMode::Trade, 0, false).is_null());
+        assert_eq!(menu(offered(None), world, 100, true), "comyn");
     }
 }

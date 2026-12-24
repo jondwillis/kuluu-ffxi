@@ -1,0 +1,14 @@
+{
+ "name": "ko-window-menu",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference value copied from docs/raise-prompt-menu-name-paired-implement-084c-w21-20261224.json steps 'K.O., before the offer' (reference 4cb22de, game 30261102_0), not recorded by pair_drive; kuluu-next-zm81.52",
+ "recorded_at": 1798099001,
+ "ref": {
+  "menu": "dead"
+ },
+ "ref_missing": []
+}
