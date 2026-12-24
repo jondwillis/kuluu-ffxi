@@ -1,0 +1,29 @@
+{
+  "schema": "observation",
+  "date": "2026-12-24",
+  "observer": "implement-084c-w56",
+  "beads": ["kuluu-next-dwfc.5.21", "kuluu-next-dwfc.4.7"],
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, 1280x720, baseline profile, --timing",
+  "kuluu": "commit c9645482b (build/implement-084c/bin/kuluu-c9645482b), baseline profile, --timing, 30 FPS cap",
+  "environment": "Shared trial server, West Ronfaure (100), leased pair Surveyref and Surveynat, both at (-426, -50.14, 375) heading 0, standoff 4.0, focal 242 in both. Each client cast its own spell. Host load about 31. Times within a cast are compared by element age, not by send time.",
+  "evidence": "artifacts/implement-084c-w56/shell/ and artifacts/implement-084c-w56/sleepga/",
+  "shell": {
+    "cast": "Shell I (spell 48) on self, RDM75.",
+    "copies": "Both clients: mah1 centre (scale 0.9), two mah2 copies and two tam1 sprites on opposite sides.",
+    "directions": "Screen angle of the mah2 and tam1 pair against element age agrees within 0.65 degrees. About 140/-40 degrees at age 12, 6/-174 at age 24, 45/-135 at age 36, 90/-90 from age 60.",
+    "diameter_yalm": {"age_4": [0.119, 0.119], "age_20": [0.940, 0.940], "age_37": [1.381, 1.382], "age_51": [1.584, 1.585], "age_60_to_136": [1.600, 1.600], "columns": ["reference", "kuluu"], "max_relative_difference": 0.005},
+    "child_scale": "mah2 element scale 0.883 to 0.500 in both, within 0.01. tam1 0.12 in both.",
+    "frames": "Same sequence in both: overlapped circles, three separated circles, green fade with a diamond. shell_sheet.jpg, shell_long.jpg, shell_aligned.jpg.",
+    "yur0_side": "Differs. The reference's first yur0 element takes (0,+1,0), list index 1. Kuluu's second element is drawn on the side opposite to the reference's second element (about -31 against 148 degrees), so Kuluu's counted pick starts at index 0. The first element of each has radius 0.",
+    "yur0_births": "Reference element births at parent ages 0, 4, 8, 12, 16. Kuluu births at 0, 2, 6, 10, 14. Cause not investigated."
+  },
+  "sleepga_ii": {
+    "cast": "Sleepga II (spell 274) on a wild mob, BLM99, zone:100 leased.",
+    "ge30_by_age": "Both clients: six live elements at most. x/y scale 2.00 (age 0), 1.93 (2), 1.67 (10), 1.33 (20), 1.07 (28). z scale 1.00 to 3.5. Alpha 0 at age 0, 64 at age 20, 9 to 10 at age 28. Colour 1c263a. Position (0, 0, 0) from the caster. Draw matrix axes equal.",
+    "rings": "Frames matched by ge30 age show the same nested polygonal ring outlines at the same radii. The 2026-12-22 one-disc observation did not reproduce. slp_tied.jpg, slp_rings_tied.jpg.",
+    "ge30_births": "Differs. Reference 9 births over 0.68 s. Kuluu 12 births over 0.92 s. Same count in two casts per client, one birth each 4 to 6 ticks of 60 Hz. Live maximum 6 in both.",
+    "ge31_after_ge30_s": {"reference": [0.54, 0.55], "kuluu": [0.81, 0.74]}
+  },
+  "change": "particle_sim.rs point_spawn_offset: the counted pick starts at index 1. Not compiled and not tested.",
+  "not_done": "No build. No Kuluu check of the yur0 change. ge30 emission window cause not investigated. Breakga row not in scope."
+}

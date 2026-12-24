@@ -12702,21 +12702,42 @@ fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
 /// player-driven session, and never past the backstop.
 #[test]
 fn a_zone_in_event_waits_for_the_viewer_only_when_one_is_attached() {
-    let event = decode::ZoneInEvent {
-        event_num: 248,
-        event_para: 202,
-        event_mode: 3,
-    };
-    let mut since = None;
-    assert!(!hold_zone_in_event(None, true, false, &mut since));
-    assert!(!hold_zone_in_event(Some(&event), false, false, &mut since));
-    assert!(since.is_none(), "headless sessions never start the clock");
-    assert!(hold_zone_in_event(Some(&event), true, false, &mut since));
-    assert!(!hold_zone_in_event(Some(&event), true, true, &mut since));
-    since = Some(
+    let mut hold = ZoneInHold::default();
+    assert!(!hold.holds(false, true, false), "no zone-in event");
+    hold.arrival_event = true;
+    assert!(!hold.holds(true, false, false));
+    assert!(
+        hold.since.is_none(),
+        "headless sessions never start the clock"
+    );
+    assert!(hold.holds(true, true, false));
+    hold.arrival_ready = true;
+    assert!(!hold.holds(true, true, false));
+    hold.arrival_ready = false;
+    hold.since = Some(
         std::time::Instant::now() - ZONE_IN_EVENT_HOLD_MAX - std::time::Duration::from_secs(1),
     );
-    assert!(!hold_zone_in_event(Some(&event), true, false, &mut since));
+    assert!(!hold.holds(true, true, false));
+}
+
+/// The Manaclipper arrival: the placement release runs event 12, and the cutscene of event 10,
+/// which s2c 0x034 starts when 12 ends, still waits for the arrival report.
+#[test]
+fn a_placement_release_runs_the_zone_in_event_and_holds_the_one_that_follows() {
+    let mut hold = ZoneInHold {
+        arrival_event: true,
+        ..Default::default()
+    };
+    assert!(hold.holds(true, true, true));
+    hold.placement_released = true;
+    assert!(!hold.holds(true, true, true));
+    assert!(hold.holds(false, true, false), "placed, so event 10 waits");
+    assert!(
+        !hold.holds(false, true, true),
+        "still unplaced, so only an event can move the player"
+    );
+    hold.arrival_ready = true;
+    assert!(!hold.holds(false, true, false));
 }
 
 fn zone_in_hud_cues(hide_hud: bool, zone_in: bool) -> Vec<crate::state::CutsceneCue> {
@@ -13174,6 +13195,9 @@ fn zone_text_stays_behind_chat_and_ahead_of_battle_and_system_messages() {
     assert!(super::zone_lines_print_before(s2c::MESSAGE));
     assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE));
     assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE2));
+    assert!(super::zone_lines_print_before(s2c::EVENT));
+    assert!(super::zone_lines_print_before(s2c::EVENTSTR));
+    assert!(super::zone_lines_print_before(s2c::EVENTNUM));
     assert!(!super::zone_lines_print_before(s2c::CHAT));
 }
 

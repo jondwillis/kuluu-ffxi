@@ -727,6 +727,9 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::RightMenus),
             Node {
                 display: Display::None,
+                // The box's heading stands above its top rule; this room keeps
+                // it clear of the panels on the top row.
+                margin: UiRect::top(style::space::TITLE_RULE_OFFSET.val()),
                 ..default()
             },
             ZIndex(item_ui::WINDOW_Z),

@@ -1,0 +1,20 @@
+{
+ "id": "mog-house-visit-check-implement-c399-w33-20261224",
+ "beads": ["kuluu-next-mwmc.8"],
+ "identity": {
+  "kuluu": "commit e314751e4 (branch implement-c399-w26, build/implement-c399-w26/kuluu-e314751e4), baseline menu profile, minimal-ui, 15 FPS",
+  "server": "shared xi-trial, host Mac mini",
+  "characters": "Surveysixr charid 20 (observer), Surveysixn charid 21 (headless partner, party member); Surveysixr leader",
+  "reference": "stored halves: artifacts/implement-c399-w24/c2_* (pin 4cb22de1) and artifacts/survey-485f/w24/ref/V1-V5 (pin 4cb22de)",
+  "evidence_dir": "artifacts/implement-c399-w33/"
+ },
+ "staging": "Partner partyflag bit 0x200 by SQL, then partner in zone 231 (c2_*). Full visit: partner entered its Mog House by request_zone_change 846359930 and chose Open Mog from the Mog Menu (talk_*, v3_*). The SQL bit alone adds the menu row but the server does not admit a visitor.",
+ "result": {
+  "rows": "Three rows; golden event893-open-mog-house-row --require-match passed (cursor row 2 after two Down presses, top length 3).",
+  "host_list": "'Whose Mog House will you visit?', 'Never mind.', partner name (c2_list, matches c2_ref_list).",
+  "choice": "'Fulchia : This way, please.'; the visitor's chars.moghouse reads 21, the partner's charid.",
+  "entry": "Talking to Fulchia and choosing the host enters '=== Area: Mog House 1F ===' (v3_entered, matches V4 and V5).",
+  "close_mog": "The visitor returns to Southern San d'Oria at 157.579, 163.164, the point the reference observation records. The next dialog draws two rows (closed_menu)."
+ },
+ "note": "menu_stack.top.length reads 3 on the closed two-row dialog too, so the golden's cursor.row is the deciding path."
+}

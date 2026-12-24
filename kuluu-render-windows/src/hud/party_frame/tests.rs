@@ -560,7 +560,10 @@ fn reference_row_spawns_name_value_and_bars() {
         .query_filtered::<(), With<style::OutlineStroke>>()
         .iter(world)
         .count();
-    assert_eq!(strokes, 24, "name, HP, and MP are outlined");
+    assert_eq!(
+        strokes, 40,
+        "name, HP, MP, and the roll slot's header and cell are outlined"
+    );
     let gauges: Vec<(Val, Val, UiRect)> = world
         .query_filtered::<&Children, With<Node>>()
         .iter(world)

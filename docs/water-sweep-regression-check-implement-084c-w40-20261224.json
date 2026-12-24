@@ -1,0 +1,541 @@
+{
+ "bead": "kuluu-next-fk50.192",
+ "actor": "implement-084c-w40",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "identity": {
+  "kuluu": "e3b2e5762 (draw order change 238ea74d7 and alpha cap), --timing, baseline, focal 242, 1280x720",
+  "reference": "stored halves only, no new launch: artifacts/implement-084c-w19 (pin 4cb22de, game 30261102_0)",
+  "server": "ephemeral local slot 1, --why time; not shared-server behaviour",
+  "frames": "artifacts/implement-084c-w40/sweep"
+ },
+ "matching_inputs": "The stored frames were taken on Iceday under weather 1 (sunshine). On another weekday or weather the ground control moves by up to 0.16.",
+ "measure": "mean luma per box, Kuluu over reference; before is the stored Kuluu frames unless before_build says other; move is closer or further when the distance from 1 changes by more than 0.02",
+ "scenes": {
+  "S2-noon": {
+   "regions": {
+    "fall": {
+     "box": [
+      600,
+      0,
+      720,
+      100
+     ],
+     "reference": 179.4,
+     "before": 183.8,
+     "after": 182.6,
+     "after_over_ref": 1.018,
+     "before_over_ref": 1.025,
+     "move": "unchanged"
+    },
+    "ground": {
+     "box": [
+      100,
+      480,
+      400,
+      600
+     ],
+     "reference": 153.3,
+     "before": 152.4,
+     "after": 154.0,
+     "after_over_ref": 1.005,
+     "before_over_ref": 0.994,
+     "move": "unchanged"
+    },
+    "mistL": {
+     "box": [
+      380,
+      150,
+      560,
+      330
+     ],
+     "reference": 121.1,
+     "before": 122.8,
+     "after": 119.6,
+     "after_over_ref": 0.988,
+     "before_over_ref": 1.014,
+     "move": "unchanged"
+    },
+    "mistR": {
+     "box": [
+      760,
+      150,
+      940,
+      330
+     ],
+     "reference": 109.4,
+     "before": 113.2,
+     "after": 109.9,
+     "after_over_ref": 1.004,
+     "before_over_ref": 1.034,
+     "move": "closer"
+    }
+   },
+   "weather": 1,
+   "day": "Iceday (228092), night00 one day later",
+   "frames": 12,
+   "verdict": "unchanged"
+  },
+  "S2-night22": {
+   "regions": {
+    "fall": {
+     "box": [
+      600,
+      0,
+      720,
+      100
+     ],
+     "reference": 124.6,
+     "before": 125.8,
+     "after": 122.8,
+     "after_over_ref": 0.986,
+     "before_over_ref": 1.01,
+     "move": "unchanged"
+    },
+    "ground": {
+     "box": [
+      100,
+      480,
+      400,
+      600
+     ],
+     "reference": 89.3,
+     "before": 89.8,
+     "after": 88.9,
+     "after_over_ref": 0.995,
+     "before_over_ref": 1.006,
+     "move": "unchanged"
+    },
+    "mistL": {
+     "box": [
+      380,
+      150,
+      560,
+      330
+     ],
+     "reference": 97.3,
+     "before": 74.3,
+     "after": 75.4,
+     "after_over_ref": 0.774,
+     "before_over_ref": 0.763,
+     "move": "unchanged"
+    },
+    "mistR": {
+     "box": [
+      760,
+      150,
+      940,
+      330
+     ],
+     "reference": 60.8,
+     "before": 86.3,
+     "after": 84.9,
+     "after_over_ref": 1.396,
+     "before_over_ref": 1.42,
+     "move": "closer"
+    }
+   },
+   "weather": 1,
+   "day": "Iceday (228092), night00 one day later",
+   "frames": 12,
+   "verdict": "unchanged",
+   "golden": "water-ng-fall-lip-noon-fk50-102 passes (--require-match)",
+   "note": "mistL 0.77 and mistR 1.40 repeat the stored Kuluu values (0.763, 1.42); the 20261224 record judged them mist drift."
+  },
+  "S2-night00": {
+   "regions": {
+    "fall": {
+     "box": [
+      600,
+      0,
+      720,
+      100
+     ],
+     "reference": 125.8,
+     "before": 122.7,
+     "after": 120.6,
+     "after_over_ref": 0.958,
+     "before_over_ref": 0.975,
+     "move": "unchanged"
+    },
+    "ground": {
+     "box": [
+      100,
+      480,
+      400,
+      600
+     ],
+     "reference": 90.6,
+     "before": 90.9,
+     "after": 89.5,
+     "after_over_ref": 0.987,
+     "before_over_ref": 1.003,
+     "move": "unchanged"
+    },
+    "mistL": {
+     "box": [
+      380,
+      150,
+      560,
+      330
+     ],
+     "reference": 79.3,
+     "before": 80.1,
+     "after": 77.4,
+     "after_over_ref": 0.976,
+     "before_over_ref": 1.01,
+     "move": "unchanged"
+    },
+    "mistR": {
+     "box": [
+      760,
+      150,
+      940,
+      330
+     ],
+     "reference": 68.7,
+     "before": 63.4,
+     "after": 63.2,
+     "after_over_ref": 0.919,
+     "before_over_ref": 0.924,
+     "move": "unchanged"
+    }
+   },
+   "weather": 1,
+   "day": "Iceday (228092), night00 one day later",
+   "frames": 12,
+   "verdict": "unchanged"
+  },
+  "S3": {
+   "regions": {
+    "fall": {
+     "box": [
+      600,
+      0,
+      720,
+      100
+     ],
+     "reference": 193.7,
+     "before": null,
+     "after": 182.6,
+     "after_over_ref": 0.943
+    },
+    "ground": {
+     "box": [
+      100,
+      480,
+      400,
+      600
+     ],
+     "reference": 135.8,
+     "before": null,
+     "after": 154.0,
+     "after_over_ref": 1.134
+    },
+    "mistL": {
+     "box": [
+      380,
+      150,
+      560,
+      330
+     ],
+     "reference": 127.8,
+     "before": null,
+     "after": 119.6,
+     "after_over_ref": 0.936
+    },
+    "mistR": {
+     "box": [
+      760,
+      150,
+      940,
+      330
+     ],
+     "reference": 146.7,
+     "before": null,
+     "after": 109.9,
+     "after_over_ref": 0.749
+    }
+   },
+   "verdict": "unchanged",
+   "golden": "water-ng-fall-lip-noon-fk50-102 passes",
+   "note": "S3 is a scroll-rate census. Its reference frame s3-lip/b is one frame from another run, and the stored Kuluu frame has another framing, so it has no luma before. Its ground is 0.885 of the S2 reference frames, which the new Kuluu matches at 1.005."
+  },
+  "S5": {
+   "regions": {
+    "ground": {
+     "box": [
+      60,
+      300,
+      380,
+      440
+     ],
+     "reference": 169.3,
+     "after_over_ref": 0.975,
+     "before_over_ref": 0.968,
+     "move": "unchanged"
+    },
+    "gorge": {
+     "box": [
+      760,
+      320,
+      1000,
+      440
+     ],
+     "reference": 101.0,
+     "after_over_ref": 1.002,
+     "before_over_ref": 1.003,
+     "move": "unchanged"
+    },
+    "ridge": {
+     "box": [
+      350,
+      130,
+      550,
+      190
+     ],
+     "reference": 138.2,
+     "after_over_ref": 0.951,
+     "before_over_ref": 0.951,
+     "move": "unchanged"
+    },
+    "sky": {
+     "box": [
+      300,
+      0,
+      700,
+      80
+     ],
+     "reference": 156.6,
+     "after_over_ref": 0.91,
+     "before_over_ref": 0.909,
+     "move": "unchanged"
+    }
+   },
+   "pose": "camera_view pitch -0.29 look-rot 2 distance 3",
+   "weather": 1,
+   "before_build": "07d964cc8 (before both changes) at the same pose; the stored Kuluu frame has another framing",
+   "verdict": "unchanged"
+  },
+  "S6": {
+   "regions": {
+    "sky": {
+     "box": [
+      0,
+      0,
+      200,
+      50
+     ],
+     "reference": 138.1,
+     "before": 139.4,
+     "after": 142.3,
+     "after_over_ref": 1.03,
+     "before_over_ref": 1.009,
+     "move": "further"
+    },
+    "valley": {
+     "box": [
+      100,
+      200,
+      350,
+      300
+     ],
+     "reference": 89.0,
+     "before": 91.1,
+     "after": 91.0,
+     "after_over_ref": 1.022,
+     "before_over_ref": 1.023,
+     "move": "unchanged"
+    },
+    "ledge": {
+     "box": [
+      400,
+      480,
+      650,
+      580
+     ],
+     "reference": 72.5,
+     "before": 73.3,
+     "after": 74.3,
+     "after_over_ref": 1.024,
+     "before_over_ref": 1.01,
+     "move": "unchanged"
+    },
+    "cliff": {
+     "box": [
+      850,
+      150,
+      1050,
+      350
+     ],
+     "reference": 53.9,
+     "before": 54.8,
+     "after": 55.5,
+     "after_over_ref": 1.03,
+     "before_over_ref": 1.016,
+     "move": "unchanged"
+    }
+   },
+   "weather": 1,
+   "golden": "water-la-theine-wata-noon-fk50-102 passes",
+   "verdict": "unchanged within tolerance (largest move 0.06, all within 1.06)"
+  },
+  "S8": {
+   "regions": {
+    "upper": {
+     "box": [
+      200,
+      100,
+      600,
+      280
+     ],
+     "reference": 40.8,
+     "before": 39.4,
+     "after": 39.5,
+     "after_over_ref": 0.968,
+     "before_over_ref": 0.965,
+     "move": "unchanged"
+    },
+    "right": {
+     "box": [
+      800,
+      200,
+      1150,
+      450
+     ],
+     "reference": 40.9,
+     "before": 40.2,
+     "after": 38.7,
+     "after_over_ref": 0.946,
+     "before_over_ref": 0.982,
+     "move": "further"
+    },
+    "lower": {
+     "box": [
+      150,
+      420,
+      550,
+      580
+     ],
+     "reference": 38.7,
+     "before": 38.0,
+     "after": 38.5,
+     "after_over_ref": 0.995,
+     "before_over_ref": 0.982,
+     "move": "unchanged"
+    }
+   },
+   "pose": "camera_view pitch -1.0 look-rot 0 distance 4",
+   "weather": 6,
+   "golden": "water-la-theine-rain-pond-fk50-102 passes",
+   "verdict": "unchanged within tolerance (0.95 to 1.0)"
+  },
+  "S10": {
+   "regions_8_frames": {
+    "waterL": {
+     "box": [
+      100,
+      300,
+      450,
+      450
+     ],
+     "reference": 37.7,
+     "after_over_ref": 1.08,
+     "before_over_ref": 1.095,
+     "move": "unchanged"
+    },
+    "waterR": {
+     "box": [
+      700,
+      350,
+      950,
+      500
+     ],
+     "reference": 47.0,
+     "after_over_ref": 1.094,
+     "before_over_ref": 1.117,
+     "move": "closer"
+    },
+    "wallR": {
+     "box": [
+      950,
+      60,
+      1150,
+      250
+     ],
+     "reference": 22.3,
+     "after_over_ref": 1.008,
+     "before_over_ref": 1.008,
+     "move": "unchanged"
+    },
+    "bankL": {
+     "box": [
+      100,
+      420,
+      350,
+      560
+     ],
+     "reference": 38.3,
+     "after_over_ref": 1.026,
+     "before_over_ref": 1.049,
+     "move": "closer"
+    },
+    "wallL": {
+     "box": [
+      50,
+      50,
+      350,
+      200
+     ],
+     "reference": 33.5,
+     "after_over_ref": 0.961,
+     "before_over_ref": 0.961,
+     "move": "unchanged"
+    }
+   },
+   "before_build": "c9645482b (draw order change, no cap), 8 frames",
+   "stored_single_frame_c6ff7e789": {
+    "waterL": 0.957,
+    "waterR": 1.153,
+    "wallR": 1.008,
+    "bankL": 0.717,
+    "wallL": 0.961
+   },
+   "golden": "water-zeruhn-sui2-fk50-102 passes",
+   "verdict": "closer: the bank gap is gone (kuluu-next-fk50.190); the cap alone changes nothing",
+   "note": "Single frames of this water vary by about 0.1 (waterL 1.00 and 1.11, waterR 1.10 and 1.20), so only the 8-frame values are compared. The second stored view (f) was not reproduced: its camera is not recorded. The wooden structure differs from the reference; kuluu-next-fk50.191 owns it."
+  },
+  "S11": {
+   "verdict": "closer (matched)",
+   "record": "docs/particle-alpha-cap-paired-check-implement-084c-w40-20261224.json cells a_noon and a_night"
+  },
+  "S1": {
+   "verdict": "no stored half in this set",
+   "covered_by": "world-render fall rows"
+  },
+  "S4": {
+   "verdict": "no stored half in this set",
+   "covered_by": "kt river rows"
+  },
+  "S7": {
+   "verdict": "no stored half in this set",
+   "covered_by": "La Theine pond rows"
+  },
+  "S9": {
+   "verdict": "no stored half in this set",
+   "covered_by": "Zeruhn kaw1 rows"
+  },
+  "S12": {
+   "verdict": "no stored half in this set",
+   "covered_by": "lava row"
+  },
+  "S13": {
+   "verdict": "no stored half in this set",
+   "covered_by": "harbour row"
+  }
+ },
+ "cited_not_repeated": {
+  "cells_a_to_e_moon_suny": "docs/particle-alpha-cap-paired-check-implement-084c-w40-20261224.json"
+ },
+ "result": "No matched row of the set reads worse than before beyond the tolerance. No scorecard row changed."
+}

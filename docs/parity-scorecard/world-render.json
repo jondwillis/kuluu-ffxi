@@ -1415,11 +1415,11 @@
   {
    "family": "world-render",
    "scenario": "Event door (Port Bastok Departures Exit, event 141): door state after the event ends",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.8.9",
-   "evidence": "docs/solo-event-scene-paired-observations-20261202.json",
+   "evidence": "artifacts/implement-c399-w32/door (closed_back_kuluu.png), Kuluu e314751e4; reference docs/solo-event-scene-paired-observations-20261202.json trial event-door",
    "identity": "november",
-   "reason_class": "needs-fix",
+   "reason_class": "n/a",
    "reason": "The reference door is closed again after the event; Kuluu leaves the door leaves open in screenshots through 65 s."
   },
   {
@@ -2586,12 +2586,11 @@
   {
    "family": "world-render",
    "scenario": "Eased keyframe curve shape: Shell hexagram diameter against time at 30 fps or faster in both clients",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.21",
-   "evidence": "survey-0a90-w9 2026-12-04 (local slot 1, reference 4cb22de baseline, game 30261102_0; kuluu-next-3dac burst 30.0 fps vs reference 34.7 fps; build/survey-0a90-w9/shell_*_sheet2.png, not committed)",
+   "evidence": "docs/shell-and-sleepga-paired-readings-implement-084c-w56-20261224.json; artifacts/implement-084c-w56/shell/",
    "identity": "november",
-   "reason": "Reference hexagram splits into 3-4 spreading copies; Kuluu draws one. Orange phase similar (~1.3-1.4 s). Diameter curve not fitted (race/heading differ)."
+   "reason": "Paired 2026-12-24 (implement-084c-w56), Kuluu c9645482b, shared server, self-cast Shell, 30 FPS. Both clients: centre mah1, two mah2 copies and two tam1 sprites; directions within 0.65 degrees and diameter within 0.5 percent at equal ages, 0.12 to 1.60 yalm; frames show the same split and fade."
   },
   {
    "family": "world-render",
@@ -5202,11 +5201,14 @@
    "family": "world-render",
    "scenario": "Monster family garuda (Abyssea - Konschtat Pavan_Large 16838674, models 21,796): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-s99b",
-   "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
+   "bead": "kuluu-next-w7r7.157",
+   "evidence": "docs/garuda-dead-routine-kuluu-check-implement-084c-w52-20261224.json | artifacts/implement-084c-w55/garuda/ | docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 0 laptop (synthetic provider, not LSB-produced behaviour), November reference, Kuluu c9645482b baseline --timing",
    "reason_class": "needs-fix",
-   "reason": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and fades the body out by about 2.8 s (entity and nameplate stay until about 17 s; see docs/garuda-dead-routine-spell-effect-research-20261206.md). Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs.",
-   "identity": "november"
+   "reason": "Paired on c9645482b (implement-084c-w55, 4 deaths): idle, approach (2026-12-06), wings, curl, light column, body fade end and nameplate lifetime agree. The death body glow differs: the reference body stays solid and glows until about +2.3 s (box luma 175-189 at +2.25 s); Kuluu draws no glow and fades earlier (96-117).",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-w7r7.157"
+   ]
   },
   {
    "family": "world-render",

@@ -104,11 +104,10 @@
   {
    "family": "items",
    "scenario": "Use an equipped dispenser item: finish motion and return to idle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.38.1",
-   "evidence": "artifacts/implement-b978-w68/shield-ref.json, shield-kuluu.json (Hatchling Shield, both clients, one local server, 30 FPS)",
-   "reason_class": "needs-fix",
-   "reason": "Both play mi00, mi10, mi20 and mi30 with phase starts within 0.1 s. Kuluu returns to idle 0.69 s later (4.63 s against 3.94 s), outside the 0.3 s limit of the Bead, and shows 0.09 s of idle between mi10 and mi20. Kuluu ignores stage 0x28 of the dispenser finish DAT (that the main routine resumes when the blocking finish routine ends is inferred).",
+   "evidence": "reference artifacts/implement-b978-w68/shield-ref.json, potion-ref.json; Kuluu artifacts/implement-c399-w33/shield-kuluu.json, shield-kuluu-2.json, potion-kuluu.json, potion-kuluu-2.json",
+   "reason": "Phase starts match and the idle return follows the dispenser stage 0x28: shield idle 1.34-1.35 s after mi20 (reference 1.38), potion 2.02-2.07 s (2.02), no idle between mi10 and mi20. Kuluu e314751e4, local server slot 0, 2026-12-24; two runs at about 20 FPS on a loaded host that agree.",
    "identity": "november"
   },
   {

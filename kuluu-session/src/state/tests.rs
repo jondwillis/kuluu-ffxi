@@ -924,6 +924,58 @@ fn empty_party_roster_clears_membership_without_losing_self_stats() {
     assert!(!s.party[0].is_alliance_leader);
 }
 
+/// A session in a party with one occupied pool slot, as after a drop.
+fn pooled_party(own: u32, peer: u32) -> SessionState {
+    let mut s = SessionState {
+        char_id: Some(own),
+        party: vec![
+            party_member(own, "Cleanup", 1500),
+            party_member(peer, "Readability", 900),
+        ],
+        ..Default::default()
+    };
+    s.treasure_pool = vec![Some(crate::state::TreasurePoolSlot {
+        slot: 0,
+        item_id: 12448,
+        ..Default::default()
+    })];
+    s
+}
+
+#[test]
+fn leaving_the_party_drops_the_treasure_pool() {
+    let mut s = pooled_party(42, 43);
+    assert!(s.apply_event(&AgentEvent::PartyTableReset { members: vec![] }));
+    assert!(s.treasure_pool.is_empty());
+}
+
+#[test]
+fn a_member_who_stays_keeps_the_treasure_pool() {
+    let mut s = pooled_party(42, 43);
+    s.apply_event(&AgentEvent::PartyTableReset {
+        members: vec![ffxi_proto::decode::GroupTblEntry {
+            unique_no: 42,
+            act_index: 1,
+            party_no: 0,
+            is_party_leader: true,
+            is_alliance_leader: false,
+            zone_no: 230,
+        }],
+    });
+    assert_eq!(s.treasure_pool.len(), 1);
+}
+
+#[test]
+fn an_empty_table_keeps_a_solo_players_treasure_pool() {
+    let mut s = pooled_party(42, 43);
+    s.party.truncate(1);
+    // The GROUP_LIST of a lone player reads party number 0 with no leader flag.
+    s.party[0].party_no = 0;
+    s.party[0].is_party_leader = false;
+    s.apply_event(&AgentEvent::PartyTableReset { members: vec![] });
+    assert_eq!(s.treasure_pool.len(), 1);
+}
+
 #[test]
 fn party_table_reset_solo_empty_table_keeps_self() {
     // LSB answers a solo player's 0x076 with GROUP_TBL(nullptr): Kind 0, zero
@@ -3647,6 +3699,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::CutsceneMotionDone { .. } => (),
         AgentCommand::EndEvent { .. } => (),
         AgentCommand::ZoneArrivalReady => (),
+        AgentCommand::ZoneInPlacementRelease => (),
         AgentCommand::EndEventBack { .. } => (),
         AgentCommand::EventCancelInput => (),
         AgentCommand::EndEventChoice { .. } => (),
@@ -3852,6 +3905,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::RoeCompletedPageReceived { .. } => (),
         AgentEvent::ConquestUpdated { .. } => (),
         AgentEvent::CampaignInfluenceReceived { .. } => (),
+        AgentEvent::ColonizationReceived { .. } => (),
         AgentEvent::SynthesisResultReceived { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
         AgentEvent::EntityRemoved { .. } => (),

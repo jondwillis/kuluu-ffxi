@@ -4,10 +4,13 @@ use crate::view_native::command_feedback::CommandFeedbackEmitted;
 
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::dialog::DialogChoiceActivated;
+use kuluu_render::hud::map_screen::ChangeMapCatalog;
 use kuluu_render::mog_house_exit_hold::{release_mog_house_exit_hold, MogHouseExitHold};
 use kuluu_render::zone_doors::MogHouseExitChosen;
 
 use super::view_house::{MoogleStorageOpen, MoogleStorageRequest};
+
+mod area_picker;
 
 /// Owns NPC dialogue and event-frame input (kuluu-next-7m8.4): mode
 /// reconciliation with the session's dialog frame, per-menu cursor memory,
@@ -303,6 +306,7 @@ pub(crate) fn dialog_input_system(
     mut layout: Option<ResMut<kuluu_render::mog_layout::MogLayoutCursor>>,
     mut cues: DialogCues,
     exit_hold: Option<Res<MogHouseExitHold>>,
+    change_map: Option<Res<ChangeMapCatalog>>,
 ) {
     // The door menu stays drawn into the exit fade and takes no input, so one
     // confirm sends one exit request.
@@ -348,6 +352,16 @@ pub(crate) fn dialog_input_system(
             if layout_placing_key(&ev.logical_key, &bindings, &scene_state, layout, &cmd_tx.0) {
                 continue;
             }
+        }
+        if area_picker::area_picker_key(
+            &ev.logical_key,
+            &bindings,
+            cursor,
+            &scene_state.snapshot,
+            change_map.as_deref(),
+            &cmd_tx.0,
+        ) {
+            continue;
         }
         let row_before = cursor.cursor;
         let list = choice_list(scene_state.snapshot.dialog.as_ref()).cloned();

@@ -1,5 +1,5 @@
 //! Dynamic obstacles: RID door boxes, closed door leaves as
-//! world-baked triangles, mobs as horizontal circles. Rebuilt every fixed tick
+//! world-baked triangles, mobs as contact circles. Rebuilt every fixed tick
 //! into [`ObstacleSet`] before dispatch — the slot the avian collider syncs
 //! used; `step` is pure over it. Bevy space throughout: xz horizontal, y up.
 //!
@@ -18,8 +18,8 @@
 //! static collision has no floor of its own: the platform mesh is what bridges
 //! the platform to the landing.
 //!
-//! Actors: horizontal circles in xz from the model AABB's wider ground-plane
-//! half-extent. [`ActorBlockPolicy`] chooses the kinds that block. Dead
+//! Actors: a position and a size; the walker's contact test measures the 3D distance to it, so
+//! an actor on a deck above or below does not block. [`ActorBlockPolicy`] chooses the kinds that block. Dead
 //! entities (wire 0x0E hp 0), undrawn actors and self are never in the set.
 
 use bevy::prelude::*;
@@ -152,7 +152,7 @@ pub struct ObstacleSet {
     /// Enabled RID boxes, fallback leaves and placed furniture boxes, in Bevy
     /// space.
     pub doors: Vec<DoorObstacle>,
-    /// Mobs that body-block this tick: circle-vs-circle in xz.
+    /// Mobs that body-block this tick.
     pub mobs: Vec<MobObstacle>,
     /// The local actor's contact size from its locator 44; `None` until its skeleton loads.
     pub self_size: Option<f32>,
@@ -169,13 +169,12 @@ pub struct DoorObstacle {
     pub max: Vec3,
 }
 
-/// A mob's horizontal block circle. Vertical extent is ignored by design: the
-/// walker tests circles in xz only.
+/// A mob's block position and contact size. The contact distance is 3D, so the height counts.
 #[derive(Clone, Copy, Debug)]
 pub struct MobObstacle {
     /// The wire entity id — stable identity for the contact budget.
     pub id: u32,
-    pub center: Vec2,
+    pub center: Vec3,
     pub radius: f32,
 }
 
@@ -410,7 +409,7 @@ pub fn rebuild_obstacles_system(
         }
         mobs.push(MobObstacle {
             id: we.id,
-            center: Vec2::new(t.translation.x, t.translation.z),
+            center: t.translation,
             radius: size.and_then(|s| s.size).unwrap_or(r.radius),
         });
     }

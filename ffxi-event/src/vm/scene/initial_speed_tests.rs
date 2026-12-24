@@ -156,6 +156,7 @@ fn zone_80_event_175_plays_to_its_end() {
             DialogStep::Ended { .. } => break,
             DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
             DialogStep::ListSelect => panic!("unexpected list window"),
+            DialogStep::AreaPick(_) => panic!("unexpected zone window"),
             DialogStep::Stopped(op) => panic!("stopped on opcode {op:#x} after {frames} frames"),
             DialogStep::Waiting => {
                 ticks += 1;

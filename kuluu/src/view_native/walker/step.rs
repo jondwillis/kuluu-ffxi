@@ -230,11 +230,12 @@ fn landing_floor(sampler: &impl Sampler, xz: Vec2, y_lo: f32, y_hi: f32) -> Opti
 /// `projected` is the position the move would reach, not the current one, so
 /// steering away from an actor releases the contact on the same tick it would
 /// otherwise have hit. Only the nearest candidate is considered; a farther
-/// actor the move also overlaps does not block.
+/// actor the move also overlaps does not block. The distance has all three components
+/// (`FFXiMain.dll` 30261102_0 VA 0x100A8770): an actor on a deck above does not block.
 pub(super) fn contact_blocks(
     mobs: &[MobObstacle],
     self_size: Option<f32>,
-    projected: Vec2,
+    projected: Vec3,
     dt: f32,
     state: &mut ActorContact,
 ) -> bool {
@@ -361,7 +362,7 @@ pub fn step(
         && contact_blocks(
             &obstacles.mobs,
             obstacles.self_size,
-            feet_xz + d,
+            Vec3::new(feet_xz.x + d.x, feet_y, feet_xz.y + d.y),
             dt,
             &mut state.contact,
         )
@@ -752,26 +753,26 @@ mod tests {
         let mobs = [
             MobObstacle {
                 id: 1,
-                center: Vec2::new(3.0, 0.0),
+                center: Vec3::new(3.0, 0.0, 0.0),
                 radius: 0.5,
             },
             MobObstacle {
                 id: 2,
-                center: Vec2::new(0.5, 0.0),
+                center: Vec3::new(0.5, 0.0, 0.0),
                 radius: 0.5,
             },
         ];
         let mut c = ActorContact::default();
-        assert!(contact_blocks(&mobs, None, Vec2::ZERO, dt, &mut c));
+        assert!(contact_blocks(&mobs, None, Vec3::ZERO, dt, &mut c));
         assert_eq!(c.target(), Some(2), "nearest actor owns the contact");
 
         let far = [MobObstacle {
             id: 3,
-            center: Vec2::new(CONTACT_SEARCH_RADIUS + 1.0, 0.0),
+            center: Vec3::new(CONTACT_SEARCH_RADIUS + 1.0, 0.0, 0.0),
             radius: 0.5,
         }];
         let mut c = ActorContact::default();
-        assert!(!contact_blocks(&far, None, Vec2::ZERO, dt, &mut c));
+        assert!(!contact_blocks(&far, None, Vec3::ZERO, dt, &mut c));
     }
 
     /// Retail withholds movement; it does not push the player out. Standing
@@ -782,15 +783,60 @@ mod tests {
         let dt = 1.0 / 60.0;
         let mobs = [MobObstacle {
             id: 1,
-            center: Vec2::new(0.1, 0.0),
+            center: Vec3::new(0.1, 0.0, 0.0),
             radius: 0.5,
         }];
         let mut c = ActorContact::default();
-        let mut d = Vec2::ZERO;
-        if contact_blocks(&mobs, None, Vec2::ZERO + d, dt, &mut c) {
-            d = Vec2::ZERO;
+        let mut d = Vec3::ZERO;
+        if contact_blocks(&mobs, None, Vec3::ZERO + d, dt, &mut c) {
+            d = Vec3::ZERO;
         }
-        assert_eq!(d, Vec2::ZERO, "overlap must not generate a push-out");
+        assert_eq!(d, Vec3::ZERO, "overlap must not generate a push-out");
+    }
+
+    /// The contact distance is 3D: a deck NPC above or below the feet is out of contact, and the
+    /// move drops only while the distance minus both sizes is below zero.
+    #[test]
+    fn contact_distance_counts_height() {
+        let dt = 1.0 / 60.0;
+        let at = |id, x, y| MobObstacle {
+            id,
+            center: Vec3::new(x, y, 0.0),
+            radius: 0.5,
+        };
+        for height in [5.0, -5.0] {
+            let mut c = ActorContact::default();
+            let mobs = [at(1, 0.0, height)];
+            assert!(!contact_blocks(&mobs, Some(0.5), Vec3::ZERO, dt, &mut c));
+        }
+        let mut c = ActorContact::default();
+        assert!(contact_blocks(
+            &[at(1, 0.9, 0.0)],
+            Some(0.5),
+            Vec3::ZERO,
+            dt,
+            &mut c
+        ));
+        let mut c = ActorContact::default();
+        assert!(!contact_blocks(
+            &[at(1, 0.0, 1.0)],
+            Some(0.5),
+            Vec3::ZERO,
+            dt,
+            &mut c
+        ));
+        assert!(contact_blocks(
+            &[at(1, 0.0, 0.999)],
+            Some(0.5),
+            Vec3::ZERO,
+            dt,
+            &mut c
+        ));
+
+        let mobs = [at(1, 0.1, 5.0), at(2, 0.8, 0.0)];
+        let mut c = ActorContact::default();
+        assert!(contact_blocks(&mobs, Some(0.5), Vec3::ZERO, dt, &mut c));
+        assert_eq!(c.target(), Some(2), "the 3D-nearest actor owns the contact");
     }
 
     /// A floor quad at y=0.5 under the ray: hit; a vertical wall face: miss.

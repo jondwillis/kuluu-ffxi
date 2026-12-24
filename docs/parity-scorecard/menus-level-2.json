@@ -235,10 +235,10 @@
    "scenario": "Region Info > Besieged map and status panel",
    "status": "different",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
+   "evidence": "artifacts/implement-c399-w33/bes_compare.jpg, m_besieged_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71) on the same pin and route: still differs. Reference shows the Aht Urhgan map with West Aht Urhgan and Empire of Aht Urhgan markers and a left Orders panel (Defend Al Zahbi; Mamool Ja Savages, Troll Mercenaries, Undead Swarm Lv 1 Defending). Kuluu shows a different crop, no markers and an empty Orders and Battle Status panel at the right edge."
+   "reason": "Markers, orders, forces and Imperial Standing now agree (Kuluu e314751e4, 2026-12-24). Open: the 2026-11-04 and 2026-12-08 reference frames draw the status panel at the left, while the cursor is on the right half; the 2026-11-14 alias frame draws it at the right. Kuluu always draws it at the right."
   },
   {
    "family": "menus-level-2",

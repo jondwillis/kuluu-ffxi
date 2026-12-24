@@ -1017,10 +1017,13 @@ pub struct LocalPlayerPrediction {
 }
 
 /// A scripted event walk of the local player, open from its move request until the
-/// session's position stops changing. While it is open the steps meet the zone's
-/// ground and walls (docs/event-player-walk-collision-20261222.json).
+/// session's position stops changing. While it is open the steps follow the zone's
+/// ground (docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json).
 #[derive(Clone, Copy)]
 struct EventWalk {
+    /// A 0x5A walk, which the zone's walls and doors can hold. A 0x1F walk passes
+    /// them (docs/event-player-walk-collision-20261222.json).
+    spatial: bool,
     target: Vec3,
     still_secs: f32,
     since_report: f32,
@@ -1028,7 +1031,7 @@ struct EventWalk {
 
 /// How long the session position may rest before the walk is over.
 const EVENT_WALK_STILL_SECS: f32 = 0.5;
-/// A jump beyond one step is a placement, which the walls do not stop.
+/// A jump beyond one step is a placement, which ends the walk.
 const EVENT_WALK_STEP_MAX_YALMS: f32 = 2.5;
 const EVENT_WALK_BLOCKED_YALMS: f32 = 0.02;
 const EVENT_WALK_HEIGHT_YALMS: f32 = 0.1;
@@ -1071,6 +1074,21 @@ impl DialogWalk {
         };
         (position, speed)
     }
+}
+
+/// The place of a 0x1F walk step: the walk's own ground position at the floor height found
+/// from the goal height. With no floor in reach, the goal height stays.
+fn event_walk_ground(
+    collision: &kuluu_render::dat_mzb::MzbCollisionGeometry,
+    walk: Vec3,
+    goal_wire_z: f32,
+) -> Vec3 {
+    let floor = collision.ground_step(
+        bevy::math::Vec2::new(walk.x, -walk.y),
+        -goal_wire_z,
+        kuluu_render::dat_mzb::MAX_GROUND_STEP_UP,
+    );
+    Vec3::new(walk.x, walk.y, floor.map_or(goal_wire_z, |y| -y))
 }
 
 /// Lift the dialog-driven (CS) feet to the MZB floor when it sits above them
@@ -1706,28 +1724,35 @@ pub fn dispatch_movement_system(
                         .is_none());
             // A floorless hold has no floor in reach, so a far plateau must not pull it down.
             prediction.pos = if walking && zone_ready && !locals.floorless_hold {
-                // Event walks meet ground and walls, not the actor contact of the stick.
-                let walls = super::walker::obstacles::ObstacleSet {
-                    doors: env.obstacles.doors.clone(),
-                    ..default()
+                let spatial = prediction.event_walk.is_some_and(|walk| walk.spatial);
+                let (resolved, blocked) = if spatial {
+                    // A 0x5A walk meets ground and walls, not the actor contact of the stick.
+                    let walls = super::walker::obstacles::ObstacleSet {
+                        doors: env.obstacles.doors.clone(),
+                        ..default()
+                    };
+                    let pace = speed.max(move_speed_yps(state.snapshot.self_pos.speed, false));
+                    let res = super::walker::step::step(
+                        &env.collision,
+                        &walls,
+                        &mut locals.event_walker,
+                        current.x,
+                        current.y,
+                        current.z,
+                        position.x - current.x,
+                        position.y - current.y,
+                        pace,
+                        time.delta_secs(),
+                        env.hud_panels.noclip,
+                        true,
+                    );
+                    let resolved = Vec3::new(current.x + res.dx, current.y + res.dy, res.feet_z);
+                    let blocked =
+                        (resolved - position).truncate().length() > EVENT_WALK_BLOCKED_YALMS;
+                    (resolved, blocked)
+                } else {
+                    (event_walk_ground(&env.collision, position, target.z), false)
                 };
-                let pace = speed.max(move_speed_yps(state.snapshot.self_pos.speed, false));
-                let res = super::walker::step::step(
-                    &env.collision,
-                    &walls,
-                    &mut locals.event_walker,
-                    current.x,
-                    current.y,
-                    current.z,
-                    position.x - current.x,
-                    position.y - current.y,
-                    pace,
-                    time.delta_secs(),
-                    env.hud_panels.noclip,
-                    true,
-                );
-                let resolved = Vec3::new(current.x + res.dx, current.y + res.dy, res.feet_z);
-                let blocked = (resolved - position).truncate().length() > EVENT_WALK_BLOCKED_YALMS;
                 let off_height = (resolved.z - position.z).abs() > EVENT_WALK_HEIGHT_YALMS;
                 if let Some(walk) = prediction.event_walk.as_mut() {
                     if (blocked || off_height)
@@ -3042,20 +3067,26 @@ pub fn note_event_walk_system(
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
     *last_seen = events.pushed_total;
-    let requested = events.recent.iter().rev().take(new_count).any(|event| {
-        matches!(
-            event,
+    let requested = events
+        .recent
+        .iter()
+        .rev()
+        .take(new_count)
+        .find_map(|event| match event {
             kuluu_snapshot::ViewerEvent::Cutscene {
-                cue: kuluu_snapshot::CutsceneCue::ActorMove {
-                    actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
-                    ..
-                },
-            }
-        )
-    });
-    if requested {
+                cue:
+                    kuluu_snapshot::CutsceneCue::ActorMove {
+                        actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                        spatial,
+                        ..
+                    },
+            } => Some(*spatial),
+            _ => None,
+        });
+    if let Some(spatial) = requested {
         let target = prediction.pos;
         prediction.event_walk = Some(EventWalk {
+            spatial,
             target,
             still_secs: 0.0,
             since_report: 0.0,
@@ -5220,6 +5251,27 @@ mod tests {
         }
         let (_, speed) = walk.advance(lifted, placed + Vec3::new(0.1, 0.0, 0.0), TICK);
         assert!(speed > 0.5, "a scripted step still walks, speed {speed}");
+    }
+
+    #[test]
+    fn a_planar_event_walk_keeps_its_own_place_on_the_ground() {
+        const FLOOR_BEVY_Y: f32 = 10.0;
+        let collision = slab_collision(FLOOR_BEVY_Y);
+
+        // A goal height 0.3 yalm off the floor takes the floor, above it or below it.
+        for goal_z in [-9.7, -10.3] {
+            let at = event_walk_ground(&collision, Vec3::new(1.0, 2.0, 0.0), goal_z);
+            assert_eq!((at.x, at.y), (1.0, 2.0));
+            assert!(
+                (at.z - -FLOOR_BEVY_Y).abs() < 1e-3,
+                "{goal_z}: got {}",
+                at.z
+            );
+        }
+
+        // No floor in the column: the goal height stays.
+        let off_floor = event_walk_ground(&collision, Vec3::new(50.0, 2.0, 0.0), -9.7);
+        assert_eq!(off_floor, Vec3::new(50.0, 2.0, -9.7));
     }
 
     #[test]

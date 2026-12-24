@@ -86,8 +86,7 @@ struct Keepalive<'a> {
     last_net_emit: std::time::Instant,
     keepalive_send_failing: bool,
     zone_transition_sent: bool,
-    zone_arrival_ready: bool,
-    zone_in_hold_since: Option<std::time::Instant>,
+    zone_in_hold: ZoneInHold,
     walk_warning_sent: bool,
     resrdy_sent: bool,
     tick: tokio::time::Interval,
@@ -216,10 +215,7 @@ impl<'a> Keepalive<'a> {
         let keepalive_send_failing = false;
 
         let zone_transition_sent = false;
-        // A viewer's report that the zone finished streaming. Until it arrives, a player-driven
-        // session holds the zone-in ctx.cutscene; `zone_in_hold_since` times the backstop.
-        let zone_arrival_ready = false;
-        let zone_in_hold_since: Option<std::time::Instant> = None;
+        let zone_in_hold = ZoneInHold::default();
 
         // One warn per pinned event when the player moves while it is held.
         let walk_warning_sent = false;
@@ -375,8 +371,7 @@ impl<'a> Keepalive<'a> {
             last_net_emit,
             keepalive_send_failing,
             zone_transition_sent,
-            zone_arrival_ready,
-            zone_in_hold_since,
+            zone_in_hold,
             walk_warning_sent,
             resrdy_sent,
             tick,
@@ -614,6 +609,7 @@ impl<'a> Keepalive<'a> {
             AgentCommand::ReportSubArea { .. }
             | AgentCommand::CutsceneMotionDone { .. }
             | AgentCommand::ZoneArrivalReady
+            | AgentCommand::ZoneInPlacementRelease
             | AgentCommand::RequestZoneChange { .. }
             | AgentCommand::MogHouseExit { .. }
             | AgentCommand::ChangeJob { .. }
@@ -686,13 +682,11 @@ impl<'a> Keepalive<'a> {
                 }
                 EventLoadStep::Waiting => self.event_actor_load = Some(load),
                 EventLoadStep::Ready
-                    if load.zone_in.is_some()
-                        && hold_zone_in_event(
-                            self.ctx.mog.zone_in_event.as_ref(),
-                            self.event_end.player_driven(),
-                            self.zone_arrival_ready,
-                            &mut self.zone_in_hold_since,
-                        ) =>
+                    if self.zone_in_hold.holds(
+                        load.zone_in.is_some(),
+                        self.event_end.player_driven(),
+                        is_unplaced(self.ctx.self_pos.pos),
+                    ) =>
                 {
                     // Every participant is present; the viewer has not reported its arrival.
                     self.event_actor_load = Some(load);
@@ -707,15 +701,11 @@ impl<'a> Keepalive<'a> {
                     self.dialog_session
                         .set_player_position(event_transport::event_position(self.ctx.self_pos));
                     begin_server_event(
-                        self.map,
-                        &mut self.sub_seq,
-                        self.server_last_seq,
                         &mut self.dialog_session,
                         load.trigger,
                         &mut self.ctx,
                         &mut self.auto_event_end,
-                    )
-                    .await;
+                    );
                     began_this_tick = true;
                 }
                 EventLoadStep::Dropped => {
@@ -774,8 +764,14 @@ impl<'a> Keepalive<'a> {
         let key_item_updates = self.tick_position(&mut payload);
         self.tick_trailing_own_request(&mut payload);
         self.tick_queued_chat(&mut payload);
-        self.send_tick_payload(payload, resrdy_in_payload, key_item_updates)
-            .await;
+        let requests_in_payload = self.tick_event_requests(&mut payload);
+        self.send_tick_payload(
+            payload,
+            resrdy_in_payload,
+            requests_in_payload,
+            key_item_updates,
+        )
+        .await;
         Ok(Flow::Next)
     }
 
@@ -1020,15 +1016,11 @@ impl<'a> Keepalive<'a> {
                 self.dialog_session
                     .set_player_position(event_transport::event_position(self.ctx.self_pos));
                 begin_server_event(
-                    self.map,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
                     &mut self.dialog_session,
                     trigger,
                     &mut self.ctx,
                     &mut self.auto_event_end,
-                )
-                .await;
+                );
             }
         }
         for (unique_no, act_index, event_num, end_para) in self.auto_event_end.drain(..) {
@@ -1122,6 +1114,20 @@ impl<'a> Keepalive<'a> {
             payload.extend(packet);
             self.sub_seq = self.sub_seq.wrapping_add(1);
         }
+    }
+
+    /// Adds the running event's held requests to the periodic datagram. A participant
+    /// load replaces that datagram, so they wait for the load to end.
+    fn tick_event_requests(&mut self, payload: &mut Vec<u8>) -> bool {
+        let held = &self.dialog_session.held_requests;
+        if held.is_empty()
+            || self.event_actor_load.is_some()
+            || !self.send_cadence.due(std::time::Instant::now())
+        {
+            return false;
+        }
+        held.write(&mut self.sub_seq, payload);
+        true
     }
 
     /// Adds released EVENT_ENDs, warns once about walking while an event is
@@ -1339,6 +1345,7 @@ impl<'a> Keepalive<'a> {
         &mut self,
         payload: Vec<u8>,
         resrdy_in_payload: bool,
+        requests_in_payload: bool,
         key_item_updates: Vec<key_items::SeenUpdate>,
     ) {
         if !payload.is_empty() {
@@ -1354,6 +1361,9 @@ impl<'a> Keepalive<'a> {
                 Ok(()) => {
                     self.send_cadence
                         .sent(std::time::Instant::now(), self.map.unacked_datagrams());
+                    if requests_in_payload {
+                        self.dialog_session.held_requests.clear();
+                    }
                     for update in key_item_updates {
                         tracing::debug!(
                             table_index = update.table_index,
@@ -1724,15 +1734,11 @@ impl<'a> Keepalive<'a> {
                 self.dialog_session
                     .set_player_position(event_transport::event_position(self.ctx.self_pos));
                 begin_server_event(
-                    self.map,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
                     &mut self.dialog_session,
                     trigger,
                     &mut self.ctx,
                     &mut self.auto_event_end,
-                )
-                .await;
+                );
                 return true;
             }
         }
@@ -1998,6 +2004,7 @@ impl<'a> Keepalive<'a> {
         {
             return;
         }
+        self.zone_in_hold.arrival_event = true;
         self.ctx.cutscene.start_zone_in(
             crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
             ev.hides_hud(),

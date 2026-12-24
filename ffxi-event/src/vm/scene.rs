@@ -39,6 +39,7 @@ impl Default for super::ActorMovement {
         Self {
             position: None,
             speed: INITIAL_ACTOR_SPEED,
+            walk_spatial: false,
         }
     }
 }
@@ -367,6 +368,7 @@ impl EventVm {
         vm.player_race = self.player_race;
         vm.player_name = self.player_name;
         vm.actor_names = self.actor_names.clone();
+        vm.mog_visit_members = self.mog_visit_members;
         vm.casting_time = self.casting_time.clone();
         vm.event_data_entry_67 = self.event_data_entry_67;
         vm.zone_rects = self.zone_rects.clone();
@@ -683,10 +685,32 @@ impl EventVm {
         }
     }
 
-    /// Takes the place the host's collision left the player at, so the next walk
-    /// step starts there. A free step keeps the walk's own ground position and
-    /// takes only the floor height, since the host reports while it still
-    /// interpolates toward that position.
+    /// Stores the goal of a 0x1F or 0x5A walk of the local player. The host grounds
+    /// the player's steps while the walk runs, and the cue tells it that a walk began.
+    fn start_player_walk(&mut self, spatial: bool) {
+        let goal = self.position_operands(MOVE_GOAL_OFS, false);
+        let Some(scene) = self.scene.as_mut() else {
+            return;
+        };
+        scene.motion = Some(goal);
+        scene.motion_spatial = spatial;
+        scene.controls_position = true;
+        if let Some(player) = &self.shared_player {
+            player.lock().unwrap().movement.walk_spatial = spatial;
+        }
+        self.cues.push(EventCue::ActorMove {
+            actor: ActorLookup::LOCAL_PLAYER,
+            goal,
+            speed: self.movement_speed(),
+            spatial,
+        });
+    }
+
+    /// Takes the floor height the host found under a player walk. A 0x1F walk
+    /// meets no wall or door, so its ground position stays the walk's own
+    /// (docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json).
+    /// A blocked 0x5A walk goes on from where collision left it
+    /// (docs/event-player-walk-collision-20261222.json).
     /// Returns the corrected position.
     pub fn correct_player_walk(
         &mut self,
@@ -694,7 +718,11 @@ impl EventVm {
         blocked: bool,
     ) -> Option<EventPosition> {
         let mut position = self.shared_player_position()?;
-        if blocked {
+        let spatial = self
+            .shared_player
+            .as_ref()
+            .is_some_and(|p| p.lock().unwrap().movement.walk_spatial);
+        if blocked && spatial {
             position.x = resolved.x;
             position.z = resolved.z;
         }
@@ -1862,19 +1890,7 @@ impl EventVm {
             }
             OP_MOVE | OP_CODE_MOVE2 if self.scene.as_ref().unwrap().actor == ZONE_PLAYER_ACTOR => {
                 if self.byte_at(1) == 0 {
-                    let goal = self.position_operands(MOVE_GOAL_OFS, false);
-                    let scene = self.scene.as_mut().unwrap();
-                    scene.motion = Some(goal);
-                    scene.motion_spatial = op == OP_CODE_MOVE2;
-                    scene.controls_position = true;
-                    // The host resolves the player's steps against its collision while
-                    // this walk runs, and the cue tells it that a walk began.
-                    self.cues.push(EventCue::ActorMove {
-                        actor: ActorLookup::LOCAL_PLAYER,
-                        goal,
-                        speed: self.movement_speed(),
-                        spatial: op == OP_CODE_MOVE2,
-                    });
+                    self.start_player_walk(op == OP_CODE_MOVE2);
                     self.advance(op);
                 } else if self.byte_at(1) == 1 {
                     if self.scene.as_ref().unwrap().motion.is_some() {

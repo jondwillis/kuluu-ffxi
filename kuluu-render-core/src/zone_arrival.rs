@@ -40,6 +40,9 @@ pub struct ZoneArrivalState {
     /// Time since the zone-in event released the own character; `None` while held or when the
     /// arrival had no event.
     event_released: Option<Duration>,
+    /// The running zone-in event showed the own character, so nothing withholds it again until
+    /// the next event or arrival.
+    shown_by_event: bool,
 }
 
 impl ZoneArrivalState {
@@ -57,6 +60,7 @@ impl ZoneArrivalState {
         if phase == ZoneArrivalPhase::Loading {
             self.event_hold = false;
             self.event_released = None;
+            self.shown_by_event = false;
         }
     }
 
@@ -64,14 +68,28 @@ impl ZoneArrivalState {
     /// own model only after the Selbina ferry arrival cutscene, as a fade-in about one second
     /// after the cut to the beach
     /// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json).
-    /// Ignored once the arrival is Ready, and once the own character is drawn: an event that
-    /// starts later in Streaming must not take it away
+    /// Ignored once the arrival is Ready, after the event showed the own character, and once
+    /// the own character is drawn: an event that starts later in Streaming must not take it away
     /// (docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json).
     pub fn hold_self_for_event(&mut self) {
-        if self.phase != ZoneArrivalPhase::Ready && self.withholds_self() {
+        if self.phase != ZoneArrivalPhase::Ready && !self.shown_by_event && self.withholds_self() {
             self.event_hold = true;
             self.event_released = None;
         }
+    }
+
+    /// The running event showed the own character by name, so it draws at once, with no
+    /// [`SELF_ARRIVAL_DELAY`]. The Mog House 2F unlock shows the player before its first shot
+    /// (zone 230 event 3535); the Selbina ferry arrival never does (zone 248 event 202).
+    pub fn show_self_for_event(&mut self) {
+        self.event_hold = false;
+        self.event_released = None;
+        self.shown_by_event = true;
+    }
+
+    /// Forgets an earlier [`Self::show_self_for_event`]: a new event decides again.
+    pub fn begin_event(&mut self) {
+        self.shown_by_event = false;
     }
 
     /// Ends the event hold. The own character then waits [`SELF_ARRIVAL_DELAY`] and fades in.
@@ -106,8 +124,12 @@ impl ZoneArrivalState {
 
     /// Whether the own character must stay undrawn: during Loading, during the first
     /// [`SELF_ARRIVAL_DELAY`] of Streaming, while a zone-in event holds it, and for
-    /// [`SELF_ARRIVAL_DELAY`] after that event.
+    /// [`SELF_ARRIVAL_DELAY`] after that event. An event that showed the own character ends
+    /// all of these.
     pub fn withholds_self(&self) -> bool {
+        if self.shown_by_event {
+            return false;
+        }
         if self.event_hold {
             return true;
         }
@@ -227,6 +249,32 @@ mod tests {
         assert!(!state.withholds_self());
         state.release_self_event();
         assert!(!state.withholds_self(), "no event release delay either");
+    }
+
+    #[test]
+    fn a_show_by_the_event_releases_the_self_at_once_until_the_next_event() {
+        let mut state = ZoneArrivalState::default();
+        state.publish(ZoneArrivalPhase::Loading);
+        state.publish(ZoneArrivalPhase::Streaming);
+        state.hold_self_for_event();
+        state.show_self_for_event();
+        assert!(
+            !state.withholds_self(),
+            "the streaming delay does not apply"
+        );
+        state.hold_self_for_event();
+        assert!(
+            !state.withholds_self(),
+            "the same event does not hide again"
+        );
+        state.release_self_event();
+        assert!(!state.withholds_self(), "no delay after the event");
+        state.begin_event();
+        state.hold_self_for_event();
+        assert!(state.withholds_self());
+        state.show_self_for_event();
+        state.publish(ZoneArrivalPhase::Loading);
+        assert!(state.withholds_self(), "a new arrival withholds again");
     }
 
     #[test]
