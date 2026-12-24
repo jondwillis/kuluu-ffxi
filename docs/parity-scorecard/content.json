@@ -935,12 +935,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Odyssean Passage from the Feretory opens the zone list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.14",
-   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) Odyssean Passage step",
-   "reason": "The reference opens the Search by Area zone window after 'Stalk prey' and waits for a pick. Kuluu does not implement that window (event opcode 0xCC case 0x10) or its wait (case 0x11), and stops at the wait. Cause: docs/leftover-cause-specs-implement-8d80-w19-20261223.json.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w35/checks/mon3.png, artifacts/implement-c399-w35/checks/mon4.png, artifacts/implement-c399-w35/checks/mon8.png, artifacts/implement-c399-w35/checks/mon9.png, artifacts/f6s0.27.23.13/ref/s12_f.png, artifacts/f6s0.27.23.13/ref/s12_g.png",
+   "reason": "Kuluu e314751e4 against the stored reference frames s12_f and s12_g: Stalk prey opens Search by Area with region counts, then the area page with Lv N~, then the Proceed box; Yes zones to West Ronfaure. Cancel returns to the passage menu (reference cancel not captured). Counts and rows follow each character's visited zones.",
+   "identity": "c399-w35-e314751e4"
   },
   {
    "family": "content",
@@ -2821,12 +2820,11 @@
   {
    "family": "content",
    "scenario": "Einherjar event 4 ejection warp: black hold 1.15 s in the reference against 0.58 s in Kuluu, total fade 2.9 s against 2.3 s (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.7",
-   "evidence": "docs/einherjar-event4-survey-131d-w130-20261206.json (survey-131d-w130; local lock slot 3 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.event4_fade_timeline",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both fade out and in about 0.8 to 0.9 s and end at the gate, but the reference holds black for 1.14 to 1.19 s and Kuluu for 0.56 to 0.60 s. The hold contains the server round trip of the 0x47 position tag, which Kuluu sends at once and the reference sends on its periodic datagram (that the queue accounts for the whole gap is inferred)."
+   "evidence": "artifacts/implement-c399-w35/event4/, docs/einherjar-event4-survey-131d-w130-20261206.json",
+   "identity": "c399-w35-e314751e4",
+   "reason": "Kuluu e314751e4 on shared xi-trial now sends the 0x47 position tag on its periodic datagram. Black hold in three settled runs 1.14, 1.10 and 1.37 s (the 1.37 run had a 0.38 s round trip), a fourth 0.75 s (other send-grid phase), against the stored reference 1.14 to 1.19 s (synthetic provider). Hold = send-grid wait + round trip + 0.5 s in all four runs; fade to two thirds of the new scene 2.5 to 3.2 s (median 2.8) against 2.84 to 2.94 s. The reference round trip was not logged."
   },
   {
    "family": "content",

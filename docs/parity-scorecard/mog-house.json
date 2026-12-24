@@ -171,12 +171,11 @@
   {
    "family": "mog-house",
    "scenario": "2F unlock cutscene camera framing (Moogle in view, orbit to player)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.7",
-   "evidence": "artifacts/implement-b978-w40/recheck36/mh2f-cutscene-a.jpg, mh2f-cutscene-b.jpg",
-   "reason_class": "needs-fix",
-   "reason": "Paired (Kuluu 9783a022d): camera framing and orbit match on all ten lines and the stray disc is gone. Kuluu does not draw the player character during the event (lines 3-5 and 7-8; self drawn=true, anim 4, near-camera fade 1.0). Cause: the zone-in event hold of 4f5bd0e86 keeps the own body withheld until the event ends (from source; the reference release trigger is inferred).",
-   "identity": "november"
+   "evidence": "artifacts/implement-c399-w35/smjg7/montage.jpg, artifacts/implement-c399-w35/smjg7/ref-recheck36.jpg",
+   "reason": "Kuluu e314751e4 against the stored reference halves (implement-b978-w40 recheck36): all ten lines match in shot; the player stands left of the Moogle on lines 3 to 5 and is seen from behind on lines 7 and 8. The chase camera returns after the last line.",
+   "identity": "c399-w35-e314751e4"
   },
   {
    "family": "mog-house",
