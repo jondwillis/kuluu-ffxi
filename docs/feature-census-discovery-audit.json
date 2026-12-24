@@ -23,8 +23,8 @@
   "candidates": 1855,
   "by_disposition": {
    "alias": 283,
-   "excluded": 363,
-   "gap": 16,
+   "excluded": 362,
+   "gap": 17,
    "observed": 932,
    "shared-mechanism": 258,
    "unresolved": 3
@@ -37895,10 +37895,15 @@
      "label": "event opcode 0x91",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "excluded",
-     "links": [],
-     "evidence": "Sets the own actor's movement speed base from value @1 times a scale. Excluded 2026-12-09 (survey-131d-n525): No shipped event uses opcode 0x91 (gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2', excluded 2026-12-07 by user decision, w245 scan and w280 extension).",
-     "reason": "No shipped event uses opcode 0x91 (gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2', excluded 2026-12-07 by user decision, w245 scan and w280 extension)."
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "npc: Event actor animation speed (event opcode 0x91) paces the named actor's walk animation as in the reference",
+       "owner_bead": "kuluu-next-f6s0.67.78"
+      }
+     ],
+     "evidence": "Sets the executing event actor's animation speed, the pace of its walk animation, to value @1 times 10.0 yalms per second. Zone 261 event 36 uses it through a requested entry."
     },
     {
      "id": "event-op.92",
@@ -39298,8 +39303,8 @@
     }
    ],
    "counts_by_disposition": {
-    "excluded": 5,
-    "gap": 1,
+    "excluded": 4,
+    "gap": 2,
     "observed": 44,
     "shared-mechanism": 166
    },

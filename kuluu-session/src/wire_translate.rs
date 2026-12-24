@@ -947,6 +947,10 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
         Cue::EventParticipant { server_id } => wire::CutsceneCue::EventParticipant { server_id },
         Cue::PlayerControl { locked } => wire::CutsceneCue::PlayerControl { locked },
         Cue::PresentationKeep => wire::CutsceneCue::PresentationKeep,
+        Cue::ActorAnimationSpeed { actor, speed } => wire::CutsceneCue::ActorAnimationSpeed {
+            actor: cutscene_actor_to_wire(actor),
+            speed,
+        },
         Cue::SoundEffectLimit { raised } => wire::CutsceneCue::SoundEffectLimit { raised },
         Cue::HudHide { hide } => wire::CutsceneCue::HudHide { hide },
         Cue::CameraOffset {

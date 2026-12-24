@@ -27,6 +27,9 @@ fn heading_toward(dx: f32, dz: f32) -> i32 {
 }
 
 pub const EVENT_SPEED_SCALE: f32 = 0.1;
+/// Yalms per second in one unit of the 0x91 operand, the animation speed
+/// (docs/event-op-91-actor-speed-implement-084c-w76-20261224.json).
+pub const EVENT_ANIMATION_SPEED_SCALE: f32 = 10.0;
 /// Movement speed of a new actor context, in authored MainSpeed units.
 ///
 /// Reference actor-context setup stores speed 5.0, the value that 0x32 gives

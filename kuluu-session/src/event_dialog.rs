@@ -2548,6 +2548,13 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::LocalMode { mode } => CutsceneCue::LocalMode { mode },
         EventCue::PlayerControl { locked } => CutsceneCue::PlayerControl { locked },
         EventCue::PresentationKeep => CutsceneCue::PresentationKeep,
+        EventCue::ActorAnimationSpeed {
+            actor: target,
+            speed,
+        } => CutsceneCue::ActorAnimationSpeed {
+            actor: actor(target),
+            speed,
+        },
         EventCue::SoundEffectLimit { raised } => CutsceneCue::SoundEffectLimit { raised },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
         // A scene start that selects the event's own zone draws that zone's
