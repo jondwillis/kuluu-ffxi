@@ -1,0 +1,665 @@
+{
+ "id": "event-vm-opcode-witness-table-implement-c399-w13-20261223",
+ "bead": "kuluu-next-f6s0.67.1",
+ "method": "Paired status comes from docs/feature-census-discovery-audit.json surface event-vm-opcodes (observed = a paired scorecard row). Witnesses come from a successor walk (scripts/event_dat_flag_scan.py successors, widths from event-op-widths) over event DATs of zones 0-299, game 30261102_0, shortest path from each event entry. A static hit is a hypothesis: a wrong width can desync it. 0x83, 0xAA, 0xBF and 0x30 are members of list B.",
+ "counts": {
+  "excluded": 5,
+  "unpaired": 15,
+  "paired": 30,
+  "unpaired-no-witness": 2,
+  "gap": 1
+ },
+ "opcodes": [
+  {
+   "opcode": "0x04",
+   "audit_disposition": "excluded",
+   "status": "excluded",
+   "detail": "Skips a 2-byte operand with no other effect."
+  },
+  {
+   "opcode": "0x12",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 248,
+    "event": 82,
+    "block": "0x10f8002",
+    "instructions_before": 1,
+    "messages_before": 0,
+    "start": "!zone 248 then !cs 82",
+    "observe": "Selbina; random value picks one of two dialog lines (message ids 7006/7007)",
+    "note": "sole owner"
+   }
+  },
+  {
+   "opcode": "0x13",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 230,
+    "event": 549,
+    "block": "0x10e6021",
+    "instructions_before": 0,
+    "messages_before": 0,
+    "start": "!zone 230 then !cs 549",
+    "observe": "Southern San d'Oria; random-below picks one of two dialog lines (8338/8339)",
+    "note": "sole owner"
+   }
+  },
+  {
+   "opcode": "0x16",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 243,
+    "event": 58,
+    "block": "0x7ffffff0",
+    "instructions_before": 46,
+    "messages_before": 3,
+    "start": "!zone 243 then !cs 58",
+    "observe": "Ru'Lude Gardens; sine of the speaker heading offsets the point the player is moved to after line 3",
+    "note": "player block"
+   }
+  },
+  {
+   "opcode": "0x17",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 243,
+    "event": 58,
+    "block": "0x7ffffff0",
+    "instructions_before": 45,
+    "messages_before": 3,
+    "start": "!zone 243 then !cs 58",
+    "observe": "Ru'Lude Gardens; cosine of the speaker heading offsets the point the player is moved to after line 3",
+    "note": "player block"
+   }
+  },
+  {
+   "opcode": "0x18",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 230,
+    "event": 827,
+    "block": "0x10e6112",
+    "instructions_before": 21,
+    "messages_before": 1,
+    "start": "!zone 230 then !cs 827",
+    "observe": "atan2 in a branch of a quiz event; static hit is doubtful (the walk may have left the code)",
+    "note": "low confidence"
+   }
+  },
+  {
+   "opcode": "0x2F",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0x2F sets +0x120 bit 0x80000 from the sub byte on the named actor: zone 53 event 325, block index 64",
+     "status_at_audit": "matched"
+    },
+    {
+     "row": "npc: Event actor opcode 0x2F set keeps +0x120 bit 0x80000 after event end: zone 102 event 209, indexes 672 and 673",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x30",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Archanne memory recall row choice with a nonzero update reply: screen fades to black, the event ends with no text and the screen stays black (synthetic provider, not LSB-produced behaviour)",
+     "status_at_audit": "different"
+    }
+   ]
+  },
+  {
+   "opcode": "0x33",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event opcode 0x33 sets +0x120 bit 0x200000 on the event actor: zone 102 event 205, actor 644",
+     "status_at_audit": "matched"
+    },
+    {
+     "row": "npc: Event end clears +0x120 bit 0x200000 set by opcode 0x33: zone 102 event 205, actor 644",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x36",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 244,
+    "event": 70,
+    "block": "0x7ffffff0",
+    "instructions_before": 8,
+    "messages_before": 0,
+    "start": "!zone 244 then !cs 70",
+    "observe": "Upper Jeuno; places the event entity before the first line",
+    "note": "player block"
+   }
+  },
+  {
+   "opcode": "0x3A",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 243,
+    "event": 58,
+    "block": "0x7ffffff0",
+    "instructions_before": 44,
+    "messages_before": 3,
+    "start": "!zone 243 then !cs 58",
+    "observe": "Ru'Lude Gardens; reads the speaker heading for the point the player is moved to",
+    "note": "player block; alternate 232:508 (entry)"
+   }
+  },
+  {
+   "opcode": "0x57",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 102,
+    "event": 15003,
+    "block": "0x10662d0",
+    "instructions_before": 4,
+    "messages_before": 0,
+    "start": "!zone 102 then !cs 15003",
+    "observe": "La Theine; frame-tick accumulator that bounds a wait loop",
+    "note": "sole owner"
+   }
+  },
+  {
+   "opcode": "0x60",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "world-render: Event scheduler wait (opcode 0xA2, zone 11 event 55 Twinkbrix): the next dialog page waits for the scheduler started by the preceding 0x9f",
+     "status_at_audit": "different"
+    },
+    {
+     "row": "world-render: Event 518 in Wajaom Woodlands (opcode 0x60 sub 2 spawn): the Returned Soulflayer shot and its dialog line show as in the reference",
+     "status_at_audit": "different"
+    }
+   ]
+  },
+  {
+   "opcode": "0x61",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x64",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 191,
+    "event": 11,
+    "block": "0x7ffffff0",
+    "instructions_before": 8,
+    "messages_before": 0,
+    "start": "!zone 191 then !cs 11",
+    "observe": "Dangruf Wadi; 2D distance used by a geyser branch",
+    "note": "player block"
+   }
+  },
+  {
+   "opcode": "0x65",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 148,
+    "event": 50,
+    "block": "0x109402f",
+    "instructions_before": 8,
+    "messages_before": 1,
+    "start": "!zone 148 then !cs 50",
+    "observe": "Qulun Dome; actor distance",
+    "note": "sole owner"
+   }
+  },
+  {
+   "opcode": "0x6D",
+   "audit_disposition": "excluded",
+   "status": "excluded",
+   "detail": "Skips a 6-byte operand with no other effect."
+  },
+  {
+   "opcode": "0x74",
+   "audit_disposition": "excluded",
+   "status": "excluded",
+   "detail": "Sets or clears one render flag bit on the own actor from byte @1. Excluded 2026-12-09 (survey-131d-n525): No decoded event in game 30261102_0 uses opcode 0x74 (w245 control-flow walk, w280 extension scan, runsheet 2026-12-06): it needs asset edits to reach, and no synthetic-provider route selects it"
+  },
+  {
+   "opcode": "0x7B",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x7C",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor flag opcode 0x7C sub 0 sets and sub 1 restores the +0x128 bit 0x20000 on the target NPC: Cacaroon, zone 50 event 3036",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x81",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0x81 sets the blink byte +0x8B4 of the NPC model object: zone 50 event 3036, Cacaroon index 236",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x83",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "transport: Port San d'Oria Louis: attendant clock equals server game seconds and the arrival and departure edges bracket alike",
+     "status_at_audit": "matched"
+    },
+    {
+     "row": "transport: Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x84",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0x84 sets +0x12C bit 0x1 for one frame update: zone 233 event 0, Claidie index 6",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x85",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "mog-house: Event-opened Mog House menu (event opcode 0x85) in the own Mog House, and the Layout menu entered from it",
+     "status_at_audit": "matched"
+    },
+    {
+     "row": "mog-house: Event-opened Mog House menu in the Open Mog state: Close Mog label, help line, dim Layout row, remembered cursor",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x86",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0x86 sets +0x12C bit 0x8 from the sub byte on the named actor: zone 230 event 510, Glenne index 32",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x91",
+   "audit_disposition": "excluded",
+   "status": "excluded",
+   "detail": "Sets the own actor's movement speed base from value @1 times a scale. Excluded 2026-12-09 (survey-131d-n525): No shipped event uses opcode 0x91 (gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2', excluded 2026-12-07 by user decision, w245 scan and w280 extension)."
+  },
+  {
+   "opcode": "0x92",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor floor snap hold and +0x12C 0x10000 event-end clear: zone 87 event 164, actor 465",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x93",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "items: Event item info window (event opcode 0x93) opens for the given item: Temenos Furnace event 1037 result card",
+     "status_at_audit": "different"
+    }
+   ]
+  },
+  {
+   "opcode": "0x94",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event opcode 0x94 sets +0x12C bit 0x20000 and event end keeps it: zone 87 event 164, actor 465",
+     "status_at_audit": "matched"
+    },
+    {
+     "row": "npc: Event opcode 0x94 sets +0x12C bit 0x20000 on the player before the first box is dismissed and holds it through the boxes: zone 245 event 20070",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x95",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0x95/0x96 sets then clears +0x12C bit 0x80000 and reloads the model: zone 252 event 189, Ryoma index 58",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x96",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0x95/0x96 sets then clears +0x12C bit 0x80000 and reloads the model: zone 252 event 189, Ryoma index 58",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x97",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "world-render: Event wind pair (opcode 0x97): rest pair, override during the event, saved pair and restore at event end (zone 231 event 9, zone 230 rest)",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0x9C",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 26,
+    "event": 390,
+    "block": "0x101a077",
+    "instructions_before": 0,
+    "messages_before": 0,
+    "start": "!zone 26 then !cs 390",
+    "observe": "Tavnazian Safehold; client language code selects a branch",
+    "note": "sole owner"
+   }
+  },
+  {
+   "opcode": "0x9E",
+   "audit_disposition": "excluded",
+   "status": "excluded",
+   "detail": "Handler f_100ba8a0 sets dword 0x1048aaac to (byte @1 == 0) and advances 2 bytes; Kuluu OPCODE_META 0x9E size 2 matches. A byte scan of FFXiMain.unpacked.dll 30261102_0 finds 5 references to 0x1048aaac. Four are stores: this handler, 0x10094207, 0x100ae819 and 0x100aedad. The only load is in function"
+  },
+  {
+   "opcode": "0xA2",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "world-render: Event scheduler wait (opcode 0xA2, zone 11 event 55 Twinkbrix): the next dialog page waits for the scheduler started by the preceding 0x9f",
+     "status_at_audit": "different"
+    },
+    {
+     "row": "world-render: Event 518 in Wajaom Woodlands (opcode 0x60 sub 2 spawn): the Returned Soulflayer shot and its dialog line show as in the reference",
+     "status_at_audit": "different"
+    }
+   ]
+  },
+  {
+   "opcode": "0xA4",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0xA4 sets +0x12C bit 0x4000000 from the sub byte on event actors: zone 238 event 886, Leepe-Hoppe index 48 (zone 87 event 19 slots 453 and 576 never listed)",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0xA5",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0xA5 sets +0x12C bit 0x800 from the sub byte on event actors: zone 245 event 10050, Klafaan index 187",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0xA8",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map",
+     "status_at_audit": "different"
+    },
+    {
+     "row": "map: Event map marker reset (opcode 0xA8, zone 111 event 516 after marks A, B, C are placed): the map marker list is unchanged",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0xAA",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Chocobo raising: event 823 scene clock hold readback",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0xAD",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "world-render: Event scheduler wait (opcode 0xA2, zone 11 event 55 Twinkbrix): the next dialog page waits for the scheduler started by the preceding 0x9f",
+     "status_at_audit": "different"
+    },
+    {
+     "row": "world-render: Event 518 in Wajaom Woodlands (opcode 0x60 sub 2 spawn): the Returned Soulflayer shot and its dialog line show as in the reference",
+     "status_at_audit": "different"
+    }
+   ]
+  },
+  {
+   "opcode": "0xAE",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor name colour set (event opcode 0xAE sub 1): Metalworks event 930",
+     "status_at_audit": "different"
+    },
+    {
+     "row": "npc: Event actor motion tag set (event opcode 0xAE subs 3 and 4): Arrapago Reef event 13",
+     "status_at_audit": "different"
+    }
+   ]
+  },
+  {
+   "opcode": "0xAF",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired-no-witness",
+   "detail": "no hit for the opcode in the successor walk of zones 0-299"
+  },
+  {
+   "opcode": "0xB1",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 26,
+    "event": 342,
+    "block": "0x101a06f",
+    "instructions_before": 10,
+    "messages_before": 0,
+    "start": "!zone 26 then !cs 342",
+    "observe": "Tavnazian Safehold; reads a config bit (sub 2) into a work value",
+    "note": "sole owner"
+   }
+  },
+  {
+   "opcode": "0xB7",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 256,
+    "event": 5204,
+    "block": "0x11000f1",
+    "instructions_before": 43,
+    "messages_before": 0,
+    "start": "!zone 256 then !cs 5204",
+    "observe": "Western Adoulin; actor name copied to a message slot (sub 1)",
+    "note": "zone 256"
+   }
+  },
+  {
+   "opcode": "0xB9",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map",
+     "status_at_audit": "different"
+    },
+    {
+     "row": "map: Event map marker reset (opcode 0xA8, zone 111 event 516 after marks A, B, C are placed): the map marker list is unchanged",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0xBE",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired-no-witness",
+   "detail": "no hit for the opcode in the successor walk of zones 0-299"
+  },
+  {
+   "opcode": "0xBF",
+   "audit_disposition": "gap",
+   "status": "gap",
+   "detail": "Chocobo race data; retail-only census gap owned by kuluu-next-f6s0.27.8. Static hits 70:427 are not runnable as a race."
+  },
+  {
+   "opcode": "0xC0",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor opcode 0xC0 sets +0x12C bit 0x1000 from operand bit 0 on event actors: zone 165 event 32000, index 281",
+     "status_at_audit": "matched"
+    }
+   ]
+  },
+  {
+   "opcode": "0xC2",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 230,
+    "event": 893,
+    "block": "0x10e601b",
+    "instructions_before": 3,
+    "messages_before": 0,
+    "start": "!zone 230 then !cs 893",
+    "observe": "Southern San d'Oria; party-member mask, needs a party for a visible effect",
+    "note": "sole owner; needs a party"
+   }
+  },
+  {
+   "opcode": "0xC3",
+   "audit_disposition": "shared-mechanism",
+   "status": "unpaired",
+   "witness": {
+    "zone": 230,
+    "event": 844,
+    "block": "0x10e6130",
+    "instructions_before": 5,
+    "messages_before": 0,
+    "start": "!zone 230 then !cs 844",
+    "observe": "Southern San d'Oria; fills a message string slot",
+    "note": "sole owner"
+   }
+  },
+  {
+   "opcode": "0xD3",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login",
+     "status_at_audit": "different"
+    }
+   ]
+  },
+  {
+   "opcode": "0xD8",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "npc: Event actor rotation by axis (event opcode 0xD8): Upper Jeuno event 10235",
+     "status_at_audit": "different"
+    }
+   ]
+  },
+  {
+   "opcode": "0xD9",
+   "audit_disposition": "observed",
+   "status": "paired",
+   "witness_rows": [
+    {
+     "row": "audio: Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once",
+     "status_at_audit": "different"
+    },
+    {
+     "row": "audio: Reference limits concurrent sound effects to 12 without opcode 0xD9; Kuluu starts every requested effect",
+     "status_at_audit": "different"
+    }
+   ]
+  }
+ ]
+}
