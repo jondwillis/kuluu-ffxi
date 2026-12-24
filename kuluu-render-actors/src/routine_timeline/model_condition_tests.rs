@@ -578,6 +578,7 @@ fn a_hit_result_runs_the_damage_switchs_burst_and_a_miss_runs_its_reaction() {
             info: Some(0),
             param: Some(30),
             resolution: Some(resolution),
+            hit_distortion: None,
         };
         let mut routine =
             ActiveScheduler::from_action_routine(&lookup, b"main", fields).expect("main flattens");
