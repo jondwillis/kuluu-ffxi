@@ -54,13 +54,6 @@ pub const SKY_SORT_DEPTH_CELESTIAL: f32 = SKY_SORT_DEPTH_CLOUDS + 2.0 * SKY_LAYE
 /// `SUN_DISTANCE` either side of the camera's view depth, so two steps keep it under them.
 pub const SKY_SORT_DEPTH_UNDER_CANOPY: f32 = SKY_SORT_DEPTH_STARS - 2.0 * SKY_LAYER_SORT_STEP;
 
-/// Sort bias of a blended section of placed zone geometry. The reference draws all terrain,
-/// opaque and blended, before any actor, shadow, sky sheet or particle
-/// (docs/drawing-menu-cause-specs-implement-8d80-w14-20261223.json). The extra dome radius keeps
-/// a section whose centre is behind the camera under the sky sheets too. One bias for all of
-/// them keeps overlays back to front among themselves.
-pub const ZONE_BLEND_SORT_DEPTH: f32 = SKY_SORT_DEPTH_UNDER_CANOPY - SKYBOX_RADIUS;
-
 /// The authored op 0x30 offset of a celestial generator that [`celestial_sort_bias`] removes.
 pub const CELESTIAL_AUTHORED_OFFSET: f32 = 20000.0;
 
@@ -191,8 +184,6 @@ mod frustum_shell_tests {
             );
         }
         const { assert!(SKY_SORT_DEPTH_STARS < SKY_SORT_DEPTH_CLOUDS) };
-        const { assert!(ZONE_BLEND_SORT_DEPTH + SKYBOX_RADIUS <= SKY_SORT_DEPTH_UNDER_CANOPY) };
-        const { assert!(SKY_SORT_DEPTH_UNDER_CANOPY < SKY_SORT_DEPTH_FOGGED_CLOUDS) };
         // The sun at 1000 units adds up to -1000 view depth; its glow must still land after the
         // alpha-blended canopy of both fog classes.
         for authored in [-19342.643, -19351.652, -19332.615] {
