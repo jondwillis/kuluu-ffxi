@@ -497,11 +497,12 @@
   {
    "family": "slash-commands",
    "scenario": "/campaignmap with no argument, outdoors",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-zdd.23.13",
    "evidence": "artifacts/implement-8d80-w1/campaignmap.png vs artifacts/parity-survey-61fc/w9/pairs/ri5.png",
-   "reason": "Matched: the Jeuno opening centre, area markers, front names, strongholds and waiting help agree with the reference frame. The zone differs; neither zone has a Campaign marker. Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
-   "identity": "november"
+   "reason": "Layout, areas and help agree with the reference, but in the only Kuluu frame (7227886d4) the front names cannot be read. 958d1054e brightens them and has not been checked live. Next check: capture /campaignmap on kuluu-958d1054e beside artifacts/implement-8d80/w1_maps.jpg and ri5.png.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "slash-commands",
@@ -1655,11 +1656,12 @@
   {
    "family": "slash-commands",
    "scenario": "/cmap, outdoors, no party or linkshell",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-zdd.23.13",
    "evidence": "artifacts/implement-8d80-w1/camp-stock.png vs artifacts/parity-survey-61fc/w9/pairs/ri5.png",
-   "reason": "Matched: the Jeuno opening centre, area markers, front names, strongholds and waiting help agree with the reference frame. The zone differs; neither zone has a Campaign marker. Kuluu build of commit 7227886d4 without its last two edits (order word 4, map cover), local server 2026-12-23.",
-   "identity": "november"
+   "reason": "Layout, areas and help agree with the reference, but in the only Kuluu frame (7227886d4) the front names cannot be read. 958d1054e brightens them and has not been checked live. Next check: capture /campaignmap on kuluu-958d1054e beside artifacts/implement-8d80/w1_maps.jpg and ri5.png.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "slash-commands",
