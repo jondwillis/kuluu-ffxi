@@ -364,12 +364,26 @@ fn navigate(
             let side_by_side = projection.vertical == MenuVerticalPolicy::SideBySide;
             let along =
                 side_by_side == matches!(input, NavigationInput::Left | NavigationInput::Right);
+            if let (MenuVerticalPolicy::Paged(rows), false) = (projection.vertical, along) {
+                let rows = usize::from(rows);
+                let next = match input {
+                    NavigationInput::Left => level.cursor.saturating_sub(rows),
+                    _ => (level.cursor + rows).min(count.saturating_sub(1)),
+                };
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = next;
+                }
+            }
             if count > 0 && along {
                 let cursor = level.cursor.min(count - 1);
                 let back = matches!(input, NavigationInput::Up | NavigationInput::Left);
                 let next = match (back, projection.vertical) {
-                    (true, MenuVerticalPolicy::Clamp) => cursor.saturating_sub(1),
-                    (false, MenuVerticalPolicy::Clamp) => (cursor + 1).min(count - 1),
+                    (true, MenuVerticalPolicy::Clamp | MenuVerticalPolicy::Paged(_)) => {
+                        cursor.saturating_sub(1)
+                    }
+                    (false, MenuVerticalPolicy::Clamp | MenuVerticalPolicy::Paged(_)) => {
+                        (cursor + 1).min(count - 1)
+                    }
                     (true, _) => (cursor + count - 1) % count,
                     (false, _) => (cursor + 1) % count,
                 };

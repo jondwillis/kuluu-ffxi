@@ -1,5 +1,5 @@
-//! The monipulator's pending species and instinct choices: the cost limit, the
-//! slot rules and the c2s 0x102 request. Rules are on Bead
+//! The monipulator's species, instinct and name choices: the cost limit, the
+//! slot rules and the c2s 0x102 requests. Rules are on Bead
 //! kuluu-next-f6s0.27.23 and in docs/monstrosity-research-20261202.md.
 
 use bevy::prelude::*;
@@ -11,7 +11,7 @@ use kuluu_render::{InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::SceneSnapshot;
 
-use super::monstrosity_menu::{FACULTIES_PAGE, REMOVE_ALL_PAGE, SPECIES_PAGE};
+use super::monstrosity_menu::{DESCRIPTOR_PAGES, FACULTIES_PAGE, REMOVE_ALL_PAGE, SPECIES_PAGE};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use crate::view_native::input::CommandTx;
 use crate::view_native::{AppPhase, DatRootRes};
@@ -163,6 +163,26 @@ impl MonsterEdit {
     }
 }
 
+/// The request that sets one descriptor. It goes at once, apart from the
+/// debounced choices, and carries both words. `None` outside the Feretory.
+fn name_request(snapshot: &SceneSnapshot, slot: usize, word: u8) -> Option<MonstrosityEdit> {
+    if snapshot.zone_id != Some(FERETORY_ZONE) || !snapshot.is_monipulator() {
+        return None;
+    }
+    let roster = snapshot.monster_roster.as_ref()?;
+    Some(MonstrosityEdit {
+        sub: roster.sub,
+        tier: roster.tier,
+        species: roster.species,
+        token_1: (slot == 0).then_some(word),
+        token_2: (slot == 1).then_some(word),
+        worn_tokens: snapshot
+            .self_monster
+            .map_or([0; 2], |monster| monster.name_tokens),
+        ..Default::default()
+    })
+}
+
 fn load_instincts(root: Res<DatRootRes>, mut data: ResMut<InstinctData>) {
     let root = root.get();
     data.records = root.and_then(open_instincts).unwrap_or_default();
@@ -181,6 +201,7 @@ fn apply_choices(
     scene: Option<Res<SceneState>>,
     data: Res<InstinctData>,
     mode: Option<ResMut<InputMode>>,
+    command: Option<Res<CommandTx>>,
     mut actions: MessageReader<ProviderMenuAction>,
     mut edit: ResMut<MonsterEdit>,
 ) {
@@ -195,7 +216,7 @@ fn apply_choices(
         edit.zone_generation = snapshot.zone_generation;
     }
     let level = kuluu_render::snapshot::self_jobs(snapshot).map_or(0, |jobs| jobs.main_level);
-    let mut close_question = false;
+    let mut close_page = false;
     for action in actions.read() {
         let projection = action.selection.projection;
         if projection.route != MenuRoute::Customization {
@@ -224,12 +245,25 @@ fn apply_choices(
             }
             REMOVE_ALL_PAGE if action.action == REMOVE_ALL_ACTION => {
                 edit.remove_all(&roster.instincts);
-                close_question = true;
+                close_page = true;
             }
-            _ => {}
+            page => {
+                let Some(slot) = DESCRIPTOR_PAGES.iter().position(|&list| list == page) else {
+                    continue;
+                };
+                let request = u8::try_from(action.action.0)
+                    .ok()
+                    .and_then(|word| name_request(snapshot, slot, word));
+                if let (Some(edit), Some(command)) = (request, command.as_deref()) {
+                    if let Err(error) = command.0.try_send(AgentCommand::EditMonstrosity { edit }) {
+                        warn!("naming request not sent: {error}");
+                    }
+                    close_page = true;
+                }
+            }
         }
     }
-    if close_question {
+    if close_page {
         if let Some(mut mode) = mode {
             if let InputMode::Menu(stack) = &mut *mode {
                 stack.pop();
@@ -336,6 +370,25 @@ mod tests {
         let body = request.encode().expect("encodes");
         assert_eq!(body.body()[4..14], [23, 0, 4, 0, 0x02, 0x01, 2, 0, 3, 0]);
         assert!(edit.is_empty());
+    }
+
+    #[test]
+    fn a_name_request_sets_one_mask_and_carries_both_words() {
+        let mut snapshot = monipulator(FERETORY_ZONE);
+        snapshot.self_monster = Some(kuluu_snapshot::SelfMonster {
+            species: 0x102,
+            level: 99,
+            rank: 0,
+            infamy: 0,
+            name_tokens: [248, 1],
+        });
+        for (slot, mask, tokens) in [(0, 0x08, [2, 1]), (1, 0x10, [248, 2])] {
+            let request = name_request(&snapshot, slot, 2).expect("request");
+            assert_eq!(request.mask(), mask);
+            let body = request.encode().expect("encodes");
+            assert_eq!(body.body()[36..38], tokens);
+        }
+        assert_eq!(name_request(&monipulator(230), 0, 2), None);
     }
 
     #[test]

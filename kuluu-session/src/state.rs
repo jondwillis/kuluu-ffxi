@@ -2998,6 +2998,7 @@ impl SessionState {
             | AgentEvent::JobInfoUpdated { .. }
             | AgentEvent::MonstrosityRecordReceived { .. }
             | AgentEvent::MonstrosityMiscReceived { .. }
+            | AgentEvent::MonstrosityNameReceived { .. }
             | AgentEvent::SelfAutomatonUpdated { .. }
             | AgentEvent::MogHouse2fUnlockUpdated { .. }
             | AgentEvent::MogHouseGuestUpdated { .. }
@@ -3182,6 +3183,10 @@ pub enum AgentEvent {
     /// An s2c 0x063 type 5 block: the Job Point balances of every job.
     JobPointBalancesReceived {
         points: Box<ffxi_proto::progression::JobPointBalances>,
+    },
+    /// The own Monstrosity name tokens of an s2c 0x037.
+    MonstrosityNameReceived {
+        tokens: [u8; 2],
     },
     /// An s2c 0x063 MISCDATA block of type 3 or 4.
     MonstrosityMiscReceived {

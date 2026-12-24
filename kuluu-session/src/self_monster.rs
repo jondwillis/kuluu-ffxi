@@ -19,6 +19,7 @@ pub(crate) fn self_monster(
         level: level.copied().unwrap_or(0),
         rank: profile.rank,
         infamy: profile.infamy,
+        name_tokens: monstrosity.name_tokens,
     })
 }
 

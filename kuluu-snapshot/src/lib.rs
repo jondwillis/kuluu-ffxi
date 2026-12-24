@@ -2131,6 +2131,8 @@ pub struct SelfMonster {
     pub level: u8,
     pub rank: u8,
     pub infamy: u16,
+    /// The two Naming words worn, as their indices; 0 is no word.
+    pub name_tokens: [u8; 2],
 }
 
 /// What the Species and Faculties lists read: the current record and what the

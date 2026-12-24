@@ -49,6 +49,62 @@ pub fn open_species_order(root: &crate::DatRoot) -> Option<Vec<u16>> {
     parse_species_order(&std::fs::read(path).ok()?)
 }
 
+/// The descriptor words of Naming are a table in this client module, not a DAT.
+const NAME_WORD_MODULE: &str = "FFXiMain.dll";
+/// Words 1..=248; word 0 is the blank choice.
+pub const NAME_WORDS: usize = 248;
+const NAME_WORD_BYTES: usize = 16;
+/// The NUL-padded first two words, which locate the table without an address.
+const NAME_WORD_ANCHOR: &[u8; NAME_WORD_BYTES * 2] =
+    b"Abashed\0\0\0\0\0\0\0\0\0Abdicant\0\0\0\0\0\0\0\0";
+
+/// The descriptor words indexed by their c2s 0x102 value, so entry 0 is empty.
+/// `None` when `module` holds no whole table.
+pub fn parse_name_words(module: &[u8]) -> Option<Vec<String>> {
+    let start = module
+        .windows(NAME_WORD_ANCHOR.len())
+        .position(|window| window == NAME_WORD_ANCHOR)?;
+    let table = module.get(start..start + NAME_WORDS * NAME_WORD_BYTES)?;
+    let words = table.chunks_exact(NAME_WORD_BYTES).map(|entry| {
+        let word = entry.split(|&byte| byte == 0).next().unwrap_or_default();
+        String::from_utf8_lossy(word).into_owned()
+    });
+    Some(std::iter::once(String::new()).chain(words).collect())
+}
+
+pub fn open_name_words(root: &crate::DatRoot) -> Option<Vec<String>> {
+    parse_name_words(&std::fs::read(root.root().join(NAME_WORD_MODULE)).ok()?)
+}
+
+fn name_word(words: &[String], index: u8) -> Option<&str> {
+    words
+        .get(usize::from(index))
+        .map(String::as_str)
+        .filter(|word| !word.is_empty())
+}
+
+/// The nameplate of a monipulator: the chosen words, then the species.
+pub fn monster_name(words: &[String], picks: [u8; 2], species: &str) -> String {
+    let mut name = String::new();
+    for word in picks.into_iter().filter_map(|pick| name_word(words, pick)) {
+        name.push_str(word);
+        name.push(' ');
+    }
+    name.push_str(species);
+    name
+}
+
+/// The status panel's form of [`monster_name`]: each word as its initial.
+pub fn monster_short_name(words: &[String], picks: [u8; 2], species: &str) -> String {
+    let mut name = String::new();
+    for word in picks.into_iter().filter_map(|pick| name_word(words, pick)) {
+        name.extend(word.chars().next());
+        name.push('.');
+    }
+    name.push_str(species);
+    name
+}
+
 /// One monster skill of a species.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MonsterSkill {
@@ -138,6 +194,30 @@ mod tests {
         );
         assert_eq!(table.species(0), None);
         assert_eq!(table.species(2), None);
+    }
+
+    #[test]
+    fn the_name_words_are_indexed_from_a_blank_entry() {
+        let mut module = vec![0x13u8; 40];
+        let at = module.len();
+        module.extend_from_slice(NAME_WORD_ANCHOR);
+        module.resize(at + NAME_WORDS * NAME_WORD_BYTES, 0);
+        let last = at + (NAME_WORDS - 1) * NAME_WORD_BYTES;
+        module[last..last + 7].copy_from_slice(b"Zymotic");
+        let words = parse_name_words(&module).expect("table");
+        assert_eq!(words.len(), 249);
+        assert_eq!(
+            (words[0].as_str(), words[1].as_str(), words[248].as_str()),
+            ("", "Abashed", "Zymotic")
+        );
+        assert_eq!(parse_name_words(&module[..last]), None);
+        assert_eq!(
+            monster_name(&words, [248, 1], "Rabbit"),
+            "Zymotic Abashed Rabbit"
+        );
+        assert_eq!(monster_name(&words, [0, 1], "Rabbit"), "Abashed Rabbit");
+        assert_eq!(monster_short_name(&words, [248, 1], "Rabbit"), "Z.A.Rabbit");
+        assert_eq!(monster_short_name(&words, [0, 0], "Rabbit"), "Rabbit");
     }
 
     #[test]

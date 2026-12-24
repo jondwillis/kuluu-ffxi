@@ -1,14 +1,18 @@
 //! The Customization row a monipulator's main menu has in place of Equipment,
-//! its submenu, the Species and Faculties lists and the instinct grid model.
+//! its submenu, the Species, Faculties and Naming lists, the instinct grid
+//! model and the own nameplate.
 //! Rows, help lines and order are in docs/monstrosity-research-20261202.md and
 //! Bead kuluu-next-f6s0.27.23. The choices are applied by
 //! [`super::monstrosity_edit`].
 //!
-//! Naming and the two Faculties filters only emit a `ProviderMenuAction`, with
-//! [`NAMING_ACTION`], [`TYPE_FILTER_ACTION`] or [`COST_FILTER_ACTION`].
+//! The two Faculties filters only emit a `ProviderMenuAction`, with
+//! [`TYPE_FILTER_ACTION`] or [`COST_FILTER_ACTION`]. Naming is in
+//! docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json.
 
 use bevy::prelude::*;
-use ffxi_dat::monipulator::{open_species_order, MonipulatorTable, VARIANT_BASE};
+use ffxi_dat::monipulator::{
+    monster_name, open_name_words, open_species_order, MonipulatorTable, VARIANT_BASE,
+};
 use ffxi_proto::monstrosity::INSTINCT_ITEM_BASE;
 use kuluu_render::hud::command_menu::CommandMenuContextSet;
 use kuluu_render::hud::menu::DynamicMenu;
@@ -19,6 +23,7 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::monster_grid::{MonsterGrid, MonsterGridModel};
 use kuluu_render::hud::status_text::StatusText;
+use kuluu_render::nameplate_marker::OwnNameplateText;
 use kuluu_render::{InputMode, MenuKind, SceneState};
 use kuluu_snapshot::{MonsterRoster, SceneSnapshot, Stage};
 
@@ -33,11 +38,16 @@ pub const SPECIES_PAGE: MenuPageId = MenuPageId(1);
 pub const FACULTIES_PAGE: MenuPageId = MenuPageId(2);
 /// The "Remove all?" question of the Faculties list.
 pub const REMOVE_ALL_PAGE: MenuPageId = MenuPageId(3);
+/// The "Descriptor 1", "Descriptor 2" submenu of Naming.
+pub const NAMING_PAGE: MenuPageId = MenuPageId(4);
+/// The word list of each descriptor.
+pub const DESCRIPTOR_PAGES: [MenuPageId; 2] = [MenuPageId(5), MenuPageId(6)];
+/// Rows the reference shows of a word list.
+const WORD_ROWS: u8 = 11;
 
 const SPECIES_ROW: MenuRowId = MenuRowId(1);
 const FACULTIES_ROW: MenuRowId = MenuRowId(2);
 const NAMING_ROW: MenuRowId = MenuRowId(3);
-pub const NAMING_ACTION: MenuActionId = MenuActionId(2);
 /// Instinct rows use their value as row and action id, so the other rows of
 /// the Faculties list are above every value.
 pub const TYPE_FILTER_ACTION: MenuActionId = MenuActionId(0x1000);
@@ -73,6 +83,8 @@ impl Plugin for MonstrosityCustomizationPlugin {
             .init_resource::<InstinctData>()
             .init_resource::<MonsterEdit>()
             .init_resource::<MonsterGrid>()
+            .init_resource::<WordCursor>()
+            .init_resource::<OwnNameplateText>()
             .add_systems(
                 Update,
                 load_species.run_if(resource_exists_and_changed::<DatRootRes>),
@@ -82,7 +94,8 @@ impl Plugin for MonstrosityCustomizationPlugin {
                 (
                     project_root_rows.in_set(CommandMenuContextSet),
                     publish.in_set(MenuNavigationSet::Providers),
-                    project_grid.after(super::provider_menu::NativeProviderMenuSet::Effects),
+                    (project_grid, sync_word_cursor, project_nameplate)
+                        .after(super::provider_menu::NativeProviderMenuSet::Effects),
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -95,21 +108,127 @@ impl Plugin for MonstrosityCustomizationPlugin {
 struct SpeciesData {
     table: MonipulatorTable,
     order: Vec<u16>,
+    words: Vec<String>,
 }
 
 fn load_species(root: Res<DatRootRes>, mut data: ResMut<SpeciesData>) {
     let root = root.get();
     data.table = root.and_then(MonipulatorTable::open).unwrap_or_default();
     data.order = root.and_then(open_species_order).unwrap_or_default();
+    data.words = root.and_then(open_name_words).unwrap_or_default();
+}
+
+/// The one cursor and scroll position the two word lists share.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+struct WordCursor {
+    cursor: usize,
+    start: usize,
+    /// The list on top last frame.
+    page: Option<MenuPageId>,
+}
+
+impl WordCursor {
+    /// Follows the menu cursor. A step past the window scrolls one row; a jump
+    /// of a whole window moves the window with it, so the cursor keeps its
+    /// screen row.
+    fn follow(&mut self, cursor: usize, total: usize) {
+        let rows = usize::from(WORD_ROWS);
+        let jumped = cursor.abs_diff(self.cursor) == rows
+            && !(self.start..self.start + rows).contains(&cursor);
+        if jumped {
+            self.start = if cursor > self.cursor {
+                self.start + rows
+            } else {
+                self.start.saturating_sub(rows)
+            };
+        }
+        self.start = self
+            .start
+            .min(cursor)
+            .max((cursor + 1).saturating_sub(rows))
+            .min(total.saturating_sub(rows));
+        self.cursor = cursor;
+    }
+}
+
+fn sync_word_cursor(
+    providers: Res<MenuProviders>,
+    mode: Option<ResMut<InputMode>>,
+    dynamic: Option<ResMut<DynamicMenu>>,
+    mut words: ResMut<WordCursor>,
+) {
+    let (Some(mut mode), Some(mut dynamic)) = (mode, dynamic) else {
+        return;
+    };
+    let top = match &*mode {
+        InputMode::Menu(stack) => stack.current().and_then(|level| match level.kind {
+            MenuKind::Provided {
+                route: MenuRoute::Customization,
+                page,
+            } if DESCRIPTOR_PAGES.contains(&page) => Some((page, level.cursor)),
+            _ => None,
+        }),
+        _ => None,
+    };
+    let Some((page, cursor)) = top else {
+        if !customization_on_stack(&mode) {
+            *words = WordCursor::default();
+        }
+        words.page = None;
+        return;
+    };
+    let total = providers
+        .projection(MenuRoute::Customization, page)
+        .map_or(0, |projection| projection.rows.len());
+    if words.page != Some(page) {
+        words.page = Some(page);
+        if let InputMode::Menu(stack) = &mut *mode {
+            if let Some(level) = stack.current_mut() {
+                level.cursor = words.cursor;
+            }
+        }
+    } else if words.cursor != cursor {
+        words.follow(cursor, total);
+    }
+    if dynamic.paged_start != words.start {
+        dynamic.paged_start = words.start;
+    }
+}
+
+/// A monipulator's own nameplate reads its words and species.
+fn project_nameplate(
+    scene: Option<Res<SceneState>>,
+    data: Res<SpeciesData>,
+    mut plate: ResMut<OwnNameplateText>,
+) {
+    let text = scene.and_then(|scene| {
+        let snapshot = &scene.snapshot;
+        let monster = snapshot
+            .self_monster
+            .filter(|_| snapshot.is_monipulator())?;
+        let species = data.table.species(monster.species)?;
+        Some(monster_name(
+            &data.words,
+            monster.name_tokens,
+            &species.name,
+        ))
+    });
+    if plate.0 != text {
+        plate.0 = text;
+    }
 }
 
 fn reset(
     mut providers: ResMut<MenuProviders>,
     mut grid: ResMut<MonsterGrid>,
+    mut plate: ResMut<OwnNameplateText>,
+    mut words: ResMut<WordCursor>,
     dynamic: Option<ResMut<DynamicMenu>>,
 ) {
     providers.clear_route(MenuRoute::Customization);
     grid.0 = None;
+    plate.0 = None;
+    *words = WordCursor::default();
     if let Some(mut dynamic) = dynamic {
         dynamic.set_monipulator_root(false);
     }
@@ -170,10 +289,51 @@ fn root_page(help: impl Fn(u16) -> String) -> MenuPageContent {
                 NAMING_ROW,
                 "Naming",
                 NAMING_HELP,
-                MenuRowAction::Domain(NAMING_ACTION),
+                MenuRowAction::OpenPage(NAMING_PAGE),
             ),
         ],
     )
+}
+
+fn naming_page(help: String) -> MenuPageContent {
+    let rows = ["Descriptor 1", "Descriptor 2"]
+        .into_iter()
+        .zip(DESCRIPTOR_PAGES)
+        .zip([SPECIES_ROW, FACULTIES_ROW])
+        .map(|((label, list), id)| {
+            row(
+                id,
+                label.into(),
+                help.clone(),
+                true,
+                MenuRowAction::OpenPage(list),
+            )
+        })
+        .collect();
+    page("Naming", rows)
+}
+
+/// A descriptor's word list: the blank row, then every word. A row's action is
+/// its index. The rows are dim outside the Feretory.
+fn word_page(words: &[String], help: String, in_feretory: bool) -> MenuPageContent {
+    let rows = words
+        .iter()
+        .enumerate()
+        .map(|(index, word)| {
+            let label = if word.is_empty() { " " } else { word };
+            row(
+                MenuRowId(index as u64),
+                label.into(),
+                help.clone(),
+                in_feretory,
+                MenuRowAction::Domain(MenuActionId(index as u64)),
+            )
+        })
+        .collect();
+    MenuPageContent {
+        vertical: MenuVerticalPolicy::Paged(WORD_ROWS),
+        ..page("Naming", rows)
+    }
 }
 
 /// The owned species in list order as `(code, level)`. A variant takes the
@@ -366,8 +526,19 @@ fn publish(
             ),
         ),
         (REMOVE_ALL_PAGE, remove_all_question()),
+        (NAMING_PAGE, naming_page(help(NAMING_HELP))),
     ];
-    for (page, content) in pages {
+    let word_lists = DESCRIPTOR_PAGES.map(|list| {
+        (
+            list,
+            word_page(
+                &data.words,
+                help(NAMING_HELP),
+                snapshot.zone_id == Some(FERETORY_ZONE),
+            ),
+        )
+    });
+    for (page, content) in pages.into_iter().chain(word_lists) {
         providers
             .publish_presented(MenuRoute::Customization, OWNER, page, content)
             .expect("Customization owns its pages");
@@ -457,6 +628,85 @@ mod tests {
             [("Species", "701"), ("Faculties", "702"), ("Naming", "703")]
         );
         assert_eq!(page.rows[0].action, MenuRowAction::OpenPage(SPECIES_PAGE));
+        assert_eq!(page.rows[2].action, MenuRowAction::OpenPage(NAMING_PAGE));
+    }
+
+    #[test]
+    fn a_word_list_holds_the_blank_row_and_every_word() {
+        let mut words = vec![String::new()];
+        words.extend((1..=248).map(|index| format!("w{index}")));
+        let page = word_page(&words, "703".into(), true);
+        assert_eq!(page.rows.len(), 249);
+        assert_eq!(page.vertical, MenuVerticalPolicy::Paged(11));
+        assert_eq!(
+            page.rows[248].action,
+            MenuRowAction::Domain(MenuActionId(248))
+        );
+        let lists: Vec<_> = naming_page(String::new())
+            .rows
+            .iter()
+            .map(|row| row.action)
+            .collect();
+        assert_eq!(lists, DESCRIPTOR_PAGES.map(MenuRowAction::OpenPage));
+    }
+
+    #[test]
+    fn a_page_move_keeps_the_screen_row_and_clamps_without_wrap() {
+        let mut words = WordCursor::default();
+        words.follow(3, 249);
+        words.follow(14, 249);
+        assert_eq!((words.cursor, words.start), (14, 11));
+        words.follow(3, 249);
+        assert_eq!((words.cursor, words.start), (3, 0));
+        words.follow(0, 249);
+        assert_eq!(words.start, 0);
+        for cursor in 1..=11 {
+            words.follow(cursor, 249);
+        }
+        assert_eq!(words.start, 1);
+        words = WordCursor {
+            cursor: 240,
+            start: 238,
+            page: None,
+        };
+        words.follow(248, 249);
+        assert_eq!(words.start, 238);
+    }
+
+    #[test]
+    fn the_second_list_opens_where_the_first_was_left() {
+        let mut app = App::new();
+        app.init_resource::<MenuProviders>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<WordCursor>()
+            .add_systems(Update, sync_word_cursor);
+        let kind = |page| MenuKind::Provided {
+            route: MenuRoute::Customization,
+            page,
+        };
+        let mut stack = kuluu_render::MenuStack::direct(kind(NAMING_PAGE));
+        stack.push(kind(DESCRIPTOR_PAGES[0]));
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let cursor = |app: &mut App| {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                panic!("menu");
+            };
+            stack.current_mut().unwrap().cursor = 5;
+        };
+        cursor(&mut app);
+        app.update();
+        let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
+            panic!("menu");
+        };
+        stack.pop();
+        stack.push(kind(DESCRIPTOR_PAGES[1]));
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu");
+        };
+        assert_eq!(stack.current().unwrap().cursor, 5);
     }
 
     #[test]

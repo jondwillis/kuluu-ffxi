@@ -538,10 +538,14 @@ fn update_status_sidebar(
     let mut model =
         status_sidebar_model(&state.snapshot, status_text.as_deref().unwrap_or(&fallback));
     super::monster_sidebar::apply_monster(&mut model, &state.snapshot, |species| {
-        command_text
-            .as_deref()
-            .and_then(|text| text.monster_species(species))
-            .map(|species| species.name)
+        let text = command_text.as_deref()?;
+        let name = text.monster_species(species)?.name;
+        let tokens = state.snapshot.self_monster?.name_tokens;
+        Some(ffxi_dat::monipulator::monster_short_name(
+            text.monster_name_words(),
+            tokens,
+            &name,
+        ))
     });
     if let Ok(mut block) = master.single_mut() {
         let display = if model.master.is_some() {

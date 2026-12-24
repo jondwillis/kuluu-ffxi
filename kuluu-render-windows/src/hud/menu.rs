@@ -311,6 +311,8 @@ pub struct DynamicMenu {
     /// The server's request-acceptance bit; the Request row reads it.
     pub(crate) party_request: bool,
     pub(crate) party_level_synced: bool,
+    /// The first drawn row of a [`super::menu_navigation::MenuVerticalPolicy::Paged`] page.
+    pub paged_start: usize,
 }
 
 impl DynamicMenu {
@@ -2256,8 +2258,9 @@ pub(super) fn update_main_menu(
             })
             .collect();
     } else {
-        let (total, viewport_start) =
-            resolve_viewport(view.kind, view.cursor, &dynamic, settings.dlss_supported);
+        let (total, viewport_start) = paged_viewport(view.kind, &dynamic).unwrap_or_else(|| {
+            resolve_viewport(view.kind, view.cursor, &dynamic, settings.dlss_supported)
+        });
         let window = visible_window(view.kind, total).min(MAX_ENTRY_COUNT);
         let clock_debug_hold = vana_clock
             .as_ref()
@@ -2424,6 +2427,17 @@ fn visible_window(kind: MenuKind, total: usize) -> usize {
     } else {
         total.min(DYNAMIC_VISIBLE_ROWS)
     }
+}
+
+/// The drawn rows of a [`MenuVerticalPolicy::Paged`] page as `(end, start)`.
+fn paged_viewport(kind: MenuKind, dynamic: &DynamicMenu) -> Option<(usize, usize)> {
+    let projection = dynamic.provider_projection(kind)?;
+    let super::menu_navigation::MenuVerticalPolicy::Paged(rows) = projection.vertical else {
+        return None;
+    };
+    let (total, rows) = (projection.rows.len(), usize::from(rows));
+    let start = dynamic.paged_start.min(total.saturating_sub(rows));
+    Some((total.min(start + rows), start))
 }
 
 fn resolve_viewport(

@@ -23,6 +23,21 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::GRAP_LIST,
 ];
 
+/// The parts of the own s2c 0x037 that only some jobs carry.
+fn publish_self_extras(data: &[u8], id: u32, event_tx: &EventSender) {
+    if let Some(tokens) = decode::CharStatus::monster_name_tokens(data) {
+        let _ = event_tx.send(AgentEvent::MonstrosityNameReceived { tokens });
+    }
+    if let Some(indi) = decode::GeoIndi::from_char_status(data) {
+        let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
+            id,
+            element: indi.element,
+            size: indi.size,
+            active: indi.active,
+        });
+    }
+}
+
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
     sub: &framing::SubPacket<'_>,
@@ -172,18 +187,7 @@ pub(super) fn handle(
                         cs.server_status,
                     );
                     let _ = event_tx.send(AgentEvent::SelfFrozenUpdated { frozen: cs.frozen });
-                    let _ = event_tx.send(AgentEvent::SelfServerStatus {
-                        status: cs.server_status,
-                        mount_id: cs.mount_id,
-                    });
-                    if let Some(indi) = decode::GeoIndi::from_char_status(sub.data) {
-                        let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
-                            id: cs.unique_no,
-                            element: indi.element,
-                            size: indi.size,
-                            active: indi.active,
-                        });
-                    }
+                    publish_self_extras(sub.data, cs.unique_no, event_tx);
                     let _ = event_tx.send(AgentEvent::SelfConflictUpdated {
                         petra_count: None,
                         board: None,
