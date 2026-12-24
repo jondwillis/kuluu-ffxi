@@ -9,7 +9,7 @@ use kuluu_render::dat_mzb::{
 use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
 use kuluu_render::SceneState;
 use kuluu_snapshot::{
-    CutsceneActor, CutsceneCue, EntityKind, Stage, Vec3 as WireVec3, ViewerEvent,
+    CutsceneActor, CutsceneCue, EntityKind, SceneSnapshot, Stage, Vec3 as WireVec3, ViewerEvent,
 };
 
 use kuluu_render::hud::downloading_indicator::{spawn_downloading_indicator, DownloadingIndicator};
@@ -59,23 +59,30 @@ const STREAMING_MAX_SECS: f32 = 45.0;
 /// this window, disconnect and return to the login screen (retail behavior).
 const POSITION_WAIT_TIMEOUT_SECS: f32 = 30.0;
 
-/// The origin is the "unplaced" sentinel a first-login CHAR_PC carries before
-/// the cutscene quest sets the real spawn; any real zone position is far from
-/// it, so a per-axis epsilon cleanly separates the two.
-/// Whether the overlay must keep waiting for a spawn position. The origin is the
-/// "unplaced" position a first-login character sits at until the cutscene quest
-/// sets its real spawn, and lifting on it drops the player through unloaded
-/// ground — so wait, but only while an event that could still set it is running.
-/// With nothing running, nothing is going to move us: a server that simply
-/// stored the origin is no reason to sit on a loading screen. `timed_out` is the
-/// backstop for an event that runs but does not place us.
+/// Whether the overlay must keep waiting for a spawn position. A first-login character sits at
+/// the unplaced origin until the cutscene quest sets its real spawn, and lifting on it drops the
+/// player through unloaded ground — so wait, but only while an event that could still set it is
+/// running. With nothing running, nothing is going to move us: a server that simply stored the
+/// origin is no reason to sit on a loading screen. `timed_out` is the backstop for an event that
+/// runs but does not place us.
 fn hold_for_spawn(pos_real: bool, correctable: bool, timed_out: bool) -> bool {
     !pos_real && correctable && !timed_out
 }
 
+/// Whether `pos` is away from the origin, which outside a Mog House is the "unplaced" sentinel a
+/// first-login CHAR_PC carries. Any real zone position is far from it, so a per-axis epsilon
+/// cleanly separates the two.
 fn position_is_real(pos: &WireVec3) -> bool {
     const EPS: f32 = 1e-2;
     pos.x.abs() > EPS || pos.y.abs() > EPS || pos.z.abs() > EPS
+}
+
+/// Whether the server has placed the own character. In a Mog House the origin is a real spawn:
+/// the 2F unlock event leaves the player there, and the reference reveals its first shot without
+/// a wait (docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json,
+/// `build_check`). The 0x00A myroom cluster says the character is in one.
+fn own_position_is_placed(snapshot: &SceneSnapshot) -> bool {
+    snapshot.myroom.is_some() || position_is_real(&snapshot.self_pos.pos)
 }
 
 #[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
@@ -103,7 +110,7 @@ enum ZoneOverlayFade {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct EventArrival {
     /// A cutscene is running or waiting to start, or one that ran under the black may still be
-    /// followed, the own position is real, and the event started while the own character was
+    /// followed, the own position is placed, and the event started while the own character was
     /// still withheld. An event that starts after the character is drawn keeps the world on
     /// screen.
     holds: bool,
@@ -520,7 +527,7 @@ fn report_zone_arrival_ready(
     mut reports: Local<ArrivalReports>,
     mut unplaced_secs: Local<f32>,
 ) {
-    let unplaced = !position_is_real(&scene.snapshot.self_pos.pos);
+    let unplaced = !own_position_is_placed(&scene.snapshot);
     if arrival.is_loading() && unplaced && cutscene.active {
         *unplaced_secs += time.delta_secs();
     } else {
@@ -618,7 +625,7 @@ fn drive_zone_overlay_fade(
     }
 
     let want_file_id = kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot);
-    let pos_real = position_is_real(&scene.snapshot.self_pos.pos);
+    let pos_real = own_position_is_placed(&scene.snapshot);
 
     let correctable = cutscene.active || scene.snapshot.dialog.is_some();
     let hold = hold_for_spawn(pos_real, correctable, fired.0);
@@ -1267,5 +1274,119 @@ mod tests {
         frame(&mut app, FADE_OUT_SECS);
         frame(&mut app, MAX_HOLD_SECS);
         assert_eq!(frame(&mut app, FADE_IN_SECS), Visibility::Inherited);
+    }
+
+    const MOG_HOUSE: kuluu_snapshot::MyRoom = kuluu_snapshot::MyRoom {
+        model: 257,
+        sub_map: 2,
+    };
+
+    /// A LOGIN that leaves the player at the origin of zone 230, with the zone's geometry
+    /// already loaded, driven by the arrival systems in their plugin order.
+    fn origin_arrival_app(
+        myroom: Option<kuluu_snapshot::MyRoom>,
+        event_running: bool,
+    ) -> (
+        App,
+        tokio::sync::mpsc::Receiver<kuluu_session::state::AgentCommand>,
+    ) {
+        let mut arrival = ZoneArrivalState::default();
+        arrival.publish(ZoneArrivalPhase::Loading);
+        let mut scene = SceneState::default();
+        scene.snapshot.stage = Stage::InZone;
+        scene.snapshot.zone_id = Some(230);
+        scene.snapshot.myroom = myroom;
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot);
+        assert!(file_id.is_some());
+        let mut block = kuluu_render::dat_mzb::MzbCollisionBlock::default();
+        block.source_file_id = file_id;
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render::EventLog>()
+            .init_resource::<LoadMzbInFlight>()
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<OverlayBehindHud>()
+            .init_resource::<HudVisibilityStash>()
+            .init_resource::<HudHidden>()
+            .init_resource::<PositionTimeoutFired>()
+            .insert_resource(arrival)
+            .insert_resource(scene)
+            .insert_resource(LastAutoLoadedZone { file_id })
+            .insert_resource(MzbCollisionGeometry::from_block(block))
+            .insert_resource(ZoneOverlayFade::Holding { elapsed: 0.0 })
+            .insert_resource(super::super::input::CommandTx(tx))
+            .add_systems(
+                Update,
+                (
+                    drive_zone_overlay_fade,
+                    publish_zone_arrival,
+                    hold_self_for_zone_in_event,
+                    report_zone_arrival_ready,
+                )
+                    .chain(),
+            );
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = event_running;
+        (app, rx)
+    }
+
+    fn run_secs(app: &mut App, secs: f32) {
+        for _ in 0..(secs * 10.0) as usize {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_millis(100));
+            app.update();
+        }
+    }
+
+    fn overlay(app: &App) -> ZoneOverlayFade {
+        *app.world().resource::<ZoneOverlayFade>()
+    }
+
+    fn placement_released(
+        rx: &mut tokio::sync::mpsc::Receiver<kuluu_session::state::AgentCommand>,
+    ) -> bool {
+        std::iter::from_fn(|| rx.try_recv().ok()).any(|command| {
+            matches!(
+                command,
+                kuluu_session::state::AgentCommand::ZoneInPlacementRelease
+            )
+        })
+    }
+
+    /// The Mog House 2F unlock: no spawn wait and no early release of the event, and the screen
+    /// stays black until the stream has ended and the event has had time to take the camera.
+    #[test]
+    fn a_mog_house_origin_with_an_event_stays_black_until_the_arrival_ends() {
+        let (mut app, mut rx) = origin_arrival_app(Some(MOG_HOUSE), true);
+        run_secs(&mut app, 10.0);
+        assert!(matches!(overlay(&app), ZoneOverlayFade::StreamHold { .. }));
+        run_secs(&mut app, STREAMING_MAX_SECS - 11.0);
+        assert!(matches!(overlay(&app), ZoneOverlayFade::StreamHold { .. }));
+        assert!(!placement_released(&mut rx));
+        run_secs(&mut app, 1.0 + 1.0 + EVENT_REVEAL_SECS + FADE_IN_SECS);
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+        assert!(!app.world().resource::<PositionTimeoutFired>().0);
+    }
+
+    #[test]
+    fn a_mog_house_origin_without_an_event_reveals_the_world_at_once() {
+        let (mut app, mut rx) = origin_arrival_app(Some(MOG_HOUSE), false);
+        run_secs(&mut app, 1.0 + FADE_IN_SECS);
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+        assert!(!placement_released(&mut rx));
+    }
+
+    /// The first login and the Manaclipper arrival: outside a Mog House the origin is unplaced,
+    /// so the event is released to place the player and the overlay waits for it.
+    #[test]
+    fn an_unplaced_origin_outside_a_mog_house_still_waits_for_the_event() {
+        let (mut app, mut rx) = origin_arrival_app(None, true);
+        run_secs(&mut app, POSITION_WAIT_TIMEOUT_SECS - 1.0);
+        assert!(matches!(overlay(&app), ZoneOverlayFade::Holding { .. }));
+        assert!(placement_released(&mut rx));
     }
 }
