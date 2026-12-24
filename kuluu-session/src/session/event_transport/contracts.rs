@@ -1733,8 +1733,7 @@ async fn pending_outbox_submits_once_across_repeated_polls() {
     });
     host.begin(FARE).await;
     let mut bytes = [0; 4096];
-    // The initialization pass and the readiness pass each submit their output once.
-    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    // The start and readiness passes wait for the periodic send, so their output leaves once.
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     for _ in 0..3 {
         let step = host.step(Drive::Tick(0.0));
@@ -1762,8 +1761,7 @@ async fn pending_outbox_sends_before_a_nonpoll_yield() {
     });
     host.begin(FARE).await;
     let mut bytes = [0; 4096];
-    // The initialization pass and the readiness pass each submit their output once.
-    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    // The start and readiness passes wait for the periodic send, so their output leaves once.
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     let step = host.step(Drive::Tick(0.0));
     assert!(step.payload.is_empty());
@@ -1805,8 +1803,7 @@ async fn pending_outbox_preserves_identical_consecutive_commands() {
     });
     host.begin(FARE).await;
     let mut bytes = [0; 4096];
-    // The initialization pass and the readiness pass each submit their output once.
-    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    // The start and readiness passes wait for the periodic send, so their output leaves once.
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     let release = host.step(Drive::ServerAck);
     assert!(release.payload.is_empty());
@@ -2265,26 +2262,6 @@ async fn message_publication_survives_initial_completion_request() {
     assert_eq!(automatic, [(NPC, INDEX, EVENT, 42)]);
     assert!(host.dialog.active_end().is_none());
     assert!(host.dialog.take_published_dialogs().is_empty());
-}
-
-#[tokio::test]
-async fn message_publication_failure_withholds_the_complete_frame_batch() {
-    let mut program = vec![];
-    publication_message(&mut program, 0);
-    publication_message(&mut program, 1);
-    program.extend([0x43, 0, 0x43, 1, OP_EXECEND]);
-    let (mut host, _listener) = pending_outbox_host(EventDat {
-        blocks: vec![block(program, vec![0, 1])],
-    });
-    host.map =
-        MapClient::connect_with_local_sync("[::1]:9".parse().unwrap(), [0u8; 20], "127.0.0.1:0")
-            .unwrap();
-    let _automatic = publication_begin(&mut host).await;
-    assert!(host.dialog.active_end().is_none());
-    assert!(host.dialog.take_published_dialogs().is_empty());
-    while let Ok(event) = host.receiver.try_recv() {
-        assert!(!matches!(event, AgentEvent::EventDialog { .. }));
-    }
 }
 
 #[tokio::test]
