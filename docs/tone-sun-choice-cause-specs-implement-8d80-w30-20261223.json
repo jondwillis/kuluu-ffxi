@@ -1,0 +1,40 @@
+{
+ "title": "Zone 291 sun, Brenner zone message 7587 and zone 36 actor tone: static findings",
+ "actor": "implement-8d80-w30",
+ "date": "2026-12-23",
+ "method": "Static only: no build, no client. Stored frames, stored logs, the game 30261102_0 DAT files and Kuluu source.",
+ "beads": {
+  "kuluu-next-fk50.101.2": {
+   "status": "cause-only: the reported defect is not supported",
+   "findings": [
+    "The zone tilt is in Kuluu since 1c3b5731d. Disc, lens flare, DAT sun glow origin, sun light and sun_screen all read VanaSky.sun_direction.",
+    "artifacts/build-survey-131d-w42/k1.out: the surveyed Kuluu loaded tilt_deg 36 for zone 291.",
+    "Projection at 1280x720, focal 656 px, look west, pitch 0.17 up, Vana 16:48: tilted sun (518,302), untilted (640,265). The surveyed Kuluu disc was at (520,305).",
+    "Hill ridges in z291_c1 agree between the clients to a few pixels. The reference glow is saturated, so its (440,340) point is not a sun centre."
+   ],
+   "live_check": "Kuluu only: !pos -250 -85 430 291, look-rot 127, Vana 16:48, query sun_screen. Expect sun_direction about (-0.951, 0.250, 0.182) and screen_px near (1036,604) at 2560x1440."
+  },
+  "kuluu-next-f6s0.27.12.1.1": {
+   "status": "fixed-unverified (fixed earlier by 05205052a; test added, not compiled)",
+   "findings": [
+    "The stored reference observation is one mode 142 chat line with the prompt and four option lines (artifacts/zz36/batch-s8.json). No window was captured.",
+    "Carrier: synthetic s2c 0x02A. A message packet has no reply, so pick and cancel send nothing.",
+    "Entry 7587 of zone 44 carries control code 0x0B between prompt and options.",
+    "The 7586 text of 2026-12-02 came from the parameter-shape search, which skips menu entries. Install 30261102_0 numbers zone 44 as the server does, so current code prints entry 7587."
+   ],
+   "live_check": "Kuluu only, zone 44, !setallegiance 5, inject zone-msg-brenner-44-7587; compare the chat line with the stored reference line.",
+   "open": "One reference screenshot at injection would show whether a window also opened."
+  },
+  "kuluu-next-w7r7.28": {
+   "status": "cause-only: narrowed to the area environment, not proven",
+   "light_terms": "Actor: entity ambient (record +20), one directional light (entity sun +12 times +36, indoor direction +16) and entity fog, from the area record of the collision floor. Terrain: the landscape fields of the area record of each placement.",
+   "findings": [
+    "The arena placements and collision objects near (-520,-120,520) name area ev01, with block id 0. The zone DAT ships an ev01 environment with one record per weather.",
+    "ev01 is teal ambient, blue light and dark fog to 1000. The zone-wide weat records are warm ambient and white fog to 104.",
+    "Frames m799_1309_paradox.jpg: player hand reference (29,43,29), Kuluu (52,46,34). The reference colour fits ev01; the Kuluu colour fits weat.",
+    "Excluded: the model and material (match in Bastok Mines), the ambient scale (the reference rule of 2026-12-16 matches ambient_to_color), and a single-record sampling failure."
+   ],
+   "next_read": "Kuluu only, in the arena: key-drive query fog_range. No 825259621 (ev01) in landscape_by_area means the area environment harvest fails. ev01 present with entity end 104 means the floor area under the actor is not resolved. Entity end 1000 means the area resolves and the cause is elsewhere."
+  }
+ }
+}

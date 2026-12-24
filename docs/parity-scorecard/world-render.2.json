@@ -4983,10 +4983,8 @@
    "bead": "kuluu-next-fk50.15.9",
    "identity": "november",
    "scenario": "Mount Zhayolm terrain light across the 06:00 swap and at dusk: Kuluu 0.84, 0.55, 0.39, 0.41 of the reference at 04:56, 05:41, 06:29, 06:53",
-   "status": "different",
-   "evidence": "docs/terrain-light-gating-implement-ad37-w79-20261217.json | local slot 0 (synthetic provider, not LSB-produced behaviour), Kuluu target/debug/kuluu sha256 ccaa7dffd1533e73 branch implement-ad37-w79, minimal-ui baseline profile, Surveysixn; reference half survey-131d-w327 z61 frames (pin 4cb22de1, game 30261102_0)",
-   "reason_class": "needs-fix",
-   "reason": "implement-ad37-w79 2026-12-17, terrain box x 0.1-0.45 y 0.30-0.60, pitch 0.21 (matches the reference framing; 0.238 frames about 40 px lower and lets sky into the box). Kuluu over reference: 0.97, 0.95, 0.97, 0.98 at 04:56, 05:41, 06:29, 06:53; 1.14, 1.17, 0.96, 0.96 at 16:51, 17:33, 18:15, 18:57. Before 18:00 Kuluu terrain is 14 to 17 percent too bright (moon below the eastern horizon)."
+   "status": "matched",
+   "evidence": "Kuluu check against the stored survey-131d-w327 reference frames (copied to artifacts/implement-8d80-w21/zh/): !pos 682 -24 363 61, !setweather 1, pitch 0.21, look-rot 0 dawn and 128 dusk, Lightningday full moon as stored. Terrain box x 0.1-0.45 y 0.30-0.60 Rec709 luma, Kuluu over reference: 0.97, 0.98, 0.92, 0.91 at 04:56, 05:41, 06:29, 06:53 and 0.96, 1.06, 1.00, 0.98 at 16:51, 17:33, 18:15, 18:57. Channel ratios 0.90 to 1.00 except red 1.12 at 17:33. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend; sky not measured), baseline, 30 FPS 1280x720, local slot 0 (synthetic provider)"
   },
   {
    "family": "world-render",
@@ -10199,11 +10197,10 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routines (s2c 0x038 open and clos) on the zone 16 door _0g1 show the leaf and effect shimmer sheet appear and fade (synthetic provider)",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-z8nz",
-   "evidence": "docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md | ref 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-shared release (2026-12-09 14:39, main 135b99c23) --menu-profile baseline; local slot 1 synthetic provider; survey-8d0c-w136 2026-12-09",
-   "reason": "Reference shows a cyan shimmer sheet fill the doorway after open (luma 70 to 92) and fade after clos; Kuluu shows no change in 2 runs each.",
+   "evidence": "artifacts/implement-8d80-w15/door_open_ref_kuluu_dd26cdfaf.jpg, door_kuluu_open_clos_dd26cdfaf.jpg, door_census.jsonl; reference docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md; Kuluu dd26cdfaf, reference pin 4cb22de1, game 30261102_0, local slot 1 (synthetic provider, not LSB-produced behaviour), zone 16; 2026-12-23 (implement-8d80-w15)",
+   "reason": "After open Kuluu draws the streak sheet and bands to the same height as the reference and clos removes it in about 2 s; open starts mar1, kra1 and krb1 at once and the loops about 1.3 s later. The camera framing differs, and the reference doorway glow is brighter (luma +22 against +13); Kuluu does not decode the f010 light stages 0x6F and 0x70, which is not judged here.",
    "identity": "november"
   },
   {
@@ -10345,10 +10342,10 @@
    "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro/effe lig2 and fire DXT3 sprite-sheet generators hh20/hi20, hh21/hi21) at matched camera, Vana about 2:00",
    "status": "different",
    "bead": "kuluu-next-fk50.155",
-   "evidence": "docs/world-render-palettized-listed-sheets-night-implement-3471-w116-20261220.json; build/implement-3471-w116/f p1..p8",
+   "evidence": "Kuluu check against stored reference frames (implement-1462-w51, copied to artifacts/implement-8d80-w21/brazier/): !pos 315.98 -30.49 -115.97 81, look-rot 128 pitch 0.15 distance 3, Vana 2:18-3:09. Kuluu frames in the same directory. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend), baseline, 30 FPS 1280x720, local slot 0 --why time (synthetic provider)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "implement-3471-w116 2026-12-20, local server slot 0 (synthetic), Kuluu debug build of main 933d36a33 (has f33905388). Same !pos, camera look-rot 128 pitch 0.15 distance 3, both clients. Mean of 8 pairs: near brazier flame halo p95 luma ratio Kuluu/ref 0.63 (71.5 vs 113.0), mean 0.90, area above luma 100 0.031 vs 0.060; far torch mean 0.84, area above luma 100 0.106 vs 0.182. Kuluu glow is smaller and dimmer. The lt sheets are stored 0xFF, so the f33905388 decode does not explain it; cause not isolated (flame sheet not identified)."
+   "reason": "Near brazier p95 luma is 0.898 of the reference (101.4 against 112.9, 32 frames; 0.868 and 0.908 in the two sets) and area above luma 100 is 0.86; mean is 0.99. The flame now rises above the bowl. p95 sits on the 0.9 bound within flicker noise. The far pole torch matches once the box follows the camera offset (mean 1.02, p95 1.01, area 1.04)."
   },
   {
    "family": "world-render",
@@ -10746,6 +10743,16 @@
    "reason": "The reference draws a large round hill and pale water; Kuluu build b256ebe72 draws neither. Cause not investigated.",
    "bead": "kuluu-next-fk50.184",
    "evidence": "artifacts/implement-3417-w26/z291/r3_pair.png; docs/zone291-sun-retrial-implement-3417-w26-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 open) on the zone 16 door _0g1: the doorway light brightens the pillar and wall beside it (synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference doorway rises by about 22 luma and lights the pillar and wall; Kuluu dd26cdfaf rises by about 13 and the surroundings stay dark. Kuluu does not decode the point light's stages 0x6F and 0x70, the likely cause. The camera framing differs, so the gap is approximate.",
+   "bead": "kuluu-next-dwfc.24",
+   "evidence": "artifacts/implement-8d80-w15/door_open_ref_kuluu_dd26cdfaf.jpg; docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md",
    "identity": "november"
   }
  ]

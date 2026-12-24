@@ -57,11 +57,9 @@
   {
    "family": "world-render",
    "scenario": "Night street lamps and distance haze in Northern San d'Oria",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-45l.4",
-   "evidence": "Kuluu re-trial against the stored r18 reference half (artifacts/45l-r18 ref-r18/p-seq-*.png): Kuluu target/debug/kuluu (implement-e757-w11 branch on main 0a678693d) baseline minimal-ui 30 FPS 1280x720, local slot 0 --zones 100,231 (synthetic provider, not LSB-produced behaviour), Surveynat, weather 1, implement-e757-w11 2026-12-20; !pos 3.3 0.5 51.2 231 heading 64, Vana 20:02-20:05; frames build/implement-e757-w11/p0 (main) and p1 (branch). Earlier: implement-6500-r18 2026-11-29.",
-   "reason_class": "needs-fix",
-   "reason": "Distant upper-left wall median red 55-58 against 53 (+4 to +6 percent; r18 Kuluu was +13.5), upper right 57-63 against 57-58, near ground 55-56 against 54. The local server now shows Starlight seasonal decorations (sparkles, lit trees) that r18 lacked; they cover the lamp boxes and add noise to the far-wall boxes. Re-score without the seasonal event.",
+   "evidence": "Kuluu check against the stored r18 reference half (artifacts/45l-r18 ref-r18/p-seq-00..05.png, boxes.json): !pos 3.3 0.5 51.2 231 rot 64, !setweather 1, Vana 20:00-20:03, Lightningday, 17% waning moon; no seasonal decorations in view. Region RGB means Kuluu/ref: far wall 0.99/0.99/1.00 and 0.96/0.95/0.94, lamp boxes 0.99 to 1.03, lamp head 0.97, near ground 1.00; lamp radial luma profiles 0.93 to 1.09. Frames artifacts/implement-8d80-w21/n45l/. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend), baseline, 30 FPS 1280x720, local slot 0 --why time (synthetic provider)",
    "identity": "november"
   },
   {
@@ -69,9 +67,9 @@
    "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
    "status": "different",
    "bead": "kuluu-next-45l.4",
-   "evidence": "Kuluu re-trial against the stored r18 reference half (artifacts/45l-r18 ref-r18/t-seq-02.png, boxes.json): Kuluu target/debug/kuluu (implement-e757-w11 branch on main 0a678693d) baseline minimal-ui 30 FPS 1280x720, local slot 0 --zones 100,231 (synthetic provider, not LSB-produced behaviour), Surveynat, weather 1, implement-e757-w11 2026-12-20; !pos -126 -62 273 100, heading 0, Vana 20:12; frames build/implement-e757-w11/t0 (main) and t1 (branch). Earlier: implement-6500-r18 2026-11-29.",
+   "evidence": "Kuluu check against the stored r18 reference half (artifacts/45l-r18 ref-r18/t-seq-00..05.png, boxes.json): !pos -126 -62 273 100 heading 0, pitch -0.359 look-rot 0, !setweather 2 (the r18 manifest weather), Vana 20:08-20:11. Frames artifacts/implement-8d80-w21/n45l/. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend), baseline, 30 FPS 1280x720, local slot 0 --why time (synthetic provider)",
    "reason_class": "needs-fix",
-   "reason": "With untextured additive washes (gin2) added on stored bytes, pillar M is red 87.5 against 97.5 (-10.3 percent; main build 59.5), pillar L 73 against 82, wall beside lamp R 127/112 against 139/125, glass 173 against 180, far corridor 64 against 64. The floor stays lighter and blue (82,69,84 against 72,59,54): the zone ambient and moon term, owned by kuluu-next-f6s0.18.89 and kuluu-next-utjo.",
+   "reason": "Right lamp glass is brighter in Kuluu: mean RGB 1.13/1.12/1.08 of the reference, upper pane 1.18, and near-glow luma 1.16 to 1.20 within 24 px. The reference right lamp flickers over luma 97 to 163 (12 frames); Kuluu stays at 156 to 176. Pools are close: pillar M red 1.02, pillar L red 1.12, wall right of lamp red 1.07 and 1.11, far corridor 1.04, floor blue 1.11.",
    "identity": "november"
   },
   {
@@ -2800,12 +2798,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family Worm (West Ronfaure Tunnel Worm 17186832, model 424): Stone cast effect on the player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.70",
-   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/stone/motes2.jpg | artifacts/implement-8d80-w11/stone/target_timeline.jpg | docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json",
+   "evidence": "artifacts/implement-8d80-w15/stone_timeline_dd26cdfaf.jpg, stone_dust_dd26cdfaf.jpg, stone_trace.json, stone_combat.log; reference docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json (cast3); docs/landed-check-implement-8d80-w11-20261223.json; Kuluu dd26cdfaf, reference pin 4cb22de1, game 30261102_0, local slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-23 (implement-8d80-w15)",
    "identity": "november",
-   "reason": "Kuluu d9fb4591a, one cast on 2026-12-23: the ge31 motes, target rods, column and ring now match. Two differences remain in artifacts/implement-8d80-w11/stone/target_timeline.jpg. The player flinches from about 3.2 to 3.9 s in Kuluu and stands still in the reference (kuluu-next-w7r7.2). The first rock shows at about 3.23 s in Kuluu against 3.69 s, while the rods lead by only about 0.2 s; send latency was not equal.",
-   "reason_class": "needs-fix"
+   "reason": "Motes, column, rods, ring, dust disk, rocks and flash match. The finish carries hit distortion 0 and the player stands still in both clients. From the first cast mote: rods 1.92, dust 2.41, rock 2.52 s in Kuluu (12 fps under load) against 1.83, 2.36, 2.53 s in the reference. The Kuluu dust disk reads brighter on darker ground (15:20 against 11:21 Vana'diel)."
   },
   {
    "family": "world-render",
@@ -2902,9 +2899,9 @@
    "scenario": "Particle distance fade (op 0x2E) Kazham br00 (kill flag set) versus br02 (flag clear), near 30 far 40: live element state at 4 to 65 yalms by census elements",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.5",
-   "evidence": "survey-67d9-p7 2026-12-05, local slot 0 at Vana night, reference 4cb22de baseline, game 30261102_0, Surveyref stood at x 1,20,30,40,50,60 z -99.5 (build/survey-67d9-p7, git-ignored)",
+   "evidence": "Kuluu census artifacts/implement-8d80-w21/kazham/census.json (kuluu-batch33, d9fb4591a plus uncommitted sky cloud-blend; local slot 0, zone 250, !pos x -8 -99.5) against the reference census recorded in docs/effects-particle-paired-observations-survey-131d-w6-20261205.json and survey-67d9-p7",
    "reason_class": "needs-fix",
-   "reason": "Reference: br00 shows age 0 remaining 0 at x 1 to 30 (generator distance up to 33) and age -1 remaining 1 at x 40, 50 and 60 (kill state: remaining life set to 1.0); br02 stays 0/0 at every distance. Kuluu br00 and br02 ages grow without reset at all samples and its parser drops the flag. Kuluu far poses were not verified (the Kuluu client stayed in an NPC dialog; relaunch hit FFXI-3201), so the Kuluu side rests on that plus the survey-0a90-w2 sd03 no-kill result.",
+   "reason": "Both clients hold one element for br00 and one for br02 at every distance. The recorded reference value for br00 past far (age -1, remaining 1) is the flag's write on a life-0 element that never ages, so it is not proof that br00 ends (docs/distance-fade-kill-flag-static-research-20261203.md finding 3; implement-8d80-w28). No visible difference is known. Repeat the Kuluu census on a build with 4bc9f5bd8 before changing the status; the flag matters for finite-life emitters such as sd03.",
    "identity": "november"
   },
   {
@@ -3781,12 +3778,11 @@
   {
    "family": "world-render",
    "scenario": "Sun position in zone 291 Reisenjima with the sun beside the body (-250 -85 430, look-rot 127, Vana 16:34 to 17:44)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.101.2",
-   "evidence": "docs/sun-residual-paired-observations-survey-131d-w42-20261205.json (synthetic provider, reference november baseline game 30261102_0, Kuluu aaf4b7f3)",
-   "reason": "Kuluu sun is about 6 degrees right and 3 degrees higher than the reference, as the missing 36 degree zone tilt predicts. Reference shows saturated white glow, no distinct disc.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/landed-check-implement-8d80-w33-20261223.json; artifacts/implement-8d80-w33/z291_sun_kuluu.png and z291_sun_levels_ref_kuluu.png; reference half artifacts/build-survey-131d-w42/z291_c1_ref.png (reference november baseline, game 30261102_0); earlier state readback docs/sun-screen-readback-paired-observations-survey-67d9-p43-20261205.json",
+   "reason": "Kuluu dd26cdfaf at HUD 16:46, focal 328, pitch 0.17: sun_screen (536,312), sun_direction (-0.951,0.250,0.181) as the 36 degree tilt rule. Hill line agrees with the reference frame within 4 px on the clear ridge points and the body matches. Glow centre: both clients saturate around the sun and no distinct centre can be read; the old reference point (440,340) was a by-eye point in the glow and is not used. Geometry rests also on the matched state readback rows. Kuluu saturates a wider horizon band; sky glow is scored on the kuluu-next-fk50.168 rows.",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -4026,12 +4022,11 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds airborne !pos -449 -45 363 260: player height after the move",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
    "bead": "kuluu-next-dwfc.5.7.1",
-   "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json",
-   "reason": "The reference player ends on the floor (y -1.2). Kuluu stays at y -45 on the canopy top. The cause is unknown: gravity, floor snap, or a server packet difference. Decided needs-fix: the reference lands the player on the floor, so Kuluu must match; dwfc.5.7.1 finds the cause and fixes it.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json (stored reference half); docs/landed-check-implement-8d80-w35-20261223.json; artifacts/implement-8d80-w35/yahse_a.png, artifacts/implement-8d80-w35/yahse_b.png",
+   "reason": "2026-12-23 implement-8d80-w35 (Kuluu dd26cdfaf, xi-trial, Trialmk): after '!pos -449 -45 363 260' Kuluu is seeded at y -45.0 by 0x00A and stands at y -1.245 (x -449.031, z 362.622) 15 s later, from zone 230 and again from inside zone 260. The stored reference result is y -1.234 at x -449.031, z 362.622. Fixed by the 2be715a10 placement reach."
   },
   {
    "family": "world-render",
@@ -4956,10 +4951,9 @@
    "bead": "kuluu-next-w7r7.2",
    "identity": "november",
    "scenario": "Monster family skeleton: Blood Saber (mobskill 485) purple aura and damage number",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "evidence": "artifacts/implement-b978-w39/blood-saber/kuluu_485_damage_f01b831d6.jpg, kuluu_485_idle_f01b831d6.jpg, saber_gen.txt; reference artifacts/implement-b978-w39/popups/saber_ref.jpg; Kuluu f01b831d6, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234); 2026-12-22 (implement-b978-w39)",
-   "reason": "The drain number and the pumpkin ring match. During the aura Kuluu plays a large flinch lurch on the target (the sk_b sub1 FlinchOnTarget stage 0x25, frame 79, 23 frames); the reference sheet shows the player standing still. Four forced uses at f01b831d6 drew one body only: the earlier \"second displaced copy\" did not reproduce. The finish result carries hit distortion 0, and which reaction level the reference gives a mob skill finish is not established."
+   "status": "matched",
+   "evidence": "artifacts/implement-8d80-w15/saber_kuluu_dd26cdfaf.jpg, saber_trace.json, saber_combat.log; reference artifacts/implement-b978-w40/frames/saber_ref.jpg; Kuluu dd26cdfaf, reference pin 4cb22de1, game 30261102_0, local slot 1 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234); 2026-12-23 (implement-8d80-w15)",
+   "reason": "Purple aura, pumpkin ring and drain number match. The finish carries hit distortion 0 and the target now stands still in both clients; motion_trace shows no reaction clip in three forced uses."
   },
   {
    "family": "world-render",
@@ -5020,15 +5014,11 @@
   {
    "family": "world-render",
    "scenario": "s2c 0x039 zone 262 !entityvisual nam4/nam3: the started routine repeats every 702 frames and each trigger adds a stream (reference), Kuluu spawns one element per trigger",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.13.1",
-   "evidence": "docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main aafb6fc4 exe sha256 70d5ffd8b5ee203e93890b4351dc45ed1cdd27c90a114f67972a235981d50439; synthetic provider (not LSB-produced behaviour) local slot 1, survey-131d-w228 2026-12-06",
+   "evidence": "artifacts/implement-8d80-w15/nam4_census.jsonl, nam3_census.jsonl, kil4_census.jsonl; reference docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; Kuluu dd26cdfaf, reference pin 4cb22de1, game 30261102_0, local slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-23 (implement-8d80-w15)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference spawn times after a trigger: 0.1, 12.1, 24.2, 36.2 s (4bl1) and 0.1, 12.1, 24.1 (3bl1); a second trigger gives a third stream and --routines shows two nam4 routines. Kuluu spawns once at the trigger (-0.1 s) and never repeats; only the ambient stream (700 frames) runs. Tracks match, so only the loop is missing.",
-   "needs": [
-    "kuluu-next-dwfc.5.13.1"
-   ]
+   "reason": "Two triggers of nam4 and of nam3 give three element streams (the ambient one and one per trigger), each repeating every 12.5 to 13 s of wall time, about 700 routine frames at Kuluu's frame rate under load; kil4 ends all nam4 streams. Element tracks matched in the earlier pair."
   },
   {
    "family": "world-render",

@@ -404,32 +404,29 @@
   {
    "family": "audio",
    "scenario": "Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.13",
-   "evidence": "docs/audio-sfx-concurrency-0xD9-survey-131d-w356-20261208.json (survey-131d-w356; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu main dbf9a195b) zone 102 event 227",
+   "evidence": "docs/landed-check-implement-8d80-w27-20261223.json row 6 (implement-8d80-w27; Kuluu dd26cdfaf 2026-12-23, local server with synthetic crowd Breakga casts; artifacts/implement-8d80-w27/sfx/), against docs/audio-sfx-cap-load-survey-131d-w359-20261208.json zone 68 event 40 and docs/audio-sfx-concurrency-0xD9-survey-131d-w356-20261208.json",
    "identity": "november",
-   "reason": "Reference flag 0 before the event, 1 with limit 20 from +6 s and held; peak concurrent effects 11 in the event window. Kuluu has no concurrency state; its peak is 4 to 6 by assumed voice length. Both peaks stay under 20, so the cap itself is unpaired."
+   "reason": "Reference raises its limit to 20 during the event and event 40 reaches busy 20. Kuluu in zone 102 event 227 raises the limit (cue raised true), starts the 20th concurrent voice and refuses the 21st at busy 20; after the event and a zone change the cap reads 12 again. The reference refusal above 20 rests on static research (20-slot pool), not a live count."
   },
   {
    "family": "audio",
    "scenario": "Reference limits concurrent sound effects to 12 without opcode 0xD9; Kuluu starts every requested effect",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.13",
-   "evidence": "docs/audio-sfx-cap-load-survey-131d-w359-20261208.json (survey-131d-w359; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu of 2026-12-08 00:02) zone 102 step B",
+   "evidence": "docs/landed-check-implement-8d80-w27-20261223.json row 7 (implement-8d80-w27; Kuluu dd26cdfaf 2026-12-23, local server with synthetic crowd Breakga casts; artifacts/implement-8d80-w27/sfx/), against docs/audio-sfx-cap-load-survey-131d-w359-20261208.json step B",
    "identity": "november",
-   "reason": "Real-mob Breakga casts (injectActionPacket, 6 mobs x 3 loops = 36 effect starts) play in the reference: with flag 0 and cap 12 the log peak is 12 and 3 starts are absent; busy_voices peaks at 19 because it counts fading slots. Kuluu starts all 36 (peak 36 at an assumed 2 s) with no cap."
+   "reason": "The row title's Kuluu half no longer holds. Reference log peak is 12 under 36 starts. Kuluu without 0xD9 starts the 12th concurrent voice and refuses the 13th and later ones at busy 12, stopping none."
   },
   {
    "family": "audio",
    "scenario": "Reference raises the effect limit with opcode 0xD9 operand 0 and restores it with operand 1; Kuluu keeps no limit state",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.13",
-   "evidence": "docs/audio-sfx-cap-load-survey-131d-w359-20261208.json (survey-131d-w359; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu of 2026-12-08 00:02) zone 68 event 40 and zone 102 event 227",
+   "evidence": "docs/landed-check-implement-8d80-w27-20261223.json row 8 (implement-8d80-w27; Kuluu dd26cdfaf 2026-12-23, local server with synthetic crowd Breakga casts; artifacts/implement-8d80-w27/sfx/ev40.jsonl), against docs/audio-sfx-cap-load-survey-131d-w359-20261208.json",
    "identity": "november",
-   "reason": "Reference flag reads 0, then 1 (limit 20) at +5 s and +6 s, then 0 at +79 s (event 40) and +266 s (event 227). Event 40 reaches busy 20 and log peak 16, above the unraised 12. Kuluu has no flag or cap state; its event 40 log peak is 6. The same load inside an event is unpaired: injected casts play in neither client during an event."
+   "reason": "The row title's Kuluu half no longer holds. Reference flag goes 0, 1, 0 on event 40. Kuluu on zone 68 event 40 publishes limit raised true about 5 s in (d9 00) and raised false 71 ms before the event ends (d9 01); the cap is 12 afterwards."
   },
   {
    "family": "audio",

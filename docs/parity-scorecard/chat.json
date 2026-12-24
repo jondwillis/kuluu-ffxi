@@ -744,7 +744,7 @@
    "bead": "kuluu-next-1yjl.35",
    "evidence": "docs/two-client-social-paired-observations-20261202.json#B_assist; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
    "reason_class": "needs-fix",
-   "reason": "Reference sender and xi-trial behaved as observed (no warning); Kuluu cannot send Assist lines in the w35 binary, so the paired sender half is missing. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu prints '/assistj: not supported yet'; the sender half is still missing. Re-trial 2026-12-05 (survey-131d-w78): Kuluu now sends Assist lines. On the local LSB the muted sender's lines were not delivered in either direction; the earlier xi-trial delivery was not reproduced. See the muted-sender receipt row.",
+   "reason": "2026-12-23 implement-8d80-w35 (Kuluu dd26cdfaf, local LSB, muted eligible Shadenative): /assistj, /assiste, /aj and /ae echo 'Name(J/E) : text' with no warning line, as the stored reference sender did (docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json, docs/assist-muted-survey-131d-w78-20261205.json). The 'delivered' part does not hold on this server: LSB drops a muted Assist send (0x0b5_chat_std.cpp isMuted), and the server's last-message var did not advance for the muted sends; the local reference receiver saw nothing either (w78). Delivery was seen only on xi-trial (survey-485f-w54); whether that sender was muted in server memory is not established. Not scored; receipt is covered by the muted-sender receipt row. Evidence docs/landed-check-implement-8d80-w35-20261223.json.",
    "identity": "november"
   },
   {
@@ -852,11 +852,10 @@
   {
    "family": "chat",
    "scenario": "Assist channel: /aj and /ae aliases send and echo like /assistj and /assiste",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.35",
-   "evidence": "docs/two-client-social-assist-reference-receiver-20261202.json#cases.A_reference_receiver; frames artifacts/survey-social2/ref1/a_recv.png, ref2/a_recv.png (ref 4cb22de baseline, game 30261102_0, xi-trial); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference accepts /aj and /ae, echoes 'Name(J) : text' (219/221) and the other reference prints it as mode 220/222 in blue. Kuluu has no Assist send path, so the pair is missing. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu prints '/assistj: not supported yet' and '/assiste: not supported yet' for /aj and /ae; no send path.",
+   "evidence": "docs/two-client-social-assist-reference-receiver-20261202.json#cases.A_reference_receiver (stored reference half); docs/landed-check-implement-8d80-w35-20261223.json; artifacts/implement-8d80-w35/assist_unmuted.png",
+   "reason": "2026-12-23 implement-8d80-w35 (Kuluu dd26cdfaf, local LSB, Shadenative): /aj and /ae echo 'Name(J) : text' and 'Name(E) : text' like /assistj and /assiste, in the same colours, and the server accepts each send (its last-message char var advances after each of the four commands). Same form as the stored reference echo. Receipt of an alias line by a second client was not observed.",
    "identity": "november"
   },
   {

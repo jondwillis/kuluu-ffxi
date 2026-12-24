@@ -6,6 +6,7 @@
 //! docs/door-type-lamp-light-routines-static-research-20261205.md).
 
 use std::cmp::Reverse;
+use std::collections::HashSet;
 
 use ffxi_dat::chunk::ChunkNode;
 use ffxi_dat::kind::ChunkKind;
@@ -73,6 +74,16 @@ impl RoutineTree {
             .iter()
             .filter(|r| r.activation.auto_starts())
             .map(|r| (r.dir.as_slice(), r.scheduler.name))
+    }
+
+    /// The names whose first routine in file order [loops](RoutineActivation::loops).
+    pub fn looping_names(&self) -> HashSet<[u8; 4]> {
+        let mut seen = HashSet::new();
+        self.routines
+            .iter()
+            .filter(|r| seen.insert(r.scheduler.name) && r.activation.loops())
+            .map(|r| r.scheduler.name)
+            .collect()
     }
 
     pub fn is_empty(&self) -> bool {
