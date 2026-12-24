@@ -1,9 +1,10 @@
 //! The Blacklist window (reference `blklist`) and its Options side menu
 //! (`blkmain`), from the observed frames in
-//! docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json.
+//! docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json
+//! and docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json.
 //! An empty list shows one pink line and no cursor. A row opens Options with
 //! one row, Delete, and the list panel dims behind it. Both boxes are menu
-//! windows; the dimmed list takes the unfocused window body.
+//! windows; the dimmed list takes the unfocused window body and no cursor bar.
 
 use bevy::prelude::*;
 
@@ -67,7 +68,7 @@ fn spawn_blacklist_panels(mut commands: Commands) {
     node.top = space::BELOW_TOP_ROW.val();
     node.left = space::MARGIN.val();
     node.width = Val::Rem(23.0);
-    node.min_height = Val::Rem(8.0);
+    node.min_height = Val::Rem(15.5);
     node.display = Display::None;
     commands
         .spawn((
@@ -208,10 +209,12 @@ fn update_blacklist_panels(
             };
             p.spawn(Node {
                 padding: UiRect::horizontal(Val::Rem(0.4)),
+                // These rows have the menu pitch, not the icon row's height.
+                height: menu_list::ROW_HEIGHT.val(),
                 ..list_view::row_node()
             })
             .with_children(|row| {
-                if on_cursor {
+                if on_cursor && !dimmed {
                     let (bar, node, fill, _) = list_view::row_bar();
                     row.spawn((bar, node, fill, Visibility::Inherited));
                 }
@@ -274,6 +277,8 @@ mod tests {
     fn options_is_a_shared_pill_list_over_the_dimmed_window() {
         let mut app = open_app(&[MenuKind::Blacklist, MenuKind::BlacklistOptions]);
         assert!(list_chrome(&mut app).contains("MenuUnfocused"));
+        let mut bars = app.world_mut().query::<&list_view::ListRowBar>();
+        assert_eq!(bars.iter(app.world()).count(), 0);
         let mut lists = app.world_mut().query::<&MenuList>();
         let list = lists.single(app.world()).unwrap();
         assert_eq!(list.rows, [MenuListRow::pill(DELETE_LABEL)]);
