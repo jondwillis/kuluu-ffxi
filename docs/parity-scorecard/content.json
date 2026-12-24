@@ -3236,6 +3236,15 @@
    "bead": "kuluu-next-f6s0.27.76",
    "evidence": "docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json; docs/assist-ko-lights-paired-implement-1462-w73-20261222.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Event door during a scripted walk: Qulun Dome event 50 door swings open on Yes and closes after the walk",
+   "status": "matched",
+   "reason": "Paired 2026-12-24 at Kuluu c9645482b: the leaf opens at the same time after Yes and is closed after the event in both clients. Walk crossing is not part of this row (kuluu-next-f6s0.67.73).",
+   "bead": "kuluu-next-f6s0.67.82",
+   "evidence": "docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json; artifacts/implement-084c-w58/paired-door-148.png, r148south/after-turn.png, k148south2/after-turn.png",
+   "identity": "november"
   }
  ]
 }
