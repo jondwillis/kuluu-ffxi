@@ -1,0 +1,255 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w77",
+ "beads": [
+  "kuluu-next-f6s0.27.23.7",
+  "kuluu-next-f6s0.27.23.3"
+ ],
+ "identities": {
+  "host": "laptop (Darwin 27.0.0)",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (baseline tree build/reference-november)",
+  "game": "30261102_0",
+  "server": "xi-trial shared LSB (docker context xi-trial); source read from build/lsb-server 73e01519",
+  "settings": "scripts/run-reference.py baseline profile, 1280x720, fps divisor 4 (15 FPS; no timing evidence), control port 54320",
+  "character": "jwref1102 Shadecheck (charid 7), gmlevel 5"
+ },
+ "evidence_dir": "artifacts/implement-084c-w77/ (PNG frames NN-name.png and *.s2c.json; in the main checkout, not in Git)",
+ "starting_fixture": "WHM99/WAR49, zone 230 (123.4, 0, 80), no char_monstrosity row. Server rows restored after the run and read back.",
+ "staging": [
+  "!addallmonstrosity",
+  "!pos -358 -3.15 -470 285 (zone script sets job MON; species Rabbit Lv99; arrival line \"=== Area: Feretory ===\")"
+ ],
+ "menu_names": {
+  "note": "xi state().menu readbacks. They correct the static table in monstrosity-research-20261202.md.",
+  "mp_mncst": "Customization list (Species, Faculties, Naming)",
+  "mp_cstm": "Faculties window with the grid focused",
+  "mp_invnt": "Faculties instinct list focused (also the species list)",
+  "mp_mntp2": "Type family submenu",
+  "mp_kncst": "Refine by cost window",
+  "mp_mnnm": "Naming (Descriptor 1, Descriptor 2)"
+ },
+ "help_lines": {
+  "main_menu_customization_row": "Customize monster.",
+  "Species": "Choose the species of monster you will possess.",
+  "Faculties": "Select faculties.",
+  "Naming": "Select a monster name.",
+  "naming_every_list_row": "Select a monster name.",
+  "Type_row_and_Type_submenu": "Narrow down list of monsters by family.",
+  "Refine_by_cost_row_and_window": "Refine search by instinct cost.",
+  "Remove_All_row": "(blank)",
+  "instinct_row": "Select faculties. plus a lower panel: icon, name, stat line, \"Cost:N\""
+ },
+ "naming": {
+  "cursor_path": "Main Menu (numpad minus) > Customization (row 2) > Naming (row 3, Enter) > Descriptor 1 | Descriptor 2 submenu (top right) > Enter focuses the word list",
+  "windows": "Window title box scrolls \"Customization\". The MON status side panel and 4x3 grid stay. The word list sits right of the grid and previews while the Descriptor submenu has focus.",
+  "list": {
+   "rows": 249,
+   "visible_rows": 11,
+   "row_0": "blank (means no word)",
+   "rows_1_248": "the 248 words; table and order in survey-485f-w13 naming_lists",
+   "first_page": "blank, Abashed, Abdicant, Absolute, Ace, Adventure, Ake, Alone, Alternative, Amazing, Ancient",
+   "second_page_starts": "Antinomy, Aqua, Ash, Bard, Beastmaster, Beautiful, Big, Black Mage, Blitz, Blizzard, Blue",
+   "last_page": "Xenos, Xeric, Young, Youthful, Zaffre, Zany, Zealous, Zenith, Zero, Zodiac, Zymotic",
+   "descriptor_1_and_2": "same rows",
+   "keys": "up/down one row; left/right one page of 11 with the cursor at the same screen row, clamped at the ends; no wrap at either end",
+   "shared_position": "Both lists share one cursor and scroll position: Descriptor 2 opens where Descriptor 1 was left, not at its own current word."
+  },
+  "confirm": "None. Enter on a row applies at once, sends 0x102, and returns focus to the Descriptor submenu.",
+  "cancel": {
+   "word_list": "Escape returns to the submenu, no 0x102, name unchanged (tap record count unchanged)",
+   "descriptor_submenu": "Escape returns to Customization with Naming highlighted",
+   "customization": "Escape returns to Main Menu with Customization highlighted",
+   "reopen": "Customization remembers its last row"
+  },
+  "after_confirm": [
+   {
+    "input": "Descriptor 1: page to the end, Enter on Zymotic",
+    "nameplate": "Zymotic Rabbit",
+    "status_panel": "Z.Rabbit",
+    "party_box": "A.M. Ra... (unchanged)",
+    "frame": "16-d1-select-zymotic.png"
+   },
+   {
+    "input": "Descriptor 2: Enter on Abashed",
+    "nameplate": "Zymotic Abashed Rabbit",
+    "status_panel": "Z.A.Rabbit",
+    "party_box": "unchanged",
+    "frame": "24-d2-abashed.png"
+   },
+   {
+    "input": "Descriptor 1: Enter on the blank row",
+    "nameplate": "Abashed Rabbit",
+    "status_panel": "A.Rabbit",
+    "frame": "27-d1-blank.png"
+   },
+   {
+    "input": "Descriptor 1: Enter on Abashed (duplicate is allowed)",
+    "nameplate": "Abashed Abashed Rabbit",
+    "status_panel": "A.A.Rabbit",
+    "frame": "28-d1-dup.png"
+   },
+   {
+    "input": "Main Menu > Status",
+    "result": "Status submenu (Profile, Job Levels, ...) with the MON panel showing A.A.Rabbit",
+    "frame": "32-status-panel.png"
+   }
+  ],
+  "party_box_cause": {
+   "observed": "Party box read \"A.M. Ra...\" before and after every rename.",
+   "wire": "0x0DF carries MonstrosityFlag 0x8001 and MonstrosityNameId 0x8001 (bytes 01 80) in every sample.",
+   "cause": "Server source: GetPackedMonstrosityName returns u32 (prefix2<<24 | prefix1<<16 | flag) and 0x0df_group_attr.cpp stores it in a u16, so only the flag is sent. Token bytes 0x01 and 0x80 are words 1 (Abashed) and 128 (Marquess), hence \"A.M.\".",
+   "client_rule": "Party name = initials of the words at NameId low and high byte, then the species name, truncated to the box.",
+   "contradiction": "survey-485f-w13 recorded party box \"A.A. La...\" on 2026-12-01. Not explained here."
+  }
+ },
+ "faculties_filters": {
+  "cursor_path": "Customization > Faculties (Enter) > grid focus (slot 0) > Enter > instinct list > Type or Refine by cost row (Enter)",
+  "list_fixed_rows": [
+   "Type >",
+   "Refine by cost >",
+   "(Remove All)"
+  ],
+  "row_state": "A filter row title is green while its filter is set. An equipped instinct name is green in the list.",
+  "type_submenu": {
+   "rows_in_order": [
+    "Aquans",
+    "Amorphs",
+    "Arcana",
+    "Archaia",
+    "Undead",
+    "Vermin",
+    "Vorageans",
+    "Elementals",
+    "Empty",
+    "Demons",
+    "Dragons",
+    "Birds",
+    "Beasts",
+    "Plantoids",
+    "Lizards",
+    "Luminians",
+    "Luminions",
+    "Beastmen",
+    "Other",
+    "Unsort"
+   ],
+   "greyed_with_all_instincts_owned": [
+    "Arcana",
+    "Archaia",
+    "Undead",
+    "Vorageans",
+    "Elementals",
+    "Empty",
+    "Demons",
+    "Dragons",
+    "Luminians",
+    "Luminions",
+    "Beastmen"
+   ],
+   "greyed_behaviour": "cursor can rest on it; Enter does nothing",
+   "wrap": true,
+   "escape": "returns to the list, filter unchanged",
+   "select": "applies at once, closes the submenu, cursor on the Type row",
+   "Unsort": "clears the type filter",
+   "cursor_memory": "remembers the last row; back to Aquans after all menus close",
+   "Aquans_result": "Crab I-III, Pugil I-III, Sea Monk I-III, Uragnite I-III, Orobon I-III, Ruszor I-III, Toad I-III",
+   "Other_result_start": "A. Slime I-III, E. Spriggan I-III, Hume's I-II, Elvaan's I-II, Taru. I-II, Mithra's I-II, Galka's I-II, then job instincts (WAR's, MNK's, WHM's, ...)",
+   "frames": [
+    "47-type-open.png",
+    "53-aquans-applied.png",
+    "139-other.png",
+    "142-type-unsort.png"
+   ]
+  },
+  "cost_window": {
+   "layout": "title \"Cost\"; fields \"Min ~ Max\" side by side; rows OK, Cancel, Unsort",
+   "default": "1 and 50",
+   "navigation": "up/down cycles field row, OK, Cancel, Unsort with wrap; right/left moves between Min and Max; Enter on a field starts edit (digits turn orange)",
+   "edit": "up +1, down -1, left +10, right -10; clamped to 1..50, no wrap; Enter ends edit",
+   "min_max_rule": "Raising Min above Max raises Max to Min; lowering Max below Min lowers Min to Max.",
+   "live_preview": "The instinct list updates while the values change.",
+   "OK": "keeps the values and closes",
+   "Cancel": "restores the values and list from before the window opened",
+   "Unsort": "resets to 1..50, clears the green title, closes",
+   "cursor_memory": "reopens on the last used row (seen on OK and on Unsort)",
+   "range": "inclusive: Min=Max=30 lists Toad Ins. III only",
+   "examples": {
+    "5..10": "Rabbit III, Behemoth I, Tiger II, Tiger III, Sheep II, Sheep III, Ram II, Ram III, ...",
+    "11..50 with Aquans": "Uragnite III, Ruszor III, Toad III (the filters AND together)"
+   },
+   "frames": [
+    "65-cost-open.png",
+    "87-applied.png",
+    "108-max10.png",
+    "109-min-above-max.png",
+    "134-combined.png"
+   ]
+  },
+  "persistence": {
+   "list_to_grid": "both filters stay",
+   "Faculties_closed_to_Customization_then_reopened": "Type filter is cleared (seen twice); cost filter stays",
+   "all_menus_closed_then_reopened": "cost filter is cleared (type already cleared)",
+   "list_cursor": "The list index (not the item) is remembered across a Faculties reopen.",
+   "unobserved": "filters across a zone change or a species change; why Type and cost differ"
+  }
+ },
+ "faculties_other": {
+  "equip": "Enter on a list row equips it in the selected slot and returns to the grid; panel cost, stats and HP/MP update",
+  "toggle_remove": "Enter on the same instinct for the same slot removes it (frame 62-toggle-remove.png)",
+  "remove_all": "Enter on (Remove All) opens \"Remove all?\" Yes/No, cursor on No (144-removeall-prompt.png). No: nothing sent. Yes: one change (mask 0x04, occupied slots 0xffff); grid and cost update about 1 s later.",
+  "costs_seen": {
+   "Rabbit Ins. I": 2,
+   "Sheep Ins. II": 6,
+   "Elvaan's Ins. I": 3,
+   "Toad Ins. III": 30
+  }
+ },
+ "packets": {
+  "c2s_0x102_164_bytes": {
+   "name_d1_zymotic": {
+    "what": "Descriptor 1 = Zymotic (248)",
+    "hex": "02535501000000001700080001000000000000000000000000000000000000000000000000000000f8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "identical_sends": 2
+   },
+   "name_d2_abashed": {
+    "what": "Descriptor 2 = Abashed (1), Descriptor 1 stays 248",
+    "hex": "02530702000000001700100001000000000000000000000000000000000000000000000000000000f8010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "identical_sends": 2
+   },
+   "name_d1_blank": {
+    "what": "Descriptor 1 = blank (0), Descriptor 2 stays 1",
+    "hex": "02535d0200000000170008000100000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "identical_sends": 1
+   },
+   "name_d1_abashed": {
+    "what": "Descriptor 1 = Abashed, same word as Descriptor 2",
+    "hex": "0253940200000000170008000100000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "identical_sends": 1
+   },
+   "instinct_equip_slot0": {
+    "what": "Equip into slot 0 (value 0x000d)",
+    "hex": "02539b040000000017000400010000000d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "identical_sends": 5
+   },
+   "remove_all": {
+    "what": "Remove All > Yes (slot 0 = 0xffff)",
+    "hex": "0253660a000000001700040001000000ffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "identical_sends": 3
+   }
+  },
+  "c2s_layout_seen": "mask u16 at 0x0A (0x04 instincts, 0x08 descriptor 1, 0x10 descriptor 2); species at 0x0C; descriptor 1 index at 0x28, descriptor 2 index at 0x29 (both sent on either change); instinct slot 0 at 0x10",
+  "s2c_reply": {
+   "0x037_after_d2": "3730bb01ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07000000000864003200c80000000000000020000801000020a00300c8b3fc2e000000000000000000000000000000000180f801100c00007b000000",
+   "0x037_note": "bytes 0x56/0x57 carry descriptor 1/2 indices (f8 01 here)",
+   "0x0df_after_d2": "df14bb01070000000f27000000000000000000000004640000000000018001801763176300000000",
+   "0x0df_note": "name id does not change"
+  }
+ },
+ "not_observed": [
+  "Kuluu side",
+  "a second party member seeing the name",
+  "the cost-limit reject",
+  "filters after zoning"
+ ]
+}
