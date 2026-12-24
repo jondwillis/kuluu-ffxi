@@ -1,0 +1,20 @@
+{
+ "name": "battlefield-forced-time-up-0x8c-4",
+ "specs": [
+  "chat[text=Time left: (0:01:00)1].mode=chat[text=Time left: (0:01:00)].mode",
+  "chat[text=Time left: (0:00:30)1].mode=chat[text=Time left: (0:00:30)].mode",
+  "chat[text=Time left: (0:00:10)1].mode=chat[text=Time left: (0:00:10)].mode",
+  "chat[text=Your time in the battlefield is up!\nNow exiting...1].mode=chat[text=Your time in the battlefield is up!\nNow exiting...].mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Solo Charming Trio; !exec setTimeLimit(getTimeInside()+75) on a local --full server, then wait for the expulsion. Reference text carries a trailing 1 from its log prompt code.",
+ "recorded_at": 1798100376,
+ "ref": {
+  "chat[text=Time left: (0:01:00)1].mode": 209,
+  "chat[text=Time left: (0:00:30)1].mode": 209,
+  "chat[text=Time left: (0:00:10)1].mode": 209,
+  "chat[text=Your time in the battlefield is up!\nNow exiting...1].mode": 142
+ },
+ "ref_missing": []
+}
