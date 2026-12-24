@@ -102,6 +102,8 @@ pub(crate) struct DetailCard {
     /// The usage line `<cur/max remaining/[reuse, equip]>`, drawn
     /// right-aligned in the timer colour.
     pub charge: Option<usize>,
+    /// The footer draws in grey.
+    pub footer_greyed: bool,
 }
 
 /// One page of a [`DetailCard`], as a window draws it.
@@ -117,6 +119,8 @@ pub(crate) struct CardPage {
     pub extra: std::ops::Range<usize>,
     /// The card has another page, so the window shows the page arrow.
     pub continues: bool,
+    /// The row a window draws in grey.
+    pub greyed: Option<usize>,
 }
 
 pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
@@ -172,6 +176,7 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
         description,
         footer,
         charge,
+        footer_greyed: detail.help_line.is_some() && detail.help_line_greyed,
     }
 }
 
@@ -256,6 +261,7 @@ impl DetailCard {
             charge,
             extra: extra_rows,
             continues,
+            greyed: right_aligned.filter(|_| self.footer_greyed),
         }
     }
 }
@@ -1252,6 +1258,26 @@ mod tests {
         let page = card.page(0, crate::hud::style::DETAIL_ROWS, Vec::new());
         assert_eq!(page.charge, Some(charge));
         assert_eq!(page.right_aligned, card.footer);
+    }
+
+    /// The void grey is a static lead, not observed
+    /// (docs/einherjar-entry-research-20261202.md).
+    #[test]
+    fn unobserved_void_exdata_line_greys_the_footer_row() {
+        for greyed in [false, true] {
+            let card = detail_card(&ItemDetail {
+                static_: Some(ItemStatic {
+                    description: "A sand-filled hourglass.".into(),
+                    ..Default::default()
+                }),
+                help_line: Some("<DynamisSan : 2026, Nov. 29 17:23:20>".into()),
+                help_line_greyed: greyed,
+                ..Default::default()
+            });
+            let page = card.page(0, crate::hud::style::DETAIL_ROWS, Vec::new());
+            assert_eq!(page.right_aligned, Some(1));
+            assert_eq!(page.greyed, greyed.then_some(1));
+        }
     }
 
     #[test]

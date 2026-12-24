@@ -3754,7 +3754,7 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
 /// The player's current offset from UTC. The reference prints a date in the
 /// offset in force now, with no daylight-saving change for the date itself
 /// (a 2028-10-15 date printed at UTC-8 on a machine in Pacific time).
-fn local_utc_offset_secs() -> i32 {
+pub(crate) fn local_utc_offset_secs() -> i32 {
     use chrono::Offset;
     chrono::Local::now().offset().fix().local_minus_utc()
 }
@@ -3805,9 +3805,9 @@ pub fn substitute_dates(text: String, params: &[i32], utc_offset_secs: i32) -> S
 }
 
 /// "2026, Dec. 2 12:42:31": year, abbreviated month, day, then the time with
-/// an unpadded hour. Only "Dec." is observed; the other abbreviations follow
-/// its pattern.
-fn earth_time_string(t: &chrono::NaiveDateTime) -> String {
+/// an unpadded hour. Only "Nov." and "Dec." are observed; the other
+/// abbreviations follow their pattern.
+pub(crate) fn earth_time_string(t: &chrono::NaiveDateTime) -> String {
     use chrono::{Datelike, Timelike};
     const MONTHS: [&str; 12] = [
         "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.",
