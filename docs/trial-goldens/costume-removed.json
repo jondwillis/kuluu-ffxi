@@ -1,0 +1,16 @@
+{
+ "name": "costume-removed",
+ "specs": [
+  "entities[name=Surveynat].costume",
+  "entities[name=Surveyref].costume"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798135827,
+ "ref": {
+  "entities[name=Surveynat].costume": 0,
+  "entities[name=Surveyref].costume": 0
+ },
+ "ref_missing": []
+}

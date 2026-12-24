@@ -2,7 +2,7 @@
 
 Both sides map into one schema, so one path reads the same on each:
 
-  entities  [{"id", "name", "model", "pos": {"x","y","z"}, "anim", "anim_set"}]  nearest first on the reference
+  entities  [{"id", "name", "model", "costume", "pos": {"x","y","z"}, "anim", "anim_set"}]  nearest first on the reference
   chat      [{"mode", "text"}]                                      oldest first, last CHAT_LINES lines, drawn lines only
   config    {"option name": value}                                  selected option values
   menu_stack {"open", "depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
@@ -80,11 +80,12 @@ for _, i in ipairs(ids) do
     race, look = get(i, 'Race'), {}
     for n, slot in ipairs(%s) do look[n] = get(i, 'Look.' .. slot) end
   end
+  local costume = get(i, 'CostumeId')
   local set = {}
   local anim = get(i, 'Animations')
   if type(anim) == 'table' then for n = 1, 10 do set[n] = anim[n] end end
   out[#out + 1] = {index = i, type = actor_type, race = race, look = look, anim_set = set,
-                   standard_model = standard_model, npc_model = npc_model}
+                   standard_model = standard_model, npc_model = npc_model, costume = costume}
 end
 return out
 """
@@ -161,7 +162,7 @@ def ref_entities(call):
             model = {"race": None, "look": [npc_model(extra.get("npc_model"))]}
         else:
             model = {"race": extra.get("race"), "look": extra.get("look")}
-        out.append({"id": r.get("id"), "name": r.get("name"), "model": model,
+        out.append({"id": r.get("id"), "name": r.get("name"), "model": model, "costume": extra.get("costume"),
                     "pos": _pos(r.get("position")), "anim": tags[0] if tags else None,
                     "anim_set": tags or None})
     return out
@@ -547,7 +548,8 @@ def kuluu_entities(query):
     reply = query("entities")
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu entities query status {reply.get('status')!r}")
-    return [{"id": e.get("id"), "name": e.get("name"), "model": _kuluu_model(e.get("model")),
+    # Kuluu reports no costume as null; the reference's CostumeId word reads 0.
+    return [{"id": e.get("id"), "name": e.get("name"), "model": _kuluu_model(e.get("model")), "costume": e.get("costume") or 0,
              "pos": _pos(e.get("pos")), "anim": e.get("anim"), "anim_set": e.get("anim_set")} for e in reply.get("entities", [])]
 
 
