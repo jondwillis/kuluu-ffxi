@@ -1,0 +1,149 @@
+{
+ "title": "Mog House door swing and fade, Kuluu checked against the stored reference half",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w39",
+ "bead": "kuluu-next-zm81.53",
+ "host": "laptop (laptop.tail03a8f6.ts.net)",
+ "reference_record": "docs/mog-house-door-leaf-and-refused-talk-observations-implement-084c-w29-20261224.json case_a_door_leaf (reference not launched here)",
+ "identity": {
+  "kuluu_commit": "da16f63438ec9bd907bb709168dd49c505895400",
+  "executable_sha256": "1c3155c32ab022e8ef269ad67b0460362ec401d3530b39ac0a801c8909b210b6",
+  "game": "30261102_0",
+  "server": "shared xi-trial",
+  "character": "Surveynat (charid 10), account svnat1111"
+ },
+ "settings": {
+  "profile": "baseline menu, minimal-ui",
+  "pacing": "--timing --fps-cap 60, muted",
+  "window": "resize 640x360 logical = 1280x720 frames (s1 at 2560x1440)",
+  "camera": "chase yaw 3.45, pitch 0.2; on 2F one 0.7 s numpad8 walk toward the door"
+ },
+ "fixture": {
+  "before": "zone 100, prevzone 247, prevzonelineid 812805498, pos (-428.024,-49.957,375), rot 128, moghouse 0, boundary 0, mhflag 39",
+  "staged": "zone 230, prevzone 230, prevzonelineid 812987002, pos (0,-0.01,0), rot 192, moghouse 10, mhflag 167",
+  "restored": "UPDATE on own rows; read back identical to before (chars, char_stats, char_flags); no accounts_sessions row"
+ },
+ "inputs": "Tab to Door: Back to Town, Enter, Down (Area you entered from) or Down, Down (Change floors), then the capture_burst request and, 0.7 s later, Enter on the same key-drive connection",
+ "alignment": "time = timestamps.json started_unix_s + request_s minus the host time.time() taken just before sending Enter. Uncertainty about 50 ms (one to two frames of key delivery and readback, plus the frame grid).",
+ "capture_gate": "Preset: capture_keydrive verdict (max gap 50 ms). Changed to 60 ms before any door frame was viewed, then to: 150 of 150 written and no gap over 70 ms from Enter to Enter+2.5 s, also before any door frame was viewed. The host was loaded. The result does not depend on the gate: every valid and extra run has a one-frame cut.",
+ "pass_rule": "matched if on all three choices both leaves swing open before the fade, door fully open within 1.1 +/- 0.15 s, screen black within 2.25 +/- 0.25 s, first motion on the 2F sample within 0.27 +/- 0.10 s; different otherwise. Two samples per choice.",
+ "measures": {
+  "first_leaf_motion": "2F only: first frame with a visible seam between the leaves",
+  "last_leaf_motion": "last frame whose door crop differs from the previous frame; the next frame is fully open",
+  "black": "first frame with whole-frame mean luma under 1"
+ },
+ "samples": [
+  {
+   "run": "s2-floors-2to1",
+   "choice": "Change floors, 2F to 1F",
+   "used": true,
+   "first_leaf_motion_s": 0.157,
+   "last_leaf_motion_s": 1.021,
+   "black_s": 2.374,
+   "enter_after_burst_start_s": 0.686,
+   "written": 150,
+   "achieved_fps": 30.0,
+   "max_gap_s": 0.054,
+   "frames": "artifacts/implement-084c-w39/s2-floors-2to1"
+  },
+  {
+   "run": "s4-floors-2to1",
+   "choice": "Change floors, 2F to 1F",
+   "used": true,
+   "first_leaf_motion_s": 0.181,
+   "last_leaf_motion_s": 1.04,
+   "black_s": 1.884,
+   "enter_after_burst_start_s": 0.695,
+   "written": 150,
+   "achieved_fps": 30.0,
+   "max_gap_s": 0.057,
+   "frames": "artifacts/implement-084c-w39/s4-floors-2to1"
+  },
+  {
+   "run": "s5-floors-1to2",
+   "choice": "Change floors, 1F to 2F",
+   "used": true,
+   "first_leaf_motion_s": null,
+   "last_leaf_motion_s": 1.063,
+   "black_s": 1.556,
+   "enter_after_burst_start_s": 0.693,
+   "written": 150,
+   "achieved_fps": 30.0,
+   "max_gap_s": 0.059,
+   "frames": "artifacts/implement-084c-w39/s5-floors-1to2"
+  },
+  {
+   "run": "s6-floors-1to2",
+   "choice": "Change floors, 1F to 2F",
+   "used": true,
+   "first_leaf_motion_s": null,
+   "last_leaf_motion_s": 1.031,
+   "black_s": 1.519,
+   "enter_after_burst_start_s": 0.693,
+   "written": 150,
+   "achieved_fps": 30.0,
+   "max_gap_s": 0.058,
+   "frames": "artifacts/implement-084c-w39/s6-floors-1to2"
+  },
+  {
+   "run": "s7-entered-from",
+   "choice": "Area you entered from, 1F",
+   "used": true,
+   "first_leaf_motion_s": null,
+   "last_leaf_motion_s": 1.063,
+   "black_s": 2.462,
+   "enter_after_burst_start_s": 0.695,
+   "written": 150,
+   "achieved_fps": 30.1,
+   "max_gap_s": 0.069,
+   "frames": "artifacts/implement-084c-w39/s7-entered-from"
+  },
+  {
+   "run": "s8-entered-from",
+   "choice": "Area you entered from, 1F",
+   "used": true,
+   "first_leaf_motion_s": null,
+   "last_leaf_motion_s": 1.03,
+   "black_s": 1.56,
+   "enter_after_burst_start_s": 0.685,
+   "written": 150,
+   "achieved_fps": 26.4,
+   "max_gap_s": 0.827,
+   "frames": "artifacts/implement-084c-w39/s8-entered-from"
+  },
+  {
+   "run": "s1-floors-1to2",
+   "used": false,
+   "note": "capture invalid: 101 of 150 frames at 2560x1440, 20 fps; frames deleted"
+  },
+  {
+   "run": "s3-floors-1to2",
+   "used": false,
+   "note": "capture invalid: gap 96 ms inside the measured window; frames deleted"
+  },
+  {
+   "run": "s9-entered-from",
+   "used": false,
+   "black_s": 3.554,
+   "note": "extra run, third Area you entered from; not used; PNGs deleted"
+  },
+  {
+   "run": "s10-entered-from",
+   "used": false,
+   "black_s": 1.356,
+   "note": "extra run, fourth Area you entered from; not used; PNGs deleted"
+  }
+ ],
+ "result": {
+  "status": "different",
+  "swing": "both leaves swing open on all three choices, within tolerance (first seam 0.16 and 0.18 s on 2F; fully open 1.02 to 1.09 s)",
+  "fade": "none: the scene stays at full brightness and cuts to black in one frame (s8 has one partial frame)",
+  "black": "1.52 to 2.46 s over the six used samples; four of six outside 2.0 to 2.5 s"
+ },
+ "strips": [
+  "artifacts/implement-084c-w39/compare-change-floors-2f.png",
+  "artifacts/implement-084c-w39/compare-change-floors-1f.png",
+  "artifacts/implement-084c-w39/compare-entered-from.png"
+ ],
+ "bug": "kuluu-next-zm81.54"
+}
