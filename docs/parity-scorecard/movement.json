@@ -454,11 +454,9 @@
   {
    "family": "movement",
    "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.39",
-   "evidence": "paired 2026-12-23 Kuluu 8231450d8 against stored reference 4cb22de/30261102_0: 3 runs; artifacts/implement-c399-w11/kul-slide*.txt, fountain.py, artifacts/implement-c399-w1/ref-slide*.txt",
-   "reason_class": "needs-fix",
-   "reason": "Publication matches: sent heading equals Kuluu's drawn facing, peaks 0.79/0.76/0.74 rad (reference 0.80-0.88) and settles 0.44-0.47 (reference 0.45-0.46). Still differs 1.4-2.6 s: the reference turns to 0.6-0.8 by 1.8 s, stops 16 frames at the rim (1.69-2.21 s, facing 0.11), then turns again; Kuluu does not stop and turns later (0.01-0.40 at 1.8 s). Max sent difference 0.40-0.54 rad, mean 0.10-0.15.",
+   "evidence": "paired with stored reference 4cb22de/30261102_0 (artifacts/implement-c399-w1/ref-slide*.txt); Kuluu 07d964cc8 2026-12-24 at 30 FPS, 3 runs: 16-frame rim stop at (116.26,85.26), sent heading max diff 0.10-0.20 rad, mean 0.027-0.041, peak 0.79, rest 0.44; artifacts/implement-084c-w28/ (kul-slide*.txt, fountain3.out, stop.out, identity.json)",
    "identity": "november"
   },
   {
