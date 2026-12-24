@@ -365,9 +365,9 @@
    "scenario": "Costume: creature model for self and other players",
    "status": "missing",
    "bead": "kuluu-next-f6s0.35.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects; re-trialled docs/survey-485f-w25-harvest-festival-observations-20261201.json case A ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
+   "evidence": "docs/costume-monstrosity-look-paired-observations-implement-084c-w97-20261224.json (costume); Kuluu 3bdcb4df7 vs ref 4cb22de, xi-trial, 2026-12-24; artifacts/implement-084c-w97/costume/active_ref.png active_kuluu.png",
    "reason_class": "needs-fix",
-   "reason": "Costume power 31 changed both players to mandragora models in the reference. Kuluu retained both normal player models despite showing the status icon. Re-trial 2026-12-01 survey-485f-w25 with the Harvest Festival treat costume (random server-chosen model): reference draws a creature model, Kuluu draws the normal race model while showing the icon; same on the current Kuluu build.",
+   "reason": "Re-trial 2026-12-24 on Kuluu 3bdcb4df7: Costume power 31 draws both players as mandragoras in the reference and as humans in Kuluu. Kuluu does not decode CostumeId (0x00D, 0x037).",
    "identity": "november"
   },
   {

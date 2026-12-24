@@ -1,0 +1,19 @@
+{
+ "name": "feretory-rabbit-model",
+ "specs": [
+  "entities[name=Surveyfour].model"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798124154,
+ "ref": {
+  "entities[name=Surveyfour].model": {
+   "race": null,
+   "look": [
+    268
+   ]
+  }
+ },
+ "ref_missing": []
+}
