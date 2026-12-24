@@ -1014,6 +1014,12 @@ pub struct SessionState {
     #[serde(default)]
     pub event_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
 
+    /// The server looks that 0xB6 case 0 overwrote in [`Self::entities`], by
+    /// server id. The overwrite outlasts the event, so an entry holds until the
+    /// server sends the entity a look again, removes it, or the zone changes.
+    #[serde(default)]
+    pub overwritten_server_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
+
     /// Model scale percents a running event gave its actors (opcode 0xB6
     /// cases 0x0F and 0x17), by server id, with the same lifetime as
     /// [`Self::event_looks`].
@@ -2727,6 +2733,7 @@ impl SessionState {
             | (std::mem::take(&mut self.objective) != kuluu_snapshot::ObjectiveView::default())
             | changed;
         self.event_actor_flags.clear();
+        self.overwritten_server_looks.clear();
         self.dialog = None;
         self.fish_ranking = None;
         self.chocobet = None;

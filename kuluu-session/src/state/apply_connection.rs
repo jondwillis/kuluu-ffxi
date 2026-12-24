@@ -528,6 +528,9 @@ impl SessionState {
                 let latched_self_look = (self.char_id == Some(entity.id))
                     .then_some(self.self_look)
                     .flatten();
+                if entity.look.is_some() {
+                    self.overwritten_server_looks.remove(&entity.id);
+                }
                 if let Some(idx) = self.entity_index.get(&entity.id).copied() {
                     let existing = &mut self.entities[idx];
                     let preserved_name = entity.name.clone().or_else(|| existing.name.clone());
@@ -682,6 +685,7 @@ impl SessionState {
                 // The snapshot lists auras of visible characters only, so a removal needs no
                 // other change mark.
                 self.geo_indi.remove(id);
+                self.overwritten_server_looks.remove(id);
                 if let Some(act_index) = self
                     .entities
                     .iter()
