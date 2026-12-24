@@ -207,6 +207,12 @@ const DEATH_MOTION_SCOPE_OPCODE: u8 = 0xBE;
 // FFXiMain.dll 4cb22de1 recomp: case 0x9F (jump table 0x1005DC1C index 0x9D, handler 0x1005C739) stores the +8 byte as
 // the actor's nameplate reference id; see `StageKind::PlateReference`.
 const PLATE_REFERENCE_OPCODE: u8 = 0x9F;
+// FFXiMain.dll 30261102_0: stage jump table 0x1005DC1C sends 0x6F and 0x70 to one handler,
+// 0x10059DA7. See `StageKind::PointLightThetaRamp`.
+const POINT_LIGHT_THETA_RAMP_OPCODE: u8 = 0x6F;
+const POINT_LIGHT_RANGE_RAMP_OPCODE: u8 = 0x70;
+const LIGHT_RAMP_MULTIPLIER_OFFSET: usize = 16;
+const LIGHT_RAMP_PAYLOAD_LEN: usize = LIGHT_RAMP_MULTIPLIER_OFFSET + 4;
 // The body overlay stages of the routine's actor. In the FFXiMain.dll retail-2026-09 jump table
 // (RVA 0x5DC1C, case = byte - 2), 0x42 and 0x43 share handler RVA 0x5BB38, 0x46 goes to RVA
 // 0x5B22B and 0x54 to RVA 0x5BC28. See `StageKind::OverlayTexture`.
@@ -936,6 +942,9 @@ pub struct SchedulerStage {
     // `NO_STAGE_ID` there.
     pub spell_effect: Option<u32>,
 
+    /// `Some` exactly for the two point-light ramp kinds: the multiplier the ramp ends at.
+    pub light_multiplier: Option<f32>,
+
     // `Some` for the sound-emitter kinds when the stage carries the full emitter payload:
     // the authored AudioRangeSetup `(far, near)` floats (research/xim EffectRoutineParser.kt
     // parseSoundEffectEmitter). A shipped 0.0 is not "silent" — Calc3D substitutes its class
@@ -1027,6 +1036,13 @@ pub struct ControlFlowArg {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StageKind {
     Motion,
+
+    /// Stage 0x6F: over `duration_frames`, the point light of generator `id` moves its theta
+    /// multiplier linearly from its current value to `light_multiplier`. A duration of 0 sets it
+    /// at once (docs/door-routine-light-stage-research-implement-8d80-w28-20261223.json).
+    PointLightThetaRamp,
+    /// Stage 0x70: the same ramp on the light's range multiplier.
+    PointLightRangeRamp,
 
     /// The attacker's swing is one of the eight `at??` routines, picked by the target's bearing
     /// from the attacker, not a draw over the `ati?` routines
@@ -1545,6 +1561,12 @@ impl StageKind {
             LOOK_RACE_OPCODE => Self::LookRace,
             LOOK_FIRST_SLOT_OPCODE..=LOOK_LAST_SLOT_OPCODE => Self::LookSlot,
             MODEL_REDIRECT_OPCODE => Self::ModelRedirect,
+            POINT_LIGHT_THETA_RAMP_OPCODE if length_words * 4 >= LIGHT_RAMP_PAYLOAD_LEN => {
+                Self::PointLightThetaRamp
+            }
+            POINT_LIGHT_RANGE_RAMP_OPCODE if length_words * 4 >= LIGHT_RAMP_PAYLOAD_LEN => {
+                Self::PointLightRangeRamp
+            }
             DEATH_MOTION_SCOPE_OPCODE => Self::DeathMotionScope,
             PLATE_REFERENCE_OPCODE => Self::PlateReference,
             OVERLAY_TEXTURE_OPCODE | OVERLAY_TEXTURE_DEFAULT_OPCODE => Self::OverlayTexture,
@@ -1773,6 +1795,11 @@ fn parse_stage_fields(
     let spell_effect = payload
         .filter(|_| kind == StageKind::SpellEffect)
         .map(u32::from_le_bytes);
+    let light_multiplier = matches!(
+        kind,
+        StageKind::PointLightThetaRamp | StageKind::PointLightRangeRamp
+    )
+    .then(|| f32::from_bits(read_u32(LIGHT_RAMP_MULTIPLIER_OFFSET)));
     let hand_off_to = (kind == StageKind::GeneratorHandOff)
         .then(|| read_u32(GENERATOR_HAND_OFF_TO_OFFSET).to_le_bytes());
     // research/xim EffectRoutineParser.kt parseSoundEffectEmitter — id(+8),
@@ -1904,6 +1931,7 @@ fn parse_stage_fields(
             overlay,
             hand,
             spell_effect,
+            light_multiplier,
             hand_off_to,
             sound_range,
             control_flow,
@@ -2927,6 +2955,28 @@ mod tests {
             }
         }
         assert!(translations > 0 && rotations > 0);
+    }
+
+    // The shape of zone 16 `_0g1/wg01/ws01`: stage 0x70, delay 40, duration 5, target 1.0.
+    #[test]
+    fn point_light_ramp_stages_decode_their_target_multiplier() {
+        for (opcode, kind) in [
+            (0x6F, StageKind::PointLightThetaRamp),
+            (0x70, StageKind::PointLightRangeRamp),
+        ] {
+            let mut stage = timed_stage_bytes(opcode, 5, 40, 5);
+            stage.resize(20, 0);
+            stage[8..12].copy_from_slice(b"f010");
+            stage[16..20].copy_from_slice(&1.0f32.to_le_bytes());
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            body.extend_from_slice(&stage);
+            let parsed = Scheduler::parse(*b"ws01", &body).unwrap().stages[0].stage;
+            assert_eq!(parsed.kind, kind);
+            assert_eq!(parsed.id, *b"f010");
+            assert_eq!(parsed.delay_frames, 40);
+            assert_eq!(parsed.duration_frames, 5);
+            assert_eq!(parsed.light_multiplier, Some(1.0));
+        }
     }
 
     #[test]

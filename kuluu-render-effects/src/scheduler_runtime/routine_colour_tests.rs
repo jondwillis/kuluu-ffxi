@@ -47,6 +47,7 @@ fn colour_stage(frame: u32, kind: StageKind, to: [u8; 4], frames: u16) -> TimedS
             animation_mode: None,
             hand: None,
             spell_effect: None,
+            light_multiplier: None,
             sound_range: None,
             control_flow: None,
             random_group: None,

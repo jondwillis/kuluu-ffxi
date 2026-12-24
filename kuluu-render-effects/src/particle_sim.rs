@@ -14291,6 +14291,7 @@ mod tests {
                 look: None,
                 death_motion_file_scope: None,
                 spell_effect: None,
+                light_multiplier: None,
                 sound_range: None,
                 control_flow: None,
                 motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
