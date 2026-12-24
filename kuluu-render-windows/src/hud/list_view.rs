@@ -625,6 +625,33 @@ pub(crate) fn spawn_page_scrollbar(
         });
 }
 
+/// [`spawn_page_scrollbar`] docked on a list frame's right edge, in the list colours.
+pub(crate) fn spawn_docked_page_scrollbar(
+    frame: &mut ChildSpawnerCommands,
+    key: ScrollGripKey,
+    start: usize,
+    total: usize,
+    page: usize,
+) {
+    frame
+        .spawn((scrollbar_dock(), ZIndex(1)))
+        .with_children(|dock| {
+            spawn_page_scrollbar(
+                dock,
+                Node {
+                    width: SCROLLBAR_WIDTH,
+                    align_self: AlignSelf::Stretch,
+                    ..default()
+                },
+                (theme::CELL_BG, theme::FRAME_EDGE),
+                key,
+                start,
+                total,
+                page,
+            );
+        });
+}
+
 /// Where the thumb sits and how much of the list the page covers, as fractions
 /// of the track. `None` for a list that fits on one page and so has no bar.
 pub fn thumb_geometry(start: usize, total: usize) -> Option<(f32, f32)> {
