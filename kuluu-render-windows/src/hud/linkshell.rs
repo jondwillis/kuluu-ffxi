@@ -3,7 +3,13 @@
 use bevy::prelude::*;
 
 use super::chrome::menu_frame;
+use super::exchange_panes::cell_node;
 use super::menu::DynamicMenu;
+use super::menu_cell_art::{
+    self, bare_cell, spawn_menu_cell, BareCell, MenuCellArt, MenuCellArtLoaded, MenuCellCursor,
+    MenuCellFocus, FOCUS_TINT,
+};
+use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuProviders, MenuRoute};
 use super::style::{self, space, text_size};
@@ -20,6 +26,26 @@ const PEARL_FILL: [u8; 3] = [224, 214, 190];
 /// The level each slider of the naming form starts at.
 pub const DEFAULT_COLOUR_LEVEL: u8 = 7;
 const SLIDER_FILLS: [[u8; 3]; 3] = [[208, 72, 72], [64, 168, 88], [72, 96, 216]];
+
+// Sizes of the window head and naming form, measured on the 1280x720 reference
+// frame artifacts/linkshell-568a/r-focus-form.png.
+const HEAD_HEIGHT: style::Length = style::Length::points(56.0);
+/// Inside the frame's 1 px border.
+const HEAD_PADDING_LEFT: style::Length = style::Length::points(7.0);
+const HEAD_PADDING_RIGHT: style::Length = style::Length::points(5.0);
+const HEAD_ICON: style::Length = style::Length::points(32.0);
+const HEAD_GAP: style::Length = style::Length::points(2.0);
+/// The group name stands farther from the icon than the form does.
+const HEAD_NAME_INSET: style::Length = style::Length::points(22.0);
+const SLIDER_ROW_HEIGHT: style::Length = style::Length::points(8.0);
+const SLIDER_ROW_GAP: style::Length = style::Length::points(2.0);
+const SLIDER_LABEL_WIDTH: style::Length = style::Length::points(8.0);
+const SLIDER_LABEL_GAP: style::Length = style::Length::points(1.0);
+const SLIDER_TRACK_WIDTH: style::Length = style::Length::points(72.0);
+const SLIDER_TRACK_ALPHA: f32 = 0.3;
+const SLIDER_TRACK_FOCUS_ALPHA: f32 = 0.45;
+const OK_INSET: style::Length = style::Length::points(1.0);
+const CANCEL_INSET: style::Length = style::Length::points(4.0);
 
 #[derive(Resource)]
 pub struct LinkshellPresentationReady;
@@ -285,6 +311,16 @@ struct NamingName {
 struct NamingFill(usize);
 
 #[derive(Component)]
+struct NamingSliderLabel(usize);
+
+#[derive(Component)]
+struct NamingTrack(usize);
+
+/// The caption of OK or Cancel, shown only where no art draws it.
+#[derive(Component)]
+struct NamingButtonLabel(NamingField);
+
+#[derive(Component)]
 struct HeldLinkshellSurface;
 
 #[derive(Component)]
@@ -387,6 +423,12 @@ impl Plugin for LinkshellPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
+            app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        }
+        if !app.is_plugin_added::<MenuFieldPlugin>() {
+            app.add_plugins(MenuFieldPlugin);
+        }
         app.insert_resource(LinkshellPresentationReady)
             .init_resource::<LinkshellScreen>()
             .init_resource::<LinkshellNamingForm>()
@@ -461,15 +503,14 @@ fn update_surface(
         .with_children(|root| {
             root.spawn((header, header_fill, header_border))
                 .with_children(|row| {
-                    row.spawn((
+                    row.spawn(bare_cell(
                         Node {
-                            width: space::TOP_ROW.val(),
-                            height: space::TOP_ROW.val(),
+                            width: HEAD_ICON.val(),
+                            height: HEAD_ICON.val(),
                             border: UiRect::all(space::GUTTER.val()),
                             ..default()
                         },
-                        BackgroundColor(style::theme::CELL_BG),
-                        BorderColor::all(style::theme::CELL_EDGE),
+                        BareCell::default(),
                     ));
                     row.spawn((
                         Text::new("No linkshell items equipped."),
@@ -611,17 +652,18 @@ fn spawn_round_icon(
 fn spawn_empty_member_cell(parent: &mut ChildSpawnerCommands, slot: usize) {
     parent.spawn((
         EmptyMemberCell(slot),
-        Node {
-            display: Display::None,
-            position_type: PositionType::Absolute,
-            left: space::MARGIN.val(),
-            width: space::TOP_ROW.times(0.5).val(),
-            height: space::TOP_ROW.times(0.5).val(),
-            border: UiRect::all(space::GUTTER.times(0.5).val()),
-            ..default()
-        },
-        BackgroundColor(style::theme::CELL_BG),
-        BorderColor::all(style::theme::CELL_EDGE),
+        bare_cell(
+            Node {
+                display: Display::None,
+                position_type: PositionType::Absolute,
+                left: space::MARGIN.val(),
+                width: space::TOP_ROW.times(0.5).val(),
+                height: space::TOP_ROW.times(0.5).val(),
+                border: UiRect::all(space::GUTTER.times(0.5).val()),
+                ..default()
+            },
+            BareCell::default(),
+        ),
     ));
 }
 
@@ -656,13 +698,6 @@ fn open_page(mode: Option<&InputMode>) -> Option<(LinkshellPage, usize, usize)> 
 }
 
 fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
-    let cell = || Node {
-        align_items: AlignItems::Center,
-        column_gap: space::GUTTER.val(),
-        padding: UiRect::axes(space::GUTTER.times(2.0).val(), space::GUTTER.val()),
-        border: UiRect::all(space::GUTTER.times(0.5).val()),
-        ..default()
-    };
     let label = |text: &str| {
         (
             Text::new(text),
@@ -679,32 +714,29 @@ fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
                 display: Display::None,
                 flex_grow: 1.0,
                 align_items: AlignItems::Center,
-                column_gap: space::GUTTER.times(2.0).val(),
                 ..default()
             },
         ))
         .with_children(|form| {
-            form.spawn((
-                NamingCell(NamingField::Name),
-                Node {
-                    flex_grow: 1.0,
-                    min_height: space::TOP_ROW.val(),
-                    ..cell()
-                },
-                BackgroundColor(Color::NONE),
-                BorderColor::all(style::theme::CELL_EDGE),
-            ))
-            .with_children(|name| {
-                name.spawn((NamingName { italic: false }, Node::default(), label("")));
-                name.spawn((
-                    NamingName { italic: true },
-                    CatalogueItalic,
-                    Node::default(),
-                    label(""),
-                ));
-            });
+            let (state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Text);
+            node.flex_grow = 1.0;
+            node.height = menu_field::FIELD_HEIGHT.val();
+            node.padding = UiRect::left(menu_field::FIELD_INSET.val());
+            form.spawn((NamingCell(NamingField::Name), state, node, fill, edge))
+                .with_children(|name| {
+                    name.spawn((NamingName { italic: false }, Node::default(), label("")));
+                    name.spawn((
+                        NamingName { italic: true },
+                        CatalogueItalic,
+                        Node::default(),
+                        label(""),
+                    ));
+                    menu_field::spawn_pointer(name);
+                });
             form.spawn(Node {
                 flex_direction: FlexDirection::Column,
+                row_gap: SLIDER_ROW_GAP.val(),
+                margin: UiRect::left(HEAD_GAP.val()),
                 ..default()
             })
             .with_children(|sliders| {
@@ -712,26 +744,31 @@ fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
                     .into_iter()
                     .enumerate()
                 {
+                    let (state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Label);
+                    node.height = SLIDER_ROW_HEIGHT.val();
+                    node.column_gap = SLIDER_LABEL_GAP.val();
                     sliders
-                        .spawn((
-                            NamingCell(field),
-                            Node {
-                                padding: UiRect::horizontal(space::GUTTER.val()),
-                                ..cell()
-                            },
-                            BackgroundColor(Color::NONE),
-                            BorderColor::all(Color::NONE),
-                        ))
+                        .spawn((NamingCell(field), state, node, fill, edge))
                         .with_children(|slider| {
-                            slider.spawn(label(field.label()));
+                            slider.spawn((
+                                NamingSliderLabel(channel),
+                                Node {
+                                    width: SLIDER_LABEL_WIDTH.val(),
+                                    ..default()
+                                },
+                                label(field.label()),
+                            ));
                             slider
                                 .spawn((
+                                    NamingTrack(channel),
                                     Node {
-                                        width: space::PANEL_WIDTH.times(0.5).val(),
-                                        height: space::GUTTER.times(1.5).val(),
+                                        width: SLIDER_TRACK_WIDTH.val(),
+                                        height: SLIDER_ROW_HEIGHT.val(),
                                         ..default()
                                     },
-                                    BackgroundColor(style::theme::CELL_BG),
+                                    BackgroundColor(
+                                        style::theme::TEXT.with_alpha(SLIDER_TRACK_ALPHA),
+                                    ),
                                 ))
                                 .with_children(|track| {
                                     track.spawn((
@@ -743,18 +780,18 @@ fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
                                         BackgroundColor(style::bar::rgb(SLIDER_FILLS[channel])),
                                     ));
                                 });
+                            menu_field::spawn_pointer(slider);
                         });
                 }
             });
-            for field in [NamingField::Ok, NamingField::Cancel] {
-                form.spawn((
-                    NamingCell(field),
-                    cell(),
-                    BackgroundColor(Color::NONE),
-                    BorderColor::all(style::theme::CELL_EDGE),
-                ))
-                .with_children(|button| {
-                    button.spawn(label(field.label()));
+            for (field, art, inset) in [
+                (NamingField::Ok, MenuCellArt::Ok, OK_INSET),
+                (NamingField::Cancel, MenuCellArt::Cancel, CANCEL_INSET),
+            ] {
+                let mut node = cell_node();
+                node.margin = UiRect::left(inset.val());
+                spawn_menu_cell(form, NamingCell(field), art, node, |button| {
+                    button.spawn((NamingButtonLabel(field), label(field.label())));
                 });
             }
         });
@@ -777,8 +814,17 @@ fn update_naming_form(
         Query<&mut Node, With<HeldLinkshellHeader>>,
         Query<(&NamingFill, &mut Node)>,
         Query<(&NamingName, &mut Node, &mut Text)>,
+        Query<(&NamingButtonLabel, &mut Text)>,
     )>,
-    mut cells: Query<(&NamingCell, &mut BackgroundColor, &mut BorderColor), Without<HeldIcon>>,
+    mut fields: Query<(&NamingCell, &mut MenuField)>,
+    mut buttons: Query<(
+        &NamingCell,
+        &mut MenuCellFocus,
+        &mut MenuCellCursor,
+        Has<MenuCellArtLoaded>,
+    )>,
+    mut slider_labels: Query<(&NamingSliderLabel, &mut TextColor)>,
+    mut tracks: Query<(&NamingTrack, &mut BackgroundColor), Without<HeldIcon>>,
     mut icons: Query<(&HeldIcon, &mut BackgroundColor)>,
 ) {
     let page = open_page(mode.as_deref());
@@ -809,9 +855,64 @@ fn update_naming_form(
             fill.0 = want;
         }
     }
+    // Runs for a closed form too, so no pointer stays on a hidden box.
+    for (cell, mut field) in &mut fields {
+        let focused = focus == Some(cell.0);
+        MenuField::set(&mut field, focused, focused);
+    }
+    for (cell, mut cell_focus, mut cursor, _) in &mut buttons {
+        let focused = focus == Some(cell.0);
+        let want = MenuCellFocus(focused);
+        if *cell_focus != want {
+            *cell_focus = want;
+        }
+        let want = if focused {
+            MenuCellCursor::Side
+        } else {
+            MenuCellCursor::Hidden
+        };
+        if *cursor != want {
+            *cursor = want;
+        }
+    }
     let Some(focus) = focus else {
         return;
     };
+    let art_drawn: Vec<NamingField> = buttons
+        .iter()
+        .filter(|(.., loaded)| *loaded)
+        .map(|(cell, ..)| cell.0)
+        .collect();
+    for (caption, mut text) in &mut nodes.p4() {
+        let want = if art_drawn.contains(&caption.0) {
+            ""
+        } else {
+            caption.0.label()
+        };
+        if text.0 != want {
+            text.0 = want.to_owned();
+        }
+    }
+    for (label, mut color) in &mut slider_labels {
+        let want = match (focus.channel() == Some(label.0), form.adjusting) {
+            (true, Some(_)) => style::theme::CURSOR,
+            (true, None) => FOCUS_TINT,
+            (false, _) => style::theme::TEXT,
+        };
+        if color.0 != want {
+            color.0 = want;
+        }
+    }
+    for (track, mut fill) in &mut tracks {
+        let want = if focus.channel() == Some(track.0) {
+            FOCUS_TINT.with_alpha(SLIDER_TRACK_FOCUS_ALPHA)
+        } else {
+            style::theme::TEXT.with_alpha(SLIDER_TRACK_ALPHA)
+        };
+        if fill.0 != want {
+            fill.0 = want;
+        }
+    }
     for (fill, mut node) in &mut nodes.p2() {
         let width = Val::Percent(
             f32::from(form.levels[fill.0].min(COLOUR_LEVEL_MAX)) * 100.0
@@ -831,28 +932,6 @@ fn update_naming_form(
         };
         if text.0 != want {
             text.0 = want;
-        }
-    }
-    for (cell, mut fill, mut border) in &mut cells {
-        let focused = cell.0 == focus;
-        let active = focused && (form.editing || form.adjusting.is_some());
-        let want_fill = if focused {
-            style::theme::CURSOR_BG
-        } else {
-            Color::NONE
-        };
-        let want_border = if active {
-            style::theme::CURSOR
-        } else if cell.0.channel().is_some() {
-            Color::NONE
-        } else {
-            style::theme::CELL_EDGE
-        };
-        if fill.0 != want_fill {
-            fill.0 = want_fill;
-        }
-        if *border != BorderColor::all(want_border) {
-            *border = BorderColor::all(want_border);
         }
     }
 }
@@ -892,11 +971,15 @@ fn update_held_surface(
     if surfaces.is_empty() {
         let (mut header, header_fill, header_border) = menu_frame();
         header.width = Val::Percent(100.0);
-        header.min_height = space::TOP_ROW.times(1.75).val();
+        header.min_height = HEAD_HEIGHT.val();
         header.flex_direction = FlexDirection::Row;
         header.align_items = AlignItems::Center;
-        header.column_gap = space::MARGIN.times(1.5).val();
-        header.padding = UiRect::all(space::GUTTER.times(2.0).val());
+        header.column_gap = HEAD_GAP.val();
+        header.padding = UiRect {
+            left: HEAD_PADDING_LEFT.val(),
+            right: HEAD_PADDING_RIGHT.val(),
+            ..default()
+        };
         let (list, mut body, fill, border) = menu_list::frame();
         body.width = Val::Percent(100.0);
         body.flex_grow = 1.0;
@@ -907,7 +990,7 @@ fn update_held_surface(
                     position_type: PositionType::Absolute,
                     left: space::MARGIN.val(),
                     top: space::BELOW_TOP_ROW.val(),
-                    width: space::PANEL_WIDTH.times(3.25).val(),
+                    width: menu_field::FORM_WIDTH.val(),
                     height: space::PANEL_WIDTH.times(2.2).val(),
                     flex_direction: FlexDirection::Column,
                     row_gap: space::GUTTER.val(),
@@ -918,12 +1001,16 @@ fn update_held_surface(
             .with_children(|root| {
                 root.spawn((header, header_fill, header_border))
                     .with_children(|row| {
-                        spawn_shell_icon(row, space::TOP_ROW.val(), false, None);
+                        spawn_shell_icon(row, HEAD_ICON.val(), false, None);
                         for kind in [IconKind::Sack, IconKind::Pearl] {
-                            spawn_round_icon(row, kind, space::TOP_ROW.val(), false, None);
+                            spawn_round_icon(row, kind, HEAD_ICON.val(), false, None);
                         }
                         row.spawn((
                             HeldLinkshellHeader,
+                            Node {
+                                margin: UiRect::left(HEAD_NAME_INSET.val()),
+                                ..default()
+                            },
                             Text::new(""),
                             style::text_font(text_size::BODY),
                             style::text_outline(),
@@ -1005,7 +1092,7 @@ fn update_held_surface(
             &mut node,
             &mut list,
             Some(want.clone()),
-            space::PANEL_WIDTH.times(3.25).val(),
+            menu_field::FORM_WIDTH.val(),
         );
     }
     for (icon, mut node) in &mut icons {
@@ -1254,6 +1341,52 @@ mod tests {
         assert_eq!(view.jobs, "[      /      ]");
         assert_eq!(view.emblem, None);
         assert_eq!(view.zone, Some(246));
+    }
+
+    #[test]
+    fn the_naming_form_marks_one_shared_box_and_clears_it_when_closed() {
+        let mut app = App::new();
+        app.init_resource::<LinkshellNamingForm>()
+            .init_resource::<LinkshellScreen>()
+            .insert_resource(InputMode::World)
+            .add_systems(Startup, |mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(spawn_naming_form);
+            })
+            .add_systems(Update, update_naming_form);
+        let marked = |app: &mut App| {
+            let world = app.world_mut();
+            let mut marked: Vec<NamingField> = world
+                .query::<(&NamingCell, &MenuField)>()
+                .iter(world)
+                .filter(|(_, field)| field.lit && field.pointed)
+                .map(|(cell, _)| cell.0)
+                .collect();
+            marked.extend(
+                world
+                    .query::<(&NamingCell, &MenuCellCursor)>()
+                    .iter(world)
+                    .filter(|(_, cursor)| **cursor == MenuCellCursor::Side)
+                    .map(|(cell, _)| cell.0),
+            );
+            marked
+        };
+        let open = |app: &mut App, field: usize| {
+            let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+            stack.push(LinkshellPage::Root.kind());
+            stack.push(LinkshellPage::Naming(0).kind());
+            stack.current_mut().unwrap().cursor = field;
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            app.update();
+        };
+        for (cursor, field) in NamingField::ALL.into_iter().enumerate() {
+            open(&mut app, cursor);
+            assert_eq!(marked(&mut app), [field]);
+        }
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert!(marked(&mut app).is_empty());
     }
 
     #[test]
