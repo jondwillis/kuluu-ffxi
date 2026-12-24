@@ -10881,11 +10881,10 @@
   {
    "family": "world-render",
    "scenario": "Selbina harbour water at !pos 46 1.04 -47.5 248, look-rot 121: darker band at the left and no glints under the pier",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-c399-w45 2026-12-24, Kuluu f6b75306f against Kuluu d9fb4591a and the stored reference frames of implement-c399-w32 (pin 4cb22de, game 30261102_0), shared server, judged by eye at Vana 23:02, 3:42 and 7:26. The reference and the older Kuluu build draw a darker water band at the left; f6b75306f draws uniform water, and white glints on the water under the pier that neither of the others shows. Cause not established; suspect: blended terrain drawn before the other transparent draws (238ea74d7; the reverted 2795ff1f7 lost the same band).",
+   "status": "matched",
+   "reason": "implement-c399-w50 2026-12-24, Kuluu cb3b4f1fd against the stored reference frame (pin 4cb22de, game 30261102_0), shared server, focal 242, --timing. The darker band at the left has the reference outline at Vana 23:55 (reference 23:17). It drops 23,22,21 to 25,27,26 levels at its edge (reference 22,23,22 to 23,24,22) and 38 to 49 deeper in (reference 35 to 48). No glints under the pier at 28 s or 74 s after the move into the zone, with the ferry docked. The ferry wake at zone-in stays on kuluu-next-f6s0.30.21.",
    "bead": "kuluu-next-f6s0.20.41",
-   "evidence": "artifacts/implement-c399-w45/pairs/sel_band_pier_crop.png; artifacts/implement-c399-w45/pairs/ref_sel.jpg; artifacts/implement-c399-w32/ref/sel3/pair.jpg",
+   "evidence": "artifacts/implement-c399-w50/night_ref_old_new.jpg; artifacts/implement-c399-w50/pier_new20_new74_old_ref.jpg; artifacts/implement-c399-w50/frames/new_sel_n.png; artifacts/implement-c399-w32/ref/sel3/pair.jpg",
    "identity": "november"
   }
  ]
