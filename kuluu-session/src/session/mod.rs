@@ -1581,6 +1581,7 @@ async fn begin_server_event(
     );
     if dialog_session.active_end().is_none() {
         cutscene.prepare_actors(trigger.mode, dialog_session);
+        dialog_session.set_actor_names(target_cache, name_cache);
     }
     let Ok(outcome) = dialog_session.begin(trigger) else {
         tracing::debug!(
