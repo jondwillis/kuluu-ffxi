@@ -1,0 +1,30 @@
+{
+  "schema": "kuluu.reference-observations/1",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w103",
+  "bead": "kuluu-next-zqlo.31.6",
+  "identities": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline, 1280x720"
+  },
+  "frames": {
+    "search_criteria": "artifacts/implement-084c-w103/{searchrows,name,name_edit,name_ok,level,level_edit}_ref.png (live, Surveyfivr, this pass; forms_grid.png crops)",
+    "blue_magic_set": "artifacts/xfr0.11-blue-detail-ref/ (stored; blue_grid.png in artifacts/implement-084c-w103/)",
+    "automaton_equipment": "artifacts/cf72-w28/ref/ (stored; auto_grid.png in artifacts/implement-084c-w103/)"
+  },
+  "observed": {
+    "common": "Menu window chrome. The row under the cursor has a plum bar and the side pointer stands left of it. Window titles sit on the top rule.",
+    "blue_magic_set": "Boxes titled 'Status' and 'Total Points/Max'. Numbered slot rows; the slot bar stays lit while the pointer is in the spell list (s08_513 and later). Spell rows at an 18 px pitch with an element icon; a 'Type' header above '(Remove All)'. Detail box below both columns.",
+    "automaton_equipment": "Box titled 'Status'. Grey bevelled 31 px cells, the selected cell tinted orange. Item rows at an 18 px pitch with a small icon; an 'Element' header row on the attachment list. No title on the grid, list or detail box.",
+    "search_criteria": "Box titled 'Search' with a 'Name', 'Level' subheading. Dark text field, brighter blue with the cursor; OK and Cancel are pill buttons, orange with the cursor. The side pointer stands left of the focused field or button. While a field is typed in, the pointer is gone: Name shows a caret, Level turns the number orange. No red fill."
+  },
+  "not_observed": [
+    "The pointer on an automaton grid cell while the grid holds the cursor.",
+    "The Blue Magic Type window and Remove All question.",
+    "The automaton Element picker in this pass (kuluu-next-zdd.103 records it)."
+  ],
+  "kuluu_gaps_left": [
+    "The Kuluu Blue Magic choice list draws no 'Type' header row."
+  ]
+}

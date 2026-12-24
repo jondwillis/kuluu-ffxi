@@ -4,6 +4,7 @@
 
 use bevy::prelude::*;
 
+use crate::hud::list_view;
 use crate::hud::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use crate::hud::style::{theme, Length};
 
@@ -127,6 +128,35 @@ pub(super) fn spawn_pointer(field: &mut ChildSpawnerCommands) {
             },
         ))
         .with_children(menu_cell_art::spawn_list_pointer_anchor);
+}
+
+/// A list row whose window draws its own content. `lit` shows the shared cursor
+/// bar and `pointed` stands the shared pointer left of the row. Spawn
+/// [`spawn_cursor_row_parts`] first among its children.
+pub(super) fn cursor_row(
+    lit: bool,
+    pointed: bool,
+) -> (MenuField, Node, BackgroundColor, BorderColor) {
+    let (mut state, mut node, fill, edge) = field(MenuFieldKind::Label);
+    state.lit = lit;
+    state.pointed = pointed;
+    let row = list_view::row_node();
+    node.column_gap = row.column_gap;
+    node.height = row.height;
+    node.width = Val::Percent(100.0);
+    (state, node, fill, edge)
+}
+
+/// The cursor bar and pointer place of a [`cursor_row`], under its content.
+pub(super) fn spawn_cursor_row_parts(row: &mut ChildSpawnerCommands, lit: bool) {
+    let (mark, node, gradient, _) = list_view::row_bar();
+    let shown = if lit {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    row.spawn((mark, node, gradient, shown));
+    spawn_pointer(row);
 }
 
 /// The frame of a button strip: menu window chrome around one row of plates.
