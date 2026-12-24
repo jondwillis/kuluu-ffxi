@@ -5,7 +5,8 @@
 use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 
-use super::super::input;
+use super::super::cues::{Cue, LobbyCues};
+use super::super::input::{self, LobbyKey};
 use super::super::{LobbyPromptOpen, LoginRequested};
 use super::model::{LoginConfirm, LoginConfirmState, Outcome};
 use crate::view_native::gamepad_input::LauncherNav;
@@ -20,6 +21,7 @@ pub(super) fn login_confirm_keys_system(
     mut requests: MessageReader<LoginRequested>,
     mut state: ResMut<LoginConfirmState>,
     mut submit: Submit,
+    mut cues: LobbyCues,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
     if let Some(LoginRequested(character)) = requests.read().last() {
@@ -31,7 +33,18 @@ pub(super) fn login_confirm_keys_system(
         return;
     }
     for key in pressed {
-        let outcome = state.0.as_mut().and_then(|confirm| confirm.apply(key));
+        let Some(confirm) = state.0.as_mut() else {
+            return;
+        };
+        let before = confirm.cursor;
+        let outcome = confirm.apply(key);
+        match key {
+            LobbyKey::Left | LobbyKey::Right if confirm.cursor != before => cues.play(Cue::Move),
+            LobbyKey::Confirm => cues.play(Cue::Confirm),
+            // The reference played nothing on Escape here.
+            LobbyKey::Left | LobbyKey::Right | LobbyKey::Up | LobbyKey::Down | LobbyKey::Cancel => {
+            }
+        }
         if let Some(outcome) = outcome {
             submit.finish(&mut state, outcome);
             return;

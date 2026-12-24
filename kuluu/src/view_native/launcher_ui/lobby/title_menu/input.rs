@@ -3,7 +3,8 @@
 use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 
-use super::super::input;
+use super::super::cues::{Cue, LobbyCues};
+use super::super::input::{self, LobbyKey};
 use super::super::title_config::TitleConfigOpen;
 use super::super::RosterMode;
 use super::model::{TitleAction, TitleCursor};
@@ -21,6 +22,7 @@ pub(super) fn title_keys_system(
     config: Option<Res<TitleConfigOpen>>,
     prompt: Option<Res<super::super::LobbyPromptOpen>>,
     entered: Query<(), Added<TitleMenuRoot>>,
+    mut cues: LobbyCues,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
     // On the menu's first frame the reader still holds the press that opened
@@ -30,7 +32,13 @@ pub(super) fn title_keys_system(
         return;
     }
     for key in pressed {
-        if let Some(action) = cursor.apply(key) {
+        let action = cursor.apply(key);
+        match key {
+            LobbyKey::Up | LobbyKey::Down => cues.play(Cue::Move),
+            LobbyKey::Confirm => cues.play(Cue::Confirm),
+            LobbyKey::Left | LobbyKey::Right | LobbyKey::Cancel => {}
+        }
+        if let Some(action) = action {
             perform(action, &mut commands, &mut next, &mut exit);
             return;
         }
@@ -64,6 +72,7 @@ pub(super) fn perform(
 
 #[cfg(test)]
 mod tests {
+    use super::super::super::cues;
     use super::*;
     use bevy::input::keyboard::Key;
     use bevy::input::ButtonState;
@@ -77,6 +86,44 @@ mod tests {
             repeat: false,
             window: Entity::PLACEHOLDER,
         });
+    }
+
+    fn press(app: &mut App, key_code: KeyCode) {
+        app.world_mut().write_message(KeyboardInput {
+            key_code,
+            logical_key: Key::Unidentified(bevy::input::keyboard::NativeKey::Unidentified),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+    }
+
+    fn cue_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .add_message::<LauncherNav>()
+            .add_message::<AppExit>()
+            .init_resource::<TitleCursor>()
+            .add_systems(Update, title_keys_system);
+        cues::capture(&mut app);
+        app
+    }
+
+    #[test]
+    fn the_title_menu_cues_cursor_moves_and_confirm() {
+        let mut app = cue_app();
+        for (key, se_id) in [
+            (KeyCode::ArrowDown, 1),
+            (KeyCode::ArrowUp, 1),
+            (KeyCode::Enter, 2),
+        ] {
+            press(&mut app, key);
+            app.update();
+            assert_eq!(cues::played(&mut app), [se_id], "{key:?}");
+        }
     }
 
     fn pending(app: &App) -> Option<LauncherState> {

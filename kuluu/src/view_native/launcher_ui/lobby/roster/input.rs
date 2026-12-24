@@ -5,6 +5,7 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 
+use super::super::cues::{Cue, LobbyCues};
 use super::super::input::{self, LobbyKey};
 use super::super::{LobbyPromptOpen, LoginRequested, RenameRequested, RosterMode};
 use super::model::{character_at, RosterAction, RosterCursor};
@@ -20,6 +21,7 @@ pub(super) fn roster_keys_system(
     mut cursor: ResMut<RosterCursor>,
     mut chosen: ChosenSlot,
     entered: Query<(), Added<super::view::RosterRoot>>,
+    mut cues: LobbyCues,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
     // A message lives until its buffer swaps, which can be frames later. On
@@ -48,14 +50,17 @@ pub(super) fn roster_keys_system(
         }
         match cursor.apply(key) {
             Some(RosterAction::Choose) => {
-                chosen.choose(cursor.0);
+                if chosen.choose(cursor.0) {
+                    cues.play(Cue::Confirm);
+                }
                 return;
             }
             Some(RosterAction::Back) => {
+                cues.play(Cue::Cancel);
                 chosen.next.set(LauncherState::TitleMenu);
                 return;
             }
-            None => {}
+            None => cues.play(Cue::Move),
         }
     }
 }
@@ -74,11 +79,11 @@ pub(super) struct ChosenSlot<'w> {
 impl ChosenSlot<'_> {
     /// Play mode asks to log in with the slot's character, or for a new name
     /// when the lobby requires one; Delete mode opens the delete confirmation.
-    /// An empty slot does nothing.
-    pub(super) fn choose(&mut self, slot: usize) {
+    /// An empty slot does nothing and returns false.
+    pub(super) fn choose(&mut self, slot: usize) -> bool {
         let Some(character) = character_at(&self.chars.0, slot).map(|i| self.chars.0[i].clone())
         else {
-            return;
+            return false;
         };
         match *self.mode {
             RosterMode::Play if character.rename_required => {
@@ -92,11 +97,13 @@ impl ChosenSlot<'_> {
                 self.next.set(LauncherState::CharDeleteConfirm);
             }
         }
+        true
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::super::cues;
     use super::*;
     use bevy::input::keyboard::{Key, KeyboardInput};
     use bevy::input::ButtonState;
@@ -134,6 +141,31 @@ mod tests {
             .init_resource::<SelectedChar>()
             .add_systems(Update, roster_keys_system);
         app
+    }
+
+    #[test]
+    fn the_roster_cues_cursor_confirm_and_cancel() {
+        let mut app = roster_app();
+        cues::capture(&mut app);
+        goto(&mut app, LauncherState::CharList);
+        app.update();
+        for (key_code, se_id) in [
+            (KeyCode::ArrowDown, 1),
+            (KeyCode::ArrowUp, 1),
+            (KeyCode::Enter, 2),
+            (KeyCode::Escape, 3),
+        ] {
+            app.world_mut().write_message(KeyboardInput {
+                key_code,
+                logical_key: Key::Unidentified(bevy::input::keyboard::NativeKey::Unidentified),
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+            app.update();
+            assert_eq!(cues::played(&mut app), [se_id], "{key_code:?}");
+        }
     }
 
     fn goto(app: &mut App, state: LauncherState) {
