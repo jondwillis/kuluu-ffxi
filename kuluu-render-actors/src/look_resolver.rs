@@ -646,6 +646,7 @@ pub fn dispatch_look_driven_models(
                         .try_remove::<crate::ffxi_actor_render::FfxiRenderRoot>();
                 }
                 commands.entity(bevy_e).try_insert(signature);
+                commands.entity(bevy_e).try_remove::<RedirectedModel>();
             }
             continue;
         }
@@ -675,6 +676,19 @@ pub fn dispatch_look_driven_models(
             we.id, modelid, dat_id
         );
         if let Some(&bevy_e) = tracked.by_id.get(&we.id) {
+            // A player whose gear look gives way to a whole model (costume, monster form) drops
+            // the old body at once, as on a gear change above. Model-to-model changes take
+            // `LookChangeGap` at the load.
+            let left_gear = we.kind == kuluu_snapshot::EntityKind::Pc
+                && current_model.is_some_and(|before| {
+                    matches!(before.look, EntityLook::Equipped { .. }) && before.look != look.0
+                });
+            if let (true, Some(old_root)) = (left_gear, render_root) {
+                commands.entity(old_root.0).try_despawn();
+                commands
+                    .entity(bevy_e)
+                    .try_remove::<crate::ffxi_actor_render::FfxiRenderRoot>();
+            }
             commands.entity(bevy_e).try_insert(signature);
             if redirected {
                 commands.entity(bevy_e).try_insert(RedirectedModel);
@@ -986,6 +1000,61 @@ mod tests {
                 .world()
                 .resource::<Messages<crate::ffxi_actor_render::LoadActorRequest>>();
             assert_eq!(requests.len(), sent, "status {status}, look {component:?}");
+        }
+    }
+
+    #[test]
+    fn a_player_costume_and_its_removal_each_release_the_old_model() {
+        use crate::ffxi_actor_render::{ActorSubject, FfxiRenderRoot, LoadActorRequest};
+        use bevy::ecs::message::Messages;
+        const COSTUME_MODEL: u16 = 268;
+        let gear = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 8,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        let costume = EntityLook::Standard {
+            modelid: COSTUME_MODEL,
+        };
+        let Some((mut app, wire)) = pc_dispatch_app("pc-costume", gear) else {
+            return;
+        };
+        app.update();
+        for look in [costume, gear] {
+            let old_root = app.world_mut().spawn_empty().id();
+            app.world_mut()
+                .resource_mut::<Messages<LoadActorRequest>>()
+                .clear();
+            app.world_mut()
+                .entity_mut(wire)
+                .insert((FfxiRenderRoot(old_root), LookComp(look)));
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.entities[0].look = Some(look);
+                state.dirty = true;
+            }
+            app.update();
+            let requests: Vec<_> = app
+                .world_mut()
+                .resource_mut::<Messages<LoadActorRequest>>()
+                .drain()
+                .collect();
+            assert_eq!(requests.len(), 1, "{look:?}");
+            assert_eq!(
+                matches!(requests[0].subject, ActorSubject::Pc { .. }),
+                look == gear,
+                "{look:?}"
+            );
+            assert!(app.world().get_entity(old_root).is_err(), "{look:?}");
+            assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
+            assert_eq!(app.world().get::<EntityModel>(wire).unwrap().look, look);
         }
     }
 

@@ -1,0 +1,146 @@
+{
+ "bead": "kuluu-next-fk50.4",
+ "date": "2026-12-24",
+ "method": "Static reading of the pinned reference's generated C (evidence only) and a byte read of the install DAT. No client launch, no build.",
+ "identities": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "dat": {
+   "file_id": 55669,
+   "path": "ROM/288/67.DAT",
+   "sha256": "0338e5a4001c449c24ffc6b581d42836f78a7b4b4cd7b9884d71b8e02134ead6"
+  }
+ },
+ "record": {
+  "stride": "0x1400",
+  "records": 512,
+  "decode": "rotate each byte right by 5",
+  "fields": [
+   {
+    "offset": "0x00",
+    "type": "u32le",
+    "meaning": "item id, 0xF000 + species",
+    "checked": "all 512 records"
+   },
+   {
+    "offset": "0x08",
+    "type": "NUL-terminated, 32 bytes",
+    "meaning": "species name; a second copy starts at 0x9C"
+   },
+   {
+    "offset": "0x30",
+    "type": "u32le",
+    "meaning": "size class",
+    "checked": "equals the server species size for 64 of 64 base species (server data is a staging hint)"
+   },
+   {
+    "offset": "0x34",
+    "type": "16 slots of 4 bytes: u16le skill id, u8 species level, u8 unestablished",
+    "meaning": "monster skills; id 0 is an unused slot"
+   }
+  ]
+ },
+ "correction": "The 16-entry table the reference builds from this record is not a model table. It adds 0x600 to each non-zero skill id and sets those bits in the character's available-command bitmap, the bitmap that a 0xE0-byte packet copy also fills (the table size of s2c 0x0AC). The record holds no model id.",
+ "model_source": {
+  "rule": "When GrapIDTbl[8] is 0xFFFF, the reference takes GrapIDTbl[0] as a whole model id instead of an equipment look. The same look-apply routine serves the 0x00D handler and three other callers.",
+  "server_hint": "LandSandBoat writes the species look to GrapIDTbl[0] and 0xFFFF to GrapIDTbl[8] in 0x00A, 0x00D and 0x051, and does the same for a costume.",
+  "kuluu_file_id": "npc_dat_id(model): model + 1300 below 1500"
+ },
+ "witnesses": [
+  {
+   "species": 1,
+   "name": "Rabbit",
+   "size": 0,
+   "skills_id_level": [
+    [
+     257,
+     1
+    ],
+    [
+     258,
+     10
+    ],
+    [
+     259,
+     20
+    ],
+    [
+     314,
+     30
+    ]
+   ],
+   "server_look": 268,
+   "model_file": "ROM/172/69.DAT"
+  },
+  {
+   "species": 18,
+   "name": "Mandragora",
+   "skills_id_level": [
+    [
+     294,
+     50
+    ],
+    [
+     295,
+     40
+    ],
+    [
+     296,
+     1
+    ],
+    [
+     297,
+     20
+    ],
+    [
+     298,
+     30
+    ],
+    [
+     299,
+     10
+    ],
+    [
+     603,
+     60
+    ]
+   ],
+   "server_look": 300,
+   "model_file": "ROM/4/127.DAT"
+  },
+  {
+   "species": 60,
+   "name": "Crab",
+   "skills_id_level": [
+    [
+     394,
+     20
+    ],
+    [
+     395,
+     10
+    ],
+    [
+     396,
+     1
+    ],
+    [
+     397,
+     30
+    ],
+    [
+     398,
+     40
+    ]
+   ],
+   "server_look": 356,
+   "model_file": "ROM/5/27.DAT"
+  }
+ ],
+ "whole_file_checks": {
+  "records_with_matching_item_id_and_name": 512,
+  "nonzero_server_look_values": 64,
+  "server_look_values_with_a_model_file": 63,
+  "missing": "server look 2230 has no file in this install"
+ }
+}
