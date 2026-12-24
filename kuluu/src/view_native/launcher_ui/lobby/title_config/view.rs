@@ -47,7 +47,7 @@ pub(super) fn sync_title_config_view(
         help_bar::show(&mut help, &lobby_entry(dat.as_deref(), entry::CONFIG_HELP));
         return;
     }
-    let line = lobby_entry(dat.as_deref(), cursor.row().help(&settings.0));
+    let line = lobby_entry(dat.as_deref(), cursor.row().help(&settings.0, cursor.music));
     help_bar::show(&mut help, &line);
     commands
         .spawn((
@@ -68,7 +68,7 @@ pub(super) fn sync_title_config_view(
         .with_children(|window| {
             window.spawn(label("Config"));
             for (index, row) in ConfigRow::ALL.into_iter().enumerate() {
-                spawn_row(window, row, index == cursor.0, &settings.0);
+                spawn_row(window, row, index == cursor.row, *cursor, &settings.0);
             }
         });
 }
@@ -77,6 +77,7 @@ fn spawn_row(
     window: &mut ChildSpawnerCommands,
     row: ConfigRow,
     on_cursor: bool,
+    cursor: ConfigCursor,
     settings: &TitleConfig,
 ) {
     window
@@ -96,7 +97,8 @@ fn spawn_row(
                     ..default()
                 })
                 .with_children(|controls| {
-                    if on_cursor {
+                    // Inside a slider and on the icons, the row pointer is not drawn.
+                    if on_cursor && !cursor.editing && row != ConfigRow::TitleMusic {
                         controls.spawn((
                             Node {
                                 position_type: PositionType::Absolute,
@@ -110,12 +112,18 @@ fn spawn_row(
                             Pickable::IGNORE,
                         ));
                     }
-                    spawn_controls(controls, row, settings);
+                    spawn_controls(controls, row, on_cursor, cursor, settings);
                 });
         });
 }
 
-fn spawn_controls(controls: &mut ChildSpawnerCommands, row: ConfigRow, settings: &TitleConfig) {
+fn spawn_controls(
+    controls: &mut ChildSpawnerCommands,
+    row: ConfigRow,
+    on_cursor: bool,
+    cursor: ConfigCursor,
+    settings: &TitleConfig,
+) {
     match row {
         ConfigRow::TitleMusic => {
             for choice in 0..MUSIC_CHOICES {
@@ -124,29 +132,42 @@ fn spawn_controls(controls: &mut ChildSpawnerCommands, row: ConfigRow, settings:
                     7 => "?".to_owned(),
                     n => n.to_string(),
                 };
-                spawn_choice(controls, &text, choice == usize::from(settings.music));
+                let pointed = on_cursor && choice == usize::from(cursor.music);
+                spawn_choice(
+                    controls,
+                    &text,
+                    choice == usize::from(settings.music),
+                    pointed,
+                );
             }
         }
         ConfigRow::Volume => spawn_slider(controls, settings.volume, None),
         ConfigRow::AspectRatio => spawn_slider(controls, settings.aspect, Some("(16:9)")),
         ConfigRow::LogoutDestination => {
-            spawn_choice(controls, "Title Screen", !settings.logout_to_roster);
-            spawn_choice(controls, "Select Character", settings.logout_to_roster);
+            spawn_choice(controls, "Title Screen", !settings.logout_to_roster, false);
+            spawn_choice(
+                controls,
+                "Select Character",
+                settings.logout_to_roster,
+                false,
+            );
         }
-        ConfigRow::Gamepad => spawn_choice(controls, "Gamepad", false),
-        ConfigRow::Display => spawn_choice(controls, "Display", false),
+        ConfigRow::Gamepad => spawn_choice(controls, "Gamepad", false, false),
+        ConfigRow::Display => spawn_choice(controls, "Display", false, false),
     }
 }
 
-fn spawn_choice(controls: &mut ChildSpawnerCommands, text: &str, selected: bool) {
+fn spawn_choice(controls: &mut ChildSpawnerCommands, text: &str, selected: bool, pointed: bool) {
     controls
         .spawn((
             Node {
                 padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+                border: UiRect::all(space::GUTTER.val()),
                 border_radius: BorderRadius::MAX,
                 ..default()
             },
             BackgroundColor(if selected { CHOICE_FILL } else { Color::NONE }),
+            BorderColor::all(if pointed { POINTER_COLOR } else { Color::NONE }),
         ))
         .with_children(|choice| {
             choice.spawn(label(text));

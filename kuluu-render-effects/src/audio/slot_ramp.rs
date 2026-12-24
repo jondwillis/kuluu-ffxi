@@ -29,9 +29,18 @@ use super::*;
 
 /// The gain of the slot whose track plays now; unity with none.
 pub fn active_slot_gain(slots: &BgmSlots) -> f32 {
-    slots.active.map_or(UNITY_SLOT_GAIN, |(slot, _)| {
-        slots.slot_gain[slot as usize % SLOT_COUNT]
-    })
+    slots
+        .active
+        .map_or(UNITY_SLOT_GAIN, |(slot, _)| slot_gain(slots, slot))
+}
+
+/// A slot's gain. The title track has no wire slot and plays at unity.
+pub(super) fn slot_gain(slots: &BgmSlots, slot: u8) -> f32 {
+    slots
+        .slot_gain
+        .get(usize::from(slot))
+        .copied()
+        .unwrap_or(UNITY_SLOT_GAIN)
 }
 
 /// Moves each running 0x5D ramp and applies the active slot's gain to its stream. A switch

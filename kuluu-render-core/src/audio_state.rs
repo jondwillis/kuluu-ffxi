@@ -189,6 +189,20 @@ pub struct AudioMuteState {
     /// `master` to sound effects and the zone's sounds.
     #[serde(default = "default_master_volume")]
     pub effects: f32,
+
+    /// The title Config volume while the lobby is up. It replaces `music` and
+    /// `effects`, which are in-world settings.
+    #[serde(skip)]
+    pub title: Option<TitleAudio>,
+}
+
+/// The gains of the title Config volume, each 0.0..=1.0 under `master`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TitleAudio {
+    /// Linear gain of the title music.
+    pub music_gain: f32,
+    /// The sound effects level, on the scale of [`AudioMuteState::effects`].
+    pub effects: f32,
 }
 
 impl Default for AudioMuteState {
@@ -201,6 +215,7 @@ impl Default for AudioMuteState {
             master: default_master_volume(),
             music: default_master_volume(),
             effects: default_master_volume(),
+            title: None,
         }
     }
 }
@@ -224,13 +239,18 @@ impl AudioMuteState {
         if self.bgm {
             0.0
         } else {
-            self.master * self.music
+            self.master * self.title.map_or(self.music, |title| title.music_gain)
         }
     }
 
     /// Gain of sound effects. Callers skip effects while `sfx` mutes them.
     pub fn sfx_gain(&self) -> f32 {
-        self.master * self.effects
+        self.master * self.effects_level()
+    }
+
+    /// The sound effects level in force: the title Config's in the lobby.
+    pub fn effects_level(&self) -> f32 {
+        self.title.map_or(self.effects, |title| title.effects)
     }
 
     /// Nudge master volume by `delta` steps of [`VOLUME_STEP`] percent,
