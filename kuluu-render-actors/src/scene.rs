@@ -102,9 +102,10 @@ pub const CONTACT_SIZE_LOCATOR: usize = 44;
 /// Factor from the xz length of locator 44 to the contact size.
 pub const CONTACT_SIZE_FACTOR: f32 = 0.8;
 
-/// An actor's body-contact size: 0.8 times the xz length of its skeleton's locator 44,
-/// scaled with the model. Two actors block each other when their distance is below the sum
-/// of their sizes. Absent for a skeleton without that locator.
+/// An actor's body-contact size: 0.8 times the xz distance from the actor root to its skeleton's
+/// locator 44 in the bind pose, scaled with the model. A skeleton may put the locator on a limb joint
+/// with no offset, so the joint chain counts (kuluu-next-0cy.39). Two actors block each other
+/// when their distance is below the sum of their sizes. Absent for a skeleton without that locator.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub struct ContactSizeLocator {
     pub size: Option<f32>,
@@ -112,13 +113,16 @@ pub struct ContactSizeLocator {
 
 impl ContactSizeLocator {
     pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
-        let size = skeleton
-            .reference_at(CONTACT_SIZE_LOCATOR)
-            .filter(|_| model_scale.is_finite() && model_scale > 0.0)
-            .map(|r| {
-                let [x, _, z] = r.position_offset;
-                x.hypot(z) * model_scale * CONTACT_SIZE_FACTOR
+        let size = Some(model_scale)
+            .filter(|scale| scale.is_finite() && *scale > 0.0)
+            .and_then(|scale| {
+                ffxi_actor::skeleton_instance::reference_bind_position(
+                    skeleton,
+                    CONTACT_SIZE_LOCATOR,
+                    Vec3::splat(scale),
+                )
             })
+            .map(|p| p.x.hypot(p.z) * CONTACT_SIZE_FACTOR)
             .filter(|size| size.is_finite());
         Self { size }
     }
@@ -1342,7 +1346,7 @@ mod tests {
 
     #[test]
     fn contact_size_is_point_eight_of_locator_44_xz_length() {
-        use ffxi_dat::skel::{JointReference, Skeleton};
+        use ffxi_dat::skel::{Joint, JointReference, Skeleton};
         let mut skeleton = Skeleton {
             id: ffxi_dat::datid::DatId::from_str("test"),
             joints: Vec::new(),
@@ -1351,6 +1355,11 @@ mod tests {
             look_at_limits: Vec::new(),
         };
         assert_eq!(ContactSizeLocator::from_skeleton(&skeleton, 1.0).size, None);
+        skeleton.joints = vec![Joint {
+            rotation: [0.0, 0.0, 0.0, 1.0],
+            translation: [0.0; 3],
+            parent: None,
+        }];
         skeleton.references = vec![
             JointReference {
                 index: 0,
@@ -1367,32 +1376,48 @@ mod tests {
         );
         assert!((size(&skeleton, 0.5).unwrap() - 2.0).abs() < 1e-6);
         assert_eq!(size(&skeleton, 0.0), None);
+        skeleton.joints.push(Joint {
+            rotation: [0.0, 0.0, 0.0, 1.0],
+            translation: [6.0, 1.0, 8.0],
+            parent: Some(0),
+        });
+        skeleton.references[CONTACT_SIZE_LOCATOR] = JointReference {
+            index: 1,
+            rotation: [0.0; 3],
+            position_offset: [0.0; 3],
+        };
+        assert!(
+            (size(&skeleton, 1.0).unwrap() - 8.0).abs() < 1e-5,
+            "a zero offset on a limb joint takes the joint's distance"
+        );
         skeleton.references[CONTACT_SIZE_LOCATOR].position_offset[0] = f32::NAN;
         assert_eq!(size(&skeleton, 1.0), None);
     }
 
-    /// Retail HumeM skeleton (ROM/27/82.DAT): the contact size comes from its authored
-    /// locator 44, not from the 0.4 sweep radius.
+    /// The seven player skeletons: only Elvaan male puts locator 44 off the root joint.
     #[test]
-    fn real_dat_hume_contact_size_comes_from_locator_44() {
+    fn real_dat_player_contact_sizes_come_from_placed_locator_44() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let Ok(loc) = root.resolve(ffxi_dat::file_ids::HUME_M_SKELETON_FILE) else {
-            return;
-        };
-        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
-            return;
-        };
-        let dir = ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes);
-        let Some(skeleton) = dir.collect_skeletons().into_iter().next() else {
-            return;
-        };
-        let size = ContactSizeLocator::from_skeleton(&skeleton, 1.0)
-            .size
-            .expect("HumeM carries locator 44");
-        eprintln!("HUME_CONTACT_SIZE {size}");
-        assert!(size > 0.05 && size < 1.0, "contact size {size}");
+        for (race, file, want) in [
+            ("HumeM", ffxi_dat::file_ids::HUME_M_SKELETON_FILE, 0.32),
+            ("HumeF", 10248, 0.32),
+            ("ElvaanM", 13424, 0.319),
+            ("ElvaanF", 16600, 0.32),
+            ("Tarutaru", 19776, 0.24),
+            ("Mithra", 23176, 0.32),
+            ("Galka", 26352, 0.64),
+        ] {
+            let loc = root.resolve(file).expect(race);
+            let bytes = std::fs::read(loc.path_under(&root)).expect(race);
+            let dir = ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes);
+            let skeleton = dir.collect_skeletons().into_iter().next().expect(race);
+            let size = ContactSizeLocator::from_skeleton(&skeleton, 1.0)
+                .size
+                .expect(race);
+            assert!((size - want).abs() < 0.005, "{race} contact size {size}");
+        }
     }
 
     #[test]
