@@ -1,0 +1,13 @@
+{
+ "beads": ["kuluu-next-fk50.180"],
+ "actor": "implement-3417-w16",
+ "setup": "Local slot 1 synthetic provider (--why weather; not LSB-produced behaviour). Reference pin 4cb22de1 game 30261102_0 baseline. Kuluu main a097f4db4 (kuluu-main63) baseline, FFXI_TRACE_CELESTIAL=1. Selbina (248) pos 46 1.04 -47.5 rot 128, pitch 0.31 up, !setweather 0, 1280x720.",
+ "method": "lldb on the pinned reference: GfxU.tfactor at gfx_draw (artifacts/implement-3417-w16/tf.py); FFXI_DRAWLOG target dumps after the moon disc and halo draws; pair_drive captures.",
+ "tfactor_bytes": {
+  "earthsday_full_98": {"ref_disc": [128,118,70,128], "kuluu_disc_rgb": [129,118.9,70.6], "ref_halo": [128,128,50,40], "kuluu_halo_rgb": [129,129,50.4]},
+  "lightsday_first_quarter": {"ref_disc": [178,178,178,105], "kuluu_disc_rgb": [179.4,179.4,179.4], "disc_pixel_ratio_kuluu_over_ref": [1.004,1.005,1.0]}
+ },
+ "full_moon_disc_mean": {"ref_sky_before": [23.7,23.7,49.0], "ref_after_disc": [200.1,185.7,146.3], "ref_after_halo": [242.2,232.6,164.9], "kuluu_capture": [207.7,195.4,152.1]},
+ "cause": "sky_layer_add (kuluu-render-gfx/src/sky_backdrop.wesl) forms the halo's linear delta against the sky dome (24,24,49) while the framebuffer behind it holds the moon disc (200,186,146). decode(dome+halo)-decode(dome)+decode(disc) reproduces the Kuluu disc (207,195,152). The halo outside the disc matches within 4 levels.",
+ "implied_change": "Add the celestial additive layers on stored bytes against the pixel actually behind them (byte-space particle composite), not through sky_layer_add against the dome."
+}
