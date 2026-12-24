@@ -10773,11 +10773,10 @@
   {
    "family": "world-render",
    "scenario": "Character ground shadow on shallow water (Selbina shallows, sun west, afternoon)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-23, Kuluu cd9a54d45: the reference draws the silhouette shadow and foot blob on the water surface; Kuluu draws only the ripple ring. Seen in every Selbina shallows pair from Vana 15.8 to 17.1.",
+   "status": "matched",
+   "reason": "Kuluu 238ea74d7 against the stored reference half, 2026-12-24: the player silhouette lies on the sea floor under the water sheets with the reference outline; shadow/lit 0.54 (reference 0.50). The player has no foot blob in the reference: the blob in the first report belonged to a second character, and Kuluu now shows that blob too.",
    "bead": "kuluu-next-fk50.188",
-   "evidence": "artifacts/implement-084c-w15/water_shadow_crop.png; artifacts/implement-084c-w15/e3_ref.png, e3_kuluu.png",
+   "evidence": "docs/transparent-draw-order-check-implement-084c-w23-20261224.json; artifacts/implement-084c-w23/pair_sheet.png, p5_sheet.png",
    "identity": "november"
   },
   {

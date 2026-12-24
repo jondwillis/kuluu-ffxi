@@ -12,11 +12,10 @@
   {
    "family": "world-render",
    "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.108",
-   "evidence": "docs/valkurm-surf-draw-order-implement-084c-w2-20261223.json; artifacts/implement-084c-w2/kul_sheet.png, iso.png, ref4.png",
-   "reason_class": "needs-fix",
-   "reason": "Motion, 31 s cadence and the offshore foam line match. The wet-sand sheet umk2 still shows a hard straight-edged bright polygon on the sand that the reference does not show; draw order does not remove it.",
+   "evidence": "docs/transparent-draw-order-check-implement-084c-w23-20261224.json; artifacts/implement-084c-w23/valkurm_night_ref_over_kuluu.png, valkurm_day_sheet.png",
+   "reason": "Kuluu 238ea74d7 series of 130 s at the pose against the stored reference series, 2026-12-24: no hard-edged polygon on the wet sand; shore luma sd 10.4 (reference 9.5), period 32 s (30.5 s), foam line drawn over the sheets.",
    "identity": "november"
   },
   {
