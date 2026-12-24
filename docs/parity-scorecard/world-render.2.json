@@ -10932,12 +10932,11 @@
   {
    "family": "world-render",
    "scenario": "Character shadow on the Empyreal Paradox (zone 36) arena floor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no shadow under the player on this floor by day or by night. Kuluu draws a dark character shadow. Cause not investigated.",
-   "bead": "kuluu-next-w7r7.156",
-   "evidence": "artifacts/implement-c399-w60/z36day, artifacts/implement-c399-w60/z36night",
-   "identity": "c399-w60-453615431"
+   "status": "matched",
+   "reason": "Kuluu d9d068aa9 draws no character shadow on the arena floor, as the reference draws none; the player silhouette still draws in West Ronfaure. Cause was the flags word of the floor collision mesh.",
+   "bead": "kuluu-next-w7r7.159",
+   "evidence": "artifacts/implement-0e8f-w1/z36/arena_kuluu.png, artifacts/implement-0e8f-w1/z100/ronfaure_kuluu.png; reference artifacts/implement-c399-w63/ref/flag_pair.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -10961,11 +10960,10 @@
   {
    "family": "world-render",
    "scenario": "Ground shadow size of an engaged or dead monster (skeleton box 1 engaged, box 2 dead; models 2942 and 2404 in Cirdas Caverns and Bastok Mines, synmob)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference sizes the shadow of an actor other than the player from the skeleton box of its server status: box 0 idle, box 1 engaged, box 2 dead. Kuluu uses box 0 in every status. In the pinned install 1366 of 2639 models have an engaged box at least 1.25 times the idle one.",
+   "status": "matched",
+   "reason": "Kuluu d9d068aa9 sizes the shadow from the status box. Model 2942 engaged lays the flat dark sheet as the reference does (far edge agrees after a 40 px camera offset read from scenery); held idle and dead lay no large shadow. 2404 showed no difference in the c399-w66 record and was not rerun.",
    "bead": "kuluu-next-w7r7.78",
-   "evidence": "docs/monster-model-draws-implement-c399-w66-20261224.json; implement-c399-w66 2026-12-24, reference pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, local slot 0 (synthetic provider via synmob)",
+   "evidence": "artifacts/implement-0e8f-w1/z270 (held_kuluu.png, hold_idle_kuluu.png, dead_kuluu.png); reference artifacts/implement-c399-w66/f/me2/pair_ref.png and f/dead.jpg; local slot 0, synthetic provider synmob, not LSB-produced behaviour",
    "identity": "november"
   },
   {

@@ -2826,6 +2826,11 @@ impl FfxiRenderActor {
         }
     }
 
+    /// The actor's server status this frame: its wire animation byte.
+    pub fn server_status(&self) -> u8 {
+        self.wire_animation
+    }
+
     /// Whether the body is left undrawn because no motion has played on it yet.
     pub fn body_without_motion(&self) -> bool {
         self.motion_slot == MotionSlot::Empty
