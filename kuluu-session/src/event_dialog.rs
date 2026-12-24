@@ -383,6 +383,8 @@ pub struct DialogSession {
     /// Cleared when the event ends.
     auto_confirm: bool,
     pub(crate) walk_pacer: crate::session::event_transport::WalkPacer,
+    /// Server requests that wait for the periodic send. Cleared with the event.
+    pub(crate) held_requests: crate::session::event_transport::HeldRequests,
     /// The open odds board's refresh clock. Cleared with the event.
     pub(crate) chocobet_refresh: Option<crate::chocobet_refresh::BoardRefresh>,
     /// Per-zone dialog-numbering skew between the server and this install,
@@ -460,6 +462,7 @@ impl DialogSession {
             motion_loader: Default::default(),
             auto_confirm: false,
             walk_pacer: Default::default(),
+            held_requests: Default::default(),
             chocobet_refresh: None,
             skew: std::collections::HashMap::new(),
             anchor_numbering: None,
@@ -1918,6 +1921,7 @@ impl DialogSession {
         self.frame_was_up = false;
         self.text_input_open = false;
         self.chocobet_refresh = None;
+        self.held_requests.clear();
         self.segment_clock = None;
         self.auto_confirm = false;
         self.pending_motion_holds.clear();

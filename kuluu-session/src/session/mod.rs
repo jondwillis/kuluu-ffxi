@@ -1538,10 +1538,7 @@ fn push_participant_cues(
 /// can drive it (EVENT_END goes out when the script ends), auto-release it
 /// otherwise so the char never sticks server-side InEvent (which rejects
 /// zonelines, logout, and ~100 other c2s until 0x05B lands).
-async fn begin_server_event(
-    map: &mut MapClient,
-    sub_seq: &mut u16,
-    server_last_seq: u16,
+fn begin_server_event(
     dialog_session: &mut crate::event_dialog::DialogSession,
     trigger: EventTrigger,
     ctx: &mut MapConnectionContext,
@@ -1596,32 +1593,13 @@ async fn begin_server_event(
         });
         return;
     };
-    let initial = event_transport::prepare_initial(
+    event_transport::queue_initial(
         dialog_session,
         (unique_no, act_index, event_id),
         current_zone_id,
-        sub_seq,
         position,
         event_tx,
     );
-    if let Err(error) = initial
-        .send(map, server_last_seq, dialog_session, pending_event_end)
-        .await
-    {
-        tracing::warn!(%error, event_id, "initial event action submission failed");
-        dialog_session.clear();
-        cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, event_tx);
-        auto_event_end.push((
-            unique_no,
-            act_index,
-            event_id,
-            ffxi_event::EVENT_CANCELLED_END_PARA,
-        ));
-        let _ = event_tx.send(AgentEvent::Error {
-            message: error.to_string(),
-        });
-        return;
-    }
     let (mut participants, cues): (Vec<_>, Vec<_>) = dialog_session
         .take_cues()
         .into_iter()
