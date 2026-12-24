@@ -1,0 +1,117 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w162",
+ "beads": ["kuluu-next-f6s0.27.23.2", "kuluu-next-f6s0.27.23.3"],
+ "compares_with": "d444af272 (branch implement-084c-w156, not compiled); answers read from its source, no Kuluu client was run",
+ "identities": {
+  "host": "laptop",
+  "reference": "4cb22de, build/reference-november, game 30261102_0, baseline profile, 1280x720, 15 FPS (no timing evidence), no audio device (no sound evidence), control port 54320",
+  "server": "shared xi-trial",
+  "character": "Surveyfivr (charid 17), MON main 99, instinct cost limit 109"
+ },
+ "evidence_dir": "artifacts/implement-084c-w162/ (PNG; main checkout, not in Git)",
+ "staging": ["!addallmonstrosity", "!pos -358 -3.15 -470 285"],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Does Escape close the species prompt and keep the species?",
+   "steps": "Species, cursor on Behemoth, Enter; Left to Yes; Escape.",
+   "observed": "Yes. The prompt closes, the list keeps its position with the cursor on Behemoth, the species is unchanged and no c2s 0x102 is sent, even with Yes highlighted.",
+   "frames": ["08-yes-before-esc", "09-after-esc"],
+   "fix": "fix d444af272 agrees"
+  },
+  {
+   "n": 2,
+   "question": "Is the prompt shown only for another family, with a variant of the current family applied at once?",
+   "steps": "Current Rabbit: Enter on Elasmoth (variant of Behemoth), Escape; Enter on Onyx Rabbit (variant of Rabbit); reopen; Enter on base Rabbit.",
+   "observed": "Yes. Elasmoth shows the prompt. Onyx Rabbit applies with one Enter, sends one c2s 0x102 (mask 0x01) and returns to Customization. Onyx Rabbit -> Rabbit does the same.",
+   "frames": ["10-elasmoth-row", "11-elasmoth-prompt", "12-rabbit-variant-row", "13-after-variant-pick", "15-up-rabbit", "16-after-base-pick"],
+   "fix": "fix d444af272 agrees"
+  },
+  {
+   "n": 3,
+   "question": "On the prompt, do Up and Down move, and do Left and Right move and wrap?",
+   "steps": "Prompt open on No: Up, Up, Down, Down, Left, Left, Left, Right, Right, Right.",
+   "observed": "Up and Down do nothing. Left and Right move between Yes and No and wrap in both directions. Default is No.",
+   "frames": ["06-prompt", "07-p00-up .. 07-p09-right"],
+   "fix": "fix d444af272 agrees"
+  },
+  {
+   "n": 4,
+   "question": "With the cursor on the first page, does a second Left move the cursor to the Type row? What do Left and Right do?",
+   "steps": "Instinct list, 11 rows: Left and Right from the first, middle and last windows, with the cursor on different screen rows. Species list: two Lefts from window start 1, screen row 4.",
+   "observed": {
+    "answer": "Yes. With the window already at the top, one Left moves the cursor to the Type row from any screen row. A further Left does nothing.",
+    "left": "Window start > 0: the window moves back 11 rows (stops at 0) and the cursor keeps its screen row. Window start 0: the cursor goes to the Type row.",
+    "right": "Window not at the end: the window moves 11 rows (stops at the last 11) and the cursor keeps its screen row. Window at the end: the cursor goes to the last row; a further Right does nothing.",
+    "first_window_return": "Type row first, cursor on screen row 4: Right moves to the second window on row 4; Left returns on row 4; Left again moves to Type.",
+    "species_list": "Same rule. From window start 1, row 4 (Behemoth): Left gives start 0, row 4 (Lapinion); Left gives Type. The earlier record's 'clamps with the cursor on the same screen row' applies only when the window start is above 0."
+   },
+   "frames": ["40-00-now .. 40-06-left", "41-00-now .. 41-06-left", "42-00-now .. 42-04-left", "43-00-now .. 43-17-right", "44-00-right .. 44-06-left", "58-species-row4", "59-species-left", "60-species-left2"],
+   "fix": "species list: fix d444af272 agrees. Instinct list: fix differs, see question 5"
+  },
+  {
+   "n": 5,
+   "question": "Do Left and Right page the instinct list?",
+   "steps": "As question 4.",
+   "observed": "Yes. The list pages by 11 with the question 4 rules.",
+   "frames": ["40-01-right", "40-02-right", "43-01-right .. 43-17-right"],
+   "fix": "fix differs: the Faculties list (MenuVerticalPolicy::Scrolled) must page on Left and Right as the Species list does (Paged(11) plus follow_paged), keeping one-row Up and Down"
+  },
+  {
+   "n": 6,
+   "question": "Does Enter on an already equipped row remove it and return focus to the grid?",
+   "steps": "Equip Rabbit Ins. I in cell (0,0); Enter on that cell; Enter on Rabbit Ins. I. Then, with two cells filled, pick an instinct that another cell holds, from a filled cell and from an empty cell.",
+   "observed": {
+    "answer": "Yes only when the list was opened from the cell that holds it: one c2s 0x102 (mask 0x04, 0xFFFF in that slot), focus returns to the grid on that cell.",
+    "equipped_in_another_cell": "Nothing changes: no removal, no move, no packet, no chat line. Focus returns to the grid on the opening cell. Same from an empty cell and from a filled cell."
+   },
+   "frames": ["20-equipped", "21-filled-list", "22-enter-equipped", "27-cell2-list", "28-cell2-enter", "32-cell1-on-rabbit3", "33-cell1-pick-other-equipped"],
+   "fix": "fix differs: MonsterEdit::choose_instinct must clear only when the target cell holds the value. An instinct held by another cell changes nothing, and the list still closes to the grid"
+  },
+  {
+   "n": 7,
+   "question": "Does Enter on an instinct from a filled cell replace that cell's instinct?",
+   "steps": "Cell (0,0) holds Rabbit Ins. I: Enter on the cell, Down, Enter on Rabbit Ins. II.",
+   "observed": "Yes. The cell holds Rabbit Ins. II, cost 2 -> 4, focus returns to the grid on that cell.",
+   "frames": ["24-re-equip", "25-row-rabbit2", "26-replaced"],
+   "fix": "fix d444af272 agrees"
+  },
+  {
+   "n": 8,
+   "question": "After Yes on 'Remove all?', where is the focus?",
+   "steps": "(Remove All), Enter (No is default), Enter; Enter again, Left, Enter; then Down.",
+   "observed": "The grid, on the cell the list was opened from; Down moves the grid cursor. One c2s 0x102 (mask 0x04) is sent. After No the focus stays in the list on (Remove All) and nothing is sent.",
+   "frames": ["35-removeall-prompt", "36-removeall-no", "37-removeall-yes", "38-after-yes", "39-after-yes-down"],
+   "fix": "fix differs: Yes must close the question and the list, back to the grid (pop 2 when the list was opened from the grid)"
+  },
+  {
+   "n": 9,
+   "question": "What does the help line read while the species prompt is open?",
+   "steps": "Read the frames of questions 1 to 3.",
+   "observed": "Not blank. It keeps the help of the row under the list cursor ('Behemoth', 'Elasmoth (Behemoth)'). The title box at the left of the help line is blank while the prompt is open. During 'Remove all?' the help line reads 'Select faculties.' and the title box is blank.",
+   "frames": ["06-prompt", "11-elasmoth-prompt", "35-removeall-prompt"],
+   "fix": "fix differs: keep the species row help while the prompt is open; blank only the title"
+  }
+ ],
+ "adjacent": [
+  {
+   "topic": "cost limit",
+   "observed": "An unequipped instinct whose cost does not fit the remaining cost is drawn grey (cost 15 at 105/109). Enter on it equips nothing, sends no packet, prints no chat line and returns focus to the grid. Equipped rows stay green. Only empty target cells were tried; whether a filled cell's own cost counts as free was not observed.",
+   "frames": ["52-5-after", "55-reopen", "56-grey-row", "57-grey-enter"],
+   "fix": "fix differs: dim unaffordable instinct rows (faculties_page dims only outside the Feretory), and close to the grid on a refused pick"
+  },
+  {
+   "topic": "list position when opened from an empty cell",
+   "observed": "The list opens with the row last under the list cursor as its first row, not the last equipped instinct: moving to WHM's Instinct without Enter, then Escape and Enter, reopens at WHM's Instinct. It reopens at (Remove All) after Remove All. A filled cell opens at its own instinct. Not observed after leaving Faculties.",
+   "frames": ["45-reopen", "46-before-esc", "47-grid", "48-reenter"],
+   "fix": "fix differs: for an empty cell, remember the last list cursor row (including filter and Remove All rows), not last_picked"
+  },
+  {
+   "topic": "sound",
+   "observed": "Not observed: the launch had no audio device."
+  }
+ ],
+ "restore": "Surveyfivr: chars, char_jobs and char_stats by UPDATE; char_recast rows 0-4, 8, 9, 11, 253 by UPDATE and row 5 inserted; the trial-added char_effects 795, char_recast 254 and char_monstrosity rows deleted. A full dump of every charid table then matched the before dump with no difference."
+}
