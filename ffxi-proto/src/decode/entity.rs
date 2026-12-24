@@ -99,6 +99,16 @@ impl PosHead {
 
     const BALLISTA_INFO_OFFSET: usize = 0x2E;
 
+    /// The Costume model id of a non-despawn CHAR_PC packet, including position-only updates.
+    /// Zero clears it; a short packet supplies no update. The look block does not change under a
+    /// costume (docs/costume-packet-fields-paired-implement-084c-w108-20261224.json).
+    pub fn pc_costume_id(body: &[u8]) -> Option<u16> {
+        let bytes = body.get(Self::COSTUME_ID_OFFSET..Self::COSTUME_ID_OFFSET + 2)?;
+        Some(u16::from_le_bytes([bytes[0], bytes[1]]))
+    }
+
+    const COSTUME_ID_OFFSET: usize = 0x2C;
+
     /// The Gate Breach bit of the General block (packet byte 0x27 bit 0), which the reference
     /// copies into the actor (docs/ballista-brenner-match-research-20261202.md section 2.3).
     pub fn gate_breach(&self) -> bool {
@@ -1934,6 +1944,40 @@ mod pos_head_tests {
 
         let short = vec![0u8; PosHead::SIZE_WITH_BT_TARGET];
         assert_eq!(PosHead::monstrosity(&short), None);
+    }
+
+    /// Captured 0x00D bodies, cut after the costume field
+    /// (docs/costume-packet-fields-paired-implement-084c-w108-20261224.json).
+    #[test]
+    fn char_pc_costume_id_reads_the_captured_packets() {
+        let body = |hex: &str| -> Vec<u8> {
+            (0..hex.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                .collect()
+        };
+        for (hex, costume) in [
+            (
+                "08000000010414000000000000000000000000000000000000006400000200000000000000018000000000000000",
+                0,
+            ),
+            (
+                "08000000010414000000000000000000000000000000000000006400000200000000000000018000000000001f00",
+                31,
+            ),
+            (
+                "08000000010414000000000000000000000000000000000000006400000200000000000000018000000000000c01",
+                268,
+            ),
+            // Position-only update (send flag 0x01) while walking under costume 31.
+            (
+                "08000000010401e1e9e6fa4200000080feecaa420000000032320000000000000000000000000000000000001f00",
+                31,
+            ),
+        ] {
+            assert_eq!(PosHead::pc_costume_id(&body(hex)), Some(costume), "{hex}");
+        }
+        assert_eq!(PosHead::pc_costume_id(&[0u8; 44]), None);
     }
 
     #[test]

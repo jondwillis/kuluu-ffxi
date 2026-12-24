@@ -128,6 +128,7 @@ fn scene(allegiance: u8) -> SceneState {
         status: 0,
         char_flags: Default::default(),
         monstrosity: false,
+        costume: None,
     };
     me.char_flags.allegiance = allegiance;
     state.snapshot.entities.push(me);

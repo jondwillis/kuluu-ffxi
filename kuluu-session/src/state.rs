@@ -246,6 +246,10 @@ pub struct Entity {
     /// BallistaInfo of the last non-despawn 0x0D, folded into `char_flags` at upsert time.
     #[serde(skip)]
     pub ballista_info: Option<u8>,
+    /// The Costume model id of the last non-despawn 0x0D; 0 is no costume. Self takes
+    /// [`SessionState::self_costume`] from 0x037 instead.
+    #[serde(skip)]
+    pub costume: Option<u16>,
 }
 
 /// Which retail colour a run of a chat line takes. Retail renders some
@@ -933,6 +937,10 @@ pub struct SessionState {
     /// while that byte says we are on one at all.
     #[serde(default)]
     pub self_mount_id: u8,
+
+    /// 0x037's Costume model id; 0 is no costume.
+    #[serde(default)]
+    pub self_costume: u16,
 
     /// Latched when a cutscene's 0x7E mount cue arms the local player's mount
     /// (`AgentEvent::CsMountArmed`): the cue is a client-side write the server
@@ -2830,8 +2838,10 @@ impl SessionState {
         !std::mem::take(&mut self.party_status_effects).is_empty()
     }
 
+    /// Drops the costume model with it: the Costume effect of the actor being left ends too.
     fn clear_self_effect_receipt(&mut self) -> bool {
-        self.received_self_status_effects.take().is_some()
+        let costume_cleared = self.set_self_costume(0);
+        self.received_self_status_effects.take().is_some() | costume_cleared
     }
 
     fn clear_spell_admission_receipts(&mut self) -> bool {
@@ -3028,6 +3038,7 @@ impl SessionState {
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
             | AgentEvent::SelfFrozenUpdated { .. }
+            | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::CsMountArmed { .. }
             | AgentEvent::SelfCastStarted { .. }
@@ -4188,6 +4199,10 @@ pub enum AgentEvent {
     /// starts and ends resting on its own (damage, status effects) — so the
     /// renderer reconciles its optimistic local stance against it.
     /// Self 0x037 `Flags1.FreezeFlag`.
+    /// Self 0x037 Costume model id; 0 is no costume.
+    SelfCostumeUpdated {
+        model: u16,
+    },
     SelfFrozenUpdated {
         frozen: bool,
     },

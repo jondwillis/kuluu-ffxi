@@ -121,6 +121,12 @@ pub mod space {
     /// them; panels never position themselves relative to each other.
     pub const PANEL_WIDTH: Length = Length::points(112.0);
     pub const PANEL_COLUMN_RIGHT: Length = MARGIN;
+    /// The list window under the help bar: Friend List, Blacklist and the
+    /// Linkshell Concierge, and the Online Stat. chooser's width. Reference
+    /// pane 366 by 250 at 1280x720
+    /// (docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json).
+    pub const LIST_PANE_WIDTH: Length = Length::points(366.0);
+    pub const LIST_PANE_HEIGHT: Length = Length::points(250.0);
     /// Gap between stacked panels, after the title protrusion that a titled
     /// panel keeps as its top margin. With the protrusion this leaves the
     /// reference 4 points between stacked rules.
@@ -128,10 +134,10 @@ pub mod space {
 
     /// Panel titles sit centered on the top rule. A title node starts this
     /// far above the frame, which centers its glyphs on the rule.
-    pub const TITLE_RULE_OFFSET: Length = text_size::TITLE.times(0.6);
+    pub const TITLE_RULE_OFFSET: Length = text_size::RULE_TITLE.times(0.6);
     /// Title glyph height above the rule. A titled panel in a stack takes
     /// this much top margin.
-    pub const TITLE_PROTRUSION: Length = text_size::TITLE.times(0.35);
+    pub const TITLE_PROTRUSION: Length = text_size::RULE_TITLE.times(0.35);
 }
 
 /// Dark stroke around HUD status text. The reference outlines its status
@@ -168,19 +174,31 @@ pub fn spawn_outlined(
     size: impl Into<FontSize>,
     color: Color,
 ) {
-    let size = size.into();
+    spawn_outlined_spaced(
+        parent,
+        container,
+        main,
+        text,
+        size.into(),
+        color,
+        OutlineSpacing::default(),
+    );
+}
+
+/// [`spawn_outlined`] with the letter spacing of every layer.
+fn spawn_outlined_spaced(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: FontSize,
+    color: Color,
+    spacing: OutlineSpacing,
+) {
     let hug = places_content_off_origin(&container);
     parent.spawn(container).with_children(|outer| {
         let layers = |outlined: &mut ChildSpawnerCommands| {
-            spawn_outline_layers(
-                outlined,
-                main,
-                text,
-                size,
-                color,
-                None,
-                OutlineSpacing::default(),
-            );
+            spawn_outline_layers(outlined, main, text, size, color, None, spacing);
         };
         if hug {
             outer.spawn(Node::default()).with_children(layers);
@@ -371,13 +389,17 @@ pub struct PanelTitle;
 
 /// Spawns an outlined panel title, for example in a `chrome::spawn_title_row`.
 pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text: &str) {
-    spawn_outlined(
+    spawn_outlined_spaced(
         holder,
         Node::default(),
         (marker, PanelTitle),
         text,
-        text_size::TITLE,
+        text_size::RULE_TITLE.into(),
         theme::TEXT,
+        OutlineSpacing {
+            letter_spacing: LetterSpacing::Px(text_size::RULE_TITLE_TRACKING_PX),
+            continuation_indent: 0.0,
+        },
     );
 }
 
@@ -516,8 +538,15 @@ pub mod bar {
 pub mod text_size {
     use super::Length;
 
-    /// Panel titles on the top rule ("Solo", "Target", "Help").
+    /// Headings and captions inside a panel.
     pub const TITLE: Length = Length::points(11.0);
+    /// Panel titles on the top rule ("Solo", "Target", "Help"). The reference
+    /// draws them with capitals near 6.5 pixels, so that the first row clears
+    /// them.
+    pub const RULE_TITLE: Length = Length::points(9.0);
+    /// Letter spacing, in logical pixels, of [`RULE_TITLE`] text. It holds
+    /// "Commands" near the reference's 58 pixel width.
+    pub const RULE_TITLE_TRACKING_PX: f32 = 1.1;
     /// Character names in status panels.
     pub const NAME: Length = Length::points(13.0);
     /// HP, MP, and TP values.
@@ -572,6 +601,9 @@ pub mod theme {
     /// the entry under its cursor (kuluu-next-3l5b).
     pub const CHAT_DRAFT_PHRASE: Color = Color::Srgba(css::LIGHT_SKY_BLUE);
     pub const CHAT_DRAFT_PREVIEW: Color = Color::Srgba(css::LIMEGREEN);
+    /// The pink text of a list's cursor row where the reference draws no focus bar, as
+    /// the Currencies rows do.
+    pub const CURSOR_ROW_TEXT: Color = Color::srgb_u8(255, 102, 158);
     /// A question the chat line asks, such as "Friend's Name:".
     pub const CHAT_PROMPT: Color = Color::srgb_u8(147, 206, 255);
     // Opaque FRAME_BG for map surfaces only: a translucent backing behind the
@@ -847,6 +879,7 @@ mod tests {
         let cap_em = cap_em * crate::ui_font::line_height_px(1.0);
         for (role, reference_cap) in [
             (text_size::TITLE, 7.0),
+            (text_size::RULE_TITLE, 6.5),
             (text_size::BODY, 12.0),
             (text_size::LIST, 12.0),
             (text_size::HELP, 12.0),
@@ -855,6 +888,7 @@ mod tests {
             assert!((0.9..=1.15).contains(&ratio), "{role:?} {ratio}");
         }
         assert_eq!(text_size::TITLE.pt(), 11.0);
+        assert_eq!(text_size::RULE_TITLE.pt(), 9.0);
         assert_eq!(text_size::BODY.pt(), 15.0);
         assert_eq!(text_size::LIST.pt(), 15.0);
         assert_eq!(text_size::HELP.pt(), 15.0);

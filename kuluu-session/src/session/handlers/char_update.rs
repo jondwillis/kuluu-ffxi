@@ -284,6 +284,10 @@ pub(super) fn handle(
                         ballista_info: (op == s2c::CHAR_PC)
                             .then(|| decode::PosHead::ballista_info(sub.data))
                             .flatten(),
+                        // So does the Costume model id, position-only updates included.
+                        costume: (op == s2c::CHAR_PC)
+                            .then(|| decode::PosHead::pc_costume_id(sub.data))
+                            .flatten(),
                     },
                     pos_present,
                 });
