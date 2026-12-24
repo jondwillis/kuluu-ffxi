@@ -10895,6 +10895,14 @@
    "bead": "kuluu-next-dwfc.5.6.4",
    "evidence": "artifacts/implement-c399-w57/ref-32004-summary.txt, artifacts/implement-c399-w57/kul-32004-summary.txt",
    "identity": "c399-w57-453615431"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event 518 (!cs 518): after Enter on 'Do not...interfere...' the next shot starts after the same event frames as in the reference",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.80",
+   "evidence": "artifacts/implement-c399-w57/ref-518-summary.txt, artifacts/implement-c399-w57/kul-518-r3-result.json, artifacts/implement-c399-w57/kul-518-r4-result.json, artifacts/implement-c399-w57/kul-518-r5-result.json",
+   "identity": "c399-w57-453615431"
   }
  ]
 }
