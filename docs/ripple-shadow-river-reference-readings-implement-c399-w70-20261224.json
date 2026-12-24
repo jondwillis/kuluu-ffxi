@@ -1,0 +1,397 @@
+{
+ "actor": "implement-c399-w70",
+ "recorded": "2026-12-24",
+ "beads": [
+  "kuluu-next-f6s0.20.45",
+  "kuluu-next-dwfc.19",
+  "kuluu-next-fk50.15.3"
+ ],
+ "label": "Ripple ring floor fact, Waypoint without a ground shadow, Reisenjima river layer light",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_build": "/Volumes/Kuluu/src/xi-ref-fog branch kuluu/drawlog-stages-20261224 commit 7dc1469 (logging additions only), reused, not rebuilt",
+  "profile": "baseline, --timing, 1280x720, focal 242, clipping 25",
+  "kuluu": "commit cb3b4f1fd, target/debug/kuluu sha256 4843babdc416bb1c..., --timing",
+  "host": "Mac mini",
+  "server": "local slot 1 (--why time, lazy); natural clock, no time or weather command",
+  "characters": "Surveysevr 22 (reference), Surveysevn 23 (Kuluu)"
+ },
+ "ripple_ring": {
+  "bead": "kuluu-next-f6s0.20.45",
+  "reason_class": "needs-fix",
+  "question": "Which fact makes the reference draw or not draw the i900 ring on floor nibble 9?",
+  "answer": "The absolute water height of the collision object that owns the first floor face under the actor. The ring runs on nibble 9 at both sites; it shows only when that height is near the actor.",
+  "observed_live": [
+   {
+    "side": "reference",
+    "zone": 106,
+    "x": -200,
+    "z": [
+     457,
+     458.8,
+     459.3,
+     459.8
+    ],
+    "terrain": 9,
+    "water_height": 3,
+    "ring_y": 3,
+    "live_particles": "2 or 3"
+   },
+   {
+    "side": "reference",
+    "zone": 106,
+    "x": -199.95,
+    "z": 459.3,
+    "terrain": 9,
+    "water_height": 3,
+    "ring_y": 3,
+    "live_particles": 3
+   },
+   {
+    "side": "reference",
+    "zone": 106,
+    "x": -200.05,
+    "z": 459.3,
+    "terrain": 9,
+    "water_height": 102,
+    "ring_y": 102,
+    "live_particles": 0
+   },
+   {
+    "side": "kuluu",
+    "zone": 106,
+    "x": -200,
+    "z": 459.3,
+    "ring_y": 102,
+    "live_particles": 0
+   },
+   {
+    "side": "kuluu",
+    "zone": 106,
+    "x": -199.95,
+    "z": 459.3,
+    "ring_y": 3,
+    "live_particles": 3
+   },
+   {
+    "side": "kuluu",
+    "zone": 106,
+    "x": -200.05,
+    "z": 459.3,
+    "ring_y": 102,
+    "live_particles": 0
+   },
+   {
+    "side": "reference",
+    "zone": 291,
+    "pos": [
+     -577.31,
+     -40.2,
+     -99.55
+    ],
+    "terrain": 9,
+    "water_height": 0,
+    "ring_y": 0,
+    "live_particles": 0,
+    "note": "instance started and running, about 40 yalms below the feet"
+   },
+   {
+    "side": "kuluu",
+    "zone": 291,
+    "pos": [
+     -577.31,
+     -40.2,
+     -99.55
+    ],
+    "ring_y": -40.2,
+    "live_particles": 3
+   }
+  ],
+  "intervention": "Reference at the river: holding the actor's water height at -40.3 put the ring at the feet with 3 live particles. After the hold ended: height 0, no ring.",
+  "edge": {
+   "faces": "Two objects share the edge x -200. Object origin (-220,0,460): height 102, y 4.912500000. Object origin (-180,0,460): height 3, y 4.912489407 (y is down, so this face is higher by 1.1e-5). The gap is in the DAT: the second object's 180-degree matrix puts its vertices at z 460.00008.",
+   "reference_takes": "the higher face, although the other face comes first in cell order"
+  },
+  "rules": [
+   {
+    "rule": "Cast one vertical segment from above the feet to 40 yalms below. It starts 0.5 above the feet for the own player and 2.0 above for other actors.",
+    "basis": "static"
+   },
+   {
+    "rule": "Take the face hit nearest the segment start, that is the highest. Not the face nearest the feet.",
+    "basis": "static, and observed at four edge points"
+   },
+   {
+    "rule": "Only a strictly nearer hit replaces the kept one, so an exact tie keeps the first face in cell and list order.",
+    "basis": "static; no live site had an exact tie"
+   },
+   {
+    "rule": "Edges are inclusive (barycentric tolerance 1e-4).",
+    "basis": "static"
+   },
+   {
+    "rule": "Read the terrain nibble and the water height from that one face's object.",
+    "basis": "static and observed"
+   },
+   {
+    "rule": "An object whose height field is 0 has its surface at absolute height 0. It does not mean at the feet.",
+    "basis": "observed at the river, with the intervention"
+   },
+   {
+    "rule": "The nibble reads 0 when the floor is more than 0.4 yalm under the feet.",
+    "basis": "static"
+   },
+   {
+    "rule": "The other-actor segment accepts up-facing faces only; the own-player one accepts any facing.",
+    "basis": "static"
+   }
+  ],
+  "not_observed": [
+   "an exact height tie",
+   "legacy object records without a height field",
+   "another actor's ring at either site"
+  ],
+  "evidence": [
+   "artifacts/implement-c399-w70/ripple/"
+  ]
+ },
+ "waypoint_shadow": {
+  "bead": "kuluu-next-dwfc.19",
+  "reason_class": "needs-fix",
+  "question": "Which actor state makes the reference draw no ground shadow for the Western Adoulin Waypoint?",
+  "answer": "The no-shadow bit of the actor flags word: the 32-bit word at offset 0x24 of the character update packets, bit 25 (packet byte 0x27, mask 0x02).",
+  "observed_live": {
+   "waypoint_17825973": {
+    "shadow_enabled": false,
+    "no_shadow_bit": true,
+    "event_no_shadow": false,
+    "primitives": 1132,
+    "attachment_kind": 0
+   },
+   "npc_17825913_Debadle-Levadle": {
+    "shadow_enabled": true,
+    "no_shadow_bit": false,
+    "event_no_shadow": false,
+    "primitives": 2051,
+    "attachment_kind": 0
+   },
+   "population": "Of the 30 actors listed in the zone, only the Waypoint had the bit."
+  },
+  "intervention": [
+   "Waypoint, bit cleared: the shadow switch turned on and a dark round spot appeared, like the one Kuluu draws. Bit set again: the spot went.",
+   "Own player, bit set: the shadow silhouette went. Bit cleared: it returned."
+  ],
+  "source": {
+   "basis": "static, with the server source for the byte",
+   "packets": [
+    "0x00D",
+    "0x00E",
+    "own character: self status packet"
+   ],
+   "server_field": "NPC name_prefix; this Waypoint has name_prefix 2"
+  },
+  "rules": [
+   {
+    "rule": "While the bit is set the actor casts no ground shadow of any kind. It is re-read each update, so the shadow returns when the bit clears.",
+    "basis": "observed"
+   },
+   {
+    "rule": "The event flag of opcode 0xA5 has the same effect. Opcode 0xC0 is a separate, latched state.",
+    "basis": "static"
+   }
+  ],
+  "kuluu": "Receives the byte as PosHead.flags2 bit 25 and does not decode it. The key-drive entities reply for the Waypoint has no flag field.",
+  "evidence": [
+   "artifacts/implement-c399-w70/shadow/",
+   "artifacts/implement-c399-w70/shadow/waypoint_crop_ref-asis_ref-cleared_ref-restored_kuluu.png"
+  ]
+ },
+ "river_layer": {
+  "bead": "kuluu-next-fk50.15.3",
+  "reason_class": "needs-fix",
+  "scene": "!pos -577.31 -40.2 -99.55 291, Vana 9:40 to 11:20",
+  "question": "Which water layer does Kuluu draw weak?",
+  "answer": "The additive streak sheets ridw/rd01 and ridw/rd21 (and rist/rs01, rs02, ridw/r031, rp01 by the same rule). All are drawn, with equal alpha, but their colour is the authored grey without the zone light.",
+  "draw_order": [
+   {
+    "draws": [
+     422,
+     424
+    ],
+    "layer": "ridw/rdb1, 2 elements",
+    "blend": "SRCALPHA/INVSRCALPHA ADD",
+    "tfactor": [
+     "22263546",
+     "11263546"
+    ],
+    "kuluu_colour": "263546",
+    "triangles": 101,
+    "vertex_rgb": 127,
+    "vertex_alpha": [
+     0,
+     63
+    ]
+   },
+   {
+    "draws": [
+     423,
+     425
+    ],
+    "layer": "rist/sb02, 2 elements",
+    "blend": "SRCALPHA/INVSRCALPHA ADD",
+    "tfactor": [
+     "2726354e",
+     "1426354e"
+    ],
+    "kuluu_colour": "26354e",
+    "triangles": 68,
+    "vertex_rgb": 127,
+    "vertex_alpha": [
+     0,
+     63
+    ]
+   },
+   {
+    "draws": [
+     430
+    ],
+    "layer": "ridw/rd21",
+    "blend": "SRCALPHA/ONE ADD",
+    "tfactor": [
+     "4da2acb5"
+    ],
+    "kuluu_factor": "4d808080",
+    "triangles": 79,
+    "vertex_rgb": 127,
+    "vertex_alpha": [
+     0,
+     76
+    ]
+   },
+   {
+    "draws": [
+     431
+    ],
+    "layer": "ridw/rd01",
+    "blend": "SRCALPHA/ONE ADD",
+    "tfactor": [
+     "42a2acb5"
+    ],
+    "kuluu_factor": "42808080",
+    "triangles": 167,
+    "vertex_rgb": 127,
+    "vertex_alpha": [
+     0,
+     76
+    ]
+   },
+   {
+    "draws": [
+     432
+    ],
+    "layer": "rist/rs02",
+    "blend": "SRCALPHA/ONE ADD",
+    "tfactor": [
+     "4ea2acb5"
+    ],
+    "kuluu_factor": "4e808080",
+    "triangles": 101,
+    "vertex_rgb": 127,
+    "vertex_alpha": [
+     0,
+     76
+    ],
+    "note": "outside the boxes"
+   }
+  ],
+  "shared_state": "depth test on, write off, alpha test greater than 96, fog table linear, unlit. Stage 0: colour MODULATE(texture, TFACTOR), alpha MODULATE2X. Stage 1: MODULATE4X(current, diffuse).",
+  "layer_names_basis": "rd01 and rd21 separated by alpha and distance fade; rdb1, sb02 and rs02 by world origin (inferred)",
+  "box_mean_after_draw": {
+   "order": [
+    "before water",
+    "after draws 422 and 423",
+    "after 424 and 425",
+    "after 430",
+    "after 431"
+   ],
+   "front": [
+    20.4,
+    31.8,
+    36.7,
+    76.9,
+    82.0
+   ],
+   "waterR": [
+    19.2,
+    30.8,
+    35.8,
+    57.9,
+    69.3
+   ],
+   "waterL": [
+    42.3,
+    50.8,
+    54.5,
+    86.5,
+    91.9
+   ],
+   "farR": [
+    21.6,
+    32.9,
+    37.8,
+    51.0,
+    68.9
+   ]
+  },
+  "cause": {
+   "dat": "These generators author creation op 0x91 (word 0) and per-frame op 0x69 (word 0).",
+   "reference": "Op 0x91 stores the element's authored colour in the element. Op 0x69 sets the drawn RGB every frame to that stored colour times the environment light term of op 0x90, truncated per byte. Alpha is not changed. Basis: static, and observed: the never-expiring rd01 went a2acb5, 929492, then darker from midday to evening; a written colour was replaced before the next read.",
+   "kuluu": "Op 0x69 is not decoded. Op 0x91 is treated as op 0x90: light once, at birth. rd01, rd21, rs01, rs02, r031 and rp01 never expire and hold the authored colour (rd01 808080, light absent). That they were born before the zone light was valid is inferred. rdb1 and sb02 are reborn every 500 frames and carry the light of their birth.",
+   "census": "8421 generators author op 0x91 and all 8421 also author per-frame op 0x69, same slot, both words 0. The 1459 op 0x90 generators have neither."
+  },
+  "size_check": {
+   "predicted_ratio_from_grey": {
+    "front": 0.858,
+    "waterR": 0.876,
+    "waterL": 0.896,
+    "farR": 0.884
+   },
+   "observed_ratio_mean_of_15_daytime_pairs": {
+    "front": 0.817,
+    "waterR": 0.845,
+    "waterL": 0.898,
+    "farR": 0.896
+   },
+   "single_pair_range": [
+    0.677,
+    1.096
+   ],
+   "evening_18_13": {
+    "reference_rd01": "about 62738a",
+    "kuluu_rd01": "808080",
+    "ratios": {
+     "front": 0.853,
+     "waterR": 1.052,
+     "waterL": 1.083,
+     "farR": 1.016,
+     "bank": 1.001
+    }
+   },
+   "limits": [
+    "The front box is about 0.04 below the prediction; not explained. Single pairs vary with the streak scroll phase.",
+    "The 15 daytime image pairs were deleted by mistake before a rerun. Only their means are kept, here; pair_eye0 and the 14 dusk pairs remain.",
+    "Two attempts to grey the reference layers gave no valid result: the first writes did not hold, and the second ran while the evening light changed. Its frames were deleted."
+   ]
+  },
+  "evidence": [
+   "artifacts/implement-c399-w70/ref/riv_c.txt",
+   "artifacts/implement-c399-w70/riv/water_draw_box_table.txt",
+   "artifacts/implement-c399-w70/riv/kuluu_census.json",
+   "artifacts/implement-c399-w70/riv/op91_op69_census.txt",
+   "artifacts/implement-c399-w70/riv/dusk_14_sample_boxes.txt",
+   "artifacts/implement-c399-w70/riv/night_t/"
+  ]
+ },
+ "cleanup": "All reference memory changes were undone and read back. Both clients exited. Characters 22 and 23 were restored by UPDATE before the local server was removed."
+}
