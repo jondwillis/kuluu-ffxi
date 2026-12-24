@@ -5,6 +5,7 @@ mod prop;
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{spawn_prop_actors, tick_prop_actors, PropActor, PropActorLoad};
 
+use crate::actor_visibility::{actor_colour_blend_alpha, linear_blend_alpha};
 use std::collections::HashMap;
 use std::fs;
 use std::sync::Arc;
@@ -7295,30 +7296,9 @@ pub fn poll_load_actor_tasks(
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct CutsceneOpacity(pub f32);
 
-/// Exponent that turns a reference actor opacity into the alpha Kuluu blends with.
-///
-/// The reference blends display-encoded colours and Kuluu blends linear light, so the same
-/// alpha looks much fainter in Kuluu. Paired frames of the Ancestry Moogle "Display
-/// translucently" row (0x6C value 48, opacity 0.375) fit alpha 0.43 in display values and
-/// 0.57 in linear light on the reference, against 0.37 linear in Kuluu
-/// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). `0.375^0.57` is 0.57,
-/// and the curve keeps 0 and 1 fixed. Only that one value is measured; intermediate fade
-/// frames and other opacity sources follow the same curve.
-const DISPLAY_OPACITY_BLEND_EXPONENT: f32 = 0.57;
-
-/// The reference draws a near-camera factor stronger than its value: frames at factors 0.63,
-/// 0.71 and 0.83 fit display alphas 0.80, 0.89 and 0.98
-/// (docs/near-camera-fade-alpha-paired-implement-b978-w38-20261223.json).
-const NEAR_FADE_ALPHA_GAIN: f32 = 1.25;
-
 /// The blend alpha of an actor at `near_factor` from the camera eye.
 fn near_fade_blend_alpha(near_factor: f32) -> f32 {
-    linear_blend_alpha((near_factor * NEAR_FADE_ALPHA_GAIN).min(1.0))
-}
-
-/// The linear-light blend alpha that draws a reference opacity at the reference strength.
-fn linear_blend_alpha(opacity: f32) -> f32 {
-    opacity.powf(DISPLAY_OPACITY_BLEND_EXPONENT)
+    actor_colour_blend_alpha(near_factor)
 }
 
 impl CutsceneOpacity {
