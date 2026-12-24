@@ -539,6 +539,50 @@
    "bead": "kuluu-next-zm81.49",
    "evidence": "docs/battle-end-sword-observer-trace-implement-3417-w25-20261223.json; artifacts/implement-3417-w25 | Kuluu da48f250c; reference pin 4cb22de1 November baseline app, FFXI_DATS_TRACE=1; local server West Ronfaure 2026-12-23",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House login inside: music track and cue order",
+   "status": "matched",
+   "reason": "Both start the fireplace loop se002054 and then music 126 (empty slot 6), with no town track, no entry cue and no duplicate.",
+   "bead": "kuluu-next-zm81.13",
+   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; artifacts/implement-084c-w17/ref.log, kuluu.log; reference 4cb22de + silent-sound patches app 30aaa625, game 30261102_0; Kuluu cd9a54d45; implement-084c-w17 2026-12-23",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House floor change (1F to 2F and back): music and fireplace loop",
+   "status": "matched",
+   "reason": "Music 126 continues without a restart in both; the fireplace loop se002054 starts again on 1F in both.",
+   "bead": "kuluu-next-zm81.13",
+   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; artifacts/implement-084c-w17/ref.log, kuluu.log; reference 4cb22de + silent-sound patches app 30aaa625, game 30261102_0; Kuluu cd9a54d45; implement-084c-w17 2026-12-23",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House door: cue on leave to town and on Change floors",
+   "needs": [
+    "kuluu-next-zm81.50"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference plays se009021 on both choices; Kuluu requests none.",
+   "bead": "kuluu-next-zm81.50",
+   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; artifacts/implement-084c-w17/ref.log, kuluu.log; reference 4cb22de + silent-sound patches app 30aaa625, game 30261102_0; Kuluu cd9a54d45; implement-084c-w17 2026-12-23",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event choice list: cursor move and confirm sounds (Mog House door menu)",
+   "needs": [
+    "kuluu-next-zm81.51"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference plays se000001 on a row move and se000002 on confirm; Kuluu plays nothing.",
+   "bead": "kuluu-next-zm81.51",
+   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; artifacts/implement-084c-w17/ref.log, kuluu.log; reference 4cb22de + silent-sound patches app 30aaa625, game 30261102_0; Kuluu cd9a54d45; implement-084c-w17 2026-12-23",
+   "identity": "november-instrumented-audio"
   }
  ]
 }

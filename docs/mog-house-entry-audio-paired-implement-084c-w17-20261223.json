@@ -1,0 +1,137 @@
+{
+  "title": "Mog House entry music and sound cues, paired: login inside, floor change, return to town, own-house entry",
+  "date": "2026-12-23",
+  "actor": "implement-084c-w17",
+  "bead": "kuluu-next-zm81.13",
+  "identity": {
+    "name": "november-instrumented-audio",
+    "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 plus silent-sound-diagnostics.patch and silent-sound-volume-log.patch, app sha256 30aaa6257530725e83e6e207b60d704a28255c8ba61519e3e75f1f7f25d94815 (copied from the mini /Volumes/Kuluu/src/xi-ref-audio over ssh), game 30261102_0, baseline profile, --timing, null sink verified",
+    "kuluu": "main cd9a54d45, build/implement-084c/bin/kuluu-cd9a54d45 sha256 c7cb30d68d4abdb96ff1845b283c0f8494dede575a0d59dfe2b3841c2ae49683, baseline menu, minimal-ui --timing, --sound --master-volume 0.001, RUST_LOG=info,audio=info",
+    "host": "MacBook (laptop)",
+    "server": "shared xi-trial",
+    "characters": "reference Surveyref (charid 9), Kuluu Surveynat (charid 10); San d'Oria, own Mog House from Southern San d'Oria (zone 230)"
+  },
+  "fixture": {
+    "staged": "Offline: zone 230, pos (0,-0.01,0), rot 192, moghouse=charid; char 10 mhflag 39 to 167 (both on the San d'Oria 2F style, 2F unlocked)",
+    "music_furnishing": "none (safe holds simple bed, maple table, brass flowerpot), so server music slot 6 stays empty",
+    "second_floor": "yes, both characters",
+    "restored": "zone 100, original positions, moghouse 0, mhflag 167 and 39; accounts_sessions empty; before.sql against after dump differs only in timestamps, history counters and char 10 char_flags.disconnecting (1 before, 0 after)"
+  },
+  "method": {
+    "reference_events": "[sound] open lines are file opens. [sound] play lines carry an FNV-1a hash of the buffer samples, so a hash equals one sound; the first play after an open binds hash to file. Music is the 786432-byte buffer plus the repeated .bgw opens of the stream.",
+    "kuluu_events": "audio::bgm transition and 'bgm N started' (sink created), audio::sfx 'sfx requested' and 'zone loop', 0x05F slot lines. A request is playback intent at a muted-level sink; no speaker capture.",
+    "hash_map": {
+      "319aae17": "se000001",
+      "168a2cb0": "se000002",
+      "88240246": "se000009",
+      "e9c01b6b": "se000010",
+      "7111c0bd": "se009021",
+      "61e32929": "se002054",
+      "b8075bab": "se101005"
+    },
+    "times": "Local time on the host (UTC-8). Each client's own log clock; keys sent by pair_drive to both clients in turn."
+  },
+  "kuluu_server_slots_inside": {"0": 107, "1": 107, "2": 107, "3": 107, "4": 212, "5": null, "6": null, "7": null},
+  "reference_slots": "not read; the sound log shows the audible track only",
+  "legs": [
+    {
+      "id": "login-inside",
+      "inputs": "launch both clients with the fixture staged inside",
+      "reference": [
+        "22:58:57.292 [recomp] in a Mog House",
+        "22:58:57.763 se002054 open and play (loop, vol -1368)",
+        "22:58:58.999 music126.bgw open; 59.019 music buffer play vol -538"
+      ],
+      "kuluu": [
+        "22:56:26.505 slot table 0-4 = 107,107,107,107,212",
+        "22:56:26.505 bgm transition None to (6,126)",
+        "22:56:26.538 zone loop se_id=2054 in_range",
+        "22:56:26.657 bgm 126 started"
+      ],
+      "result": "matched: track 126, fireplace loop before music, no town track, no entry cue, no duplicate",
+      "note": "The first reference launch stopped at FFXI-3101 in the lobby (ref-attempt1-3101.log) and was relaunched; the clients were not started at the same instant."
+    },
+    {
+      "id": "floor-1f-to-2f",
+      "inputs": "target Door: Back to Town (Tab), Enter, Down, Down (Change floors), Enter",
+      "reference": [
+        "23:00:34.085 se000001 (first Down), 35.283 se000001 (second Down)",
+        "23:00:37.462 se000002 (Enter on Change floors)",
+        "23:00:37.498 se009021 open, 37.499 play vol -933",
+        "23:00:40.901 fireplace loop stop",
+        "music126 continues with no gap in the stream opens and no new music play or volume line"
+      ],
+      "kuluu": [
+        "no sfx request from the Down presses or the Enter presses",
+        "no se009021",
+        "no bgm transition and no restart of 126",
+        "23:00:40.669 zone_sfx rebuild for DAT 83807 with 0 emitters"
+      ],
+      "result": "music matched; menu choice sounds and se009021 different"
+    },
+    {
+      "id": "floor-2f-to-1f",
+      "inputs": "turn, walk toward the door, Tab, Enter, Down, Down, Enter",
+      "reference": [
+        "23:03:20.868 and 22.091 se000001 (Down)",
+        "23:03:24.552 se000002 (Enter)",
+        "23:03:24.574 se009021 vol -945",
+        "23:03:31.376 se002054 loop play vol -1368",
+        "music126 continues"
+      ],
+      "kuluu": [
+        "no se000001, se000002 or se009021",
+        "23:03:27.943 zone loop se_id=2054 in_range",
+        "no bgm transition"
+      ],
+      "result": "music and fireplace matched; menu choice sounds and se009021 different"
+    },
+    {
+      "id": "return-to-town",
+      "inputs": "Tab, Tab, Enter (23:05:36.920), Down (23:05:40.650), Enter on Area you entered from (23:05:45.299)",
+      "reference": [
+        "23:05:14.784 se000009 then se000010 (first Tab); 18.029 se000010 (second Tab)",
+        "the Enter that opens the door list plays nothing",
+        "23:05:40.857 se000001 (Down)",
+        "23:05:45.511 se000002 (Enter); 45.549 se009021 vol -933",
+        "23:05:49.289 fireplace loop stop; 52.911 out of a Mog House",
+        "23:05:53.467 se001081 town bed",
+        "23:05:54.478 music126 buffer stop; 54.659 music107 open, 54.665 play vol -538"
+      ],
+      "kuluu": [
+        "no target, cursor, confirm or se009021 sound",
+        "23:05:52.109 bgm transition (6,126) to (1,107)",
+        "23:05:52.312 ambient bed se=1081",
+        "23:05:53.174 bgm 107 started"
+      ],
+      "result": "music and bed matched; door cue and menu choice sounds different; Tab target sounds are kuluu-next-zm81.48"
+    },
+    {
+      "id": "own-house-entry-from-town",
+      "inputs": "from the arrival point, walk back through the residential zone line (numpad2, 2.2 s)",
+      "reference": [
+        "23:07:13.259, 13.625, 13.974 se101005 footsteps",
+        "23:07:24.705 town bed stop",
+        "23:07:30.071 in a Mog House; 30.522 se002054 loop vol -1368",
+        "23:07:31.568 music107 buffer stop; 31.783 music126 open, 31.800 play vol -538"
+      ],
+      "kuluu": [
+        "23:07:15.739, 16.078, 16.420 se_id=101005",
+        "23:07:17.681 0x05E line 812805498",
+        "23:07:27.314 bgm transition (1,107) to (6,126)",
+        "23:07:27.383 zone loop se_id=2054",
+        "23:07:28.538 bgm 126 started"
+      ],
+      "result": "matched: same tracks, same order (loop, then 126 about 1.2 s later), no entry cue, no duplicate, no se009021"
+    }
+  ],
+  "cue_source": "ROM/1/45.DAT (San d'Oria Mog House model DAT 389): scheduler chunk 'open' at 0xd0 (type 0x07) names '9021' at 0x130; chunk '9021' at 0x230 is a Sep (type 0x3d). The reference plays it on the confirmed leave or floor choice. That the door's open routine is the caller is an inference from the DAT, not a traced call.",
+  "answer": "An ordinary town-to-house entry changes the music (107 to 126 with an empty slot 6) and starts the fireplace loop se002054. It plays no distinct entry cue. Login inside plays the same pair. A floor change keeps the music running. A distinct cue exists on the way out: se009021 on the Area you entered from choice and on Change floors, which Kuluu does not play.",
+  "not_covered": [
+    "A music furnishing in slot 6 (Spinet or statue); Orchestrion is kuluu-next-zm81.14",
+    "Other nations' Mog Houses, rental rooms, visitor entry",
+    "Select an area to exit to",
+    "Speaker capture: both logs are playback requests, not heard audio"
+  ],
+  "evidence": "artifacts/implement-084c-w17/ (ref.log, ref-attempt1-3101.log, kuluu.log, marks.txt, *.jpg, before.sql, stage.sql, restore.sql)"
+}
