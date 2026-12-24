@@ -375,9 +375,9 @@
    "scenario": "Create Character: per-stage model pose and camera",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m2.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
+   "evidence": "docs/character-creation-pose-and-name-stage-paired-implement-084c-w221-20261224.json; artifacts/implement-084c-w221/ (Kuluu 3f9a1151d)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu shows one static front view; the reference animates the character and moves the camera per stage and race.",
+   "reason": "Reference plays a 79.53 s looping cinematic per race and gender (moving cameras, walking, running, crouching, lying) in an open grass field, not restarted by a stage change. Kuluu shows one static full-body front view over a title scene at every stage from race to pass.",
    "identity": "november"
   },
   {
@@ -385,9 +385,9 @@
    "scenario": "Create Character: name stage with random-name callout and scrolling help",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json | artifacts/implement-b978-w39/name-stage/",
+   "evidence": "docs/character-creation-pose-and-name-stage-paired-implement-084c-w221-20261224.json; artifacts/implement-084c-w221/ (Kuluu 3f9a1151d)",
    "reason_class": "needs-fix",
-   "reason": "Callout and right-to-left repeating help match. Kuluu's + key fills a generated name; the reference's + key left the field unchanged in this install, so its output is unobserved.",
+   "reason": "Callout, + key and scrolling help match. Names differ: the reference draws Hume names from ROM/68 word lists, joins two words for Galka, and has its own Elvaan, Tarutaru and Mithra styles (up to 15 letters). Kuluu uses one 3 to 8 letter syllable table for all races. The Register confirm also lacks the warning triangle.",
    "identity": "november"
   },
   {

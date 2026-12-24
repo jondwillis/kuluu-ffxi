@@ -1,0 +1,71 @@
+{
+  "title": "Character creation: per-stage pose and camera, and the name stage",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w221",
+  "beads": ["kuluu-next-7m8.27.1"],
+  "identities": {
+    "reference": "pin 4cb22de, game 30261102_0 (private clone with sibling PlayOnlineViewer/data/dic), baseline profile, --timing, 1280x720, control capture",
+    "kuluu": "commit 3f9a1151d (build/implement-084c-w194/bin/kuluu-3f9a1151d), baseline, --timing, key-drive captures 2560x1440 halved",
+    "server": "shared xi-trial; reference Surveyfour account, Kuluu Surveyfoun account; host laptop; No at every Register confirm, no character registered"
+  },
+  "evidence_dir": "artifacts/implement-084c-w221/ (ref/, kuluu/, contact sheets s-*.png, inputs.log, ref-dats.log)",
+  "reference_observations": {
+    "movie": "The preview is one looping cinematic per race and gender, not one pose per stage. Moving between race, face, hair, size, job, name, world and pass, and moving a list cursor other than race, does not restart it. Shots on the Hume male movie taken 79.53 s apart are the same view, twice (ref/loop-a0 = loop-b0, loop-a10 = loop-b10).",
+    "framings": "Within any one stage the camera cuts and moves between distant full body (front or back), side view from the waist up, face close-up, high angle, and low angle. The actor stands, walks, runs, crouches, sits or lies down. Each race has its own movie (ref/r2a..r8b, race-00..11).",
+    "scene": "An open grass field with a fence, trees, mountains and a clouded sky. No stage shows a title-screen scene.",
+    "outfit": "Hume male wears a navy tunic with gold trim; Kuluu shows a grey tunic. Whether the job cursor changes the reference outfit was not tried.",
+    "nation": "Static city scene per nation with no actor; unchanged from earlier records.",
+    "name_field": "Callout under the field with a leader line, 'Namingway' / 'Press the +Key to generate a random name.'",
+    "plus_key": "The control key name 'add' (numeric keypad +) replaces the field with a new capitalised name on every press. The earlier finding that it did nothing is wrong.",
+    "name_generator": {
+      "hume_male": "a random entry of ROM/68/1.DAT (file id 31749), opened on each press",
+      "hume_female": "a random entry of ROM/68/0.DAT (file id 31748)",
+      "galka": "one entry of ROM/68/2.DAT (file id 31750, adjectives) then one of ROM/68/3.DAT (file id 31751, nouns), first letter capital: Woollypangolin, Feycatapult, Annoyinghorizon, Bareporcupine, Remarkablepunch",
+      "elvaan": "no DAT opened; invented names such as Prouviant, Fiblobond, Brauguel (male), Becaurane, Covimie, Divinaurielle (female)",
+      "tarutaru": "no DAT opened; names such as Myudukikonki, Liryubaliluba (male), Gemalele, Tsorunrun, Yommegogo (female)",
+      "mithra": "no DAT opened; names such as Nakee, Veeghivih, Byanupho",
+      "record_format": "68/0 to 68/3 are flat arrays of 16-byte NUL-padded lowercase ASCII words",
+      "length": "up to 15 letters appear"
+    },
+    "help_line": "scrolls right to left and repeats after a gap, about 50 to 60 px/s at 1280 wide",
+    "register_confirm": "a yellow warning triangle at the top left of the box, Yes and No, cursor on No; No returns to the nation stage"
+  },
+  "dat_opens": {
+    "method": "FFXI_DATS_TRACE=1 with an extra --dats overlay linking ROM*; files opened while each race was first highlighted, as ROM path = file id (bytes)",
+    "block_shape": "per race: two small files (ids 31736+i and 31728+i), eight SQLE 'PBChannel v.3' motion files, two DMB files with their SHAPE/TriStrip files. i = 0..7 in race list order. The grouping of a file at a race boundary is inferred from the repeating shape.",
+    "hume_male_headers": "ids 31496 and 31498: size=1; 31497 and 31499: size=16; 31504: size=299; 31510: size=488; all time=79.5333, frames=2387. 31505: size=299, 121 frames. 31511: size=488, 241 frames. 31186 and 31188: DMB. 31187 and 31189: SHAPE TriStrip ver.2 (354 and 3790 tris).",
+    "motion_and_model_ids": {
+      "hume_male": [31496, 31497, 31498, 31499, 31504, 31505, 31186, 31187, 31510, 31511, 31188, 31189],
+      "hume_female": [31438, 31439, 31440, 31441, 31446, 31447, 31166, 31167, 31452, 31453, 31168, 31169],
+      "elvaan_male": [31322, 31323, 31324, 31325, 31330, 31331, 31126, 31127, 31336, 31337, 31128, 31129],
+      "elvaan_female": [31264, 31265, 31266, 31267, 31272, 31273, 31106, 31107, 31278, 31279, 31108, 31109],
+      "tarutaru_male": [31670, 31671, 31672, 31673, 31678, 31679, 31246, 31247, 31684, 31685, 31248, 31249],
+      "tarutaru_female": [31612, 31613, 31614, 31615, 31620, 31621, 31226, 31227, 31626, 31627, 31228, 31229],
+      "mithra": [31554, 31555, 31556, 31557, 31562, 31563, 31206, 31207, 31568, 31569, 31208, 31209],
+      "galka": [31380, 31381, 31382, 31383, 31388, 31389, 31146, 31147, 31394, 31395, 31148, 31149]
+    }
+  },
+  "inference_to_verify": [
+    "The size=16 channel files (31497, 31499 for Hume male) may be the camera tracks. No channel was decoded.",
+    "Which file holds the field scene was not determined."
+  ],
+  "kuluu_observations": {
+    "preview": "Every stage from race to pass shows one static front view of a standing idle model, box about x 0.42-0.58, y 0.21-0.91, over a title-screen zone scene. Nothing moves the camera.",
+    "name_stage": "Callout, +Key highlight and scrolling help match. numpad+ replaces the field with a Kuluu name of 3 to 8 letters from one syllable table for all races (Mahuba, Dohiar, Pubrae).",
+    "register_confirm": "No warning icon; cursor on No; No returns to the nation stage."
+  },
+  "stages": {
+    "race": {"reference": "race movie; see framings", "kuluu": "static full-body front", "within_0_9": false},
+    "face": {"reference": "same movie, not restarted", "kuluu": "same static view", "within_0_9": false},
+    "hair": {"reference": "same movie", "kuluu": "same static view", "within_0_9": false},
+    "size": {"reference": "same movie", "kuluu": "same static view", "within_0_9": false},
+    "job": {"reference": "same movie", "kuluu": "same static view", "within_0_9": false},
+    "name": {"reference": "same movie", "kuluu": "same static view", "within_0_9": false},
+    "world_and_pass": {"reference": "same movie", "kuluu": "same static view", "within_0_9": false},
+    "nation": {"reference": "city scene, no actor", "kuluu": "city scene, no actor", "within_0_9": true}
+  },
+  "rows": {
+    "Create Character: per-stage model pose and camera": "different",
+    "Create Character: name stage with random-name callout and scrolling help": "different"
+  }
+}
