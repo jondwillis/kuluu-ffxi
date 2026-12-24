@@ -12,6 +12,7 @@ use ffxi_dat::map_image::status_timer_hidden_at;
 use ffxi_dat::map_image::{status_description_at, status_icon_at, STATUS_ICON_FILE_ID};
 use ffxi_dat::DatRoot;
 
+use crate::hud::chrome::grid_cell_colors;
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
 
@@ -722,7 +723,7 @@ pub fn update_status_ribbon(
                 let (want_bg, label) = if cache.dat.is_some() {
                     (Color::NONE, String::new())
                 } else {
-                    (theme::CELL_BG, icon_id.to_string())
+                    (grid_cell_colors(false, false).0 .0, icon_id.to_string())
                 };
                 if bg.0 != want_bg {
                     bg.0 = want_bg;
@@ -1098,6 +1099,7 @@ pub mod timers {
 #[cfg(feature = "enhanced-buff-tooltips")]
 pub mod tooltip {
     use super::*;
+    use crate::hud::chrome::{panel_frame, PanelChrome};
     use kuluu_render_core::pointer_state::MousePointer;
 
     #[derive(Component)]
@@ -1143,8 +1145,7 @@ pub mod tooltip {
                     display: Display::None,
                     ..default()
                 },
-                BackgroundColor(theme::FRAME_BG),
-                BorderColor::all(theme::FRAME_EDGE),
+                panel_frame(PanelChrome::PLAIN),
                 ZIndex(i32::MAX - 1),
             ))
             .with_children(|p| {
@@ -1208,6 +1209,23 @@ pub mod tooltip {
             if text.as_str() != name {
                 **text = name.to_string();
             }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use bevy::ecs::system::RunSystemOnce;
+
+        #[test]
+        fn the_tooltip_takes_the_shared_hud_chrome() {
+            let mut world = World::new();
+            world.run_system_once(spawn_buff_tooltip).unwrap();
+            let chrome = world
+                .query_filtered::<&PanelChrome, With<BuffTooltip>>()
+                .single(&world)
+                .unwrap();
+            assert!(!chrome.is_menu_window());
         }
     }
 }

@@ -12,6 +12,7 @@ use bevy::prelude::*;
 
 pub use marquee::MenuHelpScrollSet;
 
+use crate::hud::chrome::{panel_frame, PanelChrome};
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
@@ -29,6 +30,10 @@ pub struct MenuHelpTitle;
 /// The box at the bar's left that holds the highlighted entry's name.
 #[derive(Component)]
 struct MenuHelpNameBox;
+
+/// The box right of the name box, which holds the help line.
+#[derive(Component)]
+struct MenuHelpTextBox;
 
 /// A window that stands in the help bar's row, over its name box. While it is
 /// displayed, the bar starts at its right edge and drops the box.
@@ -121,32 +126,35 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             MenuHelpBar,
-            crate::hud::chrome::PanelChrome::HELP_BAR,
             HudPlace::at(HudRegion::TopBar),
+            // The reference draws the name box and the help box as two panels with
+            // the world between them, so each box takes the chrome and the row none.
             Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Stretch,
+                column_gap: style::space::GUTTER.val(),
+                border: UiRect::ZERO,
                 ..help_row_node()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|p| {
             p.spawn((
                 MenuHelpNameBox,
+                panel_frame(PanelChrome::HELP_BAR),
                 Node {
                     min_width: pt(TITLE_BOX_W),
                     max_width: Val::Percent(50.0),
                     overflow: Overflow::clip_x(),
+                    // The chrome layers cover the border too.
+                    overflow_clip_margin: OverflowClipMargin::border_box(),
                     flex_shrink: 0.0,
                     padding: UiRect::axes(pt(2.0), pt(2.0)),
-                    border: UiRect::right(pt(1.0)),
+                    border: UiRect::all(pt(1.0)),
                     align_items: AlignItems::Center,
                     column_gap: pt(6.0),
                     ..default()
                 },
-                BorderColor::all(theme::FRAME_EDGE),
             ))
             .with_children(|title| {
                 title.spawn((
@@ -195,32 +203,47 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                         ));
                     });
             });
-            p.spawn(Node {
-                flex_grow: 1.0,
-                flex_shrink: 1.0,
-                flex_basis: pt(0.0),
-                min_width: pt(0.0),
-                padding: UiRect::horizontal(pt(6.0)),
-                align_items: AlignItems::Stretch,
-                ..default()
-            })
-            .with_children(marquee::spawn_hint);
             p.spawn((
-                MenuHelpPaneSwitch,
+                MenuHelpTextBox,
+                panel_frame(PanelChrome::HELP_BAR),
                 Node {
-                    flex_shrink: 0.0,
-                    align_items: AlignItems::Center,
-                    margin: UiRect::right(pt(12.0)),
+                    flex_grow: 1.0,
+                    flex_shrink: 1.0,
+                    flex_basis: pt(0.0),
+                    min_width: pt(0.0),
+                    border: UiRect::all(pt(1.0)),
+                    align_items: AlignItems::Stretch,
                     ..default()
                 },
             ))
-            .with_children(|seg| {
-                seg.spawn((
-                    Text::new(PANE_SWITCH_HINT),
-                    text_nowrap(),
-                    style::text_font(12.0),
-                    TextColor(theme::MUTED),
-                ));
+            .with_children(|body| {
+                body.spawn(Node {
+                    flex_grow: 1.0,
+                    flex_shrink: 1.0,
+                    flex_basis: pt(0.0),
+                    min_width: pt(0.0),
+                    padding: UiRect::horizontal(pt(6.0)),
+                    align_items: AlignItems::Stretch,
+                    ..default()
+                })
+                .with_children(marquee::spawn_hint);
+                body.spawn((
+                    MenuHelpPaneSwitch,
+                    Node {
+                        flex_shrink: 0.0,
+                        align_items: AlignItems::Center,
+                        margin: UiRect::right(pt(12.0)),
+                        ..default()
+                    },
+                ))
+                .with_children(|seg| {
+                    seg.spawn((
+                        Text::new(PANE_SWITCH_HINT),
+                        text_nowrap(),
+                        style::text_font(12.0),
+                        TextColor(theme::MUTED),
+                    ));
+                });
             });
             spawn_help_caption(p);
             spawn_handle_caption(p);
@@ -1731,6 +1754,36 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn the_name_box_and_the_help_box_each_take_the_help_bar_chrome() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.run_system_once(spawn_menu_help_bar).unwrap();
+        let bar = world
+            .query_filtered::<Entity, With<MenuHelpBar>>()
+            .single(&world)
+            .unwrap();
+        assert!(world.get::<PanelChrome>(bar).is_none());
+        let name = world
+            .query_filtered::<Entity, With<MenuHelpNameBox>>()
+            .single(&world)
+            .unwrap();
+        let text = world
+            .query_filtered::<Entity, With<MenuHelpTextBox>>()
+            .single(&world)
+            .unwrap();
+        for segment in [name, text] {
+            assert_eq!(world.get::<ChildOf>(segment).unwrap().parent(), bar);
+            let chrome = world.get::<PanelChrome>(segment).unwrap();
+            assert_eq!(chrome.scanline_shift, PanelChrome::HELP_BAR.scanline_shift);
+        }
+        let page = world
+            .query_filtered::<&ChildOf, With<MenuHelpPaneSwitch>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(page.parent(), text);
+    }
 
     /// No help line, for any Root row, carries development status or a
     /// tracker identifier.
