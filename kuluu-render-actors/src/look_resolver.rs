@@ -87,6 +87,7 @@ pub fn npc_dat_id(modelid: u16) -> u32 {
 pub(crate) fn resolve_npc_appearance(
     look: EntityLook,
     graph_size: u8,
+    scale_percent: Option<u16>,
 ) -> Option<(u16, crate::ffxi_actor_render::ActorSubject)> {
     use crate::ffxi_actor_render::ActorSubject;
     let (modelid, initialized) = match look {
@@ -102,12 +103,14 @@ pub(crate) fn resolve_npc_appearance(
         ActorSubject::InitializedNpc {
             appearance_file_id: file_id,
             graph_size,
+            scale_percent,
         }
     } else {
         // The separate appearance form retains its existing self-contained loader until its composition is qualified.
         ActorSubject::Npc {
             file_id,
             graph_size,
+            scale_percent,
         }
     };
     Some((modelid, subject))
@@ -458,6 +461,7 @@ pub fn dispatch_mount_models(
                 crate::ffxi_actor_render::ActorSubject::Npc {
                     file_id: mount_dat_id(mount_id),
                     graph_size: 0,
+                    scale_percent: None,
                 }
             }
         };
@@ -556,8 +560,6 @@ pub fn dispatch_look_driven_models(
                 && (e.is_unspawned_dynamic() || e.drawn_look().is_some_and(|wire| wire != *look))
         })
     };
-    // Only the PC load path reads an event scale; the Ancestry Moogle sets it
-    // on the local player, whose look the same event makes a PC look.
     let event_scale_by_id: std::collections::HashMap<u32, u16> = state
         .snapshot
         .event_actor_scales
@@ -607,12 +609,12 @@ pub fn dispatch_look_driven_models(
                 drawn_look = EntityLook::Standard { modelid: target };
             }
         }
-        let mut npc = resolve_npc_appearance(drawn_look, graph_size);
+        let mut npc = resolve_npc_appearance(drawn_look, graph_size, signature.scale_percent);
         let mut skinned = has_skinned_mesh(&npc);
         if let (false, EntityLook::Standard { modelid }) = (skinned, drawn_look) {
             if let Some(modelid) = standard_init_model(root, modelid, global_schedulers) {
                 drawn_look = EntityLook::Standard { modelid };
-                npc = resolve_npc_appearance(drawn_look, graph_size);
+                npc = resolve_npc_appearance(drawn_look, graph_size, signature.scale_percent);
                 skinned = has_skinned_mesh(&npc);
             }
         }
@@ -1313,28 +1315,35 @@ mod tests {
             EntityLook::Appearance { modelid: 1977 },
         ] {
             assert!(matches!(
-                resolve_npc_appearance(look, 2),
+                resolve_npc_appearance(look, 2, Some(60)),
                 Some((
                     1977,
                     ActorSubject::Npc {
                         file_id: 52272,
-                        graph_size: 2
+                        graph_size: 2,
+                        scale_percent: Some(60),
                     }
                 ))
             ));
         }
         assert!(matches!(
-            resolve_npc_appearance(EntityLook::InitializedAppearance { modelid: 1977 }, 2),
+            resolve_npc_appearance(
+                EntityLook::InitializedAppearance { modelid: 1977 },
+                2,
+                Some(60)
+            ),
             Some((
                 1977,
                 ActorSubject::InitializedNpc {
                     appearance_file_id: 52272,
-                    graph_size: 2
+                    graph_size: 2,
+                    scale_percent: Some(60),
                 }
             ))
         ));
         assert!(
-            resolve_npc_appearance(EntityLook::InitializedAppearance { modelid: 0 }, 0).is_none()
+            resolve_npc_appearance(EntityLook::InitializedAppearance { modelid: 0 }, 0, None)
+                .is_none()
         );
     }
 
@@ -1363,8 +1372,9 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let (modelid, subject) = resolve_npc_appearance(EntityLook::Standard { modelid: 1315 }, 0)
-            .expect("sign look resolves");
+        let (modelid, subject) =
+            resolve_npc_appearance(EntityLook::Standard { modelid: 1315 }, 0, None)
+                .expect("sign look resolves");
         assert_eq!(modelid, 1315);
         let crate::ffxi_actor_render::ActorSubject::Npc { file_id, .. } = subject else {
             panic!("sign resolves to a standalone NPC subject");

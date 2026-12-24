@@ -95,12 +95,17 @@ pub enum ActorSubject {
         /// authored CIB scales (research/XIClient/src/XIClient/source/World/
         /// Actor/SkeletalMeshActor.cpp `SkeletalMeshActor::GetCibScaleIndex`).
         graph_size: u8,
+        /// A model scale percent set by a running event, as on `Pc`. The reference draws actor
+        /// 17846781 of zone 261 event 36 at 0.6 (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+        scale_percent: Option<u16>,
     },
 
     /// A separate appearance source with an authored base-model initializer.
     InitializedNpc {
         appearance_file_id: u32,
         graph_size: u8,
+        /// As on `Npc`.
+        scale_percent: Option<u16>,
     },
 
     /// A ridden mount whose model is a PC race config rather than an NPC model.
@@ -833,12 +838,14 @@ pub enum ActorPrepKey {
     Npc {
         file_id: u32,
         graph_size: u8,
+        scale_percent: Option<u16>,
         mipmaps: bool,
         anisotropy: u16,
     },
     InitializedNpc {
         appearance_file_id: u32,
         graph_size: u8,
+        scale_percent: Option<u16>,
         mipmaps: bool,
         anisotropy: u16,
     },
@@ -945,6 +952,14 @@ fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
         scale_percent: Some(percent),
         mounted: false,
         ..
+    }
+    | ActorSubject::Npc {
+        scale_percent: Some(percent),
+        ..
+    }
+    | ActorSubject::InitializedNpc {
+        scale_percent: Some(percent),
+        ..
     } = subject
     {
         return f32::from(*percent) / 100.0;
@@ -979,18 +994,22 @@ fn prep_key(
         ActorSubject::Npc {
             file_id,
             graph_size,
+            scale_percent,
         } => ActorPrepKey::Npc {
             file_id: *file_id,
             graph_size: *graph_size,
+            scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
         ActorSubject::InitializedNpc {
             appearance_file_id,
             graph_size,
+            scale_percent,
         } => ActorPrepKey::InitializedNpc {
             appearance_file_id: *appearance_file_id,
             graph_size: *graph_size,
+            scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
@@ -10201,6 +10220,20 @@ mod actor_texture_tests {
             prep_key(&event_sized(false), quality) != prep_key(&pc(0, false), quality),
             "an event scale is a separate prepared appearance"
         );
+        for sized in [
+            ActorSubject::Npc {
+                file_id: 1,
+                graph_size: 0,
+                scale_percent: Some(60),
+            },
+            ActorSubject::InitializedNpc {
+                appearance_file_id: 1,
+                graph_size: 0,
+                scale_percent: Some(60),
+            },
+        ] {
+            assert!((actor_model_scale(&sized, Some(cib)) - 0.6).abs() < 1e-6);
+        }
         assert_eq!(
             actor_model_scale(
                 &ActorSubject::Mount {
@@ -10215,7 +10248,8 @@ mod actor_texture_tests {
             (actor_model_scale(
                 &ActorSubject::Npc {
                     file_id: 1,
-                    graph_size: 0
+                    graph_size: 0,
+                    scale_percent: None,
                 },
                 Some(cib)
             ) - 0.92)
@@ -10268,6 +10302,7 @@ mod actor_texture_tests {
         let key = ActorPrepKey::Npc {
             file_id: 1,
             graph_size: 0,
+            scale_percent: None,
             mipmaps: false,
             anisotropy: 1,
         };
@@ -10372,6 +10407,7 @@ mod mesh_dedup_tests {
         let costume_key = ActorPrepKey::Npc {
             file_id: COSTUME_FILE,
             graph_size: 0,
+            scale_percent: None,
             mipmaps: true,
             anisotropy: 1,
         };
@@ -10566,6 +10602,7 @@ mod mesh_dedup_tests {
             let subject = ActorSubject::InitializedNpc {
                 appearance_file_id,
                 graph_size: 0,
+                scale_percent: None,
             };
             app.world_mut()
                 .resource_mut::<ActorLoadInFlight>()
@@ -10704,6 +10741,7 @@ mod mesh_dedup_tests {
         ActorPrepKey::Npc {
             file_id,
             graph_size: 0,
+            scale_percent: None,
             mipmaps: false,
             anisotropy: 1,
         }
@@ -10784,6 +10822,7 @@ mod mesh_dedup_tests {
             subject: ActorSubject::Npc {
                 file_id: 1,
                 graph_size: 0,
+                scale_percent: None,
             },
         });
         in_flight.keys.insert(1, npc_key(1));
@@ -11549,6 +11588,7 @@ mod pose_resolution_tests {
         let (_, subject) = crate::look_resolver::resolve_npc_appearance(
             kuluu_snapshot::EntityLook::Standard { modelid: 1315 },
             0,
+            None,
         )
         .expect("sign look resolves");
         let ActorSubject::Npc { file_id, .. } = subject else {
