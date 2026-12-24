@@ -1223,7 +1223,7 @@
    "family": "status",
    "scenario": "Costume: the camera keeps the costumed actor in view near low furniture",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "At one bench spot Kuluu's camera sits against the bench under Costume and hides both creatures. The reference keeps its view. Cause not established.",
    "bead": "kuluu-next-f6s0.35.17",
    "evidence": "docs/costume-and-overlay-restart-check-implement-084c-w161-20261224.json; artifacts/implement-084c-w161/r_c31_kuluu.png p_c31_ref.png; ref 4cb22de1; Kuluu 68e021d6d; 2026-12-24",
