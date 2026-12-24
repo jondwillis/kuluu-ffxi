@@ -54,6 +54,9 @@ pub const UNITY_POINTS_MAX: u32 = 99_999;
 /// Column order of the Unity Points box, above the Solo party frame.
 const UNITY_POINTS_ORDER: i8 = 2;
 
+/// The space right of the box's value beyond its padding, from the reference box.
+const POINTS_VALUE_INSET: Length = Length::points(8.0);
+
 const WINDOW_WIDTH: Length = Length::points(366.0);
 const ROW_HEIGHT: Length = Length::points(25.0);
 const TOP_PADDING: Length = Length::points(8.0);
@@ -215,7 +218,6 @@ fn update_unity_points_box(
                 Node {
                     width: space::PANEL_WIDTH.val(),
                     flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::Center,
                     padding: UiRect::axes(Length::points(4.0).val(), Length::points(4.0).val()),
                     row_gap: Length::points(2.0).val(),
                     ..node
@@ -225,7 +227,12 @@ fn update_unity_points_box(
                 GlobalZIndex(style::WINDOW_Z),
             ))
             .with_children(|box_| {
+                // The reference box sets its title left and its value right.
                 box_.spawn((
+                    Node {
+                        align_self: AlignSelf::FlexStart,
+                        ..default()
+                    },
                     Text::new(POINTS_HEADING),
                     style::text_font(text_size::SMALL),
                     style::text_outline(),
@@ -233,6 +240,11 @@ fn update_unity_points_box(
                 ));
                 box_.spawn((
                     UnityPointsValue,
+                    Node {
+                        align_self: AlignSelf::FlexEnd,
+                        margin: UiRect::right(POINTS_VALUE_INSET.val()),
+                        ..default()
+                    },
                     Text::new(points_text(points)),
                     style::text_font(text_size::VALUE),
                     style::text_outline(),
@@ -746,6 +758,20 @@ mod tests {
             .unity_points = Some(450);
         app.update();
         assert_eq!(texts(&mut app), [POINTS_HEADING, "450/99999"]);
+    }
+
+    #[test]
+    fn the_points_box_sets_the_title_left_and_the_value_right() {
+        let mut app = points_app();
+        app.update();
+        let sides: Vec<(String, AlignSelf)> = app
+            .world_mut()
+            .query::<(&Text, &Node)>()
+            .iter(app.world())
+            .map(|(text, node)| (text.0.clone(), node.align_self))
+            .collect();
+        assert_eq!(sides[0], (POINTS_HEADING.to_owned(), AlignSelf::FlexStart));
+        assert_eq!(sides[1].1, AlignSelf::FlexEnd);
     }
 
     #[test]

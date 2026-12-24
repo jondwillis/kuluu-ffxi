@@ -1831,6 +1831,14 @@ pub fn dispatch_motion_stages(
             }
             continue;
         }
+        if ev.stage.stage.kind == StageKind::MotionEndRelease && event_routine() {
+            for &child in q_children.get(ev.actor).into_iter().flatten() {
+                if let Ok(mut actor) = q_actors.get_mut(child) {
+                    actor.release_event_motion_end();
+                }
+            }
+            continue;
+        }
         if ev.stage.stage.kind != StageKind::Motion
             || q_scheds
                 .get(ev.actor)
@@ -1918,6 +1926,11 @@ pub fn dispatch_motion_stages(
                         !s.plays_final_motion(ev.identity.routine_instance, ev.identity.stage_slot)
                     }) {
                         actor.expect_next_event_motion();
+                    } else if q_scheds
+                        .get(ev.actor)
+                        .is_ok_and(|s| s.holds_motion_end(ev.identity.routine_instance))
+                    {
+                        actor.hold_event_motion_end();
                     }
                 } else if corpse_motion {
                     actor.begin_corpse_motion(clip, motion);
@@ -2290,6 +2303,35 @@ pub fn dispatch_animation_mode_stages(
         }
     }
 }
+
+/// Applies the 0xB9 stages of event routines: the routine's actor takes the camera or gives it up
+/// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+#[cfg(not(target_arch = "wasm32"))]
+pub fn dispatch_actor_camera_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    q_scheds: Query<&ActiveSchedulers>,
+    mut tasks: ResMut<CutsceneCameraTasks>,
+) {
+    for ev in events.read() {
+        let takes = match ev.stage.stage.kind {
+            StageKind::ActorCamera => true,
+            StageKind::ActorCameraRelease => false,
+            _ => continue,
+        };
+        if !q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_event_cue(ev.identity.routine_instance))
+        {
+            continue;
+        }
+        if takes {
+            tasks.take_actor_camera(ev.actor);
+        } else {
+            tasks.release_actor_camera(ev.actor);
+        }
+    }
+}
+
 /// Integrates every running knockback on the routine clock and hands the
 /// self actor's shove and lock to the walker, which adds SelfKnockback.pending
 /// after zeroing the keys. Only the horizontal shove is handed over: the walker
@@ -3592,6 +3634,18 @@ pub fn drop_despawned_event_leaders(
     }
 }
 
+/// Records the animation speed or the event status that `cue` gives actor `id`.
+#[cfg(not(target_arch = "wasm32"))]
+fn apply_actor_pose_cue(state: &mut CutsceneActorState, id: u32, cue: CutsceneCue) {
+    match cue {
+        CutsceneCue::ActorAnimationSpeed { speed, .. } => {
+            state.set_animation_speed(id, speed as f32 * EVENT_ANIMATION_SPEED_SCALE);
+        }
+        CutsceneCue::Mount { status_event, .. } => state.set_event_status(id, status_event),
+        _ => {}
+    }
+}
+
 // The five client-side actor cues (research/XiEvents/OpCodes/0x001F.md, 0x0037.md, 0x0039.md,
 // 0x004A.md, 0x005E.md): the event script's NPC choreography. Every write is client-side
 // transform state scoped to the running cutscene. At event end each actor uses its snapshot pose.
@@ -3677,9 +3731,10 @@ pub fn apply_cutscene_actor_cues(
                     );
                 }
             }
-            CutsceneCue::ActorAnimationSpeed { actor, speed } => {
+            CutsceneCue::ActorAnimationSpeed { actor, .. }
+            | CutsceneCue::Mount { target: actor, .. } => {
                 if let Some(id) = moved(actor) {
-                    state.set_animation_speed(id, speed as f32 * EVENT_ANIMATION_SPEED_SCALE);
+                    apply_actor_pose_cue(&mut state, id, cue);
                 }
             }
             CutsceneCue::ActorFlag { target, flag, set } => {
@@ -5387,6 +5442,7 @@ impl Plugin for SchedulerRuntimePlugin {
                 Update,
                 (
                     dispatch_animation_mode_stages,
+                    dispatch_actor_camera_stages,
                     hold_orientations_from_stages,
                     spawn_actor_rotation_drives,
                     queue_turns_from_stages,
@@ -11775,6 +11831,52 @@ mod tests {
         app.update();
         push_self_place_and_look(&mut app, false, true);
         assert_faces(&mut app, npc, Vec3::ZERO);
+    }
+
+    /// Zone 261 event 36 writes status 1 and later 0 to actor 17846786.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn an_event_status_cue_sets_and_ends_the_battle_idle() {
+        const ACTOR: u32 = 17_846_786;
+        let mut app = actor_cue_app();
+        spawn_tracked_actor(&mut app, ACTOR);
+        for (status_event, engaged) in [(1, true), (0, false)] {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                    cue: CutsceneCue::Mount {
+                        target: kuluu_snapshot::CutsceneActor::Entity { server_id: ACTOR },
+                        status_event,
+                        mount_id: None,
+                    },
+                });
+            app.update();
+            let state = app.world().resource::<CutsceneActorState>();
+            assert_eq!(state.event_engaged(ACTOR), Some(engaged));
+        }
+    }
+
+    /// Zone 261 event 36 places the book and its black sphere at height operand -50000 over
+    /// ground at height 0, and they stay in the air.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_placement_50_yalms_over_the_ground_stays_in_the_air() {
+        use kuluu_render_gfx::dat_mzb::{
+            ground_tests::slab_block, MzbCollisionGeometry, RemoteGroundWindow,
+        };
+        let ground = MzbCollisionGeometry::from_block(slab_block(&[(0.0, Vec3::Y)]));
+        let free = kuluu_snapshot::EventActorFlags::default();
+        let height = event_to_world(0, -50_000, 0);
+        assert_eq!(
+            event_placed_translation(
+                Some(&ground),
+                RemoteGroundWindow::DEFAULT,
+                free,
+                false,
+                height
+            ),
+            height
+        );
     }
 
     /// The floor snap lands on the floor under the placement unless the hold is set or no

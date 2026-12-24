@@ -921,6 +921,7 @@ fn s8_info_chunk_scale_and_movement_reach_the_live_actor() {
                 subject: ActorSubject::Npc {
                     file_id: file,
                     graph_size: 0,
+                    scale_percent: None,
                 },
             });
     }

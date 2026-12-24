@@ -404,3 +404,73 @@ fn a_later_event_routine_ends_the_motion_stages_an_earlier_one_has_left() {
         Some(&ffxi_dat::datid::DatId::from_name(b"aa8?"))
     );
 }
+
+/// Zone 261 event 36, actor 17846784: `kak0` plays aec0 once and carries stage 0xBA with 1, and the
+/// reference keeps the last frame. `tlk1` has no such stage and returns to idle
+/// (docs/event36-input-schedule-and-end-hold-implement-084c-w205-20261224.json).
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn only_a_routine_with_the_end_hold_stage_keeps_its_last_frame() {
+    const HOLD_STAGE: u8 = ffxi_dat::scheduler::MOTION_END_HOLD_OPCODE;
+    let none = ffxi_dat::scheduler::NO_STAGE_ID;
+    let mut once = stage(0, StageKind::Motion, 0x05, *b"aec?");
+    once.stage.max_loops = 1;
+    let end = |kind| stage(240, kind, HOLD_STAGE, none);
+    for (tail, held) in [
+        (Some(end(StageKind::MotionEndHold)), true),
+        (Some(end(StageKind::MotionEndRelease)), false),
+        (None, false),
+    ] {
+        let mut stages = vec![marker(0), once];
+        stages.extend(tail);
+        let (mut app, device, child, instances) = motion_app(vec![routine(*b"kak0", stages, true)]);
+        fire(&mut app, device, instances[0], 1, once);
+        let actor = app
+            .world()
+            .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+            .unwrap();
+        assert_eq!(actor.holds_event_motion_end(), held, "{tail:?}");
+    }
+}
+
+/// Motion DAT 3430: `cmon` takes the camera for its actor and `cmof` gives it up. A routine that no
+/// event started leaves the camera alone.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn the_actor_camera_stage_switches_the_camera_actor_of_an_event() {
+    let none = ffxi_dat::scheduler::NO_STAGE_ID;
+    let switch = |kind| stage(0, kind, ffxi_dat::scheduler::ACTOR_CAMERA_OPCODE, none);
+    let on = switch(StageKind::ActorCamera);
+    let off = switch(StageKind::ActorCameraRelease);
+    for event in [true, false] {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .init_resource::<CutsceneCameraTasks>()
+            .add_systems(Update, dispatch_actor_camera_stages);
+        let (device, _) = spawn_device(
+            &mut app,
+            vec![
+                routine(*b"cmon", vec![marker(0), on], event),
+                routine(*b"cmof", vec![marker(0), off], event),
+            ],
+        );
+        let instances: Vec<u64> = app
+            .world()
+            .get::<ActiveSchedulers>(device)
+            .unwrap()
+            .routines
+            .iter()
+            .map(|r| r.instance)
+            .collect();
+        for (instance, stage, driver) in [
+            (instances[0], on, event.then_some(device)),
+            (instances[1], off, None),
+        ] {
+            fire(&mut app, device, instance, 1, stage);
+            assert_eq!(
+                app.world().resource::<CutsceneCameraTasks>().actor_camera(),
+                driver
+            );
+        }
+    }
+}

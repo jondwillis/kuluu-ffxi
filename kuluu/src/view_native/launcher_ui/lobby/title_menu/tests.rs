@@ -53,12 +53,14 @@ fn back_exits_the_client() {
     assert_eq!(cursor.apply(LobbyKey::Confirm), Some(TitleAction::Exit));
 }
 
-/// Escape does nothing on the title menu; only Back leaves it.
+/// Escape leaves nothing; it only moves the cursor to Back.
 #[test]
-fn escape_keeps_the_title_menu() {
+fn escape_moves_the_cursor_to_back() {
     let mut cursor = TitleCursor(2);
     assert_eq!(cursor.apply(LobbyKey::Cancel), None);
-    assert_eq!(cursor, TitleCursor(2));
+    assert_eq!(cursor.row(), TitleRow::Back);
+    assert_eq!(cursor.apply(LobbyKey::Cancel), None);
+    assert_eq!(cursor.row(), TitleRow::Back);
 }
 
 #[test]

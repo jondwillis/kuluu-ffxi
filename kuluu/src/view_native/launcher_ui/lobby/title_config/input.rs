@@ -4,9 +4,11 @@
 use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 
-use super::super::input;
-use super::model::{ConfigCursor, ConfigEvent, TitleSettings};
+use super::super::cues::{Cue, LobbyCues};
+use super::super::input::{self, LobbyKey};
+use super::model::{ConfigCursor, ConfigEvent, ConfigRow, TitleSettings};
 use super::TitleConfigOpen;
+use crate::launcher_store::TitleConfig;
 use crate::view_native::gamepad_input::LauncherNav;
 
 /// Reads every frame, open or not, so a press from before the window opened
@@ -19,6 +21,7 @@ pub(super) fn title_config_keys_system(
     mut cursor: ResMut<ConfigCursor>,
     mut settings: ResMut<TitleSettings>,
     mut commands: Commands,
+    mut cues: LobbyCues,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
     if open.is_none() {
@@ -26,7 +29,11 @@ pub(super) fn title_config_keys_system(
     }
     for key in pressed {
         let mut values = settings.0.clone();
-        match cursor.apply(key, &mut values) {
+        let (event, cue) = apply_with_cue(&mut cursor, key, &mut values);
+        if let Some(cue) = cue {
+            cues.play(cue);
+        }
+        match event {
             ConfigEvent::None => {}
             ConfigEvent::Changed => {
                 settings.0 = values;
@@ -41,6 +48,34 @@ pub(super) fn title_config_keys_system(
     }
 }
 
+/// Applies one key and names the reference cue for it. A move cues only when
+/// something moved, and Left and Right are silent inside a slider and on the
+/// aspect row. The Gamepad and Display rows were not observed and stay silent
+/// on Confirm.
+fn apply_with_cue(
+    cursor: &mut ConfigCursor,
+    key: LobbyKey,
+    values: &mut TitleConfig,
+) -> (ConfigEvent, Option<Cue>) {
+    let before = *cursor;
+    let event = cursor.apply(key, values);
+    let cue = match key {
+        LobbyKey::Up | LobbyKey::Down => (cursor.row != before.row).then_some(Cue::Move),
+        LobbyKey::Left | LobbyKey::Right if before.editing => None,
+        LobbyKey::Left | LobbyKey::Right => match before.row() {
+            ConfigRow::TitleMusic => (cursor.music != before.music).then_some(Cue::Move),
+            ConfigRow::LogoutDestination => (event == ConfigEvent::Changed).then_some(Cue::Move),
+            _ => None,
+        },
+        LobbyKey::Confirm => match before.row() {
+            ConfigRow::Gamepad | ConfigRow::Display => None,
+            _ => Some(Cue::Confirm),
+        },
+        LobbyKey::Cancel => Some(Cue::Cancel),
+    };
+    (event, cue)
+}
+
 /// Writes the values to the launcher store. A failed write keeps the value
 /// for this run and logs.
 fn persist(settings: &TitleSettings) {
@@ -48,5 +83,88 @@ fn persist(settings: &TitleSettings) {
     store.title_config = settings.0.clone();
     if let Err(error) = crate::launcher_store::save(&store) {
         warn!("title config: could not save the launcher store: {error}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::super::cues;
+    use super::*;
+    use bevy::input::keyboard::{Key, NativeKey};
+    use bevy::input::ButtonState;
+
+    fn press(app: &mut App, key_code: KeyCode) {
+        app.world_mut().write_message(KeyboardInput {
+            key_code,
+            logical_key: Key::Unidentified(NativeKey::Unidentified),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+    }
+
+    /// No key here changes a value: the volume starts full, so Right in the
+    /// slider cannot write the launcher store.
+    #[test]
+    fn title_config_cues_cursor_confirm_and_cancel() {
+        let mut app = App::new();
+        app.add_message::<KeyboardInput>()
+            .add_message::<LauncherNav>()
+            .insert_resource(TitleConfigOpen)
+            .init_resource::<ConfigCursor>()
+            .init_resource::<TitleSettings>()
+            .add_systems(Update, title_config_keys_system);
+        cues::capture(&mut app);
+        let steps: [(KeyCode, &[u32]); 5] = [
+            (KeyCode::ArrowDown, &[1]),
+            (KeyCode::Enter, &[2]),
+            (KeyCode::ArrowRight, &[]),
+            (KeyCode::Escape, &[3]),
+            (KeyCode::Escape, &[3]),
+        ];
+        for (key, expected) in steps {
+            press(&mut app, key);
+            app.update();
+            assert_eq!(cues::played(&mut app), expected, "{key:?}");
+        }
+        assert!(!app.world().contains_resource::<TitleConfigOpen>());
+    }
+
+    #[test]
+    fn a_slider_steps_without_a_cue() {
+        let mut cursor = ConfigCursor::default();
+        let mut values = TitleConfig::default();
+        apply_with_cue(&mut cursor, LobbyKey::Down, &mut values);
+        assert_eq!(
+            apply_with_cue(&mut cursor, LobbyKey::Confirm, &mut values).1,
+            Some(Cue::Confirm)
+        );
+        for key in [LobbyKey::Left, LobbyKey::Right] {
+            assert_eq!(
+                apply_with_cue(&mut cursor, key, &mut values),
+                (ConfigEvent::Changed, None)
+            );
+        }
+    }
+
+    #[test]
+    fn icons_and_buttons_cue_a_move_and_the_aspect_row_does_not() {
+        let mut cursor = ConfigCursor::default();
+        let mut values = TitleConfig::default();
+        assert_eq!(
+            apply_with_cue(&mut cursor, LobbyKey::Right, &mut values).1,
+            Some(Cue::Move)
+        );
+        cursor.row = 2;
+        assert_eq!(
+            apply_with_cue(&mut cursor, LobbyKey::Right, &mut values).1,
+            Some(Cue::Move)
+        );
+        cursor.row = 3;
+        assert_eq!(
+            apply_with_cue(&mut cursor, LobbyKey::Left, &mut values).1,
+            None
+        );
     }
 }

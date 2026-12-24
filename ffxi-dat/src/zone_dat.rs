@@ -64,8 +64,7 @@ pub fn is_moghouse_model_file(file_id: u32) -> bool {
 }
 
 /// The model DAT of `zone_id` by the zone-id file formula alone, with no
-/// zone-table membership check. [`scene_map_dat_file_id`] uses it for the
-/// unobserved scene selector band.
+/// zone-table membership check.
 pub fn zone_model_dat_file_id(zone_id: u16) -> u32 {
     let id = u32::from(zone_id);
     if zone_id < ZONE_DAT_THRESHOLD {
@@ -75,23 +74,28 @@ pub fn zone_model_dat_file_id(zone_id: u16) -> u32 {
     }
 }
 
-/// Scene map selectors outside this band load resource `selector + 100`.
-const SCENE_MAP_PLUS_100_GAP: std::ops::Range<u16> = 600..700;
-const SCENE_MAP_RESOURCE_OFFSET: u32 = 100;
+/// First scene map selector of the high file block.
+const SCENE_MAP_HIGH_MIN: u16 = 600;
+const SCENE_MAP_LOW_OFFSET: u32 = 100;
+const SCENE_MAP_HIGH_OFFSET: u32 = 83_191;
 
 /// The model DAT an event scene map (opcode 0x34 or 0x35) draws for `selector`.
-/// A listed zone takes its zone DAT. Otherwise the reference loads resource
-/// `selector + 100` outside 600..700: Monarch Linn event 15 loads 640 for
-/// selector 540 (docs/mapload-live-provider-observations-20261215.json). The
-/// 600..700 band is unobserved and keeps the zone-id formula.
+///
+/// A selector is not a zone id: from 700 up it names the zones from 256 up, so
+/// 705 is zone 261 and [`ROSTER_MAP`] is [`ROSTER_MAP_FILE`]
+/// (docs/event36-end-scene-and-opcode-ac-static-implement-084c-w196-20261224.json).
 pub fn scene_map_dat_file_id(selector: u16) -> u32 {
-    zone_id_to_mzb_file_id(selector).unwrap_or_else(|| {
-        if SCENE_MAP_PLUS_100_GAP.contains(&selector) {
-            zone_model_dat_file_id(selector)
-        } else {
-            u32::from(selector) + SCENE_MAP_RESOURCE_OFFSET
-        }
-    })
+    let offset = if selector < SCENE_MAP_HIGH_MIN {
+        SCENE_MAP_LOW_OFFSET
+    } else {
+        SCENE_MAP_HIGH_OFFSET
+    };
+    u32::from(selector) + offset
+}
+
+/// Whether scene map `selector` draws the model DAT of `zone_id` itself.
+pub fn scene_map_is_zone(selector: u16, zone_id: u16) -> bool {
+    scene_map_dat_file_id(selector) == zone_model_dat_file_id(zone_id)
 }
 
 /// The single render key: which MZB DAT file the client should draw. The Mog House
@@ -295,11 +299,35 @@ mod tests {
     }
 
     #[test]
-    fn unlisted_scene_map_selectors_load_resource_selector_plus_100() {
-        assert_eq!(scene_map_dat_file_id(540), 640);
-        assert_eq!(scene_map_dat_file_id(6), 106);
-        assert_eq!(scene_map_dat_file_id(ROSTER_MAP), ROSTER_MAP_FILE);
-        assert_eq!(scene_map_dat_file_id(650), zone_model_dat_file_id(650));
+    fn scene_map_selectors_switch_file_block_at_600() {
+        for (selector, file_id) in [
+            (6, 106),
+            (540, 640),
+            (599, 699),
+            (600, 83_791),
+            (700, 83_891),
+            (712, 83_903),
+            (ROSTER_MAP, ROSTER_MAP_FILE),
+        ] {
+            assert_eq!(scene_map_dat_file_id(selector), file_id, "{selector}");
+        }
+        assert_eq!(
+            moghouse_model_to_mzb_file_id(745),
+            Some(scene_map_dat_file_id(745))
+        );
+    }
+
+    /// Zone 261 event 36 loads selector 712 at 0x25BA and its own zone, 705, at 0x27FC.
+    #[test]
+    fn a_high_zone_is_the_scene_map_444_above_its_id() {
+        assert!(scene_map_is_zone(705, 261));
+        assert!(scene_map_is_zone(712, 268));
+        assert!(scene_map_is_zone(31, 31));
+        assert!(!scene_map_is_zone(712, 261));
+        assert!(
+            !scene_map_is_zone(261, 261),
+            "file 361 is a Mog House interior"
+        );
     }
 
     #[test]

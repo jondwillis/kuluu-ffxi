@@ -281,6 +281,7 @@ fn reconcile_chairs(
                 subject: ActorSubject::Npc {
                     file_id: chair.file,
                     graph_size: 0,
+                    scale_percent: None,
                 },
             });
             commands.entity(chair_e).try_insert(ChairModel(chair.file));

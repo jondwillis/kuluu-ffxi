@@ -80,7 +80,7 @@ pub struct EntityModel {
     /// has to re-dispatch the load the way a look change does.
     pub graph_size: u8,
     /// A running event's model scale percent, which replaces the
-    /// `graph_size` scale on a PC model.
+    /// `graph_size` scale on a PC or NPC model.
     pub scale_percent: Option<u16>,
 }
 

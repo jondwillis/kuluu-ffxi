@@ -547,8 +547,10 @@ fn spawn_form_box(
     match part {
         FormPart::NameBox => {
             node.flex_grow = 1.0;
-            // The typed name and its caret start at the field's left edge.
+            // The typed name and its caret start at the field's left edge. The
+            // caret glyph's own side bearing is the reference's whole inset.
             node.justify_content = JustifyContent::FlexStart;
+            node.padding.left = Val::ZERO;
         }
         FormPart::OkBox | FormPart::CancelBox => {
             node.flex_grow = if part == FormPart::OkBox {
@@ -882,7 +884,11 @@ mod tests {
             .query::<(&FormPart, &Node, Option<&TextFont>)>();
         for (part, node, font) in parts.iter(app.world()) {
             match part {
-                FormPart::NameBox => assert_eq!(node.min_height, FORM_BOX_HEIGHT.val()),
+                FormPart::NameBox => {
+                    assert_eq!(node.min_height, FORM_BOX_HEIGHT.val());
+                    assert_eq!(node.padding.left, Val::ZERO);
+                    assert_eq!(node.justify_content, JustifyContent::FlexStart);
+                }
                 FormPart::OkBox => assert_eq!(node.flex_grow, OK_SHARE),
                 FormPart::CancelBox => assert_eq!(node.flex_grow, CANCEL_SHARE),
                 _ => {}

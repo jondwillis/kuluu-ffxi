@@ -896,6 +896,46 @@ mod event_gestures {
     }
 
     #[test]
+    fn a_routine_that_holds_its_end_keeps_the_last_frame() {
+        // Actor 17846784 at 404 s: aec0 plays once and keeps its last frame for 62 s, to the end
+        // of the scene.
+        const HELD_FRAMES: u32 = 1860;
+        let mut actor = gesture_actor(&[("aec0", 60)]);
+        let mut sequence = 0;
+        frame(&mut actor, &mut sequence);
+        actor.begin_event_motion(DatId::from_str("aec?"), gesture(1, 0));
+        actor.hold_event_motion_end();
+        for passed in 0..60 + HELD_FRAMES {
+            frame(&mut actor, &mut sequence);
+            assert_eq!(newest(&actor), "aec0", "{passed} frames after the start");
+        }
+        assert!(!actor.release_unlimited_motion());
+        frame(&mut actor, &mut sequence);
+        assert_eq!(newest(&actor), "aec0", "a routine start keeps it");
+        actor.release_event_motion_end();
+        frame(&mut actor, &mut sequence);
+        frame(&mut actor, &mut sequence);
+        assert_eq!(newest(&actor), "idl0");
+    }
+
+    #[test]
+    fn a_walk_replaces_a_held_last_frame() {
+        // Actor 17846782 at 404 s: the walk replaces the held adi0.
+        let mut actor = gesture_actor(&[("adi0", 35)]);
+        let mut sequence = 0;
+        frame(&mut actor, &mut sequence);
+        actor.begin_event_motion(DatId::from_str("adi?"), gesture(1, 0));
+        actor.hold_event_motion_end();
+        for _ in 0..200 {
+            frame(&mut actor, &mut sequence);
+        }
+        assert_eq!(newest(&actor), "adi0");
+        actor.inputs = inputs_for_pose(PoseState::Walk, false);
+        frame(&mut actor, &mut sequence);
+        assert_eq!(newest(&actor), "wlk0");
+    }
+
+    #[test]
     fn a_walk_replaces_a_held_gesture_for_good() {
         // Actor 17846783 at 385 s: dft0 is held, the walk replaces it and idle follows.
         let mut actor = gesture_actor(&[("dft0", 48)]);

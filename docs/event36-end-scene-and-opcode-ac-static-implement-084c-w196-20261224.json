@@ -1,0 +1,52 @@
+{
+ "id": "event36-end-scene-and-opcode-ac-static-implement-084c-w196-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w196",
+ "beads": [
+  "kuluu-next-f6s0.67.90",
+  "kuluu-next-f6s0.67.93"
+ ],
+ "identity": {
+  "game": "30261102_0",
+  "reference": "xi-on-anything pin 4cb22de1, build/reference-november, FFXiMain.dll sha256 d809ebe3...7d48fb"
+ },
+ "source": "Static reading of the zone 261 event DAT (ROM9/5/58.DAT, block of actor 17846829, event 36), its scheduler and model DATs, the zone 261 collision mesh, the reference's generated code, and the frames of implement-084c-w180 and w182. No client was started and the Kuluu change is not compiled.",
+ "span": {
+  "0x232B": "line 'Hey! We let him get away!', wait 200, then 0x5F 03 cmof and 0x5F 02 on 17846796",
+  "0x235A": "camera sb44 of file 810 (6 s, five keys); 0x7A 00 and 0xBA on 17846786 at (280.766, -230.069), then request 0x19: a walk with speed 90 to (267.930, -228.510) and (229.290, -216.680)",
+  "0x23B7": "player hidden; 17846782 and 17846783 take model 2828 (the book, files' clips idl0 and motion 3424)",
+  "0x23D7": "0x37 places the event owner 17846829, 0xBA places the two books, all at height operand -50000",
+  "0x2430": "0xC5 file 213 s000: a black sphere (generator sp00, scale 20) on the event owner",
+  "0x2469": "camera s045, s046, s047: eye about 3.6, 0.5 and more yalms over the book, so inside the sphere",
+  "0x25BA": "0x34 MAPLOAD 712, 0x77 clock hold, monsters placed and given looks, cameras s048 to s050",
+  "0x27FC": "0x35 MAPLOAD 705, the event's own zone"
+ },
+ "rules": {
+  "ground_query_end": "The remote ground query is a segment test that accepts a fraction from 0 up to but not including 1. Segment 1 ends 50 yalms under the point. The ground at both book spots is at height 0.000 (-1e-6), exactly 50 under the placement, so the query misses and the placed height stays.",
+  "scene_selector": "0x34 and 0x35: a selector below 600 loads file selector + 100; a selector from 600 up loads selector + 83191, with no other limit at 700. 712 is file 83903 (zone 268), 705 is 83896 (zone 261), 744 is 83935. Files 812, 805 and 844 are not in the install. This corrects the 'at least 700 adds 100' rule of docs/event-mapload-preparation-observations.json and docs/mapload-live-provider-observations-20261215.json, and agrees with docs/event-mapload-resource-acquisition-observations.json.",
+  "op_ac": {
+   "case_0": "work operand at +2 becomes the event entity's server status",
+   "case_1": "work operand at +2 becomes the event entity's event status, the field that 0x7E and the door opcodes write. While the event controls the actor its pose follows this status: 1 is engaged (btl0), 0 is the standing idle.",
+   "case_2_3": "actor at +2: set (2) or clear (3) the bit that keeps the event status and pose after the event; 3 holds the script until the actor is ready",
+   "case_4": "actor at +2, work operand at +6: sets the two low retention bits"
+  },
+  "op_5f": {
+   "case_0_1": "sets a bit on the event entity from the case number; effect not known",
+   "case_2": "0xC1 one byte later: stops the actor's actions and returns it to idle; it does not end the frame",
+   "case_3": "0x5B one byte later",
+   "case_4": "0x66 one byte later: motion package 162 to 202 on the player in event 36. The w182 traces hold actors 17846780 to 17846787 only, so they could not show it.",
+   "case_5_6_7": "5 and 6 are 0x5B and 0x66 with one more work operand, 7 is 0x53 one byte later"
+  }
+ },
+ "causes": {
+  "book_and_disc": "Kuluu counted the floor at the segment end as a hit and dropped the event owner, its sphere and both books 50 yalms to the ground. The camera stayed in the air.",
+  "mobs_on_sky": "Kuluu mapped selector 712 to file 812, which does not exist.",
+  "beast": "Not established. Kuluu decodes every opcode that moves or shows 17846786 in this shot, and one frame pair with 0.4 s offset and up to 0.8 s drift does not separate a missing beast from a late one."
+ },
+ "open": [
+  "Beast: the position of actor 17846786 and one frame each 0.5 s, in both clients, for 6 s from the start of camera sb44.",
+  "No reference frame shows the scene after MAPLOAD 712.",
+  "0x5F case 3 ends the frame in Kuluu; the reference runs on when the motion is loaded."
+ ],
+ "result": "rules established; Kuluu change uncompiled and not verified"
+}
