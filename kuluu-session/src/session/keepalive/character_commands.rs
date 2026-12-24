@@ -414,6 +414,7 @@ impl Keepalive<'_> {
                 levels,
                 zones,
                 name,
+                name_word,
             } => {
                 let _ = self
                     .event_tx
@@ -421,7 +422,11 @@ impl Keepalive<'_> {
                 self.spawn_player_search(
                     revision,
                     scope,
-                    ffxi_proto::search::PlayerSearchFilter { job, levels },
+                    ffxi_proto::search::PlayerSearchFilter {
+                        job,
+                        levels,
+                        name: name_word,
+                    },
                     zones,
                     name,
                 );
@@ -1251,7 +1256,7 @@ impl Keepalive<'_> {
             }
             PlayerSearchScope::World => Some(match name {
                 Some(name) => PlayerSearchRequest::Name(name),
-                None => PlayerSearchRequest::World,
+                None => PlayerSearchRequest::World(filter),
             }),
             PlayerSearchScope::AllAreas => Some(PlayerSearchRequest::WorldMenu),
             PlayerSearchScope::Region => {

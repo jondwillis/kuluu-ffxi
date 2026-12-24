@@ -5476,10 +5476,10 @@ pub enum AgentCommand {
     PlayerSearch {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,
-        /// A job id condition. Only a Current Area search sends it.
+        /// A job id condition. A Current Area or World search sends it.
         #[serde(default)]
         job: Option<u8>,
-        /// A level range condition as typed. Only a Current Area search sends it.
+        /// A level range condition as typed, sent as the job is.
         #[serde(default)]
         levels: Option<(u8, u8)>,
         /// The zones to search. A Current Area search takes its first: a
@@ -5492,6 +5492,10 @@ pub enum AgentCommand {
         /// menu's Search row.
         #[serde(default)]
         name: Option<String>,
+        /// A typed name word, sent with the job and level conditions of a
+        /// Current Area or World search.
+        #[serde(default)]
+        name_word: Option<String>,
     },
 
     /// Send the edited Maze tabula in inventory slot `slot` (c2s 0x0D8).

@@ -871,31 +871,34 @@ fn scan_player_entries(body: &[u8], want: u8) -> Result<Vec<SearchPlayer>, Searc
     Ok(players)
 }
 
-/// Job and level conditions of a player search, as `/sea <job> <min>-<max>`
-/// sends them.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// Job, level and name conditions of a player search, as
+/// `/sea <job> <min>-<max> <name>` sends them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PlayerSearchFilter {
     /// A job id: 1 WAR through 22 RUN. Ids 1, 3 and 20 were captured.
     pub job: Option<u8>,
     /// The level range as typed. A reversed range is sent as typed: the
     /// reference sent 60-50 unchanged and the server answered it.
     pub levels: Option<(u8, u8)>,
+    /// A player name or the start of one, as typed.
+    pub name: Option<String>,
 }
 
 /// The player searches whose conditions the reference was observed to send.
 /// Other criteria are not encoded until their requests are captured.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PlayerSearchRequest {
-    /// Players in one zone, with optional job and level conditions:
-    /// `/search`, `/sea`, `/sea <job>` and `/sea <levels>`, and a zone row of
+    /// Players in one zone, with optional job, level and name conditions:
+    /// `/search`, `/sea` and their words, and a zone row of
     /// the Search area list. The captures hold zones up to 232. The zone
     /// field is ten bits wide; an id above 255 is unobserved.
     Area {
         zone: u16,
         filter: PlayerSearchFilter,
     },
-    /// Players in every known area: `/sea all`.
-    World,
+    /// Players in every known area: `/sea all` and its job, level and name
+    /// words.
+    World(PlayerSearchFilter),
     /// Players in every known area as the Search area list's All Areas row
     /// asks: the query header with no end tag.
     WorldMenu,
@@ -963,21 +966,11 @@ impl PlayerSearchRequest {
     fn wire(&self) -> (u8, Vec<u8>) {
         match self {
             Self::Area { zone, filter } => {
-                let mut bits = ConditionBits::new();
-                if let Some((min, max)) = filter.levels {
-                    bits.entry(
-                        condition_tag::LEVELS,
-                        16,
-                        u32::from(min) << 8 | u32::from(max),
-                    );
-                }
-                if let Some(job) = filter.job {
-                    bits.entry(condition_tag::JOB, 5, u32::from(job));
-                }
+                let mut bits = ConditionBits::filtered(filter);
                 bits.entry(condition_tag::AREA, 10, u32::from(*zone));
                 (TCP_SEARCH, bits.finish())
             }
-            Self::World => (TCP_SEARCH_ALL, ConditionBits::new().finish()),
+            Self::World(filter) => (TCP_SEARCH_ALL, ConditionBits::filtered(filter).finish()),
             Self::WorldMenu => (TCP_SEARCH_ALL, ConditionBits::new().into_header()),
             Self::MuteList => {
                 let mut bits = ConditionBits::new();
@@ -993,11 +986,7 @@ impl PlayerSearchRequest {
             }
             Self::Name(name) => {
                 let mut bits = ConditionBits::empty();
-                bits.push(1, 7);
-                bits.push(name.len() as u32, 5);
-                for byte in name.bytes() {
-                    bits.push(u32::from(byte), 7);
-                }
+                bits.name(name);
                 (PLAYER_SEARCH_NAME_TYPE, bits.into_header())
             }
             Self::Zones(zones) => {
@@ -1033,6 +1022,8 @@ const ZONE_FIELD_LIMIT: u16 = 1 << 10;
 
 /// Condition tags of a player-search query, 7 bits each.
 mod condition_tag {
+    /// A 5-bit length and the name in 7-bit characters.
+    pub const NAME: u32 = 1;
     pub const AREA: u32 = 5;
     pub const JOB: u32 = 13;
     pub const LEVELS: u32 = 17;
@@ -1045,9 +1036,9 @@ mod condition_tag {
 }
 
 /// The condition bits of a player-search query, most significant bit first:
-/// seven zero bits, then entries of a 7-bit tag and a tag-specific value, then
-/// the end tag, zero-padded to a byte. Observed entry order is levels, job,
-/// then areas.
+/// a name entry or seven zero bits, then entries of a 7-bit tag and a
+/// tag-specific value, then the end tag, zero-padded to a byte. Observed entry
+/// order is name, levels, job, then areas.
 struct ConditionBits {
     bytes: Vec<u8>,
     used: usize,
@@ -1061,6 +1052,35 @@ impl ConditionBits {
         };
         bits.push(0, 7);
         bits
+    }
+
+    /// The query up to its area entries: the name, or the seven zero bits
+    /// sent without one, then the levels and the job.
+    fn filtered(filter: &PlayerSearchFilter) -> Self {
+        let mut bits = Self::empty();
+        match &filter.name {
+            Some(name) => bits.name(name),
+            None => bits.push(0, 7),
+        }
+        if let Some((min, max)) = filter.levels {
+            bits.entry(
+                condition_tag::LEVELS,
+                16,
+                u32::from(min) << 8 | u32::from(max),
+            );
+        }
+        if let Some(job) = filter.job {
+            bits.entry(condition_tag::JOB, 5, u32::from(job));
+        }
+        bits
+    }
+
+    fn name(&mut self, name: &str) {
+        self.push(condition_tag::NAME, 7);
+        self.push(name.len() as u32, 5);
+        for byte in name.bytes() {
+            self.push(u32::from(byte), 7);
+        }
     }
 
     fn empty() -> Self {
@@ -1907,7 +1927,10 @@ mod tests {
 
     #[test]
     fn world_search_replays_the_reference_capture() {
-        let (_, ours, page) = replay_player_search(WORLD_CAPTURE, PlayerSearchRequest::World);
+        let (_, ours, page) = replay_player_search(
+            WORLD_CAPTURE,
+            PlayerSearchRequest::World(PlayerSearchFilter::default()),
+        );
         let mut plain = ours;
         LsbServer::new().decrypt(&mut plain);
         assert_eq!(plain[REQUEST_TYPE_OFFSET], TCP_SEARCH_ALL);
@@ -1929,7 +1952,11 @@ mod tests {
     }
 
     fn filter(job: Option<u8>, levels: Option<(u8, u8)>) -> PlayerSearchFilter {
-        PlayerSearchFilter { job, levels }
+        PlayerSearchFilter {
+            job,
+            levels,
+            name: None,
+        }
     }
 
     /// Each filtered search of La Theine Plateau (zone 102) encodes to the
@@ -1966,8 +1993,8 @@ mod tests {
         for (capture, filter, total) in cases {
             let request = PlayerSearchRequest::area_filtered(102, filter).unwrap();
             let (_, _, page) = replay_player_search(capture, request);
-            assert_eq!(page.total, total, "{filter:?}");
-            assert_eq!(page.players.len(), usize::from(total), "{filter:?}");
+            assert_eq!(page.total, total);
+            assert_eq!(page.players.len(), usize::from(total));
             assert!(page.is_final);
         }
     }
@@ -2022,7 +2049,7 @@ mod tests {
             (TCP_SEARCH_ALL, vec![0x00])
         );
         assert_eq!(
-            PlayerSearchRequest::World.wire(),
+            PlayerSearchRequest::World(PlayerSearchFilter::default()).wire(),
             (TCP_SEARCH_ALL, vec![0x00, 0x10])
         );
     }
@@ -2122,5 +2149,62 @@ mod tests {
             parse_player_search(&body),
             Err(SearchError::UnexpectedType { .. })
         ));
+    }
+    /// The typed name, job and level words, with and without `all`. Each
+    /// captured query must be reproduced up to its end.
+    #[test]
+    fn typed_word_searches_replay_the_reference_captures() {
+        let words = |job, levels, name: Option<&str>| PlayerSearchFilter {
+            job,
+            levels,
+            name: name.map(str::to_string),
+        };
+        let area = |filter| PlayerSearchRequest::area_filtered(100, filter).unwrap();
+        let cases = [
+            (
+                include_str!("../testdata/search/player_search_word_all_name_absent.hex"),
+                PlayerSearchRequest::World(words(None, None, Some("Shadenative"))),
+                0,
+            ),
+            (
+                include_str!("../testdata/search/player_search_word_all_name_prefix.hex"),
+                PlayerSearchRequest::World(words(None, None, Some("sha"))),
+                0,
+            ),
+            (
+                include_str!("../testdata/search/player_search_word_all_name_zzqq.hex"),
+                PlayerSearchRequest::World(words(None, None, Some("zzqq"))),
+                0,
+            ),
+            (
+                include_str!("../testdata/search/player_search_word_area_name_absent.hex"),
+                area(words(None, None, Some("Shadenative"))),
+                0,
+            ),
+            (
+                include_str!("../testdata/search/player_search_word_area_job_whm_name.hex"),
+                area(words(Some(3), None, Some("Surveyfivn"))),
+                1,
+            ),
+            (
+                include_str!("../testdata/search/player_search_word_all_job_whm.hex"),
+                PlayerSearchRequest::World(words(Some(3), None, None)),
+                1,
+            ),
+            (
+                include_str!("../testdata/search/player_search_word_all_levels_90_99.hex"),
+                PlayerSearchRequest::World(words(None, Some((90, 99)), None)),
+                1,
+            ),
+            (
+                include_str!("../testdata/search/player_search_word_all_job_whm_levels_90_99.hex"),
+                PlayerSearchRequest::World(words(Some(3), Some((90, 99)), None)),
+                1,
+            ),
+        ];
+        for (capture, request, total) in cases {
+            let (_, _, page) = replay_player_search(capture, request.clone());
+            assert_eq!(page.total, total, "{request:?}");
+        }
     }
 }

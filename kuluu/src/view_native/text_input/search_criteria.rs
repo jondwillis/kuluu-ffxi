@@ -191,6 +191,7 @@ fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
             filter: SearchFilter {
                 job: Some(*job),
                 levels: None,
+                name: None,
             },
             zone: None,
             name: None,
@@ -202,6 +203,7 @@ fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
             filter: SearchFilter {
                 job: None,
                 levels: Some((*min, *max)),
+                name: None,
             },
             zone: None,
             name: None,
@@ -375,7 +377,8 @@ mod tests {
             job.filter,
             SearchFilter {
                 job: Some(1),
-                levels: None
+                levels: None,
+                name: None
             }
         );
         assert_eq!(job.name, None);
@@ -386,7 +389,8 @@ mod tests {
             levels.filter,
             SearchFilter {
                 job: None,
-                levels: Some((99, 99))
+                levels: Some((99, 99)),
+                name: None
             }
         );
         assert!(submit_for(&CriteriaOutcome::None).is_none());
