@@ -1,5 +1,7 @@
 use super::*;
 
+use std::ops::DerefMut;
+
 use ffxi_dat::main_dll::ZoneMapRecord;
 use kuluu_render::hud::event_picture::EventPicture;
 use kuluu_render::hud::map_screen::{EventMapSelection, MapMarker, MapMarkers, MapScreenState};
@@ -39,7 +41,7 @@ fn apply_event_maps(
     cursor: &mut u64,
     mode: &mut InputMode,
     map_state: &mut MapScreenState,
-    markers: &mut MapMarkers,
+    markers: &mut impl DerefMut<Target = MapMarkers>,
     picture: &mut EventPicture,
     mut record: impl FnMut(u16, i16) -> Option<(u8, ZoneMapRecord)>,
 ) {
@@ -113,7 +115,7 @@ fn apply_event_maps(
                     close_event_map(mode, map_state);
                 }
                 if let Some(zone) = map_id.or(open_zone) {
-                    markers.set_landmark(zone, usize::from(*slot), None);
+                    write_landmark(markers, zone, usize::from(*slot), None);
                 }
             }
             _ => {}
@@ -161,7 +163,7 @@ fn open_event_map(
 }
 
 fn store_event_marker(
-    markers: &mut MapMarkers,
+    markers: &mut impl DerefMut<Target = MapMarkers>,
     zone: u16,
     slot: Option<u16>,
     position: Option<kuluu_snapshot::Vec3>,
@@ -178,7 +180,8 @@ fn store_event_marker(
     };
     let previous = event_slots.get(index)?;
     let world = position.or_else(|| previous.and_then(|marker| marker.world));
-    markers.set_landmark(
+    write_landmark(
+        markers,
         zone,
         index,
         Some(MapMarker {
@@ -188,6 +191,24 @@ fn store_event_marker(
         }),
     );
     world
+}
+
+/// Writes a landmark slot only when its content differs: a mutable borrow of
+/// `MapMarkers` alone marks it changed, and a change saves the marker file.
+fn write_landmark(
+    markers: &mut impl DerefMut<Target = MapMarkers>,
+    zone: u16,
+    index: usize,
+    marker: Option<MapMarker>,
+) {
+    let slots = markers.landmark_slots(zone);
+    let Some(held) = slots.get(index) else {
+        return;
+    };
+    let content = |m: &MapMarker| (m.world, m.label.clone());
+    if held.map(content) != marker.as_ref().map(content) {
+        markers.set_landmark(zone, index, marker);
+    }
 }
 
 /// Close the event-opened Map. An event-driven close lands back in the world
@@ -284,6 +305,51 @@ mod tests {
     }
 
     #[test]
+    fn a_frame_with_no_marker_change_leaves_map_markers_unchanged() {
+        use bevy::prelude::{App, DetectChanges, Update};
+
+        #[derive(Resource, Default)]
+        struct Changed(bool);
+
+        let mut app = App::new();
+        app.insert_resource(SceneState::default())
+            .init_resource::<kuluu_render::EventLog>()
+            .insert_resource(InputMode::World)
+            .init_resource::<MapScreenState>()
+            .init_resource::<MapMarkers>()
+            .init_resource::<EventPicture>()
+            .init_resource::<Changed>()
+            .add_systems(
+                Update,
+                (
+                    event_map_sync_system,
+                    |markers: Res<MapMarkers>, mut changed: ResMut<Changed>| {
+                        changed.0 = markers.is_changed();
+                    },
+                )
+                    .chain(),
+            );
+        app.update();
+        app.update();
+        assert!(!app.world().resource::<Changed>().0);
+
+        for expected in [true, false] {
+            push(app.world_mut(), marker(238, 2, "Old"));
+            app.update();
+            assert_eq!(app.world().resource::<Changed>().0, expected);
+        }
+        for expected in [true, false] {
+            let removed = ViewerEvent::MapMarkerRemoved {
+                map_id: Some(238),
+                slot: 2,
+            };
+            push(app.world_mut(), removed);
+            app.update();
+            assert_eq!(app.world().resource::<Changed>().0, expected);
+        }
+    }
+
+    #[test]
     fn map_open_opens_the_surface_on_the_live_zone() {
         let mut world = world_with_zone(Some(230));
         push(
@@ -332,7 +398,7 @@ mod tests {
 
     #[test]
     fn authored_slots_keep_identical_labels_separate_and_replace_by_index() {
-        let mut markers = MapMarkers::default();
+        let mut markers = Box::new(MapMarkers::default());
         let position = Some(kuluu_snapshot::Vec3::default());
         assert_eq!(
             store_event_marker(&mut markers, 234, Some(0), position, "Arva"),

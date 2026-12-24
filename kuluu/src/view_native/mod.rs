@@ -648,8 +648,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         store: graphics_store_obj,
         preserved_chat_layout,
     });
-    app.insert_resource(crate::marker_store::load_or_default());
     app.add_plugins((
+        crate::marker_store::MarkerStorePlugin,
         crate::item_order_store::ItemOrderStorePlugin,
         crate::emote_order_store::EmoteOrderStorePlugin,
     ));
@@ -939,7 +939,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     app.add_systems(Update, crate::graphics_store::persist_graphics_on_change);
     app.add_systems(Update, crate::audio_store::persist_audio_on_change);
-    app.add_systems(Update, crate::marker_store::sync_markers);
 
     app.add_systems(
         PostUpdate,

@@ -10923,12 +10923,11 @@
   {
    "family": "world-render",
    "scenario": "Empyreal Paradox (zone 36) arena floor colour and pattern at setPos(-524,-120,518)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Same pose, camera and Vana time, day and night alike: far-right floor box mean RGB reference 36,53,95 against Kuluu 76,76,94; far-left 30,54,99 against 44,57,85. Red and green patches come from generator 2epo/bnsp (specular element, rainbow texture 3nij). With bnsp hidden, far-right is 48,61,93 and a lower-floor blue deficit stays (near_left blue 0.75 of reference).",
+   "status": "matched",
+   "reason": "Against the stored day and night reference frames, floor boxes far_left, far_right and near_left are within 0.99 to 1.02 per channel; the red and green patches are gone.",
    "bead": "kuluu-next-w7r7.156",
-   "evidence": "artifacts/implement-c399-w60/z36day, artifacts/implement-c399-w60/z36night, artifacts/implement-c399-w60/z36_nobnsp",
-   "identity": "c399-w60-453615431"
+   "evidence": "artifacts/implement-c399-w68/z36b, artifacts/implement-c399-w68/z36night_ref, artifacts/implement-c399-w68/boxes.txt",
+   "identity": "c399-w68-f525dedc2"
   },
   {
    "family": "world-render",

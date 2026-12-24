@@ -2597,6 +2597,7 @@ pub fn spawn_particle_generators(
         let origin = frame.translation;
         let specular = specular_layer(
             &def,
+            draw_path,
             assets,
             global.as_deref().map(|g| &g.assets),
             &mut images,
@@ -2795,7 +2796,7 @@ fn spawn_immediate_links(
             linked.stopped = true;
             linked.mesh = meshes.add(empty_mesh());
             linked.draw_path = linked_path;
-            let specular = specular_layer(&linked_def, assets, global, images);
+            let specular = specular_layer(&linked_def, linked.draw_path, assets, global, images);
             let material = mats.add(
                 FfxiParticleMaterial::for_def(&linked_def, texture, dat_order, linked.draw_path)
                     .with_specular(specular),
@@ -3241,7 +3242,7 @@ pub fn spawn_actor_local_generator(
     } = gen;
     let (template, sprite_frames, tex, draw_path) =
         resolve_routine_mesh(assets, global, def_dir, &def, images)?;
-    let specular = specular_layer(&def, assets, global, images);
+    let specular = specular_layer(&def, draw_path, assets, global, images);
     let mat = mats.add(
         FfxiParticleMaterial::for_def(&def, tex, NO_DAT_ORDER, draw_path).with_specular(specular),
     );
@@ -3400,7 +3401,7 @@ fn spawn_zone_generator(
             })?
         }
     };
-    let specular = specular_layer(&def, assets, global, images);
+    let specular = specular_layer(&def, draw_path, assets, global, images);
     let mat = mats.add(
         FfxiParticleMaterial::for_def(&def, tex, opts.dat_offset, draw_path)
             .with_specular(specular),
@@ -4401,7 +4402,7 @@ fn resolve_child_bindings(
             continue;
         };
         let draw_path = d3m_draw_path(&tex);
-        let specular = specular_layer(child_def, tier, global, images);
+        let specular = specular_layer(child_def, draw_path, tier, global, images);
         let mat = mats.add(
             FfxiParticleMaterial::for_def(child_def, tex, NO_DAT_ORDER, draw_path)
                 .with_specular(specular),
