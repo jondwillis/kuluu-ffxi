@@ -1,14 +1,11 @@
-//! Owns the Trust Ascension route: the menu Status > Trust Ascension opens,
-//! and the Alter Ego Points windows behind its first row (`fp_cat`, `fp_cat2`,
-//! the Yes | No question and `fp_info`).
+//! Owns the Alter Ego Points windows behind the first row of Status > Trust
+//! Ascension (`fp_cat`, `fp_cat2`, the Yes | No question and `fp_info`). The
+//! Trust Ascension owner asks for them with [`OpenAlterEgoPoints`].
 //!
 //! The reference flows are in docs/trust-ascension-spend-research-20261202.md
 //! and docs/survey-131d-w109-lock-trials-20261205.json. Names, descriptions,
 //! caps, the NEXT label and the question come from the install; the balance,
 //! levels and costs from s2c 0x08E.
-//!
-//! The six alter ego type rows stay dim: the type editor behind them is not
-//! built.
 
 use bevy::prelude::*;
 use ffxi_dat::alter_ego::{spend_question, AlterEgoCategory, AlterEgoGroup, AlterEgoTables};
@@ -21,14 +18,14 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
-use kuluu_render::hud::status_panel::{trust_ascension_open, CIPHER_BRACELET_KEY_ITEM};
-use kuluu_render::hud::status_text::StatusText;
+use kuluu_render::hud::status_panel::trust_ascension_open;
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{AlterEgoValues, SceneSnapshot, Stage};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::trust_ascension::OpenAlterEgoPoints;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
 use crate::view_native::input::CommandTx;
@@ -36,8 +33,8 @@ use crate::view_native::AppPhase;
 
 const OWNER: MenuProviderId = MenuProviderId("native-alter-ego");
 
-pub const TRUST_ASCENSION_MENU: MenuPageId = MenuPageId(1);
-const GROUPS: MenuPageId = MenuPageId(2);
+/// The group list, `fp_cat`.
+pub const ALTER_EGO_GROUPS: MenuPageId = MenuPageId(2);
 const CATEGORY_PAGE_BASE: u64 = 10;
 const PROMPT_PAGE_BASE: u64 = 100;
 
@@ -47,17 +44,6 @@ const POINTS_MAX: u16 = 1000;
 /// Entry of [`MessageResource::Errors`]: "That command cannot be used outside
 /// of your Mog House."
 const OUTSIDE_MOG_HOUSE: u16 = 178;
-
-/// The rows of the Trust Ascension menu and their 75.DAT help lines.
-const TRUST_ROWS: [(&str, u16); 7] = [
-    ("Alter Ego Points", 1096),
-    ("Tank", 1100),
-    ("Melee Fighter", 1101),
-    ("Ranged Fighter", 1102),
-    ("Offensive Caster", 1103),
-    ("Healer", 1104),
-    ("Support", 1105),
-];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Action {
@@ -125,12 +111,13 @@ impl Plugin for AlterEgoPointsPlugin {
         app.world_mut()
             .resource_mut::<MenuProviders>()
             .register(MenuRoute::AlterEgo, OWNER)
-            .expect("Trust Ascension requires one route owner");
+            .expect("Alter Ego Points requires one route owner");
         app.init_resource::<Tables>()
             .init_resource::<OpenQuestion>()
             .init_resource::<AlterEgoPanelView>()
             .add_message::<ProviderMenuAction>()
             .add_message::<CommandFeedbackEmitted>()
+            .add_message::<OpenAlterEgoPoints>()
             .add_systems(
                 Update,
                 load_tables.run_if(resource_exists_and_changed::<SharedDatRoot>),
@@ -139,7 +126,9 @@ impl Plugin for AlterEgoPointsPlugin {
                 Update,
                 (
                     publish.in_set(MenuNavigationSet::Providers),
-                    apply_actions.in_set(NativeProviderMenuSet::Effects),
+                    (open_points, apply_actions)
+                        .chain()
+                        .in_set(NativeProviderMenuSet::Effects),
                     update_panel
                         .after(NativeProviderMenuSet::Effects)
                         .before(AlterEgoPanelSystems),
@@ -288,35 +277,6 @@ fn owned_page(rows: Vec<MenuProviderRow>) -> MenuPageContent {
     }
 }
 
-/// The Trust Ascension menu. Alter Ego Points needs the cipher bracelet.
-fn trust_page(snap: &SceneSnapshot, help: Option<&StatusText>, tables: bool) -> MenuPageContent {
-    let bracelet = snap.key_items.contains(&CIPHER_BRACELET_KEY_ITEM);
-    let rows = TRUST_ROWS
-        .iter()
-        .enumerate()
-        .map(|(i, (label, line))| {
-            let help = help
-                .and_then(|text| text.help.get(*line))
-                .unwrap_or_default();
-            let (enabled, action) = if i == 0 {
-                (
-                    bracelet && tables,
-                    MenuRowAction::Domain(Action::OpenGroups.id()),
-                )
-            } else {
-                (false, MenuRowAction::ReadOnly)
-            };
-            row(1 + i as u64, *label, help, enabled, action)
-        })
-        .collect();
-    MenuPageContent {
-        title: "Trust Ascension".into(),
-        rows,
-        vertical: MenuVerticalPolicy::Wrap,
-        presentation: MenuPresentation::default(),
-    }
-}
-
 fn group_page(tables: &AlterEgoTables) -> MenuPageContent {
     owned_page(
         tables
@@ -388,7 +348,6 @@ fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
     tables: Res<Tables>,
-    status_text: Option<Res<StatusText>>,
     question: Res<OpenQuestion>,
     prompt: Option<Res<YesNoPrompt>>,
     mut providers: ResMut<MenuProviders>,
@@ -403,12 +362,9 @@ fn publish(
         providers.clear_route(MenuRoute::AlterEgo);
         return;
     };
-    let mut pages = vec![(
-        TRUST_ASCENSION_MENU,
-        trust_page(snap, status_text.as_deref(), tables.0.is_some()),
-    )];
+    let mut pages = Vec::new();
     if let Some(tables) = &tables.0 {
-        pages.push((GROUPS, group_page(tables)));
+        pages.push((ALTER_EGO_GROUPS, group_page(tables)));
         for (i, group) in tables.groups.iter().enumerate() {
             pages.push((category_page(i), categories_page(group)));
             for category in &group.categories {
@@ -423,7 +379,7 @@ fn publish(
     for (id, content) in pages {
         providers
             .publish_presented(MenuRoute::AlterEgo, OWNER, id, content)
-            .expect("Trust Ascension owns its pages");
+            .expect("Alter Ego Points owns its pages");
     }
 }
 
@@ -451,7 +407,7 @@ fn step(
     };
     match action {
         Action::OpenGroups => {
-            stack.push(kind(GROUPS));
+            stack.push(kind(ALTER_EGO_GROUPS));
             return request();
         }
         Action::OpenGroup(group) => {
@@ -489,6 +445,40 @@ fn step(
     Effect::None
 }
 
+/// Row 1 of Trust Ascension: the group list, and the table it needs.
+fn open_points(
+    mut opens: MessageReader<OpenAlterEgoPoints>,
+    scene: Option<Res<SceneState>>,
+    (tables, mut question): (Res<Tables>, ResMut<OpenQuestion>),
+    command: Option<Res<CommandTx>>,
+    mut mode: Option<ResMut<InputMode>>,
+) {
+    for _ in opens.read() {
+        let (Some(scene), Some(tables), Some(InputMode::Menu(stack))) =
+            (scene.as_deref(), tables.0.as_ref(), mode.as_deref_mut())
+        else {
+            continue;
+        };
+        if let Effect::Send(request) = step(
+            stack,
+            Action::OpenGroups,
+            &scene.snapshot,
+            tables,
+            &mut question,
+        ) {
+            send(command.as_deref(), request);
+        }
+    }
+}
+
+fn send(command: Option<&CommandTx>, request: AgentCommand) {
+    if let Some(command) = command {
+        if let Err(error) = command.0.try_send(request) {
+            tracing::warn!(%error, "alter ego request not queued");
+        }
+    }
+}
+
 fn apply_actions(
     mut actions: MessageReader<ProviderMenuAction>,
     providers: Res<MenuProviders>,
@@ -520,13 +510,7 @@ fn apply_actions(
                     OUTSIDE_MOG_HOUSE,
                 )));
             }
-            Effect::Send(request) => {
-                if let Some(command) = command.as_deref() {
-                    if let Err(error) = command.0.try_send(request) {
-                        tracing::warn!(%error, "alter ego request not queued");
-                    }
-                }
-            }
+            Effect::Send(request) => send(command.as_deref(), request),
         }
     }
 }
@@ -579,7 +563,7 @@ fn view_for(stack: &MenuStack, snap: &SceneSnapshot, tables: &AlterEgoTables) ->
         else {
             return None;
         };
-        let rows: Vec<AlterEgoRow> = if page == GROUPS {
+        let rows: Vec<AlterEgoRow> = if page == ALTER_EGO_GROUPS {
             tables
                 .groups
                 .iter()

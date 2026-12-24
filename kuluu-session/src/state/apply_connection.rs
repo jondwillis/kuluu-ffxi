@@ -109,6 +109,10 @@ impl SessionState {
             } => {
                 self.zone_id = if *to == 0 { None } else { Some(*to) };
 
+                // The reference's type editor is empty after a zone change until
+                // the table is sent again
+                // (docs/lock-bundle-ak76-paired-observations-w103-20261203.json).
+                self.progression.celestite = None;
                 self.myroom = *myroom;
                 self.event_scene_zone = None;
                 self.self_drawn_pos = None;

@@ -588,6 +588,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestJobPoints
             | AgentCommand::SpendJobPoint { .. }
             | AgentCommand::RequestAlterEgoPoints
+            | AgentCommand::RequestCelestite
+            | AgentCommand::RegisterCelestite { .. }
             | AgentCommand::SpendAlterEgoPoint { .. }
             | AgentCommand::SetMeritMode { .. }
             | AgentCommand::Heal { .. }

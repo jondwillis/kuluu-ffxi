@@ -142,6 +142,7 @@ pub mod provider_menu;
 pub mod quest_journal;
 pub mod quests_menu;
 pub mod synthesis;
+pub mod trust_ascension;
 pub mod unity;
 pub mod vanabout_removal;
 pub mod view_house;

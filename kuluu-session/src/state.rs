@@ -2976,6 +2976,7 @@ impl SessionState {
             | AgentEvent::MeritLevelsReceived { .. }
             | AgentEvent::JobPointLevelsReceived { .. }
             | AgentEvent::AlterEgoPointsReceived { .. }
+            | AgentEvent::CelestiteTableReceived { .. }
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::MazeUnlocksReceived(_)
             | AgentEvent::JobPointBalancesReceived { .. }
@@ -3158,6 +3159,10 @@ pub enum AgentEvent {
     /// An s2c 0x08E table: the alter ego point balance, levels and costs.
     AlterEgoPointsReceived {
         points: Box<ffxi_proto::alter_ego::AlterEgoPoints>,
+    },
+    /// An s2c 0x08F table: owned Celestite and each type's slots.
+    CelestiteTableReceived {
+        table: Box<ffxi_proto::trust_ascension::CelestiteTable>,
     },
     /// An s2c 0x08C list: the level and next cost of some or all merits.
     MeritLevelsReceived {
@@ -5242,6 +5247,13 @@ pub enum AgentCommand {
 
     /// Ask for the alter ego point table (c2s 0x0C2); the answer is s2c 0x08E.
     RequestAlterEgoPoints,
+    /// Ask for the Celestite table (c2s 0x0C6); the answer is s2c 0x08F.
+    RequestCelestite,
+    /// Register one type's Celestite slot list (c2s 0x0C5). `kind` is 0 to 5.
+    RegisterCelestite {
+        kind: u8,
+        slots: [u8; 10],
+    },
     /// Spend alter ego points to raise one category by a level (c2s 0x0C1).
     SpendAlterEgoPoint {
         category: u16,

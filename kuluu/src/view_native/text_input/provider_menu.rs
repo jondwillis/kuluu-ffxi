@@ -75,6 +75,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::progression::ProgressionMenuPlugin)
             .add(kuluu_render::hud::alter_ego_panel::AlterEgoPanelPlugin)
             .add(super::alter_ego_points::AlterEgoPointsPlugin)
+            .add(kuluu_render::hud::trust_ascension_panel::TrustAscensionPanelPlugin)
+            .add(super::trust_ascension::TrustAscensionPlugin)
             .add(kuluu_render::hud::vanabout_list::VanaboutListPresentationPlugin)
             .add(super::quests_menu::QuestsMenuPlugin)
             .add(kuluu_render::hud::quest_journal::QuestJournalPresentationPlugin)
@@ -175,6 +177,7 @@ pub struct ProviderMenuBridge<'w> {
         Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
     world_right:
         Option<ResMut<'w, Messages<kuluu_render::hud::world_commands::WorldCommandsRight>>>,
+    trust_keys: Option<ResMut<'w, Messages<super::trust_ascension::TrustEditorKey>>>,
     help_desk: Option<Res<'w, super::help_desk_pages::HelpDeskData>>,
     primer_page: Option<ResMut<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
     config: Option<ResMut<'w, super::help_desk_pages::HelpDeskConfig>>,
@@ -733,6 +736,14 @@ impl ProviderMenuBridge<'_> {
                 }
             }
             return Some(None);
+        }
+        // The Celestite editor holds two windows on one page, so it reads its
+        // own keys.
+        if let Some(input) = super::trust_ascension::editor_key(key, bindings, stack) {
+            if let Some(keys) = self.trust_keys.as_deref_mut() {
+                keys.write(input);
+                return Some(None);
+            }
         }
         if bindings.matches_logical(Action::NavConfirm, key) && self.confirm_root(stack, dynamic) {
             return Some(None);
