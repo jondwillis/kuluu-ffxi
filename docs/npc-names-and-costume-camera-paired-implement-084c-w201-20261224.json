@@ -1,0 +1,40 @@
+{
+ "beads": ["kuluu-next-f6s0.66.30", "kuluu-next-f6s0.35.17"],
+ "actor": "implement-084c-w201",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "identities": {
+  "kuluu": "commit 63e11bedc (build/implement-084c-w181/bin/kuluu-63e11bedc), baseline profile, 15 FPS",
+  "reference": "pin of reference/baseline.json (november tree), baseline profile, 15 FPS, FFXI_MOTIONLOG for the camera reads",
+  "server": "shared xi-trial",
+  "fixture": "Surveyref (reference) and Surveynat (Kuluu), positions restored by UPDATE and read back; no effects left"
+ },
+ "evidence": "artifacts/implement-084c-w201/",
+ "npc_names": {
+  "setup": "zone 231, !pos 75 0 9.7, 80 0 13 and 109 0 -10.07; entity list from pair_drive state --scene and frames",
+  "names": {
+   "17723853": {"server_list": "A.M.A.N. Liaison", "reference": "Linkshell Concierge", "kuluu": "Linkshell Concierge"},
+   "17723854": {"server_list": "Linkshell Concierge", "reference": "Chat Manual", "kuluu": "Chat Manual"}
+  },
+  "server_list_source": "vendor/server/data/zones/northern_san_doria/npcs.yaml (17723855 is Chat Manual)",
+  "model_and_position": "Both clients draw the same model and position for each id; these follow the server list, only the name differs from it.",
+  "frames": ["pair_n853.png", "pair_n854b.png"],
+  "answer": "The reference shows the same names. Server data against the client's DAT names, not a Kuluu defect."
+ },
+ "costume_camera": {
+  "setup": "zone 230, !exec player:setPos(x,0,82,0) on both (facing +x, camera behind), no camera input before each read, Config furniture_camera_collision 1 on both, focal 242, clipping 25; Costume power 31 by addStatusEffect, removed by delStatusEffect",
+  "units": "standoff = horizontal eye-to-player yalms; eye_h = eye height above the feet; reference_pitch = reference convention (negative looks down; Kuluu chase_pitch is the negation)",
+  "readings": {
+   "no_costume_x123.4": {"reference": {"standoff": 4.0, "eye_h": 2.64, "reference_pitch": -0.359}, "kuluu": {"standoff": 3.0, "eye_h": 0.71, "reference_pitch": 0.143}},
+   "no_costume_x125": {"reference": {"standoff": 4.255, "eye_h": 2.64, "reference_pitch": -0.339, "player": [125.25, 81.75]}, "kuluu": {"standoff": 3.76, "eye_h": 2.64, "reference_pitch": -0.359, "player": [125, 82]}},
+   "no_costume_x110": {"reference": {"standoff": 4.0, "eye_h": 2.2, "reference_pitch": -0.26}, "kuluu": {"standoff": 4.0, "eye_h": 2.64, "reference_pitch": -0.359}},
+   "costume_x123.4": {"reference": {"standoff": 0.025, "eye_h": 0.558}, "kuluu": {"standoff": 0.025, "eye_h": 0.558}},
+   "costume_x125": {"reference": {"standoff": 0.256, "eye_h": 0.558, "player": [125.25, 81.75]}, "kuluu": {"standoff": 0.349, "eye_h": 0.558, "player": [125, 82]}},
+   "costume_x110": {"reference": {"standoff": 4.0, "eye_h": 2.018}, "kuluu": {"standoff": 4.0, "eye_h": 2.06}}
+  },
+  "kuluu_camera_input": "Sending Kuluu {camera:{pitch,yaw}} does not hold: at x123.4 without Costume the standoff stays 3.0 and the pitch settles at 0.387 (look down). At x125 with Costume the input moves Kuluu from 0.349 to 2.76. The reference was given no pitch input, so this is not compared.",
+  "other_observation": "At costume x125 the reference draws the creature as a faded ghost and Kuluu draws it solid. The two stand-offs and player positions differ, so this does not decide the near-camera fade.",
+  "frames": ["pair_bench_costume.png", "pair_bench_nocostume.png", "pair_costume.png", "pair_default.png"],
+  "answer": "With Costume both clients pull the camera into the creature alike, so the w161 difference did not reproduce. Without Costume, furniture alone makes Kuluu pull in by 1.0 yalm and drop the eye from 2.64 to 0.71; the reference passes over the bench."
+ }
+}
