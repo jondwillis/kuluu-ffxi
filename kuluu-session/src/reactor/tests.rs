@@ -2573,3 +2573,74 @@ fn zone_and_disconnect_reset_fishing_and_queued_requests() {
 
 mod follow_cancel;
 mod zone_line;
+
+const HOLD_SELF: u32 = 7;
+const HOLD_MOB: u32 = 99;
+
+fn self_swing(info: u8) -> AgentEvent {
+    AgentEvent::ActionStarted {
+        actor_id: HOLD_SELF,
+        action_id: 0,
+        action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        target_id: Some(HOLD_MOB),
+        result: None,
+        animation: None,
+        first_value: None,
+        first_resolution: None,
+        outcome: Some(ffxi_proto::melee::ResultOutcome::from_wire(info, 0, 0)),
+    }
+}
+
+fn engaged_reactor_reporting(applied_reported: bool) -> Reactor {
+    let mut r = Reactor::new(step_test_cfg());
+    r.observe_event(&connected(HOLD_SELF));
+    r.handle_command(AgentCommand::Engage {
+        target_id: HOLD_MOB,
+    });
+    if applied_reported {
+        r.handle_command(AgentCommand::BattleStatusApplied { engaged: true });
+    }
+    r
+}
+
+fn engage_held(r: &mut Reactor) -> bool {
+    r.handle_command(AgentCommand::Engage { target_id: 100 })
+        .derived_events
+        .iter()
+        .any(|e| {
+            matches!(e, AgentEvent::ChatLine { line }
+                if line.text == "You must wait longer to perform that action.")
+        })
+}
+
+#[test]
+fn engage_waits_from_the_killing_blow_until_battle_end() {
+    let mut r = engaged_reactor_reporting(true);
+    r.observe_event(&self_swing(0));
+    assert!(
+        !engage_held(&mut r),
+        "a blow that does not kill holds nothing"
+    );
+    r.handle_command(AgentCommand::Engage {
+        target_id: HOLD_MOB,
+    });
+    r.observe_event(&self_swing(ffxi_proto::melee::INFO_DEFEATED));
+    assert!(engage_held(&mut r));
+    r.handle_command(AgentCommand::BattleStatusApplied { engaged: false });
+    assert!(!engage_held(&mut r));
+}
+
+#[test]
+fn engage_hold_needs_a_client_that_reports_the_applied_status() {
+    let mut r = engaged_reactor_reporting(false);
+    r.observe_event(&self_swing(ffxi_proto::melee::INFO_DEFEATED));
+    assert!(!engage_held(&mut r));
+}
+
+#[test]
+fn a_lost_battle_end_report_does_not_hold_engage_for_good() {
+    let mut r = engaged_reactor_reporting(true);
+    r.observe_event(&self_swing(ffxi_proto::melee::INFO_DEFEATED));
+    r.tick_elapsed(Duration::from_secs(30));
+    assert!(!engage_held(&mut r));
+}

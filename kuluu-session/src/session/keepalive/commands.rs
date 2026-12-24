@@ -722,6 +722,7 @@ impl Keepalive<'_> {
             }
             AgentCommand::Follow { .. }
             | AgentCommand::Engage { .. }
+            | AgentCommand::BattleStatusApplied { .. }
             | AgentCommand::SetTargetLock { .. }
             | AgentCommand::PathTo { .. }
             | AgentCommand::Cancel

@@ -3,6 +3,7 @@
 mod app_icon;
 mod app_nap;
 pub mod auto_target;
+pub mod battle_status_report;
 pub mod bridge;
 pub mod camera_collision;
 mod camera_trace;
@@ -865,6 +866,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::engage_locks_target_system,
             input::sync_target_lock_system,
             sub_area_report::report_sub_area_system,
+            battle_status_report::report_battle_status_system
+                .after(kuluu_render::self_battle_status::SelfBattleStatusSet),
         )
             .chain()
             .after(kuluu_render::chase_camera_system)

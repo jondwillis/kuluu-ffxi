@@ -465,6 +465,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::ReturnToHomePoint
             | AgentCommand::Follow { .. }
             | AgentCommand::Engage { .. }
+            | AgentCommand::BattleStatusApplied { .. }
             | AgentCommand::SetTargetLock { .. }
             | AgentCommand::PathTo { .. }
             | AgentCommand::Cancel
