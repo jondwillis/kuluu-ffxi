@@ -487,12 +487,11 @@
   {
    "family": "slash-commands",
    "scenario": "/besiegemap with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.17",
-   "evidence": "artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/k_n1_open_kuluu.png, artifacts/implement-c399-w39/bes/o1_ref.png, artifacts/implement-c399-w39/bes/o2_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
-   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: the settled reference page has the status panel at the left (cursor on the Empire marker, right half); Kuluu keeps it at the right. The earlier match compared the first-second transient of the November frame.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w49/k_bes_open.png, artifacts/implement-c399-w49/k_bes_cursor_left.png, artifacts/implement-c399-w49/k_bes_cursor_back.png, artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/r01_slash_open_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
+   "reason": "implement-c399-w49 2026-12-24, Kuluu 9b1e17667, local shim server, stored reference half 4cb22de1: the settled page has the status panel at the left and the points box at the lower right, as n1_ref with the same data. Lv and order share a line (presentation).",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1609,12 +1608,11 @@
   {
    "family": "slash-commands",
    "scenario": "/bmap, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.17",
-   "evidence": "artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/k_n1_open_kuluu.png, artifacts/implement-c399-w39/bes/o1_ref.png, artifacts/implement-c399-w39/bes/o2_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
-   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: the settled reference page has the status panel at the left (cursor on the Empire marker, right half); Kuluu keeps it at the right. The earlier match compared the first-second transient of the November frame.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w49/k_bes_open.png, artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
+   "reason": "implement-c399-w49 2026-12-24, Kuluu 9b1e17667, local shim server, stored reference half 4cb22de1: /bmap opens the same page intent as /besiegemap (unit test); the page shows the panel at the left as n1_ref. Frames are from the /besiegemap run.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
