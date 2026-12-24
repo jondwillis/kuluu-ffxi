@@ -559,6 +559,10 @@ pub mod theme {
     /// The purple city label of the reference Conquest map
     /// (artifacts/parity-survey-20261111/ref-z1/k01-conq.png).
     pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
+    /// The pink beastman stronghold and yellow front names of the reference
+    /// Campaign map (artifacts/parity-survey-61fc/w9/pairs/ri5.png).
+    pub const STRONGHOLD_LABEL: Color = Color::srgb_u8(255, 156, 255);
+    pub const FRONT_LABEL: Color = Color::srgb_u8(190, 158, 66);
     /// The pale-blue item usage line, sampled from the reference Erudite
     /// reward card frame.
     pub const TIMER: Color = Color::srgb_u8(166, 255, 255);

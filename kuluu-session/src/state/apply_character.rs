@@ -80,6 +80,9 @@ impl SessionState {
             }
             AgentEvent::ConquestUpdated { data } => self.apply_conquest(data),
             AgentEvent::CampaignInfluenceReceived { .. } => self.apply_campaign_part(event),
+            AgentEvent::ColonizationReceived { data } => {
+                self.colonization.replace(*data) != Some(*data)
+            }
             AgentEvent::UnityEvaluationReceived { evaluation } => {
                 let info = &mut self.unity_info;
                 let next = (
@@ -752,6 +755,7 @@ impl SessionState {
         self.conquest_world.take().is_some()
             | self.conquest_points.take().is_some()
             | self.campaign.take().is_some()
+            | self.colonization.take().is_some()
     }
 
     /// Writes one part of the Campaign block over the stored one.
