@@ -91,6 +91,70 @@ class Ratchet(unittest.TestCase):
         )
         self.assertEqual(self.run_check(), 0)
 
+    def write(self, path, text):
+        file = self.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+
+    def chrome_rises(self):
+        self.git("add", ".")
+        rises, _ = shape.compare(json.loads(self.baseline.read_text()), shape.measure(self.root))
+        return [r for r in rises if r.startswith("window_chrome_outside_shared")]
+
+    def test_new_chrome_use_outside_shared_components_fails(self):
+        self.write("kuluu-render-windows/Cargo.toml", "[package]\n")
+        hud = "kuluu-render-windows/src/hud"
+        self.write(f"{hud}/old.rs", "fn a() { framed_box(); }\n")
+        self.assertEqual(self.run_check("--update"), 0)
+        uses = (
+            "fn b() { let _ = window_frame(); }\n",
+            "fn b() { framed_box(); }\n",
+            "fn b() { let _ = BackgroundColor(theme::FRAME_BG); }\n",
+            "fn b() { let _ = BorderColor::all(style::theme::CELL_EDGE); }\n",
+            "const FILL: Color = theme::CURSOR_BG;\n",
+            "use theme::{CELL_BG};\n",
+        )
+        for path in (f"{hud}/new.rs", "kuluu/src/view_native/new.rs"):
+            for use in uses:
+                self.write(path, use)
+                self.assertEqual(self.run_check(), 1, use)
+                self.assertTrue(any(path in r for r in self.chrome_rises()), use)
+                (self.root / path).unlink()
+
+    def test_chrome_use_moved_between_files_of_a_crate_fails(self):
+        self.assertEqual(self.run_check("--update"), 0)
+        self.write("kuluu/src/view_native/a.rs", "fn a() { framed_box(); }\n")
+        self.assertEqual(self.run_check("--update"), 0)
+        (self.root / "kuluu/src/view_native/a.rs").unlink()
+        self.write("kuluu/src/view_native/b.rs", "fn a() { framed_box(); }\n")
+        self.assertEqual(self.run_check(), 1)
+
+    def test_shared_owners_exempt_views_and_tests_are_not_counted(self):
+        self.write("kuluu-render-windows/Cargo.toml", "[package]\n")
+        self.assertEqual(self.run_check("--update"), 0)
+        use = "fn a() { let _ = BackgroundColor(theme::FRAME_BG); framed_box(); }\n"
+        for path in (
+            "kuluu-render-windows/src/hud/chrome.rs",
+            "kuluu-render-windows/src/hud/menu_list/slot_pill.rs",
+            "kuluu-render-windows/src/hud/list_view.rs",
+            "kuluu-render-windows/src/hud/menu_cell_art/owned.rs",
+            "kuluu-render-windows/src/hud/mesh_debug.rs",
+            "kuluu-render-windows/src/hud/trade/tests.rs",
+            "kuluu/src/view_native/launcher_ui/lobby.rs",
+            "kuluu/src/ui_outside_view_native.rs",
+        ):
+            self.write(path, use)
+        self.write("kuluu/src/view_native/a.rs", f"#[cfg(test)]\nmod tests {{\n    {use}}}\n")
+        self.git("add", ".")
+        self.assertEqual(self.chrome_rises(), [])
+
+    def test_lower_chrome_count_passes(self):
+        self.write("kuluu/src/view_native/a.rs", "fn a() { framed_box(); framed_box(); }\n")
+        self.git("add", ".")
+        self.assertEqual(self.run_check("--update"), 0)
+        self.write("kuluu/src/view_native/a.rs", "fn a() { framed_box(); }\n")
+        self.assertEqual(self.run_check(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

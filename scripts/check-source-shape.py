@@ -2,7 +2,8 @@
 """Ratchet structural debt counts so they can only fall.
 
 The check counts source structure (function length, file length, lint allows,
-literal UI values, registration calls). It never reads comment prose.
+literal UI values, registration calls, window chrome built outside the shared
+components). It never reads comment prose.
 
 Baseline layout (scripts/source-shape-baseline.json):
   {"version": 1, "metrics": {<metric>: {"description": str,
@@ -10,6 +11,8 @@ Baseline layout (scripts/source-shape-baseline.json):
 A new ratchet adds one entry to METRICS. It shares this file and entry point.
 render_layer_forbidden_refs comes from scripts/render_layers.py, which needs every
 kuluu-render file before it can count one.
+Metrics in PER_FILE_METRICS compare each file, not the crate total, so a new file
+starts at 0.
 """
 
 import argparse
@@ -55,6 +58,36 @@ REGISTRATION_RE = re.compile(
 ALLOW_RE = re.compile(r"#!?\[\s*(?:allow|expect)\s*\((.*?)\)\s*\]", re.S)
 FN_RE = re.compile(r"\bfn\s+[A-Za-z_]\w*")
 COLOR_RE = re.compile(r"\bColor::srgba?\s*\(")
+
+CHROME_ROOTS = ("kuluu-render-windows/src/", "kuluu/src/view_native/")
+# The shared chrome and row components, which draw these colours for every window.
+CHROME_OWNERS = tuple(
+    f"kuluu-render-windows/src/hud/{name}" for name in ("chrome", "menu_list", "list_view", "menu_cell_art")
+)
+# The launcher UI and the debug and tool HUDs are not game windows.
+CHROME_EXEMPT = (
+    "kuluu/src/view_native/launcher_ui",
+    "kuluu/src/view_native/model_viewer",
+    "kuluu/src/view_native/widgets",
+    "kuluu/src/view_native/entity_list_hud",
+    "kuluu/src/view_native/perf_hud",
+    "kuluu/src/view_native/target_list_hud",
+    "kuluu-render-windows/src/hud/diagnostics",
+    "kuluu-render-windows/src/hud/graphics_debug",
+    "kuluu-render-windows/src/hud/mesh_debug",
+    "kuluu-render-windows/src/hud/stair_debug",
+)
+# Test-only modules whose file name does not say so.
+CHROME_TEST_FILES = tuple(
+    f"kuluu-render-windows/src/hud/{name}.rs" for name in ("capture_harness", "chrome_audit", "quantity_capture")
+)
+CHROME_COLORS = r"(?:FRAME_BG|OPAQUE_FRAME_BG|MAP_BACKING|FRAME_EDGE|CELL_BG|CELL_EDGE|CURSOR_BG)\b"
+CHROME_CALL_RE = re.compile(r"\b(?:window_frame|framed_box)\s*\(")
+CHROME_COLOR_RE = re.compile(r"\btheme::" + CHROME_COLORS)
+CHROME_IMPORT_RE = re.compile(r"\btheme::\{([^}]*)\}")
+TEST_MOD_RE = re.compile(
+    r"#\[cfg\((?:test|all\(test\b[^\]]*)\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{"
+)
 
 
 def mask(text):
@@ -177,6 +210,37 @@ def metric_registration(path, crate, text, masked):
     return len(REGISTRATION_RE.findall(masked)) if path in REGISTRATION_FILES else 0
 
 
+def without_test_modules(masked):
+    """Cut the body of every inline test module."""
+    while m := TEST_MOD_RE.search(masked):
+        depth, j = 1, m.end()
+        while j < len(masked) and depth:
+            depth += {"{": 1, "}": -1}.get(masked[j], 0)
+            j += 1
+        masked = masked[: m.start()] + masked[j:]
+    return masked
+
+
+def is_module(path, prefix):
+    return path == prefix + ".rs" or path.startswith(prefix + "/")
+
+
+def metric_window_chrome(path, crate, text, masked):
+    name = path.rsplit("/", 1)[-1]
+    if (
+        not path.startswith(CHROME_ROOTS)
+        or any(is_module(path, p) for p in CHROME_OWNERS + CHROME_EXEMPT)
+        or path in CHROME_TEST_FILES
+        or name == "tests.rs"
+        or name.endswith("_tests.rs")
+        or "/tests/" in path
+    ):
+        return 0
+    code = without_test_modules(masked)
+    imported = sum(len(re.findall(r"\b" + CHROME_COLORS, m.group(1))) for m in CHROME_IMPORT_RE.finditer(code))
+    return len(CHROME_CALL_RE.findall(code)) + len(CHROME_COLOR_RE.findall(code)) + imported
+
+
 # name -> (description, per-file counting function)
 METRICS = {
     "functions_over_300_lines": ("Functions longer than 300 lines", metric_long_fn),
@@ -188,7 +252,12 @@ METRICS = {
     "val_px_lines": ("Lines that use Val::Px", metric_val_px),
     "inline_color_srgb": ("Color::srgb and Color::srgba calls", metric_color),
     "registration_calls": ("Bevy registration calls in the four central registration files", metric_registration),
+    "window_chrome_outside_shared": (
+        "window_frame/framed_box calls and theme chrome colour uses outside the shared chrome and row components",
+        metric_window_chrome,
+    ),
 }
+PER_FILE_METRICS = ("window_chrome_outside_shared",)
 
 
 def tracked_sources(root):
@@ -255,6 +324,14 @@ def compare(baseline, current):
         old = baseline.get("metrics", {}).get(name)
         if old is None:
             rises.append(f"{name}: no baseline entry; run with --update to record it")
+            continue
+        if name in PER_FILE_METRICS:
+            for path in sorted(set(old["files"]) | set(now["files"])):
+                before, after = old["files"].get(path, 0), now["files"].get(path, 0)
+                if after > before:
+                    rises.append(f"{name} {path}: {before} -> {after}")
+                elif after < before:
+                    falls.append(f"{name} {path}: {before} -> {after}")
             continue
         for crate in sorted(set(old["crates"]) | set(now["crates"])):
             before, after = old["crates"].get(crate, 0), now["crates"].get(crate, 0)
