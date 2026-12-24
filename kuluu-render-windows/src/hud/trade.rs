@@ -5,7 +5,7 @@ use kuluu_snapshot::SceneSnapshot;
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
-use crate::hud::exchange_panes::{self, CELL_PX, GIL_FIELD_BG};
+use crate::hud::exchange_panes::{self, CELL_PX};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
 use crate::hud::menu_cell_art::{
     self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus,
@@ -1042,15 +1042,12 @@ fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
         b,
         |slots| {
             for i in 0..TRADE_SLOTS {
-                slots
-                    .spawn((
-                        exchange_panes::cell_node(),
-                        BorderColor::all(theme::CELL_EDGE),
-                        BackgroundColor(theme::CELL_BG),
-                        MenuCellFocus(i == PARTNER_TINTED_SLOT),
-                    ))
-                    .with_children(|c| {
-                        menu_cell_art::spawn_art_layer(c, MenuCellArt::Slot);
+                menu_cell_art::spawn_menu_cell(
+                    slots,
+                    (),
+                    MenuCellArt::Slot,
+                    exchange_panes::cell_node(),
+                    |c| {
                         c.spawn((
                             TradePartnerIcon(i),
                             Node {
@@ -1068,7 +1065,9 @@ fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
                             TextColor(theme::TEXT),
                             count_node(),
                         ));
-                    });
+                    },
+                )
+                .insert(MenuCellFocus(i == PARTNER_TINTED_SLOT));
             }
         },
         |_| {},
@@ -1104,25 +1103,17 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, focus: TradeFocus, icon: Option<Hand
         TradeFocus::Slot(_) => exchange_panes::cell_node(),
         TradeFocus::Ok | TradeFocus::Cancel => exchange_panes::button_node(),
     };
-    p.spawn((
+    let art = match focus {
+        TradeFocus::Slot(_) => MenuCellArt::Slot,
+        TradeFocus::Ok => MenuCellArt::Ok,
+        TradeFocus::Cancel => MenuCellArt::Cancel,
+        TradeFocus::Gil => MenuCellArt::GilField,
+    };
+    let marker = (
         TradeCell { focus },
         bevy::picking::hover::Hovered::default(),
-        MenuCellFocus(false),
-        MenuCellCursor::Hidden,
-        node,
-        BorderColor::all(theme::CELL_EDGE),
-        BackgroundColor(theme::CELL_BG),
-    ))
-    .with_children(|c| {
-        menu_cell_art::spawn_art_layer(
-            c,
-            match focus {
-                TradeFocus::Slot(_) => MenuCellArt::Slot,
-                TradeFocus::Ok => MenuCellArt::Ok,
-                TradeFocus::Cancel => MenuCellArt::Cancel,
-                TradeFocus::Gil => MenuCellArt::GilField,
-            },
-        );
+    );
+    menu_cell_art::spawn_menu_cell(p, marker, art, node, |c| {
         if let (Some(handle), TradeFocus::Slot(slot)) = (icon, focus) {
             c.spawn((
                 TradeCellIcon(slot),
@@ -1408,8 +1399,6 @@ pub(crate) fn update_trade_window(
     mut cell_q: Query<
         (
             &TradeCell,
-            &mut BorderColor,
-            &mut BackgroundColor,
             &mut MenuCellFocus,
             &mut MenuCellCursor,
             Has<MenuCellArtLoaded>,
@@ -1478,8 +1467,7 @@ pub(crate) fn update_trade_window(
         }
     }
 
-    let cursor_on = |focus: TradeFocus| focus == trade.focus && trade.cursor_shown();
-    for (cell, mut border, mut bg, mut cell_focus, mut cursor, art) in cell_q.iter_mut() {
+    for (cell, mut cell_focus, mut cursor, _) in cell_q.iter_mut() {
         let tinted = trade.shows_focused_art(cell.focus);
         if cell_focus.0 != tinted {
             cell_focus.0 = tinted;
@@ -1487,25 +1475,6 @@ pub(crate) fn update_trade_window(
         let want_cursor = cell_cursor(&trade, cell.focus);
         if *cursor != want_cursor {
             *cursor = want_cursor;
-        }
-        let focused = cursor_on(cell.focus);
-        // With reference art, focus shows through each cell's tinted variant
-        // and the pointer's frame.
-        let want_border = match (focused, art, cell.focus) {
-            (true, false, _) => theme::CURSOR,
-            (_, true, _) => Color::NONE,
-            (false, false, _) => theme::CELL_EDGE,
-        };
-        if border.left != want_border {
-            *border = BorderColor::all(want_border);
-        }
-        let want_bg = match (art, cell.focus) {
-            (true, _) => Color::NONE,
-            (false, TradeFocus::Gil) => GIL_FIELD_BG,
-            (false, _) => theme::CELL_BG,
-        };
-        if bg.0 != want_bg {
-            bg.0 = want_bg;
         }
     }
 
@@ -1802,13 +1771,27 @@ mod tests {
             .add_systems(Startup, spawn_trade_window);
         app.update();
         let world = app.world_mut();
-        let mut q =
-            world.query_filtered::<(&MenuCellFocus, Has<MenuCellCursor>), Without<TradeCell>>();
+        let mut q = world.query_filtered::<(&MenuCellFocus, &MenuCellCursor), Without<TradeCell>>();
         let partner: Vec<_> = q.iter(world).collect();
         assert_eq!(partner.len(), TRADE_SLOTS);
         assert_eq!(partner.iter().filter(|(focus, _)| focus.0).count(), 1);
         assert!(partner[PARTNER_TINTED_SLOT].0 .0);
-        assert!(partner.iter().all(|(_, cursor)| !cursor));
+        assert!(partner
+            .iter()
+            .all(|(_, cursor)| **cursor == MenuCellCursor::Hidden));
+    }
+
+    #[test]
+    fn every_grid_cell_is_the_shared_cell() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_trade_window);
+        app.update();
+        let world = app.world_mut();
+        let mut own = world.query_filtered::<(), With<TradeCell>>();
+        let own = own.iter(world).count();
+        let mut shared = world.query_filtered::<(), With<crate::hud::menu_cell_art::BareCell>>();
+        assert_eq!(shared.iter(world).count(), own + TRADE_SLOTS);
     }
 
     #[test]

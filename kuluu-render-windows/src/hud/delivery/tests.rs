@@ -347,8 +347,24 @@ fn flat_cells_mark_focus_until_their_art_loads() {
         ..Default::default()
     });
     app.add_systems(Startup, spawn_delivery_screen);
-    app.add_systems(Update, update_delivery_screen);
+    app.add_systems(
+        Update,
+        (
+            update_delivery_screen,
+            crate::hud::menu_cell_art::paint_bare_cells,
+        )
+            .chain(),
+    );
     app.update();
+
+    let world = app.world_mut();
+    let mut cells =
+        world.query_filtered::<&DeliveryFrame, With<crate::hud::menu_cell_art::BareCell>>();
+    let grid = cells
+        .iter(world)
+        .filter(|frame| matches!(frame.0, FrameId::Cell(_)))
+        .count();
+    assert_eq!(grid, GRID_SLOTS);
 
     let edge = |app: &mut App, want: fn(FrameId) -> bool| {
         let world = app.world_mut();

@@ -16,7 +16,7 @@ use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, ListViewport, LIST_ROWS};
-use super::menu_cell_art::{self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus};
+use super::menu_cell_art::{self, MenuCellArt, MenuCellCursor, MenuCellFocus};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::stack_count::{self, StackCount, StackCountPart};
 use super::style::{self, space, text_size, theme, Length};
@@ -749,73 +749,59 @@ fn spawn_cell(parent: &mut ChildSpawnerCommands, focus: GridFocus, placeholder: 
         GridFocus::Slot(_) => exchange_panes::cell_node(),
         _ => exchange_panes::button_node(),
     };
-    parent
-        .spawn((
-            Cell(focus),
-            MenuCellFocus(false),
-            MenuCellCursor::Hidden,
-            node,
-            BorderColor::all(theme::CELL_EDGE),
-            BackgroundColor(theme::CELL_BG),
-        ))
-        .with_children(|cell| {
-            menu_cell_art::spawn_art_layer(
-                cell,
-                match focus {
-                    GridFocus::Slot(_) => MenuCellArt::Slot,
-                    GridFocus::Ok => MenuCellArt::Ok,
-                    GridFocus::Cancel => MenuCellArt::Cancel,
+    let art = match focus {
+        GridFocus::Slot(_) => MenuCellArt::Slot,
+        GridFocus::Ok => MenuCellArt::Ok,
+        GridFocus::Cancel => MenuCellArt::Cancel,
+    };
+    menu_cell_art::spawn_menu_cell(parent, Cell(focus), art, node, |cell| match focus {
+        GridFocus::Slot(slot) => {
+            cell.spawn((
+                SlotIcon(slot),
+                Node {
+                    position_type: PositionType::Absolute,
+                    width: CELL.plus(space::GUTTER.times(-2.0)).val(),
+                    height: CELL.plus(space::GUTTER.times(-2.0)).val(),
+                    ..default()
                 },
-            );
-            match focus {
-                GridFocus::Slot(slot) => {
-                    cell.spawn((
-                        SlotIcon(slot),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            width: CELL.plus(space::GUTTER.times(-2.0)).val(),
-                            height: CELL.plus(space::GUTTER.times(-2.0)).val(),
-                            ..default()
-                        },
-                        ImageNode::new(placeholder.clone()),
-                    ));
-                    cell.spawn((
-                        text(SynthText::SlotCount(slot), text_size::VALUE, theme::TEXT),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            right: space::GUTTER.times(-0.5).val(),
-                            bottom: space::GUTTER.times(-1.5).val(),
-                            ..default()
-                        },
-                    ));
-                    cell.spawn((
-                        text(SynthText::SlotCross(slot), text_size::NAME, MISSING_CROSS),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: space::GUTTER.val(),
-                            top: Val::ZERO,
-                            ..default()
-                        },
-                    ));
-                }
-                GridFocus::Ok => {
-                    cell.spawn((
-                        OkVeil,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::ZERO,
-                            right: Val::ZERO,
-                            top: Val::ZERO,
-                            bottom: Val::ZERO,
-                            display: Display::None,
-                            ..default()
-                        },
-                        BackgroundColor(Color::BLACK.with_alpha(DIM_VEIL_ALPHA)),
-                    ));
-                }
-                GridFocus::Cancel => {}
-            }
-        });
+                ImageNode::new(placeholder.clone()),
+            ));
+            cell.spawn((
+                text(SynthText::SlotCount(slot), text_size::VALUE, theme::TEXT),
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: space::GUTTER.times(-0.5).val(),
+                    bottom: space::GUTTER.times(-1.5).val(),
+                    ..default()
+                },
+            ));
+            cell.spawn((
+                text(SynthText::SlotCross(slot), text_size::NAME, MISSING_CROSS),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: space::GUTTER.val(),
+                    top: Val::ZERO,
+                    ..default()
+                },
+            ));
+        }
+        GridFocus::Ok => {
+            cell.spawn((
+                OkVeil,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::ZERO,
+                    right: Val::ZERO,
+                    top: Val::ZERO,
+                    bottom: Val::ZERO,
+                    display: Display::None,
+                    ..default()
+                },
+                BackgroundColor(Color::BLACK.with_alpha(DIM_VEIL_ALPHA)),
+            ));
+        }
+        GridFocus::Cancel => {}
+    });
 }
 
 fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
@@ -1187,9 +1173,6 @@ type CellQuery<'w, 's> = Query<
         &'static Cell,
         &'static mut MenuCellFocus,
         &'static mut MenuCellCursor,
-        &'static mut BorderColor,
-        &'static mut BackgroundColor,
-        Has<MenuCellArtLoaded>,
     ),
 >;
 
@@ -1497,7 +1480,7 @@ fn update_window(
             view.slots[icon.0].and_then(|(item_no, _)| art.icon(item_no)),
         );
     }
-    for (cell, mut focus, mut pointer, mut border, mut fill, art_loaded) in &mut cells {
+    for (cell, mut focus, mut pointer) in &mut cells {
         let focused = view.focus == Some(cell.0);
         let lit = focused || view.marked == Some(cell.0);
         if focus.0 != lit {
@@ -1510,22 +1493,6 @@ fn update_window(
         };
         if *pointer != want {
             *pointer = want;
-        }
-        let want_border = match (lit, art_loaded) {
-            (_, true) => Color::NONE,
-            (true, false) => theme::CURSOR,
-            (false, false) => theme::CELL_EDGE,
-        };
-        if border.left != want_border {
-            *border = BorderColor::all(want_border);
-        }
-        let want_fill = if art_loaded {
-            Color::NONE
-        } else {
-            theme::CELL_BG
-        };
-        if fill.0 != want_fill {
-            fill.0 = want_fill;
         }
     }
     for mut node in &mut veil {
@@ -1581,6 +1548,26 @@ fn update_window(
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn every_grid_cell_is_the_shared_cell() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>().add_systems(
+            Startup,
+            |mut commands: Commands, mut images: ResMut<Assets<Image>>| {
+                let placeholder = images.add(Image::default());
+                commands.spawn(Node::default()).with_children(|grid| {
+                    for slot in 0..8 {
+                        spawn_cell(grid, GridFocus::Slot(slot), &placeholder);
+                    }
+                });
+            },
+        );
+        app.update();
+        let world = app.world_mut();
+        let mut shared = world.query_filtered::<&Cell, With<crate::hud::menu_cell_art::BareCell>>();
+        assert_eq!(shared.iter(world).count(), 8);
+    }
 
     const WIND: u16 = 4098;
     const LOG: u16 = 688;
