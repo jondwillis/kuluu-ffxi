@@ -67,3 +67,30 @@ fn a_list_window_resumes_with_the_picked_group_id() {
         assert_eq!(runner.tick(0.0, &strings), DialogStep::Ended { end_para });
     }
 }
+
+/// `CC 10` / `CC 11` opens the zone window; ticks stay quiet until the pick,
+/// which lands in the wait's operand (here `Work_Zone[1]`). Cancel stores 0.
+#[test]
+fn a_zone_window_resumes_with_the_picked_zone() {
+    let strings = empty_strings();
+    let data = vec![
+        0xCC, 0x10, 0x00, 0x80, 0x01, 0x80, 0xCC, 0x11, 0x01, 0x10, 0x21,
+    ];
+    let block = one_event_block(data, vec![1, 0]);
+    let picker = crate::AreaPicker {
+        size: 1,
+        belligerency: false,
+    };
+    for (pick, end_para) in [(Some(100), 100), (None, 0)] {
+        let mut runner = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+        assert_eq!(runner.advance(None, &strings), DialogStep::AreaPick(picker));
+        assert!(runner.frame_displayed());
+        assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
+        let step = match pick {
+            Some(zone) => runner.answer(Some(zone), &strings),
+            None => runner.cancel(&strings),
+        };
+        assert_eq!(step, DialogStep::Waiting);
+        assert_eq!(runner.tick(0.0, &strings), DialogStep::Ended { end_para });
+    }
+}

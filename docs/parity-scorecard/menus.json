@@ -5,10 +5,10 @@
    "scenario": "Region Info > Campaign map view",
    "status": "different",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ; menu reference: artifacts/parity-survey-61fc/w9/notes.md, pairs/ri5.png and ri11.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now opens Campaign with pending help. The reference front and stronghold markers are absent in the Kuluu capture. Compare opening center in a matched fixture.",
-   "identity": "november"
+   "evidence": "artifacts/implement-8d80-w1/menu-campaign.png vs artifacts/parity-survey-61fc/w9/pairs/ri5.png",
+   "reason": "Layout, areas and help agree with the reference, but in the only Kuluu frame (7227886d4) the front names cannot be read. 958d1054e brightens them and has not been checked live. Next check: capture /campaignmap on kuluu-958d1054e beside artifacts/implement-8d80/w1_maps.jpg and ri5.png.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "menus",

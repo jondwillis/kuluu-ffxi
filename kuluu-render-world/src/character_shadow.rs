@@ -607,19 +607,43 @@ fn load_shadow_assets(
 /// [`BakedActor`], which the camera and picking own.
 type DrawnActor = Or<(With<BakedActor>, With<ShadowCaster>)>;
 
-/// The actor of the mount that the player rides, when one is drawn.
-fn self_mount_actor(
-    selves: &Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
-    mounts: &Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
-) -> Option<Entity> {
-    let mount_id = kuluu_render_actors::scene::mount_actor_id(selves.single().ok()?.id);
-    mounts
-        .iter()
-        .find_map(|(entity, world)| (world.id == mount_id).then_some(entity))
+/// The separately drawn actors that cast inside the player's silhouette, not as actors of
+/// their own.
+#[derive(Clone, Copy, Default)]
+struct SelfAttachments {
+    mount: Option<Entity>,
+    rod: Option<Entity>,
 }
 
-/// Puts the meshes of the player's own actor and ridden mount on the silhouette layer as
-/// well as the world layer, and takes every other actor's meshes off it.
+impl SelfAttachments {
+    fn contains(self, entity: Entity) -> bool {
+        self.mount == Some(entity) || self.rod == Some(entity)
+    }
+}
+
+/// The ridden mount and the fishing rod of the player, when they are drawn.
+fn self_attachments(
+    selves: &Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
+    others: &Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
+) -> SelfAttachments {
+    let Ok(self_id) = selves.single().map(|world| world.id) else {
+        return SelfAttachments::default();
+    };
+    let mount_id = kuluu_render_actors::scene::mount_actor_id(self_id);
+    let rod_id = kuluu_render_actors::fishing_rod::rod_actor_id(self_id);
+    let drawn = |id: u32| {
+        others
+            .iter()
+            .find_map(|(entity, world)| (world.id == id).then_some(entity))
+    };
+    SelfAttachments {
+        mount: drawn(mount_id),
+        rod: drawn(rod_id),
+    }
+}
+
+/// Puts the meshes of the player's own actor, ridden mount and fishing rod on the silhouette
+/// layer as well as the world layer, and takes every other actor's meshes off it.
 fn tag_silhouette_meshes(
     mut commands: Commands,
     meshes: Query<(Entity, Option<&RenderLayers>), With<FfxiActorMeshChild>>,
@@ -627,14 +651,14 @@ fn tag_silhouette_meshes(
     selves: Query<(), (DrawnActor, With<IsSelf>)>,
     roster: Query<&RosterShadow>,
     self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
-    mounts: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
+    others: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
 ) {
     let silhouette_layers = RenderLayers::from_layers(&[0, CHARACTER_SHADOW_LAYER]);
-    let mount = self_mount_actor(&self_worlds, &mounts);
+    let attachments = self_attachments(&self_worlds, &others);
     for (entity, layers) in &meshes {
         let is_self = parents.iter_ancestors(entity).any(|a| {
             selves.contains(a)
-                || Some(a) == mount
+                || attachments.contains(a)
                 || roster.get(a).ok() == Some(&RosterShadow::Silhouette)
         });
         let tagged =
@@ -766,7 +790,7 @@ fn update_character_shadows(
         Query<(), With<ShadowTakenByEvent>>,
     ),
     self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
-    mounts: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
+    others: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
     mut visibility: Query<&mut Visibility>,
     (mut cameras, mut shadow_materials): (
         Query<(&mut Camera, &mut Transform)>,
@@ -821,9 +845,14 @@ fn update_character_shadows(
         }
     }
 
-    // The ridden mount casts inside the player's silhouette, not as an actor of its own.
-    let self_mount = self_mount_actor(&self_worlds, &mounts);
-    let mount_bounds = self_mount.and_then(|mount| bounds.remove(&mount));
+    // The player's mount and rod cast inside the silhouette, so neither casts on its own. The
+    // reference sizes the silhouette from the player's own skeleton, so the rod's box does not
+    // widen the span.
+    let attachments = self_attachments(&self_worlds, &others);
+    let mount_bounds = attachments.mount.and_then(|mount| bounds.remove(&mount));
+    if let Some(rod) = attachments.rod {
+        bounds.remove(&rod);
+    }
 
     let mut blob = ShadowMeshData::default();
     let mut quad = ShadowMeshData::default();
@@ -1092,35 +1121,7 @@ mod tests {
             motionless_render_actor_for_test, render_actor_for_test,
         };
         for (motionless, expected) in [(false, Visibility::Inherited), (true, Visibility::Hidden)] {
-            let mut world = World::new();
-            world.init_resource::<Time>();
-            world.init_resource::<Assets<Mesh>>();
-            world.init_resource::<Assets<CharacterShadowMaterial>>();
-            world.init_resource::<MzbCollisionGeometry>();
-            let mut meshes = world.resource_mut::<Assets<Mesh>>();
-            let [blob_mesh, quad_mesh, silhouette_mesh] =
-                std::array::from_fn(|_| meshes.add(shadow_mesh()));
-            world.spawn((
-                crate::camera::OperatorCamera,
-                ZoneViewCamera,
-                GlobalTransform::default(),
-            ));
-            let [blob, quad, silhouette] =
-                std::array::from_fn(|_| world.spawn(Visibility::Hidden).id());
-            let camera = world.spawn((Camera::default(), Transform::default())).id();
-            world.insert_resource(CharacterShadowAssets {
-                ready: Some(ShadowEntities {
-                    blob_mesh,
-                    blob,
-                    quad_mesh,
-                    quad,
-                    silhouette_mesh,
-                    silhouette,
-                    silhouette_material: Handle::default(),
-                    camera,
-                }),
-                tried: true,
-            });
+            let (mut world, quad) = flat_quad_world();
             let skeleton = ffxi_dat::skel::Skeleton {
                 id: ffxi_dat::datid::DatId::from_str("test"),
                 joints: Vec::new(),
@@ -1156,8 +1157,87 @@ mod tests {
         }
     }
 
+    /// A world that `update_character_shadows` runs in, with its flat quad entity. It has no
+    /// collision triangles, so only a flat quad can show.
+    fn flat_quad_world() -> (World, Entity) {
+        let mut world = World::new();
+        world.init_resource::<Time>();
+        world.init_resource::<Assets<Mesh>>();
+        world.init_resource::<Assets<CharacterShadowMaterial>>();
+        world.init_resource::<MzbCollisionGeometry>();
+        let mut meshes = world.resource_mut::<Assets<Mesh>>();
+        let [blob_mesh, quad_mesh, silhouette_mesh] =
+            std::array::from_fn(|_| meshes.add(shadow_mesh()));
+        world.spawn((
+            crate::camera::OperatorCamera,
+            ZoneViewCamera,
+            GlobalTransform::default(),
+        ));
+        let [blob, quad, silhouette] =
+            std::array::from_fn(|_| world.spawn(Visibility::Hidden).id());
+        let camera = world.spawn((Camera::default(), Transform::default())).id();
+        world.insert_resource(CharacterShadowAssets {
+            ready: Some(ShadowEntities {
+                blob_mesh,
+                blob,
+                quad_mesh,
+                quad,
+                silhouette_mesh,
+                silhouette,
+                silhouette_material: Handle::default(),
+                camera,
+            }),
+            tried: true,
+        });
+        (world, quad)
+    }
+
     #[test]
-    fn the_ridden_mount_joins_the_self_silhouette_and_other_mounts_do_not() {
+    fn the_rod_of_the_player_lays_no_blob_of_its_own() {
+        use bevy::ecs::system::RunSystemOnce;
+        const SELF_ID: u32 = 7;
+        const OTHER_ID: u32 = 8;
+        for (angler, expected) in [
+            (SELF_ID, Visibility::Hidden),
+            (OTHER_ID, Visibility::Inherited),
+        ] {
+            let (mut world, quad) = flat_quad_world();
+            let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
+            let actor = |world: &mut World, id: u32| {
+                let actor = world
+                    .spawn((
+                        ShadowCaster::default(),
+                        GlobalTransform::from(at),
+                        InheritedVisibility::VISIBLE,
+                        WorldEntity {
+                            id,
+                            act_index: 0,
+                            kind: kuluu_snapshot::EntityKind::Pc,
+                        },
+                    ))
+                    .id();
+                world.spawn((
+                    FfxiActorMeshChild,
+                    Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
+                    GlobalTransform::from(at),
+                    InheritedVisibility::VISIBLE,
+                    ChildOf(actor),
+                ));
+                actor
+            };
+            let player = actor(&mut world, SELF_ID);
+            world.entity_mut(player).insert(IsSelf);
+            actor(
+                &mut world,
+                kuluu_render_actors::fishing_rod::rod_actor_id(angler),
+            );
+            world.run_system_once(update_character_shadows).unwrap();
+            assert_eq!(world.get::<Visibility>(quad), Some(&expected));
+        }
+    }
+
+    #[test]
+    fn the_ridden_mount_and_own_rod_join_the_self_silhouette() {
         use bevy::ecs::system::RunSystemOnce;
         let mut world = World::new();
         let actor = |world: &mut World, id: u32, is_self: bool| {
@@ -1190,6 +1270,16 @@ mod tests {
             kuluu_render_actors::scene::mount_actor_id(8),
             false,
         );
+        let self_rod_mesh = actor(
+            &mut world,
+            kuluu_render_actors::fishing_rod::rod_actor_id(7),
+            false,
+        );
+        let other_rod_mesh = actor(
+            &mut world,
+            kuluu_render_actors::fishing_rod::rod_actor_id(8),
+            false,
+        );
         world.run_system_once(tag_silhouette_meshes).unwrap();
         let tagged = |world: &World, mesh: Entity| {
             world
@@ -1199,6 +1289,8 @@ mod tests {
         assert!(tagged(&world, self_mesh));
         assert!(tagged(&world, mount_mesh));
         assert!(!tagged(&world, other_mount_mesh));
+        assert!(tagged(&world, self_rod_mesh));
+        assert!(!tagged(&world, other_rod_mesh));
     }
 
     #[test]
@@ -1551,6 +1643,21 @@ mod tests {
             .run_system_once(|q: Query<Entity, DrawnActor>| q.iter().collect::<Vec<_>>())
             .unwrap();
         assert_eq!(drawn, [npc]);
+    }
+
+    /// Zone 300 lists every triangle of its preview floor twice, and the reference draws both
+    /// copies, so its shadow is near black there.
+    #[test]
+    fn coplanar_copies_of_a_ground_triangle_each_take_the_shadow() {
+        let mut block = kuluu_render_gfx::dat_mzb::MzbCollisionBlock::default();
+        block.positions = vec![Vec3::ZERO, Vec3::Z, Vec3::X];
+        block.indices = vec![0, 1, 2, 0, 1, 2];
+        block.tri_normals = vec![Vec3::Y; 2];
+        block.cell_index.insert((0, 0), vec![0, 1]);
+        let geom = MzbCollisionGeometry::from_block(block);
+        let mut out = ShadowMeshData::default();
+        push_terrain_triangles(&geom, Vec3::ZERO, 1.0, 1.0, |_| Vec2::ZERO, &mut out);
+        assert_eq!(out.positions.len(), 6);
     }
 
     #[test]

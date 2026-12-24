@@ -86,8 +86,21 @@ impl MapView {
                 })
             })
             .unwrap_or_else(|| ConquestCursor::at(locations, Vec2::splat(0.5)));
+        Self::on(cursor, aspect)
+    }
+
+    /// Opens with `cursor` where the map always opens it.
+    pub fn on(cursor: ConquestCursor, aspect: f32) -> Self {
         let origin = OPEN_AT * Vec2::new(aspect, 1.0) - cursor.position * MAP_SIDE;
         Self { cursor, origin }
+    }
+
+    /// Keeps the map over the whole window. The reference's Colonization
+    /// map, whose city lies near the east edge, opens this way
+    /// (artifacts/parity-survey-61fc/w9/pairs/ri12.png).
+    pub fn cover(&mut self, aspect: f32) {
+        let low = Vec2::new(aspect - MAP_SIDE, 1.0 - MAP_SIDE).min(Vec2::ZERO);
+        self.origin = self.origin.clamp(low, Vec2::ZERO);
     }
 
     /// The cursor's place in the window, in viewport heights.

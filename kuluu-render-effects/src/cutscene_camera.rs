@@ -987,7 +987,8 @@ pub fn advance_cutscene_camera_task(
 /// One route frame onto the operator camera: eye and look-at with roll as an up-axis twist,
 /// focal length inverted into the projection with retail's fixed half-height. The roll
 /// rotates the up vector about the view direction: Bevy's look_at takes an up axis rather
-/// than a roll angle.
+/// than a roll angle. A positive route roll raises the camera's right side
+/// (docs/cutscene-timing-specs-implement-8d80-w9-20261223.json).
 fn apply_frame(
     frame: &CameraFrame,
     q_cam: &mut Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
@@ -1000,7 +1001,7 @@ fn apply_frame(
 impl CameraFrame {
     pub fn apply(&self, cam_t: &mut Transform, proj: &mut Projection) {
         let dir = (self.target - self.eye).normalize_or(Vec3::NEG_Z);
-        let up = Quat::from_axis_angle(dir, self.roll) * Vec3::Y;
+        let up = Quat::from_axis_angle(dir, -self.roll) * Vec3::Y;
         cam_t.translation = self.eye;
         cam_t.look_at(self.target, up);
         self.apply_focal(proj);
@@ -1234,6 +1235,22 @@ mod tests {
         // Coincident points keep the unrotated frame at the origin.
         let p = Vec3::new(1.0, 2.0, 3.0);
         assert!(toward_matrix(p, p).abs_diff_eq(Mat4::from_translation(p), 1e-6));
+    }
+
+    #[test]
+    fn a_positive_route_roll_raises_the_camera_right_side() {
+        for roll in [0.1, 0.0] {
+            let frame = CameraFrame {
+                eye: Vec3::ZERO,
+                target: Vec3::NEG_Z,
+                roll,
+                focal_length: 350.0,
+            };
+            let mut transform = Transform::default();
+            frame.apply(&mut transform, &mut Projection::default());
+            let right = transform.right();
+            assert!((right.y - roll.sin()).abs() < 1e-6, "{right:?} at {roll}");
+        }
     }
 
     #[test]

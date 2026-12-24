@@ -323,6 +323,27 @@ impl<'a> RoutineLookup<'a> {
             RoutineSource::Actor(map) => map.get(&ffxi_dat::datid::DatId::from_name(name)),
         })
     }
+
+    /// Whether `root` or a routine it links on the same actor has a Motion stage.
+    pub fn plays_motion(&self, root: [u8; 4]) -> bool {
+        let mut seen = std::collections::HashSet::new();
+        let mut pending = vec![root];
+        while let Some(name) = pending.pop() {
+            if !seen.insert(name) {
+                continue;
+            }
+            for timed in self.get(&name).into_iter().flat_map(|r| &r.stages) {
+                match timed.stage.kind {
+                    StageKind::Motion => return true,
+                    StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
+                        pending.push(timed.stage.id)
+                    }
+                    _ => {}
+                }
+            }
+        }
+        false
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
