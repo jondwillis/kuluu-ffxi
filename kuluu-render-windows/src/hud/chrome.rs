@@ -254,6 +254,31 @@ pub fn grid_cell_colors(here: bool, focused: bool) -> (BackgroundColor, BorderCo
     (BackgroundColor(fill), BorderColor::all(edge))
 }
 
+/// Fill alpha of an equipment slot plate.
+const EQUIP_PLATE_ALPHA: f32 = 0.45;
+
+/// The fill and bevel of an equipment slot plate, which Equipment and the mannequin window
+/// share: lit from the lower right, and tinted and edged under the cursor.
+pub fn equip_plate_colors(here: bool) -> (BackgroundColor, BorderColor) {
+    if here {
+        (
+            BackgroundColor(style::theme::CURSOR.with_alpha(EQUIP_PLATE_ALPHA)),
+            BorderColor::all(style::theme::CURSOR),
+        )
+    } else {
+        let lit = style::theme::FRAME_EDGE.with_alpha(0.5);
+        (
+            BackgroundColor(style::theme::CELL_EDGE.with_alpha(EQUIP_PLATE_ALPHA)),
+            BorderColor {
+                left: style::theme::CELL_BG,
+                top: style::theme::CELL_BG,
+                right: lit,
+                bottom: lit,
+            },
+        )
+    }
+}
+
 /// A menu window box under the reference chrome: [`window_frame`]'s node and
 /// fill, its border bundled with [`PanelChrome::MENU`] (kuluu-next-zdd.22).
 ///
