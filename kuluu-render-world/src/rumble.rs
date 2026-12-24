@@ -450,6 +450,14 @@ mod tests {
     }
 
     #[test]
+    fn vibration_off_from_the_start_sends_nothing() {
+        let (mut app, _) = output_app();
+        app.world_mut().resource_mut::<GraphicsSettings>().vibration = false;
+        assert_eq!(sent(&mut app, 128.0), Vec::<f32>::new());
+        assert_eq!(sent(&mut app, 0.0), Vec::<f32>::new());
+    }
+
+    #[test]
     fn sources_sum_their_strength() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
@@ -684,6 +692,37 @@ mod tests {
         let strength = src.strength(0.502, src.falloff(3.85));
         assert_eq!(strength, 10.0);
         assert!((src.shake_request(strength).unwrap() - 0.004).abs() < 1e-6);
+    }
+
+    #[test]
+    fn screen_shaking_row_on_sums_no_rumble_strength() {
+        let strength = |suppressed| {
+            let mut app = App::new();
+            app.add_plugins(MinimalPlugins)
+                .init_resource::<RumbleClock>()
+                .init_resource::<RumbleFrame>()
+                .insert_resource(EffectFilter::default().screen_shaking_suppressed(suppressed))
+                .add_systems(Update, update_rumble_system);
+            app.world_mut()
+                .spawn((OperatorCamera, Transform::default()));
+            app.world_mut().spawn((
+                Transform::default(),
+                RumbleSource::new(
+                    KeyFrameTrack {
+                        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                        points: vec![(0.0, 1.0), (1.0, 1.0)],
+                    },
+                    2.0,
+                    10.0,
+                    0.0,
+                    60.0,
+                ),
+            ));
+            app.update();
+            app.world().resource::<RumbleFrame>().strength
+        };
+        assert_eq!(strength(true), 0.0);
+        assert!(strength(false) > 0.0);
     }
 
     #[test]

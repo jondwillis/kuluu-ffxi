@@ -2,9 +2,12 @@ use bevy::prelude::*;
 use ffxi_dat::menu_layout::{MenuElement, MenuLinks};
 
 use super::model::KeyboardLayout;
-use super::view::{KeyCell, KeyboardWindow};
+use super::view::{key_fill, KeyCell, KeyboardTitleRow, KeyboardWindow, FRAME_BORDER};
 use super::*;
 use crate::hud::chat_input::ChatInputBar;
+use crate::hud::chrome::{PanelChrome, TitleRow, TitleRule};
+use crate::hud::menu_field::MenuField;
+use crate::hud::style::{points_of, software_keyboard as art, window_frame};
 
 /// Elements placed and linked as a five by fifteen grid with two keys beside
 /// the top row and one beside each other row, plus one hidden element.
@@ -194,4 +197,92 @@ fn the_window_lives_only_while_the_keyboard_is_open() {
         .close();
     app.update();
     assert_eq!(count(&mut app), (0, 0));
+}
+
+/// The app with the keyboard open over a chat line.
+fn open_window() -> App {
+    let mut app = App::new();
+    app.add_plugins(SoftwareKeyboardViewPlugin);
+    app.world_mut().resource_mut::<SoftwareKeyboardLayout>().0 = Some(layout());
+    let stack = app.world_mut().spawn(Node::default()).id();
+    app.world_mut().spawn((ChatInputBar, ChildOf(stack)));
+    app.world_mut()
+        .resource_mut::<SoftwareKeyboardState>()
+        .open(KeyboardOwner::Chat);
+    app.update();
+    app.update();
+    app
+}
+
+#[test]
+fn the_window_wears_menu_chrome_at_the_reference_size() {
+    let mut app = open_window();
+    let world = app.world_mut();
+    let mut windows =
+        world.query_filtered::<(&Node, &PanelChrome, &Children), With<KeyboardWindow>>();
+    let (frame, chrome, children) = windows.single(world).unwrap();
+    assert!(chrome.is_menu_window());
+    let points = |val: Val| points_of(val).unwrap();
+    assert_eq!(frame.border, window_frame().0.border);
+    assert_eq!(frame.border, UiRect::all(px(FRAME_BORDER)));
+    let grid = children
+        .iter()
+        .filter_map(|child| world.get::<Node>(child))
+        .find(|node| node.display == Display::Grid)
+        .unwrap();
+    let near = |got: f32, want: f32| assert!((got - want).abs() < 0.01, "{got} is not {want}");
+    let outer =
+        |a: Val, size: Val, b: Val| FRAME_BORDER * 2.0 + points(a) + points(size) + points(b);
+    let padding = frame.padding;
+    near(outer(padding.left, grid.width, padding.right), 334.0);
+    near(outer(padding.top, grid.height, padding.bottom), 88.0);
+    near(FRAME_BORDER + points(padding.left), 25.0);
+    near(FRAME_BORDER + points(padding.top), 5.0);
+}
+
+#[test]
+fn the_title_stands_on_the_top_rule_toward_its_right_end() {
+    let mut app = open_window();
+    let world = app.world_mut();
+    let mut rows = world.query_filtered::<&Children, (With<KeyboardTitleRow>, With<TitleRow>)>();
+    let children = rows.single(world).unwrap();
+    let rules: Vec<&Node> = children
+        .iter()
+        .filter(|&child| world.get::<TitleRule>(child).is_some())
+        .map(|child| world.get::<Node>(child).unwrap())
+        .collect();
+    assert_eq!(rules.len(), 2);
+    assert_eq!(rules[0].flex_grow, 1.0);
+    assert_eq!(rules[1].flex_grow, 0.0);
+    assert_eq!(rules[1].flex_basis, art::TITLE_TAIL.val());
+}
+
+#[test]
+fn only_the_cursor_key_takes_the_shared_pointer_and_the_tint() {
+    let mut app = open_window();
+    app.world_mut()
+        .resource_mut::<SoftwareKeyboardState>()
+        .press(
+            SoftwareKeyboardPress::Move(KeyboardDirection::Right),
+            &layout(),
+        );
+    app.update();
+    let layout = layout();
+    let world = app.world_mut();
+    for (cell, field, fill) in world
+        .query::<(&KeyCell, &MenuField, &BackgroundGradient)>()
+        .iter(world)
+    {
+        let cursor = cell.0 == 1;
+        assert_eq!((field.lit, field.pointed), (cursor, cursor), "{}", cell.0);
+        assert_eq!(*fill, key_fill(layout.keys[cell.0].action, cursor));
+    }
+    assert_ne!(
+        key_fill(KeyAction::Character('2'), true),
+        key_fill(KeyAction::Character('2'), false)
+    );
+    assert_ne!(
+        key_fill(KeyAction::Character('é'), false),
+        key_fill(KeyAction::Character('e'), false)
+    );
 }

@@ -138,6 +138,9 @@ fn parse_graphics_settings(bytes: &[u8]) -> Result<GraphicsSettings> {
     if let Some(x) = take(&v, "vsync") {
         s.vsync = x;
     }
+    if let Some(x) = take(&v, "vibration") {
+        s.vibration = x;
+    }
     if let Some(x) = take(&v, "fps_cap") {
         s.fps_cap = x;
     }
@@ -317,6 +320,21 @@ mod tests {
                 .unwrap()
                 .enhanced_actor_arrival
         );
+    }
+
+    #[test]
+    fn vibration_off_survives_a_reload_and_a_custom_preset() {
+        let store = GraphicsStore::new(tmp_path());
+        let mut settings = GraphicsSettings::for_preset(QualityPreset::Low);
+        settings.cycle(GraphicsField::BloomIntensity, 1);
+        assert_eq!(settings.preset, QualityPreset::Custom);
+        settings.cycle(GraphicsField::Vibration, 1);
+        store.save(&settings).unwrap();
+        let loaded = store.load().unwrap().expect("present after save");
+        assert!(!loaded.vibration);
+        assert_eq!(loaded, settings);
+        assert!(parse_graphics_settings(b"{}").unwrap().vibration);
+        std::fs::remove_file(store.path()).ok();
     }
 
     /// Chat Layout and Debug chat are saved with the file, so each must load

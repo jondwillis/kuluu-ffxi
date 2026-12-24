@@ -158,9 +158,10 @@ impl ZoneArrivalState {
     }
 
     /// Whether other actors must stay undrawn: through Loading and Streaming. The reference
-    /// draws zone NPCs when its streaming banner clears, 6 to 30 s after the first world frame
-    /// as the host load varies (kuluu-next-faa5), so the end of Streaming releases them. It is
-    /// a load-completion gate, not a timer.
+    /// draws zone NPCs when its streaming banner clears (kuluu-next-faa5), so the end of
+    /// Streaming releases them. The banner clears on the arrival's conquest reply, which the
+    /// server queues behind the zone's NPC packets
+    /// (docs/zone-download-bar-end-condition-observations-20261224.md).
     pub fn withholds_others(&self) -> bool {
         self.phase != ZoneArrivalPhase::Ready
     }

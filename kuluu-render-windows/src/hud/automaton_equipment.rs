@@ -14,15 +14,18 @@ use std::sync::Arc;
 use bevy::color::palettes::css;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::text::{LetterSpacing, LineHeight};
 use bevy::ui_widgets::Button;
 use kuluu_snapshot::{SceneSnapshot, SelfAutomaton, Stage};
 
 use crate::hud::chrome::{menu_frame, spawn_title_row};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_screen::DETAIL_LINE_PX;
 use crate::hud::item_ui::{text_font, theme, EQUIPPED};
+use crate::hud::list_view::{self, row_label_layout, ScrollGripKey};
 use crate::hud::menu_cell_art::MenuCellArtPlugin;
 use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
-use crate::hud::style::{spawn_title, Length};
+use crate::hud::style::{spawn_title, text_size, Length};
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -66,6 +69,10 @@ struct AutomatonRoot;
 
 #[derive(Component)]
 struct AutomatonPickerRoot;
+
+/// The block of head, frame and attachment cells.
+#[derive(Component)]
+struct AutomatonGrid;
 
 /// A grid cell of the automaton equipment screen, by slot index.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -356,13 +363,35 @@ fn element_color(element: usize) -> Color {
     })
 }
 
-fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, size: f32, color: Color) -> Entity {
+/// Text of the status column and the element counts.
+fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
     p.spawn((
         Text::new(text),
-        text_font(Length::points(size)),
+        text_font(text_size::TITLE),
         TextColor(color),
-    ))
-    .id()
+    ));
+}
+
+/// Text of a list row, at the shared list size.
+fn list_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
+    p.spawn((
+        Text::new(text),
+        text_font(text_size::LIST),
+        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        TextColor(color),
+        row_label_layout(),
+    ));
+}
+
+/// Text of the detail box, at the item detail line pitch.
+fn detail_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
+    p.spawn((
+        Text::new(text),
+        text_font(text_size::LIST),
+        LineHeight::RelativeToFont(DETAIL_LINE_PX / text_size::LIST.pt()),
+        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        TextColor(color),
+    ));
 }
 
 fn frame_node(width: f32, height: Option<f32>) -> impl Bundle {
@@ -381,6 +410,13 @@ const STATUS_WIDTH: f32 = 114.0;
 const PANE_WIDTH: f32 = 184.0;
 const UPPER_HEIGHT: f32 = 200.0;
 const CELL: f32 = 31.0;
+/// Cells repeat every 34 in the reference (artifacts/cf72-w28/ref/r5.png).
+const CELL_GAP: f32 = 3.0;
+/// Room over the head and frame cells, and between them and the attachment
+/// cells, in the same frame.
+const GRID_TOP: f32 = 5.0;
+const HEAD_GAP: f32 = 7.0;
+const LIST_GRIP: ScrollGripKey = ScrollGripKey("automaton_equipment");
 const PICKER_WIDTH: f32 = 60.0;
 
 /// The Element picker: one pill per element in `ELEMENTS` order, with the pointer at
@@ -455,22 +491,17 @@ fn status_column(p: &mut ChildSpawnerCommands, automaton: Option<&SelfAutomaton>
     let Some(a) = automaton else {
         return;
     };
-    label(p, a.name.clone(), 11.0, theme::TITLE);
-    label(p, format!("HP  {}/{}", a.hp[0], a.hp[1]), 11.0, theme::TEXT);
-    label(p, format!("MP  {}/{}", a.mp[0], a.mp[1]), 11.0, theme::TEXT);
+    label(p, a.name.clone(), theme::TITLE);
+    label(p, format!("HP  {}/{}", a.hp[0], a.hp[1]), theme::TEXT);
+    label(p, format!("MP  {}/{}", a.mp[0], a.mp[1]), theme::TEXT);
     for (name, skill) in ["Melee", "Ranged", "Magic"].into_iter().zip(a.skills) {
-        label(
-            p,
-            format!("{name} {}/{}", skill[0], skill[1]),
-            11.0,
-            theme::TEXT,
-        );
+        label(p, format!("{name} {}/{}", skill[0], skill[1]), theme::TEXT);
     }
     for (name, value) in ["STR", "DEX", "VIT", "AGI", "INT", "MND", "CHR"]
         .into_iter()
         .zip(a.attributes)
     {
-        label(p, format!("{name}  {value}"), 11.0, theme::TEXT);
+        label(p, format!("{name}  {value}"), theme::TEXT);
     }
 }
 
@@ -516,27 +547,41 @@ fn cell(p: &mut ChildSpawnerCommands, slot: usize, view: &View, art: &mut Art) {
 }
 
 fn cells_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog, art: &mut Art) {
-    p.spawn(Node {
-        column_gap: px(2.0),
-        ..default()
-    })
-    .with_children(|row| {
-        for slot in [SLOT_HEAD, SLOT_FRAME] {
-            cell(row, slot, view, art);
-        }
-    });
-    for first in (SLOT_FRAME + 1..SLOT_COUNT).step_by(GRID_COLUMNS) {
-        p.spawn(Node {
-            column_gap: px(2.0),
-            margin: UiRect::top(px(2.0)),
+    // The grid is centred in its pane; the head and frame cells start on its
+    // left edge.
+    p.spawn((
+        AutomatonGrid,
+        Node {
+            flex_direction: FlexDirection::Column,
+            align_self: AlignSelf::Center,
+            margin: UiRect::top(px(GRID_TOP)),
+            ..default()
+        },
+    ))
+    .with_children(|grid| {
+        grid.spawn(Node {
+            column_gap: px(CELL_GAP),
+            margin: UiRect::bottom(px(HEAD_GAP - CELL_GAP)),
             ..default()
         })
         .with_children(|row| {
-            for slot in first..first + GRID_COLUMNS {
+            for slot in [SLOT_HEAD, SLOT_FRAME] {
                 cell(row, slot, view, art);
             }
         });
-    }
+        for first in (SLOT_FRAME + 1..SLOT_COUNT).step_by(GRID_COLUMNS) {
+            grid.spawn(Node {
+                column_gap: px(CELL_GAP),
+                margin: UiRect::top(px(CELL_GAP)),
+                ..default()
+            })
+            .with_children(|row| {
+                for slot in first..first + GRID_COLUMNS {
+                    cell(row, slot, view, art);
+                }
+            });
+        }
+    });
     let Some(a) = view.automaton.as_ref() else {
         return;
     };
@@ -559,7 +604,6 @@ fn cells_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatal
                 label(
                     row,
                     format!("{}/{}", used[element], cap[element]),
-                    10.0,
                     theme::TEXT,
                 );
             });
@@ -595,10 +639,10 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
             menu_field::spawn_cursor_row_parts(line, selected);
             match *row {
                 ListRow::Filter => {
-                    label(line, "Element ▸", 10.0, theme::TITLE);
+                    list_label(line, "Element ▸", theme::TITLE);
                 }
                 ListRow::RemoveAll => {
-                    label(line, "(Remove All)", 11.0, theme::TEXT);
+                    list_label(line, "(Remove All)", theme::TEXT);
                 }
                 ListRow::Item(id) => {
                     if let Some(handle) = art.icon(id) {
@@ -622,11 +666,13 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
                     } else {
                         theme::TEXT
                     };
-                    label(line, name, 11.0, color);
+                    list_label(line, name, color);
                 }
             }
         });
     }
+    // A list that fits on one page gets no bar.
+    list_view::spawn_docked_page_scrollbar(p, LIST_GRIP, cursor.offset, rows.len(), LIST_ROWS);
 }
 
 fn detail_box(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog) {
@@ -655,10 +701,10 @@ fn detail_box(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog
     } else {
         &entry.log_name
     };
-    label(p, title.clone(), 11.0, theme::TITLE);
+    detail_label(p, title.clone(), theme::TITLE);
     if attachment {
         for line in entry.description.lines() {
-            label(p, format!(" {line}"), 11.0, theme::TEXT);
+            detail_label(p, format!(" {line}"), theme::TEXT);
         }
         cost_icons(p, entry);
     } else {
@@ -676,12 +722,7 @@ fn detail_box(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog
                 })
                 .with_children(|cellbox| {
                     dot(cellbox, element);
-                    label(
-                        cellbox,
-                        entry.elements[element].to_string(),
-                        11.0,
-                        theme::TEXT,
-                    );
+                    detail_label(cellbox, entry.elements[element].to_string(), theme::TEXT);
                 });
             }
         });
@@ -807,6 +848,21 @@ mod tests {
     }
 
     #[test]
+    fn only_a_list_longer_than_its_page_draws_the_scroll_bar() {
+        for (total, bars) in [(LIST_ROWS, 0), (LIST_ROWS * 2, 1)] {
+            let mut app = App::new();
+            app.add_systems(Update, move |mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|pane| {
+                    list_view::spawn_docked_page_scrollbar(pane, LIST_GRIP, 0, total, LIST_ROWS)
+                });
+            });
+            app.update();
+            let mut grips = app.world_mut().query::<&ScrollGripKey>();
+            assert_eq!(grips.iter(app.world()).count(), bars);
+        }
+    }
+
+    #[test]
     fn grid_cells_point_only_while_the_grid_holds_the_cursor() {
         for (focus, pointed) in [(Focus::Slots, true), (Focus::List, false)] {
             let view = View {
@@ -839,6 +895,13 @@ mod tests {
             assert_eq!(cells.len(), SLOT_COUNT);
             assert_eq!(cells.iter().filter(|m| m.0).count(), 1);
             assert_eq!(cells.iter().any(|m| m.1), pointed);
+            let mut grid = app
+                .world_mut()
+                .query_filtered::<&Node, With<AutomatonGrid>>();
+            assert_eq!(
+                grid.single(app.world()).unwrap().align_self,
+                AlignSelf::Center
+            );
         }
     }
 }

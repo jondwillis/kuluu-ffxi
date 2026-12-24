@@ -1,21 +1,33 @@
-//! The window: a CSS grid whose tracks keep the record's proportions.
+//! The window: menu chrome around a CSS grid whose tracks keep the record's
+//! proportions. The record's units are points.
 
 use bevy::prelude::*;
 
 use super::model::{
-    KeyboardLayout, KeyboardOwner, SoftwareKey, SoftwareKeyboardLayout, SoftwareKeyboardState,
+    KeyAction, KeyboardLayout, KeyboardOwner, SoftwareKey, SoftwareKeyboardLayout,
+    SoftwareKeyboardState,
 };
 use crate::hud::chat_input::{ChatInputBar, INPUT_HEIGHT_PX};
+use crate::hud::chrome::{self, TitleRule};
 use crate::hud::macro_editor::EditWindowRoot;
-use crate::hud::style::{self, pt, space, text_size, theme};
+use crate::hud::menu_cell_art::{self, FOCUS_TINT};
+use crate::hud::menu_field::{self, MenuField, MenuFieldKind};
+use crate::hud::menu_list;
+use crate::hud::style::{self, pt, software_keyboard as art, space, text_size, theme};
 
 /// The reference titles the window so.
 const TITLE: &str = "Keyboard";
+/// The width of the shared menu frame's border, which the measured insets
+/// include.
+pub(super) const FRAME_BORDER: f32 = 1.0;
 
 #[derive(Component)]
 pub(super) struct KeyboardWindow {
     owner: KeyboardOwner,
 }
+
+#[derive(Component)]
+pub(super) struct KeyboardTitleRow;
 
 /// The index of a key in the layout.
 #[derive(Component, Clone, Copy)]
@@ -93,11 +105,12 @@ fn spawn_window(
     owner: KeyboardOwner,
     layout: &KeyboardLayout,
 ) {
-    let (mut frame, fill, border) = style::window_frame();
+    let (mut frame, fill, border) = chrome::menu_frame();
     frame.position_type = PositionType::Absolute;
     frame.left = Val::ZERO;
     frame.top = top;
     frame.bottom = bottom;
+    frame.padding = frame_padding(layout);
     commands
         .spawn((
             KeyboardWindow { owner },
@@ -108,16 +121,8 @@ fn spawn_window(
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|window| {
-            window.spawn((
-                Node {
-                    align_self: AlignSelf::FlexEnd,
-                    ..default()
-                },
-                Text::new(TITLE),
-                style::text_font(text_size::TITLE.pt()),
-                style::text_outline(),
-                TextColor(theme::TEXT),
-            ));
+            let title = chrome::spawn_title_row(window, |row| style::spawn_title(row, (), TITLE));
+            window.commands().entity(title).insert(KeyboardTitleRow);
             window
                 .spawn(Node {
                     display: Display::Grid,
@@ -129,49 +134,101 @@ fn spawn_window(
                 })
                 .with_children(|grid| {
                     for (index, key) in layout.keys.iter().enumerate() {
-                        let (grid_column, grid_row) = placement(key);
-                        grid.spawn((
-                            KeyCell(index),
-                            Node {
-                                grid_column,
-                                grid_row,
-                                margin: UiRect::all(space::BADGE_OVERLAP.val()),
-                                justify_content: JustifyContent::Center,
-                                align_items: AlignItems::Center,
-                                border_radius: BorderRadius::MAX,
-                                ..default()
-                            },
-                            BackgroundColor(theme::CELL_BG),
-                        ))
-                        .with_child((
-                            KeyLegend(index),
-                            Text::new(""),
-                            style::text_font(text_size::SMALL.pt()),
-                            TextLayout::no_wrap(),
-                            TextColor(theme::TEXT),
-                        ));
+                        spawn_key(grid, index, key);
                     }
                 });
         });
+}
+
+fn frame_padding(layout: &KeyboardLayout) -> UiRect {
+    let inside = |outer: f32| pt((outer - FRAME_BORDER).max(0.0));
+    UiRect {
+        left: inside(f32::from(layout.origin.0)),
+        top: inside(f32::from(layout.origin.1)),
+        right: inside(art::END.pt()),
+        bottom: inside(art::FOOT.pt()),
+    }
+}
+
+/// A key is a shared field box, so it takes the shared pointer, with the
+/// shaded round fill of the menu lists' icons.
+fn spawn_key(grid: &mut ChildSpawnerCommands, index: usize, key: &SoftwareKey) {
+    let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Label);
+    (node.grid_column, node.grid_row) = placement(key);
+    node.margin = UiRect::all(space::BADGE_OVERLAP.val());
+    node.justify_content = JustifyContent::Center;
+    node.border_radius = BorderRadius::MAX;
+    grid.spawn((
+        KeyCell(index),
+        state,
+        node,
+        fill,
+        border,
+        key_fill(key.action, false),
+    ))
+    .with_children(|cell| {
+        cell.spawn((
+            KeyLegend(index),
+            Text::new(""),
+            style::text_font(text_size::NAME),
+            style::text_outline(),
+            TextLayout::no_wrap(),
+            TextColor(theme::TEXT),
+        ));
+        menu_field::spawn_pointer(cell);
+    });
+}
+
+/// The key's body colour, warmed by the reference's focus tint under the
+/// cursor.
+pub(super) fn key_fill(action: KeyAction, cursor: bool) -> BackgroundGradient {
+    let body = match action {
+        KeyAction::Character(_) if !action.enabled() => art::KEY_DIM,
+        KeyAction::Character(_) | KeyAction::Phrases => art::KEY,
+        KeyAction::Backspace | KeyAction::Enter => art::KEY_EDIT,
+        KeyAction::Tab | KeyAction::Shift | KeyAction::Space => art::KEY_MODE,
+    };
+    menu_list::note_icon_fill(if cursor {
+        menu_cell_art::tinted(body, FOCUS_TINT)
+    } else {
+        body
+    })
+}
+
+/// The reference's title stands toward the right end of the top rule, and the
+/// shared title row centres it, so the rule after it gets a fixed length.
+pub(super) fn place_title(
+    rows: Query<&Children, (With<KeyboardTitleRow>, Changed<Children>)>,
+    mut rules: Query<&mut Node, With<TitleRule>>,
+) {
+    for children in &rows {
+        let Some(tail) = children.iter().rfind(|&child| rules.contains(child)) else {
+            continue;
+        };
+        if let Ok(mut node) = rules.get_mut(tail) {
+            node.flex_grow = 0.0;
+            node.flex_basis = art::TITLE_TAIL.val();
+        }
+    }
 }
 
 /// Writes the legends and the cursor. Runs on newly spawned keys too.
 pub(super) fn paint_keys(
     state: Res<SoftwareKeyboardState>,
     layout: Res<SoftwareKeyboardLayout>,
-    mut cells: Query<(&KeyCell, &mut BackgroundColor)>,
+    mut cells: Query<(&KeyCell, &mut MenuField, &mut BackgroundGradient)>,
     mut legends: Query<(&KeyLegend, &mut Text, &mut TextColor)>,
 ) {
     let Some(layout) = layout.0.as_ref() else {
         return;
     };
-    for (cell, mut fill) in &mut cells {
-        let want = if cell.0 == state.cursor() {
-            theme::CURSOR
-        } else {
-            theme::CELL_BG
+    for (cell, mut field, mut fill) in &mut cells {
+        let Some(key) = layout.keys.get(cell.0) else {
+            continue;
         };
-        fill.set_if_neq(BackgroundColor(want));
+        let cursor = cell.0 == state.cursor();
+        MenuField::set(&mut field, cursor, cursor);
+        fill.set_if_neq(key_fill(key.action, cursor));
     }
     for (legend, mut text, mut color) in &mut legends {
         let Some(key) = layout.keys.get(legend.0) else {
@@ -181,12 +238,10 @@ pub(super) fn paint_keys(
         if text.0 != want {
             text.0 = want;
         }
-        let ink = if legend.0 == state.cursor() {
-            theme::FRAME_BG
-        } else if key.action.enabled() {
+        let ink = if key.action.enabled() || legend.0 == state.cursor() {
             theme::TEXT
         } else {
-            theme::FAINT
+            art::KEY_DIM_INK
         };
         color.set_if_neq(TextColor(ink));
     }

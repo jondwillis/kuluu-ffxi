@@ -649,7 +649,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         preserved_chat_layout,
     });
     app.insert_resource(crate::marker_store::load_or_default());
-    app.add_plugins(crate::item_order_store::ItemOrderStorePlugin);
+    app.add_plugins((
+        crate::item_order_store::ItemOrderStorePlugin,
+        crate::emote_order_store::EmoteOrderStorePlugin,
+    ));
     app.add_plugins((
         crate::keybinds_store::KeyAssignmentBindingsPlugin,
         crate::option_store::OptionStorePlugin,

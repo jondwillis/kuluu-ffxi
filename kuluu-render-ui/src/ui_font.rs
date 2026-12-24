@@ -16,14 +16,19 @@ pub const MENU_FONT: &[u8] =
 
 const BOLD_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");
 
-/// The face of HUD body text. Bold matches the weight of the reference lettering; its advance and
-/// vertical metrics equal [`DEJAVU_SANS_MONO`], so [`text_width_px`] holds for both.
-pub const UI_BODY_FONT: &[u8] = BOLD_FONT;
+/// The face of HUD body text. At the [`crate::ui_style::text_size`] roles, bold stems are heavier
+/// than the reference lettering (docs/ui-text-weight-measure-implement-084c-w152-20261224.json).
+pub const UI_BODY_FONT: &[u8] = DEJAVU_SANS_MONO;
 
 #[derive(Resource, Default)]
 pub struct UiFont(pub Handle<Font>);
 
 pub fn load_ui_font(mut fonts: ResMut<Assets<Font>>, mut ui_font: ResMut<UiFont>) {
+    // Bevy's own default face is a FiraMono subset without the lenticular brackets, and a new
+    // `TextFont` draws it until `apply_ui_font` runs; a span respawned each frame may never be reached.
+    fonts
+        .insert(AssetId::default(), Font::from_bytes(UI_BODY_FONT.to_vec()))
+        .expect("the default font id has no generation to reject");
     // Parse errors surface later in the text pipeline under Parley; the
     // unit tests below gate the bundled bytes at build time instead.
     ui_font.0 = fonts.add(Font::from_bytes(UI_BODY_FONT.to_vec()));
@@ -104,7 +109,8 @@ pub fn owned_font(
     (*handle != Handle::default()).then(|| handle.clone())
 }
 
-/// Builds a `TextFont` for a role: the owned face under `HudLettering::Owned`, the default face otherwise.
+/// Builds a `TextFont` for a role: the owned face under `HudLettering::Owned`, otherwise the
+/// default face, which [`load_ui_font`] makes [`UI_BODY_FONT`].
 pub fn hud_text_font(
     role: FontRole,
     size: f32,
@@ -726,22 +732,43 @@ mod tests {
     }
 
     #[test]
-    fn the_body_face_keeps_the_advance_and_line_of_the_measured_face() {
-        let measured = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");
+    fn the_body_face_is_the_regular_weight_and_draws_the_element_icons() {
+        assert_eq!(UI_BODY_FONT, DEJAVU_SANS_MONO);
+        assert_ne!(UI_BODY_FONT, BOLD_FONT);
         let body = FontArc::try_from_slice(UI_BODY_FONT).expect("valid ttf");
-        assert_eq!(body.units_per_em(), measured.units_per_em());
-        assert_eq!(body.ascent_unscaled(), measured.ascent_unscaled());
-        assert_eq!(body.height_unscaled(), measured.height_unscaled());
-        for ch in (' '..='~').chain(['\u{2026}', '\u{2605}']) {
-            assert_eq!(
-                body.h_advance_unscaled(body.glyph_id(ch)),
-                measured.h_advance_unscaled(measured.glyph_id(ch)),
-                "{ch}"
-            );
-        }
         for index in 0..ffxi_dat::dmsg::ELEMENT_ICON_COUNT as u8 {
             let icon = ElementIcon::from_index(index).expect("icon");
             assert_ne!(body.glyph_id(icon.glyph()).0, 0, "{icon:?}");
+        }
+    }
+
+    #[test]
+    fn a_text_font_with_no_face_of_its_own_draws_the_brackets_and_symbols() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Font>>()
+            .init_resource::<UiFont>()
+            .add_systems(Startup, load_ui_font);
+        app.update();
+
+        let default = app
+            .world()
+            .resource::<Assets<Font>>()
+            .get(AssetId::default())
+            .expect("default face");
+        let font = FontArc::try_from_vec(default.data.data().to_vec()).expect("valid ttf");
+        let preview = [
+            OPEN_LENTICULAR,
+            CLOSE_LENTICULAR,
+            ffxi_proto::autotranslate::SHOWN_OPEN,
+            ffxi_proto::autotranslate::SHOWN_CLOSE,
+            '\u{2026}',
+            '\u{2605}',
+        ];
+        for ch in preview
+            .into_iter()
+            .chain(ElementIcon::ALL.map(ElementIcon::glyph))
+        {
+            assert_ne!(font.glyph_id(ch).0, 0, "U+{:04X} {ch}", ch as u32);
         }
     }
 

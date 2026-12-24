@@ -22,7 +22,7 @@ const WINDOW_ORIGIN: (f32, f32) = (16.0, 48.0);
 pub(super) const GAP_PX: f32 = 2.0;
 const PANE_PADDING_PX: f32 = 5.0;
 /// The grid pane, the lower pane and the list pane share one width.
-const PANE_WIDTH_PX: f32 = 182.0;
+pub(super) const PANE_WIDTH_PX: f32 = 182.0;
 const LOWER_PANE_MIN_HEIGHT_PX: f32 = 94.0;
 const GIL_PANE_SIZE: (f32, f32) = (112.0, 56.0);
 const DETAIL_PANE_WIDTH_PX: f32 = 366.0;

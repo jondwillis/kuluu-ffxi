@@ -98,6 +98,10 @@ pub mod space {
     /// Adjacent detail-badge circles overlap by this much: the reference
     /// draws them one point wider than their pitch.
     pub const BADGE_OVERLAP: Length = Length::points(1.0);
+    /// Thickness of the rule under the speaker panel's pinned rows.
+    pub const LOG_DIVIDER: Length = Length::points(2.0);
+    /// Top corner radius of a full-screen log channel tab.
+    pub const LOG_TAB_RADIUS: Length = Length::points(3.0);
     /// Shared bottom edge of the chat stack and the right column. The
     /// reference draws chat input inside the chat frame, so both end 17
     /// points above the viewport bottom (bottom rule at row 702 of 720).
@@ -127,6 +131,12 @@ pub mod space {
     /// (docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json).
     pub const LIST_PANE_WIDTH: Length = Length::points(366.0);
     pub const LIST_PANE_HEIGHT: Length = Length::points(250.0);
+    /// The monster Customization lists and the least height of the instinct
+    /// panel under them, both measured on the reference at 1280x720
+    /// (the frames of
+    /// docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json).
+    pub const MONSTER_LIST_WIDTH: Length = Length::points(182.0);
+    pub const MONSTER_DETAIL_HEIGHT: Length = Length::points(56.0);
     /// Gap between stacked panels, after the title protrusion that a titled
     /// panel keeps as its top margin. With the protrusion this leaves the
     /// reference 4 points between stacked rules.
@@ -564,6 +574,30 @@ pub mod text_size {
     pub const NARROW_TRACKING_PX: f32 = -0.6;
 }
 
+/// The software keyboard window, measured from the reference frame
+/// (docs/software-keyboard-window-observations-20261224.json).
+pub mod software_keyboard {
+    use bevy::prelude::Color;
+
+    use super::Length;
+
+    /// From the last key column to the frame's outer right edge. The record
+    /// places the keys from the window's origin and holds no far edge.
+    pub const END: Length = Length::points(21.0);
+    /// From the last key row to the frame's outer bottom edge.
+    pub const FOOT: Length = Length::points(3.0);
+    /// The top rule right of the title, which puts the title's end 32 points
+    /// inside the frame, after the shared gap between title and rule.
+    pub const TITLE_TAIL: Length = Length::points(27.0);
+
+    /// Body colours of the round keys, sampled from the same frame.
+    pub const KEY: Color = Color::srgb_u8(121, 124, 170);
+    pub const KEY_EDIT: Color = Color::srgb_u8(160, 132, 140);
+    pub const KEY_MODE: Color = Color::srgb_u8(138, 188, 148);
+    pub const KEY_DIM: Color = Color::srgb_u8(58, 38, 20);
+    pub const KEY_DIM_INK: Color = Color::srgb_u8(112, 76, 40);
+}
+
 /// Our "blue" window theme: a translucent navy frame with a light steel-blue
 /// edge, pale-blue title text, near-white body text, and a golden cursor
 /// highlight on the focused row/slot. These are deliberate tunings (unverified lead: reference
@@ -614,6 +648,14 @@ pub mod theme {
     /// Opaque FRAME_BG for any panel that must hide the rows it overlaps.
     pub const OPAQUE_FRAME_BG: Color = MAP_BACKING;
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
+    /// Channel tabs of the full-screen log, sampled from the reference: light
+    /// cells with dark labels, and an orange selected cell.
+    pub const LOG_TAB_FILL: Color = Color::srgb_u8(148, 149, 161);
+    pub const LOG_TAB_TEXT: Color = Color::srgb_u8(60, 62, 72);
+    pub const LOG_TAB_SELECTED_FILL: Color = Color::srgb_u8(143, 89, 18);
+    pub const LOG_TAB_SELECTED_TEXT: Color = Color::srgb_u8(47, 0, 0);
+    /// The rule under the speaker panel's pinned rows, sampled from the reference.
+    pub const LOG_DIVIDER: Color = Color::srgb_u8(189, 181, 229);
     /// Search result names of the player and of the player's party, sampled from the reference
     /// result window.
     pub const SEARCH_SELF_NAME: Color = Color::srgb_u8(255, 255, 194);
