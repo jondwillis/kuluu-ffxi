@@ -322,6 +322,19 @@ struct ExpFill;
 #[derive(Component)]
 struct ValueRow(usize);
 
+/// The bonus that follows the value of a line, in its own colour.
+#[derive(Component)]
+pub(super) struct ValueRaise(usize);
+
+/// A value line's base, and the gear or buff bonus that raises it, which is
+/// drawn in [`theme::GOOD`]. A value that nothing raises has no bonus part.
+pub(super) fn split_raise(value: &str) -> (&str, Option<&str>) {
+    match value.split_once(' ') {
+        Some((base, bonus)) if bonus.starts_with('+') => (base, Some(bonus)),
+        _ => (value, None),
+    }
+}
+
 /// The level and experience frame, hidden while a progression readout takes
 /// its place under the identity panel.
 #[derive(Component)]
@@ -452,7 +465,21 @@ fn spawn_status_sidebar(mut commands: Commands) {
                         .spawn((ValueRow(index), line(JustifyContent::SpaceBetween)))
                         .with_children(|row| {
                             text(row, StatusSidebarText::Label(index), "");
-                            text(row, StatusSidebarText::Value(index), "");
+                            row.spawn((
+                                StatusSidebarText::Value(index),
+                                Text::new(""),
+                                style::text_font(TEXT_SIZE),
+                                value_line_height(TEXT_SIZE.pt()),
+                                TextColor(theme::TEXT),
+                                style::text_outline(),
+                            ))
+                            .with_child((
+                                ValueRaise(index),
+                                TextSpan::new(""),
+                                style::text_font(TEXT_SIZE),
+                                value_line_height(TEXT_SIZE.pt()),
+                                TextColor(theme::GOOD),
+                            ));
                         });
                 }
             });
@@ -582,6 +609,7 @@ fn update_status_sidebar(
     state: Res<SceneState>,
     mut sidebar: Query<&mut Node, (With<StatusSidebar>, Without<ExpFill>)>,
     mut texts: Query<(&StatusSidebarText, &mut Text, &mut TextColor)>,
+    mut raises: Query<(&ValueRaise, &mut TextSpan)>,
     mut fill: Query<&mut Node, (With<ExpFill>, Without<StatusSidebar>)>,
     mut master: Query<
         &mut Node,
@@ -683,6 +711,16 @@ fn update_status_sidebar(
         if color.0 != want_color {
             color.0 = want_color;
         }
+        if let StatusSidebarText::Value(index) = *role {
+            let value = model.lines.get(index).map_or("", |line| line.1.as_str());
+            let (base, bonus) = split_raise(value);
+            // The space stays with the base, so the bonus span is the number.
+            let want = bonus.map_or_else(|| base.to_string(), |_| format!("{base} "));
+            if **text != want {
+                **text = want;
+            }
+            continue;
+        }
         let want = match *role {
             StatusSidebarText::MasterLabel(index) => {
                 model.master.as_ref().map_or("", |m| m[index].0.as_str())
@@ -694,14 +732,22 @@ fn update_status_sidebar(
             StatusSidebarText::Job => model.job.as_str(),
             StatusSidebarText::SubJob => model.sub_job.as_str(),
             StatusSidebarText::Label(index) => model.lines.get(index).map_or("", |l| l.0),
-            StatusSidebarText::Value(index) => model.lines.get(index).map_or("", |l| l.1.as_str()),
             StatusSidebarText::Level => model.level.as_str(),
             StatusSidebarText::Exp => model.exp.as_str(),
             StatusSidebarText::Next => model.next.as_str(),
-            StatusSidebarText::ExpLabel | StatusSidebarText::NextLabel => continue,
+            StatusSidebarText::Value(_)
+            | StatusSidebarText::ExpLabel
+            | StatusSidebarText::NextLabel => continue,
         };
         if **text != want {
             **text = want.to_string();
+        }
+    }
+    for (raise, mut span) in &mut raises {
+        let value = model.lines.get(raise.0).map_or("", |line| line.1.as_str());
+        let want = split_raise(value).1.unwrap_or_default();
+        if span.0 != want {
+            span.0 = want.to_string();
         }
     }
     if let Ok(mut fill) = fill.single_mut() {
@@ -979,6 +1025,42 @@ mod tests {
             ("Level 2", "280", "750")
         );
         assert!((model.exp_fill - 280.0 / 750.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_raising_bonus_is_drawn_green_after_its_base_value() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        let mut snap = snapshot();
+        if let Some(stats) = snap.stats.as_mut() {
+            stats.bonus[3] = 5;
+            stats.bonus[4] = -5;
+        }
+        app.world_mut().resource_mut::<SceneState>().snapshot = snap;
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let world = app.world_mut();
+        let spans: Vec<(usize, String, Color)> = world
+            .query::<(&ValueRaise, &TextSpan, &TextColor)>()
+            .iter(world)
+            .filter(|(_, span, _)| !span.0.is_empty())
+            .map(|(raise, span, colour)| (raise.0, span.0.clone(), colour.0))
+            .collect();
+        // AGI follows the four vital lines and three attributes.
+        let agi = VITAL_LABELS.len() + 3;
+        assert_eq!(spans, [(agi, "+5".to_string(), theme::GOOD)]);
+        let values: Vec<(StatusSidebarText, String)> = world
+            .query::<(&StatusSidebarText, &Text)>()
+            .iter(world)
+            .map(|(role, text)| (*role, text.0.clone()))
+            .collect();
+        for (line, want) in [(agi, "5 "), (agi + 1, "5 -5")] {
+            assert!(values.contains(&(StatusSidebarText::Value(line), want.to_string())));
+        }
     }
 
     #[test]

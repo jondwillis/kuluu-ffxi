@@ -31,6 +31,15 @@ const _: () = assert!(PROMPT_Z < menu_cell_art::POINTER_Z);
 #[derive(Resource, Debug, Default, Clone, PartialEq)]
 pub struct YesNoPrompt(pub Option<(String, usize)>);
 
+/// The question whose window stands in the list column, past the status panel,
+/// in place of the screen margin. The reference asks the Customization
+/// questions there
+/// (docs/monstrosity-species-faculties-open-points-reference-implement-084c-w162-20261224.json,
+/// frames `06-prompt` and `35-removeall-prompt`). An owner names its question,
+/// so another feature's question keeps its own place.
+#[derive(Resource, Debug, Default, Clone, PartialEq)]
+pub struct YesNoPromptInListColumn(pub Option<String>);
+
 #[derive(Component)]
 struct YesNoPromptRoot;
 
@@ -56,6 +65,7 @@ fn spawn_yes_no_prompt(mut commands: Commands) {
 
 fn update_yes_no_prompt(
     prompt: Res<YesNoPrompt>,
+    list_column: Option<Res<YesNoPromptInListColumn>>,
     mode: Option<Res<InputMode>>,
     mut root: Query<(&mut MenuList, &mut Node, &mut HudPlace), With<YesNoPromptRoot>>,
 ) {
@@ -84,8 +94,20 @@ fn update_yes_no_prompt(
             Val::Auto,
         )
     };
+    let asked = prompt.0.as_ref().map(|(question, _)| question);
+    let in_list_column = !over_log
+        && asked.is_some()
+        && list_column.is_some_and(|column| column.0.as_ref() == asked);
+    let indent = if in_list_column {
+        space::LIST_COLUMN_INDENT.val()
+    } else {
+        Val::ZERO
+    };
     for (mut list, mut node, mut place) in &mut root {
         place.set_if_neq(HudPlace::at(region));
+        if node.margin.left != indent {
+            node.margin.left = indent;
+        }
         if (node.position_type, node.left, node.bottom) != (position, left, bottom) {
             node.position_type = position;
             node.left = left;
@@ -117,6 +139,7 @@ impl YesNoPromptPlugin {
 impl Plugin for YesNoPromptPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<YesNoPrompt>()
+            .init_resource::<YesNoPromptInListColumn>()
             .add_systems(self.spawn_schedule, spawn_yes_no_prompt)
             .add_systems(Update, update_yes_no_prompt.before(menu_list::MenuListSet));
     }
@@ -132,6 +155,25 @@ mod tests {
         let mut q = world.query_filtered::<(&HudPlace, &Node, &MenuList), With<YesNoPromptRoot>>();
         let (place, node, list) = q.single(world).expect("one prompt");
         (*place, node.clone(), list.clone())
+    }
+
+    #[test]
+    fn only_the_named_question_stands_in_the_list_column() {
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .insert_resource(YesNoPrompt(Some(("Remove all?".into(), 1))))
+            .insert_resource(YesNoPromptInListColumn(Some("Remove all?".into())))
+            .add_systems(Startup, spawn_yes_no_prompt)
+            .add_systems(Update, update_yes_no_prompt);
+        app.update();
+        assert_eq!(
+            root(&mut app).1.margin.left,
+            space::LIST_COLUMN_INDENT.val()
+        );
+
+        app.insert_resource(YesNoPrompt(Some(("Issue a warning?".into(), 1))));
+        app.update();
+        assert_eq!(root(&mut app).1.margin.left, Val::ZERO);
     }
 
     /// The full-screen log reaches the top of the window, so a prompt that
