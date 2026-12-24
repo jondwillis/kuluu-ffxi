@@ -35,6 +35,10 @@ pub struct CutsceneActorState {
     /// replaces the server's speed base for that actor's locomotion clip.
     /// Cleared at CutsceneEnded.
     animation_speeds: HashMap<u32, f32>,
+    /// The event status of each server id, the `GameStatus` value that the script
+    /// last wrote. It replaces the server's engaged state for the actor's pose.
+    /// Cleared at CutsceneEnded.
+    event_statuses: HashMap<u32, u8>,
     /// The placement count of each server id that an event placement cue moved.
     /// A placement is not travel, so the motion sampler drops the step of a
     /// frame whose count changed. Never cleared, so a count never repeats.
@@ -73,6 +77,7 @@ impl CutsceneActorState {
             && self.event_flags.is_empty()
             && self.spatial_walk.is_empty()
             && self.animation_speeds.is_empty()
+            && self.event_statuses.is_empty()
     }
 
     /// Apply one ActorFlag cue to the cutscene's flag copy for `id`.
@@ -118,6 +123,17 @@ impl CutsceneActorState {
         self.animation_speeds.get(&id).copied()
     }
 
+    pub fn set_event_status(&mut self, id: u32, status: u8) {
+        self.event_statuses.insert(id, status);
+    }
+
+    /// Whether the event holds `id` in the battle idle; `None` when no script wrote its status.
+    pub fn event_engaged(&self, id: u32) -> Option<bool> {
+        self.event_statuses
+            .get(&id)
+            .map(|&status| status == ffxi_proto::decode::animation::ATTACK)
+    }
+
     /// Records that an event placement cue moved `id` to a new spot at once.
     pub fn record_placement(&mut self, id: u32) {
         let count = self.placements.entry(id).or_default();
@@ -150,6 +166,7 @@ impl CutsceneActorState {
         self.event_flags.clear();
         self.spatial_walk.clear();
         self.animation_speeds.clear();
+        self.event_statuses.clear();
     }
 }
 
@@ -308,6 +325,7 @@ fn release_orphaned_event_holds(
         for &child in q_children.get(entity).into_iter().flatten() {
             if let Ok(mut actor) = q_actors.get_mut(child) {
                 actor.release_unlimited_motion();
+                actor.release_event_motion_end();
             }
         }
     }
@@ -316,6 +334,22 @@ fn release_orphaned_event_holds(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Actor 17846786 in zone 261 event 36: 0xAC case 1 writes 1, then 0.
+    #[test]
+    fn the_event_status_sets_and_ends_the_battle_idle() {
+        const ACTOR: u32 = 17_846_786;
+        let mut state = CutsceneActorState::default();
+        assert_eq!(state.event_engaged(ACTOR), None);
+        state.set_event_status(ACTOR, 1);
+        assert_eq!(state.event_engaged(ACTOR), Some(true));
+        assert!(!state.is_empty());
+        state.set_event_status(ACTOR, 0);
+        assert_eq!(state.event_engaged(ACTOR), Some(false));
+        state.clear();
+        assert_eq!(state.event_engaged(ACTOR), None);
+        assert!(state.is_empty());
+    }
 
     #[test]
     fn the_event_end_drops_the_animation_speed() {

@@ -4,6 +4,7 @@ fn npc(file_id: u32) -> ActorPrepKey {
     ActorPrepKey::Npc {
         file_id,
         graph_size: 0,
+        scale_percent: None,
         mipmaps: true,
         anisotropy: 1,
     }

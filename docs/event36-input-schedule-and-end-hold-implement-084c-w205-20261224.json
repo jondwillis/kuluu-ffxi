@@ -1,0 +1,133 @@
+{
+ "id": "event36-input-schedule-and-end-hold-implement-084c-w205-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w205",
+ "beads": [
+  "kuluu-next-f6s0.67.94",
+  "kuluu-next-f6s0.67.91",
+  "kuluu-next-f6s0.67.92",
+  "kuluu-next-f6s0.67.89"
+ ],
+ "identity": {
+  "kuluu": "3f9a1151d (batch 10), --timing, 28.8 and 29.0 FPS",
+  "reference": "stored trace of implement-084c-w182, event30 (pin 4cb22de1, game 30261102_0); no reference started",
+  "server": "shared xi-trial, zone 261",
+  "character": "Surveysixn 21"
+ },
+ "corrects": "docs/event36-and-blend-check-batch10-implement-084c-w202-20261224.json, early_waits",
+ "input_schedule": {
+  "finding": "The 55 s lead is a driver difference, not a Kuluu wait. The event has 0x23 prompts that wait for Enter. The w182 driver stopped to take screenshots and pressed no key in these spans; the w202 driver pressed Enter every 6 s.",
+  "w182_spans_without_enter_s": [
+   [
+    176.9,
+    198.6
+   ],
+   [
+    201.4,
+    223.7
+   ],
+   [
+    228.6,
+    264.2
+   ],
+   [
+    294.3,
+    333.5
+   ]
+  ],
+  "steps": "Kuluu minus reference steps only at those spans: -1.4, -19.4, -31.7, -24.5, -54.6 s. The reference starts ad80 0.08 s after an Enter, and w202 Kuluu 0.36 s after one.",
+  "main_script": "Block 17846829 has no 0x53, 0x55 or 0x99 wait on a routine that 0x5F case 3 starts, so the new cues cannot shorten a wait.",
+  "holds_released_on_deadline": "The w182 log has 20 lines for event30 and 10 for dense30, not 3; the w202 run 1 has 21."
+ },
+ "replay": {
+  "input": "artifacts/implement-084c-w205/ev_replay.py presses Enter at the w182 event30 times (error at most 0.06 s)",
+  "run1_to_345_s": "every matched start of 780 to 785 after 170 s, except the 785 walk, is within 0.44 s; ad80 and adz0 (35.4 s) agree",
+  "run2_to_530_s": "started 4.4 s late, so early prompts took later presses; aligned again from 333 s",
+  "columns": "actor, clip, Kuluu start, Kuluu duration, reference start, reference duration (run 2)",
+  "still_short": [
+   [
+    "782",
+    "adh0",
+    389.91,
+    3.75,
+    389.89,
+    4.77
+   ],
+   [
+    "782",
+    "adi0",
+    394.8,
+    2.38,
+    394.67,
+    9.15
+   ],
+   [
+    "784",
+    "ae90",
+    396.98,
+    2.71,
+    396.79,
+    5.46
+   ],
+   [
+    "784",
+    "aec0",
+    404.44,
+    4.07,
+    404.16,
+    66.74
+   ],
+   [
+    "787",
+    "ae80",
+    393.89,
+    3.33,
+    393.66,
+    77.24
+   ],
+   [
+    "782",
+    "aal0",
+    451.94,
+    5.24,
+    449.92,
+    20.98
+   ]
+  ]
+ },
+ "end_hold": {
+  "rule": "A routine with stage 0xBA and dword 1 leaves its actor on the last frame of its one-shot Motion stage: rate 0, one loop completed, until another motion, a changed base pick or the end of the scene.",
+  "held": {
+   "3606": [
+    "odo0 adh",
+    "miu0 adi"
+   ],
+   "3757": [
+    "tou0 aa5",
+    "kak0 aa6",
+    "jmp0 aa7"
+   ],
+   "3755": [
+    "slo0 ae9",
+    "tyk0 ae8"
+   ],
+   "3756": [
+    "slo1 aef",
+    "kak0 aec"
+   ],
+   "3424": [
+    "cls0 aal"
+   ]
+  },
+  "not_held": "One-shot last stages without 0xBA return to idle: 3248 tlk1, 3319 tla1, 3282 bik1 and non0, 3603 iki1, 3236 ori0.",
+  "routine_start": "aa70 of 17846787 stays while the model routine sjon, which has no Motion stage, starts.",
+  "census": "Event motion packages 0 to 4399: dword 1 in 521 routines, dword 0 in 9 (for example 3596 unlk, which has only this stage).",
+  "w189_gap": "The rule last_stage_to_idle of the w189 record is true only for a routine without this stage.",
+  "kuluu_cause": "ffxi-dat parsed 0xBA as Unknown, so holds_event_end (kuluu-render-actors motion_selection.rs) released each clip at its end. aal0 was already short on ba30d773e; ac4855aaf made the others visible.",
+  "inferred": "Dword 0 ending the hold comes from the DAT shapes only. Whether the hold carries over to a later routine is not observed."
+ },
+ "idle_flashes": "Same cause: aef0 to aec0, aa50 to aa60 and aa70 to ae80 are all routines with the hold stage.",
+ "walk_only_runs": "Another cause. 780 at 384 s, 780 at 478 s and 785 at 286 s play only wlk0 under the reference key times too (kuluu-next-f6s0.67.89).",
+ "evidence": "artifacts/implement-084c-w205/ (replay36, replay36full, sequences-replay36.json, sequences-replay36full.json)",
+ "result": "Kuluu change uncompiled; not checked in a client"
+}

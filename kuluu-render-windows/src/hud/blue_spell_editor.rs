@@ -588,8 +588,8 @@ fn status_box(
         .with_children(|line| {
             label(line, *name, theme::MUTED);
             // A gear or buff bonus follows the base value as "+N" and is drawn green.
-            match value.split_once(' ') {
-                Some((base, bonus)) if bonus.starts_with('+') => {
+            match crate::hud::status_sidebar::split_raise(value) {
+                (base, Some(bonus)) => {
                     line.spawn(Node {
                         column_gap: space::GUTTER.val(),
                         ..default()
@@ -599,7 +599,7 @@ fn status_box(
                         label(pair, bonus, theme::GOOD);
                     });
                 }
-                _ => label(line, value.clone(), theme::TEXT),
+                (_, None) => label(line, value.clone(), theme::TEXT),
             }
         });
     }

@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use ffxi_dat::camera::{CameraControlPoint, CameraPathMode, CameraResource, CameraSmoothType};
 
 use kuluu_render_actors::scene::BakedActor;
+use kuluu_render_core::coords::ffxi_to_bevy_basis;
 use kuluu_render_core::cutscene_mode::CutsceneMode;
 use kuluu_render_core::graphics_settings::{GraphicsSettings, RETAIL_PROJECTION_HALF_HEIGHT};
 use kuluu_render_core::nameplate_locator::FALLBACK_ACTOR_HEIGHT;
@@ -552,6 +553,50 @@ pub fn eid_model_point(
     locator_height_fraction(locator).map(|frac| Vec3::new(0.0, height * frac, 0.0))
 }
 
+// The skeleton references a camera actor supplies the view from, and the view that a full matrix
+// element asks for (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+const ACTOR_CAMERA_EYE: usize = 23;
+const ACTOR_CAMERA_LOOK_AT: usize = 24;
+const ACTOR_CAMERA_LENS: usize = 28;
+const ACTOR_CAMERA_FULL_ROLL_DEGREES: f32 = 60.0;
+const ACTOR_CAMERA_FULL_FOCAL_LENGTH: f32 = 200.0;
+
+/// The view a camera actor asks for. The eye and the look-at point are attachment points of the
+/// model. The heading of the lens joint's X axis scales the roll, and the lift of its Y axis
+/// scales the focal length. The reference drops a look-at point that coincides with the eye, so
+/// the view then keeps turning toward `last_look_at`.
+///
+/// None when the model has no such attachment points.
+fn actor_camera_frame(
+    actor: &Transform,
+    render: &kuluu_render_actors::ffxi_actor_render::FfxiRenderActor,
+    last_look_at: Vec3,
+) -> Option<CameraFrame> {
+    let point = |slot| {
+        render
+            .standard_point(slot)
+            .filter(|point| point.is_finite())
+            .map(|point| eid_world_point(actor, point))
+    };
+    let eye = point(ACTOR_CAMERA_EYE)?;
+    let look_at = point(ACTOR_CAMERA_LOOK_AT)?;
+    let lens = render.skeleton.references.get(ACTOR_CAMERA_LENS)?;
+    let lens = render.world_pose().get(lens.index)?;
+    let basis = ffxi_to_bevy_basis();
+    let to_dat_world = basis.inverse() * actor.rotation * basis;
+    let axis = |column: Vec4| to_dat_world * column.truncate().normalize_or_zero();
+    Some(CameraFrame {
+        eye,
+        target: if look_at == eye {
+            last_look_at
+        } else {
+            look_at
+        },
+        roll: ACTOR_CAMERA_FULL_ROLL_DEGREES.to_radians() * axis(lens.x_axis).z,
+        focal_length: ACTOR_CAMERA_FULL_FOCAL_LENGTH * axis(lens.y_axis).y,
+    })
+}
+
 // research/XIClient include/World/Actor/EID_INDEX.h - the named body point indices; the
 // height fractions below stand in for the skeleton reference table when the model did not
 // load.
@@ -657,6 +702,10 @@ pub struct CutsceneCameraTasks {
     held: Option<CameraFrame>,
     /// Route stages of running routines that have not reached their fire frame.
     queued: Vec<QueuedCameraRoute>,
+    /// The actor whose attachment points drive the camera, over any running route.
+    actor_camera: Option<Entity>,
+    /// The look-at point of the last frame that a route or a camera actor drew.
+    look_at: Option<Vec3>,
 }
 
 /// A camera route stage that fires later in its routine. Each stage starts at its own frame and
@@ -709,6 +758,23 @@ impl CutsceneCameraTasks {
 
     pub fn is_active(&self) -> bool {
         self.current.is_some()
+    }
+
+    /// `actor` drives the camera from here on.
+    pub fn take_actor_camera(&mut self, actor: Entity) {
+        self.actor_camera = Some(actor);
+    }
+
+    /// `actor` stops driving the camera. A camera that another actor took stays with it.
+    pub fn release_actor_camera(&mut self, actor: Entity) {
+        if self.actor_camera == Some(actor) {
+            self.actor_camera = None;
+        }
+    }
+
+    /// The actor that drives the camera, if any.
+    pub fn actor_camera(&self) -> Option<Entity> {
+        self.actor_camera
     }
 
     /// The frame held while the lock outlives its route, if any.
@@ -774,12 +840,14 @@ impl CutsceneCameraTasks {
         self.held = None;
     }
 
-    /// The session ended or the lock released: drop route, queued stages and hold so the chase
-    /// camera resumes on the next frame.
+    /// The session ended or the lock released: drop route, queued stages, camera actor and hold so
+    /// the chase camera resumes on the next frame.
     pub fn clear(&mut self) {
         self.current = None;
         self.held = None;
         self.queued.clear();
+        self.actor_camera = None;
+        self.look_at = None;
     }
 }
 
@@ -934,7 +1002,26 @@ pub fn advance_cutscene_camera_task(
     });
     let live = tasks.live_attach_matrix(&q_attach, &q_self, self_attach, &q_children, &q_render);
     let dt = crate::scheduler_runtime::routine_delta_secs(&time, routine_clock.as_deref());
-    let Some(frame) = tasks.advance(dt, live) else {
+    let route = tasks.advance(dt, live);
+    let actor_frame = tasks.actor_camera().and_then(|actor| {
+        let (xform, _) = q_attach.get(actor).ok()?;
+        let render = q_children
+            .get(actor)
+            .ok()?
+            .iter()
+            .find_map(|child| q_render.get(child).ok())?;
+        let last_look_at = tasks
+            .held()
+            .map(|held| held.target)
+            .or(tasks.look_at)
+            .or_else(|| {
+                let (cam_t, proj) = q_cam.iter().next()?;
+                capture_current_camera(cam_t, proj).map(|camera| camera.target)
+            })?;
+        actor_camera_frame(xform, render, last_look_at)
+    });
+    let Some(frame) = actor_frame.or(route) else {
+        tasks.look_at = None;
         let held = match tasks.held() {
             Some(held) => Some(held),
             None if mode.camera_locked => q_cam
@@ -956,6 +1043,7 @@ pub fn advance_cutscene_camera_task(
         }
         return;
     };
+    tasks.look_at = Some(frame.target);
     if !*logged_start {
         tracing::debug!(
             target: "kuluu_render::cutscene_camera",
@@ -1992,6 +2080,119 @@ mod tests {
         assert!(
             (eye - Vec3::new(30.0, -1.0, 0.0)).length() < 1e-3,
             "tracked: {eye:?}"
+        );
+    }
+
+    /// Zone 261 event 36, camera actor 17846796: its model 2744 has attachment points 23, 24 and 28
+    /// on the root joint. The poses are the reference's at 408 s and 411 s, after route `s044` left
+    /// its look-at point behind
+    /// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+    #[test]
+    fn a_camera_actor_draws_the_measured_reference_views() {
+        const ROUTE_LOOK_AT: Vec3 = Vec3::new(281.792, 0.600945, 235.842);
+        const REFERENCES: usize = 29;
+        // The eye, the script heading in 4096ths of a turn, then the drawn forward and up axes.
+        let poses = [
+            (
+                Vec3::new(288.001, -0.331, 240.993),
+                2048.0,
+                Vec3::new(-0.765, 0.115, -0.634),
+                Vec3::new(0.598, 0.494, -0.631),
+            ),
+            (
+                Vec3::new(283.64, -0.212, 277.638),
+                1984.0,
+                Vec3::new(-0.044, 0.019, -0.999),
+                Vec3::new(0.863, 0.504, -0.028),
+            ),
+        ];
+        let skeleton = ffxi_dat::skel::Skeleton {
+            id: ffxi_dat::datid::DatId::from_str("gold"),
+            joints: vec![ffxi_dat::skel::Joint {
+                rotation: [
+                    0.0,
+                    std::f32::consts::FRAC_1_SQRT_2,
+                    0.0,
+                    -std::f32::consts::FRAC_1_SQRT_2,
+                ],
+                translation: [0.0; 3],
+                parent: None,
+            }],
+            references: vec![
+                ffxi_dat::skel::JointReference {
+                    index: 0,
+                    rotation: [0.0; 3],
+                    position_offset: [0.0; 3],
+                };
+                REFERENCES
+            ],
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        let pose = ffxi_actor::skeleton_instance::pose_world(
+            &skeleton,
+            |_| None,
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        );
+        let mut app = hold_app();
+        let actor = app
+            .world_mut()
+            .spawn((
+                kuluu_render_core::components::WorldEntity {
+                    id: 17_846_796,
+                    act_index: 0x20C,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+                Transform::default(),
+            ))
+            .with_children(|parent| {
+                parent.spawn(
+                    kuluu_render_actors::ffxi_actor_render::render_actor_for_test(skeleton, pose),
+                );
+            })
+            .id();
+        let mut tasks = app.world_mut().resource_mut::<CutsceneCameraTasks>();
+        tasks.set_held(CameraFrame {
+            eye: Vec3::ZERO,
+            target: ROUTE_LOOK_AT,
+            roll: 0.0,
+            focal_length: 350.0,
+        });
+        tasks.take_actor_camera(actor);
+
+        let camera = |app: &mut App| {
+            let mut q = app
+                .world_mut()
+                .query_filtered::<&Transform, With<OperatorCamera>>();
+            *q.single(app.world()).expect("one operator camera")
+        };
+        for (eye, heading, forward, up) in poses {
+            let yaw = -heading * std::f32::consts::TAU / 4096.0;
+            *app.world_mut().get_mut::<Transform>(actor).unwrap() =
+                Transform::from_translation(eye).with_rotation(Quat::from_rotation_y(yaw));
+            hold_step(&mut app, 2);
+            let drawn = camera(&mut app);
+            assert!((drawn.translation - eye).length() < 1e-3, "{drawn:?}");
+            assert!((*drawn.forward() - forward).length() < 5e-3, "{drawn:?}");
+            assert!((*drawn.up() - up).length() < 5e-3, "{drawn:?}");
+            let (_, fov) = hold_cam(&mut app);
+            let focal = RETAIL_PROJECTION_HALF_HEIGHT / (fov * 0.5).tan();
+            assert!((focal - 200.0).abs() < 0.05, "{focal}");
+        }
+
+        let last = camera(&mut app);
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .release_actor_camera(actor);
+        app.world_mut()
+            .get_mut::<Transform>(actor)
+            .unwrap()
+            .translation = Vec3::ZERO;
+        hold_step(&mut app, 2);
+        assert!(
+            (camera(&mut app).translation - last.translation).length() < 1e-4,
+            "a released actor moved the camera"
         );
     }
 

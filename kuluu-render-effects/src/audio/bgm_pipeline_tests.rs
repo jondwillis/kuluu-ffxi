@@ -108,6 +108,29 @@ fn a_track_due_while_muted_starts_after_the_unmute() {
     std::fs::remove_dir_all(install).unwrap();
 }
 
+/// The lobby lifts its volume in the same frame it drops its track, and the
+/// outgoing track must not take the in-world level.
+#[test]
+fn the_title_track_fades_out_from_the_title_volume() {
+    const TITLE_TRACK: u16 = 34;
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-title-{}", std::process::id()));
+    write_pcm_track(&install, TITLE_TRACK, &[0, i16::MAX]);
+    let mut app = bgm_app(install.clone());
+    let half = title_audio(50);
+    app.insert_resource(TitleMusic(Some(TITLE_TRACK)));
+    app.world_mut().resource_mut::<AudioMuteState>().title = Some(half);
+    let title_track = await_bgm_entity(&mut app);
+
+    app.world_mut().resource_mut::<TitleMusic>().0 = None;
+    app.world_mut().resource_mut::<AudioMuteState>().title = None;
+    app.update();
+
+    let mute = *app.world().resource::<AudioMuteState>();
+    let fade = app.world().get::<AudioFade>(title_track).expect("fade-out");
+    assert_eq!(fade.volume(0.0, &mute), half.music_gain);
+    std::fs::remove_dir_all(install).unwrap();
+}
+
 #[test]
 fn bgm_pipeline_end_to_end_with_real_install() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {

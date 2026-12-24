@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use kuluu_render::audio::AudioSet;
 
 use super::super::LobbyInputSet;
 use super::input::roster_keys_system;
@@ -29,7 +30,9 @@ impl Plugin for CharacterRosterPlugin {
             .add_systems(
                 Update,
                 (
-                    roster_keys_system.in_set(LobbyInputSet::Screen),
+                    roster_keys_system
+                        .in_set(LobbyInputSet::Screen)
+                        .before(AudioSet::Play),
                     (
                         redraw_roster_help_system,
                         redraw_roster_slots_system,

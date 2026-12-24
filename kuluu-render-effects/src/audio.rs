@@ -9,6 +9,7 @@ use bevy::prelude::*;
 use bevy::reflect::TypePath;
 use bevy::tasks::futures_lite::future;
 use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
+use kuluu_render_core::audio_state::TitleAudio;
 use kuluu_snapshot::ViewerEvent;
 
 #[cfg(test)]
@@ -623,6 +624,7 @@ pub fn apply_bgm_system(
     mut warned: Local<bool>,
     mut pending: Local<Option<PendingBgm>>,
     mut fade_clear_at: Local<f32>,
+    mut title_volume: Local<Option<TitleAudio>>,
 ) {
     let Some(install) = slots.install_root.clone() else {
         if !*warned {
@@ -650,10 +652,17 @@ pub fn apply_bgm_system(
         );
 
         let fade_from = slots.switch_from_gain.take();
+        let held_title = slots
+            .active
+            .filter(|&(slot, _)| slot == TITLE_SLOT)
+            .and(*title_volume);
         if let Some(e) = slots.active_entity.take() {
             if let Ok(mut ent) = commands.get_entity(e) {
                 let fade = AudioFade::db_fade_out(BGM_SWITCH_FADE_OUT_SECS);
-                ent.insert(fade.starting_at(fade_from.unwrap_or(UNITY_SLOT_GAIN)));
+                ent.insert(
+                    fade.starting_at(fade_from.unwrap_or(UNITY_SLOT_GAIN))
+                        .holding_title(held_title),
+                );
             }
             *fade_clear_at = now + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
         }
@@ -671,6 +680,9 @@ pub fn apply_bgm_system(
         });
     } else {
         slots.active = resolved;
+    }
+    if resolved.is_some_and(|(slot, _)| slot == TITLE_SLOT) {
+        *title_volume = mute.title;
     }
 
     let Some(due) = pending.as_mut() else {

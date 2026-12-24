@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use kuluu_render::audio::AudioSet;
 
 use super::super::LobbyInputSet;
 use super::input::title_keys_system;
@@ -20,7 +21,9 @@ impl Plugin for TitleMenuPlugin {
             .add_systems(
                 Update,
                 (
-                    title_keys_system.in_set(LobbyInputSet::Screen),
+                    title_keys_system
+                        .in_set(LobbyInputSet::Screen)
+                        .before(AudioSet::Play),
                     redraw_title_menu_system,
                 )
                     .chain()

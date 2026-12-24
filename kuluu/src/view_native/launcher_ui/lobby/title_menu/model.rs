@@ -79,15 +79,16 @@ impl TitleCursor {
         TitleRow::ALL[self.0.min(TitleRow::ALL.len() - 1)]
     }
 
-    /// Applies one key. Up and Down wrap; Enter returns the row's action.
-    /// Unverified lead: whether the reference wraps at the ends.
+    /// Applies one key. Up and Down wrap; Enter returns the row's action;
+    /// Escape moves the cursor to Back and leaves nothing.
     pub(super) fn apply(&mut self, key: LobbyKey) -> Option<TitleAction> {
         let count = TitleRow::ALL.len();
         match key {
             LobbyKey::Up => self.0 = (self.0 + count - 1) % count,
             LobbyKey::Down => self.0 = (self.0 + 1) % count,
             LobbyKey::Confirm => return Some(self.row().action()),
-            LobbyKey::Left | LobbyKey::Right | LobbyKey::Cancel => {}
+            LobbyKey::Cancel => self.0 = count - 1,
+            LobbyKey::Left | LobbyKey::Right => {}
         }
         None
     }

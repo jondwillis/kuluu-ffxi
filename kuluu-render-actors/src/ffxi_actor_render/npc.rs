@@ -762,15 +762,18 @@ mod tests {
         let ordinary = ActorSubject::Npc {
             file_id: 52272,
             graph_size: 0,
+            scale_percent: None,
         };
         let initialized = ActorSubject::InitializedNpc {
             appearance_file_id: 52272,
             graph_size: 0,
+            scale_percent: None,
         };
         assert!(prep_key(&ordinary, quality) != prep_key(&initialized, quality));
         let replacement = ActorSubject::InitializedNpc {
             appearance_file_id: 52273,
             graph_size: 0,
+            scale_percent: None,
         };
         assert!(prep_key(&initialized, quality) != prep_key(&replacement, quality));
     }

@@ -40,7 +40,7 @@ const FOCUS_PILL_STOPS: [Color; 5] = [
 const PILL_STOP_PERCENTS: [f32; 5] = [0.0, 35.0, 60.0, 85.0, 100.0];
 
 /// The colour of the outline copy at `offset` from a row's label. A pill
-/// button keeps only the soft copies below and right of its ink.
+/// row keeps only the soft copies below and right of its ink.
 pub(super) fn stroke_color(pill: bool, (x, y): (f32, f32)) -> Color {
     if !pill {
         OUTLINE_STROKE

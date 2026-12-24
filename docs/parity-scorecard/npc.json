@@ -4602,9 +4602,9 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Batch 10: the event runs about 55 s ahead after 177 s because waits end early. Three runs still play only wlk0, three idle flashes remain, 786 lacks btl0 and 780 adds abf0. Held gestures now yield to walks and the missing gesture clips play.",
+   "reason": "With the reference key times, batch 10 starts the clips within 0.5 s of the reference. Ten one-shot gestures with routine stage 0xBA return to idle and do not keep their last frame, which also shows as idle flashes. Three runs play only wlk0, 786 lacks btl0 and 780 adds abf0.",
    "bead": "kuluu-next-f6s0.67.94",
-   "evidence": "artifacts/implement-084c-w202/ (docs/event36-and-blend-check-batch10-implement-084c-w202-20261224.json), Kuluu 3f9a1151d; reference trace artifacts/implement-084c-w182/event30",
+   "evidence": "artifacts/implement-084c-w205/ (docs/event36-input-schedule-and-end-hold-implement-084c-w205-20261224.json), Kuluu 3f9a1151d; reference trace artifacts/implement-084c-w182/event30",
    "identity": "november",
    "needs": [
     "kuluu-next-f6s0.67.94",

@@ -2588,7 +2588,9 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
         // A scene start that selects the event's own zone draws that zone's
         // map, which is the zone map without an override.
-        EventCue::SceneMapLoad { map } if map == zone => CutsceneCue::SceneMapRestore,
+        EventCue::SceneMapLoad { map } if ffxi_dat::zone_dat::scene_map_is_zone(map, zone) => {
+            CutsceneCue::SceneMapRestore
+        }
         EventCue::SceneMapLoad { map } => CutsceneCue::SceneMapLoad { map },
         EventCue::ActorAttachmentsReleased => CutsceneCue::ActorAttachmentsReleased,
         EventCue::SceneReset => CutsceneCue::SceneReset,
@@ -11372,6 +11374,15 @@ pub(crate) mod tests {
         assert_eq!(
             resolve_cue(EventCue::SceneMapLoad { map: 31 }, 0, 31, 0),
             ResolvedCue::Scene(CutsceneCue::SceneMapRestore)
+        );
+        // Zone 261 event 36 returns to its own zone with selector 705.
+        assert_eq!(
+            resolve_cue(EventCue::SceneMapLoad { map: 705 }, 0, 261, 0),
+            ResolvedCue::Scene(CutsceneCue::SceneMapRestore)
+        );
+        assert_eq!(
+            resolve_cue(EventCue::SceneMapLoad { map: 712 }, 0, 261, 0),
+            ResolvedCue::Scene(CutsceneCue::SceneMapLoad { map: 712 })
         );
     }
 
