@@ -61,6 +61,8 @@ pub(super) struct MapConnectionContext {
     pub(super) event_work: ffxi_event::EventWork,
     /// The proposer `/vote` names; dropped with the context.
     pub(super) party_poll: super::party_poll::PartyPollState,
+    /// Party-table records that still wait for a name.
+    pub(super) party_names: super::party_names::PartyNames,
 }
 
 #[cfg(test)]
@@ -109,6 +111,7 @@ impl MapConnectionContext {
             casting_time: Default::default(),
             event_work: Default::default(),
             party_poll: Default::default(),
+            party_names: Default::default(),
             event_tx,
         }
     }

@@ -2799,11 +2799,10 @@
   {
    "family": "config",
    "scenario": "Party Icon Display with an injected alliance table: alliance peer rows and 0x076 effect icons (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.78",
-   "evidence": "artifacts/implement-3417-w15/inj-on_pair.png; artifacts/implement-3417-w15/inj2-on_pair.png; artifacts/implement-3417-w15/inj3_ref.png; docs/alliance-party-icon-real-alliance-survey-131d-w176-20261206.json",
-   "reason_class": "undecided",
-   "reason": "2026-12-23 implement-3417-w15, synthetic provider (not LSB-produced behaviour). The reference shows no injected peer: not with peer ActIndex in the PC range (1100, 1101), not with small peer ids (200, 201), and not as own-party members with a Kind 0 0x0C8. Only the injected own-row 0x0DD draws. Kuluu main a097f4db4 draws the injected alliance peers in both alliance runs; the Kind 0 run went to the reference only. The rejection is therefore not alliance-specific and the reference's acceptance rule is unknown, so no Kuluu change follows from it. Real-alliance behaviour is matched in the kuluu-next-nuba and kuluu-next-vxne.20 alliance rows: no lower-left panel and no icons on alliance list rows, ON or OFF.",
+   "evidence": "artifacts/implement-c399-w7/caseB-bundled-alliance_kuluu.png; artifacts/implement-c399-w7/caseC-alliance-0x076-on_kuluu.png; artifacts/implement-c399-w7/caseA-after-0x0dd_kuluu.png; artifacts/implement-c399-w6/t2-bundled.png; artifacts/implement-c399-w6/t6-bundled-alliance-0x076.png; artifacts/implement-c399-w6/t1b-separate-0x0dd.png",
+   "reason": "2026-12-23 implement-c399-w7, synthetic provider (not LSB-produced behaviour), Kuluu da242adc7 against the recorded reference of implement-c399-w6 (pin 4cb22de, game 30261102_0, baseline). With the table and list packets in one server tick, both clients draw both peers in two alliance boxes with 1200/400, and no effect icon on a list row after 0x076. With one !inject per packet, both draw only the own row. Kuluu had Party Icon Display ON (default); the reference setting was not read, and ON/OFF/ON was not exercised on this fixture (real-alliance rows cover ON and OFF). The earlier different result came from nameless table records that the reference requests again with c2s 0x076.",
    "identity": "november"
   },
   {
