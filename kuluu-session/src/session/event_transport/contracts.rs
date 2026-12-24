@@ -218,19 +218,11 @@ impl Host {
         ctx.current_zone_id = ZONE;
         ctx.self_pos = self.position;
         ctx.pending_event_end = std::mem::take(&mut self.pending);
-        super::super::begin_server_event(
-            &mut self.map,
-            &mut self.sequence,
-            0,
-            &mut self.dialog,
-            trigger(gil),
-            &mut ctx,
-            &mut automatic,
-        )
-        .await;
+        super::super::begin_server_event(&mut self.dialog, trigger(gil), &mut ctx, &mut automatic);
         self.ready_with(&mut ctx).await;
         self.position = ctx.self_pos;
         self.pending = ctx.pending_event_end;
+        self.periodic_send().await;
         assert!(
             automatic.is_empty(),
             "contract fixture must be driven, not auto-released"
@@ -270,6 +262,21 @@ impl Host {
             &self.events,
         );
     }
+    /// The session's periodic send of the event's held requests, here always due.
+    async fn periodic_send(&mut self) {
+        let mut payload = Vec::new();
+        self.dialog
+            .held_requests
+            .write(&mut self.sequence, &mut payload);
+        if payload.is_empty() {
+            return;
+        }
+        self.map
+            .send_encrypted(&payload, super::super::datagram_header_id(self.sequence), 0)
+            .await
+            .unwrap();
+        self.dialog.held_requests.clear();
+    }
     /// The readiness tick after [`publication_begin`], which admits without it.
     async fn ready(&mut self) {
         let mut ctx = super::super::MapConnectionContext::for_test(self.events.clone(), 0);
@@ -279,9 +286,12 @@ impl Host {
         self.ready_with(&mut ctx).await;
         self.position = ctx.self_pos;
         self.pending = ctx.pending_event_end;
+        self.periodic_send().await;
     }
+    /// One event step. A step that does not end the event is followed by a due periodic
+    /// send, whose sub-packets join the returned payload.
     pub(super) fn step(&mut self, drive: Drive) -> PreparedStep {
-        prepare(
+        let mut step = prepare(
             &mut self.dialog,
             drive,
             ZONE,
@@ -290,7 +300,15 @@ impl Host {
             &mut self.position,
             &self.events,
         )
-        .unwrap()
+        .unwrap();
+        if !matches!(step.advance, Advance::Ended { .. }) {
+            self.dialog
+                .held_requests
+                .write(&mut self.sequence, &mut step.payload);
+            self.dialog.held_requests.clear();
+            step.datagram_id = super::super::datagram_header_id(self.sequence);
+        }
+        step
     }
     pub(super) fn packet(&mut self, opcode: u16, data: &[u8]) {
         receive(
@@ -1451,15 +1469,11 @@ async fn rejected_overlap_trigger_publishes_the_observed_warning() {
                 ctx.pending_event_end = std::mem::take(&mut host.pending);
                 std::mem::swap(&mut ctx.cutscene, &mut scope);
                 super::super::begin_server_event(
-                    &mut host.map,
-                    &mut host.sequence,
-                    0,
                     &mut host.dialog,
                     overlap_trigger(opcode, different),
                     &mut ctx,
                     &mut automatic,
-                )
-                .await;
+                );
                 std::mem::swap(&mut ctx.cutscene, &mut scope);
                 host.position = ctx.self_pos;
                 host.pending = ctx.pending_event_end;
@@ -1498,15 +1512,11 @@ async fn overlapping_server_triggers_preserve_the_original_event() {
                 ctx.pending_event_end = std::mem::take(&mut host.pending);
                 std::mem::swap(&mut ctx.cutscene, &mut scope);
                 super::super::begin_server_event(
-                    &mut host.map,
-                    &mut host.sequence,
-                    0,
                     &mut host.dialog,
                     trigger,
                     &mut ctx,
                     &mut automatic,
-                )
-                .await;
+                );
                 std::mem::swap(&mut ctx.cutscene, &mut scope);
                 host.position = ctx.self_pos;
                 host.pending = ctx.pending_event_end;
@@ -1604,15 +1614,11 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
             ctx.self_pos = host.position;
             ctx.pending_event_end = std::mem::take(&mut host.pending);
             super::super::begin_server_event(
-                &mut host.map,
-                &mut host.sequence,
-                0,
                 &mut host.dialog,
                 trigger(FARE),
                 &mut ctx,
                 &mut automatic,
-            )
-            .await;
+            );
             host.position = ctx.self_pos;
             host.pending = ctx.pending_event_end;
         }
@@ -1847,7 +1853,8 @@ fn actor_retention_release_requests_the_current_table_index() {
         &position,
         &events,
         &mut dialog,
-    );
+    )
+    .concat();
     let packets = framing::walk_sub_packets(&payload)
         .map(Result::unwrap)
         .collect::<Vec<_>>();
@@ -1876,7 +1883,8 @@ fn pending_outbox_keeps_commands_in_order_and_draws_the_scripted_position() {
         &position,
         &events,
         &mut dialog,
-    );
+    )
+    .concat();
     let packets = framing::walk_sub_packets(&payload)
         .map(Result::unwrap)
         .collect::<Vec<_>>();
@@ -1919,15 +1927,21 @@ async fn pending_outbox_preserves_requests_from_multiple_actors() {
         host.dialog.begin(trigger(FARE)).unwrap(),
         crate::event_dialog::Begin::Waiting
     ));
-    let prepared = prepare_initial(
+    queue_initial(
         &mut host.dialog,
         (NPC, INDEX, EVENT),
         ZONE,
-        &mut host.sequence,
-        &mut host.position,
+        &host.position,
         &host.events,
     );
-    let encoded = packets(&prepared);
+    let mut payload = Vec::new();
+    host.dialog
+        .held_requests
+        .write(&mut host.sequence, &mut payload);
+    host.dialog.held_requests.clear();
+    let encoded: Vec<_> = framing::walk_sub_packets(&payload)
+        .map(Result::unwrap)
+        .collect();
     assert_eq!(
         encoded
             .iter()
@@ -1945,61 +1959,14 @@ async fn pending_outbox_preserves_requests_from_multiple_actors() {
         [42, 99],
         "the readiness tick runs each selected entry"
     );
-    let again = prepare_initial(
+    queue_initial(
         &mut host.dialog,
         (NPC, INDEX, EVENT),
         ZONE,
-        &mut host.sequence,
-        &mut host.position,
+        &host.position,
         &host.events,
     );
-    assert!(again.payload.is_empty());
-}
-
-#[tokio::test]
-async fn pending_outbox_failed_initial_submission_cancels_before_showing_a_frame() {
-    let mut program = vec![0x43, 0, 0x67, 0, 0, 0, 0];
-    message(&mut program, 0);
-    program.push(OP_EXECEND);
-    let (mut host, _listener) = pending_outbox_host(EventDat {
-        blocks: vec![block(program, vec![0])],
-    });
-    host.map =
-        MapClient::connect_with_local_sync("[::1]:9".parse().unwrap(), [0u8; 20], "127.0.0.1:0")
-            .unwrap();
-    host.dialog.set_player_position(event_position(INITIAL));
-    let mut automatic = vec![];
-    let mut ctx = super::super::MapConnectionContext::for_test(host.events.clone(), 0);
-    ctx.current_zone_id = ZONE;
-    ctx.self_pos = host.position;
-    ctx.pending_event_end = std::mem::take(&mut host.pending);
-    super::super::begin_server_event(
-        &mut host.map,
-        &mut host.sequence,
-        0,
-        &mut host.dialog,
-        trigger(FARE),
-        &mut ctx,
-        &mut automatic,
-    )
-    .await;
-    host.position = ctx.self_pos;
-    host.pending = ctx.pending_event_end;
-    assert!(host.dialog.active_end().is_none());
-    assert!(host.dialog.take_cues().is_empty());
-    assert!(host.pending.is_empty());
-    assert_eq!(
-        automatic,
-        vec![(NPC, INDEX, EVENT, ffxi_event::EVENT_CANCELLED_END_PARA)]
-    );
-    let mut error = false;
-    while let Ok(event) = host.receiver.try_recv() {
-        assert!(!matches!(event, AgentEvent::EventDialog { .. }));
-        if matches!(event, AgentEvent::Error { .. }) {
-            error = true;
-        }
-    }
-    assert!(error);
+    assert!(host.dialog.held_requests.is_empty());
 }
 
 #[test]
@@ -2017,18 +1984,8 @@ fn pending_outbox_clear_discards_unsubmitted_commands() {
     ));
     session.clear();
     let (events, _) = crate::event_bus::EventSender::channel(16);
-    let mut sequence = 0;
-    let mut position = INITIAL;
-    assert!(prepare_initial(
-        &mut session,
-        (NPC, INDEX, EVENT),
-        ZONE,
-        &mut sequence,
-        &mut position,
-        &events
-    )
-    .payload
-    .is_empty());
+    queue_initial(&mut session, (NPC, INDEX, EVENT), ZONE, &INITIAL, &events);
+    assert!(session.held_requests.is_empty());
 }
 
 fn publication_message(program: &mut Vec<u8>, index: u16) {
@@ -2043,16 +2000,7 @@ async fn publication_begin(host: &mut Host) -> Vec<(u32, u16, u16, u32)> {
     ctx.current_zone_id = ZONE;
     ctx.self_pos = host.position;
     ctx.pending_event_end = std::mem::take(&mut host.pending);
-    super::super::begin_server_event(
-        &mut host.map,
-        &mut host.sequence,
-        0,
-        &mut host.dialog,
-        trigger(FARE),
-        &mut ctx,
-        &mut automatic,
-    )
-    .await;
+    super::super::begin_server_event(&mut host.dialog, trigger(FARE), &mut ctx, &mut automatic);
     host.position = ctx.self_pos;
     host.pending = ctx.pending_event_end;
     automatic
@@ -2082,6 +2030,7 @@ async fn bootstrap_message_and_sendtag_reach_the_initial_session_step_once() {
         }
     }
     assert_eq!(order, ["start", "dialog"]);
+    host.periodic_send().await;
     let mut bytes = [0; 4096];
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     assert!(host.dialog.has_pending_tag());

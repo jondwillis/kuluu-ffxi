@@ -13086,6 +13086,9 @@ fn zone_text_stays_behind_chat_and_ahead_of_battle_and_system_messages() {
     assert!(super::zone_lines_print_before(s2c::MESSAGE));
     assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE));
     assert!(super::zone_lines_print_before(s2c::BATTLE_MESSAGE2));
+    assert!(super::zone_lines_print_before(s2c::EVENT));
+    assert!(super::zone_lines_print_before(s2c::EVENTSTR));
+    assert!(super::zone_lines_print_before(s2c::EVENTNUM));
     assert!(!super::zone_lines_print_before(s2c::CHAT));
 }
 

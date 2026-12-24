@@ -2280,6 +2280,9 @@ pub struct FfxiRenderActor {
     /// The held Motion stage with no loop limit came from an event cue's routine. Only such a
     /// hold ends at an event boundary ([`Self::release_unlimited_motion`]).
     event_hold: bool,
+    /// The blend, in routine units, that a stage 0x28 asks the next idle selection of the
+    /// prepared queue to use ([`Self::transition_to_idle`]).
+    idle_blend: Option<f32>,
 
     /// The `dead` routine's final Motion stage has played on a living actor, so the actor keeps
     /// [`Self::corpse_hold`] as a dead one does. Cleared with the hold.
@@ -3115,6 +3118,36 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Stage 0x28 (TransitionToIdle): the action ends now, and idle blends in over `time`
+    /// routine units while the current clip keeps advancing under the blend. The Hatchling
+    /// Shield finish routine carries time 20
+    /// (docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json).
+    pub fn transition_to_idle(&mut self, time: f32) {
+        let Some(action) = self.action.as_mut() else {
+            return;
+        };
+        let time = time.max(0.0);
+        action.remaining = 0.0;
+        action.looping = false;
+        action.num_loops = None;
+        action.settle = None;
+        action.chain = [None; 2];
+        let clip = action.clip_id;
+        self.idle_blend = Some(time);
+        self.coordinator.set_transition_out(
+            clip,
+            time / kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR,
+        );
+    }
+
+    /// Releases the preparation pose of an item use whose finish has no motion to replace it.
+    pub fn release_item_preparation(&mut self) {
+        if self.action.is_some_and(|a| a.item_preparation) {
+            self.action = None;
+            self.action_clips.clear();
+        }
+    }
+
     /// Whether a Motion stage holds this model's pose without a loop limit.
     pub fn holds_unlimited_motion(&self) -> bool {
         self.action.is_some_and(|a| a.unlimited())
@@ -3191,6 +3224,7 @@ impl FfxiRenderActor {
         self.corpse_hold = None;
         self.routine_corpse = false;
         self.event_hold = false;
+        self.idle_blend = None;
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
         // skill DAT's own clips first, then the caster's. Stash the matching local clips so
@@ -4245,6 +4279,7 @@ pub fn make_render_actor(
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
         event_hold: false,
+        idle_blend: None,
         routine_corpse: false,
         seen_alive: false,
         bodiless_corpse: false,
@@ -9066,7 +9101,15 @@ pub fn dispatch_action_overlay(
             .or_else(|| action_routine(action_kind, action_id, cast_suffix, animation))
         {
             None => {
-                if actor.action.is_some_and(|a| a.held()) {
+                // An item finish has no start routine: its motion arrives once the item's DAT
+                // loads, and the preparation pose stays until that motion replaces it
+                // (docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json).
+                let awaits_item_motion =
+                    action_kind == ffxi_proto::melee::CATEGORY_ITEM_FINISH && animation.is_some();
+                if actor
+                    .action
+                    .is_some_and(|a| a.held() && !(awaits_item_motion && a.item_preparation))
+                {
                     actor.action = None;
                 }
             }
@@ -15538,6 +15581,32 @@ mod pose_resolution_tests {
     // settled stage several times its length. Stopping at the wind-up drops the character back
     // to idle while the use is still running.
     #[test]
+    fn a_transition_to_idle_stage_ends_the_finish_clip_early() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        let clip = DatId::from_str("mi3?");
+        actor.begin_item_motion(
+            clip,
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 160.0,
+                max_loops: 1,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(actor.has_action(), "the finish clip is still playing");
+        actor.transition_to_idle(20.0);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(!actor.has_action(), "idle takes the pose at once");
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+    }
+
+    #[test]
     fn an_item_use_holds_its_settled_stage_past_the_wind_up() {
         let Some(loaded) = load_hume_m() else {
             return;
@@ -15879,6 +15948,47 @@ mod pose_resolution_tests {
             let actor = em.get_mut::<FfxiRenderActor>().unwrap();
             assert!(actor.action.is_none(), "the interrupt drops the aim pose");
         }
+    }
+
+    // Retail-DAT guard (skips without an install). The item finish carries no motion of its
+    // own, so the preparation pose outlasts it.
+    #[test]
+    fn an_item_finish_keeps_the_preparation_pose_until_its_motion_starts() {
+        use bevy::ecs::system::RunSystemOnce;
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let actor = make_render_actor(&loaded, 0, Vec::new(), 7, 0.0, 1.0);
+        let (mut world, ent) = ranged_overlay_world(actor);
+        let mut run = |action_kind: u8, animation: Option<u16>| {
+            world
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                    actor_id: 7,
+                    action_id: 4_181,
+                    action_kind,
+                    target_id: None,
+                    result: None,
+                    animation,
+                    outcome: None,
+                    first_value: None,
+                    first_resolution: None,
+                });
+            world.run_system_once(dispatch_action_overlay).unwrap();
+            world
+                .get::<FfxiRenderActor>(ent)
+                .unwrap()
+                .action
+                .map(|a| a.item_preparation)
+        };
+        assert_eq!(
+            run(ffxi_proto::melee::CATEGORY_ITEM_START, None),
+            Some(true)
+        );
+        assert_eq!(
+            run(ffxi_proto::melee::CATEGORY_ITEM_FINISH, Some(55)),
+            Some(true)
+        );
     }
 
     fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
