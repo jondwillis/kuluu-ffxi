@@ -1,5 +1,5 @@
 //! The auto-translate phrase picker window: a `row/total` header over seven
-//! rows, on the chat mode tab at the left end of the input line, or under the
+//! rows, on the chat mode tab under the start of the message, or under the
 //! macro line under edit. The keys and the list belong to the native picker owner, which
 //! publishes [`PhrasePickerView`].
 //! Observation: kuluu-next-3l5b.
