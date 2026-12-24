@@ -5051,6 +5051,10 @@ pub enum ViewerEvent {
     },
     /// Event script 0xB4 case 0x14: set or animate the open map window's view.
     MapViewSet(MapViewCommand),
+
+    /// The house Moogle's Change Jobs row opened the job chooser: the reference starts
+    /// the Moogle's own `job0` routine, a turn then a spinning loop that outlasts the menu.
+    MoogleJobMenuOpened,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

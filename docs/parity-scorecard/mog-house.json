@@ -381,12 +381,11 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.139",
-   "evidence": "artifacts/implement-3417-w6/fx (paired 2026-12-23, Kuluu 1cea3390f, reference 4cb22de, game 30261102_0, focal 386 both): idle/idle_moogle.jpg, crop_moogle.jpg",
-   "reason": "Effect visuals and timing match (no smoke burst, narrow pillar, wide bubble ring, same hide and fade-in). The Moogle differs: the reference idle turns it side to side (profile and back views within 0.6 s steps); Kuluu keeps one front facing and only bobs, at rest and during the effect. The Moogle stays in place in both.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-3417-w13/moogle/ (ref_cj.png, ref_again.png, ref_after_storage.png; Kuluu a4ea20575 kuluu_cj.png, kuluu_after_close.png, kuluu_again.png); artifacts/implement-3417-w6/fx/ (paired effect, Kuluu 1cea3390f)",
+   "reason": "Paired 2026-12-23 (implement-3417-w6): no smoke burst, narrow pillar, floor ring, wide bubble ring, hide interval and fade-in agree with the reference. Moogle motion (implement-3417-w13, Kuluu a4ea20575 vs reference 4cb22de): picking Change Jobs starts the Moogle's job0 (turn, jump, spinning loop), which outlasts the menu and restarts on a new pick, as in the reference.",
+   "identity": "november"
   },
   {
    "family": "mog-house",

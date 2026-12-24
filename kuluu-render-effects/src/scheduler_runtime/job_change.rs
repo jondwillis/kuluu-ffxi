@@ -7,8 +7,9 @@
 //!
 //! The routine data drives the rest through the shared scheduler runtime: the generators,
 //! the two sounds, the player lock, and the caster colour stages that fade the player out
-//! and back in. The observed Moogle motion has no identified source. Kuluu plays only what
-//! the routine data drives.
+//! and back in. The Moogle's motion comes from the menu, not from this routine: picking
+//! Change Jobs starts the Moogle model's `job0`
+//! ([`kuluu_snapshot::ViewerEvent::MoogleJobMenuOpened`]).
 
 use super::*;
 
@@ -42,8 +43,12 @@ impl Plugin for JobChangeEffectPlugin {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// The house Moogle model's routine for the Change Jobs row: `job?` once, then `jo1?` looping.
+pub(super) const HOUSE_MOOGLE_JOB_ROUTINE: [u8; 4] = *b"job0";
+
+#[cfg(not(target_arch = "wasm32"))]
 /// The server id of the house Moogle in `snapshot`, if one is drawn.
-fn house_moogle_id(snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<u32> {
+pub(super) fn house_moogle_id(snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<u32> {
     snapshot
         .entities
         .iter()

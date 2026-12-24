@@ -3827,6 +3827,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MagicRoutineStart { .. } => (),
         AgentEvent::SynthesisEffectStart { .. } => (),
         AgentEvent::JobChangeEffectStart { .. } => (),
+        AgentEvent::MoogleJobMenuOpened => (),
         AgentEvent::VisibilityListReplaced { .. } => (),
         AgentEvent::VanaTimeSynced { .. } => (),
         AgentEvent::LogoutCountdown { .. } => (),
