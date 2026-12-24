@@ -318,12 +318,18 @@ pub fn unfocused_menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChro
 /// artifacts/implement-1462-w83/autodisc_ref_dialog_t631.png).
 pub const MESSAGE_BOX_WIDTH_VW: f32 = 40.0;
 
+/// The least height of a message box in percent of the screen height, from the
+/// reference ending dialog and connection-lost box (208 of 720 pixels for both,
+/// artifacts/implement-084c-w191/ref_autodisc_t631.png and ref_o-reconnect.png).
+/// A longer message grows the box.
+pub const MESSAGE_BOX_MIN_HEIGHT_VH: f32 = 29.0;
+
 /// The node of a message box: a centred block of text over its OK button.
-/// The reference centres the block and aligns its lines left, so give it one
-/// text node.
+/// Fill it with [`spawn_message_text`] and then [`spawn_ok_button`].
 pub fn message_box_node() -> Node {
     Node {
         width: Val::Vw(MESSAGE_BOX_WIDTH_VW),
+        min_height: Val::Vh(MESSAGE_BOX_MIN_HEIGHT_VH),
         padding: UiRect::axes(Val::Vw(0.8), Val::Vh(1.4)),
         border: UiRect::all(Val::Vw(0.07)),
         flex_direction: FlexDirection::Column,
@@ -331,6 +337,21 @@ pub fn message_box_node() -> Node {
         row_gap: Val::Vh(1.2),
         ..default()
     }
+}
+
+/// A message box's text. It stands centred in the room above the OK button.
+/// The reference centres the block and aligns its lines left, so pass the whole
+/// message as one string.
+pub fn spawn_message_text(panel: &mut ChildSpawnerCommands, message: impl Into<String>) {
+    panel.spawn((
+        Text::new(message),
+        crate::hud::style::text_font(13.0),
+        TextColor(crate::hud::style::theme::TEXT),
+        Node {
+            margin: UiRect::vertical(Val::Auto),
+            ..default()
+        },
+    ));
 }
 
 /// The width of a dialog's OK button in percent of the screen, from the
@@ -1057,6 +1078,30 @@ mod tests {
 
     #[derive(Component)]
     struct Marked;
+
+    #[test]
+    fn a_message_box_keeps_the_reference_height_with_its_text_centred() {
+        let reference = 208.0 / 720.0;
+        let Val::Vh(height) = message_box_node().min_height else {
+            panic!("the height scales with the screen");
+        };
+        assert!(
+            (0.9..=1.1).contains(&(height / 100.0 / reference)),
+            "{height}"
+        );
+
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn(message_box_node())
+                .with_children(|panel| spawn_message_text(panel, "Line one\nLine two"));
+        });
+        app.update();
+        let mut texts = app.world_mut().query::<(&Text, &Node)>();
+        let (text, node) = texts.single(app.world()).unwrap();
+        assert_eq!(text.0, "Line one\nLine two");
+        assert_eq!(node.margin, UiRect::vertical(Val::Auto));
+    }
 
     #[test]
     fn a_picture_title_hides_its_picture_until_it_has_an_image() {
