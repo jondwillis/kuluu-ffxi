@@ -127,7 +127,7 @@ pub fn step(
         let actor_blocked = super::step::contact_blocks(
             &obstacles.mobs,
             obstacles.self_size,
-            Vec2::new(x + dx, -y - dy),
+            feet + displacement,
             dt,
             &mut state.contact,
         );
@@ -181,11 +181,10 @@ pub fn step(
         state
             .reference
             .advance_gated(&source, feet, displacement, dt, |from, requested| {
-                let projected = Vec2::new(from.x + requested.x, from.z + requested.z);
                 let blocked = super::step::contact_blocks(
                     &obstacles.mobs,
                     obstacles.self_size,
-                    projected,
+                    from + requested,
                     super::reference_motion::FRAME_SECONDS as f32,
                     contact,
                 );
