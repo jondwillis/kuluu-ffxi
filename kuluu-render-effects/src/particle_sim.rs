@@ -2,6 +2,8 @@ mod census;
 mod child_frame;
 use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
 mod distortion_mesh;
+mod mesh_parts;
+pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
 mod haze;
 mod projected;
@@ -488,6 +490,9 @@ struct SpriteTemplate {
     // Per `positions` entry; only lit elements read them. D3m, MMB and weighted meshes carry
     // vertex normals; sprite sheets carry none and stay unlit.
     normals: Vec<Vec3>,
+    // The index runs of a mesh that draws more than one texture, in draw order; empty for a
+    // mesh with one.
+    parts: Vec<mesh_parts::TemplatePart>,
 }
 
 // The fixed-function colour tables live in ffxi_particle.wesl (per stage, with D3D8 saturation
@@ -852,6 +857,8 @@ struct LiveGenerator {
     age_frames: f32,
     emit_window_frames: f32,
     mesh: Handle<Mesh>,
+    // The meshes of `template.parts` after the first, which `mesh` draws.
+    part_meshes: Vec<Handle<Mesh>>,
     entity: Entity,
     // An auto-run generator has no emit window. It emits until a stop or dampen stage
     // addresses it (see `auto_owner` and `origin_routine`). An actor auto-run generator also
@@ -1208,6 +1215,7 @@ impl LiveGenerator {
             age_frames: 0.0,
             emit_window_frames: 0.0,
             mesh,
+            part_meshes: Vec::new(),
             entity,
             auto_run: false,
             orientation: None,
@@ -5569,8 +5577,11 @@ pub fn sync_particle_meshes(
         if drawable {
             let key = mesh_key(g, view, &clock);
             if needs_rebuild(&g.built_key, &key) {
+                mesh_parts::allocate(g, &mut meshes);
+                let mut part_meshes = None;
                 if let Some(mut mesh) = meshes.get_mut(&g.mesh) {
                     rebuild_mesh(g, view, &clock, &mut mesh);
+                    part_meshes = mesh_parts::split(&mut mesh, &g.template.parts);
                     g.built_key = key;
                     if trace_rebuilds {
                         let row = trace
@@ -5580,6 +5591,9 @@ pub fn sync_particle_meshes(
                         row.0 += 1;
                         row.1 = g.particles.len() * g.template.positions.len();
                     }
+                }
+                if let Some(split) = part_meshes {
+                    mesh_parts::store(g, split, &mut meshes);
                 }
             }
         } else if trace_rebuilds {
@@ -6550,6 +6564,7 @@ fn sprite_template(d3m: &ffxi_dat::d3m::D3m) -> Option<SpriteTemplate> {
             .iter()
             .map(|v| Vec3::from_array(v.normal))
             .collect(),
+        parts: Vec::new(),
     })
 }
 
@@ -6594,11 +6609,26 @@ fn mmb_mesh(
     undither: bool,
 ) -> Option<(SpriteTemplate, Option<Handle<Image>>, D3mDrawPath)> {
     let mmb = assets.mmbs.get(&def.mesh_id)?;
-    let template = mmb_sprite_template(mmb)?;
-    let tex = assets
-        .images_by_name
-        .get(&mmb.texture_name)
-        .map(|t| images.add(to_image(t, undither)));
+    let mut template = mmb_sprite_template(mmb)?;
+    let mut bind = |name: &str| {
+        assets
+            .images_by_name
+            .get(name)
+            .map(|t| images.add(to_image(t, undither)))
+    };
+    let tex = if mmb.parts.len() > 1 {
+        template.parts = mmb
+            .parts
+            .iter()
+            .map(|part| mesh_parts::TemplatePart {
+                index_count: part.index_count,
+                texture: bind(&part.texture_name),
+            })
+            .collect();
+        template.parts[0].texture.clone()
+    } else {
+        bind(&mmb.texture_name)
+    };
     let path = if tex.is_some() {
         D3mDrawPath::Mmb
     } else {
@@ -6672,7 +6702,7 @@ fn linked_zone_mesh(
     Option<Handle<Image>>,
     D3mDrawPath,
 )> {
-    let (template, frames) = match &link.mesh {
+    let (mut template, frames) = match &link.mesh {
         LinkedMesh::D3m(d3m) => (sprite_template(d3m)?, Vec::new()),
         LinkedMesh::SpriteSheet(sheet) => {
             let frames = sprite_sheet_templates(sheet);
@@ -6684,10 +6714,22 @@ fn linked_zone_mesh(
         }
         LinkedMesh::Mmb(mmb) => (mmb_sprite_template(mmb)?, Vec::new()),
     };
-    let tex = link
-        .texture
-        .as_ref()
-        .map(|t| images.add(to_image(t, undither)));
+    let mut bind = |t: &ffxi_dat::texture::DecodedTexture| images.add(to_image(t, undither));
+    let tex = match &link.mesh {
+        LinkedMesh::Mmb(mmb) if !link.part_textures.is_empty() => {
+            template.parts = mmb
+                .parts
+                .iter()
+                .zip(&link.part_textures)
+                .map(|(part, texture)| mesh_parts::TemplatePart {
+                    index_count: part.index_count,
+                    texture: texture.as_ref().map(&mut bind),
+                })
+                .collect();
+            template.parts.first().and_then(|part| part.texture.clone())
+        }
+        _ => link.texture.as_ref().map(&mut bind),
+    };
     let path = match (&link.mesh, tex.is_some()) {
         (LinkedMesh::Mmb(_), true) => D3mDrawPath::Mmb,
         (LinkedMesh::Mmb(_), false) => D3mDrawPath::MmbUntextured,
@@ -6814,6 +6856,7 @@ fn resolve_mesh(
                 indices: Vec::new(),
                 colors: Vec::new(),
                 normals: Vec::new(),
+                parts: Vec::new(),
             },
             Vec::new(),
             None,
@@ -6866,6 +6909,7 @@ fn sprite_sheet_templates(ss: &ParticleSpriteSheet) -> Vec<SpriteTemplate> {
                     })
                     .collect(),
                 normals: Vec::new(),
+                parts: Vec::new(),
             })
         })
         .collect()
@@ -6883,6 +6927,7 @@ fn flipbook_index(g: &LiveGenerator, progress: f32) -> usize {
 
 fn flipbook_template(g: &LiveGenerator, idx: usize) -> &SpriteTemplate {
     g.sprite_frames.get(idx).unwrap_or(&g.template)
+    parts: Vec::new(),
 }
 
 fn mmb_sprite_template(mmb: &MmbSpriteMesh) -> Option<SpriteTemplate> {
@@ -6895,6 +6940,7 @@ fn mmb_sprite_template(mmb: &MmbSpriteMesh) -> Option<SpriteTemplate> {
         indices: mmb.indices.clone(),
         colors: mmb.colors.iter().map(|c| Vec4::from_array(*c)).collect(),
         normals: mmb.normals.iter().map(|n| Vec3::from_array(*n)).collect(),
+        parts: Vec::new(),
     })
 }
 
@@ -7168,6 +7214,7 @@ mod tests {
                 indices: vec![0, 1, 2],
                 colors: vec![Vec4::ONE; 3],
                 normals: Vec::new(),
+                parts: Vec::new(),
             },
             draw_path: D3mDrawPath::D3m,
             sprite_frames: Vec::new(),
@@ -11719,6 +11766,7 @@ mod tests {
             indices: vec![0, 0, 0],
             colors: vec![Vec4::ONE],
             normals: Vec::new(),
+            parts: Vec::new(),
         };
         g.particles[0].scale_z = init_scale[2];
         g
@@ -11754,6 +11802,7 @@ mod tests {
             indices: vec![0, 1, 2],
             colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
             normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::Y],
+            parts: Vec::new(),
         };
         let colours = |g: &LiveGenerator, diffuse: f32| {
             let clock = CelestialClock {
@@ -11806,6 +11855,7 @@ mod tests {
             indices: vec![0, 1, 2],
             colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
             normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::X],
+            parts: Vec::new(),
         };
         let colours = |g: &LiveGenerator, ambient: f32, diffuse: Vec3| {
             let clock = CelestialClock {
@@ -12097,6 +12147,7 @@ mod tests {
             indices: vec![0, 1, 2, 0, 2, 3],
             colors: vec![Vec4::ONE; 4],
             normals: Vec::new(),
+            parts: Vec::new(),
         };
         let (positions, _) = rebuilt(
             &g,
@@ -12253,6 +12304,7 @@ mod tests {
             indices: vec![0, 1, 2],
             colors: vec![Vec4::ONE; 3],
             normals: Vec::new(),
+            parts: Vec::new(),
         };
         g.actor_local = true;
         g.vel_basis = Vec3::ONE;
@@ -12785,6 +12837,7 @@ mod tests {
             indices: Vec::new(),
             colors: Vec::new(),
             normals: Vec::new(),
+            parts: Vec::new(),
         };
         g.sprite_frames = vec![pose(), pose()];
         let at = |distance| {
@@ -16922,6 +16975,7 @@ mod tests {
                     indices: vec![0, 1, 2],
                     colors: vec![Vec4::ONE; 3],
                     normals: Vec::new(),
+                    parts: Vec::new(),
                 },
                 sprite_frames: Vec::new(),
                 mat: Handle::default(),

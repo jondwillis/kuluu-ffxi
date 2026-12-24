@@ -31,6 +31,7 @@ fn lit_triangle(def: ParticleGeneratorDef) -> LiveGenerator {
         indices: vec![0, 1, 2],
         colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
         normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::X],
+        parts: Vec::new(),
     };
     g
 }

@@ -493,6 +493,9 @@ pub enum LinkedMesh {
 pub struct ZoneMeshLink {
     pub mesh: LinkedMesh,
     pub texture: Option<DecodedTexture>,
+    /// For an MMB with more than one [`MmbSpriteMesh::parts`], the texture of each part;
+    /// `texture` is then the first. Empty otherwise.
+    pub part_textures: Vec<Option<DecodedTexture>>,
     /// The DAT folder path of the bound mesh chunk, for diagnostics.
     pub source: String,
     /// The bound chunk's byte offset in its DAT.
@@ -725,6 +728,7 @@ fn link_d3m(scopes: &ResourceScopes<'_>, found: FoundResource, mut d3m: D3m) -> 
         source_offset,
         mesh: LinkedMesh::D3m(d3m),
         texture,
+        part_textures: Vec::new(),
         stand_in_for: None,
     }
 }
@@ -742,19 +746,30 @@ fn link_mmb(
         tier: ResourceTier::Local,
         node: upload,
     };
-    let texture_name = mesh.texture_name.clone();
-    let keys: &[TextureKey<'_>] = if texture_name.is_empty() {
-        &[]
-    } else {
-        &[TextureKey::Name(&texture_name)]
+    let resolve = |name: &str| {
+        let key = [TextureKey::Name(name)];
+        let keys: &[TextureKey<'_>] = if name.is_empty() { &[] } else { &key };
+        texture_tiers(scopes, found, assets, global_assets)
+            .find(|a| a.images_by_name.get(name).cloned(), keys)
     };
-    let texture = texture_tiers(scopes, found, assets, global_assets)
-        .find(|a| a.images_by_name.get(&texture_name).cloned(), keys);
+    let part_textures: Vec<Option<DecodedTexture>> = if mesh.parts.len() > 1 {
+        mesh.parts
+            .iter()
+            .map(|part| resolve(&part.texture_name))
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let texture = match part_textures.first() {
+        Some(first) => first.clone(),
+        None => resolve(&mesh.texture_name),
+    };
     Some(ZoneMeshLink {
         source: tree.path(upload),
         source_offset: tree.offset(upload),
         mesh: LinkedMesh::Mmb(mesh),
         texture,
+        part_textures,
         stand_in_for: None,
     })
 }
@@ -791,6 +806,7 @@ fn link_weighted_mesh(
         source_offset: tree.offset(found.node),
         mesh: LinkedMesh::WeightedMesh(mesh),
         texture,
+        part_textures: Vec::new(),
         stand_in_for: None,
     }))
 }
@@ -813,6 +829,7 @@ fn link_sprite_sheet(
         source_offset: tree.offset(found.node),
         mesh: LinkedMesh::SpriteSheet(sheet),
         texture,
+        part_textures: Vec::new(),
         stand_in_for: None,
     })
 }
