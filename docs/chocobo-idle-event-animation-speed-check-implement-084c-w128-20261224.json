@@ -1,0 +1,41 @@
+{
+ "id": "chocobo-idle-event-animation-speed-check-implement-084c-w128-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w128",
+ "identity": {
+  "kuluu": "commit 6cb48d56d (build/implement-084c-w116/bin/kuluu-6cb48d56d), baseline menu profile, --timing (30 FPS), 2560x1440 key-drive captures",
+  "reference": "not launched; stored halves (pin 4cb22de1, game 30261102_0)",
+  "server": "shared xi-trial, host laptop. The char_chocobos row is a database fixture, not LSB-produced.",
+  "character": "Surveynat (charid 10, account svnat1111)"
+ },
+ "chocobo_stall": {
+  "bead": "kuluu-next-f6s0.27.7.20",
+  "inputs": "Fixture of docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json. !gotoid 17719570, agent action talk (index 274), Enter past the greeting, trainer menu.",
+  "cases": {
+   "A": "color 0, appearance 0; first talk after login. 17719577 visible_meshes 36, chi0 from first sight, looping. Bare yellow chocobo.",
+   "B": "color 1, appearance 7; first talk after a zone change, and again after a relogin. Event look race 33 [1,1,1,0,1] as the reference. visible_meshes 36, chi0 looping, one chi0 restart at the trainer menu cue. Bare black chocobo with large beak, talons and tail."
+  },
+  "mount": "!mount 0 draws the saddled chocobo with rider and gear.",
+  "reference_stored": ["artifacts/implement-084c-w100/A_menu_ref.png", "artifacts/implement-084c-w100/motion_reference_talk1.json", "artifacts/implement-084c-w62/chocoB_ref.png"],
+  "result": "matched",
+  "evidence": "artifacts/implement-084c-w128/A_t1.png, A_t1_motion.json, B_t1_motion.json, B_clean.png, B_clean_motion.json, mount.png"
+ },
+ "actor_animation_speed": {
+  "bead": "kuluu-next-f6s0.67.78",
+  "inputs": "!zone 261, !cs 36, Enter through the event, one Enter at 'Kyyyaaaaaaahhhh!'; actor 17846786",
+  "quiet_run": {
+   "condition": "host quiet hold, no key-drive screenshot during the walk",
+   "first_walk": {"reference": {"ground_yalm_s": 7.25, "run0_fps": 27.10, "frames_per_yalm": 3.74}, "kuluu": {"ground_yalm_s": 7.36, "run0_fps": 26.47, "frames_per_yalm": 3.60}},
+   "second_walk": {"reference": {"ground_yalm_s": 8.79, "run0_fps": 32.94, "frames_per_yalm": 3.75}, "kuluu": {"ground_yalm_s": "8.97 to 8.99", "run0_fps": "31.1 to 31.6", "frames_per_yalm": "3.47 to 3.52"}},
+   "trace": "artifacts/implement-084c-w128/k91-walk2.json"
+  },
+  "loaded_run": {
+   "condition": "load average 11 to 14, other builds and clients; screenshots every 4 s",
+   "observed": "First walk 25.25 fps at 7.27 yalm/s (3.47 frames per yalm). Where the client fell to about 20 FPS, run0 fell to 3.0 to 3.2 frames per yalm (26.7 to 28.8 fps at 9.0 yalm/s).",
+   "note": "Not scored. The rate measure may depend on the frame rate; cause not examined.",
+   "trace": "artifacts/implement-084c-w128/k91-walk.json"
+  },
+  "nameplates": "Kuluu still draws nameplates on event actors (kuluu-next-f6s0.67.84): artifacts/implement-084c-w128/w1.png.",
+  "result": "matched (quiet run, 0.93 to 0.98 of the reference per yalm and in fps)"
+ }
+}

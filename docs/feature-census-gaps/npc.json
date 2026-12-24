@@ -1379,10 +1379,11 @@
    "owner_bead": "kuluu-next-f6s0.67.78",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "\"scored\"",
    "parent": "Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
    "reachability": "Zone 261 event 36 ('!zone 261', '!cs 36'), actor 0x1105202.",
-   "evidence": "Zone 261 event 36 requests entry 23 of actor 0x1105202, which runs 0x91 (docs/event-vm-list-b-width-check-implement-c399-w21-20261223.json). No paired trial yet."
+   "evidence": "Zone 261 event 36 requests entry 23 of actor 0x1105202, which runs 0x91 (docs/event-vm-list-b-width-check-implement-c399-w21-20261223.json). No paired trial yet.",
+   "scorecard_rows": "[\"npc: Event VM 0x91 actor animation speed paces the walk clip: Ceizak event 36\"]"
   },
   {
    "family": "npc",

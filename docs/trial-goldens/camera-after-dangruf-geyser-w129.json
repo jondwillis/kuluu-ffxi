@@ -1,0 +1,16 @@
+{
+ "name": "camera-after-dangruf-geyser-w129",
+ "specs": [
+  "camera.chase_pitch",
+  "camera.chase_yaw"
+ ],
+ "loose": false,
+ "tol": 0.1,
+ "note": "Reference camera after the Dangruf Wadi geyser event: !zone 191, !pos -205 3 93.3 191, !pos -213.1 3 93.3 191, wait 30 s. Pitch -0.199, yaw -0.556 rad. Values written from the implement-084c-w68 motion log, not recorded by pair_drive.",
+ "recorded_at": 1798128000,
+ "ref": {
+  "camera.chase_pitch": -0.199,
+  "camera.chase_yaw": -0.556
+ },
+ "ref_missing": []
+}
