@@ -1,6 +1,6 @@
 use super::presenter::{
-    rgb, ColorSampleText, ColorSlot, ConfigListWindow, EditorFill, EditorStop, LogChip,
-    LogChipText, LogLabelText, ResetBox, ResetOption,
+    rgb, ColorSampleText, ColorSlot, ColorSlotText, ConfigListWindow, EditorFill, EditorStop,
+    LogChip, LogChipText, LogLabelText, ResetBox, ResetOption,
 };
 use super::*;
 use crate::hud::config_page::ConfigPageIdExt;
@@ -724,6 +724,17 @@ fn colour_rows_and_editor_parts_take_the_reference_sizes() {
         .collect();
     let square = ROW_HEIGHT.times(2.0).val();
     assert_eq!(buttons, [(square, square); 2]);
+}
+
+#[test]
+fn colour_rows_take_the_item_list_text() {
+    let mut app = app(ConfigListId::FontColors(RowGroup::Chat));
+    let mut rows = app
+        .world_mut()
+        .query_filtered::<&TextFont, With<ColorSlotText>>();
+    let size: bevy::text::FontSize = crate::hud::style::text_size::LIST.into();
+    let fonts: Vec<_> = rows.iter(app.world()).map(|font| font.font_size).collect();
+    assert_eq!(fonts, vec![size; COLOR_LIST_ROWS]);
 }
 
 #[test]
