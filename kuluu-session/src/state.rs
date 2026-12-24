@@ -776,6 +776,9 @@ pub struct SessionState {
     pub conquest_receipt: u64,
     /// The Campaign block; it lasts until logout, across map changes.
     pub campaign: Option<kuluu_snapshot::CampaignInfluence>,
+    /// The Colonization block, cleared with the other Region Info data.
+    #[serde(default)]
+    pub colonization: Option<kuluu_snapshot::ColonizationInfo>,
 
     /// The zones the character has visited, from the last zone-in.
     #[serde(default)]
@@ -1581,6 +1584,9 @@ pub struct DialogState {
     /// The linkshell list window over `concierge_listing`.
     #[serde(default)]
     pub concierge_list: bool,
+    /// The open zone window of an event.
+    #[serde(default)]
+    pub area_picker: Option<kuluu_snapshot::AreaPickList>,
     /// Grid presentation metadata for a choice frame (delivery-box 2x4 slot
     /// grid). Cells are row-major; each active cell maps back to an index in
     /// `choices`, so answering works identically to a plain list frame.
@@ -2959,6 +2965,7 @@ impl SessionState {
             | AgentEvent::SynthesisResultReceived { .. }
             | AgentEvent::ConquestUpdated { .. }
             | AgentEvent::CampaignInfluenceReceived { .. }
+            | AgentEvent::ColonizationReceived { .. }
             | AgentEvent::UnityEvaluationReceived { .. }
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
@@ -4400,6 +4407,10 @@ pub enum AgentEvent {
     ConquestUpdated {
         data: kuluu_snapshot::ConquestData,
     },
+    /// The Colonization block (s2c 0x071 mode 3).
+    ColonizationReceived {
+        data: kuluu_snapshot::ColonizationInfo,
+    },
     /// One part of the Campaign block (s2c 0x071 mode 2). `zones` starts at
     /// `zone_offset`.
     CampaignInfluenceReceived {
@@ -4657,9 +4668,15 @@ pub enum AgentCommand {
     EndEvent,
 
     /// The viewer finished streaming the zone it just entered. A player-driven session holds the
-    /// zone-in event of a 0x00A LOGIN until this arrives, so the cutscene starts when the
-    /// reference's does: after the load, not under it. A session without a viewer never waits.
+    /// zone-in event of a 0x00A LOGIN, and an event that follows it during the load, until this
+    /// arrives, so the cutscene starts when the reference's does: after the load, not under it. A
+    /// session without a viewer never waits.
     ZoneArrivalReady,
+
+    /// The viewer's zone load waits for a position that only the held zone-in event can set. The
+    /// session lets that event run and keeps holding the events that follow it until
+    /// [`AgentCommand::ZoneArrivalReady`].
+    ZoneInPlacementRelease,
 
     /// One step back out of a client-local menu tree (the Mog House Moogle and
     /// exit-door menus): pop a level, or end the interaction at the root.

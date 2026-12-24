@@ -1694,12 +1694,12 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
 /// picked an entry, or the server has answered, and only then advance while
 /// storing the answer into a work slot. The VM holds the text-input polls (0x71
 /// cases 0x01, 0x02, 0x11, 0x13 and 0x31) until the host or server answers
-/// them. For the others it has no
-/// password, linkshell-menu or search-window surface, so advancing by
+/// them, and the 0xCC case 0x11 zone window until the host answers it. For the
+/// others it has no password or linkshell-menu surface, so advancing by
 /// [`sub_size`] would run the script on as if the player had answered, with the
 /// destination work slot holding 0. The VM stops on them instead, which the host
 /// already handles by ending the event rather than rendering a wrong frame
-/// (research/XiEvents/OpCodes/0x0071.md, 0x00CC.md, 0x00B4.md).
+/// (research/XiEvents/OpCodes/0x0071.md, 0x00B4.md).
 pub fn is_input_wait(op: u8, sub: u8) -> bool {
     match op {
         // 0x01/0x02 poll the password window and the server's reply; 0x11/0x13/
@@ -1709,9 +1709,6 @@ pub fn is_input_wait(op: u8, sub: u8) -> bool {
         // 0x00B4.md case 0x15), and this VM never creates one, so retail's own
         // answer here is the unconditional advance.
         OP_MENU => matches!(sub, 0x01 | 0x02 | 0x11 | 0x13 | 0x31 | 0x41),
-        // 0x11 polls the search-menu zone window opened by case 0x10 and stores
-        // the picked zone.
-        OP_ITEMINFO => sub == 0x11,
         _ => false,
     }
 }
@@ -1720,7 +1717,7 @@ const OP_DEFCAMERA: u8 = 0x46;
 const OP_GETWEATHER: u8 = 0x72;
 const OP_LOOKAT: u8 = 0x79;
 const OP_MUSIC: u8 = 0x5C;
-const OP_MOGHOUSE_VISIT: u8 = 0xC2;
+pub(crate) const OP_MOGHOUSE_VISIT: u8 = 0xC2;
 const OP_CHOCOBO: u8 = 0x7E;
 pub(crate) const OP_LOOKSET: u8 = 0xB6;
 pub(crate) const OP_EVENTPOSSET: u8 = 0x47;
@@ -1985,7 +1982,7 @@ mod tests {
             assert!(!is_input_wait(0x71, sub), "0x71 sub {sub:#04X} advances");
         }
         // 0x00CC.md
-        assert!(is_input_wait(0xCC, 0x11));
+        assert!(!is_input_wait(0xCC, 0x11));
         assert!(!is_input_wait(0xCC, 0x10));
         assert!(!is_input_wait(0xCC, 0x02));
         // Object-existence polls, not input waits: retail advances when the

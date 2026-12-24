@@ -39,7 +39,8 @@ pub use widescan_scroll::{widescan_rows, MapScrollThumb, MapScrollTrack, Widesca
 
 use crate::hud::layout::{HudPlace, HudRegion};
 pub use crate::hud::map_change::{
-    change_map_rows, ChangeMapCatalog, ChangeMapChoice, ChangeMapPage, ChangeMapRow, ChangeMapStep,
+    area_pick_rows, change_map_rows, ChangeMapCatalog, ChangeMapChoice, ChangeMapPage,
+    ChangeMapRow, ChangeMapStep,
 };
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, theme};

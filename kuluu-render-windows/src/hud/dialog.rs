@@ -733,6 +733,7 @@ mod tests {
             choices: vec![],
             text_entry: false,
             concierge_list: false,
+            area_picker: None,
             text_max_len: None,
             grid: None,
             cancel_armed: true,

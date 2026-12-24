@@ -684,7 +684,8 @@ const MAP_QUERY_DOWN_REACH: f32 = 9.49;
 const MAP_QUERY_UP_REACH: f32 = 14.49;
 
 /// Place-code query segments, in yalms from the feet
-/// ([`MzbCollisionGeometry::place_code_at`]). FFXiMain VA 0x101813F0,
+/// ([`MzbCollisionGeometry::place_code_at`]); the visibility-list probe casts the same ones from
+/// the camera eye. FFXiMain VA 0x101813F0,
 /// game 30261102_0, casts from 0.51 above the feet to 100 yalms below that
 /// start. On a miss it casts from 0.51 below the feet to 15 above them.
 const PLACE_QUERY_START_OFFSET: f32 = 0.51;
@@ -1274,18 +1275,18 @@ impl MzbCollisionGeometry {
         })
     }
 
-    /// Visibility list of the collision object under `feet`, `None` when nothing
-    /// is hit or the object has no list.
+    /// Visibility list of the collision object under the camera `eye`, `None` when
+    /// nothing is hit or the object has no list.
     ///
-    /// The reference sets the list from the object its ground probe hits
-    /// (docs/zone-collision-visibility-list-implement-3471-w128-20261220.json).
-    /// The probe's segments are not decoded; this reuses the map-number query.
-    pub fn visibility_list_at(&self, feet: Vec3) -> Option<ActiveVisibilityList> {
+    /// Each frame the reference probes the collision map at its camera eye, with the
+    /// segments of the place-code query, and draws the world from the hit object's list
+    /// (docs/cutscene-timing-specs-implement-8d80-w9-20261223.json).
+    pub fn visibility_list_at(&self, eye: Vec3) -> Option<ActiveVisibilityList> {
         let (slot, tri) = self.object_hit_at(
-            feet,
-            MAP_QUERY_START_OFFSET,
-            MAP_QUERY_DOWN_REACH,
-            MAP_QUERY_UP_REACH,
+            eye,
+            PLACE_QUERY_START_OFFSET,
+            PLACE_QUERY_DOWN_REACH,
+            PLACE_QUERY_UP_REACH,
         )?;
         let block = self.block(slot);
         let object = block
@@ -3669,7 +3670,7 @@ pub fn main_zone_floor_ready(
     }
 }
 
-/// The visibility list of the collision object under the player.
+/// The visibility list of the collision object under the camera eye.
 #[derive(Debug, Clone)]
 pub struct ActiveVisibilityList {
     /// Block whose placements the list indexes.
@@ -3701,16 +3702,16 @@ impl ActiveZoneVisibility {
     }
 }
 
-/// Sets [`ActiveZoneVisibility`] from the collision object under the player.
+/// Sets [`ActiveZoneVisibility`] from the collision object under the camera eye.
 pub fn update_active_zone_visibility(
     collision: Res<MzbCollisionGeometry>,
-    self_q: Query<&GlobalTransform, With<IsSelf>>,
+    view_q: Query<&GlobalTransform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
     mut active: ResMut<ActiveZoneVisibility>,
 ) {
-    let found = self_q
+    let found = view_q
         .single()
         .ok()
-        .and_then(|feet| collision.visibility_list_at(feet.translation()));
+        .and_then(|eye| collision.visibility_list_at(eye.translation()));
     let unchanged = match (&active.0, &found) {
         (Some(old), Some(new)) => old.same_list(new),
         (None, None) => true,
@@ -4005,6 +4006,35 @@ pub mod ground_tests {
         MzbCollisionGeometry::from_block(block)
     }
 
+    /// Al Zahbi: a scene eye far from the player takes its own list, not the player's.
+    #[test]
+    fn a_scene_eye_in_al_zahbi_takes_its_own_visibility_list() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(48), None).unwrap();
+        let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
+        let mut block = build_collision_geometry(&meshes, &instances, Some(file));
+        block.visibility = build_zone_mmb_spawns(&root, file, None, None)
+            .unwrap()
+            .visibility;
+        let geom = MzbCollisionGeometry::from_block(block);
+        let entries = |at: kuluu_snapshot::Vec3| {
+            let active = geom
+                .visibility_list_at(kuluu_render_core::coords::mzb_to_bevy(at))
+                .unwrap();
+            active.lists.lists[active.list as usize]
+                .iter()
+                .collect::<std::collections::HashSet<_>>()
+                .len()
+        };
+        // MZB coordinates, y down.
+        let mzb = |x, y, z| kuluu_snapshot::Vec3 { x, y, z };
+        assert_eq!(entries(mzb(-69.83, 1.04, 31.30)), 786);
+        assert_eq!(entries(mzb(54.23, 0.0, 119.5)), 613);
+    }
+
     /// Terrain nibbles 1 to 4, 8 and 9 let a chocobo dig; stone, metal, wood and no
     /// surface within nine yalms below the feet refuse (kuluu-next-yqoc).
     #[test]
@@ -4038,12 +4068,18 @@ pub mod ground_tests {
     }
 
     #[test]
-    fn the_visibility_list_follows_the_floor_under_the_feet() {
+    fn the_visibility_list_follows_the_floor_under_the_eye() {
         let geom = listed_floors();
         let lower = geom.visibility_list_at(Vec3::ZERO).unwrap();
         assert_eq!((lower.slot, lower.list), (ZONE_SLOT_MAIN, 0));
         assert_eq!(geom.visibility_list_at(Vec3::Y * 4.0).unwrap().list, 1);
         assert!(geom.visibility_list_at(Vec3::new(20.0, 0.0, 0.0)).is_none());
+        // Far above the floors, as a scene camera can be.
+        assert_eq!(geom.visibility_list_at(Vec3::Y * 64.0).unwrap().list, 1);
+        assert!(geom.visibility_list_at(Vec3::Y * 105.0).is_none());
+        // Under both floors, the upward retry keeps the lowest one.
+        assert_eq!(geom.visibility_list_at(Vec3::Y * -5.0).unwrap().list, 0);
+        assert!(geom.visibility_list_at(Vec3::Y * -16.0).is_none());
 
         let mut unlisted = listed_floors();
         Arc::make_mut(&mut unlisted.slots[0].visibility).object_list = vec![None, None];
@@ -5029,7 +5065,7 @@ mod lod_tests {
     }
 
     #[test]
-    fn the_world_pass_draws_only_placements_on_the_list_under_the_player() {
+    fn the_world_pass_draws_only_placements_on_the_list_under_the_camera() {
         let mut app = App::new();
         app.init_resource::<crate::sub_area_activation::SubAreaActivation>()
             .init_resource::<crate::graphics::GraphicsSettings>()
@@ -5043,14 +5079,15 @@ mod lod_tests {
                 Update,
                 (update_active_zone_visibility, select_zone_mmb_lod).chain(),
             );
-        app.world_mut().spawn((
-            GlobalTransform::IDENTITY,
-            kuluu_render_core::view_camera::ZoneViewCamera,
-        ));
-        let player = app
+        let camera = app
             .world_mut()
-            .spawn((GlobalTransform::IDENTITY, IsSelf))
+            .spawn((
+                GlobalTransform::IDENTITY,
+                kuluu_render_core::view_camera::ZoneViewCamera,
+            ))
             .id();
+        // The player stays on the lower floor throughout.
+        app.world_mut().spawn((GlobalTransform::IDENTITY, IsSelf));
         let placements = [1u32, 3].map(|index| {
             let mut lod = lod(mzb::MmbLodLevel::High, false);
             lod.level_mask = ALL_BANDS;
@@ -5072,13 +5109,13 @@ mod lod_tests {
         assert_eq!(drawn(&app), [true, false]);
 
         app.world_mut()
-            .entity_mut(player)
+            .entity_mut(camera)
             .insert(GlobalTransform::from_translation(Vec3::Y * 4.0));
         app.update();
         assert_eq!(drawn(&app), [false, true]);
 
         app.world_mut()
-            .entity_mut(player)
+            .entity_mut(camera)
             .insert(GlobalTransform::from_translation(Vec3::X * 20.0));
         app.update();
         assert_eq!(

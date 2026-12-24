@@ -261,6 +261,32 @@ impl ZoneMapRecord {
     }
 }
 
+/// One record of the Monstrosity Odyssean Passage zone table: six bytes of
+/// zone id, size, level, Belligerency cap and one byte this client reads
+/// nothing from. The window filters are the reference's at 0x10210040
+/// (docs/leftover-cause-specs-implement-8d80-w19-20261223.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PassageZone {
+    pub zone: u16,
+    pub size: u8,
+    /// The level the zone's row shows.
+    pub level: u8,
+    /// 0 for a zone without Belligerency.
+    pub belligerency_cap: u8,
+}
+
+impl PassageZone {
+    /// Whether the zone window lists this zone: Belligerency mode needs a cap,
+    /// and ordinary mode needs a record at least as large as `size`.
+    pub fn offered(&self, size: i32, belligerency: bool) -> bool {
+        if belligerency {
+            self.belligerency_cap > 0
+        } else {
+            size <= i32::from(self.size)
+        }
+    }
+}
+
 pub struct MainDll {
     bytes: Vec<u8>,
     weapon_skill_base: usize,
@@ -327,6 +353,12 @@ impl MainDll {
             fishing_rod_base,
             command_table_base,
         })
+    }
+
+    /// The Odyssean Passage zone table in the table's order. Empty when it
+    /// could not be located.
+    pub fn passage_zones(&self) -> Vec<PassageZone> {
+        find_passage_zones(&self.bytes)
     }
 
     /// Every slash command this client accepts. Empty when the table could not
@@ -739,6 +771,61 @@ fn zone_map_key_item(high_nibble: u8, byte6: i8) -> Option<u16> {
     Some(base + u16::from(byte6.unsigned_abs()))
 }
 
+const PASSAGE_STRIDE: usize = 6;
+/// The record after the table's last zone.
+const PASSAGE_END: [u8; PASSAGE_STRIDE] = [0xFF, 0xFF, 0, 0, 0, 0];
+/// Records that identify the table; a shorter run can be unrelated data.
+const PASSAGE_MIN_RECORDS: usize = 16;
+const PASSAGE_ZONE_LIMIT: u16 = 1024;
+const PASSAGE_LEVEL_LIMIT: u8 = 99;
+
+fn passage_record(record: &[u8]) -> Option<PassageZone> {
+    let zone = u16::from_le_bytes([record[0], record[1]]);
+    let (level, belligerency_cap) = (record[3], record[4]);
+    (zone > 0
+        && zone < PASSAGE_ZONE_LIMIT
+        && (1..=PASSAGE_LEVEL_LIMIT).contains(&level)
+        && belligerency_cap <= PASSAGE_LEVEL_LIMIT)
+        .then_some(PassageZone {
+            zone,
+            size: record[2],
+            level,
+            belligerency_cap,
+        })
+}
+
+/// The records before the one end record that closes a long enough run of
+/// ascending zone ids. The table is not in `.data`, so the whole file is
+/// searched. Empty when no run or more than one run matches.
+fn find_passage_zones(bytes: &[u8]) -> Vec<PassageZone> {
+    let mut found = Vec::new();
+    for end in (0..bytes.len().saturating_sub(PASSAGE_STRIDE - 1)).step_by(2) {
+        if bytes[end..end + PASSAGE_STRIDE] != PASSAGE_END {
+            continue;
+        }
+        let mut zones: Vec<PassageZone> = Vec::new();
+        let mut at = end;
+        while let Some(start) = at.checked_sub(PASSAGE_STRIDE) {
+            match passage_record(&bytes[start..at]) {
+                Some(row) if zones.last().is_none_or(|next| row.zone < next.zone) => {
+                    zones.push(row);
+                }
+                _ => break,
+            }
+            at = start;
+        }
+        if zones.len() < PASSAGE_MIN_RECORDS {
+            continue;
+        }
+        if !found.is_empty() {
+            return Vec::new();
+        }
+        zones.reverse();
+        found = zones;
+    }
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -815,6 +902,60 @@ mod tests {
         assert_eq!(labels.second, "Stronghold");
         assert_eq!(labels.second_override, "Balamor's Adumbration");
         assert!(objective_side_labels(b"\0\0%2d -\0", &(0..9)).is_none());
+    }
+
+    /// `zones` records followed by the end record, after bytes that are not a
+    /// record.
+    fn passage_bytes(zones: &[u16]) -> Vec<u8> {
+        let mut bytes = vec![0u8; PASSAGE_STRIDE];
+        for zone in zones {
+            bytes.extend_from_slice(&zone.to_le_bytes());
+            bytes.extend_from_slice(&[2, 7, 0, 0]);
+        }
+        bytes.extend_from_slice(&PASSAGE_END);
+        bytes
+    }
+
+    #[test]
+    fn the_passage_table_is_the_one_ascending_run_before_an_end_record() {
+        let ids: Vec<u16> = (100..120).collect();
+        let found = find_passage_zones(&passage_bytes(&ids));
+        assert_eq!(found.iter().map(|row| row.zone).collect::<Vec<_>>(), ids);
+        assert_eq!((found[0].size, found[0].level), (2, 7));
+
+        assert!(find_passage_zones(&passage_bytes(&ids[..8])).is_empty());
+        assert!(find_passage_zones(&[]).is_empty());
+        let mut twice = passage_bytes(&ids);
+        twice.extend_from_slice(&passage_bytes(&ids));
+        assert!(find_passage_zones(&twice).is_empty());
+    }
+
+    #[test]
+    fn a_passage_zone_is_offered_by_size_or_by_cap() {
+        let small = PassageZone {
+            zone: 103,
+            size: 1,
+            level: 12,
+            belligerency_cap: 0,
+        };
+        assert!(small.offered(1, false));
+        assert!(!small.offered(2, false));
+        assert!(!small.offered(1, true));
+        assert!(PassageZone {
+            belligerency_cap: 60,
+            ..small
+        }
+        .offered(2, true));
+    }
+
+    #[test]
+    fn real_dll_passage_table_is_located() {
+        let Some((_, dll)) = open_test_dll() else {
+            return;
+        };
+        let zones = dll.passage_zones();
+        assert!(zones.iter().any(|row| row.zone == 100));
+        assert!(zones.iter().any(|row| row.belligerency_cap > 0));
     }
 
     #[test]

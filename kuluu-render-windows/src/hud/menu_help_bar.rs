@@ -1267,6 +1267,23 @@ pub fn update_menu_help_bar(
                 false,
             )
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        InputMode::Dialog(_)
+            if scene
+                .snapshot
+                .dialog
+                .as_ref()
+                .is_some_and(|dialog| dialog.area_picker.is_some()) =>
+        {
+            (
+                Some(BarContent {
+                    title: crate::hud::map_change::SEARCH_BY_AREA_TITLE.to_string(),
+                    counter: None,
+                    hint: crate::hud::player_search::AREA_HELP.to_string(),
+                }),
+                false,
+            )
+        }
         // reference-v30-mh 13-enter: the bar names the focused Mog House row.
         InputMode::Dialog(_) => (
             sources

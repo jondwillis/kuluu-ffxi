@@ -9,7 +9,8 @@ use ffxi_dat::event_dat::EventBlock;
 use crate::cue::{ActorLookup, EventCue, FourCc};
 use crate::dialog_text::{clean_display, clean_display_marked, split_color_runs};
 use crate::vm::{
-    EventTextInput, EventVm, ListSelection, NameSlot, PendingTag, StepResult, NAME_SLOTS,
+    AreaPicker, EventTextInput, EventVm, ListSelection, NameSlot, PendingTag, StepResult,
+    NAME_SLOTS,
 };
 
 /// 0x05B `EndPara` the client returns for a cancelled event in place of
@@ -190,6 +191,9 @@ pub enum DialogStep {
     /// picks. Pass the pick to [`DialogRunner::submit_list`];
     /// [`DialogRunner::cancel`] answers with no pick.
     ListSelect,
+    /// The zone window is open. [`DialogRunner::advance`] takes the picked
+    /// zone id, `None` to cancel.
+    AreaPick(AreaPicker),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -199,6 +203,15 @@ enum Pending {
     Choice,
     TextInput,
     ListSelect,
+    AreaPick,
+}
+
+/// The result a zone window stores: the zone id, or 0 for a cancel. The
+/// script leaves its window loop on any result of 0 or less.
+fn area_pick_result(choice: Option<u32>) -> i16 {
+    choice
+        .and_then(|zone| i16::try_from(zone).ok())
+        .unwrap_or(0)
 }
 
 /// Long-lived per-event driver. The `StringDat` is passed to [`advance`] rather
@@ -402,6 +415,8 @@ impl DialogRunner {
             Pending::ListSelect => self
                 .vm
                 .submit_list_selection(choice.map(|group_id| ListSelection { group_id })),
+            // The host answers a zone window with the picked zone id.
+            Pending::AreaPick => self.vm.answer_area_picker(area_pick_result(choice)),
             Pending::Start => {}
         }
         self.run(strings)
@@ -500,6 +515,11 @@ impl DialogRunner {
         self.vm.set_player_name(name);
     }
 
+    /// Install the members with an open Mog House; see [`EventVm::set_mog_visit_members`].
+    pub fn set_mog_visit_members(&mut self, members: crate::vm::MogVisitMembers) {
+        self.vm.set_mog_visit_members(members);
+    }
+
     /// Install the local player's race code for the VM's player-data operand;
     /// see [`EventVm::set_player_race`].
     pub fn set_player_race(&mut self, race: u8) {
@@ -579,6 +599,7 @@ impl DialogRunner {
         let shown = self.shown_choice.clone();
         let input_shown = self.pending == Pending::TextInput;
         let list_shown = self.pending == Pending::ListSelect;
+        let areas_shown = self.pending == Pending::AreaPick;
         match self.run(strings) {
             DialogStep::Frame(frame) if shown.as_ref() == Some(&frame) => {
                 self.shown_choice = shown;
@@ -586,6 +607,7 @@ impl DialogRunner {
             }
             DialogStep::TextInput(_) if input_shown => DialogStep::Waiting,
             DialogStep::ListSelect if list_shown => DialogStep::Waiting,
+            DialogStep::AreaPick(_) if areas_shown => DialogStep::Waiting,
             step => step,
         }
     }
@@ -768,7 +790,7 @@ impl DialogRunner {
     /// exactly this span; dismissal clears it, so the box hides until the next
     /// message opcode reopens it.
     pub fn frame_displayed(&self) -> bool {
-        self.vm.frame_displayed() || self.vm.list_window_open()
+        self.vm.frame_displayed() || self.vm.list_window_open() || self.vm.area_picker().is_some()
     }
 
     /// True while a menu frame is displayed and unanswered; see
@@ -789,6 +811,11 @@ impl DialogRunner {
             self.vm.submit_list_selection(None);
             return self.run(strings);
         }
+        // Closing the zone window answers it; the script decides what follows.
+        if self.pending == Pending::AreaPick {
+            self.vm.answer_area_picker(area_pick_result(None));
+            return self.run(strings);
+        }
         if self.vm.controls_player_position() && self.vm.is_waiting() {
             self.vm.cancel_message();
             return self.run(strings);
@@ -798,6 +825,7 @@ impl DialogRunner {
             Pending::Choice => self.vm.select_choice(None),
             Pending::TextInput => self.vm.submit_text_input(None),
             Pending::ListSelect => self.vm.submit_list_selection(None),
+            Pending::AreaPick => self.vm.answer_area_picker(area_pick_result(None)),
         }
         self.run(strings)
     }
@@ -957,6 +985,10 @@ impl DialogRunner {
                 StepResult::Waiting | StepResult::Idle if self.vm.list_window_open() => {
                     self.pending = Pending::ListSelect;
                     return DialogStep::ListSelect;
+                }
+                StepResult::Waiting | StepResult::Idle if self.vm.area_picker().is_some() => {
+                    self.pending = Pending::AreaPick;
+                    return DialogStep::AreaPick(self.vm.area_picker().unwrap());
                 }
                 StepResult::Done => {
                     return match self.vm.completion_result() {
@@ -2108,6 +2140,7 @@ mod tests {
                                 panic!("unexpected text input {input:?}")
                             }
                             DialogStep::ListSelect => panic!("unexpected list window"),
+                            DialogStep::AreaPick(_) => panic!("unexpected zone window"),
                             DialogStep::Stopped(op) => {
                                 *stopped.entry(op).or_default() += 1;
                                 break;
@@ -2204,6 +2237,7 @@ mod tests {
                 }
                 DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
                 DialogStep::ListSelect => panic!("unexpected list window"),
+                DialogStep::AreaPick(_) => panic!("unexpected zone window"),
                 DialogStep::Stopped(op) => panic!("event 32759 stopped on opcode 0x{op:02X}"),
                 DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
                     unreachable!("consumed by advance_past_waits")
@@ -2263,6 +2297,7 @@ mod tests {
                 }
                 DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
                 DialogStep::ListSelect => panic!("unexpected list window"),
+                DialogStep::AreaPick(_) => panic!("unexpected zone window"),
                 DialogStep::Stopped(op) => panic!("event 32759 stopped on opcode 0x{op:02X}"),
                 DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
                     unreachable!("consumed by advance_past_waits")
@@ -2321,6 +2356,7 @@ mod tests {
                 DialogStep::Ended { .. } => break,
                 DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
                 DialogStep::ListSelect => panic!("unexpected list window"),
+                DialogStep::AreaPick(_) => panic!("unexpected zone window"),
                 DialogStep::Stopped(op) => panic!("rental stopped on opcode 0x{op:02X}"),
                 DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
                     unreachable!("consumed by advance_past_waits")
@@ -2459,6 +2495,7 @@ mod tests {
                 }
                 DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
                 DialogStep::ListSelect => panic!("unexpected list window"),
+                DialogStep::AreaPick(_) => panic!("unexpected zone window"),
                 DialogStep::Stopped(op) => {
                     panic!("event 10002 stopped on opcode 0x{op:02X}");
                 }
@@ -2482,6 +2519,7 @@ mod tests {
                         }
                         DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
                         DialogStep::ListSelect => panic!("unexpected list window"),
+                        DialogStep::AreaPick(_) => panic!("unexpected zone window"),
                         DialogStep::Stopped(op) => {
                             panic!("event 10002 stopped on opcode 0x{op:02X}");
                         }
