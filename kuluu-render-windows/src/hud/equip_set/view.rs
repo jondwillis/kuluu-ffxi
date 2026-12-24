@@ -125,7 +125,7 @@ struct RemoveMark(EquipmentIndex);
 fn titled_list(
     commands: &mut Commands,
     marker: impl Bundle,
-    title: &'static str,
+    title: &str,
     rows: usize,
     mark: impl FnMut(&mut EntityCommands, usize),
 ) -> Entity {
@@ -173,7 +173,7 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let pieces = titled_list(
         &mut commands,
         (PieceWindow, GlobalZIndex(style::WINDOW_Z)),
-        "Storage Options",
+        &list_view::header_label("Storage Options"),
         PIECE_ROWS,
         |row, _| {
             row.entry::<Node>()
@@ -530,6 +530,15 @@ struct PiecePage {
     total: usize,
 }
 
+/// The label colour of a piece row: the reference draws "Remove piece." and
+/// "Keep same piece." in pale yellow (artifacts/implement-084c-w179/crop_equipset.png).
+fn piece_tint(piece: SetPiece, worn: bool) -> Option<Color> {
+    match piece {
+        SetPiece::Item { .. } => worn.then_some(item_ui::EQUIPPED),
+        SetPiece::Remove | SetPiece::Keep => Some(item_ui::USABLE),
+    }
+}
+
 /// One page of the piece list. The grid shows it without a cursor.
 fn piece_list(
     snapshot: &kuluu_snapshot::SceneSnapshot,
@@ -545,7 +554,7 @@ fn piece_list(
             .skip(start)
             .take(PIECE_ROWS)
             .map(|row| MenuListRow {
-                label_tint: row.worn.then_some(item_ui::EQUIPPED),
+                label_tint: piece_tint(row.piece, row.worn),
                 icon: Some(icon(row.piece)),
                 indent: Some(style::space::GUTTER),
                 label_inset: Some(style::space::GUTTER),
@@ -716,6 +725,20 @@ mod tests {
     }
 
     #[test]
+    fn the_piece_list_title_shows_the_choice_arrow() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows);
+        app.update();
+        let want = list_view::header_label("Storage Options");
+        assert!(app
+            .world_mut()
+            .query::<&Text>()
+            .iter(app.world())
+            .any(|text| text.0 == want));
+    }
+
+    #[test]
     fn the_piece_list_sits_beside_the_grid() {
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
@@ -824,6 +847,12 @@ mod tests {
         let labels: Vec<_> = list.rows.iter().map(|r| r.label.as_str()).collect();
         assert_eq!(labels, ["Remove piece.", "Keep same piece."]);
         assert_eq!(list.cursor, Some(1));
+        assert!(
+            list.rows
+                .iter()
+                .all(|row| row.label_tint == Some(item_ui::USABLE)),
+            "the two actions read in pale yellow"
+        );
         assert!(!piece_list(&snapshot, 0, None, &mut icon).list.focused);
     }
 }
