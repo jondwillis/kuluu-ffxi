@@ -1,0 +1,20 @@
+{
+ "beads": ["kuluu-next-fk50.180", "kuluu-next-67jg"],
+ "actor": "implement-3417-w14",
+ "setup": "Local slot 0 synthetic provider (--why weather; not LSB-produced behaviour). Reference pin 4cb22de1 game 30261102_0 baseline. Kuluu main a097f4db4 (build/implement-3417/bin/kuluu-main63) baseline minimal-ui. Selbina (248) !pos 46 1.04 -47.5, focal 350 (656.25 px) on both, 1280x720 (Kuluu 2560x1440 box-downsampled).",
+ "moon": {
+  "pose": "look-rot 128, camera pitch about 0.31 up, !setweather 0, moon 98-100 percent, Earthsday, HUD 3:20 both",
+  "method": "artifacts/implement-3417-w14/moon.py: mean RGB inside 0.85 of the disc radius; rings for the halo and sky",
+  "geometry": "disc centre within 1.7 px (3 px in one capture), radius within 0.5 px; halo and sky rings within 1-2 levels in unoccluded captures",
+  "disc_mean_rgb_n4": {"reference": [228.7, 219.4, 157.0], "kuluu": [198.1, 185.3, 145.6]},
+  "kuluu_over_reference": {"m4": [0.928, 0.906, 0.978], "m5": [0.893, 0.867, 0.939], "n2": [0.885, 0.863, 0.941], "n3": [0.868, 0.846, 0.924], "n4": [0.866, 0.845, 0.927], "n5": [0.872, 0.850, 0.932], "n6": [0.804, 0.785, 0.877]},
+  "result": "different: Kuluu disc R and G are 0.79-0.91 of the reference and B 0.88-0.98, so the disc is dimmer and less yellow"
+ },
+ "rain_fade": {
+  "pose": "look-rot 138, camera pitch about 0.31 up on both (not the 0.056 of the earlier row), !setweather 1 then !setweather 6 once at HUD 16:09",
+  "method": "artifacts/implement-3417-w14/fade/fade.py, mean luma of rows 0-250, one pair_drive capture per sample",
+  "visibility": "No sun disc was visible in either client at this pose, so the flare fade was not measured.",
+  "sky_luma_t_ref_kuluu": [[0, 174, 158], [0.3, 173, 156], [4.8, 101, 155], [8.9, 121, 155], [13.1, 141, 154], [17.9, 160, 151], [25.4, 162, 149], [42.4, 157, 143], [68.7, 145, 137], [102.4, 138, 129], [147.6, 118, 114], [172.4, 111, 106]],
+  "result": "The reference cloud layer drops out after the rain packet and returns by about 18 s. Kuluu holds it. The settled suny sky before the send is already 16-23 levels darker in Kuluu."
+ }
+}
