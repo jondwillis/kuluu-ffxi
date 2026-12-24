@@ -1,0 +1,73 @@
+{
+  "beads": ["kuluu-next-zqlo.31.38", "kuluu-next-1gsb.1", "kuluu-next-f6s0.32.1.14"],
+  "date": "2026-12-24",
+  "actor": "implement-084c-w229",
+  "kuluu": {
+    "commit": "ff6675e15",
+    "binary": "build/implement-084c-w211/bin/kuluu-ff6675e15",
+    "profile": "run-client.py defaults (baseline menu, minimal-ui, 15 FPS), 1280x720 window, captured at 2560x1440 by key-drive",
+    "character": "Lobbykone (account sv8nat1128), Southern San d'Oria (-110, 0, -55)"
+  },
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline, 1280x720, control-port capture",
+    "items_and_help_desk": "build/reference-november app, default 15 FPS, no audio device, Surveysevr (account sv7ref1114), same position as Kuluu",
+    "login_escape": "/Volumes/Kuluu/src/xi-ref-audio app (silent-sound-diagnostics and volume-log patches), --timing --silent-audio, FFXI_SOUND_LOG=1, account sv8ref1128, the same cue tap as implement-084c-w213"
+  },
+  "evidence": "artifacts/implement-084c-w229/",
+  "menu_window_fill": {
+    "bead": "kuluu-next-zqlo.31.38",
+    "verdict": "different: the reference weakens the fill of a window that does not have input; Kuluu does not",
+    "scenario": "Protect and Shell active so status icons lie under the window. Items: cursor on row 6 (frames items2, itemmenu2), then Enter opens the Use/Drop menu. Equipment: slot grid focused (equip), then Enter moves input to the item list (equipsub).",
+    "background_frame": "bg_ref.png and bg_kuluu.png: same camera, no menu",
+    "items_window": {
+      "point_188_90": {
+        "reference": {"background": [35, 30, 35], "focused": [17, 13, 45], "action_menu_open": [28, 22, 41]},
+        "kuluu": {"background": [36, 29, 34], "focused": [25, 24, 57], "action_menu_open": [25, 24, 57]},
+        "stored_reference_values": {"focused": [18, 15, 46], "action_menu_open": [35, 37, 45]}
+      },
+      "point_156_60_status_icon": {
+        "reference": {"background": [188, 211, 230], "focused": [52, 56, 83], "action_menu_open": [118, 131, 151]},
+        "kuluu": {"background": [94, 134, 173], "focused": [36, 46, 78], "action_menu_open": [36, 46, 78]}
+      },
+      "reference_opacity_estimate": "From the 8x8 means at both points, per channel, in display space: about 0.81 to 0.85 focused and 0.44 to 0.46 with the action menu open. The window's vertical gradient between y 60 and y 90 is ignored.",
+      "also_in_reference": "The list cursor bar is not drawn while the action menu is open (itemmenu_ref.png); Kuluu keeps the bar (itemmenu_kuluu.png). The help bar at (360,32) and the item detail card at (360,690) keep their fill."
+    },
+    "equipment_windows": {
+      "slot_grid_point_148_56": {
+        "reference": {"background": [221, 242, 248], "grid_focused": [61, 65, 89], "list_focused": [140, 152, 164]},
+        "kuluu": {"grid_focused": [66, 77, 103], "list_focused": [66, 77, 103]}
+      },
+      "item_list_point_470_140_mean_8x8": {
+        "reference": {"background": [93.9, 123.0, 93.8], "list_preview_grid_focused": [46.5, 51.0, 69.4], "list_focused": [23.4, 20.5, 61.5]},
+        "kuluu": {"background": [101.4, 127.6, 100.3], "list_preview_grid_focused": [28.1, 24.3, 66.1], "list_focused": [25.6, 21.7, 64.0]}
+      }
+    },
+    "member_list": "Not observed."
+  },
+  "help_desk_root": {
+    "bead": "kuluu-next-1gsb.1",
+    "verdict": "different",
+    "route": "Main Menu, page 2, Help Desk, Enter",
+    "reference": "helpdesk_ref.png: no compass and no clock. page2_ref.png, main menu open just before, draws both. The party window stays.",
+    "kuluu": "helpdesk_kuluu.png: compass and clock both drawn."
+  },
+  "login_confirm_escape": {
+    "bead": "kuluu-next-f6s0.32.1.14",
+    "route": "title menu Enter on Select Character, Enter on Lobbyrone, then Escape three times in the open dialog",
+    "presses": [
+      {"press": 1, "window_after": "dialog open, cursor on Yes (esc1.png)", "cue": "none"},
+      {"press": 2, "window_after": "dialog open, cursor on Yes (esc2.png)", "cue": "none"},
+      {"press": 3, "window_after": "dialog open, cursor on Yes (esc3.png)", "cue": "none"}
+    ],
+    "tap_control": "Right then Left in the same dialog each played se000001 (cursor), and Enter played se000002 (confirm) and logged in.",
+    "steps": "artifacts/implement-084c-w229/login-escape-steps.jsonl",
+    "kuluu": "Not launched for this item. The Bead records that Kuluu's login confirm dialog closes on Cancel, which does not agree with the three presses."
+  },
+  "not_observed": [
+    "Member List with its action menu.",
+    "Window types other than the default.",
+    "The length of the reference fill change after input moves."
+  ]
+}
