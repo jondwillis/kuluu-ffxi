@@ -819,6 +819,12 @@ pub fn spawn_chat_tab_bar_as_child(p: &mut ChildSpawnerCommands) {
     });
 }
 
+/// The fill and edge of a tab of the tabbed layout, a shared grid cell which the cursor
+/// colours mark while it is selected or switched on.
+fn tab_cell_colors(selected: bool) -> (BackgroundColor, BorderColor) {
+    crate::hud::chrome::grid_cell_colors(selected, selected)
+}
+
 fn spawn_auto_switch_toggle(p: &mut ChildSpawnerCommands) {
     p.spawn((
         Button,
@@ -831,8 +837,7 @@ fn spawn_auto_switch_toggle(p: &mut ChildSpawnerCommands) {
             margin: UiRect::left(pt(6.0)),
             ..default()
         },
-        BackgroundColor(theme::FRAME_BG),
-        BorderColor::all(theme::FRAME_EDGE),
+        tab_cell_colors(false),
     ))
     .with_children(|btn| {
         btn.spawn((
@@ -845,10 +850,10 @@ fn spawn_auto_switch_toggle(p: &mut ChildSpawnerCommands) {
 }
 
 fn spawn_tab_button(p: &mut ChildSpawnerCommands, kind: ChatKind, label: &str, is_active: bool) {
-    let (bg, fg, border) = if is_active {
-        (theme::FRAME_BG, theme::CURSOR, theme::CURSOR)
+    let fg = if is_active {
+        theme::CURSOR
     } else {
-        (theme::FRAME_BG, theme::MUTED, theme::FRAME_EDGE)
+        theme::MUTED
     };
     p.spawn((
         Button,
@@ -859,8 +864,7 @@ fn spawn_tab_button(p: &mut ChildSpawnerCommands, kind: ChatKind, label: &str, i
             border: UiRect::all(pt(1.0)),
             ..default()
         },
-        BackgroundColor(bg),
-        BorderColor::all(border),
+        tab_cell_colors(is_active),
     ))
     .with_children(|btn| {
         btn.spawn((
@@ -876,7 +880,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
     parent
         .spawn((
             ChatPanel { kind },
-            crate::hud::chrome::PanelChrome::PLAIN,
+            crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::PLAIN),
             ChatPanelDecay::default(),
             super::speaker_panel::SpeakerPanel::default(),
             RelativeCursorPosition::default(),
@@ -899,8 +903,6 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                 overflow: Overflow::clip(),
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
             Visibility::Hidden,
         ))
         .with_children(|p| {
@@ -2458,7 +2460,13 @@ pub fn update_chat_tab_visuals_system(
     graphics: Res<GraphicsSettings>,
     mut panel_q: Query<(&ChatPanel, &mut Node), Without<ChatTabButton>>,
     mut tab_q: Query<
-        (&ChatTabButton, &mut BorderColor, &mut Node, &Children),
+        (
+            &ChatTabButton,
+            &mut BackgroundColor,
+            &mut BorderColor,
+            &mut Node,
+            &Children,
+        ),
         (
             Without<ChatPanel>,
             Without<ChatTabButtonLabel>,
@@ -2474,7 +2482,7 @@ pub fn update_chat_tab_visuals_system(
         (With<ChatAutoSwitchLabel>, Without<ChatTabButtonLabel>),
     >,
     mut toggle_q: Query<
-        (&mut BorderColor, &Children),
+        (&mut BackgroundColor, &mut BorderColor, &Children),
         (
             With<ChatAutoSwitchToggle>,
             Without<ChatTabButton>,
@@ -2496,22 +2504,22 @@ pub fn update_chat_tab_visuals_system(
         }
     }
 
-    for (button, mut border, mut node, children) in &mut tab_q {
+    for (button, mut fill, mut border, mut node, children) in &mut tab_q {
         let shown = ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
             .contains(&button.kind);
         super::item_screen::set_display(&mut node, shown);
         let is_active = button.kind == active.0;
         let is_unread = !is_active && unread.get(button.kind);
-        let (border_c, label_c) = if is_active {
-            (theme::CURSOR, theme::CURSOR)
+        let label_c = if is_active {
+            theme::CURSOR
         } else if is_unread {
-            (theme::FRAME_EDGE, theme::TEXT)
+            theme::TEXT
         } else {
-            (theme::FRAME_EDGE, theme::MUTED)
+            theme::MUTED
         };
-        if border.left != border_c {
-            *border = BorderColor::all(border_c);
-        }
+        let (cell_fill, cell_edge) = tab_cell_colors(is_active);
+        fill.set_if_neq(cell_fill);
+        border.set_if_neq(cell_edge);
         for child in children.iter() {
             if let Ok(mut tc) = tab_label_q.get_mut(child) {
                 if tc.0 != label_c {
@@ -2521,15 +2529,15 @@ pub fn update_chat_tab_visuals_system(
         }
     }
 
-    let (want_text, want_color, want_border) = if auto.0 {
-        ("Auto: on", theme::CURSOR, theme::CURSOR)
+    let (want_text, want_color) = if auto.0 {
+        ("Auto: on", theme::CURSOR)
     } else {
-        ("Auto: off", theme::MUTED, theme::FRAME_EDGE)
+        ("Auto: off", theme::MUTED)
     };
-    for (mut border, children) in &mut toggle_q {
-        if border.left != want_border {
-            *border = BorderColor::all(want_border);
-        }
+    let (want_fill, want_edge) = tab_cell_colors(auto.0);
+    for (mut fill, mut border, children) in &mut toggle_q {
+        fill.set_if_neq(want_fill);
+        border.set_if_neq(want_edge);
         for child in children.iter() {
             if let Ok((mut text, mut color)) = toggle_label_q.get_mut(child) {
                 if text.as_str() != want_text {
@@ -2607,6 +2615,55 @@ mod plugin_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn log_windows_take_the_hud_chrome_and_tabs_the_shared_cells() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<ActiveChatTab>()
+            .init_resource::<ChatUnread>()
+            .init_resource::<ChatAutoSwitch>()
+            .insert_resource(GraphicsSettings {
+                chat_layout: ChatLayout::Tabbed,
+                ..Default::default()
+            })
+            .add_systems(Startup, |mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|p| {
+                    spawn_chat_tab_bar_as_child(p);
+                    spawn_panel(p, ChatKind::Social, Display::Flex);
+                });
+            })
+            .add_systems(Update, update_chat_tab_visuals_system);
+        app.update();
+
+        let world = app.world_mut();
+        let fill = world
+            .query_filtered::<&BackgroundColor, (With<ChatPanel>, With<crate::hud::chrome::PanelChrome>)>()
+            .single(world)
+            .unwrap();
+        assert_eq!(fill.0, Color::NONE);
+
+        for auto in [false, true] {
+            app.insert_resource(ChatAutoSwitch(auto));
+            app.update();
+            let world = app.world_mut();
+            let tabs: Vec<_> = world
+                .query::<(&ChatTabButton, &BackgroundColor, &BorderColor)>()
+                .iter(world)
+                .map(|(tab, fill, edge)| (tab.kind, *fill, *edge))
+                .collect();
+            assert!(!tabs.is_empty());
+            for (kind, fill, edge) in tabs {
+                let selected = kind == ChatKind::default();
+                assert_eq!((fill, edge), tab_cell_colors(selected));
+            }
+            let toggle = world
+                .query_filtered::<(&BackgroundColor, &BorderColor), With<ChatAutoSwitchToggle>>()
+                .single(world)
+                .unwrap();
+            assert_eq!((*toggle.0, *toggle.1), tab_cell_colors(auto));
+        }
+    }
 
     fn core(channel: ChatChannel) -> [u8; 3] {
         let l = ChatLine {

@@ -325,6 +325,16 @@ pub fn spawn_ok_button<M>(
 /// reference chrome draws its edge with layers, so the border stays clear.
 pub const PANEL_EDGE: Color = Color::NONE;
 
+/// The components that put a HUD panel under `chrome`. [`apply_panel_chrome`] draws the
+/// fill and frame with layers, so the node's own colours stay clear.
+pub fn panel_frame(chrome: PanelChrome) -> (PanelChrome, BackgroundColor, BorderColor) {
+    (
+        chrome,
+        BackgroundColor(Color::NONE),
+        BorderColor::all(PANEL_EDGE),
+    )
+}
+
 fn desired(chrome: &PanelChrome, help_visible: bool) -> ChromeState {
     if chrome.follows_help_bar && !help_visible {
         ChromeState::Bare
