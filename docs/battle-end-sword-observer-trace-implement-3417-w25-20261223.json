@@ -1,0 +1,23 @@
+{
+  "beads": ["kuluu-next-zm81.49"],
+  "actor": "implement-3417-w25",
+  "date": "2026-12-23",
+  "question": "Does the reference hold an observed player's applied battle status until the busy hold of the killing swing ends, and does Kuluu match after the same hold?",
+  "identities": "Reference observer: pin 4cb22de1 November app --timing --sound, FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders. Kuluu observer and headless killer: main at 4e5e953ba (before) and the fix commit (after), --timing --sound --master-volume 0.001. Local server slot 0 (lazy), West Ronfaure, Forest Hare 17186911, killer Surveythrr WAR99 Bronze Sword 16535.",
+  "reference_record": "Read-only Lua frame listener (artifacts/implement-3417-w25/gate_tap.py) on the killer's actor record: busy count +0x11c, safety timer +0x11e, wire status +0x16c, applied status +0x170.",
+  "seconds_after_killing_0x028": {
+    "kill_1_reference_status": {"wire_idle": 0.42, "applied_idle": 1.32},
+    "kill_2_reference_status": {"wire_idle": 0.415, "applied_idle": 1.237},
+    "kill_3_reference_status": {"wire_idle": 0.405, "applied_idle": 1.321},
+    "note": "The applied status fell while the count read 1 on a frame that reset the safety timer, so the count passed zero between an ending and a starting hold. It did not wait for the last hold to end (2.49-2.64 s)."
+  },
+  "se006066_seconds_after_own_killing_0x028": {
+    "kill_2": {"reference_observer": 1.866, "kuluu_observer_fixed": 1.855},
+    "kill_3": {"reference_observer": 1.951, "kuluu_observer_fixed": 1.841},
+    "kill_1_kuluu_before_fix": 1.07
+  },
+  "result": "Matched. Kuluu observer requests se006066 1.84-1.86 s after the killing 0x028 and the reference opens the file at 1.87-1.95 s, within the 0.2 s target (before the fix 1.06-1.08 s).",
+  "rule": "An observed player's applied engaged status falls only when no running action routine holds the player busy, the same gate as the local player. Monsters, NPCs, pets and trusts keep the wire status.",
+  "limits": "Reference times are file-open times. One race, one weapon, one mob, headless killer. Kill 1 reference se006066 was logged later than the gate trace and was not compared.",
+  "raw": "artifacts/implement-3417-w25/"
+}

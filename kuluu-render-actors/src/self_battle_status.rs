@@ -1,4 +1,4 @@
-//! The player's applied battle status: the s2c 0x037 status, held back while an action names
+//! A player's applied battle status: the wire status, held back while an action names
 //! the player.
 //!
 //! FFXiMain.dll 30261102_0 keeps two copies of an actor's status. The wire copy takes each
@@ -14,6 +14,11 @@
 //! ([`crate::routine_timeline::RoutineBusy::Stages`]); other action routines still count until
 //! they end. [`SelfBattleStatus`] is that applied copy for the local player. The
 //! sheathe in [`crate::ffxi_actor_render`] and the battle music read it, so they change together.
+//!
+//! An observed player has the same two copies. The reference held the applied status of a third
+//! player's sword kill until the swing's busy hold ended
+//! (docs/battle-end-sword-observer-trace-implement-3417-w25-20261223.json), so the pose pass keeps a
+//! [`BattleStatusGate`] for each observed player.
 
 use bevy::prelude::*;
 
@@ -33,7 +38,7 @@ pub struct BattleStatusGate {
 }
 
 impl BattleStatusGate {
-    /// Steps the gate by `dt` seconds. `wire_engaged` is the latest 0x037 status, `busy_count`
+    /// Steps the gate by `dt` seconds. `wire_engaged` is the latest wire status, `busy_count`
     /// the running action routines that name the player, and `cancel` a K.O. or zone change.
     /// Returns the applied engaged status.
     pub fn step(&mut self, wire_engaged: bool, busy_count: usize, cancel: bool, dt: f32) -> bool {
@@ -102,25 +107,34 @@ impl Plugin for SelfBattleStatusPlugin {
     }
 }
 
-/// The running routines that hold `self_entity` busy now, as caster or as target.
+/// The count of running routines that hold each entity busy now, as caster or as target.
+pub fn busy_counts<'a>(
+    running: impl IntoIterator<Item = (Entity, &'a crate::routine_timeline::ActiveSchedulers)>,
+) -> bevy::platform::collections::HashMap<Entity, usize> {
+    use ffxi_dat::scheduler::BusyHold;
+    let mut counts = bevy::platform::collections::HashMap::default();
+    for (entity, scheds) in running {
+        for routine in &scheds.routines {
+            let holds_actor = routine.holds_busy(BusyHold::Actor);
+            if holds_actor {
+                *counts.entry(entity).or_insert(0) += 1;
+            }
+            if let Some(target) = routine.target {
+                if routine.holds_busy(BusyHold::Target) && !(holds_actor && target == entity) {
+                    *counts.entry(target).or_insert(0) += 1;
+                }
+            }
+        }
+    }
+    counts
+}
+
+/// The running routines that hold `entity` busy now, as caster or as target.
 pub fn busy_count_for<'a>(
-    self_entity: Entity,
+    entity: Entity,
     running: impl IntoIterator<Item = (Entity, &'a crate::routine_timeline::ActiveSchedulers)>,
 ) -> usize {
-    use ffxi_dat::scheduler::BusyHold;
-    running
-        .into_iter()
-        .map(|(entity, scheds)| {
-            scheds
-                .routines
-                .iter()
-                .filter(|r| {
-                    (entity == self_entity && r.holds_busy(BusyHold::Actor))
-                        || (r.target == Some(self_entity) && r.holds_busy(BusyHold::Target))
-                })
-                .count()
-        })
-        .sum()
+    busy_counts(running).get(&entity).copied().unwrap_or(0)
 }
 
 pub fn update_self_battle_status(
@@ -368,6 +382,23 @@ mod tests {
             0,
             "a finished routine lingering for its post-finish TTL is not busy"
         );
+    }
+
+    #[test]
+    fn busy_counts_one_routine_once_per_entity() {
+        use crate::routine_timeline::ActiveSchedulers;
+        let player = Entity::from_bits(1 << 32 | 1);
+        let mob = Entity::from_bits(1 << 32 | 2);
+        let self_cast = ActiveSchedulers::one(
+            routine_ending_at(30)
+                .with_target(Some(player))
+                .holding_busy(),
+        );
+        let swing =
+            ActiveSchedulers::one(routine_ending_at(30).with_target(Some(mob)).holding_busy());
+        let counts = busy_counts([(player, &self_cast), (player, &swing)]);
+        assert_eq!(counts.get(&player), Some(&2));
+        assert_eq!(counts.get(&mob), Some(&1));
     }
 
     #[test]

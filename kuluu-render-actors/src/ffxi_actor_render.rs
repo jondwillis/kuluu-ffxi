@@ -2319,6 +2319,10 @@ pub struct FfxiRenderActor {
 
     engage: EngageMachine,
 
+    /// The applied engaged status of an observed player
+    /// ([`crate::self_battle_status::BattleStatusGate`]).
+    observed_battle: crate::self_battle_status::BattleStatusGate,
+
     knockback: Option<KnockbackPlayback>,
 
     action: Option<ActionPlayback>,
@@ -4255,6 +4259,7 @@ pub fn make_render_actor(
         dead_motion_by_mode: [None; 4],
         dead_effect_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
+        observed_battle: Default::default(),
         knockback: None,
         action: None,
         base_pick: None,
@@ -5176,6 +5181,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.action = None;
     actor.base_pick = None;
     actor.engage = EngageMachine::NotEngaged;
+    actor.observed_battle = Default::default();
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
     actor.look_at_tasks.clear();
@@ -8612,6 +8618,20 @@ pub fn tick_live_ffxi_actors(
         self_move.locked,
     );
 
+    // The routines that hold each observed player busy, read before the parallel pass.
+    let routine_busy = crate::self_battle_status::busy_counts(
+        tracked
+            .by_id
+            .values()
+            .filter_map(|e| q_scheds.get(*e).ok().map(|scheds| (*e, scheds))),
+    );
+    let observed_busy: HashMap<u32, usize> = tracked
+        .by_id
+        .iter()
+        .filter_map(|(id, e)| routine_busy.get(e).map(|count| (*id, *count)))
+        .collect();
+    let dt = time.delta_secs();
+
     let motion = &*motion;
     q_actors.par_iter_mut().for_each(
         |(_entity, mut actor, actor_global, mut vis, dead_from_action)| {
@@ -8668,8 +8688,12 @@ pub fn tick_live_ffxi_actors(
                 .decide(pose_gate, is_self || drives_from_self_input);
             let sample = motion.sample(motion_id).unwrap_or_default();
 
+            // Only a player's status is gated: monsters, NPCs, pets and trusts take the wire byte.
             let engaged = if is_self {
                 self_server_engaged
+            } else if let Some(player) = snap.filter(|s| s.pc_speed_base.is_some()) {
+                let busy = observed_busy.get(&world_id).copied().unwrap_or(0);
+                actor.observed_battle.step(player.engaged, busy, player.dead, dt)
             } else {
                 snap.map(|s| s.engaged).unwrap_or(false)
             };
