@@ -277,6 +277,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             p.spawn((
                 DialogOptionList,
                 MenuList::default(),
+                menu_list::CursorRow::Plain,
                 Node {
                     flex_direction: FlexDirection::Column,
                     margin: UiRect {
@@ -567,7 +568,7 @@ pub(super) fn update_dialog_options_system(
                 let label = dialog.choices[choice as usize].as_str();
                 MenuListRow {
                     enabled: choice == cursor || !dialog.choice_unavailable(choice as usize),
-                    ..MenuListRow::new(kuluu_render_ui::ui_font::drawable_text(label))
+                    ..MenuListRow::game_text(label)
                 }
             })
             .collect(),

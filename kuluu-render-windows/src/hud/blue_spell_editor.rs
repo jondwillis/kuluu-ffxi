@@ -333,16 +333,17 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
             left.spawn(frame(COLUMN_WIDTH * 1.3))
                 .with_children(|panel| status_box(panel, status));
         }
-        left.spawn(frame(COLUMN_WIDTH * 1.3))
-            .with_children(|points| {
-                box_title(points, "Total Points/Max");
-                label(
-                    points,
-                    format!("{}/{}", data.used, data.max),
-                    11.0,
-                    theme::TEXT,
-                );
-            });
+        let mut points_frame = frame_parts(COLUMN_WIDTH * 1.3);
+        crate::hud::chrome::clear_title(&mut points_frame.0);
+        left.spawn(points_frame).with_children(|points| {
+            box_title(points, "Total Points/Max");
+            label(
+                points,
+                format!("{}/{}", data.used, data.max),
+                11.0,
+                theme::TEXT,
+            );
+        });
     });
     // The detail pane sits under the slot and choice columns and spans both of them.
     root.spawn(Node {
@@ -434,6 +435,7 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
 fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let cursor = &data.cursor;
     let active = cursor.focus == Focus::Choices && !takes_input_elsewhere(cursor);
+    crate::hud::list_view::spawn_list_header(p, "Type\u{25b8}");
     for (row, line) in data
         .choices
         .iter()

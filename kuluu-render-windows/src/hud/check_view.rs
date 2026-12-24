@@ -20,7 +20,8 @@ use crate::hud::exchange_panes::{self, CELL_PX, GAP_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::menu_cell_art::{self, BareCell, MenuCellArt, MenuCellCursor, MenuCellFocus};
+use crate::hud::menu_cell_art::{self, MenuCellArt, MenuCellCursor, MenuCellFocus};
+use crate::hud::menu_list::{self, MenuList, MenuListSet};
 use kuluu_render_core::equip_slot::EquipmentIndex;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
@@ -121,7 +122,6 @@ enum CheckRole {
     CellLabel(EquipmentIndex),
     DetailName,
     DetailRow(usize),
-    Wares,
 }
 
 /// This screen's item detail badge row (kuluu-next-zdd.14.3).
@@ -260,8 +260,11 @@ impl Plugin for CheckViewPresentationPlugin {
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.add_systems(self.spawn_schedule, spawn_check_view)
-            .add_systems(Update, update_check_view);
+            .add_systems(Update, update_check_view.before(MenuListSet));
     }
 }
 
@@ -308,25 +311,10 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                 });
                 p.spawn((
                     CheckWaresButton,
-                    menu_cell_art::bare_cell(
-                        Node {
-                            justify_content: JustifyContent::Center,
-                            margin: UiRect::top(pt(4.0)),
-                            padding: UiRect::axes(pt(6.0), pt(2.0)),
-                            border: UiRect::all(pt(1.0)),
-                            ..default()
-                        },
-                        BareCell::default(),
-                    ),
+                    menu_list::pill_button("View Wares", false),
+                    Node::default(),
                 ))
-                .with_children(|b| {
-                    b.spawn((
-                        CheckText(CheckRole::Wares),
-                        Text::new("View Wares"),
-                        text_font(13.0),
-                        TextColor(theme::FAINT),
-                    ));
-                });
+                .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
                 p.spawn(Node {
                     align_items: AlignItems::Center,
                     column_gap: crate::hud::style::space::GUTTER.val(),
@@ -517,7 +505,7 @@ fn model<'a>(target: &CheckTarget, snap: &'a kuluu_snapshot::SceneSnapshot) -> C
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn update_check_view(
+fn update_check_view(
     target: Res<CheckTarget>,
     mode: Res<InputMode>,
     state: Res<SceneState>,
@@ -568,10 +556,7 @@ pub(crate) fn update_check_view(
     >,
     mut icon_q: Query<(&CheckIcon, &mut Node, &mut ImageNode), Without<CheckView>>,
     mut cell_q: Query<(&CheckCellFrame, &mut MenuCellFocus, &mut MenuCellCursor)>,
-    mut wares_q: Query<
-        (&mut MenuCellFocus, &mut BareCell),
-        (With<CheckWaresButton>, Without<CheckCellFrame>),
-    >,
+    mut wares_q: Query<&mut MenuList, With<CheckWaresButton>>,
 ) {
     let (Ok(mut view_node), Ok(mut card_node), Ok(mut bar_node)) =
         (view_q.single_mut(), card_q.single_mut(), bar_q.single_mut())
@@ -592,6 +577,10 @@ pub(crate) fn update_check_view(
         }
         if bar_node.display != Display::None {
             bar_node.display = Display::None;
+        }
+        // A hidden list must not keep the pointer.
+        if let Ok(mut wares) = wares_q.single_mut() {
+            wares.set_if_neq(MenuList::default());
         }
         // The shared pointer follows any cell that still asks for it.
         for (.., mut cursor) in cell_q.iter_mut() {
@@ -749,18 +738,10 @@ pub(crate) fn update_check_view(
         }
     }
 
-    if let Ok((mut focus, mut face)) = wares_q.single_mut() {
-        if focus.0 != target.on_wares {
-            focus.0 = target.on_wares;
-        }
-        let edge = if m.wares_enabled {
-            BareCell::default().edge
-        } else {
-            theme::FAINT
-        };
-        if face.edge != edge {
-            face.edge = edge;
-        }
+    if let Ok(mut wares) = wares_q.single_mut() {
+        let mut want = menu_list::pill_button("View Wares", target.on_wares);
+        want.rows[0].enabled = m.wares_enabled;
+        wares.set_if_neq(want);
     }
 }
 
@@ -813,14 +794,6 @@ fn role_value(
             Some(line) => (line.clone(), theme::TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
-        CheckRole::Wares => {
-            let color = match (on_wares, m.wares_enabled) {
-                (true, _) => theme::CURSOR,
-                (false, true) => theme::TEXT,
-                (false, false) => theme::FAINT,
-            };
-            ("View Wares".to_string(), color, true)
-        }
     }
 }
 
@@ -852,6 +825,7 @@ pub fn job_ribbon(check: Option<&kuluu_snapshot::CheckResult>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu_cell_art::BareCell;
 
     fn target() -> CheckTarget {
         let mut t = CheckTarget::default();

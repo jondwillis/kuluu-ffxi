@@ -455,7 +455,6 @@ pub(crate) fn spawn_column_header_bar(row: &mut ChildSpawnerCommands, on_cursor:
 
 /// Spawns a header row the cursor does not reach, with its label at the right
 /// end, such as the "Type" row over the Blue Magic spell list.
-#[allow(dead_code)] // For the Blue Magic spell list.
 pub(crate) fn spawn_list_header(list: &mut ChildSpawnerCommands, label: &str) {
     list.spawn(Node {
         justify_content: JustifyContent::FlexEnd,

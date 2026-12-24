@@ -77,7 +77,6 @@ pub(super) struct MenuList {
 /// How a list marks its cursor row, beside the pointer. Pill rows keep their
 /// lit pill under every variant. A list node without one marks with the bar.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
-#[allow(dead_code)] // For the event choice and Currencies lists.
 pub(super) enum CursorRow {
     /// A focus bar, and the label in the focus colour.
     #[default]
@@ -172,7 +171,6 @@ impl MenuListRow {
 
     /// A row for text from the game, whose element icons keep their element
     /// colours.
-    #[allow(dead_code)] // For the event choice window.
     pub fn game_text(raw: &str) -> Self {
         let mut row = Self::new(drawable_text(raw));
         let runs = tint_runs(raw);
@@ -375,7 +373,6 @@ pub(super) fn spawn_heading(pane: &mut ChildSpawnerCommands, title: &str, subtit
 
 /// A list that is one pill button, such as the Check window's View Wares.
 /// The pointer shows while `focused`.
-#[allow(dead_code)] // For the Check window.
 pub(super) fn pill_button(label: &str, focused: bool) -> MenuList {
     MenuList {
         question: None,
