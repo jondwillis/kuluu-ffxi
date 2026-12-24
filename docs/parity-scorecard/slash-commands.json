@@ -487,31 +487,28 @@
   {
    "family": "slash-commands",
    "scenario": "/besiegemap with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now opens the Besieged page with status headings. Reference markers and populated status content remain absent or unqualified in the current Kuluu capture.",
+   "evidence": "artifacts/implement-c399-w33/g_besiege_kuluu.png, g_sheet.jpg; reference artifacts/parity-survey-f643-commands/followup/ref-besiegemap.png, ref-bmap.png",
+   "reason": "South Gustaberg: markers West Aht Urhgan and Empire of Aht Urhgan, the Orders and Battle Status panel at the right and the Imperial Standing box agree with the November reference frame. The vertical map position differs from that frame and equals the 2026-11-04 reference frame. Kuluu e314751e4, 2026-12-24.",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/campaignmap with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "artifacts/implement-8d80-w1/campaignmap.png vs artifacts/parity-survey-61fc/w9/pairs/ri5.png",
-   "reason": "Layout, areas and help agree with the reference, but in the only Kuluu frame (7227886d4) the front names cannot be read. 958d1054e brightens them and has not been checked live. Next check: capture /campaignmap on kuluu-958d1054e beside artifacts/implement-8d80/w1_maps.jpg and ri5.png.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w33/g_campaign_kuluu.png, a_campaignmap_kuluu.png; reference artifacts/parity-survey-61fc/w9/pairs/ri5.png",
+   "reason": "Layout, markers, front names and the help line agree with the reference; the Kuluu sheet is brighter. Kuluu e314751e4, local shim server, South Gustaberg and Al Zahbi, 2026-12-24.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/colonizationmap with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now opens Colonization but omits marker labels and shows a blank Bayld value where the reference fixture shows 0. The outdoor zones differ, so exact framing remains unqualified.",
+   "evidence": "artifacts/implement-c399-w33/a_colmap_kuluu.png, a_colonizationmap_kuluu.png, m_colonization_kuluu.png; reference artifacts/parity-survey-61fc/w9/pairs/ri12.png",
+   "reason": "Map position, area markers and labels, the six Coalition Rank entries and Bayld 0 agree with the reference frame of the same character; the Kuluu sheet is brighter. Kuluu e314751e4, local shim server, 2026-12-24.",
    "identity": "november"
   },
   {
@@ -1611,11 +1608,10 @@
   {
    "family": "slash-commands",
    "scenario": "/bmap, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now opens the Besieged page with status headings. Reference markers and populated status content remain absent or unqualified in the current Kuluu capture.",
+   "evidence": "artifacts/implement-c399-w33/g_besiege_kuluu.png, g_sheet.jpg; reference artifacts/parity-survey-f643-commands/followup/ref-besiegemap.png, ref-bmap.png",
+   "reason": "South Gustaberg: markers West Aht Urhgan and Empire of Aht Urhgan, the Orders and Battle Status panel at the right and the Imperial Standing box agree with the November reference frame. The vertical map position differs from that frame and equals the 2026-11-04 reference frame. Kuluu e314751e4, 2026-12-24.",
    "identity": "november"
   },
   {
@@ -1656,21 +1652,19 @@
   {
    "family": "slash-commands",
    "scenario": "/cmap, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "artifacts/implement-8d80-w1/camp-stock.png vs artifacts/parity-survey-61fc/w9/pairs/ri5.png",
-   "reason": "Layout, areas and help agree with the reference, but in the only Kuluu frame (7227886d4) the front names cannot be read. 958d1054e brightens them and has not been checked live. Next check: capture /campaignmap on kuluu-958d1054e beside artifacts/implement-8d80/w1_maps.jpg and ri5.png.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w33/g_campaign_kuluu.png, a_campaignmap_kuluu.png; reference artifacts/parity-survey-61fc/w9/pairs/ri5.png",
+   "reason": "Layout, markers, front names and the help line agree with the reference; the Kuluu sheet is brighter. Kuluu e314751e4, local shim server, South Gustaberg and Al Zahbi, 2026-12-24.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/colmap, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now opens Colonization but omits marker labels and shows a blank Bayld value where the reference fixture shows 0. The outdoor zones differ, so exact framing remains unqualified.",
+   "evidence": "artifacts/implement-c399-w33/a_colmap_kuluu.png, a_colonizationmap_kuluu.png, m_colonization_kuluu.png; reference artifacts/parity-survey-61fc/w9/pairs/ri12.png",
+   "reason": "Map position, area markers and labels, the six Coalition Rank entries and Bayld 0 agree with the reference frame of the same character; the Kuluu sheet is brighter. Kuluu e314751e4, local shim server, 2026-12-24.",
    "identity": "november"
   },
   {

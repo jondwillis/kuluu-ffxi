@@ -123,11 +123,10 @@
    "family": "zone",
    "identity": "november",
    "bead": "kuluu-next-7m8.42",
-   "reason_class": "needs-fix",
-   "status": "different",
+   "status": "matched",
    "scenario": "After a zone-line refusal the top status bar (Help / Network labels) shows for 1-2 s during the fade-in",
-   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/t3hold3-1-after.png, t3hold3-2-after5s.png, t6hold-hold-3.1.png; Kuluu artifacts/zoneline-hold-kuluu-20261130/c-204521.367.png",
-   "reason": "Kuluu restores the HUD with no status bar. In the stored reference frames the bar stays at least 2.4 s and less than 5.9 s after the refusal, with 'Downloading data ...' for about the first half second and then an empty help bar with the Network panel. The 1-2 s in the scenario text is too short."
+   "evidence": "artifacts/implement-c399-w33/zl_compare.jpg, zl_early.png; reference artifacts/zoneline-refusal-ref-20261130/t6hold-*.png",
+   "reason": "Both show the Help bar with the framed Network panel after the refusal: 'Downloading data ...' at first, then the empty bar, present at +2.4 s and gone at +5.9 s. Kuluu e314751e4, local server slot 0, 2026-12-24. The 0.3 s bar fade-in is not reproduced (inside tolerance)."
   },
   {
    "family": "zone",
