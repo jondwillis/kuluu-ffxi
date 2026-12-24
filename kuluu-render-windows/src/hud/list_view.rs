@@ -614,6 +614,38 @@ pub(crate) fn spawn_page_scrollbar(
     total: usize,
     page: usize,
 ) {
+    spawn_page_thumb(
+        parent,
+        track,
+        (track_color, thumb_color),
+        (key, kuluu_render_ui::pointer_marks::ScrollGrip),
+        start,
+        total,
+        page,
+    );
+}
+
+/// [`spawn_page_scrollbar`] with no grip, for a list that the pointer cannot drag.
+pub(crate) fn spawn_still_page_scrollbar(
+    parent: &mut ChildSpawnerCommands,
+    track: Node,
+    colors: (Color, Color),
+    start: usize,
+    total: usize,
+    page: usize,
+) {
+    spawn_page_thumb(parent, track, colors, (), start, total, page);
+}
+
+fn spawn_page_thumb(
+    parent: &mut ChildSpawnerCommands,
+    track: Node,
+    (track_color, thumb_color): (Color, Color),
+    thumb: impl Bundle,
+    start: usize,
+    total: usize,
+    page: usize,
+) {
     let Some((top, height)) = thumb_geometry_for(start, total, page) else {
         return;
     };
@@ -621,8 +653,7 @@ pub(crate) fn spawn_page_scrollbar(
         .spawn((track, BackgroundColor(track_color)))
         .with_children(|track| {
             track.spawn((
-                key,
-                kuluu_render_ui::pointer_marks::ScrollGrip,
+                thumb,
                 Node {
                     position_type: PositionType::Absolute,
                     left: pt(0.0),
@@ -634,6 +665,11 @@ pub(crate) fn spawn_page_scrollbar(
                 BackgroundColor(thumb_color),
             ));
         });
+}
+
+/// Track and thumb colours of the docked list bar.
+pub(crate) fn list_bar_colors() -> (Color, Color) {
+    (theme::CELL_BG, theme::FRAME_EDGE)
 }
 
 /// [`spawn_page_scrollbar`] docked on a list frame's right edge, in the list colours.
@@ -654,7 +690,7 @@ pub(crate) fn spawn_docked_page_scrollbar(
                     align_self: AlignSelf::Stretch,
                     ..default()
                 },
-                (theme::CELL_BG, theme::FRAME_EDGE),
+                list_bar_colors(),
                 key,
                 start,
                 total,
@@ -707,6 +743,17 @@ pub fn apply_scrollbar_page(
     if thumb.height != height {
         thumb.height = height;
     }
+}
+
+/// The width of the track under the first node filled with `thumb`.
+#[cfg(test)]
+pub(crate) fn drawn_bar_width(world: &mut World, thumb: Color) -> Option<Val> {
+    let track = world
+        .query::<(&BackgroundColor, &ChildOf)>()
+        .iter(world)
+        .find(|(fill, _)| fill.0 == thumb)
+        .map(|(_, child_of)| child_of.parent())?;
+    world.get::<Node>(track).map(|node| node.width)
 }
 
 #[cfg(test)]

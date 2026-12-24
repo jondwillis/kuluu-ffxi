@@ -25,7 +25,7 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::vanabout_list::{CURSOR_ROW, ORB_IN_LOG};
-use super::{chrome, item_screen::CoversCompassClock};
+use super::{chrome, item_screen::CoversCompassClock, list_view};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 /// The areas the region arrows step through, in the order of the s2c 0x056
@@ -220,7 +220,6 @@ const ARROW: Length = Length::points(7.0);
 const ARROW_STROKE: Length = Length::points(2.0);
 const NO_INDENT: Length = Length::points(0.0);
 const INDENT_STEP: Length = Length::points(12.0);
-const SCROLL_WIDTH: Length = Length::points(4.0);
 
 #[derive(Component)]
 struct Surface(DrawKey);
@@ -625,19 +624,21 @@ fn spawn_missions(
                     }
                 }
             }
-            if total > VISIBLE_ROWS {
-                list.spawn((
-                    Node {
-                        position_type: PositionType::Absolute,
-                        right: Val::ZERO,
-                        top: Val::Percent(100.0 * first as f32 / total as f32),
-                        height: Val::Percent(100.0 * VISIBLE_ROWS as f32 / total as f32),
-                        width: SCROLL_WIDTH.val(),
-                        ..default()
-                    },
-                    BackgroundColor(theme::TEXT),
-                ));
-            }
+            list_view::spawn_still_page_scrollbar(
+                list,
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::ZERO,
+                    top: Val::ZERO,
+                    bottom: Val::ZERO,
+                    width: space::SCROLL_BAR_WIDTH.val(),
+                    ..default()
+                },
+                (Color::NONE, theme::TEXT),
+                first,
+                total,
+                VISIBLE_ROWS,
+            );
         });
 }
 
@@ -793,6 +794,7 @@ fn pointer_intents(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_ui::menu_nav::{MenuProjectionGeneration, MenuRowId};
 
     #[test]
     fn list_pages_round_trip_and_the_arrows_wrap() {
@@ -832,5 +834,38 @@ mod tests {
         assert_eq!(first_visible_row(0, 8, 20), 1);
         assert_eq!(first_visible_row(5, 2, 20), 2);
         assert_eq!(first_visible_row(5, 0, 3), 0);
+    }
+
+    #[test]
+    fn a_scroll_bar_takes_the_shared_width() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            let projection = MenuProjectionKey {
+                route: MenuRoute::Quests,
+                page: MenuPageId::ROOT,
+                generation: MenuProjectionGeneration::new(1),
+            };
+            let rows: Vec<_> = (0..VISIBLE_ROWS as u64 + 4)
+                .map(|id| {
+                    let row = MenuRowId(id);
+                    let selection = MenuRowSelection { projection, row };
+                    (id as usize, selection, format!("Mission {id}"), true)
+                })
+                .collect();
+            commands.spawn(Node::default()).with_children(|panel| {
+                let page = MissionRows {
+                    rows: &rows,
+                    current_orb: false,
+                    indents: &[],
+                    empty_completed: "",
+                };
+                spawn_missions(panel, "Missions", &page, 0, 0);
+            });
+        });
+        app.update();
+        assert_eq!(
+            list_view::drawn_bar_width(app.world_mut(), theme::TEXT),
+            Some(space::SCROLL_BAR_WIDTH.val())
+        );
     }
 }

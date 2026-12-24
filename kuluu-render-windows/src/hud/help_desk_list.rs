@@ -41,7 +41,6 @@ const HEADER_ARROW: Color = Color::Srgba(Srgba::new(0.85, 0.25, 0.25, 1.0));
 const WINDOW_WIDTH: Length = Length::points(366.0);
 const WINDOW_HEIGHT: Length = Length::points(248.0);
 const BULLET: Length = Length::points(7.0);
-const SCROLLBAR_WIDTH: Length = Length::points(6.0);
 const ARROW_INSET: Length = Length::points(16.0);
 /// Where the hand's tip rests, measured from the window's left edge.
 const HAND_TIP: Length = Length::points(34.0);
@@ -450,7 +449,9 @@ fn spawn_surface(
                         bottom: metrics.row_gap.val(),
                         ..default()
                     },
-                    padding: UiRect::right((SCROLLBAR_WIDTH.plus(Length::points(8.0))).val()),
+                    padding: UiRect::right(
+                        (space::SCROLL_BAR_WIDTH.plus(Length::points(8.0))).val(),
+                    ),
                     ..default()
                 },
             ));
@@ -588,7 +589,7 @@ fn scrollbar_track() -> Node {
         right: Length::points(2.0).val(),
         top: Length::points(2.0).val(),
         bottom: Length::points(2.0).val(),
-        width: SCROLLBAR_WIDTH.val(),
+        width: space::SCROLL_BAR_WIDTH.val(),
         ..default()
     }
 }
@@ -886,6 +887,10 @@ mod tests {
         assert_eq!(count::<Row>(&mut app), 8);
         assert_eq!(count::<HandFrame>(&mut app), list_view::POINTER_FRAMES);
         assert_eq!(count::<CoversCompassClock>(&mut app), 1);
+        assert_eq!(
+            list_view::drawn_bar_width(app.world_mut(), THUMB),
+            Some(space::SCROLL_BAR_WIDTH.val())
+        );
     }
 
     #[test]

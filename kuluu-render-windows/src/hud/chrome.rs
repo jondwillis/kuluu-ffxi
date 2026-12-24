@@ -14,6 +14,7 @@
 use crate::hud::style::{self, pt};
 use crate::hud::{list_view, menu_list};
 use bevy::asset::RenderAssetUsages;
+use bevy::ecs::observer::IntoEntityObserver;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
@@ -266,6 +267,33 @@ pub fn menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
 pub fn unfocused_menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
     let (node, fill, border) = crate::hud::style::window_frame();
     (node, fill, (border, PanelChrome::MENU_UNFOCUSED))
+}
+
+/// The width of a dialog's OK button in percent of the screen, from the
+/// reference ending dialog (88 of 1280 pixels).
+const OK_BUTTON_WIDTH_VW: f32 = 7.0;
+
+/// A dialog's OK button: the shared pill and pointer at the lower right, as the
+/// reference message boxes draw it. `on_ok` observes the pill.
+pub fn spawn_ok_button<M>(
+    panel: &mut ChildSpawnerCommands,
+    on_ok: impl IntoEntityObserver<M> + Clone,
+) {
+    panel
+        .spawn((
+            menu_list::pill_button("OK", true),
+            Node {
+                width: Val::Vw(OK_BUTTON_WIDTH_VW),
+                align_self: AlignSelf::FlexEnd,
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+        ))
+        .with_children(|list| {
+            menu_list::spawn_slots(list, 1, |slot, _| {
+                slot.observe(on_ok.clone());
+            });
+        });
 }
 
 /// Resting frame edge for panels that recolor their frame for state. The
