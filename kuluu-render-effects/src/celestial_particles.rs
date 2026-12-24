@@ -638,7 +638,7 @@ mod tests {
     }
 
     // Selbina's `fine` lists its moon set after `cld1` and `cld2`, and the reference draws the
-    // moon disc and halo before both sheets (artifacts/implement-3417-w16/draws.txt #1026-1035).
+    // moon disc and halo before both sheets (docs/moon-disc-paired-implement-084c-w1-20261223.json).
     #[test]
     fn real_dat_fine_moon_draws_under_the_canopy() {
         const SELBINA: u16 = 248;

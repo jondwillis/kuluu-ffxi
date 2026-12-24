@@ -362,7 +362,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         }
         // The sky-layer sum needs the stage output as retail stores it, so the sampled sRGB
         // texel goes back to its stored value before the stage math. A byte-space sheet took
-        // its stored texel above; a second encode drew the moon disc 1.18x the reference.
+        // its stored texel above, and a second encode would brighten it.
         @if(SKY_LAYER_ADD)
         {
             if (!stored_stage) {
