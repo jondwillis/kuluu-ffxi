@@ -529,6 +529,12 @@ const PLACEMENT_LOOK_RISE: f32 = 0.5;
 /// A player who walked this far from a placement has left it, so its terrain test is dropped, yalms.
 const PLACEMENT_LEFT_YALMS: f32 = 0.5;
 
+/// A tilt's time past this share of a frame over the last whole frame starts another step.
+const TILT_STEP_SLACK: f32 = 0.25;
+
+/// The most steps one tilt runs, past any tilt the pitch limits allow.
+const TILT_MAX_STEPS: f32 = 64.0;
+
 /// A clear look point joins the eye's trail once it lies further than this from the newest, yalms.
 const EYE_TRAIL_SPACING: f32 = 0.1;
 
@@ -1239,31 +1245,18 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                     last_pitch,
                     Some(ChaseCamera::orbit_radius_at(chase.distance, last_pitch)),
                 );
-                let rise = (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC;
-                let fallback = boom_dir(chase.yaw, chase.pitch);
-                let (eye, height) = follow_free_eye_band(
-                    e + Vec3::Y * rise,
+                let tilt = Tilt {
                     pivot,
-                    dt,
-                    fallback,
-                    leash_state.eye_height,
-                    FreeBand {
-                        tilted: true,
-                        outer_pull,
-                    },
-                    &mut freeze,
-                );
-                eye_holdoff = height.holdoff;
-                if let Some(terrain) = terrain {
-                    meet_terrain(
-                        e,
-                        eye,
-                        pivot,
-                        eye_holdoff,
-                        freeze > 0.0,
-                        &mut trail,
-                        &terrain,
-                    )
+                    rise: (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC,
+                    fallback: boom_dir(chase.yaw, chase.pitch),
+                    height: leash_state.eye_height,
+                    outer_pull,
+                };
+                let (eye, holdoff) =
+                    tilt_free_eye(e, tilt, &mut freeze, &mut trail, terrain.as_ref());
+                eye_holdoff = holdoff;
+                if terrain.is_some() {
+                    eye
                 } else {
                     let mut ground = Vec2::new(eye.x - pivot.x, eye.z - pivot.z);
                     if eye.y - pivot.y < -EYE_FLOOR_BELOW_PIVOT && chase.pitch < 0.0 {
@@ -1544,6 +1537,74 @@ fn test_placement(
     let eye = look + placement.offset;
     let met = meet_terrain(eye, eye, look, 0.0, false, trail, world);
     (met != eye).then_some(met)
+}
+
+/// One tilted frame of the free eye.
+#[derive(Clone, Copy)]
+struct Tilt {
+    pivot: Vec3,
+    /// The eye's rise the tilt input asks for, yalms.
+    rise: f32,
+    fallback: Vec3,
+    height: Option<EyeHeight>,
+    outer_pull: bool,
+}
+
+/// Runs a tilt for the time its rise takes at the held key's rate, in steps of at most one
+/// reference frame: each step rises, then runs the band and the terrain test. Returns the eye and
+/// the height holdoff.
+///
+/// The reference reads its input once a frame, so its rise and its band always cover the same time.
+/// Kuluu's pitch input can pile several ticks onto one camera step, or split a frame across two. An
+/// eye pulled close to the look point then climbs steep enough for the ray to hit within
+/// [`EYE_HIT_STANDOFF`], which carries it past the player (kuluu-next-0cy.37).
+fn tilt_free_eye(
+    mut eye: Vec3,
+    tilt: Tilt,
+    freeze: &mut f32,
+    trail: &mut EyeTrail,
+    world: Option<&impl CameraGeometry>,
+) -> (Vec3, f32) {
+    let frame = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let seconds = tilt.rise.abs() / CAMERA_EYE_RISE_YALMS_PER_SEC;
+    let steps = (seconds / frame - TILT_STEP_SLACK)
+        .ceil()
+        .clamp(1.0, TILT_MAX_STEPS);
+    let mut height = tilt.height;
+    tracing::trace!(
+        target: "chase_cam",
+        rise = tilt.rise,
+        steps,
+        "Chase camera tilt"
+    );
+    for _ in 0..steps as usize {
+        let (lifted, held) = follow_free_eye_band(
+            eye + Vec3::Y * (tilt.rise / steps),
+            tilt.pivot,
+            seconds / steps,
+            tilt.fallback,
+            height,
+            FreeBand {
+                tilted: true,
+                outer_pull: tilt.outer_pull,
+            },
+            freeze,
+        );
+        height = Some(held);
+        eye = match world {
+            Some(world) => meet_terrain(
+                eye,
+                lifted,
+                tilt.pivot,
+                held.holdoff,
+                *freeze > 0.0,
+                trail,
+                world,
+            ),
+            None => lifted,
+        };
+    }
+    (eye, height.map_or(0.0, |height| height.holdoff))
 }
 
 /// The end of every unfrozen free frame, recovery included: [`hold_in_front`], then an eye that
