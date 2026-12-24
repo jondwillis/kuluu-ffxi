@@ -4020,7 +4020,7 @@ pub mod ground_tests {
             .unwrap()
             .visibility;
         let geom = MzbCollisionGeometry::from_block(block);
-        let entries = |at: Vec3| {
+        let entries = |at: kuluu_snapshot::Vec3| {
             let active = geom
                 .visibility_list_at(kuluu_render_core::coords::mzb_to_bevy(at))
                 .unwrap();
@@ -4030,8 +4030,9 @@ pub mod ground_tests {
                 .len()
         };
         // MZB coordinates, y down.
-        assert_eq!(entries(Vec3::new(-69.83, 1.04, 31.30)), 786);
-        assert_eq!(entries(Vec3::new(54.23, 0.0, 119.5)), 613);
+        let mzb = |x, y, z| kuluu_snapshot::Vec3 { x, y, z };
+        assert_eq!(entries(mzb(-69.83, 1.04, 31.30)), 786);
+        assert_eq!(entries(mzb(54.23, 0.0, 119.5)), 613);
     }
 
     /// Terrain nibbles 1 to 4, 8 and 9 let a chocobo dig; stone, metal, wood and no
