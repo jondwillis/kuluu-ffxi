@@ -1,0 +1,50 @@
+{
+ "title": "Tactics Pearl Use without an adventuring fellow: refusal line and menu (paired)",
+ "date": "2026-12-24",
+ "worker": "implement-084c-w34",
+ "beads": ["kuluu-next-f6s0.27.51.1", "kuluu-next-f6s0.27.51.3"],
+ "identity": {
+  "host": "laptop",
+  "game": "30261102_0",
+  "ffximain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_launch": "build/reference-november/build/milestone-evidence/launches/baseline-k5i5q1_e (profile baseline, 15 FPS, live_verified false)",
+  "kuluu_source": "main 07d964cc8",
+  "kuluu_binary": "build/implement-084c/bin/kuluu-07d964cc8",
+  "kuluu_binary_sha256": "6c84af338763ba8a6c5bd14b4172ac95f8431c8372db76090a96549eda299181",
+  "kuluu_settings": "run-client.py defaults: baseline menu profile, minimal-ui graphics, Standard keyboard, 15 FPS, window hidden; KULUU_TRACE_IN_IDS=0x029",
+  "server": "xi-trial (shared)",
+  "characters": {"reference": "Surveythrr (13)", "kuluu": "Surveythrn (14)"}
+ },
+ "fixture": {
+  "before": "Both: no item 14811, ear1 empty, no adventuring fellow (none granted). Reference 13 free slots; Kuluu 0 free slots and one Sleepshroom (4374).",
+  "setup": "Kuluu: delItem(4374,1). Both: !additem 14811.",
+  "restore": "Both: unequipItem(11), delItem(14811,1). Kuluu: !additem 4374. Readback: pearl 0, ear1 0, Fire Crystal 19 on both; reference free 13; Kuluu Sleepshroom 1, free 0."
+ },
+ "inputs": [
+  "/equip ear1 \"Tactics Pearl\", wait 13 s",
+  "Items (Ctrl+I), cursor on Tactics Pearl (Kuluu menu-goto; reference three Right pages)",
+  "Enter, then Enter on Use",
+  "Reference only: Enter on the default target (self). Kuluu had no target step.",
+  "wait 10 s",
+  "Control: /item \"Fire Crystal\" <me>",
+  "Kuluu only: repeat of Items > Tactics Pearl > Use to confirm the missing target step"
+ ],
+ "text_route": "Reference: control chat_log (the text_in feed) plus a frame of the drawn log. It is after Config > Chat Filters, so it cannot show a filtered line; the control line is seen by the same route. Kuluu: key-drive chat_log plus a frame.",
+ "results": {
+  "pearl": {
+   "reference": {"line": "Unable to use item.", "mode": 122, "packet_0x029_hex": "290e29020d0000000d000000db390000000000000104010438000000", "decoded": "actor = target = 13, data 14811, message 56", "records": "3 identical packet_in records on 3 frames, one printed line"},
+   "kuluu": {"line": "Unable to use item.", "mode": 122, "packet_0x029_hex": "290e22020e0000000e000000db390000000000000004000438000000", "decoded": "actor = target = 14, data 14811, message 56"}
+  },
+  "control": {
+   "reference": {"line": "Unable to use item.", "mode": 122, "packet_0x029_hex": "290e41020d0000000d00000000100000000000000104010438000000", "decoded": "data 4096 (Fire Crystal), message 56"},
+   "kuluu": {"line": "Unable to use item.", "mode": 122, "packet_0x029_hex": "290e62020e0000000e00000000100000000000000004000438000000"}
+  },
+  "menu": {
+   "reference": "Item menu rows Use and Drop. Use opens 'Select target to use item on.'. Enter on self: casting bar, return to the Items list, 50/50 charges.",
+   "kuluu": "Item menu row Use only. One Enter on Use sends the use at once (no target step): casting bar, return to the Items list, 50/50 charges."
+  }
+ },
+ "conclusion": "The line matches: the reference prints 'Unable to use item.' for message 56 with parameter 14811. The earlier 'no line' record was a log view reading and is superseded. The menu differs: no target step in Kuluu (kuluu-next-f6s0.27.51.3, a claimed-key defect in input ownership). The missing Drop row is a separate item-menu difference; its cause was not examined. The row stays different.",
+ "evidence": "artifacts/implement-084c-w34/ (use-menu, select-target, cast, after, control, use-again frames; ref-0x029*.json; kuluu.log)"
+}
