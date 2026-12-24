@@ -145,5 +145,426 @@
   "artifacts/implement-084c-w39/compare-change-floors-1f.png",
   "artifacts/implement-084c-w39/compare-entered-from.png"
  ],
- "bug": "kuluu-next-zm81.54"
+ "bug": "kuluu-next-zm81.54",
+ "reference_fade_curve": {
+  "bead": "kuluu-next-zm81.54",
+  "source": "stored reference bursts of implement-084c-w29 (artifacts/implement-084c-w29/<dir>/ref, pin 4cb22de, game 30261102_0, 30 FPS client, about 36 captures a second); reference not launched again",
+  "method": "mean luma of the HUD-free crop x600-1200, y90-420 of the 1280x752 window capture, divided by the mean before Enter; t = frame t_mono - enter_sent_mono. Straight-line least-squares fit over values 0.03 to 0.95. Measured on encoded pixel values.",
+  "rule": "the HUD stays drawn, menu included, until the fade starts; the scene then darkens linearly in displayed pixel value from 1 to 0 over about 1.03 s, starting about 1.22 s after the confirming Enter, black at about 2.25 s",
+  "summary": {
+   "fade_start_s": [
+    1.196,
+    1.245
+   ],
+   "fade_start_mean_s": 1.218,
+   "fade_zero_s": [
+    2.233,
+    2.276
+   ],
+   "fade_zero_mean_s": 2.251,
+   "duration_s": [
+    1.031,
+    1.037
+   ],
+   "shape": "linear; rms residual 0.010, largest 0.021",
+   "samples": "one per choice, three in all"
+  },
+  "hud": "read from the frames: target box, target arrow, menu, help bar, chat and own name are drawn at +1.155 s and gone or closing at +1.210 s (2F to 1F); window close animation is drawn over the start of the fade",
+  "corrects": "the menu_closed_s values (0.12 and 0.164) in docs/mog-house-door-leaf-and-refused-talk-observations-implement-084c-w29-20261224.json do not match its frames: the menu window is drawn until about 1.2 s",
+  "samples": [
+   {
+    "choice": "entered_from_1F",
+    "dir": "artifacts/implement-084c-w29/floors-1to2",
+    "first_below_97pct_s": 1.265,
+    "first_black_frame_s": 2.238,
+    "fit_start_s": 1.212,
+    "fit_zero_s": 2.244,
+    "fit_duration_s": 1.032,
+    "rms": 0.0102,
+    "t_and_brightness": [
+     [
+      1.013,
+      0.984
+     ],
+     [
+      1.072,
+      0.9842
+     ],
+     [
+      1.127,
+      0.9841
+     ],
+     [
+      1.182,
+      0.9844
+     ],
+     [
+      1.236,
+      0.9726
+     ],
+     [
+      1.293,
+      0.9374
+     ],
+     [
+      1.348,
+      0.8692
+     ],
+     [
+      1.404,
+      0.8083
+     ],
+     [
+      1.461,
+      0.77
+     ],
+     [
+      1.516,
+      0.7087
+     ],
+     [
+      1.571,
+      0.6395
+     ],
+     [
+      1.627,
+      0.6085
+     ],
+     [
+      1.684,
+      0.5397
+     ],
+     [
+      1.742,
+      0.4713
+     ],
+     [
+      1.794,
+      0.4405
+     ],
+     [
+      1.849,
+      0.3717
+     ],
+     [
+      1.905,
+      0.3409
+     ],
+     [
+      1.96,
+      0.2726
+     ],
+     [
+      2.016,
+      0.2114
+     ],
+     [
+      2.072,
+      0.1723
+     ],
+     [
+      2.127,
+      0.113
+     ],
+     [
+      2.183,
+      0.075
+     ],
+     [
+      2.238,
+      0.0
+     ],
+     [
+      2.294,
+      0.0
+     ],
+     [
+      2.352,
+      0.0
+     ],
+     [
+      2.407,
+      0.0
+     ],
+     [
+      2.465,
+      0.0
+     ],
+     [
+      2.518,
+      0.0
+     ],
+     [
+      2.574,
+      0.0
+     ]
+    ]
+   },
+   {
+    "choice": "change_floors_1F_to_2F",
+    "dir": "artifacts/implement-084c-w29/floors-1to2b",
+    "first_below_97pct_s": 1.314,
+    "first_black_frame_s": 2.264,
+    "fit_start_s": 1.245,
+    "fit_zero_s": 2.276,
+    "fit_duration_s": 1.031,
+    "rms": 0.0099,
+    "t_and_brightness": [
+     [
+      1.005,
+      0.9864
+     ],
+     [
+      1.058,
+      0.9867
+     ],
+     [
+      1.116,
+      0.9866
+     ],
+     [
+      1.172,
+      0.9869
+     ],
+     [
+      1.226,
+      0.9915
+     ],
+     [
+      1.281,
+      0.9957
+     ],
+     [
+      1.342,
+      0.9072
+     ],
+     [
+      1.395,
+      0.8387
+     ],
+     [
+      1.449,
+      0.8082
+     ],
+     [
+      1.506,
+      0.7394
+     ],
+     [
+      1.564,
+      0.709
+     ],
+     [
+      1.617,
+      0.6398
+     ],
+     [
+      1.673,
+      0.5712
+     ],
+     [
+      1.731,
+      0.5403
+     ],
+     [
+      1.787,
+      0.4722
+     ],
+     [
+      1.842,
+      0.4103
+     ],
+     [
+      1.898,
+      0.3716
+     ],
+     [
+      1.959,
+      0.3107
+     ],
+     [
+      2.014,
+      0.2435
+     ],
+     [
+      2.068,
+      0.2116
+     ],
+     [
+      2.124,
+      0.1439
+     ],
+     [
+      2.181,
+      0.0747
+     ],
+     [
+      2.234,
+      0.0449
+     ],
+     [
+      2.289,
+      0.0
+     ],
+     [
+      2.348,
+      0.0
+     ],
+     [
+      2.405,
+      0.0
+     ],
+     [
+      2.461,
+      0.0
+     ],
+     [
+      2.513,
+      0.0
+     ],
+     [
+      2.568,
+      0.0
+     ]
+    ]
+   },
+   {
+    "choice": "change_floors_2F_to_1F",
+    "dir": "artifacts/implement-084c-w29/floors-2to1",
+    "first_below_97pct_s": 1.184,
+    "first_black_frame_s": 2.223,
+    "fit_start_s": 1.196,
+    "fit_zero_s": 2.233,
+    "fit_duration_s": 1.037,
+    "rms": 0.0096,
+    "t_and_brightness": [
+     [
+      1.017,
+      0.9832
+     ],
+     [
+      1.074,
+      0.982
+     ],
+     [
+      1.127,
+      0.9799
+     ],
+     [
+      1.184,
+      0.9669
+     ],
+     [
+      1.24,
+      0.9669
+     ],
+     [
+      1.294,
+      0.903
+     ],
+     [
+      1.349,
+      0.8649
+     ],
+     [
+      1.405,
+      0.8032
+     ],
+     [
+      1.46,
+      0.7354
+     ],
+     [
+      1.516,
+      0.7055
+     ],
+     [
+      1.572,
+      0.6365
+     ],
+     [
+      1.631,
+      0.5681
+     ],
+     [
+      1.686,
+      0.5378
+     ],
+     [
+      1.742,
+      0.4697
+     ],
+     [
+      1.797,
+      0.4087
+     ],
+     [
+      1.852,
+      0.371
+     ],
+     [
+      1.909,
+      0.3111
+     ],
+     [
+      1.963,
+      0.2434
+     ],
+     [
+      2.021,
+      0.21
+     ],
+     [
+      2.077,
+      0.1435
+     ],
+     [
+      2.133,
+      0.1102
+     ],
+     [
+      2.191,
+      0.0445
+     ],
+     [
+      2.25,
+      0.0
+     ],
+     [
+      2.306,
+      0.0
+     ],
+     [
+      2.363,
+      0.0
+     ],
+     [
+      2.419,
+      0.0
+     ],
+     [
+      2.475,
+      0.0
+     ],
+     [
+      2.53,
+      0.0
+     ],
+     [
+      2.585,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "kuluu_cause": {
+  "measured": "client log against the Enter stamps, eight runs: 0x05E leaves 0.017 to 0.056 s after Enter; the map reconnect line is logged 1.32 to 3.52 s after Enter; the first black frame follows that line by 0.028 to 0.058 s",
+  "read_statically": "MogHouseExitChosen starts only the door routine. The confirm sends EventEnded and 0x05E at once (event_commands.rs, Advance::Exit). The overlay starts only from Stage::Zoning (zone_transition.rs drive_zone_overlay_fade). on_logout_packet (keepalive.rs) waits ZONE_OUT_HOLD 0.5 s after the server reply, then sends ZoneChanged to ZONE_UNKNOWN, which empties the scene; the 0.2 s overlay fade then runs over an already black scene."
+ },
+ "further_differences": {
+  "target_cursor": "measured: Kuluu draws no Target box or arrow while the door menu is open, before the confirm (selected_entity null in input_mode dialog; frames at -0.012 s). The reference draws both until about 1.2 s. Read statically: target_action.rs marks the door Talk as sent, so LastTalkTarget::release_for_talk drops the target.",
+  "hud": "Kuluu closes the menu and help bar at the confirm and keeps chat, status and network until the cut; the reference keeps menu, help, chat and target until about 1.2 s and then closes them all.",
+  "frames": "artifacts/implement-084c-w39/compare-hud-and-arrow-2to1.png, ref-hud-close-2to1.png"
+ }
 }
