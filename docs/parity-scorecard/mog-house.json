@@ -1103,6 +1103,16 @@
    "bead": "kuluu-next-f6s0.24.3.2",
    "evidence": "The 2F wall outlines, one Rearrange step and its stored slot, the 2F Mog Safe list and a floor placement matched (artifacts/implement-1462-w88/w3_kuluu.png against artifacts/implement-1462-w88/e3_ref.png; artifacts/implement-1462-w88/x21_kuluu.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House door: both leaves swing open after a confirmed exit or floor change, then the screen fades",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Both leaves swing in time (first seam 0.16 and 0.18 s on 2F, open at 1.02 to 1.09 s), but Kuluu does not fade: it cuts to black in one frame at 1.52 to 2.46 s after Enter (six samples); the reference fades and is black at 2.22 to 2.26 s. Bug kuluu-next-zm81.54.",
+   "bead": "kuluu-next-zm81.53",
+   "evidence": "docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json (Kuluu da16f6343) against docs/mog-house-door-leaf-and-refused-talk-observations-implement-084c-w29-20261224.json case_a_door_leaf; strips artifacts/implement-084c-w39/compare-change-floors-2f.png, compare-change-floors-1f.png, compare-entered-from.png",
+   "identity": "november"
   }
  ]
 }
