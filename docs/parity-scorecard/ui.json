@@ -102,6 +102,16 @@
    "bead": "kuluu-next-zqlo.31.16",
    "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{crop_mainmenu_title,crop_itemmenu_title}.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Region Info map pages: chat log over the page",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the chat log (idle hide, new lines) over the Besieged, Conquest, Campaign and Colonization pages; Kuluu hides it.",
+   "bead": "kuluu-next-zdd.23.22",
+   "evidence": "artifacts/implement-c399-w65/log/observations.json; artifacts/implement-c399-w65/log/b_fresh/pair_ref.png; artifacts/implement-c399-w65/log/b_fresh/pair_kuluu.png; reference 4cb22de baseline, Kuluu 56bde294f, Mac mini",
+   "identity": "november"
   }
  ]
 }
