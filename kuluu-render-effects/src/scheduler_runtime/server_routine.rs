@@ -2,10 +2,10 @@
 //! (docs/s2c-038-schedulor-spec-20261205.md). The reference searches the caster model's own
 //! routines, then the global system DAT, and never the zone DAT
 //! (docs/s2c-038-routine-lookup-research-20261206.md). s2c 0x039 MAPSCHEDULOR searches the
-//! current zone DAT only. With no actor it starts on the local player
-//! (docs/s2c-039-mapschedulor-spec-20261206.md); with actors it uses the caster as host and
-//! the target as target. The Dangruf Wadi geysers (`kan1`..`kan3`) live only in the zone DAT,
-//! so they start from 0x039 and not from 0x038.
+//! current zone DAT only. With actors it uses the caster as host and the target as target.
+//! With no actor, [`super::zone_ambient`] runs it
+//! (docs/s2c-039-mapschedulor-spec-20261206.md). The Dangruf Wadi geysers (`kan1`..`kan3`)
+//! live only in the zone DAT, so they start from 0x039 and not from 0x038.
 //!
 //! s2c 0x03A MAGICSCHEDULOR names a cast animation file and not a routine
 //! (docs/s2c-03a-magicschedulor-spec-20261206.md). The file id comes from the type and the
@@ -155,7 +155,6 @@ fn magic_schedulor_files(
 /// implemented.
 pub fn dispatch_server_actor_routines(
     events: Res<kuluu_render_core::snapshot::EventLog>,
-    table: Res<kuluu_render_core::entity_table::EntityTable>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     q_look: Query<&kuluu_render_core::components::LookComp>,
     dll: Option<Res<ActionMainDll>>,
@@ -241,13 +240,6 @@ pub fn dispatch_server_actor_routines(
                 zone_id,
                 zone_dat,
             } => (actor_id, target_id, key, zone_id, zone_dat),
-            // A zone routine names no actor; the local player hosts it.
-            kuluu_snapshot::ViewerEvent::ZoneRoutineStarted { key, zone_id } => {
-                let Some(self_id) = table.self_id() else {
-                    continue;
-                };
-                (self_id, self_id, key, zone_id, true)
-            }
             _ => continue,
         };
         let (Some(&actor_entity), Some(&target_entity)) =
