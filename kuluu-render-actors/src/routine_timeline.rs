@@ -86,6 +86,8 @@ pub struct ActionResultFields {
     pub info: Option<u32>,
     pub param: Option<u32>,
     pub resolution: Option<u32>,
+    /// The result's hit distortion, the reaction level of its finish. It answers no selector.
+    pub hit_distortion: Option<u8>,
 }
 
 impl ActionResultFields {
@@ -119,6 +121,7 @@ impl DecidableFields {
             info: None,
             param: None,
             resolution: None,
+            hit_distortion: None,
         },
     };
 

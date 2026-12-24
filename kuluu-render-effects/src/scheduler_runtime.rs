@@ -701,7 +701,12 @@ fn apply_action_dispatch(
             .first()
             .map(ActiveScheduler::from_scheduler)
     });
-    let Some(active) = active else { return };
+    let Some(mut active) = active else { return };
+    // Reaction level 0 plays no flinch
+    // (docs/server-routine-door-reaction-specs-implement-8d80-w7-20261223.json).
+    if action_result.hit_distortion == Some(0) {
+        active = active.without_flinch();
+    }
     enqueue_routine(
         commands,
         actor_entity,
@@ -2853,6 +2858,7 @@ pub fn dispatch_action_started(
             info: outcome.map(|(info, _, _)| u32::from(info)),
             param: first_value,
             resolution: first_resolution.map(u32::from),
+            hit_distortion: outcome.map(|(_, hit_distortion, _)| hit_distortion),
         };
         let Some(file_id) = action_dat_file_id(
             action_id,
