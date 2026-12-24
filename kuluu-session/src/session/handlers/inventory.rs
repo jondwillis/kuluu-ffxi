@@ -51,6 +51,7 @@ fn equipment_detail_changed(
             zone_name,
             crate::event_dialog::local_utc_offset_secs(),
         )
+        .or_else(|| linkshell_help_line(a.item_no, &a.extdata))
         .or_else(|| {
             ticket_help_line(a.item_no, &a.extdata, root).map(|line| ExdataHelpLine {
                 line,
@@ -117,6 +118,22 @@ fn hourglass_help_line(
         line: format!("<{name} : {end}>"),
         item_type: None,
         greyed: hourglass.is_void(),
+    })
+}
+
+/// The item help's extra line for a linkshell item, such as "<Surveyls>". The
+/// reference showed it for a Linkshell and a Linkpearl
+/// (docs/static-alias-sample-survey-8d0c-w58-20261208.json, result item5inf);
+/// the Pearlsack line is not observed.
+fn linkshell_help_line(item_no: u16, extdata: &[u8; 24]) -> Option<ExdataHelpLine> {
+    if !ffxi_proto::self_chat::NAMED_LINKSHELL_ITEMS.contains(&item_no) {
+        return None;
+    }
+    let name = ffxi_proto::self_chat::linkshell_item_name(extdata)?;
+    (!name.is_empty()).then(|| ExdataHelpLine {
+        line: format!("<{name}>"),
+        item_type: None,
+        greyed: false,
     })
 }
 
@@ -476,5 +493,26 @@ mod tests {
     #[test]
     fn another_item_gets_no_hourglass_line() {
         assert_eq!(line(4096, &G1), None);
+    }
+
+    #[test]
+    fn linkshell_items_name_their_shell() {
+        let mut extdata = [0u8; 24];
+        extdata[9..].copy_from_slice(
+            &ffxi_proto::self_chat::encode_linkshell_item_name("Surveyls").expect("a name"),
+        );
+        for item_no in [0x201, 0x202, 0x203] {
+            assert_eq!(
+                linkshell_help_line(item_no, &extdata),
+                Some(ExdataHelpLine {
+                    line: "<Surveyls>".to_string(),
+                    item_type: None,
+                    greyed: false,
+                })
+            );
+        }
+        assert_eq!(linkshell_help_line(0x200, &extdata), None);
+        assert_eq!(linkshell_help_line(4096, &extdata), None);
+        assert_eq!(linkshell_help_line(0x201, &[0; 24]), None);
     }
 }
