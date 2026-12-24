@@ -27,6 +27,8 @@ use ffxi_dat::sep::Sep;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_event::vm::scene::{EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
 #[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_actors::knockback_shove::KnockbackShove;
+#[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::rotation_drives::{
     heading_of, ActorAirborne, ActorRotationDrive, PendingTurn, PlanTurn, SelfAuthoredHeading,
 };
@@ -2082,16 +2084,14 @@ pub fn collect_knockback_hits(
     }
 }
 
-/// FFXI x/y of a snapshot entity; the self entity reads the self position.
-fn knockback_xy(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<Vec2> {
-    if snap.self_char_id == Some(id) {
-        let drawn = snap.drawn_self_pos().pos;
-        return Some(Vec2::new(drawn.x, drawn.y));
-    }
-    snap.entities
-        .iter()
-        .find(|e| e.id == id)
-        .map(|e| Vec2::new(e.pos.x, e.pos.y))
+/// FFXI wire position of a snapshot entity; the self entity reads the self position.
+fn knockback_position(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<Vec3> {
+    let pos = if snap.self_char_id == Some(id) {
+        snap.drawn_self_pos().pos
+    } else {
+        snap.entities.iter().find(|e| e.id == id)?.pos
+    };
+    Some(Vec3::new(pos.x, pos.y, pos.z))
 }
 
 /// Whether `source` stands behind `host`, by `host`'s live heading. False without the
@@ -2125,8 +2125,8 @@ fn source_is_behind(
 const NO_REQUEST_KNOCKBACK_LEVEL: u8 = 1;
 
 /// The routine's knockback stage (ffxi-dat StageKind::Knockback, xim 0x5E /
-/// 0xBF): every victim the 0x028 marked shoves away from the attacker, faces
-/// it, and plays the knock-down (EffectRoutineInstance.kt
+/// 0xBF): every victim the 0x028 marked starts its [`KnockbackShove`], faces
+/// the attacker, and plays the knock-down (EffectRoutineInstance.kt
 /// handleKnockBackRoutine, KnockBackInstance). The self victim's facing goes
 /// to the walker through SelfKnockback so it rides the next Move. A routine with no action
 /// request and no pending levels knocks its own target back at level 1, which it does not turn.
@@ -2169,18 +2169,18 @@ pub fn dispatch_knockback_stages(
             }
         };
         let snap = &state.snapshot;
-        let Some(source) = knockback_xy(snap, caster.id) else {
+        let Some(source) = knockback_position(snap, caster.id) else {
             continue;
         };
         let animation_frames = ev.stage.stage.flinch_duration.unwrap_or(0.0);
         for (target_id, level) in hits {
-            let Some(target) = knockback_xy(snap, target_id) else {
+            let Some(target) = knockback_position(snap, target_id) else {
                 continue;
             };
-            let dir = target - source;
-            if dir.length_squared() <= f32::EPSILON {
+            let Some(shove) = KnockbackShove::new(ev.stage.stage.knockback, level, source, target)
+            else {
                 continue;
-            }
+            };
             let Some(&wire) = tracked.by_id.get(&target_id) else {
                 continue;
             };
@@ -2191,7 +2191,7 @@ pub fn dispatch_knockback_stages(
                 continue;
             };
             let turns_to_source = requested && snap.self_char_id == Some(target_id);
-            let rear = !turns_to_source
+            let behind = !turns_to_source
                 && source_is_behind(
                     ev.actor,
                     wire,
@@ -2200,10 +2200,13 @@ pub fn dispatch_knockback_stages(
                     Some(&state),
                     prediction.as_deref(),
                 );
+            // A reversed stage swaps the front and rear clips
+            // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
+            let rear = behind != ev.stage.stage.knockback.is_some_and(|k| k.reverse);
             tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} frames={} rear={}", caster.id, target_id, level, animation_frames, rear);
-            actor.begin_knockback(dir.normalize(), level, animation_frames, rear);
+            actor.begin_knockback(shove, animation_frames, rear);
             if turns_to_source {
-                self_kb.face_toward = Some(source);
+                self_kb.face_toward = Some(source.truncate());
             }
         }
     }
@@ -2244,9 +2247,9 @@ pub fn dispatch_animation_mode_stages(
     }
 }
 /// Integrates every running knockback on the routine clock and hands the
-/// self actor's shove and lock to the walker (KnockBackInstance updateEffect
-/// adds the velocity after the movement-lock zeroing; here the walker adds
-/// SelfKnockback.pending after zeroing the keys).
+/// self actor's shove and lock to the walker, which adds SelfKnockback.pending
+/// after zeroing the keys. Only the horizontal shove is handed over: the walker
+/// owns the height.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn tick_knockbacks(
     time: Res<Time>,
@@ -2262,7 +2265,11 @@ pub fn tick_knockbacks(
     let self_id = state.snapshot.self_char_id;
     let mut self_active = false;
     for mut actor in &mut q_render {
-        let Some(shove) = actor.advance_knockback(elapsed_frames) else {
+        if !actor.knockback_active() {
+            continue;
+        }
+        let position = knockback_position(&state.snapshot, actor.world_id);
+        let Some(shove) = actor.advance_knockback(position, elapsed_frames) else {
             continue;
         };
         if Some(actor.world_id) == self_id {
@@ -2270,9 +2277,9 @@ pub fn tick_knockbacks(
             // still play; only the travel is dropped. Absent settings = field default
             // (knockback travels).
             if settings.as_deref().is_none_or(self_knockback_travels) {
-                self_kb.pending += shove;
+                self_kb.pending += shove.truncate();
             }
-            self_active |= actor.knockback_active();
+            self_active |= actor.knockback_shoving();
         }
     }
     if self_kb.active != self_active {
@@ -6832,6 +6839,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                knockback: None,
                 defend_pose: None,
                 model_visibility: None,
                 look: None,
@@ -13272,7 +13280,11 @@ mod tests {
             .entity_mut(remote_actor)
             .get_mut::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>()
             .expect("the remote's render actor")
-            .begin_knockback(Vec2::X, 4, 12.0, false);
+            .begin_knockback(
+                KnockbackShove::new(None, 4, Vec3::ZERO, Vec3::X).expect("a level 4 shove"),
+                12.0,
+                false,
+            );
         run(&mut app);
         assert!(
             app.world().entity(remote_actor).contains::<ActorAirborne>(),

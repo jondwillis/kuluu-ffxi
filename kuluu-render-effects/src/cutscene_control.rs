@@ -929,6 +929,7 @@ pub mod test_support {
                     actor_fade: None,
                     idle_transition_time: None,
                     flinch_duration: None,
+                    knockback: None,
                     defend_pose: None,
                     model_visibility: None,
                     look: None,
