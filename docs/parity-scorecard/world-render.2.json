@@ -10835,11 +10835,9 @@
   {
    "family": "world-render",
    "scenario": "West Ronfaure pond sheets (miz1) at !pos -360 -8 -430 at noon and night",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At noon the Kuluu pond water reads 1.2 to 1.28 times the reference luma (ground 1.00); at night 1.14. Kuluu particle alpha is 1.68x the reference stored alpha at noon.",
+   "status": "matched",
    "bead": "kuluu-next-fk50.189",
-   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S11 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "evidence": "docs/particle-alpha-cap-paired-check-implement-084c-w40-20261224.json cells a_noon and a_night (implement-084c-w40 2026-12-24, local server, Kuluu e3b2e5762, game 30261102_0; stored reference halves of implement-084c-w19)",
    "identity": "november"
   },
   {
