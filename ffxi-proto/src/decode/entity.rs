@@ -115,6 +115,12 @@ impl PosHead {
         bit(self.flags2, flags2::GATE_BREACH)
     }
 
+    /// The bit behind [`CharFlags::no_ground_shadow`]. The own character takes it from the head
+    /// of s2c 0x00A; s2c 0x037 does not carry it.
+    pub fn no_ground_shadow(&self) -> bool {
+        bit(self.flags2, flags2::NO_GROUND_SHADOW)
+    }
+
     /// The pet index in a non-despawn CHAR_PC packet, including position-only updates.
     /// Zero clears ownership; a short packet supplies no update.
     /// See `docs/pet-target-owner-observations.json` for the captured wire contract.
@@ -407,6 +413,10 @@ pub struct CharFlags {
     /// (`CCharUpdatePacket::updateWith`). Meaningless unless `linkshell` is set.
     pub linkshell_color: [u8; 3],
 
+    /// `Flags2.ShadowFlag` (bit 25, packet byte 0x27 mask 0x02): the actor casts no ground
+    /// shadow while it is set. The Western Adoulin Waypoint carries it
+    /// (docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json).
+    pub no_ground_shadow: bool,
     pub charm: bool,
     pub gm_icon: bool,
     pub auto_party: bool,
@@ -498,6 +508,7 @@ impl CharFlags {
                 field(f2, flags2::LS_G, flags2::CHANNEL_BITS) as u8,
                 field(f2, flags2::LS_B, flags2::CHANNEL_BITS) as u8,
             ],
+            no_ground_shadow: head.no_ground_shadow(),
             charm: bit(f2, flags2::CHARM),
             gm_icon: bit(f2, flags2::GM_ICON),
             auto_party: bit(f2, flags2::AUTO_PARTY),
@@ -567,6 +578,7 @@ mod flags2 {
     pub const LS_B: u32 = 16;
     pub const CHANNEL_BITS: u32 = 8;
     pub const GATE_BREACH: u32 = 24;
+    pub const NO_GROUND_SHADOW: u32 = 25;
     pub const CHARM: u32 = 27;
     pub const GM_ICON: u32 = 28;
     pub const AUTO_PARTY: u32 = 31;
@@ -1351,6 +1363,7 @@ mod char_flags_tests {
                 flags2::CHARM,
                 (|f: &CharFlags| f.charm) as fn(&CharFlags) -> bool,
             ),
+            (flags2::NO_GROUND_SHADOW, |f: &CharFlags| f.no_ground_shadow),
             (flags2::GM_ICON, |f: &CharFlags| f.gm_icon),
             (flags2::AUTO_PARTY, |f: &CharFlags| f.auto_party),
         ] {
@@ -1361,6 +1374,17 @@ mod char_flags_tests {
                 [0, 0, 0],
                 "flags2 bit {shift} bled into the pearl colour"
             );
+        }
+    }
+
+    /// Packet byte 0x27 is body 0x23.
+    #[test]
+    fn the_no_ground_shadow_bit_is_bit_1_of_packet_byte_0x27() {
+        for (byte, expected) in [(0x02, true), (0x00, false), (0xFD, false)] {
+            let mut body = vec![0u8; PosHead::SIZE];
+            body[0x23] = byte;
+            let flags = CharFlags::from_pos_head(&PosHead::decode(&body).unwrap(), None);
+            assert_eq!(flags.no_ground_shadow, expected, "{byte:#x}");
         }
     }
 

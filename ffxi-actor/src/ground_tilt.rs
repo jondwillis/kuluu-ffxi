@@ -31,14 +31,21 @@ pub fn aligns_to_ground(movement: MovementType, server_status: u8) -> bool {
         )
 }
 
-/// The skeleton box of a server status: 0 idle, 1 engaged, 2 dead.
-pub fn status_box(boxes: &[BoundingBox], server_status: u8) -> Option<&BoundingBox> {
-    let index = match server_status {
+/// How many skeleton boxes the server status picks from.
+pub const STATUS_BOXES: usize = 3;
+
+/// The index of the skeleton box of a server status: 0 idle, 1 engaged, 2 dead.
+pub fn status_box_index(server_status: u8) -> usize {
+    match server_status {
         status if STATUSES_DEAD.contains(&status) => 2,
         STATUS_ENGAGED => 1,
         _ => 0,
-    };
-    boxes.get(index)
+    }
+}
+
+/// The skeleton box of a server status ([`status_box_index`]).
+pub fn status_box(boxes: &[BoundingBox], server_status: u8) -> Option<&BoundingBox> {
+    boxes.get(status_box_index(server_status))
 }
 
 /// The x extent over the z extent of a state box.

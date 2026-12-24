@@ -409,8 +409,10 @@ fn routine_shadow_gain(alpha: f32) -> f32 {
 }
 
 /// Lays the collision triangles around `feet` into `out`, as `DrawTerrainShadow` and
-/// `DrawProjectedTextureShadow` do: down-facing triangles and triangles with every vertex
-/// beyond the gray falloff are skipped; `uv_of` maps a vertex's offset from the feet.
+/// `DrawProjectedTextureShadow` do: down-facing triangles, triangles with every vertex
+/// beyond the gray falloff, and triangles of a collision mesh whose flags word is not 0
+/// (docs/empyreal-paradox-floor-draws-implement-c399-w63-20261224.json) are skipped; `uv_of`
+/// maps a vertex's offset from the feet.
 fn push_terrain_triangles(
     geom: &MzbCollisionGeometry,
     feet: Vec3,
@@ -421,8 +423,8 @@ fn push_terrain_triangles(
 ) {
     let min = feet.xz() - Vec2::splat(half_span);
     let max = feet.xz() + Vec2::splat(half_span);
-    geom.for_each_triangle_near(min, max, |tri, normal| {
-        if normal.y < 0.0 {
+    geom.for_each_triangle_near(min, max, |tri, normal, mesh_flags| {
+        if normal.y < 0.0 || mesh_flags != 0 {
             return;
         }
         let gray = tri.map(|v| shadow_gray(v.y - feet.y));
@@ -726,6 +728,18 @@ fn actor_toward_light(area: Option<&ffxi_dat::weather::WeatherRecord>, zone_ligh
 #[derive(Component)]
 struct ShadowTakenByEvent;
 
+/// Whether the server or an event takes every ground shadow of actor `id` now: its packet bit
+/// ([`kuluu_snapshot::CharFlags::no_ground_shadow`]) or event opcode 0xA5
+/// (docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json). The shadow
+/// returns when both clear, unlike under [`ShadowTakenByEvent`].
+fn shadow_switched_off(snapshot: &kuluu_snapshot::SceneSnapshot, id: u32) -> bool {
+    snapshot.event_actor_flags_of(id).op_a5
+        || snapshot
+            .entities
+            .iter()
+            .any(|entity| entity.id == id && entity.char_flags.no_ground_shadow)
+}
+
 /// How the ground shadow of an actor other than the player is drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum BlobShape {
@@ -903,7 +917,12 @@ fn update_character_shadows(
             max = max.max(mount_max);
         }
         let body = root.and_then(|root| render_actors.get(root.0).ok());
+        let switched_off = scene
+            .as_ref()
+            .zip(world_entity)
+            .is_some_and(|(scene, actor)| shadow_switched_off(&scene.snapshot, actor.id));
         if !shown.get()
+            || switched_off
             || caster.is_some_and(|caster| caster.casts_nothing)
             || body.is_some_and(FfxiRenderActor::body_without_motion)
         {
@@ -970,9 +989,12 @@ fn update_character_shadows(
                     silhouette_coverage_gain(visibility.copied(), event_opacity.copied());
             }
         } else {
-            let corners = caster.and_then(|c| c.corners).map_or(drawn, |corners| {
-                corners.map(|corner| transform.transform_point(corner))
-            });
+            let status = body.map_or(0, FfxiRenderActor::server_status);
+            let corners = caster
+                .and_then(|caster| caster.corners(status))
+                .map_or(drawn, |corners| {
+                    corners.map(|corner| transform.transform_point(corner))
+                });
             let span = blob_span(&corners, dir);
             match blob_shape(
                 taken_by_event,
@@ -1234,6 +1256,87 @@ mod tests {
             tried: true,
         });
         (world, quad)
+    }
+
+    #[test]
+    fn a_switched_off_shadow_returns_when_the_bit_clears() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_snapshot::{CharFlags, Entity as WireActor, EventActorFlags, SceneSnapshot};
+        const ID: u32 = 7;
+        let (mut world, quad) = flat_quad_world();
+        let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
+        let actor = world
+            .spawn((
+                ShadowCaster::default(),
+                GlobalTransform::from(at),
+                InheritedVisibility::VISIBLE,
+                WorldEntity {
+                    id: ID,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+            ))
+            .id();
+        world.spawn((
+            FfxiActorMeshChild,
+            Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
+            GlobalTransform::from(at),
+            InheritedVisibility::VISIBLE,
+            ChildOf(actor),
+        ));
+        for (id, no_ground_shadow, op_a5, expected) in [
+            (ID, false, false, Visibility::Inherited),
+            (ID, true, false, Visibility::Hidden),
+            (ID, false, false, Visibility::Inherited),
+            (ID, false, true, Visibility::Hidden),
+            (ID, false, false, Visibility::Inherited),
+            (ID + 1, true, true, Visibility::Inherited),
+        ] {
+            world.insert_resource(kuluu_render_core::snapshot::SceneState {
+                snapshot: SceneSnapshot {
+                    entities: vec![WireActor {
+                        id,
+                        act_index: 0,
+                        kind: kuluu_snapshot::EntityKind::Npc,
+                        name: None,
+                        pos: kuluu_snapshot::Vec3::default(),
+                        heading: 0,
+                        hp_pct: None,
+                        bt_target_id: 0,
+                        face_target: 0,
+                        position_update: None,
+                        claim_id: 0,
+                        speed: 0,
+                        speed_base: 0,
+                        look: None,
+                        animation: 0,
+                        animationsub: 0,
+                        mount: None,
+                        status: 0,
+                        char_flags: CharFlags {
+                            no_ground_shadow,
+                            ..CharFlags::default()
+                        },
+                        monstrosity: false,
+                        name_vis: None,
+                        costume: None,
+                    }],
+                    event_actor_flags: vec![EventActorFlags {
+                        id,
+                        op_a5,
+                        ..EventActorFlags::default()
+                    }],
+                    ..SceneSnapshot::default()
+                },
+                ..default()
+            });
+            world.run_system_once(update_character_shadows).unwrap();
+            assert_eq!(
+                world.get::<Visibility>(quad),
+                Some(&expected),
+                "id {id} bit {no_ground_shadow} op_a5 {op_a5}"
+            );
+        }
     }
 
     #[test]
@@ -1689,6 +1792,51 @@ mod tests {
         );
     }
 
+    /// Model 2942's authored boxes, 6 yalms ahead of the eye. The reference lays its flat quad
+    /// under the engaged mob only.
+    #[test]
+    fn the_engaged_box_of_a_large_model_reaches_the_flat_quad() {
+        use ffxi_dat::skel::{BoundingBox, Skeleton};
+        let bounds = |[y_max, y_min, x_max, x_min, z_max, z_min]: [f32; 6]| BoundingBox {
+            y_max,
+            y_min,
+            x_max,
+            x_min,
+            z_max,
+            z_min,
+        };
+        let caster = ShadowCaster::from_skeleton(
+            &Skeleton {
+                id: ffxi_dat::datid::DatId::from_str("test"),
+                joints: Vec::new(),
+                references: Vec::new(),
+                bounding_boxes: vec![
+                    bounds([-6.35, 0.0, 7.3, -7.3, 1.75, -9.6]),
+                    bounds([-15.0, 10.0, 10.0, -10.0, 25.0, -15.0]),
+                    bounds([-3.03, 0.0, 0.1, -0.1, -0.6, -0.85]),
+                ],
+                look_at_limits: Vec::new(),
+            },
+            1.0,
+        );
+        let at = Transform::from_xyz(0.0, 0.0, -6.0).looking_to(Vec3::X, Vec3::Y);
+        let shape = |status: u8| {
+            let corners = caster
+                .corners(status)
+                .unwrap()
+                .map(|corner| at.transform_point(corner));
+            blob_shape(
+                false,
+                false,
+                takes_flat_quad(&corners, Vec3::Y, Vec3::NEG_Z),
+            )
+        };
+        assert_eq!(shape(0), BlobShape::Terrain);
+        assert_eq!(shape(1), BlobShape::FlatQuad);
+        assert_eq!(shape(2), BlobShape::Terrain);
+        assert_eq!(shape(3), BlobShape::Terrain);
+    }
+
     #[test]
     fn a_model_file_actor_is_a_drawn_actor_without_a_baked_one() {
         use bevy::ecs::system::RunSystemOnce;
@@ -1714,6 +1862,42 @@ mod tests {
         let mut out = ShadowMeshData::default();
         push_terrain_triangles(&geom, Vec3::ZERO, 1.0, 1.0, |_| Vec2::ZERO, &mut out);
         assert_eq!(out.positions.len(), 6);
+    }
+
+    /// The Empyreal Paradox arena floor is one such mesh: the player stands on it without a
+    /// shadow.
+    #[test]
+    fn a_flagged_collision_mesh_grounds_but_takes_no_shadow() {
+        use kuluu_render_gfx::dat_mzb::{build_collision_geometry, MzbInstance, MzbSubMesh};
+        let floor = |flags: u16| {
+            let sub = MzbSubMesh {
+                positions: vec![[-4.0, 0.0, -4.0], [-4.0, 0.0, 4.0], [4.0, 0.0, 4.0]],
+                indices: vec![0, 1, 2],
+                tri_terrain: vec![0],
+                tri_normal: vec![[0.0, 1.0, 0.0]],
+                tri_camera_transparent: vec![false],
+                tri_contact_valid: Vec::new(),
+                flags,
+            };
+            let instance = MzbInstance {
+                submesh_idx: 0,
+                bevy_transform: Transform::IDENTITY,
+                water_height_bevy: None,
+                lighting: None,
+                sub_area_link: 0,
+                contact: None,
+            };
+            MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[instance], None))
+        };
+        let feet = Vec3::new(-1.0, 0.0, 1.0);
+        for (flags, vertices) in [(0, 3), (1, 0), (2, 0)] {
+            let geom = floor(flags);
+            let mut out = ShadowMeshData::default();
+            push_terrain_triangles(&geom, feet, 1.0, 1.0, |_| Vec2::ZERO, &mut out);
+            assert_eq!(out.positions.len(), vertices, "flags {flags}");
+            assert_eq!(geom.ground_raycast(feet.xz(), 10.0), Some(0.0));
+            assert_eq!(geom.camera_triangles().len(), 1);
+        }
     }
 
     #[test]

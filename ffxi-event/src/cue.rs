@@ -403,7 +403,7 @@ pub enum EventActorFlag {
     Op86,
     /// 0xA4: a bit that forces an entity multiplier to 1.0 in the reference.
     OpA4,
-    /// 0xA5: a bit with no observed reader.
+    /// 0xA5: a bit that takes the ground shadow of the actor while it is set.
     OpA5,
     /// 0xC0: a bit passed to the actor model each frame in the reference.
     OpC0,
