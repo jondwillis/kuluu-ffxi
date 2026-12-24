@@ -19,11 +19,11 @@
   {
    "family": "world",
    "scenario": "Two players at one spot on the Valkurm Dunes slope: partner body and nameplate placement",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the partner at the wire height; the reference re-grounds it. At zone 103 x -752 y 216 both own characters settle at z -11.628/-11.634; the reference draws the partner at -11.2897 (0.34 yalm lower), Kuluu at the wire value, so body and nameplate coincide with its own. Kuluu logs 'remote grounding off-mesh; keeping server Y' for that partner.",
+   "reason": "Kuluu draws the remote player on the steep face at 11.2898, the reference at 11.29; both frames show two bodies and two nameplates, own character above the partner. Walking checks put each client's remote actor on the collision triangle height within 0.001.",
    "bead": "kuluu-next-0cy.40",
-   "evidence": "docs/two-players-slope-grounding-observations-20261223.json; artifacts/implement-084c-w10/p2_behind_ref.png; artifacts/implement-084c-w10/p2_behind_kuluu.png; artifacts/implement-084c-w10/p2_side_ref.png; artifacts/implement-084c-w10/p2_side_kuluu.png; artifacts/implement-084c-w10/kuluu_grounding_debug.log; artifacts/implement-084c-w10/p2_tap_00d.json (paired 2026-12-23, reference 4cb22de baseline, Kuluu 8eadd76ab, xi-trial zone 103)",
+   "evidence": "artifacts/implement-084c-w63/slope_readings.json, slope_a_{ref,kuluu}.png, walk_ref_moved_{ref,kuluu}.png (implement-084c-w63 2026-12-24, shared server zone 103, Trialar/Trialak, Kuluu d80a40e16, reference 4cb22de baseline, game 30261102_0)",
    "identity": "november"
   }
  ]
