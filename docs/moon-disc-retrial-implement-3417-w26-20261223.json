@@ -1,0 +1,14 @@
+{
+ "bead": "kuluu-next-fk50.181",
+ "actor": "implement-3417-w26",
+ "setup": "Local slot 1 synthetic provider (--why time; not LSB-produced behaviour). Reference pin 4cb22de1 game 30261102_0 baseline. Kuluu kuluu-main64 (code of b256ebe72, includes the moon halo fix), baseline. Selbina (248) pos 46 1.04 -47.5 rot 128, look-rot 128, pitch 0.31 up (reference horizon matched by open-loop drag), !setweather 0, 1280x720, focal 350.",
+ "method": "pair_drive capture; disc mean inside radius 26 px of the thresholded disc centre; ring means by radius. artifacts/implement-3417-w26/moon/moon.py and moon.txt.",
+ "frames": {
+  "earthsday_98_vana_0313": {"files": ["artifacts/implement-3417-w26/moon/f1_ref.png", "artifacts/implement-3417-w26/moon/f1_kuluu.png", "artifacts/implement-3417-w26/moon/f2_ref.png", "artifacts/implement-3417-w26/moon/f2_kuluu.png"], "disc_ref": [[218.4, 209.8, 152.0], [226.1, 216.8, 154.6]], "disc_kuluu": [[238.7, 238.0, 175.9], [239.8, 239.1, 175.9]], "disc_ratio": [[1.093, 1.134, 1.157], [1.061, 1.103, 1.138]]},
+  "darksday_full_vana_0326": {"files": ["artifacts/implement-3417-w26/moon/m3_ref.png", "artifacts/implement-3417-w26/moon/m3_kuluu.png", "artifacts/implement-3417-w26/moon/m4_ref.png", "artifacts/implement-3417-w26/moon/m4_kuluu.png"], "disc_ref": [[142.1, 141.6, 242.5], [142.8, 142.4, 243.0]], "disc_kuluu": [[164.4, 164.2, 243.3], [164.6, 164.4, 243.3]], "disc_ratio": [[1.157, 1.16, 1.003], [1.153, 1.154, 1.001]]}
+ },
+ "halo": "Rings at 45 to 110 px from the centre agree within 1.7 levels in all four frames. The 34 to 45 px ring at the disc edge is within 1.7 on Darksday and -4.8 to +6.4 on Earthsday.",
+ "crater_detail": "The reference disc keeps the dark maria. The Kuluu disc is near the channel ceiling and loses most of them (artifacts/implement-3417-w26/moon/f_disc.png, rows are f1 and f2, left reference).",
+ "result": "Fail: disc R or G or B is outside 0.9 (ratio 1.06 to 1.16). The disc now overshoots where it was 0.85 to 0.87 before the fix.",
+ "not_done": "The reference disc-only and disc-plus-halo draw values were not read for these days, so the term that Kuluu adds too strongly is not isolated."
+}

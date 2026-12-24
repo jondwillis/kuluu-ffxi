@@ -1,0 +1,12 @@
+{
+ "bead": "kuluu-next-f6s0.61",
+ "actor": "implement-3417-w26",
+ "setup": "Local slot 1 synthetic provider (--why time; not LSB-produced behaviour). Reference pin 4cb22de1 game 30261102_0 baseline. Kuluu kuluu-main64 (b256ebe72). Zone 103 setPos(-752,-6,216,138), camera keys down 2.5 s, up 0.5 s, left 0.6 s (reference: right 0.6 s net) from zone-in, weather 1, Vana 10:00 to 15:00 and later.",
+ "census": "Every umi3 generator that runs in the reference also runs in Kuluu with the same counts. artifacts/implement-3417-w26/surf/ref_census.json and kuluu_census.json.",
+ "isolation": "KULUU_PARTICLE_DRAW_FILTER_FILE one generator at a time (g_sheet.png, c_sheet.png, u_sheet.png, line.png).",
+ "foam_line": {"generator": "f_ki/effe/umi3/ums2", "mesh": "nmsa", "blend": "Blend, blend byte 0x44", "initializer_0x30_sort_offset": 300, "finding": "Kuluu draws the offshore crest line when only ums2 draws. It disappears when ukro plus uma1, or umc1 umc2 umf1 umf2, also draw. In the paired series at the same wave phase the reference line stays visible and Kuluu never shows it."},
+ "wedge": {"generator": "f_ki/effe/umi3/umk2", "mesh": "nmka", "blend": "Blend, blend byte 0x44, colour 0.306 grey alpha 0 base", "initializer_0x30_sort_offset": 4000, "finding": "umk2 alone draws the straight-edged polygon on the sand."},
+ "sort_offsets": {"sbc1": null, "ums2": 300, "ums3": 400, "umk2": 4000, "umc1": 6000, "uma3": 7000, "uma2": 8000, "uma1": 9000, "umf1": 9900, "ukro": 10000},
+ "cause": "Inference from source plus the isolation frames; no fix was built. All these generators are Pinned draws. The reference orders them by key, clamped to 0..512, largest first, then DAT order, so the sheets with keys of 512 draw first and ums3 and ums2 draw over them. Kuluu gives ums2 and ums3 a constant sort distance of minus 300 and minus 400 (kuluu-render-core/src/element_sort.rs:52-62, constant_order_key and constant_key_distance), which Bevy draws first. Sheets with an offset of 512 or more are not constant keys (element_sort.rs:52-55) and get depth_bias 0 plus DAT order (element_sort.rs:93-95, transparent_sort_bias) added to the mesh-centre view depth, so they draw after ums2 and in view-depth order instead of DAT order. That hides the crest line and can place umk2 above the sheets that cover it in the reference.",
+ "fix_constraint": "The 512 ceiling case must keep the Selbina sea2 depth-write problem solved (element_sort.rs:28-31, kuluu-next-fk50.159)."
+}

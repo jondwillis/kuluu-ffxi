@@ -10737,6 +10737,16 @@
    "bead": "kuluu-next-fk50.171",
    "evidence": "docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json; artifacts/implement-1462-w89/amaura-ref.png, amaura-kuluu-clamp.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 291 Reisenjima: distant dome hill and water west of the open-sky pose (-250 -85 430)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a large round hill and pale water; Kuluu build b256ebe72 draws neither. Cause not investigated.",
+   "bead": "kuluu-next-fk50.184",
+   "evidence": "artifacts/implement-3417-w26/z291/r3_pair.png; docs/zone291-sun-retrial-implement-3417-w26-20261223.json",
+   "identity": "november"
   }
  ]
 }

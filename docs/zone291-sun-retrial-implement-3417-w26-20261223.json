@@ -1,0 +1,11 @@
+{
+ "bead": "kuluu-next-fk50.168",
+ "actor": "implement-3417-w26",
+ "setup": "Local slot 1 synthetic provider (--why time; not LSB-produced behaviour). Reference pin 4cb22de1 game 30261102_0 baseline. Kuluu kuluu-main64 (b256ebe72). Zone 291, pose -250 -85 430 rot 123, look-rot 123, weather 1, focal 350 on both, pitch about 0.1 up, Kuluu standoff 6, 1280x720. Live pair, not the w164 stored half.",
+ "method": "artifacts/implement-3417-w26/z291/bands.py (median per channel, Kuluu minus reference) and patch.py; frames r3, r4 (Vana 16:50), r2 (17:06), r5 (17:15).",
+ "bands_1650": {"rows_0_100_x200_1100": [[0, 0, 0], [0, 0, 0]], "rows_60_230": [[0, 6, 21], [0, 6, 21]], "rows_300_450": [[-19, -16, -31], [-21, -17, -33]], "rows_450_620": [[1, 0, -5], [-4, -4, -3]], "share_254_rows_60_230": {"ref": [0.238, 0.236], "kuluu": [0.545, 0.541]}},
+ "bands_1706_1715": {"rows_300_450": [[-50, -42, -57], [-45, -37, -48]], "rows_450_620": [[-31, -30, -29], [-24, -25, -21]]},
+ "content_difference": "The reference draws a large round dome-shaped hill at the left (about x 130 to 460, y 190 to 400) and pale water below it. Kuluu draws neither; it shows dark foliage and a jagged distant range there. So rows 300 to 620 compare different content, and the lower-band medians do not isolate lighting.",
+ "same_content_patch": "Grass at x 850-1150 y 510-550 is within [1,-2,9] at 16:50 and [-14,-18,-7] to [-20,-25,-14] after 17:00.",
+ "result": "Fail. Rows 0-100 match. Rows 60-230: Kuluu clips to white where the reference keeps a warm (255,249,234). Terrain grass matches at 16:50 except blue +9, and falls darker than the reference after 17:00."
+}
