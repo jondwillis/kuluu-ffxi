@@ -172,6 +172,8 @@ pub struct ActorPoseContext<'w> {
     pub(crate) fishing: Option<Res<'w, crate::fishing_rod::FishingAnglers>>,
     /// The player's applied battle status. Without it the self stance follows the wire status.
     pub(crate) battle_status: Option<Res<'w, crate::self_battle_status::SelfBattleStatus>>,
+    /// The running event's 0x91 animation speeds.
+    pub(crate) cutscene: Option<Res<'w, crate::cutscene_actor_state::CutsceneActorState>>,
 }
 
 impl ActorPoseContext<'_> {

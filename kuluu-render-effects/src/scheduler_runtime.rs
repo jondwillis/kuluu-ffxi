@@ -25,7 +25,7 @@ use ffxi_dat::scheduler::{
 #[cfg(test)]
 use ffxi_dat::sep::Sep;
 #[cfg(not(target_arch = "wasm32"))]
-use ffxi_event::vm::scene::{EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
+use ffxi_event::vm::scene::{EVENT_ANIMATION_SPEED_SCALE, EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::knockback_shove::KnockbackShove;
 #[cfg(not(target_arch = "wasm32"))]
@@ -3662,6 +3662,11 @@ pub fn apply_cutscene_actor_cues(
                         speed,
                         "cutscene actor move request"
                     );
+                }
+            }
+            CutsceneCue::ActorAnimationSpeed { actor, speed } => {
+                if let Some(id) = moved(actor) {
+                    state.set_animation_speed(id, speed as f32 * EVENT_ANIMATION_SPEED_SCALE);
                 }
             }
             CutsceneCue::ActorFlag { target, flag, set } => {
@@ -11962,6 +11967,29 @@ mod tests {
         push_cue(&mut app, snap_place(1.5));
         app.update();
         assert!((drawn_height(&app, npc) - FLOOR_Y).abs() < 1e-3);
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn an_animation_speed_cue_sets_the_named_actors_pace() {
+        let (mut app, _) = floor_snap_app();
+        push_cue(
+            &mut app,
+            CutsceneCue::ActorAnimationSpeed {
+                actor: snap_actor(),
+                speed: 1,
+            },
+        );
+        app.update();
+        let state = app.world().resource::<CutsceneActorState>();
+        assert_eq!(state.animation_speed(SNAP_NPC), Some(10.0));
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        let state = app.world().resource::<CutsceneActorState>();
+        assert_eq!(state.animation_speed(SNAP_NPC), None);
     }
 
     /// 0x1F walk steps snap; 0x5A spatial walk steps keep their height.

@@ -751,6 +751,12 @@ pub enum EventCue {
     /// end does not fade a black screen back in
     /// (docs/archanne-event-10007-static-research-20261202.md, Q1).
     PresentationKeep,
+    /// 0x91: the animation speed of the executing event actor, the ground speed
+    /// its locomotion clip is authored for. It is not the walk speed, and it
+    /// holds until the event ends. `speed` is the raw work value; the host scales
+    /// it with [`crate::vm::scene::EVENT_ANIMATION_SPEED_SCALE`]
+    /// (docs/event-op-91-actor-speed-implement-084c-w76-20261224.json).
+    ActorAnimationSpeed { actor: ActorLookup, speed: i32 },
 }
 
 impl EventCue {
@@ -909,6 +915,10 @@ impl EventCue {
             Self::ActorScale { actor, percent } => Self::ActorScale {
                 actor: resolve(actor),
                 percent,
+            },
+            Self::ActorAnimationSpeed { actor, speed } => Self::ActorAnimationSpeed {
+                actor: resolve(actor),
+                speed,
             },
             other => other,
         }

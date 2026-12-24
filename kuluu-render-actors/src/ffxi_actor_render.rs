@@ -8890,6 +8890,16 @@ pub fn tick_live_ffxi_actors(
             .flatten();
             // Input-driven self and seen PCs pick walk or run from their motion speed and play the clip
             // at its rate (actor_motion::locomotion_for_motion_speed); mounted riders keep the defaults.
+            // An event's 0x91 animation speed replaces every other speed base of its actor.
+            let event_locomotion = context
+                .cutscene
+                .as_ref()
+                .and_then(|cutscene| cutscene.animation_speed(world_id))
+                .map(|animation_speed| {
+                    crate::actor_motion::locomotion_for_motion_speed(
+                        crate::actor_motion::motion_speed_over(sample.speed, animation_speed),
+                    )
+                });
             let speed_locomotion = if drives_from_self_input {
                 self_locomotion.filter(|_| !self_reactor_driven)
             } else if snap.is_some_and(|s| s.wire_gait.is_none() && !s.mount_or_chocobo)
@@ -8901,7 +8911,11 @@ pub fn tick_live_ffxi_actors(
             } else {
                 None
             };
-            let walking = if let Some(presentation) = presentation.or(filtered_gait) {
+            let walking = if let Some((gait, _)) =
+                event_locomotion.filter(|_| motion.is_moving(motion_id))
+            {
+                gait == crate::npc_presentation_motion::LocomotionGait::Walk
+            } else if let Some(presentation) = presentation.or(filtered_gait) {
                 presentation.gait == crate::npc_presentation_motion::LocomotionGait::Walk
             } else if drives_from_self_input {
                 match speed_locomotion {
@@ -8956,7 +8970,9 @@ pub fn tick_live_ffxi_actors(
             };
             // Published rates use nominal animation frames; the sampler applies each DAT key rate.
             // Actors without that provider retain their existing wire-base playback policy.
-            let playback_rate = if let Some(presentation) = presentation.or(filtered_gait) {
+            let playback_rate = if let Some((_, rate)) = event_locomotion.filter(|_| moving_flag) {
+                rate
+            } else if let Some(presentation) = presentation.or(filtered_gait) {
                 presentation.playback_rate
             } else if let Some((_, rate)) = speed_locomotion.filter(|_| moving_flag) {
                 rate

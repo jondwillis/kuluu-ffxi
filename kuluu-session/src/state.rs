@@ -1923,6 +1923,12 @@ pub enum CutsceneCue {
     SoundEffectLimit {
         raised: bool,
     },
+    /// Set the ground speed `actor`'s locomotion clip is authored for, until the
+    /// event ends. `speed` is the raw 0x91 operand.
+    ActorAnimationSpeed {
+        actor: CutsceneActor,
+        speed: i32,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name

@@ -15,8 +15,8 @@
       "candidates": 1855,
       "by_disposition": {
         "alias": 283,
-        "excluded": 363,
-        "gap": 16,
+        "excluded": 362,
+        "gap": 17,
         "observed": 932,
         "shared-mechanism": 258,
         "unresolved": 3

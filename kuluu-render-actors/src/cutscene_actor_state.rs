@@ -31,6 +31,10 @@ pub struct CutsceneActorState {
     /// Server ids whose current event walk is an 0x5A spatial move. That handler
     /// runs no ground query, so its steps keep their height. Cleared at CutsceneEnded.
     spatial_walk: HashSet<u32>,
+    /// The 0x91 animation speed of each server id, in yalms per second. It
+    /// replaces the server's speed base for that actor's locomotion clip.
+    /// Cleared at CutsceneEnded.
+    animation_speeds: HashMap<u32, f32>,
     /// The placement count of each server id that an event placement cue moved.
     /// A placement is not travel, so the motion sampler drops the step of a
     /// frame whose count changed. Never cleared, so a count never repeats.
@@ -68,6 +72,7 @@ impl CutsceneActorState {
             && self.faded.is_empty()
             && self.event_flags.is_empty()
             && self.spatial_walk.is_empty()
+            && self.animation_speeds.is_empty()
     }
 
     /// Apply one ActorFlag cue to the cutscene's flag copy for `id`.
@@ -97,6 +102,20 @@ impl CutsceneActorState {
 
     pub fn is_spatial_walk(&self, id: u32) -> bool {
         self.spatial_walk.contains(&id)
+    }
+
+    /// Records the 0x91 animation speed of `id`. A speed that is not positive
+    /// carries no authored pace and removes the record.
+    pub fn set_animation_speed(&mut self, id: u32, yalms_per_second: f32) {
+        if yalms_per_second > 0.0 {
+            self.animation_speeds.insert(id, yalms_per_second);
+        } else {
+            self.animation_speeds.remove(&id);
+        }
+    }
+
+    pub fn animation_speed(&self, id: u32) -> Option<f32> {
+        self.animation_speeds.get(&id).copied()
     }
 
     /// Records that an event placement cue moved `id` to a new spot at once.
@@ -130,6 +149,7 @@ impl CutsceneActorState {
         self.faded.clear();
         self.event_flags.clear();
         self.spatial_walk.clear();
+        self.animation_speeds.clear();
     }
 }
 
@@ -290,5 +310,22 @@ fn release_orphaned_event_holds(
                 actor.release_unlimited_motion();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_event_end_drops_the_animation_speed() {
+        let mut state = CutsceneActorState::default();
+        state.set_animation_speed(7, 10.0);
+        assert_eq!(state.animation_speed(7), Some(10.0));
+        assert_eq!(state.animation_speed(8), None);
+        assert!(!state.is_empty());
+        state.clear();
+        assert_eq!(state.animation_speed(7), None);
+        assert!(state.is_empty());
     }
 }
