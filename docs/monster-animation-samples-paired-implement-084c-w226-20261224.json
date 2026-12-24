@@ -1,0 +1,47 @@
+{
+  "actor": "implement-084c-w226",
+  "date": "2026-12-24",
+  "identity": "Scorecard audit at main e24db26c8. No client launched, no capture, no new observation.",
+  "finding": "Every sample queued by the implement-3417-w29 and implement-1462-w75 notes on kuluu-next-w7r7 already has a matched scorecard row. No row changed.",
+  "queue": [
+    {
+      "sample": "!spawnmob 16838674 (zone 15), death over 0-15 s",
+      "row": "Monster family garuda (Abyssea - Konschtat Pavan_Large 16838674, models 21,796)",
+      "status": "matched",
+      "evidence": "docs/outlined-actor-fade-check-implement-084c-w101-20261224.json"
+    },
+    {
+      "sample": "synmob 2325 (zone 270), idle and disengage",
+      "row": "Monster family atmo Atomos (model 2325) (group 554): model, idle, melee and motion clips",
+      "status": "matched",
+      "evidence": "artifacts/implement-084c-w49/w7r7.43/ and artifacts/implement-b978-w22/w7r7.43/rim.jpg"
+    },
+    {
+      "sample": "synmob 2404 at !pos 112 1 -70 234",
+      "row": "NPC skeleton group toum (model 2404): idle clips and model",
+      "status": "matched",
+      "evidence": "docs/monster-model-draws-implement-c399-w66-20261224.json"
+    },
+    {
+      "sample": "synmob 2942 engaged",
+      "row": "Monster family cloud_of_darkness (model 2942), and the ground shadow row for models 2942 and 2404",
+      "status": "matched",
+      "evidence": "artifacts/implement-0e8f-w1/z270 and docs/monster-model-draws-implement-c399-w66-20261224.json"
+    },
+    {
+      "sample": "Shinryu 2367 death plate pair (runsheet line L6)",
+      "row": "Monster family sinr Shinryu (model 2367) (group 581): death reaction, body removal and nameplate",
+      "status": "matched",
+      "evidence": "docs/monster-plate-chase-and-event-walk-checks-implement-1462-w77-20261222.json"
+    }
+  ],
+  "unmatched_rows_under_kuluu_next_w7r7": [
+    "kuluu-next-w7r7.2: mob skill ready pose",
+    "kuluu-next-w7r7.59: actor first shown already engaged plays the weapon draw-in"
+  ],
+  "open_unsampled_legs": [
+    "kuluu-next-w7r7.13: Abyssea Attohwa monsters",
+    "kuluu-next-w7r7.14: voidwalker NM and Campaign [S] static actors",
+    "kuluu-next-w7r7.75: held Akbaba despawn re-trial"
+  ]
+}
