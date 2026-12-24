@@ -98,6 +98,10 @@ pub mod space {
     /// Adjacent detail-badge circles overlap by this much: the reference
     /// draws them one point wider than their pitch.
     pub const BADGE_OVERLAP: Length = Length::points(1.0);
+    /// Thickness of the rule under the speaker panel's pinned rows.
+    pub const LOG_DIVIDER: Length = Length::points(2.0);
+    /// Top corner radius of a full-screen log channel tab.
+    pub const LOG_TAB_RADIUS: Length = Length::points(3.0);
     /// Shared bottom edge of the chat stack and the right column. The
     /// reference draws chat input inside the chat frame, so both end 17
     /// points above the viewport bottom (bottom rule at row 702 of 720).
@@ -582,6 +586,14 @@ pub mod theme {
     /// Opaque FRAME_BG for any panel that must hide the rows it overlaps.
     pub const OPAQUE_FRAME_BG: Color = MAP_BACKING;
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
+    /// Channel tabs of the full-screen log, sampled from the reference: light
+    /// cells with dark labels, and an orange selected cell.
+    pub const LOG_TAB_FILL: Color = Color::srgb_u8(148, 149, 161);
+    pub const LOG_TAB_TEXT: Color = Color::srgb_u8(60, 62, 72);
+    pub const LOG_TAB_SELECTED_FILL: Color = Color::srgb_u8(143, 89, 18);
+    pub const LOG_TAB_SELECTED_TEXT: Color = Color::srgb_u8(47, 0, 0);
+    /// The rule under the speaker panel's pinned rows, sampled from the reference.
+    pub const LOG_DIVIDER: Color = Color::srgb_u8(189, 181, 229);
     /// Search result names of the player and of the player's party, sampled from the reference
     /// result window.
     pub const SEARCH_SELF_NAME: Color = Color::srgb_u8(255, 255, 194);

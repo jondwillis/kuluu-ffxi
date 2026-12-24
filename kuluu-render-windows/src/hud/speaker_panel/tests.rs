@@ -234,3 +234,22 @@ fn the_full_log_closes_the_panel() {
         .log
         .is_live());
 }
+
+#[test]
+fn the_pinned_frame_is_ruled_below_with_no_box() {
+    let mut app = App::new();
+    app.world_mut()
+        .commands()
+        .spawn(Node::default())
+        .with_children(spawn_frame);
+    app.world_mut().flush();
+    let world = app.world_mut();
+    let (node, edge, fill) = world
+        .query_filtered::<(&Node, &BorderColor, Option<&BackgroundColor>), With<SpeakerFrame>>()
+        .single(world)
+        .unwrap();
+    let rule = style::space::LOG_DIVIDER.val();
+    assert_eq!(node.border, UiRect::bottom(rule));
+    assert_eq!(*edge, BorderColor::all(theme::LOG_DIVIDER));
+    assert!(fill.is_none_or(|fill| fill.0 == Color::NONE));
+}

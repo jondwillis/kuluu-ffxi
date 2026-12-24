@@ -93,6 +93,15 @@ pub struct FullLogTabStrip;
 #[derive(Component)]
 struct FullLogTabCell(usize);
 
+/// The fill and label colour of a channel tab.
+fn tab_colors(selected: bool) -> (Color, Color) {
+    if selected {
+        (theme::LOG_TAB_SELECTED_FILL, theme::LOG_TAB_SELECTED_TEXT)
+    } else {
+        (theme::LOG_TAB_FILL, theme::LOG_TAB_TEXT)
+    }
+}
+
 const STRIP_HEIGHT_PX: f32 = 12.0;
 
 /// Height that the strip takes from a full-screen log.
@@ -141,9 +150,10 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
                         flex_shrink: 0.0,
                         align_items: AlignItems::Center,
                         padding: UiRect::horizontal(style::Length::points(2.0).val()),
+                        border_radius: BorderRadius::top(style::space::LOG_TAB_RADIUS.val()),
                         ..default()
                     },
-                    BackgroundColor(theme::FRAME_BG),
+                    BackgroundColor(tab_colors(false).0),
                 ))
                 .with_child((
                     Text::new(*label),
@@ -152,7 +162,7 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
                         ..default()
                     },
                     style::text_font(style::text_size::SMALL),
-                    TextColor(theme::TEXT),
+                    TextColor(tab_colors(false).1),
                 ));
         }
     });
@@ -164,7 +174,8 @@ fn update_tab_strip(
     mode: Res<InputMode>,
     view: Res<LogViewMode>,
     mut strips: Query<(&mut Node, &Children), With<FullLogTabStrip>>,
-    mut cells: Query<(&FullLogTabCell, &mut BackgroundColor)>,
+    mut cells: Query<(&FullLogTabCell, &mut BackgroundColor, &Children)>,
+    mut labels: Query<&mut TextColor>,
 ) {
     let selected = match &*mode {
         InputMode::PassiveCursor(s) => s.full_log_tab,
@@ -180,14 +191,17 @@ fn update_tab_strip(
             node.display = want;
         }
         for cell in cell_children.iter() {
-            if let Ok((FullLogTabCell(i), mut bg)) = cells.get_mut(cell) {
-                let want = if *i == selected {
-                    theme::CURSOR.with_alpha(0.35)
-                } else {
-                    theme::FRAME_BG
-                };
-                if bg.0 != want {
-                    bg.0 = want;
+            if let Ok((FullLogTabCell(i), mut bg, children)) = cells.get_mut(cell) {
+                let (fill, label) = tab_colors(*i == selected);
+                if bg.0 != fill {
+                    bg.0 = fill;
+                }
+                for child in children.iter() {
+                    if let Ok(mut color) = labels.get_mut(child) {
+                        if color.0 != label {
+                            color.0 = label;
+                        }
+                    }
                 }
             }
         }
@@ -282,10 +296,20 @@ mod tests {
         let marked: Vec<usize> = world
             .query::<(&FullLogTabCell, &BackgroundColor)>()
             .iter(world)
-            .filter(|(_, bg)| bg.0 != theme::FRAME_BG)
+            .filter(|(_, bg)| bg.0 == theme::LOG_TAB_SELECTED_FILL)
             .map(|(c, _)| c.0)
             .collect();
         assert_eq!(marked, [2]);
+        let mut cells = world.query::<(&FullLogTabCell, &BackgroundColor, &Children)>();
+        let cells: Vec<(usize, Color, Entity)> = cells
+            .iter(world)
+            .map(|(c, bg, children)| (c.0, bg.0, children[0]))
+            .collect();
+        assert_eq!(cells.len(), FULL_LOG_TABS.len());
+        for (i, fill, label) in cells {
+            let text = world.get::<TextColor>(label).unwrap().0;
+            assert_eq!((fill, text), tab_colors(i == 2), "tab {i}");
+        }
         *world.resource_mut::<InputMode>() = InputMode::World;
         app.update();
         let world = app.world_mut();
