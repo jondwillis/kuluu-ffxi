@@ -738,6 +738,7 @@ pub fn run_mog_house_door_routine(
         commands.entity(door).try_insert(ZoneDoorNpc {
             four_cc: u32::from_le_bytes(dir.root),
             animation: animation::OPEN_DOOR,
+            applied: animation::OPEN_DOOR,
             event_animation: None,
         });
         swing_door(dir, &SWING_ROUTINES.open, door, door, &mut commands);
