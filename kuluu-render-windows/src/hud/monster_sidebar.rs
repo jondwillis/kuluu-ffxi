@@ -58,6 +58,7 @@ mod tests {
                 level: 99,
                 rank: 0,
                 infamy: 0,
+                name_tokens: [0; 2],
             }),
             ..Default::default()
         };

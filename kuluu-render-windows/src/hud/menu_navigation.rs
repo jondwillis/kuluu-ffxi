@@ -22,6 +22,9 @@ pub enum MenuVerticalPolicy {
     /// The rows lie side by side. Left and Right move the cursor and wrap;
     /// Up and Down do nothing.
     SideBySide,
+    /// A window of this many rows. Up and Down move one row, Left and Right
+    /// one window; all clamp. The page's owner sets `DynamicMenu::paged_start`.
+    Paged(u8),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

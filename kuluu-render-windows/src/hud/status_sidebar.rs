@@ -78,8 +78,16 @@ impl StatusSidebarPlugin {
 
 impl Plugin for StatusSidebarPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(self.spawn_schedule, spawn_status_sidebar)
-            .add_systems(Update, update_status_sidebar);
+        app.init_resource::<super::monster_grid::MonsterGrid>()
+            .init_resource::<super::item_dat_root::ItemIconCache>()
+            .add_systems(self.spawn_schedule, spawn_status_sidebar)
+            .add_systems(
+                Update,
+                (
+                    update_status_sidebar,
+                    super::monster_grid::update_monster_grid,
+                ),
+            );
     }
 }
 
@@ -232,6 +240,22 @@ pub fn status_list_is_current(mode: &InputMode) -> bool {
     })
 }
 
+/// The Customization windows of a monipulator keep the status panel beside them.
+pub fn customization_is_open(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    stack.levels.iter().any(|level| {
+        matches!(
+            level.kind,
+            MenuKind::Provided {
+                route: crate::hud::menu_navigation::MenuRoute::Customization,
+                ..
+            }
+        )
+    })
+}
+
 #[derive(Component)]
 pub struct StatusSidebar;
 
@@ -362,6 +386,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                             text(row, StatusSidebarText::Value(index), "");
                         });
                 }
+                super::monster_grid::spawn_monster_grid(panel);
             });
             sidebar.spawn((frame(), LevelFrame)).with_children(|panel| {
                 panel
@@ -496,7 +521,9 @@ fn update_status_sidebar(
             frame.display = display;
         }
     }
-    let display = if progression_open || mode.is_some_and(|mode| status_list_is_current(&mode)) {
+    let display = if progression_open
+        || mode.is_some_and(|mode| status_list_is_current(&mode) || customization_is_open(&mode))
+    {
         Display::Flex
     } else {
         Display::None
@@ -511,10 +538,14 @@ fn update_status_sidebar(
     let mut model =
         status_sidebar_model(&state.snapshot, status_text.as_deref().unwrap_or(&fallback));
     super::monster_sidebar::apply_monster(&mut model, &state.snapshot, |species| {
-        command_text
-            .as_deref()
-            .and_then(|text| text.monster_species(species))
-            .map(|species| species.name)
+        let text = command_text.as_deref()?;
+        let name = text.monster_species(species)?.name;
+        let tokens = state.snapshot.self_monster?.name_tokens;
+        Some(ffxi_dat::monipulator::monster_short_name(
+            text.monster_name_words(),
+            tokens,
+            &name,
+        ))
     });
     if let Ok(mut block) = master.single_mut() {
         let display = if model.master.is_some() {
