@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -9,6 +10,18 @@ import scorecard_store as store
 
 def row(family, scenario, pad=0):
     return {'family': family, 'scenario': scenario, 'status': 'matched', 'evidence': 'x' * pad or 'e'}
+
+
+def git(root, *args, check=True):
+    return subprocess.run(['git', '-C', str(root), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                           '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', *args],
+                          check=check, capture_output=True)
+
+
+def commit(root, doc):
+    store.save(doc, root=root)
+    git(root, 'add', '-A')
+    git(root, 'commit', '-q', '-m', 'fixture')
 
 
 class ScorecardStoreTest(unittest.TestCase):
@@ -121,6 +134,35 @@ class ScorecardStoreTest(unittest.TestCase):
         rows, conflicts = store.merge_rows(base, ours, theirs)
         self.assertEqual(conflicts, [('a', '1'), ('a', '2')])
         self.assertEqual([r['status'] for r in rows], ['different', 'missing'])
+
+    def test_merge_meta_takes_each_sides_keys_and_reports_a_value_both_changed(self):
+        base = {'method': 'm', 'identities': {'old': {'game': 'g'}, 'gone': {}}}
+        ours = {'method': 'ours', 'identities': {'old': {'game': 'g', 'note': 'n'}, 'gone': {}, 'mine': {}}}
+        theirs = {'method': 'theirs', 'identities': {'old': {'game': 'g'}, 'probe': {}}, 'limits': []}
+        merged, conflicts = store.merge_meta(base, ours, theirs)
+        self.assertEqual(conflicts, ['method'])
+        self.assertEqual(merged, {'method': 'ours', 'limits': [],
+                                  'identities': {'old': {'game': 'g', 'note': 'n'}, 'mine': {}, 'probe': {}}})
+        self.assertEqual(list(merged['identities']), ['old', 'mine', 'probe'])
+        self.assertEqual(store.merge_meta(base, ours, theirs, take_theirs=True)[0]['method'], 'theirs')
+
+    def test_resolve_merge_keeps_an_identity_that_the_other_side_added(self):
+        # Git merges the metadata file cleanly in the first case and leaves conflict markers in the second.
+        for our_identities in ({'old': {}}, {'old': {}, 'mine': {}}):
+            with self.subTest(ours=sorted(our_identities)), tempfile.TemporaryDirectory() as tmp:
+                subprocess.run(['git', 'init', '-q', '-b', 'main', tmp], check=True)
+                commit(tmp, {'identities': {'old': {}}, 'rows': [row('a', '1')]})
+                git(tmp, 'checkout', '-q', '-b', 'worker')
+                commit(tmp, {'identities': {'old': {}, 'probe': {}},
+                             'rows': [row('a', '1'), dict(row('a', 'theirs-new'), identity='probe')]})
+                git(tmp, 'checkout', '-q', 'main')
+                commit(tmp, {'identities': our_identities, 'rows': [row('a', '1'), row('a', 'ours-new')]})
+                self.assertNotEqual(git(tmp, 'merge', 'worker', check=False).returncode, 0)
+                _, conflicts = store.resolve_merge(root=tmp)
+                merged = store.load(root=tmp)
+                self.assertEqual(conflicts, [])
+                self.assertEqual(set(merged['identities']), {*our_identities, 'probe'})
+                self.assertEqual([r['scenario'] for r in merged['rows']], ['1', 'ours-new', 'theirs-new'])
 
 
 
