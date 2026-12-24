@@ -127,11 +127,9 @@
   {
    "family": "world-render",
    "scenario": "Lamp glow shape at dusk",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.13",
-   "evidence": "Paired live trial 2026-12-14, Selbina G-11 !pos -42 -2 -62 248, Vana 18:44 and 21:49, reference pin 4cb22de1 vs Kuluu b3314a2ec: reference pier lanterns lt01..lt14 draw no star flare or halo (pale unlit face at dusk, dark at night) although the census shows live particles; Kuluu draws a star flare (~300 px) and halos. Old f19 flare not reproduced at this pose (kuluu-next-f6s0.31.13)",
-   "reason_class": "needs-fix",
-   "reason": "Reference pier lanterns show no flare or halo at the measured pose; Kuluu draws a star flare and round halos. Which reference lamp showed the old f19 flare is unidentified.",
+   "evidence": "Paired trial 2026-12-24, Selbina !pos -42 -2 -62 248, camera pitched up, Vana 18:44 and 21:49, reference 4cb22de1 vs Kuluu c6ff7e789: both draw the same star flare on the near lamp and no halo on far lanterns (artifacts/implement-084c-w26/d18*.png, n21*.png; docs/selbina-lantern-glow-paired-implement-084c-w26-20261224.json)",
    "identity": "november"
   },
   {
