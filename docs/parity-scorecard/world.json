@@ -15,6 +15,16 @@
    "bead": "",
    "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png",
    "identity": "november"
+  },
+  {
+   "family": "world",
+   "scenario": "Two players at one spot on the Valkurm Dunes slope: partner body and nameplate placement",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference draws two bodies about 0.3 yalm apart in height and two nameplates; Kuluu 8eadd76ab shows one body and one nameplate. Not decided whether Kuluu omits the partner or the clients disagree on a height.",
+   "bead": "kuluu-next-0cy.40",
+   "evidence": "artifacts/implement-084c-w7/c2_ref.png; artifacts/implement-084c-w7/c2_kuluu.png; artifacts/implement-084c-w7/c10_ref.png; artifacts/implement-084c-w7/c10_kuluu.png (paired 2026-12-23, reference 4cb22de baseline, Kuluu 8eadd76ab, xi-trial zone 103)",
+   "identity": "november"
   }
  ]
 }
