@@ -2901,7 +2901,7 @@
    "bead": "kuluu-next-dwfc.5.5",
    "evidence": "Kuluu census artifacts/implement-8d80-w21/kazham/census.json (kuluu-batch33, d9fb4591a plus uncommitted sky cloud-blend; local slot 0, zone 250, !pos x -8 -99.5) against the reference census recorded in docs/effects-particle-paired-observations-survey-131d-w6-20261205.json and survey-67d9-p7",
    "reason_class": "needs-fix",
-   "reason": "Live Kuluu census 2026-12-24: br00 and br02 each keep one element whose age grows through every sample (2728 to 8171 frames), with no remaining life, at player x 1,20,30,40,50,60; past far the element is only undrawn (distance alpha 0.00 at x 50 and 60). The recorded reference ends br00 past far (age -1 remaining 1 at x 40,50,60) and keeps br02. Kuluu's parser still drops the kill flag (ffxi-dat particle_gen.rs sec3 0x2E comment says it is 0 in every DAT; 103 records set it).",
+   "reason": "Both clients hold one element for br00 and one for br02 at every distance. The recorded reference value for br00 past far (age -1, remaining 1) is the flag's write on a life-0 element that never ages, so it is not proof that br00 ends (docs/distance-fade-kill-flag-static-research-20261203.md finding 3; implement-8d80-w28). No visible difference is known. Repeat the Kuluu census on a build with 4bc9f5bd8 before changing the status; the flag matters for finite-life emitters such as sd03.",
    "identity": "november"
   },
   {
