@@ -23,22 +23,33 @@ pub(super) fn title_keys_system(
     prompt: Option<Res<super::super::LobbyPromptOpen>>,
     entered: Query<(), Added<TitleMenuRoot>>,
     mut cues: LobbyCues,
+    mut config_was_open: Local<bool>,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
+    // The Escape that closes the Config window has already been handled when
+    // this system runs, with the window gone.
+    let config_closed = std::mem::replace(&mut *config_was_open, config.is_some());
     // On the menu's first frame the reader still holds the press that opened
     // it, such as the OK of a refused select; acting on it would choose the
     // focused row at once.
-    if config.is_some() || prompt.is_some_and(|prompt| prompt.0) || !entered.is_empty() {
+    if config.is_some()
+        || config_closed
+        || prompt.is_some_and(|prompt| prompt.0)
+        || !entered.is_empty()
+    {
         return;
     }
     for key in pressed {
         let action = cursor.apply(key);
         match key {
-            LobbyKey::Up | LobbyKey::Down => cues.play(Cue::Move),
+            // The reference plays the cursor cue on Escape, not the cancel cue.
+            LobbyKey::Up | LobbyKey::Down | LobbyKey::Cancel => cues.play(Cue::Move),
             LobbyKey::Confirm => cues.play(Cue::Confirm),
-            LobbyKey::Left | LobbyKey::Right | LobbyKey::Cancel => {}
+            LobbyKey::Left | LobbyKey::Right => {}
         }
         if let Some(action) = action {
+            // A click opens the window between runs; a key opens it here.
+            *config_was_open |= action == TitleAction::OpenConfig;
             perform(action, &mut commands, &mut next, &mut exit);
             return;
         }
@@ -73,6 +84,7 @@ pub(super) fn perform(
 #[cfg(test)]
 mod tests {
     use super::super::super::cues;
+    use super::super::model::TitleRow;
     use super::*;
     use bevy::input::keyboard::Key;
     use bevy::input::ButtonState;
@@ -124,6 +136,33 @@ mod tests {
             app.update();
             assert_eq!(cues::played(&mut app), [se_id], "{key:?}");
         }
+    }
+
+    #[test]
+    fn escape_cues_a_cursor_move_and_lands_on_back() {
+        let mut app = cue_app();
+        press(&mut app, KeyCode::Escape);
+        app.update();
+        assert_eq!(cues::played(&mut app), [1]);
+        assert_eq!(app.world().resource::<TitleCursor>().row(), TitleRow::Back);
+        assert_eq!(pending(&app), None);
+    }
+
+    /// The Config window reads the closing Escape first and is already gone
+    /// when the menu reads the same press.
+    #[test]
+    fn the_escape_that_closed_config_does_not_move_the_cursor() {
+        let mut app = cue_app();
+        app.insert_resource(TitleConfigOpen);
+        app.update();
+        app.world_mut().remove_resource::<TitleConfigOpen>();
+        press(&mut app, KeyCode::Escape);
+        app.update();
+        assert!(cues::played(&mut app).is_empty());
+        assert_eq!(*app.world().resource::<TitleCursor>(), TitleCursor(0));
+        press(&mut app, KeyCode::Escape);
+        app.update();
+        assert_eq!(cues::played(&mut app), [1]);
     }
 
     fn pending(app: &App) -> Option<LauncherState> {
