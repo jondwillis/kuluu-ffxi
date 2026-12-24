@@ -4198,18 +4198,18 @@ pub enum AgentEvent {
         char_id: u32,
         operands: [u16; 24],
     },
-    /// The whole 0x037 animation byte for self (`ANIMATION_*` in
-    /// vendor/server/data/enums/animation.yaml). The server owns this — it
-    /// starts and ends resting on its own (damage, status effects) — so the
-    /// renderer reconciles its optimistic local stance against it.
     /// Self 0x037 `Flags1.FreezeFlag`.
+    SelfFrozenUpdated {
+        frozen: bool,
+    },
     /// Self 0x037 Costume model id; 0 is no costume.
     SelfCostumeUpdated {
         model: u16,
     },
-    SelfFrozenUpdated {
-        frozen: bool,
-    },
+    /// The whole 0x037 animation byte for self (`ANIMATION_*` in
+    /// vendor/server/data/enums/animation.yaml). The server owns this — it
+    /// starts and ends resting on its own (damage, status effects) — so the
+    /// renderer reconciles its optimistic local stance against it.
     SelfServerStatus {
         status: u8,
         /// 0x037's `mount_id` — which mount, not whether one is being ridden.
