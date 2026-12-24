@@ -42,3 +42,16 @@ fn installed_monoceros_2227_keeps_its_lights_under_the_fixed_ambient() {
     let actor = make_render_actor(&loaded, 0, Vec::new(), 0, 0.0, 1.0);
     assert_eq!(actor.fixed_light, loaded.fixed_light);
 }
+
+#[test]
+fn installed_atomos_2325_carries_its_outline_list_to_the_actor() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(2325)).expect("model 2325");
+    let actor = make_render_actor(&loaded, 0, Vec::new(), 0, 0.0, 1.0);
+    let outline = actor.outline().expect("model 2325 has an outline list");
+    assert_eq!(outline.entry_count(), 8);
+    assert_eq!(outline.ring()[0].radius, 98.0);
+    assert_eq!(outline.ring()[0].rgba, [0x81, 0x1a, 0xff, 0x0d]);
+}
