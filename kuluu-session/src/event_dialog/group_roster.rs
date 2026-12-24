@@ -8,7 +8,7 @@
 use ffxi_event::vm::scene::{GroupMember, GroupRoster};
 
 /// GROUP_TBL and GROUP_LIST Kind values that address group zero.
-const GROUP_ZERO_KINDS: [u8; 2] = [0, 5];
+pub(crate) const GROUP_ZERO_KINDS: [u8; 2] = [0, 5];
 
 /// One GROUP_TBL entry, reduced to the fields that the roster keeps.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

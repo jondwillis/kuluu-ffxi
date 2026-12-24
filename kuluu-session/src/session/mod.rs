@@ -42,6 +42,7 @@ mod combat_popups;
 mod guild_shop;
 mod key_items;
 pub(crate) mod level_up_hold;
+mod party_names;
 mod party_poll;
 mod send_cadence;
 mod spell_recasts;
@@ -831,6 +832,7 @@ async fn run_map_session(
         casting_time: cfg.casting_time.clone(),
         event_work,
         party_poll: Default::default(),
+        party_names: Default::default(),
     };
     let self_login_received = drain_zone_flood(
         map,

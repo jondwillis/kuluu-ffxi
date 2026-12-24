@@ -1067,6 +1067,75 @@ impl SessionState {
         }
     }
 
+    /// Merge a GROUP_LIST or GROUP_ATTR row into the member with its id, or
+    /// append it.
+    fn upsert_party_member(&mut self, member: &PartyMember) -> bool {
+        let readiness_changed = !self.self_vitals_ready
+            && member.id != 0
+            && self.char_id == Some(member.id)
+            && matches!(
+                self.stage,
+                Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+            );
+        self.self_vitals_ready |= readiness_changed;
+        if let Some(existing) = self.party.iter_mut().find(|m| m.id == member.id) {
+            let preserved_name = if member.name.is_some() {
+                member.name.clone()
+            } else {
+                existing.name.clone()
+            };
+            let preserved_leader = if member.name.is_none() {
+                existing.is_party_leader
+            } else {
+                member.is_party_leader
+            };
+            let preserved_alliance = if member.name.is_none() {
+                existing.is_alliance_leader
+            } else {
+                member.is_alliance_leader
+            };
+            let preserved_level_sync = if member.name.is_none() {
+                existing.is_level_sync
+            } else {
+                member.is_level_sync
+            };
+            let preserved_party_no = if member.name.is_none() {
+                existing.party_no
+            } else {
+                member.party_no
+            };
+            // LSB pushes GROUP_ATTR to every alliance member on each HP
+            // change, whatever zone they are in, and never fills its
+            // ZoneNo (LSB 73e01519 CCharEntity::PostTick;
+            // vendor/server/src/map/packets/s2c/0x0df_group_attr.cpp).
+            // Its zero carries no zone, so only GROUP_LIST and
+            // GROUP_TBL move a member between zones.
+            let preserved_zone_no = if member.name.is_none() && member.zone_no == 0 {
+                existing.zone_no
+            } else {
+                member.zone_no
+            };
+            let merged = PartyMember {
+                name: preserved_name,
+                is_party_leader: preserved_leader,
+                is_alliance_leader: preserved_alliance,
+                party_no: preserved_party_no,
+                is_level_sync: preserved_level_sync,
+                zone_no: preserved_zone_no,
+                ..member.clone()
+            };
+            if *existing == merged {
+                readiness_changed
+            } else {
+                *existing = merged;
+                true
+            }
+        } else {
+            self.party.push(member.clone());
+            true
+        }
+    }
+
     /// Party invitations, the party table and party member lists.
     pub(super) fn apply_party_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -1147,71 +1216,17 @@ impl SessionState {
                     || before != self.party
                     || effects_before != self.party_status_effects.len()
             }
-            AgentEvent::PartyMemberUpdated { member } => {
-                let readiness_changed = !self.self_vitals_ready
-                    && member.id != 0
-                    && self.char_id == Some(member.id)
-                    && matches!(
-                        self.stage,
-                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
-                    );
-                self.self_vitals_ready |= readiness_changed;
-                if let Some(existing) = self.party.iter_mut().find(|m| m.id == member.id) {
-                    let preserved_name = if member.name.is_some() {
-                        member.name.clone()
-                    } else {
-                        existing.name.clone()
-                    };
-                    let preserved_leader = if member.name.is_none() {
-                        existing.is_party_leader
-                    } else {
-                        member.is_party_leader
-                    };
-                    let preserved_alliance = if member.name.is_none() {
-                        existing.is_alliance_leader
-                    } else {
-                        member.is_alliance_leader
-                    };
-                    let preserved_level_sync = if member.name.is_none() {
-                        existing.is_level_sync
-                    } else {
-                        member.is_level_sync
-                    };
-                    let preserved_party_no = if member.name.is_none() {
-                        existing.party_no
-                    } else {
-                        member.party_no
-                    };
-                    // LSB pushes GROUP_ATTR to every alliance member on each HP
-                    // change, whatever zone they are in, and never fills its
-                    // ZoneNo (LSB 73e01519 CCharEntity::PostTick;
-                    // vendor/server/src/map/packets/s2c/0x0df_group_attr.cpp).
-                    // Its zero carries no zone, so only GROUP_LIST and
-                    // GROUP_TBL move a member between zones.
-                    let preserved_zone_no = if member.name.is_none() && member.zone_no == 0 {
-                        existing.zone_no
-                    } else {
-                        member.zone_no
-                    };
-                    let merged = PartyMember {
-                        name: preserved_name,
-                        is_party_leader: preserved_leader,
-                        is_alliance_leader: preserved_alliance,
-                        party_no: preserved_party_no,
-                        is_level_sync: preserved_level_sync,
-                        zone_no: preserved_zone_no,
-                        ..member.clone()
-                    };
-                    if *existing == merged {
-                        readiness_changed
-                    } else {
-                        *existing = merged;
-                        true
-                    }
-                } else {
-                    self.party.push(member.clone());
-                    true
+            AgentEvent::PartyMemberUpdated { member } => self.upsert_party_member(member),
+            AgentEvent::PartyListReceived { member } => {
+                let listed = self.party.iter().any(|m| m.id == member.id);
+                let own = self.char_id == Some(member.id);
+                if member.name.is_none() || !(listed || own) {
+                    return false;
                 }
+                if !listed {
+                    self.party.insert(0, member.clone());
+                }
+                self.upsert_party_member(member) || !listed
             }
             AgentEvent::PartyStatusEffectsUpdated { members } => {
                 let changed = self.party_status_effects != *members;

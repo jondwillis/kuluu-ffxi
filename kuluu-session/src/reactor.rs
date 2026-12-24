@@ -735,7 +735,8 @@ impl Reactor {
                     }
                 }
             }
-            AgentEvent::PartyMemberUpdated { member } => {
+            AgentEvent::PartyMemberUpdated { member }
+            | AgentEvent::PartyListReceived { member } => {
                 let now_low = member.hp_pct < self.cfg.low_hp_threshold;
                 let latched = self
                     .party_low_hp_latched
