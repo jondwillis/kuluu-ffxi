@@ -71,6 +71,15 @@ pub(super) struct DeathTransitions {
     spell_holds: HashMap<u32, SpellDeathHold>,
 }
 
+/// Whether the server dismissed a Luopan that still has HP, as Full Circle does: it sends the death
+/// status byte with a nonzero HPP, so HP alone never admits this death. The model's `dead` routine
+/// stops its aura (docs/luopan-dismissal-death-implement-084c-w52-20261224.json). Other actors that
+/// carry the death byte with HP left are not observed, and stay on the HP rule.
+fn dismissed_luopan(entity: &kuluu_snapshot::Entity) -> bool {
+    entity.animation == ffxi_proto::decode::animation::DEATH
+        && kuluu_render_core::nameplate_locator::model_is_luopan(entity.look.as_ref())
+}
+
 /// Snapshot and action notifications share one admission decision for each observed life.
 pub(super) fn dispatch_death_transitions(
     state: Res<kuluu_render_core::snapshot::SceneState>,
@@ -145,7 +154,14 @@ pub(super) fn dispatch_death_transitions(
         .snapshot
         .entities
         .iter()
-        .map(|entity| (entity.id, entity.hp_pct.map(|hp| hp == 0)))
+        .map(|entity| {
+            let dead = if dismissed_luopan(entity) {
+                Some(true)
+            } else {
+                entity.hp_pct.map(|hp| hp == 0)
+            };
+            (entity.id, dead)
+        })
         .collect();
     // The local player's entity hp_pct can stay stale through a K.O., so its life follows
     // the published K.O. state that also drives its pose and the K.O. music. Without this a
@@ -667,5 +683,146 @@ mod tests {
                 .is_some();
             assert_eq!(started, !redirected, "redirected={redirected}");
         }
+    }
+
+    const LUOPAN_MODEL: u16 = 2856;
+    /// A monster model outside the Luopan range.
+    const OTHER_MODEL: u16 = 2866;
+    const LUOPAN_HPP: u8 = 80;
+    /// The aura generator of the Luopan model DAT's `stop` routine.
+    const AURA_GENERATOR: [u8; 4] = *b"sen1";
+
+    fn wire_pet(id: u32, modelid: u16, animation: u8) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            kind: kuluu_snapshot::EntityKind::Mob,
+            look: Some(kuluu_snapshot::EntityLook::Standard { modelid }),
+            animation,
+            ..wire_actor(id, LUOPAN_HPP)
+        }
+    }
+
+    /// The shape of the Luopan model DAT: `dead` calls `stop`, which stops the aura generators.
+    fn luopan_routines() -> HashMap<ffxi_dat::datid::DatId, ffxi_dat::scheduler::Scheduler> {
+        use ffxi_dat::scheduler::{Scheduler, StageKind};
+        let dead = Scheduler {
+            name: *b"dead",
+            stages: vec![
+                stage(0, StageKind::SubRoutine, 0x57, *b"stop"),
+                stage(0, StageKind::Unknown, 0x00, [0; 4]),
+            ],
+        };
+        let stop = Scheduler {
+            name: *b"stop",
+            stages: vec![
+                stage(0, StageKind::StopParticle, 0x2D, AURA_GENERATOR),
+                stage(0, StageKind::Unknown, 0x00, [0; 4]),
+            ],
+        };
+        [dead, stop]
+            .into_iter()
+            .map(|s| (ffxi_dat::datid::DatId::from_name(&s.name), s))
+            .collect()
+    }
+
+    /// The actors that a stop stage named, in emission order.
+    #[derive(Resource, Default)]
+    struct Stopped(Vec<(Entity, [u8; 4])>);
+
+    fn hear_stops(
+        mut reader: MessageReader<super::super::SchedulerStageEvent>,
+        mut stopped: ResMut<Stopped>,
+    ) {
+        stopped.0.extend(
+            reader
+                .read()
+                .filter(|ev| ev.stage.stage.kind == StageKind::StopParticle)
+                .map(|ev| (ev.actor, ev.stage.stage.id)),
+        );
+    }
+
+    /// Two living actors with the Luopan routines: ids 1 and 2 with the given models.
+    fn pet_app(models: [u16; 2]) -> (App, [Entity; 2]) {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<Time>()
+            .init_resource::<Stopped>()
+            .add_message::<super::super::SchedulerStageEvent>()
+            .add_message::<super::super::CutsceneMotionDone>()
+            .add_systems(
+                Update,
+                (
+                    dispatch_death_transitions,
+                    super::super::tick_active_schedulers,
+                    hear_stops,
+                )
+                    .chain(),
+            );
+        let actors = [1, 2].map(|id| {
+            let wire = app
+                .world_mut()
+                .spawn((
+                    WorldEntity {
+                        id,
+                        act_index: id as u16,
+                        kind: kuluu_snapshot::EntityKind::Mob,
+                    },
+                    Transform::default(),
+                ))
+                .id();
+            app.world_mut().spawn((
+                ChildOf(wire),
+                kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                    id,
+                    luopan_routines(),
+                ),
+            ));
+            wire
+        });
+        publish_pets(&mut app, models, [0, 0]);
+        (app, actors)
+    }
+
+    fn publish_pets(app: &mut App, models: [u16; 2], animations: [u8; 2]) {
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities = vec![
+            wire_pet(1, models[0], animations[0]),
+            wire_pet(2, models[1], animations[1]),
+        ];
+        for _ in 0..4 {
+            step(app, STEP_SECS);
+        }
+    }
+
+    /// Full Circle: the death status byte with HP left starts the Luopan's `dead`, whose `stop`
+    /// ends its aura, once. The other Luopan keeps its aura.
+    #[test]
+    fn a_dismissed_luopan_stops_its_own_aura_and_no_other() {
+        let models = [LUOPAN_MODEL, LUOPAN_MODEL];
+        let (mut app, [first, _]) = pet_app(models);
+        assert!(app.world().resource::<Stopped>().0.is_empty());
+        let dismissed = [ffxi_proto::decode::animation::DEATH, 0];
+        publish_pets(&mut app, models, dismissed);
+        publish_pets(&mut app, models, dismissed);
+        assert_eq!(
+            app.world().resource::<Stopped>().0,
+            vec![(first, AURA_GENERATOR)]
+        );
+    }
+
+    /// Only the Luopan models take this rule, and a despawn with no death byte starts no `dead`.
+    #[test]
+    fn the_death_byte_with_hp_left_or_a_despawn_starts_no_dead_elsewhere() {
+        let models = [OTHER_MODEL, LUOPAN_MODEL];
+        let (mut app, [_, luopan]) = pet_app(models);
+        publish_pets(&mut app, models, [ffxi_proto::decode::animation::DEATH, 0]);
+        app.world_mut().entity_mut(luopan).despawn();
+        for _ in 0..4 {
+            step(&mut app, STEP_SECS);
+        }
+        assert!(app.world().resource::<Stopped>().0.is_empty());
     }
 }
