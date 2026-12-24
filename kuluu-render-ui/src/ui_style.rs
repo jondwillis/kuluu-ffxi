@@ -136,8 +136,8 @@ pub mod space {
     pub const PANEL_WIDTH: Length = Length::points(112.0);
     pub const PANEL_COLUMN_RIGHT: Length = MARGIN;
     /// The list window under the help bar: Friend List, Blacklist and the
-    /// Linkshell Concierge, and the Online Stat. chooser's width. Reference
-    /// pane 366 by 250 at 1280x720
+    /// Linkshell Concierge, the Online Stat. chooser's width, and the Config
+    /// Log and Font Colors lists. Reference pane 366 by 250 at 1280x720
     /// (docs/social-window-chrome-reference-observations-implement-084c-w95-20261224.json).
     pub const LIST_PANE_WIDTH: Length = Length::points(366.0);
     pub const LIST_PANE_HEIGHT: Length = Length::points(250.0);
