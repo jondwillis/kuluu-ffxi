@@ -4,7 +4,7 @@ Branch `implement-c399-w26` merges `implement-8d80-w20` and `implement-8d80-w24`
 Unit tests, the workspace check and Clippy pass. No live check has run on the merged tree.
 Each Bead id below has the `kuluu-next-` prefix. The details of each check are in the Bead notes.
 
-Build (keep it): `.claude/worktrees/implement-c399-w26/build/implement-c399-w26/kuluu-c399-w26`.
+Build (keep it): `.claude/worktrees/implement-c399-w26/build/implement-c399-w26/kuluu-e314751e4`.
 
 Do not merge this branch to `main` until the terrain-order views in worker A pass.
 The views test 2795ff1f7 (f6s0.20.41 and f6s0.32.7.14).
