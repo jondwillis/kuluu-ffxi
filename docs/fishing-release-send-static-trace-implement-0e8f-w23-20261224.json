@@ -1,0 +1,78 @@
+{
+ "id": "fishing-release-send-static-trace-implement-0e8f-w23-20261224",
+ "beads": [
+  "kuluu-next-dwfc.2.4"
+ ],
+ "kind": "static research; no client was launched",
+ "question": "When does the reference send c2s 0x110 after Enter or Esc during the bite wait?",
+ "identity": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "tree": "reference/xi-on-anything/generated/all",
+  "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "kuluu_source": "main 5fecbf354"
+ },
+ "rule": {
+  "summary": "The request is queued in the update that accepts the press, or in the first update after the 3.00 s lockout for an Enter held from inside it. It leaves the client in the next periodic map datagram, 0 to one send interval later (base about 0.41 s in the paired measurements), not on the press frame.",
+  "lockout": "180 ticks of 1/60 s, armed when the player enters the bite wait (status 56). Each wait update that still has lockout left subtracts the frame step and does nothing more. At 30 FPS the request is first possible on the 91st wait update, 3.00 s after the first.",
+  "enter": "An Enter press (first press only, no key repeat) sets a latch at any time in the wait. Inside the lockout the latch is kept and acts when the lockout ends. After it, the same update queues the request.",
+  "pointer": "Two pointer-button inputs set the same latch as Enter.",
+  "esc": "Esc is read only in updates that have no lockout left. An Esc press inside the lockout has no effect: it sets no latch and the bite timer keeps running. After the lockout, Esc queues the request in the update of the press.",
+  "direction_keys": "The latch test reads Enter and the two pointer buttons only. It reads no direction key.",
+  "blocked": "Neither input is read while a menu window has the input focus.",
+  "request": "mode 3, para 201, para2 0. If the outgoing queue refuses the packet, the client tries again on the next update.",
+  "bite_timer": "It stops while the latch is set. If it is already at zero in the update, the hook check (mode 2) goes first.",
+  "send": "There is no urgent path for 0x110. The queue is written to the wire only when the periodic send timer fires. The interval is the base while the server keeps up. It grows 50 ms per send while the server lags, to base + 3000 ms. The same queue and timer carry every fishing request (hook check, end, progress, release)."
+ },
+ "evidence": {
+  "note": "Guest addresses locate evidence only. They are not a Kuluu contract.",
+  "wait_state": "0x10089100, state jump table 0x10089838 entry 0 = 0x100891c0: bite timer 0x100891f7-0x10089209, latch 0x1008920f-0x10089218 (byte 0x1048430c), lockout 0x1008921f-0x1008923d (player +0x1e8), Esc or latch 0x10089274-0x10089283, request 0x10089289-0x10089291",
+  "lockout_arm": "0x10090c17 (180) and 0x10090c72; latch cleared at 0x10090c86",
+  "latch_predicate": "0x10088b50: input codes 0x0e (press), 0x8b and 0x8c (type 5)",
+  "esc_predicate": "0x10088b20: input code 0x0f (press)",
+  "input_codes": "0x10124f00. Key table 0x1036e6e8: 0x0e = scan 0x1c and 0x9c (Enter, keypad Enter), 0x0f = scan 0x01 (Esc). 0x8b and 0x8c have no key; their readers 0x10121e10 and 0x10121eb0 test bits 0 and 1 of the cursor manager 0x104e2f04 (docs/mouse-pointer-research-20261202.md).",
+  "press_edge": "0x10005a40: the press bit is set at 0x10005d02 only when the key was up; a held key clears it (0x10005d46) and repeat sets another bit (0x10005d7a)",
+  "queue": "0x10088380 takes a slot with 0x100fc510 and commits it with 0x100fc620 -> 0x100ddd20, which writes no socket",
+  "wire": "0x100fab40 builds the datagram from the queue (0x100fdd40). Its two callers, 0x100fa5f0 and 0x100fa2d0, both test timer slot 0 against connection +0x417c first (0x100dbfe0).",
+  "interval": "docs/network-indicator-research-20261202.md section 1.4; base measured at about 0.41 s in sync (kuluu-session/src/session/send_cadence.rs header, docs/event-send-cadence-paired-w-impl-j-20261213.json)"
+ },
+ "prediction": {
+  "press_at_5_s": "0x110 on the wire 0 to about 0.41 s after the press, mean about 0.2 s, plus at most one frame",
+  "enter_at_1_s": "0x110 on the wire 3.00 to about 3.41 s after the wait starts",
+  "esc_at_1_s": "no early 0x110; the untouched wait runs to its hook check",
+  "case_W": "docs/fishing-paired-observations-20261202.json: Enter at 1.0 s gives status 62 at 3.79 s, so 0.38 to 0.79 s remain for the server. Enter and Esc at 5.0 s give 1.33 and 1.34 s, so 0.92 to 1.34 s remain. All three agree with the rule but do not test it: the server share is not known. Case W has no Esc press inside the lockout."
+ },
+ "kuluu": {
+  "agrees": [
+   "3.00 s lockout",
+   "Enter latch",
+   "mode 3 para 201",
+   "Enter or Esc after the lockout accepted at once",
+   "measured 2.987 s after status 56 for a press at 1 s is inside one frame of the lockout end"
+  ],
+  "differs": [
+   {
+    "what": "Send time",
+    "kuluu": "AgentCommand::FishingRequest sends its own datagram at once (kuluu-session/src/session/keepalive/commands.rs, send_encrypted). Measured 0.013 and 0.058 s after a press at 5 s.",
+    "reference": "Held for the periodic datagram: 0 to about 0.41 s. Kuluu is about 0.2 s early on average, 0.41 s at most.",
+    "model": "tick_queued_chat in keepalive.rs already holds chat for this send (SendCadence::take_held)."
+   },
+   {
+    "what": "Esc inside the lockout",
+    "kuluu": "FishingMachine::input (kuluu-session/src/fishing.rs) sets early_reel for every input, so Esc at 1 s ends the cast at 3.0 s. The test enter_or_esc_in_the_wait_lockout_ends_the_cast_when_the_lockout_ends pins this.",
+    "reference": "Esc inside the lockout is lost."
+   },
+   {
+    "what": "Direction keys in the wait",
+    "kuluu": "FishingInput::Left and Right set early_reel.",
+    "reference": "No direction key is read in the wait."
+   }
+  ],
+  "gap": "Kuluu has no pointer-button early reel in FishingInputPlugin."
+ },
+ "corrects": "docs/fishing-gap-research-20261202.md item 1: rule 9 (direction keys) and rule 11 (Esc kept through the lockout).",
+ "uncertainty": {
+  "open": "The base interval is a run-time value; 0.41 s is measured, not read. The order of the actor update and the network pump inside one update was not traced (at most one frame).",
+  "deciding_reading": "One reference run on a local server with the c2s packet log: six Enter presses at 5 s (expect press-to-0x110 spread over 0 to 0.41 s), and one Esc press at 1 s (expect no 0x110 before the hook check)."
+ }
+}

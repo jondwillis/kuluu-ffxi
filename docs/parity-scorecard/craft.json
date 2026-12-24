@@ -517,8 +517,8 @@
    "scenario": "Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast",
    "status": "matched",
    "bead": "kuluu-next-dqg",
-   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
-   "reason": "Both clients: no fishing line, idle status 0 on arrival with no panel or gauge, recast accepted after return.",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02; artifacts/implement-0e8f-w17/measurements.md",
+   "reason": "Both clients: no fishing line, idle status 0 on arrival with no panel or gauge, recast accepted after return. Kuluu-only 2026-12-24 (ba4aa9e7f, local server packet log): zone during a forced move in wait, fight and release, and server logout in the wait, send no 0x110 after the boundary; phase goes null.",
    "identity": "november"
   },
   {
@@ -526,8 +526,8 @@
    "scenario": "Fishing cleanup: GM zone change during the fight leaves no message, idle arrival and a working recast",
    "status": "matched",
    "bead": "kuluu-next-dqg",
-   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C2; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
-   "reason": "Both clients: no give-up or lost-catch line, gauge/panel gone, idle on arrival, recast accepted.",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case C2; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02; artifacts/implement-0e8f-w17/measurements.md",
+   "reason": "Both clients: no give-up or lost-catch line, gauge/panel gone, idle on arrival, recast accepted. Kuluu-only 2026-12-24 (ba4aa9e7f, local server packet log): zone during a forced move in wait, fight and release, and server logout in the wait, send no 0x110 after the boundary; phase goes null.",
    "identity": "november"
   },
   {
@@ -553,8 +553,8 @@
    "scenario": "Fishing: Enter or Esc during the bite wait ends the cast",
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.4",
-   "evidence": "docs/fishing-paired-observations-20261202.json case W; artifacts/implement-3417-w3/early-reel.txt (Kuluu 77dc35fa1, local slot 0 and xi-trial)",
-   "reason": "Enter and Esc end the cast with 'You give up.', held through the 3 s lockout. Local server: Enter at 1 s gives 62 at 3.57 s after 56 (reference 3.79); after 5 s it takes 0.35-0.62 s (reference 1.33, on xi-trial with slower turnaround). xi-trial turnaround was 3-5 s on the re-trial day, so the offsets there do not compare.",
+   "evidence": "docs/fishing-paired-observations-20261202.json case W; artifacts/implement-0e8f-w17/measurements.md",
+   "reason": "Enter and Esc end the cast with 'You give up.', held through the 3 s lockout. Local server: Enter at 1 s gives 62 at 3.57 s after 56 (reference 3.79); after 5 s it takes 0.35-0.62 s (reference 1.33, on xi-trial with slower turnaround). xi-trial turnaround was 3-5 s on the re-trial day, so the offsets there do not compare. Re-check 2026-12-24 (Kuluu ba4aa9e7f, xi-trial): press at 5 s to status 62 0.53-1.56 s (Enter 0.665/1.288/0.553, Esc 0.885/0.532/1.556; median 0.78) against single reference samples 1.33/1.34; Enter at 1 s gives 62 at 5.46/3.30/3.38 s after 56 (reference 3.79). The median gap at 5 s is 0.55 s, but the server turnaround spread is 1.0 s: a local packet log shows 0x110 arriving 0.013-0.058 s after the press and 2.987 s after 56 for the early press.",
    "identity": "november"
   },
   {

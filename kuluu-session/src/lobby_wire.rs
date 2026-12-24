@@ -39,6 +39,8 @@ pub enum LobbyWire {
     LandSandBoat {
         session_hash: [u8; SESSION_HASH_LEN],
         md5_key: u32,
+        /// As `PlayOnline::file_sum`, or zero when no install provides it.
+        file_sum: u32,
     },
     PlayOnline {
         passwd: [u8; SESSION_HASH_LEN],
@@ -50,8 +52,8 @@ pub enum LobbyWire {
 }
 
 impl LobbyWire {
-    /// `file_sum` is read only for a PlayOnline session; LandSandBoat never
-    /// checks it.
+    /// Only a PlayOnline session needs `file_sum`. LandSandBoat never checks
+    /// the checksum that hashes it.
     pub fn for_session(auth: &AuthSession, file_sum: Option<u32>) -> Result<Self, MissingFileSum> {
         if auth.is_playonline() {
             Ok(Self::PlayOnline {
@@ -64,6 +66,7 @@ impl LobbyWire {
             Ok(Self::LandSandBoat {
                 session_hash: auth.session_hash,
                 md5_key: 0,
+                file_sum: file_sum.unwrap_or(0),
             })
         }
     }
@@ -115,24 +118,32 @@ impl LobbyWire {
         *md5_key = next_md5_key(*md5_key);
     }
 
-    /// The `passwd` field of a packet that carries one, or `None` when the
-    /// lobby is LandSandBoat, which reads no such field. Consumes one md5key
+    /// The `passwd` field of a packet that carries one. Consumes one md5key
     /// step, as research/XIClient LobbyClient.cpp ntLoginMakePacket does after
-    /// rapMakeMD5.
-    pub fn next_passwd(&mut self) -> Option<[u8; SESSION_HASH_LEN]> {
-        match self {
-            Self::LandSandBoat { md5_key, .. } => {
-                *md5_key = next_md5_key(*md5_key);
-                None
-            }
+    /// rapMakeMD5. On LandSandBoat the hashed passwd is the MD5 of the session
+    /// hash (docs/lobby-login-bytes.md).
+    pub fn next_passwd(&mut self) -> [u8; SESSION_HASH_LEN] {
+        let (passwd, md5_key) = match self {
+            Self::LandSandBoat {
+                session_hash,
+                md5_key,
+                ..
+            } => (md5(session_hash), md5_key),
             Self::PlayOnline {
                 passwd, md5_key, ..
-            } => {
-                let field = passwd_field(passwd, *md5_key);
-                *md5_key = next_md5_key(*md5_key);
-                Some(field)
-            }
-        }
+            } => (*passwd, md5_key),
+        };
+        let field = passwd_field(&passwd, *md5_key);
+        *md5_key = next_md5_key(*md5_key);
+        field
+    }
+
+    /// [`Self::next_passwd`] for a packet whose LandSandBoat passwd the
+    /// reference has not been observed to fill: the field stays zero there,
+    /// and the md5key still steps.
+    pub fn next_playonline_passwd(&mut self) -> Option<[u8; SESSION_HASH_LEN]> {
+        let field = self.next_passwd();
+        self.is_playonline().then_some(field)
     }
 
     // vendor/server/src/login/data_session.cpp data_session::read_func
@@ -142,6 +153,7 @@ impl LobbyWire {
             Self::LandSandBoat {
                 session_hash,
                 md5_key,
+                ..
             } => {
                 let mut seed = [0; 20];
                 seed[..SESSION_HASH_LEN].copy_from_slice(&md5(session_hash));
@@ -164,22 +176,15 @@ impl LobbyWire {
         &self,
         passwd_field: &[u8; SESSION_HASH_LEN],
         ffxi_id: u32,
-    ) -> Option<[u8; SESSION_HASH_LEN]> {
-        let Self::PlayOnline {
-            auth_code,
-            file_sum,
-            ..
-        } = self
-        else {
-            return None;
-        };
+    ) -> [u8; SESSION_HASH_LEN] {
+        let (Self::LandSandBoat { file_sum, .. } | Self::PlayOnline { file_sum, .. }) = self;
         let mut block = Vec::with_capacity(LOBBY_AUTH_CODE_LEN + SESSION_HASH_LEN + 12);
-        block.extend_from_slice(&auth_code.0);
+        block.extend_from_slice(&self.auth_code().0);
         block.extend_from_slice(passwd_field);
         block.extend_from_slice(&SELECT_DLL_HASH_INDEX.to_le_bytes());
         block.extend_from_slice(&file_sum.to_le_bytes());
         block.extend_from_slice(&ffxi_id.to_le_bytes());
-        Some(md5(&block))
+        md5(&block)
     }
 }
 
@@ -281,10 +286,10 @@ mod tests {
     fn the_md5key_seeds_from_the_login_reply_and_steps_per_use() {
         let mut wire = LobbyWire::for_session(&pol_session(), Some(FILE_SUM)).unwrap();
         wire.on_login_good(0xCF75_87BB);
-        let first = wire.next_passwd().unwrap();
+        let first = wire.next_passwd();
         assert_eq!(first, passwd_field(&PASSWD, 0xCF75_87BC));
         wire.on_key_advancing_reply();
-        let third = wire.next_passwd().unwrap();
+        let third = wire.next_passwd();
         assert_eq!(third, passwd_field(&PASSWD, 0xCF75_87BE));
         assert_ne!(first, third);
     }
@@ -293,7 +298,7 @@ mod tests {
     fn the_md5key_wraps_rather_than_overflowing() {
         let mut wire = LobbyWire::for_session(&pol_session(), Some(FILE_SUM)).unwrap();
         wire.on_login_good(u32::MAX);
-        assert_eq!(wire.next_passwd().unwrap(), passwd_field(&PASSWD, 0));
+        assert_eq!(wire.next_passwd(), passwd_field(&PASSWD, 0));
     }
 
     #[test]
@@ -310,7 +315,7 @@ mod tests {
         wire.on_login_good(INITIAL_COUNTER);
         wire.on_key_advancing_reply();
         let mut created = wire.clone();
-        assert_eq!(wire.next_passwd(), None);
+        wire.next_passwd();
         let seed = wire.map_key_seed([0; 20]);
         assert_eq!(&seed[..SESSION_HASH_LEN], &HASH);
         assert_eq!(&seed[SESSION_HASH_LEN..], &SELECT_COUNTER.to_le_bytes());
@@ -334,11 +339,12 @@ mod tests {
     }
 
     #[test]
-    fn lsb_carries_no_passwd_and_no_checksum() {
+    fn lsb_hashes_the_session_hash_digest_as_its_passwd() {
         let mut wire = LobbyWire::for_session(&lsb_session(), Some(FILE_SUM)).unwrap();
         wire.on_login_good(1);
-        assert_eq!(wire.next_passwd(), None);
-        assert_eq!(wire.select_checksum(&PASSWD, 5), None);
+        assert_eq!(wire.next_passwd(), passwd_field(&md5(&PASSWD), 2));
+        assert_eq!(wire.next_playonline_passwd(), None);
+        assert_eq!(wire.next_passwd(), passwd_field(&md5(&PASSWD), 4));
         assert_eq!(wire.auth_code(), LobbyAuthCode::NONE);
     }
 
@@ -347,7 +353,7 @@ mod tests {
         let session = pol_session();
         let wire = LobbyWire::for_session(&session, Some(FILE_SUM)).unwrap();
         let field = [0x11u8; SESSION_HASH_LEN];
-        let sum = wire.select_checksum(&field, 0x0001_0203).unwrap();
+        let sum = wire.select_checksum(&field, 0x0001_0203);
 
         let mut block = Vec::new();
         block.extend_from_slice(&session.auth_code.0);
@@ -357,8 +363,8 @@ mod tests {
         block.extend_from_slice(&0x0001_0203u32.to_le_bytes());
         assert_eq!(sum, md5(&block));
 
-        assert_ne!(sum, wire.select_checksum(&field, 0x0001_0204).unwrap());
-        assert_ne!(sum, wire.select_checksum(&[0x12; 16], 0x0001_0203).unwrap());
+        assert_ne!(sum, wire.select_checksum(&field, 0x0001_0204));
+        assert_ne!(sum, wire.select_checksum(&[0x12; 16], 0x0001_0203));
     }
 
     #[test]

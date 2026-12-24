@@ -1,0 +1,105 @@
+{
+ "id": "event-0x55-wait-count-static-trace-implement-0e8f-w23-20261224",
+ "beads": [
+  "kuluu-next-f6s0.18.11.18"
+ ],
+ "kind": "static research; no client was launched",
+ "question": "Why does the 0x55 at ep 47640 of event 821 hold 31 updates in the reference and 30 in Kuluu at 30 FPS?",
+ "identity": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "tree": "reference/xi-on-anything/generated/all",
+  "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "kuluu_source": "main 5fecbf354",
+  "fade_dat": "file 30904, ROM/62/110.DAT, routine 'fdo1'"
+ },
+ "rule": {
+  "summary": "0x55 has no counter. Each update it asks whether the routine that its 0x45 started still exists, and advances in the first update that finds it gone. A routine of U units (1/60 s) is gone ceil(U / step) + 1 updates after the update that started it, where step is the frame step in units (2 at 30 FPS).",
+  "clock": "Clock units, converted per frame: the routine's wait loses the whole frame step each update.",
+  "life_of_fdo1": [
+   "Update 0: the 0x45 starts the routine and runs its first update at once, inside the 0x45. Its fade stage adds 60 units and the frame step is taken off, so the arming update counts: 58 left at 30 FPS. The 0x55 in the same VM run finds the routine and yields.",
+   "Updates 1 to 29: the step is subtracted first, then the wait is tested. At update 29 it reads 0 and the end stage runs in that update.",
+   "Update 30: the routine has no stage left. It only marks itself finished.",
+   "Update 31: the routine is removed. The 0x55 finds nothing and advances."
+  ],
+  "which_updates_count": "The arming update takes one step from the wait. Two more updates follow the zero, one to mark and one to remove. The net is one update more than U / step.",
+  "order_independence": "A routine that starts inside the task walk is linked before its starter, so its next update is in the next walk, ahead of the starter. If the VM runs outside the walk and before it, the routine gets its second update in the starting update but the VM sees each removal one update later. Both orders give 31.",
+  "warm_or_cold": "No difference when the routine's DAT is resident. A DAT still loading also reads as running and adds its load updates."
+ },
+ "evidence": {
+  "note": "Guest addresses locate evidence only. They are not a Kuluu contract.",
+  "wait": "0x55 0x100b4950 -> body 0x100b4af0: running test at 0x100b4be8 (0x10062ed0 -> 0x10057010, a search of the task list for the routine, its DAT and both actors); yield flag at 0x100b4bf5; advance by 15 at 0x100b4c05",
+  "start": "0x45 0x100b4390 -> 0x10062e20 -> 0x10056c70: creates the task, then 0x100748c0 runs its update once",
+  "update": "0x10057e10: remove 0x10057e16-0x10057e27, subtract 0x10057e6d-0x10057e81, stage duration added 0x10057f0d-0x10057f27, step taken off 0x10057f7c, no stage left and finished mark 0x10057ed8-0x10057ef2",
+  "end_test": "0x10057c20: true when the routine has no repeat stage",
+  "link": "0x10075120 links before the current task; walk 0x10074c30",
+  "vm": "0x100bcd10 -> 0x100bccd0, called once per actor update from 0x1008e9a0",
+  "prior": "docs/routine-call-birth-rule-implement-ad37-w34-20261216.json states the same first-update rule for routines called by routines",
+  "dat": "'fdo1': start stage of duration 0, stage 0x0F of duration 60 (0x3c), end stage"
+ },
+ "prediction": {
+  "table": [
+   {
+    "fps": 30,
+    "step": 2,
+    "updates": 31
+   },
+   {
+    "fps": 15,
+    "step": 4,
+    "updates": 16
+   },
+   {
+    "fps": 60,
+    "step": 1,
+    "updates": 61
+   }
+  ],
+  "stored_traces": [
+   "docs/event-821-vm-trace-20261215.json: 47640 on frames 7 to 38, 31 updates, warm. Agrees.",
+   "docs/event-wait-arm-after-scheduler-20261215.json: 31 cold in every run, and 16 at 15 FPS. Agrees.",
+   "docs/event-vm-trace-cs205-implement-0013-w2-20261212.json: 'fdo1' 0x55 wait 31 frames. Agrees."
+  ],
+  "conflict": "The cold_talk text of docs/event-wait-arm-after-scheduler-20261215.json gives 30 warm. The rule gives 31 warm, as the aligned trace shows.",
+  "not_tested": "60 FPS (61 updates, 1.017 s) has no stored trace."
+ },
+ "kuluu": {
+  "handler": "ffxi-event/src/vm.rs, OP_WAITLOADSCHEDULER: yields while action_running finds a hold. The test itself is right.",
+  "arm": "kuluu-session/src/event_dialog.rs arm_motion_hold gives the fade routines (DAT 30904) a timed hold of U units after the VM pass: hold_action(actor1, tag, units). The arming update takes no step.",
+  "off_by_one": "EventVm::tick subtracts the step and in the same call drops each hold with remaining_units <= 0 (action_holds.retain), before the VM step of that update. 60 units reach 0 on update 30 and the 0x55 advances on update 30. The missing part is the end of the routine: the reference keeps it for two updates after zero (mark, remove) and saves one by counting the arming update. The net fix is to keep an expired timed hold for one more update.",
+  "clock_note": "The event tick is a fixed 34 ms, 2.04 units, at any frame rate. The extra update gives 31 for 60 units. For 120 units (fdi2, fdo2) it gives 60 against 61 in the reference at step 2. That residue is the tick length, not this rule.",
+  "scope": "Timed holds are armed only for DAT 30904. Other routines are released by the renderer's finish report and were not compared."
+ },
+ "unit_test_values": {
+  "setup": "hold_action(actor, key, 60.0) after the step that runs the 0x45, then per update tick(dt) and step on the 0x55",
+  "expected": [
+   {
+    "dt": "EVENT_TICK_PERIOD (0.034 s)",
+    "waiting_updates": "1 to 30",
+    "advances_on": 31
+   },
+   {
+    "dt": "1/15 s",
+    "waiting_updates": "1 to 15",
+    "advances_on": 16
+   },
+   {
+    "dt": "1/60 s",
+    "waiting_updates": "1 to 60",
+    "advances_on": 61
+   },
+   {
+    "dt": "0.034 s with a 30-unit hold (fdo0, fdi0)",
+    "waiting_updates": "1 to 15",
+    "advances_on": 16
+   }
+  ],
+  "rounding": "f32 sums of 1/15 and 1/60 can miss zero by a small residue. Compare with a small tolerance.",
+  "existing_tests": "Tests that arm WAIT_UNITS_PER_SEC, call tick(1.1) once and expect the advance need a second update, for example waitloadsched_twin_parks_on_the_actors_hold.",
+  "live": "Event 821: first message 117 updates cold and 111 warm (116 and 110 now)."
+ },
+ "uncertainty": {
+  "open": "The rule reads the routine's life from static code; the three stored counts agree with it.",
+  "deciding_reading": "One reference run at 60 FPS (--fps-divisor 1): log the task-list entry of 'fdo1' and the exec pointer each frame. Expect the 0x55 to hold 61 updates, with the entry's wait at 0 on update 59."
+ }
+}
