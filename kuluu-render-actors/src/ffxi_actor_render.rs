@@ -35,7 +35,7 @@ use ffxi_actor::skeleton_instance::{
 use ffxi_actor::skeleton_instance::pose_world_mounted_into;
 use ffxi_dat::cib::{Cib, MovementType};
 use ffxi_dat::datid::DatId;
-use ffxi_dat::fixed_light::FixedLight;
+use ffxi_dat::fixed_light::{FixedLight, ModelOutline};
 use ffxi_dat::resource_dir::ResourceDir;
 use ffxi_dat::scheduler::{HandStage, Scheduler, StageKind, WeaponHand};
 use ffxi_dat::skel::Skeleton;
@@ -43,6 +43,8 @@ use ffxi_dat::skel_anim::{KeyFrameTransform, SkeletonAnimation};
 use ffxi_dat::skel_mesh::{MeshBuffer, MeshType, SkelMesh};
 use ffxi_dat::texture::{decode_texture, DecodedTexture};
 use ffxi_dat::{walk_tree, ChunkKind, ChunkNode, DatRoot};
+use kuluu_render_core::config_values::ConfigFieldValues;
+use kuluu_render_gfx::outline_pass::blur_effect_on;
 
 use crate::combat_stance;
 pub use crate::combat_stance::{infers_walk_gait, WALK_RUN_BOUNDARY};
@@ -494,6 +496,9 @@ pub struct LoadedActor {
     /// The fixed-ambient rule of the primary model DAT's kind 0x5E chunk
     /// ([`ffxi_dat::fixed_light`]). `None` keeps the area lighting.
     fixed_light: Option<FixedLight>,
+
+    /// The outline list of the same chunk, drawn by [`crate::actor_outline`].
+    outline: Option<Arc<ModelOutline>>,
 
     /// Each equipped weapon's handle joint and the hand bone it re-parents onto while that hand holds it; see
     /// [`weapon_handle_overrides`] and [`WeaponHolds`].
@@ -1259,6 +1264,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         cib: None,
         body_waist: None,
         fixed_light: None,
+        outline: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -1837,6 +1843,7 @@ pub fn load_pc_with_sub_model(
         cib: race_cib,
         body_waist: Some(body_waist),
         fixed_light: None,
+        outline: None,
         weapon_handles,
         engage_routines,
         weapon_effects,
@@ -2412,6 +2419,9 @@ pub struct FfxiRenderActor {
     /// The model's fixed-ambient rule ([`LoadedActor::fixed_light`]), applied by
     /// [`update_ffxi_render_actor_lighting`] and [`update_ffxi_actor_point_lights`].
     fixed_light: Option<FixedLight>,
+
+    /// The model's outline list ([`LoadedActor::outline`]).
+    outline: Option<Arc<ModelOutline>>,
 }
 
 /// The floor alignment of one actor root ([`ffxi_actor::ground_tilt`]), in the reference's guest
@@ -2716,6 +2726,11 @@ impl FfxiRenderActor {
     /// A scheduler Motion stage's action is in flight on this model.
     pub fn has_action(&self) -> bool {
         self.action.is_some()
+    }
+
+    /// The outline list of the model, when its DAT carries one.
+    pub fn outline(&self) -> Option<&ModelOutline> {
+        self.outline.as_deref()
     }
 
     pub fn instance_slots(&self) -> &[u32] {
@@ -4293,6 +4308,7 @@ pub fn make_render_actor(
         point_light_selection: None,
         shadow_point_light: None,
         fixed_light: loaded.fixed_light,
+        outline: loaded.outline.clone(),
     }
 }
 
@@ -4313,6 +4329,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         cib,
         body_waist: None,
         fixed_light: None,
+        outline: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -4368,6 +4385,26 @@ pub fn render_actor_stub(world_id: u32) -> FfxiRenderActor {
         0.0,
         1.0,
     )
+}
+
+/// A render actor with no model behind it, whose parts own `instance_slots`.
+#[cfg(test)]
+pub(crate) fn render_actor_with_outline_for_test(
+    instance_slots: Vec<u32>,
+    outline: Option<ModelOutline>,
+) -> FfxiRenderActor {
+    let skeleton = Skeleton {
+        id: DatId::from_str("0000"),
+        joints: Vec::new(),
+        references: Vec::new(),
+        bounding_boxes: Vec::new(),
+        look_at_limits: Vec::new(),
+    };
+    let loaded = LoadedActor {
+        outline: outline.map(Arc::new),
+        ..empty_loaded_actor(skeleton, None)
+    };
+    make_render_actor(&loaded, 0, instance_slots, 0, 0.0, 1.0)
 }
 
 /// A render actor with no model behind it, carrying an explicit Cib Info movement byte, for the
@@ -9349,6 +9386,7 @@ pub fn update_ffxi_render_actor_lighting(
     mut registry: ResMut<FfxiSkinRegistry>,
     graphics: Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
     clipping: Option<Res<kuluu_render_gfx::dat_mzb::ClippingPlane>>,
+    config: Option<Res<ConfigFieldValues>>,
 ) {
     const AMBIENT_REF_LUX: f32 = 1000.0;
     const DIR_REF_LUX: f32 = 12000.0;
@@ -9456,6 +9494,7 @@ pub fn update_ffxi_render_actor_lighting(
         .area_current
         .or(weather.current)
         .map_or(Vec4::ZERO, |record| entity_fog(&record));
+    let fixed_light_on = blur_effect_on(config.as_deref());
     for (actor, transform) in &q_actors {
         let mut lighting = lighting.clone();
         lighting.fog_range = zone_fog;
@@ -9472,7 +9511,7 @@ pub fn update_ffxi_render_actor_lighting(
             lighting.dir1_dir = Vec4::ZERO;
             lighting.dir1_color = Vec4::ZERO;
         }
-        if let Some(fixed) = actor.fixed_light {
+        if let Some(fixed) = actor.fixed_light.filter(|_| fixed_light_on) {
             apply_fixed_light(&mut lighting, fixed);
         }
         registry.set_skin_lighting(actor.skin_slot, &lighting);
@@ -9484,7 +9523,7 @@ pub fn update_ffxi_render_actor_lighting(
 
 /// A model with a kind 0x5E chunk draws with a fixed grey ambient in place of the area ambient,
 /// and with no directional light unless the chunk keeps the lights
-/// (docs/actor-fixed-ambient-0x5e-implement-f3aa-w4-20261214.json). Fog is unchanged.
+/// (docs/actor-fixed-ambient-0x5e-implement-f3aa-w4-20261214.json). [`blur_effect_on`] gates it. Fog is unchanged.
 fn apply_fixed_light(lighting: &mut FfxiLightingUniform, fixed: FixedLight) {
     lighting.ambient = Vec3::splat(ffxi_dat::fixed_light::FIXED_AMBIENT).extend(1.0);
     if !fixed.keeps_lights {
@@ -9544,6 +9583,7 @@ pub fn update_ffxi_actor_point_lights(
     mut ground_memo: Local<kuluu_render_gfx::dat_mzb::GroundLightingMemo>,
     mut q_actors: Query<(&mut FfxiRenderActor, &GlobalTransform)>,
     mut registry: ResMut<FfxiSkinRegistry>,
+    config: Option<Res<ConfigFieldValues>>,
 ) {
     if active.lights.is_empty() {
         for (mut actor, _) in &mut q_actors {
@@ -9554,9 +9594,10 @@ pub fn update_ffxi_actor_point_lights(
         return;
     }
     let count = settings.model_light_count as usize;
+    let fixed_light_on = blur_effect_on(config.as_deref());
     for (mut actor, gt) in &mut q_actors {
         actor.shadow_point_light = None;
-        if actor.fixed_light.is_some_and(|fixed| !fixed.keeps_lights) {
+        if fixed_light_on && actor.fixed_light.is_some_and(|fixed| !fixed.keeps_lights) {
             continue;
         }
         let pos = gt.translation();
@@ -9846,6 +9887,7 @@ mod actor_texture_tests {
             cib: None,
             body_waist: None,
             fixed_light: None,
+            outline: None,
             weapon_handles: Vec::new(),
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
@@ -10401,6 +10443,7 @@ mod mesh_dedup_tests {
             cib: None,
             body_waist: None,
             fixed_light: None,
+            outline: None,
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,

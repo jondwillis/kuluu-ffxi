@@ -24,6 +24,8 @@ pub mod light_clustering;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mesh_link;
 pub mod moon_material;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod outline_pass;
 pub mod scene_gamma;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod skeleton_instance;
