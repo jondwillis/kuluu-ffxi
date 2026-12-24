@@ -428,7 +428,14 @@ pub enum TitlePlace {
     Centred,
     /// Near the right end, as the reference "Macro" editor title sits.
     RightOfCentre,
+    /// A fixed distance from the right end, as the reference help bar's
+    /// "Help" sits.
+    RightEnd,
 }
+
+/// The rule right of a [`TitlePlace::RightEnd`] title, from the reference help
+/// bar (artifacts/implement-084c-w87/itemmenu_ref.png).
+const END_TITLE_RULE_TAIL: Length = Length::points(36.0);
 
 /// How many times longer the left side of the rule is than the right side
 /// under [`TitlePlace::RightOfCentre`], from the reference editor frame
@@ -457,18 +464,21 @@ pub fn spawn_title_row_at(
     place: TitlePlace,
     title: impl FnOnce(&mut ChildSpawnerCommands),
 ) -> Entity {
-    let left_grow = match place {
-        TitlePlace::Centred => 1.0,
-        TitlePlace::RightOfCentre => RIGHT_TITLE_RULE_SHARE,
+    // The left side's share and fade stops, and the right side's share and length.
+    // A long left side keeps its fade short.
+    let (left_grow, left_from, left_to, right_grow, right_basis) = match place {
+        TitlePlace::Centred => (1.0, 35.0, 88.0, 1.0, Val::ZERO),
+        TitlePlace::RightOfCentre => (RIGHT_TITLE_RULE_SHARE, 35.0, 88.0, 1.0, Val::ZERO),
+        TitlePlace::RightEnd => (1.0, 4.0, 96.0, 0.0, END_TITLE_RULE_TAIL.val()),
     };
     // Each side is clear at both ends and solid between `from` and `to`
     // percent of its length. The outer end has the longer fade.
-    let side = |margin: UiRect, grow: f32, from: f32, to: f32| {
+    let side = |margin: UiRect, grow: f32, basis: Val, from: f32, to: f32| {
         (
             TitleRule { from, to },
             Node {
                 flex_grow: grow,
-                flex_basis: Val::ZERO,
+                flex_basis: basis,
                 height: pt(RULE_HEIGHT),
                 margin,
                 ..default()
@@ -508,9 +518,15 @@ pub fn spawn_title_row_at(
                 },
                 rule(TOP_RULE),
             ));
-            row.spawn(side(UiRect::right(gap), left_grow, 35.0, 88.0));
+            row.spawn(side(
+                UiRect::right(gap),
+                left_grow,
+                Val::ZERO,
+                left_from,
+                left_to,
+            ));
             title(row);
-            row.spawn(side(UiRect::left(gap), 1.0, 12.0, 65.0));
+            row.spawn(side(UiRect::left(gap), right_grow, right_basis, 12.0, 65.0));
         })
         .id()
 }
@@ -1114,6 +1130,28 @@ mod tests {
             .collect();
         grows.sort_by(f32::total_cmp);
         assert_eq!(grows, [1.0, 1.0, 1.0, RIGHT_TITLE_RULE_SHARE]);
+    }
+
+    #[test]
+    fn a_title_at_the_right_end_keeps_a_fixed_rule_after_it() {
+        let mut app = app();
+        app.world_mut()
+            .commands()
+            .spawn(Node::default())
+            .with_children(|panel| {
+                spawn_title_row_at(panel, TitlePlace::RightEnd, |row| {
+                    row.spawn(Text::new("Help"));
+                });
+            });
+        app.update();
+        let world = app.world_mut();
+        let mut sides: Vec<(f32, Val)> = world
+            .query_filtered::<&Node, With<TitleRule>>()
+            .iter(world)
+            .map(|node| (node.flex_grow, node.flex_basis))
+            .collect();
+        sides.sort_by(|a, b| a.0.total_cmp(&b.0));
+        assert_eq!(sides, [(0.0, END_TITLE_RULE_TAIL.val()), (1.0, Val::ZERO)]);
     }
 
     fn title_rules(app: &mut App) -> Vec<Visibility> {
