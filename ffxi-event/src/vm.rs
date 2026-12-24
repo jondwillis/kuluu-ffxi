@@ -8,6 +8,7 @@ pub use recipe::{RecipeReply, RecipeRequest};
 mod world_pass;
 pub use world_pass::{WorldPassReply, WorldPassRequest};
 mod chocobet;
+mod race_data;
 mod ranking;
 pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
@@ -700,6 +701,11 @@ const MAPSCHEDULOR_ACTOR2_OFS: usize = 5; // 0x002D partner slot of that layout
 
 const PLAYER_CONTROL_FLAG_OFS: usize = 1;
 
+/// 0x9C: the client's language code into the +1 operand.
+const OP_LANGUAGE_CODE: u8 = 0x9C;
+/// What 0x9C stores for the English client, whose region value is 1
+/// (reference handler 0x100ba100; runtime/portable/gamecore_slots.c slot 421).
+const LANGUAGE_CODE_ENGLISH: i32 = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
@@ -1265,6 +1271,9 @@ pub struct EventVm {
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
     /// a host that never installs it, where case 9 writes 0 as for a closed pane.
     casting_time: Option<crate::CastingTimeReadout>,
+    /// The race data opcode 0xBF reads. `None` in a host without
+    /// a provider, where every read writes 0.
+    chocobo_race_data: Option<crate::ChocoboRaceData>,
     /// The zone's range rects 0x82 RANGE_RECT hit-tests against
     /// (research/XiEvents/OpCodes/0x0082.md): every RID chunk of the event
     /// zone's resource DAT (ffxi-dat zone_interaction). The host loads it once
@@ -1749,6 +1758,7 @@ impl EventVm {
             zone_rects: Arc::new(Vec::new()),
             current_zone: 0,
             dat_root: None,
+            chocobo_race_data: None,
             routine_lengths: std::collections::HashMap::new(),
             oob_reads: std::cell::Cell::new(0),
         }
@@ -4629,6 +4639,15 @@ impl EventVm {
                     };
                     self.emit_mount_cue();
                     self.exec_pointer += width as usize;
+                }
+                OP_LANGUAGE_CODE => {
+                    self.setworkofs(1, LANGUAGE_CODE_ENGLISH, 0);
+                    self.advance(op);
+                }
+                crate::opcode_meta::OP_CHOCOBO_RACE_DATA => {
+                    if !self.step_chocobo_race_data() {
+                        return StepResult::Unimplemented(op);
+                    }
                 }
                 // The load/turn waits: retail yields only once the named entity
                 // resolves and reports mid-load/mid-turn, and this VM resolves no
@@ -10401,6 +10420,14 @@ mod tests {
             -1,
             "the remainder keeps the sign of the dividend"
         );
+    }
+
+    #[test]
+    fn language_code_stores_the_english_value() {
+        let dest = (WORK_ZONE_BASE as u16 + 2).to_le_bytes();
+        let mut e = vm(vec![OP_LANGUAGE_CODE, dest[0], dest[1], OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(2), LANGUAGE_CODE_ENGLISH);
     }
 
     /// 0x9D case 5 writes through a table of work operands in the event data

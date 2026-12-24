@@ -18,8 +18,8 @@ use ffxi_dat::particle_gen::DistortionGeneratorDef;
 
 use super::{
     empty_mesh, particle_draw, particle_orientation, particle_world, routine_emit_window,
-    start_routine_auto_run, AttachFrame, ChunkLabel, D3mDrawPath, GeneratorTracks, LiveGenerator,
-    ParticleSimulator, RoutineOrigin, SpriteTemplate, ZoneGeneratorOptions,
+    start_routine_auto_run, ActorAttach, AttachFrame, ChunkLabel, D3mDrawPath, GeneratorTracks,
+    LiveGenerator, ParticleSimulator, RoutineOrigin, SpriteTemplate, ZoneGeneratorOptions,
 };
 use crate::scheduler_runtime::{ActionAssets, ROUTINE_FPS};
 use kuluu_render_core::components::InGameEntity;
@@ -251,6 +251,72 @@ pub(super) fn start_world_haze(
     sim.generators.push(generator);
 }
 
+/// The actor whose model starts one of its own haze generators.
+pub(super) struct ActorHaze {
+    pub name: [u8; 4],
+    /// The directory that holds the def.
+    pub def_dir: [u8; 4],
+    /// Carries the actor's pose frame. The generator's entity becomes its child.
+    pub actor_root: Entity,
+    /// The entity that stop and dampen stages name.
+    pub owner: Entity,
+}
+
+/// Starts one auto-run 0x22 generator of an actor's model DAT. It follows the actor's attach
+/// point and emits until a stop stage, suspension or the actor's despawn, like the actor's
+/// auto-run particle generators.
+pub(super) fn start_actor_haze(
+    dist: &DistortionGeneratorDef,
+    tracks: GeneratorTracks,
+    actor: ActorHaze,
+    meshes: &mut Assets<Mesh>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) {
+    let def = dist.generator_view;
+    let mesh = meshes.add(empty_mesh());
+    let entity = commands
+        .spawn((
+            InGameEntity,
+            Mesh3d(mesh.clone()),
+            Transform::IDENTITY,
+            Visibility::Hidden,
+            ChildOf(actor.actor_root),
+        ))
+        .id();
+    let setup = Vec3::from_array(def.base_position);
+    let attached = def.attach_mode != ffxi_dat::particle_gen::attach_mode::UNATTACHED;
+    let (origin, setup_position) = if attached {
+        (Vec3::ZERO, setup)
+    } else {
+        (setup, Vec3::ZERO)
+    };
+    sim.generators.push(LiveGenerator {
+        auto_run: true,
+        auto_owner: Some((actor.owner, actor.name)),
+        def_directory: actor.def_dir,
+        orientation: particle_orientation(&def),
+        actor_local: true,
+        vel_basis: Vec3::ONE,
+        setup_position,
+        actor_attach: attached.then_some(ActorAttach {
+            owner: actor.owner,
+            posed: false,
+        }),
+        haze_offset: Some(dist.haze_offset),
+        ..LiveGenerator::new(
+            def,
+            tracks,
+            empty_template(),
+            Vec::new(),
+            D3mDrawPath::Mmb,
+            mesh,
+            entity,
+            origin,
+        )
+    });
+}
+
 fn empty_template() -> SpriteTemplate {
     SpriteTemplate {
         positions: Vec::new(),
@@ -315,6 +381,7 @@ fn element_field(
                 .chunk_label
                 .map(|c| c.name)
                 .or(g.origin_routine.map(|o| o.gen_id))
+                .or(g.auto_owner.map(|(_, name)| name))
                 .unwrap_or([0; 4]),
         }),
         camera_space: g.camera_space,

@@ -48,6 +48,9 @@ impl Keepalive<'_> {
                         .send(AgentEvent::SelfDrawnPositionChanged { pos: Some(drawn) });
                 }
             }
+            AgentCommand::PublishFacing { zone_id, heading } => {
+                self.published_facing = heading.map(|heading| (zone_id, heading));
+            }
             AgentCommand::InjectInbound { hex } => match self.inbound_injection.queue_hex(&hex) {
                 Ok(opcodes) => tracing::info!(
                     target: "inbound_injection",

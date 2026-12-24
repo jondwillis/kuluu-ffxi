@@ -934,6 +934,7 @@ pub mod test_support {
                     look: None,
                     death_motion_file_scope: None,
                     spell_effect: None,
+                    light_multiplier: None,
                     random_group: None,
                     sound_range: None,
                     control_flow: None,

@@ -15,6 +15,14 @@ mod commands;
 mod event_commands;
 mod trade_commands;
 
+/// The position update's heading byte: the drawn facing the viewer published for this zone, else
+/// the heading of the last `Move`. A facing from the zone just left does not carry over.
+pub(super) fn position_heading(published: Option<(u16, u8)>, zone_id: u16, heading: u8) -> u8 {
+    published
+        .filter(|&(zone, _)| zone == zone_id)
+        .map_or(heading, |(_, facing)| facing)
+}
+
 /// Where the loop goes after one select arm has run.
 enum Flow {
     /// Run the end-of-iteration link checks, then wait for the next arm.
@@ -100,6 +108,8 @@ struct Keepalive<'a> {
     queued_chat: Vec<(u8, String)>,
     trailing_own_request: trailing_request::TrailingOwnRequest,
     cursor_target_index: u16,
+    /// The zone and heading byte of the viewer's last `PublishFacing`.
+    published_facing: Option<(u16, u8)>,
     rubber_band_target: Option<Vec3>,
     last_rubber_band_step: std::time::Instant,
     zone_in_settle_until: std::time::Instant,
@@ -233,6 +243,7 @@ impl<'a> Keepalive<'a> {
         }
         dialog_session.set_casting_time_readout(ctx.casting_time.clone());
         dialog_session.set_event_work(ctx.event_work.clone());
+        dialog_session.set_chocobo_race_data(ctx.chocobo_race.0.clone());
         // The zone-in 0x00A reached the handlers before this loop began.
         dialog_session.set_zone_sub_no(ctx.current_zone_id, ctx.current_zone_sub_no);
         if let Some((game_time, at)) = ctx.vana_clock.anchor {
@@ -382,6 +393,7 @@ impl<'a> Keepalive<'a> {
             queued_chat: Vec::new(),
             trailing_own_request,
             cursor_target_index,
+            published_facing: None,
             rubber_band_target,
             last_rubber_band_step,
             zone_in_settle_until,
@@ -434,6 +446,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::InjectInbound { .. }
             | AgentCommand::SetCursorTarget { .. }
             | AgentCommand::Move { .. }
+            | AgentCommand::PublishFacing { .. }
             | AgentCommand::StopMove
             | AgentCommand::SetFps { .. } => self.movement_command(cmd).await,
             AgentCommand::EndEventBack
@@ -1246,7 +1259,11 @@ impl<'a> Keepalive<'a> {
                 self.ctx.self_pos.pos.x,
                 self.ctx.self_pos.pos.y,
                 self.ctx.self_pos.pos.z,
-                self.ctx.self_pos.heading,
+                position_heading(
+                    self.published_facing,
+                    self.ctx.current_zone_id,
+                    self.ctx.self_pos.heading,
+                ),
                 self.cursor_target_index,
             ) {
                 payload.extend(pos);
@@ -1754,7 +1771,7 @@ impl<'a> Keepalive<'a> {
             }
             return true;
         }
-        false
+        self.ctx.chocobo_race.take(&sub)
     }
 
     /// Applies the sub-packet to session state and the loop's own mirrors.

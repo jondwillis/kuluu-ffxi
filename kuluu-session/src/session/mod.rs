@@ -463,6 +463,10 @@ pub struct Config {
     /// The host's gauge publishes into it; a host without a gauge keeps the
     /// default, which reads as a closed pane.
     pub casting_time: ffxi_event::CastingTimeReadout,
+
+    /// The race data that s2c 0x069 fills and event scripts read (0xBF). `None`
+    /// drops the packet, and every script read writes 0.
+    pub chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
 }
 
 /// Who may send the 0x05B that ends a server event the client has not ended.
@@ -831,6 +835,7 @@ async fn run_map_session(
         vana_clock,
         casting_time: cfg.casting_time.clone(),
         event_work,
+        chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
         party_names: Default::default(),
     };

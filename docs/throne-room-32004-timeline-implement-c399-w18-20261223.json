@@ -1,0 +1,24 @@
+{
+ "bead": "kuluu-next-dwfc.5.6.1",
+ "worker": "implement-c399-w18",
+ "date": "2026-12-23",
+ "identity": "reference pin 4cb22de1, baseline profile, --timing, reference/xi-on-anything app, game 30261102_0, Mac mini, private local server slot 0 (synthetic provider, not LSB-produced behaviour), account sv4ref1114 (Surveyfour)",
+ "method": "one reference particle census (generators and routines of directory yam_, actor 0x10A50FD/FE state bytes) about every 0.106 s (max gap 0.147 s, 28 fps) over 60 s; !cs 32004 1 sent at sample time 1.2 s; second run after !zone 230 and !zone 165",
+ "raw": "artifacts/implement-c399-w18/run1/census.json, run2/census.json, sheet.jpg in each",
+ "seconds_after_command": {
+  "columns": ["run1", "run2"],
+  "event_start_player_status_4": [0.7, 0.6],
+  "actor_loaded": [1.5, 1.5],
+  "routines_mag1_ken1_first_to_last": [[2.4, 3.4], [2.3, 3.4]],
+  "actor_first_shown_and_main_routine_start": [6.1, 6.2],
+  "un00_un01_ds00_live_first_to_last": [[6.1, 38.9], [6.2, 38.7]],
+  "kpk0_live": [[6.1, 6.5], [6.2, 6.5]],
+  "kpk1_live": [[6.1, 7.1], [6.2, 7.1]],
+  "main_routine_end": [31.0, 30.9],
+  "actor_unloaded": [39.0, 38.8]
+ },
+ "max_live_elements": {"un00": [26, 26], "un01": [140, 140], "ds00": [30, 28], "fr00": [1, 1], "fe00": [0, 0], "fe01": [0, 0], "fe20": [0, 0], "fe21": [0, 0]},
+ "end": "un00, un01 and ds00 go from 12, 60 and 14 live elements to 0 in the same sample in which the actor object is gone; no decay before that sample. The generator resources stay loaded.",
+ "actor_byte_0xB2_of_0x10A50FD": {"run1": [[1.5, 3], [2.0, 2], [6.1, 1], [7.3, 0], [34.4, 2], [39.0, "actor gone"]], "run2": [[1.5, 3], [2.0, 2], [6.1, 0], [6.2, 1], [7.3, 0], [34.4, 2], [38.8, "actor gone"]], "byte_0xB3": "always 0"},
+ "kuluu_f1cd9d174_for_comparison": "artifacts/implement-c399-w17/ev32004.json, seconds after its command: kpk0 2.9 to 4.5, un00 and un01 3.3 to 4.0, ds00 2.9 to end of capture 49.8, fe00 and fe01 4.7 to 49.8 (one element each), fe20 and fe21 3.8 to 4.5"
+}

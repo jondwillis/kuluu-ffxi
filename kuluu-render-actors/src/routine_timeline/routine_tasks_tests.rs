@@ -36,6 +36,7 @@ fn stage(kind: StageKind, id: [u8; 4], delay: u16) -> TimedStage {
             animation_mode: None,
             hand: None,
             spell_effect: None,
+            light_multiplier: None,
             sound_range: None,
             control_flow: None,
             random_group: None,

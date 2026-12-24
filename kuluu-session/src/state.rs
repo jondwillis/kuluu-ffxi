@@ -4526,6 +4526,14 @@ pub enum AgentCommand {
         heading: u8,
     },
 
+    /// The heading byte the periodic position update carries in place of the `Move` heading,
+    /// which still steers travel. A viewer sends its drawn facing; `None` returns to the
+    /// `Move` heading. It applies only while the session is in `zone_id`.
+    PublishFacing {
+        zone_id: u16,
+        heading: Option<u8>,
+    },
+
     StopMove,
 
     /// The place the host's collision left the local player during a scripted

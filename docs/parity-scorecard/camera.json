@@ -170,8 +170,8 @@
    "scenario": "Camera yaw after !pos -551 -4 -7.5 7 (Attohwa Chasm, near a wall): reference camera sits in front of the player",
    "status": "different",
    "bead": "kuluu-next-f6s0.31.12",
-   "evidence": "survey-131d-w348, 2026-12-08, reference pin 4cb22de baseline, Kuluu main a4fae8ed8 build, local server slot 2; Reference eye 3.0 yalms east of the player, look 3.1414 rad, pitch +0.458, reproduced 4 times from pre-move yaw 0 and 1.0, cross-zone and same-zone. Kuluu stays behind (look 0.0). The reference does not keep its previous yaw; the flip is position driven. Golden docs/trial-goldens/camera-yaw-pos-attohwa-551-w348.json.",
-   "reason": "Reference flips the reset camera to the open side when the behind eye is blocked; Kuluu always resets behind.",
+   "evidence": "survey-131d-w348 reference (golden camera-yaw-pos-attohwa-551-w348); artifacts/implement-c399-w15/f6s0.31.12_chase_cam.log; Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15: golden check exit 6, chase_yaw -1.5708 against 1.571",
+   "reason": "Kuluu still resets behind. The snap frame runs with terrain=false (look 0.1 above the feet); zone collision exists only about 1.5 s later, when the look point is 1.1 above the feet and the terrain test hits nothing.",
    "reason_class": "needs-fix",
    "identity": "november"
   },

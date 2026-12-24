@@ -272,6 +272,25 @@ pub fn infers_walk_gait(speed: f32) -> bool {
     speed > EntityMotion::MOVE_EXIT && speed < WALK_RUN_BOUNDARY
 }
 
+/// The player's motion state: what the movement owner asks for and what the facing system publishes.
+pub struct SelfMotionStatePlugin;
+
+impl Plugin for SelfMotionStatePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SelfMoveIntent>()
+            .init_resource::<SelfPublishedFacing>();
+    }
+}
+
+/// The wire heading byte of the player's drawn facing, or `None` when the position update carries
+/// the movement owner's heading. The body facing system is its one writer.
+///
+/// The reference's c2s 0x015 carries its filtered, rendered facing while the body follows its motion,
+/// so a wall slide or a concave corner sends a heading that differs from the requested travel
+/// (kuluu-next-0cy.38, San d'Oria Mog House, pin 4cb22de).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SelfPublishedFacing(pub Option<u8>);
+
 /// Explicit intent prevents reconciliation jitter from sustaining the self locomotion clip.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq)]
 pub struct SelfMoveIntent {
@@ -1399,6 +1418,15 @@ pub fn heading_to_rad(heading: u8) -> f32 {
 pub fn heading_byte_for_rad(rad: f32) -> u8 {
     let turns = rad / std::f32::consts::TAU;
     (turns * 256.0).round().rem_euclid(256.0) as u8
+}
+
+/// The wire byte of a rendered facing yaw, truncated as the reference's position update does: its
+/// rendered 215.98 sends 215 and 188.84 sends 188 (kuluu-next-0cy.38). The bias keeps a yaw that
+/// holds an exact byte from truncating to the one below through float error.
+pub fn facing_byte_for_yaw(yaw: f32) -> u8 {
+    const EXACT_BYTE_BIAS: f32 = 0.001;
+    let bytes = yaw / std::f32::consts::TAU * 256.0;
+    (bytes + EXACT_BYTE_BIAS).floor().rem_euclid(256.0) as u8
 }
 
 /// The direction an actor turns to reach a new heading.
@@ -2932,6 +2960,24 @@ mod tests {
                     "a->b ({dx}, {dz}): byte {byte} points the wrong way"
                 );
             }
+        }
+    }
+
+    /// Yaws of the reference's rendered facing and the 0x015 byte it sent with each
+    /// (San d'Oria Mog House, pin 4cb22de, kuluu-next-0cy.38).
+    #[test]
+    fn facing_byte_truncates_as_the_reference_position_update_does() {
+        for (yaw, byte) in [
+            (-1.0061, 215),
+            (-0.9822, 215),
+            (-0.9811, 216),
+            (-0.8920, 219),
+            (-1.6483, 188),
+        ] {
+            assert_eq!(facing_byte_for_yaw(yaw), byte, "yaw {yaw}");
+        }
+        for byte in 0..=u8::MAX {
+            assert_eq!(facing_byte_for_yaw(heading_to_rad(byte)), byte);
         }
     }
 

@@ -44,6 +44,7 @@ pub use dialog_text::{
     resolve_slot_choice_brackets, split_color_runs, text_color_code, ColorRun, NAME_SLOT_PARAMS,
 };
 pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;
+pub use ffxi_vocab::chocobo_race_data::ChocoboRaceData;
 pub use runner::{DialogFrame, DialogRunner, DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA};
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{

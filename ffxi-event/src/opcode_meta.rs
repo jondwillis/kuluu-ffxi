@@ -1737,7 +1737,7 @@ pub(crate) const OP_NAMESET: u8 = 0xB5;
 pub(crate) const OP_SUBSCHED: u8 = 0x5F;
 pub(crate) const OP_STRINGOPS: u8 = 0x9D;
 /// Reads one value of the chocobo race data into a work variable.
-const OP_CHOCOBO_RACE_DATA: u8 = 0xBF;
+pub(crate) const OP_CHOCOBO_RACE_DATA: u8 = 0xBF;
 const OP_SUB60: u8 = 0x60;
 const OP_MAGIC_TWIN: u8 = 0xC4;
 const OP_AE: u8 = 0xAE;

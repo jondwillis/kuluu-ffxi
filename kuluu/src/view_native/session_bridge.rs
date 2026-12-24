@@ -4,6 +4,7 @@
 //! Sockets, protocol reducers and reliable state delivery stay in
 //! kuluu-session.
 
+use super::chocobo_race_data::ChocoboRaceDataStore;
 use super::*;
 
 /// Owns attaching and detaching the native session bridge.
@@ -36,6 +37,7 @@ fn bridge_connecting(
     #[cfg(unix)] mut agent_swap: Option<ResMut<AgentSessionSwap>>,
     dat_root_res: Res<DatRootRes>,
     dev_event_release: Option<Res<DevEventRelease>>,
+    race_data: Option<Res<ChocoboRaceDataStore>>,
     mut next_phase: ResMut<NextState<AppPhase>>,
     mut err: ResMut<LoginErrorMsg>,
 ) {
@@ -69,6 +71,7 @@ fn bridge_connecting(
         event_end: event_end_policy(dev_event_release.is_some()),
         dat_root: dat_root_res.0.clone(),
         casting_time: casting_time.0.clone(),
+        chocobo_race_data: race_data.map(|data| data.0.clone()),
     };
 
     let _guard = runtime.0.enter();

@@ -79,10 +79,12 @@ pub use item_name_cache::ItemNameCachePlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;
 pub use party_requests::PartyRequestsPlugin;
 pub use phrase_picker::PhrasePickerPlugin;
+pub(crate) mod software_keyboard;
 pub use player_search::{
     MuteRemovalRequest, PlayerSearchSubmit, PlayerSearchUiPlugin, RequestRows, SearchFilter,
     SearchList, SearchOrigin,
 };
+pub use software_keyboard::SoftwareKeyboardPlugin;
 
 mod settings_menu;
 pub use settings_menu::SettingsMenuPlugin;

@@ -85,6 +85,13 @@ pub struct PointLightDef {
     /// channels whose section-3 ClockValueUpdater 0x3C..0x3E is present.
     pub color_tracks: [Option<[u8; 4]>; 3],
     pub base_position: [f32; 3],
+    /// The authored colour, before `color` is darkened for a light that starts with no theta.
+    pub authored_color: [f32; 4],
+    /// The 0x58 range and theta, and the multipliers a light starts with. `range` is
+    /// `base_range * range_multiplier`; scheduler stages 0x70 and 0x6F move the multipliers.
+    pub base_range: f32,
+    pub base_theta: f32,
+    pub range_multiplier: f32,
 }
 
 // research/xim ParticleGeneratorAttachment.kt updateAssociatedPosition — the StandardParticleSetup
@@ -681,6 +688,7 @@ impl Generator {
                 cursor += len;
             }
         }
+        let authored_color = color;
         let denom = (theta.max(0.0) * theta_mult).max(0.0);
         let attenuation = if denom > 0.0 { 1.0 / denom } else { 1.0 };
         if denom <= 0.0 && (!clock_driven || theta_track.is_none()) {
@@ -695,6 +703,10 @@ impl Generator {
             color,
             color_tracks: std::array::from_fn(|i| color_tracks[i].filter(|_| color_driven[i])),
             base_position,
+            authored_color,
+            base_range: range,
+            base_theta: theta,
+            range_multiplier: range_mult,
         }))
     }
 }

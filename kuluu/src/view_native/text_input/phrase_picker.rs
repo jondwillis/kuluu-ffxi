@@ -1,7 +1,8 @@
-//! The auto-translate phrase picker of the chat line: Tab opens the category
-//! list, or one flat list of the entries that start with the word before the
-//! cursor. Enter opens a category or puts one token in the draft. The keys
-//! and the lists are those observed for kuluu-next-3l5b.
+//! The auto-translate phrase picker of a line under edit, the chat line or a
+//! macro line: Tab opens the category list, or one flat list of the entries
+//! that start with the word before the cursor. Enter opens a category or puts
+//! one token in the line. The keys and the lists are those observed for
+//! kuluu-next-3l5b.
 
 use super::item_name_cache::ItemNameCache;
 use super::*;
@@ -10,6 +11,7 @@ use crate::view_native::DatRootRes;
 use ffxi_dat::key_item::KeyItemTable;
 use ffxi_dat::phrase_dictionary::PhraseGroup;
 use ffxi_proto::autotranslate::{draft_item_token, draft_key_item_token, draft_token};
+use kuluu_render::hud::macro_editor::{edit_window_on_top, MacroEditDraft, FIELD_LINE1};
 use kuluu_render::hud::phrase_picker::{PhrasePickerView, PHRASE_PAGE_ROWS};
 
 /// Columns of a list label; a longer one ends in `...`.
@@ -23,7 +25,7 @@ const HIDDEN_KEY_ITEMS: std::ops::RangeInclusive<u16> = 0x181..=0x183;
 const KEY_ITEM_ROWS_MAX: usize = 254;
 
 /// Owns picker focus, navigation and confirmation while the list is open.
-/// Without it Tab does nothing in the chat line.
+/// Without it Tab does nothing in the chat line or a macro line.
 pub struct PhrasePickerPlugin;
 
 impl Plugin for PhrasePickerPlugin {
@@ -38,10 +40,12 @@ impl Plugin for PhrasePickerPlugin {
                     load_dictionary,
                     snapshot_runtime_lists
                         .before(super::chat::ChatInputDispatchSet)
+                        .before(super::macros::MacroEditInputSet)
                         .run_if(in_state(AppPhase::InGame)),
-                    (close_without_a_chat_line, publish_view)
+                    (close_without_a_line, publish_view)
                         .chain()
                         .after(super::chat::ChatInputDispatchSet)
+                        .after(super::macros::MacroEditInputSet)
                         .run_if(in_state(AppPhase::InGame)),
                 ),
             )
@@ -296,7 +300,20 @@ impl PhrasePicker {
         }
     }
 
-    /// Takes a chat line key. `false` leaves it to the editor.
+    /// Closes the list and leaves the line as it is.
+    pub(super) fn close(&mut self) {
+        self.open = None;
+    }
+
+    #[cfg(test)]
+    pub(super) fn with_groups(groups: Vec<PhraseGroup>) -> Self {
+        Self {
+            groups,
+            ..Default::default()
+        }
+    }
+
+    /// Takes a key of the line under edit. `false` leaves it to the editor.
     pub(super) fn handle_key(
         &mut self,
         key: &Key,
@@ -406,8 +423,9 @@ fn snapshot_runtime_lists(
     }
 }
 
-fn close_without_a_chat_line(
+fn close_without_a_line(
     mode: Res<InputMode>,
+    draft: Option<Res<MacroEditDraft>>,
     state: Res<SceneState>,
     mut picker: ResMut<PhrasePicker>,
 ) {
@@ -416,7 +434,9 @@ fn close_without_a_chat_line(
         &mut picker.bypass_change_detection().zone_generation,
         generation,
     ) != generation;
-    if picker.open.is_some() && (zoned || !matches!(*mode, InputMode::Chat(_))) {
+    let macro_line = draft.is_some_and(|draft| draft.editing.is_some())
+        && edit_window_on_top(&mode).is_some_and(|(_, _, _, field)| field >= FIELD_LINE1);
+    if picker.open.is_some() && (zoned || !(matches!(*mode, InputMode::Chat(_)) || macro_line)) {
         picker.open = None;
     }
 }

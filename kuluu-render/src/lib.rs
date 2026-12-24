@@ -940,7 +940,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.init_resource::<combat_stance::RestStance>();
         app.init_resource::<combat_stance::AnimationBlends>();
         app.init_resource::<combat_stance::WalkMode>();
-        app.init_resource::<combat_stance::SelfMoveIntent>();
+        app.add_plugins(combat_stance::SelfMotionStatePlugin);
         app.init_resource::<camera::CameraTransition>();
         app.init_resource::<camera::FirstPersonEntry>();
         app.init_resource::<camera::SelfBodyFade>();
