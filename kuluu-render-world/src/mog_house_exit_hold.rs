@@ -142,8 +142,9 @@ pub fn mog_house_exit_hold_system(
         return;
     };
     // The zone change takes the screen over: its own loading presentation
-    // clears the fade.
-    if state.snapshot.zone_generation != run.zone_generation {
+    // clears the fade. The generation changes before that presentation hides the
+    // HUD, so the HUD reason stays until it does.
+    if state.snapshot.zone_generation != run.zone_generation && hidden.zone_load {
         release(&mut hold, &mut hidden);
         return;
     }
@@ -257,6 +258,9 @@ mod tests {
             .resource_mut::<SceneState>()
             .snapshot
             .zone_generation += 1;
+        app.update();
+        assert!(hud_closed(&app), "no loading presentation owns the HUD yet");
+        app.world_mut().resource_mut::<HudHidden>().zone_load = true;
         app.update();
         assert!(!held(&app));
         assert!(!hud_closed(&app));

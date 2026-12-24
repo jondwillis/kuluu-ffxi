@@ -1,0 +1,21 @@
+{
+ "title": "Mog House door: target arrow place and overhead names at the HUD close, pinned reference",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w65",
+ "bead": "kuluu-next-zm81.54",
+ "source": "Frames of the w29 reference captures (docs/mog-house-door-leaf-and-refused-talk-observations-implement-084c-w29-20261224.json), read again; no new launch. Frames: artifacts/implement-084c-w29/floors-2to1/ref and floors-1to2/ref, 1280x752, t from enter_sent_mono.",
+ "door_arrow": {
+  "method": "Closed door, first frame at about -0.1 s. Door region cropped and enlarged 4 times. Sill, leaf top and arrow tip read by eye, about 0.03 uncertainty.",
+  "samples": [
+   {"door": "2F, arched leaves", "tip_height_over_leaf_height": 0.42},
+   {"door": "1F, square leaves", "tip_height_over_leaf_height": 0.50}
+  ],
+  "across": "on the seam between the two leaves",
+  "while_leaves_swing": "the arrow stays in place and is drawn until the HUD closes"
+ },
+ "names_at_hud_close": {
+  "floors-2to1": "own name drawn at +1.155 s, gone at +1.294 s with the closing windows",
+  "floors-1to2": "own name and Moogle name drawn at +1.152 s, both gone at +1.29 s"
+ },
+ "not_observed": "target after Stay in your room or a cancel; names on zone lines"
+}
