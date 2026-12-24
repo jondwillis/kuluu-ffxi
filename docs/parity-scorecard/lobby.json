@@ -1107,12 +1107,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle display setting Display overlap draws the Previous Race ghost in front of the edit model",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.13",
-   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step display-placements",
+   "evidence": "docs/landed-check-implement-8d80-w27-20261223.json (implement-8d80-w27; Kuluu dd26cdfaf 2026-12-23, local slot, synthetic provider; artifacts/implement-8d80-w27/ancestry/g4_overlap.png) against artifacts/build-survey-131d-w530/shots/j_overlap_ref.png and docs/ancestry-moogle-ghost-depth-aspect-impl-anc-depth-20261208.json row_5_overlap",
    "identity": "november",
-   "reason": "The recorded difference is doubtful: in the Kuluu frame the chat window covers the ghost's body, and the visible part agrees with the reference. One Kuluu frame with the chat hidden decides the row.",
-   "reason_class": "needs-fix"
+   "reason": "With the chat window hidden, Kuluu draws the Previous Race ghost in front of the Galka legs at the place and size of the reference. The earlier difference was the chat window over the ghost."
   },
   {
    "family": "lobby",

@@ -1,0 +1,137 @@
+{
+ "title": "Landed checks: zone 36 fog_range, zone 291 sun, Brenner 7587, axial billboard sky glow, Home Point preview audit",
+ "actor": "implement-8d80-w33",
+ "date": "2026-12-23",
+ "identity": "Kuluu dd26cdfaf (build of implement-8d80-w15), baseline menu profile, minimal-ui, 1280x720; local slot 1 --why inject (synthetic provider, not LSB-produced behaviour); no reference client launched",
+ "beads": {
+  "kuluu-next-w7r7.28": {
+   "status": "cause-only",
+   "case": "entity end 1000: the area resolves; the cause is elsewhere",
+   "fog_range": {
+    "classes": [
+     "landscape",
+     "entity"
+    ],
+    "clipping_actors": 1.0,
+    "clipping_world": 1.0,
+    "draw_distance_scale": 1.0,
+    "entity": {
+     "end": 1000.0,
+     "start": 0.0
+    },
+    "entity_source": "recomputed",
+    "landscape": {
+     "ambient": [
+      0.3239215612411499,
+      0.29866668581962585,
+      0.2473529428243637
+     ],
+     "dir0_color": [
+      0.8639999628067017,
+      1.0,
+      0.9359999895095825,
+      0.8872548937797546
+     ],
+     "dir0_dir": [
+      0.007873527705669403,
+      -0.9999380111694336,
+      -0.007873527705669403
+     ],
+     "dir1_color": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dir1_dir": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "end": 104.0,
+     "start": 0.0
+    },
+    "landscape_by_area": [
+     {
+      "ambient": [
+       0.4941176474094391,
+       0.48266667127609253,
+       0.5
+      ],
+      "area": 825259621,
+      "dir0_color": [
+       0.7314814925193787,
+       0.9953703880310059,
+       1.0,
+       1.6941176652908325
+      ],
+      "dir0_dir": [
+       0.0,
+       -1.0,
+       -0.0
+      ],
+      "dir1_color": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "dir1_dir": [
+       0.847735583782196,
+       0.5304190516471863,
+       0.0
+      ],
+      "end": 1000.0,
+      "start": 0.0
+     }
+    ],
+    "query": "fog_range",
+    "status": "ok"
+   },
+   "not_done": "Model 799 not re-shown; no row scored."
+  },
+  "kuluu-next-fk50.101.2": {
+   "status": "fixed+verified (no code change needed)",
+   "setup": "!setweather 0, player:setPos(-250,-85,430,0,291), camera_view look-rot 127 pitch 0.17 distance 4, focal 328",
+   "sun_screen_at_hour_16.80": {
+    "sun_direction": [
+     -0.951,
+     0.25,
+     0.181
+    ],
+    "screen_px": [
+     536,
+     312
+    ]
+   },
+   "comparison": "Against artifacts/build-survey-131d-w42/z291_c1_ref.png: body matches, hill line within 4 px on clear ridge points, both saturate around the sun so no glow centre can be read from either frame.",
+   "frames": [
+    "artifacts/implement-8d80-w33/z291_sun_kuluu.png",
+    "artifacts/implement-8d80-w33/z291_sun_levels_ref_kuluu.png"
+   ]
+  },
+  "kuluu-next-f6s0.27.12.1.1": {
+   "status": "fixed+verified",
+   "chat_mode_142": "Repair by Petra?\nReturn.\nInformation.\nNo.\nYes.",
+   "reference": "artifacts/zz36/batch-s8.json",
+   "residual_gap": "No reference screenshot was taken at injection.",
+   "frames": [
+    "artifacts/implement-8d80-w33/brenner_7587_kuluu.png"
+   ]
+  },
+  "kuluu-next-f6s0.20.8": {
+   "status": "fixed+verified for the sky glow check",
+   "row": "Selbina dusk (17:20-17:50) sky and scene brightness",
+   "result": "Five sky and sea crops, interpolated from HUD 17:46 and 17:55 to 17:50, within 2 levels of the stored pre-change Kuluu frame artifacts/implement-b978-w27/1750_r128_kuluu.png. sun1 world axes are 80/80/80.",
+   "other_rows_same_celestial_path": "Selbina sun flare, disc and occlusion rows (kuluu-next-fk50.101, fk50.94), sun disk position (fk50.70), sun fade on clouds (67jg). Non-celestial camera-billboard mesh effects were not enumerated.",
+   "frames": [
+    "artifacts/implement-8d80-w33/selbina_1746_kuluu.png",
+    "artifacts/implement-8d80-w33/selbina_1750_kuluu.png"
+   ]
+  },
+  "kuluu-next-zdd.70": {
+   "status": "fixed+verified by stored evidence",
+   "result": "Nearby player, pointer and fade items are covered by the w39 paired trial and the w12 Kuluu fade capture. No new capture. The row stays different under kuluu-next-zdd.126."
+  }
+ }
+}

@@ -1,0 +1,257 @@
+{
+ "title": "Zone 44 pink terrain: fresh login against GM move from zone 36",
+ "actor": "implement-8d80-w36",
+ "date": "2026-12-23",
+ "identity": "Kuluu dd26cdfaf (build of implement-8d80-w15), baseline menu profile, game 30261102_0, local slot 1 --why inject (synthetic provider); no reference client",
+ "beads": {
+  "kuluu-next-fk50.183": {
+   "status": "cause-only",
+   "carry_over": "Excluded for the zone 36 to zone 44 move. Both entries read the values the zone 44 records give for their own Vana time. No other zone pair was run.",
+   "dat": {
+    "file_id": 144,
+    "sets": "c_pv/weat/suny only: 0000, 0600, 1200, 1800; no area environments, no indoor dir",
+    "landscape_bytes_rgb": {
+     "0600": {
+      "sun": [
+       209,
+       48,
+       60
+      ],
+      "ambient": [
+       110,
+       110,
+       110
+      ],
+      "fog": [
+       71,
+       37,
+       38
+      ],
+      "fog_min_max": [
+       0.0,
+       252.5
+      ],
+      "mul": 1.5
+     },
+     "1200": {
+      "sun": [
+       151,
+       69,
+       45
+      ],
+      "ambient": [
+       125,
+       151,
+       130
+      ],
+      "fog": [
+       218,
+       151,
+       122
+      ],
+      "fog_min_max": [
+       10.1,
+       663.4
+      ],
+      "mul": 1.27
+     }
+    }
+   },
+   "from_36": {
+    "hud_time": "9:15",
+    "fog_range": {
+     "classes": [
+      "landscape",
+      "entity"
+     ],
+     "clipping_actors": 1.0,
+     "clipping_world": 1.0,
+     "draw_distance_scale": 1.0,
+     "entity": {
+      "end": 475.92181396484375,
+      "start": 5.491750240325928
+     },
+     "entity_source": "recomputed",
+     "landscape": {
+      "ambient": [
+       0.3239215612411499,
+       0.35199999809265137,
+       0.34117648005485535
+      ],
+      "dir0_color": [
+       1.0,
+       0.3314606547355652,
+       0.2921348214149475,
+       0.9597623348236084
+      ],
+      "dir0_dir": [
+       -0.6568947434425354,
+       -0.7539823055267334,
+       -0.0
+      ],
+      "dir1_color": [
+       1.0,
+       0.6274490356445312,
+       0.8569943904876709,
+       0.5027639865875244
+      ],
+      "dir1_dir": [
+       0.6568947434425354,
+       0.7539823055267334,
+       0.0
+      ],
+      "end": 475.92181396484375,
+      "start": 5.491750240325928
+     },
+     "landscape_by_area": [],
+     "query": "fog_range",
+     "status": "ok"
+    },
+    "frame": "artifacts/implement-8d80-w36/z44_from36.png"
+   },
+   "fresh_login": {
+    "hud_time": "9:07",
+    "fog_range": {
+     "classes": [
+      "landscape",
+      "entity"
+     ],
+     "clipping_actors": 1.0,
+     "clipping_world": 1.0,
+     "draw_distance_scale": 1.0,
+     "entity": {
+      "end": 466.8407897949219,
+      "start": 5.2685370445251465
+     },
+     "entity_source": "recomputed",
+     "landscape": {
+      "ambient": [
+       0.3211764693260193,
+       0.34933334589004517,
+       0.34117648005485535
+      ],
+      "dir0_color": [
+       1.0,
+       0.3240223228931427,
+       0.29608941078186035,
+       0.9687222838401794
+      ],
+      "dir0_dir": [
+       -0.682668149471283,
+       -0.7307285666465759,
+       -0.0
+      ],
+      "dir1_color": [
+       1.0,
+       0.6375998854637146,
+       0.8624141812324524,
+       0.5196859836578369
+      ],
+      "dir1_dir": [
+       0.682668149471283,
+       0.7307285666465759,
+       0.0
+      ],
+      "end": 466.8407897949219,
+      "start": 5.2685370445251465
+     },
+     "landscape_by_area": [],
+     "query": "fog_range",
+     "status": "ok"
+    },
+    "frame": "artifacts/implement-8d80-w36/z44_fresh.png"
+   },
+   "zone_36_before_move": {
+    "classes": [
+     "landscape",
+     "entity"
+    ],
+    "clipping_actors": 1.0,
+    "clipping_world": 1.0,
+    "draw_distance_scale": 1.0,
+    "entity": {
+     "end": 1000.0,
+     "start": 0.0
+    },
+    "entity_source": "recomputed",
+    "landscape": {
+     "ambient": [
+      0.29098036885261536,
+      0.2853333353996277,
+      0.17911766469478607
+     ],
+     "dir0_color": [
+      0.8650793433189392,
+      1.0,
+      0.9365079402923584,
+      0.894352912902832
+     ],
+     "dir0_dir": [
+      0.007873527705669403,
+      -0.9999380111694336,
+      -0.007873527705669403
+     ],
+     "dir1_color": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dir1_dir": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "end": 104.0,
+     "start": 0.0
+    },
+    "landscape_by_area": [
+     {
+      "ambient": [
+       0.4941176474094391,
+       0.48266667127609253,
+       0.5
+      ],
+      "area": 825259621,
+      "dir0_color": [
+       0.7314814925193787,
+       0.9953703880310059,
+       1.0,
+       1.6941176652908325
+      ],
+      "dir0_dir": [
+       0.0,
+       -1.0,
+       -0.0
+      ],
+      "dir1_color": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "dir1_dir": [
+       -0.9988261461257935,
+       -0.04844105988740921,
+       -0.0
+      ],
+      "end": 1000.0,
+      "start": 0.0
+     }
+    ],
+    "query": "fog_range",
+    "status": "ok"
+   },
+   "finding": "Pink is what the zone data gives: the terrain sun is red at this hour and the actor light is a mild warm colour. Not compared with the reference.",
+   "reference_arrival_frame": "artifacts/conflict-census-568a is not on this host and is not in the shared index.",
+   "rows_scored": "none",
+   "next_check": "Take one reference frame and one Kuluu frame in zone 44 at the same hour (9:13) from the dock spawn of !zone 44, compare sand and water colour, and score the zone 44 world-render row."
+  },
+  "kuluu-next-w7r7.28": {
+   "status": "not run (run paused by the user)",
+   "rows_scored": "none",
+   "next_check": "synthetic_provider.py local any lock acquire --why inject; local N synmob --zone 36 --model 799 --pos -520,-120,514; launch Kuluu; !addtime to Vana 18:33; !pos -520 -120 520 36; !synmob hold 799; compare armour and hand crops with the left column of artifacts/implement-b978-w40/frames/m799_1309_paradox.jpg."
+  }
+ },
+ "trial_note": "Accounts provisioned after the local baseline snapshot (tp13nat1206) are missing from a local slot and fail login. sv2nat1114 (Surveytwon) is marked retired in the registry but logs in on a local slot."
+}

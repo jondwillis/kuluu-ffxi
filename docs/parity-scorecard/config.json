@@ -129,11 +129,10 @@
   {
    "family": "config",
    "scenario": "Config > Log: Window 1 / Window 2 routing lists",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.14",
-   "evidence": "Reference artifacts/vxne3-log-research (NOTES.md, frames2, frames3; pin 4cb22de, game 30261102_0, baseline, Shadecheck, Bibiki Bay, 2026-11-15/16); Kuluu artifacts/vxne3-kuluu (builds sha256 c686c8c9fdb328ea and 58f66419a91aaebf, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) d1_c.png",
-   "reason_class": "needs-fix",
-   "reason": "The lists route chat lines by row, and the player's hit, miss and recovery lines and the observed system messages by their own rows (kuluu-next-vxne.11). Seven rows and third-party battle lines are unobserved in the reference and still share one switch for each window (Bead kuluu-next-vxne.14).",
+   "evidence": "docs/landed-check-implement-8d80-w27-20261223.json row 27 (implement-8d80-w27; Kuluu dd26cdfaf 2026-12-23, local server; artifacts/implement-8d80-w27/logroute/) against the reference record in docs/config-page-observations.md, Log Chat and For Self/Others/System lists (pin 4cb22de, game 30261102_0)",
+   "reason": "Row order, labels, default switches and window switching equal the reference record. Moving Say to Window 1 and Basic system messages to Window 2 sends /say and /clock to the chosen windows. Battle-line routing is scored on its own rows.",
    "identity": "november"
   },
   {

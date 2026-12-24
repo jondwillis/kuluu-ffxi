@@ -343,6 +343,9 @@ pub struct ParsedActionDat {
     /// See [`zone_ambient`].
     pub auto_starts: Vec<ActiveScheduler>,
 
+    /// The names of a zone model DAT's routines that loop. Empty for any other file.
+    pub looping_routines: HashSet<[u8; 4]>,
+
     /// The file's own prop model, when it carries a skeleton: an effect prop such as the
     /// Geomancer Indi aura sizes its generators by it.
     pub prop_model: Option<geo_indi::PropModel>,
@@ -575,8 +578,14 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, key: u32) -> ParsedActi
         // An action requests its effect DAT on demand, after the zone load has finished.
         assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
     }
+    let looping_routines = if ffxi_dat::zone_dat::is_zone_model_file(file_id) {
+        RoutineTree::from_dir(&tree).looping_names()
+    } else {
+        HashSet::new()
+    };
     report_effect_coverage(file_id, &report);
     ParsedActionDat {
+        looping_routines,
         schedulers,
         assets: Arc::new(assets),
         cameras,
@@ -701,7 +710,12 @@ fn apply_action_dispatch(
             .first()
             .map(ActiveScheduler::from_scheduler)
     });
-    let Some(active) = active else { return };
+    let Some(mut active) = active else { return };
+    // Reaction level 0 plays no flinch
+    // (docs/server-routine-door-reaction-specs-implement-8d80-w7-20261223.json).
+    if action_result.hit_distortion == Some(0) {
+        active = active.without_flinch();
+    }
     enqueue_routine(
         commands,
         actor_entity,
@@ -2853,6 +2867,7 @@ pub fn dispatch_action_started(
             info: outcome.map(|(info, _, _)| u32::from(info)),
             param: first_value,
             resolution: first_resolution.map(u32::from),
+            hit_distortion: outcome.map(|(_, hit_distortion, _)| hit_distortion),
         };
         let Some(file_id) = action_dat_file_id(
             action_id,
@@ -6190,6 +6205,7 @@ mod tests {
                 assets: Arc::new(ActionAssets::default()),
                 cameras: Default::default(),
                 auto_starts: Vec::new(),
+                looping_routines: Default::default(),
                 prop_model: None,
             }),
         );
@@ -6254,6 +6270,7 @@ mod tests {
                 assets: Arc::clone(&lvup_assets),
                 cameras: Default::default(),
                 auto_starts: Vec::new(),
+                looping_routines: Default::default(),
                 prop_model: None,
             }),
         );
@@ -11080,6 +11097,7 @@ mod tests {
             assets: Arc::default(),
             cameras: ActionDatCameras::new(),
             auto_starts: Vec::new(),
+            looping_routines: Default::default(),
             prop_model: None,
         })
     }

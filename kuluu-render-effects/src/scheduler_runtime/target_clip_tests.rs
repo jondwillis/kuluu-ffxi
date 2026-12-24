@@ -218,6 +218,45 @@ fn a_knockback_stage_without_a_request_knocks_the_target_back_at_level_one() {
     }
 }
 
+/// Skill 485 (Blood Saber) flinches its target from `sub1`, a routine `main` calls.
+#[test]
+fn a_finish_with_hit_distortion_zero_plays_no_flinch() {
+    const BLOOD_SABER_FILE: u32 = 4129;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let parsed = load_action_dat(Some(Arc::new(root)), BLOOD_SABER_FILE);
+    for (hit_distortion, suppressed) in [(Some(0), true), (Some(1), false), (None, false)] {
+        let mut world = World::new();
+        let caster = world.spawn_empty().id();
+        let target = world.spawn_empty().id();
+        apply_action_dispatch(
+            &parsed,
+            None,
+            None,
+            caster,
+            Some(target),
+            CompletionExecutor::Flatten,
+            ActionResultFields {
+                hit_distortion,
+                ..Default::default()
+            },
+            &mut world.commands(),
+        );
+        world.flush();
+        let running = world
+            .get::<ActiveSchedulers>(caster)
+            .expect("the finish routine runs");
+        let routine = &running.routines[0];
+        stage_of(routine, StageKind::FlinchOnTarget);
+        assert_eq!(
+            running.routine_flinch_suppressed(routine.instance),
+            suppressed,
+            "hit distortion {hit_distortion:?}"
+        );
+    }
+}
+
 /// The cast files hold no routine with control flow, so marking their `main` as without a
 /// request changes no branch.
 #[test]
