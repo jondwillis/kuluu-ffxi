@@ -280,6 +280,12 @@ class BuildSlots(unittest.TestCase):
         with self.assertRaises(ValueError):
             slots.slot_count({"KULUU_BUILD_SLOTS": "-1"})
 
+    def test_a_host_that_is_not_posix_builds_without_slots(self):
+        self.assertEqual(slots.slot_count({}, platform="posix"), slots.DEFAULT_SLOTS)
+        self.assertEqual(slots.slot_count({"KULUU_BUILD_SLOTS": "3"}, platform="posix"), 3)
+        self.assertEqual(slots.slot_count({}, platform="nt"), 0)
+        self.assertEqual(slots.slot_count({"KULUU_BUILD_SLOTS": "3"}, platform="nt"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

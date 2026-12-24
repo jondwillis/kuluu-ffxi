@@ -27,11 +27,16 @@ BUILD_LANE = "build-slot"
 LIGHT_LANE = "check-slot"
 
 
-def slot_count(environment=os.environ):
+def slot_count(environment=os.environ, platform=None):
+    """The number of build slots; 0 means no limit.
+
+    Slots hold `flock` locks and lower the process priority. Windows Python has neither, so a host
+    that is not POSIX gets 0 and builds without a slot, as `KULUU_BUILD_SLOTS=0` does.
+    """
     count = int(environment.get("KULUU_BUILD_SLOTS", DEFAULT_SLOTS))
     if count < 0:
         raise ValueError("KULUU_BUILD_SLOTS must be nonnegative")
-    return count
+    return count if (platform or os.name) == "posix" else 0
 
 
 def light_slot_count(environment=os.environ):
