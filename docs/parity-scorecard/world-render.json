@@ -2896,11 +2896,9 @@
   {
    "family": "world-render",
    "scenario": "Particle distance fade (op 0x2E) Kazham br00 (kill flag set) versus br02 (flag clear), near 30 far 40: live element state at 4 to 65 yalms by census elements",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.5",
-   "evidence": "Kuluu census artifacts/implement-8d80-w21/kazham/census.json (kuluu-batch33, d9fb4591a plus uncommitted sky cloud-blend; local slot 0, zone 250, !pos x -8 -99.5) against the reference census recorded in docs/effects-particle-paired-observations-survey-131d-w6-20261205.json and survey-67d9-p7",
-   "reason_class": "needs-fix",
-   "reason": "Both clients hold one element for br00 and one for br02 at every distance. The recorded reference value for br00 past far (age -1, remaining 1) is the flag's write on a life-0 element that never ages, so it is not proof that br00 ends (docs/distance-fade-kill-flag-static-research-20261203.md finding 3; implement-8d80-w28). No visible difference is known. Repeat the Kuluu census on a build with 4bc9f5bd8 before changing the status; the flag matters for finite-life emitters such as sd03.",
+   "evidence": "artifacts/implement-c399-w15/dwfc55_census.json (Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15, --timing): br00 and br02 hold one element each at x 1 to 60; distance_alpha 1 inside 30 and 0 past 40; against docs/effects-particle-paired-observations-survey-131d-w6-20261205.json. br00 has life 0: the reference's written remaining 1 has no visible effect and Kuluu reports remaining null.",
    "identity": "november"
   },
   {

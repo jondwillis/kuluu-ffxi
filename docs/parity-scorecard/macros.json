@@ -186,11 +186,9 @@
   {
    "family": "macros",
    "scenario": "Edit Macros line editor: RB opens the software keyboard with the auto-translate menu key",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.8.10",
-   "evidence": "docs/macro-picker-gamepad-survey-131d-w532-20261209.json; reference vpad build xi-ref-vpad baseline, Kuluu target/debug/kuluu baseline profile, Shadecheck/Shadenative xi-trial, 2026-12-09, scratch build/survey-131d-w532",
-   "reason_class": "needs-fix",
-   "reason": "Reference RB opens the Keyboard window and its menu key opens the auto-translate category and phrase lists. Kuluu RB no longer takes a screenshot (26ec8c1a2), but no software keyboard is drawn until kuluu-next-vxne.8.10.",
+   "evidence": "artifacts/implement-c399-w15/macro_kbd.png, m_list.png, m_phr.png, m_tok.png, m_amp_strip.png against artifacts/build-survey-131d-w532/s9_ref.png and s11_ref.png: keyboard under the editor, menu key opens [Greetings] 1/44 then 20 phrases, the phrase lands bracketed, keyboard Enter commits and edits the next line. Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
    "identity": "november"
   },
   {
@@ -219,6 +217,26 @@
    "evidence": "artifacts/implement-b978-w18/refctrl_ref.png (reference 4cb22de) and ctrlv_kuluu.png (Kuluu 01f8cb519)",
    "identity": "november",
    "reason": "Paired 2026-12-22: the draft abc stays abc under Ctrl+V, Ctrl+A and Ctrl+C with host clipboard ZZZ in both clients."
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros auto-translate list: drawn under the edited line, with the highlighted phrase previewed in that line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the list directly under the line being edited and shows the highlighted phrase in that line while the list is open. Kuluu draws the list at the chat-line position in the lower left and shows no preview.",
+   "bead": "kuluu-next-vxne.8.12",
+   "evidence": "artifacts/build-survey-131d-w532/s9_ref.png against artifacts/implement-c399-w15/m_phr.png; Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros: an empty line stays empty after the window showed an auto-translate phrase on that line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps drawing the old phrase text on an empty line of another macro (Ctrl 9 line 3 showed the Ctrl 5 phrase; mcr.dat holds that line empty), also after the window is closed and reopened. Display only. Likely cause: set_field_text leaves Text unchanged and only despawns the spans, so the layout is not redone.",
+   "bead": "kuluu-next-vxne.8.12",
+   "evidence": "artifacts/implement-c399-w15/m_fresh9.png; Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
+   "identity": "november"
   }
  ]
 }
