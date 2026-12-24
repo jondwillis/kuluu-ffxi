@@ -1,0 +1,24 @@
+{
+  "worker": "implement-3417-w17",
+  "date": "2026-12-23",
+  "bead": "kuluu-next-f6s0.32.1",
+  "kuluu": "main a097f4db4 (build/implement-3417/bin/kuluu-main63), baseline menu profile, --timing, account sv4nat1114 (Surveyfoun), shared trial server",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, account sv4ref1114 (Surveyfour), shared trial server; host screen locked, so reference frames are control-port screenshots",
+  "active_character_setup": {
+    "kuluu": "Login Yes: screen darkens, title backdrop fades in with the logo, the text 'Setting up PlayOnline active character. (2)' and a progress bar, fades to black, 'Downloading data ...' at the lower right over black, then the world with the 'Downloading data..' banner at the top centre.",
+    "reference_stored": "Recorded 2026-11-13 (tt-o, archive parity-survey-20261111, not fetchable on this host): box 'Setting up PlayOnline active character. (2)' with a progress bar, a black frame, then the world with 'Downloading data..' at the top centre. Backdrop order: docs/lobby-world-entry-backdrop-paired-observations-survey-67d9-p47-20261205.json.",
+    "reference_fresh": "not captured: the netwait phase is shorter than the control-port capture route allows with the screen locked",
+    "result": "matched",
+    "limits": "Duration and progress arithmetic are not compared.",
+    "frames": "artifacts/implement-3417-w17/lobby/kuluu-yes-setting-up.png, kuluu-yes-black.png, kuluu-yes-world.png, kuluu-yes-sheet.png"
+  },
+  "title_config": {
+    "shared": "Six rows in the same order, same choices and help text (Display row: empty help on both).",
+    "reference": "Gamepad opens a button-assignment window; Display opens a Display window. The Display row and both pages are xi-on-anything port additions (host/modern.c); the original's Gamepad button runs FFXiPadConfig.exe.",
+    "kuluu": "Gamepad and Display do nothing. Title music, volume and aspect ratio are stored without a consumer.",
+    "not_driven": "audible music per choice (reference audio mode no-device), aspect slider effect, persistence across relaunch",
+    "result": "different, needs-fix",
+    "follow_ups": ["kuluu-next-f6s0.32.1.5", "kuluu-next-f6s0.32.1.8", "kuluu-next-f6s0.32.1.9"],
+    "frames": "artifacts/implement-3417-w17/lobby/r10_ref.png, r11-gamepad_ref.png, r12-display_ref.png, k10-config_kuluu.png, k11-gamepad_kuluu.png, k12-display_kuluu.png"
+  }
+}
