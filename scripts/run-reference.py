@@ -28,6 +28,9 @@ VIRTUAL_GAMEPAD_MARKERS = (VIRTUAL_GAMEPAD_MARKER, b'XI control virtual gamepad'
 # The host log line of a reference build with the --ffxiuser-dir mount (scripts/reference-patches/ffxiuser-dir.patch).
 FFXIUSER_DIR_MARKER = b'[recomp] ffxiuser -> '
 FFXIUSER_FILES = ('prohibited.txt', 'allowed.txt')
+# The host log line of a reference build with --user-dir. Without the option the host uses <install>/USER,
+# which every reference launch on a machine shares.
+USER_DIR_MARKER = b'[recomp] USER -> '
 # The host log line of a reference build that keeps lobby traffic on --server under --pol-status.
 POL_STATUS_SERVER_MARKER = b'session with --server: game hosts stay on the server'
 # Build metadata of the pinned layout, then of the upstream layout from v0.4.28 (docs/reference-pin-update.md).
@@ -311,10 +314,36 @@ def prepare_profile(data, profile, *, reference_root=None, fps_divisor=2, candid
         'shared_derived_cache': str(data / 'cache'),
         'settings_retention': 'Launch-local host changes are not written back to legacy seeds.',
         'addon_write_scope': 'Provider installations and addon-owned persistent state remain shared; arbitrary addon writes are not isolated.',
-        'user_scope': 'USER is not inspected or copied; selected game namespace is unchanged.',
+        'user_scope': 'The host gets the user_dir folder with --user-dir; the install USER folder is not read or written.',
     }
     write_private(runtime / 'reference-profile.json', (json.dumps(manifest, indent=2) + '\n').encode())
     return runtime, flags
+
+
+def prepare_user_dir(runtime, game, named=None, tig_dat=None):
+    """Choose this launch's USER folder and copy `tig_dat` to its tig.dat; return (folder, record).
+
+    The baseline is an empty folder, so the game starts from its own defaults (Config, Title Config, macros).
+    `named` is a folder that keeps its contents across launches. It must not overlap the game install,
+    whose USER folder other sessions' references write."""
+    folder = (Path(named) if named else Path(runtime) / 'user-settings').resolve()
+    install = Path(game).resolve()
+    # Casefolded: the default macOS volume ignores case.
+    parts, install_parts = ([part.casefold() for part in path.parts] for path in (folder, install))
+    shortest = min(len(parts), len(install_parts))
+    if parts[:shortest] == install_parts[:shortest]:
+        raise ValueError(f'--user-dir must not overlap the game install {install}: {folder}')
+    source = None if tig_dat is None else Path(tig_dat).resolve()
+    if source is not None and not source.is_file():
+        raise ValueError(f'--tig-dat is not a file: {source}')
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    copied = None
+    if source is not None:
+        payload = source.read_bytes()
+        replace_private(folder / 'tig.dat', payload)
+        copied = {'source': str(source), 'sha256': hashlib.sha256(payload).hexdigest()}
+    return folder, {'path': str(folder), 'persistent': named is not None,
+                    'baseline': 'empty folder (game defaults)', 'tig_dat': copied}
 
 
 def size(text):
@@ -572,6 +601,12 @@ def main():
     ap.add_argument('--ffxiuser-dir', type=Path,
                     help='Mount this folder as the guest \\ffxiuser, where the term filter reads prohibited.txt and '
                          'allowed.txt; reject executables without the patch. See scripts/reference-patches/README.md.')
+    ap.add_argument('--user-dir', type=Path,
+                    help='Use this folder as the guest USER folder (Title Config, Config, macros) and keep it after '
+                         'the client stops, for a restart check. Name one under build/<actor>/. The default is a new '
+                         'empty folder for each launch.')
+    ap.add_argument('--tig-dat', type=Path,
+                    help='Copy this saved Title Config file to tig.dat in the USER folder before the launch.')
     audio = ap.add_mutually_exclusive_group()
     audio.add_argument('--sound', action='store_true', help='Use the system audio device and clear inherited mute controls.')
     audio.add_argument('--silent-audio', action='store_true',
@@ -670,6 +705,13 @@ def main():
             ap.error('--ffxiuser-dir requires a reference app built with the ffxiuser-dir patch.')
         ffxiuser_files = {name: hashlib.sha256((args.ffxiuser_dir / name).read_bytes()).hexdigest()
                           for name in FFXIUSER_FILES if (args.ffxiuser_dir / name).is_file()}
+    try:
+        _, supports_user_dir = inspect_executable(exe, USER_DIR_MARKER)
+    except OSError as error:
+        ap.error(f'Cannot inspect the reference app: {error}')
+    if not supports_user_dir:
+        ap.error('This reference app has no --user-dir option, so it would use the shared <install>/USER folder. '
+                 'Rebuild it from the pinned source.')
     if args.silent_audio and not supports_silent_audio:
         ap.error('--silent-audio requires a reference app built with the FFXI_NULL_AUDIO null sink.')
     if args.silent_audio:
@@ -708,6 +750,7 @@ def main():
             args.fps_divisor = 2 if args.timing or args.reference_profile != 'baseline' else pacing_default(os.environ)
         runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref, fps_divisor=args.fps_divisor,
                                                  candidate=is_candidate_root(ref))
+        user_dir, user_record = prepare_user_dir(runtime, args.game, args.user_dir, args.tig_dat)
         if is_candidate_root(ref) and args.reference_profile == 'baseline':
             print(f'[run-reference] candidate root {ref}: settings profile {CANDIDATE_SETTINGS_PROFILE} '
                   '(Overall Quality Classic, aa=0, FFXI_FX_FIX_PS2=0)', file=sys.stderr, flush=True)
@@ -758,7 +801,8 @@ def main():
     manifest_path = runtime / 'reference-profile.json'
     manifest = json.loads(manifest_path.read_text())
     manifest.update(reference_root=str(ref), game=str(args.game),
-                    registry={'path': str(registry), 'sha256': hashlib.sha256(registry.read_bytes()).hexdigest()})
+                    registry={'path': str(registry), 'sha256': hashlib.sha256(registry.read_bytes()).hexdigest()},
+                    user_dir={**user_record, 'live_verified': False})
     manifest['audio'] = {
         'mode': audio_mode,
         'environment': {
@@ -811,7 +855,7 @@ def main():
     record_pacing(os.environ['FFXI_CONTROL'], launch_fps)
     command = [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', auth,
                '--dataport', data, '--viewport', view, '--user', credentials['user'],
-               '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags]
+               '--data-dir', str(runtime), '--reg-final', str(registry), '--user-dir', str(user_dir), *profile_flags]
     if args.pol_status:
         command += ['--pol-status', args.pol_status]
     if args.ffxiuser_dir is not None:
