@@ -212,6 +212,30 @@ pub fn spawn_outlined(
     );
 }
 
+/// [`spawn_outlined`] with `tracking_px` of letter spacing on every layer.
+pub fn spawn_outlined_tracked(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: impl Into<FontSize>,
+    color: Color,
+    tracking_px: f32,
+) {
+    spawn_outlined_spaced(
+        parent,
+        container,
+        main,
+        text,
+        size.into(),
+        color,
+        OutlineSpacing {
+            letter_spacing: LetterSpacing::Px(tracking_px),
+            ..default()
+        },
+    );
+}
+
 /// [`spawn_outlined`] with the letter spacing of every layer.
 fn spawn_outlined_spaced(
     parent: &mut ChildSpawnerCommands,
@@ -757,6 +781,12 @@ pub mod theme {
     pub const STRONGHOLD_EMBLEM: [Color; 2] =
         [Color::srgb_u8(217, 77, 71), Color::srgb_u8(107, 26, 26)];
     pub const CURSOR: Color = Color::srgb(1.0, 0.84, 0.36);
+    /// The box a list row draws where it has no item picture: face, shaded top
+    /// and left bevel, lit bottom and right bevel
+    /// (artifacts/implement-084c-w203/equipset_pair_3x.png).
+    pub const EMPTY_ICON_FACE: Color = Color::srgb_u8(112, 110, 113);
+    pub const EMPTY_ICON_SHADE: Color = Color::srgb_u8(62, 60, 62);
+    pub const EMPTY_ICON_LIGHT: Color = Color::srgb_u8(150, 147, 150);
     /// The edge, tint and label of the equipment slot under the cursor, from the
     /// reference Equipment window (artifacts/implement-084c-w87/equipment_ref.png).
     pub const EQUIP_CURSOR: Color = Color::srgb_u8(255, 133, 69);
