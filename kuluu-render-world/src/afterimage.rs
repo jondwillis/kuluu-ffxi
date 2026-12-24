@@ -192,6 +192,7 @@ impl AfterimageBlend {
     }
 }
 
+#[cfg(any(not(target_arch = "wasm32"), test))]
 /// What the history texture holds before a frame's pass.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum History {
@@ -203,6 +204,7 @@ enum History {
     Fed(u64),
 }
 
+#[cfg(any(not(target_arch = "wasm32"), test))]
 /// What the pass does with one frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PassPlan {
@@ -214,6 +216,7 @@ enum PassPlan {
     },
 }
 
+#[cfg(any(not(target_arch = "wasm32"), test))]
 impl PassPlan {
     /// `drive` is the generation of the state that draws, `None` while the pass is off.
     fn of(history: History, drive: Option<u64>, event_runs: bool) -> Self {
