@@ -1,0 +1,32 @@
+{
+ "actor": "implement-084c-w174",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "kuluu_build": "03dba39fb, baseline menu profile",
+ "reference": "not launched; stored halves only",
+ "evidence": "artifacts/implement-084c-w174/",
+ "wws.33": {
+  "setup": "Trialkk (Hume M), shared server, --timing, placements by setPos, eye read from the camera_trace log",
+  "rulude": "12 of 12 recorded placements within 0.15 yalm and 2 deg. Index 7 rot 224: 3.0 back, 2.007 up, pitch -16.12 (reference 3.0, 1.935, -14.84), 4 of 4 runs (batch 5 read 1.618).",
+  "geyser_golden": "camera-after-dangruf-geyser-w129 --require-match: match",
+  "attohwa_golden": "camera-yaw-pos-attohwa-551-w348 --require-match: match",
+  "town": "zone-in 4.0/2.64/-20.56, first person 0.5/1.647/-2.86, return 3.0/2.257/-20.42",
+  "not_rerun": "lock-on and knockback; git log shows no knockback source change between 6cb48d56d and 03dba39fb"
+ },
+ "56mk.10": {
+  "setup": "local server slot 1 (--why restart, --from trial), auction_house row for item 2952 at 100 gil, !ah, map container paused over Yes, numpad2 held 2 s, resumed",
+  "result": "screen closed and not reopened; 'You buy the phial of miasmal counteragent for 100 gil.' with the item name in item colour; bid completed server side"
+ },
+ "9c7g": {
+  "window": "twelve rows in catalogue order, per-emote help, scroll bar, + : Sort / Manual box, as artifacts/implement-3417-w1/ref-emote/c1.png",
+  "manual_sort": "/aim moved to row 3; rows read /amazed /angry /aim after close and reopen and after a client relaunch with the same private config",
+  "not_checked": "scroll bar grip drag, /dance4 scroll position, overlap with an open chat line"
+ },
+ "6fme.2": {
+  "config": "Config > Advanced > Interface has 'Vibration'; Right toggles On to Off; graphics.json reads false after leaving the menu and after a relaunch",
+  "not_checked": "rumble requests with the row Off and On (Fast Blade, Stone, critical hit)"
+ },
+ "zqlo.31.17": "not run",
+ "animation_report_f6s0.67.86": "no glitched actor seen; only standing and walking actors were on screen and no burst was taken",
+ "observation": "A key-drive Enter or Escape sent as down, 0.1 s, up moved the auction screens two levels; the single tap form moved one. Saved graphics profile with a high preset. Cause not checked."
+}

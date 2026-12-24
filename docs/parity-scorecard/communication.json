@@ -741,11 +741,11 @@
   {
    "family": "communication",
    "scenario": "Emote List: reorder entries and persistence",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-9c7g",
-   "evidence": "artifacts/implement-3417-w21/{moved,reopen}.png; kuluu-next-9c7g notes survey-uncharted79",
+   "evidence": "artifacts/implement-084c-w174/emote-after-relaunch.png",
    "identity": "november",
-   "reason": "Manual reorder matches. The reference keeps the order after a client relaunch; Kuluu keeps it only until the client exits.",
+   "reason": "Kuluu 03dba39fb: Manual Sort moved /aim to row 3; after client exit and relaunch with the same config the rows read /amazed /angry /aim, as the stored reference half (artifacts/survey-uncharted79/relaunch.png).",
    "reason_class": "needs-fix"
   },
   {
