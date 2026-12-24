@@ -492,6 +492,21 @@ pub(super) fn receive(
                     member_number: extra.member_number,
                     party_no: extra.party_no,
                 });
+                // The server leaves ZoneNo 0 for a member in the receiver's zone, so the
+                // flag alone decides here.
+                dialog.note_member_list_detail(
+                    attrs.unique_no,
+                    extra.name.as_deref(),
+                    attrs.moghouse_flg != 0,
+                );
+            }
+        }
+        map::s2c::GROUP_ATTR => {
+            if let Ok(attrs) = decode::PartyAttrs::decode_group_attr(sub.data) {
+                dialog.note_member_attr_detail(
+                    attrs.unique_no,
+                    attrs.moghouse_flg != 0 && attrs.zone_no != 0,
+                );
             }
         }
         map::s2c::EVENTUCOFF => match super::eventucoff_control(sub.data) {

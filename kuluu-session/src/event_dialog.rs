@@ -99,6 +99,8 @@ pub enum StallReason {
     NoScriptForEvent,
     /// The VM stopped on an opcode it cannot advance past.
     UnsupportedOpcode,
+    /// The event opened the zone window and the install gave no zone table.
+    NoZoneTable,
 }
 
 impl StallReason {
@@ -110,6 +112,7 @@ impl StallReason {
             Self::WaitNotTicking => "wait not ticking",
             Self::NoScriptForEvent => "no script for this event",
             Self::UnsupportedOpcode => "unsupported opcode",
+            Self::NoZoneTable => "no zone table in the install",
         }
     }
 }
@@ -337,6 +340,8 @@ pub struct DialogSession {
     actor_table_positions: std::collections::HashMap<u32, u16>,
     /// Party and alliance records that event member selectors resolve through.
     group: ffxi_event::vm::scene::GroupRoster,
+    /// Member names and open Mog Houses, which the roster does not carry.
+    member_details: group_roster::MemberDetails,
     /// The global weather forecast table 0x72 GETWEATHER reads, loaded once
     /// from the install's forecast DATs and shared across every runner
     /// (research/XiEvents/OpCodes/0x0072.md). `None` until the first event
@@ -422,7 +427,9 @@ impl DialogSession {
             player: DialogPlayer {
                 name: player_name,
                 race: None,
+                member_names: Vec::new(),
             },
+            member_details: Default::default(),
             player_id: 0,
             loaded_event_zone: None,
             loaded_string_zone: None,
@@ -708,6 +715,7 @@ impl DialogSession {
                     }
                     runner.set_group_roster(self.group.clone());
                 }
+                runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
             },
         ) else {
             return undriveable(UndriveableReason::NoEventEntry);
@@ -795,6 +803,24 @@ impl DialogSession {
             }
             DialogStep::ListSelect => {
                 let dialog = list_window_dialog(&active, runner.cancel_armed());
+                self.runner = Some(runner);
+                self.active = Some(active);
+                Begin::Frame(Box::new(dialog))
+            }
+            DialogStep::AreaPick(picker) => {
+                let Some(dialog) = area_picker::frame(
+                    &active,
+                    runner.cancel_armed(),
+                    picker,
+                    self.dat_root.as_deref(),
+                ) else {
+                    self.cancel_enable.end();
+                    self.finish();
+                    return Begin::Undriveable {
+                        stopped_op: Some(area_picker::OPCODE),
+                        reason: UndriveableReason::StoppedOnOpcode,
+                    };
+                };
                 self.runner = Some(runner);
                 self.active = Some(active);
                 Begin::Frame(Box::new(dialog))
@@ -1377,6 +1403,7 @@ impl DialogSession {
                     | DialogStep::Stopped(_)
                     | DialogStep::TextInput(_)
                     | DialogStep::ListSelect
+                    | DialogStep::AreaPick(_)
             )
         {
             self.cancel_policy_update = None;
@@ -1436,6 +1463,25 @@ impl DialogSession {
             DialogStep::ListSelect => {
                 Advance::Frame(Box::new(list_window_dialog(active, runner.cancel_armed())))
             }
+            DialogStep::AreaPick(picker) => match area_picker::frame(
+                active,
+                runner.cancel_armed(),
+                picker,
+                self.dat_root.as_deref(),
+            ) {
+                Some(dialog) => Advance::Frame(Box::new(dialog)),
+                None => Advance::Ended {
+                    end_para: 0,
+                    final_position: None,
+                    error: Some(cutscene_error_line(
+                        active.event_id,
+                        zone,
+                        area_picker::OPCODE,
+                        runner.exec_pointer(),
+                        StallReason::NoZoneTable,
+                    )),
+                },
+            },
             DialogStep::TextInput(input) => {
                 self.text_input_open = true;
                 Advance::Frame(Box::new(text_input_dialog(
@@ -1610,9 +1656,28 @@ impl DialogSession {
         &self.group
     }
 
+    /// Keep what a GROUP_LIST adds to the roster: the member's name and Mog House.
+    pub(crate) fn note_member_list_detail(
+        &mut self,
+        identity: u32,
+        name: Option<&str>,
+        open_mog: bool,
+    ) {
+        self.member_details.note(identity, name, open_mog);
+        self.publish_group();
+    }
+
+    /// Keep the Mog House state that a GROUP_ATTR carries.
+    pub(crate) fn note_member_attr_detail(&mut self, identity: u32, open_mog: bool) {
+        self.member_details.note(identity, None, open_mog);
+        self.publish_group();
+    }
+
     fn publish_group(&mut self) {
+        self.player.member_names = self.member_details.names(&self.group);
         if let Some(runner) = &mut self.runner {
             runner.set_group_roster(self.group.clone());
+            runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
         }
     }
 
@@ -2733,6 +2798,7 @@ pub struct CutsceneScope {
     speaker_names: std::collections::HashMap<u16, String>,
 }
 
+mod area_picker;
 mod event_actors;
 pub(crate) mod group_roster;
 
@@ -3350,6 +3416,7 @@ fn text_input_dialog(
         text_entry: true,
         text_max_len: Some(input.max_len.clamp(0, 16) as u16),
         concierge_list: false,
+        area_picker: None,
         cancel_armed,
         ..DialogState::default()
     }
@@ -3404,6 +3471,7 @@ fn frame_to_dialog(
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
+        let text = substitute_member_names(text, &player.member_names);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_name_slots(text, &params, &name_slots);
         let text = substitute_title_names(text, &params, items);
@@ -3478,6 +3546,7 @@ fn frame_to_dialog(
         text_entry: false,
         text_max_len: None,
         concierge_list: false,
+        area_picker: None,
         grid: None,
         cancel_armed,
         speaker_index,
@@ -3574,6 +3643,8 @@ pub struct DialogPlayer {
     pub name: String,
     /// The race byte of the player's own appearance; `None` before s2c 0x051.
     pub race: Option<u8>,
+    /// Group member names by alliance display slot; slot 0, the player, is empty.
+    pub member_names: Vec<String>,
 }
 
 impl DialogPlayer {
@@ -3582,6 +3653,7 @@ impl DialogPlayer {
         Self {
             name: name.to_string(),
             race: None,
+            member_names: Vec::new(),
         }
     }
 
@@ -4283,6 +4355,14 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         Some(items.slot_name(id).unwrap_or_default())
     });
     ffxi_dat::dmsg::strip_case_markers(&text)
+}
+
+/// Resolve `{MemberName:N}`: the name of the group member in display slot N. A slot with no
+/// member prints nothing; the script hides that row.
+fn substitute_member_names(text: String, names: &[String]) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_MEMBER_NAME, &|slot| {
+        Some(names.get(slot).cloned().unwrap_or_default())
+    })
 }
 
 /// Resolve `{AreaName:N}`, where `params[N]` is a zone id, and `{ZoneName:Z}`,
@@ -10352,6 +10432,7 @@ pub(crate) mod tests {
             let player = DialogPlayer {
                 name: "Zeid".into(),
                 race,
+                member_names: Vec::new(),
             };
             substitute_names(ffxi_event::clean_display(&text, &[]), &player, None)
         };
@@ -10396,6 +10477,7 @@ pub(crate) mod tests {
             DialogPlayer {
                 name: String::new(),
                 race,
+                member_names: Vec::new(),
             }
             .is_female()
         };
@@ -10418,10 +10500,12 @@ pub(crate) mod tests {
         let male = DialogPlayer {
             name: "Surveysevr".to_string(),
             race: Some(1),
+            member_names: Vec::new(),
         };
         let female = DialogPlayer {
             name: "Surveysevr".to_string(),
             race: Some(2),
+            member_names: Vec::new(),
         };
         assert_eq!(
             substitute_names(line(), &male, None),

@@ -43,6 +43,7 @@ pub mod digit_spinner;
 pub mod downloading_indicator;
 pub mod entity_hover_card;
 pub mod equipment_screen;
+pub mod event_area_picker;
 pub mod event_input_bar;
 pub mod event_item_card;
 pub mod event_item_help;
