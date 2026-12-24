@@ -4,6 +4,8 @@
 Checks:
   stale claims     in_progress Beads with no update within --stale-hours whose
                    assignee holds no active lease. --apply resets them to open.
+                   Open Beads that keep such an assignee count too: next_batch.py
+                   skips a Bead that another actor holds. --apply clears the assignee.
   blocked, free    Beads with status blocked whose `blocks` dependencies are all
                    closed. Parent and `relates-to` links do not block, so they
                    are ignored. Report only; the agent decides what to do.
@@ -77,13 +79,33 @@ def lease_owners():
         return {item["owner"] for item in state.values()}
 
 
+def is_stale_claim(issue, owners, cutoff):
+    """An in_progress Bead is a claim with or without an assignee. An open Bead is a claim only with one."""
+    holder = issue.get("assignee")
+    if issue.get("status") == "open" and not holder:
+        return False
+    return parse_time(issue["updated_at"]) < cutoff and holder not in owners
+
+
 def stale_claims(hours):
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     owners = lease_owners()
-    return [
-        issue for issue in beads("list", "--status", "in_progress", "--limit", "0")
-        if parse_time(issue["updated_at"]) < cutoff and issue.get("assignee") not in owners
-    ]
+    listed = (beads("list", "--status", "in_progress", "--limit", "0")
+              + beads("list", "--status", "open", "--brief", "--limit", "0"))
+    return [issue for issue in listed if is_stale_claim(issue, owners, cutoff)]
+
+
+def release_commands(issue):
+    """Return the bd commands that give a stale claim back. An open Bead keeps its status and loses the assignee."""
+    holder = issue.get("assignee")
+    if issue.get("status") == "open":
+        note = (f"Assignee {holder} cleared by backlog_hygiene.py: the Bead was open, "
+                f"with no update since {issue['updated_at']} and no active lease.")
+        # The guard writes nothing when another actor took the Bead after the list call.
+        return [["bd", "update", issue["id"], "--if-assignee", holder, "--assignee", "", "--append-notes", note]]
+    return [["bd", "update", issue["id"], "--status", "open", "--assignee", "", "--force"],
+            ["bd", "note", issue["id"], f"Claim by {holder} reset to open by backlog_hygiene.py: "
+                                        f"no update since {issue['updated_at']} and no active lease."]]
 
 
 def free_blocked():
@@ -138,13 +160,11 @@ def main(argv=None):
     claims = stale_claims(args.stale_hours)
     print(f"Stale claims (no update for {args.stale_hours:g} h, no active owner lease): {len(claims)}")
     for issue in claims:
-        print(f"  {issue['id']}  {issue.get('assignee')}  {issue['updated_at']}  {issue['title'][:70]}")
+        print(f"  {issue['id']}  {issue['status']}  {issue.get('assignee')}  {issue['updated_at']}  {issue['title'][:70]}")
         if args.apply:
             # The claim has no owner lease and no recent update, so it is abandoned.
-            run("bd", "update", issue["id"], "--status", "open", "--assignee", "", "--force")
-            run("bd", "note", issue["id"],
-                f"Claim by {issue.get('assignee')} reset to open by backlog_hygiene.py: "
-                f"no update since {issue['updated_at']} and no active lease.")
+            for command in release_commands(issue):
+                run(*command, check=issue["status"] != "open")
 
     blocked = free_blocked()
     print(f"Blocked Beads with no open blocking dependency (review: reopen or close): {len(blocked)}")

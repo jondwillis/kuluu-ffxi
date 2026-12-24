@@ -17,6 +17,7 @@ zone interaction, or a world with no other players. One hold serves a bundle and
 Run each bundle on its own ephemeral local server (`synthetic_provider.py local any lock acquire`),
 so bundles do not wait for each other. The shared `server:lock` is the fallback.
 Bundle Beads and their children are left out of the other groups.
+A bundle that met its acceptance is not offered. While it stays open it still hides its members, so it is listed with that count.
 It then lists the resources that open census gaps wait for: each open Bead that a gap names in `needs`, most gaps first.
 Build these with non-client workers. A gap leaves the list when its `needs` Bead closes.
 It then lists the reachable open census gaps, grouped by triage fixture group, so one session can trial a group on one fixture.
@@ -175,6 +176,17 @@ def lock_bundles(ready, actor, scope='', finished=()):
         members.sort(key=lambda b: (b.get('priority', 4), b['id']))
     bundles.sort(key=lambda b: (b.get('priority', 4), -len(children[b['id']]), b['id']))
     return [(b, children[b['id']]) for b in bundles]
+
+
+def finished_bundles(ready, finished, scope=''):
+    """Pair each ready bundle in `finished` with the count of ready Beads it keeps out of the groups.
+
+    Such a bundle is not offered, and its members stay out of the groups until it closes, so it must be named.
+    """
+    owner = bundle_of(ready)
+    hidden = collections.Counter(owner[b['id']] for b in ready if b['id'] in owner and not is_bundle(b))
+    found = [(b, hidden[b['id']]) for b in ready if is_bundle(b) and b['id'] in finished and within(b, scope)]
+    return sorted(found, key=lambda pair: (-pair[1], pair[0]['id']))
 
 
 def bundle_gap_counts(gaps, records, registry, actor='', live=None):
@@ -619,6 +631,12 @@ def main(argv=None):
               'or list them with --all-bundles')
     if len(bundles) > args.batches:
         print(f'... {len(bundles) - args.batches} more bundles: next_batch.py --mode {args.mode} --batches {len(bundles)}')
+    done = finished_bundles(ready, finished, args.parent)
+    if done:
+        print(f'Finished bundles still open: {len(done)}, hiding {sum(count for _, count in done)} ready Beads '
+              'from the groups. Close each one; a new leg needs a new Bead.')
+        for bundle, count in done:
+            print(f"  {bundle['id']:24} hides {count:2}  {bundle['title'][:70]}")
 
     if args.mode == 'survey':
         states = {name: record.get('status') for name, record in records.items()}

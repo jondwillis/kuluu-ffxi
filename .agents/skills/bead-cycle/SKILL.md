@@ -99,6 +99,7 @@ Run it on an ephemeral local server.
 - Host memory and disk decide how many local servers run. The acquire guards refuse when a host is full.
 - Group trials that share one starting state into a lock bundle. A bundle is finite: its members are fixed.
   It closes when its acceptance holds. A new leg needs a new Bead, not another send of the bundle.
+  An open bundle keeps its members out of the batches. `next_batch.py` lists each finished bundle that is still open; close it.
 - Prepare each bundle as a checked runsheet with non-client workers before you acquire. Then run every ready member in one hold.
 - Release each server when its bundle ends. Record the server, its slot, and the host with the evidence.
 
