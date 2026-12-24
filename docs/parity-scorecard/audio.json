@@ -525,11 +525,10 @@
   {
    "family": "audio",
    "scenario": "Battle end cleanup: K.O. inside the battle-end hold after a solo kill (sheathe cue, zone music and K.O. music)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: no se006084 sheathe cue and no zone track; music111 opens 1.31 s after the mob death reaches the client. Kuluu: transition to 109 and sheathe start on the death packet, sfx 6084 at +0.66 s, 109 started at +1.26 s, 111 started at +2.59 s. Likely code: self_battle_status.rs cancel on self_knocked_out drops applied engage and sheathes; audio.rs picks the field track until DEFEAT_MUSIC_DELAY_SECS passes.",
+   "status": "matched",
+   "reason": "Kuluu 24622da01, zone 100, Surveyfivn, 2026-12-23: a K.O. inside the hold plays no sheathe cue (6084) and no field track, and the K.O. music 111 starts 1.23 s after the transition. The reference plays neither and starts 111 at 1.31 s.",
    "bead": "kuluu-next-txo02",
-   "evidence": "artifacts/implement-3417-w9/end (L-ko-ref, L-ko-kul; K-ref, K-kul3) | Kuluu commit 1cea3390f baseline --timing --sound master 0; reference pin 4cb22de1 November baseline app --timing --sound with FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times); shared server West Ronfaure, pair sv4ref1114 and sv4nat1114, implement-3417-w9 2026-12-23. Server mob DEATH listener sets the killer's HP to 0",
+   "evidence": "artifacts/implement-3417/music/ko3.txt (Kuluu 24622da01); the reference half stays as recorded in artifacts/implement-3417/trade-ko",
    "identity": "november"
   },
   {

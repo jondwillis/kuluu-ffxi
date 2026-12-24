@@ -2341,7 +2341,7 @@
    "bead": "kuluu-next-f6s0.27.13.4",
    "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case venture-countdown-clock; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/w4; kuluu/w4,w5 | survey-4ce9-w52 2026-12-03 (9a1e2f18): reproduced for vrScen 5 to 8; Kuluu prints empty seat names and omits the four primary-roll lines; countdown box 0:30/0:16/0:09 absent.",
    "reason_class": "needs-fix",
-   "reason": "The reference shows a boxed countdown clock (0:57) at the top-left of the screen while the primary roll and Double up? query are open. Kuluu shows none. This is the 0xB4 sub 0A/0B/0C event timer window tracked in f6s0.27.13.4. Kuluu also did not show the 'primary roll is N!' lines in the visible log in this run (same missing seat-name path).",
+   "reason": "The reference shows a boxed countdown (0:57) at the top left while the primary roll and the Double up? query are open. Kuluu 24622da01 now has the event countdown window, matched on event 897, but this event was not rerun: the static read of its script finds no 0xB4 0x0A, so what opens the box here is unknown. Next: run the Venture Roll start reply on a synthetic provider with that build.",
    "identity": "november"
   },
   {
@@ -4321,6 +4321,15 @@
    "reason": "Checked 2026-12-23 on two dialogs (Chenon and Rolandienne) at several lengths: later lines of a 'Name : ' line start two cells right in both clients, after a break and after a wrap. Wrap words differ with the font, within tolerance.",
    "bead": "kuluu-next-yxn4.50",
    "evidence": "docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/fs_end_ref.png, artifacts/implement-1462-w87/r16_what_ref.png, artifacts/implement-1462-w87/kf_mid_kuluu.png, artifacts/implement-1462-w87/kf_q2_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event countdown window and timed menu: Spot the Difference! round (event 897, zone 230)",
+   "status": "matched",
+   "reason": "Both clients show the untitled M:SS box at the upper left from about 0:55 down. At zero the box and the open 'Push the button when you spot something!' menu close by themselves and the script prints 'Too bad! You spotted 0 differences.' Kuluu 24622da01, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.27.13.4",
+   "evidence": "docs/event-timer-observations-implement-3417-20261223.json; artifacts/implement-3417/event-timer/g1_ref.png to g8_ref.png and round1_kuluu.png to round5_kuluu.png",
    "identity": "november"
   }
  ]
