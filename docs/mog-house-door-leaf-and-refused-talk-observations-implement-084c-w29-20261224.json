@@ -1,0 +1,100 @@
+{
+ "title": "Reference: Mog House door leaf on a confirmed exit, and the system sound on an out-of-range Talk",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w29",
+ "bead": "kuluu-next-zm81.53",
+ "host": "laptop (laptop.tail03a8f6.ts.net)",
+ "identity": {
+  "reference": {
+   "source": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "build/reference-november",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "pacing": "--timing, 30 FPS",
+   "audio": "default (SDL dummy driver, no device): sounds are requests, not mixer output",
+   "window": "1280x720",
+   "character": "Surveythrr (charid 13), account sv3ref1114"
+  },
+  "server": "shared xi-trial",
+  "kuluu": "not launched; compared with stored Kuluu evidence and source"
+ },
+ "fixture": {
+  "staged": "Offline: chars zone 230, pos (0,-0.01,0), rot 192, moghouse=13, boundary 0; mhflag already 167 (2F unlocked)",
+  "restored": "zone 234, prevzone 230, prevzonelineid 812987002, pos (-110,0,-41), rot 0, moghouse 0, boundary 0, mhflag 167; no accounts_sessions row"
+ },
+ "method": {
+  "capture": "scripts/capture_windows.py on the reference PID, about 36 frames a second, largest gap 36 ms, under the focus lease. Times are frame t_mono minus the t_mono taken just before the control-port Enter.",
+  "sounds": "lldb breakpoints on the system sound wrappers, as in docs/world-target-sounds-paired-implement-084c-w18-20261223.json (`method`). Id 2 marks the confirm.",
+  "camera": "Reference camera turned with the arrow keys so the door is beside the player; 2F sample after a short walk toward the door."
+ },
+ "case_a_door_leaf": {
+  "inputs": "Tab to Door: Back to Town, Enter, Down to the row, Enter",
+  "answer": "The door leaf swings. Both leaves of the double door open on a confirmed 'Area you entered from' and on 'Change floors' (1F and 2F). The doorway shows a stair on 1F and black on 2F. The swing is complete at about +1.1 s. The world then fades and is black at about +2.25 s.",
+  "se009021_relation": "se009021 was not logged here. docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json has it 24 to 38 ms after se000002, so the leaf starts about 0.15 to 0.3 s after the cue.",
+  "samples": [
+   {
+    "choice": "Area you entered from, 1F",
+    "enter_to_sound_2_s": 0.084,
+    "menu_closed_s": 0.12,
+    "first_leaf_motion_s": 0.425,
+    "black_s": 2.24,
+    "frames": "artifacts/implement-084c-w29/floors-1to2/ref (the directory name is wrong; the run chose the town row)",
+    "strip": "artifacts/implement-084c-w29/sheet-entered-from-1.png",
+    "onset": "artifacts/implement-084c-w29/onset-entered-from-1-bright.png"
+   },
+   {
+    "choice": "Change floors, 1F to 2F",
+    "enter_to_sound_2_s": 0.109,
+    "menu_closed_s": 0.164,
+    "first_leaf_motion_s": 0.439,
+    "black_s": 2.26,
+    "frames": "artifacts/implement-084c-w29/floors-1to2b/ref",
+    "strip": "artifacts/implement-084c-w29/sheet-change-floors-1f.png"
+   },
+   {
+    "choice": "Change floors, 2F to 1F",
+    "enter_to_sound_2_s": 0.081,
+    "first_leaf_motion_s": 0.27,
+    "black_s": 2.22,
+    "frames": "artifacts/implement-084c-w29/floors-2to1/ref",
+    "strip": "artifacts/implement-084c-w29/sheet-change-floors-2f.png",
+    "onset": "artifacts/implement-084c-w29/onset-change-floors-2f.png"
+   }
+  ],
+  "onset_note": "On 1F the target arrow covers the centre seam, so first motion there is an upper bound. The unobstructed 2F sample shows it at +0.27 s.",
+  "probe_log": [
+   "artifacts/implement-084c-w29/probe-door-1.log",
+   "artifacts/implement-084c-w29/probe-door-2-and-talk.log"
+  ],
+  "kuluu": "Agrees that the leaf swings (artifacts/implement-084c-w18/door-exit-491c3b43a.png, Kuluu 491c3b43a). Not compared: swing start, swing duration and the fade to black."
+ },
+ "case_b_refused_talk": {
+  "inputs": "Southern San d'Oria outside the Mog House: Escape, Tab to the NPC, Enter",
+  "refused": {
+   "npc": "Rumoie, 12.75 yalms",
+   "samples": 3,
+   "system_sounds": [9],
+   "sound_delay_s": [0.104, 0.105, 0.104],
+   "chat": "Target out of range.",
+   "after": "no menu; the target stays"
+  },
+  "control_in_range": {
+   "npc": "Fulchia, 5.24 yalms",
+   "samples": 1,
+   "system_sounds": [9],
+   "sound_delay_s": [0.104],
+   "after": "the NPC speaks"
+  },
+  "answer": "A refused Talk requests system sound 9 and no other wrapper, the same as an accepted Talk.",
+  "events": "artifacts/implement-084c-w29/talk-events.jsonl",
+  "frames": "artifacts/implement-084c-w29/refused-{1,2,3}-{before,after}.png",
+  "kuluu": "Agrees by source reading: target_action.rs sets confirm_cue on a sent or refused talk, and reference_baseline maps target_confirm to 9. No Kuluu run here."
+ },
+ "not_covered": [
+  "Kuluu swing timing against the confirm, and the fade to black",
+  "Speaker capture",
+  "Other nations' Mog Houses, rental rooms, Select an area to exit to",
+  "Refusal by mount"
+ ]
+}

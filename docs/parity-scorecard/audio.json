@@ -565,9 +565,9 @@
     "kuluu-next-zm81.50"
    ],
    "status": "matched",
-   "reason": "Kuluu 491c3b43a requests 9021 once on leave to town (2 runs) and on Change floors in both directions, none on Stay, login inside or entry from town. The door leaf swing seen in Kuluu has no reference frame.",
+   "reason": "Kuluu 491c3b43a requests 9021 once on leave to town (2 runs) and on Change floors in both directions, none on Stay, login inside or entry from town. The reference swings the door leaf on the same choices (3 samples); Kuluu swing timing and the fade are not compared.",
    "bead": "kuluu-next-zm81.50",
-   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
+   "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; docs/mog-house-door-leaf-and-refused-talk-observations-implement-084c-w29-20261224.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-instrumented-audio"
   },
   {
