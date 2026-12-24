@@ -38,6 +38,9 @@ Verbs (--side ref|kuluu|both, default both):
                        key by key with readback on both sides; --apply presses OK at the end
   pad BUTTON [SECONDS] hold a synthetic Kuluu gamepad button (dpad_up, south, ...) for SECONDS (default 0.1), then release.
                        Connects the pad first; the Kuluu side only
+  replay-keys FILE     re-run an event with a recorded key schedule: run its setup steps, send its start line, then
+                       send each key at its time in seconds after the start send, on each --side on its own clock.
+                       --no-setup skips the setup. Exit 1 when a key goes out more than --max-late (default 0.5 s) late
   reset                release held keys
   norm KEY...          show how each side spells a key
   script FILE|-        run JSON-line steps on one or both sides
@@ -122,6 +125,7 @@ import socket
 import struct
 import subprocess
 import sys
+import threading
 import time
 import zlib
 from pathlib import Path
@@ -2007,6 +2011,89 @@ def _run_steps(pair, lines, emit):
     return code
 
 
+# --- event key replay --------------------------------------------------------------------------
+
+def parse_schedule(data):
+    """Check a key schedule and return it with `keys` as (t, key) pairs, `t` in seconds after the start send."""
+    if not isinstance(data, dict):
+        raise DriveError("a key schedule is a JSON object")
+    event = data.get("event")
+    if not isinstance(event, dict) or not all(isinstance(event.get(f), int) for f in ("zone", "id")):
+        raise DriveError("schedule event needs integer zone and id")
+    start = data.get("start")
+    if not isinstance(start, str) or not start.strip():
+        raise DriveError("schedule start must be the chat line that starts the event")
+    setup = data.get("setup", [])
+    if not isinstance(setup, list):
+        raise DriveError("schedule setup must be a list of script steps")
+    problems = check_script([json.dumps(step) for step in setup])
+    if problems:
+        raise DriveError("schedule setup: " + "; ".join(problems))
+    keys = []
+    for number, entry in enumerate(data.get("keys") or [], 1):
+        t, key = (entry.get("t"), entry.get("key")) if isinstance(entry, dict) else (None, None)
+        if isinstance(t, bool) or not isinstance(t, (int, float)) or not 0 <= t < math.inf or not isinstance(key, str):
+            raise DriveError(f"schedule key {number} needs a time t of 0 or more and a key name")
+        if keys and t <= keys[-1][0]:
+            raise DriveError(f"schedule key {number} at {t} s is not after the key before it")
+        parse_key(key)
+        keys.append((float(t), key))
+    if not keys:
+        raise DriveError("schedule has no keys")
+    return {"event": event, "setup": setup, "start": start, "keys": keys}
+
+
+def load_schedule(path):
+    try:
+        data = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as err:
+        raise DriveError(f"key schedule {path}: {err}")
+    return parse_schedule(data)
+
+
+def replay_keys(pair, schedule, side="both", setup=True, max_late=0.5, emit=print):
+    """Start the schedule's event and send its keys at their times. Each side runs on its own thread and
+    clock, so one side's send latency does not shift the other side's keys."""
+    sides = pair.sides(side)
+    for name, _ in sides:
+        for _, key in schedule["keys"]:
+            (ref_key if name == "ref" else kuluu_key)(key)
+    pair._require(side, "key")
+    pair._require(side, "chat", schedule["start"])
+    for step in schedule["setup"] if setup else []:
+        run_step(pair, {**step, "side": side})
+    late_keys, errors = [], []
+
+    def run(name, client):
+        try:
+            started = pair.clock()
+            client.chat(schedule["start"], "auto", sleep=pair.sleep)
+            for t, key in schedule["keys"]:
+                delay = started + t - pair.clock()
+                if delay > 0:
+                    pair.sleep(delay)
+                late = round(pair.clock() - started - t, 3)
+                if name == "ref":
+                    client.keys([key])
+                else:
+                    client.keys([key], sleep=pair.sleep)
+                if late > max_late:
+                    late_keys.append(f"{name} {key} at {t} s was {late} s late")
+                emit(json.dumps({"side": name, "t": t, "key": key, "late": late}))
+        except DriveError as err:
+            errors.append(err)
+
+    threads = [threading.Thread(target=run, args=s, daemon=True) for s in sides]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    if errors:
+        raise errors[0]
+    if late_keys:
+        raise DriveError("the run does not match the schedule: " + "; ".join(late_keys))
+
+
 # --- command line ------------------------------------------------------------------------------
 
 def key_drive_port(spec):
@@ -2113,6 +2200,10 @@ def build_parser():
     pd = sub.add_parser("pad", parents=[common], help="hold a synthetic Kuluu gamepad button, then release it")
     pd.add_argument("button")
     pd.add_argument("seconds", type=float, nargs="?", default=0.1)
+    rk = sub.add_parser("replay-keys", parents=[common], help="start an event and send its recorded key schedule")
+    rk.add_argument("schedule", help="JSON key schedule, for example docs/trial-goldens/event-36-ceizak-keys.json")
+    rk.add_argument("--no-setup", action="store_true", help="skip the setup steps; the character is already in place")
+    rk.add_argument("--max-late", type=float, default=0.5, help="seconds a key may go out late before exit 1")
     sub.add_parser("reset", parents=[common])
     sub.add_parser("norm", parents=[common]).add_argument("keys", nargs="+")
     sc = sub.add_parser("script", parents=[common])
@@ -2202,6 +2293,9 @@ def _run_verb(args):
             pair.kuluu.drive([{"gamepad": {"connection": "connect"}},
                               {"gamepad": {"button": args.button, "value": 1}}, args.seconds,
                               {"gamepad": {"button": args.button, "value": 0}}])
+        elif args.verb == "replay-keys":
+            replay_keys(pair, load_schedule(args.schedule), args.side, not args.no_setup, args.max_late,
+                        emit=lambda line: print(line, flush=True))
         elif args.verb == "reset":
             pair.reset(args.side)
         elif args.verb == "script":
