@@ -1645,6 +1645,21 @@ mod tests {
         assert_eq!(drawn, [npc]);
     }
 
+    /// Zone 300 lists every triangle of its preview floor twice, and the reference draws both
+    /// copies, so its shadow is near black there.
+    #[test]
+    fn coplanar_copies_of_a_ground_triangle_each_take_the_shadow() {
+        let mut block = kuluu_render_gfx::dat_mzb::MzbCollisionBlock::default();
+        block.positions = vec![Vec3::ZERO, Vec3::Z, Vec3::X];
+        block.indices = vec![0, 1, 2, 0, 1, 2];
+        block.tri_normals = vec![Vec3::Y; 2];
+        block.cell_index.insert((0, 0), vec![0, 1]);
+        let geom = MzbCollisionGeometry::from_block(block);
+        let mut out = ShadowMeshData::default();
+        push_terrain_triangles(&geom, Vec3::ZERO, 1.0, 1.0, |_| Vec2::ZERO, &mut out);
+        assert_eq!(out.positions.len(), 6);
+    }
+
     #[test]
     fn flat_quad_spans_twice_the_blob_span_at_gray_0x60() {
         let mut out = ShadowMeshData::default();
