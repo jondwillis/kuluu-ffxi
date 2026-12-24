@@ -3984,9 +3984,9 @@
    "family": "npc",
    "scenario": "Event 821 cold talk: first message 117 frames after ep 47640 (cold 0x5B, 0x66 and 0x55 load holds)",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.18.11.14",
-   "evidence": "docs/event-wait-arm-after-scheduler-20261215.json cold_talk.loader_wait; Bead kuluu-next-f6s0.18.11.14 notes (implement-3471-w122)",
-   "reason": "Kuluu checked 2026-12-20 on shared xi-trial (Mac mini; branch implement-3471-w122, debug native-window, baseline menu profile, 30 FPS --timing; Shadenative) against the recorded reference (4cb22de1 / 30261102_0). Rezone-cold talks (3): ep 47640 to the first message 116 updates; 0x5B at 47699 holds 3, 0x66 at 47956 holds 4, as the reference. Warm talks (2): 110 updates, 0x5B 0, 0x66 1, as the reference. Reference cold 117 (118 at 30 fps on the mini), warm 111. The 1-frame residual is the 0x55 at 47640 (Kuluu 30, reference 31), outside this fix and also present warm. Within tolerance.",
+   "bead": "kuluu-next-f6s0.18.11.18",
+   "evidence": "artifacts/implement-0e8f-w25/821-counts.txt, 821-trace.txt (Kuluu d919d79e9); docs/event-wait-arm-after-scheduler-20261215.json cold_talk",
+   "reason": "Kuluu d919d79e9 (branch implement-0e8f-w25), 2026-12-24, shared xi-trial, baseline minimal-ui, 30 FPS --timing, Shadenative, against the recorded reference (docs/event-wait-arm-after-scheduler-20261215.json). Cold talk (1): ep 47640 to the first message 117 updates, 0x55 at 47640 31, 0x5B 3, 0x66 4. Warm talks (2): 111 updates, 0x55 31, 0x5B 0, 0x66 1. All as the reference.",
    "identity": "november"
   },
   {
@@ -4595,6 +4595,16 @@
    "reason": "Walk clip ends 0.4 s after the reference; pfc0/pfd0 not played; 0.45 s run0",
    "bead": "kuluu-next-1unu7",
    "evidence": "artifacts/implement-084c-w168/ (docs/event36-walk-clip-and-zone-bar-check-implement-084c-w168-20261224.json), Kuluu 03dba39fb",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 0x47 position send: the player entity moves on the position reply, not on the send (Qulun Dome event 50)",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "Kuluu d919d79e9, 2026-12-24: c2s 0x015 stays at the start point through the walk and after c2s 0x05C; after the s2c 0x065 mode 1 reply it is 60.226 / -10.605 / 24.008 and the 0x05B end (EndPara 0) follows, as the stored reference half (implement-c399-w27). On this server the reply precedes the 0x052 release in one datagram. A release that arrives before the reply was not observed; EventVm::ack_server still releases on the release alone (source reading).",
+   "bead": "kuluu-next-f6s0.18.11.8.9",
+   "evidence": "artifacts/implement-0e8f-w25/q148-order.txt; docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json",
    "identity": "november"
   }
  ]
