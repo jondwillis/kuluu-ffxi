@@ -20,7 +20,7 @@ use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
 use crate::hud::catalogue_menu::spawn_prepared;
 use crate::hud::chrome::{menu_frame, spawn_title_row};
 use crate::hud::item_screen::DETAIL_LINE_PX;
-use crate::hud::list_view::row_label_layout;
+use crate::hud::list_view::{self, row_label_layout, ScrollGripKey};
 use crate::hud::menu_cell_art::MenuCellArtPlugin;
 use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
 use crate::hud::menu_list::{LIST_PADDING, TITLED_PANE_PADDING};
@@ -304,6 +304,9 @@ const POINTS_HEIGHT: Length = Length::points(53.0);
 /// Width of the violet tile behind a slot number, in the same frame.
 const SLOT_TILE: Length = Length::points(16.0);
 
+const SLOT_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_slots");
+const CHOICE_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_choices");
+
 /// Text of the status, points and question boxes.
 fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
     p.spawn((
@@ -472,25 +475,41 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                 }
             });
     }
+    list_view::spawn_docked_page_scrollbar(
+        p,
+        SLOT_GRIP,
+        cursor.slot_offset,
+        data.slots.len(),
+        VISIBLE_ROWS,
+    );
 }
 
 fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let cursor = &data.cursor;
     let active = cursor.focus == Focus::Choices && !takes_input_elsewhere(cursor);
-    crate::hud::list_view::spawn_list_header(p, "Type\u{25b8}");
+    // The Type row is the list's header, which holds the cursor like any row.
+    let on_type = active && cursor.row == TYPE_ROW;
+    let (state, mut node, fill, edge) = menu_field::cursor_row(false, on_type);
+    list_view::place_header_label(&mut node);
+    p.spawn((state, node, fill, edge)).with_children(|header| {
+        list_view::spawn_list_header_parts(header, "Type\u{25b8}", on_type);
+        menu_field::spawn_pointer(header);
+    });
     for (row, line) in data
         .choices
         .iter()
         .enumerate()
-        .skip(cursor.row_offset)
-        .take(VISIBLE_ROWS)
+        .skip(cursor.row_offset + 1)
+        .take(CHOICE_PAGE_ROWS)
     {
         let selected = active && row == cursor.row;
         p.spawn(menu_field::cursor_row(selected, selected))
             .with_children(|entry| {
                 menu_field::spawn_cursor_row_parts(entry, selected);
                 icons.spawn(entry, line.icon);
-                let color = if line.set {
+                let color = if row == REMOVE_ALL_ROW {
+                    theme::WARN
+                } else if line.set {
                     theme::GOOD
                 } else if !line.enabled {
                     theme::FAINT
@@ -500,6 +519,13 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                 list_label(entry, line.label.clone(), color);
             });
     }
+    list_view::spawn_docked_page_scrollbar(
+        p,
+        CHOICE_GRIP,
+        cursor.row_offset,
+        data.choices.len().saturating_sub(1),
+        CHOICE_PAGE_ROWS,
+    );
 }
 
 fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
@@ -615,7 +641,7 @@ mod tests {
             slot_icons: vec![None, None],
             used: 0,
             max: 55,
-            choices: ["(Remove All)", "Venom Shell"]
+            choices: ["Type >", "(Remove All)", "Venom Shell"]
                 .map(|label| ChoiceLine {
                     label: label.to_owned(),
                     set: false,
@@ -648,13 +674,13 @@ mod tests {
     #[test]
     fn the_cursor_rows_are_shared_rows_and_the_slot_stays_lit_under_the_choices() {
         let slots = marks(Cursor::default());
-        assert_eq!(slots.len(), 4, "two slots and two choices");
+        assert_eq!(slots.len(), 5, "two slots, the header and two choices");
         assert_eq!(slots.iter().filter(|m| **m == (true, true)).count(), 1);
-        assert_eq!(slots.iter().filter(|m| **m == (false, false)).count(), 3);
+        assert_eq!(slots.iter().filter(|m| **m == (false, false)).count(), 4);
 
         let choices = marks(Cursor {
             focus: Focus::Choices,
-            row: 1,
+            row: 2,
             ..default()
         });
         assert_eq!(choices.iter().filter(|m| **m == (true, false)).count(), 1);
@@ -689,12 +715,42 @@ mod tests {
     }
 
     #[test]
+    fn one_type_header_leads_a_tinted_remove_all_and_long_lists_take_scroll_bars() {
+        let mut view = data(Cursor::default());
+        view.slots = vec![None; 20];
+        view.slot_icons = vec![None; 20];
+        let spell = view.choices[2].clone();
+        view.choices.resize(30, spell);
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut texts = app.world_mut().query::<(&Text, &TextColor)>();
+        let texts: Vec<(String, Color)> = texts
+            .iter(app.world())
+            .map(|(text, color)| (text.0.clone(), color.0))
+            .collect();
+        let types = texts.iter().filter(|(text, _)| text.starts_with("Type"));
+        assert_eq!(types.count(), 1);
+        assert!(texts.contains(&("(Remove All)".to_owned(), theme::WARN)));
+        let spells = texts.iter().filter(|(text, _)| text == "Venom Shell");
+        assert_eq!(spells.count(), CHOICE_PAGE_ROWS - 1);
+        let mut grips = app.world_mut().query::<&ScrollGripKey>();
+        let mut grips: Vec<&str> = grips.iter(app.world()).map(|key| key.0).collect();
+        grips.sort_unstable();
+        assert_eq!(grips, [CHOICE_GRIP.0, SLOT_GRIP.0]);
+    }
+
+    #[test]
     fn the_remove_all_question_takes_the_pointer_with_it() {
         let asked = marks(Cursor {
             prompt: Some(false),
             ..default()
         });
-        assert_eq!(asked.len(), 6, "rows plus the Yes and No plates");
+        assert_eq!(asked.len(), 7, "rows plus the Yes and No plates");
         assert_eq!(asked.iter().filter(|m| m.1).count(), 1);
     }
 }

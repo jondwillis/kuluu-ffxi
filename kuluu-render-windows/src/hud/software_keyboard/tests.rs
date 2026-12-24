@@ -2,12 +2,15 @@ use bevy::prelude::*;
 use ffxi_dat::menu_layout::{MenuElement, MenuLinks};
 
 use super::model::KeyboardLayout;
-use super::view::{key_fill, KeyCell, KeyboardTitleRow, KeyboardWindow, FRAME_BORDER};
+use super::view::{
+    key_fill, row_tracks, KeyCell, KeyboardTitleRow, KeyboardWindow, FRAME_BORDER, KEY_DIAMETER,
+};
 use super::*;
-use crate::hud::chat_input::ChatInputBar;
+use crate::hud::chat_input::{ChatInputBar, MODE_TAB_TOP_PX};
 use crate::hud::chrome::{PanelChrome, TitleRow, TitleRule};
 use crate::hud::menu_field::MenuField;
-use crate::hud::style::{points_of, software_keyboard as art, window_frame};
+use crate::hud::menu_list::ROW_HEIGHT;
+use crate::hud::style::{points_of, pt, software_keyboard as art, space, text_size, window_frame};
 
 /// Elements placed and linked as a five by fifteen grid with two keys beside
 /// the top row and one beside each other row, plus one hidden element.
@@ -235,9 +238,51 @@ fn the_window_wears_menu_chrome_at_the_reference_size() {
         |a: Val, size: Val, b: Val| FRAME_BORDER * 2.0 + points(a) + points(size) + points(b);
     let padding = frame.padding;
     near(outer(padding.left, grid.width, padding.right), 334.0);
-    near(outer(padding.top, grid.height, padding.bottom), 88.0);
+    assert_eq!(grid.height, Val::Auto, "the grid sizes to its rows");
+    assert_eq!(grid.grid_template_rows, row_tracks(5));
+    let rows = pt(5.0 * ROW_HEIGHT.pt());
+    near(outer(padding.top, rows, padding.bottom), 88.0);
     near(FRAME_BORDER + points(padding.left), 25.0);
     near(FRAME_BORDER + points(padding.top), 5.0);
+}
+
+#[test]
+fn every_key_fits_its_row() {
+    let mut app = open_window();
+    let world = app.world_mut();
+    let mut cells = world.query_filtered::<&Node, With<KeyCell>>();
+    for node in cells.iter(world) {
+        assert_eq!(node.height, KEY_DIAMETER.val());
+        assert_eq!(node.margin, UiRect::all(space::BADGE_OVERLAP.val()));
+    }
+    assert_eq!(
+        KEY_DIAMETER.pt() + 2.0 * space::BADGE_OVERLAP.pt(),
+        ROW_HEIGHT.pt()
+    );
+}
+
+#[test]
+fn tab_is_as_wide_as_the_wide_keys_and_holds_its_label() {
+    let layout = layout();
+    let key = |action: KeyAction| *layout.keys.iter().find(|k| k.action == action).unwrap();
+    let (tab, shift) = (key(KeyAction::Tab), key(KeyAction::Shift));
+    assert_eq!((tab.column, tab.span), (shift.column, shift.span));
+    assert_eq!(tab.column + tab.span, layout.columns.len());
+    let width: u16 = layout.columns[tab.column..][..tab.span].iter().sum();
+    let room = f32::from(width) - 2.0 * space::BADGE_OVERLAP.pt();
+    let label = kuluu_render_ui::ui_font::text_width_px("TAB", text_size::NAME.pt());
+    assert!(label <= room, "{label} does not fit {room}");
+}
+
+#[test]
+fn the_window_stands_on_the_chat_mode_tab() {
+    let mut app = open_window();
+    let world = app.world_mut();
+    let mut windows = world.query_filtered::<&Node, With<KeyboardWindow>>();
+    let frame = windows.single(world).unwrap();
+    assert_eq!(frame.bottom, pt(MODE_TAB_TOP_PX));
+    // The recorded frame ends at row 670 of 720; the tab's top is at row 668.
+    assert_eq!(720.0 - space::BOTTOM.pt() - MODE_TAB_TOP_PX, 668.0);
 }
 
 #[test]
