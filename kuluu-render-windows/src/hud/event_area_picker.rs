@@ -10,7 +10,7 @@ use kuluu_snapshot::SceneSnapshot;
 
 use super::layout::{HudPlace, HudRegion};
 use super::map_change::{area_pick_rows, ChangeMapCatalog};
-use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_HEIGHT};
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, LIST_PADDING, ROW_HEIGHT};
 use super::style::{self, space};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
@@ -114,7 +114,7 @@ fn update_picker(
     // The frame keeps its five-row height when a page has fewer rows.
     let height = ROW_HEIGHT
         .times(AREA_VISIBLE_ROWS as f32)
-        .plus(FRAME_PADDING.times(2.0))
+        .plus(LIST_PADDING.times(2.0))
         .val();
     if node.min_height != height {
         node.min_height = height;
