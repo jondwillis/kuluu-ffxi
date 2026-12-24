@@ -1,0 +1,14 @@
+{
+ "name": "event-op33-clear-zone143-ev60-idx8-w28",
+ "specs": [
+  "actors[index=8].event_bit"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "implement-c399-w28: after event 60 zone 143; bit 0x200000 clear; per-frame reference trace shows no slot sets it during the event",
+ "recorded_at": 1798104540,
+ "ref": {
+  "actors[index=8].event_bit": false
+ },
+ "ref_missing": []
+}
