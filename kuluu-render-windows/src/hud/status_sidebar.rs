@@ -5,6 +5,7 @@
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
+use bevy::text::LineHeight;
 
 use super::layout::{HudPlace, HudRegion};
 use super::status_panel::PRIMARY_ATTRS;
@@ -28,6 +29,23 @@ const JOB_TEXT_SIZE: style::Length = style::Length::points(10.0);
 /// reference highlight frame (docs/master-levels-paired-impl-ml-w24-20261205.json),
 /// where the line matches the blue of the locked panel's "Level" line.
 const MASTER_HIGHLIGHT: Color = theme::PANEL_HIGHLIGHT;
+/// Line pitch beyond the text size. The reference draws the 11 point value
+/// lines at a 13 point pitch
+/// (docs/ui-size-alignment-paired-implement-084c-w87-20261224.json).
+const LINE_LEADING: style::Length = style::Length::points(2.0);
+/// Padding inside the identity frames of the Status and Equipment windows, so
+/// that their rows start on the reference's left edge.
+pub(super) const IDENTITY_PADDING: style::Length = style::Length::points(3.0);
+
+/// The height of one line of `size` text in an identity frame.
+fn line_pitch(size: f32) -> style::Length {
+    style::Length::points(size).plus(LINE_LEADING)
+}
+
+/// [`line_pitch`] as a text line height, which follows the HUD scale.
+pub(super) fn value_line_height(size: f32) -> LineHeight {
+    LineHeight::RelativeToFont(line_pitch(size).pt() / size)
+}
 
 /// The emphasis of the main job line and the Level readout. The reference
 /// draws them blue, and the EXP and NEXT Level lines grey, while the merit word
@@ -84,7 +102,7 @@ impl Plugin for StatusSidebarPlugin {
             .add_systems(
                 Update,
                 (
-                    update_status_sidebar,
+                    (update_status_sidebar, arrange_value_rows).chain(),
                     super::monster_grid::update_monster_grid,
                 ),
             );
@@ -279,6 +297,11 @@ pub enum StatusSidebarText {
 #[derive(Component)]
 struct ExpFill;
 
+/// One label and value line of the identity frame, by its index in
+/// [`StatusSidebarModel::lines`].
+#[derive(Component)]
+struct ValueRow(usize);
+
 /// The level and experience frame, hidden while a progression readout takes
 /// its place under the identity panel.
 #[derive(Component)]
@@ -298,6 +321,7 @@ fn text(parent: &mut ChildSpawnerCommands, role: StatusSidebarText, initial: &st
         role,
         Text::new(initial),
         style::text_font(TEXT_SIZE),
+        value_line_height(TEXT_SIZE.pt()),
         TextColor(theme::TEXT),
         style::text_outline(),
     ));
@@ -341,7 +365,8 @@ fn spawn_status_sidebar(mut commands: Commands) {
             fill,
             border,
             super::chrome::PanelChrome::PLAIN,
-            GlobalZIndex(style::WINDOW_Z),
+            // Above the help bar, whose name box the identity frame covers.
+            GlobalZIndex(style::WINDOW_Z + 1),
         )
     };
     commands
@@ -354,11 +379,17 @@ fn spawn_status_sidebar(mut commands: Commands) {
                 flex_direction: FlexDirection::Column,
                 row_gap: space::GUTTER.val(),
                 display: Display::None,
+                // Level with the help bar, not under it like the other
+                // windows of the row.
+                margin: UiRect::top((-space::TOP_ROW.plus(space::GUTTER)).val()),
                 ..default()
             },
         ))
         .with_children(|sidebar| {
-            sidebar.spawn(frame()).with_children(|panel| {
+            let (mut node, fill, border, chrome, layer) = frame();
+            node.padding = UiRect::all(IDENTITY_PADDING.val());
+            let identity = (node, fill, border, chrome, layer);
+            sidebar.spawn(identity).with_children(|panel| {
                 super::chrome::spawn_title_row(panel, |row| {
                     style::spawn_title(row, (), "Status");
                 });
@@ -368,19 +399,20 @@ fn spawn_status_sidebar(mut commands: Commands) {
                         role,
                         Text::new(""),
                         style::text_font(JOB_TEXT_SIZE),
+                        value_line_height(JOB_TEXT_SIZE.pt()),
                         TextColor(theme::TEXT),
                         style::text_outline(),
                         super::typography::MenuLabelFace,
+                        // Without a support job the line stays as a blank one.
+                        Node {
+                            min_height: line_pitch(JOB_TEXT_SIZE.pt()).val(),
+                            ..default()
+                        },
                     ));
                 }
-                // The reference leaves one empty line above the item level.
-                panel.spawn(Node {
-                    height: TEXT_SIZE.val(),
-                    ..default()
-                });
                 for index in 0..VALUE_ROWS {
                     panel
-                        .spawn(line(JustifyContent::SpaceBetween))
+                        .spawn((ValueRow(index), line(JustifyContent::SpaceBetween)))
                         .with_children(|row| {
                             text(row, StatusSidebarText::Label(index), "");
                             text(row, StatusSidebarText::Value(index), "");
@@ -606,6 +638,36 @@ fn update_status_sidebar(
     }
 }
 
+/// Drops the rows past the model's lines and sets the HP line apart from the
+/// level lines above it, as the reference does.
+fn arrange_value_rows(
+    texts: Query<(&StatusSidebarText, &Text)>,
+    mut rows: Query<(&ValueRow, &mut Node)>,
+) {
+    for (row, mut node) in &mut rows {
+        let label = texts
+            .iter()
+            .find(|(role, _)| **role == StatusSidebarText::Label(row.0))
+            .map_or("", |(_, text)| text.as_str());
+        let display = if label.is_empty() {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        let margin = if label == VITAL_LABELS[1] {
+            UiRect::top(space::GUTTER.val())
+        } else {
+            UiRect::ZERO
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        if node.margin != margin {
+            node.margin = margin;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -784,6 +846,63 @@ mod tests {
             .single(app.world())
             .unwrap()
             .display
+    }
+
+    #[test]
+    fn the_identity_frame_covers_the_help_bar_name_box() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.update();
+        let world = app.world_mut();
+        let root = world
+            .query_filtered::<&Node, With<StatusSidebar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(root.margin.top, (-space::TOP_ROW.plus(space::GUTTER)).val());
+        let layers: Vec<i32> = world
+            .query_filtered::<&GlobalZIndex, With<super::super::chrome::PanelChrome>>()
+            .iter(world)
+            .map(|layer| layer.0)
+            .collect();
+        assert_eq!(layers, [style::WINDOW_Z + 1; 2]);
+    }
+
+    #[test]
+    fn value_rows_follow_the_lines_and_set_hp_apart() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.world_mut().resource_mut::<SceneState>().snapshot = snapshot();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let world = app.world_mut();
+        let mut rows: Vec<(usize, Display, Val)> = world
+            .query::<(&ValueRow, &Node)>()
+            .iter(world)
+            .map(|(row, node)| (row.0, node.display, node.margin.top))
+            .collect();
+        rows.sort_by_key(|row| row.0);
+        assert_eq!(rows.len(), VALUE_ROWS);
+        for (index, display, margin) in rows {
+            let shown = index < VALUE_LINES;
+            assert_eq!(display == Display::Flex, shown, "row {index}");
+            let apart = index == 1;
+            assert_eq!(margin == space::GUTTER.val(), apart, "row {index}");
+        }
+    }
+
+    #[test]
+    fn the_value_lines_keep_the_reference_pitch() {
+        assert_eq!(line_pitch(TEXT_SIZE.pt()).pt(), 13.0);
+        assert_eq!(
+            value_line_height(TEXT_SIZE.pt()),
+            LineHeight::RelativeToFont(13.0 / 11.0)
+        );
     }
 
     #[test]

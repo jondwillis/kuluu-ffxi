@@ -1099,7 +1099,12 @@ fn pane_width_for(kind: MenuKind) -> f32 {
         // `alarm_type`).
         MenuKind::PartyAlarmType => style::space::PANEL_WIDTH.times(0.5).pt(),
         kind if is_root_column(kind)
-            || matches!(kind, MenuKind::EquipmentStorage | MenuKind::EquipmentChoice) =>
+            || matches!(
+                kind,
+                MenuKind::EquipmentStorage
+                    | MenuKind::EquipmentChoice
+                    | MenuKind::ItemAction { .. }
+            ) =>
         {
             style::space::PANEL_WIDTH.pt()
         }
@@ -3330,6 +3335,16 @@ mod tests {
         assert!(q
             .iter(app.world())
             .all(|l| l.linebreak == LineBreak::NoWrap));
+    }
+
+    #[test]
+    fn the_item_submenu_takes_the_right_column_width() {
+        let item_action = MenuKind::ItemAction {
+            container: 0,
+            index: 1,
+            item_no: 4096,
+        };
+        assert_eq!(pane_width_for(item_action), style::space::PANEL_WIDTH.pt());
     }
 
     #[test]
