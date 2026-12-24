@@ -33,7 +33,7 @@ class ReferenceProfileTests(unittest.TestCase):
         (ref / 'meta/builds.json').write_text(json.dumps({'builds': {'fixture-build': hashes}}))
         exe = resources.parent / 'MacOS/Final Fantasy XI'
         exe.parent.mkdir()
-        exe.touch()
+        exe.write_bytes(REFERENCE['USER_DIR_MARKER'])
         (root / 'reference').mkdir(exist_ok=True)
         (root / 'reference/baseline.json').write_text(json.dumps({
             'game': 'game', 'reference_root': reference,
@@ -50,7 +50,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, game, credentials = self.launcher_fixture(root)
             data = ref / 'build/milestone-evidence'
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                     patch('os.chdir') as change_directory, patch('os.execv') as execute:
                 main()
@@ -87,7 +87,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--sound']), \
                     patch('os.chdir'), patch('os.execv') as execute:
                 REFERENCE['main']()
@@ -107,7 +107,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
                 with self.assertRaises(SystemExit) as rejected:
@@ -123,7 +123,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--pol-status', 'stdio']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
                 with self.assertRaises(SystemExit) as rejected:
@@ -138,10 +138,10 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
-            exe.write_bytes(b'prefix ' + REFERENCE['POL_STATUS_SERVER_MARKER'] + b' suffix')
+            exe.write_bytes(REFERENCE['USER_DIR_MARKER'] + b'prefix ' + REFERENCE['POL_STATUS_SERVER_MARKER'] + b' suffix')
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--pol-status', 'stdio']), \
                     patch('os.chdir'), patch('os.execv') as execute:
                 REFERENCE['main']()
@@ -152,7 +152,7 @@ class ReferenceProfileTests(unittest.TestCase):
     def run_launcher(self, root, credentials, *extra):
         with patch.dict(REFERENCE['main'].__globals__, {
                 'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                 patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), *extra]), \
                 patch('os.chdir'), patch('os.execv') as execute:
             REFERENCE['main']()
@@ -166,7 +166,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--virtual-gamepad']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
                 with self.assertRaises(SystemExit) as rejected:
@@ -193,7 +193,7 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
-            exe.write_bytes(b'prefix ' + REFERENCE['VIRTUAL_GAMEPAD_MARKER'] + b' suffix')
+            exe.write_bytes(REFERENCE['USER_DIR_MARKER'] + b'prefix ' + REFERENCE['VIRTUAL_GAMEPAD_MARKER'] + b' suffix')
             rumble = root / 'rumble.log'
             manifest = self.run_launcher(root, credentials, '--virtual-gamepad', '--rumble-log', str(rumble))
             self.assertEqual(os.environ['FFXI_VPAD'], '1')
@@ -237,7 +237,7 @@ class ReferenceProfileTests(unittest.TestCase):
     def launch_with_ffxiuser_dir(self, root, credentials, folder):
         with patch.dict(REFERENCE['main'].__globals__, {
                 'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                 patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--ffxiuser-dir', str(folder)]), \
                 patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.chdir'), patch('os.execv') as execute:
             try:
@@ -263,7 +263,7 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
-            exe.write_bytes(b'prefix ' + REFERENCE['FFXIUSER_DIR_MARKER'] + b'%s suffix')
+            exe.write_bytes(REFERENCE['USER_DIR_MARKER'] + b'prefix ' + REFERENCE['FFXIUSER_DIR_MARKER'] + b'%s suffix')
             rejected, errors, execute = self.launch_with_ffxiuser_dir(root, credentials, root / 'absent')
             self.assertEqual(rejected.code, 2)
             self.assertIn('--ffxiuser-dir is not a folder', errors)
@@ -274,7 +274,7 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
-            exe.write_bytes(b'prefix ' + REFERENCE['FFXIUSER_DIR_MARKER'] + b'%s suffix')
+            exe.write_bytes(REFERENCE['USER_DIR_MARKER'] + b'prefix ' + REFERENCE['FFXIUSER_DIR_MARKER'] + b'%s suffix')
             folder = root / 'ffxiuser'
             folder.mkdir()
             (folder / 'prohibited.txt').write_bytes(b'kuluutest')
@@ -301,7 +301,7 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             executable = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
-            executable.write_bytes(b'compiled null audio sink: null audio sink (FFXI_NULL_AUDIO=1)')
+            executable.write_bytes(REFERENCE['USER_DIR_MARKER'] + b'compiled null audio sink: null audio sink (FFXI_NULL_AUDIO=1)')
             launch = {}
 
             def supervise(command, manifest_path):
@@ -309,7 +309,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 return 0
 
             with patch.dict(REFERENCE['main'].__globals__, {
-                    'ROOT': root, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None,
+                    'ROOT': root, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None,
                     'supervise_silent_audio': supervise}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
                     patch('os.chdir'):
@@ -370,7 +370,7 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None,
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None,
                                               'hold': lambda note: contextlib.nullcontext()}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--focus']), \
                     patch('os.chdir'), patch('subprocess.call', return_value=0) as launched, patch('os.execv') as execed:
@@ -384,7 +384,7 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
-            exe.write_bytes(b'prefix XI control virtual gamepad suffix')
+            exe.write_bytes(REFERENCE['USER_DIR_MARKER'] + b'prefix XI control virtual gamepad suffix')
             manifest = self.run_launcher(root, credentials, '--virtual-gamepad')
             self.assertEqual(os.environ['SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS'], '1')
             self.assertEqual(manifest['virtual_gamepad']['marker'], 'XI control virtual gamepad')
@@ -431,7 +431,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.candidate_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--reference-root', str(ref),
                                        '--pol-status', 'stdio']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
@@ -456,7 +456,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 if explicit:
                     argv += ['--reference-root', str(override)]
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), patch('sys.argv', argv), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), patch('sys.argv', argv), \
                         patch('os.chdir'), patch('os.execv') as execute:
                     main()
                 data = override / 'build/milestone-evidence'
@@ -479,7 +479,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 (game / name).write_bytes(b'wrong build')
                 credentials.unlink()
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
                         patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                         patch('sys.stderr', new_callable=io.StringIO) as errors, \
                         patch('os.execv') as execute:
@@ -550,6 +550,80 @@ class ReferenceProfileTests(unittest.TestCase):
             self.assertEqual((target / 'replacement.dds').read_text(), 'test')
             self.assertEqual(list((runtime / 'empty-overrides').iterdir()), [])
             self.assertNotIn(str(target), flags)
+
+    def launch_arguments(self, root, credentials, *extra):
+        with patch.dict(REFERENCE['main'].__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None, 'control_port_free': lambda port: True}), \
+                patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), *extra]), \
+                patch('os.chdir'), patch('os.execv') as execute:
+            REFERENCE['main']()
+        arguments = execute.call_args.args[1]
+        return dict(zip(arguments[1::2], arguments[2::2]))
+
+    def test_each_launch_gets_its_own_empty_user_folder(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            _, game, credentials = self.launcher_fixture(root)
+            (game / 'USER').mkdir()
+            (game / 'USER/tig.dat').write_bytes(b'saved by another session')
+            first = self.launch_arguments(root, credentials)
+            second = self.launch_arguments(root, credentials)
+            folder = Path(first['--user-dir'])
+            self.assertEqual(folder, Path(first['--data-dir']) / 'user-settings')
+            self.assertNotEqual(first['--user-dir'], second['--user-dir'])
+            self.assertEqual(list(folder.iterdir()), [])
+            self.assertEqual((game / 'USER/tig.dat').read_bytes(), b'saved by another session')
+            manifest = json.loads((Path(first['--data-dir']) / 'reference-profile.json').read_text())
+            self.assertFalse(manifest['user_dir']['persistent'])
+
+    def test_named_user_folder_keeps_its_settings_across_launches(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            _, _, credentials = self.launcher_fixture(root)
+            named = root / 'build/actor/user'
+            first = self.launch_arguments(root, credentials, '--user-dir', str(named))
+            (named / 'tig.dat').write_bytes(b'saved by the game')
+            second = self.launch_arguments(root, credentials, '--user-dir', str(named))
+            self.assertEqual([first['--user-dir'], second['--user-dir']], [str(named)] * 2)
+            self.assertEqual((named / 'tig.dat').read_bytes(), b'saved by the game')
+
+    def test_tig_dat_seeds_the_user_folder_without_touching_the_source(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            _, game, credentials = self.launcher_fixture(root)
+            (game / 'USER').mkdir()
+            source = game / 'USER/saved-tig.dat'
+            source.write_bytes(b'kept setting')
+            arguments = self.launch_arguments(root, credentials, '--tig-dat', str(source))
+            copy = Path(arguments['--user-dir']) / 'tig.dat'
+            self.assertEqual(copy.read_bytes(), b'kept setting')
+            copy.write_bytes(b'changed by the game')
+            self.assertEqual(source.read_bytes(), b'kept setting')
+            manifest = json.loads((Path(arguments['--data-dir']) / 'reference-profile.json').read_text())
+            self.assertEqual(manifest['user_dir']['tig_dat']['sha256'],
+                             hashlib.sha256(b'kept setting').hexdigest())
+
+    def test_user_folder_may_not_overlap_the_game_install(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            game = root / 'game'
+            (game / 'USER').mkdir(parents=True)
+            (root / 'alias').symlink_to(game / 'USER')
+            for named in (game / 'USER', game / 'other', root, root / 'alias', root / 'GAME/USER'):
+                with self.subTest(named=named), self.assertRaisesRegex(ValueError, 'overlap'):
+                    REFERENCE['prepare_user_dir'](root / 'runtime', game, named)
+            self.assertFalse((game / 'other').exists())
+            with self.assertRaisesRegex(ValueError, 'not a file'):
+                REFERENCE['prepare_user_dir'](root / 'runtime', game, None, root / 'absent.dat')
+
+    def test_reference_without_the_user_dir_option_is_refused(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            (ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI').write_bytes(b'old host')
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors), self.assertRaises(SystemExit):
+                self.launch_arguments(root, credentials)
+            self.assertIn('--user-dir', errors.getvalue())
 
     def test_pacing_default_is_15_fps_and_follows_the_environment(self):
         self.assertEqual(REFERENCE['pacing_default']({}), 4)
