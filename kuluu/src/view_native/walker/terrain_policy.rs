@@ -98,12 +98,16 @@ pub fn step(
     let displacement = Vec3::new(dx, 0.0, -dy);
     let candidates_none = geometry_ready
         && geom
-            .candidates(feet + Vec3::Y * 0.5, feet + displacement + Vec3::Y * 0.5)
+            .candidates(
+                feet + Vec3::Y * 0.5,
+                feet + displacement + state.reference.owed() + Vec3::Y * 0.5,
+            )
             .is_none();
     if policy == TerrainPolicy::Smoothed || noclip || candidates_none {
         if trace_enabled() {
             tracing::info!(target: "walker_branch", branch = "smoothed", ?policy, noclip, candidates_none, geometry_ready, x = feet.x, h = feet.y, y = feet.z, dt);
         }
+        let owed = state.reference.take_owed();
         state.reference.reset();
         return super::step::step(
             geom,
@@ -112,8 +116,8 @@ pub fn step(
             x,
             y,
             z,
-            dx,
-            dy,
+            dx + owed.x,
+            dy - owed.z,
             speed,
             dt,
             noclip,
@@ -124,6 +128,7 @@ pub fn step(
         tracing::info!(target: "walker_branch", branch = "reference", ?policy, geometry_ready, x = feet.x, h = feet.y, y = feet.z, dt);
     }
     if !geometry_ready {
+        let displacement = displacement + state.reference.take_owed();
         let actor_blocked = super::step::contact_blocks(
             &obstacles.mobs,
             obstacles.self_size,
@@ -151,6 +156,8 @@ pub fn step(
             },
         };
     }
+    // What the tick is asked to travel, for its mode and outcome: a queued distance counts.
+    let travel = displacement + state.reference.owed();
     let (displacement, dt) = match state.reference.catch_up() {
         super::reference_motion::CatchUp::None => (displacement, dt),
         super::reference_motion::CatchUp::Lead { ticks, seconds } => {
@@ -192,7 +199,7 @@ pub fn step(
                 blocked
             });
     state.mode = if grounded {
-        if displacement == Vec3::ZERO || actor_blocked {
+        if travel == Vec3::ZERO || actor_blocked {
             WalkMode::Stopped
         } else {
             WalkMode::Walking
@@ -223,9 +230,9 @@ pub fn step(
         } else if wall {
             HorizontalOutcome::Slid {
                 ratio: Vec2::new(resolved.x - feet.x, resolved.z - feet.z).length()
-                    / displacement.length().max(1e-6),
+                    / travel.length().max(1e-6),
             }
-        } else if displacement == Vec3::ZERO {
+        } else if travel == Vec3::ZERO {
             HorizontalOutcome::NoInput
         } else {
             HorizontalOutcome::Moved
