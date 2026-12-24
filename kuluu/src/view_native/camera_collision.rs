@@ -1008,10 +1008,27 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // that short rise and then holds its height. A zone-in frame seats the same way but does not
     // start the rise, because the drop arrives while the zone is still loading.
     let seat = Vec3::Y * chase.seat_rise;
+    // A placement inside the zone, and the position it asked for, which the body may have slid from.
+    // Reference observation (docs/camera-low-furniture-rule-implement-084c-w212-20261224.json): the
+    // eye and look point seat on that position, the look point PLACEMENT_LOOK_RISE over it. Both then
+    // run one whole frame of the rise before the first terrain test, so the ray clears low geometry
+    // that a zone-in's test from the low look point meets.
+    let in_zone = std::mem::take(&mut chase.snap_in_zone) && chase.snap_to_anchor;
+    let shift = std::mem::take(&mut chase.seat_shift);
+    let requested = player_pos + seat + Vec3::new(shift.x, 0.0, shift.y);
     let ticks = dt * super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let mut seat_hold = 0.0;
     let (lead_focus, followed_focus) = match (leash_state.lead_focus, leash_state.focus) {
         _ if lock_on.target_id.is_some() => (player_anchor, player_anchor),
+        _ if in_zone => {
+            let frame = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+            follow_focus(
+                requested + anchor_y,
+                requested + Vec3::Y * PLACEMENT_LOOK_RISE,
+                player_anchor,
+                dt.max(frame),
+            )
+        }
         _ if chase.snap_to_anchor => {
             seat_hold = (SEAT_HOLD_TICKS - ticks).max(0.0);
             follow_focus(
@@ -1226,7 +1243,9 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     if seating {
         trail = EyeTrail::default();
     }
-    let placement = if seating {
+    let placement = if in_zone {
+        None
+    } else if seating {
         Some(Placement {
             base: player_pos + seat,
             offset: boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
@@ -1311,6 +1330,18 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                     ),
                     None => eye,
                 }
+            }
+        }
+        _ if in_zone => {
+            // The eye rides the look point's rise, but not its drop or its slide toward the body.
+            let look = requested + Vec3::Y * PLACEMENT_LOOK_RISE;
+            let seated = look + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius();
+            let risen = seated + Vec3::Y * (pivot.y - look.y).max(0.0);
+            match terrain {
+                Some(terrain) => {
+                    meet_terrain(seated, risen, pivot, 0.0, false, &mut trail, &terrain)
+                }
+                None => risen,
             }
         }
         _ => pivot + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
