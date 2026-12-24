@@ -1,5 +1,6 @@
 //! Draws the open list page: a window of fixed-height rows, each with a
-//! pointer cell, a state icon and a label, and a scroll bar at the right edge.
+//! pointer cell, a state icon and a label, and a scroll bar that runs down
+//! the right edge of the whole window.
 //!
 //! The window and its rows are spawned once. Cursor, values and scroll
 //! position restyle the existing nodes, so a long list costs a fixed number
@@ -18,16 +19,15 @@ use super::{open_page, ConfigFieldValues, ConfigPageHelp, ConfigPageId, ConfigPa
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
-use crate::hud::style::{self, theme, Length};
+use crate::hud::menu_list::ROW_HEIGHT;
+use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::InputMode;
 
 /// The reference window spans a little under a third of a 1280 px frame.
 pub(super) const PAGE_WIDTH: Length = Length::points(372.0);
-const ROW_HEIGHT: Length = Length::points(16.0);
 pub(super) const HEADING_INDENT: Length = Length::points(8.0);
 /// Room left of the labels for the pointer hand.
 const POINTER_GUTTER: Length = Length::points(14.0);
-const ROW_GAP: Length = Length::points(2.0);
 const HAIRLINE: Length = Length::points(1.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 const ICON_SIZE: Length = Length::points(9.0);
@@ -35,7 +35,6 @@ const ICON_WIDTH: Length = Length::points(30.0);
 const ICON_HEIGHT: Length = Length::points(12.0);
 const ICON_GAP: Length = Length::points(6.0);
 const SOUND_SIZE: Length = Length::points(5.0);
-const SCROLL_WIDTH: Length = Length::points(6.0);
 
 const ICON_OFF: Color = Color::srgb_u8(122, 86, 52);
 const ICON_ON: Color = Color::srgb_u8(54, 96, 196);
@@ -113,7 +112,9 @@ fn spawn_list_window(mut commands: Commands) {
     let (mut node, background, border) = menu_frame();
     node.width = PAGE_WIDTH.val();
     node.display = Display::None;
-    node.padding = UiRect::axes(Val::ZERO, ROW_GAP.val());
+    node.padding = UiRect::axes(Val::ZERO, space::GUTTER.val());
+    // The title and rows form one column; the scroll bar stands beside both.
+    node.flex_direction = FlexDirection::Row;
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -126,27 +127,26 @@ fn spawn_list_window(mut commands: Commands) {
             border,
         ))
         .with_children(|window| {
-            spawn_title(window, ListTitle);
             window
                 .spawn(Node {
-                    flex_direction: FlexDirection::Row,
-                    padding: UiRect::right(HEADING_INDENT.val()),
+                    flex_direction: FlexDirection::Column,
+                    flex_grow: 1.0,
                     ..default()
                 })
-                .with_children(|body| {
-                    body.spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        flex_grow: 1.0,
-                        row_gap: ROW_GAP.val(),
-                        ..default()
-                    })
-                    .with_children(|rows| {
-                        for slot in 0..VISIBLE_ROWS {
-                            spawn_row(rows, slot);
-                        }
-                    });
-                    spawn_scroll_bar(body, ListThumb);
+                .with_children(|column| {
+                    spawn_title(column, ListTitle);
+                    column
+                        .spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            ..default()
+                        })
+                        .with_children(|rows| {
+                            for slot in 0..VISIBLE_ROWS {
+                                spawn_row(rows, slot);
+                            }
+                        });
                 });
+            spawn_scroll_bar(window, ListThumb);
         });
 }
 
@@ -156,7 +156,7 @@ pub(super) fn spawn_title(window: &mut ChildSpawnerCommands, title: impl Bundle)
         .spawn((
             Node {
                 padding: UiRect::axes(HEADING_INDENT.val(), HAIRLINE.val()),
-                margin: UiRect::bottom(ROW_GAP.val()),
+                margin: UiRect::bottom(space::GUTTER.val()),
                 ..default()
             },
             BackgroundGradient::from(LinearGradient::to_right(vec![
@@ -235,7 +235,7 @@ fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {
 pub(super) fn spawn_scroll_bar(body: &mut ChildSpawnerCommands, thumb: impl Bundle) {
     body.spawn((
         Node {
-            width: SCROLL_WIDTH.val(),
+            width: space::SCROLL_BAR_WIDTH.val(),
             margin: UiRect::left(ICON_GAP.val()),
             flex_shrink: 0.0,
             ..default()
@@ -460,6 +460,34 @@ mod tests {
             field_window.single(app.world()).unwrap().display,
             Display::None
         );
+    }
+
+    #[test]
+    fn rows_stack_at_the_menu_row_pitch_beside_a_window_high_scroll_bar() {
+        let mut app = app(ConfigPageId::ChatFilters);
+        let world = app.world_mut();
+        let cells: Vec<Entity> = world
+            .query_filtered::<&ChildOf, With<ListPointer>>()
+            .iter(world)
+            .map(ChildOf::parent)
+            .collect();
+        assert_eq!(cells.len(), VISIBLE_ROWS);
+        let rows = world.get::<ChildOf>(cells[0]).unwrap().parent();
+        assert_eq!(world.get::<Node>(rows).unwrap().row_gap, Val::ZERO);
+        for row in cells {
+            assert_eq!(world.get::<Node>(row).unwrap().height, ROW_HEIGHT.val());
+        }
+        let thumb = world
+            .query_filtered::<Entity, With<ListThumb>>()
+            .single(world)
+            .unwrap();
+        let track = world.get::<ChildOf>(thumb).unwrap().parent();
+        assert_eq!(
+            world.get::<Node>(track).unwrap().width,
+            space::SCROLL_BAR_WIDTH.val()
+        );
+        let window = world.get::<ChildOf>(track).unwrap().parent();
+        assert!(world.get::<ListWindow>(window).is_some());
     }
 
     #[test]
