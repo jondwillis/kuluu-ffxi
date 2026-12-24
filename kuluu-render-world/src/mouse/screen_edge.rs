@@ -292,28 +292,17 @@ mod tests {
     }
 
     #[test]
-    fn unqualified_modal_focus_identity_mode_and_provider_loss_leave_no_accumulated_motion() {
-        use crate::camera::{CameraMode, ChaseCamera};
+    fn unqualified_modal_identity_mode_and_provider_loss_leave_no_accumulated_motion() {
+        use crate::camera::CameraMode;
         use kuluu_render_core::snapshot::SceneState;
         use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
         let cursor = Vec2::new(1279.0, 360.0);
-        let (mut app, window) = camera_app();
+        let (mut app, _) = camera_app();
         assert!(point(&mut app, cursor).x < 0.0);
         *app.world_mut().resource_mut::<InputMode>() =
             InputMode::Menu(MenuStack::direct(MenuKind::Config));
         assert_eq!(point(&mut app, cursor), Vec2::ZERO);
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.world_mut().get_mut::<Window>(window).unwrap().focused = false;
-        assert_eq!(point(&mut app, cursor), Vec2::ZERO);
-        assert!(app
-            .world()
-            .resource::<super::super::MousePointer>()
-            .cursor_pos
-            .is_none());
-        app.world_mut().get_mut::<Window>(window).unwrap().focused = true;
-        let stopped = app.world().resource::<ChaseCamera>().yaw;
-        app.update();
-        assert_eq!(app.world().resource::<ChaseCamera>().yaw, stopped);
         app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::Zoning;
         assert_eq!(point(&mut app, cursor), Vec2::ZERO);
         app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
@@ -334,6 +323,24 @@ mod tests {
         app.world_mut().remove_resource::<ScreenEdgePanning>();
         assert_eq!(point(&mut app, cursor), Vec2::ZERO);
     }
+    #[test]
+    fn a_pointer_at_the_edge_keeps_panning_after_focus_loss() {
+        use crate::camera::ChaseCamera;
+        let (mut app, window) = camera_app();
+        for cursor in [Vec2::new(1279.0, 360.0), Vec2::new(640.0, 0.0)] {
+            app.world_mut().get_mut::<Window>(window).unwrap().focused = true;
+            point(&mut app, cursor);
+            app.world_mut().get_mut::<Window>(window).unwrap().focused = false;
+            for _ in 0..3 {
+                let camera = app.world().resource::<ChaseCamera>();
+                let before = Vec2::new(camera.yaw, camera.pitch);
+                app.update();
+                let camera = app.world().resource::<ChaseCamera>();
+                assert_ne!(Vec2::new(camera.yaw, camera.pitch), before, "{cursor:?}");
+            }
+        }
+    }
+
     #[test]
     fn inactive_edge_input_neither_clamps_another_pose_nor_marks_camera_changed() {
         use crate::camera::ChaseCamera;

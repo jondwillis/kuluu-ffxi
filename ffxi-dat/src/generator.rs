@@ -81,6 +81,9 @@ pub struct PointLightDef {
     pub theta_multiplier: f32,
     pub theta_track: Option<[u8; 4]>,
     pub color: [f32; 4],
+    /// Red, green and blue time-of-day tracks: initializers 0x60..0x62, kept only for the
+    /// channels whose section-3 ClockValueUpdater 0x3C..0x3E is present.
+    pub color_tracks: [Option<[u8; 4]>; 3],
     pub base_position: [f32; 3],
     /// The authored colour, before `color` is darkened for a light that starts with no theta.
     pub authored_color: [f32; 4],
@@ -571,6 +574,10 @@ impl Generator {
 const POINT_LIGHT_COLOR_SCALE: f32 = 1.0 / 128.0;
 const POINT_LIGHT_THETA_TRACK_SETUP: u8 = 0x6C;
 const POINT_LIGHT_THETA_CLOCK_UPDATE: u8 = 0x49;
+const POINT_LIGHT_RED_TRACK_SETUP: u8 = 0x60;
+const POINT_LIGHT_BLUE_TRACK_SETUP: u8 = 0x62;
+const POINT_LIGHT_RED_CLOCK_UPDATE: u8 = 0x3C;
+const POINT_LIGHT_BLUE_CLOCK_UPDATE: u8 = 0x3E;
 
 impl Generator {
     const LINKED_DATA_POINT_LIGHT: u8 = 0x47;
@@ -594,6 +601,8 @@ impl Generator {
         let mut color = [1.0f32; 4];
 
         let mut theta_track = None;
+        let mut color_tracks = [None; 3];
+        let mut color_driven = [false; 3];
         let mut params: Option<(f32, f32, f32, f32)> = None;
 
         while cursor + 4 <= body.len() {
@@ -644,6 +653,12 @@ impl Generator {
                 POINT_LIGHT_THETA_TRACK_SETUP if payload + 12 <= cursor + block_len => {
                     theta_track = clock_track_id(body, payload + 4);
                 }
+                POINT_LIGHT_RED_TRACK_SETUP..=POINT_LIGHT_BLUE_TRACK_SETUP
+                    if payload + 8 <= cursor + block_len =>
+                {
+                    color_tracks[(opcode - POINT_LIGHT_RED_TRACK_SETUP) as usize] =
+                        clock_track_id(body, payload + 4);
+                }
                 _ => {}
             }
             cursor += block_len;
@@ -666,6 +681,10 @@ impl Generator {
                     break;
                 }
                 clock_driven |= opcode == POINT_LIGHT_THETA_CLOCK_UPDATE;
+                if (POINT_LIGHT_RED_CLOCK_UPDATE..=POINT_LIGHT_BLUE_CLOCK_UPDATE).contains(&opcode)
+                {
+                    color_driven[(opcode - POINT_LIGHT_RED_CLOCK_UPDATE) as usize] = true;
+                }
                 cursor += len;
             }
         }
@@ -674,6 +693,7 @@ impl Generator {
         let attenuation = if denom > 0.0 { 1.0 / denom } else { 1.0 };
         if denom <= 0.0 && (!clock_driven || theta_track.is_none()) {
             color[..3].fill(0.0);
+            color_driven = [false; 3];
         }
         Ok(Some(PointLightDef {
             range: range * range_mult,
@@ -681,6 +701,7 @@ impl Generator {
             theta_multiplier: theta_mult,
             theta_track: theta_track.filter(|_| clock_driven),
             color,
+            color_tracks: std::array::from_fn(|i| color_tracks[i].filter(|_| color_driven[i])),
             base_position,
             authored_color,
             base_range: range,

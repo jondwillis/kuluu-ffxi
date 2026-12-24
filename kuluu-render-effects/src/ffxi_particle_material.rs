@@ -414,7 +414,7 @@ impl FfxiParticleMaterial {
         self.set_sky_layer_sorted(sky, kuluu_render_gfx::skybox::celestial_sort_bias);
     }
 
-    /// [`Self::set_sky_layer`] for a sun that draws before the canopy sheets.
+    /// [`Self::set_sky_layer`] for a sun or moon that draws before the canopy sheets.
     pub fn set_sky_layer_under_canopy(&mut self, sky: &kuluu_render_gfx::skybox::SkyBackdrop) {
         self.set_sky_layer_sorted(sky, kuluu_render_gfx::skybox::under_canopy_sort_bias);
     }

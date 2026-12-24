@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-f6s0.108",
+ "actor": "implement-084c-w12",
+ "setup": "Local slot 1 synthetic provider (--why weather; not LSB-produced behaviour), weather 1. Reference pin 4cb22de1, game 30261102_0, baseline, --timing. Kuluu 1fa8d2e21, --timing. Zone 103 setPos(-752,-6,216,138), camera keys Down 2.5 s, Up 0.5 s, Left 0.6 s (reference Right 0.6 s). The two camera pitches differ, so frames are not pixel-aligned.",
+ "method": {
+  "reference": "scripts/reference_particle_census.py for the element. A read-only lldb breakpoint at the host draw_packet read the device state, matrices, vertices and indices of each draw for one whole frame. The stock draw log has no ZBIAS or TEXTUREFACTOR field.",
+  "kuluu": "Key-drive particle_census with elements. Pipeline state is from source, because no Kuluu query reports it: kuluu-render-effects/src/ffxi_particle_material.rs specialize and particle_depth_bias.",
+  "geometry": "The reference frame's terrain, overlay and sheet triangles were rasterized offline in the reference camera, then in the Kuluu camera, and compared with the Kuluu 'only umk2' frame."
+ },
+ "phase": "umi3 cycle is 1800 ticks; umk2 starts at tick 110. Position and scale: umk2 age 902 (reference) and 900 (Kuluu), cycle tick about 1010. Alpha at the draw: umk2 age about 839, cycle tick about 949, Vana 20.1, matched by the element's z scale. Whole reference draw frame: umk2 age about 860 to 880, Vana about 12.",
+ "readings": {
+  "world_position": {"reference": [-819.466, -4.04385, 148.914], "kuluu": [-819.456, -4.04385, 148.914], "same": true},
+  "scale": {"reference": [6, 0, 5.89425], "kuluu": [6, 0, 5.89315], "same": true},
+  "depth_test": {"reference": "on, LESSEQUAL", "kuluu": "on, GreaterEqual on reversed Z (source)", "same": true},
+  "depth_write": {"reference": "off", "kuluu": "off. Inferred: overlay geometry 0.044 yalm below the sheet still draws over it", "same": true},
+  "depth_bias": {"reference": "ZBIAS 0; projection near term 0.1003 where terrain has 0.1, so depth is that of a point 0.3 percent nearer", "kuluu": "raster bias constant 1, slope 1; no near term (source)", "same": false, "effect_here": "The near term changes 78 of 294308 visible sheet pixels, none in the polygon. Not the cause."},
+  "blend": {"reference": "SRCALPHA / INVSRCALPHA, add; alpha test ALWAYS", "kuluu": "Blend, blend byte 0x44", "same": true},
+  "stage": {"reference": "no texture; colour MODULATE2X(diffuse, TFACTOR), alpha MODULATE4X(diffuse, TFACTOR)", "kuluu": "the same table, PATH_MMB_UNTEXTURED (source)", "same": true},
+  "factor_alpha_byte": {"reference": 55, "kuluu": 55.13, "same": true, "note": "The reference census color_argb is read before the op 0x63 time-of-day curve. Compare the draw TEXTUREFACTOR instead."},
+  "factor_colour": {"reference": "4e4e4e", "kuluu": "4e4e4e", "same": true},
+  "vertex_colour": {"value": "rgb 0x333333, alpha 0 to 125", "source": "reference vertex buffer; the shared DAT mesh nmka holds the same 545 vertices", "same": "The Kuluu uploaded buffer was not read"},
+  "opaque_terrain_under_sheet": {"reference": "Below the sheet at every visible sheet pixel: maximum -0.0007, median -0.0439 yalm. No terrain triangle clips the sheet.", "kuluu": "Same DAT geometry; no height readback was made"},
+  "draw_order_against_blended_terrain": {"reference": "All 58 blended terrain draws (ZBIAS 8, SRCALPHA/INVSRCALPHA, no depth write) are draws 405 to 517 of the captured frame. umk2 is draw 887, after them.", "kuluu": "The blended terrain overlay shows on top of the sheet, so it draws after it", "same": false}
+ },
+ "differing_reading": "Draw order. The bright polygon is the blended terrain overlay of reference draw 415 (48-index strip, 0.044 yalm below the sheet in the wet sand). Projected into the Kuluu camera, its outline and its ragged texture-alpha edge match the polygon. Other bright patches in the same Kuluu frame match overlays 407, 444, 456 and 511. The reference draws overlay then sheet, so the sheet darkens it. Kuluu draws sheet then overlay.",
+ "owner": {
+  "file": "kuluu-render-gfx/src/dat_mmb.rs",
+  "function": "process_load_mmb_requests, the new_material closure",
+  "cause": "Blended zone submeshes use AlphaMode::Blend with sort_depth_bias 0, so Transparent3d sorts them by view depth. A pinned sheet has the constant distance -512 (element_sort.rs constant_key_distance), so nearer blended terrain draws after it.",
+  "change": "Give blended zone submeshes a sort bias (FfxiZoneMaterial::with_sort_depth_bias) that places them before every particle and after the sky layers (skybox.rs SKY_SORT_DEPTH_*). Neither a depth state fix nor a generator placement fix is needed.",
+  "constraint": "Celestial sheets start at -2500 plus a chunk order of up to 1000, and particle keys start at -512. The terrain view depth adds to the bias, so check that a far overlay stays between them."
+ },
+ "unmeasured": [
+  "The Kuluu Transparent3d order. No query lists phase items with their sort distance. The order is from source and from the frame.",
+  "The Kuluu pipeline depth state and uploaded vertex buffer at run time. No query reports them.",
+  "The fix. No build was made in this dispatch."
+ ],
+ "evidence": "artifacts/implement-084c-w12/: overlay_on_kuluu_only_umk2.png, ref_blend.png, ref_pred.png, k_only_kuluu.png, k_none_kuluu.png, k_all_kuluu.png, k_skip_kuluu.png, p_ref.png, p_kuluu.png, phase900.json, one.json, ref_frame_draws.json.gz, probe.py, r1.py, r2.py, r3.py, tf.py"
+}

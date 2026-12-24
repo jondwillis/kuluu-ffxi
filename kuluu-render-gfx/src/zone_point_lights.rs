@@ -1,7 +1,12 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 use bevy::{app::PluginGroupBuilder, prelude::*};
-use ffxi_dat::{chunk::walk, generator::Generator, kind::ChunkKind, mzb};
+use ffxi_dat::{
+    chunk::{walk_tree, Chunk, ChunkNode},
+    generator::Generator,
+    kind::ChunkKind,
+    mzb,
+};
 use kuluu_snapshot::Vec3 as WireVec3;
 
 use kuluu_render_core::components::InGameEntity;
@@ -94,6 +99,8 @@ pub struct ZonePointLight {
     pub attenuation: f32,
     pub theta_track: Option<std::sync::Arc<ffxi_dat::particle_gen::KeyFrameTrack>>,
     pub theta_multiplier: f32,
+    /// Time-of-day red, green and blue tracks; each replaces its channel of `color`.
+    pub color_tracks: [Option<std::sync::Arc<ffxi_dat::particle_gen::KeyFrameTrack>>; 3],
 }
 
 #[derive(Resource, Default)]
@@ -180,6 +187,11 @@ pub fn build_active_scene_lights(
 impl ZonePointLight {
     fn at_time(&self, day: f32) -> Self {
         let mut light = self.clone();
+        for (channel, track) in self.color_tracks.iter().enumerate() {
+            if let Some(track) = track {
+                light.color[channel] = track_light_channel(track.sample(day));
+            }
+        }
         if let Some(track) = &self.theta_track {
             let theta = (track.sample(day).max(0.0) * self.theta_multiplier).max(0.0);
             if theta > 0.0 {
@@ -191,6 +203,12 @@ impl ZonePointLight {
         }
         light
     }
+}
+
+// A track value is a fraction of the colour byte, truncated as the particle updater stores it.
+// The light then reads that byte as byte / 128, like the static 0x16 colour.
+fn track_light_channel(value: f32) -> f32 {
+    (value.clamp(0.0, 1.0) * 255.0).floor() / 128.0
 }
 
 use crate::skinned_ffxi_material::MAX_POINT_LIGHTS;
@@ -373,41 +391,73 @@ impl ZonePointLights {
     }
 }
 
+type Tracks<'a> = std::collections::HashMap<
+    ([u8; 4], [u8; 4]),
+    std::sync::Arc<ffxi_dat::particle_gen::KeyFrameTrack>,
+>;
+
+// Directory-first track linking: a generator binds the first track of that name in its own
+// directory, then the file's first.
 fn point_lights_from_dat(bytes: &[u8]) -> Vec<ZonePointLight> {
-    let tracks: std::collections::HashMap<_, _> = walk(bytes)
-        .flatten()
-        .filter(|c| c.kind == ChunkKind::KeyFrame as u8)
-        .map(|c| {
-            (
-                c.name,
-                std::sync::Arc::new(ffxi_dat::particle_gen::KeyFrameTrack::parse(c.data)),
-            )
-        })
-        .collect();
-    walk(bytes)
-        .flatten()
-        .filter(|c| ChunkKind::from_u8(c.kind) == Some(ChunkKind::Generator))
-        .filter_map(|c| {
-            let pl = Generator::parse_point_light(c.data).ok()??;
-            if pl.range <= 0.0 {
-                return None;
-            }
-            let world_pos = mzb_to_bevy(WireVec3 {
-                x: pl.base_position[0],
-                y: pl.base_position[1],
-                z: pl.base_position[2],
-            });
-            Some(ZonePointLight {
-                light_id: u32::from_le_bytes(c.name),
-                world_pos,
-                color: Vec3::new(pl.color[0], pl.color[1], pl.color[2]),
-                range: pl.range,
-                attenuation: pl.attenuation,
-                theta_track: pl.theta_track.and_then(|id| tracks.get(&id).cloned()),
-                theta_multiplier: pl.theta_multiplier,
-            })
-        })
-        .collect()
+    let tree = walk_tree(bytes);
+    let mut by_dir = Tracks::new();
+    let mut by_name = std::collections::HashMap::new();
+    visit_chunks(&tree, [0; 4], &mut |dir, chunk| {
+        if chunk.kind == ChunkKind::KeyFrame as u8 {
+            let track =
+                std::sync::Arc::new(ffxi_dat::particle_gen::KeyFrameTrack::parse(chunk.data));
+            by_dir.entry((dir, chunk.name)).or_insert(track.clone());
+            by_name.entry(chunk.name).or_insert(track);
+        }
+    });
+    let mut lights = Vec::new();
+    visit_chunks(&tree, [0; 4], &mut |dir, chunk| {
+        if ChunkKind::from_u8(chunk.kind) != Some(ChunkKind::Generator) {
+            return;
+        }
+        let Ok(Some(pl)) = Generator::parse_point_light(chunk.data) else {
+            return;
+        };
+        if pl.range <= 0.0 {
+            return;
+        }
+        let track = |id: Option<[u8; 4]>| {
+            id.and_then(|id| by_dir.get(&(dir, id)).or_else(|| by_name.get(&id)))
+                .cloned()
+        };
+        let world_pos = mzb_to_bevy(WireVec3 {
+            x: pl.base_position[0],
+            y: pl.base_position[1],
+            z: pl.base_position[2],
+        });
+        lights.push(ZonePointLight {
+            light_id: u32::from_le_bytes(chunk.name),
+            world_pos,
+            color: Vec3::new(pl.color[0], pl.color[1], pl.color[2]),
+            range: pl.range,
+            attenuation: pl.attenuation,
+            theta_track: track(pl.theta_track),
+            theta_multiplier: pl.theta_multiplier,
+            color_tracks: pl.color_tracks.map(track),
+        });
+    });
+    lights
+}
+
+fn visit_chunks<'a>(
+    node: &ChunkNode<'a>,
+    dir: [u8; 4],
+    visit: &mut impl FnMut([u8; 4], &Chunk<'a>),
+) {
+    for child in &node.children {
+        visit(dir, &child.chunk);
+        let inner = if child.chunk.kind == ChunkKind::Rmp as u8 {
+            child.chunk.name
+        } else {
+            dir
+        };
+        visit_chunks(child, inner, visit);
+    }
 }
 
 fn load_zone_point_lights(
@@ -769,6 +819,7 @@ mod tests {
             attenuation: 1.0,
             theta_track: None,
             theta_multiplier: 1.0,
+            color_tracks: Default::default(),
         };
         let lights = [make(FAR), make(NEAR)];
         let (positions, colors, attenuation) =
@@ -907,6 +958,26 @@ mod tests {
     }
 
     #[test]
+    fn empyreal_paradox_lights_follow_their_time_of_day_colour_tracks() {
+        const EMPYREAL_PARADOX_DAT: u32 = 136;
+        // The day fraction at which the reference particle census read ARGB 800e3264.
+        const CENSUS_DAY: f32 = 0.127;
+        let Some(bytes) = kuluu_render_core::test_support::zone_dat(EMPYREAL_PARADOX_DAT) else {
+            return;
+        };
+        let lights = point_lights_from_dat(&bytes);
+        let light = lights
+            .iter()
+            .find(|l| l.light_id == u32::from_le_bytes(*b"c004"))
+            .unwrap();
+        assert!(light.color_tracks.iter().all(Option::is_some));
+        assert_eq!(
+            light.at_time(CENSUS_DAY).color,
+            Vec3::new(14.0, 50.0, 100.0) / 128.0
+        );
+    }
+
+    #[test]
     fn terrain_bindings_exclude_character_lights_and_unbound_neighbors() {
         let lights = [
             authored_light(b"pl00", Vec3::ZERO),
@@ -935,6 +1006,7 @@ mod tests {
             attenuation: 0.25,
             theta_track: None,
             theta_multiplier: 1.0,
+            color_tracks: Default::default(),
         }
     }
 

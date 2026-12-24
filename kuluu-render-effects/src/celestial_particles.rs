@@ -118,7 +118,7 @@ fn collect_celestial_defs_at(
     out
 }
 
-/// Marks a sun generator that draws before the canopy sheets (see
+/// Marks a sun or moon generator that draws before the canopy sheets (see
 /// `kuluu_render_gfx::skybox::SKY_SORT_DEPTH_UNDER_CANOPY`).
 #[derive(Component)]
 struct UnderCanopy;
@@ -233,7 +233,7 @@ fn spawn_celestial_set(
                     commands,
                 ),
             };
-            let under_canopy = def.attach_type == AttachType::Sun
+            let under_canopy = matches!(def.attach_type, AttachType::Sun | AttachType::Moon)
                 && last_canopy.is_some_and(|canopy| *offset > canopy);
             if let Some(entity) = entity.filter(|_| under_canopy) {
                 commands.entity(entity).insert(UnderCanopy);
@@ -635,6 +635,29 @@ mod tests {
         ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None)
             .and_then(|id| root.resolve(id).ok())
             .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
+    }
+
+    // Selbina's `fine` lists its moon set after `cld1` and `cld2`, and the reference draws the
+    // moon disc and halo before both sheets (docs/moon-disc-paired-implement-084c-w1-20261223.json).
+    #[test]
+    fn real_dat_fine_moon_draws_under_the_canopy() {
+        const SELBINA: u16 = 248;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = zone_dat(&root, SELBINA) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"fine").expect("Selbina ships this weather");
+        let canopy = last_canopy_offset(set.dir).expect("the weather ships a canopy");
+        let moon: Vec<usize> = collect_celestial_defs_at(set.dir)
+            .into_iter()
+            .filter(|(_, def, _)| def.attach_type == AttachType::Moon)
+            .map(|(.., offset)| offset)
+            .collect();
+        assert!(!moon.is_empty());
+        assert!(moon.iter().all(|offset| *offset > canopy));
     }
 
     // Selbina's `clod` lists `sun1` after `cld1` and `cld2`; its `suny` lists `sun0` first.

@@ -461,7 +461,7 @@ impl Plugin for PlayerSearchPresentationPlugin {
                 Update,
                 (
                     update_area_list.before(MenuListSet),
-                    update_results_window,
+                    update_results_window.before(super::item_screen::yield_compass_and_clock),
                     update_remove_option.before(MenuListSet),
                     update_remove_question.before(MenuListSet),
                 ),
@@ -705,6 +705,7 @@ fn spawn_results_window(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             ResultsWindow,
+            super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             node,
             fill,
@@ -1399,5 +1400,39 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(window.1.display, Display::None);
+    }
+
+    #[test]
+    fn the_compass_and_clock_yield_to_the_results_window() {
+        use super::super::item_screen::{yield_compass_and_clock, CompassClockCluster};
+
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_results_window).add_systems(
+            Update,
+            (update_results_window, yield_compass_and_clock).chain(),
+        );
+        let mut scene = SceneState::default();
+        scene.snapshot.player_search = answer(vec![hidden("Surveyref", 107)], 1);
+        app.insert_resource(scene).insert_resource(InputMode::World);
+        let cluster = app
+            .world_mut()
+            .spawn((CompassClockCluster, Node::default()))
+            .id();
+        let display = |app: &App| app.world().get::<Node>(cluster).unwrap().display;
+        app.update();
+        assert_eq!(display(&app), Display::Flex);
+
+        let mut stack = MenuStack::direct(MenuKind::Search);
+        stack.search_results = Some(SearchResultsFocus {
+            direct: true,
+            ..Default::default()
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(display(&app), Display::None);
+
+        app.insert_resource(InputMode::World);
+        app.update();
+        assert_eq!(display(&app), Display::Flex);
     }
 }
