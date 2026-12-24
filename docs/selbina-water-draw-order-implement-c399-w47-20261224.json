@@ -1,0 +1,84 @@
+{
+ "id": "selbina-water-draw-order-implement-c399-w47-20261224",
+ "date": "2026-12-24",
+ "bead": "kuluu-next-f6s0.20.41",
+ "related": ["kuluu-next-fk50.193", "kuluu-next-f6s0.61", "kuluu-next-fk50.188"],
+ "actor": "implement-c399-w47",
+ "kind": "Static research from stored reference draw logs, DAT content, stored frames and Kuluu source. No client launch and no build.",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0",
+  "zone_dat": "zone 248, file 348, ROM/1/43.DAT, sha256 36d09f96f7f12a8c1acbd6e5f5dfa3fc1f75b0dda59181dcfbac45869821c1d1",
+  "kuluu_builds": {"old": "d9fb4591a", "w32": "e314751e4", "new": "f6b75306f"},
+  "logs": ["artifacts/fk50-161-w166/dl_selbina_w158 (Selbina, frame 2070)", "artifacts/fk50-161-w166/dlg (West Ronfaure)", "artifacts/implement-1462-w42/water/drawlog.txt (Port Jeuno, frame 6780)"]
+ },
+ "answer": "The dark band is the subtractive sheet scol. The reference draws it before the two water sheets. Commit 1fa8d2e21 gave the three sheets one clamped key in DAT order, so scol draws last in Kuluu and fails its depth test. Commit 238ea74d7 does not cause the loss. The pier glints are the ferry's wake particles, not a draw-order effect.",
+ "zone_248_sheets": {
+  "source": "/t_se/effe/sea generators and MMB meshes. All three are pinned, test depth and write depth. y is down.",
+  "rows": [
+   {"generator": "sea1", "dat_offset": 57168, "dat_rank": 0, "mesh": "sea1", "texture": "sea02", "strip_primitives": 5211, "y": 0.9, "authored_offset": 2900, "blend_byte": "0x44", "lit": false},
+   {"generator": "sea2", "dat_offset": 57488, "dat_rank": 1, "mesh": "sea0", "texture": "sea01", "strip_primitives": 5211, "y": 0.8, "authored_offset": 2800, "blend_byte": "0x44", "lit": true},
+   {"generator": "scol", "dat_offset": 57808, "dat_rank": 2, "mesh": "sea_", "texture": null, "strip_primitives": 1463, "y": 1.0, "authored_offset": 3000, "blend_byte": "0x42", "lit": false}
+  ],
+  "coverage": "Near the pose the scol outline runs (15,-49) (24,-51) (32,-51) (40,-51) (48,-54) (56,-56), with vertex alpha 64 at the edge and 112 inside. The sheet outline runs (16,-48) (24,-48.5) (32,-49) (40,-48) (48,-47) (56,-47). The sheets cover all of scol there."
+ },
+ "reference_draws_selbina": [
+  {"draws": "11-399", "what": "zone tiles, opaque and blended interleaved", "opaque": "289 draws, blend off, depth test on, write on, z-bias 0", "blended": "100 draws, SRCALPHA/INVSRCALPHA, depth test on, write off, z-bias 8"},
+  {"draws": "406-966", "what": "actors with ground shadows", "shadow": "ZERO/INVSRCCOLOR, depth test on, write off, z-bias 0"},
+  {"draws": "968-973", "what": "sky generators: moon, sta1, star, cld2, cld1, sun1", "depth": "test on, write off"},
+  {"draw": 974, "what": "scol", "blend": "SRCALPHA/ONE, reverse subtract", "stage": "colour MODULATE2X and alpha MODULATE4X of vertex and TFACTOR, no texture", "depth": "test on, write on, z-bias 0"},
+  {"draw": 975, "what": "sea2", "blend": "SRCALPHA/INVSRCALPHA", "depth": "test on, write on, z-bias 0"},
+  {"draw": 976, "what": "sea1", "blend": "SRCALPHA/INVSRCALPHA", "depth": "test on, write on, z-bias 0", "note": "It lies 0.1 under sea2, which wrote depth. From above it fails the test wherever sea2 covers it."},
+  {"draws": "977-1085", "what": "lamps, glare and other depth-sorted elements", "depth": "test on, write off"}
+ ],
+ "sheet_identity": "974 by its primitive count and missing texture. 975 is sea2: lighting is on and the logged view translation is the highest of the three. 976 is sea1: lighting is off and it lies between the other two.",
+ "independent_capture": "docs/water-shadow-observations-implement-084c-w25-20261224.json records the same order, scol, sea2, sea1, at !pos 46 1.04 -47.5.",
+ "order_rule": {
+  "table": "Static read of the pinned image, VA 0x100553c0: the key is clamped to 0..512 to pick the bucket. Equal clamped keys append in the order of arrival.",
+  "arrival": "Observed: equal clamped keys draw in REVERSE DAT order. The last chunk in the file draws first. Authored offsets above 512 have no effect on the order.",
+  "witnesses": [
+   {"zone": 248, "dat_order": "sea1 2900, sea2 2800, scol 3000", "drawn": "scol, sea2, sea1"},
+   {"zone": 248, "weather": "fine, inferred from the blend of cld1 and cld2", "dat_order": "sun1 20000, cld1 30000, cld2 40000, star 50000, sta1 50000, moon 20000", "drawn": "moon, sta1, star, cld2, cld1, sun1"},
+   {"zone": 100, "weather": "fine", "dat_order": "cld2 40000, cld1 30000, sun1 20000, star 50000, sta1 50000, moon 20000", "drawn": "moon, sta1, star, sun1, cld1, cld2"},
+   {"zone": 246, "weather": "suny", "dat_order": "sun0 20000, cld2 30000, cld1 40000, kasa 20000, moon 20000, star 50000, sta1 50000", "drawn": "sta1, star, moon, kasa, the two cloud sheets, sun0"}
+  ],
+  "inferred": "The generator list is walked newest first. Equal keys below 512 then follow the same rule. Port Jeuno draws 308 and 309 (offset 1, both additive) could not be named with certainty."
+ },
+ "kuluu_order": {
+  "d9fb4591a": {"order": "scol, sea1, sea2, by view depth of the mesh centre", "band": "present", "why": "An offset of 512 or more had no constant key. scol is lowest and farthest, so it happened to sort first."},
+  "e314751e4": {"order": "sea1, sea2, scol", "band": "absent", "why": "1fa8d2e21 clamps all three to 512 and ranks them in DAT order. scol at y 1.0 is then behind the depth of sea1 (0.9) and sea2 (0.8)."},
+  "f6b75306f": {"order": "sea1, sea2, scol", "band": "absent", "why": "The same. 238ea74d7 changes only blended MMB tiles and ground shadows."}
+ },
+ "band_geometry_check": {
+  "method": "A camera was fitted to the reference frame artifacts/implement-c399-w32/ref/sel3/p_ref.png from the feet and two corners of the sheet outline (rms 0.3 px, assumed focal 446). The scol outline was then projected with no more fitting.",
+  "predicted_px": [[543, 274], [651, 187]],
+  "seen_px": [[535, 272], [650, 188]],
+  "old_kuluu_predicted_px": [[549, 283], [666, 187]],
+  "old_kuluu_seen_px": [[485, 287], [645, 187]],
+  "note": "The old Kuluu fit is weaker (rms 3.4 px). Seen points were read by eye."
+ },
+ "pixels_mean_rgb": {
+  "note": "mid is water under the sheets but outside scol. The frames differ in hour and weather, so compare only inside one frame.",
+  "reference_23h17": {"band": [23, 119, 185], "mid": [56, 157, 223], "drop": [33, 38, 38]},
+  "d9fb4591a_0h22": {"band": [41, 107, 153], "mid": [55, 148, 212], "ratio": [0.75, 0.72, 0.72]},
+  "e314751e4_23h17": {"band": [51, 125, 175], "mid": [57, 152, 214]},
+  "f6b75306f_23h02": {"band": [57, 146, 202], "mid": [59, 154, 213]}
+ },
+ "second_difference": "The reference subtracts a near-constant amount. Kuluu multiplies: d3m_reverse_subtract_blend covers the D3m and Mmb paths but not MmbUntextured, which is the path of scol. The old band therefore has the right outline and the wrong colour.",
+ "pier_glints": {
+  "draw": "The wake particles of the docked ferry, /ship/hiku in the ferry model file, started by its routine seq0.",
+  "not_order": "They show over opaque pier posts and the ship's hull. e314751e4 at 23:17 has the ferry and no glints. f6b75306f shows them 18 to 24 s after zone-in and not at 49 s, at the same berth.",
+  "cause": "kuluu-render-world/src/transport.rs pose_transports calls start_file_routine from routine frame 0 at zone-in, although the ship docked long before. seq0 lasts 1800 routine frames (30 s) and starts the wake late in it. The pose of the same ship is seeked by the elapsed time.",
+  "since": "417cdc097 (2026-12-19), so the old build has it too. Its frames with the ferry were taken more than 2 minutes after zone-in.",
+  "status": "inferred. The particles were not isolated with a draw filter, and no reference frame 0 to 40 s after zone-in at a docked ship was found."
+ },
+ "tile_rule_238ea74d7": "Keep it as it is. The reference draws every blended tile before every actor, shadow and generator element in both logs. No condition on blend mode, z-bias or owner is needed for the band, the portal flare or the brazier glow.",
+ "views_with_equal_clamped_keys": {
+  "changed_by_the_rule": ["zone 248 effe/sea", "zone 106 effe/taki and effe/kawa (North Gustaberg fall)", "zone 100 effe/sakn and effe/awa1 (West Ronfaure pond and river)", "zone 102 effe/awa1 (La Theine pond)", "zone 103 effe/umi1 to umi3 (Valkurm surf)"],
+  "not_changed": ["zone 288 (portal)", "zone 232 (Port San d'Oria)", "zone 246", "zone 205 and zone 33 at offsets above 0"]
+ },
+ "uncertain": [
+  "No Kuluu frame has the proposed order.",
+  "No reference draw log covers the North Gustaberg fall, Valkurm or the La Theine pond. The rule is applied there from the other zones.",
+  "The colour of fk50.193 is explained in sign and size only. Its box was not projected."
+ ]
+}
