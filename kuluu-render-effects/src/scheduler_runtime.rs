@@ -11777,6 +11777,29 @@ mod tests {
         assert_faces(&mut app, npc, Vec3::ZERO);
     }
 
+    /// Zone 261 event 36 places the book and its black sphere at height operand -50000 over
+    /// ground at height 0, and they stay in the air.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_placement_50_yalms_over_the_ground_stays_in_the_air() {
+        use kuluu_render_gfx::dat_mzb::{
+            ground_tests::slab_block, MzbCollisionGeometry, RemoteGroundWindow,
+        };
+        let ground = MzbCollisionGeometry::from_block(slab_block(&[(0.0, Vec3::Y)]));
+        let free = kuluu_snapshot::EventActorFlags::default();
+        let height = event_to_world(0, -50_000, 0);
+        assert_eq!(
+            event_placed_translation(
+                Some(&ground),
+                RemoteGroundWindow::DEFAULT,
+                free,
+                false,
+                height
+            ),
+            height
+        );
+    }
+
     /// The floor snap lands on the floor under the placement unless the hold is set or no
     /// floor is in reach.
     #[test]
