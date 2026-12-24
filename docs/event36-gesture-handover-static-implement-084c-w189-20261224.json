@@ -1,0 +1,33 @@
+{
+ "id": "event36-gesture-handover-static-implement-084c-w189-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w189",
+ "beads": [
+  "kuluu-next-f6s0.67.91",
+  "kuluu-next-f6s0.67.92"
+ ],
+ "source": "Static reading of the paired traces of docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json and of the zone 261 event DAT and motion DATs (install 30261102_0). No client was started.",
+ "units": "Blend units are 1/60 s. Times are seconds after !cs 36.",
+ "rules": {
+  "stage_blend": "A Motion stage blends in over its authored transition-in, 30 units in most stages (0.51 s measured, 57 cases). Kuluu blended over half of it (0.24 s).",
+  "stage_to_stage": "A finished one-shot stage keeps its last frame. The next stage of the routine starts on the frame the clip ends, on the same layer, so idle never shows.",
+  "last_stage_to_idle": "One frame after the last one-shot stage ends, idle blends in over that stage's transition-out: 30 units for tlk1 aa8 (0.48 s, 9 cases), 0 for ori0 aa0 (a cut, 5 cases).",
+  "base_pick_blend": "Any other idle, walk or run start blends over 15 units (0.24 s, about 60 cases, PC and NPC), unless a later start cuts it short.",
+  "pick_over_gesture": "A changed base pick replaces an event gesture, held or not: 783 dft0 at 297.35 and 384.71 s, 782 ae40 at 287.04 s, 783 aa00 at 299.12 s (run to walk). An unchanged pick leaves it: 783 aa00 starts at 298.88 s during the run and stays.",
+  "least_walk": "An actor walks only while its drawn step is at least 0.01 yalm in a 1/30 s frame (smallest gait step 0.0100, largest idle step 0.0099). The 781 move at 396.75 s has speed operand 2, 0.2 yalm/s, 0.0067 yalm per frame. The pick stays idle, so abw0 stays.",
+  "later_routine": "A new 0x5B routine on an actor ends the Motion stages the earlier one has left: tlk1 over tlk0's aa7 (781, 371.8 s); oko2 over oko1's aaw, ado, ab2 and ab8 (780, 782, 784, 785, 305 s).",
+  "op_5f_case_3": "0x5F case 3 has the operands of 0x5B, one byte later: motion file, two actors, routine name. The routines it names hold exactly the missing clips."
+ },
+ "missing_gestures": {
+  "17846780": "kom0 at 0x12C6 (abc), non0 at 0x1407 (abd, abe), motion 3844",
+  "17846782": "motion 3604: sor0 0x1275 (ady, adz), sorl 0x1319 (ae0), sor1 0x1334 (ae1, ae2), sor2 0x141A (ae3, ae4); motion 3606: odo0 0x1C43 (adh), miu0 0x1D62 (adi)",
+  "17846784": "slo0 0x1DFD (ae9, motion 3755), slo1 0x2078 (aef, motion 3756), kak0 0x22D6 (aec, motion 3756)",
+  "17846787": "tou0 0x1BB9 (aa5), kak0 0x1C06 (aa6), jmp0 0x1C63 (aa7), motion 3757; tyk0 0x1CE1 (ae8, motion 3755)",
+  "17846786": "btl0 from 144.71 to 165.16 s is no gesture: request 0x13 runs AC 01 with value 1, request 0x14 runs AC 01 with value 0. Kuluu skips 0xAC. Not changed."
+ },
+ "open": [
+  "0x5F case 4 (package operand, player, slo0) and case 2: no effect is visible in the traces.",
+  "780: Kuluu plays abf0 after abe0 at 173.2 s; the reference is idle. Cause unknown."
+ ],
+ "result": "rules established; Kuluu change uncompiled and not verified"
+}

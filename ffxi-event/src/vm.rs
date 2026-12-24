@@ -699,6 +699,9 @@ const SET_EVENT_POS_X_OFS: usize = 1;
 const SET_ACTOR_POS_ACTOR_OFS: usize = 1;
 const SET_ACTOR_POS_X_OFS: usize = 5;
 const MOVE_GOAL_X_OFS: usize = 2;
+/// The case of [`OP_SUBSCHED`] that loads and plays an event motion as 0x5B does.
+const SUBSCHED_EXT_SCHEDULER: u8 = 3;
+const SUBSCHED_EXT_SCHEDULER_SIZE: usize = 16;
 const LOADEXTSCHEDULER_FILE_OFS: usize = 1; // 0x005B / 0x0066
 const LOADEXTSCHEDULER_ACTOR1_OFS: usize = 3;
 const LOADEXTSCHEDULER_ACTOR2_OFS: usize = 7;
@@ -3862,16 +3865,24 @@ impl EventVm {
                 // A ready or refused load still ends the frame after the op:
                 // event 821 stopped one frame after each 0x5B and 0x66
                 // (docs/event-start-pass-model-wait-20261215.json).
-                OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 => {
+                // 0x5F case 3 is 0x5B with the case byte before its operands
+                // (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
+                OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 | OP_SUBSCHED
+                    if op != OP_SUBSCHED
+                        || self.event_data.get(self.exec_pointer + 1)
+                            == Some(&SUBSCHED_EXT_SCHEDULER) =>
+                {
+                    let shift = usize::from(op == OP_SUBSCHED);
                     let tpc = op == OP_LOADEXTSCHEDULER2;
-                    let operand = self.getworkofs(LOADEXTSCHEDULER_FILE_OFS, 0);
+                    let operand = self.getworkofs(LOADEXTSCHEDULER_FILE_OFS + shift, 0);
                     let motion = if tpc {
                         tpc_motion_packages(operand).map(ExtSchedulerMotion::Tpc)
                     } else {
                         Some(ExtSchedulerMotion::Event(event_motion_dat_id(operand)))
                     };
-                    let key = self.fourcc_at(LOADEXTSCHEDULER_KEY_OFS);
-                    let actor1 = ActorLookup(self.eventgetcode2(LOADEXTSCHEDULER_ACTOR1_OFS));
+                    let key = self.fourcc_at(LOADEXTSCHEDULER_KEY_OFS + shift);
+                    let actor1 =
+                        ActorLookup(self.eventgetcode2(LOADEXTSCHEDULER_ACTOR1_OFS + shift));
                     let accepted = if tpc {
                         matches!(self.actor_type(actor1), 0 | 1 | 6)
                     } else {
@@ -3889,11 +3900,17 @@ impl EventVm {
                         self.cues.push(EventCue::ExtScheduler {
                             motion,
                             actor1,
-                            actor2: ActorLookup(self.eventgetcode2(LOADEXTSCHEDULER_ACTOR2_OFS)),
+                            actor2: ActorLookup(
+                                self.eventgetcode2(LOADEXTSCHEDULER_ACTOR2_OFS + shift),
+                            ),
                             key,
                         });
                     }
-                    self.exec_pointer += OPCODE_META[op as usize].size as usize;
+                    self.exec_pointer += if op == OP_SUBSCHED {
+                        SUBSCHED_EXT_SCHEDULER_SIZE
+                    } else {
+                        OPCODE_META[op as usize].size as usize
+                    };
                     self.update_yielded = true;
                     return StepResult::Waiting;
                 }
@@ -6942,6 +6959,31 @@ mod tests {
         );
     }
 
+    /// Zone 261 event 36 at 0x1275: `5f 03` plays `sor0` of motion 3604 on actor 17846782, which
+    /// the reference shows as ady0 then adz0 at 230 s.
+    #[test]
+    fn subsched_case_3_plays_an_event_motion() {
+        const SOR0_MOTION: u32 = 3604;
+        const ACTOR: u32 = 17_846_782;
+        let mut o = vec![SUBSCHED_EXT_SCHEDULER];
+        o.extend_from_slice(&REF0);
+        o.extend_from_slice(&ACTOR.to_le_bytes());
+        o.extend_from_slice(&ACTOR.to_le_bytes());
+        o.extend_from_slice(b"sor0");
+        let types = std::collections::HashMap::from([(ACTOR, 2u8)]);
+        assert_eq!(
+            cues_of_with_types(OP_SUBSCHED, &o, vec![SOR0_MOTION], &types),
+            [EventCue::ExtScheduler {
+                motion: Some(ExtSchedulerMotion::Event(event_motion_dat_id(
+                    SOR0_MOTION as i32
+                ))),
+                actor1: ActorLookup::member(ACTOR),
+                actor2: ActorLookup::member(ACTOR),
+                key: *b"sor0",
+            }]
+        );
+    }
+
     #[test]
     fn loadextscheduler2_maps_the_tpc_package_to_its_band_ids() {
         /// The Sandy scene's Tpc package.
@@ -9321,7 +9363,9 @@ mod tests {
         let mut e = vm(data, references);
         e.set_actor_types(types);
         let mut result = e.step();
-        if matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2) {
+        let loads_motion = matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2)
+            || (op == OP_SUBSCHED && operands.first() == Some(&SUBSCHED_EXT_SCHEDULER));
+        if loads_motion {
             assert_eq!(result, StepResult::Waiting, "op 0x{op:02X} ends the frame");
             result = e.step();
         }
