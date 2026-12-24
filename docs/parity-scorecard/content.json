@@ -158,9 +158,9 @@
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
    "status": "different",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/costume-monstrosity-look-paired-observations-implement-084c-w97-20261224.json (monstrosity); Kuluu 3bdcb4df7 vs ref 4cb22de, xi-trial, 2026-12-24; artifacts/implement-084c-w97/mon/feretory2_ref.png feretory2_kuluu.png",
+   "evidence": "docs/monstrosity-kuluu-check-implement-084c-w119-20261224.json; Kuluu 6d2484df8 vs ref 4cb22de, game 30261102_0, xi-trial, 2026-12-24; artifacts/implement-084c-w119/02-feretory-settled_kuluu.png r01-feretory_ref.png",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-24 on Kuluu 3bdcb4df7: the Rabbit model now matches for own and other players. Kuluu still shows character names on nameplate and party box, no own Monstrosity icon, and a smaller own rabbit on screen.",
+   "reason": "Model 268 and the species nameplate match. Differ: own nameplate icon is a red '?', party box shows the character name instead of 'A.M. Ra...', and the camera standoff stays 4.0 where the reference uses 3.0 for the rabbit (4.0 for a human).",
    "identity": "november"
   },
   {
@@ -831,9 +831,9 @@
    "scenario": "Monstrosity: species change and instinct equip in the Customization menu",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.23.2",
-   "evidence": "artifacts/survey-485f/w8/ref/m2.png, m3.png, m4.png, m6.png, m8.png, m9.png, artifacts/survey-485f/w8/kuluu/mk2.png",
+   "evidence": "docs/monstrosity-kuluu-check-implement-084c-w119-20261224.json; Kuluu 6d2484df8 vs ref 4cb22de, game 30261102_0, xi-trial, 2026-12-24; artifacts/implement-084c-w119/06-species_kuluu.png artifacts/implement-084c-w119/13-equipped_kuluu.png artifacts/implement-084c-w119/r04-species_ref.png artifacts/implement-084c-w119/r06-lapinion_ref.png",
    "reason_class": "needs-fix",
-   "reason": "Reference as MON in the Feretory: Main Menu (minus key) lists Status, Customization, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map. Customization offers Species, Faculties, Naming with a 12-slot instinct grid and Cost x/109. Choosing Lapinion changes the model, nameplate and party box (A.M. La...), stats and MP at once; equipping Rabbit instinct I shows 'HP+2% AGI+5 Attack+10, Cost:2', cost 2/109 and AGI +5. Kuluu keeps the human model and name, and the same menu key opened no Customization window. 0x102/0x044/0x063 were not captured (no packet hook run); Kuluu has no 0x102 sender (see the f6s0.27.23 note).",
+   "reason": "Species change, instinct equip, toggle remove, Remove All and cost total work. Differ: species list opens on the filter row, no green current row or icons, 22 rows, blank species help, stays open after a pick, variant Lv 0; Faculties skips the grid focus; Remove all? defaults Yes; instinct help overflows; status panel covers the window title.",
    "identity": "november",
    "needs": [
     "kuluu-next-f6s0.27.23.2",
@@ -869,20 +869,19 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Main Menu rows while a monipulator",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.2",
-   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) steps 2-4",
-   "reason": "Kuluu shows Equipment and greys no rows; the reference shows Customization and greys Synthesis and Party.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/monstrosity-kuluu-check-implement-084c-w119-20261224.json; Kuluu 6d2484df8 vs ref 4cb22de, game 30261102_0, xi-trial, 2026-12-24; artifacts/implement-084c-w119/03-mainmenu_kuluu.png 04-cust-row_kuluu.png vs artifacts/implement-084c-w77/01-mainmenu.png",
+   "reason": "Kuluu 6d2484df8 shows the reference rows in order, with Customization in place of Equipment, Synthesis and Party dimmed, and the help line. Linkshell is dimmed for every job (missing screen, not this row).",
+   "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: Naming descriptor lists and name change",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.27.23.7",
-   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) naming step",
-   "reason": "Kuluu has no naming menu; the reference descriptor lists and c2s 0x102 masks 0x08/0x10 are recorded.",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.16",
+   "evidence": "docs/monstrosity-kuluu-check-implement-084c-w119-20261224.json; Kuluu 6d2484df8 vs ref 4cb22de, game 30261102_0, xi-trial, 2026-12-24; artifacts/implement-084c-w119/18-d1-list_kuluu.png artifacts/implement-084c-w119/27-d2-abashed_kuluu.png artifacts/implement-084c-w77/06-desc1-focus.png",
+   "reason": "Lists, paging, apply on Enter, nameplate and status panel words match. Differ: the word list replaces the Descriptor submenu at the screen right instead of standing beside the grid, no preview from the submenu, and the status panel covers the window title.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -890,7 +889,7 @@
    "family": "content",
    "scenario": "Monstrosity: Faculties Type and Refine by cost filters",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.27.23.3",
+   "bead": "kuluu-next-f6s0.27.23.15",
    "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) faculties step",
    "reason": "Kuluu has no Faculties UI; the reference filters are recorded.",
    "identity": "november",
