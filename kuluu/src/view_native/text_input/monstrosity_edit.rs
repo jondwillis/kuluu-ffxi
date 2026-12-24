@@ -5,13 +5,18 @@
 use bevy::prelude::*;
 use ffxi_dat::instinct::{open_instincts, Instinct};
 use ffxi_dat::menu_text::{MenuTextTable, NOTICE_MESSAGE_FILE_ID};
+use ffxi_dat::monipulator::open_species_families;
 use ffxi_proto::monstrosity::{MonstrosityEdit, SlotEdit, INSTINCT_SLOTS};
 use kuluu_render::hud::menu_navigation::{MenuActionId, MenuRoute};
 use kuluu_render::{InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::SceneSnapshot;
 
-use super::monstrosity_menu::{DESCRIPTOR_PAGES, FACULTIES_PAGE, REMOVE_ALL_PAGE, SPECIES_PAGE};
+use super::monstrosity_filter::{follow_menus, InstinctFilter};
+use super::monstrosity_menu::{
+    COST_FILTER_ACTION, DESCRIPTOR_PAGES, FACULTIES_PAGE, REMOVE_ALL_PAGE, SPECIES_PAGE,
+    TYPE_FILTER_ACTION,
+};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use crate::view_native::input::CommandTx;
 use crate::view_native::{AppPhase, DatRootRes};
@@ -37,6 +42,7 @@ impl Plugin for MonstrosityEditPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<InstinctData>()
             .init_resource::<MonsterEdit>()
+            .init_resource::<InstinctFilter>()
             .add_message::<ProviderMenuAction>()
             .add_systems(
                 Update,
@@ -44,7 +50,7 @@ impl Plugin for MonstrosityEditPlugin {
             )
             .add_systems(
                 Update,
-                (apply_choices, send_edit)
+                (apply_choices, follow_menus, send_edit)
                     .chain()
                     .in_set(NativeProviderMenuSet::Effects)
                     .run_if(in_state(AppPhase::InGame)),
@@ -58,6 +64,8 @@ impl Plugin for MonstrosityEditPlugin {
 pub struct InstinctData {
     pub records: Vec<Instinct>,
     pub remove_all_label: Option<String>,
+    /// Instinct family by species code.
+    pub families: Vec<u8>,
 }
 
 impl InstinctData {
@@ -186,6 +194,7 @@ fn name_request(snapshot: &SceneSnapshot, slot: usize, word: u8) -> Option<Monst
 fn load_instincts(root: Res<DatRootRes>, mut data: ResMut<InstinctData>) {
     let root = root.get().map(|root| &**root);
     data.records = root.and_then(open_instincts).unwrap_or_default();
+    data.families = root.and_then(open_species_families).unwrap_or_default();
     data.remove_all_label = root.and_then(|root| {
         MenuTextTable::open_from_root(root, NOTICE_MESSAGE_FILE_ID)
             .get(REMOVE_ALL_LABEL)
@@ -193,8 +202,9 @@ fn load_instincts(root: Res<DatRootRes>, mut data: ResMut<InstinctData>) {
     });
 }
 
-fn reset(mut edit: ResMut<MonsterEdit>) {
+fn reset(mut edit: ResMut<MonsterEdit>, mut filter: ResMut<InstinctFilter>) {
     *edit = MonsterEdit::default();
+    *filter = InstinctFilter::default();
 }
 
 fn apply_choices(
@@ -204,6 +214,7 @@ fn apply_choices(
     command: Option<Res<CommandTx>>,
     mut actions: MessageReader<ProviderMenuAction>,
     mut edit: ResMut<MonsterEdit>,
+    mut filter: ResMut<InstinctFilter>,
 ) {
     let Some(scene) = scene else {
         actions.clear();
@@ -228,6 +239,14 @@ fn apply_choices(
         let value = u16::try_from(action.action.0).ok();
         match projection.page {
             SPECIES_PAGE => edit.species = value,
+            FACULTIES_PAGE if action.action == TYPE_FILTER_ACTION => {
+                let owned = data
+                    .records
+                    .iter()
+                    .filter(|record| roster.owns_instinct(record.value));
+                filter.open_type(owned, &data.families);
+            }
+            FACULTIES_PAGE if action.action == COST_FILTER_ACTION => filter.open_cost(),
             FACULTIES_PAGE => {
                 let Some(record) = data
                     .records
