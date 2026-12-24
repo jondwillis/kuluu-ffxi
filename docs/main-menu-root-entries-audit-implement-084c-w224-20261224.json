@@ -1,0 +1,155 @@
+{
+ "bead": "kuluu-next-zdd.23",
+ "actor": "implement-084c-w224",
+ "date": "2026-12-24",
+ "source_commit": "a13a2e7ec",
+ "method": "Static audit of main (git log, bd, parity scorecard, November observation records). No client launched and nothing compiled. No new paired evidence.",
+ "disabled_gate": {
+  "function": "kuluu_render::hud::command_menu::root_entry_disabled",
+  "note": "Still names the eight labels, but DynamicMenu::root_entry_disabled_at consults the route provider first. The list applies only when the owning feature is omitted. All eight owners are in the provider plugin group in kuluu/src/view_native/text_input/provider_menu.rs."
+ },
+ "entries": [
+  {
+   "entry": "View House",
+   "status": "implemented",
+   "plugin": "ViewHouseMenuPlugin",
+   "bead": "kuluu-next-zdd.27",
+   "first_commit": "1ad0cba0e",
+   "scorecard_row": "Root menu row View House: first-level window",
+   "row_status": "matched",
+   "row_identity": "november",
+   "opening_observation_4cb22de": [
+    "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json"
+   ],
+   "escape_contract": "zdd.27 close reason: nested Escape checked in Kuluu against the recorded reference",
+   "open_followups": []
+  },
+  {
+   "entry": "Missions",
+   "status": "implemented",
+   "plugin": "MissionJournalPlugin",
+   "bead": "kuluu-next-zdd.26",
+   "first_commit": "8a66a6f11",
+   "scorecard_row": "Root menu row Missions",
+   "row_status": "matched",
+   "row_identity": "november",
+   "opening_observation_4cb22de": [
+    "docs/mission-journal-observations-20261222.json"
+   ],
+   "escape_contract": "not re-checked by this audit",
+   "open_followups": []
+  },
+  {
+   "entry": "Quests",
+   "status": "implemented",
+   "plugin": "QuestJournalPlugin",
+   "bead": "kuluu-next-zdd.26",
+   "first_commit": "4f2bcfefe",
+   "scorecard_row": "Root menu row Quests",
+   "row_status": "matched",
+   "row_identity": "november",
+   "opening_observation_4cb22de": [
+    "docs/quest-journal-paired-observations-20261221.json"
+   ],
+   "escape_contract": "not re-checked by this audit",
+   "open_followups": [
+    "kuluu-next-zqlo.31.36 (in progress): Quests root label wrapping"
+   ]
+  },
+  {
+   "entry": "Synthesis",
+   "status": "implemented",
+   "plugin": "SynthesisPlugin",
+   "bead": "kuluu-next-zdd.23.5",
+   "first_commit": "45e52ba23",
+   "scorecard_row": "Root menu row Synthesis",
+   "row_status": "matched",
+   "row_identity": "november",
+   "opening_observation_4cb22de": [
+    "Scorecard evidence: paired re-trial 2026-11-30, reference pin 4cb22de",
+    "docs/menu-family-november-reobserve-survey-131d-w426-20261208.json"
+   ],
+   "escape_contract": "not re-checked by this audit",
+   "open_followups": []
+  },
+  {
+   "entry": "Linkshell",
+   "status": "implemented",
+   "plugin": "LinkshellMenuPlugin",
+   "bead": "kuluu-next-mwmc.2",
+   "first_commit": "8e546eafb",
+   "scorecard_row": "Root menu row Linkshell: window with no linkshell item",
+   "row_status": "matched",
+   "row_identity": "november",
+   "opening_observation_4cb22de": [
+    "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json"
+   ],
+   "escape_contract": "not re-checked by this audit",
+   "open_followups": []
+  },
+  {
+   "entry": "Help Desk",
+   "status": "implemented",
+   "plugin": "HelpDeskMenuPlugin",
+   "bead": "kuluu-next-zdd.23.7",
+   "first_commit": "4dfe0d4cb",
+   "scorecard_row": "Root menu row Help Desk: first-level window",
+   "row_status": "matched",
+   "row_identity": "november",
+   "opening_observation_4cb22de": [
+    "docs/menu-family-november-reobserve-survey-131d-w426-20261208.json",
+    "kuluu-next-1gsb comment 2026-11-13"
+   ],
+   "escape_contract": "zdd.23.7 close reason: Back/Escape origin",
+   "open_followups": [
+    "kuluu-next-zdd.111: deeper follow-up evidence"
+   ]
+  },
+  {
+   "entry": "Region Info",
+   "status": "implemented",
+   "plugin": "RegionInfoMenuPlugin",
+   "bead": "kuluu-next-zdd.23.6",
+   "first_commit": "0a557dbac",
+   "scorecard_row": "Root menu row Region Info: four-row list",
+   "row_status": "matched",
+   "row_identity": "november",
+   "opening_observation_4cb22de": [
+    "docs/menu-family-november-reobserve-survey-131d-w426-20261208.json",
+    "docs/conquest-region-november-observations.json"
+   ],
+   "escape_contract": "zdd.23.6 close reason: one Escape returns to World or the selector",
+   "open_followups": [
+    "kuluu-next-zdd.23.22: map pages hide the chat log"
+   ]
+  },
+  {
+   "entry": "Bazaar",
+   "status": "implemented",
+   "plugin": "BazaarPlugin",
+   "bead": "kuluu-next-rutj",
+   "first_commit": "13294d737",
+   "scorecard_row": "Root menu row Bazaar",
+   "row_status": "matched",
+   "row_identity": "november",
+   "opening_observation_4cb22de": [
+    "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+    "docs/bazaar-observations.md"
+   ],
+   "escape_contract": "docs/bazaar-observations.md records Escape on the November reference",
+   "open_followups": []
+  }
+ ],
+ "still_inert": [],
+ "paired_launch": "not run: no entry is inert and each opening has a November observation",
+ "beads_created": [],
+ "beads_updated": [
+  "kuluu-next-zdd.23"
+ ],
+ "scorecard_rows_changed": [],
+ "not_covered": [
+  "Kuluu build 3f9a1151d was not launched",
+  "Baseline/enhanced PluginGroup composition and feature omission were not run (no-compile audit)",
+  "Deeper actions of each window stay with their own rows and Beads"
+ ]
+}
