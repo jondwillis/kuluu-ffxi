@@ -184,7 +184,14 @@ mod tests {
                 (begin, view::spawn_root).chain(),
             )
             .add_systems(OnExit(LauncherState::CharCreate), view::despawn_root)
-            .add_systems(Update, (input::keys_system, show_nation).chain())
+            .add_systems(
+                Update,
+                (
+                    input::keys_system,
+                    show_nation.run_if(in_state(LauncherState::CharCreate)),
+                )
+                    .chain(),
+            )
             .add_systems(OnEnter(LauncherState::TitleMenu), abandon)
             .add_systems(
                 OnEnter(LauncherState::CharCreateConfirm),
