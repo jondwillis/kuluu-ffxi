@@ -391,6 +391,8 @@ pub struct RasterInputs<'w> {
     /// record's name while set.
     pub name_overrides: Res<'w, crate::cutscene::EventNameOverrides>,
     pub overhead_names: Option<Res<'w, OverheadNames>>,
+    /// The Mog House exit takes the names away with the HUD.
+    pub hud_hidden: Option<Res<'w, kuluu_render_ui::hud_hide::HudHidden>>,
     /// A running event decides its own actors' names
     /// ([`crate::cutscene::CutsceneNameplatePlugin`]).
     pub event_nameplates: Option<Res<'w, crate::cutscene::EventNameplates>>,
@@ -728,10 +730,18 @@ pub fn update_nameplate_billboards_system(
     let mut visible_n = 0u32;
     let mut despawned = 0u32;
 
-    let names_shown = raster
-        .overhead_names
+    // At the HUD close of a Mog House exit or floor change the reference drops the own
+    // name and the Moogle's (docs/mog-house-door-arrow-and-names-reference-implement-084c-w65-20261224.json,
+    // `names_at_hud_close`).
+    let exit_closed_hud = raster
+        .hud_hidden
         .as_deref()
-        .is_none_or(|names| names.shown);
+        .is_some_and(|hud| hud.mog_house_exit);
+    let names_shown = !exit_closed_hud
+        && raster
+            .overhead_names
+            .as_deref()
+            .is_none_or(|names| names.shown);
     let event_loaded = raster
         .event_nameplates
         .as_deref()
@@ -2386,6 +2396,15 @@ mod tests {
             } else {
                 Visibility::Hidden
             };
+            assert_eq!(app.world().get::<Visibility>(plate), Some(&expected));
+        }
+        for (mog_house_exit, expected) in [(true, Visibility::Hidden), (false, Visibility::Visible)]
+        {
+            app.insert_resource(kuluu_render_ui::hud_hide::HudHidden {
+                mog_house_exit,
+                ..default()
+            });
+            app.update();
             assert_eq!(app.world().get::<Visibility>(plate), Some(&expected));
         }
         let authoritative = *app.world().get::<Transform>(actor).unwrap();

@@ -1,6 +1,8 @@
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
+use kuluu_render::hud_hide::{HudHidden, HudHideStash};
+
 use kuluu_render::dat_mzb::{
     LastAutoLoadedZone, LoadMzbInFlight, MzbCollisionGeometry, ZONE_SLOT_MAIN,
 };
@@ -325,6 +327,7 @@ impl Plugin for ZoneTransitionOverlayPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneOverlayFade>()
             .init_resource::<HudVisibilityStash>()
+            .init_resource::<HudHidden>()
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<OverlayBehindHud>()
             .init_resource::<ZoneArrivalState>()
@@ -352,7 +355,9 @@ fn spawn_zone_overlay(
     mut stash: ResMut<HudVisibilityStash>,
     mut fired: ResMut<PositionTimeoutFired>,
     mut behind_hud: ResMut<OverlayBehindHud>,
+    mut hud_hidden: ResMut<HudHidden>,
 ) {
+    hud_hidden.zone_load = false;
     *fade = ZoneOverlayFade::Holding { elapsed: 0.0 };
     *fired = PositionTimeoutFired(false);
     *behind_hud = OverlayBehindHud(false);
@@ -395,7 +400,8 @@ fn spawn_zone_overlay(
         });
 }
 
-fn clear_zone_arrival(mut arrival: ResMut<ZoneArrivalState>) {
+fn clear_zone_arrival(mut arrival: ResMut<ZoneArrivalState>, mut hud_hidden: ResMut<HudHidden>) {
+    hud_hidden.zone_load = false;
     arrival.publish(ZoneArrivalPhase::Ready);
 }
 
@@ -572,10 +578,12 @@ fn drive_zone_overlay_fade(
     mut stash: ResMut<HudVisibilityStash>,
     mut fired: ResMut<PositionTimeoutFired>,
     mut hud_roots: Query<(Entity, &mut Visibility), HudRootFilter>,
-    (screen_fade, mut recent_dark, mut follow_on): (
+    (screen_fade, mut recent_dark, mut follow_on, mut hud_hidden, hud_hide_stash): (
         Option<Res<kuluu_render::cutscene::ScreenFade>>,
         Local<RecentScreenDark>,
         Local<FollowOnGrace>,
+        ResMut<HudHidden>,
+        Option<Res<HudHideStash>>,
     ),
 ) {
     let stage = scene.snapshot.stage;
@@ -595,10 +603,12 @@ fn drive_zone_overlay_fade(
         *fade = recent_dark.fade_out_start();
         *fired = PositionTimeoutFired(false);
         behind_hud.0 = false;
+        hud_hidden.zone_load = true;
 
         if stash.0.is_empty() {
             for (e, mut vis) in hud_roots.iter_mut() {
-                stash.0.insert(e, *vis);
+                let original = hud_hide_stash.as_ref().and_then(|hide| hide.original(e));
+                stash.0.insert(e, original.unwrap_or(*vis));
                 *vis = Visibility::Hidden;
             }
         }
@@ -658,9 +668,8 @@ fn drive_zone_overlay_fade(
         tracing::debug!("zone-in: loading overlay fading in");
     }
 
-    if ((!matches!(prev, ZoneOverlayFade::Idle) && *fade == ZoneOverlayFade::Idle) || entered_hold)
-        && !stash.0.is_empty()
-    {
+    if (!matches!(prev, ZoneOverlayFade::Idle) && *fade == ZoneOverlayFade::Idle) || entered_hold {
+        hud_hidden.zone_load = false;
         for (e, mut vis) in hud_roots.iter_mut() {
             if let Some(prev_vis) = stash.0.get(&e) {
                 *vis = *prev_vis;
@@ -1088,6 +1097,7 @@ mod tests {
         app.add_plugins((MinimalPlugins, DownloadingIndicatorPlugin))
             .init_resource::<ZoneOverlayFade>()
             .init_resource::<HudVisibilityStash>()
+            .init_resource::<HudHidden>()
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<OverlayBehindHud>()
             .add_systems(Startup, (spawn_zone_overlay, spawn_streaming_bar))
@@ -1188,5 +1198,67 @@ mod tests {
             &mut app,
             show(CutsceneActor::Entity { server_id: 8 })
         ));
+    }
+
+    /// The session reports the new zone generation before the Zoning stage. The HUD must not
+    /// draw in between, and must come back after the load.
+    #[test]
+    fn a_mog_house_exit_keeps_the_hud_hidden_into_the_loading_overlay() {
+        use kuluu_render::hud_hide::apply_hud_hidden;
+        use kuluu_render::mog_house_exit_hold::{MogHouseExitHold, MogHouseExitHoldPlugin};
+        use std::time::Duration;
+
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render::EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<LoadMzbInFlight>()
+            .init_resource::<LastAutoLoadedZone>()
+            .init_resource::<MzbCollisionGeometry>()
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<ZoneArrivalState>()
+            .init_resource::<ZoneOverlayFade>()
+            .init_resource::<OverlayBehindHud>()
+            .init_resource::<HudVisibilityStash>()
+            .init_resource::<PositionTimeoutFired>()
+            .init_resource::<HudHideStash>()
+            .add_plugins(MogHouseExitHoldPlugin)
+            .add_systems(Update, drive_zone_overlay_fade)
+            .add_systems(PostUpdate, apply_hud_hidden);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+        let hud = app
+            .world_mut()
+            .spawn((Node::default(), Visibility::Inherited))
+            .id();
+        let frame = |app: &mut App, secs: f32| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(Duration::from_secs_f32(secs));
+            app.update();
+            *app.world().get::<Visibility>(hud).unwrap()
+        };
+
+        app.world_mut()
+            .write_message(kuluu_render::zone_doors::MogHouseExitChosen);
+        frame(&mut app, 0.0);
+        assert_eq!(frame(&mut app, 2.3), Visibility::Hidden);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        for _ in 0..3 {
+            assert_eq!(frame(&mut app, 0.03), Visibility::Hidden);
+        }
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Zoning;
+        for _ in 0..3 {
+            assert_eq!(frame(&mut app, 0.03), Visibility::Hidden);
+        }
+        assert!(!app.world().resource::<MogHouseExitHold>().holds_player());
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+        frame(&mut app, FADE_OUT_SECS);
+        frame(&mut app, MAX_HOLD_SECS);
+        assert_eq!(frame(&mut app, FADE_IN_SECS), Visibility::Inherited);
     }
 }

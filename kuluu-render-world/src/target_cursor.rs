@@ -101,6 +101,11 @@ struct TargetCursorFrame(usize, CursorRole);
 #[derive(Component)]
 struct TargetCursorQuad(LinearRgba, CursorRole);
 
+/// The world point the arrow's tip rests on, for an actor that has no plate to
+/// rest on.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct TargetCursorAnchor(pub Vec3);
+
 /// Draws the reference target cursor over the current [`Target`].
 pub struct TargetCursorPlugin;
 
@@ -441,6 +446,7 @@ fn place_target_cursor(
         Option<&NameplateLocator>,
         Option<&kuluu_render_core::components::ActorVisualPosition>,
         Has<MountedRider>,
+        Option<&TargetCursorAnchor>,
     )>,
     mut cursors: Query<(&TargetCursor, &mut Node, &mut Visibility)>,
     mut frames: Query<(&TargetCursorFrame, &mut Visibility), Without<TargetCursor>>,
@@ -485,18 +491,22 @@ fn place_target_cursor(
     let tip_of = |role: CursorRole, subject: Option<(u32, LinearRgba)>| {
         let (id, _) = subject?;
         let (camera, cam_t) = cameras.single().ok()?;
-        if let Some(point) = ground.filter(|_| role == CursorRole::Subject) {
-            return camera
+        let on_point = |point: Vec3| {
+            camera
                 .world_to_viewport(&GlobalTransform::from(*cam_t), point)
                 .ok()
-                .map(|screen| screen * viewport_to_window);
+                .map(|screen| screen * viewport_to_window)
+        };
+        if let Some(point) = ground.filter(|_| role == CursorRole::Subject) {
+            return on_point(point);
         }
-        let anchor = actors.iter().find(|(_, w, ..)| w.id == id).and_then(
-            |(t, _, locator, visual, mounted)| {
-                let placement = visual.map_or(*t, |position| position.transform(t));
-                nameplate_anchor(&placement, locator, mounted)
-            },
-        )?;
+        let (t, _, locator, visual, mounted, point) =
+            actors.iter().find(|(_, w, ..)| w.id == id)?;
+        if let Some(point) = point {
+            return on_point(point.0);
+        }
+        let placement = visual.map_or(*t, |position| position.transform(t));
+        let anchor = nameplate_anchor(&placement, locator, mounted)?;
         cursor_tip(camera, cam_t, anchor, viewport_to_window, lettering)
     };
     let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
@@ -701,6 +711,18 @@ mod tests {
         assert_eq!(
             app.world().get::<Node>(cursor).unwrap().left,
             Val::Px(640.0)
+        );
+
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<NameplateLocator>()
+            .insert(TargetCursorAnchor(Vec3::ZERO));
+        app.update();
+        let node = app.world().get::<Node>(cursor).unwrap();
+        assert_eq!(
+            (node.left, node.top),
+            (px(640.0), px(360.0)),
+            "the tip rests on the point itself, with no name line above it"
         );
         app.world_mut().resource_mut::<Target>().id = None;
         app.update();
