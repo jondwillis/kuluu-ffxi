@@ -1586,9 +1586,9 @@
    "scenario": "Friend List menu: row icons beside To List, Messages and Online Stat.",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference draws an icon left of each pill row; Kuluu draws the three pills with no icons.",
+   "reason": "Kuluu 63e11bedc: the three badges are drawn and tinted, but the side pointer covers the cursor row's badge; the reference draws no pointer on this menu.",
    "bead": "kuluu-next-zqlo.31.4",
-   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_e4.png",
+   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/friend_badges_4x.png",
    "identity": "november"
   }
  ]
