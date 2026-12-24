@@ -150,6 +150,176 @@
    "bead": "kuluu-next-zdd.23.22",
    "evidence": "artifacts/implement-c399-w65/log/observations.json; artifacts/implement-c399-w65/log/b_fresh/pair_ref.png; artifacts/implement-c399-w65/log/b_fresh/pair_kuluu.png; reference 4cb22de baseline, Kuluu 56bde294f, Mac mini",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: items list scroll bar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): track 4 px wide against 6 (0.67); x 193, height 1.03, thumb height 1.03 match; row pitch 18/18.5. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.26",
+   "evidence": "artifacts/implement-084c-w157/itemdesc_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/itemdesc_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: item description box (Config > Windows: Multi-window OFF, Reactive OFF)",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 1.00x1.00 at (16,463), row pitch 16/17, icon 0.97. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/itemdesc_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/itemdesc_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: chat log box (Config > Windows: Multi-window OFF, Reactive OFF, 10 lines)",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 1.00x0.99 at (16,538), row pitch 16/16. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/chatlog_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/chatlog_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: party box, one member",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 1.00x1.00 at (1152,669); title, name and bars within 3 px. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/chatlog_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/chatlog_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: party box, two members",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 1.00x1.04 at (1152,647); bars within 1 px. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/party2_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/party2_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: compass, moon and clock",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): compass 1.00x0.97, 3 px left and 4 px higher; clock 5 px higher; both move with the chat log. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/chatlog_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/chatlog_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Drop confirmation box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): 220x42 at (1044,45) replaces the Item submenu; reference 112x42 at (1152,124) below it. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.22",
+   "evidence": "artifacts/implement-084c-w157/dropconfirm_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/dropconfirm_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: macro book list",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 1.00x0.99 at (1152,42), 20 rows, pitch 16/16. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/macrobook_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/macrobook_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: equip set list and Options",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): list 1.00x0.99; Options 110x133 (1.07x0.96) 15 px left of the reference; pitch 16/16, same rows. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/equipset_options_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/equipset_options_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Edit Equip Set grid window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): grid panel 156x150 against 181x189 (0.86x0.79), cells 32 against 34; piece list and lower detail panel absent beside the grid. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.24",
+   "evidence": "artifacts/implement-084c-w157/equipset_edit_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/equipset_edit_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: held Ctrl and Alt macro palette",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): cells 84x36 against 80x32 (height 1.12), pitch 86 matches; no framed panel around the row (reference 861x42). Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.2",
+   "evidence": "artifacts/implement-084c-w157/palette_ctrl_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/palette_ctrl_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Config Chat Filters and Effects pages",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 371x277 against 366x248 (height 1.11), row pitch 18 against 16; same 14 rows. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.25",
+   "evidence": "artifacts/implement-084c-w157/config_chatfilters_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/config_chatfilters_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Config Misc to Misc 4, Mouse/Cam and Global pages",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panels 0.98 x 0.95 to 1.00, row pitch 17/16 (Mouse/Cam 18/19), same rows. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/config_misc_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/config_misc_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Config Windows pages (Shared, Window 1, Window 2)",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panels 0.98x0.99, row pitch 16.5 to 17 against 15 to 16, same rows. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/windows_shared_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/windows_shared_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Config Font Colors, Windows and Log side lists",
+   "status": "matched",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): 112 px lists at x 1152, height 0.92 to 0.95, pitch 16. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.15",
+   "evidence": "artifacts/implement-084c-w157/config_windows_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/config_windows_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Config Log Settings window list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel bottom 269 against 296 (height 0.895); row pitch 15.5/16; no hand cursor on a row. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.25",
+   "evidence": "artifacts/implement-084c-w157/log_w1_chat_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/log_w1_chat_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Config Font Colors category list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): preview 41 against 54 (0.76), list 174 against 205 (0.85), pitch 15.5 against 18. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.25",
+   "evidence": "artifacts/implement-084c-w157/fontcolors_chat_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/fontcolors_chat_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Size and alignment: Config Font Colors RGB editor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 41 against 57 (0.72), slider height 4 against 8, Cancel width 1.30. Text size not scored (kuluu-next-zqlo.31.20).",
+   "bead": "kuluu-next-zqlo.31.25",
+   "evidence": "artifacts/implement-084c-w157/fontcolors_editor_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/fontcolors_editor_ref.png",
+   "identity": "november"
   }
  ]
 }
