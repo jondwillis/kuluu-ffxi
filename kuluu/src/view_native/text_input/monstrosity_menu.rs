@@ -414,7 +414,7 @@ fn publish_species_question(
     let (Some(mut prompt), Some(text)) = (prompt, text) else {
         return;
     };
-    let Some(question) = text.help.get(usize::from(SPECIES_RESET_QUESTION)) else {
+    let Some(question) = text.help.get(SPECIES_RESET_QUESTION) else {
         return;
     };
     let want = mode.as_deref().and_then(|mode| {
