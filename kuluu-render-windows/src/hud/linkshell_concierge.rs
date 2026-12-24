@@ -1,11 +1,16 @@
 //! The linkshell concierge's recruitment list (event 0x71 0x40), from the
 //! observed frame in
 //! docs/linkshell-concierge-listing-paired-observations-20261206-w275.json: a
-//! titled list of name, language letter and members-left columns in slot
-//! order, with a language filter box at the top right.
+//! title box over a list of name, language letter and members-left columns in
+//! slot order, with a language filter box at the top right. All three are menu
+//! windows.
 
 use bevy::prelude::*;
 
+use crate::hud::chrome::{self, menu_frame};
+use crate::hud::list_view;
+use crate::hud::menu_cell_art::FOCUS_TINT;
+use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, space, text_size, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, ListCursor};
@@ -16,11 +21,12 @@ pub const HELP_TITLE: &str = "Linkshell";
 pub const HELP_HINT: &str = "Select a Linkshell, Pearlsack, or Linkpearl.";
 const FILTER_TITLE: &str = "Languages";
 
-/// The language filter rows, in the order the box lists them.
+/// The language filter rows, in the order the box lists them. A language with a
+/// list letter shows it at the right end of its row.
 pub const FILTER_ROWS: [(&str, Option<ConciergeLanguageView>); 4] = [
     ("View All", None),
-    ("Japanese J", Some(ConciergeLanguageView::Japanese)),
-    ("English E", Some(ConciergeLanguageView::English)),
+    ("Japanese", Some(ConciergeLanguageView::Japanese)),
+    ("English", Some(ConciergeLanguageView::English)),
     ("Other", Some(ConciergeLanguageView::Other)),
 ];
 
@@ -52,8 +58,6 @@ struct ListPanel;
 struct ListBody;
 #[derive(Component)]
 struct FilterPanel;
-#[derive(Component)]
-struct FilterBody;
 
 /// Draws the list and its filter box while an event's list window is open.
 /// Omitting it leaves the window with no presentation.
@@ -71,59 +75,109 @@ impl LinkshellConciergePlugin {
 
 impl Plugin for LinkshellConciergePlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.add_systems(self.spawn_schedule, spawn_panels)
-            .add_systems(Update, update_panels);
+            .add_systems(Update, update_panels.before(MenuListSet));
     }
 }
 
 fn spawn_panels(mut commands: Commands) {
-    let (mut node, bg, border) = style::window_frame();
-    node.position_type = PositionType::Absolute;
-    node.top = space::BELOW_TOP_ROW.val();
-    node.left = space::MARGIN.val();
-    node.width = Val::Rem(19.0);
-    node.min_height = Val::Rem(12.5);
-    node.display = Display::None;
-    spawn_panel(&mut commands, node, bg, border, ListPanel, ListBody);
-
-    let (mut node, bg, border) = style::window_frame();
-    node.position_type = PositionType::Absolute;
-    node.top = space::BELOW_TOP_ROW.val();
-    node.right = space::MARGIN.val();
-    node.min_width = Val::Rem(8.0);
-    node.display = Display::None;
-    spawn_panel(&mut commands, node, bg, border, FilterPanel, FilterBody);
-}
-
-fn spawn_panel(
-    commands: &mut Commands,
-    node: Node,
-    bg: BackgroundColor,
-    border: BorderColor,
-    panel: impl Component,
-    body: impl Component,
-) {
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
-            panel,
-            crate::hud::chrome::PanelChrome::PLAIN,
-            node,
-            bg,
-            border,
+            ListPanel,
+            Node {
+                position_type: PositionType::Absolute,
+                top: space::BELOW_TOP_ROW.val(),
+                left: space::MARGIN.val(),
+                width: Val::Rem(23.0),
+                min_height: Val::Rem(15.5),
+                flex_direction: FlexDirection::Column,
+                row_gap: space::GUTTER.val(),
+                display: Display::None,
+                ..default()
+            },
             GlobalZIndex(style::WINDOW_Z),
         ))
-        .with_children(|p| {
-            p.spawn((
-                body,
+        .with_children(|column| {
+            let (mut node, bg, chrome) = menu_frame();
+            node.min_height = space::TOP_ROW.times(2.0).val();
+            node.align_items = AlignItems::Center;
+            column.spawn((node, bg, chrome)).with_children(|title| {
+                style::spawn_outlined(
+                    title,
+                    Node::default(),
+                    (),
+                    TITLE,
+                    text_size::BODY,
+                    theme::TEXT,
+                );
+            });
+            let (mut node, bg, chrome) = menu_frame();
+            node.flex_grow = 1.0;
+            column.spawn((node, bg, chrome)).with_children(|list| {
+                list.spawn((
+                    ListBody,
+                    Node {
+                        flex_direction: FlexDirection::Column,
+                        width: Val::Percent(100.0),
+                        ..default()
+                    },
+                ));
+            });
+        });
+
+    let (list, mut node, bg, chrome) = menu_list::frame();
+    node.position_type = PositionType::Absolute;
+    node.top = space::BELOW_TOP_ROW.val();
+    node.right = space::MARGIN.val();
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            FilterPanel,
+            list,
+            node,
+            bg,
+            chrome,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|list| {
+            chrome::spawn_title_row(list, |row| style::spawn_title(row, (), HELP_TITLE));
+            list.spawn((
                 Node {
-                    flex_direction: FlexDirection::Column,
-                    row_gap: Val::Rem(0.2),
-                    width: Val::Percent(100.0),
+                    padding: UiRect::horizontal(Val::Rem(0.3)),
                     ..default()
                 },
+                Text::new(format!("+ : {FILTER_TITLE}")),
+                style::text_font(text_size::VALUE.pt()),
+                TextColor(theme::TEXT),
             ));
+            menu_list::spawn_slots(list, FILTER_ROWS.len(), |_, _| {});
         });
+}
+
+/// The language filter box's rows. Its cursor and pointer show only while the
+/// box holds the keys.
+fn filter_list(list: ListCursor) -> MenuList {
+    MenuList {
+        question: None,
+        rows: FILTER_ROWS
+            .iter()
+            .enumerate()
+            .map(|(i, (label, language))| {
+                let letter = language_letter(*language);
+                MenuListRow {
+                    trailing: (!letter.is_empty()).then(|| letter.to_string()),
+                    label_tint: (list.in_filter && i == list.filter).then_some(FOCUS_TINT),
+                    ..MenuListRow::pill(*label)
+                }
+            })
+            .collect(),
+        cursor: list.in_filter.then_some(list.filter_cursor),
+        focused: list.in_filter,
+    }
 }
 
 fn text(value: impl Into<String>, color: Color) -> impl Bundle {
@@ -136,11 +190,15 @@ fn text(value: impl Into<String>, color: Color) -> impl Bundle {
 
 fn row_node() -> Node {
     Node {
-        align_items: AlignItems::Center,
         column_gap: Val::Rem(0.4),
         padding: UiRect::horizontal(Val::Rem(0.3)),
-        ..default()
+        ..list_view::row_node()
     }
+}
+
+fn cursor_bar(row: &mut ChildSpawnerCommands) {
+    let (bar, node, fill, _) = list_view::row_bar();
+    row.spawn((bar, node, fill, Visibility::Inherited));
 }
 
 /// The name, language and members-left columns of one list line.
@@ -186,9 +244,8 @@ fn update_panels(
     scene: Res<SceneState>,
     mut shown: Local<Option<Shown>>,
     mut list: Query<&mut Node, ListFilter>,
-    mut filter: Query<&mut Node, FilterFilter>,
+    mut filter: Query<(&mut MenuList, &mut Node), FilterFilter>,
     list_body: Query<Entity, With<ListBody>>,
-    filter_body: Query<Entity, With<FilterBody>>,
 ) {
     let open = scene
         .snapshot
@@ -197,11 +254,6 @@ fn update_panels(
         .is_some_and(|d| d.concierge_list);
     let want = if open { Display::Flex } else { Display::None };
     for mut node in list.iter_mut() {
-        if node.display != want {
-            node.display = want;
-        }
-    }
-    for mut node in filter.iter_mut() {
         if node.display != want {
             node.display = want;
         }
@@ -218,39 +270,34 @@ fn update_panels(
     if *shown == next {
         return;
     }
-    let (Ok(list_body), Ok(filter_body)) = (list_body.single(), filter_body.single()) else {
+    let Ok(list_body) = list_body.single() else {
         return;
     };
     *shown = next;
+    for (mut list, mut node) in &mut filter {
+        let want = shown.as_ref().map(|view| filter_list(view.list));
+        menu_list::present(&mut node, &mut list, want);
+    }
     commands.entity(list_body).despawn_children();
-    commands.entity(filter_body).despawn_children();
     let Some(view) = shown.as_ref() else {
         return;
     };
     let rows = visible_rows(&view.rows, view.list.filter);
     let on_row = view.cursor.min(rows.len());
     commands.entity(list_body).with_children(|p| {
-        p.spawn(text(TITLE, theme::TITLE));
-        let header_on = on_row == 0 && !view.list.in_filter;
-        let header_bg = if header_on {
-            theme::CURSOR_BG
-        } else {
-            Color::NONE
-        };
-        p.spawn((row_node(), BackgroundColor(header_bg)))
-            .with_children(|row| columns(row, "Linkshell", "Lang", "Left", theme::TITLE));
+        p.spawn(row_node()).with_children(|row| {
+            if on_row == 0 && !view.list.in_filter {
+                cursor_bar(row);
+            }
+            columns(row, "Linkshell", "Lang", "Left", theme::TEXT);
+        });
         for (i, entry) in rows.iter().enumerate() {
             let on_cursor = i + 1 == on_row && !view.list.in_filter;
-            let color = if on_cursor {
-                theme::CURSOR
-            } else {
-                theme::TEXT
-            };
-            let mut line = p.spawn(row_node());
-            if on_cursor {
-                line.insert(BackgroundColor(theme::CURSOR_BG));
-            }
-            line.with_children(|row| {
+            let color = list_view::row_color(on_cursor, true);
+            p.spawn(row_node()).with_children(|row| {
+                if on_cursor {
+                    cursor_bar(row);
+                }
                 row.spawn((
                     Node {
                         width: Val::Rem(0.9),
@@ -258,7 +305,7 @@ fn update_panels(
                         border_radius: BorderRadius::all(Val::Rem(0.45)),
                         ..default()
                     },
-                    BackgroundColor(shell_color(entry.color)),
+                    menu_list::note_icon_fill(shell_color(entry.color)),
                 ));
                 columns(
                     row,
@@ -270,28 +317,13 @@ fn update_panels(
             });
         }
     });
-    commands.entity(filter_body).with_children(|p| {
-        p.spawn(text(format!("+ : {FILTER_TITLE}"), theme::TITLE));
-        for (i, (label, _)) in FILTER_ROWS.iter().enumerate() {
-            let on_cursor = view.list.in_filter && i == view.list.filter_cursor;
-            let selected = i == view.list.filter;
-            let color = if on_cursor || selected {
-                theme::CURSOR
-            } else {
-                theme::TEXT
-            };
-            let mut line = p.spawn(row_node());
-            if on_cursor {
-                line.insert(BackgroundColor(theme::CURSOR_BG));
-            }
-            line.with_child(text(*label, color));
-        }
-    });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::chrome::PanelChrome;
+    use kuluu_render_ui::input_mode::DialogCursor;
 
     fn row(slot: u8, language: ConciergeLanguageView) -> ConciergeListingRow {
         ConciergeListingRow {
@@ -326,5 +358,52 @@ mod tests {
     fn the_colour_nibbles_are_red_green_blue() {
         assert_eq!(shell_color(0xF0F0), Color::srgb_u8(0, 255, 0));
         assert_eq!(shell_color(0x0FFF), Color::srgb_u8(255, 255, 255));
+    }
+
+    fn open_app(list: ListCursor) -> App {
+        let mut scene = SceneState::default();
+        scene.snapshot.concierge_listing = vec![row(0, ConciergeLanguageView::English)];
+        scene.snapshot.dialog = Some(kuluu_snapshot::DialogState {
+            concierge_list: true,
+            ..Default::default()
+        });
+        let mut app = App::new();
+        app.insert_resource(InputMode::Dialog(DialogCursor {
+            list,
+            ..Default::default()
+        }))
+        .insert_resource(scene)
+        .add_systems(Startup, spawn_panels)
+        .add_systems(Update, update_panels);
+        app.update();
+        app
+    }
+
+    #[test]
+    fn the_three_boxes_are_menu_windows_and_the_header_holds_the_cursor_bar() {
+        let mut app = open_app(ListCursor::default());
+        let mut chromes = app.world_mut().query::<&PanelChrome>();
+        let menu: Vec<bool> = chromes
+            .iter(app.world())
+            .map(PanelChrome::is_menu_window)
+            .collect();
+        assert_eq!(menu, [true, true, true]);
+        let mut bars = app.world_mut().query::<&list_view::ListRowBar>();
+        assert_eq!(bars.iter(app.world()).count(), 1);
+    }
+
+    #[test]
+    fn the_filter_is_a_shared_pill_list_with_its_language_letters() {
+        let mut app = open_app(ListCursor::default());
+        let mut lists = app.world_mut().query::<&MenuList>();
+        let list = lists.single(app.world()).unwrap();
+        assert!(list.rows.iter().all(|row| row.pill));
+        let letters: Vec<Option<&str>> = list
+            .rows
+            .iter()
+            .map(|row| row.trailing.as_deref())
+            .collect();
+        assert_eq!(letters, [None, Some("J"), Some("E"), None]);
+        assert_eq!((list.cursor, list.focused), (None, false));
     }
 }
