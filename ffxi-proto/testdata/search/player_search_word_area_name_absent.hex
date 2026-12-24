@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference /sea Shadenative, 2026-12-23.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace (FFXI_NET_TRACE=2).
+# West Ronfaure (zone 100). Encrypted frames as sent and received; result line "Search result: 0 people found in this area." 
+request 4c00000049584646861078ee7ff49e6f32ef1a7131308bbb55bc3b2870ffc42a172da144b882d4f5ca5fd2331e2bf0dfd522fdc2e223bf03a5c211defe5a39d5c4e6807d302c1e5499fa9c44
+response 2c000000495846465c0152c35cda3ac0d976275346b580ce4d7e6ea9e913eedca77e60f5dd9ad73799fa9c44

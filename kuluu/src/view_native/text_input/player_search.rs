@@ -73,13 +73,15 @@ pub struct MuteRemovalRequest {
     pub name: String,
 }
 
-/// The job and level conditions of one Current Area search.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// The job, level and name words of one Current Area or World search.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchFilter {
     /// A job id from 1 (WAR) through 22 (RUN).
     pub job: Option<u8>,
     /// The level range as typed, minimum first.
     pub levels: Option<(u8, u8)>,
+    /// A player name or the start of one, as typed.
+    pub name: Option<String>,
 }
 
 /// Where the results window opens.
@@ -552,6 +554,7 @@ fn submit_player_search(
                 levels: submit.filter.levels,
                 zones,
                 name: submit.name.clone(),
+                name_word: submit.filter.name.clone(),
             },
         };
         if !cmd_tx

@@ -781,17 +781,18 @@ impl Plugin for SocialStatusPlugin {
 }
 
 /// The player search words. A bare `/search` (or `/sea`) asks for the
-/// current area, `/search all` for every known area, and `/search <job>
-/// <min>-<max>` for the current area with a job and a level range. The
-/// requests and lines are observed (docs/slash-command-november-followup-observations.json
-/// `player_search`, docs/search-filter-region-observations-20261201.json);
-/// other filters are not, so a line with them names the gap.
+/// current area and `/search all` for every known area; either takes a job, a
+/// level or range and a name. The requests and lines are observed
+/// (docs/slash-command-november-followup-observations.json `player_search`,
+/// docs/search-filter-region-observations-20261201.json,
+/// ffxi-proto/testdata/search/player_search_word_*.hex); other filters are
+/// not, so a line with them names the gap.
 pub(crate) const SEARCH_COMMANDS: &[Command] = &[
     Command {
         names: &["search"],
         set: CommandSet::Retail,
-        usage: "[all | job] [level[-level]]",
-        summary: "search for players in this area, with a job or levels, or with all in every area",
+        usage: "[all] [job] [level[-level]] [name]",
+        summary: "search for players by job, level or name, in this area or with all in every area",
         handler: parse_search,
     },
     Command {
@@ -810,8 +811,9 @@ pub(crate) const SEARCH_COMMANDS: &[Command] = &[
     },
 ];
 
-/// The observed words: nothing, `all`, a job, a level or range, or a job
-/// then a level or range. A job is a three-letter code for ids 1 to 22.
+/// The observed words: `all` first, then a job, a level or range and a name,
+/// each optional and in that order. A job is a three-letter code for ids 1 to
+/// 22; any other word of letters is a name.
 fn search_words(
     rest: &str,
 ) -> Option<(
@@ -820,23 +822,34 @@ fn search_words(
 )> {
     use crate::view_native::text_input::SearchFilter;
     use kuluu_snapshot::PlayerSearchScope;
-    let words: Vec<&str> = rest.split_whitespace().collect();
-    match words.as_slice() {
-        [] => return Some((PlayerSearchScope::CurrentArea, SearchFilter::default())),
-        [word] if word.eq_ignore_ascii_case("all") => {
-            return Some((PlayerSearchScope::World, SearchFilter::default()));
-        }
-        _ => {}
-    }
-    let (job, levels) = match words.as_slice() {
-        [one] => match search_job(one) {
-            Some(job) => (Some(job), None),
-            None => (None, Some(search_levels(one)?)),
-        },
-        [job, levels] => (Some(search_job(job)?), Some(search_levels(levels)?)),
-        _ => return None,
+    let mut words = rest.split_whitespace().peekable();
+    let scope = match words.next_if(|word| word.eq_ignore_ascii_case("all")) {
+        Some(_) => PlayerSearchScope::World,
+        None => PlayerSearchScope::CurrentArea,
     };
-    Some((PlayerSearchScope::CurrentArea, SearchFilter { job, levels }))
+    let mut filter = SearchFilter {
+        job: words.peek().and_then(|word| search_job(word)),
+        ..SearchFilter::default()
+    };
+    if filter.job.is_some() {
+        words.next();
+    }
+    filter.levels = words.peek().and_then(|word| search_levels(word));
+    if filter.levels.is_some() {
+        words.next();
+    }
+    filter.name = words.next_if(|word| search_name(word)).map(str::to_string);
+    words.next().is_none().then_some((scope, filter))
+}
+
+/// The most letters a character name holds.
+const SEARCH_NAME_LEN: usize = 15;
+
+fn search_name(word: &str) -> bool {
+    word.len() <= SEARCH_NAME_LEN
+        && word.bytes().all(|byte| byte.is_ascii_alphabetic())
+        && !word.eq_ignore_ascii_case("all")
+        && search_job(word).is_none()
 }
 
 fn search_job(word: &str) -> Option<u8> {
@@ -4480,7 +4493,7 @@ pub(crate) mod tests {
     }
 
     /// `/sea` and `/search` ask for the current area, `all` for every area.
-    /// Filters have no observed request, so they name the gap. Omitting
+    /// Words out of the observed order name the gap. Omitting
     /// SearchCommandsPlugin leaves the words unclaimed.
     #[test]
     fn search_words_submit_the_observed_scopes() {
@@ -4510,13 +4523,12 @@ pub(crate) mod tests {
             );
         }
         for line in [
-            "/sea all whm",
             "/sea 40-60 whm",
             "/sea whm 40-60 sch",
             "/sea whm 0",
             "/sea whm 100",
             "/sea whm 40-",
-            "/sea warrior",
+            "/sea whm Surveyfivn 99",
         ] {
             assert!(
                 matches!(
@@ -4621,17 +4633,16 @@ pub(crate) mod tests {
             ("/sea 60-50", None, Some((60, 50))),
             ("/sea whm 99", Some(3), Some((99, 99))),
             ("/search sch 90-99", Some(20), Some((90, 99))),
-            ("/sea rune", None, None),
         ] {
             let out = parse_with_registry(line, registry);
-            if line == "/sea rune" {
-                assert!(!matches!(out, SlashOutcome::PlayerSearch(_)), "{line}");
-                continue;
-            }
             let want = PlayerSearchSubmit {
                 scope: PlayerSearchScope::CurrentArea,
                 origin: SearchOrigin::Command,
-                filter: SearchFilter { job, levels },
+                filter: SearchFilter {
+                    job,
+                    levels,
+                    name: None,
+                },
                 zone: None,
                 name: None,
                 list: crate::view_native::text_input::SearchList::Query,
@@ -4640,6 +4651,35 @@ pub(crate) mod tests {
                 matches!(&out, SlashOutcome::PlayerSearch(submit) if *submit == want),
                 "{line}: {out:?}"
             );
+        }
+    }
+
+    /// The captured name words: `/sea NAME`, `/sea all NAME`, `/sea <job>
+    /// NAME`, and job and level words after `all`. A name is sent as typed.
+    #[test]
+    fn search_words_carry_names_and_world_conditions() {
+        use crate::view_native::text_input::SearchFilter;
+        use kuluu_snapshot::PlayerSearchScope::{CurrentArea, World};
+        for (rest, scope, job, levels, name) in [
+            ("Shadenative", CurrentArea, None, None, Some("Shadenative")),
+            ("all sha", World, None, None, Some("sha")),
+            (
+                "whm Surveyfivn",
+                CurrentArea,
+                Some(3),
+                None,
+                Some("Surveyfivn"),
+            ),
+            ("all whm", World, Some(3), None, None),
+            ("all 90-99", World, None, Some((90, 99)), None),
+            ("all whm 90-99", World, Some(3), Some((90, 99)), None),
+        ] {
+            let want = SearchFilter {
+                job,
+                levels,
+                name: name.map(str::to_string),
+            };
+            assert_eq!(search_words(rest), Some((scope, want)), "{rest}");
         }
     }
 

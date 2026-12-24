@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference /sea all whm 90-99, 2026-12-23.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace (FFXI_NET_TRACE=2).
+# West Ronfaure (zone 100). Encrypted frames as sent and received; result line "Search result: Only one person found in the entire world." 
+request 4c00000049584646136bff5edcc67678346415980114013d7408024f577dc7b3983b2185e72c050c1c4f54972ad0c81c0ea9c99e8274dc9f15efbbae7e187e6a2d1c6170b92a057404692f58
+response 5300000049584646ddca00090521f48a61a19b6ead8a46831e15f2baed6ce7b0ed07fc1de7f97f199c4fa0b67fdada2ed1a5361b0b3e694f2cf888ca261df3023230f80f0dbc685f28303bab836dbb04692f58
