@@ -45,6 +45,7 @@ mod le_read;
 pub mod main_dll;
 pub mod map_image;
 pub mod map_marker;
+pub mod menu_layout;
 pub mod menu_text;
 pub mod mmb;
 pub mod mzb;

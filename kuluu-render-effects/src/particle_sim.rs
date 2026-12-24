@@ -3062,12 +3062,18 @@ fn start_actor_auto_run(
     } = start;
     // The reference walks the directory in file order. The decoded map does not keep that
     // order, so names order the starts and choose which model-load starts pass the cap.
-    let mut starts: Vec<_> = fx
-        .assets
-        .particle_defs
-        .iter()
-        .filter_map(|(name, def)| ActorAutoStart::of(def).map(|when| (when, name, def)))
-        .collect();
+    // A 0x22 haze generator is parsed into its own map, and it starts by the same rule.
+    let particles = fx.assets.particle_defs.iter().filter_map(|(name, def)| {
+        ActorAutoStart::of(def).map(|when| (when, name, AutoRunDef::Particle(def)))
+    });
+    let hazes = fx.assets.distortion_defs.iter().filter_map(|(name, dist)| {
+        // No observation covers a camera-space haze that an actor model starts by itself.
+        if dist.generator_view.element_projection {
+            return None;
+        }
+        ActorAutoStart::of(&dist.generator_view).map(|when| (when, name, AutoRunDef::Haze(dist)))
+    });
+    let mut starts: Vec<_> = particles.chain(hazes).collect();
     starts.sort_unstable_by_key(|(_, name, _)| **name);
     let mut model_load_starts = 0;
     for (when, name, def) in starts {
@@ -3080,6 +3086,38 @@ fn start_actor_auto_run(
             }
             model_load_starts += 1;
         }
+        let def = match def {
+            AutoRunDef::Particle(def) => def,
+            AutoRunDef::Haze(dist) => {
+                let def_dir = fx
+                    .assets
+                    .distortion_defs_by_dir
+                    .iter()
+                    .filter(|((_, n), _)| n == name)
+                    .map(|((dir, _), _)| *dir)
+                    .min()
+                    .unwrap_or(NO_LOCAL_DIR);
+                haze::start_actor_haze(
+                    dist,
+                    GeneratorTracks::resolve(
+                        &dist.generator_view,
+                        def_dir,
+                        &fx.assets,
+                        global.map(|g| &g.assets),
+                    ),
+                    haze::ActorHaze {
+                        name: *name,
+                        def_dir,
+                        actor_root,
+                        owner,
+                    },
+                    meshes,
+                    sim,
+                    commands,
+                );
+                continue;
+            }
+        };
         let def_dir = fx
             .assets
             .particle_def_dirs
@@ -3104,6 +3142,12 @@ fn start_actor_auto_run(
             commands,
         );
     }
+}
+
+/// A def that an actor's model starts by itself.
+enum AutoRunDef<'a> {
+    Particle(&'a ParticleGeneratorDef),
+    Haze(&'a ffxi_dat::particle_gen::DistortionGeneratorDef),
 }
 
 /// One generator to run on an actor until its owner stops or dampens it by name.
@@ -5417,6 +5461,10 @@ pub fn sync_particle_meshes(
             g.element_xy_scale = haze::mesh_view_scale(scene_cot);
         }
         projected::set_footprint(g, footprint_spread, collision.as_deref(), &clock);
+        // Before every draw gate below: a culled or hidden generator's elements still end.
+        if has_camera {
+            end_elements_beyond_far(g, cam_pos, &clock);
+        }
         g.view_depth_axis = has_camera.then(|| (cam_pos, cam_rot * Vec3::NEG_Z));
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
@@ -5957,6 +6005,27 @@ fn draw_distance_alpha(
         .def
         .draw_distance_band
         .map_or(1.0, |band| band.alpha(distance))
+}
+
+/// The sec3 0x2E kill flag: each element beyond `far` has its life run out, so the next update
+/// expires it through the ordinary reap, sec4 included. A singleton does not age, so the flag
+/// has no effect on it (docs/distance-fade-kill-flag-static-research-20261203.md, finding 3).
+/// The reference applies this after the element's aging step, and it has no effect on emission.
+fn end_elements_beyond_far(g: &mut LiveGenerator, cam_pos: Vec3, clock: &CelestialClock) {
+    if !g.def.draw_distance_kill || g.def.is_singleton() {
+        return;
+    }
+    let Some(far) = g.def.draw_distance_far else {
+        return;
+    };
+    for index in 0..g.particles.len() {
+        let draw = particle_draw(g, &g.particles[index], clock);
+        let world = g.entity_world.transform_point(draw.world);
+        if draw_distance(g, &draw, world, cam_pos) > far {
+            let p = &mut g.particles[index];
+            p.age_frames = p.age_frames.max(p.life_frames);
+        }
+    }
 }
 
 /// The distance that the sec3 0x2E, 0x48 and 0x6E updaters read.
@@ -7042,6 +7111,7 @@ mod tests {
             screen_flash: None,
             draw_distance_near: None,
             draw_distance_far: None,
+            draw_distance_kill: false,
             draw_distance_band: None,
             weight_distance_band: None,
             position_x_track: None,
@@ -9547,6 +9617,59 @@ mod tests {
         let mmb = assets.mmbs.get(&def.mesh_id).expect("sea1 links an MMB");
         let radius = Vec3::from_array(mmb.bounds_half_extent).length();
         assert!((radius - 28.79).abs() < 0.01, "radius {radius}");
+    }
+
+    // A lamp glow with the kill flag (file 693 sb01: 10 to 40, finite life) and the same element
+    // without it, at one camera distance inside `far` and one beyond.
+    #[test]
+    fn distance_kill_flag_ends_only_elements_beyond_far() {
+        const FAR: f32 = 40.0;
+        let clock = CelestialClock::default();
+        let make = |kill: bool| {
+            let mut d = def(120.0, 1.0, 1);
+            d.draw_distance_near = Some(10.0);
+            d.draw_distance_far = Some(FAR);
+            d.draw_distance_kill = kill;
+            let mut g = live(d, 0.0);
+            g.child_factories.push(child_factory(true));
+            emit(&mut g, 120.0);
+            g.stopped = true;
+            g
+        };
+        let step = |g: &mut LiveGenerator, distance: f32| {
+            let at = particle_world(g, &g.particles[0]);
+            end_elements_beyond_far(g, at + Vec3::X * distance, &clock);
+            advance(g, 1.0);
+        };
+
+        let mut g = make(true);
+        step(&mut g, FAR - 1.0);
+        assert_eq!(g.particles.len(), 1, "inside far the element stays");
+        assert!(g.pending_expiry_spawns.is_empty());
+        step(&mut g, FAR + 1.0);
+        assert!(g.particles.is_empty(), "beyond far the next update ends it");
+        assert_eq!(g.pending_expiry_spawns.len(), 1, "sec4 runs");
+
+        let mut g = make(false);
+        step(&mut g, FAR + 1.0);
+        assert_eq!(g.particles.len(), 1, "without the flag it only fades out");
+        assert!(g.pending_expiry_spawns.is_empty());
+    }
+
+    // The Kazham window glow br00 carries the flag on a life-0 element, which never ages.
+    #[test]
+    fn distance_kill_flag_leaves_a_singleton_standing() {
+        let mut d = def(0.0, 1.0, 1);
+        d.draw_distance_near = Some(30.0);
+        d.draw_distance_far = Some(40.0);
+        d.draw_distance_kill = true;
+        let mut g = live(d, 0.0);
+        emit(&mut g, f32::INFINITY);
+        g.stopped = true;
+        let at = particle_world(&g, &g.particles[0]);
+        end_elements_beyond_far(&mut g, at + Vec3::X * 100.0, &CelestialClock::default());
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
     }
 
     // sec3 0x2E DrawDistanceUpdater: the element's alpha fades linearly from full at `near`
@@ -14212,6 +14335,7 @@ mod tests {
                 look: None,
                 death_motion_file_scope: None,
                 spell_effect: None,
+                light_multiplier: None,
                 sound_range: None,
                 control_flow: None,
                 motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -14907,6 +15031,48 @@ mod tests {
         assert!(!started.contains(b"idle"));
         let model_load = started.iter().filter(|n| *n != b"rb00" && *n != b"rb20");
         assert_eq!(model_load.count(), ACTOR_MODEL_LOAD_CAP);
+    }
+
+    // Throne Room yam_ ds00 and un01 are auto-run 0x22 haze generators of the Shadow Lord model.
+    #[test]
+    fn an_actor_model_starts_its_auto_run_haze_generators() {
+        let mut view = synthetic_attached_def();
+        view.auto_run = true;
+        let haze = |view: ParticleGeneratorDef| ffxi_dat::particle_gen::DistortionGeneratorDef {
+            auto_run: view.auto_run,
+            frames_per_emission: view.frames_per_emission,
+            max_life_frames: view.max_life_frames,
+            haze_offset: 0.02,
+            generator_view: view,
+            ..Default::default()
+        };
+        let mut idle = view;
+        idle.auto_run = false;
+        let mut assets = crate::scheduler_runtime::ActionAssets::default();
+        assets.distortion_defs.insert(*b"ds00", haze(view));
+        assets.distortion_defs.insert(*b"idle", haze(idle));
+
+        let mut app = particle_app();
+        app.add_systems(Update, spawn_actor_auto_run_particles);
+        let wire = app.world_mut().spawn(Transform::IDENTITY).id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        app.update();
+
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        let started: Vec<_> = sim
+            .generators
+            .iter()
+            .map(|g| (g.auto_owner, g.haze_offset, g.stopped))
+            .collect();
+        assert_eq!(started, vec![(Some((wire, *b"ds00")), Some(0.02), false)]);
+        sim.stop_generator(wire, *b"ds00");
+        assert!(sim.generators[0].stopped);
     }
 
     // A gated actor runs nothing. When the 0x077 list releases it, its model-load generators

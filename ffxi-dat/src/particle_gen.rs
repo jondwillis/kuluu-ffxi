@@ -1173,12 +1173,12 @@ pub struct ParticleGeneratorDef {
 
     // sec3 0x2E DrawDistanceUpdater: [near, far, kill-flag u32] — per frame the element's alpha
     // multiplier fades linearly from full at `near` to zero at `far` by camera-to-particle
-    // distance; retail zeroes it (and kills the element when the flag is set) beyond `far`
-    // (research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::ElemIdle
-    // case 0x2E; research/xim ParticleUpdaters.kt DrawDistanceUpdater). The kill flag is 0 in
-    // every shipped DAT, so kuluu culls at zero alpha without killing.
+    // distance (docs/port-water-draw-observations-20261129.json, observations.distance_fade).
     pub draw_distance_near: Option<f32>,
     pub draw_distance_far: Option<f32>,
+    /// Bit 0 of the 0x2E flag word: an element with a finite life ends once it is beyond `far`
+    /// (docs/distance-fade-kill-flag-static-research-20261203.md, finding 3).
+    pub draw_distance_kill: bool,
 
     /// sec3 0x48: a second distance fade, over the same distance as 0x2E.
     pub draw_distance_band: Option<DrawDistanceBand>,
@@ -1590,6 +1590,7 @@ const SEC3_OPCODE_VELOCITY_DAMPENER: u8 = 0x2C;
 // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::ElemIdle
 // case 0x2E; research/xim ParticleUpdaters.kt DrawDistanceUpdater.
 pub const SEC3_OPCODE_DRAW_DISTANCE: u8 = 0x2E;
+const DRAW_DISTANCE_KILL_BIT: u32 = 1;
 pub const SEC3_OPCODE_DRAW_DISTANCE_BAND: u8 = 0x48;
 /// The four distances of 0x48, driving the first two weighted-mesh pose weights instead of alpha.
 pub const SEC3_OPCODE_WEIGHT_DISTANCE_BAND: u8 = 0x6E;
@@ -1761,6 +1762,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) screen_flash: Option<ScreenFlash>,
     pub(crate) draw_distance_near: Option<f32>,
     pub(crate) draw_distance_far: Option<f32>,
+    pub(crate) draw_distance_kill: bool,
     pub(crate) draw_distance_band: Option<DrawDistanceBand>,
     pub(crate) weight_distance_band: Option<DrawDistanceBand>,
     pub(crate) haze_offset: Option<f32>,
@@ -1998,6 +2000,7 @@ impl ParticleGeneratorDef {
             screen_flash: s.screen_flash,
             draw_distance_near: s.draw_distance_near,
             draw_distance_far: s.draw_distance_far,
+            draw_distance_kill: s.draw_distance_kill,
             draw_distance_band: s.draw_distance_band,
             weight_distance_band: s.weight_distance_band,
             haze_offset: s.haze_offset,
@@ -2879,6 +2882,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut order_key_scale = None;
     let mut draw_distance_near = None;
     let mut draw_distance_far = None;
+    let mut draw_distance_kill = false;
     let mut draw_distance_band = None;
     let mut weight_distance_band = None;
     let mut velocity_dampener = None;
@@ -2985,16 +2989,16 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // volume: no payload; the ambient mixer samples the sec2 0x68 track at the
                 // full-day interpolation (zone_sfx.rs).
                 SEC3_OPCODE_TOD_VOLUME_APPLIER => {}
-                // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp
-                // CYyGenerator::ElemIdle case 0x2E: [near, far, kill-flag] — the third word is
-                // 0 in every shipped DAT (research/xim ParticleUpdaters.kt DrawDistanceUpdater
-                // reads it as an unused 32-bit value).
+                // [near, far, flags]. Only bit 0 of the flag word is read: some shipped
+                // records hold 0x80000000 there.
                 SEC3_OPCODE_DRAW_DISTANCE if payload + 8 <= body.len() => {
                     draw_distance_near = Some(f32_le(body, payload));
                     draw_distance_far = Some(f32_le(body, payload + 4));
+                    draw_distance_kill = payload + 12 <= body.len()
+                        && u32_le(body, payload + 8) & DRAW_DISTANCE_KILL_BIT != 0;
                 }
-                // Four distances and a flag word. The flag was 0 in every block observed, so
-                // its meaning is unknown and it is not read.
+                // Four distances and a flag word. No shipped record sets the flag, so it is
+                // not read.
                 SEC3_OPCODE_DRAW_DISTANCE_BAND if payload + 16 <= body.len() => {
                     draw_distance_band = Some(DrawDistanceBand::read(body, payload));
                 }
@@ -3445,6 +3449,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             screen_flash,
             draw_distance_near,
             draw_distance_far,
+            draw_distance_kill,
             draw_distance_band,
             weight_distance_band,
             haze_offset,
@@ -5410,12 +5415,47 @@ mod tests {
         let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
         assert_eq!(def.draw_distance_near, Some(10.0));
         assert_eq!(def.draw_distance_far, Some(20.0));
+        assert!(!def.draw_distance_kill);
 
         let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
             .unwrap()
             .unwrap();
         assert_eq!(plain.draw_distance_near, None);
         assert_eq!(plain.draw_distance_far, None);
+    }
+
+    #[test]
+    fn draw_distance_kill_flag_is_bit_zero_of_the_third_word() {
+        let kill = |flags: u32| {
+            let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            let mut body = build(&setup, 1, 1);
+            body.extend_from_slice(&SEC2_TERMINATOR);
+            let sec3_body_index = body.len();
+            body[0x78..0x7C].copy_from_slice(&((sec3_body_index + 0x10) as u32).to_le_bytes());
+            let mut payload = [0u8; 12];
+            payload[0..4].copy_from_slice(&10.0f32.to_le_bytes());
+            payload[4..8].copy_from_slice(&20.0f32.to_le_bytes());
+            payload[8..12].copy_from_slice(&flags.to_le_bytes());
+            body.extend_from_slice(&op(0x2E, 4, &payload));
+            ParticleGeneratorDef::parse(&body)
+                .unwrap()
+                .unwrap()
+                .draw_distance_kill
+        };
+        assert!(kill(1));
+        assert!(!kill(0));
+        assert!(!kill(0x8000_0000));
+    }
+
+    #[test]
+    fn real_dat_map_593_lamp_glow_sets_the_distance_kill_flag() {
+        let Some(def) = find_particle_generator("ROM9/6/116.DAT", b"sb01") else {
+            return;
+        };
+        assert!(def.draw_distance_kill);
+        assert_eq!(def.draw_distance_near, Some(10.0));
+        assert_eq!(def.draw_distance_far, Some(40.0));
+        assert!(!def.is_singleton());
     }
 
     #[test]
