@@ -2874,6 +2874,13 @@ pub enum AutoRunHold {
     /// reference suspension, so the generators keep their started or stopped state, and the
     /// actor's own stop stages still end them. Kuluu only stops drawing them.
     Hidden,
+    /// A `CUTSCENE_ONLY` actor that no event shows or hides: the reference holds no actor for
+    /// it, so nothing starts, and an event end removes every element at once
+    /// (docs/throne-room-32004-timeline-implement-c399-w18-20261223.json).
+    NotShown,
+    /// A `CUTSCENE_ONLY` actor that the running event hides. Its auto-run generators do not
+    /// start before the event first shows it; once started, they keep running through a hide.
+    EventHidden,
 }
 
 /// Reads why an actor's auto-run effects must stay off, if they must.
@@ -2900,6 +2907,21 @@ impl AutoRunSuspension<'_, '_> {
         if gated {
             return Some(AutoRunHold::Gated);
         }
+        let unshown = self
+            .q_world
+            .get(owner)
+            .ok()
+            .and_then(|world| self.table.as_ref()?.get(world.id))
+            .filter(|record| {
+                record.entity.status == kuluu_snapshot::status_type::CUTSCENE_ONLY
+                    && !record.is_revealed()
+            });
+        if let Some(record) = unshown {
+            return Some(match record.event_shown() {
+                Some(_) => AutoRunHold::EventHidden,
+                None => AutoRunHold::NotShown,
+            });
+        }
         let hidden = self
             .q_sequence
             .get(owner)
@@ -2922,9 +2944,13 @@ impl AutoRunSuspension<'_, '_> {
             .is_ok_and(|sequence| !sequence.phase.draws_body())
     }
 
-    /// Whether any hold keeps the actor's auto-run effects off.
+    /// Whether a gate or a hidden body keeps the actor's auto-run sounds off. Which sounds an
+    /// event actor plays before the event shows it is not observed, so the event holds do not.
     pub fn suspended(&self, actor_root: Entity) -> bool {
-        self.hold(actor_root).is_some()
+        matches!(
+            self.hold(actor_root),
+            Some(AutoRunHold::Gated | AutoRunHold::Hidden)
+        )
     }
 }
 
@@ -2959,7 +2985,9 @@ fn auto_run_step(
     use ActorAutoRunState::{Hidden, Running, Suspended};
     let next = match hold {
         None => Running,
-        Some(AutoRunHold::Gated) => Suspended,
+        Some(AutoRunHold::Gated | AutoRunHold::NotShown) => Suspended,
+        // An event hide neither stops a started actor nor starts an unstarted one.
+        Some(AutoRunHold::EventHidden) => state.unwrap_or(Suspended),
         Some(AutoRunHold::Hidden) => Hidden,
     };
     let step = match (state, next) {
@@ -2981,6 +3009,9 @@ fn auto_run_step(
 /// suspension or the actor's despawn. Each mesh entity is a child of the actor root, so the
 /// effect follows the actor.
 ///
+/// A `CUTSCENE_ONLY` actor starts nothing until the event first shows it
+/// ([`AutoRunHold::NotShown`]).
+///
 /// An actor gated from the start runs nothing. On resume the reference reruns only its
 /// model-load starts (docs/actor-auto-run-generator-observations-20261129.json, rule
 /// `hidden-npc-gate`). An actor that draws no body ([`AutoRunHold::Hidden`]) runs its
@@ -2999,10 +3030,16 @@ pub fn spawn_actor_auto_run_particles(
 ) {
     for (actor_root, fx, state) in &q_actors {
         let state = state.copied();
+        let hold = suspension.hold(actor_root);
+        // An actor the event has not shown yet starts as a new one, at its first show.
+        if state.is_none() && matches!(hold, Some(AutoRunHold::NotShown | AutoRunHold::EventHidden))
+        {
+            continue;
+        }
         // Routines run on the tracked entity that parents the actor root, so stop and dampen
         // stages name that entity.
         let owner = q_parent.get(actor_root).map_or(actor_root, ChildOf::parent);
-        let (next, step) = auto_run_step(state, suspension.hold(actor_root));
+        let (next, step) = auto_run_step(state, hold);
         if state != Some(next) {
             commands.entity(actor_root).insert(next);
         }
@@ -15238,6 +15275,116 @@ mod tests {
         assert!(sim.generators[0].stopped);
     }
 
+    // Throne Room event 32004: the Shadow Lord spawns `CUTSCENE_ONLY`, the event shows it,
+    // hides it late, and ends. Its model's auto-run generators start at the first show, run
+    // through the hide and go with the event, and the routine-started `fe??` never start here.
+    // docs/throne-room-32004-timeline-implement-c399-w18-20261223.json
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_event_actor_auto_run_generators_live_from_first_show_to_event_end() {
+        use kuluu_render_core::entity_table::EntityTable;
+        const SHADOW_LORD_MODEL_FILE: u32 = 2089;
+        const ACTOR_ID: u32 = 0x10A50FD;
+        let Some(bytes) = zone_bytes(SHADOW_LORD_MODEL_FILE) else {
+            eprintln!("skipping: no retail DAT root (set FFXI_DAT_PATH)");
+            return;
+        };
+        let (_, assets, _) = kuluu_render_gfx::action_assets::parse_action_bytes(&bytes);
+        let actor = kuluu_snapshot::Entity {
+            id: ACTOR_ID,
+            act_index: 253,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 6,
+            mount: None,
+            status: kuluu_snapshot::status_type::CUTSCENE_ONLY,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        };
+        let mut app = particle_app();
+        app.init_resource::<EntityTable>()
+            .add_systems(Update, spawn_actor_auto_run_particles);
+        app.world_mut().resource_mut::<EntityTable>().upsert(&actor);
+        let wire = app
+            .world_mut()
+            .spawn((
+                Transform::IDENTITY,
+                kuluu_render_core::components::WorldEntity {
+                    id: ACTOR_ID,
+                    act_index: 253,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+            ))
+            .id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        let running = |app: &App| -> Vec<[u8; 4]> {
+            let mut names: Vec<_> = app
+                .world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .iter()
+                .filter(|g| !g.stopped)
+                .filter_map(|g| g.auto_owner.map(|(_, name)| name))
+                .collect();
+            names.sort_unstable();
+            names
+        };
+        let cue = |app: &mut App, shown: bool| {
+            app.world_mut()
+                .resource_mut::<EntityTable>()
+                .set_cutscene_shown(ACTOR_ID, shown);
+            app.update();
+        };
+        app.update();
+        assert!(running(&app).is_empty(), "nothing starts at model load");
+        cue(&mut app, false);
+        assert!(
+            running(&app).is_empty(),
+            "nothing starts under an event hide"
+        );
+        cue(&mut app, true);
+        let started = running(&app);
+        for name in [b"ds00", b"un00", b"un01"] {
+            assert!(started.contains(name), "the first show starts {name:?}");
+        }
+        assert!(!started.iter().any(|name| name.starts_with(b"fe")));
+        cue(&mut app, false);
+        assert_eq!(running(&app), started, "a later hide keeps them");
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .clear_cutscene_shown();
+        app.update();
+        assert!(running(&app).is_empty(), "the event end removes them");
+        assert!(app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .all(|g| g.particles.is_empty()));
+    }
+
     // A gated actor runs nothing. When the 0x077 list releases it, its model-load generators
     // start, not its resource-build ones. When the gate closes again, they stop and clear.
     #[cfg(not(target_arch = "wasm32"))]
@@ -15430,6 +15577,13 @@ mod tests {
             (Some(Suspended), Some(Gated), Suspended, None),
             (Some(Suspended), None, Running, Some(AutoRunStep::Resume)),
             (Some(Suspended), hidden, Hidden, Some(AutoRunStep::Resume)),
+            (
+                Some(Running),
+                Some(AutoRunHold::NotShown),
+                Suspended,
+                Some(AutoRunStep::Suspend),
+            ),
+            (Some(Running), Some(AutoRunHold::EventHidden), Running, None),
         ];
         for (state, hold, next, step) in cases {
             assert_eq!(

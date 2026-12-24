@@ -10873,10 +10873,10 @@
    "family": "world-render",
    "scenario": "Black magic cast aura: caster pillar emission window (eis3 ge30 cylinder births per cast)",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24 (implement-084c-w56), Kuluu c9645482b, Sleepga II, two casts per client. Reference emits 9 ge30 cylinders over 0.68 s; Kuluu emits 12 over 0.92 s. ge31 starts 0.54 s after ge30 in the reference and 0.74 to 0.81 s in Kuluu. Ring radii and per-age values agree. Cause not investigated.",
+   "reason_class": "undecided",
+   "reason": "First differing value: ge30 births per cast, reference 9 over 0.68 s and Kuluu 12 over 0.92 s (implement-084c-w56, caster Surveyref, two casts). Not reproduced on 2026-12-24 (implement-084c-w66, caster Surveyfour): reference and Kuluu both give the authored 12 births with ge31 at 0.75 s at 0, 15 and 20 percent Fast Cast (one reference cast counted 11). The schedule does not depend on cast speed. Cause of the w56 reading unknown; next check reads the reference routine clock on Surveyref.",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/shell-and-sleepga-paired-readings-implement-084c-w56-20261224.json; artifacts/implement-084c-w56/sleepga/births.py",
+   "evidence": "docs/cast-aura-cylinder-window-readings-implement-084c-w66-20261224.json; artifacts/implement-084c-w66/",
    "identity": "november"
   }
  ]

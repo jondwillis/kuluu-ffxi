@@ -115,6 +115,9 @@ pub struct SpecialPose {
 /// the model entirely while a burrowing mob is underground.
 pub const INVISIBLE_STATUS: u8 = 3;
 
+/// LSB `STATUS_TYPE::CUTSCENE_ONLY`: an actor that only an event shows.
+const CUTSCENE_ONLY_STATUS: u8 = 6;
+
 /// One frame's special-pose transition: the new state plus the routine retail would start on
 /// this entity now, if any (None when nothing triggers).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -126,7 +129,8 @@ pub struct SpecialPoseStep {
     pub triggered: Option<[u8; 4]>,
 
     /// A routine to play straight after `triggered`: table[sub] at a first appearance whose sub
-    /// carries the spawn flag (sub >= 4). A spawn-flagged zero names no routine, so it adds none.
+    /// carries the spawn flag (sub >= 4). A spawn-flagged zero names no routine, so it adds none,
+    /// and neither does a `CUTSCENE_ONLY` actor.
     pub follow_up: Option<[u8; 4]>,
 }
 
@@ -162,7 +166,9 @@ pub fn next_special_pose(prev: &SpecialPose, status: u8, animationsub: u8) -> Sp
     let (active_routine, slot_held, triggered) = if hidden {
         (prev.active_routine, prev.slot_held, None)
     } else if prev.hidden {
-        if !prev.created && animationsub >= SPAWN_FLAG {
+        // An event actor spawns `CUTSCENE_ONLY`; the reference runs only its `init`
+        // (docs/throne-room-32004-timeline-implement-c399-w18-20261223.json).
+        if !prev.created && animationsub >= SPAWN_FLAG && status != CUTSCENE_ONLY_STATUS {
             follow_up = special_routine(animationsub);
         }
         (follow_up.or(Some(LOAD_ROUTINE)), false, Some(LOAD_ROUTINE))
@@ -1512,6 +1518,13 @@ mod tests {
         let s = step(&first_sight(), 1, 4);
         assert_eq!(s.triggered, Some(*b"init"));
         assert_eq!(s.follow_up, None, "a spawn-flagged zero names no routine");
+    }
+
+    #[test]
+    fn first_sight_of_a_cutscene_only_actor_with_spawn_flag_plays_init_only() {
+        let s = step(&first_sight(), CUTSCENE_ONLY_STATUS, 6);
+        assert_eq!(s.triggered, Some(*b"init"));
+        assert_eq!(s.follow_up, None);
     }
 
     #[test]

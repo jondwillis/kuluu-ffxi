@@ -4122,11 +4122,9 @@
   {
    "family": "world-render",
    "scenario": "Throne Room event 32004 (!cs 32004 1): yam_ generator census over 45 s (0x5A mt00 absent in both)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.6.1",
-   "evidence": "docs/throne-room-32004-timeline-implement-c399-w18-20261223.json | artifacts/implement-c399-w18/run1, run2 | Kuluu f1cd9d174 artifacts/implement-c399-w17/ev32004.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference (two 0.1 s runs): un00, un01 and ds00 start when the event first shows the actor (6.1 s after the command), live to the actor unload at event end (38.8 s), then end at once; fe00 and fe01 never emit. Kuluu f1cd9d174: un00 and un01 live only 3.3 to 4.0 s; ds00 starts at model load (2.9 s) and stays past the event end; fe00 and fe01 draw from 4.7 s to the end of capture; kpk0 and kpk1 start about 3 s early.",
+   "evidence": "docs/throne-room-32004-timeline-implement-c399-w18-20261223.json | artifacts/implement-c399-w18/run1, run2 | Kuluu artifacts/implement-c399-w37/run3.json, run4.json, compare.txt (freshly zoned, 29 fps: un00/un01/ds00 first 6.1 s, last 36.9 s, max 28/140/32; kpk0/kpk1 at first show; no fe00/01/20/21)",
    "identity": "november"
   },
   {
@@ -9217,10 +9215,9 @@
    "bead": "kuluu-next-w7r7.43",
    "identity": "november",
    "scenario": "Monster family atmo Atomos (model 2325) (group 554): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "artifacts/implement-b978-w22/w7r7.43/at.jpg, rim.jpg | reference baseline game 30261102_0, local synthetic provider",
-   "reason": "On e8bfbe25f the bodies and the purple fog while engaged agree. The reference also draws a purple rim on silhouette edges at idle and after disengage; Kuluu draws none.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "artifacts/implement-084c-w49/w7r7.43/idle-pair-zoom.png; artifacts/implement-084c-w49/w7r7.43/disengaged-pair-zoom.png; artifacts/implement-084c-w49/w7r7.43/idle5; artifacts/implement-084c-w49/w7r7.43/dis1; artifacts/implement-084c-w49/w7r7.43/h9; artifacts/implement-084c-w49/w7r7.43/eng1; artifacts/implement-084c-w49/w7r7.43/spike-width-idle.txt; artifacts/implement-084c-w49/w7r7.43/purple-counts.txt; artifacts/implement-b978-w22/w7r7.43/rim.jpg | Kuluu a44b14ec4, reference baseline game 30261102_0, local synthetic provider",
+   "reason": "On a44b14ec4 the purple rim is drawn at idle and after disengage, and not on the engaged fog. Live pairs: spike rim 9.2 px over both sides against 8.5 (mean of 8 idle pairs), mean rim colour within 4 bytes. Purple pixels above the chat window: idle 3962 against 3390, held after disengage 915 against 972. The count follows the pose, which the two clients do not share: on 6 pairs of the moving mob it is 2006 against 2979. Body and fog agree as before."
   },
   {
    "family": "world-render",

@@ -36,7 +36,7 @@ pub enum ChunkKind {
     AbilityList = 0x53,
     WeaponTrace = 0x54,
     BumpMap = 0x5D,
-    /// A model's fixed-ambient lighting rule; only its flag byte is parsed ([`crate::fixed_light`]).
+    /// A model's fixed-ambient lighting rule and its outline list ([`crate::fixed_light`]).
     /// The community name Blur does not describe what the reference does with it.
     Blur = 0x5E,
 }

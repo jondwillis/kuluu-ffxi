@@ -47,6 +47,8 @@ pub use kuluu_render_world::combat_popup;
 #[cfg(test)]
 mod composition_tests;
 #[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_actors::actor_outline;
+#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::chair_seat;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::corpse_fade;
@@ -174,6 +176,8 @@ pub use kuluu_render_gfx::light_clustering;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::mesh_link;
 pub use kuluu_render_gfx::moon_material;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_gfx::outline_pass;
 pub use kuluu_render_gfx::scene_gamma;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::skeleton_instance;
@@ -486,7 +490,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(target_strobe::TargetHighlightPlugin)
             .add(target_strobe::SubTargetPulsePlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins)
-            .add_group(actor_arrival::ActorArrivalPlugins);
+            .add_group(actor_arrival::ActorArrivalPlugins)
+            .add(outline_pass::OutlinePassPlugin)
+            .add(actor_outline::ActorOutlinePlugin);
         #[cfg(not(target_arch = "wasm32"))]
         let group = if self.position_derived_sub_areas {
             group.add(sub_area_activation::PositionDerivedSubAreaPlugin)

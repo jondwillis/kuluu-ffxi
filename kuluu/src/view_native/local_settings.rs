@@ -3,6 +3,7 @@
 //! (docs/localsettings-command-observations-20261223.json).
 
 use kuluu_render::hud::config_page::ConfigKey;
+pub(super) use kuluu_render::outline_pass::{BLUR_EFFECT, BLUR_EFFECT_INITIAL};
 
 use super::config_pages::{CHARACTER_MODELS, CLIPPING_PLANE};
 
@@ -10,8 +11,6 @@ const SHADOWS: ConfigKey = ConfigKey::new("shadows");
 const FOOTSTEP_EFFECTS: ConfigKey = ConfigKey::new("footstep_effects");
 /// Value 1 is PC Armor Display Static, which `hidearmor on` selects.
 pub(super) const PC_ARMOR_DISPLAY: ConfigKey = ConfigKey::new("pc_armor_display");
-/// Value 1 is blurring on. No Config page row holds it.
-pub(super) const BLUR_EFFECT: ConfigKey = ConfigKey::new("blur_effect");
 
 /// `distance` takes 0 to 10; the Clipping Plane slider takes 0 to 25.
 const DISTANCE_MAX: i64 = 10;

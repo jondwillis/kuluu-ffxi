@@ -1,7 +1,7 @@
 use crate::chunk::{walk_tree, ChunkNode};
 use crate::cib::Cib;
 use crate::datid::DatId;
-use crate::fixed_light::FixedLight;
+use crate::fixed_light::{FixedLight, ModelOutline};
 use crate::kind::ChunkKind;
 use crate::scheduler::Scheduler;
 use crate::skel::{self, Skeleton};
@@ -125,6 +125,16 @@ impl ResourceDir {
             }
         });
         found
+    }
+
+    /// The outline list of the first kind 0x5E chunk, when the model carries one.
+    pub fn first_outline(&self) -> Option<ModelOutline> {
+        let root = self.tree();
+        let mut first = None;
+        collect(&root, ChunkKind::Blur as u8, &mut |node| {
+            first.get_or_insert_with(|| ModelOutline::parse(node.chunk.data));
+        });
+        first.flatten()
     }
 
     /// The lighting rule of the first kind 0x5E chunk, when the model carries one.
