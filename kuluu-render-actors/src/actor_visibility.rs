@@ -11,12 +11,8 @@
 
 use bevy::prelude::*;
 
-/// FFXI status effect id of Invisible, as carried in the own status list.
-pub const EFFECT_INVISIBLE: u16 = 69;
-
-/// Opacity of the own body under Invisible: model alpha 0x27 over the neutral 0x80, the colour
-/// the reference gives the own player at 0x10097491 inside its per-actor pass 0x100973f0
-/// (`0x27808080`, other actors get `0x00808080`).
+/// Opacity of the own body while the server flags it invisible: actor colour alpha 0x27 over
+/// the neutral 0x80, the value the reference gives the own player.
 pub const SELF_TRANSLUCENT_OPACITY: f32 = 39.0 / 128.0;
 
 /// How an actor is drawn.
@@ -25,9 +21,10 @@ pub enum ActorVisibility {
     /// Drawn as usual, with its nameplate.
     #[default]
     Shown,
-    /// The own character under Invisible: translucent body and shadow kept, no nameplate.
+    /// The own character while invisible (GM hide or the Invisible effect): translucent body
+    /// and shadow kept, no nameplate.
     SelfTranslucent,
-    /// The own character under Invisible while it takes part in a running event: the same
+    /// The invisible own character while it takes part in a running event: the same
     /// translucent body, and the nameplate shows (the reference sets the own-actor participant
     /// flag when the event admits the player, and that flag lifts the plate hide).
     SelfTranslucentNamed,
@@ -38,8 +35,7 @@ pub enum ActorVisibility {
 impl ActorVisibility {
     /// The decision for one actor.
     ///
-    /// `invisible` is the player-invisibility bit of the entity or, for the own character, an
-    /// Invisible status effect. `event_hide` is the running event withholding this character.
+    /// `invisible` is the player-invisibility bit of the entity. `event_hide` is the running event withholding this character.
     /// `self_participant` is the own character taking part in the running event.
     pub fn decide(
         is_self: bool,
