@@ -664,6 +664,77 @@ fn items_manual_move_picks_and_inserts_at_the_cursor_row() {
     );
 }
 
+/// Items > an equipped item > Drop opens no confirm and sends nothing
+/// (docs/equipped-item-drop-paired-observations-implement-084c-w53-20261224.json);
+/// an unlocked slot opens the confirm with the cursor on No.
+#[test]
+fn drop_opens_the_confirm_only_for_an_unlocked_slot() {
+    for locked in [true, false] {
+        let mut harness = Harness::new();
+        let snap = &mut harness.scene_state.snapshot;
+        snap.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 30,
+            items: vec![kuluu_snapshot::InventoryItem {
+                container: 0,
+                index: 5,
+                item_no: 14117,
+                quantity: 1,
+                locked,
+                unselectable: false,
+                lock_flg: 0,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            }],
+        }];
+        harness.dynamic.rows = kuluu_render::hud::menu::item_action_rows(snap, 0, 5, 14117);
+        let drop_row = harness
+            .dynamic
+            .rows
+            .iter()
+            .position(|row| row.label == kuluu_render::hud::menu::ITEM_ACTION_DROP)
+            .expect("Drop is listed for a locked and an unlocked slot");
+        let item_menu = MenuKind::ItemAction {
+            container: 0,
+            index: 5,
+            item_no: 14117,
+        };
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        stack.push(item_menu);
+        stack.current_mut().unwrap().cursor = drop_row;
+        let mut world = marker_world();
+        let next = harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert!(next.is_none(), "locked {locked}: {next:?}");
+        let level = stack.current().map(|level| (level.kind, level.cursor));
+        if locked {
+            assert_eq!(level, Some((item_menu, drop_row)));
+        } else {
+            assert_eq!(
+                level,
+                Some((
+                    MenuKind::ItemDropConfirm {
+                        container: 0,
+                        index: 5,
+                        item_no: 14117,
+                        quantity: 1,
+                    },
+                    kuluu_render::hud::menu::DROP_CONFIRM_DEFAULT,
+                ))
+            );
+        }
+        assert!(harness._cmd_rx.try_recv().is_err(), "locked {locked}");
+    }
+}
+
 /// Items > Potion > Use: the target step remembers the Items list. The
 /// confirm sends the use and returns to that list with its cursor. After a
 /// zone change the confirm returns to the world instead.

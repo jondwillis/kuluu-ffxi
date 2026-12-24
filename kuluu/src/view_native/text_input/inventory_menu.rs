@@ -428,6 +428,15 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
             item_no,
             quantity,
         } => {
+            // Drop on a locked slot does nothing: no confirm, no request, no
+            // chat line
+            // (docs/equipped-item-drop-paired-observations-implement-084c-w53-20261224.json).
+            let locked =
+                kuluu_render::hud::item_meta::find_slot(&t.scene_state.snapshot, container, index)
+                    .is_some_and(|slot| slot.locked);
+            if locked {
+                return None;
+            }
             stack.push(MenuKind::ItemDropConfirm {
                 container,
                 index,
