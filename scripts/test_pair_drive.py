@@ -112,6 +112,7 @@ class FakeKuluu:
         self.drive_lines, self.agent_lines = [], []
         self.png = make_png()
         self.input_mode = "chat"
+        self.connections = 0
         self.tcp = socket.socket()
         self.tcp.bind(("127.0.0.1", 0))
         self.tcp.listen(8)
@@ -129,6 +130,7 @@ class FakeKuluu:
                 conn, _ = self.tcp.accept()
             except OSError:
                 return
+            self.connections += 1
             threading.Thread(target=self.handle_tcp, args=(conn,), daemon=True).start()
 
     def handle_tcp(self, conn):
@@ -564,6 +566,80 @@ class ScriptTest(Base):
         self.kul.png = make_png(pixel=lambda x, y: (0, 0, 0, 255))
         code, out = self.run_lines([json.dumps({"do": "capture", "name": "d", "out": os.path.join(self.tmp, "c")})])
         self.assertEqual(code, pd.EXIT_STALE)
+
+
+class HoldTest(Base):
+    def run_lines(self, lines):
+        out = []
+        code = pd.run_script(self.pair, lines, emit=out.append)
+        return code, [json.loads(x) for x in out]
+
+    def test_steps_between_hold_and_release_share_one_connection(self):
+        shot = os.path.join(self.tmp, "c")
+        code, _ = self.run_lines([
+            '{"do":"hold","mods":["ctrl"],"side":"kuluu"}',
+            '{"do":"state","side":"kuluu","path":"input_mode"}',
+            '{"do":"key","keys":["down"],"side":"kuluu"}',
+            json.dumps({"do": "capture", "name": "bar", "out": shot}),
+            '{"do":"release"}',
+        ])
+        self.assertEqual(code, 0)
+        self.assertEqual(self.kul.connections, 1)
+        self.settle(self.kul.drive_lines, 5)
+        sent = self.kul.drive_lines
+        self.assertEqual(sent[0], {"key": "f12", "modifiers": ["ctrl"], "down": True})
+        self.assertEqual(sent[-1], {"key": "f12", "modifiers": ["ctrl"], "up": True})
+        self.assertIn({"key": "down"}, sent)
+        self.assertTrue(os.path.exists(os.path.join(shot, "bar_kuluu.png")))
+        self.assertFalse(self.pair.kuluu.holding)
+
+    def test_reference_holds_and_releases_through_the_key_command(self):
+        self.run_lines(['{"do":"hold","mods":"alt","side":"ref"}', '{"do":"release"}'])
+        self.assertEqual([m["args"] for m in self.ref.seen if m["cmd"] == "key"],
+                         [{"key": "lalt", "down": True}, {"key": "lalt", "down": False}])
+        self.assertEqual(self.kul.drive_lines, [])
+
+    def test_a_failed_step_still_releases(self):
+        code, _ = self.run_lines(['{"do":"hold","mods":["ctrl"],"side":"kuluu"}', '{"do":"fly"}'])
+        self.assertEqual(code, pd.EXIT_ERROR)
+        self.settle(self.kul.drive_lines, 2)
+        self.assertEqual(self.kul.drive_lines[-1], {"key": "f12", "modifiers": ["ctrl"], "up": True})
+        self.assertFalse(self.pair.kuluu.holding)
+
+    def test_walk_and_a_second_hold_are_refused_while_held(self):
+        code, out = self.run_lines([
+            '{"do":"hold","mods":["ctrl"],"side":"kuluu"}',
+            '{"do":"hold","mods":["alt"],"side":"kuluu","optional":true}',
+            '{"do":"walk","waypoints":[[0,0]],"side":"kuluu"}',
+        ])
+        self.assertNotEqual(code, 0)
+        self.assertEqual([o["ok"] for o in out], [True, False, False])
+        self.assertIn("release", out[2]["error"])
+
+    def test_unknown_modifier_sends_nothing(self):
+        code, _ = self.run_lines(['{"do":"hold","mods":["cmd"]}'])
+        self.assertEqual(code, pd.EXIT_ERROR)
+        self.assertEqual(self.kul.drive_lines, [])
+        self.assertEqual(self.ref.seen, [])
+
+
+class CheckScriptTest(unittest.TestCase):
+    def test_good_steps_parse(self):
+        self.assertEqual(pd.check_script([
+            "# comment", '{"do":"hold","mods":["ctrl"]}', '{"do":"capture","name":"a","out":"x"}',
+            '{"do":"release"}', '{"do":"wait","expr":"menu_stack.top.title==Magic","timeout":5}']), [])
+
+    def test_bad_steps_are_reported_by_line(self):
+        problems = pd.check_script([
+            "not json", '{"do":"fly"}', '{"do":"key"}', '{"do":"key","keys":["numpad."],"side":"kuluu"}',
+            '{"do":"hold","mods":["cmd"]}'])
+        self.assertEqual([p.split(":")[0] for p in problems], [f"line {n}" for n in range(1, 6)])
+
+    def test_script_check_verb_needs_no_client(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+            f.write('{"do":"sleep","s":1}\n')
+        self.addCleanup(os.unlink, f.name)
+        self.assertEqual(pd.main(["script", "--check", f.name]), pd.EXIT_OK)
 
 
 class CliTest(unittest.TestCase):

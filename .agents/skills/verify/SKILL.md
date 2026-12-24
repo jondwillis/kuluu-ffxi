@@ -120,6 +120,7 @@ The listener accepts one JSON object per line. Send input only to the owned proc
 A chord without `down` or `up` taps its key and modifiers across input updates.
 Modifiers accept `ctrl`, `alt`, `shift`, and `super`, or their `_left` and `_right` variants.
 Duplicate modifiers and invalid names are rejected. Hold and release chords on the same connection.
+In a `pair_drive.py script`, `hold` and `release` steps keep a modifier down across the steps between them.
 The virtual pad must connect before its button or axis requests.
 A camera request `{"camera":{"pitch":0.2,"yaw":1.5}}` sets the chase rig angles in radians. Either field may be alone.
 Kuluu clamps pitch to the chase range. Read the result back as `camera.chase_pitch` and `camera.chase_yaw` in `world_input`.

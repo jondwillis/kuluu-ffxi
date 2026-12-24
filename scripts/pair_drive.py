@@ -101,7 +101,13 @@ optional "side". Fields by verb:
   {"do":"walk","waypoints":[[-74,77],[-89,100]],"out":"DIR","name":"w1","motionlog":"F","params":{"radius":1.0}}
      (waypoint_walk.py on each side at once; one trace per side in DIR/NAME_SIDE.json; the result is
       the status and stop pose. Add "require_arrival":true to fail the step unless every side arrives)
+  {"do":"hold","mods":["ctrl"],"side":"kuluu"}   ... steps ...   {"do":"release"}
+     (holds ctrl, alt or shift down for the following steps. Kuluu sends every later key-drive line of
+      the script on the one held connection; the reference holds through its `key` command. The script
+      releases at its end, also after a failed step. `walk` is refused while Kuluu holds.)
 Add "optional":true to a step to continue after its failure. Each step prints one result line.
+
+`script --check FILE` parses every step and its key names without a client.
 
 Exit codes: 0 ok, 1 drive error, 2 usage, 3 wait timeout, 4 producer died, 5 capture not fresh, 6 state mismatch or failed preflight.
 """
@@ -240,6 +246,22 @@ def ref_key(name):
     if key not in REF_NAMES and key not in REF_CHARS:
         raise DriveError(f"the reference has no key {name!r}")
     return "+".join(mods + [REF_SPELLING.get(key, key)])
+
+
+# Kuluu resolves no bare modifier, so a hold sends a chord on a key with no modified bind.
+HOLD_KEY = "f12"
+HOLD_MODIFIERS = {"ctrl": "lctrl", "alt": "lalt", "shift": "lshift"}
+
+
+def hold_modifiers(mods):
+    """The canonical modifier list of a hold step, or raise DriveError."""
+    if isinstance(mods, str):
+        mods = [mods]
+    names = [MODIFIERS.get(str(m).strip().lower(), str(m)) for m in mods or []]
+    bad = [m for m in names if m not in HOLD_MODIFIERS]
+    if not names or bad or len(set(names)) != len(names):
+        raise DriveError(f"hold takes distinct modifiers from ctrl, alt and shift, not {mods!r}")
+    return names
 
 
 def normalise(name):
@@ -630,6 +652,14 @@ class Reference:
     def reset(self):
         self.call("release_keys")
 
+    def hold(self, mods):
+        for m in mods:
+            self.call("key", {"key": HOLD_MODIFIERS[m], "down": True})
+
+    def release(self, mods):
+        for m in reversed(mods):
+            self.call("key", {"key": HOLD_MODIFIERS[m], "down": False})
+
     def chat(self, line, route="auto", sleep=time.sleep):
         """Send `line`. `send` is the control chat_send; `input` sets the chat line then presses Enter;
         `type` pushes key events, which the closed chat line needs for commands chat_send ignores."""
@@ -695,6 +725,7 @@ class Kuluu:
         if agent and len(os.fsencode(agent)) > MAX_SOCKET_PATH:
             raise DriveError(f"agent socket path is {len(os.fsencode(agent))} bytes; the limit is {MAX_SOCKET_PATH}. Use a short path")
         self.agent, self.key_port, self.timeout = agent, key_port and int(key_port), timeout
+        self._held, self._held_buf = None, b""
 
     def agent_send(self, msg, read=0.0, sleep=time.sleep):
         """Send one agent command on a fresh connection and return the JSON lines read for `read` seconds.
@@ -728,26 +759,73 @@ class Kuluu:
             s.close()
 
     def drive(self, msgs, pause=0.05, read=0.0, sleep=time.sleep):
-        """Send key-drive lines on ONE connection, so held keys release when it closes."""
+        """Send key-drive lines on ONE connection, so held keys release when it closes.
+        While modifiers are held, every call uses the held connection: the listener serves one peer."""
         if not self.key_port:
             raise DriveError("no Kuluu key-drive port (--key-drive or FFXI_KEY_DRIVE)")
         try:
+            if self._held:
+                return self._exchange(self._held, msgs, pause, read, sleep)
             with socket.create_connection(("127.0.0.1", self.key_port), timeout=self.timeout) as s:
-                for m in msgs:
-                    if isinstance(m, (int, float)):
-                        sleep(m)
-                        continue
-                    s.sendall((json.dumps(m) + "\n").encode())
-                    sleep(pause)
-                if not read:
-                    return []
-                s.settimeout(read)
-                try:
-                    return _json_lines(s.recv(1 << 20))
-                except socket.timeout:
-                    return []
+                return self._exchange(s, msgs, pause, read, sleep)
+        except OSError as err:
+            self._close_held()
+            raise DriveError(f"Kuluu key-drive port {self.key_port}: {err}")
+
+    def _exchange(self, s, msgs, pause, read, sleep):
+        for m in msgs:
+            if isinstance(m, (int, float)):
+                sleep(m)
+                continue
+            s.sendall((json.dumps(m) + "\n").encode())
+            sleep(pause)
+        if not read:
+            return []
+        s.settimeout(read)
+        held = s is self._held
+        buf = self._held_buf if held else b""
+        try:
+            while b"\n" not in buf:
+                chunk = s.recv(1 << 20)
+                if not chunk:
+                    break
+                buf += chunk
+        except socket.timeout:
+            pass
+        finally:
+            s.settimeout(self.timeout)
+        lines, newline, rest = buf.rpartition(b"\n")
+        if held:
+            self._held_buf = rest
+        return _json_lines(lines + newline)
+
+    def hold(self, mods, sleep=time.sleep):
+        if self._held:
+            raise DriveError("modifiers are already held; release them first")
+        if not self.key_port:
+            raise DriveError("no Kuluu key-drive port (--key-drive or FFXI_KEY_DRIVE)")
+        try:
+            self._held = socket.create_connection(("127.0.0.1", self.key_port), timeout=self.timeout)
         except OSError as err:
             raise DriveError(f"Kuluu key-drive port {self.key_port}: {err}")
+        self.drive([{"key": HOLD_KEY, "modifiers": mods, "down": True}], sleep=sleep)
+
+    def release(self, mods, sleep=time.sleep):
+        if not self._held:
+            return
+        try:
+            self.drive([{"key": HOLD_KEY, "modifiers": mods, "up": True}], sleep=sleep)
+        finally:
+            self._close_held()
+
+    def _close_held(self):
+        if self._held:
+            self._held.close()
+        self._held, self._held_buf = None, b""
+
+    @property
+    def holding(self):
+        return self._held is not None
 
     def query(self, name, **fields):
         for reply in self.drive([{"query": name, **fields}], read=self.timeout):
@@ -793,6 +871,7 @@ class Kuluu:
 
     def reset(self):
         self.drive([{"reset": True}])
+        self._close_held()
 
     def menu_cursor_reset(self):
         self.drive([{"menu_cursor_reset": True}])
@@ -1146,6 +1225,7 @@ class Pair:
         self.last_send = float("-inf")
         self.last_hash = {}
         self.audio_capture = None
+        self.held = {}
 
     def sides(self, side="both"):
         if side not in ("both", "ref", "kuluu"):
@@ -1259,8 +1339,43 @@ class Pair:
     def reset(self, side="both"):
         self.sides(side)
         self._require(side, "reset")
-        for _, client in self.sides(side):
+        for name, client in self.sides(side):
             client.reset()
+            self.held.pop(name, None)
+
+    def hold(self, mods, side="both"):
+        """Hold modifiers down on each side until `release`."""
+        names = hold_modifiers(mods)
+        picked = self.sides(side)
+        if self.held:
+            raise DriveError("modifiers are already held; release them first")
+        self._require(side, "hold")
+        for name, client in picked:
+            self.held[name] = names
+            if name == "ref":
+                client.hold(names)
+            else:
+                client.hold(names, sleep=self.sleep)
+        self.last_send = self.clock()
+        return names
+
+    def release(self):
+        """Release every held side. One side's failure does not leave the other side held."""
+        errors = []
+        for name, client in (("ref", self.ref), ("kuluu", self.kuluu)):
+            names = self.held.pop(name, None)
+            if names is None:
+                continue
+            try:
+                if name == "ref":
+                    client.release(names)
+                else:
+                    client.release(names, sleep=self.sleep)
+            except DriveError as err:
+                errors.append(str(err))
+        self.last_send = self.clock()
+        if errors:
+            raise DriveError("; ".join(errors))
 
     def state(self, side="both", sections=(), degrade=False):
         """Each side's state, plus the normalised scene sections (entities, chat, config) asked for.
@@ -1705,6 +1820,8 @@ class Pair:
             else:
                 if not client.key_port:
                     raise DriveError("no Kuluu key-drive port (--key-drive or FFXI_KEY_DRIVE)")
+                if client.holding:
+                    raise DriveError("walk opens its own key-drive connection; release the held modifiers first")
                 conn = {"key_drive": client.key_port, "walk_key": walk_key}
             jobs[side_name] = conn
         results = {}
@@ -1749,6 +1866,10 @@ def run_step(pair, step):
         pair.text(step["text"], side)
     elif verb == "reset":
         pair.reset(side)
+    elif verb == "hold":
+        return {"held": pair.hold(step["mods"], side)}
+    elif verb == "release":
+        pair.release()
     elif verb == "sleep":
         pair.sleep(float(step["s"]))
     elif verb == "audio":
@@ -1794,8 +1915,68 @@ def error_code(err):
             StateMismatch: EXIT_MISMATCH}.get(type(err), EXIT_ERROR)
 
 
+STEP_FIELDS = {
+    "key": ("keys",), "chat": ("line",), "slash": ("line",), "face": ("x", "y", "z", "tx", "tz"),
+    "hold-mob": ("id", "x", "y", "z"), "text": ("text",), "reset": (), "hold": ("mods",), "release": (),
+    "sleep": ("s",), "audio": ("phase",), "state": (), "wait": ("expr",), "capture": ("name",),
+    "compare": ("paths",), "golden": ("name",), "menu_goto": ("label",), "menu_seek": ("label",),
+    "font_color_set": ("row", "rgb"), "walk": ("waypoints",), "note": (),
+}
+
+
+def check_script(lines):
+    """Parse steps without a client. Return one "line N: cause" string per bad step."""
+    problems, held = [], False
+    for number, raw in enumerate(lines, 1):
+        raw = raw.strip()
+        if not raw or raw.startswith("#"):
+            continue
+        try:
+            step = json.loads(raw)
+            verb, side = step.get("do"), step.get("side", "both")
+            if verb not in STEP_FIELDS:
+                raise DriveError(f"unknown step verb {verb!r}")
+            missing = [f for f in STEP_FIELDS[verb] if f not in step]
+            if missing:
+                raise DriveError(f"{verb} lacks {', '.join(missing)}")
+            if side not in ("both", "ref", "kuluu"):
+                raise DriveError(f"side must be ref, kuluu or both, not {side!r}")
+            if verb == "key":
+                for name in step["keys"]:
+                    if side != "ref":
+                        kuluu_key(name)
+                    if side != "kuluu":
+                        ref_key(name)
+            elif verb == "wait":
+                predicate(step["expr"])
+            elif verb == "hold":
+                hold_modifiers(step["mods"])
+                if held:
+                    raise DriveError("hold without a release of the previous hold")
+                held = True
+            elif verb in ("release", "reset"):
+                held = False
+            elif verb == "walk" and held:
+                raise DriveError("walk is refused while modifiers are held")
+        except (ValueError, TypeError, AttributeError, DriveError) as err:
+            problems.append(f"line {number}: {err}")
+    return problems
+
+
 def run_script(pair, lines, emit=print):
-    """Run JSON-line steps in order. Return 0, or the exit code of the first failed required step."""
+    """Run JSON-line steps in order. Return 0, or the exit code of the first failed required step.
+    Held modifiers are released when the script ends, on success or failure."""
+    try:
+        return _run_steps(pair, lines, emit)
+    finally:
+        if pair.held:
+            try:
+                pair.release()
+            except DriveError as err:
+                print(f"pair_drive: release failed: {err}", file=sys.stderr)
+
+
+def _run_steps(pair, lines, emit):
     code = EXIT_OK
     started = time.monotonic()
     steps = 0
@@ -1936,6 +2117,7 @@ def build_parser():
     sub.add_parser("norm", parents=[common]).add_argument("keys", nargs="+")
     sc = sub.add_parser("script", parents=[common])
     sc.add_argument("file", help="JSON-lines step file, or - for stdin")
+    sc.add_argument("--check", action="store_true", help="parse the steps and key names; send nothing")
     return p
 
 
@@ -1955,6 +2137,12 @@ def main(argv=None):
         for name in args.keys:
             print(json.dumps(normalise(name)))
         return EXIT_OK
+    if args.verb == "script" and args.check:
+        lines = sys.stdin.read().splitlines() if args.file == "-" else Path(args.file).read_text().splitlines()
+        problems = check_script(lines)
+        for problem in problems:
+            print(f"pair_drive: {problem}", file=sys.stderr)
+        return EXIT_USAGE if problems else EXIT_OK
     started = time.monotonic()
     try:
         return _run_verb(args)
