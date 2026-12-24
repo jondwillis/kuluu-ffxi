@@ -35,7 +35,7 @@ pub(super) fn allocate(g: &mut LiveGenerator, meshes: &mut Assets<Mesh>) {
 /// element, and every part takes it.
 fn split_indices(indices: &[u32], counts: &[usize]) -> Vec<Vec<u32>> {
     let per_element: usize = counts.iter().sum();
-    if per_element == 0 || indices.len() % per_element != 0 {
+    if per_element == 0 || !indices.len().is_multiple_of(per_element) {
         return vec![indices.to_vec(); counts.len()];
     }
     let mut split = vec![Vec::new(); counts.len()];
