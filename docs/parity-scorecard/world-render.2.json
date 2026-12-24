@@ -10590,11 +10590,10 @@
   {
    "family": "world-render",
    "scenario": "Black magic cast aura: nested outline echoes around the caster pillar",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Sleepga II: the reference aura base shows about three nested ring outlines; Kuluu shows one disc. Generator ge30 element counts and scales agree, so the cause is in drawing.",
+   "status": "matched",
+   "reason": "Paired 2026-12-24 (implement-084c-w56), Kuluu c9645482b, shared server, Sleepga II, 30 FPS. ge30 scale, alpha, colour and position agree by element age (six live, scale 2.0 to 1.07); frames matched by age show the same nested polygonal outlines at the same radii.",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/sleepga2_pillar_zoom.png",
+   "evidence": "docs/shell-and-sleepga-paired-readings-implement-084c-w56-20261224.json; artifacts/implement-084c-w56/sleepga/slp_tied.jpg, slp_rings_tied.jpg",
    "identity": "november"
   },
   {
@@ -10860,6 +10859,26 @@
    "reason": "The water wheel (kom1/sui2, MMB suis) samples the pulley image kassya1 on all parts in Kuluu; the reference draws the wheel part with suisya1 planks.",
    "bead": "kuluu-next-fk50.191",
    "evidence": "docs/zeruhn-water-wheel-observations-implement-084c-w41-20261224.json (implement-084c-w41 2026-12-24, shared server, Kuluu 238ea74d7, reference 4cb22de, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Shell yura child spawn side (sec2 0x4F counted pick)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-24 (implement-084c-w56), Kuluu c9645482b. The reference yur0 elements start on point 1 of s1pt; Kuluu starts on point 0, so each element is drawn on the opposite side (second element about 148 against -31 degrees). The index fix is committed uncompiled and needs a build and a re-trial. Births also differ by one tick: reference ages 0, 4, 8; Kuluu 0, 2, 6.",
+   "bead": "kuluu-next-dwfc.5.21",
+   "evidence": "docs/shell-and-sleepga-paired-readings-implement-084c-w56-20261224.json; artifacts/implement-084c-w56/shell/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Black magic cast aura: caster pillar emission window (eis3 ge30 cylinder births per cast)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-24 (implement-084c-w56), Kuluu c9645482b, Sleepga II, two casts per client. Reference emits 9 ge30 cylinders over 0.68 s; Kuluu emits 12 over 0.92 s. ge31 starts 0.54 s after ge30 in the reference and 0.74 to 0.81 s in Kuluu. Ring radii and per-age values agree. Cause not investigated.",
+   "bead": "kuluu-next-dwfc.4.7",
+   "evidence": "docs/shell-and-sleepga-paired-readings-implement-084c-w56-20261224.json; artifacts/implement-084c-w56/sleepga/births.py",
    "identity": "november"
   }
  ]
