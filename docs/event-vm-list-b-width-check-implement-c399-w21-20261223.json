@@ -1,0 +1,1251 @@
+{
+ "id": "event-vm-list-b-width-check-implement-c399-w21-20261223",
+ "bead": "kuluu-next-f6s0.67.1",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, image generated/FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869 (game 30261102_0)",
+  "kuluu": "main dcf7fbfa2, ffxi-event/src/opcode_meta.rs, vm.rs, vm/scene.rs, vm/race_data.rs"
+ },
+ "method": "Static. The handler of each opcode comes from the dispatcher table 0x100BC960 (dispatcher 0x100BC280). Every path through each handler was enumerated and its change to the 16-bit read pointer (task +0x256) recorded; helpers that a handler calls were checked for further pointer writes. The state-dependent handlers were also read by hand. Kuluu widths come from the source; no build or client ran. Uses come from a control-flow walk of the event DATs of zones 0-299 that ends a call table at its lowest target. A use is a static hypothesis.",
+ "unlisted_case": "\"no advance\" means the handler returns without moving the read pointer and without the yield flag (task +0x25A). The update loop at 0x100BCCD0 repeats until that flag is set, so the reference would run the same instruction without end (inferred from the loop; not observed).",
+ "verdict_rule": "mismatch = at least one sub-case or state differs, also when no shipped event reaches it.",
+ "counts": {
+  "equal": 48,
+  "mismatch": 5
+ },
+ "summary": "No mismatch lies on a path that a shipped event is known to reach.",
+ "opcodes": [
+  {
+   "opcode": "0x04",
+   "handler": "0x100B0120",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 0,
+   "verdict": "equal",
+   "note": "The only static hit (230:827) is a value table read as code."
+  },
+  {
+   "opcode": "0x12",
+   "handler": "0x100B04C0",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 13,
+   "witness": {
+    "zone": 248,
+    "event": 15,
+    "block": "0x10f8005",
+    "offset": "0x6",
+    "next_opcode": "0x3F"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x13",
+   "handler": "0x100B04E0",
+   "reference_width": 5,
+   "kuluu_width": 5,
+   "uses": 1730,
+   "witness": {
+    "zone": 15,
+    "event": 2181,
+    "block": "0x100f1c8",
+    "offset": "0x221",
+    "next_opcode": "0x02"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x16",
+   "handler": "0x100B0600",
+   "reference_width": 7,
+   "kuluu_width": 7,
+   "uses": 791,
+   "witness": {
+    "zone": 2,
+    "event": 37,
+    "block": "0x1002159",
+    "offset": "0x10f",
+    "next_opcode": "0x07"
+   },
+   "verdict": "equal"
+  },
+  {
+   "opcode": "0x17",
+   "handler": "0x100B0660",
+   "reference_width": 7,
+   "kuluu_width": 7,
+   "uses": 705,
+   "witness": {
+    "zone": 2,
+    "event": 37,
+    "block": "0x1002159",
+    "offset": "0x108",
+    "next_opcode": "0x16"
+   },
+   "verdict": "equal"
+  },
+  {
+   "opcode": "0x18",
+   "handler": "0x100B06C0",
+   "reference_width": 7,
+   "kuluu_width": 7,
+   "uses": 0,
+   "verdict": "equal",
+   "note": "The only static hit (230:827) is a value table read as code."
+  },
+  {
+   "opcode": "0x2F",
+   "handler": "0x100B35E0",
+   "reference_width": 6,
+   "kuluu_width": 6,
+   "uses": 18063,
+   "witness": {
+    "zone": 10,
+    "event": 12,
+    "block": "0x100a080",
+    "offset": "0x27",
+    "next_opcode": "0x2F"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 2
+  },
+  {
+   "opcode": "0x30",
+   "handler": "0x100B5620",
+   "reference_width": 1,
+   "kuluu_width": 1,
+   "uses": 1007,
+   "witness": {
+    "zone": 1,
+    "event": 0,
+    "block": "0x7ffffff0",
+    "offset": "0x4b",
+    "next_opcode": "0x21"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x33",
+   "handler": "0x100B5A40",
+   "reference_width": 2,
+   "kuluu_width": 2,
+   "uses": 1833,
+   "witness": {
+    "zone": 4,
+    "event": 42,
+    "block": "0x1004185",
+    "offset": "0x61",
+    "next_opcode": "0x32"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 2
+  },
+  {
+   "opcode": "0x36",
+   "handler": "0x100B5C50",
+   "reference_width": 7,
+   "kuluu_width": 7,
+   "uses": 636,
+   "witness": {
+    "zone": 4,
+    "event": 42,
+    "block": "0x1004185",
+    "offset": "0x66",
+    "next_opcode": "0x1E"
+   },
+   "verdict": "equal"
+  },
+  {
+   "opcode": "0x3A",
+   "handler": "0x100B2C80",
+   "reference_width": 7,
+   "kuluu_width": 7,
+   "uses": 1189,
+   "witness": {
+    "zone": 2,
+    "event": 37,
+    "block": "0x1002159",
+    "offset": "0x101",
+    "next_opcode": "0x17"
+   },
+   "verdict": "equal"
+  },
+  {
+   "opcode": "0x57",
+   "handler": "0x100B0350",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 86,
+   "witness": {
+    "zone": 101,
+    "event": 15001,
+    "block": "0x10652a0",
+    "offset": "0x1c",
+    "next_opcode": "0x02"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x60",
+   "handler": "0x100B73F0",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "0",
+     "reference": 4,
+     "kuluu": 4,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "1",
+     "reference": 4,
+     "kuluu": 4,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "2",
+     "reference": 6,
+     "kuluu": 6,
+     "equal": true,
+     "uses": 77,
+     "witness": {
+      "zone": 51,
+      "event": 518,
+      "block": "0x10332de",
+      "offset": "0x2a8",
+      "next_opcode": "0x2F"
+     }
+    },
+    {
+     "case": "3-255",
+     "reference": 2,
+     "kuluu": 2,
+     "equal": true
+    }
+   ],
+   "verdict": "equal",
+   "paired_matched_rows": 2
+  },
+  {
+   "opcode": "0x61",
+   "handler": "0x100B74E0",
+   "reference_width": 2,
+   "kuluu_width": 2,
+   "uses": 344,
+   "witness": {
+    "zone": 26,
+    "event": 544,
+    "block": "0x7ffffff0",
+    "offset": "0xc15c",
+    "next_opcode": "0x38"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x64",
+   "handler": "0x100B75C0",
+   "reference_width": 11,
+   "kuluu_width": 11,
+   "uses": 328,
+   "witness": {
+    "zone": 191,
+    "event": 10,
+    "block": "0x7ffffff0",
+    "offset": "0x198",
+    "next_opcode": "0x02"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x65",
+   "handler": "0x100B7860",
+   "reference_width": 11,
+   "kuluu_width": 11,
+   "uses": 25,
+   "witness": {
+    "zone": 148,
+    "event": 50,
+    "block": "0x109402f",
+    "offset": "0xe5",
+    "next_opcode": "0x02"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x6D",
+   "handler": "0x100B7850",
+   "reference_width": 7,
+   "kuluu_width": 7,
+   "uses": 0,
+   "verdict": "equal",
+   "note": "No use in zones 0-299."
+  },
+  {
+   "opcode": "0x74",
+   "handler": "0x100B7490",
+   "reference_width": 2,
+   "kuluu_width": 2,
+   "uses": 0,
+   "verdict": "equal",
+   "note": "The two static hits (234:513, 241:746) are value tables read as code."
+  },
+  {
+   "opcode": "0x7B",
+   "handler": "0x100B8A00",
+   "reference_width": 5,
+   "kuluu_width": 5,
+   "uses": 10270,
+   "witness": {
+    "zone": 2,
+    "event": 0,
+    "block": "0x7ffffff0",
+    "offset": "0xfd1",
+    "next_opcode": "0x1C"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x7C",
+   "handler": "0x100B8A80",
+   "reference_width": 6,
+   "kuluu_width": 6,
+   "uses": 4934,
+   "witness": {
+    "zone": 2,
+    "event": 37,
+    "block": "0x7ffffff0",
+    "offset": "0xa08",
+    "next_opcode": "0x2B"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x81",
+   "handler": "0x100B8FB0",
+   "reference_width": 6,
+   "kuluu_width": 6,
+   "uses": 4924,
+   "witness": {
+    "zone": 4,
+    "event": 43,
+    "block": "0x10041ae",
+    "offset": "0xc3c",
+    "next_opcode": "0x1C"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x83",
+   "handler": "0x100B90E0",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 285,
+   "witness": {
+    "zone": 2,
+    "event": 4500,
+    "block": "0x100214c",
+    "offset": "0x83d",
+    "next_opcode": "0xAA"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 2
+  },
+  {
+   "opcode": "0x84",
+   "handler": "0x100B9100",
+   "reference_width": 1,
+   "kuluu_width": 1,
+   "uses": 131,
+   "witness": {
+    "zone": 233,
+    "event": 0,
+    "block": "0x10e9006",
+    "offset": "0x149",
+    "next_opcode": "0x37"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x85",
+   "handler": "0x100B9120",
+   "reference_width": 1,
+   "kuluu_width": 1,
+   "uses": 0,
+   "verdict": "equal",
+   "note": "No use in the walk of zones 0-299; the paired rows ran it through a synthetic provider.",
+   "paired_matched_rows": 2
+  },
+  {
+   "opcode": "0x86",
+   "handler": "0x100B8F30",
+   "reference_width": 6,
+   "kuluu_width": 6,
+   "uses": 208,
+   "witness": {
+    "zone": 15,
+    "event": 274,
+    "block": "0x100f23c",
+    "offset": "0x39a",
+    "next_opcode": "0xAB"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x91",
+   "handler": "0x100B9B70",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 1,
+   "witness": {
+    "zone": 261,
+    "event": "unnumbered request entry",
+    "block": "0x1105202",
+    "offset": "0x103",
+    "next_opcode": "0x1F"
+   },
+   "verdict": "equal",
+   "note": "One real shipped use: zone 261 event 36 requests entry 23 of actor 0x1105202, which runs 0x91 at 0x103. The audit exclusion \"no shipped event uses 0x91\" is wrong.",
+   "follow_up_bead": "kuluu-next-f6s0.67.78"
+  },
+  {
+   "opcode": "0x92",
+   "handler": "0x100B9BA0",
+   "reference_width": 6,
+   "kuluu_width": 6,
+   "uses": 19298,
+   "witness": {
+    "zone": 2,
+    "event": 0,
+    "block": "0x1002157",
+    "offset": "0x1",
+    "next_opcode": "0x94"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x93",
+   "handler": "0x100B9D30",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 18934,
+   "witness": {
+    "zone": 2,
+    "event": 4500,
+    "block": "0x100214c",
+    "offset": "0x1b2",
+    "next_opcode": "0x01"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x94",
+   "handler": "0x100B9CB0",
+   "reference_width": 6,
+   "kuluu_width": 6,
+   "uses": 14873,
+   "witness": {
+    "zone": 2,
+    "event": 0,
+    "block": "0x100215a",
+    "offset": "0x1",
+    "next_opcode": "0x92"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 2
+  },
+  {
+   "opcode": "0x95",
+   "handler": "0x100B9C20",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 267,
+   "witness": {
+    "zone": 85,
+    "event": 1,
+    "block": "0x10552f6",
+    "offset": "0x1",
+    "next_opcode": "0x00"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x96",
+   "handler": "0x100B9C70",
+   "reference_width": 1,
+   "kuluu_width": 1,
+   "uses": 166,
+   "witness": {
+    "zone": 54,
+    "event": 233,
+    "block": "0x7ffffff0",
+    "offset": "0x469f",
+    "next_opcode": "0x27"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x97",
+   "handler": "0x100BA0C0",
+   "reference_width": 5,
+   "kuluu_width": 5,
+   "uses": 179,
+   "witness": {
+    "zone": 2,
+    "event": 0,
+    "block": "0x7ffffff0",
+    "offset": "0xcfa",
+    "next_opcode": "0x45"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x9C",
+   "handler": "0x100BA100",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 94,
+   "witness": {
+    "zone": 24,
+    "event": 110,
+    "block": "0x1018148",
+    "offset": "0x6b",
+    "next_opcode": "0x02"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0x9E",
+   "handler": "0x100BA8A0",
+   "reference_width": 2,
+   "kuluu_width": 2,
+   "uses": 4,
+   "witness": {
+    "zone": 237,
+    "event": 602,
+    "block": "0x7ffffff0",
+    "offset": "0x29b9",
+    "next_opcode": "0x75"
+   },
+   "verdict": "equal"
+  },
+  {
+   "opcode": "0xA2",
+   "handler": "0x100B4970",
+   "reference_width": 15,
+   "kuluu_width": 15,
+   "uses": 20,
+   "witness": {
+    "zone": 11,
+    "event": 55,
+    "block": "0x100b107",
+    "offset": "0xc0",
+    "next_opcode": "0x1D"
+   },
+   "verdict": "equal",
+   "note": "State dependent: while the named scheduler runs the handler yields without advancing (helper 0x100B4AF0); otherwise 15. Kuluu holds and then steps 15 the same way.",
+   "paired_matched_rows": 2
+  },
+  {
+   "opcode": "0xA4",
+   "handler": "0x100BA8D0",
+   "reference_width": 2,
+   "kuluu_width": 2,
+   "uses": 446,
+   "witness": {
+    "zone": 4,
+    "event": 33,
+    "block": "0x1004193",
+    "offset": "0x413",
+    "next_opcode": "0x00"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0xA5",
+   "handler": "0x100BA920",
+   "reference_width": 2,
+   "kuluu_width": 2,
+   "uses": 402,
+   "witness": {
+    "zone": 17,
+    "event": 22,
+    "block": "0x101106a",
+    "offset": "0x8ac",
+    "next_opcode": "0x00"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0xA8",
+   "handler": "0x100B9780",
+   "reference_width": 6,
+   "kuluu_width": 6,
+   "uses": 245,
+   "witness": {
+    "zone": 43,
+    "event": 7,
+    "block": "0x102b016",
+    "offset": "0x1b99",
+    "next_opcode": "0xA8"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0xAA",
+   "handler": "0x100BABE0",
+   "reference_width": 17,
+   "kuluu_width": 17,
+   "uses": 222,
+   "witness": {
+    "zone": 2,
+    "event": 4500,
+    "block": "0x100214c",
+    "offset": "0x840",
+    "next_opcode": "0x9D"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0xAD",
+   "handler": "0x100BB340",
+   "reference_width": 12,
+   "kuluu_width": 12,
+   "uses": 1601,
+   "witness": {
+    "zone": 4,
+    "event": 43,
+    "block": "0x10041ae",
+    "offset": "0x295",
+    "next_opcode": "0xAD"
+   },
+   "verdict": "equal",
+   "note": "Ten effect kinds by sub byte @1; every kind and the default advance 12.",
+   "paired_matched_rows": 2
+  },
+  {
+   "opcode": "0xAE",
+   "handler": "0x100BB620",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "0",
+     "reference": 6,
+     "kuluu": 6,
+     "equal": true,
+     "uses": 57,
+     "witness": {
+      "zone": 9,
+      "event": 0,
+      "block": "0x10091c0",
+      "offset": "0x165b",
+      "next_opcode": "0x2D"
+     }
+    },
+    {
+     "case": "1",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 289,
+     "witness": {
+      "zone": 237,
+      "event": 901,
+      "block": "0x10ed0c4",
+      "offset": "0x14e5",
+      "next_opcode": "0x29"
+     }
+    },
+    {
+     "case": "2",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "3",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 41,
+     "witness": {
+      "zone": 50,
+      "event": 3112,
+      "block": "0x1032147",
+      "offset": "0x1834",
+      "next_opcode": "0x2B"
+     }
+    },
+    {
+     "case": "4",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 40,
+     "witness": {
+      "zone": 50,
+      "event": 3112,
+      "block": "0x1032147",
+      "offset": "0x185b",
+      "next_opcode": "0x55"
+     }
+    },
+    {
+     "case": "5",
+     "reference": 10,
+     "kuluu": 10,
+     "equal": true,
+     "uses": 274,
+     "witness": {
+      "zone": 176,
+      "event": 34,
+      "block": "0x10b022e",
+      "offset": "0x8a4",
+      "next_opcode": "0x5F"
+     }
+    },
+    {
+     "case": "6",
+     "reference": 6,
+     "kuluu": 6,
+     "equal": true,
+     "uses": 262,
+     "witness": {
+      "zone": 176,
+      "event": 34,
+      "block": "0x10b022e",
+      "offset": "0x8d8",
+      "next_opcode": "0x5F"
+     }
+    },
+    {
+     "case": "7",
+     "reference": 10,
+     "kuluu": 10,
+     "equal": true,
+     "uses": 2,
+     "witness": {
+      "zone": 290,
+      "event": 100,
+      "block": "0x112201a",
+      "offset": "0xc2",
+      "next_opcode": "0xAE"
+     }
+    },
+    {
+     "case": "8",
+     "reference": 6,
+     "kuluu": 6,
+     "equal": true,
+     "uses": 2,
+     "witness": {
+      "zone": 290,
+      "event": 100,
+      "block": "0x112201a",
+      "offset": "0xd6",
+      "next_opcode": "0xAE"
+     }
+    },
+    {
+     "case": "9-255",
+     "reference": "no advance",
+     "kuluu": 10,
+     "equal": false
+    }
+   ],
+   "verdict": "mismatch",
+   "note": "Verified for all nine cases on their success and failure paths.",
+   "paired_matched_rows": 2,
+   "fix_bead": "kuluu-next-f6s0.67.76"
+  },
+  {
+   "opcode": "0xAF",
+   "handler": "0x100BB9C0",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "0",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "1",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "2-255",
+     "reference": "no advance",
+     "kuluu": 8,
+     "equal": false
+    }
+   ],
+   "verdict": "mismatch",
+   "note": "No use in zones 0-299.",
+   "fix_bead": "kuluu-next-f6s0.67.76"
+  },
+  {
+   "opcode": "0xB1",
+   "handler": "0x100BBA70",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "0",
+     "reference": 4,
+     "kuluu": 4,
+     "equal": true,
+     "uses": 11,
+     "witness": {
+      "zone": 50,
+      "event": 773,
+      "block": "0x10321be",
+      "offset": "0x1252",
+      "next_opcode": "0x02"
+     }
+    },
+    {
+     "case": "1",
+     "reference": 4,
+     "kuluu": 4,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "2",
+     "reference": 4,
+     "kuluu": 4,
+     "equal": true,
+     "uses": 32,
+     "witness": {
+      "zone": 26,
+      "event": 342,
+      "block": "0x101a06f",
+      "offset": "0x82",
+      "next_opcode": "0x02"
+     }
+    },
+    {
+     "case": "3-255",
+     "reference": "no advance",
+     "kuluu": 4,
+     "equal": false,
+     "witness": {
+      "zone": 26,
+      "event": 342,
+      "block": "0x101a06f",
+      "offset": "0x2c1",
+      "next_opcode": "none in the reference; Kuluu reads 0x10 at 0x2C5; the authored next opcode is 0x02 at 0x2C7",
+      "case": 4
+     },
+     "uses": 96
+    }
+   ],
+   "verdict": "mismatch",
+   "note": "16 shipped scripts (zones 26 50 80 87 94 230 236 239 245-250 252 256) hold sub 4, six times each. Their bytes parse as a 6-byte instruction (sub, index operand @2, result operand @4): the byte 6 on is the 0x02 that tests the result, in 96 of 96. This build has no case for sub 4. No path reaches it: sub 2 stores the constant 1, and the scripts hide the menu row that leads there unless that slot is 2. With both edges cut, the walk reaches sub 4 in 0 of 16 scripts.",
+   "paired_matched_rows": 1,
+   "fix_bead": "kuluu-next-f6s0.67.76"
+  },
+  {
+   "opcode": "0xB7",
+   "handler": "0x100AFEE0",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "0",
+     "reference": 10,
+     "kuluu": 10,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "1",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 21,
+     "witness": {
+      "zone": 256,
+      "event": 5204,
+      "block": "0x11000f1",
+      "offset": "0x4d59",
+      "next_opcode": "0xB4"
+     }
+    },
+    {
+     "case": "2",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "3",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "4",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "5-255",
+     "reference": "no advance",
+     "kuluu": "no advance (Unimplemented)",
+     "equal": true
+    }
+   ],
+   "verdict": "equal"
+  },
+  {
+   "opcode": "0xB9",
+   "handler": "0x100B9820",
+   "reference_width": 8,
+   "kuluu_width": 8,
+   "uses": 59,
+   "witness": {
+    "zone": 44,
+    "event": 5,
+    "block": "0x102c01a",
+    "offset": "0x1ab6",
+    "next_opcode": "0xB9"
+   },
+   "verdict": "equal",
+   "note": "Case byte @1 (0, 1, other) does not change the width.",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0xBE",
+   "handler": "0x100B3E20",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 0,
+   "verdict": "equal",
+   "note": "No use in zones 0-299."
+  },
+  {
+   "opcode": "0xBF",
+   "handler": "0x100BBD80",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "0x00",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 3,
+     "witness": {
+      "zone": 70,
+      "event": "unnumbered request entry",
+      "block": "0x104607a",
+      "offset": "0x42",
+      "next_opcode": "0x41"
+     }
+    },
+    {
+     "case": "0x20",
+     "reference": 10,
+     "kuluu": 10,
+     "equal": true,
+     "uses": 38,
+     "witness": {
+      "zone": 70,
+      "event": "unnumbered request entry",
+      "block": "0x104602e",
+      "offset": "0x5",
+      "next_opcode": "0x41"
+     }
+    },
+    {
+     "case": "0x40",
+     "reference": 10,
+     "kuluu": 10,
+     "equal": true,
+     "uses": 67,
+     "witness": {
+      "zone": 70,
+      "event": "unnumbered request entry",
+      "block": "0x1046033",
+      "offset": "0x251",
+      "next_opcode": "0x41"
+     }
+    },
+    {
+     "case": "0x60",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 25,
+     "witness": {
+      "zone": 70,
+      "event": 427,
+      "block": "0x1046005",
+      "offset": "0xe68",
+      "next_opcode": "0x48"
+     }
+    },
+    {
+     "case": "other",
+     "reference": "no advance",
+     "kuluu": "no advance (Unimplemented)",
+     "equal": true
+    }
+   ],
+   "verdict": "equal"
+  },
+  {
+   "opcode": "0xC0",
+   "handler": "0x100BA970",
+   "reference_width": 3,
+   "kuluu_width": 3,
+   "uses": 1073,
+   "witness": {
+    "zone": 50,
+    "event": 3140,
+    "block": "0x10320d0",
+    "offset": "0x50",
+    "next_opcode": "0x00"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0xC2",
+   "handler": "0x100BBF80",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "1",
+     "reference": 4,
+     "kuluu": 4,
+     "equal": true,
+     "uses": 30,
+     "witness": {
+      "zone": 210,
+      "event": 175,
+      "block": "0x10d20f5",
+      "offset": "0x1",
+      "next_opcode": "0x02"
+     }
+    },
+    {
+     "case": "2",
+     "reference": 6,
+     "kuluu": 6,
+     "equal": true,
+     "uses": 16,
+     "witness": {
+      "zone": 210,
+      "event": 175,
+      "block": "0x10d20f5",
+      "offset": "0x43",
+      "next_opcode": "0x01"
+     }
+    },
+    {
+     "case": "0, 3-255",
+     "reference": 2,
+     "kuluu": 2,
+     "equal": true
+    }
+   ],
+   "verdict": "equal"
+  },
+  {
+   "opcode": "0xC3",
+   "handler": "0x100BC000",
+   "reference_width": 7,
+   "kuluu_width": 7,
+   "uses": 465,
+   "witness": {
+    "zone": 70,
+    "event": 211,
+    "block": "0x1046066",
+    "offset": "0xbed",
+    "next_opcode": "0x02"
+   },
+   "verdict": "equal",
+   "note": "The slot operand @1 must be 0 to 7. Outside that range neither client advances (Kuluu parks the script).",
+   "paired_matched_rows": 1
+  },
+  {
+   "opcode": "0xD3",
+   "handler": "0x100B7140",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "0, actor resolves",
+     "reference": 6,
+     "kuluu": 6,
+     "equal": true,
+     "uses": 193,
+     "witness": {
+      "zone": 25,
+      "event": 17,
+      "block": "0x1019181",
+      "offset": "0x1b12",
+      "next_opcode": "0x81"
+     }
+    },
+    {
+     "case": "0, actor does not resolve",
+     "reference": "no advance",
+     "kuluu": 6,
+     "equal": false
+    },
+    {
+     "case": "1-255",
+     "reference": "no advance",
+     "kuluu": 6,
+     "equal": false
+    }
+   ],
+   "verdict": "mismatch",
+   "note": "All 193 shipped uses are sub 0. The reference loads event actors at event start (docs/event-opcode-witness-paired-survey-131d-w364-20261208.json), so an unresolved actor is not expected; no witness is known.",
+   "paired_matched_rows": 1,
+   "fix_bead": [
+    "kuluu-next-f6s0.67.76",
+    "kuluu-next-f6s0.67.77"
+   ]
+  },
+  {
+   "opcode": "0xD8",
+   "handler": "0x100BC060",
+   "selector": "byte @1",
+   "cases": [
+    {
+     "case": "0",
+     "reference": 6,
+     "kuluu": 6,
+     "equal": true,
+     "uses": 21,
+     "witness": {
+      "zone": 51,
+      "event": 519,
+      "block": "0x10332de",
+      "offset": "0x1295",
+      "next_opcode": "0x1C"
+     }
+    },
+    {
+     "case": "1, actor loaded",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 39,
+     "witness": {
+      "zone": 54,
+      "event": 244,
+      "block": "0x10362a5",
+      "offset": "0x2830",
+      "next_opcode": "0x59"
+     }
+    },
+    {
+     "case": "2, actor loaded",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 33,
+     "witness": {
+      "zone": 51,
+      "event": 519,
+      "block": "0x10332de",
+      "offset": "0xa56",
+      "next_opcode": "0xD8"
+     }
+    },
+    {
+     "case": "3, actor loaded",
+     "reference": 8,
+     "kuluu": 8,
+     "equal": true,
+     "uses": 59,
+     "witness": {
+      "zone": 51,
+      "event": 519,
+      "block": "0x10332de",
+      "offset": "0x75e",
+      "next_opcode": "0xBA"
+     }
+    },
+    {
+     "case": "4, actor loaded",
+     "reference": 12,
+     "kuluu": 12,
+     "equal": true,
+     "uses": 0
+    },
+    {
+     "case": "1-3, actor missing or without model object",
+     "reference": 6,
+     "kuluu": 8,
+     "equal": false
+    },
+    {
+     "case": "4, actor missing or without model object",
+     "reference": 6,
+     "kuluu": 12,
+     "equal": false
+    },
+    {
+     "case": "5-255",
+     "reference": 6,
+     "kuluu": 6,
+     "equal": true
+    }
+   ],
+   "verdict": "mismatch",
+   "note": "131 shipped uses of subs 1 to 3, none of sub 4. The 6-byte path needs an actor that is missing or has no model object at that moment; no witness is known. The paired rows ran with a loaded actor.",
+   "paired_matched_rows": 1,
+   "fix_bead": "kuluu-next-f6s0.67.77"
+  },
+  {
+   "opcode": "0xD9",
+   "handler": "0x100B7BE0",
+   "reference_width": 2,
+   "kuluu_width": 2,
+   "uses": 48,
+   "witness": {
+    "zone": 67,
+    "event": 32001,
+    "block": "0x7ffffff0",
+    "offset": "0x1d20",
+    "next_opcode": "0x38"
+   },
+   "verdict": "equal",
+   "paired_matched_rows": 2
+  }
+ ]
+}
