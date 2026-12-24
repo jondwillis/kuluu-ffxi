@@ -118,7 +118,7 @@ impl NameplateLocator {
         id: u8,
     ) -> Option<PlateReferenceAnchor> {
         let reference = skeleton.reference_at(usize::from(id))?;
-        let bind = ffxi_actor::skeleton_instance::nameplate_reference_offset(
+        let bind = ffxi_actor::skeleton_instance::reference_bind_position(
             skeleton,
             usize::from(id),
             Vec3::splat(model_scale),

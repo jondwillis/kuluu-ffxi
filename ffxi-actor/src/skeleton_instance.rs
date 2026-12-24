@@ -569,7 +569,7 @@ pub fn nameplate_joint_offset(
 
 /// Bind-pose position of standard reference `reference`, in DAT axes, scaled by `dat_axis_scale`:
 /// its joint's bind matrix applied to the reference's local offset.
-pub fn nameplate_reference_offset(
+pub fn reference_bind_position(
     skeleton: &Skeleton,
     reference: usize,
     dat_axis_scale: Vec3,
