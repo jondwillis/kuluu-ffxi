@@ -2110,6 +2110,10 @@ pub struct SceneSnapshot {
     /// whenever the main job is not Monstrosity.
     #[serde(default)]
     pub self_monster: Option<SelfMonster>,
+    /// The main-job monster record with its species levels and variants; None
+    /// until s2c 0x044 and 0x063 type 3 arrive.
+    #[serde(default)]
+    pub monster_roster: Option<MonsterRoster>,
     /// The Colonization block of s2c 0x071 mode 3; None until it arrives.
     #[serde(default)]
     pub colonization: Option<ColonizationInfo>,
@@ -2127,6 +2131,28 @@ pub struct SelfMonster {
     pub level: u8,
     pub rank: u8,
     pub infamy: u16,
+}
+
+/// What the Species list reads: the current record and what the player owns.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MonsterRoster {
+    /// The sub-job flag of the s2c 0x044 record; a c2s 0x102 request echoes it.
+    pub sub: bool,
+    /// The tier byte of the record; a c2s 0x102 request echoes it.
+    pub tier: u8,
+    pub species: u16,
+    /// Levels by species index; 128 entries until the type 4 block arrives.
+    pub levels: Vec<u8>,
+    /// Variant ownership, lowest bit first; variant N is species 0x100 + N.
+    pub variants: Vec<u8>,
+}
+
+impl MonsterRoster {
+    pub fn owns_variant(&self, variant: u16) -> bool {
+        self.variants
+            .get(usize::from(variant / 8))
+            .is_some_and(|byte| byte >> (variant % 8) & 1 != 0)
+    }
 }
 
 /// The coalition ranks and Bayld of s2c 0x071 mode 3.
@@ -5830,6 +5856,7 @@ mod tests {
             self_automaton: None,
             received_miscdata_job_operands: None,
             self_monster: None,
+            monster_roster: None,
             spell_recasts: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
@@ -6847,6 +6874,7 @@ mod tests {
             "maze_tabulae",
             "self_conflict",
             "self_monster",
+            "monster_roster",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7001,7 +7029,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

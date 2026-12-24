@@ -1,6 +1,7 @@
 //! The monipulator species records (item DAT `ROM/288/67.DAT`): each species'
 //! name and the monster skills it learns, with the species level of each.
 
+use crate::chunk::walk;
 use crate::client_profile::ITEM_BYTE_SHIFT;
 use crate::item_dat::ITEM_DAT_MONIPULATOR;
 use crate::le_read::{read_u16_le, read_u32_le};
@@ -15,6 +16,38 @@ const SKILL_SLOTS: usize = 16;
 /// A slot is a skill id word, a level byte and a byte whose meaning is not
 /// established. An id of 0 is an unused slot.
 const SKILL_SLOT_BYTES: usize = 4;
+
+/// VTABLE/FTABLE file id of the DAT that holds the species list order
+/// (`ROM/118/114.DAT`, game 30261102_0).
+pub const SPECIES_ORDER_FILE_ID: u32 = 81;
+const ORDER_CHUNK: [u8; 4] = *b"mon_";
+const ORDER_PAYLOAD_OFFSET: usize = 0x30;
+const ORDER_ENTRIES: usize = 512;
+/// Species codes from here on are variants; code `VARIANT_BASE + n` is variant n.
+pub const VARIANT_BASE: u16 = 0x100;
+
+/// The species codes in list order, each variant after its base species.
+/// Empty entries are dropped. `None` when the DAT holds no order table.
+pub fn parse_species_order(dat: &[u8]) -> Option<Vec<u16>> {
+    let chunk = walk(dat)
+        .filter_map(Result::ok)
+        .find(|chunk| chunk.name == ORDER_CHUNK)?;
+    let table = chunk
+        .data
+        .get(ORDER_PAYLOAD_OFFSET..ORDER_PAYLOAD_OFFSET + ORDER_ENTRIES * 2)?;
+    Some(
+        table
+            .chunks_exact(2)
+            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .filter(|&code| code != 0)
+            .collect(),
+    )
+}
+
+pub fn open_species_order(root: &crate::DatRoot) -> Option<Vec<u16>> {
+    let path = root.resolve(SPECIES_ORDER_FILE_ID).ok()?.path_under(root);
+    parse_species_order(&std::fs::read(path).ok()?)
+}
 
 /// One monster skill of a species.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -105,6 +138,32 @@ mod tests {
         );
         assert_eq!(table.species(0), None);
         assert_eq!(table.species(2), None);
+    }
+
+    #[test]
+    fn the_order_table_skips_empty_entries() {
+        let mut data = vec![0u8; ORDER_PAYLOAD_OFFSET + ORDER_ENTRIES * 2];
+        for (index, code) in [(1usize, 1u16), (2, 0x100), (4, 2)] {
+            let at = ORDER_PAYLOAD_OFFSET + index * 2;
+            data[at..at + 2].copy_from_slice(&code.to_le_bytes());
+        }
+        let size_units = (16 + data.len()).div_ceil(16);
+        data.resize(size_units * 16 - 16, 0);
+        let mut dat = ORDER_CHUNK.to_vec();
+        dat.extend_from_slice(&((size_units as u32) << 7 | 4).to_le_bytes());
+        dat.extend_from_slice(&[0; 8]);
+        dat.extend_from_slice(&data);
+        assert_eq!(parse_species_order(&dat), Some(vec![1, 0x100, 2]));
+    }
+
+    #[test]
+    fn the_install_order_table_starts_with_the_rabbit_family() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let order = open_species_order(&root).expect("species order");
+        assert_eq!(order[..5], [1, 0x100, 0x101, 0x102, 2]);
+        assert_eq!(order.len(), 160);
     }
 
     #[test]

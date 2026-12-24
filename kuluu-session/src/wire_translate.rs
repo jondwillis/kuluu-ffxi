@@ -100,6 +100,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         received_self_server_status: s.received_self_server_status,
         received_self_login_form: s.received_self_login_form,
         self_monster: crate::self_monster::self_monster(&s.monstrosity),
+        monster_roster: crate::self_monster::monster_roster(&s.monstrosity),
         received_clistatus_main_job: s.received_clistatus_main_job,
         received_self_status_effects: s.received_self_status_effects,
         party_status_effects: s.party_status_effects.clone(),

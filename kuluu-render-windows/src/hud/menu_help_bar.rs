@@ -246,6 +246,8 @@ fn root_entry_help(label: &str) -> &'static str {
         "Items" => "View current inventory.",
         "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
         "Equipment" => "Equip weapons and armor.",
+        // DAT 55651 entry 700.
+        super::command_menu::CUSTOMIZATION_ROW => "Customize monster.",
         // docs/config-client-local-paired-observations-20261130.json.
         "Status" => "View status.",
         "Party" => "Organize party settings.",

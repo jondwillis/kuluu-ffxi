@@ -232,6 +232,22 @@ pub fn status_list_is_current(mode: &InputMode) -> bool {
     })
 }
 
+/// The Customization windows of a monipulator keep the status panel beside them.
+pub fn customization_is_open(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    stack.levels.iter().any(|level| {
+        matches!(
+            level.kind,
+            MenuKind::Provided {
+                route: crate::hud::menu_navigation::MenuRoute::Customization,
+                ..
+            }
+        )
+    })
+}
+
 #[derive(Component)]
 pub struct StatusSidebar;
 
@@ -496,7 +512,9 @@ fn update_status_sidebar(
             frame.display = display;
         }
     }
-    let display = if progression_open || mode.is_some_and(|mode| status_list_is_current(&mode)) {
+    let display = if progression_open
+        || mode.is_some_and(|mode| status_list_is_current(&mode) || customization_is_open(&mode))
+    {
         Display::Flex
     } else {
         Display::None
