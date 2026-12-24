@@ -10199,11 +10199,10 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered scheduler routines (s2c 0x038 open and clos) on the zone 16 door _0g1 show the leaf and effect shimmer sheet appear and fade (synthetic provider)",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-z8nz",
-   "evidence": "docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md | ref 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-shared release (2026-12-09 14:39, main 135b99c23) --menu-profile baseline; local slot 1 synthetic provider; survey-8d0c-w136 2026-12-09",
-   "reason": "Reference shows a cyan shimmer sheet fill the doorway after open (luma 70 to 92) and fade after clos; Kuluu shows no change in 2 runs each.",
+   "evidence": "artifacts/implement-8d80-w15/door_open_ref_kuluu_dd26cdfaf.jpg, door_kuluu_open_clos_dd26cdfaf.jpg, door_census.jsonl; reference docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md; Kuluu dd26cdfaf, reference pin 4cb22de1, game 30261102_0, local slot 1 (synthetic provider, not LSB-produced behaviour), zone 16; 2026-12-23 (implement-8d80-w15)",
+   "reason": "After open Kuluu draws the streak sheet and bands to the same height as the reference and clos removes it in about 2 s; open starts mar1, kra1 and krb1 at once and the loops about 1.3 s later. The camera framing differs, and the reference doorway glow is brighter (luma +22 against +13); Kuluu does not decode the f010 light stages 0x6F and 0x70, which is not judged here.",
    "identity": "november"
   },
   {
