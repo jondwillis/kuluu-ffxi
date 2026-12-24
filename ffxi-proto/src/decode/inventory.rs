@@ -455,6 +455,56 @@ impl ChocoboTicket {
     }
 }
 
+/// The exdata of a Perpetual Hourglass: the state bits at byte 2, the end time
+/// at bytes 8-11, the start time at 12-15 and the zone id at 16-17. The times
+/// are Unix seconds
+/// (docs/message-codes-item-help-paired-observations-20261202.json case G1,
+/// pin 4cb22de, game 30261102_0). The void rule is a static lead, not observed:
+/// docs/einherjar-entry-research-20261202.md, "Glowing Lamp item".
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HourglassExdata {
+    pub state: u8,
+    pub end_time: u32,
+    pub start_time: u32,
+    pub zone_id: u16,
+}
+
+pub const PERPETUAL_HOURGLASS_ITEM: u16 = 4237;
+
+impl HourglassExdata {
+    const OFF_STATE: usize = 2;
+    const OFF_END: usize = 8;
+    const OFF_START: usize = 12;
+    const OFF_ZONE: usize = 16;
+    const STATE_MASK: u8 = 0x03;
+
+    pub fn decode(item_no: u16, extdata: &[u8; 24]) -> Option<Self> {
+        if item_no != PERPETUAL_HOURGLASS_ITEM {
+            return None;
+        }
+        let dword = |at: usize| {
+            u32::from_le_bytes([
+                extdata[at],
+                extdata[at + 1],
+                extdata[at + 2],
+                extdata[at + 3],
+            ])
+        };
+        Some(Self {
+            state: extdata[Self::OFF_STATE] & Self::STATE_MASK,
+            end_time: dword(Self::OFF_END),
+            start_time: dword(Self::OFF_START),
+            zone_id: u16::from_le_bytes([extdata[Self::OFF_ZONE], extdata[Self::OFF_ZONE + 1]]),
+        })
+    }
+
+    /// Void draws the help line in grey: any state other than 1 or 2 (static
+    /// lead, not observed; docs/einherjar-entry-research-20261202.md).
+    pub fn is_void(&self) -> bool {
+        !matches!(self.state, 1 | 2)
+    }
+}
+
 /// The exdata of a measured fish: size at bytes 0-1, weight at 2-3 and the
 /// ranked flag in bit 0 of byte 4 (FFXiMain.dll 30261102_0 0x1013EC9C, item
 /// DAT type 3). The reference shows no line for size 0.
@@ -610,6 +660,49 @@ mod item_tests {
             "<C4 Chocobo Race(147724)>"
         );
         assert_eq!(ChocoboTicket::decode(2480, &extdata), None);
+    }
+
+    /// Case G1 of docs/message-codes-item-help-paired-observations-20261202.json.
+    #[test]
+    fn hourglass_exdata_reads_the_observed_bytes() {
+        let extdata = extdata(&[
+            0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0xD0, 0x0C, 0x6B, 0x00, 0xC9,
+            0x0C, 0x6B, 0xB9, 0x00,
+        ]);
+        let hourglass =
+            HourglassExdata::decode(PERPETUAL_HOURGLASS_ITEM, &extdata).expect("an hourglass");
+        assert_eq!(
+            hourglass,
+            HourglassExdata {
+                state: 1,
+                end_time: 1_796_001_800,
+                start_time: 1_796_000_000,
+                zone_id: 185,
+            }
+        );
+        assert!(!hourglass.is_void());
+    }
+
+    /// Static leads from docs/einherjar-entry-research-20261202.md; neither the
+    /// void state nor the zero time is observed.
+    #[test]
+    fn hourglass_exdata_unobserved_void_and_zero_time() {
+        for (state_byte, void) in [(0, true), (1, false), (2, false), (3, true), (0x05, false)] {
+            let hourglass =
+                HourglassExdata::decode(PERPETUAL_HOURGLASS_ITEM, &extdata(&[0, 0, state_byte]))
+                    .expect("an hourglass");
+            assert_eq!(hourglass.is_void(), void, "state byte {state_byte}");
+            assert_eq!(hourglass.end_time, 0);
+        }
+    }
+
+    /// The document names the line for item 4237 only; 4236 gets none (not
+    /// observed; docs/einherjar-entry-research-20261202.md).
+    #[test]
+    fn hourglass_exdata_is_only_read_for_the_perpetual_hourglass() {
+        for item_no in [4236, CHOCOBET_TICKET_ITEM, 0] {
+            assert_eq!(HourglassExdata::decode(item_no, &extdata(&[0, 0, 1])), None);
+        }
     }
 
     #[test]

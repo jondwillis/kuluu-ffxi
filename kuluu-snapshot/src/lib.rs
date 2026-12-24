@@ -3457,6 +3457,9 @@ pub struct ItemHelpLine {
     /// The item DAT type the line belongs to; a different type ignores it.
     /// `None` when the decoder already chose the item.
     pub item_type: Option<u8>,
+    /// The window draws the line in grey: the item is void.
+    #[serde(default)]
+    pub greyed: bool,
 }
 
 /// The standard augments of one item instance: five packed words, augment id
