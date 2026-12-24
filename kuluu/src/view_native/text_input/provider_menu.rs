@@ -52,6 +52,11 @@ impl PluginGroup for NativeCommandMenuPlugins {
                     crate::view_native::AppPhase::InGame,
                 )),
             )
+            .add(
+                kuluu_render::hud::monster_list::MonsterListPresentationPlugin::new(OnEnter(
+                    crate::view_native::AppPhase::InGame,
+                )),
+            )
             .add(super::automaton_menu::AutomatonEquipmentMenuPlugin)
             .add(super::inventory_menu::InventoryMenuPlugin)
             .add(super::maze_monger::MazeMongerPlugin)

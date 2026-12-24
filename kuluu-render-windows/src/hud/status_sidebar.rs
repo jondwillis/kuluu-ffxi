@@ -360,6 +360,19 @@ fn line(justify: JustifyContent) -> Node {
     }
 }
 
+/// The sidebar's offset from the other windows of its row. It stands level
+/// with the help bar, except in Customization, where the reference keeps the
+/// help bar's window title above it
+/// (docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json,
+/// `naming.windows`).
+fn sidebar_top(customization: bool) -> Val {
+    if customization {
+        Val::ZERO
+    } else {
+        (-space::TOP_ROW.plus(space::GUTTER)).val()
+    }
+}
+
 fn spawn_status_sidebar(mut commands: Commands) {
     let frame = || {
         let (mut node, fill, border) = style::window_frame();
@@ -384,9 +397,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                 flex_direction: FlexDirection::Column,
                 row_gap: space::GUTTER.val(),
                 display: Display::None,
-                // Level with the help bar, not under it like the other
-                // windows of the row.
-                margin: UiRect::top((-space::TOP_ROW.plus(space::GUTTER)).val()),
+                margin: UiRect::top(sidebar_top(false)),
                 ..default()
             },
         ))
@@ -558,8 +569,10 @@ fn update_status_sidebar(
             frame.display = display;
         }
     }
+    let customization = mode.as_deref().is_some_and(customization_is_open);
     let display = if progression_open
-        || mode.is_some_and(|mode| status_list_is_current(&mode) || customization_is_open(&mode))
+        || customization
+        || mode.is_some_and(|mode| status_list_is_current(&mode))
     {
         Display::Flex
     } else {
@@ -567,6 +580,10 @@ fn update_status_sidebar(
     };
     if node.display != display {
         node.display = display;
+    }
+    let top = sidebar_top(customization);
+    if node.margin.top != top {
+        node.margin.top = top;
     }
     if display == Display::None {
         return;
@@ -872,6 +889,24 @@ mod tests {
             .map(|layer| layer.0)
             .collect();
         assert_eq!(layers, [style::WINDOW_Z + 1; 2]);
+    }
+
+    #[test]
+    fn a_customization_page_leaves_the_help_bar_title_box_clear() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::Customization,
+                page: MenuPageId::ROOT,
+            })))
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.update();
+        let world = app.world_mut();
+        let root = world
+            .query_filtered::<&Node, With<StatusSidebar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(root.margin.top, Val::ZERO);
     }
 
     #[test]
