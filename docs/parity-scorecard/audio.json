@@ -583,6 +583,56 @@
    "bead": "kuluu-next-zm81.51",
    "evidence": "docs/mog-house-entry-audio-paired-implement-084c-w17-20261223.json; artifacts/implement-084c-w17/ref.log, kuluu.log; reference 4cb22de + silent-sound patches app 30aaa625, game 30261102_0; Kuluu cd9a54d45; implement-084c-w17 2026-12-23",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "World target sound: first target acquisition with Tab",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference requests system sounds 9 and 10 (5 of 5, player and door targets). Kuluu cd9a54d45 requests none (3 of 3).",
+   "bead": "kuluu-next-zm81.48",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "identity": "november-lldb-sound-probe"
+  },
+  {
+   "family": "audio",
+   "scenario": "World target sound: target change with Tab",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference requests system sound 10 twice (5 of 5). Kuluu cd9a54d45 requests none (3 of 3).",
+   "bead": "kuluu-next-zm81.48",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "identity": "november-lldb-sound-probe"
+  },
+  {
+   "family": "audio",
+   "scenario": "Sub-target cursor sound: open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Typed /ma \"Cure\" <stpc>: reference requests 9 and 10 (6 of 6). Kuluu requests 14, the menu open sound (6 of 6).",
+   "bead": "kuluu-next-zm81.48",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "identity": "november-lldb-sound-probe"
+  },
+  {
+   "family": "audio",
+   "scenario": "Sub-target cursor sound: confirm",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Enter on the <stpc> cursor: reference requests 9 (3 of 3). Kuluu requests 3, the menu cancel sound (3 of 3).",
+   "bead": "kuluu-next-zm81.48",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "identity": "november-lldb-sound-probe"
+  },
+  {
+   "family": "audio",
+   "scenario": "Sub-target cursor sound: cancel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Escape on the <stpc> cursor: reference requests no system sound (4 of 4). Kuluu requests 3 (3 of 3).",
+   "bead": "kuluu-next-zm81.48",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; artifacts/implement-084c-w18/events.jsonl",
+   "identity": "november-lldb-sound-probe"
   }
  ]
 }

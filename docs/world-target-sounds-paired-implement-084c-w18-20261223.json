@@ -1,0 +1,1370 @@
+{
+ "actor": "implement-084c-w18",
+ "bead": "kuluu-next-zm81.48",
+ "date": "2026-12-23",
+ "host": "laptop (laptop.tail03a8f6.ts.net)",
+ "identity": {
+  "reference": {
+   "source": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "build/reference-november",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "timing": "--timing (30 FPS)",
+   "audio": "default muted (SDL dummy driver, no device)",
+   "character": "Shadecheck"
+  },
+  "kuluu": {
+   "commit": "cd9a54d45",
+   "executable_sha256": "c7cb30d68d4abdb96ff1845b283c0f8494dede575a0d59dfe2b3841c2ae49683",
+   "profile": "baseline, minimal-ui, --timing, muted",
+   "character": "Shadenative"
+  },
+  "server": "shared xi-trial",
+  "zone": "230 Southern San d'Oria"
+ },
+ "method": {
+  "reference": "lldb attached to the reference PID. A breakpoint on each system sound wrapper logged the wrapper and its callers, then continued. The pinned app has no sound log or null sink, so the table records sound requests, not mixer playback.",
+  "wrappers": "sound id N is the four ASCII digits the wrapper pushes: 1..6 at 0x10037b30..0x10037d10, 9 at 0x10037d70, 10 at 0x10037dd0, 11 at 0x10037e30, 13..16 at 0x10037e90..0x10037fb0, 39 at 0x10038010.",
+  "kuluu": "audio::sfx request lines of the muted client log.",
+  "window": "Requests between one input and the next state readback (1 to 8 s). Times are seconds after the input was issued, including the driver and probe latency.",
+  "sub_target": "Typed line /ma \"Cure\" <stpc> on each client. Not tested: menu-driven sub-target, mouse click targeting."
+ },
+ "expected_from_bead_static_reading": {
+  "first-acquire": [
+   9
+  ],
+  "change": [
+   10
+  ],
+  "sub-confirm": [
+   9
+  ]
+ },
+ "observed": {
+  "first_acquire_tab": {
+   "reference": [
+    9,
+    10
+   ],
+   "kuluu": [],
+   "samples": {
+    "reference": "3 onto a player, 2 onto a door",
+    "kuluu": 3
+   }
+  },
+  "target_change_tab": {
+   "reference": [
+    10,
+    10
+   ],
+   "kuluu": [],
+   "samples": {
+    "reference": 5,
+    "kuluu": 3
+   }
+  },
+  "sub_target_open": {
+   "reference": [
+    9,
+    10
+   ],
+   "kuluu": [
+    14
+   ],
+   "samples": 6
+  },
+  "sub_target_confirm": {
+   "reference": [
+    9
+   ],
+   "kuluu": [
+    3
+   ],
+   "samples": 3,
+   "note": "Kuluu then requests 5032, 5017 and 3037 from the cast; those are not menu cues."
+  },
+  "sub_target_cancel": {
+   "reference": [],
+   "kuluu": [
+    3
+   ],
+   "samples": 3
+  },
+  "control_menu_open": {
+   "reference": [
+    14
+   ],
+   "kuluu": [
+    14
+   ],
+   "samples": 3
+  },
+  "control_menu_cancel": {
+   "reference": [
+    3
+   ],
+   "kuluu": [
+    3
+   ],
+   "samples": 3
+  }
+ },
+ "excluded": [
+  "The first Tab, change and Escape after the reference !pos: no target was acquired and no sound was requested.",
+  "Kuluu sound 3 on one setup Escape: it closed a sub-target cursor left open by the preceding probe."
+ ],
+ "events": [
+  {
+   "case": "control-menu",
+   "side": "ref",
+   "input": "menu open (numpad-)",
+   "t": 1798096740.814,
+   "sounds": [
+    [
+     14,
+     0.382,
+     "f_1015f920,f_10160410,f_1015f2d0"
+    ]
+   ],
+   "target_after": {
+    "index": 3887118678
+   },
+   "mode_after": "menuwind"
+  },
+  {
+   "case": "control-menu",
+   "side": "ref",
+   "input": "escape",
+   "t": 1798096748.699,
+   "sounds": [
+    [
+     3,
+     0.341,
+     "f_101196f0,f_1015f2d0,f_101acdf0"
+    ]
+   ],
+   "target_after": {
+    "index": 3887118678
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "control-menu",
+   "side": "kuluu",
+   "input": "menu open (numpad-)",
+   "t": 1798096756.872,
+   "sounds": [
+    [
+     14,
+     0.35
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "menu"
+  },
+  {
+   "case": "control-menu",
+   "side": "kuluu",
+   "input": "escape",
+   "t": 1798096760.196,
+   "sounds": [
+    [
+     3,
+     0.292
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "first-acquire",
+   "side": "ref",
+   "input": "tab (no target) #1",
+   "t": 1798096774.664,
+   "sounds": [
+    [
+     9,
+     0.305,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.502,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 8,
+    "name": "Shadenative"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "change",
+   "side": "ref",
+   "input": "tab (target held) #1",
+   "t": 1798096778.911,
+   "sounds": [
+    [
+     10,
+     0.289,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.436,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 17720018,
+    "name": "A.M.A.N. Liaison"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape #1",
+   "t": 1798096782.939,
+   "sounds": [],
+   "target_after": {
+    "id": 17720018,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "first-acquire",
+   "side": "kuluu",
+   "input": "tab (no target) #1",
+   "t": 1798096786.92,
+   "sounds": [],
+   "target_after": {
+    "id": 17719605
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "change",
+   "side": "kuluu",
+   "input": "tab (target held) #1",
+   "t": 1798096790.102,
+   "sounds": [],
+   "target_after": {
+    "id": 17719323
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape #1",
+   "t": 1798096793.39,
+   "sounds": [],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "first-acquire",
+   "side": "ref",
+   "input": "tab (no target) #2",
+   "t": 1798096796.585,
+   "sounds": [
+    [
+     9,
+     0.35,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.39,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 8,
+    "name": "Shadenative"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "change",
+   "side": "ref",
+   "input": "tab (target held) #2",
+   "t": 1798096800.509,
+   "sounds": [
+    [
+     10,
+     0.336,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.358,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 17720018,
+    "name": "A.M.A.N. Liaison"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape #2",
+   "t": 1798096804.41,
+   "sounds": [],
+   "target_after": {
+    "id": 17720018,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "first-acquire",
+   "side": "kuluu",
+   "input": "tab (no target) #2",
+   "t": 1798096808.15,
+   "sounds": [],
+   "target_after": {
+    "id": 17719605
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "change",
+   "side": "kuluu",
+   "input": "tab (target held) #2",
+   "t": 1798096811.545,
+   "sounds": [],
+   "target_after": {
+    "id": 17719323
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape #2",
+   "t": 1798096814.776,
+   "sounds": [],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "first-acquire",
+   "side": "ref",
+   "input": "tab (no target) #3",
+   "t": 1798096818.102,
+   "sounds": [
+    [
+     9,
+     0.349,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.366,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 8,
+    "name": "Shadenative"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "change",
+   "side": "ref",
+   "input": "tab (target held) #3",
+   "t": 1798096822.1,
+   "sounds": [
+    [
+     10,
+     0.391,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.418,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 17720018,
+    "name": "A.M.A.N. Liaison"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape #3",
+   "t": 1798096826.074,
+   "sounds": [],
+   "target_after": {
+    "id": 17720018,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "first-acquire",
+   "side": "kuluu",
+   "input": "tab (no target) #3",
+   "t": 1798096829.86,
+   "sounds": [],
+   "target_after": {
+    "id": 17719605
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "change",
+   "side": "kuluu",
+   "input": "tab (target held) #3",
+   "t": 1798096833.102,
+   "sounds": [],
+   "target_after": {
+    "id": 17719323
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape #3",
+   "t": 1798096836.293,
+   "sounds": [],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape before sub #1",
+   "t": 1798096938.232,
+   "sounds": [],
+   "target_after": {
+    "id": 17720018,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-open",
+   "side": "ref",
+   "input": "/ma \"Cure\" <stpc> #1",
+   "t": 1798096941.218,
+   "sounds": [
+    [
+     9,
+     0.453,
+     "f_10159110,f_10159dc0,f_1015a7a0"
+    ],
+    [
+     10,
+     0.471,
+     "f_10159dc0,f_1015a7a0,f_1015aa10"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-confirm",
+   "side": "ref",
+   "input": "enter #1",
+   "t": 1798096946.494,
+   "sounds": [
+    [
+     9,
+     0.302,
+     "f_1015a380,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape after sub #1",
+   "t": 1798096956.062,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-open-cancel",
+   "side": "ref",
+   "input": "/ma \"Cure\" <stpc> #1",
+   "t": 1798096958.613,
+   "sounds": [
+    [
+     9,
+     0.393,
+     "f_10159110,f_10159dc0,f_1015a7a0"
+    ],
+    [
+     10,
+     0.421,
+     "f_10159dc0,f_1015a7a0,f_1015aa10"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-cancel",
+   "side": "ref",
+   "input": "escape on sub cursor #1",
+   "t": 1798096963.747,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape before sub #1",
+   "t": 1798096967.494,
+   "sounds": [
+    [
+     3,
+     0.313
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "sub-open",
+   "side": "kuluu",
+   "input": "/ma \"Cure\" <stpc> #1",
+   "t": 1798096969.671,
+   "sounds": [
+    [
+     14,
+     1.589
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "sub_target"
+  },
+  {
+   "case": "sub-confirm",
+   "side": "kuluu",
+   "input": "enter #1",
+   "t": 1798096975.596,
+   "sounds": [
+    [
+     3,
+     0.334
+    ],
+    [
+     5032,
+     0.949
+    ],
+    [
+     5017,
+     3.864
+    ],
+    [
+     3037,
+     4.978
+    ],
+    [
+     3037,
+     4.981
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape after sub #1",
+   "t": 1798096984.717,
+   "sounds": [],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "sub-open-cancel",
+   "side": "kuluu",
+   "input": "/ma \"Cure\" <stpc> #1",
+   "t": 1798096986.779,
+   "sounds": [
+    [
+     14,
+     1.495
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "sub_target"
+  },
+  {
+   "case": "sub-cancel",
+   "side": "kuluu",
+   "input": "escape on sub cursor #1",
+   "t": 1798096992.591,
+   "sounds": [
+    [
+     3,
+     0.236
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape before sub #2",
+   "t": 1798096995.609,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-open",
+   "side": "ref",
+   "input": "/ma \"Cure\" <stpc> #2",
+   "t": 1798096998.118,
+   "sounds": [
+    [
+     9,
+     0.415,
+     "f_10159110,f_10159dc0,f_1015a7a0"
+    ],
+    [
+     10,
+     0.433,
+     "f_10159dc0,f_1015a7a0,f_1015aa10"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-confirm",
+   "side": "ref",
+   "input": "enter #2",
+   "t": 1798097002.988,
+   "sounds": [
+    [
+     9,
+     0.236,
+     "f_1015a380,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape after sub #2",
+   "t": 1798097012.599,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-open-cancel",
+   "side": "ref",
+   "input": "/ma \"Cure\" <stpc> #2",
+   "t": 1798097015.118,
+   "sounds": [
+    [
+     9,
+     0.415,
+     "f_10159110,f_10159dc0,f_1015a7a0"
+    ],
+    [
+     10,
+     0.435,
+     "f_10159dc0,f_1015a7a0,f_1015aa10"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-cancel",
+   "side": "ref",
+   "input": "escape on sub cursor #2",
+   "t": 1798097020.13,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape before sub #2",
+   "t": 1798097023.763,
+   "sounds": [],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "sub-open",
+   "side": "kuluu",
+   "input": "/ma \"Cure\" <stpc> #2",
+   "t": 1798097025.96,
+   "sounds": [
+    [
+     14,
+     1.562
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "sub_target"
+  },
+  {
+   "case": "sub-confirm",
+   "side": "kuluu",
+   "input": "enter #2",
+   "t": 1798097031.899,
+   "sounds": [
+    [
+     3,
+     0.25
+    ],
+    [
+     5032,
+     0.654
+    ],
+    [
+     5017,
+     2.969
+    ],
+    [
+     3037,
+     4.088
+    ],
+    [
+     3037,
+     4.088
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape after sub #2",
+   "t": 1798097040.977,
+   "sounds": [],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "sub-open-cancel",
+   "side": "kuluu",
+   "input": "/ma \"Cure\" <stpc> #2",
+   "t": 1798097043.06,
+   "sounds": [
+    [
+     14,
+     1.503
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "sub_target"
+  },
+  {
+   "case": "sub-cancel",
+   "side": "kuluu",
+   "input": "escape on sub cursor #2",
+   "t": 1798097048.909,
+   "sounds": [
+    [
+     3,
+     0.259
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape before sub #3",
+   "t": 1798097051.902,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-open",
+   "side": "ref",
+   "input": "/ma \"Cure\" <stpc> #3",
+   "t": 1798097054.384,
+   "sounds": [
+    [
+     9,
+     0.374,
+     "f_10159110,f_10159dc0,f_1015a7a0"
+    ],
+    [
+     10,
+     0.392,
+     "f_10159dc0,f_1015a7a0,f_1015aa10"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-confirm",
+   "side": "ref",
+   "input": "enter #3",
+   "t": 1798097059.482,
+   "sounds": [
+    [
+     9,
+     0.273,
+     "f_1015a380,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape after sub #3",
+   "t": 1798097069.009,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-open-cancel",
+   "side": "ref",
+   "input": "/ma \"Cure\" <stpc> #3",
+   "t": 1798097071.463,
+   "sounds": [
+    [
+     9,
+     0.404,
+     "f_10159110,f_10159dc0,f_1015a7a0"
+    ],
+    [
+     10,
+     0.417,
+     "f_10159dc0,f_1015a7a0,f_1015aa10"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Shadecheck"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "sub-cancel",
+   "side": "ref",
+   "input": "escape on sub cursor #3",
+   "t": 1798097076.468,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape before sub #3",
+   "t": 1798097079.942,
+   "sounds": [],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "sub-open",
+   "side": "kuluu",
+   "input": "/ma \"Cure\" <stpc> #3",
+   "t": 1798097082.05,
+   "sounds": [
+    [
+     14,
+     1.502
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "sub_target"
+  },
+  {
+   "case": "sub-confirm",
+   "side": "kuluu",
+   "input": "enter #3",
+   "t": 1798097087.86,
+   "sounds": [
+    [
+     3,
+     0.23
+    ],
+    [
+     5032,
+     0.947
+    ],
+    [
+     5017,
+     3.382
+    ],
+    [
+     3037,
+     4.471
+    ],
+    [
+     3037,
+     4.471
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "clear",
+   "side": "kuluu",
+   "input": "escape after sub #3",
+   "t": 1798097096.888,
+   "sounds": [],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "sub-open-cancel",
+   "side": "kuluu",
+   "input": "/ma \"Cure\" <stpc> #3",
+   "t": 1798097098.86,
+   "sounds": [
+    [
+     14,
+     1.509
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "sub_target"
+  },
+  {
+   "case": "sub-cancel",
+   "side": "kuluu",
+   "input": "escape on sub cursor #3",
+   "t": 1798097104.671,
+   "sounds": [
+    [
+     3,
+     0.253
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "verify-cancel",
+   "side": "ref",
+   "input": "escape on sub cursor (visual check)",
+   "t": 1798097125.767,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "first-acquire-npc",
+   "side": "ref",
+   "input": "tab (no target) #1",
+   "t": 1798097153.27,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "change-npc",
+   "side": "ref",
+   "input": "tab (target held) #1",
+   "t": 1798097156.478,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape #1",
+   "t": 1798097159.712,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "first-acquire-npc",
+   "side": "ref",
+   "input": "tab (no target) #2",
+   "t": 1798097162.945,
+   "sounds": [
+    [
+     9,
+     0.222,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.241,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Door:House"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "change-npc",
+   "side": "ref",
+   "input": "tab (target held) #2",
+   "t": 1798097166.397,
+   "sounds": [
+    [
+     10,
+     0.213,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.223,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Door:Helbort's Blades"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape #2",
+   "t": 1798097169.621,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "first-acquire-npc",
+   "side": "ref",
+   "input": "tab (no target) #3",
+   "t": 1798097172.764,
+   "sounds": [
+    [
+     9,
+     0.211,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.225,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Door:House"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "change-npc",
+   "side": "ref",
+   "input": "tab (target held) #3",
+   "t": 1798097175.96,
+   "sounds": [
+    [
+     10,
+     0.209,
+     "f_10159110,f_10159dc0,f_10159bc0"
+    ],
+    [
+     10,
+     0.22,
+     "f_10159dc0,f_10159bc0,f_10158f90"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": "Door:Helbort's Blades"
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "clear",
+   "side": "ref",
+   "input": "escape #3",
+   "t": 1798097179.186,
+   "sounds": [],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "control-menu",
+   "side": "ref",
+   "input": "menu open (numpad-) #2",
+   "t": 1798097182.327,
+   "sounds": [
+    [
+     14,
+     0.213,
+     "f_1015f920,f_10160410,f_1015f2d0"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": "menuwind"
+  },
+  {
+   "case": "control-menu",
+   "side": "ref",
+   "input": "escape #2",
+   "t": 1798097185.512,
+   "sounds": [
+    [
+     3,
+     0.209,
+     "f_101196f0,f_1015f2d0,f_101acdf0"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "control-menu",
+   "side": "kuluu",
+   "input": "menu open (numpad-) #2",
+   "t": 1798097188.686,
+   "sounds": [
+    [
+     14,
+     0.19
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "menu"
+  },
+  {
+   "case": "control-menu",
+   "side": "kuluu",
+   "input": "escape #2",
+   "t": 1798097191.432,
+   "sounds": [
+    [
+     3,
+     0.181
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  },
+  {
+   "case": "control-menu",
+   "side": "ref",
+   "input": "menu open (numpad-) #3",
+   "t": 1798097194.179,
+   "sounds": [
+    [
+     14,
+     0.194,
+     "f_1015f920,f_10160410,f_1015f2d0"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": "menuwind"
+  },
+  {
+   "case": "control-menu",
+   "side": "ref",
+   "input": "escape #3",
+   "t": 1798097197.311,
+   "sounds": [
+    [
+     3,
+     0.211,
+     "f_101196f0,f_1015f2d0,f_101acdf0"
+    ]
+   ],
+   "target_after": {
+    "id": 7,
+    "name": ""
+   },
+   "mode_after": ""
+  },
+  {
+   "case": "control-menu",
+   "side": "kuluu",
+   "input": "menu open (numpad-) #3",
+   "t": 1798097200.524,
+   "sounds": [
+    [
+     14,
+     0.172
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "menu"
+  },
+  {
+   "case": "control-menu",
+   "side": "kuluu",
+   "input": "escape #3",
+   "t": 1798097203.335,
+   "sounds": [
+    [
+     3,
+     0.207
+    ]
+   ],
+   "target_after": {
+    "id": null
+   },
+   "mode_after": "world"
+  }
+ ],
+ "evidence": "artifacts/implement-084c-w18/"
+}

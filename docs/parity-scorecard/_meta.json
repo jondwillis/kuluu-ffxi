@@ -38,6 +38,12 @@
    "reference_app_sha256": "ab6b8cd72409654cbfebe09b56b33e5d71aba051e37e1c03c12e5f5eb0e007df",
    "host_changes": "Null audio sink and sound logging; see g4 and w18 evidence notes."
   },
+  "november-lldb-sound-probe": {
+   "reference_commit": "4cb22de",
+   "game": "30261102_0",
+   "reference_app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "host_changes": "None. lldb breakpoints on the system sound wrappers record requests; see docs/world-target-sounds-paired-implement-084c-w18-20261223.json."
+  },
   "november-virtual-gamepad": {
    "reference_commit": "128034859f2465bf0c1cd0873df624cb9d85e738",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
