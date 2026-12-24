@@ -637,11 +637,10 @@
   {
    "family": "items",
    "scenario": "Perpetual Hourglass item help: zone name and end time line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.1",
-   "evidence": "docs/message-codes-item-help-paired-observations-20261202.json",
-   "reason_class": "needs-fix",
-   "reason": "Case G1. Reference \"<DynamisSan : 2026, Nov. 29 17:23:20>\" (exdata flags 1, zone 185). Kuluu shows the description only.",
+   "evidence": "docs/item-card-footer-chocobo-stall-paired-implement-084c-w62-20261224.json; artifacts/implement-084c-w62/hg_ref.png, hg_kuluu.png, hgvoid_ref.png, hgvoid_kuluu.png",
+   "reason": "Paired 2026-12-24, Kuluu d80a40e16: live and void (grey) lines match the reference text, alignment and colour.",
    "identity": "november"
   },
   {
