@@ -398,6 +398,18 @@ impl MotionQueue {
         }
     }
 
+    /// Replaces the blend that `id` leaves over when a later request covers its role.
+    pub fn set_outgoing_duration(&mut self, id: MotionNodeId, duration: f32) {
+        if let Some(node) = self
+            .roles
+            .iter_mut()
+            .flatten()
+            .find(|node| node.state.id == id)
+        {
+            node.state.outgoing_duration = duration.max(0.0);
+        }
+    }
+
     /// Makes an endless node end at its next wrap and hold its last key, as a finite pass does.
     /// A node with a loop count keeps it.
     pub fn end_after_current_loop(&mut self, id: MotionNodeId) {

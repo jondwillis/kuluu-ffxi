@@ -205,7 +205,19 @@ pub(super) fn request_baseline_motion(
         }
         return;
     }
-    let request = selection_request(&selection, action, speed);
+    let mut request = selection_request(&selection, action, speed);
+    // The queue counts in the routine units that stage 0x28 authors.
+    if let Some(blend) = actor
+        .action
+        .is_none()
+        .then(|| actor.idle_blend.take())
+        .flatten()
+    {
+        request.incoming_duration = blend;
+        for &node in &state.nodes {
+            prepared.queue.set_outgoing_duration(node, blend);
+        }
+    }
     ResourceSet::refresh(&mut state.own, &actor.animations);
     ResourceSet::refresh(&mut state.battle, &actor.battle_clips);
     let action_resources = motion_resources(&actor.action_clips);

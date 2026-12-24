@@ -243,6 +243,11 @@ pub const MARKER_PADDED_NUM: &str = "PaddedNum";
 pub const MARKER_GIL: &str = "Gil";
 pub const MARKER_CHOICE: &str = "Choice";
 pub const MARKER_ITEM: &str = "Item";
+/// The name of the alliance member in display slot N: code `0x19 N` in a member list, see
+/// [`name_member_rows`].
+pub const MARKER_MEMBER_NAME: &str = "MemberName";
+/// Fewest consecutive `0x19 N` rows that make a menu a member list.
+const MEMBER_LIST_MIN_ROWS: usize = 5;
 pub const MARKER_KEY_ITEM: &str = "KeyItem";
 /// A key-item name with its article in front ("a chocobo license").
 pub const MARKER_KEY_ITEM_ARTICLED: &str = "KeyItemArticled";
@@ -944,7 +949,8 @@ impl StringDat {
         let text = decode_dialog_text(bytes);
         let (prompt, options) = text.split_once(&format!("{{{MARKER_SELECTION}}}"))?;
         let prompt = prompt.trim().to_string();
-        let options = options.split('\n').map(|s| s.trim().to_string()).collect();
+        let mut options: Vec<String> = options.split('\n').map(|s| s.trim().to_string()).collect();
+        name_member_rows(&mut options);
         Some((prompt, options))
     }
 
@@ -1102,6 +1108,24 @@ fn rd_u32(buf: &[u8], at: usize) -> u32 {
 }
 
 pub(crate) use ffxi_proto::text::{is_sjis_lead, sjis_pair};
+/// A member list is a menu whose rows 1, 2, ... hold only the code `0x19 1`, `0x19 2`, ...
+/// Those codes name alliance members. In all other text the code names an item. In game
+/// 30261102_0, only these lists use the code in the zone tables.
+fn name_member_rows(options: &mut [String]) {
+    let rows = options
+        .iter()
+        .enumerate()
+        .skip(1)
+        .take_while(|(slot, row)| **row == format!("{{{MARKER_ITEM}:{slot}}}"))
+        .count();
+    if rows < MEMBER_LIST_MIN_ROWS {
+        return;
+    }
+    for (slot, row) in options.iter_mut().enumerate().skip(1).take(rows) {
+        *row = format!("{{{MARKER_MEMBER_NAME}:{slot}}}");
+    }
+}
+
 pub use ffxi_proto::text::{ELEMENT_ICON_BASE, ELEMENT_ICON_COUNT};
 
 /// Decode an XOR-decoded dialog entry. Control codes per POLUtils

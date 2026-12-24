@@ -4110,6 +4110,21 @@ impl DialogState {
     }
 }
 
+/// The zones an event's zone window (0xCC case 0x10) offers, after its size
+/// or Belligerency filter. The viewer also hides the zones the character has
+/// not visited, and answers with the zone id as the event choice; 0 cancels.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AreaPickList {
+    pub zones: Vec<AreaPickZone>,
+}
+
+/// One zone of an [`AreaPickList`]: its id and the level its row shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AreaPickZone {
+    pub zone: u16,
+    pub level: u8,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct DialogState {
     pub event_id: u32,
@@ -4145,6 +4160,9 @@ pub struct DialogState {
     /// answer is the picked entry's group id.
     #[serde(default)]
     pub concierge_list: bool,
+    /// The open zone window of an event; `None` for every other frame.
+    #[serde(default)]
+    pub area_picker: Option<AreaPickList>,
     /// Most characters an event text-entry frame accepts, from the 0x71
     /// window limit clamped to 16. `None` for the Mog House recipient prompt.
     #[serde(default)]

@@ -563,6 +563,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         text_entry: d.text_entry,
         text_max_len: d.text_max_len,
         concierge_list: d.concierge_list,
+        area_picker: d.area_picker.clone(),
         grid: d.grid.as_ref().map(grid_to_wire),
         cancel_armed: d.cancel_armed,
         speaker_index: d.speaker_index,
