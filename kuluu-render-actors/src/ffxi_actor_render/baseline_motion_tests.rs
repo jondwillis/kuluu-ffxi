@@ -110,13 +110,17 @@ fn travel_appends_the_gait_and_a_stop_returns_to_idle() {
     step(&mut actor, 1);
     actor.inputs = inputs_for_pose(PoseState::Run, false);
     step(&mut actor, 2);
-    // The default one-unit fade lets the gait take full weight in one update, which retires idle.
+    assert_eq!(body_clips(&actor), ["idl0", "run0"]);
+    // The base pick blend lasts 15 one-unit steps.
+    for sequence in 3..=16 {
+        step(&mut actor, sequence);
+    }
     assert_eq!(body_clips(&actor), ["run0"]);
     actor.inputs = inputs_for_pose(PoseState::Walk, false);
-    step(&mut actor, 3);
+    step(&mut actor, 17);
     assert_eq!(body_clips(&actor).last().unwrap(), "wlk0");
     actor.inputs = inputs_for_pose(PoseState::Idle, false);
-    step(&mut actor, 4);
+    step(&mut actor, 18);
     assert_eq!(body_clips(&actor).last().unwrap(), "idl0");
     assert_no_native_layers(&actor);
 }
@@ -344,7 +348,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
             request.outgoing_duration,
             request.speed
         ),
-        (2, 5.0, 6.0, 0.5)
+        (2, 10.0, 12.0, 0.5)
     );
     let death = MotionSelection {
         tier: PoseTier::Death,
@@ -781,4 +785,129 @@ fn a_locked_actor_replays_the_stance_when_its_lock_lapses() {
     assert!(newest(&actor, 1).remaining_loops < 0);
     step(&mut actor, 40);
     assert_eq!(newest(&actor, 0).clip.as_str(), "btl0");
+}
+
+/// The gestures of zone 261 event 36, replayed at 30 frames per second
+/// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
+mod event_gestures {
+    use super::*;
+
+    /// An actor with idle, walk and one-key-per-frame gesture clips of `lengths` frames.
+    fn gesture_actor(lengths: &[(&str, usize)]) -> FfxiRenderActor {
+        let mut actor = baseline_actor(&["idl0", "wlk0"], &[]);
+        let mut own = (*actor.animations).clone();
+        for &(id, frames) in lengths {
+            let mut gesture = (*clip(id)).clone();
+            gesture.num_frames = frames + 1;
+            for keys in gesture.key_frame_sets.values_mut() {
+                let last = *keys.last().expect("authored keys");
+                keys.resize(frames + 1, last);
+            }
+            own.push(gesture);
+        }
+        actor.animations = Arc::new(own);
+        actor
+    }
+
+    /// One drawn frame: two queue units, one skeleton frame.
+    fn frame(actor: &mut FfxiRenderActor, sequence: &mut u64) {
+        *sequence += 1;
+        actor.prepared_publication = Some(MotionPublication {
+            sequence: *sequence,
+            frame: MotionClockFrame {
+                delta: OriginalMotionDelta::new(2.0).unwrap(),
+                stored_delta: 2.0,
+                raw_delta: 2.0,
+                mean: 2.0,
+                whole_budget: 2,
+                fractional_carry: 0.0,
+                frame_counter: *sequence as u32,
+            },
+        });
+        super::super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, false);
+    }
+
+    fn gesture(loops: u16, transition_out: u16) -> CompletionMotion<'static> {
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames: 0.0,
+            max_loops: loops,
+            transition_in: HalfFrames::from_dat(30),
+            transition_out: HalfFrames::from_dat(transition_out),
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        }
+    }
+
+    fn newest(actor: &FfxiRenderActor) -> String {
+        body_clips(actor).last().expect("a body clip").clone()
+    }
+
+    #[test]
+    fn a_gesture_holds_its_last_frame_until_the_next_stage_blends_in() {
+        // (first clip, its frames, second clip, frames between the two stage starts): actor
+        // 17846781 at 30 s and actor 17846782 at 359 s.
+        for (first, length, second, next_start) in
+            [("aa60", 66, "aa70", 68), ("adw0", 133, "adx0", 137)]
+        {
+            let mut actor = gesture_actor(&[(first, length), (second, 30)]);
+            let mut sequence = 0;
+            frame(&mut actor, &mut sequence);
+            actor.begin_event_motion(DatId::from_str(&format!("{}?", &first[..3])), gesture(1, 0));
+            actor.expect_next_event_motion();
+            for passed in 0..next_start {
+                frame(&mut actor, &mut sequence);
+                assert_eq!(newest(&actor), first, "{passed} frames after the start");
+            }
+            actor.begin_event_motion(
+                DatId::from_str(&format!("{}?", &second[..3])),
+                gesture(0, 0),
+            );
+            for _ in 0..14 {
+                frame(&mut actor, &mut sequence);
+                assert_eq!(body_clips(&actor), [first, second], "a 0.5 s blend");
+            }
+            for _ in 0..3 {
+                frame(&mut actor, &mut sequence);
+            }
+            assert_eq!(body_clips(&actor), [second]);
+        }
+    }
+
+    #[test]
+    fn the_last_gesture_blends_to_idle_over_its_own_outgoing_time() {
+        // tlk1 authors 30 units out (aa80 at 36.7 s); ori0 authors 0 (aa00 at 236.5 s), a cut.
+        for (transition_out, blends) in [(30, true), (0, false)] {
+            let mut actor = gesture_actor(&[("aa80", 66)]);
+            let mut sequence = 0;
+            frame(&mut actor, &mut sequence);
+            actor.begin_event_motion(DatId::from_str("aa8?"), gesture(1, transition_out));
+            while newest(&actor) != "idl0" || sequence < 3 {
+                frame(&mut actor, &mut sequence);
+                assert!(sequence < 80, "the gesture ends");
+            }
+            for _ in 0..10 {
+                frame(&mut actor, &mut sequence);
+            }
+            assert_eq!(body_clips(&actor).len() == 2, blends, "{transition_out}");
+        }
+    }
+
+    #[test]
+    fn a_walk_replaces_a_held_gesture_for_good() {
+        // Actor 17846783 at 385 s: dft0 is held, the walk replaces it and idle follows.
+        let mut actor = gesture_actor(&[("dft0", 48)]);
+        let mut sequence = 0;
+        frame(&mut actor, &mut sequence);
+        actor.begin_event_motion(DatId::from_str("dft?"), gesture(0, 0));
+        for _ in 0..200 {
+            frame(&mut actor, &mut sequence);
+            assert_eq!(newest(&actor), "dft0");
+        }
+        actor.inputs = inputs_for_pose(PoseState::Walk, false);
+        frame(&mut actor, &mut sequence);
+        assert_eq!(newest(&actor), "wlk0");
+        actor.inputs = inputs_for_pose(PoseState::Idle, false);
+        frame(&mut actor, &mut sequence);
+        assert_eq!(newest(&actor), "idl0");
+    }
 }
