@@ -189,6 +189,7 @@ The owned-map counterpart and exact original denial branch remain open under `ku
 
 - Bit k of a mask region is bit (k mod 32) of dword (k div 32). k is the entry's registration bit index.
 - A registered marker gets full alpha. An unregistered marker gets the table alpha. That alpha is 0 for every listed category [bin], so unregistered markers are invisible [inf].
+- [ref] The inference above does not hold for Home Point crystals on the favorite preview. An unregistered crystal pulses (1.85 s period), and a registered one is steady. See `docs/home-point-preview-crystal-rule-implement-084c-w27-20261224.json` (kuluu-next-zdd.126).
 - The pass draws only markers on the shown zone and sub-map.
 
 ### R9. c2s 0x114 and s2c 0x063 type 6 [bin]
