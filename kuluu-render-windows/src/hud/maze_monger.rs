@@ -491,8 +491,16 @@ fn build_detail(parent: &mut ChildSpawnerCommands, lines: &[String]) {
 fn build_filter(parent: &mut ChildSpawnerCommands, shapes: &[Vec<(u8, u8)>], cursor: u8) {
     let (mut node, background, border) = menu_frame();
     node.flex_direction = FlexDirection::Column;
-    node.row_gap = space::BADGE_OVERLAP.val();
-    node.padding = UiRect::all(space::GUTTER.val());
+    // Pills sit at the list rows' pitch, with the pill rows' pointer room.
+    node.row_gap = menu_list::ROW_HEIGHT
+        .plus(menu_list::FOCUS_BAR_HEIGHT.times(-1.0))
+        .val();
+    node.padding = UiRect {
+        left: menu_list::PILL_ROW_INDENT.val(),
+        right: menu_list::PILL_ROW_END.val(),
+        top: space::GUTTER.val(),
+        bottom: space::GUTTER.val(),
+    };
     parent
         .spawn((node, background, border))
         .with_children(|list| {
@@ -502,8 +510,8 @@ fn build_filter(parent: &mut ChildSpawnerCommands, shapes: &[Vec<(u8, u8)>], cur
                     FilterButton(index),
                     Button,
                     Node {
-                        width: FILTER_CELL.times(10.0).val(),
-                        height: FILTER_CELL.times(4.0).val(),
+                        width: menu_list::PICTURE_PILL_WIDTH.val(),
+                        height: menu_list::FOCUS_BAR_HEIGHT.val(),
                         justify_content: JustifyContent::Center,
                         align_items: AlignItems::Center,
                         border_radius: BorderRadius::MAX,
@@ -594,6 +602,35 @@ mod tests {
             menu_list::picture_pill_fill(true),
             menu_list::picture_pill_fill(false)
         );
+    }
+
+    #[test]
+    fn filter_pills_take_the_list_row_pitch_and_pill_size() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|parent| {
+                build_filter(parent, &[vec![(0, 0)], vec![(0, 0)]], 0);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let pills: Vec<(Node, Entity)> = world
+            .query_filtered::<(&Node, &ChildOf), With<FilterButton>>()
+            .iter(world)
+            .map(|(node, parent)| (node.clone(), parent.parent()))
+            .collect();
+        assert_eq!(pills.len(), 2);
+        for (pill, _) in &pills {
+            assert_eq!(pill.width, menu_list::PICTURE_PILL_WIDTH.val());
+            assert_eq!(pill.height, menu_list::FOCUS_BAR_HEIGHT.val());
+        }
+        let frame = world.get::<Node>(pills[0].1).unwrap();
+        assert_eq!(
+            menu_list::FOCUS_BAR_HEIGHT.plus(space::GUTTER),
+            menu_list::ROW_HEIGHT
+        );
+        assert_eq!(frame.row_gap, space::GUTTER.val());
+        assert_eq!(frame.padding.left, menu_list::PILL_ROW_INDENT.val());
     }
 
     fn list(cursor: usize) -> App {
