@@ -5023,15 +5023,11 @@
   {
    "family": "world-render",
    "scenario": "s2c 0x039 zone 262 !entityvisual nam4/nam3: the started routine repeats every 702 frames and each trigger adds a stream (reference), Kuluu spawns one element per trigger",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.13.1",
-   "evidence": "docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main aafb6fc4 exe sha256 70d5ffd8b5ee203e93890b4351dc45ed1cdd27c90a114f67972a235981d50439; synthetic provider (not LSB-produced behaviour) local slot 1, survey-131d-w228 2026-12-06",
+   "evidence": "artifacts/implement-8d80-w15/nam4_census.jsonl, nam3_census.jsonl, kil4_census.jsonl; reference docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; Kuluu dd26cdfaf, reference pin 4cb22de1, game 30261102_0, local slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-23 (implement-8d80-w15)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference spawn times after a trigger: 0.1, 12.1, 24.2, 36.2 s (4bl1) and 0.1, 12.1, 24.1 (3bl1); a second trigger gives a third stream and --routines shows two nam4 routines. Kuluu spawns once at the trigger (-0.1 s) and never repeats; only the ambient stream (700 frames) runs. Tracks match, so only the loop is missing.",
-   "needs": [
-    "kuluu-next-dwfc.5.13.1"
-   ]
+   "reason": "Two triggers of nam4 and of nam3 give three element streams (the ambient one and one per trigger), each repeating every 12.5 to 13 s of wall time, about 700 routine frames at Kuluu's frame rate under load; kil4 ends all nam4 streams. Element tracks matched in the earlier pair."
   },
   {
    "family": "world-render",
