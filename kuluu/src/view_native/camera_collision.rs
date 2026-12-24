@@ -65,6 +65,18 @@ const FREE_HEIGHT_HOLDOFF_TICKS: f32 = 10.0;
 /// seeds 0.5 to 3.0 yalms over the Port San d'Oria seabed. With the drop 1.5 ticks in, the follow
 /// below lands within 0.1 of each at 30 FPS.
 const SEAT_HOLD_TICKS: f32 = 1.5;
+/// The look point's height above the placement on the first frame of a zone-in, yalms. It then rises
+/// to the body's anchor (docs/camera-zone-in-collision-seat-observations-20261223.json).
+const SEAT_LOOK_RISE: f32 = 0.5;
+/// How far the player may be from the place the rig seated on and still have the rig seat again when
+/// the zone's collision comes in, yalms. Landing on the floor can push the body aside a little.
+const RESEAT_REACH: f32 = 1.0;
+/// Ticks after a snapped seat in which a slow frame steps the rig as one reference frame does. The
+/// zone's load slows Kuluu's opening frames, and the reference's are ordinary ones. One long step
+/// carries the eye over walls that the ordinary steps meet.
+const SEAT_SETTLE_TICKS: f32 = 30.0;
+/// A frame of more ticks than this is slow for [`SEAT_SETTLE_TICKS`]: twice a reference frame.
+const SEAT_SLOW_FRAME_TICKS: f32 = 4.0;
 /// Ticks the free eye holds still after first person ends, before the band moves it.
 const FIRST_PERSON_RETURN_FREEZE_TICKS: f32 = 8.0;
 /// A freeze with less than this left counts as spent, so rounding in a frame's tick count does not
@@ -155,6 +167,11 @@ pub struct LeashState {
     seat_hold: f32,
     /// The player's feet last frame, so a lift deck's carry since then is known.
     feet: Option<Vec3>,
+    /// Where the player stood when the rig seated with no zone collision. The rig seats again when
+    /// the collision comes in.
+    blind_seat: Option<Vec2>,
+    /// Ticks left of [`SEAT_SETTLE_TICKS`].
+    seat_settle: f32,
 }
 
 /// The reference's last four look points with a clear line to the free eye, newest first. An eye
@@ -760,9 +777,10 @@ pub fn step_camera_on_terrain_frame(mut inputs: CameraInputs, mut rig: ResMut<Ca
 /// eye that passed the reference's terrain test skips it. The nearest hit
 /// shortens the boom so the camera does not clip through geometry; cast from
 /// the pivot (the player), not the glide origin, so wall pull-in is measured
-/// from where the camera is actually looking. The BVH rebuilds ~1 s after
-/// zone geometry goes quiet; until then there is no ray and the boom runs
-/// unclipped.
+/// from where the camera is actually looking. A zone's first BVH is built once
+/// its geometry is whole, and a rig that seated before it seats again. Later
+/// changes rebuild ~1 s after the geometry goes quiet
+/// (docs/camera-zone-in-collision-seat-observations-20261223.json).
 ///
 /// Boom-length easing (not position) snaps in fast when a wall appears and
 /// eases out slow when it clears, so the camera does not jitter at wall
@@ -832,7 +850,8 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         return;
     };
 
-    if !chase.synced_initial {
+    let first_seat = !chase.synced_initial;
+    if first_seat {
         // A freshly spawned camera owns no history: the resolver-local leash and eased boom distance
         // belong to whatever session last ran, so a same-zone reentry would otherwise rebuild on them.
         *smoothed_effective = None;
@@ -861,6 +880,18 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         furniture: &furniture,
     });
     let player_pos = frame.map_or(self_t.translation, |frame| frame.position);
+    // The reference seats its camera with the zone's collision in place, and an eye that seats
+    // behind a low wall stays trapped there. A rig that seated earlier has already risen over the
+    // wall, so it seats again.
+    let blind = leash_state.blind_seat.filter(|seat| {
+        lock_on.target_id.is_none()
+            && seat.distance(Vec2::new(player_pos.x, player_pos.z)) < RESEAT_REACH
+    });
+    // A route frame seats the rig itself.
+    let routed = route_seed.as_deref().is_some_and(|seed| seed.0.is_some());
+    if terrain.is_some() && !routed && (first_seat || blind.is_some()) {
+        chase.snap_to_anchor = true;
+    }
     let anchor_rise = third_person_anchor_y(baked);
     // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
     // zone-in. The reference has no such estimate. So the focus and eye move with it at once,
@@ -894,6 +925,12 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let mut dt = frame
         .map_or_else(|| time.delta_secs(), |frame| frame.seconds)
         .max(1e-4);
+    if leash_state.seat_settle > 0.0
+        && dt * super::input::RETAIL_MOVE_TICKS_PER_SEC
+            > SEAT_SLOW_FRAME_TICKS + WHOLE_TICK_TOLERANCE
+    {
+        dt = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    }
 
     // The return from first person hands the free camera that view: the eye stays where first
     // person put it, and the focus restarts from the first-person look point. The eye then holds
@@ -961,8 +998,8 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         _ => player_anchor,
     };
     // A lock looks through its own camera, so the free focus restarts on the player. A snap starts
-    // the focus at the feet with the lead already on the anchor, so the focus rises at the focus
-    // stage's rate. The reference's first frame after a zone-in shows that rise two ticks in.
+    // the focus SEAT_LOOK_RISE over the feet with the lead already on the anchor, so the focus rises
+    // at the focus stage's rate from the next frame.
     // A rig that seats with no history (a snap, or each frame of a zone-in) seats on the seed the
     // body dropped from, not on the floor it landed on. On a seed above the floor the focus starts at
     // the seed's feet and rises for SEAT_HOLD_TICKS before it follows the body down. The eye rides
@@ -975,11 +1012,9 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         _ if lock_on.target_id.is_some() => (player_anchor, player_anchor),
         _ if chase.snap_to_anchor => {
             seat_hold = (SEAT_HOLD_TICKS - ticks).max(0.0);
-            follow_focus(
+            (
                 player_anchor + seat,
-                player_pos + seat,
-                player_anchor + seat,
-                dt,
+                player_pos + Vec3::Y * SEAT_LOOK_RISE + seat,
             )
         }
         (Some(lead), Some(focus)) => {
@@ -1145,6 +1180,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // producer at FFXiMain.dll retail-2026-09 RVA 0xA692A..0xA6998 — is left unimplemented here, because
     // that record does not establish applying it to direct camera actions.
     let previous_focus = leash_state.focus;
+    let start_of_rig = chase.snap_to_anchor || previous_focus.is_none();
     let (focus, eye_prev) = match (leash_state.eye, leash_state.yaw) {
         (Some(e), _) if !chase.snap_to_anchor && locked => {
             let ground = focus + yaw_dir(chase.yaw) * (Vec2::new(e.x, e.z) - focus).length();
@@ -1358,7 +1394,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     cam_t.translation = drawn_eye;
     cam_t.look_at(drawn_look, up);
     // A render-frame solve draws its pose at once, so there is nothing to blend from.
-    let older = frame.and(previous_pose).unwrap_or(*cam_t);
+    let older = frame
+        .filter(|_| !chase.snap_to_anchor)
+        .and(previous_pose)
+        .unwrap_or(*cam_t);
     rig.drawn = Some([older, *cam_t]);
     tracing::trace!(
         target: "chase_cam",
@@ -1403,6 +1442,16 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         seat_hold,
         feet: Some(player_pos),
         seat_drop,
+        blind_seat: if start_of_rig {
+            terrain.is_none().then_some(pivot_xz)
+        } else {
+            blind
+        },
+        seat_settle: if chase.snap_to_anchor {
+            SEAT_SETTLE_TICKS
+        } else {
+            (leash_state.seat_settle - ticks).max(0.0)
+        },
     };
     chase.snap_to_anchor = false;
 }
