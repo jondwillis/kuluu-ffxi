@@ -1043,12 +1043,21 @@ const EVENT_WALK_STILL_SECS: f32 = 0.5;
 const EVENT_WALK_STEP_MAX_YALMS: f32 = 2.5;
 const EVENT_WALK_BLOCKED_YALMS: f32 = 0.02;
 const EVENT_WALK_HEIGHT_YALMS: f32 = 0.1;
+/// A sample below this share of the walk's pace slows the pace only when the next sample agrees,
+/// so the short last step of a walk does not change its gait.
+const SLOWER_STEP_SHARE: f32 = 0.75;
 
 #[derive(Clone, Copy)]
 struct DialogWalk {
     from: Vec3,
     target: Vec3,
     elapsed: f32,
+    /// Ground speed of the walk in yalms per second, from the length of its samples. It picks the
+    /// gait; one tick's displacement does not.
+    pace: f32,
+    slower_seen: bool,
+    /// Seconds since the walk last moved the player.
+    since_step: f32,
 }
 
 impl DialogWalk {
@@ -1057,30 +1066,61 @@ impl DialogWalk {
             from: position,
             target: position,
             elapsed: 0.0,
+            pace: 0.0,
+            slower_seen: false,
+            since_step: f32::INFINITY,
         }
     }
 
+    fn note_sample(&mut self, length: f32, period: f32) {
+        if length > EVENT_WALK_STEP_MAX_YALMS {
+            self.pace = 0.0;
+            self.since_step = f32::INFINITY;
+            return;
+        }
+        let pace = length / period;
+        if pace > kuluu_render::combat_stance::EntityMotion::MOVE_EXIT {
+            let slower = pace < self.pace * SLOWER_STEP_SHARE;
+            if !slower || self.slower_seen {
+                self.pace = pace;
+            }
+            self.slower_seen = slower;
+        }
+    }
+
+    /// The next position on the way to `target`, and the speed that paces the player's gait.
+    ///
+    /// Samples arrive unevenly: the session sends one each 102 ms against a lerp of one
+    /// [`SESSION_TICK_PERIOD`](kuluu_session::session::SESSION_TICK_PERIOD), and a resolved walk
+    /// position comes back as a sample of no length. The gait holds through those gaps, for the
+    /// same tail as every other actor an event walks.
     // research/XiEvents/OpCodes/0x001F.md CodeMOVE advances with frame delay.
     fn advance(&mut self, current: Vec3, target: Vec3, dt: f32) -> (Vec3, f32) {
         if current.distance(target) > PREDICTION_RESYNC_YALMS {
             *self = Self::new(target);
             return (target, 0.0);
         }
+        let period = kuluu_session::session::SESSION_TICK_PERIOD.as_secs_f32();
         if self.target != target {
             self.from = current;
             self.target = target;
             self.elapsed = 0.0;
+            self.note_sample((target - current).truncate().length(), period);
         }
-        let period = kuluu_session::session::SESSION_TICK_PERIOD.as_secs_f32();
         self.elapsed = (self.elapsed + dt).min(period);
         let position = self.from.lerp(self.target, self.elapsed / period);
         let horizontal = (position - current).truncate().length();
-        let speed = if dt > 0.0 && horizontal > DIALOG_WALK_MIN_STEP_YALMS {
-            horizontal / dt
+        if self.pace > 0.0 && horizontal > DIALOG_WALK_MIN_STEP_YALMS {
+            self.since_step = 0.0;
         } else {
-            0.0
-        };
-        (position, speed)
+            self.since_step += dt;
+        }
+        if self.since_step >= kuluu_render::combat_stance::EVENT_WALK_TAIL_SECS {
+            self.pace = 0.0;
+            self.slower_seen = false;
+            return (position, 0.0);
+        }
+        (position, self.pace)
     }
 }
 
@@ -4640,7 +4680,9 @@ mod tests {
             );
             previous = rendered;
         }
-        for _ in 0..frames_per_sample {
+        let tail_frames =
+            (kuluu_render::combat_stance::EVENT_WALK_TAIL_SECS * FIXED_HZ).ceil() as usize;
+        for _ in 0..frames_per_sample + tail_frames {
             app.world_mut().resource_mut::<Time<Fixed>>().advance_by(dt);
             app.world_mut().run_schedule(Update);
         }
@@ -5424,6 +5466,56 @@ mod tests {
         }
         let (_, speed) = walk.advance(lifted, placed + Vec3::new(0.1, 0.0, 0.0), TICK);
         assert!(speed > 0.5, "a scripted step still walks, speed {speed}");
+    }
+
+    // Event 36 in zone 261: the player's own clip restarted between idle, walk and run every
+    // 30 to 100 ms while the event walked it (kuluu-next-f6s0.67.86).
+    #[test]
+    fn an_event_walk_keeps_one_gait_through_late_and_echoed_samples() {
+        const TICK: f32 = 1.0 / 60.0;
+        const PACE: f32 = 1.3;
+        const SAMPLE_TICKS: usize = 7;
+        const ECHO_TICK: usize = 4;
+        let step = Vec3::new(PACE * 0.102, 0.0, 0.0);
+        let mut walk = DialogWalk::new(Vec3::ZERO);
+        let mut current = Vec3::ZERO;
+        let mut sample = Vec3::ZERO;
+        let mut target = Vec3::ZERO;
+        for tick in 0..SAMPLE_TICKS * 12 {
+            match tick % SAMPLE_TICKS {
+                0 => {
+                    sample += step;
+                    target = sample;
+                }
+                ECHO_TICK => target = current,
+                _ => {}
+            }
+            let (position, speed) = walk.advance(current, target, TICK);
+            current = position;
+            assert!(
+                kuluu_render::combat_stance::infers_walk_gait(speed),
+                "tick {tick}: the walk must keep its gait, speed {speed}"
+            );
+        }
+        for _ in 0..SAMPLE_TICKS {
+            current = walk.advance(current, sample, TICK).0;
+        }
+
+        sample += Vec3::new(0.004, 0.0, 0.0);
+        let (position, speed) = walk.advance(current, sample, TICK);
+        assert!(
+            kuluu_render::combat_stance::infers_walk_gait(speed),
+            "a short last step keeps the walk: {speed}"
+        );
+        current = position;
+        let tail_ticks = (kuluu_render::combat_stance::EVENT_WALK_TAIL_SECS / TICK).ceil() as usize;
+        let mut speed = f32::INFINITY;
+        for _ in 0..tail_ticks + SAMPLE_TICKS {
+            let (position, next) = walk.advance(current, sample, TICK);
+            current = position;
+            speed = next;
+        }
+        assert_eq!(speed, 0.0, "the walk ends after its tail");
     }
 
     #[test]

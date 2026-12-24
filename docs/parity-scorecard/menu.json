@@ -61,11 +61,11 @@
   {
    "family": "menu",
    "scenario": "Magic list menu: first row position below the title",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6d2484df8: first row y 56 against 54 (was 66), but the pill covers the lower half of the title; the title sits 6.5 against 5.5 px below the panel top.",
+   "reason": "Kuluu 68e021d6d: first row y 55 against 54, title clear of the pill, title top 46 on both.",
    "bead": "kuluu-next-zqlo.31.11",
-   "evidence": "docs/ui-size-check-batch4-implement-084c-w117-20261224.json; artifacts/implement-084c-w117/{magic_kuluu,magic_ref}.png",
+   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/titles_top.png",
    "identity": "november"
   }
  ]

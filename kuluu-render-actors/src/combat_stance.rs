@@ -708,7 +708,7 @@ const EVENT_SNAP_YPS: f32 = 60.0;
 /// Seconds that a cutscene-moved actor reads as moving after its last event step. The reference
 /// holds wlk0 0.41 s past the last step of a 1.06 yalm/s event walk
 /// (docs/cs955-player-and-move-speed-20261221.json).
-const EVENT_WALK_TAIL_SECS: f32 = 0.4;
+pub const EVENT_WALK_TAIL_SECS: f32 = 0.4;
 
 /// Smallest one-frame ground displacement of a cutscene-moved actor that counts as an event step.
 /// The reference times the tail from the last position change, and an event walk's final step is
