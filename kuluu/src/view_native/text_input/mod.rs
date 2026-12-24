@@ -5074,6 +5074,7 @@ mod sub_target_pick_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            costume: None,
         }
     }
 

@@ -288,6 +288,7 @@ pub(super) fn handle(
                             status: 0,
                             mount_id: None,
                             monstrosity: None,
+                            costume: None,
                             job_master_display: None,
                             ballista_info: None,
                         },

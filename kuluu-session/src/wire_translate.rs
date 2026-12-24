@@ -998,11 +998,19 @@ pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
     }
 }
 
+/// The wire spelling of a Costume model id: 0 is no costume.
+fn costume_to_wire(model: u16) -> Option<u16> {
+    (model != 0).then_some(model)
+}
+
 /// [`entity_to_wire`] plus the facts the session holds outside the entity record.
 pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
     let mut wire = entity_to_wire(e);
     if let Some(&look) = s.event_looks.get(&e.id) {
         wire.look = Some(look_to_wire(look));
+    }
+    if s.char_id == Some(e.id) {
+        wire.costume = costume_to_wire(s.self_costume);
     }
     wire.char_flags.visibility_listed = s
         .visibility_list
@@ -1046,6 +1054,7 @@ pub fn entity_to_wire(e: &Entity) -> wire::Entity {
         // Preserved across non-Model updates in state.rs, so this is always the
         // last Model-block value; default to not-a-monstrosity before it arrives.
         monstrosity: e.monstrosity.unwrap_or(false),
+        costume: costume_to_wire(e.costume.unwrap_or(0)),
     }
 }
 
@@ -1653,6 +1662,7 @@ mod tests {
                 status: 0,
                 mount_id: None,
                 monstrosity: None,
+                costume: None,
                 job_master_display: None,
                 ballista_info: None,
             },
@@ -2778,6 +2788,7 @@ mod tests {
             status: 0,
             mount_id: None,
             monstrosity: None,
+            costume: None,
             job_master_display: None,
             ballista_info: None,
         };

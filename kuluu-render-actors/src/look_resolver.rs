@@ -553,7 +553,7 @@ pub fn dispatch_look_driven_models(
     let awaits_spawn_look = |id: u32, look: &EntityLook| {
         state.snapshot.entities.iter().any(|e| {
             e.id == id
-                && (e.is_unspawned_dynamic() || e.look.as_ref().is_some_and(|wire| wire != look))
+                && (e.is_unspawned_dynamic() || e.drawn_look().is_some_and(|wire| wire != *look))
         })
     };
     // Only the PC load path reads an event scale; the Ancestry Moogle sets it
@@ -948,6 +948,37 @@ mod tests {
         assert_eq!(equipment_slot_dat_id(&dll.dll, 8212, 32), None);
     }
 
+    fn pc_wire(look: EntityLook) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id: 1,
+            act_index: 1,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            name_vis: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: Some(look),
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            costume: None,
+        }
+    }
+
     /// One tracked PC wire entity with `look`, in a dispatch-only app over the test install.
     fn pc_dispatch_app(tag: &str, look: EntityLook) -> Option<(App, Entity)> {
         let root = ffxi_dat::archive::open_test_install()?;
@@ -980,33 +1011,7 @@ mod tests {
             .resource_mut::<TrackedEntities>()
             .by_id
             .insert(1, wire);
-        let entity = kuluu_snapshot::Entity {
-            id: 1,
-            act_index: 1,
-            kind: kuluu_snapshot::EntityKind::Pc,
-            name: None,
-            pos: kuluu_snapshot::Vec3 {
-                x: 0.0,
-                y: 0.0,
-                z: 0.0,
-            },
-            heading: 0,
-            hp_pct: None,
-            bt_target_id: 0,
-            face_target: 0,
-            position_update: None,
-            name_vis: None,
-            claim_id: 0,
-            speed: 0,
-            speed_base: 0,
-            look: Some(look),
-            animation: 0,
-            animationsub: 0,
-            mount: None,
-            status: 0,
-            char_flags: Default::default(),
-            monstrosity: false,
-        };
+        let entity = pc_wire(look);
         {
             let mut state = app.world_mut().resource_mut::<SceneState>();
             state.snapshot.zone_id = Some(231);
@@ -1081,7 +1086,7 @@ mod tests {
                 .insert((FfxiRenderRoot(old_root), LookComp(look)));
             {
                 let mut state = app.world_mut().resource_mut::<SceneState>();
-                state.snapshot.entities[0].look = Some(look);
+                state.snapshot.entities[0].costume = (look == costume).then_some(COSTUME_MODEL);
                 state.dirty = true;
             }
             app.update();
@@ -1099,6 +1104,50 @@ mod tests {
             assert!(app.world().get_entity(old_root).is_err(), "{look:?}");
             assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
             assert_eq!(app.world().get::<EntityModel>(wire).unwrap().look, look);
+        }
+    }
+
+    #[test]
+    fn a_costume_model_replaces_the_gear_look_until_it_ends() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .add_systems(Update, crate::scene::sync_entity_looks_system);
+        let bevy_e = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(1, bevy_e);
+
+        let gear = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 8,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        for costume in [None, Some(31), Some(268), None] {
+            let wire = kuluu_snapshot::Entity {
+                costume,
+                ..pc_wire(gear)
+            };
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.entities = vec![wire];
+                state.dirty = true;
+            }
+            app.update();
+            let drawn = costume.map_or(gear, |modelid| EntityLook::Standard { modelid });
+            assert_eq!(
+                app.world().get::<LookComp>(bevy_e).map(|l| l.0),
+                Some(drawn),
+                "{costume:?}"
+            );
         }
     }
 
