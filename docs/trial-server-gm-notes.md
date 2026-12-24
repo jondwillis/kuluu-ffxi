@@ -25,7 +25,10 @@ See [Kuluu hosts](hosts.md) for the services and [the synthetic provider](synthe
 - `!delkeyitem` removes ownership but leaves the key item's seen bit set in `chars.keyitems`.
   Save `hex(keyitems)` before `!addkeyitem`. Restore it with `update chars set keyitems=unhex(...)`. Seen for key item 1 on char 32.
 - `!exec player:addTreasure(<item>)` on a solo character awards the item at once (`<name> obtains a ...`) and creates no treasure pool.
-  Treasure pool, Cast Lot, and Pass trials need a party of at least two.
+  Treasure pool, Cast Lot, and Pass trials need a party of at least two, or the full inventory below.
+- With a full inventory, a solo character gets a treasure pool (checked 2026-12-24, kuluu-next-zqlo.30).
+  Fill the last slot with `!additem`, then send `!addtreasure <item>`. The item stays in the pool.
+  Open it from the self command menu (`f1`, Enter), row Treasure. Pass loses the item and empties the pool.
 
 - Records of Eminence claim without injection (verified 2026-12-05): accept record 1 in the Objective List (Tutorial > Basics), then `!exec player:setEminenceProgress(1,1,1)`. The record reads 1/1 and the Current row opens `Receive rewards?`. `!delitem` and `delItem` refuse equipped items (`!exec player:unequipItem(slot)` first), and a deleted stack can leave its `char_inventory` row.
 
