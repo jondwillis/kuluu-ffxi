@@ -10995,6 +10995,28 @@
    "bead": "kuluu-next-w7r7.59",
    "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "MMB-fallback specular element, zone 121 b_cr crystal at (437,17.4)",
+   "status": "matched",
+   "reason": "Crystal boxes 0.93 to 1.04 per channel over 3 paired frames; no one-sided sheen.",
+   "bead": "kuluu-next-w7r7.160",
+   "evidence": "docs/mmb-fallback-specular-sample-views-implement-0e8f-w31-20261224.json (implement-0e8f-w31 2026-12-24, shared xi-trial, pin 4cb22de1, game 30261102_0, baseline, Kuluu ba4aa9e7f)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "MMB-fallback specular element, zone 267 hyou ice cluster at (444,-284)",
+   "needs": [
+    "kuluu-next-w7r7.163"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws white stalagmite bases that the reference draws grey (base box 1.25 to 1.29); the large pillar is 0.96 to 1.01.",
+   "bead": "kuluu-next-w7r7.160",
+   "evidence": "docs/mmb-fallback-specular-sample-views-implement-0e8f-w31-20261224.json (implement-0e8f-w31 2026-12-24, shared xi-trial, pin 4cb22de1, game 30261102_0, baseline, Kuluu ba4aa9e7f)",
+   "identity": "november"
   }
  ]
 }
