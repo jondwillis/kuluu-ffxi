@@ -10857,9 +10857,9 @@
    "scenario": "Zeruhn Mines wooden structure by !pos -111 1 50: same parts as the reference",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws plank timbers with a horizontal beam; Kuluu draws gear-toothed machine textures and no beam.",
+   "reason": "The water wheel (kom1/sui2, MMB suis) samples the pulley image kassya1 on all parts in Kuluu; the reference draws the wheel part with suisya1 planks.",
    "bead": "kuluu-next-fk50.191",
-   "evidence": "docs/zeruhn-water-bank-observations-implement-084c-w41-20261224.json other_finding (implement-084c-w41 2026-12-24, Kuluu 238ea74d7, game 30261102_0)",
+   "evidence": "docs/zeruhn-water-wheel-observations-implement-084c-w41-20261224.json (implement-084c-w41 2026-12-24, shared server, Kuluu 238ea74d7, reference 4cb22de, game 30261102_0)",
    "identity": "november"
   }
  ]
