@@ -3255,6 +3255,67 @@ mod tests {
         app.world().resource::<EntityMotion>().is_moving(9)
     }
 
+    /// The gait changes of an event walk of actor 9, as (seconds from the first step, clip).
+    fn event_walk_gaits(
+        yps: f32,
+        walk_secs: f32,
+        animation_speed: f32,
+    ) -> Vec<(f32, &'static str)> {
+        use crate::npc_presentation_motion::{locomotion_for_motion_speed, LocomotionGait};
+        const FRAME_SECS: f32 = 1.0 / 30.0;
+        let (mut app, actor) = cutscene_sampler_app();
+        step_cutscene_actor(&mut app, actor, FRAME_SECS, 0.0);
+        let mut changes: Vec<(f32, &'static str)> = Vec::new();
+        for frame in 1..=((walk_secs + 1.0) / FRAME_SECS) as usize {
+            let now = frame as f32 * FRAME_SECS;
+            let moving = step_cutscene_actor(&mut app, actor, FRAME_SECS, now.min(walk_secs) * yps);
+            let ground = app
+                .world()
+                .resource::<EntityMotion>()
+                .sample(9)
+                .unwrap()
+                .speed;
+            let motion_speed = crate::actor_motion::event_motion_speed(ground, animation_speed);
+            let clip = match locomotion_for_motion_speed(motion_speed).0 {
+                _ if !moving => "idl0",
+                LocomotionGait::Idle => "idl0",
+                LocomotionGait::Walk => "wlk0",
+                LocomotionGait::Run => "run0",
+            };
+            if changes.last().map(|c| c.1) != Some(clip) {
+                changes.push((now, clip));
+            }
+        }
+        changes
+    }
+
+    // Zone 261 event 36, reference: 17846782 runs 4.0 yalm/s with no 0x91 and shows wlk0 for 0.17 s,
+    // run0, then wlk0 for 0.14 s; 17846786 runs 7.5 yalm/s after 0x91 set 10.0 and shows wlk0 for
+    // 0.07 to 0.14 s, run0, then wlk0 for 0.21 to 0.24 s; 17846781 walks 1.27 yalm/s on wlk0 alone.
+    #[test]
+    fn an_event_walk_ramps_through_the_walk_clip_into_the_run() {
+        const RAMP_TOLERANCE_SECS: f32 = 0.12;
+        let unpaced = crate::actor_motion::DEFAULT_EVENT_ANIMATION_SPEED_YPS;
+        for (yps, animation_speed, lead_in, lead_out) in
+            [(4.0, unpaced, 0.17, 0.14), (7.5, 10.0, 0.14, 0.24)]
+        {
+            let gaits = event_walk_gaits(yps, 3.0, animation_speed);
+            let clips: Vec<_> = gaits.iter().map(|g| g.1).collect();
+            assert_eq!(clips, ["wlk0", "run0", "wlk0", "idl0"], "{gaits:?}");
+            assert!(
+                (gaits[1].0 - gaits[0].0 - lead_in).abs() < RAMP_TOLERANCE_SECS,
+                "{gaits:?}"
+            );
+            assert!(
+                (gaits[3].0 - gaits[2].0 - lead_out).abs() < RAMP_TOLERANCE_SECS,
+                "{gaits:?}"
+            );
+        }
+        let slow = event_walk_gaits(1.27, 3.0, unpaced);
+        let clips: Vec<_> = slow.iter().map(|g| g.1).collect();
+        assert_eq!(clips, ["wlk0", "idl0"], "{slow:?}");
+    }
+
     // cs 955: Amaura's event placements move her 1.98 yalm in one frame; at 20 fps that is
     // 39.6 yalm/s, below the speed guard. The reference starts no gait clip on them.
     #[test]

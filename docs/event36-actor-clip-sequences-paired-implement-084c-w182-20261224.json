@@ -1,0 +1,1007 @@
+{
+ "id": "event36-actor-clip-sequences-paired-implement-084c-w182-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w182",
+ "beads": [
+  "kuluu-next-f6s0.67.89",
+  "kuluu-next-f6s0.67.86"
+ ],
+ "identity": {
+  "kuluu": "commit ba30d773e, baseline, --timing (30 FPS cap)",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, --timing",
+  "server": "shared xi-trial; host laptop with other workers building",
+  "characters": "Surveyfivn 18 (Kuluu), Surveyfivr 17 (reference)"
+ },
+ "inputs": "!zone 261, !hp 9999, walk 2 s, !cs 36, Enter every 6 s; motion_trace in both clients on ids 17846780-17846787 from before !cs 36 to 540 s",
+ "fps_from_trace": {
+  "kuluu": 28.2,
+  "reference": 29.1
+ },
+ "units": "Each segment is [slot 0 clip, start in seconds after !cs 36, duration]. The newest layer names the clip. The clients drift by up to 0.8 s; Kuluu leads from about 390 s.",
+ "answer": "Not equal. All eight actors differ from the reference in at least one way.",
+ "actor_17846786_alternation": {
+  "result": "The reference shows the same alternation: each run starts and ends on wlk0. Not a defect.",
+  "kuluu": [
+   [
+    "wlk0",
+    393.34,
+    0.19
+   ],
+   [
+    "run0",
+    393.53,
+    3.13
+   ],
+   [
+    "wlk0",
+    396.66,
+    0.27
+   ],
+   [
+    "idl0",
+    396.93,
+    6.23
+   ],
+   [
+    "wlk0",
+    403.16,
+    0.13
+   ],
+   [
+    "run0",
+    403.29,
+    5.5
+   ],
+   [
+    "wlk0",
+    408.79,
+    0.2
+   ],
+   [
+    "idl0",
+    409.0,
+    0.27
+   ],
+   [
+    "wlk0",
+    409.27,
+    0.1
+   ],
+   [
+    "run0",
+    409.37,
+    1.21
+   ],
+   [
+    "wlk0",
+    410.58,
+    0.03
+   ],
+   [
+    "run0",
+    410.61,
+    4.84
+   ],
+   [
+    "wlk0",
+    415.44,
+    0.2
+   ],
+   [
+    "idl0",
+    415.65,
+    84.34
+   ]
+  ],
+  "reference": [
+   [
+    "wlk0",
+    394.02,
+    0.07
+   ],
+   [
+    "run0",
+    394.09,
+    3.31
+   ],
+   [
+    "wlk0",
+    397.4,
+    0.21
+   ],
+   [
+    "idl0",
+    397.61,
+    6.58
+   ],
+   [
+    "wlk0",
+    404.19,
+    0.14
+   ],
+   [
+    "run0",
+    404.33,
+    3.42
+   ],
+   [
+    "idl0",
+    407.75,
+    0.03
+   ],
+   [
+    "wlk0",
+    407.78,
+    0.14
+   ],
+   [
+    "run0",
+    407.92,
+    6.14
+   ],
+   [
+    "wlk0",
+    414.06,
+    0.24
+   ],
+   [
+    "idl0",
+    414.3,
+    56.6
+   ]
+  ]
+ },
+ "per_actor": {
+  "17846780": "walk clip for three runs; abc0, abd0, abe0 (265-285 s) missing; abf0 played where the reference is idle; idle flash between gestures",
+  "17846781": "walk clip for the 339 s run; aa70 held 372-396 s through a walk where the reference ends aa80 and walks; idle flash",
+  "17846782": "walk clip for two runs; aaa0 held through the 287 s run; ady0 to ae40 (230-287 s), adh0 and adi0 (390 s) missing; idle flash",
+  "17846783": "dft0 held through the 297 s and 385 s runs; idle flash",
+  "17846784": "ae90, aef0, aec0 (397 s) missing; idle flash",
+  "17846785": "walk clip for two runs; idle flash",
+  "17846786": "btl0 (145 s) missing, aa70 held in its place; idle flash; walks agree",
+  "17846787": "walk clip for the 485 s run; aa50, aa60, aa70, ae80 (389 s) missing"
+ },
+ "differences": [
+  {
+   "actor": 17846780,
+   "kind": "walk clip for a run",
+   "kuluu": [
+    [
+     "wlk0",
+     164.61,
+     3.84
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     165.06,
+     0.14
+    ],
+    [
+     "run0",
+     165.2,
+     3.28
+    ]
+   ],
+   "note": "4.0 yalms per second"
+  },
+  {
+   "actor": 17846780,
+   "kind": "walk clip for a run",
+   "kuluu": [
+    [
+     "wlk0",
+     384.38,
+     5.62
+    ],
+    [
+     "idl0",
+     390.0,
+     87.94
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     384.51,
+     0.17
+    ],
+    [
+     "run0",
+     384.68,
+     5.35
+    ],
+    [
+     "wlk0",
+     390.03,
+     0.14
+    ]
+   ],
+   "note": "4.0"
+  },
+  {
+   "actor": 17846782,
+   "kind": "walk clip for a run",
+   "kuluu": [
+    [
+     "wlk0",
+     384.18,
+     4.94
+    ],
+    [
+     "idl0",
+     389.12,
+     13.66
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     384.3,
+     0.17
+    ],
+    [
+     "run0",
+     384.47,
+     4.63
+    ],
+    [
+     "wlk0",
+     389.1,
+     0.14
+    ]
+   ],
+   "note": "4.0"
+  },
+  {
+   "actor": 17846782,
+   "kind": "walk clip for a run",
+   "kuluu": [
+    [
+     "wlk0",
+     402.78,
+     12.43
+    ]
+   ],
+   "reference": [
+    [
+     "idl0",
+     403.81,
+     0.03
+    ],
+    [
+     "wlk0",
+     403.85,
+     0.17
+    ],
+    [
+     "run0",
+     404.02,
+     10.52
+    ],
+    [
+     null,
+     414.54,
+     0.41
+    ]
+   ],
+   "note": "4.0"
+  },
+  {
+   "actor": 17846781,
+   "kind": "walk clip for a run",
+   "kuluu": [
+    [
+     "wlk0",
+     338.79,
+     9.54
+    ],
+    [
+     "idl0",
+     348.32,
+     21.18
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     338.97,
+     0.17
+    ],
+    [
+     "run0",
+     339.14,
+     9.29
+    ],
+    [
+     "wlk0",
+     348.43,
+     0.14
+    ]
+   ],
+   "note": "4.0"
+  },
+  {
+   "actor": 17846785,
+   "kind": "walk clip for a run",
+   "kuluu": [
+    [
+     "wlk0",
+     165.53,
+     3.81
+    ],
+    [
+     "idl0",
+     169.34,
+     105.79
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     165.91,
+     0.17
+    ],
+    [
+     "run0",
+     166.08,
+     3.35
+    ],
+    [
+     "wlk0",
+     169.44,
+     0.14
+    ]
+   ],
+   "note": "4.0"
+  },
+  {
+   "actor": 17846785,
+   "kind": "walk clip for a run",
+   "kuluu": [
+    [
+     "wlk0",
+     285.8,
+     5.23
+    ],
+    [
+     "idl0",
+     291.03,
+     5.76
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     285.98,
+     0.17
+    ],
+    [
+     "run0",
+     286.15,
+     4.86
+    ],
+    [
+     "wlk0",
+     291.02,
+     0.14
+    ]
+   ],
+   "note": "4.0"
+  },
+  {
+   "actor": 17846787,
+   "kind": "walk clip for a run",
+   "kuluu": [
+    [
+     "wlk0",
+     484.61,
+     3.78
+    ],
+    [
+     "idl0",
+     488.39,
+     11.59
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     485.06,
+     0.14
+    ],
+    [
+     "run0",
+     485.19,
+     3.53
+    ],
+    [
+     "wlk0",
+     488.72,
+     0.14
+    ]
+   ],
+   "note": "4.0"
+  },
+  {
+   "actor": 17846783,
+   "kind": "gesture held through a walk",
+   "kuluu": [
+    [
+     "aa00",
+     298.68,
+     1.6
+    ],
+    [
+     "dft0",
+     300.28,
+     37.13
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     297.35,
+     0.14
+    ],
+    [
+     "run0",
+     297.48,
+     1.4
+    ],
+    [
+     "aa00",
+     298.88,
+     0.24
+    ],
+    [
+     "wlk0",
+     299.12,
+     0.14
+    ],
+    [
+     "idl0",
+     299.26,
+     1.23
+    ],
+    [
+     "dft0",
+     300.49,
+     37.05
+    ]
+   ],
+   "note": "Kuluu dft0 began at 8 s"
+  },
+  {
+   "actor": 17846783,
+   "kind": "gesture held through a walk",
+   "kuluu": [],
+   "reference": [
+    [
+     "wlk0",
+     384.71,
+     0.17
+    ],
+    [
+     "run0",
+     384.88,
+     5.52
+    ],
+    [
+     "wlk0",
+     390.4,
+     0.14
+    ],
+    [
+     "idl0",
+     390.54,
+     24.0
+    ]
+   ],
+   "note": "Kuluu dft0 began at 339 s"
+  },
+  {
+   "actor": 17846782,
+   "kind": "gesture held through a walk",
+   "kuluu": [],
+   "reference": [
+    [
+     "ae40",
+     286.29,
+     0.75
+    ],
+    [
+     "wlk0",
+     287.04,
+     0.18
+    ],
+    [
+     "run0",
+     287.23,
+     4.34
+    ],
+    [
+     "wlk0",
+     291.57,
+     0.17
+    ],
+    [
+     "idl0",
+     291.74,
+     5.2
+    ]
+   ],
+   "note": "Kuluu aaa0 began at 228 s"
+  },
+  {
+   "actor": 17846781,
+   "kind": "gesture held through a walk",
+   "kuluu": [
+    [
+     "aa60",
+     369.5,
+     2.16
+    ],
+    [
+     "aa80",
+     371.66,
+     0.3
+    ],
+    [
+     "aa70",
+     371.96,
+     24.12
+    ],
+    [
+     "abw0",
+     396.08,
+     74.96
+    ]
+   ],
+   "reference": [
+    [
+     "aa60",
+     369.71,
+     2.11
+    ],
+    [
+     "aa80",
+     371.82,
+     2.36
+    ],
+    [
+     "idl0",
+     374.18,
+     6.94
+    ],
+    [
+     "wlk0",
+     381.12,
+     5.43
+    ],
+    [
+     "idl0",
+     386.55,
+     10.2
+    ],
+    [
+     "abw0",
+     396.75,
+     74.15
+    ]
+   ],
+   "note": "The reference drops the gesture for the 1.3 yalms per second walk at 381 s"
+  },
+  {
+   "actor": 17846780,
+   "kind": "gesture missing or wrong",
+   "kuluu": [
+    [
+     "aa20",
+     284.97,
+     4.72
+    ]
+   ],
+   "reference": [
+    [
+     "abc0",
+     265.39,
+     16.38
+    ],
+    [
+     "abd0",
+     281.78,
+     2.43
+    ],
+    [
+     "abe0",
+     284.2,
+     0.89
+    ],
+    [
+     "aa20",
+     285.1,
+     4.83
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "actor": 17846782,
+   "kind": "gesture missing or wrong",
+   "kuluu": [
+    [
+     "aa90",
+     226.48,
+     1.79
+    ],
+    [
+     "aaa0",
+     228.27,
+     68.46
+    ]
+   ],
+   "reference": [
+    [
+     "aa90",
+     226.52,
+     1.84
+    ],
+    [
+     "aaa0",
+     228.36,
+     1.84
+    ],
+    [
+     "ady0",
+     230.21,
+     1.94
+    ],
+    [
+     "adz0",
+     232.15,
+     35.4
+    ],
+    [
+     "ae00",
+     267.55,
+     2.09
+    ],
+    [
+     "ae10",
+     269.64,
+     1.61
+    ],
+    [
+     "ae20",
+     271.25,
+     13.64
+    ],
+    [
+     "ae30",
+     284.89,
+     1.4
+    ],
+    [
+     "ae40",
+     286.29,
+     0.75
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "actor": 17846782,
+   "kind": "gesture missing or wrong",
+   "kuluu": [
+    [
+     "idl0",
+     389.12,
+     13.66
+    ],
+    [
+     "wlk0",
+     402.78,
+     12.43
+    ]
+   ],
+   "reference": [
+    [
+     "wlk0",
+     389.1,
+     0.14
+    ],
+    [
+     "idl0",
+     389.24,
+     0.65
+    ],
+    [
+     "adh0",
+     389.89,
+     4.77
+    ],
+    [
+     "adi0",
+     394.67,
+     9.15
+    ],
+    [
+     "idl0",
+     403.81,
+     0.03
+    ],
+    [
+     "wlk0",
+     403.85,
+     0.17
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "actor": 17846784,
+   "kind": "gesture missing or wrong",
+   "kuluu": [
+    [
+     "idl0",
+     393.39,
+     97.05
+    ]
+   ],
+   "reference": [
+    [
+     null,
+     391.64,
+     0.51
+    ],
+    [
+     "idl0",
+     392.15,
+     4.64
+    ],
+    [
+     "ae90",
+     396.79,
+     5.46
+    ],
+    [
+     "aef0",
+     402.25,
+     1.91
+    ],
+    [
+     "aec0",
+     404.16,
+     66.74
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "actor": 17846786,
+   "kind": "gesture missing or wrong",
+   "kuluu": [
+    [
+     "aa60",
+     128.28,
+     2.17
+    ],
+    [
+     "idl0",
+     130.45,
+     0.07
+    ],
+    [
+     "aa70",
+     130.52,
+     71.94
+    ]
+   ],
+   "reference": [
+    [
+     "aa60",
+     128.59,
+     2.22
+    ],
+    [
+     "aa70",
+     130.82,
+     13.89
+    ],
+    [
+     "btl0",
+     144.71,
+     20.46
+    ],
+    [
+     "idl0",
+     165.16,
+     61.29
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "actor": 17846787,
+   "kind": "gesture missing or wrong",
+   "kuluu": [],
+   "reference": [
+    [
+     "aa50",
+     388.55,
+     0.72
+    ],
+    [
+     "aa60",
+     389.28,
+     0.62
+    ],
+    [
+     "aa70",
+     389.89,
+     3.77
+    ],
+    [
+     "ae80",
+     393.66,
+     77.24
+    ]
+   ],
+   "note": ""
+  }
+ ],
+ "idle_flash": {
+  "kuluu": "18 of the hand-overs from a finished one-shot gesture to the next gesture show idl0 alone for 0.03 to 0.12 s. The finished clip is dropped with no blend, and the next gesture then blends in from idle.",
+  "reference": "The finished gesture stays on its last frame until the next motion starts, and that motion blends in from it. None of those 18 hand-overs shows idle.",
+  "example": "17846781 after aa60: Kuluu [aa60 end 32.14, idl0 alone 32.17 to 32.20, aa70 from 32.24]; reference [aa60 finished and held at frame 21.7, aa70 beside it from 32.33]."
+ },
+ "gait_rule": {
+  "text": "An event-moved actor's motion speed is its smoothed ground speed over 0.8 of its animation speed. The animation speed is the 0x91 value, or 5.0 yalms per second without one. Above 0.5 the actor plays run0 at that rate; at or below it plays wlk0 at three times that rate. The server speed bytes do not take part.",
+  "steady": [
+   [
+    "17846782",
+    3.89,
+    "run0",
+    1.0
+   ],
+   [
+    "17846780",
+    4.01,
+    "run0",
+    1.0
+   ],
+   [
+    "17846783",
+    3.89,
+    "run0",
+    1.0
+   ],
+   [
+    "17846781",
+    1.27,
+    "wlk0",
+    0.97
+   ],
+   [
+    "17846784",
+    1.27,
+    "wlk0",
+    0.97
+   ]
+  ],
+  "steady_columns": "actor, yalms per second, clip, rate",
+  "ramp": "wlk0 0.14 to 0.18 s, run0, wlk0 0.14 to 0.17 s at 4.0 yalms per second; 0.07 to 0.14 s and 0.21 to 0.24 s for 17846786 at 7.5 with 0x91 10.0"
+ },
+ "coincidence": {
+  "result": "The event stages it. The same pairs share one point in both clients at the same event times, and no Kuluu frame shows a doubled body.",
+  "spans": "first and last second within 0.3 yalm, per-frame drawn position",
+  "pairs": [
+   [
+    780,
+    782,
+    [
+     168.1,
+     226.3
+    ],
+    [
+     168.5,
+     226.4
+    ]
+   ],
+   [
+    780,
+    782,
+    [
+     265.1,
+     286.9
+    ],
+    [
+     265.3,
+     287.0
+    ]
+   ],
+   [
+    783,
+    785,
+    [
+     168.9,
+     226.3
+    ],
+    [
+     169.3,
+     226.4
+    ]
+   ],
+   [
+    783,
+    784,
+    [
+     169.3,
+     226.3
+    ],
+    [
+     169.6,
+     226.4
+    ]
+   ],
+   [
+    784,
+    785,
+    [
+     295.9,
+     396.1
+    ],
+    [
+     296.2,
+     396.8
+    ]
+   ],
+   [
+    "780+782+784+785",
+    "one point",
+    [
+     295.9,
+     337.4
+    ],
+    [
+     296.2,
+     337.5
+    ]
+   ]
+  ],
+  "pairs_columns": "actor, actor, Kuluu span, reference span",
+  "kuluu_only": [
+   [
+    782,
+    785,
+    [
+     414.8,
+     415.9
+    ]
+   ],
+   [
+    784,
+    787,
+    [
+     488.0,
+     490.4
+    ]
+   ]
+  ],
+  "frames": [
+   "artifacts/implement-084c-w182/coincidence-168s-kuluu-top-reference-bottom.png (second run, 167.7 to 169.3 s)",
+   "artifacts/implement-084c-w182/event30/k085.png and ref085.png (170 s)",
+   "artifacts/implement-084c-w182/event30/k155.png and ref155.png (310 s)"
+  ],
+  "not_checked": "No frame was taken in the two Kuluu-only spans. The key-drive screenshot reads the rendered frame, so no focus lease was needed."
+ },
+ "evidence_dir": "artifacts/implement-084c-w182/ (event30, dense30, event36-sequences.json, seq.py, pairs.py, lay.py, ev.py, ev_dense.py)",
+ "cleanup": "Both clients ended with SIGTERM after the 20 s wait; disconnecting flags cleared; both characters restored by UPDATE to zone 172 (-111, 4.75, 52) and read back equal.",
+ "rule_replay": {
+  "method": "artifacts/implement-084c-w182/replay.py puts Kuluu's measured positions through the rule of the fix, outside the client. It is not a check of a fixed build.",
+  "result": "Every walk without a frame stall gives the reference's clips. The first wlk0 lasts 0.07 to 0.17 s against 0.07 to 0.18 s; the last lasts 0.13 to 0.24 s against 0.14 to 0.24 s.",
+  "residual": "A 0.25 s frame stall inside a run drops the smoothed speed and shows wlk0 for one frame (288.6, 345.7, 410.5 s). The live trace of 17846786 shows it at 410.58 s. The replay does not model placement cues, so it also shows false walks at 265.1 and 383.6 s."
+ }
+}
