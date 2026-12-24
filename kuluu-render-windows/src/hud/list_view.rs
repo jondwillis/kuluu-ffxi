@@ -453,15 +453,6 @@ pub(crate) fn spawn_column_header_bar(row: &mut ChildSpawnerCommands, on_cursor:
     }
 }
 
-/// Spawns a header row the cursor does not reach, with its label at the right
-/// end, such as the "Type" row over the Blue Magic spell list.
-pub(crate) fn spawn_list_header(list: &mut ChildSpawnerCommands, label: &str) {
-    let mut node = row_node();
-    place_header_label(&mut node);
-    list.spawn(node)
-        .with_children(|row| spawn_list_header_parts(row, label, false));
-}
-
 /// Sets a header row's label at its right end.
 pub(crate) fn place_header_label(node: &mut Node) {
     node.justify_content = JustifyContent::FlexEnd;
@@ -938,7 +929,8 @@ mod tests {
             commands.spawn(Node::default()).with_children(|list| {
                 list.spawn(row_node())
                     .with_children(|row| spawn_column_header_bar(row, true));
-                spawn_list_header(list, "Type");
+                list.spawn(row_node())
+                    .with_children(|row| spawn_list_header_parts(row, "Type", false));
             });
         });
         app.update();
