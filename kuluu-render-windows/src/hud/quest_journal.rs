@@ -370,6 +370,12 @@ fn line(text: impl Into<String>, colour: Color) -> impl Bundle {
     )
 }
 
+/// A [`line`] that stays on one line, as the reference root draws its labels
+/// and counters. Its column takes at least its width.
+fn unbroken_line(text: impl Into<String>, colour: Color) -> impl Bundle {
+    (line(text, colour), TextLayout::no_wrap())
+}
+
 fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProjection) {
     let cursor = key.cursor;
     let first = key.first;
@@ -437,14 +443,15 @@ fn spawn_counter(columns: &mut ChildSpawnerCommands, counter: Option<&(String, S
             flex_direction: FlexDirection::Row,
             justify_content: JustifyContent::SpaceBetween,
             align_items: AlignItems::Center,
+            column_gap: space::GUTTER.val(),
             flex_basis: Val::Percent(50.0),
             flex_grow: 1.0,
             ..default()
         })
         .with_children(|column| {
             if let Some((label, value)) = counter {
-                column.spawn(line(format!("{label} :"), theme::TEXT));
-                column.spawn(line(value.clone(), theme::TEXT));
+                column.spawn(unbroken_line(format!("{label} :"), theme::TEXT));
+                column.spawn(unbroken_line(value.clone(), theme::TEXT));
             }
         });
 }
@@ -752,7 +759,7 @@ fn spawn_row(
                     ..default()
                 })
                 .with_children(|name| {
-                    name.spawn(line(label.clone(), colour));
+                    name.spawn(unbroken_line(label.clone(), colour));
                     if let Some(value) = side.as_ref().and_then(|side| side.value) {
                         name.spawn(line(value.to_owned(), colour));
                     }
@@ -794,6 +801,7 @@ fn pointer_intents(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::text::LineBreak;
     use kuluu_render_ui::menu_nav::{MenuProjectionGeneration, MenuRowId};
 
     #[test]
@@ -834,6 +842,60 @@ mod tests {
         assert_eq!(first_visible_row(0, 8, 20), 1);
         assert_eq!(first_visible_row(5, 2, 20), 2);
         assert_eq!(first_visible_row(5, 0, 3), 0);
+    }
+
+    #[test]
+    fn the_root_labels_and_counters_stay_on_one_line() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            let projection = MenuProjectionKey {
+                route: MenuRoute::Quests,
+                page: MenuPageId::ROOT,
+                generation: MenuProjectionGeneration::new(1),
+            };
+            let row = MenuRowId(0);
+            let selection = MenuRowSelection { projection, row };
+            let rows: Vec<_> = [
+                "Current",
+                "Completed",
+                "Current",
+                "Objective List",
+                "Vana'Bout",
+            ]
+            .into_iter()
+            .enumerate()
+            .map(|(at, label)| (at, selection, label.to_owned(), true))
+            .collect();
+            let root = QuestsRootView {
+                heading: "Records of Eminence".into(),
+                current_count: "0/30".into(),
+                counters: [
+                    "Plaudits",
+                    "Sparks",
+                    "Unity Accolades",
+                    "Deeds",
+                    "Number Completed",
+                ]
+                .map(|label| (label.to_owned(), "0".to_owned()))
+                .to_vec(),
+            };
+            commands
+                .spawn(Node::default())
+                .with_children(|panel| spawn_root(panel, &root, &rows, 0));
+        });
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<_> = world
+            .query::<(&Text, &TextLayout)>()
+            .iter(world)
+            .map(|(text, layout)| (text.0.clone(), layout.linebreak))
+            .collect();
+        for label in ["Objective List", "Number Completed :", "Unity Accolades :"] {
+            assert!(
+                drawn.contains(&(label.to_owned(), LineBreak::NoWrap)),
+                "{label}"
+            );
+        }
     }
 
     #[test]

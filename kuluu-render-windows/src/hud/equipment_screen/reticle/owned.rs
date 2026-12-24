@@ -49,8 +49,8 @@ pub(super) fn spawn(reticle: &mut ChildSpawnerCommands) {
             border: UiRect::all(Length::points(1.0).val()),
             ..at(FRAME_AT, FRAME_AT, FRAME, FRAME)
         },
-        BackgroundColor(theme::CURSOR.with_alpha(0.14)),
-        BorderColor::all(theme::CURSOR.with_alpha(0.55)),
+        BackgroundColor(theme::EQUIP_CURSOR.with_alpha(0.14)),
+        BorderColor::all(theme::EQUIP_CURSOR.with_alpha(0.55)),
         Pickable::IGNORE,
     ));
     let far = FRAME - BRACKET.x;
@@ -68,7 +68,7 @@ pub(super) fn spawn(reticle: &mut ChildSpawnerCommands) {
         let size = if horizontal { BRACKET } else { BRACKET.yx() };
         reticle.spawn((
             at(FRAME_AT + left, FRAME_AT + top, size.x, size.y),
-            BackgroundColor(theme::CURSOR),
+            BackgroundColor(theme::EQUIP_CURSOR),
             Pickable::IGNORE,
         ));
     }
