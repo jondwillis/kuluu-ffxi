@@ -1114,6 +1114,16 @@
    "needs": [
     "kuluu-next-zm81.54"
    ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 2F unlock zone-in: black holds until the first Moogle shot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 34cf95d98 waits 30 s on the origin spawn, then shows the room without the Moogle for about 6 s; the reference fades from black to the Moogle. 2026-12-24.",
+   "bead": "kuluu-next-f6s0.24.38",
+   "evidence": "docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json (build_check); artifacts/implement-084c-w83/d-montage.png, e-montage.png, e-reveal.png",
+   "identity": "november"
   }
  ]
 }
