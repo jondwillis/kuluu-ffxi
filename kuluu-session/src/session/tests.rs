@@ -8175,7 +8175,7 @@ fn party_moghouse_flag_never_announces_a_mog_house_transition() {
         let events = sub_packet_events(opcode, &body);
         assert!(
             events.iter().any(
-                |e| matches!(e, AgentEvent::PartyMemberUpdated { member } if member.in_mog_house)
+                |e| matches!(e, AgentEvent::PartyMemberUpdated { member } | AgentEvent::PartyListReceived { member } if member.in_mog_house)
             ),
             "{opcode:#05X}: the wire flag still reaches the party member"
         );

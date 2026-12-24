@@ -2927,6 +2927,7 @@ impl SessionState {
             AgentEvent::PartyInvitation { .. }
             | AgentEvent::PartyTableReset { .. }
             | AgentEvent::PartyMemberUpdated { .. }
+            | AgentEvent::PartyListReceived { .. }
             | AgentEvent::PartyGroupId { .. }
             | AgentEvent::PartyStatusEffectsUpdated { .. }
             | AgentEvent::PartyMemberListRequested
@@ -3693,7 +3694,14 @@ pub enum AgentEvent {
         stats: NetStats,
     },
 
+    /// GROUP_ATTR (s2c 0x0DF): one member's vitals.
     PartyMemberUpdated {
+        member: PartyMember,
+    },
+
+    /// GROUP_LIST (s2c 0x0DD). It fills the record that GROUP_TBL created and
+    /// creates none, except the local player's own.
+    PartyListReceived {
         member: PartyMember,
     },
 

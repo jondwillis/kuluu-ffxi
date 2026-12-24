@@ -769,6 +769,46 @@ fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
 }
 
 #[test]
+fn party_list_entry_fills_listed_records_and_creates_only_the_own_one() {
+    let mut s = SessionState {
+        char_id: Some(42),
+        ..Default::default()
+    };
+    let list = |id, name: &str| {
+        let mut member = party_member(id, name, 900);
+        member.name = (!name.is_empty()).then(|| name.to_string());
+        AgentEvent::PartyListReceived { member }
+    };
+    assert!(!s.apply_event(&list(200, "Stranger")), "unmatched peer");
+    assert!(s.party.is_empty());
+
+    let entry = |unique_no| ffxi_proto::decode::GroupTblEntry {
+        unique_no,
+        act_index: 1,
+        party_no: 1,
+        is_party_leader: false,
+        is_alliance_leader: false,
+        zone_no: 230,
+    };
+    s.apply_event(&AgentEvent::PartyTableReset {
+        members: vec![entry(200)],
+    });
+    assert!(!s.apply_event(&list(200, "")), "empty name");
+    assert_eq!(s.party[0].name, None);
+    assert!(s.apply_event(&list(200, "Peera")));
+    assert_eq!(s.party[0].name.as_deref(), Some("Peera"));
+    assert_eq!(s.party[0].hp, 900);
+
+    assert!(s.apply_event(&list(42, "Selfish")));
+    assert_eq!(s.party.len(), 2);
+    assert_eq!(s.party[0].id, 42, "the own id fills the first record");
+
+    assert!(s.apply_event(&AgentEvent::PartyTableReset { members: vec![] }));
+    assert_eq!(s.party.len(), 1, "an empty table erases the peers");
+    assert!(!s.apply_event(&list(200, "Peera")));
+}
+
+#[test]
 fn party_status_effects_replace_and_clear_with_membership_and_zone() {
     let effects = |ids: &[u32]| AgentEvent::PartyStatusEffectsUpdated {
         members: ids
@@ -3849,6 +3889,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::Diagnostics { .. } => (),
         AgentEvent::NetStats { .. } => (),
         AgentEvent::PartyMemberUpdated { .. } => (),
+        AgentEvent::PartyListReceived { .. } => (),
         AgentEvent::PartyTableReset { .. } => (),
         AgentEvent::PartyMemberListRequested => (),
         AgentEvent::PartyRequestReceived { .. } => (),
