@@ -18,6 +18,7 @@ mod slot_pill;
 use bevy::ecs::system::EntityCommands;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 use bevy::ui_widgets::Button;
 
 use super::chrome::{menu_frame, spawn_title_row, PanelChrome};
@@ -48,6 +49,43 @@ pub(super) const FRAME_PADDING: Length = Length::points(4.0);
 /// [`FRAME_PADDING`] of the shared [`frame`]. The reference's first row starts just under
 /// the title on the top rule.
 pub(super) const LIST_PADDING: Length = Length::points(1.0);
+/// Room above a titled list pane in the right column. The reference's title
+/// rule sits about 5 pixels under the rule of the panel above.
+pub(super) const TITLED_PANE_MARGIN: Length = Length::points(1.5);
+/// Room under a titled pane's top rule. It keeps the first pill clear of the
+/// title, as the reference does.
+pub(super) const TITLED_PANE_PADDING: Length = Length::points(3.0);
+/// The tightest letter spacing, in logical pixels, of a pill label that is
+/// too long for the column. A longer label widens the pane.
+const PILL_SQUEEZE_LIMIT_PX: f32 = -1.0;
+
+/// Places a titled right-column list pane under the panel above it.
+pub(super) fn place_titled_pane(node: &mut Node) {
+    node.margin = UiRect::top(TITLED_PANE_MARGIN.val());
+    node.padding.top = TITLED_PANE_PADDING.val();
+}
+
+/// The letter spacing that fits a pill row's label inside the command column,
+/// as the reference condenses "Trust Ascension". Zero when it already fits.
+fn pill_label_spacing(row: &MenuListRow) -> f32 {
+    let condensable = row.pill
+        && row.spans.is_empty()
+        && !row.centered
+        && row.note.is_none()
+        && row.trailing.is_none()
+        && row.label_width.is_none();
+    if !condensable || row.label.is_empty() {
+        return 0.0;
+    }
+    let inset = row.label_inset.unwrap_or(PILL_ROW_LABEL_INSET);
+    let indent = row.indent.unwrap_or(PILL_ROW_INDENT);
+    // The frame's border is 1 point on each side.
+    let room = style::space::PANEL_WIDTH.pt() - 2.0 - indent.pt() - PILL_ROW_END.pt() - inset.pt();
+    let width = kuluu_render_ui::ui_font::menu_text_width_px(&row.label, LABEL_SIZE.pt());
+    let spacing = (room - width) / row.label.chars().count() as f32;
+    spacing.clamp(PILL_SQUEEZE_LIMIT_PX, 0.0)
+}
+
 /// Room left of a pill button. The reference pill starts about 17 points inside its window,
 /// which leaves the side pointer inside the frame edge.
 const PILL_ROW_INDENT: Length = Length::points(16.0);
@@ -654,6 +692,7 @@ fn draw_menu_lists(
         (Without<MenuList>, Without<MenuCellCursor>),
     >,
     mut label_runs: Query<&mut LabelRuns>,
+    mut spacings: Query<&mut LetterSpacing>,
     holders: Query<
         &Children,
         (
@@ -860,7 +899,15 @@ fn draw_menu_lists(
                         .iter()
                         .filter_map(|holder| holders.get(holder).ok())
                         .flat_map(|layers| layers.iter());
+                    let column = list_node.min_width == style::space::PANEL_WIDTH.val();
+                    let spacing =
+                        LetterSpacing::Px(if column { pill_label_spacing(row) } else { 0.0 });
                     for label in labels {
+                        if let Ok(mut have) = spacings.get_mut(label) {
+                            if *have != spacing {
+                                *have = spacing;
+                            }
+                        }
                         if let Ok((RowPart::Label, _, mut text, mut color)) = parts.get_mut(label) {
                             let want = label_color(list, mark, slot, row);
                             draw_label(row, want, &mut text, &mut color);
@@ -1192,6 +1239,98 @@ mod tests {
             .id();
         app.update();
         (app, entity)
+    }
+
+    #[test]
+    fn a_long_pill_label_condenses_into_the_command_column() {
+        let spacing = |label: &str| pill_label_spacing(&MenuListRow::pill(label));
+        assert_eq!(spacing("Status"), 0.0);
+        let long = spacing("Trust Ascension");
+        assert!(long < 0.0 && long >= PILL_SQUEEZE_LIMIT_PX, "{long}");
+        let room = style::space::PANEL_WIDTH.pt()
+            - 2.0
+            - (PILL_ROW_INDENT.pt() + PILL_ROW_END.pt() + PILL_ROW_LABEL_INSET.pt());
+        let width = ui_font::menu_text_width_px("Trust Ascension", LABEL_SIZE.pt());
+        assert!(width + long * 15.0 <= room + 1e-3);
+        assert_eq!(
+            pill_label_spacing(&MenuListRow::new("Trust Ascension")),
+            0.0
+        );
+    }
+
+    #[test]
+    fn a_titled_pane_title_clears_the_first_pill_and_draws_over_it() {
+        use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+            bevy::image::TextureAtlasPlugin,
+            bevy::text::TextPlugin,
+            bevy::ui::UiPlugin,
+        ));
+        app.add_plugins(MenuListPlugin);
+        let size = UVec2::new(1280, 720);
+        app.world_mut().spawn((
+            Camera2d,
+            Camera {
+                computed: ComputedCameraValues {
+                    target_info: Some(RenderTargetInfo {
+                        physical_size: size,
+                        scale_factor: 1.0,
+                    }),
+                    ..default()
+                },
+                viewport: Some(Viewport {
+                    physical_size: size,
+                    ..default()
+                }),
+                ..default()
+            },
+            bevy::ui::IsDefaultUiCamera,
+        ));
+        let (mut list, mut node, fill, border) = frame();
+        list.rows = vec![MenuListRow::pill("Status")];
+        node.display = Display::Flex;
+        place_titled_pane(&mut node);
+        app.world_mut()
+            .commands()
+            .spawn((list, node, fill, border))
+            .with_children(|pane| {
+                spawn_title_row(pane, |row| style::spawn_title(row, (), "Commands"));
+                spawn_slots(pane, 1, |_, _| {});
+            });
+        app.world_mut().flush();
+        app.finish();
+        app.cleanup();
+        for _ in 0..3 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let (row, layer) = world
+            .query_filtered::<(Entity, &ZIndex), With<crate::hud::chrome::TitleRow>>()
+            .single(world)
+            .map(|(row, layer)| (row, layer.0))
+            .unwrap();
+        assert!(layer > 0, "the title draws over the rows");
+        let top = |world: &World, entity: Entity| {
+            let node = world.get::<ComputedNode>(entity).unwrap();
+            let at = world.get::<bevy::ui::UiGlobalTransform>(entity).unwrap();
+            at.translation.y - node.size().y * 0.5
+        };
+        let centre = top(world, row) + world.get::<ComputedNode>(row).unwrap().size().y * 0.5;
+        let pill = world
+            .query_filtered::<Entity, With<MenuCellCursor>>()
+            .single(world)
+            .unwrap();
+        // The title's capitals are 0.73 of its size, centred on the rule.
+        let title_bottom = centre + style::text_size::RULE_TITLE.pt() * 0.73 / 2.0;
+        assert!(
+            top(world, pill) >= title_bottom,
+            "pill top {} title bottom {title_bottom}",
+            top(world, pill)
+        );
     }
 
     fn rows(labels: &[&str]) -> Vec<MenuListRow> {

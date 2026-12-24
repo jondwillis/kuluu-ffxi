@@ -10,6 +10,7 @@ use crate::hud::style::{self, pt};
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 use bevy::ui_widgets::Button;
 pub use pointer::EquipmentInputSet;
 
@@ -527,7 +528,10 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                                     label.spawn((
                                                         EquipText(EquipRole::StorageRow(i)),
                                                         Text::new(""),
-                                                        text_font(12.0),
+                                                        text_font(style::text_size::LIST),
+                                                        LetterSpacing::Px(
+                                                            style::text_size::NARROW_TRACKING_PX,
+                                                        ),
                                                         TextColor(theme::TEXT),
                                                         super::list_view::row_label_layout(),
                                                     ));

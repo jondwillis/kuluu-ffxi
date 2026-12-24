@@ -1183,9 +1183,7 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
     let (list, mut node, fill, border) = menu_list::frame();
     // The menu root shows and hides the pane.
     node.display = Display::Flex;
-    // The title stands above the frame; the margin keeps it clear of the
-    // top row.
-    node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
+    menu_list::place_titled_pane(&mut node);
     parent
         .spawn((MainMenuPane, list, node, fill, border))
         .with_children(|pane| {
