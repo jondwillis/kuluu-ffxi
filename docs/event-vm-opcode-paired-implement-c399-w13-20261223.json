@@ -1,0 +1,59 @@
+{
+ "id": "event-vm-opcode-paired-implement-c399-w13-20261223",
+ "bead": "kuluu-next-f6s0.67.1",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline, game 30261102_0",
+  "kuluu": "build of 19c04faa4, baseline, minimal-ui 15 FPS",
+  "server": "shared xi-trial, host Mac mini",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), positions restored by UPDATE"
+ },
+ "method": "Both clients: !zone Z then !cs E on their own character (scripts/pair_drive.py). Reference positions and yaw are read from the drawn actor record (position +0x34, yaw +0x48; live read, float x, height down, north); Kuluu from key-drive drawn_self_pose.",
+ "scenarios": [
+  {
+   "opcode": "0x12",
+   "event": "248:82 (Selbina)",
+   "result": "matched",
+   "detail": "Both print one of two Thunder Hawk lines. 8 runs: reference 4/4, Kuluu 5 \"No reports\" / 3 \"Oh, you again\".",
+   "evidence": [
+    "artifacts/implement-c399-w13/s12-rand.json",
+    "artifacts/implement-c399-w13/s12a_ref.png",
+    "artifacts/implement-c399-w13/s12a_kuluu.png"
+   ]
+  },
+  {
+   "opcode": "0x13",
+   "event": "230:549 (Southern San d'Oria)",
+   "result": "matched",
+   "detail": "Both print one of two Luthiaque lines. 8 runs: 4/4 on each client.",
+   "evidence": [
+    "artifacts/implement-c399-w13/s13-rand.json"
+   ]
+  },
+  {
+   "opcode": "0x16, 0x17, 0x3A",
+   "event": "243:58 (Ru'Lude Gardens)",
+   "result": "different",
+   "detail": "0.5 yalm walk: reference -29.563,66.483 -> -29.122,66.249 (yaw 0.489); Kuluu -> -29.95,66.80 (equals yaw -2.459, the reference yaw at line 1). Arithmetic agrees; the heading input differs. Kuluu prints no line after \"Follow me.\" in 2 of 2 runs.",
+   "bead": "kuluu-next-f6s0.67.71",
+   "evidence": [
+    "artifacts/implement-c399-w13/s58-sheet.jpg",
+    "artifacts/implement-c399-w13/s58b-sheet.jpg",
+    "artifacts/implement-c399-w13/s58_states.json",
+    "artifacts/implement-c399-w13/s58b_states.json"
+   ]
+  },
+  {
+   "opcode": "0x36",
+   "event": "244:70 (Upper Jeuno)",
+   "result": "different",
+   "detail": "Reference places the player at -57.21,96.48,8.2 (the operands). Kuluu player pose stays at the pre-event world pose, walks from there, stalls; chat stops at the third line in 2 of 2 runs.",
+   "bead": "kuluu-next-f6s0.67.70",
+   "evidence": [
+    "artifacts/implement-c399-w13/s70-sheet.jpg",
+    "artifacts/implement-c399-w13/s70_states.json",
+    "artifacts/implement-c399-w13/s70c_states.json"
+   ]
+  }
+ ],
+ "not_run": "0x18 (static witness 230:827 doubtful), 0x57, 0x64, 0x65, 0x9C, 0xB1, 0xB7, 0xC2 (needs a party), 0xC3; 0xAF and 0xBE have no witness."
+}

@@ -4331,6 +4331,64 @@
    "bead": "kuluu-next-f6s0.27.13.4",
    "evidence": "docs/event-timer-observations-implement-3417-20261223.json; artifacts/implement-3417/event-timer/g1_ref.png to g8_ref.png and round1_kuluu.png to round5_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x12 random value picks a dialog line: Selbina event 82",
+   "status": "matched",
+   "reason": "Both print one of the same two lines; 8 runs each showed both lines. Kuluu 19c04faa4, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x13 random-below value picks a dialog line: Southern San d'Oria event 549",
+   "status": "matched",
+   "reason": "Both print one of the same two lines; 8 runs gave 4 of each on both clients. Kuluu 19c04faa4, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x16 sine term of the player walk target: Ru'Lude Gardens event 58",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Arithmetic agrees, but the walk ends 0.9 yalm from the reference point because 0x3A reads the pre-turn heading. Kuluu 19c04faa4, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.71",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x17 cosine term of the player walk target: Ru'Lude Gardens event 58",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Arithmetic agrees, but the walk ends 0.9 yalm from the reference point because 0x3A reads the pre-turn heading. Kuluu 19c04faa4, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.71",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x3A reads the player heading after the event turn: Ru'Lude Gardens event 58",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu uses the heading from before the turn; the player walks backwards. No line prints after \"Follow me.\" (cause not established). Kuluu 19c04faa4, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.71",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x36 places the player event entity before its next walk: Upper Jeuno event 70",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the world pose for the walk and the dialogue stalls at the third line. Kuluu 19c04faa4, 2026-12-23.",
+   "bead": "kuluu-next-f6s0.67.70",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w13-20261223.json",
+   "identity": "november"
   }
  ]
 }
