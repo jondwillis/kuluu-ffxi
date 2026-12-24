@@ -5,17 +5,23 @@ The spec marks a rough region of interest (ROI) per part, per window and per cli
 in units of a 1280x720 frame. Inside each ROI the tool finds the exact edges from
 contrast, so a marked box only has to separate one part from its neighbours.
 
-  ui_box_measure.py SPEC.json --frames DIR [--out OUT.json] [--overlay DIR]
+  ui_box_measure.py SPEC.json --frames DIR [--ref-root DIR] [--window NAME ...]
+                    [--out OUT.json] [--overlay DIR]
 
 SPEC.json is {"windows": {name: {"frame": stem, "parts": {part: {"kind": k,
 "ref": [x0,y0,x1,y1], "kuluu": [...], "same_text": bool}}}}}. A frame is read
-from DIR/<stem>_ref.png and DIR/<stem>_kuluu.png. Kinds:
+from DIR/<stem>_ref.png and DIR/<stem>_kuluu.png. A window may name its stored
+reference frame in "ref_file", a path under --ref-root, used when DIR has no
+<stem>_ref.png. A window reports "missing_frames" for a side with no frame and
+"unread" for a part with no box on a side. Kinds:
 
   panel   box of the blue-dominant panel body and its bright border lines
   rows    bright text bands: row pitch, cap height, text extent
   title   one text band on a panel border: cap height and position
   cursor  box of the bright or warm cursor pixels
-  marked  the ROI is the box itself, for parts that detection cannot separate
+  marked  the ROI is the box itself, for parts that detection cannot separate.
+          Its Kuluu box must be read from the frame under test, so the committed
+          spec carries none.
 
 Each value carries the Kuluu to reference ratio. Sizes are pixels at 1280x720.
 """
@@ -187,12 +193,34 @@ def load(path):
     return image
 
 
-def measure(spec, frames, overlay=None):
+def frame_path(window, side, frames, ref_root):
+    path = Path(frames) / f"{window['frame']}_{side}.png"
+    if path.exists():
+        return path
+    if side == 'ref' and 'ref_file' in window:
+        stored = Path(ref_root) / window['ref_file']
+        if stored.exists():
+            return stored
+    return None
+
+
+def measure(spec, frames, overlay=None, ref_root='.', only=None):
+    unknown = sorted(set(only or ()) - set(spec['windows']))
+    if unknown:
+        raise ValueError(f"unknown window: {', '.join(unknown)}")
     result = {}
     for name, window in spec['windows'].items():
+        if only and name not in only:
+            continue
         sides = {}
+        absent = []
         for side in ('ref', 'kuluu'):
-            image = load(Path(frames) / f"{window['frame']}_{side}.png")
+            path = frame_path(window, side, frames, ref_root)
+            if not path:
+                absent.append(side)
+                sides[side] = {}
+                continue
+            image = load(path)
             parts = {}
             for part, cfg in window['parts'].items():
                 if side in cfg:
@@ -211,10 +239,15 @@ def measure(spec, frames, overlay=None):
         row = {part: ratios(sides['ref'].get(part, {}), sides['kuluu'].get(part, {}))
                for part in window['parts']}
         row['offsets'] = ratios(derived(sides['ref']), derived(sides['kuluu']))
-        missing = [f'{side}:{part}' for side in sides for part, cfg in window['parts'].items()
-                   if side in cfg and part not in sides[side]]
+        missing = [f'{side}:{part}' for side in sides if side not in absent
+                   for part, cfg in window['parts'].items() if side in cfg and part not in sides[side]]
         if missing:
             row['not_detected'] = missing
+        unread = [f'{side}:{part}' for side in sides for part, cfg in window['parts'].items() if side not in cfg]
+        if unread:
+            row['unread'] = unread
+        if absent:
+            row['missing_frames'] = absent
         row['measured'] = sides
         result[name] = row
     return result
@@ -224,10 +257,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('spec')
     parser.add_argument('--frames', required=True)
+    parser.add_argument('--ref-root', default='.', help='checkout that holds each window\'s ref_file')
+    parser.add_argument('--window', action='append', help='measure only this window; repeatable')
     parser.add_argument('--out')
     parser.add_argument('--overlay')
     args = parser.parse_args()
-    result = measure(json.loads(Path(args.spec).read_text()), args.frames, args.overlay)
+    try:
+        result = measure(json.loads(Path(args.spec).read_text()), args.frames, args.overlay,
+                         args.ref_root, args.window)
+    except ValueError as err:
+        parser.error(str(err))
     text = json.dumps(result, indent=1)
     if args.out:
         Path(args.out).write_text(text + '\n')
