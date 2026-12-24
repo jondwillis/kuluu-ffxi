@@ -93,7 +93,10 @@ Static rule (pinned recomp 4cb22de, game 30261102_0; addresses for the research 
 - 0x54 attaches an overlay texture to the actor for its ticks. At the end it removes the texture only if it is still its own.
 - 0x46 moves the overlay colour (a D3DCOLOR, B G R A bytes) per channel to its value, truncating. 0 ticks sets it at once.
 - 0x43 moves the overlay V offset to its f32, wrapped with `fmod 2.0`; 0x42 does the same for U.
-  0 ticks does nothing. Nothing resets the offset.
+  0 ticks sets the offset to the value at once. Nothing else resets the offset.
+  Corrected 2026-12-24 from docs/overlay-scroll-restart-paired-implement-084c-w110-20261224.json:
+  `main` also holds a 0x43 stage with 0 ticks and f32 0.0 before the 90-tick move, which the list
+  above omits. It restarts the scroll on every level-up.
 - A resting actor has no overlay texture, colour 0, and offset 0.
 - While a texture is attached, each body mesh is drawn again: unlit, no depth write, additive (`SRCALPHA`, `ONE`).
   - Texture coordinates come from the world-space normal, not the view-space normal (see Draw states). The sampler wraps.
