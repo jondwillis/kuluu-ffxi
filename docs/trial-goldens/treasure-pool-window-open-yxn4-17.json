@@ -1,0 +1,18 @@
+{
+ "name": "treasure-pool-window-open-yxn4-17",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.row",
+  "cursor.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798097788,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.row": 0,
+  "cursor.row": 0
+ },
+ "ref_missing": []
+}
