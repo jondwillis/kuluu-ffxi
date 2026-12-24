@@ -210,5 +210,6 @@ fn external_move_holds_keep_ticking_while_the_record_is_suspended() {
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.task_wait_remaining(), 60.0);
     assert!(!vm.move_running(ActorLookup(OTHER)));
+    vm.tick(0.0);
     assert!(!vm.action_running(ActorLookup(OTHER), key));
 }
