@@ -10922,6 +10922,25 @@
    "bead": "kuluu-next-f6s0.67.80",
    "evidence": "artifacts/implement-c399-w57/ref-518-summary.txt, artifacts/implement-c399-w57/kul-518-r3-result.json, artifacts/implement-c399-w57/kul-518-r4-result.json, artifacts/implement-c399-w57/kul-518-r5-result.json",
    "identity": "c399-w57-453615431"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg fall pool: ripple ring at a player character standing in the water",
+   "status": "matched",
+   "reason": "Both clients draw fefs/i900 at the water surface (y 3.0, feet 4.91), 3 live rings 30 frames apart, life 90 frames, at x -199 to -199.95; neither draws at x <= -200.05. The Bead pose x = -200.0 lies on the shared edge of two collision objects, where only the reference draws (Kuluu takes the other object's water height); an exact-edge tie, inside tolerance.",
+   "bead": "kuluu-next-f6s0.20.42",
+   "evidence": "artifacts/implement-c399-w65/ripple/observations.json; artifacts/implement-c399-w65/ripple/census_pos2-199_5.0_459.3.json; Kuluu 56bde294f, reference 4cb22de baseline, Mac mini",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shallow-water ripple ring: a Trust standing in water",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu starts i900 for the Trust; the reference has no i900 instance for it.",
+   "bead": "kuluu-next-f6s0.20.44",
+   "evidence": "artifacts/implement-c399-w65/ripple/observations.json; artifacts/implement-c399-w65/ripple/trust3/pair_ref.png",
+   "identity": "november"
   }
  ]
 }
