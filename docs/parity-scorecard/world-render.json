@@ -751,8 +751,8 @@
    "scenario": "Sun-side cloud and sky glow with the sun above the frame (Selbina dock, west, 16:15)",
    "status": "matched",
    "bead": "kuluu-next-fk50.94",
-   "evidence": "docs/camera-focal-paired-observations-20261201.json unmatched_observation; artifacts/survey-e1c4/we/ref-b0..b4.png vs kul-b0..b4.png; Re-trial 2026-12-20 (implement-3471-w136), main 1cf120f79 target/debug/kuluu, local slot 1 (synthetic provider (not LSB-produced behaviour)), Kuluu live against the stored reference half; frames build/implement-3471-w136/sel_g.png (host-local)",
-   "reason": "Re-trial on main after 88b1e906c and 18b7337ef: same pose as stored reference ref-b0..b4 (dock, west, default chase pitch, distance 4; Kuluu HUD 16:04 to 16:27 at 1 fps). Warm glow, halo and warm cliff light now present in place. Region means (RGB, Kuluu at HUD 16:10 vs reference b1 16:10): top strip 128,118,113 vs 130,115,106; top-left corner 196,184,173 vs 210,184,167; glow area 189,172,159 vs 176,157,140 (luma +7 to +11 percent). At 16:22 against b4 16:23: top strip 131,119,114 vs 132,113,100. Within the 0.9 tolerance.",
+   "evidence": "docs/sun-rows-retrial-implement-084c-w15-20261223.json; artifacts/implement-084c-w15/",
+   "reason": "Re-trial after 3a0f66fbe (Kuluu cd9a54d45, paired, sun above the frame in both): warm glow and lit cliff match. Box luma Kuluu/reference: top strip 0.994 to 0.997, top-left 0.982 to 0.993, glow 1.007 to 1.009 (pre-fix 1fa8d2e21: 0.999, 1.007, 0.996).",
    "identity": "november"
   },
   {
@@ -1784,8 +1784,8 @@
    "scenario": "Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)",
    "status": "matched",
    "bead": "kuluu-next-fk50.94",
-   "evidence": "Paired 2026-12-20 (implement-3471-w139), local server slot 1 (synthetic provider, not LSB behavior), pair sv3ref1114/sv3nat1114, Kuluu main 545aef098 debug build, reference baseline game 30261102_0, both 1280x720, reference focal written to 350, HUD clocks equal, sun_screen readback matched; frames build/implement-3471-w139/cap (git-ignored).",
-   "reason": "Pose B (look-rot about 145 reference, 155.8 Kuluu, standoff 3, pitch 0.01 to 0.065 matched by sun screen position, never near the 0.385 clamp). At HUD 16:55 the sun sits above the left ridge: 400x300 window at the sun mean luma 198.3 vs 196.4 (ratio 0.99), luma 240+ count 13164 vs 12300 (0.93). At HUD 16:42 ratio 0.97 to 1.02 and count 0.9 to 1.2. Pose A at 16:58 to 17:00: 300 px window luma 0.97 to 0.98, 240+ count 0.85 to 0.91. Both draw the warm glow, rays and ridge glow; the reference core is slightly larger. Replaces the 2026-12-02 observation that Kuluu showed no glow.",
+   "evidence": "docs/sun-rows-retrial-implement-084c-w15-20261223.json; artifacts/implement-084c-w15/",
+   "reason": "Re-trial after 3a0f66fbe (Kuluu cd9a54d45, paired, sun_screen matched within 2 px): 400x300 window at the sun luma Kuluu/reference 1.000 and 0.996, luma 240+ count 1.00 and 0.97 (pre-fix 1fa8d2e21: 0.990 and 0.994, count 0.82 and 0.91).",
    "identity": "november",
    "reason_class": null
   },
@@ -2927,9 +2927,9 @@
    "scenario": "Sun disc and starburst at a centred unoccluded sun (Selbina dock, clear weather, 16:00-16:10)",
    "status": "matched",
    "bead": "kuluu-next-fk50.101",
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json; frames build/survey-131d-w8/cap/s1-s3 (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu bbe0c3cb exe sha 1240a944, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-r10 2026-12-04",
+   "evidence": "docs/sun-rows-retrial-implement-084c-w15-20261223.json; artifacts/implement-084c-w15/",
    "identity": "november",
-   "reason": "Both clients draw an unoccluded disc with starburst rays and a horizontal flare line above the player. Reference disc is softer with shorter rays; Kuluu rays are longer and sharper and the horizon band is darker. Elements, order, placement and emphasis agree, so this is a presentation difference inside the 0.9 tolerance. Pixel crop of disc size not measured; the reference glare overlay readback was null in this build."
+   "reason": "Re-trial after the sky layer texel encode fix 3a0f66fbe (Kuluu cd9a54d45, paired): disc, starburst rays and flare line match in place. 400x300 window at the sun luma Kuluu/reference 1.008; 80 px core 1.035 to 1.059 (pre-fix 1fa8d2e21: 1.007 to 1.05)."
   },
   {
    "family": "world-render",
@@ -3760,10 +3760,10 @@
    "status": "matched",
    "identity": "november",
    "reason_class": null,
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu sha256 b7f0114a, local server slot 0 (synthetic provider (not LSB-produced behaviour)); host JonathaMini8044.lan load 5 to 25; frames host-local; survey-67d9-p35 2026-12-05",
+   "evidence": "docs/sun-rows-retrial-implement-084c-w15-20261223.json; artifacts/implement-084c-w15/",
    "scenario": "Sun disc and glow present at 1024x768 and at 1280x720 on one Vana weekday (Selbina dock, Firesday, HUD 16:20 to 16:22, weather 0, look-rot 138)",
    "bead": "kuluu-next-fk50.101",
-   "reason": "The reference sun disc and glow and the Kuluu sun disc show at both window sizes on the same weekday. The w40 star against orange sky was a weekday difference. Glare strength and box size are scored in other rows."
+   "reason": "Re-trial after 3a0f66fbe (Kuluu cd9a54d45, paired, Vana 15.9, weekday not controlled): disc and glow present in both at 1024x768 (window luma 1.000, core 0.998) and at 1280x720."
   },
   {
    "family": "world-render",
