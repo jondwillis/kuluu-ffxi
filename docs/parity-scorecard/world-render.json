@@ -2803,12 +2803,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family Worm (West Ronfaure Tunnel Worm 17186832, model 424): Stone cast effect on the player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.70",
-   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/stone/motes2.jpg | artifacts/implement-8d80-w11/stone/target_timeline.jpg | docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json",
+   "evidence": "artifacts/implement-8d80-w15/stone_timeline_dd26cdfaf.jpg, stone_dust_dd26cdfaf.jpg, stone_trace.json, stone_combat.log; reference docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json (cast3); docs/landed-check-implement-8d80-w11-20261223.json; Kuluu dd26cdfaf, reference pin 4cb22de1, game 30261102_0, local slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-23 (implement-8d80-w15)",
    "identity": "november",
-   "reason": "Kuluu d9fb4591a, one cast on 2026-12-23: the ge31 motes, target rods, column and ring now match. Two differences remain in artifacts/implement-8d80-w11/stone/target_timeline.jpg. The player flinches from about 3.2 to 3.9 s in Kuluu and stands still in the reference (kuluu-next-w7r7.2). The first rock shows at about 3.23 s in Kuluu against 3.69 s, while the rods lead by only about 0.2 s; send latency was not equal.",
-   "reason_class": "needs-fix"
+   "reason": "Motes, column, rods, ring, dust disk, rocks and flash match. The finish carries hit distortion 0 and the player stands still in both clients. From the first cast mote: rods 1.92, dust 2.41, rock 2.52 s in Kuluu (12 fps under load) against 1.83, 2.36, 2.53 s in the reference. The Kuluu dust disk reads brighter on darker ground (15:20 against 11:21 Vana'diel)."
   },
   {
    "family": "world-render",
@@ -4961,10 +4960,9 @@
    "bead": "kuluu-next-w7r7.2",
    "identity": "november",
    "scenario": "Monster family skeleton: Blood Saber (mobskill 485) purple aura and damage number",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "evidence": "artifacts/implement-b978-w39/blood-saber/kuluu_485_damage_f01b831d6.jpg, kuluu_485_idle_f01b831d6.jpg, saber_gen.txt; reference artifacts/implement-b978-w39/popups/saber_ref.jpg; Kuluu f01b831d6, reference pin 4cb22de1, game 30261102_0, local slot 3 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234); 2026-12-22 (implement-b978-w39)",
-   "reason": "The drain number and the pumpkin ring match. During the aura Kuluu plays a large flinch lurch on the target (the sk_b sub1 FlinchOnTarget stage 0x25, frame 79, 23 frames); the reference sheet shows the player standing still. Four forced uses at f01b831d6 drew one body only: the earlier \"second displaced copy\" did not reproduce. The finish result carries hit distortion 0, and which reaction level the reference gives a mob skill finish is not established."
+   "status": "matched",
+   "evidence": "artifacts/implement-8d80-w15/saber_kuluu_dd26cdfaf.jpg, saber_trace.json, saber_combat.log; reference artifacts/implement-b978-w40/frames/saber_ref.jpg; Kuluu dd26cdfaf, reference pin 4cb22de1, game 30261102_0, local slot 1 (synthetic provider synmob, not LSB-produced behaviour), Bastok Mines (234); 2026-12-23 (implement-8d80-w15)",
+   "reason": "Purple aura, pumpkin ring and drain number match. The finish carries hit distortion 0 and the target now stands still in both clients; motion_trace shows no reaction clip in three forced uses."
   },
   {
    "family": "world-render",
