@@ -80,12 +80,16 @@ fn nation_entries(nation: u8) -> [(usize, &'static str); 2] {
 fn help_line(stage: CreationStage, dat: Option<&DatRootRes>) -> String {
     match stage.help() {
         Some(entry) => lobby_entry(dat, entry),
-        None => dat
-            .and_then(DatRootRes::get)
-            .and_then(|root| ffxi_dat::xistring::XiStringTable::open(root, NAME_HELP_FILE_ID))
-            .and_then(|table| table.text(NAME_HELP_ENTRY))
-            .unwrap_or_else(|| NAME_HELP_FALLBACK.to_owned()),
+        None => name_help(dat),
     }
+}
+
+/// The help line of the name stage, which a forced rename shares.
+pub(in super::super) fn name_help(dat: Option<&DatRootRes>) -> String {
+    dat.and_then(DatRootRes::get)
+        .and_then(|root| ffxi_dat::xistring::XiStringTable::open(root, NAME_HELP_FILE_ID))
+        .and_then(|table| table.text(NAME_HELP_ENTRY))
+        .unwrap_or_else(|| NAME_HELP_FALLBACK.to_owned())
 }
 
 pub(super) fn spawn_root(mut commands: Commands) {
@@ -200,7 +204,7 @@ fn column(align: AlignItems) -> Node {
     }
 }
 
-fn panel() -> impl Bundle {
+pub(in super::super) fn panel() -> impl Bundle {
     (
         Node {
             width: space::PANEL_WIDTH.times(1.5).val(),
@@ -325,7 +329,7 @@ fn spawn_name_field(parent: &mut ChildSpawnerCommands, name: &str) {
 }
 
 /// The hint under the name field that names the key for a random name.
-fn spawn_random_name_callout(parent: &mut ChildSpawnerCommands) {
+pub(in super::super) fn spawn_random_name_callout(parent: &mut ChildSpawnerCommands) {
     parent
         .spawn((
             Node {

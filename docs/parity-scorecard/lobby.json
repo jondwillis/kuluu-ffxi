@@ -339,11 +339,11 @@
   {
    "family": "lobby",
    "scenario": "Kuluu launcher keyboard focus and layout (Kuluu-only contract)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.9",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; nat-tt1/tt-r..t, tt-g; Kuluu artifacts/list-focus-kuluu-20261130 (57f4405e), artifacts/expansions-kuluu-20261130",
+   "evidence": "artifacts/implement-3417/lobby/create-scale-1.0.png; artifacts/implement-3417/lobby/create-scale-1.5.png; artifacts/implement-3417/lobby/focus-move.png; artifacts/implement-3417/lobby/after-logout.png; artifacts/implement-3417/lobby/after-logout-focus.png",
    "reason_class": "needs-fix",
-   "reason": "Re-check 2026-11-30: focus and fill now agree (only the focused control looks active), arrow keys move focus, and expansion names are spelt as published. Still differs: race buttons wrap and the backdrop sometimes washes out (visual-only, follow-up Bead).",
+   "reason": "Kuluu-only contract. Each race label stays on one line inside the panel at UI scale 1.0 and 1.5, and the backdrop does not wash out across focus moves or after /logout.",
    "identity": "november"
   },
   {
@@ -546,9 +546,9 @@
   {
    "family": "lobby",
    "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
-   "status": "different",
-   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/implement-b978-w39/lobby/kuluu-rename.png",
-   "reason": "Fixed in 7d34ee57d: Kuluu shows the prompt with OK, the name entry, and Escape to the roster. The name entry layout is not yet compared with reference frame r2-04 (Kuluu storage volume not mounted).",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/implement-3417/lobby/ref/{prompt,entry,esc}.png against artifacts/implement-3417/lobby/prompt.png, artifacts/implement-3417/lobby/entry.png, artifacts/implement-3417/lobby/random.png, artifacts/implement-3417/lobby/esc.png",
+   "reason": "Kuluu shows the prompt with OK, then the name entry at the top left with Namingway's hint and the scrolling help line. The + key fills a random name and Escape returns to the roster, as the reference frames show. Checked with the roster-states lobby fixture.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7m8.27.7"

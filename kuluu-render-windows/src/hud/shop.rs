@@ -552,8 +552,7 @@ pub fn is_guild(snap: &SceneSnapshot) -> bool {
 /// reference listed Wolf Hide dim before the player bought one and bright
 /// after. A row's index there is the ware's place in the list. The inventory
 /// lists carry slots and the guild's price. The whole inventory lists every
-/// stack bright, as the reference did; only a stack of a ware the guild buys
-/// can be sold.
+/// stack: one the guild does not buy is dim and has no price.
 fn guild_sell_rows(view: GuildSellView, snap: &SceneSnapshot) -> Vec<ShopRow> {
     let Some(guild) = snap.shop.as_ref().and_then(|shop| shop.guild.as_ref()) else {
         return Vec::new();
@@ -1061,7 +1060,6 @@ pub(super) fn update_shop_panel_system(
     let rows = screen_rows(&screen, snap);
     let gil = current_gil(snap);
     let guild_sell = is_guild(snap) && screen.mode == ShopMode::Sell;
-    let whole_inventory = guild_sell && screen.guild_sell == GuildSellView::Inventory;
     let start = screen
         .viewport
         .start
@@ -1095,7 +1093,7 @@ pub(super) fn update_shop_panel_system(
     };
     let enabled = |row: &ShopRow| match screen.mode {
         ShopMode::Buy => affordable(row, gil) && row.sellable && !rank_locked(row, snap),
-        ShopMode::Sell => row.sellable || whole_inventory,
+        ShopMode::Sell => row.sellable,
     };
     // The inventory row has no item to describe; the reference leaves the
     // detail box empty there.
@@ -1411,11 +1409,13 @@ pub fn buy_limit(row: &ShopRow, gil: u32) -> u32 {
 fn row_price(row: &ShopRow, screen: &ShopScreenState, guild_sell: bool) -> String {
     match screen.mode {
         ShopMode::Buy => format!("{} G", group_digits(row.price)),
-        ShopMode::Sell if guild_sell => match screen.guild_sell {
-            GuildSellView::Inventory => String::new(),
-            _ if row.item_no == INVENTORY_ROW_ITEM => String::new(),
-            _ => format!("{} G", group_digits(row.price)),
-        },
+        ShopMode::Sell if guild_sell => {
+            if row.item_no == INVENTORY_ROW_ITEM || row.price == 0 {
+                String::new()
+            } else {
+                format!("{} G", group_digits(row.price))
+            }
+        }
         ShopMode::Sell => screen
             .appraised_price(row)
             .map(|unit| format!("{} G", group_digits(unit)))
@@ -2209,7 +2209,7 @@ mod tests {
     }
 
     #[test]
-    fn guild_sell_prices_show_on_the_ware_lists_but_not_the_whole_inventory() {
+    fn guild_sell_prices_show_on_every_stack_the_guild_buys() {
         let hide = ShopRow {
             index: 42,
             item_no: 858,
@@ -2230,7 +2230,13 @@ mod tests {
         s.guild_sell = GuildSellView::Item(858);
         assert_eq!(row_price(&hide, &s, true), "187 G");
         s.guild_sell = GuildSellView::Inventory;
-        assert_eq!(row_price(&hide, &s, true), "");
+        assert_eq!(row_price(&hide, &s, true), "187 G");
+        let unlisted = ShopRow {
+            price: 0,
+            sellable: false,
+            ..hide
+        };
+        assert_eq!(row_price(&unlisted, &s, true), "");
     }
 
     #[test]

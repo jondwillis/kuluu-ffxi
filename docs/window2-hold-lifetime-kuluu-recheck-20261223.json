@@ -1,0 +1,17 @@
+{
+ "actor": "implement-3417",
+ "date": "2026-12-23",
+ "bead": "kuluu-next-buf2",
+ "kuluu": "kuluu-main62 (1cea3390f), Shadenative, shared xi-trial, isolated profile",
+ "settings": "Multi-window Vertical, Window 2 Reactive ON, Resize Time maximum, Minimum lines 0; Say Hold, Shout OFF. Each run starts with an empty Window 2 and Kuluu sends its own lines.",
+ "method": "One capture each 4 s; window height from the blue fill at 70% width. A time lies between the two captures.",
+ "kuluu_drops_seconds": {
+  "one_off_line": "29-33",
+  "one_hold_line": "61-65",
+  "hold_then_hold": "first 62-66, second 90-94",
+  "off_then_hold": "first 34-38, second 66-70",
+  "hold_then_off": "first 62-66, second 90-94"
+ },
+ "reference": "docs/window2-hold-lifetime-rule-observations-20261223.json",
+ "frames_dir": "artifacts/implement-3417/buf3/"
+}

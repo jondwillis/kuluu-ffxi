@@ -2552,11 +2552,11 @@
   {
    "family": "npc",
    "scenario": "Trade picker item detail race line shows gender marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.25",
-   "evidence": "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json (survey-4ce9-w46, bfc10f75; reference pin 4cb22de baseline, game 30261102_0) paths.",
+   "evidence": "artifacts/implement-3417-w2/f6s0.28.25-trade-tiara-kuluu.png (Kuluu 1cea3390f, Trade with Helmut, 2026-12-23): [Head]All female sign, as the reference frame survey-4ce9-w46/ref-c2-selected.png recorded in docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json",
    "reason_class": "needs-fix",
-   "reason": "Fix in 09e697bf2: the shared item card shows '[Head]All ♀' for the Dancer's Tiara (artifacts/implement-1462-w66/tiara.png, Items menu). Trade picker itself not re-checked.",
+   "reason": "Matched on Kuluu 1cea3390f: the Trade picker detail for Dancer's Tiara reads '[Head]All ♀' as the reference does.",
    "identity": "november"
   },
   {

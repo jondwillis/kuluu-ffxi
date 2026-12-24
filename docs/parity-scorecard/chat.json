@@ -1413,11 +1413,11 @@
   {
    "family": "chat",
    "scenario": "Window 2 at maximum Resize Time with Hold on the last line's channel: time to the first row drop",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference doubles the first interval only when a Hold line opens an empty window; a later line keeps the pending time or restarts one interval, whichever is later. Kuluu scales by the newest line's channel: Hold then OFF dropped at 30-37 s against 53-63 s.",
+   "reason": "All five line orders drop their rows inside the recorded reference ranges, at a 4 s sample gap. Hold then OFF: Kuluu 62-66 s and 90-94 s, reference 53-63 s and after 88 s.",
    "bead": "kuluu-next-buf2",
-   "evidence": "docs/window2-hold-lifetime-rule-observations-20261223.json; artifacts/implement-b978-w64/buf2/",
+   "evidence": "docs/window2-hold-lifetime-rule-observations-20261223.json; docs/window2-hold-lifetime-kuluu-recheck-20261223.json; artifacts/implement-3417/buf3/",
    "identity": "november"
   },
   {

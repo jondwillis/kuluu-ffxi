@@ -7,7 +7,10 @@ mod names;
 mod requests;
 mod view;
 
-pub(super) use view::{filtered_entry, spawn_field_display};
+pub(super) use names::random_name;
+pub(super) use view::{
+    filtered_entry, name_help, panel, spawn_field_display, spawn_random_name_callout,
+};
 
 use bevy::prelude::*;
 
