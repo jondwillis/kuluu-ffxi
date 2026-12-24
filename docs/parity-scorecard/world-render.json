@@ -57,11 +57,9 @@
   {
    "family": "world-render",
    "scenario": "Night street lamps and distance haze in Northern San d'Oria",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-45l.4",
-   "evidence": "Kuluu re-trial against the stored r18 reference half (artifacts/45l-r18 ref-r18/p-seq-*.png): Kuluu target/debug/kuluu (implement-e757-w11 branch on main 0a678693d) baseline minimal-ui 30 FPS 1280x720, local slot 0 --zones 100,231 (synthetic provider, not LSB-produced behaviour), Surveynat, weather 1, implement-e757-w11 2026-12-20; !pos 3.3 0.5 51.2 231 heading 64, Vana 20:02-20:05; frames build/implement-e757-w11/p0 (main) and p1 (branch). Earlier: implement-6500-r18 2026-11-29.",
-   "reason_class": "needs-fix",
-   "reason": "Distant upper-left wall median red 55-58 against 53 (+4 to +6 percent; r18 Kuluu was +13.5), upper right 57-63 against 57-58, near ground 55-56 against 54. The local server now shows Starlight seasonal decorations (sparkles, lit trees) that r18 lacked; they cover the lamp boxes and add noise to the far-wall boxes. Re-score without the seasonal event.",
+   "evidence": "Kuluu check against the stored r18 reference half (artifacts/45l-r18 ref-r18/p-seq-00..05.png, boxes.json): !pos 3.3 0.5 51.2 231 rot 64, !setweather 1, Vana 20:00-20:03, Lightningday, 17% waning moon; no seasonal decorations in view. Region RGB means Kuluu/ref: far wall 0.99/0.99/1.00 and 0.96/0.95/0.94, lamp boxes 0.99 to 1.03, lamp head 0.97, near ground 1.00; lamp radial luma profiles 0.93 to 1.09. Frames artifacts/implement-8d80-w21/n45l/. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend), baseline, 30 FPS 1280x720, local slot 0 --why time (synthetic provider)",
    "identity": "november"
   },
   {
@@ -69,9 +67,9 @@
    "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
    "status": "different",
    "bead": "kuluu-next-45l.4",
-   "evidence": "Kuluu re-trial against the stored r18 reference half (artifacts/45l-r18 ref-r18/t-seq-02.png, boxes.json): Kuluu target/debug/kuluu (implement-e757-w11 branch on main 0a678693d) baseline minimal-ui 30 FPS 1280x720, local slot 0 --zones 100,231 (synthetic provider, not LSB-produced behaviour), Surveynat, weather 1, implement-e757-w11 2026-12-20; !pos -126 -62 273 100, heading 0, Vana 20:12; frames build/implement-e757-w11/t0 (main) and t1 (branch). Earlier: implement-6500-r18 2026-11-29.",
+   "evidence": "Kuluu check against the stored r18 reference half (artifacts/45l-r18 ref-r18/t-seq-00..05.png, boxes.json): !pos -126 -62 273 100 heading 0, pitch -0.359 look-rot 0, !setweather 2 (the r18 manifest weather), Vana 20:08-20:11. Frames artifacts/implement-8d80-w21/n45l/. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend), baseline, 30 FPS 1280x720, local slot 0 --why time (synthetic provider)",
    "reason_class": "needs-fix",
-   "reason": "With untextured additive washes (gin2) added on stored bytes, pillar M is red 87.5 against 97.5 (-10.3 percent; main build 59.5), pillar L 73 against 82, wall beside lamp R 127/112 against 139/125, glass 173 against 180, far corridor 64 against 64. The floor stays lighter and blue (82,69,84 against 72,59,54): the zone ambient and moon term, owned by kuluu-next-f6s0.18.89 and kuluu-next-utjo.",
+   "reason": "Right lamp glass is brighter in Kuluu: mean RGB 1.13/1.12/1.08 of the reference, upper pane 1.18, and near-glow luma 1.16 to 1.20 within 24 px. The reference right lamp flickers over luma 97 to 163 (12 frames); Kuluu stays at 156 to 176. Pools are close: pillar M red 1.02, pillar L red 1.12, wall right of lamp red 1.07 and 1.11, far corridor 1.04, floor blue 1.11.",
    "identity": "november"
   },
   {
@@ -2901,9 +2899,9 @@
    "scenario": "Particle distance fade (op 0x2E) Kazham br00 (kill flag set) versus br02 (flag clear), near 30 far 40: live element state at 4 to 65 yalms by census elements",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.5",
-   "evidence": "survey-67d9-p7 2026-12-05, local slot 0 at Vana night, reference 4cb22de baseline, game 30261102_0, Surveyref stood at x 1,20,30,40,50,60 z -99.5 (build/survey-67d9-p7, git-ignored)",
+   "evidence": "Kuluu census artifacts/implement-8d80-w21/kazham/census.json (kuluu-batch33, d9fb4591a plus uncommitted sky cloud-blend; local slot 0, zone 250, !pos x -8 -99.5) against the reference census recorded in docs/effects-particle-paired-observations-survey-131d-w6-20261205.json and survey-67d9-p7",
    "reason_class": "needs-fix",
-   "reason": "Reference: br00 shows age 0 remaining 0 at x 1 to 30 (generator distance up to 33) and age -1 remaining 1 at x 40, 50 and 60 (kill state: remaining life set to 1.0); br02 stays 0/0 at every distance. Kuluu br00 and br02 ages grow without reset at all samples and its parser drops the flag. Kuluu far poses were not verified (the Kuluu client stayed in an NPC dialog; relaunch hit FFXI-3201), so the Kuluu side rests on that plus the survey-0a90-w2 sd03 no-kill result.",
+   "reason": "Live Kuluu census 2026-12-24: br00 and br02 each keep one element whose age grows through every sample (2728 to 8171 frames), with no remaining life, at player x 1,20,30,40,50,60; past far the element is only undrawn (distance alpha 0.00 at x 50 and 60). The recorded reference ends br00 past far (age -1 remaining 1 at x 40,50,60) and keeps br02. Kuluu's parser still drops the kill flag (ffxi-dat particle_gen.rs sec3 0x2E comment says it is 0 in every DAT; 103 records set it).",
    "identity": "november"
   },
   {
