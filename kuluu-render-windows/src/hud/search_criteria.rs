@@ -17,7 +17,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::style::{self, space, text_size, theme, Length};
 use kuluu_render_core::dat_root::SharedDatRoot;
-use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::input_mode::InputMode;
 
 pub use kuluu_render_ui::search_nav::{
     list_len, CriteriaKey, CriteriaKind, CriteriaOutcome, NameFocus, RangeField, SearchCriteriaNav,
@@ -90,14 +90,34 @@ const LEVEL_MAX_TEXT: &str = "Enter the maximum level to search.";
 const MASTER_MIN_TEXT: &str = "Enter the minimum master level to search.";
 const REFINE_AREA_HELP: &str = "Refine search by area.";
 
-/// The open criteria window on the Search level.
+/// Refine rows dimmed under a Find Member list; the cursor still lands on them.
+const FIND_MEMBER_DIM_ROWS: [&str; 4] = ["Request", "Friend", "Linkshell 2", "Ballista"];
+/// Refine rows dimmed under a View Request list.
+const VIEW_REQUEST_DIM_ROWS: [&str; 3] = ["Friend", "Linkshell 2", "Ballista"];
+
+/// The dimmed rows of the refine menu, by the Party list the results came from
+/// (docs/party-submenu-observations-implement-084c-w13-20261223.json
+/// `find_member.behaviour`, `view_request.behaviour_no_pending_request`; a solo
+/// character without a friend list). No record covers Commands > Search.
+fn refine_dim_rows(mode: &InputMode) -> &'static [&'static str] {
+    let focus = match mode {
+        InputMode::Menu(stack) => stack.search_results.filter(|focus| focus.over_party),
+        _ => None,
+    };
+    match focus {
+        Some(focus) if focus.seekers => &FIND_MEMBER_DIM_ROWS,
+        Some(focus) if focus.requests => &VIEW_REQUEST_DIM_ROWS,
+        _ => &[],
+    }
+}
+
+/// The open criteria window on the Search level, or on the Party level under
+/// its results window.
 pub fn open(mode: &InputMode) -> Option<&SearchCriteriaNav> {
     let InputMode::Menu(stack) = mode else {
         return None;
     };
-    stack
-        .current()
-        .is_some_and(|level| level.kind == MenuKind::Search)
+    super::player_search::holds_results_level(stack)
         .then_some(stack.search_criteria.as_deref())
         .flatten()
 }
@@ -107,12 +127,9 @@ pub fn refine_cursor(mode: &InputMode) -> Option<usize> {
     let InputMode::Menu(stack) = mode else {
         return None;
     };
-    (stack
-        .current()
-        .is_some_and(|level| level.kind == MenuKind::Search)
-        || super::player_search::holds_results_level(stack))
-    .then_some(stack.search_refine)
-    .flatten()
+    super::player_search::holds_results_level(stack)
+        .then_some(stack.search_refine)
+        .flatten()
 }
 
 /// True while a criteria window or the refine menu takes input.
@@ -312,12 +329,16 @@ pub(super) fn list_model(
         ));
     }
     let cursor = refine_cursor(mode)?;
+    let dimmed = refine_dim_rows(mode);
     Some((
         HELP_TITLE.to_string(),
         MenuList {
             rows: REFINE_ROWS
                 .iter()
-                .map(|row| MenuListRow::pill(*row))
+                .map(|row| MenuListRow {
+                    enabled: !dimmed.contains(row),
+                    ..MenuListRow::pill(*row)
+                })
                 .collect(),
             cursor: Some(cursor.min(REFINE_ROWS.len() - 1)),
             focused: true,
@@ -1132,6 +1153,47 @@ mod tests {
         assert_eq!(REFINE_ROWS[0], "Area");
         assert_eq!(REFINE_ROWS[14], "Comment");
         assert_eq!(refine_help(0, None), "Refine search by area.");
+    }
+
+    #[test]
+    fn the_refine_menu_dims_rows_by_the_party_list_it_came_from() {
+        use kuluu_render_ui::input_mode::MenuKind;
+        use kuluu_render_ui::menu_nav::SearchResultsFocus;
+        let dimmed = |focus: SearchResultsFocus| {
+            let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+            stack.push(if focus.over_party {
+                MenuKind::Party(Default::default())
+            } else {
+                MenuKind::Search
+            });
+            stack.search_results = Some(focus);
+            stack.search_refine = Some(0);
+            let (_, list) = list_model(&InputMode::Menu(stack), None).expect("refine menu");
+            list.rows
+                .into_iter()
+                .filter(|row| !row.enabled)
+                .map(|row| row.label)
+                .collect::<Vec<_>>()
+        };
+        let over_party = SearchResultsFocus {
+            over_party: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            dimmed(SearchResultsFocus {
+                seekers: true,
+                ..over_party
+            }),
+            FIND_MEMBER_DIM_ROWS
+        );
+        assert_eq!(
+            dimmed(SearchResultsFocus {
+                requests: true,
+                ..over_party
+            }),
+            VIEW_REQUEST_DIM_ROWS
+        );
+        assert!(dimmed(SearchResultsFocus::default()).is_empty());
     }
 
     #[test]
