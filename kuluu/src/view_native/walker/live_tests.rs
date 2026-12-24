@@ -538,7 +538,7 @@ fn mob_circle(id: u32, cx: f32, cz: f32, radius: f32) -> ObstacleSet {
         doors: Vec::new(),
         mobs: vec![MobObstacle {
             id,
-            center: Vec2::new(cx, cz),
+            center: Vec3::new(cx, 0.0, cz),
             radius,
         }],
         ..Default::default()
