@@ -1324,6 +1324,9 @@ mod tests {
         let mut app = App::new();
         app.add_plugins((
             MinimalPlugins,
+            bevy::input::InputPlugin,
+            bevy::picking::PickingPlugin,
+            bevy::picking::InteractionPlugin,
             bevy::asset::AssetPlugin::default(),
             bevy::image::ImagePlugin::default(),
             bevy::image::TextureAtlasPlugin,
@@ -1331,6 +1334,12 @@ mod tests {
             bevy::ui::UiPlugin,
         ));
         app.add_plugins(MenuListPlugin);
+        app.init_resource::<ui_font::UiFont>()
+            .add_systems(Startup, ui_font::load_ui_font)
+            .add_systems(
+                PostUpdate,
+                ui_font::apply_ui_font.before(bevy::ui::UiSystems::Prepare),
+            );
         let size = UVec2::new(1280, 720);
         app.world_mut().spawn((
             Camera2d,
