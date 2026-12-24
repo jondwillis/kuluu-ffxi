@@ -56,6 +56,11 @@ impl DeathPromptSelection {
         }
     }
 
+    /// The offer whose answer box the last sync saw.
+    pub fn offer(&self) -> Option<kuluu_snapshot::DeathMenuOffer> {
+        self.observed_offer
+    }
+
     /// Moves the cursor to Yes or No; it does not wrap.
     pub fn choose(&mut self, accept: bool) {
         self.accept = accept;

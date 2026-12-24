@@ -41,6 +41,20 @@ pub(super) fn log_menu_name(mode: &kuluu_render::InputMode) -> Option<&'static s
     }
 }
 
+/// The reference's menu name for the Raise answer box. Kuluu shows that box in world input with
+/// no menu open, so a paired driver needs this name to wait for the box in both clients before
+/// it answers. Unverified lead: one live trial read `resynus` from the reference control port
+/// under a raise offer, and no tracked record holds it yet. The Tractor box and the K.O. window
+/// report no name: none is recorded for them.
+fn death_prompt_menu_name(
+    mode: &kuluu_render::InputMode,
+    prompt: &kuluu_render::hud::death_prompt::DeathPromptSelection,
+) -> Option<&'static str> {
+    (matches!(mode, kuluu_render::InputMode::World)
+        && prompt.offer() == Some(kuluu_snapshot::DeathMenuOffer::Raise))
+    .then_some("resynus")
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 enum SessionPublicationStatus {
@@ -269,6 +283,12 @@ pub(super) fn full_reading(
         translation: view.translation,
     });
     let mut reading = world_input_response(scene, target, mode, phase, camera);
+    if reading["menu"].is_null() {
+        reading["menu"] = mode
+            .zip(controls.death_prompt.as_deref())
+            .and_then(|(mode, prompt)| death_prompt_menu_name(mode, prompt))
+            .into();
+    }
     if let Some(camera) = reading["camera"].as_object_mut() {
         camera.insert(
             "pose_override".into(),
@@ -325,5 +345,36 @@ mod tests {
         assert_eq!(actors[0]["index"], 1);
         assert_eq!(actors[1]["fade"], 0.0);
         assert!(near_camera_fade_json(None, [])["self"].is_null());
+    }
+
+    /// Only the Raise answer box has a name, and only while it takes the world keys.
+    #[test]
+    fn the_query_names_the_raise_box_while_it_takes_the_world_keys() {
+        use crate::view_native::key_drive::{KeyDrivePlugin, KeyDriveQueue, KeyMsg};
+        use bevy::prelude::*;
+        use kuluu_render::hud::death_prompt::DeathPromptSelection;
+        use kuluu_render::{InputMode, SceneState, Target};
+        use kuluu_snapshot::DeathMenuOffer::{Raise, Tractor};
+        use std::sync::{Arc, Mutex};
+
+        let menu = |offer, mode: InputMode| {
+            let (reply, mut receiver) = tokio::sync::oneshot::channel();
+            let queue = vec![KeyMsg::ReadWorldInput(reply)];
+            let mut prompt = DeathPromptSelection::default();
+            prompt.sync(offer);
+            let mut app = App::new();
+            app.add_plugins((MinimalPlugins, KeyDrivePlugin::default()))
+                .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(queue))))
+                .init_resource::<SceneState>()
+                .init_resource::<Target>()
+                .insert_resource(mode)
+                .insert_resource(prompt);
+            app.update();
+            receiver.try_recv().unwrap()["menu"].clone()
+        };
+        assert_eq!(menu(Some(Raise), InputMode::World), "resynus");
+        assert!(menu(Some(Tractor), InputMode::World).is_null());
+        assert!(menu(None, InputMode::World).is_null());
+        assert!(menu(Some(Raise), InputMode::Trade).is_null());
     }
 }
