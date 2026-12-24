@@ -1,0 +1,21 @@
+{
+ "beads": ["kuluu-next-w7r7.78"],
+ "actor": "implement-1462-w91",
+ "date": "2026-12-23",
+ "label": "synthetic provider synmob (local slot 0; not LSB-produced behaviour), Cirdas Caverns 270, model 2942",
+ "identity": {
+  "reference": "pin 4cb22de1 plus scripts/reference-patches/model-draws.patch (xi-ref-modeldraw 4b0789e), game 30261102_0, baseline, --timing",
+  "kuluu": "147bba66e (kuluu-batch26), baseline, --timing"
+ },
+ "artifacts": "artifacts/implement-1462-w91/m2942 (drivers t2942.py, yaw2942.py, melee2942.py, fmelee2942.py)",
+ "idle": {
+  "observed": "Mob held idle. The reference submits the body (12836 primitives) in every sampled frame at 14, 10, 7 and 3.5 yalms, and at 14 yalms at eight headings from -90 to 90 degrees. Kuluu draws the same body in the same place, and both frames hold no body at -90 and 90 degrees.",
+  "decision": "There is no draw-distance cull and no part visibility rule at 14 yalms. The blank reference frames of 2026-12-11 did not repeat. Their cause is unknown."
+ },
+ "melee": {
+  "observed": "Mob engaged 2 yalms from the player, camera toward it. The reference draws a flat, translucent dark sheet with a straight far edge over the lower part of the view and over both characters. It is in all four melee frames. It is gone in the first frame after the kill, about 2 s later. Kuluu draws no sheet in any of the four pairs. Kuluu reports all 147 body meshes as visible.",
+  "not_an_effect": "A particle census of the reference with an engaged mob finds zero live elements in all nine generators of the model (directory emp_: cgl0 to cgl3, cmr0, cln0, cln1, cey0, csf1). The mob's only live elements are its miss text. No frame was captured at the moment of the census.",
+  "inference": "The sheet is then part of the model draw. Which mesh it is, and whether it is a near-camera fade of the body, is not known."
+ },
+ "routines": "init runs mse0, which tests the actor's state and starts eeon, eeof or eekl. eeof and eekl stop the five auto-run generators. This is a reading of the shipped DAT (file 53237)."
+}

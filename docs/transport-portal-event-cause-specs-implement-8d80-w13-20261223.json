@@ -1,0 +1,288 @@
+{
+ "title": "Causes and specifications: transport, Runic Portal, event warp, event camera, event door and item use",
+ "actor": "implement-8d80-w13",
+ "date": "2026-12-23",
+ "method": "Static only: stored evidence, Kuluu source with implement-8d80-w4 merged, game 30261102_0 DAT data and event bytecode, and the pinned reference binary (4cb22de1) read as evidence. No client was launched and nothing was built. No spec is checked live.",
+ "beads": {
+  "kuluu-next-dwfc.8.9": {
+   "status": "Cause established from source. Not fixed by a later commit (checked at the head of implement-8d80-w4).",
+   "evidence_alignment": "Sound. The stored trial shows the door open 65 s after the event, far longer than any command misalignment.",
+   "cause": "kuluu-render-world/src/zone_doors.rs trigger_event_doors only clears ZoneDoorNpc.event_animation at CutsceneEnded. trigger_zone_doors skips a door whose wire byte did not change (npc.animation == wire.animation). Port Bastok event 141 writes status 8 and never 9, and the wire byte stays 9, so nothing runs the close routine.",
+   "reference_rule": [
+    "Proven (0x1008eb72..0x1008ec56): each frame a door selects one status: its event status while it is an event participant and the event flag is set, otherwise its wire status. When the selection differs from the applied status, the applied status is replaced and the ordinary status-change dispatcher runs.",
+    "Proven: event end clears the event flag (0x100ae87b). The door then selects wire status 9 while 8 is applied, so the dispatcher runs.",
+    "Proven (dispatcher 0x1008c6c0, status table at 0x1008cc9c): the dispatcher does not know whether the change came from the event or the wire. It runs the door's close routine, so the door SWINGS closed. It does not snap. This answers open question 1 of docs/knockback-event-door-trigger-map-static-research-20261202.md.",
+    "Proven, side finding: on a change the same table opens for 8, 26, 29 and 45, and closes for 9, 27, 30 and 46. Kuluu opens for 8 and 45 and closes only for 9."
+   ],
+   "kuluu_change": [
+    "zone_doors.rs ZoneDoorNpc: add applied: u8. Let trigger_event_doors store event_animation only, and let one selector run routines for both sources.",
+    "Selector for each door, after the event-log drain and in the same frame: selected = event_animation.unwrap_or(animation). When selected != applied, set applied and run routine_for(selected, false).",
+    "A wire change during an event updates animation but must not clear event_animation. The event status keeps priority until CutsceneEnded.",
+    "CutsceneEnded clears event_animation, then the selector runs in that frame. ZoneChanged and Disconnected clear it without a routine; the first-sighting snap stays.",
+    "OPENS_ON_CHANGE becomes 8, 26, 29, 45. Add CLOSES_ON_CHANGE 9, 27, 30, 46. Correct the comments that say 46 runs no routine."
+   ],
+   "tests": [
+    "Rework event_door_override_releases_on_server_change_and_event_end: wire 9, event 8, CutsceneEnded in the log: the close routine is enqueued once in that update.",
+    "Wire 9, event 8 then event 9, CutsceneEnded: no further routine.",
+    "Wire changes 9 to 8 to 9 during an event that holds 8: no routine runs until CutsceneEnded, then one close.",
+    "First sighting still snaps. ZoneChanged runs no routine.",
+    "routine_for on change: 26 and 29 open; 27, 30 and 46 close."
+   ],
+   "kuluu_check": "Kuluu only. Leased character with key item 8 and 200 gil: '!pos -62 0.5 -8 236', target the Departures Exit door (17743957), talk, 'Pay 200 gil', Yes. Turn to face the door. Pass: the leaves swing closed right after control returns, and a screenshot 5 s later shows a closed door as in rd_after.png of the stored trial. Log: 'zone_doors: _6k8 runs' with the close routine at CutsceneEnded.",
+   "proven_or_inferred": "Rule, dispatcher and Kuluu cause are proven from binary and source. That the swing is visible, and not cut by the end-of-event camera, is inferred.",
+   "row_reason_text": "World-render row stays different. Its reason is accurate."
+  },
+  "kuluu-next-f6s0.27.69.7": {
+   "status": "The wait is identified: the server round trip of the 0x47 position tag. Kuluu sends that tag at once; the reference queues it for its periodic send. Not fixed by a later commit.",
+   "evidence_alignment": "Sound for each client, but the reference hold contains network time, so 1.15 s is not a fixed target.",
+   "bytecode": "Zone 78 event 4, zone-player block, entry 745: 42 cancel off; 62 file 5013 'main'; WAIT 30; 45 'fdo1' (file 30904) and 55 wait for it; four random/add operations give x about 498 to 502 and z about -22 to -18; 47/00 sends c2s 0x05C to (x, z, -226.5); 47/01 polls until the server answers; WAIT 30 (0.5 s); 45 'fdi1' (60 units), 62 file 5014 'main'; WAIT 30; end.",
+   "cause": [
+    "The black hold is: the last units of fdo1 + the 0x05C round trip + 0.5 s + the first units of fdi1. The script gives every part except the round trip, and the fade slopes are equal in both clients.",
+    "Kuluu's 0.56 to 0.60 s leaves under 0.1 s for the round trip. The reference's 1.14 to 1.19 s leaves about 0.6 s."
+   ],
+   "reference_rule": [
+    "Proven: 0x47 case 0 allocates c2s 0x05C and puts it on the send queue with the same helper as every other subpacket (0x100a05e0, 0x100fc510, 0x100fc620). It does not transmit.",
+    "Proven by earlier traces (kuluu-next-f6s0.18.106, .110; docs/event-send-cadence-paired-w-impl-j-20261213.json): the queue leaves on one periodic send, every 12 frames (0.41 s) in sync, 0.52 s median on that loaded host, longer when datagrams are unacknowledged.",
+    "Proven: 0x47 case 1 holds while either of two flags is set. One clears on s2c 0x052 (event-receive-pending mode). The other clears when a position packet for the player is handled (0x1009f00f, 0x1009f05d)."
+   ],
+   "kuluu_cause": "kuluu-session/src/session/event_transport.rs encode_scene_actions encodes SceneAction::PendingTag straight into the payload that leaves with the event step. Only chat, the position keepalive and participant requests use SendCadence.",
+   "kuluu_change": [
+    "Hold the subpackets that encode_scene_actions makes for the server (PendingTag SendTag, SendXzy, Registration, SubMapNum; also recipe, text reply, World Pass and ranking requests) and add them to the datagram that SendCadence marks as due, as tick_queued_chat does. Encode them at send time so that the sequence is right, and keep their order.",
+    "Do not hold local actions (camera, drawn position, views).",
+    "Leave the 0x47 poll as it is; ack handling needs no change for this row."
+   ],
+   "tests": [
+    "send_cadence held-item test with a SendXzy tag: requested 100 ms after a send, it leaves at 408 ms.",
+    "Two tags requested in one interval leave in one datagram, in order.",
+    "Event 4 script test: with an ack at t after the tag, the fdi1 cue follows at t + 0.5 s."
+   ],
+   "live_value": "In both clients read the time of c2s 0x05C and of the next s2c 0x052 (reference_packet_tap.py; Kuluu packet log). Steps: local slot or shared server, '!pos 486 -227.6 -20 78', '!exec player:startEvent(4)', three runs. Pass: (black hold minus round trip) agrees within 0.1 s, and Kuluu's 0x05C leaves on the 0.41 s grid.",
+   "kuluu_check": "After the change run burst_capture.py on Kuluu three times. Hold must be 0.5 s + round trip, with a round trip from 0 to 0.45 s. If the pair then differs by more than 0.2 s, compare the idle 0x015 gaps of the two runs first: a loaded reference stretches its gap.",
+   "proven_or_inferred": "Script, queueing and Kuluu's immediate send are proven. That the queue accounts for the full 0.55 s is inferred by elimination; the stored trial did not log c2s 0x05C. A host-independent score needs that log.",
+   "row_reason_text": "Needs correction: say that the hold contains the server round trip of the 0x47 position tag, which Kuluu sends at once and the reference sends on its periodic datagram."
+  },
+  "kuluu-next-f6s0.28.15.1": {
+   "status": "The recorded difference is misread, and its real cause has a later fix. Expected matched on a current build; needs one Kuluu check.",
+   "evidence_alignment": "The stored frames refute the title. artifacts/survey-4ce9-w52/pair-s5-4.png shows the SAME shot in both clients at the line 'Hey, did Chacharoon send ya?': Stinknix left and the player's back right, at equal scale and screen position. pair-s5-n.png shows the next shot, again with equal framing. Kuluu did use the scene camera.",
+   "cause": [
+    "What differs in those frames is the room: the counter, shelves, jars and walls are missing in Kuluu, so the view looks like an empty ordinary scene.",
+    "The script (zone 245, block of actor 0x010F504B, entry 6884) runs opcode 0x75 case 0 with operand 460 at pc 6977. It opens interior sub-area 460 (file 560, ROM/2/92.DAT, 82 placements).",
+    "The trial used Kuluu 9a1e2f18 of 2026-12-03, which ignored that opcode. Commit e0d721c5f of 2026-12-12 draws 0x75 interiors."
+   ],
+   "black_frame": "Authored. The script starts with fdo1 and a 2 s wait, then the actor and room loads, then fdi1. The same pair of fades comes again at pc 7478 and 7643. pair-s5-6 was taken about 6 s after Talk with no new line in Kuluu's log, so it is inside a fade or load. The reference had already reached its first line. This is a sampling offset, not a camera fault.",
+   "camera_data": [
+    "File 30809 (work value 105). s000 plays c000: eye (-51.25, 5.21, -111.08), target (-51.69, 4.72, -115.99), focal 575.",
+    "s001 plays c001: eye (-44.84, 2.95, -118.31) to (-44.65, 2.95, -117.97), focal 653 to 727.",
+    "s002 plays c002: eye (-50.11, 5.53, -111.61), focal 523. All are world-space routes with no attachment and zero roll."
+   ],
+   "w9_defects": "The roll sign (kuluu-next-dwfc.5.47) does not apply: every roll here is 0. The player-floor visibility list does not explain the missing room: interior 460 has no listed collision object, and the interior was not loaded at all.",
+   "remaining_gap": "In the reference 0x75 case 1 holds the script until the room is loaded; Kuluu's VM passes it at once. On a slow load the fade-in can show an empty room. If the check sees that, make case 1 hold until the host reports the sub-area resident, as the 0x5B loads do (a0baa4c3f).",
+   "tests": [
+    "None needed for the camera. If the hold is added: 0x75 case 1 stays at its pc until the host reports sub-area 460, then advances 2 and yields."
+   ],
+   "kuluu_check": "Kuluu only, shared or local server with the Stinknix overlay of survey-4ce9-w52: '!pos -51.072 5.149 -119.2 245', '!exec player:setLocalVar(\\'synS\\',1)', Talk. Take a screenshot at the first line and at the first Susuroon line. Pass: counter, shelf and jars are drawn, and framing equals the reference halves of pair-s5-4.png and pair-s5-n.png. The Kuluu log shows the SceneSubArea 460 cue. No reference launch is needed.",
+   "proven_or_inferred": "Script, camera data and commit order are proven. Equal framing is read from the frames. That a current build draws interior 460 is inferred from the commit.",
+   "row_reason_text": "Needs correction: 'Kuluu keeps the ordinary camera' is wrong. Say: same shots; the 2026-12-03 build did not draw interior 460 (0x75); e0d721c5f added it; awaiting a Kuluu check."
+  },
+  "kuluu-next-smjg.7": {
+   "status": "Cause established from source for the remaining difference (own character not drawn). Camera framing already matches (implement-b978-w40).",
+   "evidence_alignment": "Sound. mh2f-cutscene-a.jpg and -b.jpg show the same line and the same shot in both clients. Kuluu draws no body, shadow or nameplate at lines 3 to 5 and 7 to 8, and draws the body again after the event (moogle-menu-a.jpg).",
+   "cause": [
+    "The zone-in event hold covers the whole event. kuluu/src/view_native/zone_transition.rs hold_self_for_zone_in_event calls ZoneArrivalState::hold_self_for_event while CutsceneMode is active. withholds_self() then stays true, and kuluu-render-actors/src/actor_arrival.rs keeps the own body in WholeActorFadeKind::Withheld until the event ends.",
+    "The hold came with 4f5bd0e86 (2026-12-20) for the Selbina ferry arrival (zone 248 event 202). The 2F unlock also starts at zone-in, so it is held too. That is why 'drawn=true', near-camera fade 1.0 and a right position were all read with no body on screen: this fade is a separate owner.",
+    "Event 30023 (first Moogle talk) is not affected, because it does not start at zone-in."
+   ],
+   "bytecode": [
+    "Zone 230 event 3535, actor 0x010E608D, entry 6582: 0x94 set on the player; 0x4E operand 0 (show) on the player at pc 6638; 0xBA places the player at (0.069, -0.011, -1.082) at pc 6644; 0x80 waits for the player's model at pc 6657; then turns, a 0.5 s wait and the fade-in. The script itself asks for a visible player before the first shot.",
+    "Zone 248 event 202, entry 483: camera lock, fdi2, routine s000, wait 900, camera release. It never shows, places or waits for the player."
+   ],
+   "camera_data": "File 71106: c003 (lines 3 to 5) looks from (0.72, -1.11, 2.46) at (0, -1.03, 0.78), so the player at z -1.082 stands behind the Moogle in frame. c005 (lines 7 to 8) looks from (2.40, -0.93, -3.68). c000 and c002 stand within 1.3 yalms of the player looking away, so lines 1 and 2 show no player in either client.",
+   "w9_defects": "Neither defect of kuluu-next-dwfc.5.47 applies: all rolls are 0, and an actor's body is not in a zone placement list.",
+   "rule": "A zone-in event keeps the own character undrawn only until the script shows it. A show (0x4E operand 0) that names the player ends the hold. Without one the hold runs to the event end, as in the ferry arrival.",
+   "kuluu_change": [
+    "zone_transition.rs hold_self_for_zone_in_event: also read the event log. When CutsceneCue::ActorHide { hide: false } names the local player in this event span, release and do not hold again until the next CutsceneStarted.",
+    "ZoneArrivalState: add show_self_for_event(), which clears event_hold with no SELF_ARRIVAL_DELAY, so that withholds_self() is false in that frame. Keep the ordinary Arrival fade; the script's black covers it.",
+    "During Streaming the phase rule also withholds. An explicit show must win over that rule, or the body waits 1.35 s more.",
+    "Do not use the participant cue as the trigger: the ferry script also runs on the player's own block."
+   ],
+   "tests": [
+    "zone_arrival: publish Loading, Streaming; hold; show: withholds_self() is false. A second hold call in the same event does not hide again.",
+    "Overlay system test: CutsceneStarted, then ActorHide{LocalPlayer, hide:false}: the own body is not Withheld on the next frame.",
+    "Regression: event 202's cue list (no show) keeps the hold to CutsceneEnded, then waits 1.35 s."
+   ],
+   "kuluu_check": "Kuluu only. UPDATE mhflag=7 and moghouse=charid, log in, Enter per line. Pass: the player stands left of the Moogle at lines 3 to 5 and is seen from behind at lines 7 and 8, as in the reference halves of mh2f-cutscene-a.jpg and -b.jpg. Then repeat the Selbina ferry arrival: no player body in the ship shots.",
+   "proven_or_inferred": "Cause and scripts are proven from source and data. The release trigger is inferred from the two scripts and their recorded frames; the reference code that hides the own model at zone-in was not traced.",
+   "row_reason_text": "Accurate. Add the cause: the zone-in event hold of 4f5bd0e86."
+  },
+  "kuluu-next-f6s0.30.13": {
+   "status": "The recorded cause is fixed by later commits, but source predicts a smaller remaining fault: this arrival is two chained events, and the hold covers only the first.",
+   "evidence_alignment": "Sound for 2026-11-28. It predates 0532fdf9e (2026-12-13, black StreamHold until a zone-in cutscene starts) and 4f5bd0e86 (2026-12-20, own character undrawn in a zone-in event). docs/stale-row-checks-implement-1462-w52-20261222.json already calls the row 'probably-fixed', without the chain below.",
+   "cause": [
+    "The Manaclipper sends the player to Bibiki Bay with no usable position. The zone-in event is 12, not 10. Event 12 is only 0x42, 0x47 position (489.763, -3.003, 708.851), its poll, and end. The server starts event 10 when event 12 finishes.",
+    "Event 10 is the cutscene: camera lock, 0x22 hide the player, fdi2, routine sp00 (route cp00, 600 units = 10 s), fdo1, camera release, 0x22 show, fdi1."
+   ],
+   "source_trace": [
+    "zone_transition.rs report_zone_arrival_ready: an unplaced arrival with an active event reports ZoneArrivalReady after UNPLACED_RELEASE_SECS (2.5 s). It reports once per arrival.",
+    "Event 12 then runs, places the player and ends. CutsceneMode is false until event 10 arrives, which takes the event-end send plus a round trip (0.1 to 0.5 s).",
+    "drive_zone_overlay_fade: with a real position and no active event, Holding goes to FadingIn. The pier can show for up to 0.4 s.",
+    "When event 10 starts, FadingIn goes back to StreamHold and stays black until the Streaming phase ends (6.5 s or more) plus 0.8 s. The session does not hold event 10: hold_zone_in_event applies only to the event in s2c 0x00A, and zone_arrival_ready is already true.",
+    "Result: most of the 10 s ship shot runs behind black."
+   ],
+   "reference_rule": [
+    "Recorded: black with the log and the 'Downloading data' bar for about 7 to 9 s, then the ship shot, then the pier about 10 s later. No pier or void frame first.",
+    "So the black covers event 12, the gap and the load, and event 10 starts when the world can show."
+   ],
+   "kuluu_change": [
+    "Separate the two reports. The 2.5 s unplaced release must let only the pending zone-in event run; it must not set zone_arrival_ready. Add an AgentCommand for it, for example ZoneInPlacementRelease.",
+    "kuluu-session/src/session/mod.rs hold_zone_in_event: also hold an event that s2c 0x032, 0x033 or 0x034 starts in the same arrival, until ZoneArrivalReady or the 75 s limit.",
+    "ZoneOverlayFade: after a zone-in event ends in this arrival with the overlay still black, keep the black for a grace time so that a follow-on event can arrive. Use 1.5 s, which covers one 0.41 s send interval and a round trip. EventArrival.holds must be true for an event the session holds.",
+    "If no event follows, fade in as now. The first-login case, where a running event must place the player, must still work."
+   ],
+   "tests": [
+    "step(): Holding, event ends, 0.4 s gap, next event waits: the alpha stays 1.0 throughout.",
+    "step(): event ends and none follows: FadingIn starts after the grace time.",
+    "Session: unplaced release runs event 12 while zone_arrival_ready stays false; an s2c 0x034 for event 10 is held; ZoneArrivalReady starts it.",
+    "First-login fixture: the event still runs with the unplaced release."
+   ],
+   "kuluu_check": "Kuluu only, local server with --why transport: character with KI 617, ride the Dhalmel Rock tour to 04:50 without input. Burst-capture from zone 3 exit for 40 s. Pass: black with the bar, then the ship shot for about 10 s with no player body or nameplate, then the pier at (489.76, -3.00, 708.85), with no pier or void frame before the shot. Compare artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png, top row. Record the log times of 'zone-in: reported the arrival ready', of both event starts and of the overlay changes.",
+   "proven_or_inferred": "Scripts, server chain and the source path are proven. The behaviour of a current build is predicted, not observed. The 1.5 s grace is a choice.",
+   "row_reason_text": "Needs correction: the void and pier frames describe the 2026-11-28 build. Say that the zone-in hold landed later and that the chained event 12 to 10 still needs a check."
+  },
+  "kuluu-next-f6s0.30.16": {
+   "status": "Two rows, two causes. Mid-path pacing: the reference lost time because it ran below 30 FPS; no Kuluu fault is shown. Port Jeuno route timing: both clients use the same 600-unit seek rule, but on different clocks, and that trial fell on its edge.",
+   "evidence_alignment": "Raw samples re-paired by position on the path instead of by time (build/survey-8d0c-w11 and -w16). All pairs lie on the same curve, with error 0.00 to 0.01 yalm in the moving part.",
+   "cause": [
+    "Pacing: the lag grows steadily and does not have an easing shape. Mhaura arrival goes from 0.04 s at 1.5 s to 2.1 s at 40 s; Mhaura departure from 0 to 1.4 s at 36.5 s.",
+    "The gap follows the reference frame rate. Path units per reference frame: 1.99 at 29.0 FPS (real time needs 2.07); 2.1 to 2.18 at 24.3 FPS (needs 2.47); 2.75 at 19 FPS (needs 3.1). San d'Oria leg 2 at 29 FPS lagged only 0.8 s after 24 s.",
+    "So the reference advances a routine by less than real time per frame when it runs below 30 FPS. The host load was 10 to 30 on 8 CPUs. Kuluu computes the pose from the clock and loses nothing.",
+    "Convergence at the berth is only because the ship stops there: Kuluu waits at the end while the reference finishes.",
+    "Bastok second leg (w16 bas2): the first reference sample after the jump is (239.6, -108.3). Kuluu was at that point 10.2 s after it started the leg at (240, -400). The reference skipped the first 10 s of the leg. That is 39.4 s against 44.0 s.",
+    "The same leg in w11 began at (240, -399) in both clients, so the skip is not a route rule. It is the edge of the seek test."
+   ],
+   "reference_rule": [
+    "On a ship animation change the client takes elapsed = server time now minus the packet start time, in WHOLE seconds, times 60. Read from the image: the clock getter returns integer seconds plus an integer server offset.",
+    "If elapsed is below 600 units, the sequence starts at its beginning. If it is 600 or more, the sequence is seeked by elapsed."
+   ],
+   "kuluu_cause": "kuluu-render-world/src/transport.rs TransportPlayback::elapsed has the same threshold, but pose_transports feeds it fractional seconds from VanaClock::earth_unix_now. A leg whose packet arrives about 10 s after its start can fall on different sides in the two clients.",
+   "kuluu_change": [
+    "Pacing row: change nothing. Do not slow Kuluu to copy a host-load loss.",
+    "Route row: at the key change only, compare whole seconds: floor(now) - start, times 60, against 600, and use that whole-second value as the seek. Advance from there with the fractional clock. Keep the threshold as it is."
+   ],
+   "tests": [
+    "TransportPlayback: 9.99 s elapsed starts at 0; 10.0 s and 10.6 s both seek to 600 units, then advance in real time."
+   ],
+   "live_value": "For the route row read, in both clients at the leg change: server now, packet start time, and the first pose. The clock offset itself is a whole second in the reference, so one leg can still differ by chance. Score over at least three legs.",
+   "kuluu_check": "Pacing: paired --timing run with the reference at 30 FPS or more (reject the run if ref frames divided by seconds is below 29.5), Mhaura arrival, build/survey-8d0c-w11 recipe. Pass: lag at equal path position stays under 0.5 s at 24 s and does not grow faster than the measured frame loss. Route: Port Jeuno observer at (-30,0), Bastok departure, compare the first pose after the jump and the berth arrival.",
+   "proven_or_inferred": "Proven: the position-paired lag, its dependence on frame rate, the 10.2 s skip, the whole-second clock and the threshold. Inferred: the exact per-frame rounding in the reference (its step code was not read), and that the skip came from the threshold edge, since the packet times were not logged.",
+   "row_reason_text": "Both need correction. Pacing: 'reference lost routine time below 30 FPS', not an easing or pacing difference in Kuluu. Route timing: 'reference seeked 10 s into the leg at the 600-unit threshold edge', not a slower Kuluu route."
+  },
+  "kuluu-next-f6s0.30.11": {
+   "status": "The row is misread. Kuluu drew this docked ship 30 s earlier in the same trial. The boarding shot compares two different camera pitches, so it does not show a missing ship.",
+   "evidence_alignment": "Misaligned by view. artifacts/survey-8409-f/cases/fa/04-kuhn-docked/rk.png (t 1795868502): the dark hull side fills the left edge in BOTH clients. 01-kuhn-arrival/rk.png, the same quay before the ship arrives, has no hull in either client. 09-yohj-docked/rk.png shows the docked hull at Nashmau in both.",
+   "cause": [
+    "In 05-in-boarding-area the reference camera is low and looks up: the horizon is near 0.73 of the frame height. The Kuluu camera is above and looks down: the horizon is near 0.18.",
+    "That is about 0.55 of the frame height. The lowest part of the reference superstructure is at 0.53, so in the Kuluu view it lies at or above the top edge.",
+    "The player is inside the hull volume. The ship ends its arrival path at (20.73, 154.23), 2.3 yalms from the player at (20, 152)."
+   ],
+   "source_trace": [
+    "k1/events.jsonl line 21984: after the !pos zone reload Kuluu received s2c 0x00E for 16982046 with status 0, animation 20 (seq2), look size 4, model 0x14, and a start stamp 211.8 s old.",
+    "DAT 0x7930 seq2 ends path pat5 at the wire position. In transport.rs that time seeks to the path end, which is the berth. size4_route, is_revealed and is_invisible all pass for this packet.",
+    "No rule on this path makes the ship cutscene-only."
+   ],
+   "kuluu_change": [
+    "Transport: none. Do not add a docked-presence rule.",
+    "Possible camera difference: the two clients have a different pitch after a !pos zone reload at a place inside the hull. The cause is not established. Give it its own row only if it repeats."
+   ],
+   "tests": [
+    "None for the ship."
+   ],
+   "live_value": "Kuluu: transport_pose for id 16982046 while docked, and one capture with the camera pitched up. Expected pose (20.73, 154.23, 3.39).",
+   "kuluu_check": "Kuluu only: ship docked, !pos 20 2 152 50, hold the camera-up key until the horizon is near 0.73 of the frame height, capture, compare with the top half of 05-in-boarding-area/rk.png. Pass: superstructure, mast and deck rail overhead. For the camera question, record chase_pitch in Kuluu and camera eye and target in the reference directly after the same !pos, with no camera input.",
+   "proven_or_inferred": "Proven: the hull drawn in 04 and 09, the packet content, the path end, and the horizon heights. Inferred: that the superstructure lies above the Kuluu frame after the zone reload. One capture with the camera up decides it.",
+   "row_reason_text": "Needs correction: 'docked ship not drawn' is not supported. Say that both clients draw the docked hull and that the boarding shot differs in camera pitch. Do not move the row before the capture."
+  },
+  "kuluu-next-f6s0.20.17": {
+   "status": "Cause proven, still present on current source. One missing case in the log order rule.",
+   "evidence_alignment": "Sound. docs/npc-exchange-paired-observations-20261201.json case runic-assault-orders records the same inputs and the same prompt in both clients.",
+   "cause": [
+    "The server sends the 'Confirming' line first (s2c 0x02A family) and then the event start, in one handler call (Runic_Portal onTrigger). They normally share a datagram.",
+    "The transport notice is not a system line. It is the first message of event 120 (zone 50, block 10, entry 2009, message id 4620), printed when the event starts."
+   ],
+   "kuluu_cause": "kuluu-session/src/session/battle_log_mode.rs log_order holds the 0x02A family until the end of the datagram so that chat goes first. zone_lines_print_before in session/mod.rs names the packets that release the held lines: 0x029, 0x02D, 0x009 and 0x053. It does not name an event start. The event starts and prints its message, and then the held line prints. The trial build 22d82199 had the same hold without any release list.",
+   "reference_rule": [
+    "Recorded: 'Confirming Leujaoam Assault orders...', then the notice, then the Yes / Not yet prompt. Only chat moves ahead of a zone line."
+   ],
+   "kuluu_change": [
+    "Add the three event start opcodes (s2c 0x032, 0x033, 0x034) to zone_lines_print_before, and name this observation in its doc comment.",
+    "Do not move the notice, and do not add an ordering rule in the dialog or transport plugins. The Bead design text that asks for this is not needed."
+   ],
+   "tests": [
+    "log_order: [0x02A, 0x034] keeps arrival order; [0x02A, 0x017, 0x034] gives 0x017, 0x02A, 0x034.",
+    "Session: that datagram for event 120 logs 'Confirming' before message 4620."
+   ],
+   "kuluu_check": "Kuluu only, shared server: Whitegate (125, -4.213, 62.5), KI 762, addTeleport runic_portal bit 0x02, talk to the Runic Portal, choose Not yet. Pass: log order Confirming, notice, prompt. Compare artifacts/survey-c8a2/wm/ref.",
+   "proven_or_inferred": "Proven: server order, event bytecode, hold rule and missing case. Inferred: that both packets share a datagram, which the server send pattern and the recorded wrong order both support.",
+   "row_reason_text": "Accurate. Add the cause: the zone line hold has no release on event start."
+  },
+  "kuluu-next-f6s0.38.1": {
+   "status": "Both residual differences are explained. The late idle is an unhandled DAT stage; the gap is a held pose released before its successor exists.",
+   "evidence_alignment": "Sound. artifacts/implement-b978-w68/{shield,potion}-{ref,kuluu}.json were re-read frame by frame.",
+   "cause": [
+    "Late idle: Hatchling Shield finishes with result animation 55, item DAT 0x1330 + 55. Its main routine calls the caster finish routine shit (blocking), then 14 units later runs stage 0x28 TransitionToIdle with a time of 20.0. The Potion DAT (animation 30) has no 0x28 stage.",
+    "Trace: the reference shield starts idl0 over mi30 at 3.94 s, 82 units after mi20 starts. The blend counts down from 20 by 2 units per frame and mi30 is removed at 4.25 s. That countdown equals the DAT value. The reference potion plays mi30 to its end and starts idle 121 units after mi20, its natural 40 + 80 units.",
+    "Idle gap: the reference keeps mi10 until mi20 starts and then blends them (2.57 to 2.70 s). Kuluu shows idl0 between mi10 and mi20 for 0.09 to 0.14 s in both items (2.32 to 2.42 s and 1.22 to 1.38 s)."
+   ],
+   "reference_rule": [
+    "0x28: begin the idle motion on the routine's actor now, with a blend of the payload time in 60 Hz units. The current motion keeps advancing under the blend and is removed when the blend ends.",
+    "The preparation pose stays until the finish routine starts its first motion. The finish packet does not end it."
+   ],
+   "kuluu_cause": [
+    "ffxi-dat/src/scheduler.rs parses the stage (StageKind::TransitionToIdle, idle_transition_time), but no code in kuluu-render-effects or kuluu-render-actors reads it.",
+    "kuluu-render-actors/src/ffxi_actor_render.rs dispatch_action_overlay: a category 5 finish has no start routine, so action_routine returns None and the arm clears a held action at once. The finish motion comes later from scheduler_runtime.rs (CompletionExecutor::ItemTasks), after the item DAT load and dispatch."
+   ],
+   "kuluu_change": [
+    "Handle TransitionToIdle in the scheduler task executor: on the routine's actor, fade the current body clip out and the idle clip in over idle_transition_time / 60 s. Use the actor renderer's existing action transition-out path, with this time.",
+    "In dispatch_action_overlay, do not clear an item_preparation action on category 5. Let the first Motion stage of the finish replace it with the authored blend (10 units for mi20). Clear it if the item DAT has no motion or fails to load, and on the existing interrupt, movement, death and zone paths."
+   ],
+   "tests": [
+    "Executor: a main with 0x3C, wait 14, 0x28 (20.0) starts idle 14 units after the sub-routine ends, with a 20 unit blend, and mi30 does not reach its end.",
+    "The Potion DAT main still plays mi30 to its end.",
+    "Start then Finish with the item DAT load delayed by 5 frames: the pose stays mi10 on every frame, never idle.",
+    "Start then Finish with no loadable DAT: the preparation pose is released."
+   ],
+   "kuluu_check": "Kuluu motion trace on a local server, 30 FPS, --timing, the b978-w68 recipe. Compare with shield-ref.json and potion-ref.json. Pass: shield idle blend starts 1.37 s after mi20 (within 0.3 s) and lasts 0.33 s; potion idle starts 2.0 s after mi20; no idl0 between mi10 and mi20. Measure from mi20, because the finish packet time is server timing.",
+   "proven_or_inferred": "Proven: DAT stages, trace times, the matching 20 unit countdown, the unread stage and the early clear. Inferred: that the main routine resumes when shit and its blocking wash routine end; the 82 unit interval requires about 68 units for them.",
+   "row_reason_text": "Accurate. Add: 'Kuluu ignores stage 0x28 of the dispenser finish DAT'."
+  },
+  "kuluu-next-f6s0.20.15": {
+   "status": "The missing 6 s, the off-centre player and the tumbling camera are explained. The starter of the idle glyph is not established. A later build may already fix part of this, so one Kuluu run comes first.",
+   "evidence_alignment": "Sound. artifacts/survey-8409-f/cases/rp/07-accept sheets show the same event in both clients.",
+   "cause": [
+    "Length: event 101 (zone 50, block 10) has fixed waits of 60 + 300 + 150 units, the 60 unit fade who1 and 30 units. That is 600 units = 10 s, which is Kuluu's length (10.6 s with the zone change). The other time comes from three blocking requests (0x29) to the player's own event block (block 0, 0x7FFFFFF0).",
+    "Request ordinal 5, before the camera starts: place the player at (125.0, 61.154, -4.213). Ordinal 6, after the 300 unit wait: set speed 13 and walk to (125.0, 64.400). Ordinal 24: play motion sha0 (kneel) and wait for it.",
+    "The reference frames agree: the player is centred from 3 s, walks into the circle, kneels at about 11.4 s, and route z50b starts at about 13.5 s. Kuluu left the player off-centre, showed no walk or kneel, and started z50b at about 6.2 s. So these requests had no effect and took no time.",
+    "Tumbling camera: z50b is meant to roll. Its three points have roll 0.674, -0.859 and 0. Kuluu shows it with the opposite tilt, which is the roll sign defect already specified on kuluu-next-dwfc.5.47. Without the walk, the player is also outside the shot.",
+    "Stray frame at 10.87 s: the free camera and HUD show after 0x46 DEFCAMERA 0 and player control return, before the zone change goes black. The fade fdo0 ends 30 units before that, and whi1 then clears it."
+   ],
+   "glyph": [
+    "The zone DAT holds the glyph in directory t_gu/effe/1pba. Routine 1pb1 starts generators g0b1 and g0c1 (the idle glyph). 1pb2 is the departure: lgt6, se01 and g0a1, then at 100 units stage 0x3F hands g0b1 to g0b2, then at 300 units 0x73 loops twrg, s103 and s102, s104 and g0c2. 1pbk ends them.",
+    "It is not the NPC model. The portal's own event block has no idle script that starts 1pb1.",
+    "Stage 0x3F support (b481e7d1f, 2026-11-29) and zone routine auto-start (90746da43, 2026-12-06) landed after the trial. g0a1 is a plain 0x02 stage, but Kuluu did not draw it either, so 0x3F alone does not explain the missing departure glyph."
+   ],
+   "kuluu_change": [
+    "Do not change event timing constants.",
+    "Requests: ffxi-event/src/vm/scene.rs enqueue_request resolves the tag as an ordinal in the target block, which is right for block 0. Check that the zone player block is accepted at this event (actor_has_current_publication) and that 0x29 blocks until the 0x1F walk and the 0x53 wait end.",
+    "Stray frame: in kuluu/src/view_native/zone_transition.rs keep the black that an event fade left when the event ends, until the server zone change arrives. Give it a short limit for events that do not zone.",
+    "Glyph: decide after the run below."
+   ],
+   "tests": [
+    "VM test on the zone 50 bytes: event 101 with option Azouph takes 600 units plus the walk and motion waits, and emits the player placement, the walk goal and sha0 in that order.",
+    "Overlay: an event that ends faded out and is followed by a zone change shows no undimmed frame."
+   ],
+   "live_value": "Kuluu, current build, before any fix: time of the player walk cue and of the z50b start after 'Yes, proceed.' (reference 13.5 s on the sheet clock). For the glyph read, in both clients while idle at the portal, whether generators g0b1 and g0c1 of zone file 150 are live. Then find in the reference what starts routine 1pb1.",
+   "kuluu_check": "Shared server: char_unlocks.runic_portal=2, 400 Imperial Standing, !pos 122 -4.2 64.4 50, idle capture, then talk, Azouph Isle, Yes, and burst for 20 s. Pass: floor glyph at idle; player centred, walk, kneel, glyph brightens; camera rolls the reference way after dwfc.5.47; zone change at 16 s within 1.5 s; no free-camera frame. Compare rp/01-talk/rk.png and rp/07-accept/sheet-r.png.",
+   "proven_or_inferred": "Proven: event bytecode, waits, player requests, camera rolls, zone routines. Inferred: why the requests had no effect in the 2026-11-28 build (not traced), that current source runs them, and the exact source of the stray frame.",
+   "row_reason_text": "Extend: 'the player placement, walk and kneel requests did not run, so the event was 6 s shorter'. 'Tumbling camera' should say 'authored roll with the wrong sign'. Consider separate rows for the idle glyph and the departure event."
+  }
+ }
+}

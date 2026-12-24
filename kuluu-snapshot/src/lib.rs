@@ -4299,6 +4299,16 @@ pub struct FishRankingRow {
     pub fish_rank: u8,
     pub name: String,
     pub score: u32,
+    pub main_job: u8,
+    pub sub_job: u8,
+    pub main_level: u8,
+    pub sub_level: u8,
+    pub race: u8,
+    /// The byte after `race`; one column set reads both as one number.
+    pub race_high: u8,
+    pub allegiance: u8,
+    /// Earth seconds since the Vana'diel epoch.
+    pub submit_time: u32,
 }
 
 /// Which Chocobet counter window is open (event opcode 0xB4 0x0F or 0x11).

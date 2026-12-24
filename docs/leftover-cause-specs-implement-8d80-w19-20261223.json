@@ -1,0 +1,124 @@
+{
+ "title": "Causes and specifications: refusal help bar, Mog House visit option, Odyssean Passage, Tactics Pearl, Reisenjima sun, zone text 7587, black magic aura, Kamlanaut colour",
+ "actor": "implement-8d80-w19",
+ "date": "2026-12-23",
+ "method": "Static only: stored evidence, Kuluu source with implement-8d80-w4 merged, game 30261102_0 DAT data and event bytecode, and the pinned reference (4cb22de1) read as evidence. No client was launched and nothing was built. No spec is checked live.",
+ "beads": {
+  "kuluu-next-7m8.42": {
+   "status": "Rule established from the stored reference frames, ready to implement. What closes the bar is not established. Not fixed by a later commit: nothing but the zone-line hold reads ViewerEvent::ZoneLineRefused.",
+   "evidence_alignment": "Sound, and richer than the row says. trace-t6hold.txt has a clock mark for each held-key frame, so the bar can be timed from the 0x053 reply.",
+   "reference_rule": [
+    "Times are after the 0x053 refusal reply. t6: +0.08 s (hold-2.8) black, window frames still opening; +0.38 s (hold-3.1) the scene is fading in, the bar is about 10 percent opaque and holds 'Downloading data ...' between the dots; +0.69 s (hold-3.4) and +1.0 s (hold-3.7) the bar is fully drawn, empty, with the Help and Network captions; about +2.4 s (1-after) still fully drawn; +6.6 s (2-after5s) gone.",
+    "t3: about +1.6 s fully drawn; +5.9 s gone. t5 shows two frames with a half transparent bar (t5tap-mid-2 and 1-after), so it fades both ways. t5 frames have no clock mark.",
+    "So the bar stays at least 2.4 s and less than 5.9 s. The row's '1-2 s' is too short.",
+    "It is the ordinary help bar (menu 'helpwind') with no help text. The Network panel takes its frame and title for the same time, and loses them when the bar goes. Its arrows, 100% and rates show in both states.",
+    "Reference binary, proven: function 0x100872c0 runs each frame and switches two message slots of the help window from the network state word (0x100fc2b0: bits 0x800, 0x1000 and 0x200000, which item-list packets change). Inferred: one slot is 'Downloading data'. The caller that opens the window on a refusal was not found."
+   ],
+   "kuluu_change": [
+    "Owner: kuluu/src/view_native/zone_streaming_bar.rs, ZoneStreamingBarPlugin. It already draws this bar for zone arrival, with the Help caption, HelpRowSurface (which gives Network its frame) and priority for the menu help bar. The Bead design names ZoneTransitionOverlayPlugin; that is the older owner.",
+    "Add a resource RefusalBar { shown_secs: Option<f32> }. A system reads new EventLog entries with the pushed_total cursor used by zone_line_hold_system. ZoneLineRefused sets Some(0.0). It then advances by delta time. Clear it at REFUSAL_BAR_SECS, on a zone_generation change, on ZoneLineEntered and on disconnect.",
+    "update_streaming_bar: want Flex when (streaming or refusal bar is shown) and no menu help bar is shown.",
+    "While only the refusal bar is shown, set the DownloadingIndicator opacity to 0 after REFUSAL_INDICATOR_SECS = 0.5. The arrival bar must restore it to 1.",
+    "REFUSAL_BAR_SECS: provisional 3.0, inside the proven range of 2.4 to 5.9. A 0.3 s fade at each end is inside tolerance but optional.",
+    "Do not add an event or change zone_line_hold.rs."
+   ],
+   "tests": [
+    "zone_streaming_bar.rs: with phase Ready, ZoneLineRefused in the log gives Flex on the next update, still Flex at 2.4 s, None after REFUSAL_BAR_SECS.",
+    "The indicator opacity is 1 at 0.3 s and 0 at 0.7 s; a later Streaming phase shows it at 1.",
+    "The bar yields to a visible MenuHelpBar during a refusal. ZoneLineEntered and a new zone_generation hide it."
+   ],
+   "live_value": "One value: the time from the 0x053 reply to the first frame with no bar in the reference. Close zone 101 as in artifacts/zoneline-refusal-ref-20261130 (zone_settings zoneip 0.0.0.0 port 0, zone lease, restore after), arrive at 110.234 -2.127 -54.223 in zone 230, walk east until the refusal, then take a frame each 0.1 s from +2 s to +6 s.",
+   "kuluu_check": "Same fixture in Kuluu on the shared server with the zone lease, frames at +0.4, +0.7, +1.6, +2.4 and +5.9 s after 'You could not enter the next area.'. Pass: indicator then empty bar with Help and framed Network, present at +2.4 s, absent at +5.9 s. Compare with t6hold-hold-3.1, 3.4, 1-after and 2-after5s.",
+   "proven_or_inferred": "Proven by frames and trace: content, order, and the 2.4 to 5.9 s range. Inferred: the closing time and the cause of the closing.",
+   "row_reason_text": "Change '1-2 s' to 'at least 2.4 s and less than 5.9 s, with Downloading data for the first half second'."
+  },
+  "kuluu-next-mwmc.8": {
+   "status": "Cause established. The client decides, not the server. Ready to implement. Not fixed by a later commit.",
+   "evidence_alignment": "Sound. LSB sends the open flag in 0x0DD and 0x0DF (memberFlags & PARTY_MOGHOUSE 0x200); startEvent(893) carries no such parameter.",
+   "bytecode": "Zone 230 event 893 (block 17, Fulchia). It starts with row mask 6 in work 2. Opcode 0xC2 case 1 writes a member mask to work 1. When work 1 is not zero, 0x3D clears bit 2 of the row mask, so the third row shows. Mask bit set means row hidden. Choosing row 2 runs 0xC2 case 1 again, inverts the mask, clears bit 0 (Never mind) and opens text 13477, whose rows 1 to 17 are control code 0x19 N, the name of alliance member N. After a pick: text 13475, then 0xC2 case 2 with the choice at +2 and the result at +4, which is the end option 0x1001. Row 0 prints 13472 and returns.",
+   "reference_rule": [
+    "Proven (handler 0x100bbf80, helpers 0x100e9990 and 0x100e99f0). Case 1: bit n is set when alliance member slot n has a character id, is not the player, and has a non-zero Mog House zone. Twenty slots.",
+    "Proven (0x100e9e00, the 0x0DF handler): the Mog House zone of a member is ZoneNo when MoghouseFlg is not zero, else 0.",
+    "Proven. Case 2: the choice is 1 to 19. The result is the character id of the member in that display position, under the same three conditions, else 0."
+   ],
+   "cause": "ffxi-event/src/opcode_meta.rs knows only the widths of OP_MOGHOUSE_VISIT. The VM has no execution arm in ffxi-event/src/vm.rs, so work 1 stays 0 and the row stays masked. The member flag already arrives: decode/party.rs moghouse_flg becomes PartyMember.in_mog_house (kuluu-session/src/session/mod.rs party_member_from_attrs).",
+   "kuluu_change": [
+    "ffxi-event/src/vm.rs: add set_mog_visit_members([Option<u32>; 20]) and arms (OP_MOGHOUSE_VISIT, 1) and (.., 2). Case 1 writes the bit mask to the +2 operand. Case 2 reads the choice at +2 and writes the id or 0 to +4. Other cases keep width 2.",
+    "kuluu-session/src/event_dialog.rs, beside runner.set_player_name in both start paths: pass the list, built from the party state in display order with the player in slot 0. An entry is Some(id) when in_mog_house and zone_no != 0 and it is not the player. Refresh it while the event runs, because case 1 runs twice.",
+    "Names: ffxi-dat/src/dmsg.rs decodes 0x19 as {Item:N}. In the event text tables of 14 sampled zones no other text uses 0x19 as an item code. For the zone text of a 0x24 query, 0x19 N must give the name of member N. Keep the item meaning for non-event dmsg tables, and check the source of that meaning before a wider change.",
+    "No PartyOpenMog resource or plugin is needed. This replaces the Bead design."
+   ],
+   "tests": [
+    "VM: case 1 with members 1 and 3 open writes 0b1010; none open writes 0; the player is never set.",
+    "VM: case 2 with choice 1 gives the id; choice 0, choice 20 and a closed member give 0. The pointer advances 4 and 6.",
+    "Event 893 bytes with one open member: first query has three visible rows; the second has rows 0 and 1; the end option is the member id. With none open: two rows.",
+    "Text 13477 resolves 0x19 1 to the member name."
+   ],
+   "kuluu_check": "Two characters in one party outside in zone 230. Host enters its Mog House and picks Open Mog. Visitor talks to Fulchia. Pass: three rows, 'Whose Mog House will you visit?' with Never mind and the host name, and the pick enters the host 1F. Close Mog and talk again: two rows. Compare artifacts/survey-485f/w24 V2 to V4.",
+   "proven_or_inferred": "Proven: bytecode, opcode rule, flag source, Kuluu cause. Inferred: that mask bits (storage slots) and case 2 (display order) agree for a multi-party alliance.",
+   "row_reason_text": "Add: the client builds the row with event opcode 0xC2 from the party member Mog House flag; Kuluu skips that opcode."
+  },
+  "kuluu-next-f6s0.27.23.14": {
+   "status": "The real stall is named. Ready to implement. Not fixed by a later commit.",
+   "evidence_alignment": "Sound, and the audit is half right. Case dispatch for 0xCC existed, but offset 96 is case 0x11, which is an input wait. Kuluu stops on it on purpose and reports the opcode name only.",
+   "bytecode": "Zone 285 event 5 (block 12). Work 3, 5, 6, 7 are parameters 0, 1, 2, 3. 63: first menu. Stalk prey sets work 1 and enters a loop. 90: CC 10 with work 5 and work 6 opens a window. 96: CC 11 waits and writes the pick to work 2. 100: work 2 zero or less leaves the loop. 108: work 6 zero skips the next part. 121 to 141: option = choice 1 with the zone in bits 4 to 15, sent with 0x43 and a wait, then the level cap comes back in work 2. 196: 'Proceed?' query. Yes (320 to 390) writes the end option again, plays main (165) and fdo1 (200), and ends.",
+   "cause": "ffxi-event/src/opcode_meta.rs is_input_wait returns true for OP_ITEMINFO case 0x11, and vm.rs stops there with 'unsupported opcode' instead of a guess. Case 0x10 has no execution arm, so no window opens.",
+   "reference_rule": [
+    "Proven (0x100b9d90). Case 0x10: +2 is the size filter, +4 selects the mode: zero is the ordinary list, not zero is the Belligerency list. It opens the 'Search by Area' window and does not yield. Case 0x11: yields while the window is open, then writes the signed 16-bit result to +2.",
+    "Proven: LSB parameters (globals/monstrosity/passage.lua) are 0, getMonstrositySize, belligerency flag; they land in work 3, 5 and 6.",
+    "Proven (0x10210040, 0x1020fda0, 0x1020fde0, 0x1020fe10): the window lists a zone when it has a name and both low zone search bits, and is in a table of 61 zones in the game binary. A record is 6 bytes: zone u16, size, level, belligerency cap, and one byte. Ordinary mode shows a zone when the size parameter is at most the record size. Belligerency mode shows a zone when its cap is above 0.",
+    "Proven by the stored observation: a region page with counts, then an area page with 'Lv N~', then the event's own Proceed box.",
+    "Inferred: the third byte of the record is that level number; cancel on the region page gives a result of 0 or less, because the script treats it as cancel. LSB says that only visited zones are offered."
+   ],
+   "kuluu_change": [
+    "ffxi-event/src/vm.rs: arm (OP_ITEMINFO, 0x10) emits a cue or pending request AreaPicker { size, belligerency } and clears the stored result. Arm (OP_ITEMINFO, 0x11) yields while no answer is set, then writes it to +2 and advances 4. Remove case 0x11 from is_input_wait and change the test there. Add answer_area_picker(i16).",
+    "kuluu-session/src/event_dialog.rs: publish the request in the snapshot and accept an AgentCommand with the zone or cancel. A cancelled event clears it.",
+    "UI: reuse the region and area pages of kuluu-render-windows/src/hud/map_change.rs and SearchAreaTable with zones_visited (player_search.rs). Rows come from the new filter, with 'Lv N~' beside each area.",
+    "Data: read the 61 records from the user's own game binary through ffxi-dat/src/main_dll.rs. Do not commit the table."
+   ],
+   "tests": [
+    "VM: case 0x10 advances 6 without a yield and exposes size and mode; case 0x11 yields until answered, writes 100, advances 4.",
+    "Event 5 bytes, option Stalk, answer 100, belligerency 0, Yes: the end option is (100 << 4) | 1. Answer 0 returns to the first menu.",
+    "Filter: a zone with record size 1 is hidden for size 2; Belligerency mode shows only zones with a cap; an unvisited zone is hidden."
+   ],
+   "live_value": "One value: the result at CC 11 when the player cancels the region page (0 or -1). Both leave the loop, so it does not block the work.",
+   "kuluu_check": "Shared server, leased character with the Monstrosity fixture of docs/monstrosity-research-20261202.md, in zone 285 at !pos -358 -3.15 -470. Talk, 'Stalk prey as a monipulator'. Pass: Search by Area with region counts, areas with 'Lv N~', Proceed box, and Yes zones to West Ronfaure in monster form. Compare step 12 of docs/monstrosity-paired-observations-20261202.json.",
+   "proven_or_inferred": "Proven: stall byte, script, handler, filters. Inferred items are marked above.",
+   "row_reason_text": "Change 'unsupported opcode 0xCC' to '0xCC case 0x10/0x11, the Search by Area zone window and its wait, is not implemented'."
+  },
+  "kuluu-next-f6s0.27.51.1": {
+   "status": "Not decided. The static evidence favours kuluu-next-1yjl.88 (the line prints), and shows no rule that would suppress it for the pearl. One reference value decides it. Make no Kuluu change before that.",
+   "evidence_alignment": "The two records are different cases, so neither proves the other wrong. 1yjl.88 and docs/named-item-dispatch-observations.md: a refusal at once with '/item', which printed 'Unable to use item.' (mode 122). docs/message-codes-item-help-paired-observations-20261202.json /cases/12: the pearl after a casting bar, message 56, actor and target self, param 14811, from a packet_in hook. The notes there say the reason is not established. The absence of the line rests on a log view, not on a text hook.",
+   "reference_rule": [
+    "Proven (0x1009e8d0, the 0x029 handler): it returns early when an actor is missing, when an id does not match its index, when an actor is not drawn (bit 9 of +0x120), when the client is not in the in-game state, or when the battlefield marks at +0x200 and +0x201 of the three actors disagree (0x1009e370).",
+    "Proven: the handler itself has no test for message 56 or for a parameter. Its only message ids are 9, 11, 45, 50 and 719, and they select another print form.",
+    "Proven: LSB sends 56 with parameter 0 for an immediate refusal, and with the item id when the item check refuses (item_state.cpp). 14811 is the item id.",
+    "Not examined: the formatter 0x100ad950 and the filter 0x1009e700, which gives 0xC8 for a hidden line. The text of message 56 has no parameter in the stored line."
+   ],
+   "cause": "Unknown. Candidates: the chat filter group for this message, a line printed outside the captured frames, or a rule in the two functions not examined.",
+   "live_value": "One value in both clients: whether a text event with 'Unable to use item.' follows the 0x029 message 56 with param 14811. In the reference install packet_in and text_in hooks as in artifacts/zoneline-refusal-ref-20261130/drv.py with 0x029 in the wanted list. Leased character with no fellow: !additem 14811, /equip ear1 \"Tactics Pearl\", wait 12 s, Items, Tactics Pearl, Use, self, wait 10 s. In the same launch run '/item \"Fire Crystal\" <me>' as the control. In Kuluu read chat_log for the same steps.",
+   "kuluu_change": [
+    "If the reference text event fires: no code change. Kuluu already prints the line in mode 122 (kuluu-session/src/session/battle_log_mode.rs MSG_ITEM_UNABLE_TO_USE); score the row as matched on this point.",
+    "If only the control fires: compare the two packets, and add the rule found to the 0x029 path, not a pearl special case."
+   ],
+   "tests": [
+    "None until the value is read."
+   ],
+   "kuluu_check": "The Kuluu half of the live value scores the row.",
+   "proven_or_inferred": "Proven: handler branches and server parameters. The choice between the two records is open.",
+   "row_reason_text": "Change 'the reference prints no line' to 'no line was seen in the reference log view; not confirmed by a text hook'. The missing Drop row is a separate item-menu difference."
+  },
+  "kuluu-next-fk50.101.2": {
+   "status": "NOT INVESTIGATED by this worker (context limit reached after the first four Beads of the brief). No cause was found and nothing above changes. The previous next check stands. Ready to close: no."
+  },
+  "kuluu-next-f6s0.27.12.1.1": {
+   "status": "NOT INVESTIGATED by this worker (context limit reached after the first four Beads of the brief). No cause was found and nothing above changes. The previous next check stands. Ready to close: no."
+  },
+  "kuluu-next-dwfc.4.7": {
+   "status": "NOT INVESTIGATED by this worker (context limit reached after the first four Beads of the brief). No cause was found and nothing above changes. The previous next check stands. Ready to close: no."
+  },
+  "kuluu-next-w7r7.28": {
+   "status": "NOT INVESTIGATED by this worker (context limit reached after the first four Beads of the brief). No cause was found and nothing above changes. The previous next check stands. Ready to close: no."
+  }
+ }
+}

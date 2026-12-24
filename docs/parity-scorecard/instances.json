@@ -81,12 +81,10 @@
   {
    "family": "instances",
    "scenario": "Ballista: zone text name placeholders with a zero parameter (7384-7387, 7396) (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.17",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S7b, S7c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference leaves the name empty; Kuluu fills San d'Oria/Wyverns. Kuluu invents text the reference does not show."
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S7b, S7c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile) | 2026-12-23 Kuluu d9fb4591a, private local server: injected 7396 and 7384-7387 print empty names as S7b and S7c (artifacts/implement-1462-w92/bx7b-chat.json); docs/landed-check-implement-1462-w92-20261223.json",
+   "identity": "november"
   },
   {
    "family": "instances",
@@ -109,12 +107,10 @@
   {
    "family": "instances",
    "scenario": "Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.17",
-   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S8c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile) | re-observed docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference leaves the name empty; Kuluu prints the literal {ChocoboName:0}."
+   "evidence": "docs/ak76-conflict-text-paired-observations-20261202.json S8c (survey-e1c4-zz36 35e17b9b; synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile) | re-observed docs/ak76-lock4-paired-observations-20261202.json B1 (survey-lock4) | 2026-12-23 Kuluu d9fb4591a, private local server: injected 7602 prints the S8c reference line (artifacts/implement-1462-w92/bx7b-chat.json); docs/landed-check-implement-1462-w92-20261223.json",
+   "identity": "november"
   },
   {
    "family": "instances",

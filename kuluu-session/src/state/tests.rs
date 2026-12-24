@@ -4314,6 +4314,7 @@ fn fish_ranking_view_clears_on_event_end_cutscene_zone_and_disconnect() {
                 fish_rank: 0,
                 name: "Angler".to_string(),
                 score: 1200,
+                ..Default::default()
             }],
         }),
     };

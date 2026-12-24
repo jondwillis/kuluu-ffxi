@@ -1,5 +1,8 @@
 {
-  "bead": ["kuluu-next-yxn4.50", "kuluu-next-zdd.26.2"],
+  "bead": [
+    "kuluu-next-yxn4.50",
+    "kuluu-next-zdd.26.2"
+  ],
   "date": "2026-12-23",
   "setup": {
     "reference": "xi-on-anything baseline, build/reference root reference/xi-on-anything, local server slot (--why db, zones 248 and 230)",
@@ -11,8 +14,16 @@
   "ranking_payload_0x04d": {
     "method": "A packet_in handler replaced the body of the live command-1 reply (artifacts/implement-1462-w87/synth.py). The same offsets were read in the reply handler of the pinned build.",
     "body_offsets": {
-      "command": 0, "result": 1, "kind": 2, "timestamp": 4, "size_total": 8, "offset": 12, "data_size": 16,
-      "total_entries": 20, "own_entry_36_bytes": 24, "rows": 60
+      "command": 0,
+      "result": 1,
+      "kind": 2,
+      "timestamp": 4,
+      "size_total": 8,
+      "offset": 12,
+      "data_size": 16,
+      "total_entries": 20,
+      "own_entry_36_bytes": 24,
+      "rows": 60
     },
     "copy_rules": "Total entries and the own entry are taken from the command-1 fragment only. Row bytes go to offset in the row buffer.",
     "entry": "name[16], mjob 16, sjob 17, mlvl 18, slvl 19, race 20, pad 21, allegiance 22, fish_rank 23, score u32 24, submit_time u32 28, contest_rank 32, result_count 33, share 34, dataset 35",
@@ -33,8 +44,30 @@
     "remaining": "Kuluu wraps at different words from the reference proportional font."
   },
   "first_step_forward": {
-    "reference_this_run": "0/30 root, detail with Yes default, No returns to detail, 'You have undertaken First Step Forward.', Current 1/30 with 0/1, guide order 'Pick it up. / Watch and wait. / Walk away.' then 'Of course. / Nope.'. The inventory was full, so the server withheld completion.",
+    "reference_this_run": "0/30 root, detail with Yes default, No returns to detail, 'You have undertaken First Step Forward.', Current 1/30 with 0/1, guide order 'Pick it up. / Watch and wait. / Walk away.' then 'Of course. / Nope.'. The inventory was full, so the server withheld completion. A second run with inventory room completed it; see completed_objective.",
     "kuluu": "Same order and text through Current 1/30 (ks1, ks2, ks6, ks12, kf_q3). Completion feedback, 300 sparks, 300 EXP, two 'strip of meat jerky x6' lines, Memorandoll, then 0/30, Sparks 300, Number Completed 1 (kf_end, kd4_root) match docs/feature-census-october-first-objective.json.",
     "completed_objective": "The first Kuluu run read 0/1 for the completed objective (kd5_basics, kd6_detail). After the fix it reads 1/1 in Basics and the detail (kg1_basics, kg2_detail), as recorded. The dim title of the recorded reference is not drawn."
+  },
+  "column_sets": {
+    "method": "Reference pin 4cb22de, game 30261102_0, baseline profile, private local server. Title 4 is the Chenon route. For titles 1, 5 and 6 the title-4 entries of the two dispatch tables (0x1020b924 window, 0x1020b9c8 row routine) were overwritten in guest memory, and a packet_in handler replaced the 0x04D body with synthetic entries (build/implement-1462-w87 synth2.py, synth3.py).",
+    "titles_1_to_3": "rank; '[JOBnn/SUBnn]Race' with a blank support job when 0; nation marker (allegiance 0, 1, 2; none for 3) under the fishing rank, which reads 1 for 0; name, cut narrow; '[score]', omitted for 0, signed; Vana'diel date Y/M/D of submit_time. Frames title1_ref.png, probe1_ref.png, races1_ref.png.",
+    "title_4": "rank; fishing rank title; name, cut with '...'; '[score]'. Frame t6_board_ref.png.",
+    "title_5": "rank; name; score, blank for -1; '[u16(race, pad)-fish_rank-allegiance]'; Earth date 'YYYY,Mon.D'. Frames title5_ref.png, code5_ref.png.",
+    "titles_6_and_7": "rank; name; 'score P', omitted for 0; Earth date. Frame title6_ref.png.",
+    "rank_colour": "The rank number of ranks 1 to 10 draws with colour 0x808080, of later ranks with 0x707070.",
+    "unsafe_values": "Under titles 1 to 3, rows read past the packet crashed the reference (values index tables). Titles 1-3, 5 and 6-7 have no observed game route; the award history option answers in text.",
+    "rank_and_cut": "Rank numbers are right aligned. Only title 4 cuts a name: 13 characters and '...'.",
+    "kuluu": "Title 4 ran on the live server payload (kt1_kuluu.png). Titles 1, 5 and 6 ran with a temporary, uncommitted session override that decoded the reference's synthetic entries (k_title1/5/6_kuluu.png)."
+  },
+  "stock_rows_decision": "The read-past row and the rank 49 title come from the server's shifted layout and an over-read of the fragment. Coordinator decision: Kuluu does not copy them.",
+  "database_payload": {
+    "note": "Both clients can share one payload without injection: the shifted layout maps client fields to server columns (contest_rank = submittime low byte, fish_rank = slevel, score = race|allegiance<<16|fishrank<<24, name = previous entry's last four bytes plus the first 12 of charname).",
+    "frames": [
+      "t6_board_ref.png"
+    ]
+  },
+  "completed_objective": {
+    "reference": "The inventory had room (char_storage 80, 30 items) and Rolandienne completed the objective: 300 sparks, two 'strip of meat jerky x6' lines, Memorandoll, Current 0/30, Number Completed 1. The completed row draws a dim name (about rgb 152,151,182), a small dim orb and a full gauge; its detail draws the dim title and a blue 1/1 (z21_ref.png, z22_ref.png). Under the cursor it draws in the cursor colour.",
+    "kuluu": "Paired: ks21_kuluu.png and ks22_kuluu.png match z21_ref.png and z22_ref.png. Separate gap: the Kuluu detail pane is shorter than the list window, so list rows show below it; the reference replaces the list."
   }
 }

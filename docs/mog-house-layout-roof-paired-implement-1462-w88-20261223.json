@@ -1,0 +1,17 @@
+{
+  "actor": "implement-1462-w88",
+  "beads": ["kuluu-next-f6s0.24.36", "kuluu-next-f6s0.24.37"],
+  "identity": "reference pin 4cb22de1, game 30261102_0; private local server, Southern San d'Oria Mog House 1F (model DAT 389) and 2F (model DAT 83806); Kuluu character Lobbykone",
+  "frames": "artifacts/implement-1462-w88/",
+  "reference_rule": {
+    "which": "1F placement 4, m_san01_b (mesh height -7.4 to -5.0: the roof beams and posts). Its placement record carries 999 at offset 0x50, the sub-area link field. The other home nation rooms carry it on m_bas01_b (390) and m_win01_b (391). Rental rooms, Jeuno and the second floors carry none.",
+    "how": "FFXiMain.dll 30261102_0 VA 0x1017BB60 writes a state byte to every zone placement whose link is 999. The layout editor calls it with 2 on open (VA 0x101D4950) and restores 0 on close. VA 0x101D6360 also switches it between 2 and 0; that reading (the view mode change) is from the code and not observed live.",
+    "method": "Static reading and the stored paired frames; no new reference run and no draw log."
+  },
+  "cases": [
+    {"case": "1F view from above: no roof beams or posts", "result": "matched", "frames": "y4_kuluu against a3_ref"},
+    {"case": "1F roof drawn again after leaving Layout", "result": "matched", "frames": "z0_kuluu; the zone_lod readout showed m_san01_b drawn"},
+    {"case": "2F view from above keeps its beams", "result": "matched", "frames": "z8_kuluu against e0_ref"},
+    {"case": "view eases toward the selection", "result": "unverified", "note": "0.3 of the remaining way per 30 Hz reference frame, applied by elapsed time. Unit test only; the settled view is correct (z9_kuluu). No paired eye positions over time were captured."}
+  ]
+}

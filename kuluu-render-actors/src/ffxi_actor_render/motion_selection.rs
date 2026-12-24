@@ -621,6 +621,9 @@ pub(super) fn select_motion(
         dead,
         collapse_id,
     } = step_selection_state(actor, elapsed_frames, animation_locked, name);
+    if let Some(prepared) = actor.prepared_motion.as_ref() {
+        actor.base_replay.observe(&prepared.queue);
+    }
     let FfxiRenderActor {
         animations,
         battle_clips,
@@ -631,6 +634,8 @@ pub(super) fn select_motion(
         engage,
         action,
         base_pick,
+        base_replay,
+        baseline_motion,
         event_idle,
         action_clips,
         side_step_latch,
@@ -674,8 +679,11 @@ pub(super) fn select_motion(
     if let Some(pick) = pick.filter(|_| !animation_locked) {
         let changed = base_pick.replace(pick).is_some_and(|last| last != pick);
         // A dying actor keeps its swing: the death that waits for it decides what follows.
-        if changed && !inputs.dead && action.as_ref().is_some_and(|a| a.yields_to_pick) {
+        let replayed = changed || base_replay.is_due();
+        if replayed && !inputs.dead && action.as_ref().is_some_and(|a| a.yields_to_pick) {
             *action = None;
+            // The base clip plays again even when it is the clip the queue was last asked for.
+            baseline_motion.requested = None;
             action_clips.clear();
             action_id = None;
             action_just_ended = true;

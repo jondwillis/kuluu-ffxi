@@ -102,3 +102,25 @@ pub fn advance_actor_pose_standalone_locked(
         None,
     );
 }
+
+/// Gives a loaded `actor` the baseline motion owner and one pose pass, so it holds an idle
+/// selection that a reaction may replace. `npc_default_motion` closes the battle set while the
+/// weapons are away, as for an idle player-race NPC.
+pub fn settle_baseline_idle_for_test(actor: &mut FfxiRenderActor, npc_default_motion: bool) {
+    actor.server_search.npc_default_motion = npc_default_motion;
+    actor.apply_motion_producer(crate::actor_pose::MotionProducer::Baseline);
+    actor.prepared_publication = Some(crate::actor_motion::MotionPublication {
+        sequence: 1,
+        frame: ffxi_actor::motion_clock::MotionClockFrame {
+            delta: ffxi_actor::motion_queue::OriginalMotionDelta::new(1.0)
+                .expect("one is a valid delta"),
+            stored_delta: 1.0,
+            raw_delta: 1.0,
+            mean: 1.0,
+            whole_budget: 1,
+            fractional_carry: 0.0,
+            frame_counter: 1,
+        },
+    });
+    advance_actor_pose_standalone_locked(actor, 1.0, false);
+}

@@ -1,0 +1,14 @@
+{
+ "actor": "implement-8d80-w3",
+ "date": "2026-12-23",
+ "identity": "Kuluu d9fb4591a (build/implement-1462/kuluu-batch33, plus an uncommitted cloud-blend change to sky layers only), --menu-profile baseline; private local server slot 0 (--why db, lazy), game 30261102_0; character Surveythrn. The reference was not launched: each case compares with the stored observation it names.",
+ "label": "database edits, GM Lua and event overlays are synthetic provider, not LSB-produced behaviour",
+ "frames": "artifacts/implement-8d80-w3/",
+ "cases": [
+  {"bead": "kuluu-next-f6s0.67.25", "result": "matched", "reference": "Bead design record; docs/event-opcode-witness-paired-survey-131d-w364-20261208.json", "kuluu": "index 260 rotation [1.57075,1.57075,0.00153] for (1024,1024,1), [0.00153,1.57075,0.00153] for (1,1024,1), [0.00153,0.00153,1.57075] for (1,1,1024)"},
+  {"bead": "kuluu-next-f6s0.67.14", "result": "matched (rows 3550 and 3549)", "reference": "docs/event-opcode-witness-paired-survey-131d-w291-20261207.json", "kuluu": "store: burst, sparks, rays, ring (st06-st09.png). retrieval: prism, rays, ground flare about 2 s (bd06-bd10.png), then 'Obtained: Fire crystal.'"},
+  {"bead": "kuluu-next-f6s0.27.7.13", "result": "matched (condition 251, care watch-over, retire flow)", "reference": "docs/chocobo-raising-retrial-paired-20261206-w260.json and docs/chocobo-raising-retrial-paired-20261207-survey-131d-w331.json", "kuluu": "Chocobo/Ace and male/female by sex; 'If you watch over Ace'; 'Retire Ace?' after naming in the same talk; accept prints 'Ace will come to you whenever you call.'", "not_scored": "Accepted-name line row: Kuluu printed 'Your chocobo seems to like its new name!' at stage 4 once, but char_chocobos.conditions was not compared with the reference row. A new talk prints 'AceAir' (the server full-name string) in the greeting and retire prompt; the reference record covers only the same talk."},
+  {"bead": "kuluu-next-0v2r.4", "result": "matched", "reference": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json E1; reference modes 150/151 are not drawn (commit f1ee6b71d)", "kuluu": "lamp and teleport lines log as mode 190; before the fix they went to Say"},
+  {"bead": "kuluu-next-f6s0.27.18.7", "result": "matched", "reference": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json and the Bead lines", "kuluu": "'Wepwawet starts casting Thunder III.', 'Wepwawet falls to the ground.', 'Surveythrn hits Wepwawet for 0 points of damage.', 'Surveythrn defeats Wepwawet.'; ordinary mob 'The Eschan Bugard hits ...'", "limits": "Mobs were spawned by GM. The defeat used takeDamage from GM Lua and the fall used setHP(0) with no killer. Damage amounts are fixture values. The PC cache-miss first line was not repeated live."}
+ ]
+}

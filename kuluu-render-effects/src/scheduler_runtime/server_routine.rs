@@ -207,7 +207,8 @@ pub fn dispatch_server_actor_routines(
                 continue;
             };
             // Types 6 and 9 start under an action request with no result. Its reaction
-            // level is 0, so their flinch stages play no clip.
+            // level is 0, so their flinch stages play no clip. Every other type starts with no
+            // request.
             let dispatch = if matches!(kind, 6 | 9) {
                 PendingActionDispatch::TpcRoutine {
                     actor_id,
@@ -227,6 +228,7 @@ pub fn dispatch_server_actor_routines(
                     cutscene_actor: None,
                     fit_motion: false,
                     motion_key: None,
+                    no_action_request: true,
                 }
             };
             cache.defer(files.a, dispatch);
@@ -312,6 +314,7 @@ pub fn dispatch_server_actor_routines(
                     cutscene_actor: None,
                     fit_motion: false,
                     motion_key: None,
+                    no_action_request: false,
                 },
             ),
             ServerRoutineSource::Missing => {

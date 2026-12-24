@@ -2325,6 +2325,7 @@ pub struct FfxiRenderActor {
     /// The locomotion pick last seen that the model can play. A turn routine's clip ends when
     /// the next one differs.
     base_pick: Option<DatId>,
+    base_replay: base_replay::BaseReplay,
     event_idle: Option<DatId>,
     action_clips: Vec<SkeletonAnimation>,
 
@@ -2881,9 +2882,12 @@ impl FfxiRenderActor {
     /// EffectRoutineInterpolatedEffects.kt KnockBackInstance init): the
     /// knock-down clip for `animation_frames`, the lock for the whole run. It
     /// deliberately consults neither the pose-idle nor the scheduler lock a
-    /// flinch checks: a knockback lands over a swing, a cast pose or the draw.
-    pub fn begin_knockback(&mut self, dir: Vec2, level: u8, animation_frames: f32) {
+    /// flinch checks: a knockback lands over a swing, a cast pose or the draw. `rear` picks
+    /// the `bb0?`/`bb1?` clips of a source behind the actor
+    /// (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
+    pub fn begin_knockback(&mut self, dir: Vec2, level: u8, animation_frames: f32, rear: bool) {
         let kb = KnockbackPlayback {
+            rear,
             dir,
             magnitude: level as f32 / KNOCKBACK_LEVEL_DIVISOR,
             animation_frames: animation_frames.max(0.0),
@@ -2892,7 +2896,11 @@ impl FfxiRenderActor {
         };
         self.knockback = Some(kb);
         self.begin_completion_motion(
-            DatId::from_str(KNOCKBACK_DOWN_CLIP),
+            DatId::from_str(if rear {
+                KNOCKBACK_BACK_DOWN_CLIP
+            } else {
+                KNOCKBACK_DOWN_CLIP
+            }),
             CompletionMotion {
                 local_clips: &[],
                 duration_frames: kb.total_frames(),
@@ -2915,7 +2923,11 @@ impl FfxiRenderActor {
         if !kb.stand_up_started && kb.run_time > kb.animation_frames {
             kb.stand_up_started = true;
             self.begin_completion_motion(
-                DatId::from_str(KNOCKBACK_STAND_UP_CLIP),
+                DatId::from_str(if kb.rear {
+                    KNOCKBACK_BACK_STAND_UP_CLIP
+                } else {
+                    KNOCKBACK_STAND_UP_CLIP
+                }),
                 CompletionMotion {
                     local_clips: &[],
                     duration_frames: KNOCKBACK_STAND_UP_FRAMES,
@@ -3026,9 +3038,14 @@ impl FfxiRenderActor {
 
     /// Starts a Motion stage of a turn routine (`@tl0`, `@tr0`). The clip holds only while the
     /// base pick stays the same: the next walk, run or stance pick the model can play replaces it
-    /// (docs/turn-routine-base-pick-20261221.json).
+    /// (docs/turn-routine-base-pick-20261221.json). An unchanged pick replaces it too, once the
+    /// newest clip of a body role plays out ([`base_replay::BaseReplay`]). One loop of the clip
+    /// fits the stage duration: `wlk?` plays at rate 1.5 and `idl?` at 0.467
+    /// (docs/base-pick-replay-implement-1462-w91-20261223.json).
     pub fn begin_turn_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
-        self.begin_completion_motion(clip_id, motion);
+        let unlimited = motion.max_loops == 0;
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
+        self.hold_unlimited(unlimited, false);
         if let Some(action) = self.action.as_mut() {
             action.yields_to_pick = true;
         }
@@ -3611,6 +3628,8 @@ enum EngageMachine {
 // (scheduler_runtime::ROUTINE_FPS), the clock xim's interpolated effects tick on.
 const KNOCKBACK_DOWN_CLIP: &str = "bf0?";
 const KNOCKBACK_STAND_UP_CLIP: &str = "bf1?";
+const KNOCKBACK_BACK_DOWN_CLIP: &str = "bb0?";
+const KNOCKBACK_BACK_STAND_UP_CLIP: &str = "bb1?";
 pub const KNOCKBACK_STAND_UP_FRAMES: f32 = 8.0;
 const KNOCKBACK_LEVEL_DIVISOR: f32 = 2.0;
 const KNOCKBACK_VELOCITY_DIVISOR: f32 = 8.0;
@@ -3630,6 +3649,8 @@ pub struct KnockbackPlayback {
     pub animation_frames: f32,
     pub run_time: f32,
     pub stand_up_started: bool,
+    /// The source was behind the actor when the knockback began.
+    rear: bool,
 }
 
 impl KnockbackPlayback {
@@ -4237,6 +4258,7 @@ pub fn make_render_actor(
         knockback: None,
         action: None,
         base_pick: None,
+        base_replay: Default::default(),
         event_idle: None,
         action_clips: Vec::new(),
         head_look: HeadLook::default(),
@@ -7776,6 +7798,9 @@ pub struct FrameScratch {
     /// order. Cross-frame memory like `prev_dead`: each runs once when its actor appears and is
     /// dropped when its entity leaves the tracked set.
     waiting_routines: Vec<(u32, [u8; 4])>,
+    /// Engaged actors that died and whose `bton` has not started yet. Cross-frame memory: see
+    /// [`take_due_death_routines`].
+    dying_routines: Vec<u32>,
     /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`].
     prev_animation: HashMap<u32, u8>,
     /// The actor root on which each entity's load routine `init` last ran. Cross-frame memory
@@ -7856,13 +7881,15 @@ const BATTLE_TRANSITION_ROUTINES: [[u8; 4]; 2] = [ENGAGE_ROUTINE, DISENGAGE_ROUT
 
 /// The timeline a model routine runs as. The engage and disengage routines also name a clip
 /// (`ina?`, `in0?`, `ot0?`), which the reference plays. The other model routines only drive
-/// effects here: their pose comes from the special-pose state.
+/// effects here: their pose comes from the special-pose state. So does the pose of a `bton`
+/// started by a death (`at_death`): which pose wins there is not observed.
 /// docs/actor-battle-transition-motion-implement-b978-w29-20261222.json
 fn model_routine_timeline(
     lookup: &crate::routine_timeline::RoutineLookup,
     routine: &[u8; 4],
+    at_death: bool,
 ) -> Option<crate::routine_timeline::ActiveScheduler> {
-    if BATTLE_TRANSITION_ROUTINES.contains(routine) {
+    if !at_death && BATTLE_TRANSITION_ROUTINES.contains(routine) {
         crate::routine_timeline::ActiveScheduler::from_routine(lookup, routine)
     } else {
         crate::routine_timeline::ActiveScheduler::effects_only(lookup, routine)
@@ -7870,17 +7897,35 @@ fn model_routine_timeline(
 }
 
 /// The model routine a monster or NPC actor starts when its animation byte changes between idle
-/// and attack. The reference (30261102_0) starts `ntob` on engage and `bton` on disengage, both
-/// from the model DAT: a totem's `bton` lights its eyes again. A first observation and every
-/// other change, death included, start nothing.
+/// and attack, or from attack to death. The reference (30261102_0) starts `ntob` on engage and
+/// `bton` when an actor in a battle state leaves the attack status, from the model DAT: a totem's
+/// `bton` lights its eyes again, also as it dies. A first observation and every other change
+/// start nothing.
 /// docs/actor-battle-transition-routines-implement-b978-w22-20261222.json
+/// docs/atomos-douz-stone-cause-specs-implement-8d80-w5-20261223.json
 fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4]> {
-    use ffxi_proto::decode::animation::{ATTACK, NONE};
+    use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
     match (previous?, current) {
         (NONE, ATTACK) => Some(ENGAGE_ROUTINE),
-        (ATTACK, NONE) => Some(DISENGAGE_ROUTINE),
+        (ATTACK, NONE | DEATH) => Some(DISENGAGE_ROUTINE),
         _ => None,
     }
+}
+
+/// Takes the deaths whose `bton` starts now out of `dying`. It waits for the actor's model and
+/// for the local death, which [`actor_death_deferred`] holds while an action runs. A death that
+/// no longer applies, by a raise or a despawn, is dropped.
+fn take_due_death_routines(
+    dying: &mut Vec<u32>,
+    still_dead: impl Fn(u32) -> bool,
+    due: impl Fn(u32) -> bool,
+) -> Vec<u32> {
+    dying.retain(|&world_id| still_dead(world_id));
+    let (ready, held) = std::mem::take(dying)
+        .into_iter()
+        .partition(|&world_id| due(world_id));
+    *dying = held;
+    ready
 }
 
 /// Moves the routines whose actor model is resident out of `waiting`, in trigger order. Newly
@@ -8046,7 +8091,11 @@ pub fn tick_live_ffxi_actors(
             if e.kind != kuluu_snapshot::EntityKind::Pc {
                 let previous = frame_scratch.prev_animation.insert(e.id, e.animation);
                 if let Some(routine) = battle_transition_routine(previous, e.animation) {
-                    special_routines.push((e.id, routine));
+                    if e.animation == ffxi_proto::decode::animation::DEATH {
+                        frame_scratch.dying_routines.push(e.id);
+                    } else {
+                        special_routines.push((e.id, routine));
+                    }
                 }
             }
             // A trigger changes the pose (ffxi-actor/src/actor_state.rs SpecialPoseStep), so a
@@ -8248,7 +8297,36 @@ pub fn tick_live_ffxi_actors(
         |world_id| special_mem.get(&world_id).map_or(0, |pose| pose.sub),
     );
     ready_routines.extend(rebuilt);
-    for (world_id, routine) in ready_routines {
+    let death_routines = take_due_death_routines(
+        &mut frame_scratch.dying_routines,
+        |world_id| {
+            tracked.by_id.contains_key(&world_id)
+                && index
+                    .by_id
+                    .get(&world_id)
+                    .is_some_and(|s| s.animation == ffxi_proto::decode::animation::DEATH)
+        },
+        |world_id| {
+            let wire_dead = index.by_id.get(&world_id).is_some_and(|s| s.dead);
+            q_actors.iter().any(|(_, a, ..)| {
+                a.world_id == world_id
+                    && !actor_death_deferred(
+                        wire_dead,
+                        self_id == Some(world_id),
+                        a.action.is_some() && !a.death_holds_action,
+                    )
+            })
+        },
+    );
+    let ready_routines = ready_routines
+        .into_iter()
+        .map(|(world_id, routine)| (world_id, routine, false))
+        .chain(
+            death_routines
+                .into_iter()
+                .map(|world_id| (world_id, DISENGAGE_ROUTINE, true)),
+        );
+    for (world_id, routine, at_death) in ready_routines {
         let Some(&wire_e) = tracked.by_id.get(&world_id) else {
             continue;
         };
@@ -8266,7 +8344,7 @@ pub fn tick_live_ffxi_actors(
                 .init_models
                 .insert(world_id, actor.action_assets_arc());
         }
-        let Some(active) = model_routine_timeline(&lookup, &routine) else {
+        let Some(active) = model_routine_timeline(&lookup, &routine, at_death) else {
             continue;
         };
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
@@ -17560,7 +17638,7 @@ mod pose_resolution_tests {
         let mut actor = render_actor_for_test(skeleton, Vec::new());
         assert!(actor.advance_knockback(1.0).is_none());
 
-        actor.begin_knockback(Vec2::new(1.0, 0.0), 4, 10.0);
+        actor.begin_knockback(Vec2::new(1.0, 0.0), 4, 10.0, false);
         assert!(actor.knockback_active());
         assert!(
             actor
@@ -17598,6 +17676,12 @@ mod pose_resolution_tests {
         assert!(last.x > 0.0, "the shove keeps going during the stand-up");
         assert!(!actor.knockback_active(), "18 frames in, the run is over");
         assert!(actor.advance_knockback(1.0).is_none());
+
+        actor.begin_knockback(Vec2::new(1.0, 0.0), 1, 10.0, true);
+        let clip = |actor: &FfxiRenderActor| actor.action.map(|a| a.clip_id);
+        assert_eq!(clip(&actor), Some(DatId::from_str("bb0?")));
+        let _ = actor.advance_knockback(11.0);
+        assert_eq!(clip(&actor), Some(DatId::from_str("bb1?")));
     }
 
     #[test]
@@ -19388,7 +19472,7 @@ pub mod test_support;
 pub use test_support::{
     advance_actor_pose_standalone_locked, motionless_render_actor_for_test, render_actor_for_test,
     render_actor_with_routines_for_test, render_actor_with_skeleton_clips,
-    set_weapon_effects_for_test,
+    set_weapon_effects_for_test, settle_baseline_idle_for_test,
 };
 
 #[cfg(test)]
@@ -19404,6 +19488,8 @@ mod motion_playback;
 #[path = "ffxi_actor_render/motion_selection.rs"]
 mod motion_selection;
 use motion_selection::{select_motion, step_weapon_holds, ClipSets, MotionSelection};
+#[path = "ffxi_actor_render/base_replay.rs"]
+mod base_replay;
 #[path = "ffxi_actor_render/baseline_motion.rs"]
 mod baseline_motion;
 use baseline_motion::request_baseline_motion;

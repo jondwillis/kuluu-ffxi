@@ -96,6 +96,7 @@ pub fn dispatch_job_change_effect(
                 cutscene_actor: None,
                 fit_motion: false,
                 motion_key: None,
+                no_action_request: false,
             },
         );
     }

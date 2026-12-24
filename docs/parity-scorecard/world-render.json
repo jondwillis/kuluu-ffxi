@@ -14,9 +14,9 @@
    "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
    "status": "different",
    "bead": "kuluu-next-f6s0.61",
-   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/water-and-control-regions.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference surf moved across the shore. The same Kuluu patch stayed nearly still. The cliff control stayed still in both.",
+   "evidence": "artifacts/implement-8d80-w12/r135/; artifacts/survey-84df-valkurm-motion/water-and-control-regions.json; docs/landed-check-implement-8d80-w12-20261223.json",
+   "reason_class": "undecided",
+   "reason": "Kuluu batch33 (d9fb4591a) now moves: over 70 s from a stationary player camera (player:setPos -752 -6 216 138), a foam line rolls in from the sea and washes up the sand twice (artifacts/implement-8d80-w12/r135/surf-strip.png), so the earlier static-surf observation no longer holds. Not scored: the reference c403 frames are not on this host or in the shared index, only their motion statistics, and the player camera cannot reproduce those regions, so amplitude and cadence are not compared.",
    "identity": "november"
   },
   {
@@ -474,12 +474,11 @@
   {
    "family": "world-render",
    "scenario": "Reisenjima Ethereal Ingress #1 registration shimmer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.8",
-   "evidence": "artifacts/portal-568a/{r2,k1}/event.png; pinned November reference and isolated Minimum Kuluu build SHA 591c1356.",
+   "evidence": "artifacts/implement-8d80-w12/r138/; artifacts/portal-568a/r2/event.png; docs/landed-check-implement-8d80-w12-20261223.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows a bright circular flare with surrounding motes. Kuluu displays a dark rectangular backdrop with a small light gradient at the ingress."
+   "reason": "Kuluu batch33 (d9fb4591a) draws the circular flare with concentric rings, rainbow rim, streaks and motes around the player with the registration line, at the reference framing, with no dark rectangle. Kuluu's core reads slightly larger; inside tolerance. Compared with artifacts/portal-568a/r2/event.png."
   },
   {
    "family": "world-render",
@@ -1328,11 +1327,10 @@
   {
    "family": "world-render",
    "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.6.4",
-   "evidence": "docs/effects-cutscene-paired-observations-20261202.json; docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json (W2, re-trial 2026-12-03: still different)",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows blizzard fog during the event and restores natural weather after; Kuluu shows no event weather.",
+   "evidence": "artifacts/implement-8d80-w12/r143/; artifacts/survey-4ce9-w26/ref/; docs/landed-check-implement-8d80-w12-20261223.json",
+   "reason": "Kuluu batch33 (d9fb4591a), !cs 151 under natural snow: the blizzard set (weat/bliz) loads at scene start, the white-out matches artifacts/survey-4ce9-w26/ref/w2-ref-e60.png, and natural snow returns before the scene closes (ScriptEnded).",
    "identity": "november"
   },
   {
@@ -2237,11 +2235,10 @@
   {
    "family": "world-render",
    "scenario": "Riftworn Pyxis model has no black quad behind it",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.11",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (Q2)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws an opaque black rectangle behind the pyxis; the reference draws none.",
+   "evidence": "artifacts/implement-8d80-w12/r147/; artifacts/survey-4ce9-w32/ref/q2-a.png; docs/landed-check-implement-8d80-w12-20261223.json",
+   "reason": "Kuluu batch33 (d9fb4591a) draws the Qufim pyxis 17293811 (setStatus 2 then 0, !pos 150 -20 147) with no black quad, as the reference does in artifacts/survey-4ce9-w32/ref/q2-a.png.",
    "identity": "november"
   },
   {
@@ -2805,10 +2802,10 @@
    "scenario": "Monster family Worm (West Ronfaure Tunnel Worm 17186832, model 424): Stone cast effect on the player",
    "status": "different",
    "bead": "kuluu-next-w7r7.70",
-   "evidence": "docs/world-zones-paired-observations-20261204-survey-0a90-w36.json (dense aligned capture, daytime, local slot 1); pin 4cb22de1 baseline game 30261102_0; Kuluu sha256 cecfb080 at repo 4e2df31c; reference 35 fps, Kuluu 20 fps burst; survey-0a90-w36 2026-12-04",
+   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/stone/motes2.jpg | artifacts/implement-8d80-w11/stone/target_timeline.jpg | docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Aligned on the first cast: width (about 5.6 percent of window) and duration (about 1.0 s) match. Reference column is lime-green (hue about 72) with no ring; Kuluu is amber gold (about 50) with a cyan-white base ring; target-side columns paler in Kuluu. Fix tracked in kuluu-next-w7r7.3. | Re-pass implement-eccc-w5 2026-12-12 (no new capture; stored re-trials of the same day, no landed commit since changes the path): per implement-3b15-w13 paired observation (docs/world-render-stone-cast-column-paired-observations-implement-3b15-w13-20261212.json) the column hue (ref 92 to 77 deg, Kuluu 87 to 77) and the cyan-white base ring now match in both clients. Row stays different only for the ge31 top motes (pink-white and larger in Kuluu) and target rod density; owner kuluu-next-w7r7.70, reason class needs-fix (implement-eccc 2026-12-12: particle colour and size come from effect data, so the pink-white larger motes are a decode or blend defect, not presentation)."
+   "reason": "Kuluu d9fb4591a, one cast on 2026-12-23: the ge31 motes, target rods, column and ring now match. Two differences remain in artifacts/implement-8d80-w11/stone/target_timeline.jpg. The player flinches from about 3.2 to 3.9 s in Kuluu and stands still in the reference (kuluu-next-w7r7.2). The first rock shows at about 3.23 s in Kuluu against 3.69 s, while the rods lead by only about 0.2 s; send latency was not equal.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -2972,7 +2969,7 @@
    "bead": "kuluu-next-67jg",
    "evidence": "docs/moon-tint-rain-fade-paired-implement-3417-w14-20261224.json; artifacts/implement-3417-w14/fade",
    "identity": "november",
-   "reason": "2026-12-24 (pitch 0.31, no sun disc visible in either client, so the flare itself was not measured): after !setweather 6 the reference cloud layer drops out (sky luma 173 to 101 at 5 s, back by 18 s) and Kuluu holds it (156 to 155). Earlier 2026-12-22 flare samples stay within 17 levels.",
+   "reason": "2026-12-24 (pitch 0.31, no sun disc visible in either client, so the flare itself was not measured): after !setweather 6 the reference cloud layer drops out (sky luma 173 to 101 at 5 s, back by 18 s) and Kuluu holds it (156 to 155). Paired 2026-12-23 (implement-1462-w89, docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json, HUD 17:16 to 17:45): sun window within 15 levels after 10 s, 26 at the 5 s sample.",
    "reason_class": "needs-fix"
   },
   {
@@ -3699,13 +3696,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/weather-flare-transition-paired-implement-b978-w34-20261222.json; artifacts/implement-b978-w34/s175_fade, s175_fade2",
+   "evidence": "docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json; artifacts/implement-1462-w89/clouds",
    "scenario": "Sun fade after a weather change to clouds (Selbina dock, clear to !setweather 2, matched look-rot 138)",
    "bead": "kuluu-next-67jg",
-   "reason": "Paired 2026-12-22 (implement-b978-w34) after the sun draws under the canopy (kuluu-next-fk50.175). Settled weather 2 is within 13 levels at 16:25 and the sun window is within 9 up to 45 s of the fade. From 60 s the reference keeps darkening and Kuluu does not: the sun window is 20 to 31 levels brighter in two runs (limit 15), while the whole upper sky stays within 12."
+   "reason": "Paired 2026-12-23 (implement-1462-w89): sun window within 11 levels and upper sky within 9 over 80 s of the fade (limit 15)."
   },
   {
    "family": "world-render",
@@ -6149,11 +6145,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same hooded model and flat-pile death, but Kuluu stands crouched with its head near 60 percent of the reference height in idle, chase and melee, where the reference stands tall. Bead kuluu-next-fk50.125 (needs-fix).",
+   "evidence": "docs/landed-check-implement-8d80-w4-20261223.json | artifacts/implement-8d80-w4 | reference half docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | Kuluu d9fb4591a batch33, ref pin 4cb22de1 game 30261102_0 (stored), implement-8d80-w4 2026-12-23",
+   "reason": "Kuluu draws the corse upright with the robe to the floor in idle, approach, melee and damage, and it flattens to a cloak pile on death, as in the stored reference half (kuluu-next-fk50.125).",
    "identity": "november"
   },
   {
@@ -6895,10 +6890,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (stand-in despawn path) | reference half: docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w189 2026-12-06 | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
-   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, synmob stand-ins): body fade and removal at 16.8 s now match the reference (gone by 18 s). The yellow-green cast pillar at 1 to 3 s, which the reference does not draw, was not rechecked. implement-e757 2026-12-20: the pillar is needs-fix until a Kuluu re-capture shows it gone (kuluu-next-w7r7.100).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/landed-check-implement-8d80-w4-20261223.json | artifacts/implement-8d80-w4 | reference half docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | Kuluu d9fb4591a batch33, ref pin 4cb22de1 game 30261102_0 (stored), implement-8d80-w4 2026-12-23",
+   "reason": "setHP 0 on the live corse: flat pile, body gone at 16.7 s, no yellow-green pillar in 0 to 20 s of 19.9 fps frames. The corse was not casting at death.",
    "needs": [
     "kuluu-next-w7r7.100"
    ]
@@ -7664,9 +7658,9 @@
    "scenario": "Monster family cloud_of_darkness (Cloud_of_Darkness 17977400, reisenjima_sanctorium, model 2942): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.78",
-   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06 | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json survey-67d9-p153 2026-12-06 | docs/monster-glow-paired-observations-20261211-w-pair-6.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), reference --reference-root reference/xi-on-anything baseline game 30261102_0 control port 54910, Kuluu target/debug/kuluu sha256 f6eaee8c --menu-profile baseline --graphics-profile saved, both characters at one spot in zone 270 stand-in, one shared synmob, w-pair-6 2026-12-11",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06 | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json survey-67d9-p153 2026-12-06 | docs/monster-glow-paired-observations-20261211-w-pair-6.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), reference --reference-root reference/xi-on-anything baseline game 30261102_0 control port 54910, Kuluu target/debug/kuluu sha256 f6eaee8c --menu-profile baseline --graphics-profile saved, both characters at one spot in zone 270 stand-in, one shared synmob, w-pair-6 2026-12-11 | docs/cloud-of-darkness-paired-implement-1462-w91-20261223.json | reference with model-draws.patch, Kuluu 147bba66e, local slot 0, implement-1462-w91 2026-12-23",
    "reason_class": "needs-fix",
-   "reason": "Neither client draws a body or a plate through idle, chase, melee and death at 14 yalms, so the path is matched as drawing nothing. Model 2941 (Darkness, 2 joints) was not run. 2026-12-06 dense re-check (survey-67d9-p153, 15 fps): Kuluu draws a solid white silhouette in damage frames 21 to 40 (whitescan 35 Kuluu frames, 9 reference; the reference's 9 frames are its pale body). Kuluu also draws a flat black quad with a purple gradient beside the body (kuluu-next-w7r7.29), which the reference does not. The earlier sparse sampling missed it. Status changed from matched to different. Re-trial survey-131d-w476 (baseline, local slot 1): no white silhouette in 14 hit frames, but the flat black quad with a white gradient still draws at the player feet from idle on (same quad class as kuluu-next-w7r7.29 and .33). Row stays different for the quad. Re-trial implement-6da8-w22 2026-12-11 (baseline, local slot 0, 3.5 yalms, after the black-quad fix): the black quad and the white silhouette are gone (whitescan 0.0), but at 3.5 yalms Kuluu draws a dark spiked body that fades at death, while the stored reference half drew nothing at 14 yalms. Distances differ, so the row is not scored; needs a reference run at 3.5 yalms. Re-trial w-pair-6 2026-12-11 paired (baseline, zone 270 stand-in, not Abyssea Grauberg): at 3.5 yalms both clients draw the same large teal spiked body in idle, chase, melee and death, and Kuluu draws no glow, so the earlier dark body note was not a defect. At 14 yalms the reference draws nothing in three idle frames and Kuluu draws spike parts at the top of the frame (build/w-pair-6/f2942calm/d-14_idle0..2, crop14.png, git-ignored); the stored p138 observation agrees with the reference. In chase and melee frames the reference draws a flat dark quad with purple fringe at the player feet and Kuluu draws only purple wisps (f2942act/act1,act3,act4). Two open differences for kuluu-next-w7r7.69: the 14 yalm draw and the feet quad (reason class of the quad undecided). | Re-pass implement-eccc-w5 2026-12-12 (no new capture; stored re-trials of the same day, no landed commit since changes the path): glow fixed by 964a13a8c; the 14 yalm draw and the feet quad remain. Owner moved to kuluu-next-w7r7.78.",
+   "reason": "Idle agrees: both clients draw the body at 14, 10, 7 and 3.5 yalms and leave the same frames empty at the side headings. The blank reference frames of 2026-12-11 did not repeat. Melee differs: the reference draws a flat translucent dark sheet over the view in 4 of 4 frames until the mob dies, and Kuluu draws none. None of the nine model generators has a live element, so by inference the sheet is part of the model draw.",
    "identity": "november",
    "needs": [
     "kuluu-next-w7r7.78"
@@ -8293,11 +8287,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family sculptures (Outer Ra'Kaznar Suspended_Sculpture 17899639, model 2824): model, idle, approach, melee, damage and death (synmob zone 254 stand-in; synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.36",
-   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06 | artifacts/implement-1462-w91/death2824.json, s2824/ | Kuluu 147bba66e, local slot 0, implement-1462-w91 2026-12-23",
    "reason_class": "needs-fix",
-   "reason": "Same floating stacked stone sculpture with a red core in chase and melee. At death the reference keeps the tilted grey body for the whole 16 s window. Kuluu removes the body after about 4 s.",
+   "reason": "Kuluu half repeated against the recorded p140 reference half: at death the core goes and the tilted grey body stays through the 16 s window. The fade starts 16.28 s and the body is removed 17.29 s after the kill. Chase and melee already looked the same.",
    "identity": "november"
   },
   {
@@ -10156,13 +10150,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family atmo (model 29) (group 21): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-checked Kuluu-only on 4c9df2602 (engaged): Kuluu still draws the dark tentacle body and no purple and gold pillar; the recorded reference plays btl0 then ma10 with the pillar. Kuluu evidence artifacts/implement-b978-w40/recheck39/atomos-29-2321.jpg.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.43"
-   ]
+   "status": "matched",
+   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/pair29.jpg | docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json",
+   "reason": "Engaged (!synmob, not held), Kuluu d9fb4591a plus an uncommitted sky cloud-blend change: the dark body with the pale maw membrane, as in the stored reference idle0 to idle4 frames. The purple and gold pillar is the death effect, not an engaged state; the death row covers it."
   },
   {
    "family": "world-render",
@@ -11269,22 +11259,18 @@
   {
    "family": "world-render",
    "scenario": "Event 3550 at the Ephemeral Moogle (opcode 0xAD actor action, crystal store): the burst effect draws on the Moogle during 'let the magic begin'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.14",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w269-20261207.json followup_w272 (survey-131d-w272, ref 4cb22de baseline); re-observed in docs/event-opcode-witness-paired-survey-131d-w291-20261207.json",
-   "reason": "Reference draws a white burst with purple sparks on the Moogle for about 2 s after the text pages. Kuluu shows the same text and stored-crystal count but draws no effect.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w269-20261207.json followup_w272 (survey-131d-w272, ref 4cb22de baseline); re-observed in docs/event-opcode-witness-paired-survey-131d-w291-20261207.json | 2026-12-23 Kuluu d9fb4591a, private local server: white burst, purple sparks, green rays and gold ring on the Moogle after the page advance (artifacts/implement-8d80-w3/st08.png, st09.png); docs/landed-check-implement-8d80-w3-20261223.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Event 3549 at the Ephemeral Moogle (opcode 0xAD actor action, crystal retrieval): the effect draws on the Moogle between 'Moogle Magic, ahoy!' and 'Obtained: Fire crystal.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.14",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w291-20261207.json (survey-131d-w291, ref 4cb22de baseline, local lock server)",
-   "reason": "Reference draws a white crystal prism with rising light rays and a ground flare on the Moogle for about 2 s, then prints 'Obtained: Fire crystal.' Kuluu prints the same lines and obtains the crystal but draws no effect in six frames.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w291-20261207.json (survey-131d-w291, ref 4cb22de baseline, local lock server) | 2026-12-23 Kuluu d9fb4591a, private local server: white crystal prism, rising rays and ground flare after 'Moogle Magic, ahoy!', then 'Obtained: Fire crystal.' (artifacts/implement-8d80-w3/bd06.png to bd09.png); docs/landed-check-implement-8d80-w3-20261223.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12924,17 +12910,12 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.48",
    "identity": "november",
    "scenario": "Monster family douz (model 2336) (group 564): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w299.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w299 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws a red ring with red sparks on the floor at the mob spot from death0 to about death5; Kuluu draws no such death effect and shows its Synmob nameplate to death12 after the totem is gone (death effect kuluu-next-w7r7.48, nameplate kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.48",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "artifacts/implement-8d80-w5/douz.jpg (stored reference) | artifacts/implement-8d80-w8/douz-death-kuluu-sheet.png, artifacts/implement-8d80-w8/douz-death-kuluu-e04.png, artifacts/implement-8d80-w8/douz-death-census.json | Kuluu commit 3730baa50 (implement-8d80-w8, baseline profile, --timing), local server slot 2 (synthetic provider), 2026-12-23",
+   "reason": "Kuluu draws the red floor ring, eye marks, floor glow and smoke from the first capture after death (1.6 s) until the entity ends near 19 s. It draws no totem, and the nameplate leaves with the effects. The stored reference death frames show the same. Frames compared by eye at a different camera yaw."
   },
   {
    "family": "world-render",

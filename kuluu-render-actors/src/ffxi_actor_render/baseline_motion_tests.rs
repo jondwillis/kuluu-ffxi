@@ -23,6 +23,11 @@ pub(super) fn baseline_actor(own: &[&str], battle: &[&str]) -> FfxiRenderActor {
 
 /// One pose pass with a fresh one-unit clock publication.
 pub(super) fn step(actor: &mut FfxiRenderActor, sequence: u64) {
+    locked_step(actor, sequence, false);
+}
+
+/// [`step`] with the actor's animation lock held or free.
+fn locked_step(actor: &mut FfxiRenderActor, sequence: u64, locked: bool) {
     actor.prepared_publication = Some(MotionPublication {
         sequence,
         frame: MotionClockFrame {
@@ -35,7 +40,7 @@ pub(super) fn step(actor: &mut FfxiRenderActor, sequence: u64) {
             frame_counter: sequence as u32,
         },
     });
-    advance_actor_pose_standalone(actor, 1.0, None);
+    super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, locked);
 }
 
 fn body(actor: &FfxiRenderActor) -> Vec<MotionNodeState> {
@@ -701,4 +706,79 @@ fn an_actor_that_dies_after_a_living_frame_keeps_its_body() {
     actor.inputs.dead = true;
     step(&mut actor, 2);
     assert!(!actor.bodiless_corpse());
+}
+
+fn turn_stage(actor: &mut FfxiRenderActor, id: &str, duration_frames: f32) {
+    actor.begin_turn_motion(
+        DatId::from_str(id),
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        },
+    );
+}
+
+/// An engaged actor whose turn routine has started `wlk?` and, three frames later, `idl?`.
+/// Returns the actor and the next frame number.
+fn engaged_turn(locked: bool) -> (FfxiRenderActor, u64) {
+    let mut actor = baseline_actor(&["idl0", "idl1", "wlk0"], &["btl0", "btl1", "wlk1"]);
+    actor.inputs = inputs_for_pose(PoseState::Idle, true);
+    step(&mut actor, 1);
+    turn_stage(&mut actor, "wlk?", 8.0);
+    let rate = actor
+        .action
+        .as_ref()
+        .and_then(|action| action.authored_rate);
+    assert_eq!(rate, Some(1.0), "one loop of four frames fits the stage");
+    for sequence in 2..5 {
+        locked_step(&mut actor, sequence, locked);
+    }
+    turn_stage(&mut actor, "idl?", 240.0);
+    locked_step(&mut actor, 5, locked);
+    (actor, 6)
+}
+
+fn newest(actor: &FfxiRenderActor, index: usize) -> MotionNodeState {
+    let queue = actor.prepared_motions().unwrap();
+    queue.nodes(role(index)).last().unwrap()
+}
+
+#[test]
+fn the_stance_replays_when_the_turns_upper_body_clip_plays_out() {
+    let (mut actor, first) = engaged_turn(false);
+    assert_eq!(newest(&actor, 0).clip.as_str(), "idl0");
+    assert_eq!(
+        newest(&actor, 1).clip.as_str(),
+        "wlk1",
+        "an engaged idle leaves the upper body alone"
+    );
+    let mut ended = false;
+    for sequence in first..40 {
+        step(&mut actor, sequence);
+        if ended {
+            assert_eq!(newest(&actor, 0).clip.as_str(), "btl0");
+            assert_eq!(newest(&actor, 1).clip.as_str(), "btl1");
+            return;
+        }
+        assert_eq!(newest(&actor, 0).clip.as_str(), "idl0");
+        assert!(newest(&actor, 0).remaining_loops > 0, "idl0 still plays");
+        ended = newest(&actor, 1).remaining_loops < 0;
+    }
+    panic!("the turn's walk clip never played out");
+}
+
+#[test]
+fn a_locked_actor_replays_the_stance_when_its_lock_lapses() {
+    let (mut actor, first) = engaged_turn(true);
+    for sequence in first..40 {
+        locked_step(&mut actor, sequence, true);
+        assert_eq!(newest(&actor, 0).clip.as_str(), "idl0");
+    }
+    assert!(newest(&actor, 1).remaining_loops < 0);
+    step(&mut actor, 40);
+    assert_eq!(newest(&actor, 0).clip.as_str(), "btl0");
 }

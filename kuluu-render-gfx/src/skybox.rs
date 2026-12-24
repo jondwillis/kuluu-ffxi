@@ -382,17 +382,24 @@ mod sky_blend_space_tests {
         }
     }
 
-    fn decode_slope(g: f32) -> f32 {
-        if g <= 0.04045 {
-            1.0 / 12.92
+    fn encode(linear: f32) -> f32 {
+        if linear <= 0.003_130_8 {
+            linear * 12.92
         } else {
-            2.4 / 1.055 * ((g + 0.055) / 1.055).powf(1.4)
+            1.055 * linear.powf(1.0 / 2.4) - 0.055
         }
+    }
+
+    fn lit_backdrop(behind_g: f32) -> f32 {
+        behind_g + (1.0 - behind_g).clamp(0.05, 0.4)
     }
 
     fn blended(behind_g: f32, sheet_g: f32, alpha: f32, dst: f32) -> f32 {
         let mixed = behind_g + (sheet_g - behind_g) * alpha;
-        let keep = (decode_slope(mixed) * (1.0 - alpha) / decode_slope(behind_g)).clamp(0.0, 1.0);
+        let lit = lit_backdrop(behind_g);
+        let keep = ((decode(lit + (sheet_g - lit) * alpha) - decode(mixed))
+            / (decode(lit) - decode(behind_g)))
+        .clamp(0.0, 1.0);
         let (rgb, out_alpha) = (decode(mixed) - keep * decode(behind_g), 1.0 - keep);
         rgb + (1.0 - out_alpha) * dst
     }
@@ -420,13 +427,31 @@ mod sky_blend_space_tests {
         assert!((out - gamma_mix).abs() < (linear_mix - gamma_mix).abs() / 4.0);
     }
 
+    // The reference mixes in its gamma frame, so half a cloud takes half a star's gamma value.
+    #[test]
+    fn a_star_behind_a_night_cloud_dims_in_gamma() {
+        for (dome, cloud) in [(0.04, 0.15), (0.06, 0.18), (0.09, 0.22)] {
+            for alpha in [0.2, 0.4, 0.6, 0.8] {
+                for lift in [0.03, 0.12, 0.25, 0.5] {
+                    let star = dome + lift;
+                    let out = blended(dome, cloud, alpha, decode(star));
+                    let expected = star + (cloud - star) * alpha;
+                    let error = encode(out) - expected;
+                    assert!(
+                        error.abs() < 5.0 / 255.0,
+                        "dome {dome} cloud {cloud} alpha {alpha} star {star}: off by {error}"
+                    );
+                }
+            }
+        }
+    }
+
     // sky_backdrop.wesl `sky_layer_subtract` for one grey channel, blended over `dst`.
     fn subtracted(behind_g: f32, taken_g: f32, dst: f32) -> f32 {
         let left = decode((behind_g - taken_g).max(0.0));
-        let lifted = behind_g + 0.4;
-        let keep = ((decode((lifted - taken_g).max(0.0)) - left)
-            / (decode(lifted) - decode(behind_g)))
-        .clamp(0.0, 1.0);
+        let lit = lit_backdrop(behind_g);
+        let keep = ((decode((lit - taken_g).max(0.0)) - left) / (decode(lit) - decode(behind_g)))
+            .clamp(0.0, 1.0);
         left - keep * decode(behind_g) + keep * dst
     }
 
@@ -457,7 +482,8 @@ mod sky_blend_space_tests {
     fn the_shader_forms_the_premultiplied_gamma_difference() {
         let src = include_str!("sky_backdrop.wesl");
         for line in [
-            "const SUBTRACT_LIFT: f32 = 0.4;",
+            "const BACKDROP_LIFT: f32 = 0.4;",
+            "const BACKDROP_LIFT_MIN: f32 = 0.05;",
             "let left = decode(max(behind - taken, vec3<f32>(0.0)));",
             "return vec4<f32>(left - keep * decode(behind), 1.0 - keep);",
         ] {
@@ -470,7 +496,8 @@ mod sky_blend_space_tests {
         let src = include_str!("sky_backdrop.wesl");
         for line in [
             "let mixed = mix(behind, gamma_rgb, alpha);",
-            "let slopes = decode_slope(mixed) * (1.0 - alpha) / decode_slope(behind);",
+            "let lit = lit_backdrop(behind);",
+            "secant_keep(decode(mix(lit, gamma_rgb, alpha)) - decode(mixed), decode(lit) - decode(behind))",
             "return vec4<f32>(decode(mixed) - keep * decode(behind), 1.0 - keep);",
         ] {
             assert!(src.contains(line), "sky_backdrop.wesl lost `{line}`");

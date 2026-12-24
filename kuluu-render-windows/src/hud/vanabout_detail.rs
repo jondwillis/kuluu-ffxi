@@ -22,7 +22,7 @@ use bevy::prelude::*;
 
 use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
-use super::vanabout_list::VANABOUT_PAGE;
+use super::vanabout_list::{rgb8, TEXT_DONE, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -47,6 +47,7 @@ const PANE_WIDTH: Length = Length::points(366.0);
 const GAUGE_WIDTH: Length = Length::points(120.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_TRACK: Color = theme::CELL_EDGE;
+const DONE_COUNT: Color = rgb8(97, 224, 255);
 const SECTION_GAP: Length = space::GUTTER.times(3.0);
 
 /// The question over the Yes | No row.
@@ -71,6 +72,8 @@ pub struct VanaboutDetail {
     pub required: u32,
     pub rewards: String,
     pub repeatable: bool,
+    /// Completed and not repeatable: the title dims and the count reads as done.
+    pub done: bool,
     pub prompt: bool,
     pub question: DetailQuestion,
     pub hold: f32,
@@ -86,8 +89,12 @@ impl VanaboutDetail {
         }
     }
 
+    fn count_text(&self) -> String {
+        format!("{}/{}", self.count, self.required)
+    }
+
     pub fn required_line(&self) -> String {
-        format!("{REQUIRED_LABEL}  {}/{}", self.count, self.required)
+        format!("{REQUIRED_LABEL}  {}", self.count_text())
     }
 
     /// The reward line, with the repeatable flag when the objective cannot repeat.
@@ -234,11 +241,21 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|pane| {
-            pane.spawn(line(detail.title.clone(), theme::TITLE));
+            let title = if detail.done { TEXT_DONE } else { theme::TITLE };
+            pane.spawn(line(detail.title.clone(), title));
             if !detail.description.is_empty() {
                 pane.spawn(line(detail.description.clone(), theme::TEXT));
             }
-            pane.spawn(line(detail.required_line(), theme::TEXT));
+            if detail.done {
+                pane.spawn(line(format!("{REQUIRED_LABEL}  "), theme::TEXT))
+                    .with_child((
+                        TextSpan::new(detail.count_text()),
+                        style::text_font(text_size::BODY),
+                        TextColor(DONE_COUNT),
+                    ));
+            } else {
+                pane.spawn(line(detail.required_line(), theme::TEXT));
+            }
             pane.spawn(line(detail.rewards_line(), theme::TEXT));
             if !detail.prompt {
                 return;
@@ -299,6 +316,7 @@ mod tests {
             count: 2,
             required: 1,
             rewards: "1000 Spa. 5000 EXP".into(),
+            done: false,
             repeatable: false,
             prompt: true,
             question: if hold {

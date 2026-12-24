@@ -41,42 +41,49 @@ fn sky_layer_add(sky: SkyBackdrop, ray: vec3<f32>, gamma_rgb: vec3<f32>, alpha: 
     return vec4<f32>(decode(min(behind + added, vec3<f32>(1.0))) - decode(behind), 0.0);
 }
 
-// d decode / d g: how far one gamma step moves the linear value at `g`.
-fn decode_slope(g: vec3<f32>) -> vec3<f32> {
-    return select(2.4 / 1.055 * pow((g + 0.055) / 1.055, vec3<f32>(1.4)), vec3<f32>(1.0 / 12.92), g <= vec3<f32>(0.04045));
-}
-
 // Rec.709 luma weights.
 const LUMA_WEIGHTS: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
+
+// The blends below pass what an earlier layer added to the dome through one linear factor, but
+// a gamma mix has no single factor. They take the one that is exact for a lift of
+// `BACKDROP_LIFT`: a tangent at the dome let bright stars through clouds nearly undimmed.
+const BACKDROP_LIFT: f32 = 0.4;
+// Keeps the secant's divisor off zero at a white dome.
+const BACKDROP_LIFT_MIN: f32 = 0.05;
+
+fn lit_backdrop(behind: vec3<f32>) -> vec3<f32> {
+    return behind + clamp(vec3<f32>(1.0) - behind, vec3<f32>(BACKDROP_LIFT_MIN), vec3<f32>(BACKDROP_LIFT));
+}
+
+// One factor for all channels, weighted by luma.
+fn secant_keep(out_step: vec3<f32>, backdrop_step: vec3<f32>) -> f32 {
+    return clamp(dot(out_step / backdrop_step, LUMA_WEIGHTS), 0.0, 1.0);
+}
 
 // A sky-pass layer blending SRCALPHA/INVSRCALPHA into the reference's non-sRGB target mixes
 // gamma values; a mix of linear values lifts the sky where the layer darkens it. The mix is
 // formed against the dome behind the fragment and returned premultiplied, for a One /
-// OneMinusSrcAlpha blend. Over the bare dome the result is exact. A backdrop lifted by an
-// earlier additive layer passes through on the mix's tangent, one factor for all channels
-// (Rec.709 luma weights). `gamma_rgb` is the stage output as retail stores it.
+// OneMinusSrcAlpha blend. Over the bare dome the result is exact. A star or an additive layer
+// behind passes through on the secant to `lit_backdrop`. `gamma_rgb` is the stage output as
+// retail stores it.
 fn sky_layer_blend(sky: SkyBackdrop, ray: vec3<f32>, gamma_rgb: vec3<f32>, alpha: f32) -> vec4<f32> {
     let behind = sky_backdrop(sky, ray);
     let mixed = mix(behind, gamma_rgb, alpha);
-    let slopes = decode_slope(mixed) * (1.0 - alpha) / decode_slope(behind);
-    let keep = clamp(dot(slopes, LUMA_WEIGHTS), 0.0, 1.0);
+    let lit = lit_backdrop(behind);
+    let keep = secant_keep(decode(mix(lit, gamma_rgb, alpha)) - decode(mixed), decode(lit) - decode(behind));
     return vec4<f32>(decode(mixed) - keep * decode(behind), 1.0 - keep);
 }
-
-// How far above the dome, in gamma, `sky_layer_subtract` takes the lit end of its secant.
-const SUBTRACT_LIFT: f32 = 0.4;
 
 // A sky-pass layer blending SRCALPHA/ONE with a reverse subtract takes its gamma-encoded
 // stage output away from the frame. The difference is formed against the dome behind the
 // fragment and returned premultiplied, for a One / OneMinusSrcAlpha blend. Over the bare dome
-// the result is exact. A backdrop lifted by a star or an additive layer passes through on the
-// secant to a backdrop `SUBTRACT_LIFT` brighter than the dome.
+// the result is exact. A star or an additive layer behind passes through on the secant to
+// `lit_backdrop`.
 fn sky_layer_subtract(sky: SkyBackdrop, ray: vec3<f32>, gamma_rgb: vec3<f32>, alpha: f32) -> vec4<f32> {
     let behind = sky_backdrop(sky, ray);
     let taken = gamma_rgb * alpha;
     let left = decode(max(behind - taken, vec3<f32>(0.0)));
-    let lifted = behind + SUBTRACT_LIFT;
-    let slopes = (decode(max(lifted - taken, vec3<f32>(0.0))) - left) / (decode(lifted) - decode(behind));
-    let keep = clamp(dot(slopes, LUMA_WEIGHTS), 0.0, 1.0);
+    let lit = lit_backdrop(behind);
+    let keep = secant_keep(decode(max(lit - taken, vec3<f32>(0.0))) - left, decode(lit) - decode(behind));
     return vec4<f32>(left - keep * decode(behind), 1.0 - keep);
 }

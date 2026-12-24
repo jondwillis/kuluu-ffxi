@@ -1,0 +1,2167 @@
+{
+ "bead": "kuluu-next-obdg",
+ "actor": "implement-8d80-w10",
+ "date": "2026-12-23",
+ "method": "Read-only audit at main e483ab81e. No build, no client, no row or Bead changed. Classes rest on row text, Bead notes, commit history and source reads. A is not a match: it needs the live check in its batch.",
+ "classes": {
+  "A": "probably fixed",
+  "B": "stored reference half; Kuluu-only check decides",
+  "C": "needs live reference",
+  "D": "needs implementation, cause recorded",
+  "E": "needs implementation, cause unknown",
+  "F": "premise wrong or evidence weak",
+  "skip": "owned by a Bead being worked"
+ },
+ "scope": {
+  "rows_different_or_missing_not_intentional": 221,
+  "skipped_by_brief_bead": 34,
+  "audited_list": 187,
+  "skipped_by_named_owner": 5
+ },
+ "counts": {
+  "A": 20,
+  "B": 29,
+  "C": 20,
+  "D": 73,
+  "E": 30,
+  "F": 10,
+  "skip": 5
+ },
+ "batches": [
+  {
+   "order": "0",
+   "title": "No live check: push the other host and branch implement-8d80-w4, then score or close",
+   "server": "none",
+   "rows": [
+    18,
+    51,
+    80,
+    82,
+    106,
+    144,
+    185
+   ],
+   "how": "python3 scripts/hub_push.py"
+  },
+  {
+   "order": "1",
+   "title": "Kuluu launcher only",
+   "server": "no server",
+   "rows": [
+    71
+   ],
+   "how": "python3 scripts/run-client.py, then look at focus, button wrap and backdrop"
+  },
+  {
+   "order": "2",
+   "title": "Zone 232 walls, one Kuluu",
+   "server": "shared",
+   "rows": [
+    91,
+    96,
+    99,
+    89
+   ],
+   "how": "python3 scripts/wall_contact_check.py run sandoria-headon sandoria-oblique bastok-headon bastok-oblique --slot N --credentials FILE --character NAME --executable PATH (from the 0cy.11 note); release trials: !pos 17.12 -8 -142, facing 0, numpad8 3.1 s"
+  },
+  {
+   "order": "3",
+   "title": "Zone 230 fountain, same client after batch 2",
+   "server": "shared",
+   "rows": [
+    93,
+    95,
+    97,
+    98
+   ],
+   "how": "Recipes in docs/convex-wall-fountain-paired-observations-20261202.json and the a0a0-w64 / 5ef9-w75 movement-wall docs; trace self_facing"
+  },
+  {
+   "order": "4",
+   "title": "One Kuluu, chat and config",
+   "server": "shared",
+   "rows": [
+    15,
+    16,
+    31
+   ],
+   "how": "/aj and /ae text on any zone; five runs of docs/window2-hold-lifetime-rule-observations-20261223.json; Type 2 drag repeat"
+  },
+  {
+   "order": "5",
+   "title": "One Kuluu in the Mog House",
+   "server": "shared (row 4 needs an Orchestrion furniture fixture on the leased character)",
+   "rows": [
+    86,
+    84,
+    4
+   ],
+   "how": "jobfx recorder 2.4 s to 4.5 s (build/implement-1462/jobfx.py, host-local); Orchestrion recipe in docs/orchestrion-pages-survey-131d-w534-20261209.json"
+  },
+  {
+   "order": "6",
+   "title": "One Kuluu, fixed poses and events",
+   "server": "shared; row 147 needs lease.py acquire zone:126",
+   "rows": [
+    101,
+    143,
+    138,
+    147,
+    135
+   ],
+   "how": "101: !pos to a Home Point, capture_burst the Escape at 30 fps; 143: Beaucedine event 151 per lock-bundle-4y3c-chunk2 doc; 138: !pos of the Reisenjima ingress per the portal-568a note; 147: chunk3 doc Q2"
+  },
+  {
+   "order": "7",
+   "title": "Two clients",
+   "server": "shared; rows 10, 155, 183 need a zone lease",
+   "rows": [
+    14,
+    27,
+    10,
+    155,
+    183
+   ],
+   "how": "Commands in each bead_next_check"
+  },
+  {
+   "order": "8",
+   "title": "Night and clock poses, one local server",
+   "server": "local, --why time",
+   "rows": [
+    181,
+    136,
+    137,
+    151,
+    182,
+    175
+   ],
+   "how": "python3 scripts/synthetic_provider.py local any lock acquire --why time"
+  },
+  {
+   "order": "9",
+   "title": "Injected packets and synmob, one local server",
+   "server": "local, --why inject",
+   "rows": [
+    6,
+    7,
+    8,
+    36,
+    168
+   ],
+   "how": "python3 scripts/synthetic_provider.py local any lock acquire --why inject"
+  },
+  {
+   "order": "10",
+   "title": "Lua overlay or shim",
+   "server": "local, --why overlay",
+   "rows": [
+    54,
+    64,
+    53
+   ],
+   "how": "python3 scripts/synthetic_provider.py local any lock acquire --why overlay"
+  },
+  {
+   "order": "11",
+   "title": "Map paused mid-bid",
+   "server": "local, --why restart",
+   "rows": [
+    3
+   ],
+   "how": "python3 scripts/synthetic_provider.py local any lock acquire --why restart"
+  },
+  {
+   "order": "12",
+   "title": "Dense capture: quiet host, unlocked screen",
+   "server": "shared (49), local, --why other (148)",
+   "rows": [
+    49,
+    148
+   ],
+   "how": "30 fps capture; see bead_next_check"
+  }
+ ],
+ "most_doubtful": [
+  {
+   "id": 164,
+   "scenario": "Monster family monoceros (Abyssea - Uleguerand Indrik 17813923, models 2227,2434): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "why": "fk50.121 closed as not reproduced: the live reference drew the body 4 of 4 times. The row was left different for w7r7 to re-score."
+  },
+  {
+   "id": 158,
+   "scenario": "Sun position in zone 291 Reisenjima with the sun beside the body (-250 -85 430, look-rot 127, Vana 16:34 to 17:44)",
+   "why": "Reason blames a missing 36 degree zone tilt, but 1c3b5731d (tilt read from @ini) is an ancestor of the trial build aaf4b7f3. The offset needs another cause."
+  },
+  {
+   "id": 66,
+   "scenario": "Tactics Pearl Use without an adventuring fellow",
+   "why": "The row says the reference prints no line for message 56; closed 1yjl.88 records the reference logging \"Unable to use item.\" and battle_log_mode.rs lists 55 and 56. One of the two is wrong or is fellow-pearl specific."
+  },
+  {
+   "id": 81,
+   "scenario": "Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map",
+   "why": "f6s0.67.4 note calls the event 516 observation VOID: !cs does not target that actor block and LSB has no NPC there."
+  },
+  {
+   "id": 44,
+   "scenario": "Monstrosity: Odyssean Passage from the Feretory opens the zone list",
+   "why": "\"Unsupported opcode 0xCC\" is doubtful: at bf9ec90e the VM already dispatched 0xCC with per-case widths, so the stall was an unknown sub-byte or a mis-walk. Re-run event 5 and record the byte."
+  }
+ ],
+ "rows": [
+  {
+   "family": "access",
+   "scenario": "Create Character: world and world-password stages",
+   "status": "missing",
+   "bead": "kuluu-next-7m8.27.1",
+   "class": "D",
+   "note": "7m8.27.1: no world list or world pass stage.",
+   "id": 0
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Circuit grandstand: spectator race event with commentary and result lines",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.5.1",
+   "class": "E",
+   "note": "Race event shows nothing; no trace of why.",
+   "id": 1
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.15.1",
+   "class": "D",
+   "note": "f6s0.24.15.1 description and the 43ya-w27 doc record the hide-until-reload rule.",
+   "id": 2
+  },
+  {
+   "family": "auction",
+   "scenario": "Interaction pair: bid result line after the screen closed by range uses the log-form item name",
+   "status": "different",
+   "bead": "kuluu-next-56mk.10",
+   "class": "A",
+   "note": "eb591545e keeps bid item facts across close and reopen (unit tests only; not checked live, per 56mk.10 note).",
+   "evidence": {
+    "docs/auction-bid-in-flight-paired-observations-survey-131d-w374-20261208.json": "here",
+    "docs/trial-goldens/auction-bid-": "not in this tree"
+   },
+   "bead_next_check": "Next check: local server --why restart, bid range-close with map paused (needs an AH listing for item 2952, gil, and a free inventory slot; Surveysixn's inventory is full).",
+   "id": 3,
+   "batch": "11"
+  },
+  {
+   "family": "audio",
+   "scenario": "Symphonic Curator song list: rows per window and Next page paging",
+   "status": "different",
+   "bead": "kuluu-next-zm81.14",
+   "class": "A",
+   "note": "2ebbff05c (12-04) added the 3-row window; docs/orchestrion-pages-survey-131d-w534-20261209.json records that Kuluu shows the 3-row window with a scroll bar. The row text still quotes the 15-row observation.",
+   "evidence": {
+    "docs/indoor-orchestrion-recipe-paired-observations-20261202.json": "here",
+    "docs/orchestrion-pages-survey-131d-w534-20261209.json": "here"
+   },
+   "id": 4,
+   "batch": "5"
+  },
+  {
+   "family": "audio",
+   "scenario": "Server music volume fade (s2c 0x060): the playing track fades to the server-given volume",
+   "status": "different",
+   "bead": "kuluu-next-zm81.26",
+   "class": "D",
+   "note": "zm81.26. Source confirms it: handlers/zone.rs sends fade_frames 0 and reads no fade time.",
+   "id": 5
+  },
+  {
+   "family": "audio",
+   "scenario": "Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.13",
+   "class": "A",
+   "note": "8f1797a51 refuses sounds above 12 busy voices, 20 under 0xD9. The 12/20 boundary is not verified live (f6s0.67.13 note).",
+   "evidence": {
+    "docs/audio-sfx-concurrency-0xD9-survey-131d-w356-20261208.json": "here"
+   },
+   "bead_next_check": "Next check: a test hook or injected burst that starts 13+ effects at once, then RUST_LOG=info,audio::sfx=debug and confirm 'sfx refused, voices full busy=12'.",
+   "id": 6,
+   "batch": "9"
+  },
+  {
+   "family": "audio",
+   "scenario": "Reference limits concurrent sound effects to 12 without opcode 0xD9; Kuluu starts every requested effect",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.13",
+   "class": "A",
+   "note": "8f1797a51 adds the 12-voice cap; the row says Kuluu starts all 36. Not verified live.",
+   "evidence": {
+    "docs/audio-sfx-cap-load-survey-131d-w359-20261208.json": "here"
+   },
+   "bead_next_check": "Next check: a test hook or injected burst that starts 13+ effects at once, then RUST_LOG=info,audio::sfx=debug and confirm 'sfx refused, voices full busy=12'.",
+   "id": 7,
+   "batch": "9"
+  },
+  {
+   "family": "audio",
+   "scenario": "Reference raises the effect limit with opcode 0xD9 operand 0 and restores it with operand 1; Kuluu keeps no limit state",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.13",
+   "class": "A",
+   "note": "8f1797a51 keeps the 0xD9 limit state; the row says Kuluu keeps none. Not verified live.",
+   "evidence": {
+    "docs/audio-sfx-cap-load-survey-131d-w359-20261208.json": "here"
+   },
+   "bead_next_check": "Next check: a test hook or injected burst that starts 13+ effects at once, then RUST_LOG=info,audio::sfx=debug and confirm 'sfx refused, voices full busy=12'.",
+   "id": 8,
+   "batch": "9"
+  },
+  {
+   "family": "audio",
+   "scenario": "World Talk Enter on a Venus chest plays confirmation sound 9",
+   "status": "missing",
+   "bead": "kuluu-next-zm81.38",
+   "class": "D",
+   "note": "zm81.38: uncommitted patch at artifacts/implement-1462-w93/zm81.38-wip.patch.",
+   "id": 9
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music start when a party member (not the observer) engages",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.22",
+   "class": "B",
+   "note": "Stored ref timing (track 103 at about 4.7 s). Run the same recipe on Kuluu and compare times.",
+   "evidence": {
+    "artifacts/implement-e757-w46/party-order-20261220": "fetch implement-e757-w46"
+   },
+   "bead_next_check": "Next check: form party, place Forest Hare with the same recipe, Kuluu mate engages and hits, log reference [sound] opens for music103 vs Kuluu bgm transition. Ready to close: no. implement-e757 2026-12-20: w128 did not reach this Bead; no evidence collected. Released unassigned.",
+   "id": 10,
+   "batch": "7"
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle end cleanup: engage a second mob inside the battle-end hold after a solo kill (sheathe and zone music switch)",
+   "status": "different",
+   "bead": "kuluu-next-zm81.44",
+   "class": "D",
+   "note": "Row and docs/battle-end-reengage-hold-implement-e757-w128-20261220.json: engage is not held behind the busy gate.",
+   "id": 11
+  },
+  {
+   "family": "camera",
+   "scenario": "Near-camera actor fade: large-model actor uses far = model radius and near = radius - 0.4",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.31",
+   "class": "D",
+   "note": "docs/fenrir-fade-survey-131d-w132-20261206.json and the dwfc.5.31 note give the radius values.",
+   "id": 12
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera yaw after !pos -551 -4 -7.5 7 (Attohwa Chasm, near a wall): reference camera sits in front of the player",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.12",
+   "class": "E",
+   "note": "f6s0.31.12: cause not isolated; probe missing.",
+   "id": 13
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are still echoed and delivered with no warning line",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.35",
+   "class": "B",
+   "note": "ddeebb31c gives Kuluu an Assist sender, so the missing sender half can now run against the stored ref result (no warning line).",
+   "evidence": {
+    "docs/two-client-social-paired-observations-20261202.json": "here",
+    "docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json": "here"
+   },
+   "id": 14,
+   "batch": "7"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: /aj and /ae aliases send and echo like /assistj and /assiste",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.35",
+   "class": "A",
+   "note": "ddeebb31c (12-05): /assistj and /assiste send kinds 0x22/0x23; parser tests in slash_commands.rs. The /aj and /ae aliases were not confirmed, so the check must send both aliases.",
+   "evidence": {
+    "docs/two-client-social-assist-reference-receiver-20261202.json": "here",
+    "docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json": "here",
+    "artifacts/survey-social2": "not on this host or in the shared index; the doc text is the stored half"
+   },
+   "id": 15,
+   "batch": "4"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 at maximum Resize Time with Hold on the last line's channel: time to the first row drop",
+   "status": "different",
+   "bead": "kuluu-next-buf2",
+   "class": "A",
+   "note": "ff3f02087 (12-23) doubles the first interval only when a Hold line opens an empty window, which is the reference rule in the row. The five runs of the buf2 note are still owed.",
+   "evidence": {
+    "docs/window2-hold-lifetime-rule-observations-20261223.json": "here",
+    "artifacts/implement-b978-w64/buf2": "fetch implement-b978-w64"
+   },
+   "bead_next_check": "Next check unchanged: the five runs of docs/window2-hold-lifetime-rule-observations-20261223.json on build/implement-3417/bin/kuluu-main62.",
+   "id": 16,
+   "batch": "4"
+  },
+  {
+   "family": "combat",
+   "scenario": "Third-person camera pulled in by props behind it (Ru'Lude Gardens trees)",
+   "status": "different",
+   "bead": "kuluu-next-wws.33",
+   "class": "D",
+   "note": "wws.33 note: only the first version met the reference pose.",
+   "id": 17
+  },
+  {
+   "family": "combat",
+   "scenario": "Ballista: battle message 133 with no ability name (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.18",
+   "class": "A",
+   "note": "Other host: the f6s0.27.2.18 note says fixed and row matched (commits 1dedf079f.., ab2c9622f); those commits are not in this main. No live check once pushed.",
+   "evidence": {
+    "docs/ak76-conflict-text-paired-observations-20261202.json": "here",
+    "artifacts/implement-1462-w92/b133-chat.json": "here",
+    "artifacts/implement-1462-w92/b2.png": "here",
+    "docs/landed-check-implement-1462-w92-20261223.json": "here"
+   },
+   "bead_next_check": "Next check: read install ability name 1, fix, re-inject battle-msg-133-ballista-self. implement-3417-w3 2026-12-23 (branch worktree of implement-3417-w3, commits 1dedf079f, 77dc35fa1, scorecard commit ab2c9622f). Cause confirmed: install ability 1 is named '.'. Fixed; unit test on the install; live local inject prints 'Surveysixn uses .' and the steals line (artifacts/implement-3417-w3/msg133_kuluu.png). Row matched.",
+   "id": 18,
+   "batch": "0"
+  },
+  {
+   "family": "combat",
+   "scenario": "Self knockback by a mob skill (Forest Funguar Full-Force Blow, level 1): input lock and displacement on the knocked-back player",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.7.9",
+   "class": "D",
+   "note": "Rule and fix contract on dwfc.7.9.",
+   "id": 19
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. with a player trade window open (window closes on both clients, refusal line)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.7.2",
+   "class": "D",
+   "note": "f6s0.72.7.2 carries the defect.",
+   "id": 20
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List window",
+   "status": "different",
+   "bead": "kuluu-next-9c7g",
+   "class": "D",
+   "note": "9c7g: Emote List differs in window, order and help.",
+   "id": 21
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results: selecting the self result opens the row Options menu",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.3",
+   "class": "D",
+   "note": "zdd.7.3: results window exists now, but Enter on a result row is still inert (player_search.rs test).",
+   "id": 22
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: Manual reorder moves an emote and keeps the order after reopening",
+   "status": "missing",
+   "bead": "kuluu-next-9c7g",
+   "class": "D",
+   "note": "9c7g: no manual reorder.",
+   "id": 23
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results row Options: Tell pre-fills and sends, Invite delivers the party invitation",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.3",
+   "class": "D",
+   "note": "zdd.7.3: no row Options.",
+   "id": 24
+  },
+  {
+   "family": "communication",
+   "scenario": "Search result Options displays another player’s registered comment",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.4",
+   "class": "D",
+   "note": "zdd.7.4: comment request (TCP 0x08) and Options UI missing.",
+   "id": 25
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: reorder entries and persistence",
+   "status": "missing",
+   "bead": "kuluu-next-9c7g",
+   "class": "D",
+   "note": "9c7g: no Sort/Manual.",
+   "id": 26
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log: Window 1 / Window 2 routing lists",
+   "status": "different",
+   "bead": "kuluu-next-vxne.14",
+   "class": "A",
+   "note": "8617a7cc8 (12-19) routes log modes by Config > Log rows; config_submenu/rows.rs has the rows; the vxne.14 note of 12-22 calls the \"one switch\" text stale.",
+   "evidence": {
+    "artifacts/vxne3-log-research": "not on this host or in the shared index"
+   },
+   "bead_next_check": "Next check: set For Others HP/MP others recover to a pure colour in both clients, one character Cures itself, capture both, restore. Ready to close: no. Commit 414b2b02a on branch implement-1462-w83. implement-1462 2026-12-23: accepted: no class is left to observe; the docs table lists all 15 rows. Close after push of 414b2b02a if the window-routing re-trials have their own Beads.",
+   "id": 27,
+   "batch": "7"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Camera View Normal/Chase Cam choice",
+   "status": "different",
+   "bead": "kuluu-next-vxne.18",
+   "class": "C",
+   "note": "Axis Normal/Inverted needs a live pair by equal signed displacement; timing parts need a quiet host.",
+   "id": 28
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning pitch at top and bottom edges",
+   "status": "different",
+   "bead": "kuluu-next-vxne.21.2",
+   "class": "D",
+   "note": "vxne.21.2 measured pitch values.",
+   "id": 29
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning continues after the window loses focus",
+   "status": "different",
+   "bead": "kuluu-next-vxne.21.2",
+   "class": "D",
+   "note": "vxne.21.2 source check: no focus gate in mouse_camera_system.",
+   "id": 30
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 drag starts",
+   "status": "different",
+   "bead": "kuluu-next-vxne.18",
+   "class": "B",
+   "note": "Stored comparison frames; repeat the Type 2 drags at matched cadence.",
+   "evidence": {
+    "docs/mouse-cam-view-and-mouse-control-observations.json": "here",
+    "artifacts/vxne.7-c7a1": "fetch vxne.7-c7a1"
+   },
+   "bead_next_check": "next check: axis Normal/Inverted pair by equal signed displacement; the timing parts need a quiet host.",
+   "id": 31,
+   "batch": "4"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Shadows High, Normal and Off change the character ground shadow",
+   "status": "different",
+   "bead": "kuluu-next-ctw2.3.1",
+   "class": "E",
+   "note": "ctw2.3.1: no recorded cause for the missing shadow states.",
+   "id": 32
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Language Filter ON masks a dictionary term in another player's search comment",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.7.4",
+   "class": "D",
+   "note": "zdd.7.4 (comments) and vxne.37.",
+   "id": 33
+  },
+  {
+   "family": "config",
+   "scenario": "Party Icon Display with an injected alliance table: alliance peer rows and 0x076 effect icons (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-vxne.20.1",
+   "class": "F",
+   "note": "The reference half rests on an injected 0x0C8 table it rejects with fake peers; the real alliance route already paired (nuba, closed). No LSB behaviour shows the difference.",
+   "id": 34
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
+   "status": "different",
+   "bead": "kuluu-next-fk50.4",
+   "class": "D",
+   "note": "fk50.4: model table offset not recorded.",
+   "id": 35
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield forced time-up: time-left duration text",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.4",
+   "class": "B",
+   "note": "Stored values 0:00:30 and 0:00:10; only the Kuluu time-up leg is missing.",
+   "evidence": {
+    "docs/sun-flare-residual-paired-observations-survey-131d-w34-20261205.json": "here",
+    "artifacts/parity-survey-e366p": "fetch parity-survey-e366p"
+   },
+   "id": 36,
+   "batch": "9"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: species change and instinct equip in the Customization menu",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23",
+   "class": "D",
+   "note": "f6s0.27.23 children. The \"no 0x102 sender\" text is stale: e41f4cdc0 encodes 0x102; no UI found.",
+   "id": 37
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Main Menu rows while a monipulator",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.2",
+   "class": "D",
+   "note": "f6s0.27.23.2 note.",
+   "id": 38
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Naming descriptor lists and name change",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.7",
+   "class": "D",
+   "note": "monstrosity doc.",
+   "id": 39
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Faculties Type and Refine by cost filters",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.3",
+   "class": "D",
+   "note": "monstrosity doc.",
+   "id": 40
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: MON status panel from the Status row",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.6",
+   "class": "D",
+   "note": "monstrosity doc.",
+   "id": 41
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Abilities menu and monster skill lists",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.9",
+   "class": "D",
+   "note": "monstrosity doc.",
+   "id": 42
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: self action menu (mp_pmode)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.23.10",
+   "class": "D",
+   "note": "monstrosity doc.",
+   "id": 43
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Odyssean Passage from the Feretory opens the zone list",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.14",
+   "class": "F",
+   "note": "\"Unsupported opcode 0xCC\" is doubtful: at bf9ec90e the VM already dispatched 0xCC with per-case widths, so the stall was an unknown sub-byte or a mis-walk. Re-run event 5 and record the byte.",
+   "id": 44
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle: 'Floor 1 objective complete. Rune of Transfer activated.' leading glyph",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.98",
+   "class": "D",
+   "note": "f6s0.27.98: Kuluu drops control bytes. f6s0.27.72.1 closed without checking the glyph.",
+   "id": 45
+  },
+  {
+   "family": "content",
+   "scenario": "Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.73",
+   "class": "F",
+   "note": "Extra line seen in 1 of 8 transfers; the notes say a duplicate Enter could explain it.",
+   "id": 46
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Dremi main menu on the first-meet 9700 route with a seal held (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.16.4",
+   "class": "F",
+   "note": "Bead calls it thin: one reference observation; packet spacing differed between clients.",
+   "id": 47
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 4 ejection warp: black hold 1.15 s in the reference against 0.58 s in Kuluu, total fade 2.9 s against 2.3 s (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.69.7",
+   "class": "E",
+   "note": "f6s0.27.69.7: the wait that holds black is unknown.",
+   "id": 48
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: HQ result line and HQ flash",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.17",
+   "class": "B",
+   "note": "Stored ref HQ1 and NQ sheets; dense Kuluu capture on a quiet host.",
+   "evidence": {
+    "artifacts/implement-3471-w235/hq1_sheet_ref.png": "here",
+    "artifacts/implement-3471-w235/nq1_sheet_ref.png": "here",
+    "artifacts/implement-3471-w235/nq1_sheet_kuluu.png": "here",
+    "artifacts/implement-3471-w235/dense_fire_sheet_ref.png": "here",
+    "artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png": "here",
+    "artifacts/implement-3471-w235/fire_chat.txt": "here"
+   },
+   "id": 49,
+   "batch": "12"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis animation: crystal colour by element and observer view",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.17",
+   "class": "C",
+   "note": "No Fire observer view was ever captured; the two characters stood on one spot.",
+   "id": 50
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Enter or Esc during the bite wait ends the cast",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.4",
+   "class": "A",
+   "note": "Other host: dwfc.2.4 note says Enter/Esc end the cast, row matched (ab2c9622f, not in this main). The note asks the coordinator to accept the 0.3 s offset.",
+   "evidence": {
+    "docs/fishing-paired-observations-20261202.json": "here"
+   },
+   "bead_next_check": "Next check: build/implement-3417-w3/early.py on xi-trial when its turnaround is normal.",
+   "id": 51,
+   "batch": "0"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: player ground shadow includes the cast rod",
+   "status": "different",
+   "bead": "kuluu-next-7w8w",
+   "class": "E",
+   "note": "7w8w: rod absent from the shadow.",
+   "id": 52
+  },
+  {
+   "family": "craft",
+   "scenario": "Crafting Escutcheon: natural customer-order Talk lines name the destination (fixture order 3581)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.7",
+   "class": "B",
+   "note": "Stored ref line and frames; natural Talk start with the synthetic order fixture.",
+   "evidence": {
+    "docs/lock-bundle-4y3c-paired-observations-w77-20261202.json": "here",
+    "artifacts/survey-f8a8/w77": "not on this host or in the shared index; the doc text is the stored half"
+   },
+   "bead_next_check": "Next check: the natural Talk start with the synthetic order fixture (docs/lock-bundle-4y3c-paired-observations-w77-20261202.json) on a local server.",
+   "id": 53,
+   "batch": "10"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.10",
+   "class": "A",
+   "note": "e9ab2f2d9 (12-23) draws the fishing arrow six ticks into its window, the change the row asks for. The unlocked-screen burst is still owed.",
+   "evidence": {
+    "docs/fishing-arrow-window-paired-observations-20261205.json": "here",
+    "docs/fishing-arrow-clock-observations-20261205.json": "here",
+    "docs/fishing-arrow-visible-span-paired-observations-20261205.json": "here"
+   },
+   "bead_next_check": "Next check: unlocked screen, local slot with shim fishing-0x115-fight-serve-known, client --timing, capture_keydrive.py --burst --fps 30 during an unpressed fight until k=4 and k=6 arrows appear.",
+   "id": 54,
+   "batch": "10"
+  },
+  {
+   "family": "equipment",
+   "scenario": "/lockstyleset N with a saved equipment set",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.11.4",
+   "class": "D",
+   "note": "slash_commands.rs: /lockstyleset with an argument still calls command_error.",
+   "id": 55
+  },
+  {
+   "family": "hud",
+   "scenario": "Treasure pool Option box presentation at other window sizes: key hint, Done button and Help bar after Escape",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.17",
+   "class": "C",
+   "note": "No reference party pool observation (items 3 and 4).",
+   "id": 56
+  },
+  {
+   "family": "hud",
+   "scenario": "UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.9.1",
+   "class": "C",
+   "note": "No paired visual of the UI blend tuples.",
+   "id": 57
+  },
+  {
+   "family": "input",
+   "scenario": "Config > Effects Screen shaking filter also stops controller vibration",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "class": "C",
+   "note": "No reference vibration read with Screen shaking on (needs the virtual pad).",
+   "id": 58
+  },
+  {
+   "family": "input",
+   "scenario": "pad R1 opens the Software Keyboard when Config > Misc. 4 is Full",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8.10",
+   "class": "D",
+   "note": "vxne.8.10: no software keyboard drawn.",
+   "id": 59
+  },
+  {
+   "family": "input",
+   "scenario": "force feedback off stops all controller rumble calls",
+   "status": "different",
+   "bead": "kuluu-next-6fme.2",
+   "class": "D",
+   "note": "6fme.2: graphics store never reads the vibration flag.",
+   "id": 60
+  },
+  {
+   "family": "input",
+   "scenario": "a critical melee hit vibrates the controller",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "class": "C",
+   "note": "No reference camera distance on a critical hit.",
+   "id": 61
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner: zone text 7587 opens the Repair by Petra menu (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.12.1.1",
+   "class": "E",
+   "note": "f6s0.27.12.1.1: cause not recorded.",
+   "id": 62
+  },
+  {
+   "family": "instances",
+   "scenario": "/sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.14",
+   "class": "D",
+   "note": "1yjl.14: allegiance-3 actions need a Conflict state (1yjl.24 closed for the refusal only).",
+   "id": 63
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard widget under rendered self 0x037 allegiance 8 and 9 in zone 286 (synthetic shim, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.37",
+   "class": "B",
+   "note": "Kuluu draws the scoreboard in a unit test; pair against the stored shim zone-in record.",
+   "evidence": {
+    "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json": "here"
+   },
+   "id": 64,
+   "batch": "10"
+  },
+  {
+   "family": "items",
+   "scenario": "Use an equipped dispenser item: finish motion and return to idle",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.38.1",
+   "class": "E",
+   "note": "f6s0.38.1: why mi30 holds is unknown.",
+   "id": 65
+  },
+  {
+   "family": "items",
+   "scenario": "Tactics Pearl Use without an adventuring fellow",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.51.1",
+   "class": "F",
+   "note": "The row says the reference prints no line for message 56; closed 1yjl.88 records the reference logging \"Unable to use item.\" and battle_log_mode.rs lists 55 and 56. One of the two is wrong or is fellow-pearl specific.",
+   "id": 66
+  },
+  {
+   "family": "items",
+   "scenario": "Perpetual Hourglass item help: zone name and end time line",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.69.1",
+   "class": "D",
+   "note": "f6s0.27.69.1: exdata time and zone line not drawn.",
+   "id": 67
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: nation stage and final confirm",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "class": "D",
+   "note": "7m8.27.1.",
+   "id": 68
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: active character setup presentation",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "class": "D",
+   "note": "f6s0.32.1: setup box missing.",
+   "id": 69
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.1",
+   "class": "D",
+   "note": "f6s0.32.1: values stored without a consumer.",
+   "id": 70
+  },
+  {
+   "family": "lobby",
+   "scenario": "Kuluu launcher keyboard focus and layout (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.9",
+   "class": "B",
+   "note": "Kuluu-only contract; re-look at button wrap and backdrop.",
+   "evidence": {
+    "artifacts/parity-survey-20261111": "here",
+    "artifacts/list-focus-kuluu-20261130": "here",
+    "artifacts/expansions-kuluu-20261130": "here"
+   },
+   "id": 71,
+   "batch": "1"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: per-stage model pose and camera",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "class": "D",
+   "note": "7m8.27.1.",
+   "id": 72
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: name stage with random-name callout and scrolling help",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1",
+   "class": "F",
+   "note": "Callout and help match; the only difference is a generated name the reference never produced (unobserved).",
+   "id": 73
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.7",
+   "class": "D",
+   "note": "7m8.27.7: rename-entry layout is uncommitted in worktree implement-3417-w1.",
+   "id": 74
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management Save/Load round trip restores the portable file set",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.19",
+   "class": "D",
+   "note": "7m8.27.19: no AUCSORT.DAT or acq.dat store.",
+   "id": 75
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.14",
+   "class": "E",
+   "note": "f6s0.32.7.14: faint preview shadow.",
+   "id": 76
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.14",
+   "class": "E",
+   "note": "f6s0.32.7.14.",
+   "id": 77
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle display setting Display overlap draws the Previous Race ghost in front of the edit model",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.13",
+   "class": "E",
+   "note": "f6s0.32.7.13: ghost draw order.",
+   "id": 78
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros line editor: RB opens the software keyboard with the auto-translate menu key",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8.10",
+   "class": "D",
+   "note": "vxne.8.10.",
+   "id": 79
+  },
+  {
+   "family": "map",
+   "scenario": "Zone-in sends one c2s 0x112 battlefield request (kind 0, 8 bytes) in West Ronfaure, Horlais Peak, Waughroon Shrine and Bastok Mines",
+   "status": "different",
+   "bead": "kuluu-next-rvly.36",
+   "class": "A",
+   "note": "Other host: rvly.36 note says scored matched in 9c3c6ba31, merged da4833478 (not in this main). No live check once pushed.",
+   "evidence": {
+    "docs/implement-b978-w58-observations-20261223.json": "here",
+    "artifacts/implement-b978-w58/ref/c2s-zone-in.json": "fetch implement-b978-w58",
+    "artifacts/implement-b978-w58/kuluu/c2s-zone-in.txt": "fetch implement-b978-w58"
+   },
+   "bead_next_check": "Next check: run-client.py with KULUU_TRACE_OUT_IDS=0x112, then !zone 139 and !zone 144, one 0x112 each; then score the map row. Ready to close: no. implement-3417 2026-12-23: map row scored matched in 9c3c6ba31, merged da4833478 (Horlais Peak and Waughroon Shrine sampled on 1cea3390f). Ready to close: yes, after push.",
+   "id": 80,
+   "batch": "0"
+  },
+  {
+   "family": "map",
+   "scenario": "Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.4",
+   "class": "F",
+   "note": "f6s0.67.4 note calls the event 516 observation VOID: !cs does not target that actor block and LSB has no NPC there.",
+   "id": 81
+  },
+  {
+   "family": "menus",
+   "scenario": "Missions category menu: help title text and category list header",
+   "status": "different",
+   "bead": "kuluu-next-00h0",
+   "class": "A",
+   "note": "Other host: 00h0 note says scored matched in e603a291b, merged da4833478. No live check once pushed.",
+   "evidence": {
+    "artifacts/implement-b978-w64/00h0": "fetch implement-b978-w64"
+   },
+   "bead_next_check": "Next check: Kuluu main menu > Missions: title text, no list header; then score the menus row. implement-3417 2026-12-23: scored matched in e603a291b, merged da4833478. Kuluu 1cea3390f. Ready to close: yes, after push.",
+   "id": 82,
+   "batch": "0"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items: item card footer line (linkshell name and charge timer)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.22",
+   "class": "D",
+   "note": "ucg3.22: card footer omitted.",
+   "id": 83
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Job change effect and Moogle line",
+   "status": "different",
+   "bead": "kuluu-next-smjg.4",
+   "class": "B",
+   "note": "Stored ref sheet. c0b240933 probably restores the bubbles; the Moogle shadow gap has no fix.",
+   "evidence": {
+    "artifacts/implement-1462-w35/sheet_ref.png": "here"
+   },
+   "bead_next_check": "Next check: jobfx recorder from 2.4 s to 4.5 s, and the shadow under the Moogle while the player is hidden.",
+   "id": 84,
+   "batch": "5"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "2F unlock cutscene camera framing (Moogle in view, orbit to player)",
+   "status": "different",
+   "bead": "kuluu-next-smjg.7",
+   "class": "E",
+   "note": "smjg.7: cause not identified.",
+   "id": 85
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.139",
+   "class": "A",
+   "note": "c0b240933 (dwfc.4.24) places 0x53/0x6A child effects in the parent frame; the fk50.139 note names that fix as the missing bubbles. Effect not captured since.",
+   "evidence": {
+    "docs/mog-house-job-change-effect-observations-20261214.json": "here",
+    "docs/mog-house-job-change-moogle-motion-20261215.json": "here",
+    "docs/mog-house-camera-framing-observations-20261215.json": "here",
+    "docs/mog-house-job-change-effect-paired-20261218.json": "here"
+   },
+   "bead_next_check": "Next check: build/implement-1462/jobfx.py on build/implement-3417/bin/kuluu-main62, compare 2.4 s to 4.5 s.",
+   "id": 86,
+   "batch": "5"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visit NPC dialog offers 'Visit the Mog House of a party member' and a host list when a party member's Mog House is open",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.8",
+   "class": "E",
+   "note": "mwmc.8: nothing recorded on why the visit option is absent.",
+   "id": 87
+  },
+  {
+   "family": "movement",
+   "scenario": "Mog House flat wall: head-on contact in ref-sh79 and nat-sh77",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "C",
+   "note": "Mog House wall coordinates were never recorded.",
+   "id": 88
+  },
+  {
+   "family": "movement",
+   "scenario": "Run obliquely into a wall: slide and turn",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "B",
+   "note": "Stored ref wall traces; 0cy.11 note says the start lag is gone.",
+   "evidence": {
+    "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json": "here"
+   },
+   "bead_next_check": "Next check unchanged.",
+   "id": 89,
+   "batch": "2"
+  },
+  {
+   "family": "movement",
+   "scenario": "Run into a concave corner",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "C",
+   "note": "Concave corner coordinates were never recorded.",
+   "id": 90
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the zone 232 concave pocket at (58.4, -108.8): deflection, settle point and jitter",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "B",
+   "note": "docs/convex-wall-paired-observations-20261202.json has the ref values; 12-15 walker changes came later.",
+   "evidence": {
+    "docs/convex-wall-paired-observations-20261202.json": "here"
+   },
+   "bead_next_check": "Next check unchanged.",
+   "id": 91,
+   "batch": "2"
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald: walking into the bush-tree blocker at site P (yok_bs_tr08) is blocked",
+   "status": "different",
+   "bead": "kuluu-next-0cy.35",
+   "class": "D",
+   "note": "0cy.35: camera-relative heading under a near-overhead eye.",
+   "id": 92
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "B",
+   "note": "Stored ref values in the fountain doc; raw fountain-ref frames are not on this host.",
+   "evidence": {
+    "docs/convex-wall-fountain-paired-observations-20261202.json": "here",
+    "artifacts/survey-f8a8/w31/fountain-ref": "missing; use the numbers in the fountain doc"
+   },
+   "bead_next_check": "Next check unchanged.",
+   "id": 93,
+   "batch": "3"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "D",
+   "note": "Same published request byte as row 100.",
+   "id": 94
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): Kuluu rendered facing follows the slide tangent",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "B",
+   "note": "As row 93; rendered yaw from the self_facing trace.",
+   "evidence": {
+    "docs/movement-wall-paired-observations-survey-5ef9-w75-20261204.json": "here"
+   },
+   "bead_next_check": "Next check unchanged.",
+   "id": 95,
+   "batch": "3"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W into the Port San d'Oria step rims (zone 232) at wide request angles: rendered facing after the slide",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "B",
+   "note": "Stored ref endings; 7dfddb675 (facing filter, 12-15) is later than the observation.",
+   "evidence": {
+    "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json": "here"
+   },
+   "bead_next_check": "Next check unchanged.",
+   "id": 96,
+   "batch": "2"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): rendered facing after release",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "B",
+   "note": "Stored ref value -0.71 rad; 7dfddb675 is later.",
+   "evidence": {
+    "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json": "here",
+    "artifacts/survey-a0a0/w64": "missing; use the numbers in the doc"
+   },
+   "bead_next_check": "Next check unchanged.",
+   "id": 97,
+   "batch": "3"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: 0.9 yalm off centre at the zone 230 fountain (109.2, 87.0): slide path and facing swing",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "B",
+   "note": "Stored ref path; 12-15 walker and facing changes are later.",
+   "evidence": {
+    "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json": "here",
+    "artifacts/survey-a0a0/w64": "missing; use the numbers in the doc"
+   },
+   "bead_next_check": "Next check unchanged.",
+   "id": 98,
+   "batch": "3"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex wall contact: hold W against the zone 232 wall edge (from 57.5, -93.84) for 2 s: position while held",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "B",
+   "note": "Stored ref zigzag; e4e3a5947 (whole-step walker) is later. 0cy.32 reproduced the cycle at another wall only.",
+   "evidence": {
+    "docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json": "here",
+    "artifacts/survey-a0a0/w65": "missing; use the numbers in the doc"
+   },
+   "bead_next_check": "Next check unchanged.",
+   "id": 99,
+   "batch": "2"
+  },
+  {
+   "family": "movement",
+   "scenario": "Movement position packet (c2s 0x015) heading byte in a corner and on a straight run (231)",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "class": "D",
+   "note": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json: Kuluu sends the request byte, not the filtered heading.",
+   "id": 100
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: teleport menus and map preview",
+   "status": "different",
+   "bead": "kuluu-next-zdd.70",
+   "class": "B",
+   "note": "Stored ref half; only the Kuluu fade-out burst with an unlocked screen is missing (zdd.70).",
+   "evidence": {
+    "docs/home-point-preview-paired-observations-implement-b978-w39-20261223.json": "here",
+    "artifacts/implement-b978-w39/hp": "not on this host or in the shared index"
+   },
+   "bead_next_check": "Next check: with an unlocked screen, capture_burst the Escape at 30 fps and compare 10 frames. Ready to close: no.",
+   "id": 101,
+   "batch": "6"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Tablet field entity model and name label in West Ronfaure",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.36.1",
+   "class": "E",
+   "note": "f6s0.27.36.1.",
+   "id": 102
+  },
+  {
+   "family": "npc",
+   "scenario": "Rendezvous Point: 'What do you say?' menu placement, 3-row scroll and signal-pearl row colour",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.15.4",
+   "class": "D",
+   "note": "f6s0.27.15.4: custom window, not the 3-row event menu.",
+   "id": 103
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi eligible query menu row visibility (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.17.4",
+   "class": "D",
+   "note": "docs/dremi-query-menu-mask-research-20261202.md.",
+   "id": 104
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: game countdown clock shown top-left from the start reply",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.13.4",
+   "class": "D",
+   "note": "docs/venture-roll-research-20261202.md: no event timer window.",
+   "id": 105
+  },
+  {
+   "family": "npc",
+   "scenario": "Trade picker item detail race line shows gender marker",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.25",
+   "class": "A",
+   "note": "Other host: f6s0.28.25 note says trade picker row scored matched in e603a291b. 09e697bf2 is the fix. No live check once pushed.",
+   "evidence": {
+    "docs/vendor-exchange-ancestry-moogle-paired-observations-20261203-w46.json": "here",
+    "artifacts/implement-1462-w66/tiara.png": "here"
+   },
+   "bead_next_check": "Next check: Kuluu ea7062f95+, open a Trade with an NPC, highlight item 16139 (!additem 16139), compare '[Head]All ♀' with artifacts/survey-4ce9-w46/ref-c2-selected.png, then score the row. The Bead's other difference (picker scroll position) was not touched. implement-3417 2026-12-23: Trade picker row scored matched in e603a291b, merged da4833478. Ready to close: yes, after push.",
+   "id": 106,
+   "batch": "0"
+  },
+  {
+   "family": "npc",
+   "scenario": "Stinknix event 20070 uses a cutscene camera on the speakers",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.15.1",
+   "class": "E",
+   "note": "f6s0.28.15.1.",
+   "id": 107
+  },
+  {
+   "family": "npc",
+   "scenario": "Reference sets +0x128 bits 0x20000000 and 0x80000000 on loaded actors a second after spawn",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.43",
+   "class": "D",
+   "note": "survey-8d0c-w static read on f6s0.67.43.",
+   "id": 108
+  },
+  {
+   "family": "party",
+   "scenario": "Member List row Options window rows, help and Tell prefill",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.6.2.5",
+   "class": "D",
+   "note": "zdd.6.2.5.",
+   "id": 109
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request receiver: received line, View Request list, Invite and Delete Request",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12.1",
+   "class": "D",
+   "note": "1yjl.12.1.",
+   "id": 110
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request sender line, View Request options (Tell, Send Message, Clear History) and /recruitlist",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.12.2",
+   "class": "D",
+   "note": "1yjl.12.2.",
+   "id": 111
+  },
+  {
+   "family": "performance",
+   "scenario": "Idle frame pacing: no periodic frame spikes (Kuluu-only contract)",
+   "status": "different",
+   "bead": "kuluu-next-4m38",
+   "class": "D",
+   "note": "4m38 notes record cause only.",
+   "id": 112
+  },
+  {
+   "family": "pets",
+   "scenario": "GEO luopan: own luopan pet gauge (name and HP bar beside the party box)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.20",
+   "class": "D",
+   "note": "f6s0.22.20: no pet status box.",
+   "id": 113
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Status page 2 > Quests with Vana'Bout 0x110/0x111 injects: Quests window with Current, Completed and the Records of Eminence block (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.21.4",
+   "class": "D",
+   "note": "f6s0.21.4.3-.6: no Vana'Bout code.",
+   "id": 114
+  },
+  {
+   "family": "render",
+   "scenario": "Platea Triumphus Waypoint: ring, orb and ground glow",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.19",
+   "class": "C",
+   "note": "Reference under /localsettings shadows high is not captured.",
+   "id": 115
+  },
+  {
+   "family": "status",
+   "scenario": "Costume: creature model for self and other players",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.35.2",
+   "class": "D",
+   "note": "f6s0.35.2: no costume handling found in render or session source.",
+   "id": 116
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.21.6",
+   "class": "D",
+   "note": "f6s0.21.6.",
+   "id": 117
+  },
+  {
+   "family": "status",
+   "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20.1",
+   "class": "D",
+   "note": "ucg3.20.1. Premise part stale: 0x075 is now decoded (ObjectiveUtility); no drawing.",
+   "id": 118
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension window with the unlock: category list and Celestite pane",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "class": "D",
+   "note": "f6s0.27.2.5.4. Text stale: dbbb5b05e added the menu windows; type editor still missing.",
+   "id": 119
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension type editor from s2c 0x08F zero, probe and slots fixtures, inside and outside the Mog House (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "class": "D",
+   "note": "f6s0.27.2.5.4 (stale \"no window\" wording).",
+   "id": 120
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension with the unlock (level 99, key items 3361 and 3375, Mog House): window opens with Alter Ego Points and type list (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.5",
+   "class": "D",
+   "note": "f6s0.27.2.5.4.",
+   "id": 121
+  },
+  {
+   "family": "status",
+   "scenario": "Trust Ascension Celestite registration, slot expansion and Alter Ego Points category from s2c 0x08F/0x08E injects (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.5",
+   "class": "D",
+   "note": "f6s0.27.2.5: the 12-23 re-check ran on 700509b01, which predates dbbb5b05e. Slot expansion still unimplemented.",
+   "id": 122
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension Celestite registration pick sends c2s 0x0C5 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.4",
+   "class": "D",
+   "note": "f6s0.27.2.5.4.",
+   "id": 123
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension type editor opened with no s2c 0x08F received sends c2s 0x0C6 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.2",
+   "class": "D",
+   "note": "f6s0.27.2.5.2.",
+   "id": 124
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> initial creature selection",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.14",
+   "class": "C",
+   "note": "No two-candidate view with matched cameras, so the order rule is unobserved.",
+   "id": 125
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry: docked ship drawn at the Whitegate berth",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.30.11",
+   "class": "E",
+   "note": "f6s0.30.11.",
+   "id": 126
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper arrival at Sunset Docks: load screen, arrival cutscene and pier order",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.13",
+   "class": "E",
+   "note": "f6s0.30.13.",
+   "id": 127
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper departure cutscene from Sunset Docks",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.11",
+   "class": "D",
+   "note": "yxn4.11 children .11.2 and .11.3.",
+   "id": 128
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal: floor glyph and departure cutscene",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.15",
+   "class": "E",
+   "note": "f6s0.20.15.",
+   "id": 129
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.17",
+   "class": "E",
+   "note": "f6s0.20.17.",
+   "id": 130
+  },
+  {
+   "family": "transport",
+   "scenario": "ship spline pacing along the route (rendered pose against time)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.16",
+   "class": "E",
+   "note": "f6s0.30.16.",
+   "id": 131
+  },
+  {
+   "family": "transport",
+   "scenario": "Port Jeuno airship route timing from departure start to jump and to next-berth arrival (SDO, Windurst, Bastok routes)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.16",
+   "class": "E",
+   "note": "f6s0.30.16.",
+   "id": 132
+  },
+  {
+   "family": "unsurveyed",
+   "scenario": "Carbuncle glow in a stationary West Ronfaure frame",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.16",
+   "class": "C",
+   "note": "Reference actor is cropped; needs a full-actor replay.",
+   "id": 133
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell from whole inventory: listed row price and unlisted Enter no-op",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.28.24",
+   "class": "D",
+   "note": "f6s0.28.24: guild price on the whole-inventory Sell list.",
+   "id": 134
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.61",
+   "class": "B",
+   "note": "f6s0.61 note: stored ref motion regions; phase-matched c403 shore comparison. No surf change found in the log, so expect still different.",
+   "evidence": {},
+   "bead_next_check": "Next check remains the phase-matched c403 stationary and player shore comparison.",
+   "id": 135,
+   "batch": "6"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night street lamps and distance haze in Northern San d'Oria",
+   "status": "different",
+   "bead": "kuluu-next-45l.4",
+   "class": "B",
+   "note": "45l.4: f6s0.18.89 and utjo are now closed; re-run tunnel and plaza against stored r18.",
+   "evidence": {
+    "artifacts/45l-r18": "fetch 45l-r18"
+   },
+   "bead_next_check": "Next check as in w11 note: re-run tunnel and plaza after the ambient Beads (f6s0.18.89, utjo) merge; avoid the Starlight decorations.",
+   "id": 136,
+   "batch": "8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
+   "status": "different",
+   "bead": "kuluu-next-45l.4",
+   "class": "B",
+   "note": "As row 136 (pillar M -10.3 percent).",
+   "evidence": {
+    "artifacts/45l-r18": "fetch 45l-r18"
+   },
+   "bead_next_check": "Next check as in w11 note: re-run tunnel and plaza after the ambient Beads (f6s0.18.89, utjo) merge; avoid the Starlight decorations.",
+   "id": 137,
+   "batch": "8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Reisenjima Ethereal Ingress #1 registration shimmer",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.8",
+   "class": "B",
+   "note": "Stored ref still. The black quad and dark backdrop fix on the Ru'Aun portal (dd88d330b, d32b906c0) may cover this flare; not tested on it.",
+   "evidence": {
+    "artifacts/portal-568a": "fetch portal-568a"
+   },
+   "bead_next_check": "Next check before close: one celestial sky glow in a zone that has one.",
+   "id": 138,
+   "batch": "6"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.6",
+   "class": "C",
+   "note": "Residual coverage 0.6 has no isolated cause; camera only recently matched.",
+   "id": 139
+  },
+  {
+   "family": "world-render",
+   "scenario": "Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.180",
+   "class": "C",
+   "note": "The N=8 full-step tint was not re-observed at matched focal.",
+   "id": 140
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone '_' cutout foliage: canopy density and hard cutout edges (West Ronfaure young tree)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.2",
+   "class": "E",
+   "note": "dwfc.8.2 is a citation audit; no cause recorded.",
+   "id": 141
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant ground texture shimmer on the baseline profile (West Ronfaure grass band, 0.2-yalm steps)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.4",
+   "class": "D",
+   "note": "dwfc.8.4 static read of the texture setup.",
+   "id": 142
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.6.4",
+   "class": "A",
+   "note": "5fb2f67e5 (12-08) added the event weather override after the 12-02/12-03 observations: vm.rs emits WeatherOverride for 0x77 and kuluu-render-gfx/src/weather_fx.rs reads snapshot.event_weather.",
+   "evidence": {
+    "docs/effects-cutscene-paired-observations-20261202.json": "here",
+    "docs/lock-bundle-4y3c-chunk2-paired-observations-20261203.json": "here"
+   },
+   "id": 143,
+   "batch": "6"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.6",
+   "class": "A",
+   "note": "Other host: dwfc.8.6 note says scored matched in 8c37aa4d1 (velocity ratio 0.96 to 0.98). No live check once pushed.",
+   "evidence": {
+    "docs/outdoor-sky-cloud-drift-paired-observations-20261202.json": "here"
+   },
+   "bead_next_check": "Next check unchanged. Ready to close: no. implement-3417 2026-12-23: drift row scored matched in 8c37aa4d1, merged da4833478 (velocity ratio 0.96 to 0.98; analysis rerun by the coordinator with the same result). Ready to close: yes, after push.",
+   "id": 144,
+   "batch": "0"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event door (Port Bastok Departures Exit, event 141): door state after the event ends",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.8.9",
+   "class": "E",
+   "note": "dwfc.8.9.",
+   "id": 145
+  },
+  {
+   "family": "world-render",
+   "scenario": "Reisenjima river rp01 pose: water surface colour",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.3",
+   "class": "D",
+   "note": "fk50.15.3; its note says the implementation never landed.",
+   "id": 146
+  },
+  {
+   "family": "world-render",
+   "scenario": "Riftworn Pyxis model has no black quad behind it",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.11",
+   "class": "B",
+   "note": "Stored ref q2 frames. Later blend fixes may cover the black quad; none names the pyxis.",
+   "evidence": {
+    "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json": "here"
+   },
+   "id": 147,
+   "batch": "6"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Breakga (spell 365) cast by a monster: stage timing and sphere phase at 25-30 fps (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "class": "B",
+   "note": "dwfc.4.7: 30 fps capture with an unlocked screen against the stored ref.",
+   "evidence": {
+    "docs/effects-spell-row-retrial-observations-20261222.json": "here",
+    "artifacts/implement-b978-w36/spells/breakga_whitemass_pair.jpg": "fetch implement-b978-w36"
+   },
+   "bead_next_check": "Next check: capture Breakga at 30 fps with an unlocked screen and isolate the disk generator by particle_census elements.",
+   "id": 148,
+   "batch": "12"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle distance fade (op 0x2E) kill flag re-entry: a finite-life flag-set emitter, back inside far within about 2 s of leaving it, shows the old elements or none",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.5",
+   "class": "D",
+   "note": "dwfc.5.5 static research.",
+   "id": 149
+  },
+  {
+   "family": "world-render",
+   "scenario": "Eased keyframe curve shape: Shell hexagram diameter against time at 30 fps or faster in both clients",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.21",
+   "class": "C",
+   "note": "Burst needs matched race and heading on both clients.",
+   "id": 150
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle distance fade (op 0x2E) Kazham br00 (kill flag set) versus br02 (flag clear), near 30 far 40: live element state at 4 to 65 yalms by census elements",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.5",
+   "class": "B",
+   "note": "Reference census is recorded; Kuluu br00/br02 census at those distances was never run live.",
+   "evidence": {},
+   "bead_next_check": "Next check: unit test per acceptance criteria. survey-131d-r13 2026-12-05 offline (no client): sightline poses from scripts/emitter_sightlines.py (commit c87f5270), Kazham ROM2/0/25.DAT sha256 83967720..., build 30261102_0. Geometry: br00-br03 sit at the base of the hut's WEST wall (x -3.0, pane x -3.1 faces -x, y -8.7..-11.2); a cliff rises to y -18 about 5 yalms west. No line of sight exists from the west or east a",
+   "id": 151,
+   "batch": "8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
+   "status": "different",
+   "bead": "kuluu-next-67jg",
+   "class": "C",
+   "note": "Needs both captures at one instant from HUD 16:09.",
+   "id": 152
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun flare past altitude 0: sea horizon, Selbina 17:09-18:20, look-rot 128",
+   "status": "different",
+   "bead": "kuluu-next-fk50.101.1",
+   "class": "D",
+   "note": "Altitude gate on the flare (fk50.101.1); the fade below 0 is unmeasured.",
+   "id": 153
+  },
+  {
+   "family": "world-render",
+   "scenario": "Slow and Silence cast on a held mob: start time of the screen-copy haze after the cast send",
+   "status": "different",
+   "bead": "kuluu-next-fk50.31.5",
+   "class": "C",
+   "note": "Needs the reference draw log or a paired census poll from the finish packet.",
+   "id": 154
+  },
+  {
+   "family": "world-render",
+   "scenario": "Paralyze and Bind cast on a held mob: ring and mesh-class screen copy (return 0x10043027)",
+   "status": "different",
+   "bead": "kuluu-next-eqoj",
+   "class": "A",
+   "note": "Partly: the row says Kuluu has no mesh class, but fk50.31.2 and fk50.31.3 are closed and row 183 records the mesh class drawing on 12-23. Paralyze and Bind are not yet compared.",
+   "evidence": {
+    "docs/effects-distortion-paired-observations-survey-67d9-p38-20261205.json": "here",
+    "docs/effects-distortion-paired-observations-survey-131d-w37-20261205.json": "here"
+   },
+   "bead_next_check": "Next check: capture both at matched animation phase (align on the small-ring frame, not send time) at full scale (cast_capture --scale 1.0; Kuluu burst with KULUU_UNFOCUSED_CONTINUOUS=1), then cast Paralyze/Bind on Ding Bats 17481729.",
+   "id": 155,
+   "batch": "7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun-side sky glow with the sun low in the west, zone 291 Reisenjima open-sky pose (-250 -85 430), Vana 16:40 to 17:06, sun behind the body",
+   "status": "different",
+   "bead": "kuluu-next-fk50.168",
+   "class": "C",
+   "note": "fk50.168: live pair at Vana 16.84 with matched chase distance and pitch.",
+   "id": 156
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sky around a 13 degree sun in zone 291 Reisenjima (open-sky pose -250 -85 430, look-rot 121, HUD 16:46 to 16:47, weather 0 and 1)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.168",
+   "class": "C",
+   "note": "Same live pair as row 156.",
+   "id": 157
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sun position in zone 291 Reisenjima with the sun beside the body (-250 -85 430, look-rot 127, Vana 16:34 to 17:44)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.101.2",
+   "class": "F",
+   "note": "Reason blames a missing 36 degree zone tilt, but 1c3b5731d (tilt read from @ini) is an ancestor of the trial build aaf4b7f3. The offset needs another cause.",
+   "id": 158
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yahse Hunting Grounds airborne !pos -449 -45 363 260: player height after the move",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.7.1",
+   "class": "E",
+   "note": "dwfc.5.7.1: cause unknown.",
+   "id": 159
+  },
+  {
+   "family": "world-render",
+   "scenario": "s2c 0x039 !entityvisual pkid in Pso'Xja (zone 9) pne4/pkid: routine span and generator census",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.43",
+   "class": "D",
+   "note": "dwfc.5.43.",
+   "id": 160
+  },
+  {
+   "family": "world-render",
+   "scenario": "Throne Room event 32004 (!cs 32004 1): yam_ generator census over 45 s (0x5A mt00 absent in both)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.6.1",
+   "class": "E",
+   "note": "dwfc.5.6.1: why ds00, un01, fr00 never list is unknown.",
+   "id": 161
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cure heal-number generators (0x5C cur0/cur1): census after a self-cast Cure recovering 54 HP",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.6.3",
+   "class": "D",
+   "note": "dwfc.5.6.3: no heal popup.",
+   "id": 162
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family garuda (Abyssea - Konschtat Pavan_Large 16838674, models 21,796): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "D",
+   "note": "docs: dead routine spell effect 613 (s99b). Check first: fk50.128 (closed) made avatar dead-routine effects play after this observation, so it may already pass.",
+   "id": 163
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family monoceros (Abyssea - Uleguerand Indrik 17813923, models 2227,2434): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "F",
+   "note": "fk50.121 closed as not reproduced: the live reference drew the body 4 of 4 times. The row was left different for w7r7 to re-score.",
+   "id": 164
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family gargouille (Gargouille 17813569): model, idle, chase-in and melee: wing pose (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "F",
+   "note": "w7r7.16: a later paired run shows the same wings in both clients and the w183 frames are gone; decide by idle clip id.",
+   "id": 165
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family titan (Abyssea - Tahrongi Bhumi 16961904, skeleton titan): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "E",
+   "note": "fk50.126 has no notes.",
+   "id": 166
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "skip",
+   "note": "Owned by a Bead being worked now (named in the row reason or needs).",
+   "id": 167
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "B",
+   "note": "w7r7.100: Kuluu recapture of the corse death against the stored ref.",
+   "evidence": {
+    "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json": "here",
+    "docs/monster-family-abyssea-la-theine-tahrongi-dense-paired-observations-20261206-survey-131d-w189.json": "here"
+   },
+   "bead_next_check": "Next check: artifacts/implement-1462-w71/runsheet.txt L6 with drivers artifacts/implement-1462-w69/drivers on a local server. implement-1462-w75 2026-12-22: Shinryu 2367 death plate pair (runsheet L6 of artifacts/implement-1462-w71/runsheet.txt) not run: worker context budget. Row stays different. Hint: in artifacts/implement-1462-w69/death/platepos_ref.png the plate is above the screen, so stand farther (FAR=1) and ",
+   "id": 168,
+   "batch": "9"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 799): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "E",
+   "note": "w7r7.28: isolated to zone 36 lighting only.",
+   "id": 169
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes (Kamlanaut_Apoc_Nigh model 1309): model, idle and melee (Empyreal Paradox, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "E",
+   "note": "w7r7.28.",
+   "id": 170
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family cloud_of_darkness (Cloud_of_Darkness 17977400, reisenjima_sanctorium, model 2942): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.78",
+   "class": "C",
+   "note": "w7r7.78: instrumented reference mesh draws for model 2942 are not recorded.",
+   "id": 171
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family atmo Atomos (model 2325) (group 554): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "skip",
+   "note": "Owned by a Bead being worked now (named in the row reason or needs).",
+   "id": 172
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family atmo (model 29) (group 21): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "skip",
+   "note": "Owned by a Bead being worked now (named in the row reason or needs).",
+   "id": 173
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family douz (model 2336) (group 564): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "skip",
+   "note": "Owned by a Bead being worked now (named in the row reason or needs).",
+   "id": 174
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm terrain light across the 06:00 swap and at dusk: Kuluu 0.84, 0.55, 0.39, 0.41 of the reference at 04:56, 05:41, 06:29, 06:53",
+   "status": "different",
+   "bead": "kuluu-next-fk50.15.9",
+   "class": "B",
+   "note": "bbe88bc90 moved the second terrain light in tilted and fixed-clock zones; re-measure against stored w327 boxes. Its effect on zone 61 is not established.",
+   "evidence": {
+    "docs/terrain-light-gating-implement-ad37-w79-20261217.json": "here"
+   },
+   "id": 175,
+   "batch": "8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family atmo (model 2321) (group 551): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "skip",
+   "note": "Owned by a Bead being worked now (named in the row reason or needs).",
+   "id": 176
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster weapon type clip ink0 and ink1: reference one-shot clip at actor start on weapon legs (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "C",
+   "note": "The ink0/ink1 trigger is unknown; needs a reference trigger study (w7r7.59).",
+   "id": 177
+  },
+  {
+   "family": "world-render",
+   "scenario": "sun flare: sun below the sea line, box fully hidden in both (reference 1.00, Kuluu 1.00) at Selbina dock Vana 18:08 to 18:18, look-rot 120: reference keeps rim glow, Kuluu none",
+   "status": "different",
+   "bead": "kuluu-next-fk50.101.1",
+   "class": "D",
+   "note": "Same altitude gate as row 153.",
+   "id": 178
+  },
+  {
+   "family": "world-render",
+   "scenario": "NPC skeleton group toum (model 2404): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "class": "E",
+   "note": "w7r7.62: wall patch over the effect.",
+   "id": 179
+  },
+  {
+   "family": "world-render",
+   "scenario": "s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.43",
+   "class": "D",
+   "note": "dwfc.5.43.",
+   "id": 180
+  },
+  {
+   "family": "world-render",
+   "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro/effe lig2 and fire DXT3 sprite-sheet generators hh20/hi20, hh21/hi21) at matched camera, Vana about 2:00",
+   "status": "different",
+   "bead": "kuluu-next-fk50.155",
+   "class": "A",
+   "note": "39a20163a (dwfc.4.41) flips actor auto-run billboards; docs/brazier-actor-billboard-flip-implement-1462-w51-20261222.json names that missing flip as the cause. Luma not remeasured.",
+   "evidence": {
+    "docs/world-render-palettized-listed-sheets-night-implement-3471-w116-20261220.json": "here",
+    "docs/brazier-actor-billboard-flip-implement-1462-w51-20261222.json": "here"
+   },
+   "bead_next_check": "Next check: after dwfc.4.41 lands, run the Kuluu-only check in docs/brazier-actor-billboard-flip-implement-1462-w51-20261222.json against artifacts/implement-1462-w51/brazier/p1_ref.png to p8_ref.png. Not covered: the far pole torch. implement-1462-w51: document committed as e9cb05cbe on branch implement-1462-w51 (docs only, not merged). Not ready to close: the Kuluu check is still to run.",
+   "id": 181,
+   "batch": "8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Beaucedine Glacier Conquest Banner: flag cloth twists and swings at idle",
+   "status": "different",
+   "bead": "kuluu-next-c739.1",
+   "class": "B",
+   "note": "c739.1: Kuluu burst at Vana 22:50, 15 fps or more, against the stored w138 measure.",
+   "evidence": {
+    "build/w171/ana (host-local script and reference json named in the c739.1 note)": "not checked"
+   },
+   "bead_next_check": "Next check: Kuluu burst at Vana 22:50, at least 15 fps on an unloaded host (load under 8), rerun w171 build/w171/ana/ana_c.py against the stored w138 m_ref.json. Side finding to check later: reference steps cloth once per frame (dt 2/60), Kuluu steps fixed 30 Hz with MAX_CATCHUP_STEPS 4, so below about 7.5 fps the time bases diverge.",
+   "id": 182,
+   "batch": "8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)",
+   "status": "different",
+   "bead": "kuluu-next-eqoj",
+   "class": "B",
+   "note": "Cast Barblizzard, Paralyze and Bind in Kuluu against the stored ref draw log.",
+   "evidence": {
+    "docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md": "here",
+    "artifacts/implement-b978-w41": "not on this host or in the shared index"
+   },
+   "bead_next_check": "Next check: capture both at matched animation phase (align on the small-ring frame, not send time) at full scale (cast_capture --scale 1.0; Kuluu burst with KULUU_UNFOCUSED_CONTINUOUS=1), then cast Paralyze/Bind on Ding Bats 17481729.",
+   "id": 183,
+   "batch": "7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Black magic cast aura: nested outline echoes around the caster pillar",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.4.7",
+   "class": "E",
+   "note": "dwfc.4.7: \"cause is in drawing\".",
+   "id": 184
+  },
+  {
+   "family": "world-render",
+   "scenario": "Engaged player-race monster that turns toward the player during a standing swing: idle after the turn routine (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.147",
+   "class": "A",
+   "note": "Branch implement-8d80-w4 (03ca5b03e, 16c57a35b) scores the row matched; it waits for the hub. No live check.",
+   "evidence": {
+    "docs/race-standing-swing-release-paired-implement-1462-w65-20261222.json": "here",
+    "artifacts/implement-1462-w65/stand_b": "here"
+   },
+   "bead_next_check": "Next check: in the main worktree, git merge --ff-only 16c57a35b, then python3 scripts/hub_push.py.",
+   "id": 185,
+   "batch": "0"
+  },
+  {
+   "family": "zone",
+   "scenario": "After a zone-line refusal the top status bar (Help / Network labels) shows for 1-2 s during the fade-in",
+   "status": "different",
+   "bead": "kuluu-next-7m8.42",
+   "class": "E",
+   "note": "7m8.42.",
+   "id": 186
+  }
+ ]
+}

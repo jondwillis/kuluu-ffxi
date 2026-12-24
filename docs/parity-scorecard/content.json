@@ -938,7 +938,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.27.23.14",
    "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) Odyssean Passage step",
-   "reason": "Kuluu stalls at event opcode 0xCC after 'Stalk prey' and shows no zone list; the reference shows the zone list.",
+   "reason": "The reference opens the Search by Area zone window after 'Stalk prey' and waits for a pick. Kuluu does not implement that window (event opcode 0xCC case 0x10) or its wait (case 0x11), and stops at the wait. Cause: docs/leftover-cause-specs-implement-8d80-w19-20261223.json.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1395,11 +1395,9 @@
   {
    "family": "content",
    "scenario": "Kuluu chat log: 'Map markers: save failed' lines while idle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-bx7b",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_s2.png, k_n10.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Map markers: save failed (rename markers.json.tmp ... No such file or directory)' into the chat log every few seconds. The reference prints nothing. Kuluu defect, hides game lines.",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_s2.png, k_n10.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial) | 2026-12-23 Kuluu d9fb4591a, private local server: no 'Map markers' line in 108 chat lines over a session of about 10 minutes (artifacts/implement-1462-w92/bx7b-chat.json); docs/landed-check-implement-1462-w92-20261223.json",
    "identity": "november"
   },
   {
@@ -1705,12 +1703,11 @@
   {
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 12 and 13: scene view at the first frame",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.48",
-   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221",
+   "evidence": "docs/landed-check-implement-8d80-w11-20261223.json | artifacts/implement-8d80-w11/cutscene | docs/cutscene-timing-specs-implement-8d80-w9-20261223.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-21 on 10ab880a4, zone 48: the 2026-12-03 orange-object observation no longer holds. cs13 t=0.3 s: the reference is already on the exterior scene shot at the gate (eye (-69.826,1.043,31.299), fov_y 34.3 deg); Kuluu is still on the world chase camera (54.033,-2.64,123.501). Kuluu's first scene shot at t=3.0 s renders black. cs12: the reference holds the exterior shot (-28.755,-2.64,-138.666) for 16 s; Kuluu stays on the world camera until t=12 s, then cuts to the interior 6 s early."
+   "reason": "Kuluu d9fb4591a plus an uncommitted sky cloud-blend change: !cs 13 and !cs 12 from idle show the reference shot order, eyes, spacing and focal of docs/cutscene-timing-specs-implement-8d80-w9-20261223.json. The earlier 'late first shot' reading came from a reference capture that was still in cs 12."
   },
   {
    "family": "content",
@@ -1802,11 +1799,9 @@
   {
    "family": "content",
    "scenario": "Einherjar teleport lines use chat modes 151 and 190 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.4",
-   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the teleport lines in chat modes 151/190/190; Kuluu routes them to Say.",
+   "evidence": "docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (E1) | 2026-12-23 Kuluu d9fb4591a, private local server: the 'Preparing teleport' and lamp lines log as mode 190, the channel the reference draws (artifacts/implement-8d80-w3/einherjar-lines.txt, e7.png); docs/landed-check-implement-8d80-w3-20261223.json",
    "identity": "november"
   },
   {
@@ -2481,12 +2476,10 @@
   {
    "family": "content",
    "scenario": "Geas Fete: monster death and attack lines name the notorious monster without an article (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.7",
-   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Loss: monster collapse and removal; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p58/kuluu baseline minimal-ui profile, local lock server slot 0 (synthetic provider, not LSB-produced behaviour), survey-67d9-p58 2026-12-05; build/survey-67d9-p58/loss4_ref.txt, kill_kul.txt",
-   "identity": "november",
-   "reason": "Reference prints 'Wepwawet starts casting Thunder III.', 'Wepwawet falls to the ground.', 'Surveyref hits Wepwawet for 184 points of damage.' and 'Surveyref defeats Wepwawet.'. Kuluu prints 'The Wepwawet ...' and 'hits the Wepwawet' and 'defeats the Wepwawet'. Ordinary monsters ('The Eschan Puk') match. Kuluu also prints 'hits the Surveyref' for an uncached player on its first line.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Loss: monster collapse and removal (reference pin 4cb22de1 baseline, game 30261102_0, synthetic provider) | 2026-12-23 Kuluu d9fb4591a, private local server: Wepwawet cast, hit, falls and defeats lines have no article; 'The Eschan Bugard' keeps it (artifacts/implement-8d80-w3/geas-lines.txt); docs/landed-check-implement-8d80-w3-20261223.json",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -2840,7 +2833,7 @@
    "evidence": "docs/einherjar-event4-survey-131d-w130-20261206.json (survey-131d-w130; local lock slot 3 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.event4_fade_timeline",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Three paired burst runs: both fade out about 0.8 to 0.9 s and fade in about 0.8 to 0.9 s, and end at the gate within ground snap, but the reference holds black for 1.14 to 1.19 s and Kuluu for 0.56 to 0.60 s. Same event text (none). Decided needs-fix: the hold is reference-determinable; kuluu-next-f6s0.27.69.7 finds the wait that holds it."
+   "reason": "Both fade out and in about 0.8 to 0.9 s and end at the gate, but the reference holds black for 1.14 to 1.19 s and Kuluu for 0.56 to 0.60 s. The hold contains the server round trip of the 0x47 position tag, which Kuluu sends at once and the reference sends on its periodic datagram (that the queue accounts for the whole gap is inferred)."
   },
   {
    "family": "content",
@@ -2920,12 +2913,10 @@
   {
    "family": "content",
    "scenario": "Dynamis-Divergence entrance menu title with city parameter 4 or more (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.91",
-   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05",
-   "reason": "Reference prints 'Enter  (Shared)?' with a blank city; Kuluu falls back to D. San d'Oria. LSB never sends it; a retail server could.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05 | 2026-12-23 Kuluu d9fb4591a, private local server: event 3636 with synP6 4 and 9 titles 'Enter  (Shared)?', synP6 0 'Enter D. San d'Oria (Shared)?' (artifacts/implement-1462-w92/d4.png, d9.png, d0.png); docs/landed-check-implement-1462-w92-20261223.json",
+   "identity": "november"
   },
   {
    "family": "content",
