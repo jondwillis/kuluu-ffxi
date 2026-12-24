@@ -4602,10 +4602,16 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu plays wlk0 for eight 4.0 yalm/s event runs, holds a gesture through four event walks, misses six gesture groups, and shows idle for 1 to 4 frames between gestures. Actor 17846786's wlk0/run0 changes and the co-located bodies agree with the reference.",
-   "bead": "kuluu-next-f6s0.67.89",
-   "evidence": "artifacts/implement-084c-w182/ (docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json), Kuluu ba30d773e",
-   "identity": "november"
+   "reason": "Batch 10: the event runs about 55 s ahead after 177 s because waits end early. Three runs still play only wlk0, three idle flashes remain, 786 lacks btl0 and 780 adds abf0. Held gestures now yield to walks and the missing gesture clips play.",
+   "bead": "kuluu-next-f6s0.67.94",
+   "evidence": "artifacts/implement-084c-w202/ (docs/event36-and-blend-check-batch10-implement-084c-w202-20261224.json), Kuluu 3f9a1151d; reference trace artifacts/implement-084c-w182/event30",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-f6s0.67.94",
+    "kuluu-next-f6s0.67.89",
+    "kuluu-next-f6s0.67.91",
+    "kuluu-next-f6s0.67.92"
+   ]
   }
  ]
 }

@@ -1,0 +1,162 @@
+{
+ "id": "event36-and-blend-check-batch10-implement-084c-w202-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w202",
+ "beads": [
+  "kuluu-next-f6s0.67.89",
+  "kuluu-next-f6s0.67.91",
+  "kuluu-next-f6s0.67.92",
+  "kuluu-next-f6s0.67.94"
+ ],
+ "identity": {
+  "kuluu": "3f9a1151d (batch 10), --timing; run 1 28.7 FPS, run 2 shorter (250 s)",
+  "reference": "stored trace of implement-084c-w182 (pin 4cb22de1, game 30261102_0, --timing, 29.1 FPS); it holds all eight actors and the player; no reference started",
+  "server": "shared xi-trial",
+  "character": "Surveysixn 21 (w182 used Surveyfivn 18)"
+ },
+ "inputs": "w182 driver (artifacts/implement-084c-w202/ev.py): !zone 261, !hp 9999, walk 2 s, !cs 36, Enter every 6 s",
+ "part1": {
+  "A_walk_runs": {
+   "result": "not met",
+   "pass": [
+    "780@165",
+    "781@339",
+    "782@384",
+    "782@404",
+    "785@166",
+    "787@485"
+   ],
+   "fail": [
+    "780@385 (Kuluu 303 s: wlk0 only, 20.8 yalm in 5.56 s)",
+    "780@478 (Kuluu 398 s: wlk0 only, 5.1 yalm in 1.66 s)",
+    "785@286 (Kuluu 231 s: wlk0 only, 19.2 yalm in 5.09 s; in both runs)"
+   ],
+   "times": "reference seconds unless stated"
+  },
+  "B_held_gesture_over_walk": {
+   "result": "met",
+   "detail": "781, 782 and 783 leave the gesture for each walk the reference walks; 781 keeps abw0"
+  },
+  "C_missing_gestures": {
+   "result": "clips play, several end early",
+   "detail": "780 abc0 abd0 abe0, 782 ady0 to ae40 adh0 adi0, 784 ae90 aef0 aec0, 787 aa50 aa60 aa70 ae80 all play"
+  },
+  "D_idle_flash": {
+   "result": "3 left of 18 (run 1); reference 0",
+   "left_kuluu_seconds": [
+    [
+     "784",
+     "aef0 to aec0",
+     323.47,
+     0.04
+    ],
+    [
+     "787",
+     "aa50 to aa60",
+     308.24,
+     0.11
+    ],
+    [
+     "787",
+     "aa70 to ae80",
+     312.79,
+     0.13
+    ]
+   ],
+   "run2": "0 before 250 s"
+  },
+  "early_waits": {
+   "result": "new: the event runs about 55 s ahead of the reference after 177 s",
+   "bead": "kuluu-next-f6s0.67.94",
+   "columns": "actor, clip, Kuluu seconds, reference seconds",
+   "durations": [
+    [
+     "782",
+     "adz0",
+     5.3,
+     35.4
+    ],
+    [
+     "784",
+     "aec0",
+     4.0,
+     66.7
+    ],
+    [
+     "787",
+     "ae80",
+     3.4,
+     77.2
+    ],
+    [
+     "782",
+     "adi0",
+     2.4,
+     9.1
+    ]
+   ],
+   "starts": [
+    [
+     "782",
+     "ad80",
+     179.3,
+     198.7
+    ]
+   ],
+   "previous_build": "ba30d773e (w182 Kuluu trace) started ad80 at 198.6",
+   "holds_released_on_deadline": {
+    "w182": 3,
+    "run1": 21
+   },
+   "reproduced": "ad80 and adz0 in both runs; aec0, ae80 and adi0 lie after the end of run 2"
+  },
+  "start_time_differences_before_170s": {
+   "columns": "actor: median, min, max of Kuluu minus reference, matched clips",
+   "780": [
+    -1.59,
+    -1.68,
+    -1.24
+   ],
+   "781": [
+    -1.26,
+    -5.92,
+    4.17
+   ],
+   "782": [
+    -0.4,
+    -0.4,
+    -0.4
+   ],
+   "783": [
+    -0.39,
+    -0.41,
+    -0.37
+   ],
+   "785": [
+    -1.59,
+    -1.62,
+    -1.45
+   ],
+   "786": [
+    4.02,
+    4.02,
+    4.02
+   ]
+  },
+  "other_locomotion": [
+   "781 shows run0 for 0.06 s inside a wlk0 at 246 s (reference: wlk0 only)",
+   "786 alternates wlk0/run0 in spans of 0.03 to 0.07 s at 313 and 330 s"
+  ],
+  "known_open_seen": [
+   "786 btl0 missing (0xAC)",
+   "780 extra abf0 172 to 197 s"
+  ],
+  "sequences": "artifacts/implement-084c-w202/sequences.json (run 1) and sequences-run2.json"
+ },
+ "picture": {
+  "result": "not judged",
+  "why": "ScreenCaptureKit repeated one stale frame for both spans; client capture_burst returned blank frames on the unfocused window; key-drive screenshots ran at 2 to 4 fps"
+ },
+ "part2_blend_outside_events": "not run (context budget); no scorecard row added",
+ "cleanup": "client 52695 ended by stop_client; character 21 restored by UPDATE (zone 103, hp 191) and read back equal to chars-before.tsv; character 20 never logged in; leases and reservation released"
+}
