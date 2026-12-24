@@ -487,11 +487,12 @@
   {
    "family": "slash-commands",
    "scenario": "/besiegemap with no argument, outdoors",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.23.13",
-   "evidence": "artifacts/implement-c399-w33/g_besiege_kuluu.png, g_sheet.jpg; reference artifacts/parity-survey-f643-commands/followup/ref-besiegemap.png, ref-bmap.png",
-   "reason": "South Gustaberg: markers West Aht Urhgan and Empire of Aht Urhgan, the Orders and Battle Status panel at the right and the Imperial Standing box agree with the November reference frame. The vertical map position differs from that frame and equals the 2026-11-04 reference frame. Kuluu e314751e4, 2026-12-24.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.17",
+   "evidence": "artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/k_n1_open_kuluu.png, artifacts/implement-c399-w39/bes/o1_ref.png, artifacts/implement-c399-w39/bes/o2_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
+   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: the settled reference page has the status panel at the left (cursor on the Empire marker, right half); Kuluu keeps it at the right. The earlier match compared the first-second transient of the November frame.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "slash-commands",
@@ -1608,11 +1609,12 @@
   {
    "family": "slash-commands",
    "scenario": "/bmap, outdoors, no party or linkshell",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.23.13",
-   "evidence": "artifacts/implement-c399-w33/g_besiege_kuluu.png, g_sheet.jpg; reference artifacts/parity-survey-f643-commands/followup/ref-besiegemap.png, ref-bmap.png",
-   "reason": "South Gustaberg: markers West Aht Urhgan and Empire of Aht Urhgan, the Orders and Battle Status panel at the right and the Imperial Standing box agree with the November reference frame. The vertical map position differs from that frame and equals the 2026-11-04 reference frame. Kuluu e314751e4, 2026-12-24.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.17",
+   "evidence": "artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/k_n1_open_kuluu.png, artifacts/implement-c399-w39/bes/o1_ref.png, artifacts/implement-c399-w39/bes/o2_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
+   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: the settled reference page has the status panel at the left (cursor on the Empire marker, right half); Kuluu keeps it at the right. The earlier match compared the first-second transient of the November frame.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "slash-commands",

@@ -234,11 +234,11 @@
    "family": "menus-level-2",
    "scenario": "Region Info > Besieged map and status panel",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.13",
-   "evidence": "artifacts/implement-c399-w33/bes_compare.jpg, m_besieged_kuluu.png",
+   "bead": "kuluu-next-zdd.23.17",
+   "evidence": "artifacts/implement-c399-w39/bes/g1_ref.png, artifacts/implement-c399-w39/bes/g2_ref.png, artifacts/implement-c399-w39/bes/g3_ref.png, artifacts/implement-c399-w39/bes/n1_ref.png, artifacts/implement-c399-w39/bes/k_n1_open_kuluu.png, artifacts/implement-c399-w39/bes/o1_ref.png, artifacts/implement-c399-w39/bes/o2_ref.png, artifacts/implement-c399-w39/bes/t5_ref.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Markers, orders, forces and Imperial Standing now agree (Kuluu e314751e4, 2026-12-24). Open: the 2026-11-04 and 2026-12-08 reference frames draw the status panel at the left, while the cursor is on the right half; the 2026-11-14 alias frame draws it at the right. Kuluu always draws it at the right."
+   "reason": "implement-c399-w39 2026-12-24: map, markers, values and opening cursor match. The panel side differs: the reference puts it opposite the cursor half, on every route; Kuluu always right."
   },
   {
    "family": "menus-level-2",
@@ -810,6 +810,16 @@
    "bead": "kuluu-next-f6s0.90",
    "evidence": "Paired trial 2026-12-19 (implement-3471-w11), pin 4cb22de, game 30261102_0, baseline, local-DB pair sv3ref1114/sv3nat1114 on shared xi-trial, main c16fb45ee plus the consult-only reconcile fix; both clients from an empty stored list (reference aix.dat moved aside, Kuluu order store empty), WHM99/WHM49 then WAR99/NIN37 then WAR99/WHM37 then WHM99/WAR49 by GM line; Job Abil. frames identical at all four steps; Kuluu kept the order across a relaunch; frames build/implement-3471-w11/{s1,c1,a1,a2,b1,k_*}/ (git-ignored); notes on kuluu-next-f6s0.90.",
    "reason": "Both clients keep one retained per-character list and reconcile it only when an Abilities window consults it: removed abilities leave, new ones append in ascending id. The earlier Kuluu reconcile ran every frame, so a main-job change before the support-job change moved survivors; fixed to consult-only.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info map cursor keys move only the map cursor, not the player",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-c399-w39 2026-12-24: numpad4 and numpad8 on the Besieged page turn and walk the Kuluu player; the reference player does not move.",
+   "bead": "kuluu-next-zdd.23.20",
+   "evidence": "artifacts/implement-c399-w39/bes/move_both_ref.png, artifacts/implement-c399-w39/bes/move_both_kuluu.png, artifacts/implement-c399-w39/bes/k_t1_kuluu.png",
    "identity": "november"
   }
  ]

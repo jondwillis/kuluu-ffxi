@@ -626,8 +626,8 @@
    "scenario": "Fishing: player ground shadow includes the cast rod",
    "status": "matched",
    "bead": "kuluu-next-7w8w",
-   "evidence": "artifacts/implement-c399-w32/rod (side2_ref.png, side3_kuluu.png, day.jpg); Kuluu e314751e4 against reference 4cb22de baseline, game 30261102_0, shared server, Selbina shallows Vana 6:20-7:17",
-   "reason": "Reference shadow shows the rod as a thin line while cast; Kuluu shadow omits it. Idle shadows match (no rod drawn).",
+   "evidence": "artifacts/implement-c399-w39/rod/idle_ref.png, artifacts/implement-c399-w39/rod/wait_ref.png, artifacts/implement-c399-w39/rod/wait_kuluu.png, artifacts/implement-c399-w39/rod/reel1_ref.png, artifacts/implement-c399-w39/rod/reel1_kuluu.png, artifacts/implement-c399-w39/rod/removed_kuluu.png, artifacts/implement-c399-w39/rod/high_wait_ref.png, artifacts/implement-c399-w39/rod/high_wait_kuluu.png",
+   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: the rod is in both shadows while cast, waiting and reeling, and leaves both when the rod is gone. Shadows Normal and High, one shadow.",
    "identity": "november",
    "reason_class": "n/a"
   },
@@ -1245,9 +1245,19 @@
    "scenario": "Fishing: rod shadow ends cleanly at the far end of the player silhouette",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "implement-c399-w32 2026-12-24, Kuluu e314751e4: the rod shadow reaches the silhouette frame edge and continues as a straight tail along it (Vana 6:44, side-on) or bends at its end; the reference line has no tail.",
+   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: still differs. The reference rod shadow curves to the rod tip; Kuluu stops short of that curve and continues as a straight tail.",
+   "bead": "kuluu-next-me59l",
+   "evidence": "artifacts/implement-c399-w39/rod/wait_ref.png, artifacts/implement-c399-w39/rod/wait_kuluu.png, artifacts/implement-c399-w39/rod/reel1_ref.png, artifacts/implement-c399-w39/rod/reel1_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Character ground shadow includes the main weapon, sheathed and drawn",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: an Ash Staff is in the player's silhouette on the back and drawn, in both clients, South Gustaberg in morning light.",
    "bead": "kuluu-next-7w8w",
-   "evidence": "artifacts/implement-c399-w32/rod/side_kuluu.png, side3_kuluu.png; reference side2_ref.png",
+   "evidence": "artifacts/implement-c399-w39/weapon/am_sheathed_ref.png, artifacts/implement-c399-w39/weapon/am_sheathed_kuluu.png, artifacts/implement-c399-w39/weapon/am_high_view_ref.png, artifacts/implement-c399-w39/weapon/am_high_view_kuluu.png",
    "identity": "november"
   }
  ]
