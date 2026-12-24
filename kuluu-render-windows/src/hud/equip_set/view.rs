@@ -3,8 +3,8 @@
 //!
 //! The reference kept the set list drawn while Options, a question, or the
 //! rename caret was up. The
-//! grid sits at the top left with the piece list in the menu column, as the
-//! Equipment menu lays out its grid and storage list.
+//! grid sits at the top left with the piece list beside it and a strip under
+//! both, as the reference lays them out.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::ecs::system::{EntityCommands, SystemParam};
@@ -12,7 +12,7 @@ use bevy::prelude::*;
 
 use super::{confirm_on_top, piece_rows, EquipmentSets, SetPiece};
 use crate::hud::equipment_screen::EQUIP_GRID;
-use crate::hud::exchange_panes::{cell_node, CELL_PX, PANE_WIDTH_PX};
+use crate::hud::exchange_panes::{cell_node, detail_strip, CELL_PX, PANE_WIDTH_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
@@ -30,8 +30,9 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 /// Height of the grid window, as tall as the reference's grid pane.
 const GRID_PANE_HEIGHT: style::Length = style::Length::points(189.0);
 
-/// Piece-list rows drawn at once; the list pages by this count.
-pub const PIECE_ROWS: usize = 20;
+/// Piece-list rows drawn at once; the list pages by this count. The reference
+/// pane beside the grid shows nine rows.
+pub const PIECE_ROWS: usize = 9;
 
 /// Draws the equipment set windows. The client's set owner moves the
 /// cursors and changes the sets; this plugin only reads them.
@@ -85,6 +86,15 @@ struct PieceWindow;
 /// Holds the grid window and, to its right, the piece list.
 #[derive(Component)]
 struct EditRow;
+
+/// The strip under the grid and the piece list.
+#[derive(Component)]
+struct PieceDetail;
+
+/// The strip's one icon cell. The reference draws it empty while the grid
+/// cursor is on a slot with no piece.
+#[derive(Component, Clone, Copy)]
+struct DetailCell;
 
 #[derive(Component, Clone, Copy)]
 struct SetCell(EquipmentIndex);
@@ -158,7 +168,10 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     commands
         .entity(pieces)
         .entry::<Node>()
-        .and_modify(|mut node| node.margin = UiRect::ZERO);
+        .and_modify(|mut node| {
+            node.margin = UiRect::ZERO;
+            node.min_height = GRID_PANE_HEIGHT.val();
+        });
 
     let placeholder = transparent_placeholder(&mut images);
     let (mut node, fill, border) = crate::hud::chrome::menu_frame();
@@ -194,21 +207,46 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         })
         .id();
 
-    commands
+    let row = commands
         .spawn((
-            kuluu_render_core::components::InGameEntity,
             EditRow,
             Node {
-                position_type: PositionType::Absolute,
-                top: style::space::BELOW_TOP_ROW.val(),
-                left: style::space::MARGIN.val(),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
                 column_gap: style::space::GUTTER.val(),
                 ..default()
             },
         ))
-        .add_children(&[grid, pieces]);
+        .add_children(&[grid, pieces])
+        .id();
+    let (mut node, fill, border) = detail_strip(crate::hud::chrome::menu_frame());
+    node.display = Display::None;
+    let detail = commands
+        .spawn((
+            PieceDetail,
+            node,
+            fill,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|strip| {
+            spawn_menu_cell(strip, DetailCell, MenuCellArt::Slot, cell_node(), |_| {});
+        })
+        .id();
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            Node {
+                position_type: PositionType::Absolute,
+                top: style::space::BELOW_TOP_ROW.val(),
+                left: style::space::MARGIN.val(),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexStart,
+                row_gap: style::space::GUTTER.val(),
+                ..default()
+            },
+        ))
+        .add_children(&[row, detail]);
 }
 
 fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: Handle<Image>) {
@@ -319,26 +357,25 @@ fn grid_place(mode: &InputMode) -> Option<(u8, EquipmentIndex, bool)> {
     }
 }
 
-/// Shows the grid window with the set's name, and marks the selected cell. The
-/// framed pointer stands on it while the grid takes input.
+/// Shows the grid window with the set's name and the strip under it, and marks
+/// the selected cell. The framed pointer stands on it while the grid takes input.
 fn present_grid(
     mode: Res<InputMode>,
     sets: Res<EquipmentSets>,
-    mut window: Query<&mut Node, With<GridWindow>>,
+    mut windows: Query<&mut Node, Or<(With<GridWindow>, With<PieceDetail>)>>,
     mut title: Query<&mut Text, With<GridTitle>>,
     mut cells: Query<(&SetCell, &mut MenuCellFocus, &mut MenuCellCursor)>,
 ) {
-    let Ok(mut node) = window.single_mut() else {
-        return;
-    };
     let place = grid_place(&mode);
     let display = if place.is_some() {
         Display::Flex
     } else {
         Display::None
     };
-    if node.display != display {
-        node.display = display;
+    for mut node in &mut windows {
+        if node.display != display {
+            node.display = display;
+        }
     }
     for (cell, mut focus, mut cursor) in &mut cells {
         let selected = place.filter(|(_, selected, _)| *selected == cell.0);
@@ -449,7 +486,7 @@ fn present_piece_list(
         }),
         _ => None,
     };
-    menu_list::present(&mut node, &mut list, want);
+    menu_list::present_with_min_width(&mut node, &mut list, want, style::pt(PANE_WIDTH_PX));
 }
 
 /// One page of the piece list. The grid shows it without a cursor.
@@ -633,6 +670,44 @@ mod tests {
             assert_eq!(node.position_type, PositionType::Relative);
             assert_eq!(node.margin, UiRect::ZERO);
         }
+    }
+
+    #[test]
+    fn the_grid_and_the_strip_take_the_shared_pane_sizes() {
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<EquipmentSets>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows)
+            .add_systems(Update, present_grid);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::EquipSetEdit { set: 0 });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        let world = app.world_mut();
+        let grid = world
+            .query_filtered::<&Node, With<GridWindow>>()
+            .single(world)
+            .unwrap()
+            .clone();
+        assert_eq!(grid.width, style::pt(PANE_WIDTH_PX));
+        assert_eq!(grid.min_height, GRID_PANE_HEIGHT.val());
+        for node in world.query_filtered::<&Node, With<SetCell>>().iter(world) {
+            assert_eq!(node.width, style::pt(CELL_PX));
+            assert_eq!(node.height, style::pt(CELL_PX));
+        }
+        let strip = world
+            .query_filtered::<&Node, With<PieceDetail>>()
+            .single(world)
+            .unwrap()
+            .clone();
+        assert_eq!(strip.display, Display::Flex);
+        let (want, ..) = detail_strip(crate::hud::chrome::menu_frame());
+        assert_eq!(
+            (strip.width, strip.min_height),
+            (want.width, want.min_height)
+        );
+        assert_eq!(world.query::<&DetailCell>().iter(world).count(), 1);
     }
 
     #[test]
