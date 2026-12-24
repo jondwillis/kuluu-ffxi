@@ -61,7 +61,7 @@ fn numbers_and_misses_bounce_in_opposite_directions_then_hold() {
     assert_eq!(rise(miss, 1.0), -MISS_DROP);
     assert!(rise(miss, 2.0) < rise(miss, 1.0));
     assert!(rise(miss, 7.0) > rise(miss, 1.0));
-    assert!((rise(number, 1.5) - (0.031 - NUMBER_DROP)).abs() < 1e-4);
+    assert!((rise(number, 1.5) - (0.031 * NUMBER_BOUNCE_SCALE - NUMBER_DROP)).abs() < 1e-4);
 }
 
 #[test]
@@ -566,7 +566,7 @@ fn a_popup_numeral_is_a_cap_height_of_its_font_size() {
 #[test]
 fn a_settled_number_rests_half_a_yalm_under_the_anchor() {
     let settled = popup_rise(PopupStyle::OtherDamage, 12.0);
-    assert!((settled + 0.51).abs() < 0.01, "{settled}");
+    assert!((settled + 0.49).abs() < 0.01, "{settled}");
     assert!(POPUP_LIFT.pt() > 0.0);
 }
 
@@ -616,7 +616,7 @@ fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
     advance(&mut app, CALLBACK_FALLBACK_SECS + 0.05);
     let mut q = app
         .world_mut()
-        .query::<(&FinalPassQuad, &Transform, &Visibility)>();
+        .query_filtered::<(&FinalPassQuad, &Transform, &Visibility), With<CombatPopup>>();
     let (quad, placed, vis) = q.single(app.world()).unwrap();
     let (quad, placed, vis) = (quad.clone(), *placed, *vis);
     assert_eq!(vis, Visibility::Visible);
@@ -685,4 +685,200 @@ fn popup_push_vanishes_on_the_view_axis_and_stays_finite_near_the_eye() {
     assert!(popup_push(1.0, 0.2).is_finite());
     assert!(popup_push(1.0, 0.2) < 1.0);
     assert!(popup_push(-4.0, 9.0) < 0.0, "mirrors to the left");
+}
+
+#[test]
+fn a_recovery_rests_lower_than_damage() {
+    for damage in [PopupStyle::OtherDamage, PopupStyle::SelfDamage] {
+        assert_eq!(damage.drop(), NUMBER_DROP);
+        let gap = popup_rise(damage, 12.0) - popup_rise(PopupStyle::Recovery, 12.0);
+        assert!((gap - RECOVERY_EXTRA_DROP).abs() < 1e-5, "{gap}");
+    }
+    assert_eq!(PopupStyle::Miss.drop(), MISS_DROP);
+}
+
+#[test]
+fn numbers_scale_their_bounce_and_a_miss_does_not() {
+    let styles = [
+        (PopupStyle::OtherDamage, NUMBER_BOUNCE, NUMBER_BOUNCE_SCALE),
+        (PopupStyle::SelfDamage, NUMBER_BOUNCE, NUMBER_BOUNCE_SCALE),
+        (PopupStyle::Recovery, NUMBER_BOUNCE, NUMBER_BOUNCE_SCALE),
+        (PopupStyle::Miss, MISS_BOUNCE, 1.0),
+    ];
+    for (style, keys, scale) in styles {
+        for (frame, key) in keys.iter().enumerate() {
+            let bounce = popup_rise(style, frame as f32) + style.drop();
+            assert!(
+                (bounce - key * scale).abs() < 1e-5,
+                "{style:?} frame {frame}: {bounce}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_recovery_fill_takes_the_recorded_reference_ends() {
+    assert_eq!(
+        PopupStyle::Recovery.fill(),
+        (Color::srgb_u8(190, 253, 253), Color::srgb_u8(154, 230, 253))
+    );
+}
+
+#[test]
+fn recovery_and_damage_have_echoes_and_a_miss_has_none() {
+    let recovery = PopupStyle::Recovery.echo().unwrap();
+    let damage = PopupStyle::OtherDamage.echo().unwrap();
+    assert_eq!(PopupStyle::SelfDamage.echo(), Some(damage));
+    assert_eq!(PopupStyle::Miss.echo(), None);
+    let blue = recovery.color.to_srgba();
+    assert!(blue.blue > blue.red && blue.blue > blue.green);
+    let red = damage.color.to_srgba();
+    assert!(red.red > red.green && red.red > red.blue);
+    assert!(damage.strength < recovery.strength);
+}
+
+#[test]
+fn an_echo_stands_where_the_number_stood_the_lag_before() {
+    for style in [PopupStyle::OtherDamage, PopupStyle::Recovery] {
+        for frame in [2.0, 5.5, 10.0] {
+            assert_eq!(
+                echo_rise(style, frame),
+                Some(popup_rise(style, frame - ECHO_LAG_FRAMES)),
+                "{style:?} frame {frame}"
+            );
+        }
+    }
+    assert_eq!(echo_rise(PopupStyle::Miss, 2.0), None);
+}
+
+#[test]
+fn an_echo_is_hidden_while_the_number_holds_still() {
+    for style in [PopupStyle::OtherDamage, PopupStyle::Recovery] {
+        assert_eq!(echo_rise(style, 0.0), None, "not yet moved");
+        let settled = NUMBER_BOUNCE.len() as f32 - 1.0 + ECHO_LAG_FRAMES;
+        assert_eq!(echo_rise(style, settled), None);
+        assert_eq!(echo_rise(style, 20.0), None);
+    }
+}
+
+/// A camera and a name anchor over the hare, so that popups have a place on screen.
+fn add_view(app: &mut App) {
+    app.world_mut().spawn((
+        OperatorCamera,
+        Transform::from_xyz(0.0, 2.6, 4.0).looking_at(Vec3::new(0.0, 0.5, -10.0), Vec3::Y),
+        Projection::Perspective(PerspectiveProjection {
+            fov: 1.0,
+            ..default()
+        }),
+    ));
+    let mut actors = app
+        .world_mut()
+        .query_filtered::<Entity, With<WorldEntity>>();
+    let hare = actors.single(app.world()).unwrap();
+    app.world_mut().entity_mut(hare).insert((
+        Transform::from_xyz(1.0, 0.0, -8.0),
+        kuluu_render_actors::scene::NameplateLocator {
+            offset: Some(Vec3::Y * 1.7),
+            root_attached: false,
+            anchor_joint: None,
+            plate_reference: None,
+            model_scale: 1.0,
+        },
+    ));
+}
+
+/// Lays every popup out again at `frame` without letting time pass.
+fn lay_out_at(app: &mut App, frame: f32) {
+    let mut q = app.world_mut().query::<&mut CombatPopup>();
+    for mut popup in q.iter_mut(app.world_mut()) {
+        popup.age = frame / FRAME_RATE;
+    }
+    advance(app, 0.0);
+}
+
+fn echo_count(app: &mut App) -> usize {
+    let mut q = app.world_mut().query::<&PopupEcho>();
+    q.iter(app.world()).count()
+}
+
+#[test]
+fn each_number_spawns_one_echo_and_a_miss_spawns_none() {
+    let mut app = popup_app(true);
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::CombatPopups {
+            actor_id: PLAYER,
+            action_kind: ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+            results: vec![miss(HARE), recovery(HARE, 54)],
+        });
+    app.update();
+    advance(&mut app, ACTION_CALLBACK_FALLBACK_SECS + 0.05);
+    let live = popups(&mut app);
+    assert_eq!(live.len(), 3, "{live:?}");
+    assert_eq!(echo_count(&mut app), 2);
+    let mut echoes = app.world_mut().query::<&PopupEcho>();
+    let owners: Vec<Entity> = echoes.iter(app.world()).map(|e| e.popup).collect();
+    for owner in owners {
+        let popup = app.world().get::<CombatPopup>(owner).unwrap();
+        assert_ne!(popup.style, PopupStyle::Miss);
+    }
+}
+
+#[test]
+fn a_moving_echo_draws_behind_its_number_and_hides_once_settled() {
+    let mut app = popup_app(true);
+    add_view(&mut app);
+    advance(&mut app, CALLBACK_FALLBACK_SECS + 0.05);
+
+    // Frame 2 of the bounce: the number has risen since frame 1.
+    lay_out_at(&mut app, 2.0);
+    let mut fills = app
+        .world_mut()
+        .query_filtered::<(&FinalPassQuad, &Transform), With<CombatPopup>>();
+    let (fill, placed) = fills.single(app.world()).unwrap();
+    let (fill, placed) = (fill.clone(), *placed);
+    let mut echoes = app
+        .world_mut()
+        .query_filtered::<(&FinalPassQuad, &Transform, &Visibility), With<PopupEcho>>();
+    let (echo, trail, vis) = echoes.single(app.world()).unwrap();
+    assert_eq!(*vis, Visibility::Visible);
+    assert!(echo.alpha > 0.0 && echo.alpha < fill.alpha);
+    assert!(trail.translation.y < placed.translation.y, "lags below");
+    let mut cams = app
+        .world_mut()
+        .query_filtered::<&Transform, With<OperatorCamera>>();
+    let cam = *cams.single(app.world()).unwrap();
+    let forward = Vec3::from(cam.forward());
+    let sort_depth = |t: &Transform, q: &FinalPassQuad| {
+        (t.translation - cam.translation).dot(forward) + q.sort_behind
+    };
+    let mut echoes = app
+        .world_mut()
+        .query_filtered::<(&FinalPassQuad, &Transform), With<PopupEcho>>();
+    let (echo, trail) = echoes.single(app.world()).unwrap();
+    assert!(
+        sort_depth(trail, echo) > sort_depth(&placed, &fill),
+        "the farther quad draws first, so the number blends over its echo"
+    );
+
+    lay_out_at(&mut app, 12.0);
+    let mut echoes = app
+        .world_mut()
+        .query_filtered::<&Visibility, With<PopupEcho>>();
+    assert_eq!(*echoes.single(app.world()).unwrap(), Visibility::Hidden);
+}
+
+#[test]
+fn an_echo_leaves_with_its_popup() {
+    let mut app = popup_app(true);
+    advance(&mut app, CALLBACK_FALLBACK_SECS + 0.05);
+    assert_eq!(echo_count(&mut app), 1);
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::Disconnected {
+            reason: "test".into(),
+        });
+    app.update();
+    app.update();
+    assert_eq!(echo_count(&mut app), 0);
 }
