@@ -135,6 +135,10 @@ pub mod space {
     /// them; panels never position themselves relative to each other.
     pub const PANEL_WIDTH: Length = Length::points(112.0);
     pub const PANEL_COLUMN_RIGHT: Length = MARGIN;
+    /// The narrow list window at the lower left, such as the Emote List.
+    /// Reference window 181 wide at 1280x720
+    /// (artifacts/communications-568a/emote-list.png).
+    pub const NARROW_LIST_WIDTH: Length = Length::points(182.0);
     /// The list window under the help bar: Friend List, Blacklist and the
     /// Linkshell Concierge, the Online Stat. chooser's width, and the Config
     /// Log and Font Colors lists. Reference pane 366 by 250 at 1280x720
@@ -205,6 +209,30 @@ pub fn spawn_outlined(
         size.into(),
         color,
         OutlineSpacing::default(),
+    );
+}
+
+/// [`spawn_outlined`] with `tracking_px` of letter spacing on every layer.
+pub fn spawn_outlined_tracked(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: impl Into<FontSize>,
+    color: Color,
+    tracking_px: f32,
+) {
+    spawn_outlined_spaced(
+        parent,
+        container,
+        main,
+        text,
+        size.into(),
+        color,
+        OutlineSpacing {
+            letter_spacing: LetterSpacing::Px(tracking_px),
+            ..default()
+        },
     );
 }
 
@@ -753,6 +781,15 @@ pub mod theme {
     pub const STRONGHOLD_EMBLEM: [Color; 2] =
         [Color::srgb_u8(217, 77, 71), Color::srgb_u8(107, 26, 26)];
     pub const CURSOR: Color = Color::srgb(1.0, 0.84, 0.36);
+    /// The box a list row draws where it has no item picture: face, shaded top
+    /// and left bevel, lit bottom and right bevel
+    /// (artifacts/implement-084c-w203/equipset_pair_3x.png).
+    pub const EMPTY_ICON_FACE: Color = Color::srgb_u8(112, 110, 113);
+    pub const EMPTY_ICON_SHADE: Color = Color::srgb_u8(62, 60, 62);
+    pub const EMPTY_ICON_LIGHT: Color = Color::srgb_u8(150, 147, 150);
+    /// The edge, tint and label of the equipment slot under the cursor, from the
+    /// reference Equipment window (artifacts/implement-084c-w87/equipment_ref.png).
+    pub const EQUIP_CURSOR: Color = Color::srgb_u8(255, 133, 69);
     /// The overhead target arrow's shaded and lit halves and its edge.
     pub const TARGET_ARROW_SHADE: Color = Color::Srgba(css::DARK_GOLDENROD);
     pub const TARGET_ARROW_LIGHT: Color = Color::Srgba(css::WHEAT);

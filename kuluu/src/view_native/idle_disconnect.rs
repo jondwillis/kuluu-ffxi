@@ -51,9 +51,6 @@ pub const WARNING_LEAD_SECS: f64 = 60.0;
 /// The observed dialog wording, used when no measured install table is open.
 const ENDING_FALLBACK: &str = "There was no input within set time, so the program\nautomatically disconnected itself from the game server.\nNow ending FINAL FANTASY XI and returning to PlayOnline.";
 
-/// Width of the ending dialog, near the centred dialog panel's 420 px at 1600 px wide.
-const DIALOG_WIDTH_VW: f32 = 26.0;
-
 /// Accepted keyboard, mouse button or gamepad input. Writers send it in
 /// [`IdleDisconnectSet::Accept`].
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
@@ -243,15 +240,7 @@ fn spawn_dialog(commands: &mut Commands, text: String) {
             EndingDialog,
             GlobalZIndex(i32::MAX - 8),
             HudPlace::at(HudRegion::Centre),
-            Node {
-                width: Val::Vw(DIALOG_WIDTH_VW),
-                padding: UiRect::axes(Val::Vw(0.8), Val::Vh(1.2)),
-                border: UiRect::all(Val::Vw(0.07)),
-                flex_direction: FlexDirection::Column,
-                align_items: AlignItems::Center,
-                row_gap: Val::Vh(1.2),
-                ..default()
-            },
+            chrome::message_box_node(),
             fill,
             border,
         ))
@@ -470,6 +459,14 @@ mod tests {
                 .count(),
             1,
             "the dialog takes the shared chrome"
+        );
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<EndingDialog>>()
+                .single(world)
+                .unwrap()
+                .width,
+            Val::Vw(chrome::MESSAGE_BOX_WIDTH_VW)
         );
         assert!(world.resource::<Messages<AppExit>>().is_empty());
         assert!(world.get_resource::<SessionEndHold>().is_some());

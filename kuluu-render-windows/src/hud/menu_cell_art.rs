@@ -194,7 +194,8 @@ fn outer_origin() -> Node {
 }
 
 /// The side pointer draws over every window that holds a list, the Yes | No
-/// prompt included, which sits one level above the other windows.
+/// prompt included, which sits one level above the other windows. In a window
+/// above this layer it takes the layer over that window.
 pub(crate) const POINTER_Z: i32 = crate::hud::style::WINDOW_Z + 2;
 
 /// Multiplies each quad's shape colour by `by`, keeping its alpha.
@@ -327,14 +328,16 @@ fn update_menu_pointer(
     mut ready: ResMut<MenuPointerReady>,
     cells: Query<&MenuCellCursor>,
     anchors: Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
+    layers: Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
     art: Option<Res<MenuListCursorArt>>,
     mut pointers: Query<(Entity, &MenuPointer, &ChildOf, &mut Visibility)>,
     mut frames: Query<(&MenuPointerFrame, &mut Visibility), Without<MenuPointer>>,
 ) {
-    let target = selected_pointer_anchor(&cells, &anchors).and_then(|(anchor, side, list)| {
-        (!(side && list && art.as_deref() != Some(&MenuListCursorArt::ClientDat)))
-            .then_some((anchor, side))
-    });
+    let target =
+        selected_pointer_anchor(&cells, &anchors, &layers).and_then(|(anchor, side, list)| {
+            (!(side && list && art.as_deref() != Some(&MenuListCursorArt::ClientDat)))
+                .then_some((anchor, side))
+        });
     let mut present = [false; 2];
     for (_, pointer, _, _) in &pointers {
         present[usize::from(pointer.side)] = true;
@@ -398,6 +401,7 @@ fn update_menu_pointer(
                 if parent.parent() != anchor {
                     commands.entity(pointer).insert(ChildOf(anchor));
                 }
+                set_pointer_layer(&mut commands, pointer, anchor, &layers);
                 Visibility::Inherited
             }
             _ => Visibility::Hidden,
@@ -421,22 +425,64 @@ fn update_menu_pointer(
     }
 }
 
+/// The global layer of the window that holds `anchor`: its nearest
+/// [`GlobalZIndex`] ancestor's.
+fn window_layer(
+    anchor: Entity,
+    layers: &Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
+) -> Option<i32> {
+    let mut at = anchor;
+    loop {
+        let (layer, parent) = layers.get(at).ok()?;
+        if let Some(layer) = layer {
+            return Some(layer.0);
+        }
+        at = parent?.parent();
+    }
+}
+
+/// Puts `pointer` on [`POINTER_Z`], or one above a window that sits higher,
+/// such as the connection-lost and idle-disconnect dialogs.
+fn set_pointer_layer(
+    commands: &mut Commands,
+    pointer: Entity,
+    anchor: Entity,
+    layers: &Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
+) {
+    let layer = window_layer(anchor, layers)
+        .map_or(POINTER_Z, |window| POINTER_Z.max(window.saturating_add(1)));
+    if layers
+        .get(pointer)
+        .is_ok_and(|(current, _)| current.is_some_and(|z| z.0 == layer))
+    {
+        return;
+    }
+    commands.entity(pointer).insert(GlobalZIndex(layer));
+}
+
+/// The anchor that takes the pointer. A window above [`POINTER_Z`] covers the
+/// others and takes the input, so its cell wins. An answer to a question comes
+/// next, and then any other cell.
 fn selected_pointer_anchor(
     cells: &Query<&MenuCellCursor>,
     anchors: &Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
+    layers: &Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
 ) -> Option<(Entity, bool, bool)> {
-    let asked = |parent: &ChildOf| cells.get(parent.parent()) == Ok(&MenuCellCursor::Answer);
     anchors
         .iter()
-        .filter(|(_, parent, _)| asked(parent))
-        .chain(anchors.iter().filter(|(_, parent, _)| !asked(parent)))
-        .find_map(
-            |(anchor, parent, list)| match cells.get(parent.parent()).ok()? {
-                MenuCellCursor::Hidden => None,
-                MenuCellCursor::Framed => Some((anchor, false, list)),
-                MenuCellCursor::Side | MenuCellCursor::Answer => Some((anchor, true, list)),
-            },
-        )
+        .filter_map(|(anchor, parent, list)| {
+            let cursor = *cells.get(parent.parent()).ok()?;
+            let side = match cursor {
+                MenuCellCursor::Hidden => return None,
+                MenuCellCursor::Framed => false,
+                MenuCellCursor::Side | MenuCellCursor::Answer => true,
+            };
+            let covers = window_layer(anchor, layers).is_some_and(|z| z > POINTER_Z);
+            let rank = (covers, cursor == MenuCellCursor::Answer);
+            Some((std::cmp::Reverse(rank), (anchor, side, list)))
+        })
+        .min_by_key(|(rank, _)| *rank)
+        .map(|(_, target)| target)
 }
 
 fn update_owned_list_pointer(
@@ -444,15 +490,17 @@ fn update_owned_list_pointer(
     art: Res<MenuListCursorArt>,
     cells: Query<&MenuCellCursor>,
     anchors: Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
+    layers: Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
     mut pointers: Query<(Entity, &ChildOf, &mut Visibility), With<OwnedListMenuPointer>>,
 ) {
     use crate::hud::style::Length;
-    let target = selected_pointer_anchor(&cells, &anchors).and_then(|(anchor, side, list)| {
-        (*art == MenuListCursorArt::Owned && side && list).then_some(anchor)
-    });
+    let target =
+        selected_pointer_anchor(&cells, &anchors, &layers).and_then(|(anchor, side, list)| {
+            (*art == MenuListCursorArt::Owned && side && list).then_some(anchor)
+        });
     if pointers.is_empty() {
         if let Some(anchor) = target {
-            commands
+            let pointer = commands
                 .spawn((
                     OwnedListMenuPointer,
                     kuluu_render_ui::pointer_marks::FocusedRowPointer,
@@ -470,7 +518,9 @@ fn update_owned_list_pointer(
                     Visibility::Inherited,
                     ChildOf(anchor),
                 ))
-                .with_children(spawn_owned_pointer_graphic);
+                .with_children(spawn_owned_pointer_graphic)
+                .id();
+            set_pointer_layer(&mut commands, pointer, anchor, &layers);
         }
         return;
     }
@@ -479,6 +529,7 @@ fn update_owned_list_pointer(
             if parent.parent() != anchor {
                 commands.entity(pointer).insert(ChildOf(anchor));
             }
+            set_pointer_layer(&mut commands, pointer, anchor, &layers);
             *visibility = Visibility::Inherited;
         } else {
             *visibility = Visibility::Hidden;
@@ -701,6 +752,42 @@ mod tests {
             app.world().get::<ChildOf>(replacement).unwrap().parent(),
             next_anchor
         );
+    }
+
+    #[test]
+    fn the_pointer_draws_over_a_dialog_above_its_layer() {
+        let mut app = App::new();
+        app.init_resource::<MenuListCursorArt>()
+            .add_systems(Update, update_owned_list_pointer);
+        let below = app.world_mut().spawn(MenuCellCursor::Side).id();
+        app.world_mut()
+            .spawn((MenuPointerAnchor, ListMenuPointerAnchor, ChildOf(below)));
+        let dialog = app.world_mut().spawn(GlobalZIndex(i32::MAX - 8)).id();
+        let cell = app
+            .world_mut()
+            .spawn((MenuCellCursor::Side, ChildOf(dialog)))
+            .id();
+        let anchor = app
+            .world_mut()
+            .spawn((MenuPointerAnchor, ListMenuPointerAnchor, ChildOf(cell)))
+            .id();
+        app.update();
+        app.update();
+        let (parent, layer) = app
+            .world_mut()
+            .query_filtered::<(&ChildOf, &GlobalZIndex), With<OwnedListMenuPointer>>()
+            .single(app.world())
+            .map(|(parent, layer)| (parent.parent(), layer.0))
+            .unwrap();
+        assert_eq!((parent, layer), (anchor, i32::MAX - 7));
+        app.world_mut().despawn(dialog);
+        app.update();
+        let layer = app
+            .world_mut()
+            .query_filtered::<&GlobalZIndex, With<OwnedListMenuPointer>>()
+            .single(app.world())
+            .map(|layer| layer.0);
+        assert_eq!(layer.unwrap(), POINTER_Z);
     }
 
     #[test]
