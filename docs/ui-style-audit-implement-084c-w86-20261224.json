@@ -1,0 +1,780 @@
+{
+ "bead": "kuluu-next-zqlo.31",
+ "actor": "implement-084c-w86",
+ "date": "2026-12-24",
+ "method": "source grep and builder reading only; no build, no client launch",
+ "limits": [
+  "Inventory rows are windows or window groups; grouped rows were classified from grep counts, not read one by one.",
+  "Reference frames on the Kuluu tier volume were not mounted on this host, so they are cited but unread.",
+  "User frame reference-options-sort.png is the only reference frame viewed: title bar, \"+ :Sort\" line, pill rows on striped menu chrome."
+ ],
+ "components": {
+  "panel chrome": {
+   "owner": "kuluu-render-windows hud/chrome.rs (PanelChrome PLAIN/MENU/MENU_UNFOCUSED/HELP_BAR, apply_panel_chrome, menu_frame, unfocused_menu_frame)",
+   "offers": "measured fill, scanlines, rules, Window Type variants",
+   "gap": "built on ui_style::window_frame, which alone draws the flat box; nothing forces PanelChrome",
+   "tokens": "window_frame padding 10x8 Val::Px, border 1 px, row_gap 2 px (raw Val::Px, not Length); TITLE_RULE_GAP 5, RULE_HEIGHT 2, BEVEL_LIGHT_WIDTH 3"
+  },
+  "title bar": {
+   "owner": "chrome::spawn_title_row + ui_style::spawn_title",
+   "offers": "title on the top rule, outlined",
+   "gap": "30 modules colour their own text theme::TITLE instead; no subtitle line component for the \"+ :Sort\" style row",
+   "tokens": "text_size::TITLE 10; space::TITLE_PROTRUSION TITLE*0.35; TITLE_RULE_OFFSET TITLE*0.6"
+  },
+  "pill and plain rows": {
+   "owner": "hud/menu_list.rs (+menu_list/slot_pill.rs)",
+   "offers": "MenuList rows: pill, plain, slot pill, notes, question, sideways mark, pointer",
+   "gap": "no text-entry field or form box row; pub(super) only",
+   "tokens": "ROW_HEIGHT 16, LABEL_SIZE 12, NOTE_SIZE 10, ROW_END 6, POINTER_ROOM 4, FRAME_PADDING 4, FOCUS_BAR 14 h / 3 r, LABEL_INSET 4, QUESTION_GAP 24; slot_pill ICON_SIZE 11, ICON_LEFT 1"
+  },
+  "item list rows": {
+   "owner": "hud/list_view.rs + kuluu_render_ui::list_cursor",
+   "offers": "icon rows, bevelled slot_plate, row_bar, scrollbar, pointer",
+   "gap": "separate row metrics from menu_list",
+   "tokens": "ROW_ICON_PX 18, ROW_HEIGHT_PX 18, ROW_GAP_PX 5, SCROLLBAR_WIDTH 4"
+  },
+  "selection and cursor": {
+   "owner": "menu_list pointer/focus bar; list_view row_bar; menu_cell_art",
+   "offers": "reference pointer and focus fill",
+   "gap": "ui_style::cursor_prefix (\"> \") and theme::CURSOR/CURSOR_BG let windows build a second selection style",
+   "tokens": "see rows"
+  },
+  "text styles and spacing": {
+   "owner": "kuluu-render-ui ui_style.rs, ui_layout.rs, ui_font.rs; hud/typography.rs (MenuLabelFace)",
+   "offers": "Length/pt, space, text_size, theme",
+   "gap": "rows outside menu_list and buttons keep the body (monospace) face; most sizes are literals 9 to 14, plus 15, 20, 22",
+   "tokens": "text_size TITLE 10, NAME 13, VALUE 12, SMALL 9, BODY 13; space MARGIN 16, GUTTER 2, BOTTOM 17, TOP_ROW 29, PANEL_WIDTH 112"
+  }
+ },
+ "window_overrides": {
+  "padding": "equipment_screen 3 and 8x3; item_screen 14x8, DETAIL_INSET_X x3, 2x3; friend_list 1.0x0.6 rem; automaton_equipment 3 px; exchange_panes 3/3/5/0, 8x10, PANE_PADDING_PX x3; gil_panel 4; linkshell MARGIN*2; own_bazaar GUTTER*3; blue_spell_editor GUTTER*2; progression/alter_ego LIST_PADDING; trust_ascension PANE_PADDING; chocobet WIDE_GAP; macro_editor field 4; death_prompt FRAME_PADDING or zero; help_desk/fish_ranking/event_query zero; synthesis, search_criteria, gm_tell, event_item_card, search_comment, view_house, mog_*: own UiRect",
+  "window widths": "item_screen LIST 182 / DETAIL 366; synthesis the same 182/366 as its own constants; shop LIST 382 / DETAIL 360; equipment_screen STATUS 114 / PANE 184; status_panel PROFILE 250; macro_editor edit window 360, fields 64/120 x 24; delivery RECIPIENT_FIELD 24",
+  "font sizes": "macro_editor 10/12/13 literals; status_panel 13/14; equipment_screen 10/11/12; check_view 12/13/14; help_desk 14; logout_countdown 22; zone_flash 20"
+ },
+ "families": {
+  "A": {
+   "meaning": "menu chrome + menu_list rows (canonical menu window)",
+   "rows": 18
+  },
+  "B": {
+   "meaning": "menu chrome + list_view item rows (canonical plain item list)",
+   "rows": 10
+  },
+  "C": {
+   "meaning": "menu chrome + own content rows, cells or cursor",
+   "rows": 14
+  },
+  "D": {
+   "meaning": "flat framed box: window_frame()/FRAME_BG 1px, no chrome",
+   "rows": 4
+  },
+  "E": {
+   "meaning": "HUD PanelChrome::PLAIN (HUD panel style), including menu windows that use it",
+   "rows": 6
+  }
+ },
+ "inventory": [
+  {
+   "window": "Commands / main menu and submenus",
+   "modules": "menu, menu_cell_art",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list (pill/plain by menu_kind_draws_pill)",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Item/row Options",
+   "modules": "row_options",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Emote list",
+   "modules": "emote_list",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Quick commands",
+   "modules": "quick_commands",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Link menu",
+   "modules": "link_menu",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Yes/No prompt, death prompt",
+   "modules": "yes_no_prompt, death_prompt",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Catalogue menus",
+   "modules": "catalogue_menu",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list + list_view row_node/row_bar/slot_plate",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Mog House menu",
+   "modules": "mog_house_menu",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Key Items",
+   "modules": "key_item_window",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": "kuluu-next-zqlo.30",
+   "family": "A"
+  },
+  {
+   "window": "Player Search",
+   "modules": "player_search",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Search comment",
+   "modules": "search_comment",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Treasure window",
+   "modules": "treasure_window",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": "kuluu-next-zqlo.30",
+   "family": "A"
+  },
+  {
+   "window": "View House",
+   "modules": "view_house",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list + list_view row_node/row_bar/slot_plate",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Map menus / marker menu",
+   "modules": "map_screen, map_screen/marker_menu",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Event area picker",
+   "modules": "event_area_picker",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Auto-translate picker",
+   "modules": "phrase_picker",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Macro book Options",
+   "modules": "macro_editor (book options)",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Config key assignment",
+   "modules": "config_page/key_assign",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list",
+   "selection": "menu_list pointer + focus bar",
+   "font": "MenuLabelFace",
+   "child": null,
+   "family": "A"
+  },
+  {
+   "window": "Items",
+   "modules": "item_screen",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "list_view row_node/row_bar/slot_plate",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Auction House",
+   "modules": "auction",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "list_view row_node/row_bar/slot_plate + menu_list",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Shop",
+   "modules": "shop",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE text",
+   "row": "list_view row_node/row_bar/slot_plate",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Bazaar (view and own)",
+   "modules": "bazaar_view, own_bazaar",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row/raw TITLE",
+   "row": "list_view row_node/row_bar/slot_plate + menu_list",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Mog Layout list",
+   "modules": "mog_layout_list",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "list_view row_node/row_bar/slot_plate",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Help Desk",
+   "modules": "help_desk, help_desk_list, help_desk_page",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "list_view row_node/row_bar/slot_plate",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Progression (merit/job points)",
+   "modules": "progression_panel",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "list_view row_node/row_bar/slot_plate",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Vanabout list/detail",
+   "modules": "vanabout_list, vanabout_detail",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE",
+   "row": "list_view row_node/row_bar/slot_plate",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Unity info",
+   "modules": "unity_info",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "list_view row_node/row_bar/slot_plate",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Event query",
+   "modules": "event_query",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "list_view row_node/row_bar/slot_plate",
+   "selection": "list_view row_bar + pointer",
+   "font": "body face",
+   "child": null,
+   "family": "B"
+  },
+  {
+   "window": "Blue magic set",
+   "modules": "blue_spell_editor",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE",
+   "row": "own rows",
+   "selection": "CURSOR_BG/CURSOR",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.6",
+   "family": "C"
+  },
+  {
+   "window": "Automaton equipment",
+   "modules": "automaton_equipment",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE",
+   "row": "own rows",
+   "selection": "CURSOR_BG + triangle mark",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.6",
+   "family": "C"
+  },
+  {
+   "window": "Search criteria",
+   "modules": "search_criteria",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list + own form boxes",
+   "selection": "CURSOR",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.6",
+   "family": "C"
+  },
+  {
+   "window": "Event dialog panel",
+   "modules": "dialog",
+   "panel": "PanelChrome::MENU + inner FRAME_BG boxes",
+   "title": "none",
+   "row": "own text rows",
+   "selection": "\"> \" marker + CURSOR",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.7",
+   "family": "C"
+  },
+  {
+   "window": "Trade",
+   "modules": "trade",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE",
+   "row": "list_view row_node/row_bar/slot_plate + CELL_BG cells",
+   "selection": "CURSOR cell edge",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.8",
+   "family": "C"
+  },
+  {
+   "window": "Delivery Box",
+   "modules": "delivery",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE",
+   "row": "list_view row_node/row_bar/slot_plate + CELL_BG cells",
+   "selection": "CURSOR cell edge",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.8",
+   "family": "C"
+  },
+  {
+   "window": "Synthesis",
+   "modules": "synthesis",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE",
+   "row": "list_view row_node/row_bar/slot_plate + CELL_BG cells",
+   "selection": "CURSOR cell edge",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.8",
+   "family": "C"
+  },
+  {
+   "window": "Check",
+   "modules": "check_view",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE",
+   "row": "CELL_BG cells",
+   "selection": "CURSOR_BG",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.8",
+   "family": "C"
+  },
+  {
+   "window": "Equipment sets",
+   "modules": "equip_set/view",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row",
+   "row": "menu_list + cells",
+   "selection": "CURSOR cell edge",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.8",
+   "family": "C"
+  },
+  {
+   "window": "Linkshell window / naming form",
+   "modules": "linkshell",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "menu_list + CELL_BG boxes",
+   "selection": "own",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.8 (kuluu-next-mwmc.5)",
+   "family": "C"
+  },
+  {
+   "window": "Equipment screen",
+   "modules": "equipment_screen",
+   "panel": "PanelChrome::MENU",
+   "title": "raw TITLE",
+   "row": "cell_plates (measured owner)",
+   "selection": "own reticle",
+   "font": "MenuLabelFace in part",
+   "child": null,
+   "family": "C"
+  },
+  {
+   "window": "Config pages and submenus",
+   "modules": "config_page/*, config_submenu",
+   "panel": "PanelChrome::MENU",
+   "title": "spawn_title_row (list presenter)",
+   "row": "own gauges and boxes (scorecard config rows)",
+   "selection": "own",
+   "font": "body face",
+   "child": null,
+   "family": "C"
+  },
+  {
+   "window": "Mog mannequin",
+   "modules": "mog_mannequin",
+   "panel": "PanelChrome::MENU",
+   "title": "none",
+   "row": "list_view row_node/row_bar/slot_plate + plates",
+   "selection": "slot plate",
+   "font": "body face",
+   "child": null,
+   "family": "C"
+  },
+  {
+   "window": "Content windows: conquest, maze monger, chocobet, fish ranking, trust ascension, alter ego, GM tell, casting time, gil, event item card/help, objective countdown, exchange panes",
+   "modules": "conquest_presenter, maze_monger, chocobet, fish_ranking, trust_ascension_panel, alter_ego_panel, gm_tell, casting_time_pane, gil_panel, event_item_card, event_item_help, objective_utility, exchange_panes",
+   "panel": "PanelChrome::MENU",
+   "title": "mostly none",
+   "row": "own content",
+   "selection": "own or none",
+   "font": "body face",
+   "child": null,
+   "family": "C"
+  },
+  {
+   "window": "Edit Macros grid, edit window, button and line Options",
+   "modules": "macro_editor",
+   "panel": "window_frame",
+   "title": "raw text (\"Options\")",
+   "row": "own field boxes and text rows",
+   "selection": "\"> \" prefix + theme::CURSOR",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.2",
+   "family": "D"
+  },
+  {
+   "window": "Macro palette bar",
+   "modules": "macro_bar",
+   "panel": "window_frame",
+   "title": "none",
+   "row": "own cells",
+   "selection": "CURSOR",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.2",
+   "family": "D"
+  },
+  {
+   "window": "Software keyboard",
+   "modules": "software_keyboard/view",
+   "panel": "window_frame",
+   "title": "none",
+   "row": "CELL_BG keys",
+   "selection": "CURSOR",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.9",
+   "family": "D"
+  },
+  {
+   "window": "Treasure pool box, speaker, hover card, cast bar, log view, logout countdown, zone flash",
+   "modules": "treasure_pool, speaker_panel, entity_hover_card, cast_bar, log_view, logout_countdown, zone_flash",
+   "panel": "FRAME_BG + FRAME_EDGE",
+   "title": "none",
+   "row": "own",
+   "selection": "own",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.10",
+   "family": "D"
+  },
+  {
+   "window": "Friend List",
+   "modules": "friend_list",
+   "panel": "PLAIN",
+   "title": "raw TITLE",
+   "row": "own rows",
+   "selection": "CURSOR/FRAME_EDGE",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.4",
+   "family": "E"
+  },
+  {
+   "window": "Blacklist",
+   "modules": "blacklist",
+   "panel": "PLAIN",
+   "title": "raw TITLE",
+   "row": "own rows",
+   "selection": "CURSOR_BG",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.4",
+   "family": "E"
+  },
+  {
+   "window": "Linkshell Concierge",
+   "modules": "linkshell_concierge",
+   "panel": "PLAIN",
+   "title": "raw TITLE",
+   "row": "own rows",
+   "selection": "CURSOR_BG",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.4",
+   "family": "E"
+  },
+  {
+   "window": "Currencies",
+   "modules": "currencies",
+   "panel": "PLAIN",
+   "title": "own",
+   "row": "list_view + own",
+   "selection": "marker",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.5",
+   "family": "E"
+  },
+  {
+   "window": "Status / Profile pages",
+   "modules": "status_panel",
+   "panel": "PLAIN",
+   "title": "raw TITLE",
+   "row": "own rows",
+   "selection": "own",
+   "font": "body face",
+   "child": "kuluu-next-zqlo.31.5",
+   "family": "E"
+  },
+  {
+   "window": "HUD panels (canonical HUD style, not for migration): status sidebar, party, target, chat, chat input, combat vitals, network, help bar, connection lost, idle disconnect, zone streaming bar",
+   "modules": "status_sidebar, party_frame, target_panel, chat_panel, chat_input, combat_vitals_presentation, network_status, menu_help_bar, view_native/{connection_lost,idle_disconnect,zone_streaming_bar}",
+   "panel": "PLAIN / HELP_BAR / MENU",
+   "title": "spawn_title_row",
+   "row": "own HUD content",
+   "selection": "n/a",
+   "font": "body face (some MenuLabelFace)",
+   "child": null,
+   "family": "E"
+  }
+ ],
+ "other_hud": "Other HUD elements drawing their own small shapes, not windows: compass, gauges, minimap, map markers, pool_marker, treasure_roll, stack_count, detail_badges, digit_spinner, status_ribbon, self_fishing, event_timer, event_input_bar, event_map_preview, event_picture, conflict_scoreboard, weather_icon, vana_clock, window_effect, downloading_indicator, item_grid, party_member_list, quest_journal (menu chrome + title), downloads.",
+ "not_in_game_windows": {
+  "launcher and lobby (view_native/launcher_ui/**)": "own Node + BackgroundColor, radius corners, Val::Px spacing, launcher palette",
+  "debug and tool HUDs (diagnostics, graphics_debug, mesh_debug, stair_debug, perf_hud, entity_list_hud, target_list_hud, model_viewer, widgets)": "flat FRAME_BG or literal colours"
+ },
+ "reference_frames": {
+  "macro": "artifacts/parity-survey-61fc/g1/cm10c.png, g1/ref2/ri1.png-ri5.png, g9/r1/{e8c,e10c,d4c}.png (unread)",
+  "other groups": "see each child Bead; none stored for Status/Profile; flat HUD boxes only treasure pool (artifacts/survey-e1c4-xc/ref/ref1280-poolwin.png)"
+ },
+ "existing_records": [
+  {
+   "bead": "kuluu-next-zqlo.30",
+   "state": "open",
+   "window": "pill or plain rows: Key Items, item action, treasure action, exit confirm"
+  },
+  {
+   "bead": "kuluu-next-zqlo.31.1",
+   "state": "in progress",
+   "window": "size and alignment measurement"
+  },
+  {
+   "bead": "kuluu-next-zdd.20",
+   "state": "open",
+   "window": "macro branches (behaviour)"
+  },
+  {
+   "bead": "kuluu-next-vxne.8.12",
+   "state": "closed; two macros.json rows still different",
+   "window": "auto-translate list under the edited macro line"
+  },
+  {
+   "bead": "kuluu-next-l1cmj",
+   "state": "open",
+   "window": "macro preview missing-glyph boxes"
+  },
+  {
+   "bead": "kuluu-next-mwmc",
+   "state": "open epic",
+   "window": "one menu list implementation"
+  },
+  {
+   "bead": "kuluu-next-mwmc.5",
+   "state": "open",
+   "window": "linkshell Yes/No question drawing"
+  },
+  {
+   "bead": "kuluu-next-eww3.8",
+   "state": "open",
+   "window": "event selection title runs past frame"
+  },
+  {
+   "bead": "kuluu-next-zdd.34",
+   "state": "open",
+   "window": "event prompt marker and scrollbar art"
+  },
+  {
+   "bead": "kuluu-next-2kgx",
+   "state": "open",
+   "window": "extract event dialog panel plugin"
+  },
+  {
+   "bead": "kuluu-next-46om",
+   "state": "open",
+   "window": "scrollbar art in compact item lists"
+  },
+  {
+   "bead": "kuluu-next-zdd.9.6",
+   "state": "open",
+   "window": "Currencies side pointer"
+  },
+  {
+   "bead": "kuluu-next-titm",
+   "state": "open",
+   "window": "check window placement and cursor"
+  },
+  {
+   "bead": "kuluu-next-zdd.93",
+   "state": "open",
+   "window": "Search Results title row menu"
+  },
+  {
+   "bead": "kuluu-next-ehxn",
+   "state": "open",
+   "window": "item detail element icons"
+  },
+  {
+   "bead": "kuluu-next-ucg3",
+   "state": "open epic",
+   "window": "status, equipment and HUD panel parity"
+  },
+  {
+   "bead": "kuluu-next-rvly.44",
+   "state": "open (scorecard different)",
+   "window": "map markers party page icon and pills"
+  },
+  {
+   "bead": "kuluu-next-zdd.23.13",
+   "state": "scorecard different",
+   "window": "Region Info Besieged map and status panel"
+  },
+  {
+   "bead": "kuluu-next-zdd.23.17",
+   "state": "open",
+   "window": "region map status panel side"
+  },
+  {
+   "bead": "kuluu-next-zdd.23.18",
+   "state": "open",
+   "window": "region map hover panel layout"
+  }
+ ],
+ "migration_order": [
+  "kuluu-next-zqlo.31.2 macro editor group",
+  "kuluu-next-zqlo.31.3 ratchet guard",
+  "kuluu-next-zqlo.31.4 friend list, blacklist, concierge",
+  "kuluu-next-zqlo.31.5 currencies, status/profile",
+  "kuluu-next-zqlo.31.6 hand-drawn cursor rows",
+  "kuluu-next-zqlo.31.7 event dialog panel (with kuluu-next-2kgx, zdd.34, eww3.8)",
+  "kuluu-next-zqlo.31.8 slot cells",
+  "kuluu-next-zqlo.31.9 software keyboard",
+  "kuluu-next-zqlo.31.10 flat HUD boxes",
+  "kuluu-next-zqlo.30 pill/plain observation (already open)"
+ ],
+ "open_questions": [
+  "Are the reference macro line and button Options pill rows? Read the recorded frames.",
+  "Do Friend List, Blacklist, Concierge, Currencies and Status use HUD or menu chrome in the reference?",
+  "Do list_view (18) and menu_list (16) row heights need to stay separate? Decide from kuluu-next-zqlo.31.1.",
+  "Content windows (conquest, maze, chocobet and similar) and config pages keep own content; no child filed.",
+  "Acceptance item 2 says one crate: components live in kuluu-render-windows, tokens in kuluu-render-ui. Is that split accepted?"
+ ]
+}
