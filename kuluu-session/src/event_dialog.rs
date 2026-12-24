@@ -1936,9 +1936,6 @@ impl DialogSession {
         self.registration_result = None;
         self.registration_update_acked = false;
         self.fish_ranking.clear();
-        if let Some(data) = &self.chocobo_race_data {
-            data.finish_event();
-        }
     }
 
     /// The renderer finished (or could not start) the motion routine this wire

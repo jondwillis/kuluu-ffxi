@@ -132,7 +132,4 @@ fn the_race_task_reads_the_race_and_the_event_ends() {
         runner.current_opcode(),
         runner.exec_pointer()
     );
-    // The event end drops a set only when the script read it.
-    data.finish_event();
-    assert_eq!(data.race_param(0), 0, "no script read the race data");
 }

@@ -19,8 +19,6 @@ const RECORD_WORDS: usize = RACE_RECORD_LEN / WORD_LEN;
 #[derive(Debug)]
 struct Store {
     ready: bool,
-    /// An event read the ready set, so that event's end drops it.
-    read: bool,
     params: [u8; RACE_PARAMS_LEN],
     chocobos: [u8; RACE_CHOCOBOS * RACE_RECORD_LEN],
     sections: [u8; RACE_SECTIONS * RACE_RECORD_LEN],
@@ -31,7 +29,6 @@ impl Default for Store {
     fn default() -> Self {
         Self {
             ready: false,
-            read: false,
             params: [0; RACE_PARAMS_LEN],
             chocobos: [0; RACE_CHOCOBOS * RACE_RECORD_LEN],
             sections: [0; RACE_SECTIONS * RACE_RECORD_LEN],
@@ -43,14 +40,12 @@ impl Default for Store {
 impl Store {
     fn write(&mut self) {
         self.ready = false;
-        self.read = false;
     }
 
-    fn value(&mut self, value: impl FnOnce(&Self) -> Option<u32>) -> u32 {
+    fn value(&self, value: impl FnOnce(&Self) -> Option<u32>) -> u32 {
         if !self.ready {
             return 0;
         }
-        self.read = true;
         value(self).unwrap_or(0)
     }
 }
@@ -129,14 +124,6 @@ impl ChocoboRaceData {
         *self.store() = Store::default();
     }
 
-    /// An event ended. Drop the set if that event read it.
-    pub fn finish_event(&self) {
-        let mut store = self.store();
-        if store.read {
-            *store = Store::default();
-        }
-    }
-
     pub fn race_param(&self, index: usize) -> u32 {
         self.store().value(|store| word(&store.params, index))
     }
@@ -205,21 +192,5 @@ mod tests {
         assert_eq!(data.race_param(0), 0);
         data.complete();
         assert_eq!(data.race_param(0), 8);
-    }
-
-    #[test]
-    fn an_event_end_drops_only_a_set_it_read() {
-        let data = filled();
-        data.finish_event();
-        assert_eq!(data.race_param(0), 8);
-        data.finish_event();
-        assert_eq!(data.race_param(0), 0);
-
-        let data = filled();
-        let _ = data.result();
-        data.set_params([2, 0, 0, 0, 0, 0, 0, 0]);
-        data.complete();
-        data.finish_event();
-        assert_eq!(data.race_param(0), 2);
     }
 }
