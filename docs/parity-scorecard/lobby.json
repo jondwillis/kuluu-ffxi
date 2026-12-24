@@ -13,12 +13,11 @@
   {
    "family": "lobby",
    "scenario": "Create Character: nation stage and final confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/implement-084c-w175/kuluu/ 2026-12-24 Kuluu 03dba39fb vs artifacts/parity-survey-61fc/w17/t3/; docs/character-creation-nation-live-20261224.json",
+   "evidence": "docs/ui-check-batch10b-record-implement-084c-w204-20261224.json; artifacts/implement-084c-w204/43-nation-san.png, 44-nation-bas.png, 45-nation-win.png, 46-confirm.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "City scene, crest, centred heading, help, Escape and confirm match. The history text wraps a second time and leaves orphan lines; the confirm shows no cursor on No."
+   "reason": "Kuluu 3f9a1151d: history text keeps the table lines for all three nations and the confirm shows the cursor on No, as the stored reference. City scene, crest, heading, help and No return match."
   },
   {
    "family": "lobby",
