@@ -373,6 +373,18 @@ pub(super) fn spawn_heading(pane: &mut ChildSpawnerCommands, title: &str, subtit
     ));
 }
 
+/// A list that is one pill button, such as the Check window's View Wares.
+/// The pointer shows while `focused`.
+#[allow(dead_code)] // For the Check window.
+pub(super) fn pill_button(label: &str, focused: bool) -> MenuList {
+    MenuList {
+        question: None,
+        rows: vec![MenuListRow::pill(label)],
+        cursor: focused.then_some(0),
+        focused,
+    }
+}
+
 /// Spawns the question line and `slots` hidden rows under a list node. `mark`
 /// adds the owner's components to each row.
 pub(super) fn spawn_slots(
@@ -1348,6 +1360,15 @@ mod tests {
                 BorderRadius::all(FOCUS_BAR_RADIUS.val())
             );
         }
+    }
+
+    #[test]
+    fn a_pill_button_holds_the_cursor_only_while_focused() {
+        let button = pill_button("View Wares", true);
+        assert_eq!(button.rows, [MenuListRow::pill("View Wares")]);
+        assert_eq!((button.cursor, button.focused), (Some(0), true));
+        let resting = pill_button("View Wares", false);
+        assert_eq!((resting.cursor, resting.focused), (None, false));
     }
 
     #[test]

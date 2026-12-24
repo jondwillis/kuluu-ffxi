@@ -7,7 +7,8 @@
 
 use bevy::prelude::*;
 
-use crate::hud::chrome::menu_frame;
+use crate::hud::chrome::{menu_frame, spawn_picture_title};
+use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::list_view;
 use crate::hud::menu_cell_art::FOCUS_TINT;
 use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
@@ -20,6 +21,8 @@ pub const TITLE: &str = "Linkshells Seeking Members";
 pub const HELP_TITLE: &str = "Linkshell";
 pub const HELP_HINT: &str = "Select a Linkshell, Pearlsack, or Linkpearl.";
 const FILTER_TITLE: &str = "Languages";
+/// The item pictured beside the title.
+const TITLE_ITEM: u16 = 513;
 
 /// The language filter rows, in the order the box lists them. A language with a
 /// list letter shows it at the right end of its row.
@@ -53,6 +56,8 @@ fn shell_color(rgba4444: u16) -> Color {
 }
 
 #[derive(Component)]
+struct TitlePicture;
+#[derive(Component)]
 struct ListPanel;
 #[derive(Component)]
 struct ListBody;
@@ -78,8 +83,12 @@ impl Plugin for LinkshellConciergePlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
-        app.add_systems(self.spawn_schedule, spawn_panels)
-            .add_systems(Update, update_panels.before(MenuListSet));
+        app.init_resource::<ItemIconCache>()
+            .add_systems(self.spawn_schedule, spawn_panels)
+            .add_systems(
+                Update,
+                (update_panels.before(MenuListSet), draw_title_picture),
+            );
     }
 }
 
@@ -106,14 +115,7 @@ fn spawn_panels(mut commands: Commands) {
             node.min_height = space::TOP_ROW.times(2.0).val();
             node.align_items = AlignItems::Center;
             column.spawn((node, bg, chrome)).with_children(|title| {
-                style::spawn_outlined(
-                    title,
-                    Node::default(),
-                    (),
-                    TITLE,
-                    text_size::BODY,
-                    theme::TEXT,
-                );
+                spawn_picture_title(title, TitlePicture, TITLE);
             });
             let (mut node, bg, chrome) = menu_frame();
             node.flex_grow = 1.0;
@@ -147,6 +149,21 @@ fn spawn_panels(mut commands: Commands) {
             menu_list::spawn_heading(list, HELP_TITLE, Some(FILTER_TITLE));
             menu_list::spawn_slots(list, FILTER_ROWS.len(), |_, _| {});
         });
+}
+
+fn draw_title_picture(
+    dat_root: Option<Res<ItemDatRoot>>,
+    cache: Option<ResMut<ItemIconCache>>,
+    images: Option<ResMut<Assets<Image>>>,
+    mut pictures: Query<(&mut Node, &mut ImageNode), With<TitlePicture>>,
+) {
+    let (Some(dat_root), Some(mut cache), Some(mut images)) = (dat_root, cache, images) else {
+        return;
+    };
+    for (mut node, mut image) in &mut pictures {
+        let icon = cache.ensure(TITLE_ITEM, &dat_root, &mut images);
+        list_view::set_slot_icon(&mut node, &mut image, icon);
+    }
 }
 
 /// The language filter box's rows. Its cursor and pointer show only while the
@@ -188,7 +205,7 @@ fn row_node() -> Node {
 }
 
 fn cursor_bar(row: &mut ChildSpawnerCommands) {
-    let (bar, node, fill, _) = list_view::row_bar();
+    let (bar, node, fill, _) = list_view::name_row_bar();
     row.spawn((bar, node, fill, Visibility::Inherited));
 }
 
@@ -277,9 +294,7 @@ fn update_panels(
     let on_row = view.cursor.min(rows.len());
     commands.entity(list_body).with_children(|p| {
         p.spawn(row_node()).with_children(|row| {
-            if on_row == 0 && !view.list.in_filter {
-                cursor_bar(row);
-            }
+            list_view::spawn_column_header_bar(row, on_row == 0 && !view.list.in_filter);
             columns(row, "Linkshell", "Lang", "Left", theme::TEXT);
         });
         for (i, entry) in rows.iter().enumerate() {

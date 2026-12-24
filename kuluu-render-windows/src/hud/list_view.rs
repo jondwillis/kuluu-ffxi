@@ -36,6 +36,25 @@ const ROW_BAR_EDGE: Color = Color::srgb_u8(171, 131, 175);
 const ROW_BAR_BODY: Color = Color::srgb_u8(90, 55, 100);
 const ROW_BAR_TAIL: Color = Color::srgb_u8(55, 38, 80);
 
+/// The dark red cursor bar of the name lists (Blacklist, Linkshell Concierge), which
+/// is not the plum of the item and spell lists.
+const NAME_BAR_EDGE: Color = Color::srgb_u8(120, 66, 63);
+const NAME_BAR_BODY: Color = Color::srgb_u8(112, 58, 58);
+const NAME_BAR_TAIL: Color = Color::srgb_u8(108, 53, 53);
+
+/// A column header bar under the cursor, from left to right.
+const HEADER_FOCUS_STOPS: [Color; 3] = [
+    Color::srgb_u8(215, 160, 158),
+    Color::srgb_u8(185, 115, 113),
+    Color::srgb_u8(150, 78, 76),
+];
+/// The pale bar a column header keeps while the cursor is elsewhere.
+const HEADER_REST_STOPS: [Color; 3] = [
+    Color::srgb_u8(130, 126, 150),
+    Color::srgb_u8(104, 86, 110),
+    Color::srgb_u8(60, 40, 63),
+];
+
 const SCROLLBAR_WIDTH: Val = pt(4.0);
 
 /// A list row's plate.
@@ -396,6 +415,64 @@ pub fn row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
     )
 }
 
+/// [`row_bar`] in the dark red of the name lists.
+pub fn name_row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
+    let (bar, node, _, visibility) = row_bar();
+    let fill = BackgroundGradient::from(LinearGradient::to_right(vec![
+        ColorStop::percent(NAME_BAR_EDGE, 0.0),
+        ColorStop::percent(NAME_BAR_BODY, 8.0),
+        ColorStop::percent(NAME_BAR_TAIL, 100.0),
+    ]));
+    (bar, node, fill, visibility)
+}
+
+/// Marks the bar behind a list's header row.
+#[derive(Component)]
+pub(crate) struct ColumnHeaderBar;
+
+fn header_fill(on_cursor: bool) -> BackgroundGradient {
+    let [left, middle, right] = if on_cursor {
+        HEADER_FOCUS_STOPS
+    } else {
+        HEADER_REST_STOPS
+    };
+    BackgroundGradient::from(LinearGradient::to_right(vec![
+        ColorStop::percent(left, 0.0),
+        ColorStop::percent(middle, 50.0),
+        ColorStop::percent(right, 100.0),
+    ]))
+}
+
+/// Spawns the bar behind a header row: red under the cursor, pale otherwise.
+/// Only the red bar is a [`ListRowBar`]. Spawn it before the row's labels.
+pub(crate) fn spawn_column_header_bar(row: &mut ChildSpawnerCommands, on_cursor: bool) {
+    let (bar, node, _, _) = row_bar();
+    let mut entity = row.spawn((ColumnHeaderBar, node, header_fill(on_cursor)));
+    if on_cursor {
+        entity.insert(bar);
+    }
+}
+
+/// Spawns a header row the cursor does not reach, with its label at the right
+/// end, such as the "Type" row over the Blue Magic spell list.
+#[allow(dead_code)] // For the Blue Magic spell list.
+pub(crate) fn spawn_list_header(list: &mut ChildSpawnerCommands, label: &str) {
+    list.spawn(Node {
+        justify_content: JustifyContent::FlexEnd,
+        padding: UiRect::horizontal(pt(ROW_GAP_PX)),
+        ..row_node()
+    })
+    .with_children(|row| {
+        spawn_column_header_bar(row, false);
+        row.spawn((
+            Text::new(label),
+            crate::hud::style::text_font(crate::hud::style::text_size::BODY.pt()),
+            TextColor(theme::TEXT),
+            row_label_layout(),
+        ));
+    });
+}
+
 /// The label column of a list row: takes the slack the other columns leave and
 /// clips whatever still does not fit, rather than wrapping. The label's text
 /// goes *inside* this node, because a node's clip bounds its children and not
@@ -738,6 +815,36 @@ mod tests {
 
     /// Only the slot whose row shows its bar takes the focus art; its icon
     /// brightens and keeps the alpha its window gave it.
+    #[test]
+    fn a_name_row_bar_is_a_row_bar_in_its_own_colour() {
+        let (_, node, fill, visibility) = name_row_bar();
+        let (_, plum_node, plum_fill, plum_visibility) = row_bar();
+        assert_eq!((node, visibility), (plum_node, plum_visibility));
+        assert_ne!(fill, plum_fill);
+    }
+
+    #[test]
+    fn only_the_header_under_the_cursor_is_a_row_bar() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|list| {
+                list.spawn(row_node())
+                    .with_children(|row| spawn_column_header_bar(row, true));
+                spawn_list_header(list, "Type");
+            });
+        });
+        app.update();
+        let mut bars = app
+            .world_mut()
+            .query_filtered::<(&BackgroundGradient, Has<ListRowBar>), With<ColumnHeaderBar>>();
+        let mut found: Vec<(bool, bool)> = bars
+            .iter(app.world())
+            .map(|(fill, row_bar)| (row_bar, *fill == header_fill(row_bar)))
+            .collect();
+        found.sort_unstable();
+        assert_eq!(found, [(false, true), (true, true)]);
+    }
+
     #[test]
     fn the_cursor_slot_follows_the_row_bar() {
         use bevy::ecs::system::RunSystemOnce;
