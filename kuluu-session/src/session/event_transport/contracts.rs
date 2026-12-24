@@ -1367,6 +1367,62 @@ async fn text_input_contract() {
     assert!(host.dialog.text_input_target().is_none());
 }
 
+/// The linkshell list opens inside a cancel-disarmed event. Back closes that
+/// window with the zero result, sends nothing and leaves the event running; the
+/// script re-arms and a later Back ends it.
+#[tokio::test]
+async fn disarmed_list_window_back_cancel_takes_the_script_cancel_branch() {
+    let mut program = vec![0x42, 0x71, 0x40];
+    operand(&mut program, REFERENCE);
+    program.extend([0x71, 0x41]);
+    for destination in [1, 2, 3] {
+        operand(&mut program, destination);
+    }
+    program.push(0x2E);
+    message(&mut program, 0);
+    program.push(OP_EXECEND);
+    let dat = EventDat {
+        blocks: vec![block(program, vec![0])],
+    };
+    let mut host = Host::new(dat, FARE).await;
+    let list = std::iter::from_fn(|| host.receiver.try_recv().ok())
+        .find_map(|event| match event {
+            AgentEvent::EventDialog { dialog } => Some(dialog),
+            _ => None,
+        })
+        .expect("the list window publishes a frame");
+    assert!(list.concierge_list && !list.cancel_armed);
+
+    let back = host.step(Drive::BackCancel);
+    assert!(back.payload.is_empty() && back.completion.is_none());
+    let mut shown = matches!(back.advance, Advance::Frame(_));
+    back.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
+    for _ in 0..4 {
+        if shown {
+            break;
+        }
+        let step = host.step(Drive::Tick(TICK));
+        shown = matches!(step.advance, Advance::Frame(_));
+        step.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+            .await
+            .unwrap();
+    }
+    assert!(shown, "the script runs on past the poll");
+    assert!(host.dialog.active_end().is_some());
+
+    let end = host.step(Drive::BackCancel);
+    assert!(matches!(
+        end.advance,
+        Advance::Ended {
+            end_para: ffxi_event::EVENT_CANCELLED_END_PARA,
+            ..
+        }
+    ));
+    assert!(!end.payload.is_empty());
+}
+
 #[tokio::test]
 async fn event_state_contract() {
     numeric_contract().await;

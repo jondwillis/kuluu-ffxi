@@ -1216,6 +1216,28 @@ mod plugin_tests {
         }
     }
 
+    /// The list window's Escape is its own: it goes out while the event cancel
+    /// enable is off, and only after the language filter box is closed.
+    #[test]
+    fn list_window_escape_sends_cancel_while_the_event_cancel_is_off() {
+        let (mut app, mut rx) = app(true);
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: 17,
+            concierge_list: true,
+            cancel_armed: false,
+            ..Default::default()
+        });
+        app.update();
+        match &mut *app.world_mut().resource_mut::<InputMode>() {
+            InputMode::Dialog(cursor) => cursor.list.in_filter = true,
+            other => panic!("unexpected mode {other:?}"),
+        }
+        press(&mut app, Key::Escape);
+        assert_eq!(sent(&mut rx), []);
+        press(&mut app, Key::Escape);
+        assert_eq!(sent(&mut rx), [AgentCommand::EndEventBack]);
+    }
+
     /// The 0x71 window limit caps the typed line.
     #[test]
     fn event_text_entry_stops_at_the_window_length_limit() {
