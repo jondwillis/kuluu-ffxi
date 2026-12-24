@@ -483,9 +483,10 @@ fn spawn_macro_bar(mut commands: Commands) {
                             ..default()
                         })
                         .with_children(|name| {
+                            // Upright body face; only the key legend is
+                            // oblique in the reference.
                             name.spawn((
                                 MacroBarName(i),
-                                MenuLabelFace,
                                 Text::new(""),
                                 text_font(crate::hud::style::text_size::VALUE),
                                 TextColor(theme::TEXT),
@@ -645,6 +646,24 @@ mod tests {
         app.world_mut().resource_mut::<MacroBarState>().hide();
         app.update();
         assert_eq!(pointed(&app), [false; 10]);
+    }
+
+    #[test]
+    fn cell_names_draw_upright_and_key_legends_oblique() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_macro_bar);
+        app.update();
+        let world = app.world_mut();
+        let names: Vec<bool> = world
+            .query_filtered::<Has<MenuLabelFace>, With<MacroBarName>>()
+            .iter(world)
+            .collect();
+        assert_eq!(names, [false; SLOTS_PER_ROW as usize]);
+        let keys: Vec<bool> = world
+            .query_filtered::<Has<MenuLabelFace>, With<MacroBarKey>>()
+            .iter(world)
+            .collect();
+        assert_eq!(keys, [true; SLOTS_PER_ROW as usize]);
     }
 
     /// Reference trial: Dynamic reserves the vitals span only while engaged,
