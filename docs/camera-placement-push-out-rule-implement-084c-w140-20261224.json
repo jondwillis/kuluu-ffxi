@@ -1,0 +1,1555 @@
+{
+ "beads": [
+  "kuluu-next-wws.33"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-084c-w140",
+ "kind": "Analysis of stored logs plus an offline replay. No client was launched, no Kuluu source was changed and nothing was built.",
+ "question": "At Ru'Lude Gardens (-12.75, 2.5, 115.5) rot 224 (index 7), what moves the reference camera from 1.474 back out to 3.0 after the placement?",
+ "answer": [
+  "The reference's normal 3.0 inner distance moves it. It runs on every frame; no timer, end-of-rise event or special minimum starts it. The push starts on the frame after the pull-in, while the look point still rises.",
+  "Kuluu already has that push. On its first push frame Kuluu's side test meets the tip of a branch and moves the eye 0.280 yalm sideways, behind the branch. The ray from the look point then hits the branch on each later frame, and the eye stays 1.62 back.",
+  "The reference eye passes over that tip, because its look point is 0.010 lower on that frame. The difference is the shape of the look point's rise: Kuluu keeps a constant 0.45 of the gap per frame, and the reference does not."
+ ],
+ "sources": {
+  "reference": "pin 4cb22de, FFXI_MOTIONLOG at 30 FPS, artifacts/implement-b978-w70/ref-motion.log, zone-in run 7 (one run at this placement); Dangruf Wadi: artifacts/implement-084c-w68/motion.log",
+  "kuluu": "6cb48d56d, chase_cam trace, artifacts/implement-084c-w129/kul-run1.log.gz, logins at 16:24:03, 16:25:26, 16:25:42 and 16:25:58 UTC",
+  "triangles": "zone 243 camera triangles, artifacts/implement-084c-w104/z243c.tri"
+ },
+ "units": "look_up and eye_up: yalms above the settled feet (2.402 down). eye_back: horizontal yalms. ms: from the first frame of the placement. pitch in degrees.",
+ "reference_index_7": {
+  "columns": [
+   "ms",
+   "look_up",
+   "eye_back",
+   "eye_up",
+   "pitch"
+  ],
+  "rows": [
+   [
+    0,
+    0.402,
+    4.0,
+    1.902,
+    -20.56
+   ],
+   [
+    9,
+    0.402,
+    4.0,
+    1.902,
+    -20.56
+   ],
+   [
+    38,
+    0.803,
+    4.0,
+    2.303,
+    -20.56
+   ],
+   [
+    71,
+    0.981,
+    4.0,
+    2.481,
+    -20.56
+   ],
+   [
+    115,
+    1.078,
+    1.474,
+    1.629,
+    -20.5
+   ],
+   [
+    148,
+    1.099,
+    2.242,
+    1.802,
+    -17.41
+   ],
+   [
+    183,
+    1.113,
+    2.668,
+    1.895,
+    -16.35
+   ],
+   [
+    217,
+    1.121,
+    2.837,
+    1.928,
+    -15.88
+   ],
+   [
+    251,
+    1.127,
+    2.894,
+    1.935,
+    -15.6
+   ],
+   [
+    286,
+    1.131,
+    2.919,
+    1.935,
+    -15.41
+   ],
+   [
+    320,
+    1.133,
+    2.938,
+    1.935,
+    -15.26
+   ],
+   [
+    354,
+    1.135,
+    2.952,
+    1.935,
+    -15.16
+   ],
+   [
+    388,
+    1.136,
+    2.964,
+    1.935,
+    -15.08
+   ],
+   [
+    422,
+    1.137,
+    2.972,
+    1.935,
+    -15.02
+   ],
+   [
+    457,
+    1.138,
+    2.979,
+    1.935,
+    -14.98
+   ],
+   [
+    492,
+    1.138,
+    2.984,
+    1.935,
+    -14.95
+   ],
+   [
+    525,
+    1.139,
+    2.988,
+    1.935,
+    -14.92
+   ],
+   [
+    559,
+    1.139,
+    2.99,
+    1.935,
+    -14.9
+   ],
+   [
+    593,
+    1.139,
+    2.993,
+    1.935,
+    -14.89
+   ],
+   [
+    627,
+    1.14,
+    2.994,
+    1.935,
+    -14.88
+   ],
+   [
+    661,
+    1.14,
+    2.996,
+    1.935,
+    -14.87
+   ],
+   [
+    695,
+    1.14,
+    2.997,
+    1.935,
+    -14.86
+   ],
+   [
+    729,
+    1.14,
+    2.997,
+    1.935,
+    -14.86
+   ],
+   [
+    763,
+    1.14,
+    2.998,
+    1.935,
+    -14.85
+   ],
+   [
+    798,
+    1.14,
+    2.999,
+    1.935,
+    -14.85
+   ],
+   [
+    831,
+    1.14,
+    2.999,
+    1.935,
+    -14.85
+   ],
+   [
+    866,
+    1.14,
+    2.999,
+    1.935,
+    -14.85
+   ],
+   [
+    900,
+    1.14,
+    2.999,
+    1.935,
+    -14.85
+   ],
+   [
+    936,
+    1.14,
+    2.999,
+    1.935,
+    -14.84
+   ],
+   [
+    970,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1005,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1038,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1072,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1106,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1141,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1176,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1209,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1243,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1277,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1311,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1345,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1380,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1414,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1448,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1483,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1518,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1551,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1585,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1619,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1653,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1687,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1721,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1755,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1790,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1825,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1861,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1892,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1926,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1960,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    1997,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    2029,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    2062,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ],
+   [
+    2096,
+    1.14,
+    3.0,
+    1.935,
+    -14.84
+   ]
+  ]
+ },
+ "kuluu_index_7": {
+  "drawn_columns": [
+   "ms",
+   "look_up",
+   "eye_back",
+   "eye_up",
+   "pitch"
+  ],
+  "drawn": [
+   [
+    0,
+    0.532,
+    4.0,
+    2.032,
+    -20.56
+   ],
+   [
+    16,
+    1.313,
+    4.0,
+    2.813,
+    -20.56
+   ],
+   [
+    64,
+    1.334,
+    4.0,
+    2.834,
+    -20.56
+   ],
+   [
+    95,
+    1.348,
+    4.0,
+    2.848,
+    -20.56
+   ],
+   [
+    127,
+    1.357,
+    4.0,
+    2.857,
+    -20.56
+   ],
+   [
+    161,
+    1.363,
+    4.0,
+    2.863,
+    -20.56
+   ],
+   [
+    195,
+    1.368,
+    4.0,
+    2.868,
+    -20.56
+   ],
+   [
+    230,
+    1.371,
+    4.0,
+    2.871,
+    -20.56
+   ],
+   [
+    264,
+    1.373,
+    4.0,
+    2.873,
+    -20.56
+   ],
+   [
+    298,
+    1.375,
+    4.0,
+    2.875,
+    -20.56
+   ],
+   [
+    332,
+    1.376,
+    4.0,
+    2.876,
+    -20.56
+   ],
+   [
+    367,
+    1.377,
+    4.0,
+    2.877,
+    -20.56
+   ],
+   [
+    401,
+    1.138,
+    4.0,
+    2.638,
+    -20.56
+   ],
+   [
+    435,
+    1.138,
+    4.0,
+    2.638,
+    -20.56
+   ],
+   [
+    469,
+    1.139,
+    4.0,
+    2.639,
+    -20.56
+   ],
+   [
+    504,
+    1.139,
+    4.0,
+    2.639,
+    -20.56
+   ],
+   [
+    504,
+    1.139,
+    4.0,
+    2.639,
+    -20.56
+   ],
+   [
+    538,
+    1.139,
+    4.0,
+    2.639,
+    -20.56
+   ],
+   [
+    572,
+    1.14,
+    4.0,
+    2.64,
+    -20.56
+   ],
+   [
+    606,
+    1.14,
+    4.0,
+    2.64,
+    -20.56
+   ],
+   [
+    639,
+    1.14,
+    4.0,
+    2.64,
+    -20.56
+   ],
+   [
+    674,
+    1.14,
+    4.0,
+    2.64,
+    -20.56
+   ],
+   [
+    707,
+    1.14,
+    4.0,
+    2.64,
+    -20.56
+   ],
+   [
+    746,
+    1.14,
+    4.0,
+    2.64,
+    -20.56
+   ],
+   [
+    776,
+    1.14,
+    4.0,
+    2.64,
+    -20.56
+   ],
+   [
+    811,
+    1.14,
+    4.0,
+    2.64,
+    -20.56
+   ],
+   [
+    955,
+    1.14,
+    1.671,
+    1.466,
+    -11.04
+   ],
+   [
+    979,
+    1.14,
+    1.671,
+    1.42,
+    -9.51
+   ],
+   [
+    1020,
+    1.14,
+    1.669,
+    1.392,
+    -8.6
+   ],
+   [
+    1051,
+    1.14,
+    1.664,
+    1.367,
+    -7.77
+   ],
+   [
+    1085,
+    1.14,
+    1.659,
+    1.344,
+    -7.02
+   ],
+   [
+    1119,
+    1.14,
+    1.655,
+    1.324,
+    -6.34
+   ],
+   [
+    1121,
+    1.14,
+    1.651,
+    1.305,
+    -5.71
+   ],
+   [
+    1154,
+    1.14,
+    1.647,
+    1.288,
+    -5.15
+   ],
+   [
+    1188,
+    1.14,
+    1.644,
+    1.273,
+    -4.64
+   ],
+   [
+    1221,
+    1.14,
+    1.642,
+    1.26,
+    -4.18
+   ],
+   [
+    1256,
+    1.14,
+    1.639,
+    1.248,
+    -3.76
+   ],
+   [
+    1290,
+    1.14,
+    1.637,
+    1.237,
+    -3.38
+   ],
+   [
+    1325,
+    1.14,
+    1.635,
+    1.227,
+    -3.04
+   ],
+   [
+    1356,
+    1.14,
+    1.633,
+    1.218,
+    -2.74
+   ],
+   [
+    1391,
+    1.14,
+    1.631,
+    1.21,
+    -2.46
+   ],
+   [
+    1425,
+    1.14,
+    1.63,
+    1.203,
+    -2.21
+   ],
+   [
+    1460,
+    1.14,
+    1.629,
+    1.196,
+    -1.99
+   ],
+   [
+    1494,
+    1.14,
+    1.627,
+    1.191,
+    -1.78
+   ],
+   [
+    1528,
+    1.14,
+    1.626,
+    1.186,
+    -1.6
+   ],
+   [
+    1562,
+    1.14,
+    1.626,
+    1.181,
+    -1.44
+   ],
+   [
+    1597,
+    1.14,
+    1.625,
+    1.177,
+    -1.29
+   ],
+   [
+    1630,
+    1.14,
+    1.624,
+    1.173,
+    -1.16
+   ],
+   [
+    1665,
+    1.14,
+    1.623,
+    1.17,
+    -1.04
+   ],
+   [
+    1698,
+    1.14,
+    1.623,
+    1.166,
+    -0.93
+   ],
+   [
+    1733,
+    1.14,
+    1.622,
+    1.164,
+    -0.84
+   ],
+   [
+    1767,
+    1.14,
+    1.622,
+    1.161,
+    -0.75
+   ],
+   [
+    1802,
+    1.14,
+    1.621,
+    1.159,
+    -0.68
+   ],
+   [
+    1836,
+    1.14,
+    1.621,
+    1.157,
+    -0.61
+   ],
+   [
+    1870,
+    1.14,
+    1.62,
+    1.155,
+    -0.54
+   ],
+   [
+    1918,
+    1.14,
+    1.62,
+    1.154,
+    -0.49
+   ],
+   [
+    1959,
+    1.14,
+    1.62,
+    1.152,
+    -0.42
+   ],
+   [
+    2008,
+    1.14,
+    1.62,
+    1.151,
+    -0.38
+   ],
+   [
+    2039,
+    1.14,
+    1.619,
+    1.15,
+    -0.34
+   ],
+   [
+    2073,
+    1.14,
+    1.619,
+    1.149,
+    -0.31
+   ],
+   [
+    2111,
+    1.14,
+    1.619,
+    1.148,
+    -0.27
+   ],
+   [
+    2143,
+    1.14,
+    1.619,
+    1.147,
+    -0.25
+   ]
+  ],
+  "settle_columns": [
+   "test",
+   "look_up",
+   "eye_back",
+   "eye_up",
+   "pitch",
+   "azimuth",
+   "hit_distance",
+   "height_holdoff_ticks"
+  ],
+  "settle": [
+   [
+    "first",
+    1.14,
+    4.0,
+    2.64,
+    -20.56,
+    -135.0,
+    1.9931612,
+    0.0
+   ],
+   [
+    "first",
+    0.402,
+    4.0,
+    1.902,
+    -20.56,
+    -135.0,
+    null,
+    0.0
+   ],
+   [
+    "first",
+    0.808,
+    4.0,
+    2.308,
+    -20.56,
+    -135.0,
+    null,
+    0.0
+   ],
+   [
+    "final",
+    0.808,
+    4.0,
+    2.308,
+    -20.56,
+    -135.0,
+    null,
+    null
+   ],
+   [
+    "first",
+    0.991,
+    4.0,
+    2.491,
+    -20.56,
+    -135.0,
+    null,
+    0.0
+   ],
+   [
+    "final",
+    0.991,
+    4.0,
+    2.491,
+    -20.56,
+    -135.0,
+    null,
+    null
+   ],
+   [
+    "first",
+    1.073,
+    4.0,
+    2.573,
+    -20.56,
+    -135.0,
+    2.080827,
+    0.0
+   ],
+   [
+    "final",
+    1.073,
+    1.48,
+    1.628,
+    -20.56,
+    -135.0,
+    null,
+    null
+   ],
+   [
+    "first",
+    1.11,
+    2.248,
+    1.797,
+    -17.0,
+    -135.0,
+    null,
+    10.0
+   ],
+   [
+    "final",
+    1.11,
+    2.265,
+    1.797,
+    -16.88,
+    -142.1,
+    2.253677,
+    null
+   ],
+   [
+    "first",
+    1.126,
+    2.54,
+    1.824,
+    -15.37,
+    -142.1,
+    2.2364445,
+    10.0
+   ],
+   [
+    "final",
+    1.126,
+    1.674,
+    1.587,
+    -15.37,
+    -142.1,
+    null,
+    null
+   ],
+   [
+    "first",
+    1.134,
+    2.383,
+    1.715,
+    -13.7,
+    -142.1,
+    2.2207265,
+    10.0
+   ],
+   [
+    "final",
+    1.134,
+    1.672,
+    1.541,
+    -13.7,
+    -142.1,
+    null,
+    null
+   ],
+   [
+    "first",
+    1.137,
+    2.386,
+    1.657,
+    -12.29,
+    -142.1,
+    2.2103121,
+    10.0
+   ],
+   [
+    "final",
+    1.137,
+    1.671,
+    1.501,
+    -12.29,
+    -142.1,
+    null,
+    null
+   ],
+   [
+    "first",
+    1.14,
+    2.39,
+    1.606,
+    -11.04,
+    -142.1,
+    2.2022004,
+    10.0
+   ],
+   [
+    "final",
+    1.14,
+    1.671,
+    1.466,
+    -11.04,
+    -142.1,
+    null,
+    null
+   ]
+  ],
+  "settle_note": "All rows run in one solve, 954 ms after the placement, on the frame the zone collision arrives. The eye is the test's input. The first row is that frame's own eye; the second is the placement pose. The four stored runs end alike: 1.619 back, 1.147 to 1.150 up after 2.1 s, then 1.618/1.141/-0.02 at rest."
+ },
+ "first_divergence": {
+  "aligned_on": "camera frames after the placement pose",
+  "frame_4": {
+   "reference": {
+    "ms": 115,
+    "look_up": 1.078,
+    "eye_back": 1.474,
+    "eye_up": 1.629
+   },
+   "kuluu": {
+    "look_up": 1.073,
+    "eye_back": 1.48,
+    "eye_up": 1.628
+   }
+  },
+  "frame_5": {
+   "reference": {
+    "ms": 148,
+    "look_up": 1.099,
+    "eye_back": 2.242,
+    "eye_up": 1.802
+   },
+   "kuluu": {
+    "look_up": 1.11,
+    "eye_back": 1.965,
+    "eye_up": 1.706,
+    "difference_percent": -12.4,
+    "source": "eye_back and eye_up after the last test come from its logged input and hit"
+   }
+  },
+  "kuluu_inputs_on_frame_5": {
+   "look_height": 1.11,
+   "ray_origin": "the look point, (-12.75, 1.2923, 115.5) in game axes",
+   "ray_end_first_test": [
+    -14.3394,
+    0.605,
+    113.9106
+   ],
+   "first_test_hit": null,
+   "eye_back_at_first_test": 2.248,
+   "side_test": "hits 0.1118 and 0.1035 to one side of the eye: two faces of one branch, 0.008 apart, so they do not count as one surface; the eye moves 0.1118 + 0.17 = 0.2818 (0.280 in the log)",
+   "ray_end_last_test": [
+    -14.5374,
+    0.605,
+    114.1087
+   ],
+   "last_test_hit": 2.2537,
+   "minimum_distance": 3.0,
+   "height_holdoff_ticks": 10,
+   "rise_finished": "no: frame 4 of 8 of the rise, 0.030 left",
+   "branch_tip": "vertex (-14.41, 0.604, 113.985); the Kuluu eye is at 0.6050 (1 mm below it) and the reference eye at 0.600 (4 mm above it)"
+  },
+  "wall_clock": "By time, the difference starts sooner. Kuluu has no zone collision until 955 ms, so its eye stays 4.0 back, 2.64 to 2.86 up, while the reference is at 1.474 at 115 ms. Its look point is also 1.31 up at 16 ms, over the reference's 1.14 rest."
+ },
+ "rule": {
+  "push_out": [
+   "Each tick (1/60 s) with the eye under 3.0 from the look point, the eye moves away by 0.125 x shortfall x the vector to the look point, then horizontally by 0.125 x horizontal shortfall.",
+   "The normal ray, floor, ceiling and side tests follow each frame. Height hold waits 10 ticks after a push.",
+   "From 1.474: 2.242, 2.668, 2.837, 2.894 on the next four frames, then the remaining gap to 3.0 falls by about a quarter each frame."
+  ],
+  "look_rise": [
+   "Two easing stages, the ones Kuluu's follow_focus already has: the lead keeps 0.875 of its gap to the body's look height per tick, and the look point keeps 0.75 of its gap to the lead per tick.",
+   "Start: look point 0.5 over the placement; lead 1.14 over the placement. The body's look height is 1.14 over the settled feet.",
+   "The lead alone runs one 3-tick frame first, while the drawn look point holds still. The look point then runs three 3-tick frames, and 2-tick frames after that. A slow frame runs more: the 44 ms frame of index 7 ran 4.",
+   "The first test of the placement pose, from the low look point, stays as it is."
+  ],
+  "look_rise_check": [
+   {
+    "log_run": 3,
+    "seed_over_feet": -0.098,
+    "ticks": [
+     3,
+     3,
+     3,
+     2
+    ],
+    "frames": 20,
+    "worst_error": 0.0001
+   },
+   {
+    "log_run": 4,
+    "seed_over_feet": -0.098,
+    "ticks": [
+     3,
+     3,
+     3,
+     2
+    ],
+    "frames": 20,
+    "worst_error": 0.0001
+   },
+   {
+    "log_run": 6,
+    "seed_over_feet": -0.098,
+    "ticks": [
+     3,
+     3,
+     3,
+     2
+    ],
+    "frames": 20,
+    "worst_error": 0.0001
+   },
+   {
+    "log_run": 7,
+    "seed_over_feet": -0.098,
+    "ticks": [
+     3,
+     3,
+     4,
+     2
+    ],
+    "frames": 20,
+    "worst_error": 0.0
+   },
+   {
+    "log_run": 10,
+    "seed_over_feet": 0.0,
+    "ticks": [
+     3,
+     3,
+     3,
+     2
+    ],
+    "frames": 20,
+    "worst_error": 0.0
+   },
+   {
+    "log_run": 13,
+    "seed_over_feet": 0.0,
+    "ticks": [
+     3,
+     3,
+     3,
+     2
+    ],
+    "frames": 20,
+    "worst_error": 0.0
+   },
+   {
+    "log_run": 14,
+    "seed_over_feet": 0.0,
+    "ticks": [
+     3,
+     3,
+     3,
+     2
+    ],
+    "frames": 20,
+    "worst_error": 0.0
+   }
+  ],
+  "look_rise_check_dangruf": "(-213.1, 3, 93.3), feet 2.9391: rule and log both read 2.1106, 1.9411, 1.8661, 1.8409, 1.8258, 1.8165 down",
+  "limit": "A placement above the floor (indices 8 and 9, 0.1 up) does not follow this curve: the body falls meanwhile, and the recorded look point is up to 0.058 higher on the first frame. Both indices rest within tolerance on the recorded curve and on the rule."
+ },
+ "replay": {
+  "method": "The w104 replay with one correction. When both directions of the side test hit, that replay let the wrong one win. Kuluu's order is the one docs/camera-door-box-collision-reference-research-20261205.json establishes. That error is why w104 predicted 3.0/1.926/-14.69 for index 7.",
+  "index_7_with_recorded_look_and_ticks": "within 0.001 yalm of every reference frame for 970 ms",
+  "index_7_with_kuluu_share_045": "1.618/1.14/0.0, the live Kuluu result",
+  "columns": [
+   "distance",
+   "height",
+   "pitch"
+  ],
+  "placements": [
+   {
+    "index": 0,
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "kuluu_share_045": [
+     1.352,
+     1.14,
+     0.0
+    ],
+    "rule_ticks_3_3_3": [
+     1.352,
+     1.14,
+     0.0
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 1,
+    "reference": [
+     1.352,
+     1.139,
+     0.03
+    ],
+    "kuluu_share_045": [
+     1.352,
+     1.14,
+     0.0
+    ],
+    "rule_ticks_3_3_3": [
+     1.352,
+     1.14,
+     0.0
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 2,
+    "reference": [
+     4.0,
+     2.64,
+     -20.55
+    ],
+    "kuluu_share_045": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_ticks_3_3_3": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 3,
+    "reference": [
+     0.425,
+     1.14,
+     0.03
+    ],
+    "kuluu_share_045": [
+     0.425,
+     1.14,
+     -0.0
+    ],
+    "rule_ticks_3_3_3": [
+     0.425,
+     1.14,
+     -0.0
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 4,
+    "reference": [
+     4.0,
+     2.64,
+     -20.55
+    ],
+    "kuluu_share_045": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_ticks_3_3_3": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 5,
+    "reference": [
+     4.0,
+     2.64,
+     -20.55
+    ],
+    "kuluu_share_045": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_ticks_3_3_3": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 6,
+    "reference": [
+     4.0,
+     2.64,
+     -20.55
+    ],
+    "kuluu_share_045": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_ticks_3_3_3": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 7,
+    "reference": [
+     3.0,
+     1.935,
+     -14.84
+    ],
+    "kuluu_share_045": [
+     1.618,
+     1.14,
+     -0.0
+    ],
+    "rule_ticks_3_3_3": [
+     3.0,
+     2.007,
+     -16.12
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 8,
+    "reference": [
+     3.0,
+     1.64,
+     -9.46
+    ],
+    "kuluu_share_045": [
+     3.0,
+     1.643,
+     -9.52
+    ],
+    "rule_ticks_3_3_3": [
+     3.0,
+     1.642,
+     -9.5
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 9,
+    "reference": [
+     4.0,
+     2.389,
+     -17.34
+    ],
+    "kuluu_share_045": [
+     4.0,
+     2.399,
+     -17.47
+    ],
+    "rule_ticks_3_3_3": [
+     4.0,
+     2.398,
+     -17.46
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 10,
+    "reference": [
+     3.946,
+     2.64,
+     -20.81
+    ],
+    "kuluu_share_045": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_ticks_3_3_3": [
+     4.0,
+     2.64,
+     -20.56
+    ],
+    "rule_within": true
+   },
+   {
+    "index": 11,
+    "reference": [
+     3.0,
+     1.074,
+     1.25
+    ],
+    "kuluu_share_045": [
+     3.0,
+     1.055,
+     1.63
+    ],
+    "rule_ticks_3_3_3": [
+     3.0,
+     1.061,
+     1.51
+    ],
+    "rule_within": true
+   }
+  ],
+  "sensitivity": "Rule at index 7 with each of the first four frames at 2, 3 or 4 ticks: 81 of 81 cases rest within 0.15 yalm and 2 degrees. Constant shares from 0.28 to 0.70 in steps of 0.02: only 0.30 is trapped, and 0.45 is trapped too."
+ },
+ "predictions": {
+  "index_7": {
+   "ms_115": {
+    "rule_ticks_3_3_4": [
+     1.473,
+     1.629,
+     -20.5
+    ],
+    "rule_ticks_3_3_3": [
+     1.97,
+     1.8,
+     -20.56
+    ]
+   },
+   "ms_500": {
+    "rule_ticks_3_3_4": [
+     2.984,
+     1.935,
+     -14.95
+    ],
+    "rule_ticks_3_3_3": [
+     2.984,
+     2.007,
+     -16.24
+    ]
+   },
+   "ms_2000": {
+    "rule_ticks_3_3_4": [
+     3.0,
+     1.935,
+     -14.84
+    ],
+    "rule_ticks_3_3_3": [
+     3.0,
+     2.007,
+     -16.12
+    ]
+   },
+   "note": "Times are the reference's frames: 115 ms is frame 4 and 492 ms is frame 15. Kuluu runs the rise when the collision arrives, near 955 ms, so compare frames and the rest pose, not wall time."
+  },
+  "index_9": "4.0/2.398/-17.46 (now 4.0/2.399/-17.47; reference 4.0/2.389/-17.34)",
+  "dangruf_geyser": "Eye height 0.652, unchanged. Kuluu's trace has no hit after the seat test there, the eye stays 3.061 back, and the height hold keeps the eye 1.148 over the look point, so the curve between the same ends cannot change the rest. Not replayed: no zone 191 triangles are stored."
+ },
+ "not_verified": [
+  "The rule is not in Kuluu; no Kuluu run has checked it.",
+  "The reference has one stored run at index 7. The 3-tick frames are fitted to the logs, not read from the program."
+ ],
+ "hub_check": "No commit after eaf5e499e touches camera_collision.rs on origin/kuluu-main. 453615431 and 87d551f9e (other host) change held tilt and tilted pulled-in eyes, not the placement step.",
+ "evidence": "artifacts/implement-084c-w140/ (refruns.py, ref7.py, kul7.py, kul7.json, tf.py, post.py, w7.py, rule.py, sweep.py; run with uv run --with numpy python FILE)"
+}
