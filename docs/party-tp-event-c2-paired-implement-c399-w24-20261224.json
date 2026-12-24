@@ -1,0 +1,29 @@
+{
+ "id": "party-tp-event-c2-paired-implement-c399-w24-20261224",
+ "beads": ["kuluu-next-7m8.9.6.7", "kuluu-next-f6s0.67.79"],
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline profile, 15 FPS, game 30261102_0",
+  "kuluu": "target/debug/kuluu at commit dcf7fbfa2 (sha256 d234a85b9ec7...), baseline menu profile, minimal-ui with a fresh settings directory, 15 FPS. The brief's f1cd9d174 build path no longer existed.",
+  "server": "shared xi-trial, host Mac mini",
+  "characters": "Lobbykone charid 28 (reference, no USER/1c directory before the run), Surveysixr charid 20 (Kuluu); two-member party, leader Lobbykone",
+  "evidence_dir": "artifacts/implement-c399-w24/"
+ },
+ "party_tp": {
+  "storage": "The reference keeps showtp per character in the game install, USER/<charid in hex>/cnf.dat (744 bytes), byte 0x268: 1 on, 0 off. Launch-local baseline runtime directories do not reset it. Shown by a one-byte difference between the same character's files after showtp on and showtp off, and by the numeral returning on a new baseline launch before any command (p7-relaunch-solo_ref.png).",
+  "w20_cause": "USER/7/cnf.dat (Shadecheck, the w20 reference character) holds 1 at 0x268, so the '0' in artifacts/implement-c399-w20/p1_ref.png was a kept setting.",
+  "fresh_profile": "Off by default. No TP numeral on either row on either client before any /partyinfo command, with member TP 3000 (p1-nocmd).",
+  "showtp": "'/partyinfo showtp' shows a blue numeral on both rows on both clients, 3000 and 1500 (p2-showtp).",
+  "hidetp": "'/partyinfo hidetp' changes nothing on either client (p3-hidetp).",
+  "showtp_off": "'/partyinfo showtp off' hides the numerals on both clients (p4-showtpoff).",
+  "golden": "none: no pair_drive state path reports the party numeral on either side"
+ },
+ "event_c2": {
+  "witness": "zone 230 event 893 (Fulchia), started with !cs 893",
+  "condition": "The member table word is the Mog House zone. LSB sends a nonzero value when the member has the Open Mog bit (accounts_parties.partyflag 0x200) and is in another zone than the observer (ZoneNo is sent as 0 for a member in the observer's zone). Staged by SQL on the leased partner, then !zone 231 on the partner. The reference table read word 231 for the partner.",
+  "reference": "Three rows, the third 'Visit the Mog House of a party member.'. Choosing it lists 'Never mind.' and the partner name. Choosing the partner prints 'This way, please.' and sends c2s 0x05B with end parameter 20, the partner character id (hex 5b0a7d031c0000001400000002040000e6007d03).",
+  "kuluu": "Two rows: 'Nothing in particular.' and 'Ask for an explanation of Mog Houses.'. The cursor cannot reach a third row.",
+  "status": "different, needs-fix",
+  "fix_bead": "kuluu-next-mwmc.8",
+  "golden": "docs/trial-goldens/event893-open-mog-house-row.json (cursor row after two Down presses: reference 2, Kuluu 1)"
+ }
+}

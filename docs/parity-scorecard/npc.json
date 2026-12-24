@@ -4483,6 +4483,16 @@
    "bead": "kuluu-next-f6s0.67.75",
    "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0xC2 offers a party member's open Mog House: Southern San d'Oria event 893",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With a member whose Mog House zone is nonzero the reference adds the visit row and lists the member; the end parameter is the member id. Kuluu shows two rows. Kuluu dcf7fbfa2, 2026-12-24.",
+   "bead": "kuluu-next-mwmc.8",
+   "evidence": "docs/party-tp-event-c2-paired-implement-c399-w24-20261224.json; artifacts/implement-c399-w24/",
+   "identity": "november"
   }
  ]
 }
