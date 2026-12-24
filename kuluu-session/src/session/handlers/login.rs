@@ -35,6 +35,7 @@ pub(super) fn handle(
         zoneline_spawn_fallback,
         blue_magic_receipts,
         vana_clock,
+        cutscene,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -85,14 +86,6 @@ pub(super) fn handle(
                 mog.mog_zone_flag = login.myroom.is_some_and(|m| m.mog_zone_flag != 0);
                 mog.mh_2f_unlocked = None;
                 mog.mh_guest = None;
-                if let Some(ev) = login.zone_in_event {
-                    tracing::info!(
-                        event_id = ev.event_para,
-                        event_zone = ev.event_num,
-                        event_mode = ev.event_mode,
-                        "0x00A LOGIN carries a zone-in cutscene"
-                    );
-                }
                 mog.zone_in_event = login.zone_in_event;
                 mog.zone_in_triggers.clear();
                 if let Some(m) = login.myroom {
@@ -119,6 +112,8 @@ pub(super) fn handle(
                     mog_zone_flag: mog.mog_zone_flag,
                 });
                 publish_deferred(deferred_zone_lines, event_tx, mog, login.zone_no);
+                // After ZoneChanged, which ends the viewer's event mode.
+                open_zone_in_scene(mog.zone_in_event, self_char_id, cutscene, event_tx);
 
                 if login.unique_no == self_char_id {
                     chat_receipts.login(self_char_id, login.zone_no, event_tx);
@@ -323,4 +318,29 @@ fn send_self_login_form(
             });
         }
     }
+}
+
+/// Opens the event mode of a 0x00A zone-in event with the zone itself. The script starts only
+/// after c2s 0x011, and a viewer that has loaded the zone before then reveals it unless it
+/// already knows an event is coming.
+fn open_zone_in_scene(
+    event: Option<decode::ZoneInEvent>,
+    self_char_id: u32,
+    cutscene: &mut crate::event_dialog::CutsceneScope,
+    event_tx: &EventSender,
+) {
+    let Some(ev) = event else {
+        return;
+    };
+    tracing::info!(
+        event_id = ev.event_para,
+        event_zone = ev.event_num,
+        event_mode = ev.event_mode,
+        "0x00A LOGIN carries a zone-in cutscene"
+    );
+    cutscene.start_zone_in(
+        crate::event_dialog::agent_event_id(self_char_id, ev.event_para),
+        ev.hides_hud(),
+        event_tx,
+    );
 }
