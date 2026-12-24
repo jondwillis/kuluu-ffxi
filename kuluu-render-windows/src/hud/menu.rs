@@ -27,8 +27,8 @@ use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
 use super::config_page::ConfigPageIdExt;
 use super::menu_list::{self, MenuList, MenuListRow};
 use super::menu_navigation::{
-    root_projection_ready, MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuProviderId,
-    MenuRoute, MenuRowSelection, MenuSurface,
+    root_projection_ready, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
+    MenuProviderId, MenuRoute, MenuRowId, MenuRowSelection, MenuSurface,
 };
 use super::party_menu::PartyRoleRows;
 
@@ -313,6 +313,8 @@ pub struct DynamicMenu {
     pub(crate) party_level_synced: bool,
     /// The first drawn row of a [`super::menu_navigation::MenuVerticalPolicy::Paged`] page.
     pub paged_start: usize,
+    /// Provider rows the owner marks as set, such as an active filter.
+    pub set_rows: Vec<(MenuRoute, MenuPageId, MenuRowId)>,
 }
 
 impl DynamicMenu {
@@ -320,6 +322,15 @@ impl DynamicMenu {
     pub fn set_party_flags(&mut self, seek: bool, auto_party: bool) {
         self.party_seek = seek;
         self.party_auto_party = auto_party;
+    }
+
+    fn set_row_tint(&self, kind: MenuKind, row: MenuRowId) -> Option<Color> {
+        let MenuKind::Provided { route, page } = kind else {
+            return None;
+        };
+        self.set_rows
+            .contains(&(route, page, row))
+            .then_some(SET_ROW_TINT)
     }
 
     pub fn provider_projection(&self, kind: MenuKind) -> Option<&MenuProjection> {
@@ -377,6 +388,8 @@ impl DynamicMenu {
 }
 
 pub const DYNAMIC_VISIBLE_ROWS: usize = 22;
+/// The reference draws a set filter and an equipped instinct in green.
+const SET_ROW_TINT: Color = Color::Srgba(bevy::color::palettes::css::LIMEGREEN);
 
 const EQUIPMENT_ENTRIES: &[&str] = &[
     "Main", "Sub", "Ranged", "Ammo", "Head", "Body", "Hands", "Legs", "Feet", "Neck", "Waist",
@@ -2360,6 +2373,7 @@ pub(super) fn update_main_menu(
                         projection.presentation.underlined_row == Some(row.id)
                     }),
                 pill: menu_kind_draws_pill(&view.kind),
+                label_tint: provided.and_then(|row| dynamic.set_row_tint(view.kind, row.id)),
                 ..MenuListRow::new(format_row_body(
                     view.kind,
                     list_idx,

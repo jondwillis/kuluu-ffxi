@@ -5,8 +5,8 @@
 //! Bead kuluu-next-f6s0.27.23. The choices are applied by
 //! [`super::monstrosity_edit`].
 //!
-//! The two Faculties filters only emit a `ProviderMenuAction`, with
-//! [`TYPE_FILTER_ACTION`] or [`COST_FILTER_ACTION`]. Naming is in
+//! The two Faculties filter rows open the windows of
+//! [`super::monstrosity_filter`]. The filters and Naming are in
 //! docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json.
 
 use bevy::prelude::*;
@@ -30,6 +30,7 @@ use kuluu_snapshot::{MonsterRoster, SceneSnapshot, Stage};
 use super::monstrosity_edit::{
     cost_limit, InstinctData, MonsterEdit, FERETORY_ZONE, REMOVE_ALL_ACTION,
 };
+use super::monstrosity_filter::InstinctFilter;
 use crate::view_native::{AppPhase, DatRootRes};
 
 const OWNER: MenuProviderId = MenuProviderId("native-monstrosity-customization");
@@ -82,6 +83,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
         app.init_resource::<SpeciesData>()
             .init_resource::<InstinctData>()
             .init_resource::<MonsterEdit>()
+            .init_resource::<InstinctFilter>()
             .init_resource::<MonsterGrid>()
             .init_resource::<WordCursor>()
             .init_resource::<OwnNameplateText>()
@@ -94,7 +96,12 @@ impl Plugin for MonstrosityCustomizationPlugin {
                 (
                     project_root_rows.in_set(CommandMenuContextSet),
                     publish.in_set(MenuNavigationSet::Providers),
-                    (project_grid, sync_word_cursor, project_nameplate)
+                    (
+                        project_grid,
+                        sync_set_rows,
+                        sync_word_cursor,
+                        project_nameplate,
+                    )
                         .after(super::provider_menu::NativeProviderMenuSet::Effects),
                 )
                     .run_if(in_state(AppPhase::InGame)),
@@ -231,6 +238,7 @@ fn reset(
     *words = WordCursor::default();
     if let Some(mut dynamic) = dynamic {
         dynamic.set_monipulator_root(false);
+        dynamic.set_rows.clear();
     }
 }
 
@@ -381,19 +389,61 @@ fn species_page(
     page("Species", rows)
 }
 
+/// The rows of the Faculties list drawn as set: each active filter and each
+/// equipped instinct.
+fn set_rows(
+    filter: &InstinctFilter,
+    equipped: impl IntoIterator<Item = u16>,
+) -> Vec<(MenuRoute, MenuPageId, MenuRowId)> {
+    filter
+        .family
+        .map(|_| TYPE_ROW)
+        .into_iter()
+        .chain(filter.cost.is_set().then_some(COST_ROW))
+        .chain(
+            equipped
+                .into_iter()
+                .filter(|&value| value != 0)
+                .map(|value| MenuRowId(u64::from(value))),
+        )
+        .map(|row| (MenuRoute::Customization, FACULTIES_PAGE, row))
+        .collect()
+}
+
+fn sync_set_rows(
+    scene: Option<Res<SceneState>>,
+    edit: Res<MonsterEdit>,
+    filter: Res<InstinctFilter>,
+    dynamic: Option<ResMut<DynamicMenu>>,
+) {
+    let Some(mut dynamic) = dynamic else {
+        return;
+    };
+    let equipped = scene
+        .as_deref()
+        .and_then(|scene| scene.snapshot.monster_roster.as_ref())
+        .map(|roster| edit.effective(&roster.instincts));
+    let want = set_rows(&filter, equipped.into_iter().flatten());
+    if dynamic.set_rows != want {
+        dynamic.set_rows = want;
+    }
+}
+
 /// The Faculties list: the two filters, Remove All, then the owned instincts
-/// in value order. Remove All and the instincts are dim outside the Feretory.
+/// the filters keep, in value order. Remove All and the instincts are dim
+/// outside the Feretory.
 fn faculties_page(
     roster: Option<&MonsterRoster>,
     data: &InstinctData,
-    cost_help: String,
+    filters: &InstinctFilter,
+    [type_help, cost_help]: [String; 2],
     in_feretory: bool,
 ) -> MenuPageContent {
     let filter = |id, label: &str, help, action| {
         row(id, label.into(), help, true, MenuRowAction::Domain(action))
     };
     let mut rows = vec![
-        filter(TYPE_ROW, "Type", String::new(), TYPE_FILTER_ACTION),
+        filter(TYPE_ROW, "Type", type_help, TYPE_FILTER_ACTION),
         filter(COST_ROW, "Refine by cost", cost_help, COST_FILTER_ACTION),
         row(
             REMOVE_ALL_ROW,
@@ -409,6 +459,7 @@ fn faculties_page(
         data.records
             .iter()
             .filter(|record| roster.is_some_and(|roster| roster.owns_instinct(record.value)))
+            .filter(|record| filters.matches(record, &data.families))
             .map(|record| {
                 row(
                     MenuRowId(u64::from(record.value)),
@@ -470,6 +521,7 @@ fn publish(
     input: Option<Res<ProviderMenuInputAvailable>>,
     data: Res<SpeciesData>,
     instincts: Res<InstinctData>,
+    filters: Res<InstinctFilter>,
     text: Option<Res<StatusText>>,
     mode: Option<ResMut<InputMode>>,
     mut providers: ResMut<MenuProviders>,
@@ -521,7 +573,8 @@ fn publish(
             faculties_page(
                 snapshot.monster_roster.as_ref(),
                 &instincts,
-                help(COST_FILTER_HELP),
+                &filters,
+                [help(FILTER_HELP), help(COST_FILTER_HELP)],
                 snapshot.zone_id == Some(FERETORY_ZONE),
             ),
         ),
@@ -758,8 +811,12 @@ mod tests {
                 instinct(0x301, "Special"),
             ],
             remove_all_label: None,
+            // Species 1 is a beast.
+            families: vec![0, 13],
         };
-        let page = faculties_page(Some(&roster()), &data, "808".into(), false);
+        let help = || ["707".to_owned(), "808".to_owned()];
+        let mut filters = InstinctFilter::default();
+        let page = faculties_page(Some(&roster()), &data, &filters, help(), false);
         let rows: Vec<_> = page
             .rows
             .iter()
@@ -777,6 +834,28 @@ mod tests {
             ]
         );
         assert_eq!(page.rows[3].help, "I\nCost:2");
+        assert_eq!(page.rows[0].help, "707");
+
+        let labels = |filters: &InstinctFilter| -> Vec<String> {
+            faculties_page(Some(&roster()), &data, filters, help(), false)
+                .rows
+                .iter()
+                .skip(3)
+                .map(|row| row.label.clone())
+                .collect()
+        };
+        filters.family = Some(ffxi_dat::monipulator::OTHER_FAMILY);
+        assert_eq!(labels(&filters), ["Special"]);
+        filters.family = Some(13);
+        assert_eq!(labels(&filters), ["I", "II"]);
+        filters.cost.min = 3;
+        assert!(labels(&filters).is_empty());
+        let marked: Vec<_> = set_rows(&filters, [4, 0])
+            .into_iter()
+            .map(|(_, _, row)| row)
+            .collect();
+        assert_eq!(marked, [TYPE_ROW, COST_ROW, MenuRowId(4)]);
+        assert_eq!(labels(&InstinctFilter::default()), ["I", "II", "Special"]);
     }
 
     #[test]
