@@ -55,7 +55,7 @@ const HEADER_REST_STOPS: [Color; 3] = [
     Color::srgb_u8(60, 40, 63),
 ];
 
-const SCROLLBAR_WIDTH: Val = pt(4.0);
+const SCROLLBAR_WIDTH: Val = crate::hud::style::space::SCROLL_BAR_WIDTH.val();
 
 /// A list row's plate.
 pub fn row_node() -> Node {
@@ -806,6 +806,30 @@ mod tests {
         v.follow(0, 4);
         assert_eq!(v.start, 0, "a list that fits has nothing to scroll");
     }
+
+    #[test]
+    fn a_scroll_bar_takes_the_shared_width() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|parent| {
+                spawn_scrollbar(parent, ListTrackProbe, ());
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let track = world
+            .query_filtered::<&Node, With<ListTrackProbe>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(
+            track.width,
+            crate::hud::style::space::SCROLL_BAR_WIDTH.val()
+        );
+        assert_eq!(scrollbar_track_width(), track.width);
+    }
+
+    #[derive(Component)]
+    struct ListTrackProbe;
 
     #[test]
     fn a_list_that_fits_draws_no_scrollbar() {
