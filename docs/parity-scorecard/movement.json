@@ -366,8 +366,8 @@
    "scenario": "Sustained 2 s hold into a town NPC (Tami): stop, about 0.55 s wait, then pass through",
    "status": "matched",
    "bead": "kuluu-next-f6s0.45",
-   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
-   "reason": "Paired 2026-12-02 (survey-485f-w48). Both stop, stay still about 0.55 s (reference 0.546 s) and pass through at 5.0 y/s. Stop distance 0.39 yalm in the reference against 1.0 in Kuluu; that refinement stays with f6s0.45.",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json; artifacts/implement-0e8f-w17/measurements.md",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Both stop, stay still about 0.55 s (reference 0.546 s) and pass through at 5.0 y/s. Stop distance 0.39 yalm in the reference against 1.0 in Kuluu; that refinement stays with f6s0.45. Re-check 2026-12-24 (Kuluu ba4aa9e7f) on the West Ronfaure NPC Aaveleon, not Tami: held stop 0.653 yalm (reference 0.61-0.66 on Aaveleon, kuluu-next-qsxo).",
    "identity": "november"
   },
   {
@@ -375,8 +375,8 @@
    "scenario": "Sustained 2.5 s hold into an idle field monster (West Ronfaure Tunnel Worm): stop, about 0.55 s wait, then pass through",
    "status": "matched",
    "bead": "kuluu-next-f6s0.45",
-   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json",
-   "reason": "Paired 2026-12-02 (survey-485f-w48). Reference stops 0.60 yalm short, waits 0.547 s, passes through; Kuluu stops 1.0 yalm short, waits about 0.55-0.64 s, passes through. Stop distance refinement stays with f6s0.45.",
+   "evidence": "docs/movement-contact-turn-diagonal-paired-observations-20261202.json; artifacts/implement-0e8f-w17/measurements.md",
+   "reason": "Paired 2026-12-02 (survey-485f-w48). Reference stops 0.60 yalm short, waits 0.547 s, passes through; Kuluu stops 1.0 yalm short, waits about 0.55-0.64 s, passes through. Stop distance refinement stays with f6s0.45. Re-check 2026-12-24 after 96efe329f (Kuluu ba4aa9e7f): Kuluu pauses 0.58-0.60 yalm short on the sustained hold and holds 0.546 yalm short under 300 ms holds (reference 0.60).",
    "identity": "november"
   },
   {

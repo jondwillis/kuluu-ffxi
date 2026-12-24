@@ -2387,6 +2387,8 @@ pub struct FfxiRenderActor {
     dead_motion_by_mode: [Option<bool>; 4],
 
     engage: EngageMachine,
+    /// Whether a snapshot's engage state has reached this actor ([`settle_first_engage`]).
+    engage_observed: bool,
 
     /// The applied engaged status of an observed player
     /// ([`crate::self_battle_status::BattleStatusGate`]).
@@ -2697,6 +2699,7 @@ impl FfxiRenderActor {
         self.deferred_action_slot = None;
         self.death_holds_action = false;
         self.engage = EngageMachine::NotEngaged;
+        self.engage_observed = false;
         self.weapon_holds = WeaponHolds::default();
         self.head_look = HeadLook::default();
         self.event_head_look.reset();
@@ -3729,6 +3732,19 @@ pub struct WeaponHolds {
 }
 
 impl WeaponHolds {
+    /// The state a draw with this timeline ends in, with none of its stages left to run.
+    fn drawn(timeline: EngageTimeline) -> Self {
+        let mut out = Self {
+            drawn: true,
+            engaged: true,
+            ..Self::default()
+        };
+        for (_, hand, held) in timeline.holds {
+            out.overrides[hand.index()] = held;
+        }
+        out
+    }
+
     /// A draw (`drawn`) or a sheathe has started with this routine's timeline: whatever the routine before it still
     /// owed lands at once, the engaged flag drops, and the new routine's hold changes and, for a draw, the flag's rise
     /// run on its own clock from its first frame. Sounds the replaced routine had not reached do not play: the
@@ -4449,6 +4465,7 @@ pub fn make_render_actor(
         dead_motion_by_mode: [None; 4],
         dead_effect_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
+        engage_observed: false,
         observed_battle: Default::default(),
         knockback: None,
         shove: None,
@@ -4980,6 +4997,39 @@ fn routine_motion_lookup(
     }
 }
 
+/// How far down a wind-up routine's links are followed for its motion; deeper is a cycle.
+const LINKED_MOTION_DEPTH: usize = 4;
+
+/// The first Motion clip a routine reaches through the routines it links, its own stages first. A mob DAT's `cate`
+/// holds no Motion stage: it links `nerm` (particles) and `cast`, which holds the wind-up's clip (ROM/4/123.DAT).
+fn linked_motion_clip(routines: &HashMap<DatId, Scheduler>, routine: DatId) -> Option<DatId> {
+    fn walk(routines: &HashMap<DatId, Scheduler>, name: DatId, depth: usize) -> Option<DatId> {
+        let sched = routines.get(&name)?;
+        if let Some(t) = sched
+            .stages
+            .iter()
+            .find(|t| t.stage.kind == StageKind::Motion)
+        {
+            return Some(DatId::from_name(&t.stage.id));
+        }
+        if depth >= LINKED_MOTION_DEPTH {
+            return None;
+        }
+        sched
+            .stages
+            .iter()
+            .filter(|t| {
+                t.stage.random_group.is_none()
+                    && matches!(
+                        t.stage.kind,
+                        StageKind::SubRoutine | StageKind::BlockingSubRoutine
+                    )
+            })
+            .find_map(|t| walk(routines, DatId::from_name(&t.stage.id), depth + 1))
+    }
+    walk(routines, routine, 0)
+}
+
 /// Whether `routine` names no Motion stage after its first one, so its lead motion is the pose
 /// it ends in. A routine this model does not ship counts as ending on its lead motion.
 fn routine_ends_on_lead_motion(routines: &HashMap<DatId, Scheduler>, routine: DatId) -> bool {
@@ -5069,6 +5119,9 @@ fn death_collapse_clip(routines: &HashMap<DatId, Scheduler>) -> Option<(DatId, f
 }
 
 pub use ffxi_vocab::magic::CATEGORY_MAGIC_START as MAGIC_START_CATEGORY;
+
+/// The s2c 0x028 category that starts a weapon or monster skill's wind-up.
+const MOBSKILL_START_CATEGORY: u8 = 7;
 
 // The routine a ranged finish runs. It names the weapon's `ls??` shot through its
 // equipment-motion stage (crate::ranged_motion).
@@ -5331,6 +5384,24 @@ fn advance_engage(
     }
 }
 
+/// Applies the first engage state a non-player actor is seen with at once: one first displayed already engaged holds
+/// its weapons out and plays no draw clip and no draw sound, also after it returns to view range or the zone changes.
+/// Later changes draw and sheathe. Player characters are not observed
+/// (docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json).
+fn settle_first_engage(actor: &mut FfxiRenderActor, engaged: bool) {
+    if std::mem::replace(&mut actor.engage_observed, true) {
+        return;
+    }
+    if engaged && actor.engage == EngageMachine::NotEngaged {
+        actor.engage = EngageMachine::Engaged;
+        actor.weapon_holds = WeaponHolds::drawn(engage_timeline(
+            actor.engage_routines.draw,
+            &actor.routines,
+            actor.engage_routines,
+        ));
+    }
+}
+
 /// Steps the actor's engage machine, which a K.O. stops. A player that falls with its weapons
 /// drawn keeps them in hand on the ground and plays no sheathe; a revive puts them back without
 /// one (reference, sword in hand: kuluu-next-txo02). An unarmed one plays no sheathe either.
@@ -5398,6 +5469,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.action = None;
     actor.base_pick = None;
     actor.engage = EngageMachine::NotEngaged;
+    actor.engage_observed = false;
     actor.observed_battle = Default::default();
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
@@ -9049,6 +9121,9 @@ pub fn tick_live_ffxi_actors(
                 let was_sheathing = matches!(actor.engage, EngageMachine::Sheathing { .. });
                 // `dead` waits for the fall to start; the K.O. stops the machine before that.
                 let knocked_out = dead || wire_dead || (is_self && self_dead);
+                if !is_self && snap.is_some_and(|s| s.pc_speed_base.is_none()) {
+                    settle_first_engage(actor, engaged && !knocked_out);
+                }
                 let state = step_engage(actor, engaged, knocked_out, elapsed_frames);
                 // Timing evidence: the sheathe starts on the frame the applied battle status falls.
                 if is_self
@@ -9475,6 +9550,26 @@ pub fn dispatch_action_overlay(
                                         actor_id,
                                         ?routine,
                                         "no cast clip on this model; start pose skipped"
+                                    );
+                                    continue;
+                                }
+                            }
+                        }
+                        // A monster skill's wind-up loops the linked clip until the finish or an
+                        // interrupt drops it
+                        // (docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json).
+                        None if action_kind == MOBSKILL_START_CATEGORY && start.is_some() => {
+                            match linked_motion_clip(&actor.routines, routine) {
+                                Some(id) => {
+                                    looping = true;
+                                    id
+                                }
+                                None => {
+                                    tracing::debug!(
+                                        target: "combat",
+                                        actor_id,
+                                        ?routine,
+                                        "no linked motion clip on this model; wind-up pose skipped"
                                     );
                                     continue;
                                 }
@@ -15983,6 +16078,73 @@ mod pose_resolution_tests {
         );
     }
 
+    /// `routines[name]` rebuilt as a routine of links only, in `links` order.
+    fn link_only_routine(
+        routines: &mut HashMap<DatId, Scheduler>,
+        name: &[u8; 4],
+        links: &[&[u8; 4]],
+    ) {
+        let sched = routines
+            .get_mut(&DatId::from_name(name))
+            .expect("routine to rewrite");
+        let template = sched.stages[0];
+        sched.stages = links
+            .iter()
+            .map(|&&id| ffxi_dat::scheduler::TimedStage {
+                stage: ffxi_dat::scheduler::SchedulerStage {
+                    id,
+                    kind: StageKind::SubRoutine,
+                    ..template.stage
+                },
+                ..template
+            })
+            .collect();
+    }
+
+    #[test]
+    fn a_wind_up_without_a_motion_stage_takes_the_linked_routines_clip() {
+        let mut routines =
+            synth_routines(&[(b"cate", b"xxx?"), (b"nerm", b"xxx?"), (b"cast", b"ma0?")]);
+        link_only_routine(&mut routines, b"cate", &[b"nerm", b"cast"]);
+        link_only_routine(&mut routines, b"nerm", &[b"none"]);
+        let cate = DatId::from_str("cate");
+        assert_eq!(routine_motion_clip(&routines, &[], cate), None);
+        assert_eq!(
+            linked_motion_clip(&routines, cate).map(|d| d.as_str()),
+            Some("ma0?".to_string())
+        );
+    }
+
+    #[test]
+    fn a_routine_link_cycle_ends_without_a_clip() {
+        let mut routines = synth_routines(&[(b"cate", b"xxx?"), (b"cast", b"xxx?")]);
+        link_only_routine(&mut routines, b"cate", &[b"cast"]);
+        link_only_routine(&mut routines, b"cast", &[b"cate"]);
+        assert_eq!(linked_motion_clip(&routines, DatId::from_str("cate")), None);
+    }
+
+    // Retail-DAT guard (skips without an install): Ooze, model 292.
+    #[test]
+    fn the_installed_ooze_cate_reaches_its_cast_clip() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(root.root().join("ROM").join("4").join("123.DAT")) else {
+            return;
+        };
+        let (schedulers, _, _) = kuluu_render_gfx::action_assets::parse_action_bytes(&bytes);
+        let routines: HashMap<DatId, Scheduler> = schedulers
+            .into_iter()
+            .map(|s| (DatId::from_name(&s.name), s))
+            .collect();
+        let cate = DatId::from_str("cate");
+        assert_eq!(routine_motion_clip(&routines, &[], cate), None);
+        assert_eq!(
+            linked_motion_clip(&routines, cate).map(|d| d.as_str()),
+            Some("ma0?".to_string())
+        );
+    }
+
     #[test]
     fn settle_motion_clip_is_the_stage_after_the_wind_up() {
         let mut routines = synth_routines(&[(b"cait", b"mi0?"), (b"cast", b"mb0?")]);
@@ -17820,6 +17982,44 @@ mod pose_resolution_tests {
             assert!(neither_held(&actor), "{:?} held a weapon", actor.engage);
         }
         assert!(matches!(actor.engage, EngageMachine::NotEngaged));
+    }
+
+    #[test]
+    fn an_actor_first_seen_engaged_stands_drawn_without_a_draw() {
+        use actor_state::EngageAnimationState as S;
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 4),
+            keyed_test_anim(b"otd0", 1, 4),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+
+        settle_first_engage(&mut actor, true);
+        drive_engage(&mut actor, true);
+        assert_eq!(actor.inputs.engage_state, S::Engaged);
+        assert!(weapon_on_hand(&actor, WeaponHand::Main));
+        assert!(weapon_on_hand(&actor, WeaponHand::Sub));
+        assert!(!actor.has_due_engage_sounds());
+
+        drive_engage(&mut actor, false);
+        assert_eq!(actor.inputs.engage_state, S::Disengaging);
+    }
+
+    #[test]
+    fn an_actor_first_seen_idle_draws_when_it_engages() {
+        use actor_state::EngageAnimationState as S;
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 4),
+            keyed_test_anim(b"otd0", 1, 4),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+
+        settle_first_engage(&mut actor, false);
+        drive_engage(&mut actor, false);
+        settle_first_engage(&mut actor, true);
+        drive_engage(&mut actor, true);
+        assert_eq!(actor.inputs.engage_state, S::Engaging);
     }
 
     #[test]

@@ -1,0 +1,328 @@
+{
+ "actor": "implement-084c-w225",
+ "date": "2026-12-24",
+ "kind": "static audit; no build and no launch",
+ "base": "e24db26c8",
+ "beads": {
+  "kuluu-next-rmo": {
+   "verdict": "remaining",
+   "child": [
+    "kuluu-next-rmo.2"
+   ],
+   "clauses": [
+    {
+     "clause": "Original categories mapped apart from enhanced settings and Advanced",
+     "state": "done-matched",
+     "locator": "kuluu-next-rmo.1 (49359c4); config.json 'Config category list rows and help text', the twelve 'Config page X opens with reference fields' rows, kuluu-next-vxne.58 row; test baseline_config_lists_the_reference_categories_and_enhanced_adds_graphics; Gamepad page excluded (g7j8.8)"
+    },
+    {
+     "clause": "Each field has observed semantics and one writer",
+     "state": "done for scored fields; rest tracked elsewhere",
+     "locator": "config.json 366 of 369 rows matched; SettingsMenuPlugin (kuluu-next-7m8.30.5, 18f83ba3) adds no writer; open: kuluu-next-vxne children, vxne.18, ctw2.3.1, 6fme.1"
+    },
+    {
+     "clause": "Baseline works with enhanced settings UI omitted",
+     "state": "done (test, no parity row)",
+     "locator": "ConfigPagesPlugin, ConfigSubmenusPlugin, SettingsMenuPlugin; kuluu-render-windows/src/hud/command_menu.rs profile tests"
+    },
+    {
+     "clause": "Key, mouse, pad focus, back, persistence, isolation",
+     "state": "key, mouse, persistence matched; pad has no Config row",
+     "locator": "ctw2.5 pointer rows; 'Option commands persist' rows; config_pages.rs reads events.pad"
+    }
+   ],
+   "remaining": [
+    "Pad focus, change and back on a Config page has no scorecard row (kuluu/src/view_native/config_pages.rs; observation missing) -> kuluu-next-rmo.2."
+   ]
+  },
+  "kuluu-next-zdd.20": {
+   "verdict": "remaining",
+   "child": [
+    "kuluu-next-zdd.20.2",
+    "kuluu-next-zdd.20.3"
+   ],
+   "clauses": [
+    {
+     "clause": "Book Change Name, Copy, Paste, Delete",
+     "state": "done-matched",
+     "locator": "macros.json 'Macro books' row (51f0ee2dd, e5d274582)"
+    },
+    {
+     "clause": "Set Options Use Current",
+     "state": "done-matched",
+     "locator": "menus-level-2.json 'Equip. Set > Use Current' (kuluu-next-kdo9)"
+    },
+    {
+     "clause": "Set Options Equip",
+     "state": "done-matched for empty set; packet count open",
+     "locator": "equipment.json 'Equip on empty set 6'; kuluu-next-f6s0.103"
+    },
+    {
+     "clause": "Set Options Style Lock",
+     "state": "empty set matched; filled set not done",
+     "locator": "equip_sets.rs Style Lock arm; kuluu-next-zdd.20.2"
+    },
+    {
+     "clause": "Multi-line /wait; <t>/<pos>",
+     "state": "done-matched",
+     "locator": "macros.json /wait (kuluu-next-lg9.13) and substitution (kuluu-next-1yjl.28) rows"
+    },
+    {
+     "clause": "Enter on the bar cursor",
+     "state": "not done",
+     "locator": "macro_bar_input_system handles digits and arrows only"
+    },
+    {
+     "clause": "Prev/Next in the edit window",
+     "state": "cursor done; Enter does nothing",
+     "locator": "text_input/macros.rs edit window NavConfirm requires field >= FIELD_NAME"
+    },
+    {
+     "clause": "Paste with empty memory",
+     "state": "done; no dedicated row",
+     "locator": "kuluu-next-zdd.20.1 (9b4f45dc6)"
+    },
+    {
+     "clause": "Clipboard lifetime",
+     "state": "book clipboard done in code; button and line clipboard never cleared; no row",
+     "locator": "forget_closed_macro_editor; MacroClipboard has no reset"
+    },
+    {
+     "clause": "mcr.sys active book/set persistence",
+     "state": "not done",
+     "locator": "macro_store.rs reads only; kuluu-next-zdd.20.3"
+    },
+    {
+     "clause": "Gamepad bar triggers",
+     "state": "done-matched; latched palette takes no keys",
+     "locator": "input.json 'Gamepad: Start, left trigger 2...' (kuluu-next-f6s0.68.4, cfbb7852c)"
+    },
+    {
+     "clause": "Execution during cutscene or another macro",
+     "state": "another macro matched; cutscene hold has no row",
+     "locator": "macros.json /wait row; macro_run_system cutscene_input_locked"
+    },
+    {
+     "clause": "Six-line macro copy paired through clipboard and reopen",
+     "state": "not done",
+     "locator": "only label transfer and six-line save rows exist"
+    }
+   ],
+   "remaining": [
+    "Enter on the held-palette cursor does nothing in Kuluu (text_input/macros.rs macro_bar_input_system); reference outcome missing.",
+    "Enter on Prev/Next in the edit window does nothing in Kuluu (text_input/macros.rs); reference Enter outcome missing; pad north moved Ctrl 5 to Ctrl 4 (docs/macro-picker-gamepad-survey-131d-w529-20261209.json).",
+    "Button and line clipboard survive logout and character change in Kuluu (MacroClipboard); reference lifetime across close, zone and logout missing.",
+    "Latched pad palette: run and navigation keys ignored (macro_bar_input_system); reference observation missing.",
+    "Macro started before or during a cutscene: Kuluu holds it (macro_run_system); reference observation and row missing.",
+    "Six-line macro copy and paste, then reopen, compared line by line in both clients: no row.",
+    "Row missing for dim Paste with empty memory (kuluu-next-zdd.20.1 fixed it).",
+    "Children: kuluu-next-zdd.20.2 (Style Lock), kuluu-next-zdd.20.3 (mcr.sys)."
+   ]
+  },
+  "kuluu-next-zdd.29": {
+   "verdict": "ready-to-close (own clauses); open children",
+   "child": [],
+   "clauses": [
+    {
+     "clause": "Eight Magic and six Abilities categories, order, default",
+     "state": "done-matched",
+     "locator": "menus-level-2.json 'Magic: school menu rows, dim state and help', 'Abilities: six rows and the Job Traits list with help'; MagicMenuPlugin, AbilityMenuPlugin (kuluu-next-zdd.29.28, a832a4655)"
+    },
+    {
+     "clause": "WAR1 empty lists and Mighty Strikes without use",
+     "state": "done-matched",
+     "locator": "menus-level-2.json zdd.29.28 and .28.2 rows; live check artifacts/implement-1462/batch/z29_* (127aafa14)"
+    },
+    {
+     "clause": "Separate return contexts, empty text, options, counters",
+     "state": "done-matched",
+     "locator": "menus-level-2.json zdd.29.28 and .28.3 rows (801a3bafd)"
+    },
+    {
+     "clause": "ID, category, trait and target contracts",
+     "state": "done",
+     "locator": "closed children zdd.29.2-.29.37"
+    },
+    {
+     "clause": "Geometry tolerance and paired verification",
+     "state": "done-matched",
+     "locator": "58 of 59 catalogue rows matched; the other is intentional/reference-defect (kuluu-next-zdd.29.72)"
+    },
+    {
+     "clause": "Groups, omission, one owner, lifecycle",
+     "state": "done (tests)",
+     "locator": "catalogue_menu/tests: group_constituents_can_omit_each_native_or_render_catalogue_independently, canonical_ability_category_row_survives_a_zone_change_but_not_a_new_character"
+    },
+    {
+     "clause": "Unobserved branches stay open",
+     "state": "tracked",
+     "locator": "kuluu-next-zdd.29.39, kuluu-next-zdd.29.65.1"
+    }
+   ],
+   "remaining": [
+    "Nothing on the parent; kuluu-next-zdd.29.39 and kuluu-next-zdd.29.65.1 stay open."
+   ]
+  },
+  "kuluu-next-zdd.30": {
+   "verdict": "remaining",
+   "child": [],
+   "clauses": [
+    {
+     "clause": "Reproduce with input receipt and menu state, or attribute to a cause",
+     "state": "not done",
+     "locator": "no commit or record since 2026-11-05; artifacts/menu-navigation-contracts-20261105/before-native/events.json holds session events only"
+    },
+    {
+     "clause": "If a bug is proved, regression then rendered check",
+     "state": "conditional",
+     "locator": "-"
+    },
+    {
+     "clause": "Keep raw frames and clean up",
+     "state": "done",
+     "locator": "artifacts/menu-navigation-contracts-20261105/before-native"
+    }
+   ],
+   "remaining": [
+    "Rest the pointer over a main-menu row, send four Up then Enter with pair_drive.py, and record menu state after each key. Lead from code only: menu_mouse_hover_system (hud/menu.rs) uses Changed<Hovered>, so a rebuilt row under a resting pointer can move the cursor; reference behaviour with a resting pointer is missing."
+   ]
+  },
+  "kuluu-next-zdd.6": {
+   "verdict": "remaining",
+   "child": [
+    "kuluu-next-zdd.6.11"
+   ],
+   "clauses": [
+    {
+     "clause": "Implemented rows match the reference",
+     "state": "done-matched except listed",
+     "locator": "party.json zdd.6.5-.10, 1yjl.12.1/.2, 8s0, f6s0.26.* rows; party-menu.json 7 rows"
+    },
+    {
+     "clause": "Unobserved rows stay inert",
+     "state": "done",
+     "locator": "hud/party_menu.rs PartyIntent::Unobserved on Rearrange and Focus"
+    },
+    {
+     "clause": "Omitting the plugin leaves roster HUD and chat",
+     "state": "no omission test found",
+     "locator": "PartyMenuActionsPlugin in provider_menu.rs group"
+    }
+   ],
+   "remaining": [
+    "Rearrange and Focus do nothing; pick result unobserved -> kuluu-next-zdd.6.11.",
+    "Alliance menu Dissolve: the reference request is unobserved (kuluu-render-ui/src/menu_nav.rs PartyIntent::AllianceDissolve); only '/acmd breakup' has a row.",
+    "Rows missing for the menu member pick of Chg. Leader and Rmv. Member (kuluu-next-1yjl.29, zdd.6.4) and for the solo Autogroup toggle.",
+    "No test composes the client without PartyMenuActionsPlugin and checks roster HUD and chat.",
+    "Child kuluu-next-zdd.6.2.4 (bracketed client lines) stays open."
+   ]
+  },
+  "kuluu-next-zdd.7": {
+   "verdict": "remaining",
+   "child": [
+    "kuluu-next-zdd.7.10"
+   ],
+   "clauses": [
+    {
+     "clause": "Name, Job, Country, Race, Level, Master Level, Rank windows and refine menu",
+     "state": "done-matched",
+     "locator": "communication.json zdd.7 rows (ccd5059a6); zqlo.31.6 style row different"
+    },
+    {
+     "clause": "Results window, commands, row Options",
+     "state": "done-matched",
+     "locator": "communication.json zdd.52, zdd.110, zdd.113, zdd.7.3, zdd.7.5, zdd.7.6, zdd.7.8 rows"
+    },
+    {
+     "clause": "Census gap 185: peer comment display",
+     "state": "done-matched",
+     "locator": "communication.json zdd.7.4 row"
+    },
+    {
+     "clause": "Edit Comment",
+     "state": "done-matched",
+     "locator": "communication.json zdd.62 row"
+    },
+    {
+     "clause": "Errors and timing",
+     "state": "open transition differs",
+     "locator": "kuluu-next-zdd.7.9"
+    },
+    {
+     "clause": "Omission leaves AH and Party working",
+     "state": "no composition test",
+     "locator": "kuluu-next-zdd.7.3, kuluu-next-zdd.7.4 notes"
+    }
+   ],
+   "remaining": [
+    "Criteria rows Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Monstrosity, Comment open nothing; Country/Race/Rank/Master Level request bytes missing -> kuluu-next-zdd.7.10.",
+    "Master Level edit and submit, Name Cancel and length cap, and refine submission have no row (text_input/search_criteria.rs).",
+    "Open children: kuluu-next-zdd.7.3 (composition test), kuluu-next-zdd.7.4 (long, multiline, delayed comment; omission), kuluu-next-zdd.7.9 (open transition)."
+   ]
+  },
+  "kuluu-next-zdd.9": {
+   "verdict": "remaining",
+   "child": [],
+   "clauses": [
+    {
+     "clause": "Row labels, dim states, Alter Ego Points",
+     "state": "done-matched",
+     "locator": "status.json 'Status: 13 row labels, dim state and help lines'"
+    },
+    {
+     "clause": "Skill and currency pages, sidebar, capped and non-zero",
+     "state": "done-matched",
+     "locator": "status.json Combat, Craft, Magic Skills, Currencies, Currencies 2, capped colour, Escape rows (zdd.9.1, .9.2, .9.4, .9.5, .9.7)"
+    },
+    {
+     "clause": "Unity submenu",
+     "state": "done except one presentation row and Unity Lists",
+     "locator": "status.json Ranking Info and Unity Info rows matched; 'Status > Unity submenu and points box' different (kuluu-next-zqlo.31.29); Unity Lists read-only (kuluu-next-f6s0.21.15); kuluu-next-0a68 (e5c0c9f3f)"
+    },
+    {
+     "clause": "Currencies side pointer",
+     "state": "shared pointer now drawn; no row",
+     "locator": "hud/currencies.rs test 'the shared pointer marks the cursor row'; kuluu-next-zdd.9.6"
+    },
+    {
+     "clause": "StatusUiPlugin ownership and omission",
+     "state": "done under split plugins",
+     "locator": "StatusPresentationPlugin, StatusMenuPlugin, StatusSelectionPlugin, StatusSidebarPlugin; presentation.rs omission test; StatusPageOpen init and cleanup still in HudPlugin"
+    },
+    {
+     "clause": "Job Levels locked jobs observed or recorded open",
+     "state": "recorded open",
+     "locator": "this Bead, 2026-10-30 comment; no observation found"
+    }
+   ],
+   "remaining": [
+    "'Status > Unity submenu and points box' is different: title and value alignment (kuluu-next-zqlo.31.29).",
+    "Unity Lists page opens nothing (kuluu-next-f6s0.21.15).",
+    "Currencies side pointer needs one paired check and a row (kuluu-next-zdd.9.6).",
+    "kuluu-next-zdd.9.3 looks delivered by kuluu-next-0a68 apart from Unity Lists: verify and close it.",
+    "Job Levels with a locked job stays unobserved."
+   ]
+  },
+  "kuluu-next-1gsb": {
+   "verdict": "ready-to-close",
+   "child": [
+    "kuluu-next-1gsb.1"
+   ],
+   "clauses": [
+    {
+     "clause": "Paired frame and mark per root row",
+     "state": "done",
+     "locator": "help-desk.json per-row help, Q&A (3 rows), Primer, Mentor Search, support list, mentor settings (the Config row) matched; Back checked in trials ref-r1/nat-r1 2026-11-11, no dedicated row"
+    },
+    {
+     "clause": "A Bead for each difference",
+     "state": "one difference had no open Bead",
+     "locator": "rows: kuluu-next-p67v (closed). Compass and clock: kuluu-next-1gsb.1"
+    }
+   ],
+   "remaining": [
+    "Nothing on this Bead; the compass difference is kuluu-next-1gsb.1."
+   ]
+  }
+ }
+}
