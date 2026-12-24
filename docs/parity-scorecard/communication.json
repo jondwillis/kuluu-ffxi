@@ -1559,6 +1559,22 @@
    "bead": "kuluu-next-zdd.7.6",
    "evidence": "artifacts/implement-084c-w9/open_kuluu.png and closed_kuluu.png (Kuluu 20e70fb04) against the stored reference frames artifacts/implement-084c-w7/c2_ref.png and c10_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results window open: chat log box shows the result line, then hides by the reactive hide",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.8",
+   "evidence": "artifacts/implement-084c-w16/sea2_2s_ref.png and sea2_2s_kuluu.png (box with the result line, 1.6 to 2.1 s after it), sea2_10s_ref.png and sea2_10s_kuluu.png (no box, window still open); sea1 repeats both. Kuluu cd9a54d45, /sea all sur on both clients, baseline profile",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Mute List window open: compass and clock hidden",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.8",
+   "evidence": "artifacts/implement-084c-w16/mute1_2s_ref.png and mute1_2s_kuluu.png, mute1_10s_ref.png and mute1_10s_kuluu.png (no compass or clock), mute1_pre_ref.png and mute1_pre_kuluu.png (both drawn before /mutelist). Kuluu cd9a54d45, empty list, baseline profile",
+   "identity": "november"
   }
  ]
 }
