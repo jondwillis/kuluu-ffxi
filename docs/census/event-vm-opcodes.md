@@ -127,3 +127,9 @@ Corrections and width findings from the handler reads:
 - A wrong width desyncs the script.
 - 0x9E (2026-12-08, survey-131d-w386): the handler stores (byte @1 == 0) to a global flag and advances 2 bytes, as Kuluu does.
   A byte scan of the image finds four stores and one load. The load is in a 23-byte function (0x100bc260) that no call, pointer or export reaches.
+- 2026-12-23 (implement-c399-w21): the width check of all 53 list B opcodes is in
+  `docs/event-vm-list-b-width-check-implement-c399-w21-20261223.json`: 48 equal, 5 with a differing case.
+  0xB1, 0xAE, 0xAF and 0xD3 step a width on unlisted cases where the reference does not advance (kuluu-next-f6s0.67.76).
+  0xD3 and 0xD8 differ when their actor is not loaded (kuluu-next-f6s0.67.77).
+  No shipped event is known to reach a differing case.
+- 0x91 has a shipped use: zone 261 event 36 requests an entry that runs it (kuluu-next-f6s0.67.78).
