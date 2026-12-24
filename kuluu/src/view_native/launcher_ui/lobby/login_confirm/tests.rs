@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use kuluu_session::lobby_client::CharSlot;
 
+use super::super::cues;
 use super::super::input::LobbyKey;
 use super::super::{LobbyContractsPlugin, LobbyPromptOpen, LoginRequested};
 use super::model::{Choice, ConfirmPrompt, LoginConfirm, LoginConfirmState, Outcome};
@@ -120,4 +121,29 @@ fn no_closes_the_prompt_without_logging_in() {
     assert!(app.world().resource::<LoginConfirmState>().0.is_none());
     assert!(!app.world().resource::<LobbyPromptOpen>().0);
     assert!(app.world().resource::<SelectedChar>().0.is_none());
+}
+
+/// Escape is silent here, as it was in the reference.
+#[test]
+fn the_prompt_cues_cursor_and_confirm_and_keeps_escape_silent() {
+    let mut app = confirm_app();
+    cues::capture(&mut app);
+    app.world_mut().write_message(LoginRequested(shadecheck()));
+    app.update();
+    let steps: [(KeyCode, &[u32]); 4] = [
+        (KeyCode::ArrowRight, &[1]),
+        (KeyCode::ArrowRight, &[]),
+        (KeyCode::ArrowLeft, &[1]),
+        (KeyCode::Escape, &[]),
+    ];
+    for (key, expected) in steps {
+        press(&mut app, key);
+        app.update();
+        assert_eq!(cues::played(&mut app), expected, "{key:?}");
+    }
+    app.world_mut().write_message(LoginRequested(shadecheck()));
+    app.update();
+    press(&mut app, KeyCode::Enter);
+    app.update();
+    assert_eq!(cues::played(&mut app), [2]);
 }

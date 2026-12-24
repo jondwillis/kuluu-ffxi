@@ -34,8 +34,8 @@ pub(super) const MAPLOAD_SIZE: usize = 3;
 /// The pass counter value that the second pass stores and the third pass reads.
 pub(super) const MAPLOAD_FINAL_PASS: u16 = 300;
 
-/// Scene selectors in `[600, 700)` use the high file-id block.
-const SCENE_HIGH_BLOCK: std::ops::Range<u16> = 600..700;
+/// First scene selector of the high file-id block.
+const SCENE_HIGH_BLOCK_MIN: u16 = 600;
 const SCENE_FILE_LOW_OFFSET: u32 = 100;
 const SCENE_FILE_HIGH_OFFSET: u32 = 83_191;
 
@@ -57,10 +57,10 @@ pub(super) enum ActorPass {
 ///
 /// For a selector below 256 this is the zone model file, zone plus 100.
 pub(super) fn scene_resource_file_id(selector: u16) -> u32 {
-    let offset = if SCENE_HIGH_BLOCK.contains(&selector) {
-        SCENE_FILE_HIGH_OFFSET
-    } else {
+    let offset = if selector < SCENE_HIGH_BLOCK_MIN {
         SCENE_FILE_LOW_OFFSET
+    } else {
+        SCENE_FILE_HIGH_OFFSET
     };
     u32::from(selector) + offset
 }

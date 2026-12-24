@@ -20,13 +20,13 @@ use bevy::input::keyboard::KeyCode;
 use bevy::prelude::*;
 
 use super::list::{ListCursor, VISIBLE_ROWS};
-use super::list_presenter::{spawn_scroll_bar, spawn_title, thumb_extent, PAGE_WIDTH};
+use super::list_presenter::{spawn_scroll_bar, spawn_title, thumb_extent};
 use super::presenter::ConfigPageText;
 use super::{open_page, ConfigPageHelp, ConfigPageId, PageKey};
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
-use crate::hud::style::{self, theme, Length};
+use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::InputMode;
 use kuluu_render_ui::keybinds::assignment::assign_label;
 use kuluu_render_ui::keybinds::{AssignList, AssignRow, KeyAssignments, Preset};
@@ -261,7 +261,7 @@ struct ResetPrompt;
 
 fn spawn_list_window(mut commands: Commands) {
     let (mut node, background, border) = menu_frame();
-    node.width = PAGE_WIDTH.val();
+    node.width = space::LIST_PANE_WIDTH.val();
     node.display = Display::None;
     node.padding = UiRect::axes(Val::ZERO, ROW_GAP.val());
     commands

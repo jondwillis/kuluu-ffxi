@@ -246,7 +246,8 @@ fn final_wrap_pending(
 }
 
 /// Whether an event gesture keeps the pose past its countdown: until its body clip has shown its
-/// last frame, or until the next Motion stage of its routine starts.
+/// last frame, until the next Motion stage of its routine starts, or without limit when the
+/// routine holds its end.
 fn holds_event_end(
     event: Option<EventMotion>,
     act: &ActionPlayback,
@@ -261,7 +262,9 @@ fn holds_event_end(
                     node.clip.parameterized_match(&act.clip_id) && node.remaining_loops >= 0
                 })
         };
-        act.remaining > -event.end_hold_frames() && (event.precedes_motion || still_plays())
+        event.holds_end
+            || (act.remaining > -event.end_hold_frames()
+                && (event.precedes_motion || still_plays()))
     })
 }
 

@@ -249,6 +249,15 @@ const EVENT_ACTOR_SPEED_SCALE: f32 = 0.8;
 /// (docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json).
 pub const DEFAULT_EVENT_ANIMATION_SPEED_YPS: f32 = 5.0;
 
+/// The animation speed of an actor that a 0x91 command did not pace: the event default when the
+/// event moves it, or none when it does not or when input drives it. The movement type of the model
+/// takes no part. The reference runs the Flying model 2702 and the Sliding model 277 of zone 261
+/// event 36 at 4 yalms per second
+/// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
+pub fn default_event_animation_speed(moved_by_event: bool, input_driven: bool) -> Option<f32> {
+    (moved_by_event && !input_driven).then_some(DEFAULT_EVENT_ANIMATION_SPEED_YPS)
+}
+
 /// Whether an event-moved actor travels fast enough to walk. The reference walks from a drawn step
 /// of 0.01 yalm in a 1/30 s frame, and stands through smaller steps
 /// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).

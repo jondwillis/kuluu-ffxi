@@ -1,0 +1,266 @@
+{
+  "title": "Ceizak Battlegrounds event 36: the walks that Kuluu plays as wlk0, and the camera and actor size at 408-416 s",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w218",
+  "beads": [
+    "kuluu-next-f6s0.67.89",
+    "kuluu-next-f6s0.67.95"
+  ],
+  "scenario": "zone 261, !cs 36, actors 17846780-17846787 and the camera actor 17846796",
+  "reference": {
+    "game": "30261102_0",
+    "generated_image": "build/reference-november (sha256 prefix 9ffe724c)",
+    "stored_trace": "artifacts/implement-084c-w182/event30",
+    "stored_frames": "artifacts/implement-084c-w199/sheet-ref-408-416.png",
+    "live_read": "artifacts/implement-084c-w218/cam.jsonl (camera, actor position and heading, actor scale every second frame), artifacts/implement-084c-w218/ref-bit-*.png"
+  },
+  "kuluu": {
+    "build": "3f9a1151d (batch 10)",
+    "stored_trace": "artifacts/implement-084c-w205/replay36full"
+  },
+  "question_1_walk_gait": {
+    "answered": true,
+    "answer": "The gait rule was not applied to these walks. Kuluu excluded models with the Flying or Sliding movement type from the event animation speed, so the wire speed bytes picked wlk0 at a constant rate. The speed and the animation speed agree with the reference rule.",
+    "walks": [
+      {
+        "actor": 17846780,
+        "reference_time_s": 384.4,
+        "kuluu_time_s": 384.39,
+        "model": 2702,
+        "model_file": 52997,
+        "movement_type": "Flying",
+        "kuluu_smoothed_speed_yps": [
+          3.8,
+          4.1
+        ],
+        "reference_speed_yps": 3.89,
+        "animation_speed_in_force": 5.0,
+        "command_0x91": false,
+        "speed_ratio": [
+          0.95,
+          1.03
+        ],
+        "reference_clips": "wlk0 4 frames, run0 151 frames at 0.49 key frames per tick, wlk0 3 frames",
+        "kuluu_clips": "wlk0 at 0.5 key frames per tick from the first frame"
+      },
+      {
+        "actor": 17846780,
+        "reference_time_s": 478.2,
+        "kuluu_time_s": 479.33,
+        "model": 277,
+        "model_file": 1577,
+        "movement_type": "Sliding",
+        "kuluu_smoothed_speed_yps": [
+          3.5,
+          3.77
+        ],
+        "reference_speed_yps": 3.54,
+        "animation_speed_in_force": 5.0,
+        "command_0x91": false,
+        "speed_ratio": [
+          0.88,
+          0.94
+        ],
+        "reference_clips": "run0 36 frames at 0.94 key frames per tick",
+        "kuluu_clips": "wlk0 at 1.0 key frames per tick from the first frame"
+      },
+      {
+        "actor": 17846785,
+        "reference_time_s": 285.9,
+        "kuluu_time_s": 297.1,
+        "model": 2702,
+        "model_file": 52997,
+        "movement_type": "Flying",
+        "kuluu_smoothed_speed_yps": 3.97,
+        "reference_speed_yps": 3.91,
+        "animation_speed_in_force": 5.0,
+        "command_0x91": false,
+        "speed_ratio": 0.99,
+        "reference_clips": "run0 137 frames at 0.49 key frames per tick",
+        "kuluu_clips": "wlk0 at 0.5 key frames per tick from the first frame"
+      }
+    ],
+    "speed_ratio_meaning": "ground speed divided by 0.8 times the animation speed in force",
+    "script": "Each walk sets its speed with opcode 0x32, value 40. The event has one 0x91 command, in the block of actor 17846786 (value 10.0). It paces no other actor.",
+    "rule": "The movement type of the model takes no part in the gait of an actor that an event moves. The event default 5.0 applies to every model when no 0x91 is in force.",
+    "kuluu_owner": "kuluu-render-actors/src/ffxi_actor_render.rs, tick_live_ffxi_actors, event_locomotion"
+  },
+  "question_2_camera_and_size": {
+    "answered": true,
+    "camera": {
+      "answer": "No scene camera route runs between the end of s044 (pc 0x1BA0) and the start of sa44 (pc 0x2042). Opcode 0x5F case 3 plays routines of motion file 3437 on actor 17846796. The routine tou0 (pc 0x1BC9) carries routine stage 0xB9 with value 1, which makes that actor the camera. The routine cmof of file 3430 (pc 0x202C and 0x2335) carries stage 0xB9 with value 0, which releases it. The routine cmon (pc 0x209F) takes it again.",
+      "rule": {
+        "eye": "attachment point 23 of the camera actor, each frame",
+        "look_at": "attachment point 24 of the camera actor, each frame. A look-at point that is equal to the eye is not stored, so the last stored look-at point stays.",
+        "roll": "60 degrees multiplied by the X-row, Z-column element of the world matrix of attachment 28",
+        "focal": "200 multiplied by the Y-row, Y-column element of the same matrix",
+        "end": "the next camera route or a stage 0xB9 with value 0",
+        "drawn_view": "From the eye toward the stored look-at point, then the roll.",
+        "order": "The camera actor also replaces the pose of a running camera route. After value 0 the last pose stays until a camera route writes a new one."
+      },
+      "attachments_of_model_2744": "References 23, 24 and 28 are all joint 0 with zero offset. The eye and the look-at point are the same point, so the focal length is 200 and the roll is 60 degrees multiplied by the cosine of the heading.",
+      "reference_poses": [
+        {
+          "live_time_s": 223.97,
+          "eye": [
+            294.445,
+            -1.997,
+            -230.295
+          ],
+          "heading_rad": 1.60603,
+          "roll_rad": -0.0369,
+          "focal": 200,
+          "drawn_forward": [
+            -0.911,
+            0.101,
+            -0.399
+          ]
+        },
+        {
+          "live_time_s": 228.21,
+          "eye": [
+            288.001,
+            0.331,
+            -240.993
+          ],
+          "heading_rad": 3.1415,
+          "roll_rad": -1.0472,
+          "focal": 200,
+          "drawn_forward": [
+            -0.765,
+            -0.115,
+            0.634
+          ],
+          "stored_frames_s": [
+            408.0,
+            410.5
+          ],
+          "drawn_up": [
+            0.598,
+            -0.494,
+            0.631
+          ]
+        },
+        {
+          "live_time_s": 232.41,
+          "eye": [
+            283.64,
+            0.212,
+            -277.638
+          ],
+          "heading_rad": 3.04333,
+          "roll_rad": -1.0421,
+          "focal": 200,
+          "drawn_forward": [
+            -0.044,
+            -0.019,
+            0.999
+          ],
+          "stored_frames_s": [
+            411.0,
+            413.0
+          ],
+          "drawn_up": [
+            0.863,
+            -0.504,
+            0.028
+          ]
+        },
+        {
+          "live_time_s": 236.68,
+          "eye": [
+            283.14,
+            0.012,
+            -277.648
+          ],
+          "heading_rad": 3.04333,
+          "roll_rad": -1.0421,
+          "focal": 200,
+          "drawn_forward": [
+            -0.331,
+            -0.943,
+            -0.032
+          ]
+        },
+        {
+          "live_time_s": 238.8,
+          "eye": [
+            262.275,
+            0.339,
+            -227.262
+          ],
+          "heading_rad": -2.79943,
+          "roll_rad": -0.9865,
+          "focal": 200,
+          "drawn_forward": [
+            0.372,
+            -0.038,
+            -0.927
+          ]
+        }
+      ],
+      "kuluu": "At 3f9a1151d the scheduler parser read stage 0xB9 as Unknown, so Kuluu showed the default event view in this span.",
+      "kuluu_owner": [
+        "ffxi-dat/src/scheduler.rs, StageKind::from_stage",
+        "kuluu-render-effects/src/cutscene_camera.rs, advance_cutscene_camera_task"
+      ],
+      "look_at_check": {
+        "source": "The eye, the stored look-at point and the drawn view matrix of the same frames in artifacts/implement-084c-w218/cam.jsonl. The guard on the look-at point is also in the static reading of build/reference-november (0x1001E780).",
+        "stored_look_at_from_t_223.97": {
+          "point": [
+            281.792,
+            -0.600945,
+            -235.842
+          ],
+          "origin": "last frame of route s044"
+        },
+        "stored_look_at_from_t_236.68": {
+          "point": [
+            282.527,
+            -1.73697,
+            -277.707
+          ],
+          "origin": "last frame of route sa44"
+        },
+        "result": "The direction from the eye to the stored look-at point is equal to the drawn direction to 0.001 at all six positions, for example (-0.765, -0.115, 0.634) at 408-410.5 s and (-0.044, -0.019, 0.999) at 411-413 s.",
+        "candidates_ruled_out": [
+          "a residue between attachments 23 and 24: a difference would have replaced the stored look-at point, and the stored point did not change",
+          "the axes of the attachment 28 matrix and the actor heading: positions with the same heading 3.04333 draw two different directions"
+        ]
+      },
+      "axes": "Directions are in the DAT world frame, where Y points down. drawn_up is the Y column of the view matrix, which has the sign of the reference view matrix."
+    },
+    "size": {
+      "answer": "The size difference is model scale, not camera distance. The large green body in the Kuluu frames from 412 s is actor 17846781, not the beast 17846786.",
+      "actor_17846781": {
+        "model": 2706,
+        "script": "opcode 0xB6 case 0x0F with 60 at pc 0x5FA of its block",
+        "reference_drawn_scale": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "kuluu_scale": "the Info-chunk scale of the model (0.85 to 1.40); the event scale is dropped",
+        "position": [
+          283.14,
+          -277.65
+        ],
+        "position_agrees_in_both_clients": true
+      },
+      "actor_17846786": {
+        "model": 2752,
+        "script_scale_percent": 100,
+        "position_agrees_in_both_clients": true
+      },
+      "rule": "An event scale replaces the Info-chunk scale on an NPC model, as it does on a PC model.",
+      "kuluu_owner": "kuluu-render-actors/src/ffxi_actor_render.rs, actor_model_scale, and kuluu-render-actors/src/look_resolver.rs, resolve_npc_appearance"
+    }
+  },
+  "limits": [
+    "The Kuluu changes for the gait, the scale and the camera actor are not compiled and not tested.",
+    "No Kuluu frame was captured in this session. The Kuluu values come from the stored batch 10 trace.",
+    "Model 2744 of actor 17846796 comes from the server data. It has 119 joints, but the clips of motion file 3437 have 5. A 5-joint camera model can separate the attachments and move the view, which this run does not show.",
+    "The attachment points were not read as raw float bits. The stored look-at point decides the direction without that read.",
+    "The model scale of the camera actor was not read. Kuluu uses the matrix axes without scale, which gives the measured focal length of 200."
+  ]
+}

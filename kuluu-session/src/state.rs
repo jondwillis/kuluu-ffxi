@@ -2912,6 +2912,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
             | AgentEvent::ChatLine { .. }
             | AgentEvent::LogoutCountdown { .. }
@@ -4528,6 +4529,9 @@ pub enum AgentEvent {
 
     /// The unlock sets of s2c 0x0AD.
     MazeUnlocksReceived(kuluu_snapshot::MazeUnlocks),
+
+    /// The 0x05E Mog House exit request was sent.
+    MogHouseExitRequested,
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;

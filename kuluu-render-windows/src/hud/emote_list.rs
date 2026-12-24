@@ -1,5 +1,5 @@
-//! Communication > Emote List: twelve slash names at the lower left, the
-//! focused emote's help and Manual Sort, as the reference (pin 4cb22de, game
+//! Communication > Emote List: twelve slash names at the lower left, standing
+//! on the chat log, the focused emote's help and Manual Sort, as the reference (pin 4cb22de, game
 //! 30261102_0, baseline) drew them.
 //!
 //! The rows stay in [`DynamicMenu`], so the shared cursor keys move through
@@ -18,12 +18,11 @@ use super::chrome::apply_panel_chrome;
 use super::list_view;
 use super::menu::{self, DynamicMenu, DynamicMenuAction, DynamicMenuRow};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
-use super::style::Length;
+use super::style::space;
 
 /// Rows the reference window shows at once.
 const VISIBLE_ROWS: usize = 12;
 const ICON_TINT: Color = Color::srgb_u8(196, 214, 120);
-const WINDOW_WIDTH: Length = Length::points(140.0);
 
 pub const MANUAL_LABEL: &str = "Manual";
 /// The Option box line that names the key opening it.
@@ -228,7 +227,9 @@ fn spawn_window(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             EmoteWindow,
-            super::layout::HudPlace::at(super::layout::HudRegion::OnChat),
+            // The reference hides the compass while the list is open.
+            super::item_screen::CoversCompassClock,
+            super::layout::HudPlace::at(super::layout::HudRegion::AboveChat),
             GlobalZIndex(super::style::WINDOW_Z),
             Node {
                 display: Display::None,
@@ -238,7 +239,7 @@ fn spawn_window(mut commands: Commands) {
         .with_children(|root| {
             let (list, mut node, fill, border) = menu_list::frame();
             node.display = Display::Flex;
-            node.min_width = WINDOW_WIDTH.val();
+            node.min_width = space::NARROW_LIST_WIDTH.val();
             root.spawn((EmoteRows, list, node, fill, border))
                 .with_children(|pane| {
                     menu_list::spawn_slots(pane, VISIBLE_ROWS, |_, _| {});
@@ -269,7 +270,6 @@ fn spawn_window(mut commands: Commands) {
         .with_children(|root| {
             let (list, mut node, fill, border) = menu_list::frame();
             node.display = Display::Flex;
-            node.min_width = WINDOW_WIDTH.val();
             root.spawn((EmoteOptionList, list, node, fill, border))
                 .with_children(|pane| menu_list::spawn_slots(pane, 2, |_, _| {}));
         });
@@ -500,6 +500,28 @@ mod tests {
             With<kuluu_render_ui::pointer_marks::ScrollGrip>,
         )>();
         assert_eq!(grips.iter(world).count(), 1);
+    }
+
+    #[test]
+    fn the_window_stands_on_the_chat_log_at_the_narrow_list_width() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_window);
+        app.update();
+        let world = app.world_mut();
+        let place = *world
+            .query_filtered::<&super::super::layout::HudPlace, (
+                With<EmoteWindow>,
+                With<super::super::item_screen::CoversCompassClock>,
+            )>()
+            .single(world)
+            .expect("the window covers the compass");
+        assert_eq!(place.region, super::super::layout::HudRegion::AboveChat);
+        let width = world
+            .query_filtered::<&Node, With<EmoteRows>>()
+            .single(world)
+            .expect("the list frame")
+            .min_width;
+        assert_eq!(width, space::NARROW_LIST_WIDTH.val());
     }
 
     #[test]
