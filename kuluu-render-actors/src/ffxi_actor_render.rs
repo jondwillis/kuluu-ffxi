@@ -7048,6 +7048,7 @@ pub fn poll_load_actor_tasks(
     q_existing: Query<&FfxiRenderRoot>,
     q_published_key: Query<&PublishedLookKey>,
     q_travel: Query<&crate::unbuilt_travel::UnbuiltTravel>,
+    q_world: Query<&kuluu_render_core::components::WorldEntity>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
@@ -7220,18 +7221,29 @@ pub fn poll_load_actor_tasks(
         });
 
         // Animated mob extents need their own camera/picking policy (BakedActor, scene.rs);
-        // locator metadata is independent.
-        if !matches!(
+        // locator metadata is independent. A player drawn as a model file (costume, monster
+        // form) still reads the active model, so its camera anchor follows it. Any other actor
+        // drops the measured extents of a replaced body.
+        let model_file = matches!(
             key.as_ref(),
             Some(ActorPrepKey::Npc { .. } | ActorPrepKey::InitializedNpc { .. })
-        ) {
-            if let Some((lo, hi)) = prepared.parts.bounds {
+        );
+        let player = crate::scene::mount_actor_rider(entity_id).is_none()
+            && q_world
+                .get(wire_entity)
+                .is_ok_and(|world| world.kind == kuluu_snapshot::EntityKind::Pc);
+        match prepared.parts.bounds {
+            Some((lo, hi)) if !model_file || player => {
                 commands.entity(wire_entity).insert(BakedActor {
                     min_mesh_y: lo.y,
                     actor_height: (hi.y - lo.y).max(0.1),
                     skeleton_span: prepared.loaded.skeleton.height_span(),
                 });
             }
+            _ if model_file => {
+                commands.entity(wire_entity).try_remove::<BakedActor>();
+            }
+            _ => {}
         }
     }
 }
@@ -10238,6 +10250,57 @@ mod mesh_dedup_tests {
                 meshes: None,
             });
         (app, wire)
+    }
+
+    #[test]
+    fn a_costume_and_its_removal_keep_one_model_and_its_extents() {
+        const GEAR_HEIGHT: f32 = 2.0;
+        const COSTUME_HEIGHT: f32 = 0.5;
+        const COSTUME_FILE: u32 = 1;
+        let costume_key = ActorPrepKey::Npc {
+            file_id: COSTUME_FILE,
+            graph_size: 0,
+            mipmaps: true,
+            anisotropy: 1,
+        };
+        let (mut app, wire) = arrival_app(false);
+        app.world_mut()
+            .resource_mut::<ActorLoadInFlight>()
+            .ready
+            .clear();
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(kuluu_render_core::components::WorldEntity {
+                id: 1,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Pc,
+            });
+        for (key, height) in [
+            (None, GEAR_HEIGHT),
+            (Some(costume_key), COSTUME_HEIGHT),
+            (None, GEAR_HEIGHT),
+        ] {
+            let mut prepared = synth_prepared(2);
+            Arc::get_mut(&mut prepared).unwrap().parts.bounds =
+                Some((Vec3::ZERO, Vec3::new(1.0, height, 1.0)));
+            app.world_mut()
+                .resource_mut::<ActorLoadInFlight>()
+                .ready
+                .push_back(PendingActorSpawn {
+                    entity_id: 1,
+                    key,
+                    prepared,
+                    images: Vec::new(),
+                    meshes: None,
+                });
+            app.update();
+            let mut actors = app.world_mut().query::<&FfxiRenderActor>();
+            assert_eq!(actors.iter(app.world()).count(), 1);
+            assert_eq!(
+                app.world().get::<BakedActor>(wire).unwrap().actor_height,
+                height
+            );
+        }
     }
 
     #[test]
