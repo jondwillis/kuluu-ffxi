@@ -10339,10 +10339,10 @@
    "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro/effe lig2 and fire DXT3 sprite-sheet generators hh20/hi20, hh21/hi21) at matched camera, Vana about 2:00",
    "status": "different",
    "bead": "kuluu-next-fk50.155",
-   "evidence": "Kuluu check against stored reference frames (implement-1462-w51, copied to artifacts/implement-8d80-w21/brazier/): !pos 315.98 -30.49 -115.97 81, look-rot 128 pitch 0.15 distance 3, Vana 2:18-3:09. Kuluu frames in the same directory. implement-8d80-w21 2026-12-24, kuluu-batch33 (d9fb4591a plus uncommitted sky cloud-blend), baseline, 30 FPS 1280x720, local slot 0 --why time (synthetic provider)",
+   "evidence": "docs/brazier-glow-paired-remeasure-implement-084c-w32-20261224.json; frames artifacts/implement-084c-w32/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Near brazier p95 luma is 0.898 of the reference (101.4 against 112.9, 32 frames; 0.868 and 0.908 in the two sets) and area above luma 100 is 0.86; mean is 0.99. The flame now rises above the bowl. p95 sits on the 0.9 bound within flicker noise. The far pole torch matches once the box follows the camera offset (mean 1.02, p95 1.01, area 1.04)."
+   "reason": "Paired 600 frames per client (implement-084c-w32, 2026-12-24). Frames before Vana 4:00 (360 per client, post hoc cut): near brazier p95 luma ratio 0.895 (se 0.012), area above luma 100 0.854 (se 0.014), mean 0.967. The registered full-sample figures (p95 0.914 se 0.070, area 0.938 se 0.40) are not used: the capture ran to Vana 5:47 and dawn light on the wall filled the area count. The far pole torch matched on 2026-12-24 (implement-8d80-w21)."
   },
   {
    "family": "world-render",

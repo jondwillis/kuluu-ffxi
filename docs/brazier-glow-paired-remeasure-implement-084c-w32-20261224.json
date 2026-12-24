@@ -1,0 +1,238 @@
+{
+ "bead": "kuluu-next-fk50.155",
+ "actor": "implement-084c-w32",
+ "date": "2026-12-24",
+ "depends_on": "kuluu-next-dwfc.4.41 (open Bead; its fix 39a20163a is in the measured build)",
+ "identity": {
+  "kuluu": "kuluu-07d964cc8, baseline profile, --timing (30 FPS), Retina framebuffer 2560x1440 area-scaled to 1280x720, character Shadenative",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile, --timing, 1280x720, character Shadecheck",
+  "server": "own local server slot 2 --why time (synthetic provider, not shared-server behaviour), !addtime 450, !setweather 1 (sunshine)"
+ },
+ "settings": {
+  "view": "East Ronfaure [S] (81), !pos 315.98 -30.49 -115.97, look-rot 128, distance 3, focal 386 on both",
+  "camera": "reference closed loop pitch 0.120 (target 0.15), look 3.1555 rad; Kuluu set to the same: chase pitch -0.120, yaw 1.5569. Mean-gradient registration offset (dx,dy)=(0,1)",
+  "preflight": "zone, focal, clipping 25 match before capture; Vana hour match before (0.37) and after (7.6) capture",
+  "vana": "capture ran 0:49 to 5:47 (the brief asked for 2:25)"
+ },
+ "rule_recorded_before_capture": "600 frames per client, 20 blocks of 30, ABBA, one run. Box (1130,50)-(1280,230), Kuluu box shifted by the registration offset (trimmed to the frame). Per-frame p95 Rec601 luma and fraction >100; ratio of per-client means; SE from 20 block means by delta method, target under 0.01. Matched if p95 ratio and area>100 ratio are both in [0.90,1.10]. No second sample.",
+ "boxes": {
+  "reference_xywh": [
+   1130,
+   50,
+   150,
+   180
+  ],
+  "kuluu_xywh": [
+   1130,
+   51,
+   150,
+   180
+  ]
+ },
+ "registered_result": {
+  "p95": {
+   "ratio": 0.914,
+   "se_block": 0.0701,
+   "se_frame_naive": 0.0144,
+   "reference": 106.4834,
+   "kuluu": 97.3309
+  },
+  "area_over_100": {
+   "ratio": 0.938,
+   "se_block": 0.4011,
+   "se_frame_naive": 0.0722,
+   "reference": 0.0812,
+   "kuluu": 0.0761
+  },
+  "mean": {
+   "ratio": 0.9742,
+   "se_block": 0.0933,
+   "se_frame_naive": 0.0167,
+   "reference": 48.5363,
+   "kuluu": 47.2848
+  },
+  "letter_of_rule": "matched (p95 0.914, area 0.938)",
+  "validity": "Not valid. The sample left the night view: from about Vana 3:30 the ambient light rose, and by 5:10 the lit wall filled the area>100 count (reference block area 0.04 at night, 0.53 at the end). SE is 0.070 (p95) and 0.40 (area), far above the 0.01 target."
+ },
+ "unshifted_box": {
+  "p95": 0.9144,
+  "area": 0.9386,
+  "mean": 0.9743
+ },
+ "post_hoc_diagnostic": {
+  "note": "Chosen after the result was seen. Not a second sample: the same frames. Blocks before Vana 4:00 (sequence 0-23), SE over ABBA quads.",
+  "p95": {
+   "pooled": 0.8952,
+   "quad_mean": 0.8953,
+   "quad_se": 0.012,
+   "frames_per_client": 360,
+   "ref": 92.9112,
+   "kuluu": 83.1738
+  },
+  "area_over_100": {
+   "pooled": 0.8536,
+   "quad_mean": 0.8539,
+   "quad_se": 0.0139,
+   "frames_per_client": 360,
+   "ref": 0.0456,
+   "kuluu": 0.0389
+  },
+  "mean": {
+   "pooled": 0.9668,
+   "quad_mean": 0.9668,
+   "quad_se": 0.0063,
+   "frames_per_client": 360,
+   "ref": 40.4486,
+   "kuluu": 39.1048
+  }
+ },
+ "per_block_in_capture_order_by_client": {
+  "p95": {
+   "reference": [
+    92.5457,
+    84.5138,
+    85.7111,
+    89.8406,
+    94.3677,
+    97.7815,
+    95.2026,
+    90.2375,
+    93.554,
+    95.3843,
+    91.3917,
+    104.4045,
+    102.5379,
+    106.857,
+    110.8975,
+    112.848,
+    106.3805,
+    142.7546,
+    148.5325,
+    183.9254
+   ],
+   "kuluu": [
+    76.907,
+    76.9958,
+    82.6049,
+    80.6723,
+    82.271,
+    81.7363,
+    84.0906,
+    82.7642,
+    84.515,
+    85.1915,
+    89.6314,
+    90.706,
+    98.9202,
+    100.9384,
+    104.7358,
+    109.5598,
+    100.5388,
+    110.3315,
+    154.1971,
+    169.3113
+   ]
+  },
+  "area": {
+   "reference": [
+    0.0461,
+    0.0412,
+    0.0418,
+    0.0436,
+    0.0458,
+    0.0481,
+    0.0468,
+    0.0438,
+    0.0466,
+    0.0469,
+    0.0444,
+    0.0522,
+    0.0504,
+    0.0531,
+    0.056,
+    0.0591,
+    0.0531,
+    0.1161,
+    0.158,
+    0.53
+   ],
+   "kuluu": [
+    0.0354,
+    0.0368,
+    0.0382,
+    0.0386,
+    0.0384,
+    0.0378,
+    0.0398,
+    0.0387,
+    0.0389,
+    0.0396,
+    0.0423,
+    0.0427,
+    0.0487,
+    0.0508,
+    0.0532,
+    0.0563,
+    0.0502,
+    0.0593,
+    0.2917,
+    0.4451
+   ]
+  },
+  "mean": {
+   "reference": [
+    43.2742,
+    41.1823,
+    40.8261,
+    40.0852,
+    39.9753,
+    39.9193,
+    39.6352,
+    38.9389,
+    39.4259,
+    40.1708,
+    40.1812,
+    41.7687,
+    43.3455,
+    49.6161,
+    51.7308,
+    53.4788,
+    49.3029,
+    68.6611,
+    73.097,
+    96.1103
+   ],
+   "kuluu": [
+    40.5864,
+    40.3549,
+    39.0493,
+    38.5832,
+    37.7921,
+    37.8564,
+    38.0778,
+    37.9099,
+    38.7949,
+    39.2026,
+    40.2527,
+    40.7968,
+    46.5805,
+    48.3183,
+    52.657,
+    54.518,
+    47.8465,
+    56.628,
+    80.5005,
+    89.3893
+   ]
+  }
+ },
+ "flame_sheet_and_blend": {
+  "source": "reference FFXI_DRAWLOG built into the plain pin app on this host, one frame after the sample (Vana about 7:30)",
+  "sheet": "hi12 of actor model 2310 (NPC 17109771): texture 128x128 DXT3, quad x -1.00..0.94, y -2.00..-0.06, which is the hi12 sheet extent read from ROM5/8/81.DAT by implement-1462-w51. The draw log names no textures; the name rests on that extent.",
+  "draws": "8 draws (4 per torch) at view depths 5.95 and 3.34",
+  "blend": "alpha blend on, SRCALPHA / ONE, op ADD; stage 0 MODULATE2X(CURRENT,TEXTURE) colour and alpha; stage 1 colorop MODULATE2X; alpha test enabled with func ALWAYS; depth test on, depth write off; fog off; lighting off"
+ },
+ "row_decision": "different, needs-fix (unchanged). The registered figure passes only through frames outside the scenario.",
+ "evidence_root": "artifacts/implement-084c-w32/",
+ "next_check": "New sample with a rule recorded first: set !addtime so both clients zone in at about Vana 0:00 and the capture ends before 3:30 (about 500 s; 2x360 frames took about 410 s on this host). ABBA, SE over ABBA quads. If area>100 is still under 0.9, compare the hi12 and fir3 quad size and alpha per frame between the reference draw log and the Kuluu draw data."
+}
