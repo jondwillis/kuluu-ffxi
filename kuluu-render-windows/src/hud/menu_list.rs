@@ -1807,11 +1807,43 @@ mod tests {
         assert_eq!(node.width, row_badge::BADGE_SIZE.val());
         assert!(row_badge::BADGE_SIZE.pt() <= PILL_ROW_INDENT.pt());
         assert!(app.world().get::<Children>(shown_badge).is_some());
+        // The pointer is the menu's only while the menu takes input, and it
+        // stands left of the badge.
+        let anchor_left = |app: &App| {
+            let world = app.world();
+            let row = shown(world, entity)[0].entity;
+            world
+                .get::<Children>(row)
+                .unwrap()
+                .iter()
+                .filter(|child| world.get::<MenuCellCursor>(*child).is_some())
+                .flat_map(|cell| world.get::<Children>(cell).unwrap().iter())
+                .find(|child| {
+                    world
+                        .get::<menu_cell_art::ListMenuPointerAnchor>(*child)
+                        .is_some()
+                })
+                .map(|anchor| world.get::<Node>(anchor).unwrap().left)
+                .unwrap()
+        };
+        assert!(!shown(app.world(), entity)[0].pointer);
+        list.focused = true;
+        *app.world_mut().get_mut::<MenuList>(entity).unwrap() = list.clone();
+        app.update();
+        assert!(shown(app.world(), entity)[0].pointer);
+        assert_eq!(
+            anchor_left(&app),
+            menu_cell_art::list_anchor_left(PILL_ROW_INDENT)
+        );
         list.rows[0].badge = None;
         *app.world_mut().get_mut::<MenuList>(entity).unwrap() = list;
         app.update();
         let node = app.world().get::<Node>(shown_badge).unwrap();
         assert_eq!(node.display, Display::None);
+        assert_eq!(
+            anchor_left(&app),
+            menu_cell_art::list_anchor_left(Length::points(0.0))
+        );
     }
 
     #[test]
