@@ -2363,6 +2363,25 @@
    "bead": "kuluu-next-t448a",
    "evidence": "artifacts/implement-084c-w61/damage/dmg2.png and frames/, cure/s3z.png and k61z.png; ref 4cb22de1 baseline; Kuluu d80a40e16; 2026-12-24",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: Army's Paeon on self draws the golden pattern (presence, colour, start, end)",
+   "status": "matched",
+   "reason": "First cast: both clients draw the golden pattern on the body from 11.9 s to 13.0 s after the send, within one capture frame.",
+   "bead": "kuluu-next-dwfc.4.42",
+   "evidence": "docs/target-overlay-paired-implement-084c-w102-20261224.json; artifacts/implement-084c-w102/; ref 4cb22de1; Kuluu 3bdcb4df7; 2026-12-24",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: the texture scroll repeats on a later use of the same effect",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Second Army's Paeon cast: the reference scrolls the overlay pattern on V as on the first cast. Kuluu draws it at a fixed V position, because the offset stays where the last routine left it.",
+   "bead": "kuluu-next-dwfc.4.42",
+   "evidence": "docs/target-overlay-paired-implement-084c-w102-20261224.json; artifacts/implement-084c-w102/; ref 4cb22de1; Kuluu 3bdcb4df7; 2026-12-24",
+   "identity": "november"
   }
  ]
 }
