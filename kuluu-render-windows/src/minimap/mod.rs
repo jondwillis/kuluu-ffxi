@@ -237,8 +237,7 @@ pub fn spawn_minimap_as_child(p: &mut ChildSpawnerCommands, images: &mut Assets<
             overflow: Overflow::clip(),
             ..default()
         },
-        BackgroundColor(theme::MAP_BACKING),
-        BorderColor::all(theme::FRAME_EDGE),
+        crate::hud::chrome::opaque_plate(),
         bevy::ui::RelativeCursorPosition::default(),
     ))
     .with_children(|p| {
@@ -500,6 +499,25 @@ pub fn update_minimap_visibility(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_map_box_is_an_opaque_plate() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>().add_systems(
+            Startup,
+            |mut commands: Commands, mut images: ResMut<Assets<Image>>| {
+                commands.spawn(Node::default()).with_children(|parent| {
+                    spawn_minimap_as_child(parent, &mut images);
+                });
+            },
+        );
+        app.update();
+        let (fill, edge) = crate::hud::chrome::opaque_plate();
+        let world = app.world_mut();
+        let mut roots =
+            world.query_filtered::<(&BackgroundColor, &BorderColor), With<MinimapRoot>>();
+        assert_eq!(roots.single(world).unwrap(), (&fill, &edge));
+    }
 
     #[test]
     #[should_panic(expected = "MapDataPlugin")]

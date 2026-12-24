@@ -1,0 +1,38 @@
+{
+ "actor": "implement-084c-w186",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "kuluu_build": "ba30d773e (build/implement-084c-w170/bin/kuluu-ba30d773e), baseline menu profile, minimal-ui, 30 FPS (--timing) and 60 FPS",
+ "server": "local server slot 0 (--why db, lazy), discarded at release",
+ "reference": "live only for f6s0.66.31: pin 4cb22de1 November tree, --timing, control port 54386, Shadecheck. Stored halves for the other parts.",
+ "evidence": "artifacts/implement-084c-w186/",
+ "f6s0.66.31": {
+  "method": "Levels moved per key: Kuluu by menu_stack levels on Commands > Config > Gameplay; reference by top menu name (socialme, configwi, conf2win). Kuluu holds sent as key down and up on one connection.",
+  "kuluu_30fps_3_trials_each": {"tap": [1,1], "0.05": [1,1], "0.1": [1,1], "0.2": [1,1], "0.4": [1,1], "note": "[enter levels, escape levels]; every trial the same"},
+  "kuluu_60fps_3_trials_each": {"tap": [1,1], "0.05": [1,1], "0.1": [1,1], "0.2": [1,1], "0.4": [1,1]},
+  "kuluu_chord_form_30fps": "key with modifiers [] down/up, 0.1 and 0.4 s: 1 level",
+  "kuluu_auction_screens_30fps": "!ah, Enter and Escape by tap, 0.1 and 0.4 s: 1 level each (one trial each, by screenshot)",
+  "reference_30fps_2_trials_each": {"tap": [1,1], "0.05": [1,1], "0.1": [1,1], "0.2": [1,1], "0.4": [1,1]},
+  "reference_enter_1.5s": "1 level: Enter does not repeat",
+  "reference_direction_repeat": "root menu, hold down: 0.1 to 0.25 s moves 1 row, 0.3 s moves 2, 0.35 s moves 3; direction repeat starts between 0.25 and 0.3 s",
+  "cause": "Not reproduced. Key-drive down/up sends one Pressed and one Released event with repeat false (kuluu/src/view_native/key_drive.rs, input_injection.rs) and menu handlers act on Pressed only, so none of menu repeat delay, press-and-release read, or the hold path gives a second level.",
+  "real_keyboard_code_read_not_measured": "The menu loop in kuluu/src/view_native/text_input/mod.rs tests ev.state only, not ev.repeat (dialog.rs does). An OS auto-repeat of a held Enter or Escape would act again; the reference Enter does not repeat."
+ },
+ "9c7g": {
+  "scroll": "Down from /aim to /dance4: /bell at top, /dance4 at bottom, help 'Perform a lively jig.', scroll bar as artifacts/communications-568a/emote-scroll.png",
+  "overlap": "At UI Scale 1.0 the list is x16..155 y507..703 (1280x720 frame) and covers the start of the one-line chat box (y683..703). Reference list is x16..197 y481..680 and ends above the line. crop_emote_overlap.png",
+  "compass": "Visible above the list in the first session (emote_dance4_kuluu.png), absent in the second (emote_chatline_kuluu.png). Cause not checked."
+ },
+ "6fme.2": {
+  "setup": "virtual pad; RDM99/BLM49; synthetic mob pinned with hold-mob; {\"query\":\"rumble\",\"clear\":true} around each action; chat log confirms each action ran",
+  "on": {"fast_blade_add_requests": 7, "stone_add_requests": 25, "critical_hit_window_20s": {"crit_lines": 10, "add_requests": 49}},
+  "off": {"fast_blade_add_requests": 0, "stone_add_requests": 0, "critical_hit_window_20s": {"crit_lines": 14, "add_requests": 0}},
+  "restored": "Vibration On, graphics.json vibration true (private profile)"
+ },
+ "zqlo.31.17": {
+  "equip_set_editor": "Cells 32 px at pitch 34 from x40, grid panel x16..197, piece list beside it at x200..383. Piece rows have no item icons and the set title differs; grid window row stays different (kuluu-next-zqlo.31.24). crop_equipset.png",
+  "items_list": "Baseline shows no bag tab strip, as items_ref.png. The enhanced-item-bag-tabs strip is not in this binary and was not checked.",
+  "linkshell_naming_form": "Head, icon, name field, sliders, OK and Cancel match r-focus-form.png, r-form-ok.png, r-form-left-ok.png in place and size. Reached by New Linkshell > Name Link.; left from OK selects B. Cancelled without creating. Kuluu draws a pointer on the icon at name focus and has no slider tick marks. crop_lsname.png",
+  "also_seen": "Kuluu Edit Equip. Set Options rows have no pill background; the reference rows do (equipset_options_kuluu.png against artifacts/implement-084c-w115/equipset_options_ref.png)."
+ }
+}

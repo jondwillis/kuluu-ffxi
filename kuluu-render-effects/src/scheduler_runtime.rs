@@ -1781,7 +1781,7 @@ pub fn dispatch_motion_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     q_children: Query<&Children>,
     q_assets: Query<&ActionAssets>,
-    q_scheds: Query<&ActiveSchedulers>,
+    mut q_scheds: Query<&mut ActiveSchedulers>,
     global: Option<Res<GlobalEffectDir>>,
     q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     mut q_actors: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -1816,6 +1816,9 @@ pub fn dispatch_motion_stages(
                     }
                 }
             }
+            if let Ok(mut schedulers) = q_scheds.get_mut(ev.actor) {
+                schedulers.supersede_event_motions(ev.identity.routine_instance);
+            }
             continue;
         }
         if ev.stage.stage.kind == StageKind::TransitionToIdle {
@@ -1828,7 +1831,11 @@ pub fn dispatch_motion_stages(
             }
             continue;
         }
-        if ev.stage.stage.kind != StageKind::Motion {
+        if ev.stage.stage.kind != StageKind::Motion
+            || q_scheds
+                .get(ev.actor)
+                .is_ok_and(|s| s.event_motions_superseded(ev.identity.routine_instance))
+        {
             continue;
         }
         // Only item task graphs have a recorded authored-duration contract
@@ -1907,6 +1914,11 @@ pub fn dispatch_motion_stages(
                     actor.begin_fitted_motion(clip, motion);
                 } else if event_motion {
                     actor.begin_event_motion(clip, motion);
+                    if q_scheds.get(ev.actor).is_ok_and(|s| {
+                        !s.plays_final_motion(ev.identity.routine_instance, ev.identity.stage_slot)
+                    }) {
+                        actor.expect_next_event_motion();
+                    }
                 } else if corpse_motion {
                     actor.begin_corpse_motion(clip, motion);
                 } else if turn_motion {

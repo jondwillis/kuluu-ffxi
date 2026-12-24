@@ -491,6 +491,11 @@ fn update_owned_list_pointer(
 /// corners fade out.
 pub(crate) const OWNED_POINTER_SIZE: Vec2 = Vec2::new(30.0, 18.0);
 
+/// The row inset that keeps a side pointer inside its window, left of the
+/// cell it points at.
+pub(crate) const POINTER_COLUMN: crate::hud::style::Length =
+    crate::hud::style::Length::points(OWNED_POINTER_SIZE.x).plus(crate::hud::style::space::GUTTER);
+
 /// Spawns the shared scalable pointer geometry.
 pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
     use crate::hud::style::{theme, Length};

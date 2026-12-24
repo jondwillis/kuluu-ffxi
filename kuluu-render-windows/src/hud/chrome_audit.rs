@@ -19,7 +19,7 @@ use kuluu_render_ui::ui_element_atlas::{
 /// Groups and textures of content that stays client art: item, status and command pictures,
 /// day and element icons, zone maps. Chrome roles never appear here.
 /// `menu    frames  ` holds the day and element icons the Vana'diel clock and the
-/// Equipment resistance column draw; neither role is chrome.
+/// Equipment and monster equipment panel resistances draw; neither role is chrome.
 const RETAINED_CONTENT: &[&str] = &["menu    frames  "];
 
 /// Lettering families owned by `kuluu-next-zqlo.4`; allowed while that Bead is open.

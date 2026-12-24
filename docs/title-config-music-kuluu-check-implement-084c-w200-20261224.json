@@ -1,0 +1,26 @@
+{
+  "bead": "kuluu-next-f6s0.32.1.5",
+  "date": "2026-12-24",
+  "kuluu": {"commit": "63e11bedc", "holds_fix": "337f5f206", "profile": "baseline, --timing, --sound, private HOME, master volume 0.001, window 1280x720"},
+  "reference": "docs/title-config-music-reference-observations-20261224.md (stored half; no reference launch)",
+  "evidence": "artifacts/implement-084c-w200/ (run1.log, run2.log, run3.log, config0.png, sel0-sel7.png, reopen.png, vol50.png, persist-config.png, charlist.png, world.png)",
+  "tracks_by_choice": {"0": 34, "1": 108, "2": 242, "3": 179, "4": 140, "5": 58, "6": 34, "7_draws": [34, 34, 108]},
+  "scored_choices": "0 to 5 match the reference observation. 6 and 7 are not observed on the reference and are not scored.",
+  "volume": {
+    "slider": "Confirm enters; 50 Left presses read 50 percent",
+    "music_fade_first_step_mB": {"100": -6133, "50": -6830},
+    "music_gain_dB_at_50": -6.96,
+    "scene_sfx": {"100": {"se_id": 2109, "index": 127}, "50": {"se_id": 2199, "index": 63}},
+    "menu_cues": "Kuluu emits no cursor, confirm or cancel cue in the lobby, so menu cue scaling is not testable"
+  },
+  "persistence": "A relaunch with the same HOME started bgm 108 (choice 1) at volume 50 (first fade step -6830).",
+  "character_list": "The title track continued with no transition.",
+  "world_entry": "The title track changed to none, then zone music 109 started.",
+  "window": "Rows, order, help lines, slider and the reopen state (cursor on row 0 and icon 0, selection mark kept) match.",
+  "differences": [
+    "World entry at volume 50: the fading title track jumps back to full gain (first fade step -6137, not about -6830). apply_title_request lifts AudioMuteState.title before tick_audio_fades fades the old track.",
+    "The Title Music icons 5, 6 and ? extend past the right edge of the Config panel; the logo lantern covers part of ?.",
+    "Logout Destination: the reference frames underline Select Character, a fresh Kuluu HOME selects Title Screen.",
+    "Choice 0 does not change from 034 to 108 after about 145 s (known open difference, not scored)."
+  ]
+}

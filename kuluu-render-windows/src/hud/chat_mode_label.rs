@@ -12,7 +12,7 @@ use kuluu_snapshot::ChatChannel;
 
 use crate::hud::chat_log_settings::{is_multi_window, LogWindow};
 use crate::hud::chat_panel::{ChatKind, ChatPanel};
-use crate::hud::chrome::PanelChrome;
+use crate::hud::chrome::{panel_frame, PanelChrome};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_navigation::MenuRoute;
 use crate::hud::style;
@@ -175,7 +175,7 @@ fn spawn_chat_range_panel(mut commands: Commands) {
             Pickable::IGNORE,
             // The reference panel has the shared HUD chrome: gradient fill and
             // top and bottom rules, with the title inside the box.
-            PanelChrome::PLAIN,
+            panel_frame(PanelChrome::PLAIN),
             Node {
                 width: style::space::PANEL_WIDTH.val(),
                 padding: UiRect::all(style::space::GUTTER.val()),
@@ -184,8 +184,6 @@ fn spawn_chat_range_panel(mut commands: Commands) {
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(style::theme::FRAME_BG),
-            BorderColor::all(style::theme::FRAME_EDGE),
         ))
         .with_children(|panel| {
             line(panel, None, CHAT_RANGE_TITLE, style::theme::TEXT, Val::ZERO);
@@ -444,6 +442,12 @@ mod tests {
                 .count(),
             1
         );
+        // The chrome layers draw the fill and frame.
+        let fill = world
+            .query_filtered::<&BackgroundColor, With<ChatRangePanel>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(fill.0, Color::NONE);
         let italic = world
             .query_filtered::<(), (With<ChatRangeValue>, With<CatalogueItalic>)>()
             .iter(world)

@@ -1460,11 +1460,11 @@
   {
    "family": "chat",
    "scenario": "Chat input: the software keyboard and phrase picker keep the mode tab visible",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu ba30d773e: both are drawn over the mode tab; the reference keyboard ends at y 669, above the tab.",
+   "reason": "2026-12-24: picker ends at y 667 above the tab (3f9a1151d); keyboard ends at y 667 above the tab (63e11bedc, w190).",
    "bead": "kuluu-next-zqlo.31.21",
-   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_softkb_tab.png artifacts/implement-084c-w179/crop_picker.png",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/picker_4x.png artifacts/implement-084c-w190/softkb_pair_3x.png",
    "identity": "november"
   }
  ]

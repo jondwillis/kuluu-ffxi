@@ -21,11 +21,11 @@
   {
    "family": "communication",
    "scenario": "Emote List window",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-9c7g",
-   "evidence": "artifacts/implement-3417-w21/{list,pick3,bow,scroll}.png (fresh Kuluu); reference artifacts/communications-568a/emote-list.png and artifacts/implement-3417-w1/ref-emote/{c1,c2,c3}.png",
+   "evidence": "docs/bead-checks-batch8-implement-084c-w186-20261224.json; artifacts/implement-084c-w186/crop_emote_overlap.png; artifacts/communications-568a/emote-list.png",
    "reason_class": "needs-fix",
-   "reason": "Lower-left twelve slash rows in the reference order with icons, scroll bar, per-emote help, Option box, hidden compass, self subtarget, and the list kept open.",
+   "reason": "2026-12-24 Kuluu ba30d773e: rows, help, scroll to /dance4 and scroll bar match. The list is lower and narrower (x16..155 y507..703 against x16..197 y481..680) and covers the one-line chat box.",
    "identity": "november"
   },
   {
@@ -1589,6 +1589,15 @@
    "reason": "Kuluu 63e11bedc: the three badges are drawn and tinted, but the side pointer covers the cursor row's badge; the reference draws no pointer on this menu.",
    "bead": "kuluu-next-zqlo.31.4",
    "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/friend_badges_4x.png",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Concierge listing: Escape returns to 'What do you desire?', a second Escape ends the event",
+   "status": "matched",
+   "reason": "Same menu, same c2s 0x05B count, order and payload in both clients; no packet on the list Escape.",
+   "bead": "kuluu-next-f6s0.66.29",
+   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
    "identity": "november"
   }
  ]

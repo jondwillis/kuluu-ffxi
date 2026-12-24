@@ -76,11 +76,11 @@
   {
    "family": "ui",
    "scenario": "Menu and window text size: list rows, help line, chat lines and panel titles",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 63e11bedc: chat line widths 0.98 to 1.04, cap and x-height inside tolerance; chat stem 0.86 to 0.88 stays below 0.9. Help x-height and pill labels not re-measured.",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: pill ink 255 against 255 with a soft edge; no role moved; chat stem 0.865 accepted by the coordinator. Config row text is scored separately.",
    "bead": "kuluu-next-zqlo.31.11",
-   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/chat_metrics.json",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/text_metrics.json artifacts/implement-084c-w203/pill_pair_5x.png",
    "identity": "november"
   },
   {
@@ -209,11 +209,11 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: Drop confirmation box",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu ba30d773e: 112 px Yes/No panel, rows, pitch 16 and cursor on No agree; it spans y 105..141 against 124..166.",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: 112 px at x 1152, y 120..158 against 124..166 (height 0.90), gap under the Item panel 34 against 34, same rows.",
    "bead": "kuluu-next-zqlo.31.22",
-   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_drop.png",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/drop_pair_4x.png",
    "identity": "november"
   },
   {
@@ -239,9 +239,9 @@
    "scenario": "Size and alignment: Edit Equip Set grid window",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu ba30d773e: grid, piece list beside it and lower strip agree; piece rows pitch 16/18, no icons, no scroll bar, extra set title.",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: pitch 18, icons, no set title agree. Faint slot labels, white Remove/Keep with no box, no header arrow; scroll bar not seen (list of four rows).",
    "bead": "kuluu-next-zqlo.31.24",
-   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_equipset.png",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/equipset_pair_3x.png",
    "identity": "november"
   },
   {
@@ -257,11 +257,11 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: Config Chat Filters and Effects pages",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu ba30d773e: panel, pitch 16 and scroll bar agree; the hand pointer sits at x 0..17 against 20..48.",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: panel, pitch 16, scroll bar and hand pointer inside the panel agree. Row text size is scored in its own row.",
    "bead": "kuluu-next-zqlo.31.25",
-   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_cursor.png",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/config_pairs_1x.png artifacts/implement-084c-w203/config_ratios.json",
    "identity": "november"
   },
   {
@@ -304,11 +304,11 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: Config Font Colors category list",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 Kuluu ba30d773e: preview, list and pitch 18 agree; no pointer on row 0 at first open.",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: preview, list, pitch 18 agree; pointer on row 0 at first open. Row text size is scored in its own row.",
    "bead": "kuluu-next-zqlo.31.25",
-   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/fontcolors_chat_kuluu.png",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/config_pairs_1x.png artifacts/implement-084c-w203/fclist_pair_4x.png",
    "identity": "november"
   },
   {
@@ -338,6 +338,44 @@
    "reason": "Kuluu ba4aa9e7f: frame x 16 to 350, y about 582 to 667 against stored 582 to 669; row and column pitch 16; title on the top rule; TAB spans to the last column; one side pointer.",
    "bead": "kuluu-next-zqlo.31.9",
    "evidence": "artifacts/implement-0e8f-w15/softkb_pair.png, softkeyboard_kuluu.png; reference artifacts/survey-f8a8-w14/ref/sk1.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config toggle pages and Font Colors list: row text size and title face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: toggle row capitals 8 px against 11, colour row capitals 9 against 13; Chat Filters and Effects titles upright, reference italic bold.",
+   "bead": "kuluu-next-zqlo.31.25",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/filters_rows_6x.png artifacts/implement-084c-w203/config_ratios.json",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: chat log, composer mode tab, help bar and status ribbon on the shared chrome",
+   "status": "matched",
+   "reason": "2026-12-24 Kuluu 3f9a1151d against stored reference frames: help bar is two boxes with the Help caption as itemmenu_ref; grey Say tab, framed input and caret as pchat_long_ref; log panel and Chat Range panel unchanged; ribbon chips unchanged. The ribbon layer order is tracked in kuluu-next-zqlo.31.38.",
+   "bead": "kuluu-next-zqlo.31.31",
+   "evidence": "docs/ui-check-batch10-dedupe-implement-084c-w206-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: target panel, party box, network status and single-use marks and plates on the shared chrome",
+   "status": "matched",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: party box of two, solo box, network status, zone streaming bar and status sidebar as the stored reference frames; target panel, search marks, keyboard preview, colour editor and minimap box draw one consistent chrome.",
+   "bead": "kuluu-next-zqlo.31.32",
+   "evidence": "docs/ui-check-batch10-dedupe-implement-084c-w206-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: Maze type filter pill strip (colour states, size, pointer)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-24 Kuluu 3f9a1151d: brown cursor pill and blue others as filt_ref; pills about 1.67 times as wide at pitch 21 against 16, and no hand pointer.",
+   "bead": "kuluu-next-zqlo.31.37",
+   "evidence": "docs/ui-check-batch10-dedupe-implement-084c-w206-20261224.json",
    "identity": "november"
   }
  ]

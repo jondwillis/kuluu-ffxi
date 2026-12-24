@@ -29,6 +29,24 @@ pair_drive.py wait 'input_mode==chat' --timeout 20 --side kuluu
 printf '%s\n' '{"do":"key","keys":["down","enter"]}' '{"do":"sleep","s":1}' | pair_drive.py script -
 ```
 
+### Event key schedules
+
+An event that waits at prompts takes its timing from the key presses. Two different drivers give two different timelines.
+
+- To run an event again, reuse its recorded schedule. Do not press Enter on a fixed interval.
+- Before a new event run, write its schedule. Store it as `docs/trial-goldens/event-<id>-<zone>-keys.json`.
+- Cite the schedule file in the run's record.
+
+```
+pair_drive.py --agent SOCK --key-drive K replay-keys docs/trial-goldens/event-36-ceizak-keys.json --side kuluu
+```
+
+The file has `event` (`zone`, `id`), `setup` (script steps), `start` (the chat line) and `keys` (`{t, key}`).
+`t` is the time in seconds from the start send to the key send.
+A key that goes out more than `--max-late` seconds late ends the replay with exit 1. Then run it again.
+Other key-drive queries during the replay can delay a key, because the listener serves one peer.
+Check that the event's first actor motion starts at the recorded time. A late event start moves every later prompt.
+
 ### Slash sweeps
 
 `pair_drive.py slash '/help' --timeout 8 --settle 1` (script step `{"do":"slash","line":"/help"}`) sends one slash line to each side and returns only the chat lines it caused.

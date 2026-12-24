@@ -1,0 +1,50 @@
+{
+ "schema": "kuluu-check-v1",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w204",
+ "beads": ["kuluu-next-f6s0.27.23.2", "kuluu-next-f6s0.27.23.3", "kuluu-next-f6s0.27.23.16", "kuluu-next-7m8.27.1"],
+ "identities": {
+  "kuluu": "commit 3f9a1151d (build/implement-084c-w194/bin/kuluu-3f9a1151d), baseline, key-drive captures 2560x1440 halved to 1280x720; Feretory runs --timing, lobby run minimal-ui 15 FPS",
+  "game": "30261102_0",
+  "server": "shared xi-trial, character Surveythrn (accid 1011, charid 14), host laptop; lobby run behind scripts/lobby_provider.py two-worlds.json",
+  "reference": "stored frames only; no reference launch"
+ },
+ "evidence_dir": "artifacts/implement-084c-w204/",
+ "monstrosity": {
+  "inputs": "!addallmonstrosity, !pos -358 -3.15 -470 285; KULUU_TRACE_OUT_IDS=0x102 RUST_LOG=map_packet=trace; then !changejob WHM 99, !zone 100 for the Equipment screen",
+  "points": {
+   "1_side_panel": {"result": "matched", "frames": ["04-species.png", "17-equipped.png"], "reference": ["implement-084c-w137/03-species-rabbit.png", "implement-084c-w162/20-equipped.png"]},
+   "2_list_x": {"result": "matched", "observed": "Species, instinct and word lists start at x about 314 of 1280.", "frames": ["04-species.png", "14-fac-grid.png", "25-naming-open.png"]},
+   "3_title_box": {"result": "matched", "frames": ["03-custom.png", "04-species.png"], "reference": ["implement-084c-w162/03-customization.png"]},
+   "4_remove_all": {"result": "matched", "observed": "Lower-left box, Yes and No side by side, default No, Left and Right move, Escape and No send nothing, Yes sends one 0x102.", "frames": ["19-prompt.png", "s-ra-left-right.png", "24-after-yes.png"], "reference": ["implement-084c-w162/35-removeall-prompt.png"]},
+   "5_headers": {"result": "matched", "observed": "Type and Refine by cost are right-aligned header rows with an arrow; (Remove All) is yellow.", "frames": ["14-fac-grid.png", "s-type-right.png"]}
+  },
+  "behaviour": "Current outbound 0x102 count: 0 after No on the species prompt, 1 after Yes (Behemoth), 1 more for the same-family Elasmoth with no prompt, 1 for Yes back to Rabbit, 1 for equip, 0 for Remove all No or Escape, 1 for Yes, 1 for the descriptor pick. Right pages the species list by 11; Left from a row below the window top goes to Type. Rabbit Ins. I: Cost 2/109, AGI +5, Attack 564, m9 description. Naming: Descriptor 1 and Descriptor 2 keep the submenu with the list beside the grid (25, 26, s-desc2.png); Enter on Abashed changes the nameplate to Abashed Rabbit (27-named.png).",
+  "no_reference": {
+   "status_menu": "The equipment panel stands between the status panel and the Status pages; nothing overlaps (29-status.png).",
+   "equipment_screen": "Attack, Defense and the two resist rows look normal (30-equipment.png)."
+  },
+  "residuals_inside_tolerance": [
+   "The Yes/No boxes start at x 16; the reference starts them at x 130 (19-prompt.png, 07-prompt.png).",
+   "The list scrollbar is not drawn.",
+   "The '+5' stat bonus is white; the reference draws it green (17-equipped.png).",
+   "Lv99 in the species list is dimmer than the reference (04-species.png).",
+   "After Remove all Yes the Kuluu list preview shows its top; the reference keeps the scrolled window (24-after-yes.png vs w162/38-after-yes.png)."
+  ],
+  "not_checked": ["Type filter window contents (kuluu-next-f6s0.27.23.15)", "Mouse hover and click on list rows", "Cost limit below the level 99 cap (matched on ba30d773e)"]
+ },
+ "character_creation": {
+  "inputs": "lobby two-worlds fixture, Create Character, default choices, name Zzcheckq (0x22 sent), world, empty pass, nation; No at the confirm, so no 0x21",
+  "points": {
+   "6_history_text": {"result": "matched", "observed": "One screen line per table line for San d'Oria, Bastok and Windurst. The block is centred and starts within 12 px of the reference.", "frames": ["43-nation-san.png", "44-nation-bas.png", "45-nation-win.png"], "reference": ["implement-084c-w175/kuluu/ref-s11afterpass.png", "ref-s12bastok.png", "ref-s13windurst.png"]},
+   "7_confirm_cursor": {"result": "matched", "observed": "Bar and pointer on No first; Left lights Yes, Right lights No; Enter on No returns to the nation stage with Windurst selected.", "frames": ["46-confirm.png", "s-confirm.png", "49-after-no.png"], "reference": ["implement-084c-w175/kuluu/ref-s14confirm.png"]}
+  },
+  "residuals": ["The confirm has no warning icon; the reference draws one.", "Mouse click on No not checked."]
+ },
+ "rows_matched": [
+  "Monstrosity: species change and instinct equip in the Customization menu",
+  "Monstrosity: Naming descriptor lists and name change",
+  "Create Character: nation stage and final confirm"
+ ],
+ "restore": "Surveythrn: chars, char_exp, char_flags, char_jobs, char_stats, char_recast by UPDATE; rows this check added (char_monstrosity, new char_recast ids) deleted; missing idle char_recast rows reinserted. The full char table dump then matched the before dump with no difference."
+}

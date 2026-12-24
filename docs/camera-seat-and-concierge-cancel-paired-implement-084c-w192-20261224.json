@@ -1,0 +1,136 @@
+{
+ "record": "Chase camera seat by zone-in login state, and Linkshell Concierge list cancel, paired",
+ "actor": "implement-084c-w192",
+ "date": "2026-12-24",
+ "beads": [
+  "kuluu-next-fk50.4.1",
+  "kuluu-next-f6s0.66.29"
+ ],
+ "identity": {
+  "host": "laptop",
+  "kuluu": "build/implement-084c-w181/bin/kuluu-63e11bedc (commit 63e11bedc)",
+  "reference": "xi-on-anything 4cb22de1, build/reference-november, game 30261102_0, baseline, 1280x720, 15 FPS (no timing evidence), FFXI_MOTIONLOG",
+  "server": "private local lock-server copy (--why db)",
+  "characters": "Surveyref (reference), Surveynat (Kuluu), local copies"
+ },
+ "camera_seat": {
+  "columns": [
+   "arrival",
+   "reference stand-off/rise",
+   "Kuluu chase_distance/rise",
+   "predicted by w172",
+   "result"
+  ],
+  "rows": [
+   [
+    "login in field zone 100",
+    "4.0/1.5",
+    "4.0/1.5",
+    "4.0",
+    "match"
+   ],
+   [
+    "login in town zone 234",
+    "not read",
+    "4.0/1.5",
+    "4.0",
+    "kuluu only"
+   ],
+   [
+    "same-zone !pos in 100",
+    "4.0/1.5",
+    "4.0/1.5",
+    "4.0",
+    "match"
+   ],
+   [
+    "!zone 280 (Mog Garden)",
+    "4.0/1.5",
+    "4.0/1.5",
+    "4.0",
+    "confirmed, match"
+   ],
+   [
+    "!pos into 285 (Feretory)",
+    "3.0/1.0",
+    "3.0/1.0",
+    "3.0",
+    "match"
+   ],
+   [
+    "same-zone !pos in 285",
+    "4.0/1.5",
+    "4.0/1.5",
+    "4.0",
+    "confirmed, match"
+   ],
+   [
+    "own Mog House login",
+    "3.0/1.0",
+    "3.0/1.0",
+    "3.0",
+    "match"
+   ],
+   [
+    "same-zone !pos inside Mog House",
+    "4.0/1.5",
+    "3.0/1.0",
+    "4.0",
+    "confirmed for reference; Kuluu differs (kuluu-next-8mtd7)"
+   ],
+   [
+    "leave Mog House by !zone 231",
+    "4.0/1.5",
+    "3.0/1.5",
+    "4.0",
+    "Kuluu differs (kuluu-next-8mtd7)"
+   ]
+  ],
+  "note": "The door-menu exit was not rerun. Its 2026-12-23 record has both clients arriving at 3.0. Kuluu rise is derived from chase_pitch = atan(rise/distance).",
+  "models": "Reference 3.0 in 285 with model 268 and 4.0 for Hume M outside (w137 gives five models in 285). The stand-off follows the login state, not the model.",
+  "goldens": [
+   "camera-seat-game-arrival-w192",
+   "camera-seat-room-arrival-w192",
+   "camera-seat-room-reposition-w192"
+  ]
+ },
+ "concierge": {
+  "fixture": "linkshells 101 AlphaShell, 102 BetaShell; linkshell_concierge zone 231 slots 0,1,4 (runsheet INSERT, owner charid 10); private database, discarded at release",
+  "steps": "!pos 75 0 9.7 231, Tab to 17723854, Enter x3, Down, Enter, Enter, Escape, Escape",
+  "c2s_0x05B": {
+   "columns": [
+    "step",
+    "reference",
+    "Kuluu"
+   ],
+   "rows": [
+    [
+     "list opens",
+     "5b0a....ce710e0100000000ce010100e700d417",
+     "5b0a....ce710e0100000000ce010100e700d417"
+    ],
+    [
+     "Escape on the list",
+     "none; menu 'What do you desire?'",
+     "none; menu 'What do you desire?', input_mode dialog"
+    ],
+    [
+     "Escape on the menu",
+     "5b0a....ce710e0100000040ce010000e700d417; input returns",
+     "5b0a....ce710e0100000040ce010000e700d417; input_mode world"
+    ]
+   ],
+   "note": "Bytes are equal outside the sequence field (....). Same count and order. EndPara 0x40000000 on the end packet."
+  },
+  "back_path": "Kuluu: row Enter, confirm, detail dialog, 'Back.' returns to the listing. Kuluu only.",
+  "not_observed": "Reference row selection: after one row Enter it showed no window, sent no c2s 0x05B and kept input blocked through Escape and Enter. That client was relaunched for the second run. Cause not established.",
+  "faults": [
+   "Kuluu row detail shows blank name, language and member count (kuluu-next-d69im)."
+  ]
+ },
+ "evidence": "artifacts/implement-084c-w192/",
+ "trial_faults": [
+  "After a Feretory visit the character keeps Gestation (575) and job MON; the server drops Talk silently.",
+  "stop_client.py hung past 5 minutes on one Kuluu and two reference stops."
+ ]
+}

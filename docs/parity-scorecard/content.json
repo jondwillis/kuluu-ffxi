@@ -158,9 +158,9 @@
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
    "status": "different",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/monstrosity-kuluu-check-implement-084c-w119-20261224.json; Kuluu 6d2484df8 vs ref 4cb22de, game 30261102_0, xi-trial, 2026-12-24; artifacts/implement-084c-w119/02-feretory-settled_kuluu.png r01-feretory_ref.png",
+   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "Model 268 and the species nameplate match. Differ: own nameplate icon is a red '?', party box shows the character name instead of 'A.M. Ra...', and the camera standoff stays 4.0 where the reference uses 3.0 for the rabbit (4.0 for a human).",
+   "reason": "Model 268, species nameplate and camera seat (3.0/+1.0 in 285, both clients, 63e11bedc) match. Not rechecked: own nameplate icon is a red '?', party box shows the character name instead of 'A.M. Ra...'.",
    "identity": "november"
   },
   {
@@ -829,11 +829,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: species change and instinct equip in the Customization menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.3",
-   "evidence": "docs/ui-check-event36-monstrosity-kuluu-implement-084c-w180-20261224.json; artifacts/implement-084c-w180/sheet-fac-1.png, sheet-ra.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu ba30d773e: list behaviour, paging, prompt, equip, remove, cost limit and packets match. Differ: side panel lacks Attack, Defense, resists and species icon and stacks the grid under the stats; list x 133 vs 313; no Customization title; Type/Refine rows lack right arrow; Remove all? is vertical top-right, reference horizontal lower-left.",
+   "evidence": "docs/ui-check-batch10b-record-implement-084c-w204-20261224.json; artifacts/implement-084c-w204/04-species.png, 17-equipped.png, 19-prompt.png",
+   "reason": "Kuluu 3f9a1151d: side panel, list position, title box, header arrows, Remove all? prompt, equip, cost, species change and 0x102 packets match the stored reference. Inside tolerance: Yes/No box x 16 vs 130, no list scrollbar, +5 white vs green.",
    "identity": "november"
   },
   {
@@ -874,12 +873,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Naming descriptor lists and name change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.16",
-   "evidence": "docs/ui-check-event36-monstrosity-kuluu-implement-084c-w180-20261224.json; artifacts/implement-084c-w180/sheet-nm.png",
-   "reason": "Kuluu ba30d773e: submenu kept, list preview, focus, paging and Escape match. Differ: side panel lacks Attack, Defense, resists and species icon; list x 133 vs 313; no Customization title. Name change not rechecked.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ui-check-batch10b-record-implement-084c-w204-20261224.json; artifacts/implement-084c-w204/25-naming-open.png, 26-desc1.png, s-desc2.png, 27-named.png",
+   "reason": "Kuluu 3f9a1151d: submenu kept, list beside the grid for both descriptors, focus row, side panel, title box and name change match artifacts/implement-084c-w77/05 and 06.",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -957,11 +955,12 @@
   {
    "family": "content",
    "scenario": "Maze picker type filter sub-list narrows the rune list",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "artifacts/implement-b978-w39/maze: filt_ref.png filt2_ref.png; kuluu/k17.png kuluu/k52-filtered.png",
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.29",
+   "evidence": "docs/ui-check-batch9b-record-implement-084c-w191-20261224.json; artifacts/implement-084c-w191/maze3_kuluu.png; artifacts/implement-b978-w39/maze/filt_ref.png",
    "identity": "november",
-   "reason": "Eleven shape rows open at the right; a choice narrows the list and keeps the cursor on the Type row. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
+   "reason": "2026-12-24 implement-084c-w191, Kuluu 63e11bedc: eleven filter rows in order, but the pills are flat blue with no brown cursor pill or pointer.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",

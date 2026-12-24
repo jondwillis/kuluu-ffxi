@@ -207,7 +207,7 @@ fn row_gauge(index: usize, shown: Shown) -> Gauge {
 }
 
 fn spawn_surface(commands: &mut Commands, key: SurfaceKey, shown: Shown) {
-    let (mut node, fill, border) = style::window_frame();
+    let (mut node, frame) = chrome::hud_frame();
     node.width = PANEL_WIDTH.val();
     node.flex_shrink = 0.0;
     node.padding = PANEL_PADDING;
@@ -219,9 +219,7 @@ fn spawn_surface(commands: &mut Commands, key: SurfaceKey, shown: Shown) {
             kuluu_render_core::components::InGameEntity,
             HudPlace::at(HudRegion::StatusIcons).order(HudRegion::VITALS_ORDER),
             node,
-            fill,
-            border,
-            chrome::PanelChrome::PLAIN,
+            frame,
             Pickable::IGNORE,
             GlobalZIndex(style::WINDOW_Z),
         ))

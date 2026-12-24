@@ -1267,7 +1267,7 @@ class SceneStateTest(unittest.TestCase):
         state = self.pair.state(sections=("entities", "chat"))
         self.assertEqual(state["ref"]["entities"][0],
                          {"id": 17, "name": "Funguar", "model": {"race": 0, "look": [7, 0, 0, 0, 0, 0, 0, 0]},
-                          "pos": {"x": 1.0, "y": 0.5, "z": 2.0}, "anim": 1, "anim_set": [1]})
+                          "costume": None, "pos": {"x": 1.0, "y": 0.5, "z": 2.0}, "anim": 1, "anim_set": [1]})
         self.assertEqual(state["ref"]["entities"][1]["model"], {"race": None, "look": None})
         self.assertEqual(state["ref"]["chat"], [{"mode": 20, "text": "Funguar hits you."},
                                                 {"mode": 21, "text": "You hit Funguar."}])
@@ -1392,6 +1392,74 @@ class SceneStateTest(unittest.TestCase):
         lines = []
         pd.run_script(self.pair, ['{"do":"state","side":"kuluu","path":"entities[name=Funguar].anim"}'], emit=lines.append)
         self.assertEqual(json.loads(lines[0])["state"], {"kuluu": 1})
+
+
+class ThreadClock:
+    """A fake clock per thread, so each side's replay runs on its own timeline."""
+
+    def __init__(self):
+        self.local = threading.local()
+
+    def clock(self):
+        return getattr(self.local, "now", 0.0)
+
+    def sleep(self, seconds):
+        self.local.now = self.clock() + seconds
+
+
+class FakeSender:
+    """A client that records each send with the fake time, and can take `cost` seconds per key."""
+
+    def __init__(self, time, cost=0.0):
+        self.time, self.cost, self.sent = time, cost, []
+
+    def require(self, *args):
+        pass
+
+    def chat(self, line, route="auto", sleep=None):
+        self.sent.append((self.time.clock(), line))
+
+    def keys(self, names, hold=0.0, gap=0.12, sleep=None):
+        self.sent.append((self.time.clock(), names[0]))
+        self.time.sleep(self.cost)
+
+
+class ReplayKeysTest(unittest.TestCase):
+    SCHEDULE = {"event": {"zone": 261, "id": 36}, "start": "!cs 36", "setup": [{"do": "sleep", "s": 7}],
+                "keys": [{"t": 2.5, "key": "enter"}, {"t": 4.0, "key": "enter"}, {"t": 30.0, "key": "escape"}]}
+
+    def replay(self, side, ref_cost=0.0, kuluu_cost=0.0, **kwargs):
+        time = ThreadClock()
+        ref, kuluu = FakeSender(time, ref_cost), FakeSender(time, kuluu_cost)
+        pair = pd.Pair(ref, kuluu, clock=time.clock, sleep=time.sleep)
+        pd.replay_keys(pair, pd.parse_schedule(self.SCHEDULE), side, emit=lambda line: None, **kwargs)
+        return ref.sent, kuluu.sent
+
+    def test_keys_go_out_at_their_offsets_from_the_start_send(self):
+        ref, kuluu = self.replay("kuluu", kuluu_cost=0.2)
+        self.assertEqual(ref, [])
+        self.assertEqual(kuluu, [(0.0, "!cs 36"), (2.5, "enter"), (4.0, "enter"), (30.0, "escape")])
+
+    def test_both_sides_keep_their_own_times(self):
+        ref, kuluu = self.replay("both", ref_cost=1.0, setup=False)
+        self.assertEqual(ref, kuluu)
+        self.assertEqual([t for t, _ in ref], [0.0, 2.5, 4.0, 30.0])
+
+    def test_a_late_key_fails_the_replay(self):
+        with self.assertRaisesRegex(pd.DriveError, "late"):
+            self.replay("kuluu", kuluu_cost=3.0)
+
+    def test_parse_refuses_bad_schedules(self):
+        for bad in ({"keys": []}, {"keys": [{"t": 2, "key": "enter"}, {"t": 2, "key": "enter"}]},
+                    {"keys": [{"t": 3, "key": "enter"}, {"t": 1, "key": "enter"}]}, {"keys": [{"t": -1, "key": "enter"}]},
+                    {"keys": [{"key": "enter"}]}, {"start": ""}, {"event": {"zone": 261}},
+                    {"setup": [{"do": "nope"}]}):
+            with self.subTest(bad=bad), self.assertRaises(pd.DriveError):
+                pd.parse_schedule({**self.SCHEDULE, **bad})
+
+    def test_the_stored_event_36_schedule_parses(self):
+        schedule = pd.load_schedule(pd.GOLDEN_DIR / "event-36-ceizak-keys.json")
+        self.assertEqual((schedule["event"]["zone"], schedule["event"]["id"]), (261, 36))
 
 
 def pair_state_sections(paths):

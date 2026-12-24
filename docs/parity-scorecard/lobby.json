@@ -13,12 +13,11 @@
   {
    "family": "lobby",
    "scenario": "Create Character: nation stage and final confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/implement-084c-w175/kuluu/ 2026-12-24 Kuluu 03dba39fb vs artifacts/parity-survey-61fc/w17/t3/; docs/character-creation-nation-live-20261224.json",
+   "evidence": "docs/ui-check-batch10b-record-implement-084c-w204-20261224.json; artifacts/implement-084c-w204/43-nation-san.png, 44-nation-bas.png, 45-nation-win.png, 46-confirm.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "City scene, crest, centred heading, help, Escape and confirm match. The history text wraps a second time and leaves orphan lines; the confirm shows no cursor on No."
+   "reason": "Kuluu 3f9a1151d: history text keeps the table lines for all three nations and the confirm shows the cursor on No, as the stored reference. City scene, crest, heading, help and No return match."
   },
   {
    "family": "lobby",
@@ -311,9 +310,9 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "docs/lobby-rescore-observations-implement-3417-w17-20261223.json",
+   "evidence": "docs/title-config-music-kuluu-check-implement-084c-w200-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "2026-12-23 on a097f4db4: rows, order, help and logout destination match. Title music and volume have no consumer (.5), aspect ratio has no consumer (.8), Gamepad and Display buttons do nothing (.9).",
+   "reason": "2026-12-24 on 63e11bedc: title music choices 0-5, volume curve, persistence and window rows match. Differ: the title track jumps to full volume as it fades at world entry; music icons overflow the panel; Logout Destination default is Title Screen, reference underlines Select Character; no lobby menu cues; choice 0 does not change track after 145 s; aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9).",
    "identity": "november",
    "needs": [
     "kuluu-next-f6s0.32.1.5",

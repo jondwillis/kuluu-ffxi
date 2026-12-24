@@ -1015,3 +1015,33 @@ fn the_alliance_leader_row_draws_a_white_mark_left_of_the_yellow_one() {
     assert_eq!(world.query::<&AllianceLeaderMark>().iter(world).count(), 0);
     assert_eq!(world.query::<&PartyLeaderMark>().iter(world).count(), 1);
 }
+
+#[test]
+fn every_party_frame_takes_the_plain_panel_chrome() {
+    let mut app = App::new();
+    app.add_systems(Startup, spawn_party_frames);
+    app.update();
+    let world = app.world_mut();
+    let mut frames = world.query::<(&crate::hud::chrome::PanelChrome, &BorderColor)>();
+    let frames: Vec<_> = frames.iter(world).collect();
+    assert!(!frames.is_empty());
+    for (chrome, border) in frames {
+        assert!(!chrome.follows_help_bar);
+        assert_eq!(*border, BorderColor::all(crate::hud::chrome::PANEL_EDGE));
+    }
+}
+
+#[test]
+fn the_invite_sign_is_drawn_on_the_opaque_plate() {
+    let mut app = App::new();
+    app.add_systems(Startup, |mut commands: Commands| {
+        commands
+            .spawn(Node::default())
+            .with_children(owned_art::spawn_invite_sign);
+    });
+    app.update();
+    let (fill, edge) = crate::hud::chrome::opaque_plate();
+    let world = app.world_mut();
+    let mut plates = world.query::<(&BackgroundColor, &BorderColor)>();
+    assert!(plates.iter(world).any(|plate| plate == (&fill, &edge)));
+}

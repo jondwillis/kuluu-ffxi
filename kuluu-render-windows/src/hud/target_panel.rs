@@ -493,7 +493,6 @@ pub fn spawn_target_panel(mut commands: Commands) {
             TargetPanel,
             crate::hud::window_effect::WindowEffectSurface,
             HudPlace::at(HudRegion::RightColumn),
-            crate::hud::chrome::PanelChrome::PLAIN,
             Node {
                 // The title stands above the frame; the margin keeps it clear
                 // of the panel above.
@@ -512,8 +511,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
+            crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::PLAIN),
         ))
         .with_children(|p| {
             p.spawn((
@@ -1012,6 +1010,20 @@ mod plugin_tests {
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
+
+    #[test]
+    fn the_panel_rests_on_the_plain_chrome_edge() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_target_panel);
+        app.update();
+        let world = app.world_mut();
+        let mut panels = world
+            .query_filtered::<(&crate::hud::chrome::PanelChrome, &BorderColor), With<TargetPanel>>(
+            );
+        let (chrome, border) = panels.single(world).unwrap();
+        assert!(!chrome.follows_help_bar);
+        assert_eq!(*border, BorderColor::all(crate::hud::chrome::PANEL_EDGE));
+    }
 
     #[test]
     fn target_hp_visibility_follows_flags_models_and_selection_lifecycle() {

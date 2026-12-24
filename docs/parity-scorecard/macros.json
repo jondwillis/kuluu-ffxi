@@ -280,9 +280,9 @@
    "scenario": "Edit Macros auto-translate picker rows: text face and bracket shape",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 63e11bedc: rows use the upright body face with lenticular brackets. Picker width is 157 against 193 px; that change is not in this build (kuluu-next-zqlo.31.28).",
+   "reason": "Upright lenticular rows (63e11bedc). Kuluu 3f9a1151d: picker width 193 against 193 px.",
    "bead": "kuluu-next-zqlo.31.28",
-   "evidence": "docs/ui-check-batch9a-record-implement-084c-w190-20261224.json; artifacts/implement-084c-w190/picker_pair.png",
+   "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/picker_4x.png artifacts/implement-084c-w190/picker_pair.png",
    "identity": "november"
   },
   {

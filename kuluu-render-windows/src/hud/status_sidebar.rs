@@ -98,13 +98,13 @@ impl StatusSidebarPlugin {
 impl Plugin for StatusSidebarPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<super::monster_grid::MonsterGrid>()
-            .init_resource::<super::item_dat_root::ItemIconCache>()
             .add_systems(self.spawn_schedule, spawn_status_sidebar)
             .add_systems(
                 Update,
                 (
                     (update_status_sidebar, arrange_value_rows).chain(),
-                    super::monster_grid::update_monster_grid,
+                    update_cost_block,
+                    update_covered_name_box,
                 ),
             );
     }
@@ -279,6 +279,21 @@ pub fn customization_is_open(mode: &InputMode) -> bool {
     })
 }
 
+/// True while the status panel is on screen.
+pub(super) fn sidebar_is_shown(
+    mode: Option<&InputMode>,
+    progression: Option<&super::progression_panel::ProgressionPanelView>,
+) -> bool {
+    progression_is_open(progression)
+        || mode.is_some_and(|mode| customization_is_open(mode) || status_list_is_current(mode))
+}
+
+fn progression_is_open(
+    progression: Option<&super::progression_panel::ProgressionPanelView>,
+) -> bool {
+    progression.is_some_and(|view| !view.is_empty() && !view.list)
+}
+
 #[derive(Component)]
 pub struct StatusSidebar;
 
@@ -311,6 +326,17 @@ struct ValueRow(usize);
 /// its place under the identity panel.
 #[derive(Component)]
 struct LevelFrame;
+
+/// The experience lines and bar, which the monster cost replaces.
+#[derive(Component)]
+struct ProgressBlock;
+
+/// The "Cost" lines of the monster Faculties pages.
+#[derive(Component)]
+struct CostBlock;
+
+#[derive(Component)]
+struct CostValue;
 
 /// The master level lines; shown only while the unlock bit is set. They
 /// replace the [`LevelBlock`].
@@ -375,16 +401,10 @@ fn sidebar_top(customization: bool) -> Val {
 
 fn spawn_status_sidebar(mut commands: Commands) {
     let frame = || {
-        let (mut node, fill, border) = style::window_frame();
+        let (mut node, chrome) = super::chrome::hud_frame();
         node.width = space::PANEL_WIDTH.val();
         node.row_gap = Val::ZERO;
-        (
-            node,
-            fill,
-            border,
-            super::chrome::PanelChrome::PLAIN,
-            GlobalZIndex(style::WINDOW_Z),
-        )
+        (node, chrome, GlobalZIndex(style::WINDOW_Z))
     };
     commands
         .spawn((
@@ -403,9 +423,9 @@ fn spawn_status_sidebar(mut commands: Commands) {
             },
         ))
         .with_children(|sidebar| {
-            let (mut node, fill, border, chrome, layer) = frame();
+            let (mut node, chrome, layer) = frame();
             node.padding = UiRect::all(IDENTITY_PADDING.val());
-            let identity = (node, fill, border, chrome, layer);
+            let identity = (node, chrome, layer);
             sidebar.spawn(identity).with_children(|panel| {
                 super::chrome::spawn_title_row(panel, |row| {
                     style::spawn_title(row, (), "Status");
@@ -435,42 +455,11 @@ fn spawn_status_sidebar(mut commands: Commands) {
                             text(row, StatusSidebarText::Value(index), "");
                         });
                 }
-                super::monster_grid::spawn_monster_grid(panel);
             });
             sidebar.spawn((frame(), LevelFrame)).with_children(|panel| {
                 panel
                     .spawn((
-                        LevelBlock,
-                        Node {
-                            flex_direction: FlexDirection::Column,
-                            align_self: AlignSelf::Stretch,
-                            ..default()
-                        },
-                    ))
-                    .with_children(|block| {
-                        block.spawn((
-                            StatusSidebarText::Level,
-                            Text::new(""),
-                            style::text_font(TEXT_SIZE),
-                            TextColor(theme::TEXT),
-                            style::text_outline(),
-                        ));
-                        text(block, StatusSidebarText::ExpLabel, "EXP");
-                        block
-                            .spawn(line(JustifyContent::FlexEnd))
-                            .with_children(|row| {
-                                text(row, StatusSidebarText::Exp, "");
-                            });
-                        text(block, StatusSidebarText::NextLabel, "NEXT Level");
-                        block
-                            .spawn(line(JustifyContent::FlexEnd))
-                            .with_children(|row| {
-                                text(row, StatusSidebarText::Next, "");
-                            });
-                    });
-                panel
-                    .spawn((
-                        MasterBlock,
+                        CostBlock,
                         Node {
                             flex_direction: FlexDirection::Column,
                             align_self: AlignSelf::Stretch,
@@ -479,41 +468,111 @@ fn spawn_status_sidebar(mut commands: Commands) {
                         },
                     ))
                     .with_children(|block| {
-                        // The reference puts the M.Level value on its label's line.
+                        block.spawn((
+                            Text::new("Cost"),
+                            style::text_font(TEXT_SIZE),
+                            TextColor(theme::TEXT),
+                            style::text_outline(),
+                        ));
                         block
-                            .spawn(line(JustifyContent::SpaceBetween))
+                            .spawn(line(JustifyContent::FlexEnd))
                             .with_children(|row| {
-                                text(row, StatusSidebarText::MasterLabel(0), "");
-                                text(row, StatusSidebarText::MasterValue(0), "");
+                                row.spawn((
+                                    CostValue,
+                                    Text::new(""),
+                                    style::text_font(TEXT_SIZE),
+                                    TextColor(theme::TEXT),
+                                    style::text_outline(),
+                                ));
                             });
-                        for index in 1..3 {
-                            text(block, StatusSidebarText::MasterLabel(index), "");
-                            block
-                                .spawn(line(JustifyContent::FlexEnd))
-                                .with_children(|row| {
-                                    text(row, StatusSidebarText::MasterValue(index), "");
-                                });
-                        }
                     });
                 panel
                     .spawn((
+                        ProgressBlock,
                         Node {
+                            flex_direction: FlexDirection::Column,
                             align_self: AlignSelf::Stretch,
-                            height: space::GUTTER.times(2.0).val(),
-                            margin: UiRect::top(space::GUTTER.val()),
                             ..default()
                         },
-                        BackgroundColor(bar::MP_TRACK),
                     ))
-                    .with_child((
-                        ExpFill,
-                        Node {
-                            width: Val::Percent(0.0),
-                            height: Val::Percent(100.0),
-                            ..default()
-                        },
-                        BackgroundColor(bar::HP_FILL),
-                    ));
+                    .with_children(|panel| {
+                        panel
+                            .spawn((
+                                LevelBlock,
+                                Node {
+                                    flex_direction: FlexDirection::Column,
+                                    align_self: AlignSelf::Stretch,
+                                    ..default()
+                                },
+                            ))
+                            .with_children(|block| {
+                                block.spawn((
+                                    StatusSidebarText::Level,
+                                    Text::new(""),
+                                    style::text_font(TEXT_SIZE),
+                                    TextColor(theme::TEXT),
+                                    style::text_outline(),
+                                ));
+                                text(block, StatusSidebarText::ExpLabel, "EXP");
+                                block
+                                    .spawn(line(JustifyContent::FlexEnd))
+                                    .with_children(|row| {
+                                        text(row, StatusSidebarText::Exp, "");
+                                    });
+                                text(block, StatusSidebarText::NextLabel, "NEXT Level");
+                                block
+                                    .spawn(line(JustifyContent::FlexEnd))
+                                    .with_children(|row| {
+                                        text(row, StatusSidebarText::Next, "");
+                                    });
+                            });
+                        panel
+                            .spawn((
+                                MasterBlock,
+                                Node {
+                                    flex_direction: FlexDirection::Column,
+                                    align_self: AlignSelf::Stretch,
+                                    display: Display::None,
+                                    ..default()
+                                },
+                            ))
+                            .with_children(|block| {
+                                // The reference puts the M.Level value on its label's line.
+                                block
+                                    .spawn(line(JustifyContent::SpaceBetween))
+                                    .with_children(|row| {
+                                        text(row, StatusSidebarText::MasterLabel(0), "");
+                                        text(row, StatusSidebarText::MasterValue(0), "");
+                                    });
+                                for index in 1..3 {
+                                    text(block, StatusSidebarText::MasterLabel(index), "");
+                                    block.spawn(line(JustifyContent::FlexEnd)).with_children(
+                                        |row| {
+                                            text(row, StatusSidebarText::MasterValue(index), "");
+                                        },
+                                    );
+                                }
+                            });
+                        panel
+                            .spawn((
+                                Node {
+                                    align_self: AlignSelf::Stretch,
+                                    height: space::GUTTER.times(2.0).val(),
+                                    margin: UiRect::top(space::GUTTER.val()),
+                                    ..default()
+                                },
+                                BackgroundColor(bar::MP_TRACK),
+                            ))
+                            .with_child((
+                                ExpFill,
+                                Node {
+                                    width: Val::Percent(0.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(bar::HP_FILL),
+                            ));
+                    });
             });
         });
 }
@@ -559,7 +618,7 @@ fn update_status_sidebar(
     let Ok(mut node) = sidebar.single_mut() else {
         return;
     };
-    let progression_open = progression.is_some_and(|view| !view.is_empty() && !view.list);
+    let progression_open = progression_is_open(progression.as_deref());
     if let Ok(mut frame) = level_frame.single_mut() {
         let display = if progression_open {
             Display::None
@@ -571,10 +630,7 @@ fn update_status_sidebar(
         }
     }
     let customization = mode.as_deref().is_some_and(customization_is_open);
-    let display = if progression_open
-        || customization
-        || mode.is_some_and(|mode| status_list_is_current(&mode))
-    {
+    let display = if sidebar_is_shown(mode.as_deref(), progression.as_deref()) {
         Display::Flex
     } else {
         Display::None
@@ -661,6 +717,65 @@ fn update_status_sidebar(
     }
 }
 
+/// Swaps the experience lines for the monster cost on the Faculties pages.
+fn update_cost_block(
+    grid: Res<super::monster_grid::MonsterGrid>,
+    mut progress: Query<&mut Node, (With<ProgressBlock>, Without<CostBlock>)>,
+    mut cost: Query<&mut Node, (With<CostBlock>, Without<ProgressBlock>)>,
+    mut values: Query<&mut Text, With<CostValue>>,
+) {
+    let model = grid.0.filter(|model| model.show_cost);
+    let shown = |visible| {
+        if visible {
+            Display::Flex
+        } else {
+            Display::None
+        }
+    };
+    for mut node in &mut progress {
+        let want = shown(model.is_none());
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    for mut node in &mut cost {
+        let want = shown(model.is_some());
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let Some(model) = model else {
+        return;
+    };
+    for mut text in &mut values {
+        let want = model.cost_value();
+        if text.0 != want {
+            text.0 = want;
+        }
+    }
+}
+
+/// The panel covers the help bar's name box, except in Customization, where the
+/// bar keeps its window title above the panel.
+fn update_covered_name_box(
+    mode: Option<Res<InputMode>>,
+    sidebar: Query<(Entity, Has<super::menu_help_bar::CoversHelpName>), With<StatusSidebar>>,
+    mut commands: Commands,
+) {
+    let covers = !mode.as_deref().is_some_and(customization_is_open);
+    for (entity, has) in &sidebar {
+        if covers && !has {
+            commands
+                .entity(entity)
+                .insert(super::menu_help_bar::CoversHelpName);
+        } else if !covers && has {
+            commands
+                .entity(entity)
+                .remove::<super::menu_help_bar::CoversHelpName>();
+        }
+    }
+}
+
 /// Drops the rows past the model's lines and sets the HP line apart from the
 /// level lines above it, as the reference does.
 fn arrange_value_rows(
@@ -695,6 +810,20 @@ fn arrange_value_rows(
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_sidebar_frames_take_the_plain_panel_chrome() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_status_sidebar);
+        app.update();
+        let world = app.world_mut();
+        let mut frames = world.query::<(&super::super::chrome::PanelChrome, &BorderColor)>();
+        let frames: Vec<_> = frames.iter(world).collect();
+        assert!(!frames.is_empty());
+        for (_, border) in frames {
+            assert_eq!(*border, BorderColor::all(super::super::chrome::PANEL_EDGE));
+        }
+    }
 
     fn snapshot() -> kuluu_snapshot::SceneSnapshot {
         kuluu_snapshot::SceneSnapshot {
@@ -910,6 +1039,51 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(root.margin.top, Val::ZERO);
+        let covers = world
+            .query_filtered::<(), With<super::super::menu_help_bar::CoversHelpName>>()
+            .iter(world)
+            .count();
+        assert_eq!(covers, 0, "the bar keeps its window title");
+    }
+
+    #[test]
+    fn the_monster_cost_takes_the_place_of_the_experience_lines() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.update();
+        let shown = |app: &mut App| {
+            let world = app.world_mut();
+            let cost = world
+                .query_filtered::<&Node, With<CostBlock>>()
+                .single(world)
+                .unwrap()
+                .display;
+            let progress = world
+                .query_filtered::<&Node, With<ProgressBlock>>()
+                .single(world)
+                .unwrap()
+                .display;
+            (cost, progress)
+        };
+        assert_eq!(shown(&mut app), (Display::None, Display::Flex));
+        app.world_mut()
+            .resource_mut::<super::super::monster_grid::MonsterGrid>()
+            .0 = Some(super::super::monster_grid::MonsterGridModel {
+            cost: 2,
+            limit: 109,
+            show_cost: true,
+            ..Default::default()
+        });
+        app.update();
+        assert_eq!(shown(&mut app), (Display::Flex, Display::None));
+        let world = app.world_mut();
+        let value = world
+            .query_filtered::<&Text, With<CostValue>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(value.0, "2/109");
     }
 
     #[test]

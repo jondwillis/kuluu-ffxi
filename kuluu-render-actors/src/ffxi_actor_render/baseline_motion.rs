@@ -87,9 +87,25 @@ pub(super) fn selection_speed(selection: &MotionSelection, inputs: &ActorAnimInp
     }
 }
 
+/// The blend of a base pick (idle, walk, run) over a clip that still plays, in queue units of
+/// 1/60 s. PCs and NPCs share it
+/// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
+const BASE_PICK_BLEND: f32 = 15.0;
+
+/// The blend a base pick comes in over: a body clip that has played its last loop hands over
+/// across its own authored outgoing time, where 0 is a cut.
+fn base_pick_blend(queue: &MotionQueue) -> f32 {
+    queue
+        .nodes(MotionRole::try_from(0).expect("body role"))
+        .last()
+        .filter(|node| node.remaining_loops < 0)
+        .map_or(BASE_PICK_BLEND, |node| node.outgoing_duration)
+}
+
 /// The named request for one selection. An action's routine supplies its own transition
-/// durations and clip rate; every other selection keeps the request defaults, because the
-/// original application's durations for them are not observed yet. One-shot selections play a
+/// durations and clip rate. The caller sets the blend of a base pick ([`base_pick_blend`]);
+/// every other selection keeps the request defaults, because the original application's
+/// durations for them are not observed yet. One-shot selections play a
 /// single finite pass and hold on completion; loops request zero, the queue's endless count.
 pub(super) fn selection_request(
     selection: &MotionSelection,
@@ -102,8 +118,10 @@ pub(super) fn selection_request(
         .map_or(0, |loops| loops.min(i8::MAX as u32) as i32);
     request.speed = speed;
     if let Some(action) = action {
-        request.incoming_duration = action.transition_in.max(0.0);
-        request.outgoing_duration = action.transition_out.max(0.0);
+        // An action counts skeleton frames; the queue counts the routine units a stage authors.
+        let units = kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR;
+        request.incoming_duration = action.transition_in.max(0.0) * units;
+        request.outgoing_duration = action.transition_out.max(0.0) * units;
         request.clip_range = action.clip_range;
         if let Some(rate) = action.authored_rate {
             request.speed = rate;
@@ -206,6 +224,9 @@ pub(super) fn request_baseline_motion(
         return;
     }
     let mut request = selection_request(&selection, action, speed);
+    if action.is_none() && matches!(selection.tier, PoseTier::Locomotion) {
+        request.incoming_duration = base_pick_blend(&prepared.queue);
+    }
     // The queue counts in the routine units that stage 0x28 authors.
     if let Some(blend) = actor
         .action
