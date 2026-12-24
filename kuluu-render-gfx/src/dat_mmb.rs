@@ -39,6 +39,7 @@ pub struct MmbHandleCache {
             bool,
             crate::ffxi_zone_material::ZoneLightBindings,
             u32,
+            bool,
         ),
         bevy::asset::Handle<FfxiZoneMaterial>,
     >,
@@ -435,6 +436,16 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
 
 fn is_zone_placement(req: &LoadMmbRequest) -> bool {
     req.entity_id.is_none() && req.world_transform.is_some()
+}
+
+/// The transparent-phase sort bias of one submesh of `req`. Only blended terrain takes one:
+/// a model on an actor or a furniture model sorts with the other actors by depth.
+fn placement_sort_bias(req: &LoadMmbRequest, alpha_mode: AlphaMode) -> f32 {
+    if is_zone_placement(req) && alpha_mode == AlphaMode::Blend {
+        crate::skybox::ZONE_BLEND_SORT_DEPTH
+    } else {
+        0.0
+    }
 }
 
 fn mmb_dist_sq_xz(req: &LoadMmbRequest, self_pos: Vec3) -> f32 {
@@ -913,6 +924,7 @@ pub fn process_load_mmb_requests(
                         )
                         .with_light_bindings(req.light_bindings)
                         .with_area(req.area_id)
+                        .with_sort_depth_bias(placement_sort_bias(&req, alpha_mode))
                     };
                     // A vertex-blend section sways per placement, so each placement owns
                     // its material and drives the blend factor through it.
@@ -928,6 +940,7 @@ pub fn process_load_mmb_requests(
                                 mirrored,
                                 req.light_bindings,
                                 req.area_id,
+                                is_zone_placement(&req),
                             ))
                             .or_insert_with(|| materials.add(new_material()))
                             .clone()
@@ -1187,8 +1200,9 @@ fn mesh_debug_bundle(
 mod tests {
     use super::{
         drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origin,
-        mmb_repass_needed, submesh_alpha_mode, submesh_texture, LoadMmbRequest, LoadedMmb,
-        MmbLoadRadii, MmbParseCache, NamedTexture, MMB_REEVAL_MOVE_YALMS,
+        mmb_repass_needed, placement_sort_bias, submesh_alpha_mode, submesh_texture,
+        LoadMmbRequest, LoadedMmb, MmbLoadRadii, MmbParseCache, NamedTexture,
+        MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
     use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
@@ -1390,6 +1404,25 @@ mod tests {
     fn textureless_submesh_is_opaque_even_if_underscore() {
         let (mode, _) = submesh_alpha_mode("_yashi", 0x8000, false);
         assert_eq!(mode, AlphaMode::Opaque);
+    }
+
+    #[test]
+    fn only_blended_terrain_sorts_ahead_of_the_other_transparent_draws() {
+        let terrain = zone_placement_at(Vec3::ZERO);
+        assert_eq!(
+            placement_sort_bias(&terrain, AlphaMode::Blend),
+            crate::skybox::ZONE_BLEND_SORT_DEPTH
+        );
+        assert_eq!(placement_sort_bias(&terrain, AlphaMode::Opaque), 0.0);
+        assert_eq!(placement_sort_bias(&terrain, AlphaMode::Mask(0.375)), 0.0);
+
+        let on_actor = entity_spawn_at(Vec3::ZERO);
+        assert_eq!(placement_sort_bias(&on_actor, AlphaMode::Blend), 0.0);
+        let furniture = LoadMmbRequest {
+            world_transform: None,
+            ..terrain
+        };
+        assert_eq!(placement_sort_bias(&furniture, AlphaMode::Blend), 0.0);
     }
 
     /// kuluu-next-39d: an unnamed submesh (the N San d'Oria canal) draws
