@@ -1,0 +1,13 @@
+{
+ "title": "Event VM 0xB7 NPC name: Kuluu d80a40e16 against the stored reference half, Western Adoulin event 5204",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w59",
+ "bead": "kuluu-next-f6s0.67.72",
+ "reference_record": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json 0xB7; reference chat lines in sB7-chat.json (copied from the Mac mini)",
+ "identity": {"kuluu_commit": "d80a40e16", "game": "30261102_0", "server": "shared xi-trial", "character": "Surveyfivn (charid 18)", "settings": "baseline, --timing, --chat-keep-visible"},
+ "inputs": "!zone 256, !cs 5204, Enter at 'What next?' (Open the barrel), one Enter about every 6 s",
+ "rumbling_line": {"mode": 15, "reference": "Tuffle-Buffle's tummy started rumbling.", "kuluu": "Tuffle-Buffle's tummy started rumbling.", "result": "matched"},
+ "other_lines": "All other lines match the reference text (the character name differs by account), except the page below.",
+ "continuation_page": {"reference": "\nMy stomach-womach demands recompense! (no speaker name)", "kuluu": "Tuffle-Buffle : My stomach-womach demands recompense!", "result": "different"},
+ "evidence": "artifacts/implement-084c-w59/chat.json, b7-kuluu-pages.png, ref-b7/"
+}

@@ -4436,11 +4436,10 @@
   {
    "family": "npc",
    "scenario": "Event VM 0xB7 copies an NPC name into a message string: Western Adoulin event 5204",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu omits the NPC name in the rumbling line. Kuluu f1cd9d174, 2026-12-23.",
+   "status": "matched",
+   "reason": "Kuluu d80a40e16 prints \"Tuffle-Buffle's tummy started rumbling.\", the same as the reference line.",
    "bead": "kuluu-next-f6s0.67.72",
-   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "evidence": "docs/event-vm-b7-npc-name-kuluu-check-implement-084c-w59-20261224.json; artifacts/implement-084c-w59/chat.json, b7-kuluu-pages.png, ref-b7/",
    "identity": "november"
   },
   {
@@ -4542,6 +4541,16 @@
    "reason": "Fixture color 1, appearance 7: the reference stall chocobo is black with large beak, talons and tail; Kuluu draws it yellow and plain. Event 823 rewrites the look with 0xB6 case 0x0D, which Kuluu steps over.",
    "bead": "kuluu-next-f6s0.27.7.20",
    "evidence": "docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialog continuation page omits the speaker name: Western Adoulin event 5204",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints the second page of a split message without a speaker name; Kuluu d80a40e16 prefixes 'Tuffle-Buffle : '.",
+   "bead": "kuluu-next-f6s0.67.83",
+   "evidence": "docs/event-vm-b7-npc-name-kuluu-check-implement-084c-w59-20261224.json",
    "identity": "november"
   }
  ]
