@@ -1,0 +1,36 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.19",
+ "worker": "implement-084c-w35",
+ "date": "2026-12-24",
+ "identity": {
+  "reference": "pin 4cb22de1a999, game 30261102_0, FFXiMain.dll d809ebe33301, baseline profile, 1280x720, divisor 4 (15 FPS), control port 54350",
+  "kuluu": "build/implement-084c/bin/kuluu-07d964cc8 (main 07d964cc8), sha256 6c84af338763ba8a6c5bd14b4172ac95f8431c8372db76090a96549eda299181, baseline menu profile, minimal-ui isolated settings, Standard keyboard, 15 FPS, --chat-keep-visible, 2560x1440 capture",
+  "server": "shared xi-trial. char_chocobos rows are database fixtures, not LSB-produced.",
+  "characters": "Surveyfour (charid 15, reference), Surveyfoun (charid 16, Kuluu), accounts sv4ref1114 and sv4nat1114"
+ },
+ "fixture": {
+  "before": "No char_chocobos row for charid 15 or 16. Positions: 15 zone 230 (-84.400, -7.000, 91.100) rot 0; 16 zone 51 (610.542, -23.750, 356.247) rot 122.",
+  "set": "INSERT of one identical row per character: first/last name Chocobo (unnamed), sex 0, created now-30d, last_update_age 31 (no rollover days, so no report and no condition change), stage 4, location 1, stats 64, affection 255, energy 100, personality 0, care_plan 1886417008, hunger 255.",
+  "case_values": {"Z": {"conditions": 0, "conditions_and_0xDCF": 0}, "N": {"conditions": 8, "conditions_and_0xDCF": 8, "meaning": "LONELY"}},
+  "readback_after_naming": "Z: conditions 0 for both while the event was open, then names G/G and conditions 0 after it ended. N: conditions 8 for both while the event was open, then names G/G and conditions 8 after it ended. The server writes the name when the event ends.",
+  "restore": "Inserted rows deleted (no row existed before); 0 rows read back. Positions restored by UPDATE and read back equal to 'before'. char_vars unchanged."
+ },
+ "pass_rule": "Row matched if Kuluu prints the same accepted-name line as the reference in case Z and in case N. Recorded on the Bead before launch.",
+ "inputs": [
+  "Both: !gotoid 17719570 (Hantileon, index 274).",
+  "Talk: reference scripts/reference_target.py --index 274 then Enter; Kuluu agent action talk.",
+  "Case Z only: Kuluu received one extra Enter and printed the condition report once (command 251, no state change); both then stood at the same trainer menu.",
+  "Both, pair_drive: trainer menu Down x3 to 'Name your chocobo.', Enter; Enter past the intro line; Enter (1-letter words), Enter (G), Enter (1-letter words), Enter (G); 'Is this name okay?' Up, Enter.",
+  "Both: read the line; Enter; Down x12 to 'Nothing.', Enter. UPDATE names back to Chocobo, conditions 8, then repeat the talk for case N."
+ ],
+ "lines": {
+  "Z": {"reference": "Your chocobo seems to like its new name!", "kuluu": "Your chocobo seems to like its new name!"},
+  "N": {"reference": "Your chocobo should grow accustomed to its name in no time.", "kuluu": "Your chocobo should grow accustomed to its name in no time."}
+ },
+ "verdict": "matched. Both clients follow the event rule in both cases. The 2026-12-08 difference was not reproduced with equal conditions values.",
+ "frames": "artifacts/implement-084c-w35/{Z,N}_{ref,kuluu}.png",
+ "other_observations": [
+  "Not scored: in the trainer stall the Kuluu stage-4 chocobo wears a neck harness and saddle; the reference chocobo, same row values, has none. Visible in all four frames.",
+  "Not scored, one occurrence under host load 15 to 19: during the first Kuluu talk the greeting appeared late, and the camera showed the stall without the chocobo until the naming line. The second talk framed the trainer and the chocobo as the reference did."
+ ]
+}
