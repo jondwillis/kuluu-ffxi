@@ -281,7 +281,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu 03dba39fb draws picker rows in the italic menu face with slanted thin brackets; the reference uses the upright body face with filled lenticular brackets.",
-   "bead": "kuluu-next-l1cmj",
+   "bead": "kuluu-next-zqlo.31.28",
    "evidence": "artifacts/implement-084c-w167/bracket_pair_4x.png, artifacts/implement-084c-w82/r1_ref.png",
    "identity": "november"
   }
