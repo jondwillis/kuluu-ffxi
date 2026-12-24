@@ -1,8 +1,12 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use anyhow::{anyhow, Context, Result};
-use bevy::prelude::{DetectChanges, Res, ResMut, Resource};
+use bevy::app::{App, AppExit, Last, Plugin, Update};
+use bevy::prelude::{DetectChanges, MessageReader, Res, ResMut, Resource};
+use bevy::tasks::{IoTaskPool, TaskPool};
 use kuluu_render::hud::map_screen::{MapMarker, MapMarkers};
 use kuluu_render::snapshot::SceneState;
 use serde::{Deserialize, Serialize};
@@ -13,7 +17,8 @@ pub const MARKER_FILE_VERSION: u32 = 1;
 /// the next write.
 const MARKER_FILE_VERSION_LEGACY: u32 = 0;
 
-type MarkersByChar = HashMap<u32, HashMap<u16, Vec<MapMarker>>>;
+type MarkersByZone = HashMap<u16, Vec<MapMarker>>;
+type MarkersByChar = HashMap<u32, MarkersByZone>;
 
 /// On-disk map markers, keyed by character id then zone id. Loaded into the
 /// `MapMarkers` resource when a character logs in; saved whenever the player
@@ -67,7 +72,72 @@ pub struct MarkerStoreRes {
     /// No config dir: the store points at a temp path the OS may wipe, so
     /// saves are refused rather than silently persisted somewhere volatile.
     pub read_only: bool,
-    save_issue_notified: bool,
+    /// The user markers and landmarks of the loaded character as last loaded or
+    /// queued for saving.
+    persisted: (MarkersByZone, MarkersByZone),
+    queue: Arc<SaveQueue>,
+}
+
+impl MarkerStoreRes {
+    fn new(store: MarkerStore, read_only: bool) -> Self {
+        Self {
+            store,
+            loaded: MarkerLoad::Idle,
+            read_only,
+            persisted: Default::default(),
+            queue: Arc::default(),
+        }
+    }
+}
+
+#[derive(Debug)]
+struct SaveJob {
+    store: MarkerStore,
+    char_id: u32,
+    by_zone: MarkersByZone,
+    landmarks: MarkersByZone,
+}
+
+/// Saves waiting for a thread that may block on the disk. One slot: a newer
+/// save of the same character replaces one that has not started.
+#[derive(Debug, Default)]
+struct SaveQueue {
+    pending: Mutex<Option<SaveJob>>,
+    /// Held across each write, so writes keep their order and [`Self::drain`]
+    /// returns only when nothing is in flight.
+    writing: Mutex<()>,
+    issue_notified: AtomicBool,
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+impl SaveQueue {
+    fn stage(&self, job: SaveJob) {
+        *lock(&self.pending) = Some(job);
+    }
+
+    /// Writes what is pending on the calling thread.
+    fn drain(&self) {
+        let _writing = lock(&self.writing);
+        let job = lock(&self.pending).take();
+        let Some(job) = job else {
+            return;
+        };
+        if let Err(e) = job
+            .store
+            .save_all_for(job.char_id, &job.by_zone, Some(&job.landmarks))
+        {
+            if self.first_issue() {
+                tracing::warn!(path = %job.store.path().display(), error = %e, "markers: save failed");
+            }
+        }
+    }
+
+    fn first_issue(&self) -> bool {
+        !self.issue_notified.swap(true, Ordering::Relaxed)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -168,21 +238,30 @@ impl MarkerStore {
 
 pub fn load_or_default() -> MarkerStoreRes {
     match MarkerStore::default_path() {
-        Ok(path) => MarkerStoreRes {
-            store: MarkerStore::new(path),
-            loaded: MarkerLoad::Idle,
-            read_only: false,
-            save_issue_notified: false,
-        },
+        Ok(path) => MarkerStoreRes::new(MarkerStore::new(path), false),
         Err(e) => {
             tracing::warn!(error = %e, "markers: no config dir; markers will not persist");
-            MarkerStoreRes {
-                store: MarkerStore::new(std::env::temp_dir().join("ffxi-markers.json")),
-                loaded: MarkerLoad::Idle,
-                read_only: true,
-                save_issue_notified: false,
-            }
+            let path = std::env::temp_dir().join("ffxi-markers.json");
+            MarkerStoreRes::new(MarkerStore::new(path), true)
         }
+    }
+}
+
+/// Owns the marker file: loads it for the logged-in character, saves edits off
+/// the main thread, and finishes a pending save when the app exits.
+pub struct MarkerStorePlugin;
+
+impl Plugin for MarkerStorePlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(load_or_default())
+            .add_systems(Update, sync_markers)
+            .add_systems(Last, flush_markers_on_exit);
+    }
+}
+
+fn flush_markers_on_exit(mut exit: MessageReader<AppExit>, store: Res<MarkerStoreRes>) {
+    if exit.read().next().is_some() {
+        store.queue.drain();
     }
 }
 
@@ -203,6 +282,7 @@ pub fn sync_markers(
 
     if let Some(id) = char_id {
         if store.loaded.char_id() != Some(id) {
+            store.queue.drain();
             match store.store.load_for(id) {
                 Ok(by_zone) => {
                     markers.by_zone = by_zone;
@@ -216,13 +296,15 @@ pub fn sync_markers(
                     store.loaded = MarkerLoad::Failed(id);
                 }
             }
-            // `bypass_change_detection` isn't needed: the very next frame's save
-            // branch would re-persist the just-loaded set, which is idempotent.
+            store.persisted = (markers.by_zone.clone(), markers.landmarks.clone());
             return;
         }
     }
 
-    if !markers.is_changed() || char_id.is_none() {
+    if !markers.is_changed()
+        || char_id.is_none()
+        || (&markers.by_zone, &markers.landmarks) == (&store.persisted.0, &store.persisted.1)
+    {
         return;
     }
 
@@ -242,25 +324,23 @@ pub fn sync_markers(
 
     match blocked {
         Some(reason) => {
-            if !store.save_issue_notified {
+            if store.queue.first_issue() {
                 tracing::warn!("markers: {reason}");
-                store.save_issue_notified = true;
             }
         }
         None => {
             if let Some(id) = store.loaded.saveable_char_id() {
-                match store
-                    .store
-                    .save_all_for(id, &markers.by_zone, Some(&markers.landmarks))
-                {
-                    Ok(()) => {}
-                    Err(e) => {
-                        if !store.save_issue_notified {
-                            tracing::warn!(path = %store.store.path().display(), error = %e, "markers: save failed");
-                            store.save_issue_notified = true;
-                        }
-                    }
-                }
+                store.persisted = (markers.by_zone.clone(), markers.landmarks.clone());
+                store.queue.stage(SaveJob {
+                    store: store.store.clone(),
+                    char_id: id,
+                    by_zone: markers.by_zone.clone(),
+                    landmarks: markers.landmarks.clone(),
+                });
+                let queue = store.queue.clone();
+                IoTaskPool::get_or_init(TaskPool::default)
+                    .spawn(async move { queue.drain() })
+                    .detach();
             }
         }
     }
@@ -449,14 +529,19 @@ mod tests {
             ..default()
         });
         app.insert_resource(MapMarkers::default());
-        app.insert_resource(MarkerStoreRes {
-            store: MarkerStore::new(path),
-            loaded: MarkerLoad::Idle,
-            read_only: false,
-            save_issue_notified: false,
-        });
+        app.insert_resource(MarkerStoreRes::new(MarkerStore::new(path), false));
         app.add_systems(Update, sync_markers);
         app
+    }
+
+    /// Finishes the background save, so the file can be read.
+    fn settle(app: &App) {
+        app.world().resource::<MarkerStoreRes>().queue.drain();
+    }
+
+    fn issue_notified(app: &App) -> bool {
+        let store = app.world().resource::<MarkerStoreRes>();
+        store.queue.issue_notified.load(Ordering::Relaxed)
     }
 
     fn toasts(app: &App) -> Vec<String> {
@@ -521,7 +606,7 @@ mod tests {
 
         let toasts = toasts(&app);
         assert!(toasts.is_empty(), "{toasts:?}");
-        assert!(app.world().resource::<MarkerStoreRes>().save_issue_notified);
+        assert!(issue_notified(&app));
         std::fs::remove_file(&path).ok();
     }
 
@@ -545,7 +630,7 @@ mod tests {
 
         let toasts = toasts(&app);
         assert!(toasts.is_empty(), "{toasts:?}");
-        assert!(app.world().resource::<MarkerStoreRes>().save_issue_notified);
+        assert!(issue_notified(&app));
         assert!(!path.exists(), "read-only store must not write");
     }
 
@@ -561,6 +646,7 @@ mod tests {
             .by_zone
             .insert(100, vec![marker(1.0, 1.0, "AH")]);
         app.update();
+        settle(&app);
 
         assert!(path.exists());
         assert!(toasts(&app).is_empty());
@@ -580,9 +666,10 @@ mod tests {
             .by_zone
             .insert(100, vec![marker(1.0, 1.0, "AH")]);
         app.update();
+        settle(&app);
 
         assert!(toasts(&app).is_empty());
-        assert!(app.world().resource::<MarkerStoreRes>().save_issue_notified);
+        assert!(issue_notified(&app));
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -597,6 +684,7 @@ mod tests {
             .by_zone
             .insert(100, vec![marker(1.0, 1.0, "AH")]);
         app.update();
+        settle(&app);
 
         assert!(toasts(&app).is_empty());
         assert!(path.exists());
@@ -623,8 +711,70 @@ mod tests {
             .by_zone
             .insert(100, vec![marker(1.0, 1.0, "AH")]);
         app.update();
+        settle(&app);
 
         assert_eq!(store.load_for(7).unwrap().get(&100).unwrap()[0].label, "AH");
+        std::fs::remove_file(&path).ok();
+    }
+
+    /// Removes the file, updates, and reports whether a save wrote it again.
+    fn saved_by_next_update(app: &mut App, path: &Path) -> bool {
+        std::fs::remove_file(path).ok();
+        app.update();
+        settle(app);
+        path.exists()
+    }
+
+    #[test]
+    fn a_marker_add_and_remove_each_save_once() {
+        let path = tmp_path();
+        let mut app = sync_app(path.clone(), 7);
+        app.update();
+        assert!(!saved_by_next_update(&mut app, &path), "load is not a save");
+
+        let set = |app: &mut App, held: Option<MapMarker>| {
+            app.world_mut()
+                .resource_mut::<MapMarkers>()
+                .set_slot(100, 0, held);
+        };
+        for held in [Some(marker(1.0, 1.0, "AH")), None] {
+            set(&mut app, held);
+            assert!(saved_by_next_update(&mut app, &path));
+            assert!(!saved_by_next_update(&mut app, &path), "one save per edit");
+        }
+        app.world_mut().resource_mut::<MapMarkers>().set_changed();
+        assert!(
+            !saved_by_next_update(&mut app, &path),
+            "same content is not saved"
+        );
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn app_exit_flushes_a_pending_save() {
+        let path = tmp_path();
+        let mut app = App::new();
+        app.add_message::<AppExit>();
+        let store = MarkerStoreRes::new(MarkerStore::new(path.clone()), false);
+        let mut by_zone = HashMap::new();
+        by_zone.insert(231u16, vec![marker(10.0, 20.0, "Home")]);
+        store.queue.stage(SaveJob {
+            store: store.store.clone(),
+            char_id: 7,
+            by_zone,
+            landmarks: HashMap::new(),
+        });
+        app.insert_resource(store);
+        app.add_systems(Last, flush_markers_on_exit);
+
+        app.update();
+        assert!(!path.exists());
+        app.world_mut().write_message(AppExit::Success);
+        app.update();
+        assert!(MarkerStore::new(path.clone())
+            .load_for(7)
+            .unwrap()
+            .contains_key(&231));
         std::fs::remove_file(&path).ok();
     }
 }

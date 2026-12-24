@@ -300,14 +300,14 @@
   "registration_calls": {
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
-    "kuluu": 250,
+    "kuluu": 249,
     "kuluu-render": 108,
     "kuluu-render-windows": 66
    },
    "files": {
     "kuluu-render-windows/src/hud/mod.rs": 66,
     "kuluu-render/src/lib.rs": 108,
-    "kuluu/src/view_native/mod.rs": 142,
+    "kuluu/src/view_native/mod.rs": 141,
     "kuluu/src/view_native/text_input/mod.rs": 108
    }
   },
