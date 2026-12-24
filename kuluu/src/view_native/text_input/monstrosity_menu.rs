@@ -1251,6 +1251,53 @@ mod tests {
         }
     }
 
+    /// Each Main Menu row and whether it is dim, in an app composed with or
+    /// without the Customization plugin.
+    fn main_menu(customization: bool, snapshot: SceneSnapshot) -> Vec<(&'static str, bool)> {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .insert_state(AppPhase::InGame)
+            .init_resource::<DynamicMenu>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::World)
+            .insert_resource(ProviderMenuInputAvailable);
+        if customization {
+            app.add_plugins(MonstrosityCustomizationPlugin);
+        }
+        app.update();
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        (0..)
+            .map_while(|row| {
+                dynamic
+                    .root_entry_at(row)
+                    .map(|label| (label, dynamic.root_entry_disabled_at(row)))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn omitting_the_plugin_leaves_the_main_menu_of_another_job_unchanged() {
+        let other_job = SceneSnapshot {
+            stage: Stage::InZone,
+            main_job: 1,
+            ..Default::default()
+        };
+        let without = main_menu(false, other_job.clone());
+        assert!(without.iter().any(|(label, _)| *label == "Equipment"));
+        assert_eq!(main_menu(true, other_job), without);
+
+        // The same composition does change a monipulator's menu.
+        let monster = SceneSnapshot {
+            stage: Stage::InZone,
+            ..monipulator(FERETORY_ZONE)
+        };
+        assert_ne!(main_menu(true, monster), without);
+    }
+
     #[test]
     fn the_root_swaps_equipment_only_for_job_23() {
         let mut app = App::new();
