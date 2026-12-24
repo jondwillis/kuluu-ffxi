@@ -177,7 +177,10 @@ impl KeyboardLayout {
         }
         let complete = functions.next().is_none()
             && keys.len() == ROWS * CHARACTER_COLUMNS + FUNCTION_KEYS.len();
-        complete.then(|| Self {
+        if !complete {
+            return None;
+        }
+        Some(Self {
             keys,
             columns: tracks(&column_edges),
             rows: tracks(&row_edges),
