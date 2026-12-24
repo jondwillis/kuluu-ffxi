@@ -154,6 +154,7 @@ pub mod friend_list;
 pub mod gm_tell;
 pub mod monster_filter;
 pub mod monster_grid;
+pub mod monster_list;
 mod monster_sidebar;
 pub mod party_frame;
 pub mod party_member_list;
