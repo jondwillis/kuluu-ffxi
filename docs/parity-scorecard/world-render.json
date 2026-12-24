@@ -14,9 +14,9 @@
    "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
    "status": "different",
    "bead": "kuluu-next-f6s0.61",
-   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/water-and-control-regions.json",
+   "evidence": "artifacts/implement-3417-w23/surf_ref_over_kuluu.png artifacts/implement-3417-w23/surf.json; Kuluu build a097f4db4",
    "reason_class": "needs-fix",
-   "reason": "The reference surf moved across the shore. The same Kuluu patch stayed nearly still. The cliff control stayed still in both.",
+   "reason": "Paired 126 s from one pose: surf and beach edge now move alike (shore luma sd ref 9.5, Kuluu 10.9; period ref 30.5 s, Kuluu 32 s; cliff control still in both). Still differs: the reference draws a moving thin foam line offshore (far box changed pixels 59% vs 3%), and Kuluu draws pale patches with a hard straight-edged wedge on the sand.",
    "identity": "november"
   },
   {
