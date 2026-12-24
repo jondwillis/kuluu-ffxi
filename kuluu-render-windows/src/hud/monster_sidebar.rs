@@ -17,6 +17,15 @@ fn rank_label(rank: u8) -> String {
     }
 }
 
+/// The level the server reports as the main job's, which is the species'
+/// level. The 0x063 blocks hold none for a variant species.
+fn monster_level(snap: &SceneSnapshot, record_level: u8) -> u8 {
+    kuluu_render_core::snapshot::self_jobs(snap)
+        .map(|jobs| jobs.main_level)
+        .filter(|&level| level != 0)
+        .unwrap_or(record_level)
+}
+
 /// Turns the job sidebar into the monster one. A player who is not a
 /// monipulator, or whose species is not yet known, keeps the job sidebar.
 pub(super) fn apply_monster(
@@ -31,7 +40,7 @@ pub(super) fn apply_monster(
         return;
     };
     model.name = name;
-    model.job = format!("Lv{:>2}", monster.level);
+    model.job = format!("Lv{:>2}", monster_level(snap, monster.level));
     model.sub_job.clear();
     // The vitals and attributes follow the item level line of the job sidebar.
     model.lines.splice(
@@ -86,6 +95,24 @@ mod tests {
             ]
         );
         assert_eq!(model.lines[0].1, "Mon");
+
+        let mut variant = snap.clone();
+        variant.self_monster = variant
+            .self_monster
+            .map(|monster| kuluu_snapshot::SelfMonster {
+                species: 0x102,
+                level: 0,
+                ..monster
+            });
+        variant.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: kuluu_snapshot::MONSTROSITY_JOB,
+            main_level: 99,
+            sub_job: kuluu_snapshot::MONSTROSITY_JOB,
+            sub_level: 99,
+        });
+        let mut model = status_sidebar_model(&variant, &text);
+        apply_monster(&mut model, &variant, |_| Some("Lapinion".into()));
+        assert_eq!(model.job, "Lv99");
 
         snap.main_job = 1;
         let jobbed = status_sidebar_model(&snap, &text);

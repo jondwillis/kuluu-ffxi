@@ -238,7 +238,10 @@ fn apply_choices(
         };
         let value = u16::try_from(action.action.0).ok();
         match projection.page {
-            SPECIES_PAGE => edit.species = value,
+            SPECIES_PAGE => {
+                edit.species = value;
+                close_page = true;
+            }
             FACULTIES_PAGE if action.action == TYPE_FILTER_ACTION => {
                 let owned = data
                     .records
