@@ -20,7 +20,7 @@ use crate::hud::combat_vitals::CombatVitalsFrame;
 use crate::hud::combat_vitals_presentation::CombatVitalsPresentationSet;
 use crate::hud::item_ui::{text_font, theme};
 use crate::hud::menu_cell_art::FOCUS_TINT;
-use crate::hud::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
+use crate::hud::menu_field::{self, MenuField, MenuFieldPlugin};
 use crate::hud::style::{space, Length};
 use crate::hud::typography::MenuLabelFace;
 
@@ -369,11 +369,8 @@ struct MacroBarName(u8);
 #[derive(Component, Clone, Copy)]
 struct MacroBarKey(u8);
 
-const CELL_W: Length = Length::points(84.0);
-/// Compact slot width over Full, from the paired reference frames.
+/// Compact slot pitch over Full, from the paired reference frames.
 const COMPACT_SCALE: f32 = 0.55;
-const CELL_H: Length = Length::points(36.0);
-const ROW_GAP: Length = Length::points(2.0);
 /// Space between the HP/MP/TP panel and a palette that sits beside it.
 const VITALS_GAP: Length = space::GUTTER;
 
@@ -388,8 +385,11 @@ pub enum MacroPaletteSize {
 impl MacroPaletteSize {
     pub fn cell_width(self) -> Length {
         match self {
-            Self::Full => CELL_W,
-            Self::Compact => CELL_W.times(COMPACT_SCALE),
+            Self::Full => menu_field::CELL_WIDTH,
+            Self::Compact => menu_field::CELL_WIDTH
+                .plus(menu_field::CELL_GAP)
+                .times(COMPACT_SCALE)
+                .plus(-menu_field::CELL_GAP),
         }
     }
 }
@@ -418,7 +418,7 @@ impl MacroPaletteLayout {
         }
     }
 
-    /// Distance from the viewport's left edge to the first slot.
+    /// Distance from the viewport's left edge to the palette's frame.
     pub fn left_inset(self, vitals_shown: bool) -> Length {
         if self.reserves_vitals(vitals_shown) {
             space::MARGIN
@@ -454,32 +454,29 @@ impl Plugin for MacroBarPlugin {
 }
 
 fn spawn_macro_bar(mut commands: Commands) {
+    let (mut strip, fill, chrome) = menu_field::cell_strip();
+    strip.position_type = PositionType::Absolute;
+    strip.top = space::BELOW_TOP_ROW.val();
+    strip.left = space::MARGIN.val();
+    strip.display = Display::None;
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             MacroBarRoot,
-            Node {
-                position_type: PositionType::Absolute,
-                top: space::BELOW_TOP_ROW.val(),
-                left: space::MARGIN.val(),
-                flex_direction: FlexDirection::Row,
-                column_gap: ROW_GAP.val(),
-                display: Display::None,
-                ..default()
-            },
+            strip,
+            fill,
+            chrome,
             ZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|row| {
             for i in 0..SLOTS_PER_ROW {
-                let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Plate);
-                node.width = CELL_W.val();
-                node.height = CELL_H.val();
+                let (state, mut node, fill, border, shadow) = menu_field::cell();
                 node.flex_direction = FlexDirection::Column;
                 node.align_items = AlignItems::Stretch;
                 node.justify_content = JustifyContent::SpaceBetween;
-                row.spawn((MacroBarCell(i), state, node, fill, border))
+                row.spawn((MacroBarCell(i), state, node, fill, border, shadow))
                     .with_children(|cell| {
-                        // The name clips itself: a clipping plate would cut
+                        // The name clips itself: a clipping cell would cut
                         // its pointer.
                         cell.spawn(Node {
                             overflow: Overflow::clip_x(),
@@ -557,11 +554,15 @@ fn update_macro_bar(
     };
     let Some(row) = state.row else {
         root.display = Display::None;
+        for (_, mut field) in &mut cell_q {
+            MenuField::set(&mut field, false, false);
+        }
         return;
     };
     root.display = Display::Flex;
     for (cell, mut field) in &mut cell_q {
-        MenuField::set(&mut field, cell.0 == state.cursor, false);
+        let on_cursor = cell.0 == state.cursor;
+        MenuField::set(&mut field, on_cursor, on_cursor);
     }
     for (name, mut text) in &mut name_q {
         let label = library
@@ -599,10 +600,51 @@ mod tests {
     }
 
     #[test]
-    fn compact_slots_are_about_55_percent_of_full() {
-        let full = MacroPaletteSize::Full.cell_width().pt();
-        let compact = MacroPaletteSize::Compact.cell_width().pt();
-        assert!((compact / full - 0.55).abs() < 1e-4);
+    fn compact_slot_pitch_is_about_55_percent_of_full() {
+        let pitch = |size: MacroPaletteSize| size.cell_width().plus(menu_field::CELL_GAP).pt();
+        let ratio = pitch(MacroPaletteSize::Compact) / pitch(MacroPaletteSize::Full);
+        assert!((ratio - 0.55).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_held_palette_is_one_framed_strip_of_cells_with_the_pointer_on_the_cursor() {
+        let mut app = App::new();
+        app.add_plugins(MenuFieldPlugin)
+            .init_resource::<MacroLibrary>()
+            .init_resource::<MacroBarState>()
+            .init_resource::<MacroBarHelp>()
+            .add_systems(Startup, spawn_macro_bar)
+            .add_systems(Update, update_macro_bar);
+        app.world_mut()
+            .resource_mut::<MacroBarState>()
+            .show(MacroRow::Ctrl);
+        app.update();
+        let root = app
+            .world_mut()
+            .query_filtered::<Entity, With<MacroBarRoot>>()
+            .single(app.world())
+            .unwrap();
+        assert!(app
+            .world()
+            .get::<crate::hud::chrome::PanelChrome>(root)
+            .is_some());
+        let cells: Vec<Entity> = app.world().get::<Children>(root).unwrap().to_vec();
+        assert_eq!(cells.len(), usize::from(SLOTS_PER_ROW));
+        for &cell in &cells {
+            let node = app.world().get::<Node>(cell).unwrap();
+            assert_eq!(node.width, menu_field::CELL_WIDTH.val());
+            assert_eq!(node.height, menu_field::CELL_HEIGHT.val());
+        }
+        let pointed = |app: &App| -> Vec<bool> {
+            cells
+                .iter()
+                .map(|&cell| app.world().get::<MenuField>(cell).unwrap().pointed)
+                .collect()
+        };
+        assert_eq!(pointed(&app), [&[true][..], &[false; 9]].concat());
+        app.world_mut().resource_mut::<MacroBarState>().hide();
+        app.update();
+        assert_eq!(pointed(&app), [false; 10]);
     }
 
     /// Reference trial: Dynamic reserves the vitals span only while engaged,
