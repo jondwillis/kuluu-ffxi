@@ -83,6 +83,7 @@ type ItalicLabels = Or<(
     With<menu_help_bar::MenuHelpCounter>,
     With<menu_help_bar::MenuHelpCaption>,
     With<super::status_sidebar::StatusSidebarText>,
+    With<super::status_sidebar::ValueRaise>,
     With<gil_panel::GilText>,
 )>;
 

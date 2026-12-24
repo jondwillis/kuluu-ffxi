@@ -135,6 +135,8 @@ pub mod space {
     /// them; panels never position themselves relative to each other.
     pub const PANEL_WIDTH: Length = Length::points(112.0);
     pub const PANEL_COLUMN_RIGHT: Length = MARGIN;
+    /// From the left margin to the window column beside the status panel.
+    pub const LIST_COLUMN_INDENT: Length = PANEL_WIDTH.plus(GUTTER);
     /// The narrow list window at the lower left, such as the Emote List.
     /// Reference window 181 wide at 1280x720
     /// (artifacts/communications-568a/emote-list.png).

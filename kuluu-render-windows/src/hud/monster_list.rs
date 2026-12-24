@@ -248,6 +248,8 @@ fn list_of(
                 let tint = (row.kind == MonsterRowKind::RemoveAll).then_some(theme::WARN);
                 MenuListRow {
                     note: row.note.clone(),
+                    // The reference draws the level as bright as the name.
+                    note_tint: row.enabled.then_some(theme::TEXT),
                     enabled: row.enabled,
                     label_tint: row.set.then_some(SET_ROW_TINT).or(tint),
                     icon: row.icon.and_then(&mut icon),
@@ -500,6 +502,18 @@ mod tests {
             .unwrap()
             .height;
         assert_eq!(height, Val::Percent(50.0));
+    }
+
+    #[test]
+    fn a_level_note_is_as_bright_as_its_name_unless_the_row_is_dim() {
+        let mut model = model(Some(0));
+        model.rows[0].note = Some("Lv99".into());
+        assert_eq!(
+            list_of(&model, |_| None).rows[0].note_tint,
+            Some(theme::TEXT)
+        );
+        model.rows[0].enabled = false;
+        assert_eq!(list_of(&model, |_| None).rows[0].note_tint, None);
     }
 
     #[test]
