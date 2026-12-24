@@ -94,10 +94,10 @@
    "family": "audio",
    "scenario": "Battle-end sword sheathe and zone-music ordering",
    "status": "matched",
-   "bead": "kuluu-next-zm81.11",
-   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609; artifacts/zm81.8-c7a1/t1/client.log and identity.json (Kuluu 9693884403729e2e); docs/battle-end-swing-busy-stages-20261220-w110.json; docs/battle-end-busy-gate-solo-kill-paired-observations-20261220-r103.json (reference half R2/R4/R5); docs/melee-swing-variant-kills-20261220-w123.json (Kuluu half, kuluu-next-rg3c)",
+   "bead": "kuluu-next-zm81.44",
+   "evidence": "docs/battle-end-sword-two-swing-implement-3417-w19-20261223.json; artifacts/implement-3417-w19 | Kuluu main a097f4db4; reference pin 4cb22de1 November baseline app, FFXI_DATS_TRACE=1; shared server West Ronfaure, implement-3417-w19 2026-12-23",
    "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-12-20 (implement-e757-w123, branch implement-e757-w123 base 965934519 plus the swing-variant fix, Kuluu sha256 057a5b519da8eafd, shared server zone 100, sv5nat1114 WAR 11 unarmed main 21, Forest Hare 17186911 killed by one swing after 8 s of unkillable melee as in r103; stored reference half r103 R2/R4/R5, one-swing bti1 kills). Seconds after the killing 0x028, Kuluu bti1 kills H2/H3/H4: battle end applied 0.946/0.989/0.986 (ref 0.984-0.987); sheathe se006084 requested 1.559/1.606/1.606 (ref play 1.646-1.668); bgm 109 started 2.388/2.430/2.445 (ref open 2.333-2.344); zone track selected on the apply frame in both. A bti0 kill (H1) applies at 0.709, the shorter bti0 hold; compare like variants. Unarmed fixture; the sword cue id match is from zm81.8."
+   "reason": "Paired sword kills on a later swing (Bronze Sword 16535, Forest Hare, implement-3417-w19 2026-12-23). Seconds after the killing 0x028: reference sheathe se006066 opens 1.784 and 1.791, music109 opens 2.454 and 2.456; Kuluu own player requests se006066 at 1.768 and 1.748, bgm 109 starts 2.379 and 2.363. Same cue id and order; differences under 0.1 s."
   },
   {
    "family": "audio",
@@ -535,6 +535,19 @@
    "bead": "kuluu-next-txo02",
    "evidence": "artifacts/implement-3417-w9/end (L-ko-ref, L-ko-kul; K-ref, K-kul3) | Kuluu commit 1cea3390f baseline --timing --sound master 0; reference pin 4cb22de1 November baseline app --timing --sound with FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times); shared server West Ronfaure, pair sv4ref1114 and sv4nat1114, implement-3417-w9 2026-12-23. Server mob DEATH listener sets the killer's HP to 0",
    "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Battle-end sheathe cue of another player after their sword kill",
+   "needs": [
+    "kuluu-next-zm81.49"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays another player's se006066 1.747 s after their killing 0x028 (1 sample; own player 1.78-1.79 s). Kuluu, watching another player, requests it at 1.275 and 1.321 s. Each observer watched a different character.",
+   "bead": "kuluu-next-zm81.49",
+   "evidence": "docs/battle-end-sword-two-swing-implement-3417-w19-20261223.json; artifacts/implement-3417-w19 | Kuluu main a097f4db4; reference pin 4cb22de1 November baseline app, FFXI_DATS_TRACE=1; shared server West Ronfaure, implement-3417-w19 2026-12-23",
+   "identity": "november-instrumented-audio"
   }
  ]
 }

@@ -1,0 +1,27 @@
+{
+  "beads": ["kuluu-next-zm81.44"],
+  "actor": "implement-3417-w19",
+  "date": "2026-12-23",
+  "question": "Case 4: after a Bronze Sword kill on a later swing, when do the sheathe cue and the zone track start in each client?",
+  "identities": "Kuluu build kuluu-main63 (main a097f4db4), run-client.py baseline --timing --sound --master-volume 0.001. Reference pin 4cb22de1 November app --timing --sound, FFXI_DATS_TRACE=1 over a --dats overlay of the game sound folders (file-open times).",
+  "fixture": "Shared server West Ronfaure under a zone:100 lease, Forest Hare 17186911 NO_MOVE and unkillable until the first swing, then setUnkillable(false) and setHP(1). Reference actor Shadecheck (WAR main for the trial, restored to WHM99/WAR49 with Dream Bell); Kuluu actor Shadenative (WAR99/WHM49). Both held Bronze Sword 16535, deleted after the trial. Every 0x028 carried one result (no double hit).",
+  "seconds_after_killing_0x028": {
+    "reference_actor": [
+      {"run": "S-ref", "own_swings": 2, "sheathe_se006066_open": 1.784, "music109_open": 2.454},
+      {"run": "S-ref4", "own_swings": 3, "sheathe_se006066_open": 1.791, "music109_open": 2.456},
+      {"run": "S-ref3", "own_swings": 2, "music109_open": 3.558, "note": "The hare's swing arrived in the same packet frame as the kill; the longer hold is the busy gate. se006066 was cached and not reopened. Excluded from the comparison."}
+    ],
+    "kuluu_actor": [
+      {"run": "S-kul2", "own_swings": 2, "battle_end_apply": 1.154, "sheathe_se006066_request": 1.768, "bgm109_started": 2.379},
+      {"run": "S-kul1", "own_swings": 3, "battle_end_apply": 1.137, "sheathe_se006066_request": 1.748, "bgm109_started": 2.363}
+    ],
+    "other_player_sheathe": {
+      "reference_observer_of_kuluu_kill": [1.747],
+      "kuluu_observer_of_reference_kill": [1.275, 1.321],
+      "kuluu_observer_of_reference_kill_busy_gate_run": 2.900
+    }
+  },
+  "result": "The sword kill cue is se006066 in both clients. Kuluu's own sheathe and zone track are within 0.08 s of the reference. Kuluu, watching another player's sword kill, requests that player's sheathe cue about 0.47 s earlier than the reference player hears it.",
+  "limits": "Reference battle-end apply was not recorded; only file opens. One race pair and one mob. The observer comparison has one reference-observer sample, and each observer watched a different character.",
+  "raw": "artifacts/implement-3417-w19/"
+}
