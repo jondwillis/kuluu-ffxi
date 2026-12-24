@@ -1133,6 +1133,14 @@ impl EventVm {
         true
     }
 
+    /// The event work heading of the task's own actor, which a placement
+    /// without a heading operand keeps.
+    pub(super) fn event_entity_heading(&self) -> Option<i32> {
+        self.scene.as_ref()?;
+        self.loaded_position(ActorLookup::EVENT_ENTITY)
+            .map(|position| position.heading)
+    }
+
     /// A placement made by another actor's script (0x36 or 0xBA) moves the
     /// target's shared work position, so its next walk starts from the place.
     pub(super) fn record_actor_placement(&mut self, target: ActorLookup, position: EventPosition) {

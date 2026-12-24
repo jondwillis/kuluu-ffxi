@@ -1,0 +1,16 @@
+{
+ "name": "event-70-upper-jeuno-player-place-f6s0-67-70",
+ "specs": [
+  "drawn_self_pose.pos.x",
+  "drawn_self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 0.1,
+ "note": "Zone 244 '!cs 70', at the first line. Reference values from artifacts/implement-c399-w13/s70_states.json (drawn actor record, pin 4cb22de1, game 30261102_0), written by hand from that stored run.",
+ "recorded_at": 1798090384,
+ "ref": {
+  "drawn_self_pose.pos.x": -57.211,
+  "drawn_self_pose.pos.y": 96.48
+ },
+ "ref_missing": []
+}

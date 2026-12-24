@@ -4171,10 +4171,17 @@ impl EventVm {
                     self.advance(op);
                 }
                 // 0x36: place the event entity at the work-operand position, no
-                // heading (research/XiEvents/OpCodes/0x0036.md).
+                // heading (research/XiEvents/OpCodes/0x0036.md). The player draws
+                // at the place, so later walks start there
+                // (docs/event-vm-opcode-paired-implement-c399-w13-20261223.json).
                 OP_SET_EVENT_POS => {
-                    let position = self.position_operands(SET_EVENT_POS_X_OFS, false);
-                    self.record_actor_placement(ActorLookup::EVENT_ENTITY, position);
+                    let mut position = self.position_operands(SET_EVENT_POS_X_OFS, false);
+                    if let Some(heading) = self.event_entity_heading() {
+                        position.heading = heading;
+                    }
+                    if !self.snap_placed_player(ActorLookup::EVENT_ENTITY, position) {
+                        self.record_actor_placement(ActorLookup::EVENT_ENTITY, position);
+                    }
                     self.cues.push(EventCue::ActorPlace {
                         actor: ActorLookup::EVENT_ENTITY,
                         position,
