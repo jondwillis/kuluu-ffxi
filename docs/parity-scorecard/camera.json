@@ -168,11 +168,10 @@
   {
    "family": "camera",
    "scenario": "Camera yaw after !pos -551 -4 -7.5 7 (Attohwa Chasm, near a wall): reference camera sits in front of the player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.12",
-   "evidence": "survey-131d-w348 reference (golden camera-yaw-pos-attohwa-551-w348); artifacts/implement-c399-w15/f6s0.31.12_chase_cam.log; Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15: golden check exit 6, chase_yaw -1.5708 against 1.571",
-   "reason": "Kuluu still resets behind. The snap frame runs with terrain=false (look 0.1 above the feet); zone collision exists only about 1.5 s later, when the look point is 1.1 above the feet and the terrain test hits nothing.",
-   "reason_class": "needs-fix",
+   "evidence": "survey-131d-w348 reference (golden camera-yaw-pos-attohwa-551-w348); artifacts/implement-c399-w36/goldens-client.log, final-client.log; Kuluu build of this commit, shared xi-trial, 2026-12-24, implement-c399-w36",
+   "reason": "Kuluu baseline on the fixed build tests the placement pose against zone collision on the first frame it exists: golden check exit 0, chase_yaw -4.712 (1.571 mod 2 pi), eye (-548.00,-4.28,-7.5) against the reference (-548,-4.27). Goldens camera-yaw-pos-open-230-w348 and camera-yaw-zoneline-230-101-w348 stay matched.",
    "identity": "november"
   },
   {

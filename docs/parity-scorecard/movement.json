@@ -829,11 +829,10 @@
   {
    "family": "movement",
    "scenario": "Yorcia Weald site P: holding the camera tilt key with the eye pulled in keeps the eye on the same side of the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After !pos the reference eye stays on its side (13 of 13 held Arrow Down runs, standoff 1.03 to about 0.10, pitch to 0.455). Kuluu 01d913a1e crosses to the opposite side in 5 of 11 and stays there after release.",
+   "status": "matched",
+   "reason": "A tilt now runs in steps of at most one reference frame of rise. 6 held Arrow Down runs and 3 pitch 0.359 requests: 0 crossings, chase yaw -1.571 on every frame, held pitch median 0.45 against 0.455, standoff floor 0.101, release returns to 1.026 and pitch 0.",
    "bead": "kuluu-next-0cy.37",
-   "evidence": "artifacts/implement-c399-w10 (stop*/full*/probe*-{ref,kuluu}.json, setup-runs/, tilt.py, ref-motion.log.gz, kuluu.log.gz)",
+   "evidence": "artifacts/implement-c399-w10 (reference half); artifacts/implement-c399-w36/{full1..6,req1..3}-kuluu.json, tilt-summary.txt, baseline-client.log (cause)",
    "identity": "november"
   },
   {
@@ -888,6 +887,16 @@
    "reason": "Release facing and reversals agree. Rest facing is -3.12 in the reference (3 of 3) and -1.89 or -0.96 in Kuluu. Kuluu minimum facing while held is -3.53 (2 of 3) against a limit of -3.52.",
    "bead": "kuluu-next-0cy.42",
    "evidence": "docs/convex-wall-paired-observations-implement-c399-w29-20261224.json (implement-c399-w29; Mac mini, Kuluu f76a67d93, reference 4cb22de/30261102_0, results.turn)",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Yorcia Weald site P: a held camera tilt keeps a steady pose",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference holds pitch 0.455 and standoff 0.101 on every frame of a held Arrow Down. Kuluu drops below pitch 0.4 on 36 of 243 held samples (lowest 0.21), on camera steps that carry no tilt input.",
+   "bead": "kuluu-next-0cy.44",
+   "evidence": "artifacts/implement-c399-w10/full1-ref.json; artifacts/implement-c399-w36/tilt-summary.txt, full1..6-kuluu.json",
    "identity": "november"
   }
  ]

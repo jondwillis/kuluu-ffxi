@@ -2352,3 +2352,156 @@ fn follow_yaw_does_not_depend_on_render_frame_timing() {
     assert_eq!(steady, overhead_reversal_yaws(&[&[8, 8, 9, 8]]));
     assert_eq!(steady, overhead_reversal_yaws(&[&[50], &[], &[17, 41]]));
 }
+
+/// A floor the seat's look point lies under, as at the Attohwa spot of kuluu-next-f6s0.31.12: the
+/// ray from the placement look point to the eye behind hits it 0.34 yalm out.
+fn floor_over_the_placement_look() -> CollisionBvh {
+    const HEIGHT: f32 = PLACEMENT_LOOK_RISE + 0.12;
+    CollisionBvh::from_world_triangles(vec![
+        [
+            Vec3::new(-50.0, HEIGHT, -50.0),
+            Vec3::new(50.0, HEIGHT, -50.0),
+            Vec3::new(-50.0, HEIGHT, 50.0),
+        ],
+        [
+            Vec3::new(50.0, HEIGHT, -50.0),
+            Vec3::new(50.0, HEIGHT, 50.0),
+            Vec3::new(-50.0, HEIGHT, 50.0),
+        ],
+    ])
+}
+
+/// Heading 0 seats the camera behind on -x.
+#[test]
+fn a_seat_waits_for_zone_collision_and_tests_its_placement_pose_then() {
+    let (mut app, _, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    for _ in 0..90 {
+        app.update();
+        let eye = camera_of(&app, camera).translation;
+        assert!(eye.x < -3.0, "held behind without collision: {eye}");
+    }
+    app.insert_resource(ZoneCollisionBvh(Some(floor_over_the_placement_look())));
+    app.update();
+    let eye = camera_of(&app, camera).translation;
+    assert!(
+        eye.x > 0.0 && eye.x < 0.5,
+        "the first frame with collision carries the eye past the placement look point: {eye}"
+    );
+}
+
+#[test]
+fn a_seat_with_zone_collision_tests_its_placement_pose_at_once() {
+    let (mut app, _, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.insert_resource(ZoneCollisionBvh(Some(floor_over_the_placement_look())));
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    app.update();
+    let eye = camera_of(&app, camera).translation;
+    assert!(eye.x > 0.0 && eye.x < 0.5, "{eye}");
+}
+
+#[test]
+fn a_player_who_walked_off_the_placement_drops_its_terrain_test() {
+    let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    app.update();
+    app.world_mut()
+        .get_mut::<Transform>(player)
+        .unwrap()
+        .translation
+        .z += 2.0 * PLACEMENT_LEFT_YALMS;
+    app.update();
+    app.insert_resource(ZoneCollisionBvh(Some(floor_over_the_placement_look())));
+    app.update();
+    let eye = camera_of(&app, camera).translation;
+    assert!(eye.x < -1.0, "{eye}");
+}
+
+/// The rays from the look point of the Yorcia site P spot (kuluu-next-0cy.37), fitted to the
+/// reference's two held poses: the level eye stops at standoff 1.026 and the tilted one at 0.101
+/// with pitch 0.455. A ray steeper than 0.69 hits within [`EYE_HIT_STANDOFF`].
+struct SitePOverhang;
+
+impl CameraGeometry for SitePOverhang {
+    fn ray_cast(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<f32> {
+        const LEAN: f32 = 1.30;
+        if origin != Vec3::ZERO {
+            return None;
+        }
+        let pitch = dir.y.atan2(Vec2::new(dir.x, dir.z).length());
+        let t = 1.526 * LEAN.cos() / (pitch - LEAN).cos();
+        (t < max_t).then_some(t)
+    }
+}
+
+fn tilt_at_site_p(rises: &[f32]) -> Vec<Vec3> {
+    let mut eye = Vec3::new(-1.026, 0.0, 0.0);
+    let mut height = None;
+    let mut trail = EyeTrail::default();
+    rises
+        .iter()
+        .map(|&rise| {
+            let tilt = Tilt {
+                pivot: Vec3::ZERO,
+                rise,
+                fallback: Vec3::NEG_X,
+                height,
+                outer_pull: true,
+            };
+            let (next, holdoff) =
+                tilt_free_eye(eye, tilt, &mut 0.0, &mut trail, Some(&SitePOverhang));
+            eye = next;
+            height = Some(EyeHeight {
+                gap: eye.y.abs(),
+                holdoff,
+            });
+            eye
+        })
+        .collect()
+}
+
+#[test]
+fn a_held_tilt_settles_on_the_reference_pose_without_passing_the_look_point() {
+    let one_frame = CAMERA_EYE_RISE_YALMS_PER_SEC / 30.0;
+    let eyes = tilt_at_site_p(&[one_frame; 90]);
+    for eye in &eyes {
+        assert!(eye.x < 0.0, "{eyes:?}");
+    }
+    let held = eyes[89];
+    let pitch = held.y.atan2(-held.x);
+    assert!((pitch - 0.455).abs() < 0.04, "{held} pitch {pitch}");
+    assert!((-held.x - 0.101).abs() < 0.04, "{held}");
+}
+
+/// Several frames of rise arriving on one camera frame, as a slow render frame or a whole pitch
+/// request delivers them.
+#[test]
+fn a_piled_up_tilt_never_carries_the_eye_past_the_look_point() {
+    let one_frame = CAMERA_EYE_RISE_YALMS_PER_SEC / 30.0;
+    for frames in [2.0, 3.0, 4.0, 7.0] {
+        for eye in tilt_at_site_p(&[one_frame * frames; 30]) {
+            assert!(eye.x < 0.0, "{frames} frames of rise: {eye}");
+        }
+    }
+    // The key-drive request of 0.359 rad at the 4.0 standoff.
+    for eye in tilt_at_site_p(&[1.4, 0.0, one_frame, 1.4]) {
+        assert!(eye.x < 0.0, "{eye}");
+    }
+}
+
+/// Camera steps that split the held key's frames unevenly, as a jittered frame clock does.
+#[test]
+fn an_uneven_held_tilt_keeps_the_held_pose() {
+    let one_frame = CAMERA_EYE_RISE_YALMS_PER_SEC / 30.0;
+    let shares = [0.5, 2.0, 2.0, 0.5, 2.5, 1.0, 0.5, 1.5];
+    let rises: Vec<f32> = (0..96)
+        .map(|i| one_frame * shares[i % shares.len()])
+        .collect();
+    for eye in &tilt_at_site_p(&rises)[32..] {
+        let pitch = eye.y.atan2(-eye.x);
+        assert!(eye.x < 0.0 && (pitch - 0.455).abs() < 0.08, "{eye} {pitch}");
+    }
+}

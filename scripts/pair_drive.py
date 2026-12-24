@@ -366,12 +366,20 @@ def _same(r, k, loose, tol):
     return _norm(r, loose) == _norm(k, loose)
 
 
+def _on_circle(name, r, k):
+    """`k` moved by whole turns to within half a turn of `r` for a yaw path, else `k`. Kuluu's chase
+    yaw is continuous, so it can read a whole turn from the reference's angle."""
+    if not name.endswith("_yaw") or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (r, k)):
+        return k
+    return r + math.remainder(k - r, math.tau)
+
+
 def diff_values(ref_values, kuluu_values, loose=False, tol=0.0):
     """Compare two {name: value} maps. MISSING on either side counts as a difference."""
     diffs = []
     for name in ref_values:
         r, k = ref_values[name], kuluu_values.get(name, MISSING)
-        if r is MISSING or k is MISSING or not _same(r, k, loose, tol):
+        if r is MISSING or k is MISSING or not _same(r, _on_circle(name, r, k), loose, tol):
             diffs.append({"path": name, "ref": None if r is MISSING else r, "kuluu": None if k is MISSING else k,
                           "missing": [s for s, v in (("ref", r), ("kuluu", k)) if v is MISSING]})
     return diffs
