@@ -1,5 +1,6 @@
-//! The window: menu chrome around a CSS grid whose tracks keep the record's
-//! proportions. The record's units are points.
+//! The window: menu chrome around a CSS grid. The record's units are points;
+//! the grid takes its column widths from the record and its row pitch from the
+//! menu lists, and the frame sizes to the grid.
 
 use bevy::prelude::*;
 
@@ -13,13 +14,16 @@ use crate::hud::macro_editor::EditWindowRoot;
 use crate::hud::menu_cell_art::{self, FOCUS_TINT};
 use crate::hud::menu_field::{self, MenuField, MenuFieldKind};
 use crate::hud::menu_list;
-use crate::hud::style::{self, pt, software_keyboard as art, space, text_size, theme};
+use crate::hud::style::{self, pt, software_keyboard as art, space, text_size, theme, Length};
 
 /// The reference titles the window so.
 const TITLE: &str = "Keyboard";
 /// The width of the shared menu frame's border, which the measured insets
 /// include.
 pub(super) const FRAME_BORDER: f32 = 1.0;
+/// A key fills its row pitch but for the gap to the rows above and below.
+pub(super) const KEY_DIAMETER: Length =
+    menu_list::ROW_HEIGHT.plus(space::BADGE_OVERLAP.times(-2.0));
 
 #[derive(Component)]
 pub(super) struct KeyboardWindow {
@@ -40,11 +44,19 @@ fn units(tracks: &[u16]) -> f32 {
     tracks.iter().map(|&t| f32::from(t)).sum()
 }
 
-fn grid_tracks(tracks: &[u16]) -> Vec<RepeatedGridTrack> {
-    tracks
+/// Fixed tracks, so that a tall legend cannot grow the grid past the frame.
+fn column_tracks(widths: &[u16]) -> Vec<RepeatedGridTrack> {
+    widths
         .iter()
-        .map(|&t| RepeatedGridTrack::fr(1, f32::from(t)))
+        .map(|&t| RepeatedGridTrack::rem(1, Length::points(f32::from(t)).rem()))
         .collect()
+}
+
+pub(super) fn row_tracks(rows: usize) -> Vec<RepeatedGridTrack> {
+    RepeatedGridTrack::rem(
+        u16::try_from(rows).unwrap_or(u16::MAX),
+        menu_list::ROW_HEIGHT.rem(),
+    )
 }
 
 fn placement(key: &SoftwareKey) -> (GridPlacement, GridPlacement) {
@@ -78,14 +90,15 @@ pub(super) fn sync_window(
     let (Some(owner), Some(layout), false) = (want, layout.0.as_ref(), shown) else {
         return;
     };
-    // The reference draws the window on the chat input line, and under the
-    // macro editor's lines.
+    // The reference draws the window just above the chat input line, and under
+    // the macro editor's lines.
     let (parent, top, bottom) = match owner {
         KeyboardOwner::Chat => {
             let Ok(stack) = chat_bars.single() else {
                 return;
             };
-            (stack.parent(), Val::Auto, pt(INPUT_HEIGHT_PX))
+            let bottom = pt(INPUT_HEIGHT_PX + art::ABOVE_CHAT_INPUT.pt());
+            (stack.parent(), Val::Auto, bottom)
         }
         KeyboardOwner::MacroLine => {
             let Ok(editor) = editors.single() else {
@@ -127,9 +140,8 @@ fn spawn_window(
                 .spawn(Node {
                     display: Display::Grid,
                     width: pt(units(&layout.columns)),
-                    height: pt(units(&layout.rows)),
-                    grid_template_columns: grid_tracks(&layout.columns),
-                    grid_template_rows: grid_tracks(&layout.rows),
+                    grid_template_columns: column_tracks(&layout.columns),
+                    grid_template_rows: row_tracks(layout.rows.len()),
                     ..default()
                 })
                 .with_children(|grid| {
@@ -156,6 +168,7 @@ fn spawn_key(grid: &mut ChildSpawnerCommands, index: usize, key: &SoftwareKey) {
     let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Label);
     (node.grid_column, node.grid_row) = placement(key);
     node.margin = UiRect::all(space::BADGE_OVERLAP.val());
+    node.height = KEY_DIAMETER.val();
     node.justify_content = JustifyContent::Center;
     node.border_radius = BorderRadius::MAX;
     grid.spawn((
