@@ -106,7 +106,7 @@ class ClientProfileTests(unittest.TestCase):
         self.assertEqual(lookup('surveyfivn'), 18)
         self.assertIsNone(lookup('No Such Name'))
 
-    def test_saved_profile_does_not_change_environment_or_create_settings(self):
+    def test_saved_profile_keeps_a_home_that_is_not_the_account_home(self):
         prepare = LAUNCHER['prepare_graphics_profile']
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -116,6 +116,31 @@ class ClientProfileTests(unittest.TestCase):
                 self.assertIsNone(prepare(env, 'saved'))
             self.assertEqual(env, before)
             self.assertEqual(list(root.iterdir()), [])
+
+    @unittest.skipIf(os.name == 'nt', 'the settings path under test is the POSIX one')
+    def test_saved_profile_reads_the_player_settings_from_a_private_copy(self):
+        prepare = LAUNCHER['prepare_graphics_profile']
+        settings_dir = LAUNCHER['settings_dir']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            home = root / 'player'
+            env = {'HOME': str(home)}
+            player = settings_dir(env)
+            (player / 'installs').mkdir(parents=True)
+            (player / 'installs/game.dat').write_bytes(b'x')
+            original = b'{"preset":"High"}\n'
+            (player / 'graphics.json').write_bytes(original)
+            (player / 'launcher.json').write_bytes(b'{"accounts":[]}\n')
+            with patch.dict(prepare.__globals__, {'ROOT': root, 'account_home': lambda: home}):
+                runtime = prepare(env, 'saved')
+            self.assertEqual(env['HOME'], str(runtime))
+            self.assertTrue(str(runtime).startswith(str(root / 'build/verification-runtime')))
+            copy = settings_dir(env)
+            self.assertEqual((copy / 'graphics.json').read_bytes(), original)
+            self.assertFalse((copy / 'launcher.json').exists())
+            self.assertFalse((copy / 'installs').exists())
+            (copy / 'graphics.json').write_bytes(b'{}')
+            self.assertEqual((player / 'graphics.json').read_bytes(), original)
 
     def test_default_game_is_the_reference_baseline_game(self):
         baseline = json.loads((LAUNCHER['ROOT'] / 'reference/baseline.json').read_text())
@@ -138,7 +163,7 @@ class ClientProfileTests(unittest.TestCase):
                          '--character', 'Test']
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
                     patch.dict(main.__globals__, {'ROOT': root, 'keep_user_focus': lambda: None,
-                                                   'admit': lambda kind: None, 'prepare_login': lambda *a: None, **QUIET}), \
+                                                   'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None, **QUIET}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
                     patch('subprocess.run') as openssl, patch('os.execve') as execute:
@@ -187,7 +212,7 @@ class ClientProfileTests(unittest.TestCase):
                     held.append('exit')
 
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
-                    patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None, 'prepare_login': lambda *a: None, **QUIET,
+                    patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None, **QUIET,
                                                    'hold': lambda note: Hold()}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \

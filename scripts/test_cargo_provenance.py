@@ -406,6 +406,15 @@ class CargoIntegration(unittest.TestCase):
         self.run_cargo("a", "check", "--offline")
         self.assertIn("Fresh provenance-fixture", self.run_cargo("a", "check", "--offline", "-v"))
 
+    @unittest.skipUnless(os.name == "nt", "a POSIX host takes the default slot path in every build")
+    def test_the_wrapper_runs_with_default_slot_settings_on_windows(self):
+        # setUpModule sets KULUU_BUILD_SLOTS=0. The release legs do not, so this case must not either.
+        environment = {name: value for name, value in os.environ.items() if name != "KULUU_BUILD_SLOTS"}
+        result = subprocess.run(self.command("a", "check", "--offline"), cwd=ROOT, env=environment, text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Checking provenance-fixture", result.stdout)
+
     def test_concurrent_wrapper_waits_for_owner(self):
         self.run_cargo("a", "check", "--offline")
         with provenance.locked(self.target / ".kuluu-provenance.lock"):

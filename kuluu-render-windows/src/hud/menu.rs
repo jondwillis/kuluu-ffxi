@@ -1044,6 +1044,8 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
         || matches!(kind, MenuKind::TreasureAction { .. })
         // The Yes/No window answers the row; the root column stays drawn.
         || matches!(kind, MenuKind::SessionExitConfirm { .. })
+        // `hud::item_drop_confirm` hangs Yes/No under the Item submenu.
+        || matches!(kind, MenuKind::ItemDropConfirm { .. })
         // `hud::equip_set` hangs Options and the questions beside the set list.
         || matches!(
             kind,
@@ -2115,6 +2117,18 @@ fn retained_route_root(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneV
         })
 }
 
+/// The Item submenu stays drawn, without focus, above the drop confirm.
+fn retained_item_action(stack: &MenuStack) -> Option<PaneView> {
+    if !matches!(stack.current()?.kind, MenuKind::ItemDropConfirm { .. }) {
+        return None;
+    }
+    let level = &stack.levels[stack.levels.len().checked_sub(2)?];
+    matches!(level.kind, MenuKind::ItemAction { .. }).then_some(PaneView {
+        kind: level.kind,
+        cursor: level.cursor,
+    })
+}
+
 /// The retained backdrop never receives input intended for its child.
 fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     retained_currency_status(stack)
@@ -2123,6 +2137,7 @@ fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneVi
         .or_else(|| retained_config_categories(stack))
         .or_else(|| retained_equip_set_list(stack))
         .or_else(|| retained_macro_book_list(stack))
+        .or_else(|| retained_item_action(stack))
         .or_else(|| retained_route_root(stack, dynamic))
         .or_else(|| retained_root_backdrop(stack, dynamic))
 }
@@ -2389,6 +2404,9 @@ pub(super) fn update_main_menu(
                         projection.presentation.underlined_row == Some(row.id)
                     }),
                 pill: menu_kind_draws_pill(&view.kind),
+                badge: (view.kind == MenuKind::FriendList)
+                    .then(|| super::friend_list::row_badge(list_idx))
+                    .flatten(),
                 label_tint: provided.and_then(|row| dynamic.set_row_tint(view.kind, row.id)),
                 icon: provided
                     .and_then(|row| dynamic.row_icon(view.kind, row.id))
@@ -2476,14 +2494,11 @@ fn visible_window(kind: MenuKind, total: usize) -> usize {
     }
 }
 
-/// The drawn rows of a [`MenuVerticalPolicy::Paged`] or
-/// [`MenuVerticalPolicy::Scrolled`] page as `(end, start)`.
+/// The drawn rows of a [`MenuVerticalPolicy::Paged`] page as `(end, start)`.
 fn paged_viewport(kind: MenuKind, dynamic: &DynamicMenu) -> Option<(usize, usize)> {
     let projection = dynamic.provider_projection(kind)?;
     use super::menu_navigation::MenuVerticalPolicy;
-    let (MenuVerticalPolicy::Paged(rows) | MenuVerticalPolicy::Scrolled(rows)) =
-        projection.vertical
-    else {
+    let MenuVerticalPolicy::Paged(rows) = projection.vertical else {
         return None;
     };
     let (total, rows) = (projection.rows.len(), usize::from(rows));
@@ -3113,6 +3128,28 @@ mod tests {
                 assert_eq!(main_menu_display(&mut app), Display::None);
             }
         }
+    }
+
+    #[test]
+    fn the_drop_confirm_keeps_the_item_submenu_drawn_under_it() {
+        let action = MenuKind::ItemAction {
+            container: 0,
+            index: 1,
+            item_no: 4096,
+        };
+        let mut stack = MenuStack::direct(action);
+        stack.current_mut().unwrap().cursor = 1;
+        stack.push(MenuKind::ItemDropConfirm {
+            container: 0,
+            index: 1,
+            item_no: 4096,
+            quantity: 1,
+        });
+        let dynamic = DynamicMenu::default();
+        let view = rendered_generic_view(&stack, &dynamic).expect("the submenu stays");
+        assert!(view.kind == action);
+        assert_eq!(view.cursor, 1);
+        assert_eq!(pane_width_for(view.kind), style::space::PANEL_WIDTH.pt());
     }
 
     #[test]

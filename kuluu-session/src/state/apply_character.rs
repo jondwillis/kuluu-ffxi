@@ -292,6 +292,7 @@ impl SessionState {
                 self.status_timer_slots.clone_from(slots);
                 self.refresh_status_icons()
             }
+            AgentEvent::StatusIconsUpdated { .. } => false,
             AgentEvent::AbilityRecastsUpdated { recasts } => {
                 let changed = self.ability_recasts != *recasts;
                 self.ability_recasts = recasts.clone();
@@ -1111,6 +1112,11 @@ impl SessionState {
                 let look = Some(ffxi_proto::decode::LookData::Standard { modelid: *modelid });
                 if entity.look == look {
                     return false;
+                }
+                if let Some(server_look) = entity.look {
+                    self.overwritten_server_looks
+                        .entry(*id)
+                        .or_insert(server_look);
                 }
                 entity.look = look;
                 true

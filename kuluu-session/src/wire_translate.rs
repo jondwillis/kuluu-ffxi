@@ -106,6 +106,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         received_self_login_form: s.received_self_login_form,
         self_monster: crate::self_monster::self_monster(&s.monstrosity),
         monster_roster: crate::self_monster::monster_roster(&s.monstrosity),
+        room_login: s.room_login,
         received_clistatus_main_job: s.received_clistatus_main_job,
         received_self_status_effects: s.received_self_status_effects,
         party_status_effects: s.party_status_effects.clone(),
@@ -224,7 +225,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         event_scene_sub_area: s.event_scene_sub_area,
         event_wind: s.event_wind,
         event_weather: s.event_weather,
-        event_actor_flags: s.event_actor_flags.values().copied().collect(),
+        event_actor_flags: event_actor_flags_to_wire(s),
         event_actor_scales: s
             .event_scales
             .iter()
@@ -1001,6 +1002,31 @@ pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
 /// The wire spelling of a Costume model id: 0 is no costume.
 fn costume_to_wire(model: u16) -> Option<u16> {
     (model != 0).then_some(model)
+}
+
+/// The event flag bits, plus the server look of each actor an event look replaces.
+fn event_actor_flags_to_wire(s: &SessionState) -> Vec<wire::EventActorFlags> {
+    let mut flags = s.event_actor_flags.clone();
+    for &id in s
+        .event_looks
+        .keys()
+        .chain(s.overwritten_server_looks.keys())
+    {
+        let entity_look = || s.entities.get(*s.entity_index.get(&id)?)?.look;
+        let server_look = s
+            .overwritten_server_looks
+            .get(&id)
+            .copied()
+            .or_else(entity_look);
+        flags
+            .entry(id)
+            .or_insert_with(|| wire::EventActorFlags {
+                id,
+                ..Default::default()
+            })
+            .server_look = server_look.map(look_to_wire);
+    }
+    flags.into_values().collect()
 }
 
 /// [`entity_to_wire`] plus the facts the session holds outside the entity record.

@@ -304,12 +304,12 @@
   {
    "family": "combat",
    "scenario": "Third-person camera pulled in by props behind it (Ru'Lude Gardens trees)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-wws.33",
-   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json; artifacts/implement-084c-w129/",
+   "evidence": "docs/bead-checks-batch7-implement-084c-w174-20261224.json; artifacts/implement-084c-w174/all.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6cb48d56d matches the recorded spot and 11 of 12 placements. At (-12.75,2.5,115.5) rot 224 the eye is 1.62 back, pitch 0 (reference 3.0, -14.84), 4 of 4 runs: it is pulled in during the placement rise and not pushed out."
+   "reason": "Kuluu 03dba39fb: all 12 recorded Ru'Lude placements within 0.15 yalm and 2 deg of the reference; index 7 rot 224 reads 3.0/2.007/-16.12 (reference 3.0/1.935/-14.84). Stored reference half."
   },
   {
    "family": "combat",
@@ -647,8 +647,8 @@
    "scenario": "Treasure pool: Cast Lot / Pass popup placement and Option box",
    "status": "matched",
    "bead": "kuluu-next-e8yk",
-   "evidence": "Reference artifacts/parity-survey-20261111/ref-sh14 (t13r-t17r.png) and ref-sh66 (reference pin 4cb22de, game 30261102_0, baseline); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu t5_popup.png, t6_lotted.png",
-   "reason": "The popup attaches to the right of the selected row and the bar title stays; the Option box is one hint line and Done. Within tolerance: Kuluu prints its bound key 'F' where the reference prints '+', and Done is a text row (kuluu-next-yxn4.17 keeps that question).",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/treasure_castlot_kuluu.png",
+   "reason": "2026-12-24 Kuluu ba30d773e: popup about [150,52,261,86] against [148,54,261,93]; it overlaps the pool panel as the reference does. Height 0.89 is marginal.",
    "identity": "november"
   },
   {

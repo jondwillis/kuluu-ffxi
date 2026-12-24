@@ -19,6 +19,7 @@ use super::menu_cell_art::MenuCellArtPlugin;
 use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::style::{self, space, text_size, theme, Length};
+use super::typography::MenuLabelFace;
 use kuluu_render_core::dat_root::SharedDatRoot;
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -517,6 +518,17 @@ fn form_text(part: FormPart, text: &str, color: Color) -> impl Bundle {
     )
 }
 
+/// A heading, label or number of a form window, in the italic menu face the
+/// reference draws them in (artifacts/implement-084c-w167/search_pairs_2x.png).
+fn form_caption<'a>(
+    parent: &'a mut ChildSpawnerCommands,
+    part: FormPart,
+    text: &str,
+    color: Color,
+) -> EntityCommands<'a> {
+    parent.spawn((form_text(part, text, color), MenuLabelFace))
+}
+
 /// Spawns a shared text field or button plate holding `content`.
 fn spawn_form_box(
     parent: &mut ChildSpawnerCommands,
@@ -533,7 +545,11 @@ fn spawn_form_box(
     node.justify_content = JustifyContent::Center;
     node.border_radius = BorderRadius::all(Length::points(5.0).val());
     match part {
-        FormPart::NameBox => node.flex_grow = 1.0,
+        FormPart::NameBox => {
+            node.flex_grow = 1.0;
+            // The typed name and its caret start at the field's left edge.
+            node.justify_content = JustifyContent::FlexStart;
+        }
         FormPart::OkBox | FormPart::CancelBox => {
             node.flex_grow = if part == FormPart::OkBox {
                 OK_SHARE
@@ -581,7 +597,7 @@ fn form_frame() -> (
 
 /// A heading or field label of a form window.
 fn form_label(root: &mut ChildSpawnerCommands, part: FormPart, text: &'static str, color: Color) {
-    root.spawn(form_text(part, text, color)).insert(Node {
+    form_caption(root, part, text, color).insert(Node {
         margin: UiRect::left(FORM_LABEL_INSET.val()),
         ..default()
     });
@@ -599,10 +615,10 @@ fn spawn_form_buttons(root: &mut ChildSpawnerCommands) {
     })
     .with_children(|row| {
         spawn_form_box(row, FormPart::OkBox, MenuFieldKind::Plate, None, |b| {
-            b.spawn(form_text(FormPart::OkLabel, "OK", theme::TEXT));
+            form_caption(b, FormPart::OkLabel, "OK", theme::TEXT);
         });
         spawn_form_box(row, FormPart::CancelBox, MenuFieldKind::Plate, None, |b| {
-            b.spawn(form_text(FormPart::CancelLabel, "Cancel", theme::TEXT));
+            form_caption(b, FormPart::CancelLabel, "Cancel", theme::TEXT);
         });
     });
 }
@@ -632,9 +648,9 @@ fn spawn_range_window(commands: &mut Commands) {
                 ..default()
             })
             .with_children(|labels| {
-                labels.spawn(form_text(FormPart::MinLabel, "Min", theme::TEXT));
-                labels.spawn(form_text(FormPart::Tilde, "~", theme::TEXT));
-                labels.spawn(form_text(FormPart::MaxLabel, "Max", theme::TEXT));
+                form_caption(labels, FormPart::MinLabel, "Min", theme::TEXT);
+                form_caption(labels, FormPart::Tilde, "~", theme::TEXT);
+                form_caption(labels, FormPart::MaxLabel, "Max", theme::TEXT);
             });
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
@@ -658,7 +674,7 @@ fn spawn_range_window(commands: &mut Commands) {
                         MenuFieldKind::Text,
                         Some(28.0),
                         |b| {
-                            b.spawn(form_text(FormPart::MinValue, "0", theme::TEXT));
+                            form_caption(b, FormPart::MinValue, "0", theme::TEXT);
                         },
                     );
                 });
@@ -675,7 +691,7 @@ fn spawn_range_window(commands: &mut Commands) {
                         MenuFieldKind::Text,
                         Some(28.0),
                         |b| {
-                            b.spawn(form_text(FormPart::MaxValue, "0", theme::TEXT));
+                            form_caption(b, FormPart::MaxValue, "0", theme::TEXT);
                         },
                     );
                 });
@@ -1146,6 +1162,34 @@ mod tests {
         assert_eq!(help_line(&name, None), CANCEL_HELP);
         let level = SearchCriteriaNav::range(CriteriaKind::Level, 1, 1, RangeField::Min);
         assert_eq!(help_line(&level, None), LEVEL_MIN_TEXT);
+    }
+
+    #[test]
+    fn the_name_field_starts_at_the_left_and_captions_take_the_menu_face() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_form_windows);
+        app.update();
+        let mut parts = app
+            .world_mut()
+            .query::<(&FormPart, &Node, Has<MenuLabelFace>)>();
+        for (part, node, menu_face) in parts.iter(app.world()) {
+            if *part == FormPart::NameBox {
+                assert_eq!(node.justify_content, JustifyContent::FlexStart);
+            }
+            let caption = matches!(
+                part,
+                FormPart::Header
+                    | FormPart::MinLabel
+                    | FormPart::Tilde
+                    | FormPart::MaxLabel
+                    | FormPart::MinValue
+                    | FormPart::MaxValue
+                    | FormPart::OkLabel
+                    | FormPart::CancelLabel
+                    | FormPart::NameLabel
+            );
+            assert_eq!(menu_face, caption, "{part:?}");
+        }
     }
 
     #[test]

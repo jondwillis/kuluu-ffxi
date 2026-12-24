@@ -1,6 +1,7 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
+use crate::hud::chat_panel::chat_letter_spacing;
 use crate::hud::style::{self, theme};
 use crate::hud::world_commands::{ChatModeDetail, ChatModeDetails, WorldChatMode};
 use kuluu_render_ui::input_mode::InputMode;
@@ -18,8 +19,9 @@ pub struct ChatInputText;
 #[derive(Component)]
 pub struct ChatInputLine;
 
-/// The composer's label tab: the channel, a Linkshell pearl and the shell or
-/// Unity name, as the reference composer shows for Linkshell and Unity.
+/// The composer's mode label, a tab above the input line so that a scrolled
+/// draft never takes it out of view: the channel, a Linkshell pearl and the
+/// shell or Unity name.
 #[derive(Component)]
 pub struct ChatInputTab;
 
@@ -31,6 +33,10 @@ pub enum TabPart {
     Name,
 }
 
+/// The reference tab is 12 pixels tall and 63 pixels wide at 1280x720, with one
+/// width for "Say" and for "Linkshell 2".
+const TAB_HEIGHT: style::Length = style::Length::points(12.0);
+const TAB_MIN_WIDTH: style::Length = style::Length::points(63.0);
 const TAB_ICON: style::Length = style::Length::points(11.0);
 const TAB_RADIUS: style::Length = style::Length::points(3.0);
 /// The reference draws the tab as a grey filled plate with dark lettering.
@@ -82,8 +88,8 @@ fn line_runs(
     (runs.pop().map_or_else(String::new, |(run, _)| run), spans)
 }
 
-/// The channel word the reference tab reads. The selector pill and the plain
-/// prefix keep `ChatComposeChannel::label`.
+/// The channel word the reference tab reads. The selector pill keeps
+/// `ChatComposeChannel::label`.
 fn tab_channel_label(channel: kuluu_render_ui::input_mode::ChatComposeChannel) -> &'static str {
     use kuluu_render_ui::input_mode::ChatComposeChannel as Channel;
     match channel {
@@ -122,9 +128,9 @@ fn chat_input_bar() -> (
         Node {
             width: Val::Percent(100.0),
             height: pt(INPUT_HEIGHT_PX),
-            margin: UiRect::top(pt(-(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0))),
+            margin: UiRect::top(bar_margin_top(false)),
             padding: UiRect::axes(pt(4.0), pt(4.0)),
-            border: UiRect::all(pt(1.0)),
+            border: UiRect::all(pt(INPUT_BORDER_PX)),
             align_items: AlignItems::Center,
             overflow: Overflow::clip(),
             // A scrolled draft cuts at the padding's inner edge, on a cell boundary.
@@ -138,6 +144,20 @@ fn chat_input_bar() -> (
 }
 
 pub const INPUT_HEIGHT_PX: f32 = 24.0;
+const INPUT_BORDER_PX: f32 = 1.0;
+/// From the bar's lower edge up to the top of the mode tab, which stands on the
+/// inner edge of the bar's top border.
+pub(super) const MODE_TAB_TOP_PX: f32 = INPUT_HEIGHT_PX - INPUT_BORDER_PX + TAB_HEIGHT.pt();
+
+/// The bar's top margin. Without a tab it overlaps the chat frame's bottom
+/// border. With one it leaves the tab a strip of its own under the log.
+fn bar_margin_top(tabbed: bool) -> Val {
+    if tabbed {
+        pt(TAB_HEIGHT.pt() - super::BOTTOM_LEFT_ROW_GAP_PX)
+    } else {
+        pt(-(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0))
+    }
+}
 
 fn spawn_input_text(p: &mut ChildSpawnerCommands) {
     p.spawn((
@@ -148,7 +168,9 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
             display: Display::None,
             position_type: PositionType::Absolute,
             bottom: Val::Percent(100.0),
-            left: style::space::GUTTER.times(2.0).val(),
+            left: pt(0.0),
+            height: TAB_HEIGHT.val(),
+            min_width: TAB_MIN_WIDTH.val(),
             align_items: AlignItems::Center,
             column_gap: style::space::GUTTER.val(),
             padding: UiRect::horizontal(style::space::GUTTER.times(2.0).val()),
@@ -162,7 +184,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
             TabPart::Channel,
             super::typography::CatalogueItalic,
             Text::new(""),
-            style::text_font(style::text_size::BODY),
+            style::text_font(style::text_size::TITLE),
             TextColor(TAB_TEXT),
         ));
         tab.spawn((
@@ -180,7 +202,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
             TabPart::Name,
             super::typography::CatalogueItalic,
             Text::new(""),
-            style::text_font(style::text_size::BODY),
+            style::text_font(style::text_size::TITLE),
             TextColor(theme::TEXT),
         ));
     });
@@ -201,6 +223,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
             ChatInputText,
             Text::new("> _"),
             style::text_font(style::text_size::BODY),
+            chat_letter_spacing(),
             TextLayout {
                 linebreak: bevy::text::LineBreak::NoWrap,
                 ..default()
@@ -210,9 +233,11 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
     });
 }
 
-/// Glyph advance of the composer's monospaced body face, in logical pixels.
+/// Drawn advance of one character of the composer's tracked monospaced face,
+/// in logical pixels.
 fn chat_input_advance() -> f32 {
     kuluu_render_ui::ui_font::text_width_px("0", style::text_size::BODY.pt())
+        + style::text_size::CHAT_TRACKING_PX
 }
 
 /// Left shift that keeps the caret visible in a clipped composer row. The
@@ -246,7 +271,7 @@ pub fn spawn_chat_input(mut commands: Commands) {
         .with_children(spawn_input_text);
 }
 
-/// What the composer's label tab shows: the channel word and, for a shell or
+/// What the composer's label tab shows: the mode word and, for a shell or
 /// Unity, its name or the note ("No Linkshell", "No Unity").
 struct TabContent<'a> {
     label: &'static str,
@@ -296,10 +321,9 @@ fn tab_content<'a>(
         });
     }
     let channel = buffer.channel?;
-    let detail = mode_detail(WorldChatMode::for_channel(channel), details)?;
     Some(TabContent {
         label: tab_channel_label(channel),
-        detail: Some(detail),
+        detail: mode_detail(WorldChatMode::for_channel(channel), details),
     })
 }
 
@@ -338,14 +362,18 @@ pub fn update_chat_input(
             node.display = Display::Flex;
 
             let tab = tab_content(buffer, details.as_deref());
-            let prefix = match (buffer.channel, &tab) {
-                _ if buffer.prompt.is_some() => String::new(),
-                (_, Some(_)) => String::new(),
-                (Some(channel), None) => format!("{}> ", channel.label()),
-                (None, None) => "> ".to_string(),
+            let margin = bar_margin_top(tab.is_some());
+            if node.margin.top != margin {
+                node.margin.top = margin;
+            }
+            // Only a line with no mode and no question draws an inline prompt.
+            let prefix = if buffer.prompt.is_some() || tab.is_some() {
+                ""
+            } else {
+                "> "
             };
             let preview = picker.as_ref().and_then(|view| view.preview.as_deref());
-            let runs = draft_runs(&prefix, &buffer.text, buffer.cursor(), preview);
+            let runs = draft_runs(prefix, &buffer.text, buffer.cursor(), preview);
             let (want, spans) = line_runs(buffer.prompt.map(|prompt| prompt.label()), runs);
             if **text != want {
                 **text = want;
@@ -404,6 +432,7 @@ fn respawn_spans(commands: &mut Commands, text: Entity, spans: &[(String, Color)
                 line.spawn((
                     TextSpan::new(run.clone()),
                     style::text_font(style::text_size::BODY),
+                    chat_letter_spacing(),
                     TextColor(*colour),
                 ));
             }
@@ -508,7 +537,7 @@ mod tests {
             .query_filtered::<&Text, With<ChatInputText>>()
             .single(app.world())
             .unwrap();
-        assert_eq!(text.0, "Party> hello_");
+        assert_eq!(text.0, "hello_");
         let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
             panic!("chat editor");
         };
@@ -573,11 +602,70 @@ mod tests {
         assert!(app.world().resource::<Changed>().0);
     }
 
-    /// The reference composer shows a label tab with the pearl and shell
-    /// name for Linkshell, and the Unity name for Unity. Other channels keep
-    /// the plain prefix.
+    /// Every mode draws its label as a tab outside the scrolled line, so a long
+    /// draft cannot push it out of view.
     #[test]
-    fn linkshell_and_unity_composers_show_a_label_tab() {
+    fn a_long_draft_keeps_the_mode_tab_out_of_the_scrolled_line() {
+        use kuluu_render_ui::input_mode::ChatComposeChannel as Channel;
+        for channel in [
+            Channel::Say,
+            Channel::Party,
+            Channel::Linkshell1,
+            Channel::Linkshell2,
+            Channel::Unity,
+            Channel::Shout,
+        ] {
+            let mut buffer = ChatBuffer::with_prefix(&"long draft ".repeat(20));
+            buffer.channel = Some(channel);
+            let mut app = App::new();
+            app.insert_resource(InputMode::Chat(buffer))
+                .add_systems(Startup, spawn_chat_input)
+                .add_systems(Update, update_chat_input);
+            app.update();
+            let world = app.world_mut();
+            let text = world
+                .query_filtered::<&Text, With<ChatInputText>>()
+                .single(world)
+                .unwrap();
+            assert!(text.0.starts_with("long draft"), "{channel:?}: {}", text.0);
+            let bar = world
+                .query_filtered::<Entity, With<ChatInputBar>>()
+                .single(world)
+                .unwrap();
+            let (tab, node, parent) = world
+                .query_filtered::<(Entity, &Node, &ChildOf), With<ChatInputTab>>()
+                .single(world)
+                .map(|(tab, node, parent)| (tab, node.clone(), parent.parent()))
+                .unwrap();
+            assert_eq!(parent, bar, "the tab is not part of the scrolled line");
+            assert_eq!(node.display, Display::Flex);
+            assert_eq!(node.height, TAB_HEIGHT.val());
+            assert_eq!(node.min_width, TAB_MIN_WIDTH.val());
+            assert!(world.get::<OverrideClip>(tab).is_some());
+            assert_eq!(
+                world.get::<Node>(bar).unwrap().margin.top,
+                bar_margin_top(true),
+                "the tab has a strip of its own"
+            );
+            let label = world
+                .query::<(&TabPart, &Text)>()
+                .iter(world)
+                .find(|(part, _)| **part == TabPart::Channel)
+                .map(|(_, text)| text.0.clone());
+            assert_eq!(label.as_deref(), Some(tab_channel_label(channel)));
+        }
+    }
+
+    #[test]
+    fn a_question_prompt_draws_no_mode_tab() {
+        let mut buffer = ChatBuffer::empty();
+        buffer.channel = Some(kuluu_render_ui::input_mode::ChatComposeChannel::Say);
+        buffer.prompt = Some(kuluu_render_ui::input_mode::ChatPrompt::FriendName);
+        assert!(tab_content(&buffer, None).is_none());
+    }
+
+    #[test]
+    fn linkshell_and_unity_composers_name_the_shell_beside_the_mode() {
         let pearl = theme::CURSOR;
         let mut buffer = ChatBuffer::with_prefix("");
         buffer.channel = Some(kuluu_render_ui::input_mode::ChatComposeChannel::Linkshell1);
@@ -645,12 +733,19 @@ mod tests {
             .query_filtered::<&Text, With<ChatInputText>>()
             .single(world)
             .unwrap();
-        assert_eq!(text.0, "Say> _");
+        assert_eq!(text.0, "_");
         let tab = world
             .query_filtered::<&Node, With<ChatInputTab>>()
             .single(world)
             .unwrap();
-        assert_eq!(tab.display, Display::None);
+        assert_eq!(tab.display, Display::Flex);
+        let mut parts = world.query::<(&TabPart, &Node, Option<&Text>)>();
+        for (part, node, text) in parts.iter(world) {
+            match part {
+                TabPart::Channel => assert_eq!(text.unwrap().0, "Say"),
+                TabPart::Pearl | TabPart::Name => assert_eq!(node.display, Display::None),
+            }
+        }
     }
 
     /// A typed or chord-opened command prefix draws the reference tab and note.
@@ -721,6 +816,22 @@ mod tests {
             .world_mut()
             .query_filtered::<&Node, With<ChatInputBar>>();
         assert_eq!(bars.single(app.world()).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn the_composer_takes_the_chat_tracking_and_counts_it_in_its_advance() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_chat_input);
+        app.update();
+        let mut text = app
+            .world_mut()
+            .query_filtered::<&bevy::text::LetterSpacing, With<ChatInputText>>();
+        assert_eq!(*text.single(app.world()).unwrap(), chat_letter_spacing());
+        assert!(
+            (chat_input_advance() - style::text_size::CHAT_CELL_PX).abs() < 0.05,
+            "{}",
+            chat_input_advance()
+        );
     }
 
     #[test]
@@ -833,7 +944,7 @@ mod tests {
         assert_eq!(node.width, Val::Percent(100.0));
         assert_eq!(
             node.margin.top,
-            pt(-(crate::hud::BOTTOM_LEFT_ROW_GAP_PX + 1.0)),
+            bar_margin_top(false),
             "the input top border overlaps the chat frame bottom border"
         );
     }

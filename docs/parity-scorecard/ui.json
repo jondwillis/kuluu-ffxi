@@ -154,11 +154,11 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: items list scroll bar",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): track 4 px wide against 6 (0.67); x 193, height 1.03, thumb height 1.03 match; row pitch 18/18.5. Text size not scored (kuluu-next-zqlo.31.20).",
+   "reason": "2026-12-24 Kuluu ba30d773e: track 6 px, x 192..198 against 193..199.",
    "bead": "kuluu-next-zqlo.31.26",
-   "evidence": "artifacts/implement-084c-w157/itemdesc_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/itemdesc_ref.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/items_kuluu.png",
    "identity": "november"
   },
   {
@@ -211,9 +211,9 @@
    "scenario": "Size and alignment: Drop confirmation box",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): 220x42 at (1044,45) replaces the Item submenu; reference 112x42 at (1152,124) below it. Text size not scored (kuluu-next-zqlo.31.20).",
+   "reason": "2026-12-24 Kuluu ba30d773e: 112 px Yes/No panel, rows, pitch 16 and cursor on No agree; it spans y 105..141 against 124..166.",
    "bead": "kuluu-next-zqlo.31.22",
-   "evidence": "artifacts/implement-084c-w157/dropconfirm_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/dropconfirm_ref.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_drop.png",
    "identity": "november"
   },
   {
@@ -239,9 +239,9 @@
    "scenario": "Size and alignment: Edit Equip Set grid window",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): grid panel 156x150 against 181x189 (0.86x0.79), cells 32 against 34; piece list and lower detail panel absent beside the grid. Text size not scored (kuluu-next-zqlo.31.20).",
+   "reason": "2026-12-24 Kuluu ba30d773e: grid, piece list beside it and lower strip agree; piece rows pitch 16/18, no icons, no scroll bar, extra set title.",
    "bead": "kuluu-next-zqlo.31.24",
-   "evidence": "artifacts/implement-084c-w157/equipset_edit_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/equipset_edit_ref.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_equipset.png",
    "identity": "november"
   },
   {
@@ -259,9 +259,9 @@
    "scenario": "Size and alignment: Config Chat Filters and Effects pages",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 371x277 against 366x248 (height 1.11), row pitch 18 against 16; same 14 rows. Text size not scored (kuluu-next-zqlo.31.20).",
+   "reason": "2026-12-24 Kuluu ba30d773e: panel, pitch 16 and scroll bar agree; the hand pointer sits at x 0..17 against 20..48.",
    "bead": "kuluu-next-zqlo.31.25",
-   "evidence": "artifacts/implement-084c-w157/config_chatfilters_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/config_chatfilters_ref.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/crop_cursor.png",
    "identity": "november"
   },
   {
@@ -294,11 +294,11 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: Config Log Settings window list",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel bottom 269 against 296 (height 0.895); row pitch 15.5/16; no hand cursor on a row. Text size not scored (kuluu-next-zqlo.31.20).",
+   "reason": "2026-12-24 Kuluu ba30d773e: panel, pitch 16 and pointer within tolerance. Text size not scored (kuluu-next-zqlo.31.20).",
    "bead": "kuluu-next-zqlo.31.25",
-   "evidence": "artifacts/implement-084c-w157/log_w1_chat_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/log_w1_chat_ref.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/log_w1_chat_kuluu.png",
    "identity": "november"
   },
   {
@@ -306,19 +306,19 @@
    "scenario": "Size and alignment: Config Font Colors category list",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): preview 41 against 54 (0.76), list 174 against 205 (0.85), pitch 15.5 against 18. Text size not scored (kuluu-next-zqlo.31.20).",
+   "reason": "2026-12-24 Kuluu ba30d773e: preview, list and pitch 18 agree; no pointer on row 0 at first open.",
    "bead": "kuluu-next-zqlo.31.25",
-   "evidence": "artifacts/implement-084c-w157/fontcolors_chat_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/fontcolors_chat_ref.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/fontcolors_chat_kuluu.png",
    "identity": "november"
   },
   {
    "family": "ui",
    "scenario": "Size and alignment: Config Font Colors RGB editor",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w157 (Kuluu 68e021d6d, baseline 1280x720, ref frames of w115): panel 41 against 57 (0.72), slider height 4 against 8, Cancel width 1.30. Text size not scored (kuluu-next-zqlo.31.20).",
+   "reason": "2026-12-24 Kuluu ba30d773e: panel, 8 px sliders, OK and Cancel and tinted letters within tolerance.",
    "bead": "kuluu-next-zqlo.31.25",
-   "evidence": "artifacts/implement-084c-w157/fontcolors_editor_kuluu.png artifacts/implement-084c-w157/round2-ratios.json artifacts/implement-084c-w115/fontcolors_editor_ref.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/fontcolors_editor_kuluu.png",
    "identity": "november"
   },
   {

@@ -9,8 +9,28 @@
 
 use bevy::prelude::*;
 
-use super::SchedulerStageEvent;
+use kuluu_render_core::schedule_sets::CutsceneSet;
+
+use super::{tick_active_schedulers, SchedulerStageEvent};
 use crate::cutscene_control::{ScreenAddStage, ScreenFadeStage};
+
+/// Reports the screen colour stages of this frame before event control reads them. A stage
+/// that arrived a frame late could follow the clear of an event exit and leave its colour on.
+pub struct ScreenStagePlugin;
+
+impl Plugin for ScreenStagePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<ScreenAddStage>()
+            .add_message::<ScreenFadeStage>()
+            .add_systems(
+                Update,
+                (emit_screen_add_stages, emit_screen_fade_stages)
+                    .after(tick_active_schedulers)
+                    .before(CutsceneSet::Control),
+            );
+    }
+}
 
 /// Writes one [`ScreenAddStage`] for each stage 0x72 that a routine fired.
 pub fn emit_screen_add_stages(

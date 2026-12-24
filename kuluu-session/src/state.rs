@@ -1014,6 +1014,12 @@ pub struct SessionState {
     #[serde(default)]
     pub event_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
 
+    /// The server looks that 0xB6 case 0 overwrote in [`Self::entities`], by
+    /// server id. The overwrite outlasts the event, so an entry holds until the
+    /// server sends the entity a look again, removes it, or the zone changes.
+    #[serde(default)]
+    pub overwritten_server_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
+
     /// Model scale percents a running event gave its actors (opcode 0xB6
     /// cases 0x0F and 0x17), by server id, with the same lifetime as
     /// [`Self::event_looks`].
@@ -1047,6 +1053,11 @@ pub struct SessionState {
 
     #[serde(default)]
     pub mog_zone_flag: bool,
+
+    /// The last zone-in carried the MYROOM login state (a Mog House or the
+    /// Feretory). Cleared by a zone change.
+    #[serde(default)]
+    pub room_login: bool,
 
     #[serde(default)]
     pub job_info: Option<JobInfoState>,
@@ -2698,8 +2709,8 @@ impl SessionState {
 
     /// NPC dialogue, vendor stock, and the owned pet's target index belong to
     /// one map connection; a zone change or disconnect ends them. The pet
-    /// returns with the next authoritative owner sync. Placed furnishings end
-    /// with it too.
+    /// returns with the next authoritative owner sync. Placed furnishings and
+    /// the room login end with it too.
     fn clear_zone_scoped_interactions(&mut self) -> bool {
         // The server sends the safes again at every zone-in, and a Mog House
         // visitor gets only the host's placed items, in other slots. Placements
@@ -2721,12 +2732,14 @@ impl SessionState {
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
+        let changed = std::mem::take(&mut self.room_login) | changed;
         let changed = self.event_wind.take().is_some()
             | self.event_weather.take().is_some()
             | !self.event_actor_flags.is_empty()
             | (std::mem::take(&mut self.objective) != kuluu_snapshot::ObjectiveView::default())
             | changed;
         self.event_actor_flags.clear();
+        self.overwritten_server_looks.clear();
         self.dialog = None;
         self.fish_ranking = None;
         self.chocobet = None;
@@ -2908,6 +2921,7 @@ impl SessionState {
             | AgentEvent::SetFps { .. }
             | AgentEvent::ReactorGoalChanged { .. }
             | AgentEvent::VoyageSynced { .. }
+            | AgentEvent::RoomLogin
             | AgentEvent::SubAreaSynced { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
@@ -3014,6 +3028,7 @@ impl SessionState {
             | AgentEvent::RoeCompletedPageReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
             | AgentEvent::StatusTimerSlotsReceived { .. }
+            | AgentEvent::StatusIconsUpdated { .. }
             | AgentEvent::AbilityRecastsUpdated { .. }
             | AgentEvent::JobInfoUpdated { .. }
             | AgentEvent::MonstrosityRecordReceived { .. }
@@ -3260,6 +3275,9 @@ pub enum AgentEvent {
     VoyageSynced {
         voyage: kuluu_snapshot::Voyage,
     },
+    /// The 0x00A LOGIN carried the MYROOM login state, emitted right after the
+    /// [`AgentEvent::ZoneChanged`] that clears it.
+    RoomLogin,
     /// `SubMapNumber` out of 0x00A LOGIN, emitted right after the
     /// [`AgentEvent::ZoneChanged`] that clears it.
     SubAreaSynced {
@@ -3563,6 +3581,14 @@ pub enum AgentEvent {
     /// Every s2c 0x063 type 9 slot, as [`SessionState::status_timer_slots`] holds it.
     StatusTimerSlotsReceived {
         slots: Vec<(u16, u32)>,
+    },
+    /// The earlier form of [`AgentEvent::StatusTimerSlotsReceived`], sent after it: the occupied
+    /// slots alone. [`SessionState`] ignores it, because the ribbon takes its ids from
+    /// [`AgentEvent::SelfStatusEffectsReceived`]. It stays because this vocabulary only grows.
+    StatusIconsUpdated {
+        icons: Vec<u16>,
+        #[serde(default)]
+        expiries: Vec<u32>,
     },
 
     AbilityRecastsUpdated {
@@ -5584,6 +5610,19 @@ pub enum AgentCommand {
     /// Drop one received party request, or all of them when `id` is `None`.
     PartyRequestDelete {
         id: Option<u32>,
+    },
+    /// An empty answer for a list view, without a query. The Mute List and Recruit List views
+    /// sent it before [`AgentCommand::MuteListSearch`] and [`AgentCommand::PartyRequestSearch`].
+    /// It stays accepted because this vocabulary only grows.
+    PlayerSearchEmptyList {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+    },
+    /// The earlier form of [`AgentCommand::PartyRequestSearch`], by character id. No ids answers
+    /// at once with an empty list. It stays accepted because this vocabulary only grows.
+    PlayerSearchIds {
+        revision: u64,
+        ids: Vec<u32>,
     },
     /// `/mutelist`: a player search for the muted characters.
     MuteListSearch {

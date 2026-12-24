@@ -22,7 +22,7 @@ pub struct EquipmentResetSet;
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EquipmentListSet;
 
-use crate::hud::chrome::menu_frame;
+use crate::hud::chrome::{grid_cell_colors, menu_frame};
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
@@ -1222,28 +1222,23 @@ fn update_equipment_screen(
     }
 
     for (cell, mut border, mut bg, art_ready) in cell_q.iter_mut() {
-        let focused = cell.0 == selected_slot;
-        let want_border = if art_ready {
-            Color::NONE
-        } else if focused {
-            theme::CURSOR
-        } else {
-            theme::CELL_EDGE
-        };
+        let (want_bg, want_border) = cell_look(cell.0 == selected_slot, art_ready);
         if border.left != want_border {
             *border = BorderColor::all(want_border);
         }
-        let want_bg = if art_ready {
-            Color::NONE
-        } else if focused {
-            theme::CURSOR_BG
-        } else {
-            theme::CELL_BG
-        };
         if bg.0 != want_bg {
             bg.0 = want_bg;
         }
     }
+}
+
+/// A grid cell's own fill and edge. Both clear once a plate lies under the cell.
+fn cell_look(focused: bool, art_ready: bool) -> (Color, Color) {
+    if art_ready {
+        return (Color::NONE, Color::NONE);
+    }
+    let (fill, edge) = grid_cell_colors(focused, focused);
+    (fill.0, edge.left)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1461,6 +1456,15 @@ fn equipment_storage_rows(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cell_takes_the_shared_grid_colours_until_a_plate_lies_under_it() {
+        for focused in [false, true] {
+            let (fill, edge) = grid_cell_colors(focused, focused);
+            assert_eq!(cell_look(focused, false), (fill.0, edge.left));
+            assert_eq!(cell_look(focused, true), (Color::NONE, Color::NONE));
+        }
+    }
 
     #[test]
     fn equipped_color_distinguishes_same_id_instances_across_bags() {

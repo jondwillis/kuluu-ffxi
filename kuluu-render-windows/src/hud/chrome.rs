@@ -14,6 +14,7 @@
 use crate::hud::style::{self, pt};
 use crate::hud::{list_view, menu_list};
 use bevy::asset::RenderAssetUsages;
+use bevy::ecs::observer::IntoEntityObserver;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
@@ -237,6 +238,47 @@ impl FromWorld for ScanlineTexture {
     }
 }
 
+/// The fill and edge of an item cell under a grid cursor: none without one,
+/// filled while it holds a slot, and edged too while the arrows move it.
+pub fn grid_cell_colors(here: bool, focused: bool) -> (BackgroundColor, BorderColor) {
+    let fill = if here {
+        style::theme::CURSOR_BG
+    } else {
+        style::theme::CELL_BG
+    };
+    let edge = if here && focused {
+        style::theme::CURSOR
+    } else {
+        style::theme::CELL_EDGE
+    };
+    (BackgroundColor(fill), BorderColor::all(edge))
+}
+
+/// Fill alpha of an equipment slot plate.
+const EQUIP_PLATE_ALPHA: f32 = 0.45;
+
+/// The fill and bevel of an equipment slot plate, which Equipment and the mannequin window
+/// share: lit from the lower right, and tinted and edged under the cursor.
+pub fn equip_plate_colors(here: bool) -> (BackgroundColor, BorderColor) {
+    if here {
+        (
+            BackgroundColor(style::theme::CURSOR.with_alpha(EQUIP_PLATE_ALPHA)),
+            BorderColor::all(style::theme::CURSOR),
+        )
+    } else {
+        let lit = style::theme::FRAME_EDGE.with_alpha(0.5);
+        (
+            BackgroundColor(style::theme::CELL_EDGE.with_alpha(EQUIP_PLATE_ALPHA)),
+            BorderColor {
+                left: style::theme::CELL_BG,
+                top: style::theme::CELL_BG,
+                right: lit,
+                bottom: lit,
+            },
+        )
+    }
+}
+
 /// A menu window box under the reference chrome: [`window_frame`]'s node and
 /// fill, its border bundled with [`PanelChrome::MENU`] (kuluu-next-zdd.22).
 ///
@@ -250,6 +292,33 @@ pub fn menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
 pub fn unfocused_menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
     let (node, fill, border) = crate::hud::style::window_frame();
     (node, fill, (border, PanelChrome::MENU_UNFOCUSED))
+}
+
+/// The width of a dialog's OK button in percent of the screen, from the
+/// reference ending dialog (88 of 1280 pixels).
+const OK_BUTTON_WIDTH_VW: f32 = 7.0;
+
+/// A dialog's OK button: the shared pill and pointer at the lower right, as the
+/// reference message boxes draw it. `on_ok` observes the pill.
+pub fn spawn_ok_button<M>(
+    panel: &mut ChildSpawnerCommands,
+    on_ok: impl IntoEntityObserver<M> + Clone,
+) {
+    panel
+        .spawn((
+            menu_list::pill_button("OK", true),
+            Node {
+                width: Val::Vw(OK_BUTTON_WIDTH_VW),
+                align_self: AlignSelf::FlexEnd,
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+        ))
+        .with_children(|list| {
+            menu_list::spawn_slots(list, 1, |slot, _| {
+                slot.observe(on_ok.clone());
+            });
+        });
 }
 
 /// Resting frame edge for panels that recolor their frame for state. The

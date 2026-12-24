@@ -36,6 +36,6 @@
   "compact": "No reference frame exists. The non-Japanese client greys Compact and holds no key2top art (docs/software-keyboard-research-20261202.md s4).",
   "not_reproduced": [
     "Kuluu keeps the shared side pointer, which stands left of the cursor key and not at its lower right.",
-    "The frame bottom is placed on the Kuluu chat input line. The reference keeps a Say tab between them."
+    "The reference keeps a Say tab between the frame and the chat input line. Kuluu stands the frame on the top of its chat mode tab, at row 668 against the recorded 670."
   ]
 }

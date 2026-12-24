@@ -416,7 +416,8 @@ impl RasterInputs<'_> {
 
 /// Whether another actor's overhead name is withheld.
 ///
-/// Some models never carry a name. Outside an event, the server hidden and
+/// Some models never carry a name; `server_look` is the look an event replaced,
+/// which still decides that class. Outside an event, the server hidden and
 /// name-hide flags withhold it. While an event runs, an actor the event marked
 /// with 0x92 has no name, and an actor the event showed or hid (0x4E) follows
 /// that cue whatever its server flags say
@@ -425,10 +426,11 @@ impl RasterInputs<'_> {
 /// no participant list, so the event's own cues mark the actors it decides.
 fn other_name_withheld(
     record: &kuluu_render_core::entity_table::EntityRecord,
+    server_look: Option<&kuluu_snapshot::EntityLook>,
     event_loaded: bool,
     event_name_hidden: bool,
 ) -> bool {
-    if crate::nameplate::model_withholds_overhead_name(record.entity.look.as_ref()) {
+    if crate::nameplate::model_withholds_overhead_name(record.entity.look.as_ref(), server_look) {
         return true;
     }
     let server_rule = || record.is_invisible() || record.entity.overhead_name_hidden();
@@ -773,6 +775,12 @@ pub fn update_nameplate_billboards_system(
     } else {
         std::collections::HashSet::new()
     };
+    let server_looks: std::collections::HashMap<u32, kuluu_snapshot::EntityLook> = state
+        .snapshot
+        .event_actor_flags
+        .iter()
+        .filter_map(|flags| Some((flags.id, flags.server_look?)))
+        .collect();
     // The Mog House Layout view hides the player and the player's plate.
     let layout_view = state
         .snapshot
@@ -808,6 +816,7 @@ pub fn update_nameplate_billboards_system(
                 || (!is_self
                     && other_name_withheld(
                         r,
+                        server_looks.get(&np.entity_id),
                         event_loaded,
                         event_name_hidden.contains(&np.entity_id),
                     ))
@@ -2239,10 +2248,38 @@ mod tests {
         pet(1, 2850, "Luopan");
         pet(2, 2865, "Luopan");
         pet(3, 337, "Carrie");
-        let withheld = |id| other_name_withheld(table.get(id).unwrap(), false, false);
+        let withheld = |id| other_name_withheld(table.get(id).unwrap(), None, false, false);
         assert!(withheld(1));
         assert!(withheld(2));
         assert!(!withheld(3), "an ordinary pet keeps its name");
+    }
+
+    /// Zone 261 event 36: the event shows and dresses every actor, and only the
+    /// alter ego arrived from the server with an ordinary model.
+    #[test]
+    fn an_event_actor_is_named_by_the_model_class_the_server_sent() {
+        let standard = |modelid| kuluu_snapshot::EntityLook::Standard { modelid };
+        let mut table = kuluu_render_core::entity_table::EntityTable::default();
+        for (id, event_model) in [(1, 2706), (2, 2716), (3, 2706)] {
+            let mut entity = keyed_entity(6, Some(100));
+            entity.id = id;
+            entity.kind = EntityKind::Npc;
+            entity.look = Some(standard(event_model));
+            entity.name_vis = Some(0);
+            table.upsert(&entity);
+            table.set_cutscene_shown(id, true);
+        }
+        let withheld = |id, server_model| {
+            other_name_withheld(
+                table.get(id).unwrap(),
+                Some(&standard(server_model)),
+                true,
+                false,
+            )
+        };
+        assert!(withheld(1, 52), "the original Ygnas has no name");
+        assert!(withheld(2, 52), "the maid has no name");
+        assert!(!withheld(3, 2714), "the alter ego is named");
     }
 
     #[test]

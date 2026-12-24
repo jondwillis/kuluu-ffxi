@@ -36,20 +36,20 @@
   {
    "family": "status",
    "scenario": "Status > Job Levels page",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.5",
-   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/combat_collision.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/combat_kuluu.png artifacts/implement-084c-w179/job-levels_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 68e021d6d: 'Puppetmaster' touches its level with no gap; the reference keeps a gap."
+   "reason": "2026-12-24 Kuluu ba30d773e: labels keep a gap before their values; same rows and order."
   },
   {
    "family": "status",
    "scenario": "Status > Combat Skills page labels",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.5",
-   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/combat_collision.png",
-   "reason": "Kuluu 68e021d6d: 'Hand-to-Hand', 'Marksmanship' and 'Great Katana' touch their values with no gap; the reference keeps a gap.",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/combat_kuluu.png artifacts/implement-084c-w179/job-levels_kuluu.png",
+   "reason": "2026-12-24 Kuluu ba30d773e: labels keep a gap before their values; same rows and order.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -64,12 +64,12 @@
   {
    "family": "status",
    "scenario": "Status > Currencies page and row help",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.5",
-   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/pair_status_pages.png",
+   "evidence": "docs/ui-check-batch8-record-implement-084c-w179-20261224.json; artifacts/implement-084c-w179/currencies_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 68e021d6d: row order, chrome, title bar and pink cursor row agree. Row text is smaller and italic: capital 9 against 12 px (0.75), string width 0.83."
+   "reason": "2026-12-24 Kuluu ba30d773e: upright, cap 11/12, pitch 29, width 1.04, value edge and panel within tolerance."
   },
   {
    "family": "status",

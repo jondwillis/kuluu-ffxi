@@ -220,7 +220,7 @@ impl Plugin for MogHouseMenuPresentationPlugin {
                         .before(MenuListSet)
                         .before(crate::hud::menu_help_bar::update_menu_help_bar),
                     crate::hud::mog_layout_list::update_layout_list,
-                    crate::hud::mog_mannequin::update_mannequin_window,
+                    crate::hud::mog_mannequin::update_mannequin_window.before(MenuListSet),
                 )
                     .in_set(MogHouseMenuPresentationSet),
             );

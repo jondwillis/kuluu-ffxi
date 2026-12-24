@@ -20,6 +20,7 @@ mod party_cause;
 pub mod se_mixer;
 mod slot_ramp;
 pub mod start_gate;
+mod title_music;
 mod voice;
 pub mod voice_pool;
 pub use start_gate::{loop_may_start, sfx_start_index};
@@ -28,6 +29,7 @@ pub mod zone_ambience;
 pub use bgm_switch::*;
 pub use fade::*;
 pub use slot_ramp::*;
+pub use title_music::*;
 use voice::{update_sfx_voices, voice_mix, SfxVoice};
 pub use voice::{EarGains, SfxListenerQuery};
 
@@ -599,6 +601,7 @@ fn slot_name(slot: u8) -> &'static str {
         5 => "Dead",
         6 => "MogHouse",
         7 => "Fishing",
+        TITLE_SLOT => "Title",
         _ => "?",
     }
 }
@@ -611,6 +614,7 @@ pub fn apply_bgm_system(
     mut slots: ResMut<BgmSlots>,
     state: Res<BgmPlaybackState>,
     mute: Res<AudioMuteState>,
+    title: Option<Res<TitleMusic>>,
     time: Res<Time>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
@@ -633,7 +637,10 @@ pub fn apply_bgm_system(
     };
 
     let now = time.elapsed_secs();
-    let resolved = resolve_audible_slot(&slots, &state);
+    let resolved = title
+        .and_then(|title| title.0)
+        .map(|track| (TITLE_SLOT, track))
+        .or_else(|| resolve_audible_slot(&slots, &state));
 
     if bgm_swap_needed(slots.active, resolved) {
         info!(
@@ -715,7 +722,7 @@ pub fn apply_bgm_system(
             PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(if ramp_in {
                 0.0
             } else {
-                mute.bgm_gain() * slots.slot_gain[slot as usize % SLOT_COUNT]
+                mute.bgm_gain() * slot_gain(&slots, slot)
             })),
         ))
         .id();
@@ -1101,7 +1108,7 @@ pub fn play_sfx_system(
         if sfx_start_index(ev, &listeners) == Some(0) {
             continue;
         }
-        let mix = voice_mix(ev, &listeners, mute.effects);
+        let mix = voice_mix(ev, &listeners, mute.effects_level());
         // Kuluu's master volume has no reference counterpart; it scales the reference level.
         let volume = mix.amplitude * mute.master;
         info!(
@@ -1322,13 +1329,13 @@ impl Plugin for AudioPlugin {
     }
 }
 
-/// Zone, battle and event music: slot state, playback and loop reports.
+/// Zone, battle, event and title music: slot state, playback and loop reports.
 /// Without it no music plays and sound effects are unaffected.
 pub struct MusicPlugin;
 
 impl Plugin for MusicPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        app.init_resource::<TitleMusic>().add_systems(
             Update,
             (
                 drain_music_events_system,

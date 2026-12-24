@@ -13,6 +13,7 @@ use crate::hud::chrome::menu_frame;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{text_font, theme, EQUIPPED};
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::list_view;
 use crate::hud::style::{space, Length, WINDOW_Z};
 use kuluu_render_core::components::InGameEntity;
 
@@ -337,51 +338,54 @@ fn build_list(parent: &mut ChildSpawnerCommands, window: &Window, icons: &[Optio
                             column_gap: space::GUTTER.val(),
                             ..default()
                         },
-                        BackgroundColor(if cursor {
-                            theme::CURSOR_BG
-                        } else {
-                            Color::NONE
-                        }),
                     ));
-                    entry.with_children(|line| match row {
-                        ListRow::Filter => {
-                            line.spawn(Node {
-                                flex_grow: 1.0,
-                                justify_content: JustifyContent::FlexEnd,
-                                ..default()
-                            })
-                            .with_child(text("Type \u{25b8}", theme::TEXT));
-                        }
-                        ListRow::Item { label, tone, .. } => {
-                            line.spawn(icon_node(icons[slot].clone(), ICON));
-                            line.spawn(text(label.clone(), tone.color()));
+                    entry.with_children(|line| {
+                        spawn_cursor_bar(line, row, cursor);
+                        match row {
+                            ListRow::Filter => {
+                                line.spawn(Node {
+                                    flex_grow: 1.0,
+                                    justify_content: JustifyContent::FlexEnd,
+                                    ..default()
+                                })
+                                .with_child(text("Type \u{25b8}", theme::TEXT));
+                            }
+                            ListRow::Item { label, tone, .. } => {
+                                line.spawn(icon_node(icons[slot].clone(), ICON));
+                                line.spawn(text(label.clone(), tone.color()));
+                            }
                         }
                     });
                 }
             });
-            if window.total > LIST_ROWS {
-                let span = window.total as f32;
-                pane.spawn(Node {
-                    width: space::GUTTER.val(),
-                    height: Val::Percent(100.0),
-                    flex_direction: FlexDirection::Column,
+            // The pane lays its children in a row, so the bar stretches to the list's height.
+            list_view::spawn_still_page_scrollbar(
+                pane,
+                Node {
+                    width: space::SCROLL_BAR_WIDTH.val(),
+                    align_self: AlignSelf::Stretch,
+                    flex_shrink: 0.0,
                     ..default()
-                })
-                .with_children(|bar| {
-                    bar.spawn(Node {
-                        height: Val::Percent(100.0 * window.top as f32 / span),
-                        ..default()
-                    });
-                    bar.spawn((
-                        Node {
-                            height: Val::Percent(100.0 * LIST_ROWS as f32 / span),
-                            ..default()
-                        },
-                        BackgroundColor(theme::MUTED),
-                    ));
-                });
-            }
+                },
+                (Color::NONE, theme::MUTED),
+                window.top,
+                window.total,
+                LIST_ROWS,
+            );
         });
+}
+
+/// The shared bar behind a list row. The filter row is a header, pale until the
+/// cursor reaches it, as the reference "Type" row is.
+fn spawn_cursor_bar(line: &mut ChildSpawnerCommands, row: &ListRow, cursor: bool) {
+    match row {
+        ListRow::Filter => list_view::spawn_column_header_bar(line, cursor),
+        ListRow::Item { .. } if cursor => {
+            let (bar, node, fill, _) = list_view::row_bar();
+            line.spawn((bar, node, fill, Visibility::Inherited));
+        }
+        ListRow::Item { .. } => {}
+    }
 }
 
 fn build_grid(parent: &mut ChildSpawnerCommands, window: &Window, icon: Option<Handle<Image>>) {
@@ -542,5 +546,55 @@ fn pulse(time: Res<Time>, mut held: Query<(&HeldCell, &mut BackgroundColor)>) {
     let alpha = 0.55 + 0.45 * (time.elapsed_secs() * std::f32::consts::TAU).cos().abs();
     for (cell, mut background) in &mut held {
         background.0 = cell.0.with_alpha(alpha);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn list(cursor: usize) -> App {
+        let mut app = App::new();
+        app.add_systems(Startup, move |mut commands: Commands| {
+            let mut rows = vec![ListRow::Filter];
+            rows.extend((1..LIST_ROWS as u16).map(|item_no| ListRow::Item {
+                item_no,
+                label: format!("Maze Rune {item_no}"),
+                tone: RowTone::Plain,
+            }));
+            let window = Window {
+                rows,
+                cursor: Some(cursor),
+                total: LIST_ROWS * 2,
+                ..default()
+            };
+            commands.spawn(Node::default()).with_children(|parent| {
+                build_list(parent, &window, &vec![None; LIST_ROWS]);
+            });
+        });
+        app.update();
+        app
+    }
+
+    fn shown_bars(app: &mut App) -> usize {
+        app.world_mut()
+            .query_filtered::<&Visibility, With<list_view::ListRowBar>>()
+            .iter(app.world())
+            .filter(|visibility| **visibility != Visibility::Hidden)
+            .count()
+    }
+
+    #[test]
+    fn the_cursor_row_takes_the_shared_bar() {
+        assert_eq!(shown_bars(&mut list(2)), 1);
+    }
+
+    #[test]
+    fn a_scroll_bar_takes_the_shared_width() {
+        let mut app = list(0);
+        assert_eq!(
+            list_view::drawn_bar_width(app.world_mut(), theme::MUTED),
+            Some(space::SCROLL_BAR_WIDTH.val())
+        );
     }
 }

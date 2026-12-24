@@ -3740,6 +3740,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellKick { .. } => (),
         AgentCommand::LinkshellRoster { .. } => (),
         AgentCommand::PlayerSearch { .. } => (),
+        AgentCommand::PlayerSearchEmptyList { .. } => (),
+        AgentCommand::PlayerSearchIds { .. } => (),
         AgentCommand::MuteListSearch { .. } => (),
         AgentCommand::PartyRequestSearch { .. } => (),
         AgentCommand::PartySeekerSearch { .. } => (),
@@ -3959,6 +3961,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SubAreaSynced { .. } => (),
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
+        AgentEvent::RoomLogin => (),
         AgentEvent::PositionChanged { .. } => (),
         AgentEvent::SelfDrawnPositionChanged { .. } => (),
         AgentEvent::CharStatsUpdated { .. } => (),
@@ -4000,6 +4003,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ShopSellAppraisal { .. } => (),
         AgentEvent::ShopClosed { .. } => (),
         AgentEvent::StatusTimerSlotsReceived { .. } => (),
+        AgentEvent::StatusIconsUpdated { .. } => (),
         AgentEvent::PartyStatusEffectsUpdated { .. } => (),
         AgentEvent::AbilityRecastsUpdated { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
@@ -4191,6 +4195,45 @@ fn event_actor_model_replaces_the_npc_look() {
     );
     assert!(!s.apply_event(&set));
     assert!(!s.apply_event(&AgentEvent::EventActorModel { id: 8, modelid: 82 }));
+}
+
+/// The snapshot carries the server's look beside an event model, through event
+/// end, until the server sends the NPC a look again.
+#[test]
+fn an_event_model_keeps_the_server_look_in_the_snapshot() {
+    use ffxi_proto::decode::LookData;
+    const NPC: u32 = 7;
+    let server_look = |s: &SessionState| {
+        crate::wire_translate::state_to_snapshot(s)
+            .event_actor_flags_of(NPC)
+            .server_look
+    };
+    let mut npc = make_test_entity(NPC, Some("Ygnas"), EntityKind::Npc);
+    npc.look = Some(LookData::Standard { modelid: 52 });
+    let upsert = AgentEvent::EntityUpserted {
+        entity: npc,
+        pos_present: true,
+    };
+    let sent = Some(kuluu_snapshot::EntityLook::Standard { modelid: 52 });
+    let mut s = SessionState::default();
+    s.apply_event(&upsert);
+    assert_eq!(server_look(&s), None);
+    for modelid in [2706, 2716] {
+        s.apply_event(&AgentEvent::EventActorModel { id: NPC, modelid });
+        assert_eq!(server_look(&s), sent, "event model {modelid}");
+    }
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(server_look(&s), sent);
+    s.apply_event(&upsert);
+    assert_eq!(server_look(&s), None);
+
+    s.apply_event(&AgentEvent::EventActorLook {
+        actor: CutsceneActor::Entity { server_id: NPC },
+        look: LookData::Standard { modelid: 2706 },
+    });
+    assert_eq!(server_look(&s), sent);
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(server_look(&s), None);
 }
 
 /// The wire-id index stays in lockstep with the entities Vec across every

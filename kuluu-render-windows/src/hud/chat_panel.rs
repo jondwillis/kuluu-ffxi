@@ -3,7 +3,7 @@ use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::text::LineHeight;
+use bevy::text::{LetterSpacing, LineHeight};
 use bevy::ui::RelativeCursorPosition;
 use bevy::ui_widgets::Button;
 use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
@@ -936,6 +936,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                         kuluu_render_ui::entity_typography::ContinuationLineIndent(0.0),
                         style::text_font(style::text_size::BODY),
                         LineHeight::Px(FALLBACK_ROW_PX),
+                        chat_letter_spacing(),
                         TextColor(theme::TEXT),
                     ));
                 });
@@ -1282,6 +1283,11 @@ pub fn update_chat_panel(
     }
 }
 
+/// The spacing of every chat log and chat input text, root and span.
+pub(crate) fn chat_letter_spacing() -> LetterSpacing {
+    LetterSpacing::Px(style::text_size::CHAT_TRACKING_PX)
+}
+
 /// The span query that [`sync_row_spans`] writes through.
 pub(crate) type ChatSpanItem = crate::hud::icon_cell::RunChild;
 
@@ -1312,6 +1318,7 @@ pub(crate) fn sync_row_spans(
     let style = RunStyle {
         font: style::text_font(style::text_size::BODY),
         line_height: LineHeight::Px(FALLBACK_ROW_PX),
+        letter_spacing: chat_letter_spacing(),
     };
     sync_line_runs(
         commands,
@@ -1486,7 +1493,7 @@ impl ChatPalette {
 /// for a break inside the message and for a wrapped line: two cells
 /// (docs/dialog-symbol-observations.json;
 /// artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
-const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
+const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::CHAT_CELL_PX;
 
 /// The log mode of a zone dialog message, such as a shop greeting.
 const ZONE_MESSAGE_LOG_MODE: u8 = 142;
@@ -1532,9 +1539,8 @@ fn continuation_indent_px(line: &ChatLine) -> f32 {
     }
 }
 
-/// Width to take off a row for its shifted later lines. Event dialogue keeps
-/// its wrap points: its indent fits the slack that the narrower Kuluu cell
-/// already leaves at the right edge.
+/// Width to take off a row for its shifted later lines. Event dialogue takes
+/// none, so it keeps its wrap points.
 fn indent_reserve_px(line: &ChatLine) -> f32 {
     let event_dialogue = matches!(
         line.channel,
@@ -2083,7 +2089,13 @@ pub fn apply_chat_layout(
         ),
     >,
     tools: Query<&ComputedNode, With<super::ChatTools>>,
-    input: Query<&ComputedNode, With<super::chat_input::ChatInputBar>>,
+    input: Query<
+        &ComputedNode,
+        Or<(
+            With<super::chat_input::ChatInputBar>,
+            With<super::chat_input::ChatInputTab>,
+        )>,
+    >,
     mut nodes: Query<
         (&mut Node, Option<&mut ChatArea>, Has<ChatTabBar>),
         (
@@ -2130,12 +2142,13 @@ pub fn apply_chat_layout(
         .iter()
         .map(|node| node.size().y * node.inverse_scale_factor())
         .fold(0.0_f32, f32::max);
-    // A shown input row sits inside the stack under the log (kuluu-next-q7y.4).
+    // A shown input row and its mode tab sit inside the stack under the log
+    // (kuluu-next-q7y.4).
     let tools_height = tools_height
         + input
             .iter()
             .map(|node| node.size().y * node.inverse_scale_factor())
-            .fold(0.0_f32, f32::max);
+            .sum::<f32>();
     let expanded = matches!(mode.passive_cursor(), Some(state) if state.chat_expanded);
     // The full-screen log replaces the tab bar with its own strip and covers
     // the tools, so neither takes room from its rows.
@@ -4650,7 +4663,7 @@ mod tests {
         let world = app.world_mut();
         let mut rows = world.query::<(&ChatRow, &Children, &ComputedNode)>();
         let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
-        let cell = style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
+        let cell = style::text_size::CHAT_CELL_PX;
         let mut out = Vec::new();
         for (row, children, node) in rows.iter(world) {
             for child in children.iter() {
@@ -4704,7 +4717,7 @@ mod tests {
         };
         let reserve = CONTINUATION_INDENT_PX;
         // The space that ends a broken line hangs one cell past the wrap edge.
-        let cell = style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
+        let cell = style::text_size::CHAT_CELL_PX;
 
         let event = edges(ChatChannel::ServerMessage, "");
         assert!(event.len() >= 10, "{event:?}");
@@ -4729,13 +4742,54 @@ mod tests {
     }
 
     /// The reference fits 135 cells of 8.3 px in the 1124 px row at 1280x720
-    /// (artifacts/chat-cf72-w6/ref-ev2-open03.png). The Kuluu cell is wider at
-    /// the reference glyph height, so the row holds nine tenths of that count.
+    /// (artifacts/chat-cf72-w6/ref-ev2-open03.png).
     #[test]
-    fn the_wrap_width_holds_nine_tenths_of_the_reference_column_count() {
-        let cell = style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
-        let columns = (1124.0 / cell).floor();
-        assert!((0.9 * 135.0..=135.0).contains(&columns), "{columns}");
+    fn the_wrap_width_holds_the_reference_column_count() {
+        let columns = (1124.0 / style::text_size::CHAT_CELL_PX).floor();
+        assert!((134.0..=136.0).contains(&columns), "{columns}");
+    }
+
+    #[test]
+    fn chat_rows_take_the_chat_tracking_and_draw_one_cell_per_character() {
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::ServerMessage,
+            text: "0".repeat(40),
+            ..default()
+        }];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut spans = world.query_filtered::<&LetterSpacing, With<ChatRowSpan>>();
+        assert!(spans.iter(world).count() > 0);
+        assert!(spans.iter(world).all(|s| *s == chat_letter_spacing()));
+        let mut bodies = world
+            .query_filtered::<(&LetterSpacing, &bevy::text::TextLayoutInfo), With<ChatRowBody>>();
+        let mut drawn = 0;
+        for (spacing, info) in bodies.iter(world) {
+            assert_eq!(*spacing, chat_letter_spacing());
+            let line: Vec<f32> = info
+                .glyphs
+                .iter()
+                .filter(|glyph| glyph.line_index == 0)
+                .map(|glyph| glyph.position.x / info.scale_factor.max(1.0))
+                .collect();
+            if line.len() < 10 {
+                continue;
+            }
+            let advance = (line[line.len() - 1] - line[0]) / (line.len() - 1) as f32;
+            assert!(
+                (advance - style::text_size::CHAT_CELL_PX).abs() < 0.15,
+                "{advance}"
+            );
+            drawn += 1;
+        }
+        assert_eq!(drawn, 1);
     }
 
     #[test]

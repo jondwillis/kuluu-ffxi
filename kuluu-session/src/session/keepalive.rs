@@ -565,6 +565,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellKick { .. }
             | AgentCommand::LinkshellRoster { .. }
             | AgentCommand::PlayerSearch { .. }
+            | AgentCommand::PlayerSearchEmptyList { .. }
+            | AgentCommand::PlayerSearchIds { .. }
             | AgentCommand::MuteListSearch { .. }
             | AgentCommand::AssistModeration { .. }
             | AgentCommand::BlacklistEdit { .. }

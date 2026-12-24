@@ -215,6 +215,23 @@ pub async fn player_search(
     .context("player search timed out")?
 }
 
+/// The characters with the given ids (TCP_ID_LIST), on a fresh connection.
+pub async fn id_list(endpoint: &SearchEndpoint, ids: &[u32]) -> Result<PlayerSearchPage> {
+    tokio::time::timeout(SEARCH_TIMEOUT, async {
+        let mut stream = connect(endpoint).await?;
+        let mut crypto = SearchCrypto::new();
+        stream
+            .write_all(&crypto.encode_id_list_request(ids, next_client_key()))
+            .await
+            .context("sending id list request")?;
+        let answer = read_frame(&mut stream).await?;
+        let body = crypto.decrypt_response(&answer)?;
+        Ok(search::parse_player_search(&body)?)
+    })
+    .await
+    .context("id list search timed out")?
+}
+
 /// The search comment of the player `id`, on a fresh connection.
 pub async fn player_comment(endpoint: &SearchEndpoint, id: u32) -> Result<PlayerComment> {
     tokio::time::timeout(SEARCH_TIMEOUT, async {

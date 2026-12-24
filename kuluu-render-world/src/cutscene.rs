@@ -1088,6 +1088,34 @@ mod tests {
         assert!(app.world().resource::<ScreenAdd>().is_clear());
     }
 
+    /// The routine fires its stage in the last frame before the event ends. The emitters are
+    /// added after event control, so only their own order puts them before it.
+    #[test]
+    fn a_stage_in_the_last_frame_of_an_event_does_not_outlive_it() {
+        use kuluu_render_effects::scheduler_runtime::{SchedulerStageEvent, ScreenStagePlugin};
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<EventLog>()
+            .init_resource::<kuluu_render_core::entity_table::EntityTable>()
+            .add_plugins((CutsceneEventPlugin, ScreenStagePlugin));
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
+        app.update();
+
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor: Entity::PLACEHOLDER,
+            target: None,
+            stage: screen_add_routine(FLASH_ON, WHITE_ADD, 15).stages.remove(0),
+            scheduler: FLASH_ON,
+        });
+        step(&mut app, 1.0);
+        assert_ne!(added(&app), [0.0; 3], "the stage applies in its own frame");
+
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step_frames(&mut app, 20);
+        assert!(app.world().resource::<ScreenAdd>().is_clear());
+    }
+
     #[test]
     fn event_end_and_session_release_clear_a_latched_flash() {
         let mut app = flash_app();

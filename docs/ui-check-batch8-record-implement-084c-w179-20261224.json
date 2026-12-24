@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-24",
+  "actor": "implement-084c-w179",
+  "build": "commit ba30d773e (build/implement-084c-w170/bin/kuluu-ba30d773e)",
+  "setup": "local server (--why db), baseline menu, Surveynat, 1280x720 compared from 2x key-drive captures; evidence in artifacts/implement-084c-w179/",
+  "matched": [
+    "Chat mode tab: 63x12 at the input's left edge; last log line not covered; Say, Linkshell ('Linkshell No Linkshell') and Tell tabs drawn (composer_*_kuluu.png)",
+    "Currencies: upright, cap 11 against 12, pitch 29, label x 59, text width 1.04, value right edge 363 against 362, panel 364x242 against 366x251",
+    "Combat Skills and Job Levels: a gap shows for Hand-to-Hand, Marksmanship, Great Katana and Puppetmaster",
+    "Treasure popup: box about [150,52,261,86] against [148,54,261,93], same overlap of the pool panel; 'Onion Sword' not covered",
+    "Config RGB editor: panel, slider height 8, OK and Cancel boxes; R, G and B letters tinted",
+    "Log Settings window list: panel 16..382 to 295, pitch 16",
+    "Items scroll track: 6 px (192..198 against 193..199)",
+    "Full-screen log tab strip: order, widths, orange selected tab, italic clipped labels, angled edge (fulllog_kuluu.png against implement-084c-w136/fulllog_ref.png)",
+    "Speaker panel: the held Say line pins between the top rule and one lower rule; 9 log rows plus 1 pinned (speaker_c_kuluu.png)"
+  ],
+  "faults": [
+    {"fault": "The software keyboard covers the mode tab: Kuluu panel ends near y 679, reference 669 above the Say tab", "crop": "crop_softkb_tab.png"},
+    {"fault": "The phrase picker (Tab in the composer) is drawn over the mode tab, at about y 546..679; no reference frame of the picker here", "crop": "crop_picker.png"},
+    {"fault": "Drop confirmation: the kept Item panel reads '(item no longer in this bag)' instead of Use and Drop; Yes/No panel spans y 105..141 against 124..166", "crop": "crop_drop.png", "cause": "hud/menu.rs empty_dynamic_hint ItemAction: the submenu's rows are not built while the prompt is the top level"},
+    {"fault": "Chat Filters and Effects: the hand pointer sits at x 0..17, left of the panel; reference x 20..48", "crop": "crop_cursor.png"},
+    {"fault": "Font Colors Chat list: no pointer on row 0 at first open (two Downs make it appear)", "crop": "crop_cursor.png"},
+    {"fault": "Edit Equip Set piece list: row pitch 16 against 18, no item icons, no scroll bar; Kuluu draws a 'Set005' title over the grid", "crop": "crop_equipset.png"},
+    {"fault": "Composer: no text caret in any frame; the reference draws one", "crop": "composer_short_kuluu.png"},
+    {"fault": "Status pages: Combat Skills and Craft Skills text is upright, Job Levels italic; the reference is italic on all three", "crop": "combat_kuluu.png"}
+  ],
+  "driving_notes": [
+    "The draft is capped near 120 characters, which fits the 1280 px input, so Kuluu's clipping of an overflowing draft was not exercised.",
+    "Software keyboard: pad_connect, right_trigger press and release, and screenshot must share one key-drive connection. It opens from the field, not from an open chat line.",
+    "Speaker panel: a slow GM-line flood outlives the 30.8 s row lifetime; send the echo lines in one pair_drive script with 0.4 s pauses."
+  ],
+  "not_done": [
+    "Reference reads: numpad+ on the full-screen log, and Edit Equip Set with the cursor on a filled slot (context budget)",
+    "No spasm-like character animation was seen; no capture_burst was taken"
+  ]
+}

@@ -313,11 +313,10 @@
   "window_chrome_outside_shared": {
    "description": "window_frame/framed_box calls and theme chrome colour uses outside the shared chrome and row components",
    "crates": {
-    "kuluu": 8,
-    "kuluu-render-windows": 68
+    "kuluu": 2,
+    "kuluu-render-windows": 44
    },
    "files": {
-    "kuluu-render-windows/src/hud/catalogue_menu.rs": 2,
     "kuluu-render-windows/src/hud/chat_input.rs": 2,
     "kuluu-render-windows/src/hud/chat_mode_label.rs": 2,
     "kuluu-render-windows/src/hud/chat_panel.rs": 10,
@@ -325,28 +324,20 @@
     "kuluu-render-windows/src/hud/config_page/keyboard_preview.rs": 1,
     "kuluu-render-windows/src/hud/config_submenu/presenter.rs": 1,
     "kuluu-render-windows/src/hud/dialog.rs": 1,
-    "kuluu-render-windows/src/hud/equipment_screen.rs": 3,
-    "kuluu-render-windows/src/hud/equipment_screen/cell_plates.rs": 5,
     "kuluu-render-windows/src/hud/equipment_screen/wardrobe_badges.rs": 1,
-    "kuluu-render-windows/src/hud/item_grid.rs": 2,
     "kuluu-render-windows/src/hud/linkshell.rs": 1,
-    "kuluu-render-windows/src/hud/maze_monger.rs": 3,
+    "kuluu-render-windows/src/hud/maze_monger.rs": 2,
     "kuluu-render-windows/src/hud/menu_help_bar.rs": 3,
-    "kuluu-render-windows/src/hud/mog_mannequin.rs": 5,
     "kuluu-render-windows/src/hud/network_status.rs": 2,
     "kuluu-render-windows/src/hud/party_frame.rs": 2,
     "kuluu-render-windows/src/hud/party_frame/owned_art.rs": 2,
     "kuluu-render-windows/src/hud/party_member_list.rs": 2,
-    "kuluu-render-windows/src/hud/player_search.rs": 3,
     "kuluu-render-windows/src/hud/status_ribbon.rs": 3,
     "kuluu-render-windows/src/hud/status_sidebar.rs": 1,
     "kuluu-render-windows/src/hud/target_panel.rs": 2,
-    "kuluu-render-windows/src/hud/unity_info.rs": 3,
     "kuluu-render-windows/src/hud/vanabout_detail.rs": 1,
     "kuluu-render-windows/src/hud/vanabout_list.rs": 1,
     "kuluu-render-windows/src/minimap/mod.rs": 3,
-    "kuluu/src/view_native/connection_lost.rs": 3,
-    "kuluu/src/view_native/idle_disconnect.rs": 3,
     "kuluu/src/view_native/zone_streaming_bar.rs": 2
    }
   },

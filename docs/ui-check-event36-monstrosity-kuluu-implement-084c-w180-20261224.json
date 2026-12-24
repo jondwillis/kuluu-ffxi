@@ -1,0 +1,100 @@
+{
+ "schema": "kuluu-check-v1",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w180",
+ "beads": [
+  "kuluu-next-f6s0.67.84",
+  "kuluu-next-f6s0.27.23.2",
+  "kuluu-next-f6s0.27.23.3",
+  "kuluu-next-f6s0.27.23.16"
+ ],
+ "identities": {
+  "kuluu": "commit ba30d773e (build/implement-084c-w170/bin/kuluu-ba30d773e), baseline, --timing, key-drive captures 2560x1440",
+  "game": "30261102_0",
+  "server": "shared xi-trial, character Surveyfoun (accid 1013), host laptop",
+  "reference": "stored frames only; no reference launch"
+ },
+ "evidence_dir": "artifacts/implement-084c-w180/",
+ "event36": {
+  "inputs": "!zone 261, !cs 36, Enter about every 4 s (cs01-cs65)",
+  "result": "matched",
+  "observed": "No name on the original Ygnas, Fremilla, Cynthia or the Heartwings. 'Ygnas' is drawn on the Trust leafkin only (cs19-cs26). Player names unchanged.",
+  "frames": [
+   "sheet-cs-1.png",
+   "sheet-cs-2.png"
+  ],
+  "not_assessed": [
+   "Own-character walk flicker (kuluu-next-f6s0.67.86): single stills only, so motion was not judged.",
+   "The excerpt section after 'Hey! We let him get away!' (cs52-cs65) has no stored reference frame. Kuluu shows a top-down view with a large black disc, then mobs on a bare sky with no terrain. Not compared (sheet-cs-3.png)."
+  ]
+ },
+ "monstrosity": {
+  "inputs": "!addallmonstrosity, !pos -358 -3.15 -470 285; second launch with KULUU_TRACE_OUT_IDS=0x102 RUST_LOG=map_packet=trace; !setplayerlevel 5 for the cost limit, then 99",
+  "camera": {
+   "chase_distance": 4.0,
+   "reference": 3.0,
+   "note": "Expected for this binary; the fix is in a later build. Not scored."
+  },
+  "behaviour_matched": [
+   "Species opens with the current species first; Type row help",
+   "Species and instinct lists page by 11; Left at window start 0 goes to Type; Right at end goes to the last row",
+   "Current species does nothing; another family prompts with No default; Up/Down inert, Left/Right wrap; Escape keeps the list and help",
+   "No sends nothing; Yes and a same-family variant send one 0x102 and return to Customization",
+   "Equip, remove from own cell, pick of an instinct held elsewhere (no packet, grid)",
+   "Remove all: No sends nothing and stays on the row; Yes sends one packet and returns to the opening cell",
+   "Too-costly row is grey; Enter returns to the grid with no packet and no chat line",
+   "Empty cell reopens the list at the last cursor row; grid cursor kept",
+   "Naming: submenu kept, list previews without cursor, Right pages, Escape returns"
+  ],
+  "differences": [
+   {
+    "what": "Side panel. Kuluu has no Attack/Defense values, no eight element resists and no species icon box. The 12-slot grid and Cost sit under the stats, not beside them.",
+    "frames": [
+     "species_kuluu.png",
+     "eq_done_kuluu.png"
+    ],
+    "reference": [
+     "implement-084c-w137/03-species-rabbit.png",
+     "implement-084c-w162/20-equipped.png"
+    ]
+   },
+   {
+    "what": "Species, instinct and word lists start at x 133 of 1280; reference x 313.",
+    "frames": [
+     "sheet-nm.png"
+    ]
+   },
+   {
+    "what": "No 'Customization' title box at the left of the help line.",
+    "frames": [
+     "species_type_kuluu.png"
+    ]
+   },
+   {
+    "what": "'Type' and 'Refine by cost' rows are left-aligned without the arrow; reference right-aligns them with an arrow. '(Remove All)' is white, reference yellow.",
+    "frames": [
+     "sheet-fac-1.png"
+    ]
+   },
+   {
+    "what": "'Remove all?' is a vertical top-right window where Left/Right are inert and Up/Down move. Reference is a lower-left box with horizontal Yes/No moved by Left/Right.",
+    "frames": [
+     "sheet-ra.png"
+    ],
+    "reference": [
+     "implement-084c-w162/35-removeall-prompt.png"
+    ]
+   }
+  ],
+  "known_elsewhere": [
+   "Own nameplate icon is a red '?' and the party box shows the character name (kuluu-next-fk50.4)."
+  ],
+  "not_checked": [
+   "Type and cost filter windows (kuluu-next-f6s0.27.23.15)",
+   "Mouse hover and click on instinct and word rows",
+   "Name change apply",
+   "Cost of a filled target cell when greying rows, and list row after leaving Faculties: no reference observation exists"
+  ]
+ },
+ "restore": "Surveyfoun: chars, char_exp, char_flags, char_jobs, char_stats, char_monstrosity by UPDATE; char_recast rows replaced. Full dump then matched the before dump with no difference."
+}

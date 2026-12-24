@@ -26,6 +26,8 @@ use ffxi_event::{
 use crate::state::{AgentEvent, CutsceneActor, CutsceneCue, DialogState};
 
 struct ActiveEvent {
+    /// The zone the event runs in. A redirected event loads its tables from another id.
+    event_zone: u16,
     unique_no: u32,
     act_index: u16,
     /// The event id the VM runs — `EventPara` from the trigger packet, echoed in
@@ -778,6 +780,7 @@ impl DialogSession {
                 .map(|c| resolve_cue(c, unique_no, event_zone, self.player_id)),
         );
         let active = ActiveEvent {
+            event_zone,
             unique_no,
             act_index,
             event_id,
@@ -902,11 +905,13 @@ impl DialogSession {
     ) -> Advance {
         use crate::session::event_transport::Drive;
         match drive {
+            // 0x42 locks the event, not its list window: the reference leaves
+            // event 6100's list on Escape
+            // (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).
             Drive::BackCancel
-                if self
-                    .runner
-                    .as_ref()
-                    .is_some_and(|runner| !runner.cancel_armed()) =>
+                if self.runner.as_ref().is_some_and(|runner| {
+                    !runner.cancel_armed() && !runner.list_window_pending()
+                }) =>
             {
                 Advance::Waiting
             }
@@ -1185,7 +1190,7 @@ impl DialogSession {
     fn stall(&mut self, reason: StallReason) -> Advance {
         self.scene_actions.clear();
         let active = self.active.as_ref().expect("a stall needs an active event");
-        let zone = self.loaded_event_zone.unwrap_or(0);
+        let zone = active.event_zone;
         let (op, ep) = self
             .runner
             .as_ref()
@@ -1448,7 +1453,7 @@ impl DialogSession {
         let raw_cues = runner.take_cues();
         self.cancel_enable = runner.cancel_enable();
         note_local_mode(&mut self.secondary_flags, &raw_cues);
-        let zone = self.loaded_event_zone.unwrap_or(0);
+        let zone = active.event_zone;
         let raw_cues = arm_motion_holds(
             runner,
             raw_cues,
@@ -7347,6 +7352,80 @@ pub(crate) mod tests {
         assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
     }
 
+    /// An event whose tables come from a redirected id still plays zone routines out of the
+    /// zone it runs in, on the first update and on each later one.
+    #[test]
+    fn a_redirected_event_keeps_its_own_zone_for_zone_routines() {
+        use crate::test_support::{NPC, ZONE};
+        const EVENT: u16 = 503;
+        const KEY: [u8; 4] = *b"mov1";
+        let table_id = event_table_id(ZONE, 0);
+        assert_ne!(table_id, ZONE);
+        let (_dir, root) = motion_dat_root(
+            ffxi_dat::zone_dat::zone_id_to_mzb_file_id(ZONE).expect("zone 248"),
+            KEY,
+            60,
+        );
+        let zone_routine = |op: u8| {
+            let mut data = vec![op];
+            data.extend(NPC.to_le_bytes());
+            data.extend(0u32.to_le_bytes());
+            data.extend(KEY);
+            data
+        };
+        let program = [
+            vec![0x58], // YIELD: the 0x2D runs on a later update
+            zone_routine(0x2D),
+            zone_routine(0x54),
+            vec![0x21],
+        ]
+        .concat();
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.loaded_event_zone = Some(table_id);
+        session.loaded_string_zone = Some(table_id);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![selected_event(NPC, EVENT, program, vec![])],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        let begin = session.begin_ready(EventTrigger {
+            mode: 0,
+            event_zone: ZONE,
+            table_id,
+            unique_no: NPC,
+            act_index: 0,
+            event_id: EVENT,
+            params: vec![],
+            npc_name: None,
+        });
+        assert!(matches!(begin, Ok(Begin::Waiting)));
+        let mut cues = take_scene_cues(&mut session);
+        for _ in 0..3 {
+            assert!(matches!(session.tick(0.1), Advance::Waiting));
+            cues.extend(take_scene_cues(&mut session));
+        }
+        assert!(
+            matches!(
+                cues.as_slice(),
+                [ResolvedCue::Scene(CutsceneCue::ZoneScheduler {
+                    zone_id: ZONE,
+                    ..
+                })]
+            ),
+            "{cues:?}"
+        );
+        let hold = session.pending_motion_holds.values().next().unwrap();
+        assert_eq!(
+            hold.3,
+            std::time::Duration::from_secs(1) + MOTION_HOLD_RENDER_GRACE,
+            "the hold takes the length of the zone's own routine"
+        );
+        let Advance::Ended { error, .. } = session.stall(StallReason::NoOpcodeCanAdvance) else {
+            panic!("a stall ends the event");
+        };
+        let line = error.expect("a stall line");
+        assert!(line.contains(&format!("in zone {ZONE} ")), "{line}");
+    }
+
     /// A 0x51 on another actor stops the zone routine a 0x2D armed: the
     /// pending hold goes, the renderer gets a stop of that routine on the
     /// actor the 0x2D cue played it on, and the 0x54 behind it runs on
@@ -9135,6 +9214,7 @@ pub(crate) mod tests {
     #[test]
     fn frame_log_mode_reaches_the_dialog() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 1,
             act_index: 1,
             event_id: 1038,
@@ -9175,6 +9255,7 @@ pub(crate) mod tests {
     #[test]
     fn frame_params_reach_dialog_nums_and_text() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 0x0102,
             act_index: 4,
             event_id: 9,
@@ -9221,6 +9302,7 @@ pub(crate) mod tests {
     #[test]
     fn frame_prompt_carries_its_colour_runs() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 0x0102,
             act_index: 4,
             event_id: 9,
@@ -9270,6 +9352,7 @@ pub(crate) mod tests {
     #[test]
     fn frame_item_card_reaches_the_dialog() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 0x0102,
             act_index: 4,
             event_id: 9,
@@ -9312,6 +9395,7 @@ pub(crate) mod tests {
     #[test]
     fn frame_item_rows_reach_the_dialog() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 0x0102,
             act_index: 4,
             event_id: 9,
@@ -9370,6 +9454,7 @@ pub(crate) mod tests {
     #[test]
     fn item_tag_rows_leave_item_rows_empty() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 0x0102,
             act_index: 4,
             event_id: 9,
@@ -9421,6 +9506,7 @@ pub(crate) mod tests {
     #[test]
     fn the_naming_word_list_frame_prints_unknown_marks_in_its_header() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 0x0102,
             act_index: 4,
             event_id: 823,
@@ -9622,6 +9708,7 @@ pub(crate) mod tests {
     #[test]
     fn event_text_flags_the_articled_key_item_and_clears_chocobo_names() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 17735730,
             act_index: 50,
             event_id: 1,
@@ -9687,6 +9774,7 @@ pub(crate) mod tests {
     #[test]
     fn event_text_names_titles_from_the_title_table() {
         let active = ActiveEvent {
+            event_zone: 0,
             unique_no: 17719498,
             act_index: 202,
             event_id: 675,
