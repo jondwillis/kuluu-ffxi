@@ -5,9 +5,13 @@
 
 use crate::hud::style::pt;
 use bevy::prelude::*;
+use bevy::ui::BackgroundGradient;
 use kuluu_snapshot::SelfCasting;
 
-use crate::hud::style::{self, theme};
+use super::chrome::{PanelChrome, PANEL_EDGE};
+use super::gauge::{tinted_fill_bands, Gauge, GaugeKind, GaugePaint};
+use super::typography::CatalogueItalic;
+use crate::hud::style::{self, space, text_size, theme, Length};
 use kuluu_render_core::snapshot::SceneState;
 
 #[derive(Component)]
@@ -22,12 +26,21 @@ pub struct CastBarTrack;
 #[derive(Component)]
 pub struct CastBarFill;
 
+/// The row shading of the fill, repainted when a cast is interrupted.
+#[derive(Component)]
+pub struct CastBarShading;
+
 const CAST_BAR_PANEL_WIDTH_PX: f32 = 260.0;
 
-/// Sized so the track fits the panel inside its horizontal padding.
-const BAR_WIDTH_PX: f32 = CAST_BAR_PANEL_WIDTH_PX - 2.0 * 12.0;
+const PADDING_X: Length = space::GUTTER.times(6.0);
 
-const BAR_HEIGHT_PX: f32 = 12.0;
+/// Sized so the track fits the panel inside its horizontal padding.
+const BAR_WIDTH_PX: f32 = CAST_BAR_PANEL_WIDTH_PX - 2.0 * PADDING_X.pt();
+
+const BAR_KIND: GaugeKind = GaugeKind::Mp;
+
+/// Scales the shared gauge art to a 12 point bar.
+const BAR_SCALE: f32 = 2.0;
 
 /// What the cast bar should show for a snapshot state. Pure so the mapping is
 /// unit-testable without a Bevy app.
@@ -101,45 +114,44 @@ pub fn spawn_cast_bar(mut commands: Commands) {
                     ..default()
                 },
                 width: pt(CAST_BAR_PANEL_WIDTH_PX),
-                padding: UiRect::axes(pt(12.0), pt(8.0)),
+                padding: UiRect::axes(PADDING_X.val(), space::GUTTER.times(4.0).val()),
                 border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
-                row_gap: pt(4.0),
+                row_gap: space::GUTTER.times(2.0).val(),
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
+            PanelChrome::PLAIN,
+            BackgroundColor(Color::NONE),
+            BorderColor::all(PANEL_EDGE),
         ))
         .with_children(|p| {
             p.spawn((
                 CastBarLabel,
+                CatalogueItalic,
                 Text::new(""),
-                style::text_font(15.0),
+                style::text_font(text_size::BODY),
                 TextColor(theme::TITLE),
             ));
             p.spawn((
                 CastBarTrack,
                 Node {
                     width: pt(BAR_WIDTH_PX),
-                    height: pt(BAR_HEIGHT_PX),
-                    border: UiRect::all(pt(1.0)),
+                    flex_direction: FlexDirection::Row,
                     ..default()
                 },
-                BackgroundColor(theme::CELL_BG),
-                BorderColor::all(theme::CELL_EDGE),
             ))
             .with_children(|track| {
-                track.spawn((
-                    CastBarFill,
-                    Node {
-                        width: Val::Percent(0.0),
-                        height: Val::Percent(100.0),
-                        ..default()
-                    },
-                    BackgroundColor(theme::CURSOR),
-                ));
+                let parts = Gauge::new(BAR_KIND, BAR_SCALE, 0.0)
+                    .stretch()
+                    .paint(GaugePaint::Tinted {
+                        fill: theme::CURSOR,
+                    })
+                    .spawn(track);
+                let mut commands = track.commands();
+                commands.entity(parts.fill).insert(CastBarFill);
+                commands.entity(parts.bands[1]).insert(CastBarShading);
             });
         });
 }
@@ -149,10 +161,8 @@ pub fn update_cast_bar(
     state: Res<SceneState>,
     mut panel_q: Query<&mut Node, (With<CastBarPanel>, Without<CastBarFill>)>,
     mut label_q: Query<&mut Text, With<CastBarLabel>>,
-    mut fill_q: Query<
-        (&mut Node, &mut BackgroundColor),
-        (With<CastBarFill>, Without<CastBarPanel>),
-    >,
+    mut fill_q: Query<&mut Node, (With<CastBarFill>, Without<CastBarPanel>)>,
+    mut shading_q: Query<&mut BackgroundGradient, With<CastBarShading>>,
 ) {
     if !state.dirty {
         return;
@@ -174,14 +184,24 @@ pub fn update_cast_bar(
             **text = model.label.clone();
         }
     }
-    if let Ok((mut node, mut bg)) = fill_q.single_mut() {
+    if let Ok(mut node) = fill_q.single_mut() {
         node.width = Val::Percent(model.fill * 100.0);
-        bg.0 = if model.interrupted {
-            theme::DANGER
-        } else {
-            theme::CURSOR
-        };
     }
+    if let Ok(mut shading) = shading_q.single_mut() {
+        let want = fill_shading(model.interrupted);
+        if *shading != want {
+            *shading = want;
+        }
+    }
+}
+
+fn fill_shading(interrupted: bool) -> BackgroundGradient {
+    let fill = if interrupted {
+        theme::DANGER
+    } else {
+        theme::CURSOR
+    };
+    tinted_fill_bands(BAR_KIND, fill, 1.0)
 }
 
 #[cfg(test)]
@@ -195,6 +215,53 @@ mod tests {
             total_ms,
             interrupted,
         }
+    }
+
+    #[test]
+    fn the_box_takes_the_shared_chrome() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.run_system_once(spawn_cast_bar).unwrap();
+        assert_eq!(
+            world
+                .query_filtered::<(), (With<CastBarPanel>, With<PanelChrome>)>()
+                .iter(&world)
+                .count(),
+            1
+        );
+        assert!(world
+            .query::<&BorderColor>()
+            .iter(&world)
+            .all(|edge| *edge != BorderColor::all(theme::FRAME_EDGE)));
+        assert!(world
+            .query::<&BackgroundColor>()
+            .iter(&world)
+            .all(|fill| fill.0 != theme::FRAME_BG));
+    }
+
+    #[test]
+    fn an_interrupted_cast_repaints_the_fill() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.init_resource::<SceneState>();
+        world.run_system_once(spawn_cast_bar).unwrap();
+        for interrupted in [true, false] {
+            let mut state = world.resource_mut::<SceneState>();
+            state.snapshot.self_casting = Some(casting("fire", 250, 500, interrupted));
+            state.dirty = true;
+            world.run_system_once(update_cast_bar).unwrap();
+            let fill = world
+                .query_filtered::<&Node, With<CastBarFill>>()
+                .single(&world)
+                .unwrap();
+            assert_eq!(fill.width, Val::Percent(50.0));
+            let shading = world
+                .query_filtered::<&BackgroundGradient, With<CastBarShading>>()
+                .single(&world)
+                .unwrap();
+            assert_eq!(*shading, fill_shading(interrupted));
+        }
+        assert_ne!(fill_shading(true), fill_shading(false));
     }
 
     #[test]

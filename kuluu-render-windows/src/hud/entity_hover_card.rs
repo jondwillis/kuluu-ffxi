@@ -2,7 +2,9 @@ use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::EntityKind;
 
-use crate::hud::style::{self, theme};
+use super::chrome::{PanelChrome, PANEL_EDGE};
+use super::typography::CatalogueItalic;
+use crate::hud::style::{self, space, text_size, theme};
 use kuluu_render_core::pointer_state::HoveredEntity;
 use kuluu_render_core::pointer_state::MousePointer;
 use kuluu_render_core::snapshot::SceneState;
@@ -69,30 +71,36 @@ pub fn spawn_entity_hover_card(mut commands: Commands) {
                 left: pt(-1000.0),
                 top: pt(-1000.0),
                 min_width: pt(CARD_MIN_WIDTH_PX),
-                padding: UiRect::axes(pt(6.0), pt(3.0)),
+                padding: UiRect::axes(
+                    space::GUTTER.times(3.0).val(),
+                    space::GUTTER.times(1.5).val(),
+                ),
                 border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
-                row_gap: pt(2.0),
+                row_gap: space::GUTTER.val(),
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
+            PanelChrome::PLAIN,
+            BackgroundColor(Color::NONE),
+            BorderColor::all(PANEL_EDGE),
             ZIndex(i32::MAX - 1),
         ))
         .with_children(|p| {
             p.spawn((
                 EntityHoverCardName,
+                CatalogueItalic,
                 bevy::picking::Pickable::IGNORE,
                 Text::new(""),
-                style::text_font(13.0),
+                style::text_font(text_size::NAME),
                 TextColor(theme::TEXT),
             ));
             p.spawn((
                 EntityHoverCardHp,
+                CatalogueItalic,
                 bevy::picking::Pickable::IGNORE,
                 Text::new(""),
-                style::text_font(12.0),
+                style::text_font(text_size::VALUE),
                 TextColor(theme::MUTED),
             ));
         });
@@ -259,6 +267,28 @@ mod plugin_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_box_takes_the_shared_chrome() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.run_system_once(spawn_entity_hover_card).unwrap();
+        assert_eq!(
+            world
+                .query_filtered::<(), (With<EntityHoverCard>, With<PanelChrome>)>()
+                .iter(&world)
+                .count(),
+            1
+        );
+        assert!(world
+            .query::<&BorderColor>()
+            .iter(&world)
+            .all(|edge| *edge != BorderColor::all(theme::FRAME_EDGE)));
+        assert!(world
+            .query::<&BackgroundColor>()
+            .iter(&world)
+            .all(|fill| fill.0 != theme::FRAME_BG));
+    }
 
     #[test]
     fn self_hover_shows_no_card() {

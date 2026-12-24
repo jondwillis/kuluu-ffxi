@@ -10,7 +10,9 @@ use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::{LogoutCountdown, SceneSnapshot, Stage};
 
-use crate::hud::style::{self, theme};
+use super::chrome::{PanelChrome, PANEL_EDGE};
+use super::typography::CatalogueItalic;
+use crate::hud::style::{self, space, text_size, theme};
 use kuluu_render_core::rest_stance::{RestKind, RestStance};
 use kuluu_render_core::snapshot::SceneState;
 
@@ -177,20 +179,22 @@ pub fn spawn_logout_countdown(mut commands: Commands) {
                     ..default()
                 },
                 width: pt(280.0),
-                padding: UiRect::axes(pt(16.0), pt(10.0)),
+                padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.times(5.0).val()),
                 border: UiRect::all(pt(1.0)),
                 justify_content: JustifyContent::Center,
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::DANGER),
+            PanelChrome::PLAIN,
+            BackgroundColor(Color::NONE),
+            BorderColor::all(PANEL_EDGE),
         ))
         .with_children(|p| {
             p.spawn((
                 LogoutCountdownLabel,
+                CatalogueItalic,
                 Text::new(""),
-                style::text_font(22.0),
+                style::text_font(text_size::BODY),
                 TextColor(theme::DANGER),
             ));
         });
@@ -404,6 +408,28 @@ mod tests {
             anchor_secs: at,
             consumed: Some(tick(secs, shutdown)),
         }
+    }
+
+    #[test]
+    fn the_box_takes_the_shared_chrome() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.run_system_once(spawn_logout_countdown).unwrap();
+        assert_eq!(
+            world
+                .query_filtered::<(), (With<LogoutCountdownBanner>, With<PanelChrome>)>()
+                .iter(&world)
+                .count(),
+            1
+        );
+        assert!(world
+            .query::<&BorderColor>()
+            .iter(&world)
+            .all(|edge| *edge != BorderColor::all(theme::FRAME_EDGE)));
+        assert!(world
+            .query::<&BackgroundColor>()
+            .iter(&world)
+            .all(|fill| fill.0 != theme::FRAME_BG));
     }
 
     #[test]
