@@ -186,7 +186,7 @@ pub struct LobbyClient {
     /// open time.
     /// vendor/server/src/login/view_session.cpp
     pub excode_client: Option<u16>,
-    /// FFXiMain.dll checksum a PlayOnline select reports; `None` reads the
+    /// FFXiMain.dll checksum the 0x07 select reports; `None` reads the
     /// resolved install at open time through [`client_file_sum`].
     pub file_sum: Option<u32>,
 }
@@ -792,11 +792,7 @@ impl LobbyClient {
             .clone()
             .unwrap_or_else(client_version_code);
         let excode_client = self.excode_client.unwrap_or_else(client_excode_client);
-        let file_sum = if auth.is_playonline() {
-            self.file_sum.or_else(client_file_sum)
-        } else {
-            None
-        };
+        let file_sum = self.file_sum.or_else(client_file_sum);
         let mut wire = LobbyWire::for_session(auth, file_sum)?;
         let login = build_lobby_login(&wire, &version_code, excode_client);
         view.write_all(&login).await?;
@@ -1042,16 +1038,15 @@ fn build_data_a2(key3: &[u8; 20]) -> Vec<u8> {
 /// vendor/server/src/login/view_session.cpp view_session::read_func requestedCharacterID reads the selected char id at
 /// buffer offset 28 and copies `PacketNameLength - 1` name bytes from offset 36
 /// (`PacketNameLength = 16`, vendor/server/src/common/utils.h).
-const VIEW_SELECT_PACKET_SIZE: u32 = 0x44;
 const VIEW_SELECT_CHAR_ID_OFFSET: usize = 28;
 const VIEW_SELECT_WORLD_CHAR_ID_OFFSET: usize = 32;
 const VIEW_SELECT_NAME_OFFSET: usize = 36;
 const VIEW_SELECT_NAME_LEN: usize = 15;
 // vendor/server/src/login/data_session.cpp data_session::read_func ffxi_id_world
 const WORLD_CHAR_ID_MASK: u32 = 0xFFFF;
-// research/XiPackets/lobby/C2S_0x0007_RequestSelectChr.md: retail's 0x07 goes
-// on past the name with passwd, the DLL hash index and the authcode checksum.
-const VIEW_SELECT_RETAIL_PACKET_SIZE: u32 = 0x58;
+// research/XiPackets/lobby/C2S_0x0007_RequestSelectChr.md: the 0x07 goes on
+// past the name with passwd, the DLL hash index and the authcode checksum.
+const VIEW_SELECT_PACKET_SIZE: u32 = 0x58;
 const VIEW_SELECT_PASSWD_OFFSET: usize = 0x34;
 const VIEW_SELECT_DLL_HASH_OFFSET: usize = 0x44;
 const VIEW_SELECT_CHECKSUM_OFFSET: usize = 0x48;
@@ -1059,13 +1054,8 @@ const PASSWD_LEN: usize = 16;
 
 fn build_view_select(char_id: u32, char_name: &str, wire: &mut LobbyWire) -> Vec<u8> {
     let passwd = wire.next_passwd();
-    let packet_size = if passwd.is_some() {
-        VIEW_SELECT_RETAIL_PACKET_SIZE
-    } else {
-        VIEW_SELECT_PACKET_SIZE
-    };
-    let mut buf = vec![0u8; packet_size as usize];
-    buf[0..4].copy_from_slice(&packet_size.to_le_bytes());
+    let mut buf = vec![0u8; VIEW_SELECT_PACKET_SIZE as usize];
+    buf[0..4].copy_from_slice(&VIEW_SELECT_PACKET_SIZE.to_le_bytes());
     buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
     buf[8..12].copy_from_slice(&VIEW_CMD_SELECT.to_le_bytes());
     buf[VIEW_SELECT_CHAR_ID_OFFSET..VIEW_SELECT_CHAR_ID_OFFSET + 4]
@@ -1076,16 +1066,11 @@ fn build_view_select(char_id: u32, char_name: &str, wire: &mut LobbyWire) -> Vec
     let name_bytes = char_name.as_bytes();
     let n = name_bytes.len().min(VIEW_SELECT_NAME_LEN);
     buf[VIEW_SELECT_NAME_OFFSET..VIEW_SELECT_NAME_OFFSET + n].copy_from_slice(&name_bytes[..n]);
-    if let Some(passwd) = passwd {
-        buf[VIEW_SELECT_PASSWD_OFFSET..VIEW_SELECT_PASSWD_OFFSET + PASSWD_LEN]
-            .copy_from_slice(&passwd);
-        buf[VIEW_SELECT_DLL_HASH_OFFSET..VIEW_SELECT_DLL_HASH_OFFSET + 4]
-            .copy_from_slice(&SELECT_DLL_HASH_INDEX.to_le_bytes());
-        if let Some(checksum) = wire.select_checksum(&passwd, char_id) {
-            buf[VIEW_SELECT_CHECKSUM_OFFSET..VIEW_SELECT_CHECKSUM_OFFSET + PASSWD_LEN]
-                .copy_from_slice(&checksum);
-        }
-    }
+    buf[VIEW_SELECT_PASSWD_OFFSET..VIEW_SELECT_PASSWD_OFFSET + PASSWD_LEN].copy_from_slice(&passwd);
+    buf[VIEW_SELECT_DLL_HASH_OFFSET..VIEW_SELECT_DLL_HASH_OFFSET + 4]
+        .copy_from_slice(&SELECT_DLL_HASH_INDEX.to_le_bytes());
+    buf[VIEW_SELECT_CHECKSUM_OFFSET..VIEW_SELECT_CHECKSUM_OFFSET + PASSWD_LEN]
+        .copy_from_slice(&wire.select_checksum(&passwd, char_id));
     wire.seal(&mut buf);
     buf
 }
@@ -1101,7 +1086,7 @@ pub fn build_delete_char(content_id: u32, world_id: u32, wire: &mut LobbyWire) -
     buf[8..12].copy_from_slice(&VIEW_CMD_DELETE_CHAR.to_le_bytes());
     buf[28..32].copy_from_slice(&content_id.to_le_bytes());
     buf[32..36].copy_from_slice(&world_id.to_le_bytes());
-    if let Some(passwd) = wire.next_passwd() {
+    if let Some(passwd) = wire.next_playonline_passwd() {
         buf[DELETE_CHAR_PASSWD_OFFSET..DELETE_CHAR_PASSWD_OFFSET + PASSWD_LEN]
             .copy_from_slice(&passwd);
     }
@@ -1127,7 +1112,7 @@ fn build_view_rename(content_id: u32, world_id: u32, name: &str, wire: &mut Lobb
         .copy_from_slice(&world_id.to_le_bytes());
     let n = name.len().min(NAME_CHECK_TEXT_MAX);
     buf[RENAME_NAME_OFFSET..RENAME_NAME_OFFSET + n].copy_from_slice(&name.as_bytes()[..n]);
-    if let Some(passwd) = wire.next_passwd() {
+    if let Some(passwd) = wire.next_playonline_passwd() {
         buf[RENAME_PASSWD_OFFSET..RENAME_PASSWD_OFFSET + PASSWD_LEN].copy_from_slice(&passwd);
     }
     wire.seal(&mut buf);
@@ -1189,7 +1174,7 @@ fn build_view_name_check(content_id: u32, spec: &CharCreateSpec, wire: &mut Lobb
         let n = text.len().min(NAME_CHECK_TEXT_MAX);
         buf[offset..offset + n].copy_from_slice(&text.as_bytes()[..n]);
     }
-    if let Some(passwd) = wire.next_passwd() {
+    if let Some(passwd) = wire.next_playonline_passwd() {
         buf[NAME_CHECK_PASSWD_OFFSET..NAME_CHECK_PASSWD_OFFSET + PASSWD_LEN]
             .copy_from_slice(&passwd);
     }
@@ -1202,10 +1187,8 @@ fn build_view_world_list(wire: &mut LobbyWire) -> Vec<u8> {
     buf[0..4].copy_from_slice(&WORLD_LIST_REQUEST_SIZE.to_le_bytes());
     buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
     buf[8..12].copy_from_slice(&VIEW_CMD_WORLD_LIST.to_le_bytes());
-    if let Some(passwd) = wire.next_passwd() {
-        buf[WORLD_LIST_PASSWD_OFFSET..WORLD_LIST_PASSWD_OFFSET + PASSWD_LEN]
-            .copy_from_slice(&passwd);
-    }
+    buf[WORLD_LIST_PASSWD_OFFSET..WORLD_LIST_PASSWD_OFFSET + PASSWD_LEN]
+        .copy_from_slice(&wire.next_passwd());
     wire.seal(&mut buf);
     buf
 }
@@ -1278,7 +1261,7 @@ fn build_view_register_char(
     buf[0..4].copy_from_slice(&REGISTER_CHAR_PACKET_SIZE.to_le_bytes());
     buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
     buf[8..12].copy_from_slice(&VIEW_CMD_REGISTER_CHAR.to_le_bytes());
-    if let Some(passwd) = wire.next_passwd() {
+    if let Some(passwd) = wire.next_playonline_passwd() {
         buf[REGISTER_CHAR_PASSWD_OFFSET..REGISTER_CHAR_PASSWD_OFFSET + PASSWD_LEN]
             .copy_from_slice(&passwd);
     }
@@ -1723,6 +1706,7 @@ mod tests {
     use super::*;
     use crate::auth_client::LobbyAuthCode;
     use crate::lobby_wire::HEADER_IDENTIFIER_OFFSET;
+    use ffxi_proto::md5::md5;
     use tokio::net::TcpListener;
 
     #[test]
@@ -1771,6 +1755,7 @@ mod tests {
         LobbyWire::LandSandBoat {
             session_hash,
             md5_key: 0,
+            file_sum: 0,
         }
     }
 
@@ -2173,7 +2158,7 @@ mod tests {
     /// The 0x07 a PlayOnline session sends is retail's 0x58-byte layout:
     /// passwd, DLL hash index and authcode checksum after the name
     /// (research/XiPackets/lobby/C2S_0x0007_RequestSelectChr.md), and an MD5
-    /// header. The LSB 0x44-byte packet is untouched.
+    /// header.
     #[test]
     fn a_playonline_select_carries_the_retail_passwd_and_checksum() {
         let mut wire = LobbyWire::for_session(&pol_session(), Some(0x74F0_058F)).unwrap();
@@ -2181,10 +2166,10 @@ mod tests {
         let mut expected = wire.clone();
         let packet = build_view_select(ROSTER_CHAR_ID, ROSTER_CHAR_NAME, &mut wire);
 
-        assert_eq!(packet.len(), VIEW_SELECT_RETAIL_PACKET_SIZE as usize);
+        assert_eq!(packet.len(), VIEW_SELECT_PACKET_SIZE as usize);
         assert_eq!(select_char_id(&packet), ROSTER_CHAR_ID);
         assert_eq!(select_name(&packet), ROSTER_CHAR_NAME);
-        let passwd = expected.next_passwd().unwrap();
+        let passwd = expected.next_passwd();
         assert_eq!(
             &packet[VIEW_SELECT_PASSWD_OFFSET..VIEW_SELECT_PASSWD_OFFSET + PASSWD_LEN],
             &passwd
@@ -2195,18 +2180,48 @@ mod tests {
         );
         assert_eq!(
             &packet[VIEW_SELECT_CHECKSUM_OFFSET..VIEW_SELECT_CHECKSUM_OFFSET + PASSWD_LEN],
-            &expected.select_checksum(&passwd, ROSTER_CHAR_ID).unwrap()
+            &expected.select_checksum(&passwd, ROSTER_CHAR_ID)
         );
         assert_eq!(&packet[12..28], &md5_with_identifier_nulled(&packet));
         assert_eq!(wire, expected, "one md5key step per passwd use");
+    }
 
-        let lsb = build_view_select(
-            ROSTER_CHAR_ID,
-            ROSTER_CHAR_NAME,
-            &mut lsb_wire(SESSION_HASH),
-        );
-        assert_eq!(lsb.len(), VIEW_SELECT_PACKET_SIZE as usize);
-        assert_eq!(&lsb[12..28], &SESSION_HASH);
+    /// docs/lobby-login-bytes.md, LandSandBoat 0x07: the same 0x58-byte layout,
+    /// with a session-hash header and an all-zero authCode in the checksum.
+    #[test]
+    fn a_landsandboat_select_is_the_long_form() {
+        const LOGIN_KEY: u32 = 0xAD5D_E04F;
+        const FILE_SUM: u32 = 0x74F0_058F;
+        let auth = AuthSession {
+            account_id: 9,
+            session_hash: SESSION_HASH,
+            auth_code: LobbyAuthCode::NONE,
+        };
+        let mut wire = LobbyWire::for_session(&auth, Some(FILE_SUM)).unwrap();
+        wire.on_login_good(LOGIN_KEY);
+        let packet = build_view_select(ROSTER_CHAR_ID, ROSTER_CHAR_NAME, &mut wire);
+
+        let mut passwd_input = md5(&SESSION_HASH).to_vec();
+        passwd_input.extend_from_slice(&(LOGIN_KEY + 1).to_le_bytes());
+        let passwd = md5(&passwd_input);
+        let mut checksum_input = vec![0u8; LOBBY_AUTH_CODE_LEN];
+        checksum_input.extend_from_slice(&passwd);
+        checksum_input.extend_from_slice(&3u32.to_le_bytes());
+        checksum_input.extend_from_slice(&FILE_SUM.to_le_bytes());
+        checksum_input.extend_from_slice(&ROSTER_CHAR_ID.to_le_bytes());
+
+        let mut expected = vec![0u8; 0x58];
+        expected[..4].copy_from_slice(&[0x58, 0, 0, 0]);
+        expected[4..8].copy_from_slice(b"IXFF");
+        expected[8] = 0x07;
+        expected[0x0C..0x1C].copy_from_slice(&SESSION_HASH);
+        expected[0x1C..0x20].copy_from_slice(&ROSTER_CHAR_ID.to_le_bytes());
+        expected[0x20..0x24].copy_from_slice(&(ROSTER_CHAR_ID & 0xFFFF).to_le_bytes());
+        expected[0x24..0x24 + ROSTER_CHAR_NAME.len()].copy_from_slice(ROSTER_CHAR_NAME.as_bytes());
+        expected[0x34..0x44].copy_from_slice(&passwd);
+        expected[0x44..0x48].copy_from_slice(&[3, 0, 0, 0]);
+        expected[0x48..0x58].copy_from_slice(&md5(&checksum_input));
+        assert_eq!(packet, expected);
     }
 
     fn named(name: &str) -> CharCreateSpec {
@@ -2295,6 +2310,7 @@ mod tests {
         let wire = LobbyWire::LandSandBoat {
             session_hash: SESSION_HASH,
             md5_key: 0,
+            file_sum: 0,
         };
         let buf = build_lobby_login(&wire, "30230905_0", 0);
         assert_eq!(&buf[12..28], &SESSION_HASH);
@@ -2533,13 +2549,14 @@ mod tests {
     }
 
     #[test]
-    fn the_world_list_request_is_a_key_step_with_no_fields() {
+    fn the_world_list_request_carries_only_the_passwd() {
         let mut wire = lsb_wire(SESSION_HASH);
+        let passwd = wire.clone().next_passwd();
         let packet = build_view_world_list(&mut wire);
         assert_eq!(packet.len(), WORLD_LIST_REQUEST_SIZE as usize);
         assert_eq!(&packet[8..12], &VIEW_CMD_WORLD_LIST.to_le_bytes());
         assert_eq!(&packet[12..28], &SESSION_HASH);
-        assert!(packet[28..].iter().all(|&b| b == 0));
+        assert_eq!(&packet[WORLD_LIST_PASSWD_OFFSET..], &passwd);
     }
 
     #[test]
@@ -2717,6 +2734,7 @@ mod tests {
         let mut wire = LobbyWire::LandSandBoat {
             session_hash: SESSION_HASH,
             md5_key: 0,
+            file_sum: 0,
         };
         let packet = build_view_select_by_id(&chars, ROSTER_CHAR_ID, &mut wire).unwrap();
         assert_eq!(&packet[12..28], &SESSION_HASH);
@@ -2732,6 +2750,7 @@ mod tests {
         let mut wire = LobbyWire::LandSandBoat {
             session_hash: SESSION_HASH,
             md5_key: 0,
+            file_sum: 0,
         };
         let err = build_view_select_by_id(&chars, 9, &mut wire)
             .unwrap_err()

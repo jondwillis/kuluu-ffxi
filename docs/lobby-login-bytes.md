@@ -9,7 +9,7 @@ Kuluu owners: `kuluu-session/src/lobby_client.rs`, `kuluu-session/src/lobby_wire
 - Reference: pin `4cb22de`, root `build/reference-november`, game `30261102_0`.
 - Launch: `scripts/run-reference.py` baseline profile with `FFXI_NET_TRACE=2`.
 - Scenario: LandSandBoat trial server, account `jwref1102`, character Shadecheck, one login to Bibiki Bay. Date: 2026-11-14.
-- Kuluu: `build_lobby_login` and `build_view_select` at the commit that adds this record.
+- Kuluu: `build_lobby_login` and `build_view_select`. The 0x07 section describes the current code.
 - The trace held sign-in hashes. It was deleted after the comparison; only byte ranges are recorded here.
 
 ## 0x26 lobby login (0x98 bytes)
@@ -36,9 +36,15 @@ Kuluu uses the same zero tail in the 0x07 checksum input, so its packets are sel
 | Mode | Reference | Kuluu |
 | --- | --- | --- |
 | PlayOnline | not observed | 0x58 bytes: name at 0x24, passwd at 0x34, index 3 at 0x44, checksum at 0x48 |
-| LandSandBoat | 0x58 bytes with the same fields | 0x44 bytes: no passwd, index or checksum |
+| LandSandBoat | 0x58 bytes with the same fields | the same 0x58-byte form (`kuluu-next-g7j8.17`) |
 
-The LandSandBoat difference is open in `kuluu-next-g7j8.17`.
+On LandSandBoat the form and field rules match.
+The checksum bytes differ by policy: the reference hashes its stale tail, and Kuluu hashes a zero tail.
+The md5key value can differ, because Kuluu does not send 0x1F.
+Kuluu uses a file sum of zero when no install provides `FFXiMain.dll`.
+
+Kuluu fills the LandSandBoat passwd in 0x07 and 0x24, as the reference was observed to do.
+It leaves that field zero in 0x14, 0x21, 0x22 and 0x28, which were not observed.
 
 ### LandSandBoat field contents (observed 2026-12-24)
 
@@ -75,7 +81,7 @@ The header identifier stays the session hash, as in every LandSandBoat packet.
 An offline Python copy of the rule reproduced passwd and checksum in both logins.
 A checksum with a zero authCode did not match the reference, because of its stale tail.
 Kuluu sends a zero tail, so its authCode is 64 zero bytes.
-The Rust builder was not run; the rule was compared with its source.
+The `a_landsandboat_select_is_the_long_form` unit test fixes the Kuluu layout.
 
 The PlayOnline checksum hashes the install's FFXiMain.dll file sum (`kuluu-next-g7j8.10`).
 
