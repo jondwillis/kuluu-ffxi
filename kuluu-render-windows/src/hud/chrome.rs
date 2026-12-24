@@ -262,8 +262,8 @@ const EQUIP_PLATE_ALPHA: f32 = 0.45;
 pub fn equip_plate_colors(here: bool) -> (BackgroundColor, BorderColor) {
     if here {
         (
-            BackgroundColor(style::theme::CURSOR.with_alpha(EQUIP_PLATE_ALPHA)),
-            BorderColor::all(style::theme::CURSOR),
+            BackgroundColor(style::theme::EQUIP_CURSOR.with_alpha(EQUIP_PLATE_ALPHA)),
+            BorderColor::all(style::theme::EQUIP_CURSOR),
         )
     } else {
         let lit = style::theme::FRAME_EDGE.with_alpha(0.5);
@@ -277,6 +277,25 @@ pub fn equip_plate_colors(here: bool) -> (BackgroundColor, BorderColor) {
             },
         )
     }
+}
+
+/// The share of a usable plate's opacity that an unusable slot's plate keeps.
+const UNUSABLE_PLATE_SHARE: f32 = 0.5;
+
+/// [`equip_plate_colors`] for a slot that takes no item, as the reference
+/// mannequin window dims its plate.
+pub fn unusable_equip_plate_colors() -> (BackgroundColor, BorderColor) {
+    let (fill, edge) = equip_plate_colors(false);
+    let dim = |color: Color| color.with_alpha(color.alpha() * UNUSABLE_PLATE_SHARE);
+    (
+        BackgroundColor(dim(fill.0)),
+        BorderColor {
+            left: dim(edge.left),
+            top: dim(edge.top),
+            right: dim(edge.right),
+            bottom: dim(edge.bottom),
+        },
+    )
 }
 
 /// A menu window box under the reference chrome: [`window_frame`]'s node and
