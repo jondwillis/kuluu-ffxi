@@ -1,0 +1,33 @@
+{
+  "title": "Pill button label ink, outline and pill fill against the reference",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w187",
+  "beads": ["kuluu-next-zqlo.31.20"],
+  "frames": {
+    "reference": "artifacts/implement-084c-w87/items_ref.png, box (1173,102)-(1253,116), label 'Recycle Bin' in the Items Options box",
+    "kuluu": "artifacts/implement-084c-w167/items_kuluu_1x.png (commit 03dba39fb), box (1168,103)-(1250,117)"
+  },
+  "method": "Rec. 709 luminance of 8-bit sRGB values at 1280x720. Ink is the top 8 percent of the box. Outline is the mean luminance 1, 2 and 3 px away from ink pixels (luminance over 200). Pill fill is a column inside the Auto pill at x=1232.",
+  "reference": {
+    "ink_rgb": [255, 255, 255],
+    "edge_right": [141, 103, 113],
+    "edge_left": [134, 110, 110],
+    "edge_down": [125, 81, 68],
+    "edge_up": [146, 110, 121],
+    "edge_down_right": [113, 68, 72],
+    "pill_fill_range": [86, 141],
+    "reading": "No dark ring. The dark edge is below and right of the ink and soft; above and left stays near the fill."
+  },
+  "kuluu_before": {
+    "ink_rgb": [232, 235, 242],
+    "edge_right": [89, 43, 82],
+    "edge_left": [86, 38, 89],
+    "edge_down": [117, 59, 57],
+    "edge_up": [95, 66, 85],
+    "edge_down_right": [79, 42, 65],
+    "pill_fill_range": [92, 138],
+    "reading": "A full 1 px near-black ring on all eight sides."
+  },
+  "decision": "Pill button rows draw white ink and only the three outline copies below and right, at 45 percent opacity. Other rows keep the full ring. The pill fill already matches and is unchanged.",
+  "not_measured": ["slot pill rows with a round icon", "the new drawing on a live frame"]
+}

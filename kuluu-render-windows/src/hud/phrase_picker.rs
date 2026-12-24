@@ -1,12 +1,12 @@
 //! The auto-translate phrase picker window: a `row/total` header over seven
-//! rows, above the left end of the chat input line, or under the macro line
-//! under edit. The keys and the list belong to the native picker owner, which
+//! rows, on the chat mode tab at the left end of the input line, or under the
+//! macro line under edit. The keys and the list belong to the native picker owner, which
 //! publishes [`PhrasePickerView`].
 //! Observation: kuluu-next-3l5b.
 
 use bevy::prelude::*;
 
-use crate::hud::chat_input::{ChatInputBar, INPUT_HEIGHT_PX};
+use crate::hud::chat_input::{ChatInputBar, MODE_TAB_TOP_PX};
 use crate::hud::macro_editor::{edit_window_on_top, EditField};
 use crate::hud::menu_list::{self, MenuList, MenuListRow, RowText};
 use crate::hud::style::{self, pt, space, text_size, theme};
@@ -51,15 +51,15 @@ impl Plugin for PhrasePickerWindowPlugin {
     }
 }
 
-/// The window hangs off the chat input line's stack, so it stays above the line
-/// wherever that stack is placed.
+/// The window hangs off the chat input line's stack, so it stays above the line's
+/// mode tab wherever that stack is placed.
 fn spawn_window(mut commands: Commands, bars: Query<&ChildOf, Added<ChatInputBar>>) {
     for stack in &bars {
         let (list, mut body, fill, border) = menu_list::frame();
         body.position_type = PositionType::Absolute;
         body.left = Val::ZERO;
-        body.bottom = pt(INPUT_HEIGHT_PX);
-        body.width = space::PANEL_WIDTH.times(1.4).val();
+        body.bottom = pt(MODE_TAB_TOP_PX);
+        body.width = space::PHRASE_LIST_WIDTH.val();
         commands
             .spawn((
                 PhrasePickerList,
@@ -86,8 +86,8 @@ fn spawn_window(mut commands: Commands, bars: Query<&ChildOf, Added<ChatInputBar
     }
 }
 
-/// Hangs the open list under the macro line under edit, and returns it above
-/// the chat input line otherwise.
+/// Hangs the open list under the macro line under edit, and returns it onto
+/// the chat mode tab otherwise.
 fn place_window(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
@@ -105,7 +105,7 @@ fn place_window(
     let chat = bars.single().ok().map(ChildOf::parent);
     let (top, bottom) = match line {
         Some(_) => (Val::Percent(100.0), Val::Auto),
-        None => (Val::Auto, pt(INPUT_HEIGHT_PX)),
+        None => (Val::Auto, pt(MODE_TAB_TOP_PX)),
     };
     for (list, mut node, child_of) in &mut lists {
         if node.top != top || node.bottom != bottom {
@@ -191,6 +191,22 @@ mod tests {
     }
 
     #[test]
+    fn the_window_stands_on_the_mode_tab_at_the_list_width() {
+        let mut app = App::new();
+        app.add_systems(Update, spawn_window);
+        let stack = app.world_mut().spawn_empty().id();
+        app.world_mut().spawn((ChatInputBar, ChildOf(stack)));
+        app.update();
+        let node = app
+            .world_mut()
+            .query_filtered::<&Node, With<PhrasePickerList>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(node.bottom, pt(MODE_TAB_TOP_PX));
+        assert_eq!(node.width, space::PHRASE_LIST_WIDTH.val());
+    }
+
+    #[test]
     fn the_list_hangs_under_the_edited_macro_line_and_returns_to_chat() {
         let mut app = App::new();
         app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("")))
@@ -202,7 +218,7 @@ mod tests {
         let stack = app.world_mut().spawn_empty().id();
         app.world_mut().spawn((ChatInputBar, ChildOf(stack)));
         let line = app.world_mut().spawn(EditField(FIELD_LINE1)).id();
-        let above_chat = (stack, Val::Auto, pt(INPUT_HEIGHT_PX));
+        let above_chat = (stack, Val::Auto, pt(MODE_TAB_TOP_PX));
         assert_eq!(placed(&mut app), above_chat);
 
         let mut menu = MenuStack::root();

@@ -8,14 +8,17 @@ use bevy::feathers::font_styles::InheritableFont;
 use bevy::feathers::theme::ThemedText;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::ButtonState;
+use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
+use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::ui_widgets::Activate;
+use bevy::ui_widgets::{Activate, Button};
 use ffxi_dat::xistring::{
     fill_text_fields, lobby_text as entry, XiStringTable, LOBBY_TEXT_FILE_ID,
 };
 
 use super::common::{row, screen_root, spawn_panel, DefaultFocusTarget};
+use super::lobby::cursor_row::{self, AnswerPointer, AnswerRow};
 use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
 use crate::view_native::DatRootRes;
 
@@ -151,16 +154,18 @@ impl Plugin for LobbyDialogPlugin {
             .add_systems(OnExit(LauncherState::LobbyNotice), despawn_dialog)
             .add_systems(
                 Update,
-                dialog_choice_keys_system.run_if(|state: Option<Res<State<LauncherState>>>| {
-                    state.is_some_and(|state| {
-                        matches!(
-                            state.get(),
-                            LauncherState::CharCreateConfirm
-                                | LauncherState::LobbyNotice
-                                | LauncherState::Agreement
-                        )
-                    })
-                }),
+                (dialog_choice_keys_system, light_focused_answer)
+                    .chain()
+                    .run_if(|state: Option<Res<State<LauncherState>>>| {
+                        state.is_some_and(|state| {
+                            matches!(
+                                state.get(),
+                                LauncherState::CharCreateConfirm
+                                    | LauncherState::LobbyNotice
+                                    | LauncherState::Agreement
+                            )
+                        })
+                    }),
             );
     }
 }
@@ -189,36 +194,14 @@ pub(super) fn spawn_register_prompt(
         .with_children(|root| {
             spawn_panel(root, 420.0, |panel| {
                 panel.spawn(dialog_text(prompt));
-                panel.spawn(row()).with_children(|r| {
-                    r.spawn_empty()
-                        .apply_scene(bsn! {
-                            @FeathersButton {
-                                @caption: bsn! {
-                                    Text::new("Yes")
-                                    ThemedText
-                                },
-                            }
-                            Node { flex_grow: 1.0 }
-                            InheritableFont { font: {Handle::<Font>::default()} }
-                        })
-                        .insert(DialogChoice(0))
-                        .observe(
-                            |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
-                                next.set(LauncherState::CharCreateInFlight);
-                            },
-                        );
-                    r.spawn_empty()
-                        .apply_scene(bsn! {
-                            @FeathersButton {
-                                @caption: bsn! {
-                                    Text::new("No")
-                                    ThemedText
-                                },
-                            }
-                            Node { flex_grow: 1.0 }
-                            InheritableFont { font: {Handle::<Font>::default()} }
-                        })
-                        .insert((DialogChoice(1), DefaultFocusTarget))
+                panel.spawn(cursor_row::answers()).with_children(|answers| {
+                    spawn_answer(answers, "Yes", 0).observe(
+                        |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
+                            next.set(LauncherState::CharCreateInFlight);
+                        },
+                    );
+                    spawn_answer(answers, "No", 1)
+                        .insert(DefaultFocusTarget)
                         .observe(
                             |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
                                 next.set(LauncherState::CharCreate);
@@ -227,6 +210,31 @@ pub(super) fn spawn_register_prompt(
                 });
             });
         });
+}
+
+/// A register prompt answer: a cursor row that the keyboard, pad and pointer
+/// activate. The row of the starting choice, No, is lit from the first frame.
+fn spawn_answer<'a>(
+    answers: &'a mut ChildSpawnerCommands,
+    text: &str,
+    place: u8,
+) -> EntityCommands<'a> {
+    let mut answer = cursor_row::spawn(answers, text, place == 1);
+    answer.insert((DialogChoice(place), Button, TabIndex(0), Hovered::default()));
+    answer
+}
+
+/// The cursor bar follows focus between the register prompt's answers. Focus
+/// elsewhere leaves it where it was.
+fn light_focused_answer(
+    focus: Res<InputFocus>,
+    mut rows: Query<(Entity, &mut BackgroundColor, &Children), With<AnswerRow>>,
+    mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
+) {
+    let Some(on) = focus.get().filter(|on| rows.contains(*on)) else {
+        return;
+    };
+    cursor_row::light(on, &mut rows, &mut pointers);
 }
 
 pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotice>) {
@@ -335,6 +343,52 @@ mod tests {
             register_prompt(None, "Wseventeen"),
             "Register \"Wseventeen\"\nand begin play?"
         );
+    }
+
+    #[test]
+    fn the_register_prompt_lights_the_cursor_row_on_no_and_follows_focus() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::scene::ScenePlugin,
+        ))
+        .insert_resource(CharCreateForm::default())
+        .init_resource::<InputFocus>();
+        let world = app.world_mut();
+        world.run_system_once(spawn_register_prompt).unwrap();
+        world.flush();
+
+        let mut answers: Vec<(u8, Entity)> = world
+            .query_filtered::<(Entity, &DialogChoice), With<AnswerRow>>()
+            .iter(world)
+            .map(|(entity, choice)| (choice.0, entity))
+            .collect();
+        answers.sort();
+        let [(_, yes), (_, no)] = answers[..] else {
+            panic!("Yes and No rows, got {answers:?}");
+        };
+        assert!(world.get::<DefaultFocusTarget>(no).is_some());
+
+        let lit = |world: &World, row: Entity| {
+            let bar = world.get::<BackgroundColor>(row).unwrap().0
+                == kuluu_render::hud::style::theme::CURSOR_BG;
+            let pointer = world.get::<Children>(row).unwrap().iter().any(|child| {
+                world.get::<AnswerPointer>(child).is_some()
+                    && world.get::<Visibility>(child) == Some(&Visibility::Inherited)
+            });
+            assert_eq!(bar, pointer);
+            bar
+        };
+        assert_eq!((lit(world, yes), lit(world, no)), (false, true));
+
+        world
+            .resource_mut::<InputFocus>()
+            .set(yes, FocusCause::Navigated);
+        world.run_system_once(light_focused_answer).unwrap();
+        assert_eq!((lit(world, yes), lit(world, no)), (true, false));
     }
 
     #[test]
