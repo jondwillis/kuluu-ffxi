@@ -1,10 +1,8 @@
-use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use ffxi_dat::zone_interaction::ZoneInteraction;
 use kuluu_render::components::{CameraFaces, CameraOccluder};
-use kuluu_render::dat_mzb::{DrawDistance, LoadMzbInFlight, MzbCollisionGeometry};
+use kuluu_render::dat_mzb::{DrawDistance, MzbCollisionGeometry};
 use kuluu_render::snapshot::SceneState;
-use kuluu_render::sub_area_activation::SubAreaActivation;
 use kuluu_render::zone_doors::ZoneDoors;
 
 const LEAF_THRESHOLD: usize = 16;
@@ -456,37 +454,8 @@ pub fn build_collision_bvh_system(
 
 const BVH_REBUILD_QUIET_SECS: f32 = 1.0;
 
-/// The world state that says a zone's collision is whole around the player.
-#[derive(SystemParam)]
-pub struct ZoneArrivalGeometry<'w> {
-    in_flight: Option<Res<'w, LoadMzbInFlight>>,
-    interiors: Option<Res<'w, SubAreaActivation>>,
-    scene: Option<Res<'w, SceneState>>,
-}
-
-impl ZoneArrivalGeometry<'_> {
-    fn is_whole(&self, geom: &MzbCollisionGeometry) -> bool {
-        let (Some(in_flight), Some(scene)) = (&self.in_flight, &self.scene) else {
-            return false;
-        };
-        let pos = scene.snapshot.self_pos.pos;
-        super::grounding::fresh_placement_geometry_ready(
-            geom,
-            in_flight,
-            self.interiors.as_deref(),
-            Vec3::new(pos.x, pos.y, pos.z),
-        )
-    }
-}
-
-/// Builds the BVH once the zone geometry settles. A zone that has no BVH yet gets one as soon as
-/// its geometry is whole ([`ZoneArrivalGeometry`]). The reference has the zone's collision on its
-/// first camera frame, so the camera must not run without it
-/// (docs/camera-zone-in-collision-seat-observations-20261223.json). The BVH of another zone's
-/// geometry goes at once.
 pub fn build_zone_collision_bvh_system(
     geom: Option<Res<MzbCollisionGeometry>>,
-    arrival: ZoneArrivalGeometry,
     mut zone_bvh: ResMut<ZoneCollisionBvh>,
     time: Res<Time>,
     mut debounce: Local<Option<f32>>,
@@ -494,30 +463,18 @@ pub fn build_zone_collision_bvh_system(
     let Some(geom) = geom else {
         return;
     };
-    if zone_bvh
-        .0
-        .as_ref()
-        .is_some_and(|bvh| bvh.source_file_id != geom.source_file_id())
-    {
-        zone_bvh.0 = None;
-    }
-    if geom.is_changed() {
-        *debounce = Some(0.0);
-    }
-    let arrived = debounce.is_some()
-        && zone_bvh.0.is_none()
-        && geom.tri_count() > 0
-        && arrival.is_whole(&geom);
     // Zone geometry streams in chunk-by-chunk; rebuilding the full BVH on
     // every chunk stalls the main thread for the whole load. Wait until the
     // geometry has been quiet before building once.
+    if geom.is_changed() {
+        *debounce = Some(0.0);
+        return;
+    }
     let Some(quiet) = debounce.as_mut() else {
         return;
     };
-    if !geom.is_changed() {
-        *quiet += time.delta_secs();
-    }
-    if *quiet < BVH_REBUILD_QUIET_SECS && !arrived {
+    *quiet += time.delta_secs();
+    if *quiet < BVH_REBUILD_QUIET_SECS {
         return;
     }
     *debounce = None;
@@ -812,60 +769,6 @@ mod plugin_tests {
         let mut app = app_in(AppPhase::InGame);
         settle(&mut app);
         assert!(!built(&app));
-    }
-
-    fn geometry_of(file: u32) -> MzbCollisionGeometry {
-        let mut block = floor_geometry()
-            .block(kuluu_render::dat_mzb::ZONE_SLOT_MAIN)
-            .clone();
-        block.source_file_id = Some(file);
-        MzbCollisionGeometry::from_block(block)
-    }
-
-    #[test]
-    fn a_whole_new_zone_builds_at_once_and_another_zones_bvh_goes_at_once() {
-        let source = |app: &App| {
-            let bvh = &app.world().resource::<ZoneCollisionBvh>().0;
-            bvh.as_ref().map(CollisionBvh::source_file_id)
-        };
-        let mut app = app_in(AppPhase::InGame);
-        app.init_resource::<LoadMzbInFlight>()
-            .init_resource::<SceneState>()
-            .insert_resource(geometry_of(1));
-        app.update();
-        assert_eq!(source(&app), Some(Some(1)), "no quiet wait on arrival");
-
-        // A zone change clears the geometry before the next zone's lands.
-        *app.world_mut().resource_mut::<MzbCollisionGeometry>() = MzbCollisionGeometry::default();
-        app.update();
-        assert_eq!(source(&app), None);
-
-        *app.world_mut().resource_mut::<MzbCollisionGeometry>() = geometry_of(2);
-        app.update();
-        assert_eq!(source(&app), Some(Some(2)));
-    }
-
-    #[test]
-    fn a_change_inside_the_loaded_zone_waits_for_quiet() {
-        let triangles = |app: &App| {
-            let bvh = &app.world().resource::<ZoneCollisionBvh>().0;
-            bvh.as_ref().map(CollisionBvh::tri_count)
-        };
-        let mut app = app_in(AppPhase::InGame);
-        app.init_resource::<LoadMzbInFlight>()
-            .init_resource::<SceneState>()
-            .insert_resource(geometry_of(1));
-        app.update();
-        let interior = floor_geometry()
-            .block(kuluu_render::dat_mzb::ZONE_SLOT_MAIN)
-            .clone();
-        app.world_mut()
-            .resource_mut::<MzbCollisionGeometry>()
-            .set_block(kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA, interior);
-        app.update();
-        assert_eq!(triangles(&app), Some(1), "the old BVH serves meanwhile");
-        settle(&mut app);
-        assert_eq!(triangles(&app), Some(2));
     }
 
     #[test]

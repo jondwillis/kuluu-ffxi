@@ -2408,8 +2408,7 @@ pub fn dispatch_movement_system(
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
             // This usually runs after the zone-in snap, while the zone is still loading. The
             // rig then seats on the seed until the zone is in (`resolve_camera`).
-            // A seed a little under the floor seats the rig that much lower.
-            if (floor_z - basis_pos.z).abs() > SAME_PLACEMENT_YALMS {
+            if floor_z - basis_pos.z > SAME_PLACEMENT_YALMS {
                 chase.seat_rise = floor_z - basis_pos.z;
             }
             // Wire space has height in z; the contact kernel takes Bevy space.
