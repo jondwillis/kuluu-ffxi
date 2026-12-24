@@ -1306,7 +1306,7 @@ mod tests {
         let spacing = |label: &str| pill_label_spacing(&MenuListRow::pill(label));
         assert_eq!(spacing("Status"), 0.0);
         let long = spacing("Trust Ascension");
-        assert!(long < 0.0 && long >= PILL_SQUEEZE_LIMIT_PX, "{long}");
+        assert!((PILL_SQUEEZE_LIMIT_PX..0.0).contains(&long), "{long}");
         let room = style::space::PANEL_WIDTH.pt()
             - 2.0
             - (PILL_ROW_INDENT.pt() + PILL_ROW_END.pt() + PILL_ROW_LABEL_INSET.pt());
