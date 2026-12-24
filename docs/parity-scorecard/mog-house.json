@@ -141,7 +141,10 @@
    "evidence": "artifacts/implement-0e8f-w22/remodel/m4list-00.png, m5moogle-00.png, d2confirm-00.png vs artifacts/survey-8409-n/ref/h00-remodel.png",
    "reason": "DIFFERS 2026-12-24, Kuluu ba4aa9e7f, 2F unlocked: Commands > Mog House draws Remodel dim and Enter does nothing (m4list). Only the menu from talking to the Moogle enables it (m5moogle). AgentCommand::OpenMogMenu (kuluu-session/src/session/keepalive/commands.rs) does not call local_menu.set_remodel. The reference opens Remodel from Commands > Mog House. Through the Moogle talk the five rows and the Make changes? confirm still agree; the result line was not re-run.",
    "identity": "november",
-   "reason_class": "needs-fix"
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-f6s0.24.40"
+   ]
   },
   {
    "family": "mog-house",
