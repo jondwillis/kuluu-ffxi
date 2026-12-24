@@ -56,11 +56,16 @@
   {
    "family": "access",
    "scenario": "Connection lost: timeout notice and return to title",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case reconnect; artifacts/implement-b978/connection-lost/notice.jpg; artifacts/implement-b978/connection-lost/after-ok-11s.jpg",
-   "reason": "2026-12-22 implement-b978, baseline profile, game 30261102_0, against the stored reference observation: after 60 s of silence the FFXI-4001 notice shows on black, and OK signs in again and opens the title menu.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.29",
+   "evidence": "docs/ui-check-batch9b-record-implement-084c-w191-20261224.json; artifacts/implement-084c-w191/lost_kuluu.png; artifacts/implement-084c-w191/dialog_pairs.png",
+   "reason": "2026-12-24 implement-084c-w191, Kuluu 63e11bedc against the stored reference frame: OK and Enter work, but the box is 385x128 px against about 512x208 with centred lines, and no pointer is drawn left of OK.",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-zqlo.31.29",
+    "kuluu-next-zqlo.31.27"
+   ],
+   "reason_class": "needs-fix"
   }
  ]
 }

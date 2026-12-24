@@ -1,0 +1,23 @@
+{
+  "actor": "implement-084c-w191",
+  "date": "2026-12-24",
+  "beads": ["kuluu-next-zqlo.31.27", "kuluu-next-zqlo.31.30"],
+  "identity": "Kuluu build 63e11bedc (batch 9), baseline profile, game 30261102_0, local lock server slot 3 seeded from xi-trial, Trialjk and Trialyk, laptop. No reference launched; stored reference frames.",
+  "evidence": "artifacts/implement-084c-w191/",
+  "fixture_notes": "All fixtures were on the private local database, which was removed at release. A mannequin from !additem has race byte 0 (extdata offset 18) and is not drawn until the byte is set.",
+  "points": [
+    {"point": 1, "window": "connection lost", "result": "partly", "observed": "OK click and Enter both return to the launcher. The pill draws above the black cover. No pointer is drawn; the reference draws one left of OK. Box 385x128 px at 1280x720 against about 512x208; heading and prompt centred, reference left-aligned.", "frames": "lost_kuluu.png, ref_o-reconnect.png, dialog_pairs.png"},
+    {"point": 2, "window": "auto-disconnect ending dialog", "result": "partly", "observed": "Dialog after the 10 minute setting on an idle second client. OK click ends the process. Pill draws above; no pointer (reference has one). Box 334 px wide against 512; text wraps early.", "frames": "autodisc_kuluu.png, ref_autodisc_t631.png, dialog_pairs.png"},
+    {"point": 3, "window": "Maze list and filter", "result": "partly", "observed": "Voucher list, grid, description, rune list and type filter keep rows and order. Scroll bar 6 px, about 9 px left of the reference bar. No side pointer in the voucher list or filter (the 72d3037dc frames had none either). Filter pills are flat blue without the brown cursor pill (kuluu-next-zqlo.31.29).", "frames": "maze1_kuluu.png, maze2_kuluu.png, maze3_kuluu.png"},
+    {"point": 4, "window": "Status > Unity box and ranking list", "result": "partly", "observed": "Box has no divider; title and value centred, reference title left and value right (kuluu-next-zqlo.31.29). Ranking list bar 6 px in the shared place.", "frames": "unity_kuluu.png, rank_kuluu.png"},
+    {"point": 5, "window": "long lists", "result": "partly reached", "observed": "Help Desk Primer Basics and Merit Points categories draw a 6 px bar at the list right edge. Quest Journal and Vana'Bout long lists not reached (no fixture).", "frames": "primer_kuluu.png, merit_kuluu.png"},
+    {"point": 6, "window": "/sea all with a hidden player", "result": "as described", "observed": "The anonymous row keeps its ? mark and empty job field.", "frames": "sea_kuluu.png"},
+    {"point": 7, "window": "Equipment focused plate", "result": "partly", "observed": "Gold edge and tint present. Edge is (251,211,91), reference (255,132,78): yellow-gold, not orange.", "frames": "equip_kuluu.png, equip_plate_pair.png"},
+    {"point": 8, "window": "Mannequin Equip", "result": "different", "observed": "Grid, list, slot list, worn green row and cell icon match. Unequip All is off centre by about 6 px to the right and about 0.85 of the reference pill width. No pointer on the focused cell (reference draws one).", "frames": "r4_kuluu.png, g_down4_kuluu.png, slotlist_kuluu.png, worn_kuluu.png, mq_pairs.png, pill_pairs.png"},
+    {"point": 9, "window": "Magic list scroll bar", "result": "as described", "observed": "6 px bar; a grip drag through key-drive scrolls the list.", "frames": "magic3_kuluu.png, magic_drag2_kuluu.png"},
+    {"point": 10, "window": "Delivery Box cells", "result": "as described", "observed": "Cells draw with the focused orange cell.", "frames": "delivery_kuluu.png"}
+  ],
+  "outside_scope": [
+    {"window": "Quests root", "observed": "'Number Completed :' and 'Objective List' wrap to two lines and crowd the rows.", "frames": "quests_wrap_crop.png"}
+  ]
+}

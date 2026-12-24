@@ -957,11 +957,12 @@
   {
    "family": "content",
    "scenario": "Maze picker type filter sub-list narrows the rune list",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.58.4",
-   "evidence": "artifacts/implement-b978-w39/maze: filt_ref.png filt2_ref.png; kuluu/k17.png kuluu/k52-filtered.png",
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.29",
+   "evidence": "docs/ui-check-batch9b-record-implement-084c-w191-20261224.json; artifacts/implement-084c-w191/maze3_kuluu.png; artifacts/implement-b978-w39/maze/filt_ref.png",
    "identity": "november",
-   "reason": "Eleven shape rows open at the right; a choice narrows the list and keeps the cursor on the Type row. Kuluu 72d3037dc, ref 4cb22de game 30261102_0 baseline, local server slot (unlocks by GM Lua, 0x0AD from LSB learn calls), 2026-12-22."
+   "reason": "2026-12-24 implement-084c-w191, Kuluu 63e11bedc: eleven filter rows in order, but the pills are flat blue with no brown cursor pill or pointer.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
