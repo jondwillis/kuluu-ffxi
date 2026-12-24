@@ -1,0 +1,38 @@
+{
+ "id": "mog-remodel-reentry-and-equipment-viewport-paired-observations-implement-0e8f-w29-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w29",
+ "beads": ["kuluu-next-f6s0.24.9", "kuluu-next-smjg.6.1", "kuluu-next-9hy2h"],
+ "identities": {
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline", "frame_pacing": "15 FPS (divisor 4)", "window": "1280x720", "control_port": 54390},
+  "kuluu": {"commit": "ba4aa9e7f", "executable": "target/debug/kuluu (main checkout)", "profile": "baseline menu profile, minimal-ui, 15 FPS, keyboard Standard"},
+  "server": "shared xi-trial, host Mac mini",
+  "characters": "reference Surveyfour (charid 15, sv4ref1114), Kuluu Surveyfoun (charid 16, sv4nat1114), both San d'Oria nation"
+ },
+ "fixture": {
+  "staging": "offline UPDATE: pos_zone 230, pos 0,0,0, pos_prevzone 230, moghouse = own charid, char_stats.mhflag 39; then GM !addkeyitem 3051 on both",
+  "restore": "chars position columns, moghouse, keyitems blob and char_stats mhflag/hp/mp restored by UPDATE; SELECT dump equals the before dump (artifacts/implement-0e8f-w29/rows-before.txt, rows-after.txt)"
+ },
+ "frames_dir": "artifacts/implement-0e8f-w29/",
+ "mog_patio": {
+  "inputs": "Door menu > Change floors (2F before) > door > Change floors (1F) > Moogle talk > Remodel > Mog Patio > Make changes? Yes > door > Change floors (2F after) > door > Area you entered from > walk forward 2 s back into the residential zone line > door > Change floors (2F after re-entry)",
+  "before": "2F plain San d'Orian room in both (b0_2f_before_*)",
+  "remodel": "Mog Patio is the fifth row, Make changes? defaults to No, result line 'Your second floor has been successfully remodeled.' in both (c2patio_*, c3confirm_*, c4result_*); mhflag 39 -> 423",
+  "after": "2F brick walls, grass floor, flagstone path in both (d0_2f_after_*)",
+  "after_reentry": "same Patio room in both (g0_2f_reentry_*); mhflag 487 (423 plus the on-2F bit)",
+  "verdict": "same style after re-entry in both clients"
+ },
+ "equipment": {
+  "note": "Kuluu pass 1 ran with --chat-keep-visible; pass 2 relaunched without it (frames i0-i2, z0-z3).",
+  "steps": {
+   "log_during": "The reference log shortens by line after idle time with no menu open (i0, i1: 2 lines about 19 s after the last line, i2: gone after about 39 s) and at the same rate with Equipment open (q2equip: 5 lines; q2b: 2 lines). Kuluu without --chat-keep-visible hides its idle log too (i2). Equipment itself does not change the log box. The earlier 'shortened log' reading is this idle retraction.",
+   "escape_1": "both return to Commands with the cursor on Equipment (q3esc1_*)",
+   "escape_2": "both return to the world; numpad8 moves both characters",
+   "zone_with_window_open": "!zone 101 with Equipment open: the window closes in both and input returns to the world; recent lines and the new Area line show in both (z3zoned_*)"
+  },
+  "differs": "With Equipment open the reference draws no compass or clock; Kuluu draws both (q2equip_*, z2equip_*). Commands alone keeps them in both. Owner kuluu-next-9hy2h.",
+  "not_run": "EquipmentUiPlugin omission test (needs a build)"
+ },
+ "goldens": ["docs/trial-goldens/mog-patio-remodel-result-line.json (check right after the Yes confirm: the Kuluu chat_log query returns the last 50 lines and debug lines push the result out)", "docs/trial-goldens/equipment-window-closed-by-zone.json"],
+ "also_seen": "Kuluu chase camera sits high after !zone 101 (z3zoned_kuluu) where the reference sits behind; kuluu-next-8mtd7 owns the related Mog House seat difference. A line sent over the Kuluu agent socket is not echoed in Kuluu's own log."
+}

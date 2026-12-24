@@ -1,0 +1,459 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.160"
+ ],
+ "actor": "implement-0e8f-w31",
+ "date": "2026-12-24",
+ "identity": {
+  "host": "Mac mini (JonathaMini8044.lan)",
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline, --timing (30 FPS), 1280x720",
+  "kuluu_commit": "ba4aa9e7f (coordinator main build, contains f525dedc2)",
+  "server": "shared xi-trial, !pos and !exec setPos only",
+  "accounts": "tp13ref1206 / tp13nat1206"
+ },
+ "method": "Same pose by !exec player:setPos, first person (numpad5), 3 paired frames per view. Ratios are Kuluu over reference mean RGB, averaged over 3 frames. Element positions from the Kuluu agent particle_census (zones 121, 267) and the DAT generator records (zone 14). The crystal box includes a moving dark shard of different phase that the boxes avoid.",
+ "views": [
+  {
+   "zone": 121,
+   "view": "ROM2/0/2 f_li/effe/b_cr (lgtb, plig): crystal at census lb34 (437.0,-2.2,17.4)",
+   "pose": "setPos(437,-2.4,22) facing (437,17.4)",
+   "vana_hour": {
+    "reference": 17.5,
+    "kuluu": 17.488
+   },
+   "weather": "clod both",
+   "boxes": {
+    "crystal_top": {
+     "box": [
+      560,
+      180,
+      690,
+      290
+     ],
+     "reference_rgb": [
+      144.5,
+      115.8,
+      166.3
+     ],
+     "kuluu_rgb": [
+      133.6,
+      116.2,
+      166.5
+     ],
+     "ratio": [
+      0.925,
+      1.003,
+      1.001
+     ],
+     "per_frame_ratio": [
+      [
+       0.923,
+       1.003,
+       1.001
+      ],
+      [
+       0.925,
+       1.003,
+       1.003
+      ],
+      [
+       0.925,
+       1.003,
+       1.001
+      ]
+     ]
+    },
+    "crystal_right": {
+     "box": [
+      635,
+      290,
+      700,
+      420
+     ],
+     "reference_rgb": [
+      118.9,
+      98.1,
+      146.0
+     ],
+     "kuluu_rgb": [
+      115.8,
+      99.7,
+      147.9
+     ],
+     "ratio": [
+      0.974,
+      1.017,
+      1.014
+     ],
+     "per_frame_ratio": [
+      [
+       0.969,
+       1.013,
+       1.009
+      ],
+      [
+       0.982,
+       1.022,
+       1.021
+      ],
+      [
+       0.97,
+       1.015,
+       1.011
+      ]
+     ]
+    },
+    "crystal_lower": {
+     "box": [
+      560,
+      430,
+      710,
+      520
+     ],
+     "reference_rgb": [
+      58.6,
+      54.9,
+      68.1
+     ],
+     "kuluu_rgb": [
+      61.0,
+      57.1,
+      70.7
+     ],
+     "ratio": [
+      1.042,
+      1.041,
+      1.039
+     ],
+     "per_frame_ratio": [
+      [
+       1.044,
+       1.042,
+       1.041
+      ],
+      [
+       1.046,
+       1.043,
+       1.04
+      ],
+      [
+       1.037,
+       1.038,
+       1.035
+      ]
+     ]
+    },
+    "background": {
+     "box": [
+      100,
+      150,
+      300,
+      250
+     ],
+     "reference_rgb": [
+      110.3,
+      105.8,
+      93.3
+     ],
+     "kuluu_rgb": [
+      119.8,
+      114.7,
+      101.5
+     ],
+     "ratio": [
+      1.086,
+      1.085,
+      1.089
+     ],
+     "per_frame_ratio": [
+      [
+       1.087,
+       1.085,
+       1.089
+      ],
+      [
+       1.086,
+       1.084,
+       1.088
+      ],
+      [
+       1.086,
+       1.085,
+       1.089
+      ]
+     ]
+    }
+   },
+   "one_sided_sheen": "none",
+   "verdict": "matched",
+   "limit": "The crystal is taken as the lb element from the census position; no generator was hidden to prove it. a_cr la00-la17 were not framed.",
+   "frames": "artifacts/implement-0e8f-w31/frames/z121_{1,2,3}_{ref,kuluu}.png"
+  },
+  {
+   "zone": 267,
+   "view": "ROM9/0/14 f_ka/effe/hyou ice cluster at census hy04 (444,62,-284)",
+   "pose": "setPos(444,62,-276) facing (444,-284)",
+   "vana_hour": {
+    "reference": 19.083,
+    "kuluu": 19.09
+   },
+   "weather": "suny both",
+   "boxes": {
+    "pillar_top": {
+     "box": [
+      600,
+      30,
+      700,
+      200
+     ],
+     "reference_rgb": [
+      109.1,
+      134.7,
+      160.3
+     ],
+     "kuluu_rgb": [
+      110.5,
+      132.4,
+      154.7
+     ],
+     "ratio": [
+      1.013,
+      0.983,
+      0.965
+     ],
+     "per_frame_ratio": [
+      [
+       1.005,
+       0.978,
+       0.966
+      ],
+      [
+       1.079,
+       1.044,
+       1.013
+      ],
+      [
+       0.961,
+       0.931,
+       0.918
+      ]
+     ]
+    },
+    "pillar_base": {
+     "box": [
+      580,
+      280,
+      740,
+      420
+     ],
+     "reference_rgb": [
+      107.8,
+      129.6,
+      154.2
+     ],
+     "kuluu_rgb": [
+      104.3,
+      124.4,
+      147.6
+     ],
+     "ratio": [
+      0.968,
+      0.96,
+      0.957
+     ],
+     "per_frame_ratio": [
+      [
+       1.171,
+       1.142,
+       1.13
+      ],
+      [
+       0.877,
+       0.896,
+       0.896
+      ],
+      [
+       0.865,
+       0.852,
+       0.852
+      ]
+     ]
+    },
+    "tall_spike_base": {
+     "box": [
+      860,
+      500,
+      895,
+      550
+     ],
+     "reference_rgb": [
+      102.7,
+      122.6,
+      152.7
+     ],
+     "kuluu_rgb": [
+      106.7,
+      127.9,
+      156.9
+     ],
+     "ratio": [
+      1.039,
+      1.043,
+      1.027
+     ],
+     "per_frame_ratio": [
+      [
+       1.22,
+       1.204,
+       1.152
+      ],
+      [
+       0.913,
+       0.931,
+       0.95
+      ],
+      [
+       0.987,
+       0.995,
+       0.977
+      ]
+     ]
+    },
+    "right_spike_mid": {
+     "box": [
+      1140,
+      440,
+      1170,
+      500
+     ],
+     "reference_rgb": [
+      62.8,
+      69.0,
+      83.8
+     ],
+     "kuluu_rgb": [
+      71.4,
+      79.4,
+      95.1
+     ],
+     "ratio": [
+      1.138,
+      1.151,
+      1.135
+     ],
+     "per_frame_ratio": [
+      [
+       1.777,
+       1.784,
+       1.689
+      ],
+      [
+       0.766,
+       0.79,
+       0.816
+      ],
+      [
+       0.96,
+       0.952,
+       0.945
+      ]
+     ]
+    },
+    "right_spike_base": {
+     "box": [
+      1135,
+      510,
+      1180,
+      550
+     ],
+     "reference_rgb": [
+      110.2,
+      139.4,
+      176.4
+     ],
+     "kuluu_rgb": [
+      142.2,
+      176.8,
+      220.0
+     ],
+     "ratio": [
+      1.291,
+      1.269,
+      1.247
+     ],
+     "per_frame_ratio": [
+      [
+       1.548,
+       1.482,
+       1.399
+      ],
+      [
+       1.167,
+       1.167,
+       1.179
+      ],
+      [
+       1.168,
+       1.163,
+       1.166
+      ]
+     ]
+    },
+    "left_rock": {
+     "box": [
+      0,
+      420,
+      200,
+      560
+     ],
+     "reference_rgb": [
+      68.9,
+      80.0,
+      96.7
+     ],
+     "kuluu_rgb": [
+      66.3,
+      76.8,
+      92.9
+     ],
+     "ratio": [
+      0.962,
+      0.96,
+      0.96
+     ],
+     "per_frame_ratio": [
+      [
+       1.151,
+       1.124,
+       1.095
+      ],
+      [
+       0.832,
+       0.844,
+       0.866
+      ],
+      [
+       0.93,
+       0.931,
+       0.933
+      ]
+     ]
+    }
+   },
+   "one_sided_sheen": "white stalagmite bases in Kuluu only, in all 3 frames",
+   "verdict": "different, needs-fix (kuluu-next-w7r7.163)",
+   "limit": "Moving mist gives a per-frame spread of about 0.8 to 1.6 on small boxes. The element that draws the bases is not identified.",
+   "frames": "artifacts/implement-0e8f-w31/frames/z267_{1,2,3}_{ref,kuluu}.png"
+  },
+  {
+   "zone": 14,
+   "view": "ROM3/0/13 d_cr/effe/01sw to 03sw (dna3, cls2, texture limg)",
+   "verdict": "not observed",
+   "cause": "The generators are stopped in both clients (reference census running 0, instances 0; Kuluu census 0 instances) at the 01sw position (DAT record near x 270, height -89, depth -39). The directory has door and switch routines (d_cr/door/_0e0 to _0e2). The shared database has no npc_list row in the zone 14 id range queried and vendor/server has no npcs folder, so nothing animates the doors (inferred).",
+   "next_check": "On a local server with --why inject, spawn a door entity named _0e0 and set its open animation, then run reference_particle_census.py --id 01sw and check running.",
+   "frames": "artifacts/implement-0e8f-w31/frames/z14_pose_pair.png"
+  }
+ ]
+}

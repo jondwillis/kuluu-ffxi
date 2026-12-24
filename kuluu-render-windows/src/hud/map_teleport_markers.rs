@@ -25,7 +25,7 @@ use crate::hud::map_screen::{map_open, MapScreenOverlayLayer, MapScreenState, Ma
 use crate::hud::style::pt;
 use crate::minimap::retail::{CurrentMapCell, MapCalibration, MapOwnership, MinimapDatRoot};
 
-const ICON_BOX: f32 = 12.0;
+pub(crate) const ICON_BOX: f32 = 12.0;
 /// From the open to the first trace of the icons.
 const APPEAR_SECS: f32 = 0.5;
 /// The climb from clear to opaque.
@@ -34,7 +34,7 @@ const RISE_SECS: f32 = 0.37;
 const PULSE_SECS: f32 = 1.85;
 /// The UI blends in linear light and the reference in gamma space. Raising an
 /// alpha to this power makes a part-faded icon read as strongly as there.
-const BLEND_GAMMA: f32 = 2.2;
+pub(crate) const BLEND_GAMMA: f32 = 2.2;
 
 const BLUE: Color = Color::srgb_u8(62, 156, 224);
 const DEEP_BLUE: Color = Color::srgb_u8(34, 84, 150);
@@ -50,7 +50,7 @@ const SURVIVAL_GUIDE: u16 = 2;
 const WAYPOINT: u16 = 3;
 const ATMOS: u16 = 6;
 const ATMOS_S: u16 = 9;
-const ESCHAN_PORTAL: u16 = 10;
+pub(crate) const ESCHAN_PORTAL: u16 = 10;
 const ETHEREAL_INGRESS: u16 = 11;
 
 /// One rectangle of an icon, in points inside its [`ICON_BOX`].
@@ -151,6 +151,27 @@ fn icon(category: u16) -> Option<&'static [Part]> {
         ETHEREAL_INGRESS => Some(&ETHEREAL_ICON),
         _ => None,
     }
+}
+
+/// One part of an Eschan Portal icon: its node, its colours at full strength,
+/// and its turn. The event map preview draws the same icon.
+pub(crate) fn eschan_parts() -> impl Iterator<Item = (Node, Color, Color, UiTransform)> {
+    ESCHAN_ICON.iter().map(part_bundle)
+}
+
+fn part_bundle(shape: &Part) -> (Node, Color, Color, UiTransform) {
+    let node = Node {
+        position_type: PositionType::Absolute,
+        left: pt(shape.left),
+        top: pt(shape.top),
+        width: pt(shape.width),
+        height: pt(shape.height),
+        border: UiRect::all(pt(shape.edge_width)),
+        border_radius: BorderRadius::all(Val::Percent(shape.radius)),
+        ..default()
+    };
+    let turn = UiTransform::from_rotation(Rot2::radians(shape.turn));
+    (node, shape.fill, shape.edge, turn)
 }
 
 /// Whether the marker is registered. Until the reply arrives the masks read as
@@ -422,23 +443,11 @@ fn draw_teleport_markers(
             ))
             .with_children(|icon| {
                 for shape in shape {
+                    let (node, fill, edge, turn) = part_bundle(shape);
                     icon.spawn((
-                        TeleportPart {
-                            index,
-                            fill: shape.fill,
-                            edge: shape.edge,
-                        },
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: pt(shape.left),
-                            top: pt(shape.top),
-                            width: pt(shape.width),
-                            height: pt(shape.height),
-                            border: UiRect::all(pt(shape.edge_width)),
-                            border_radius: BorderRadius::all(Val::Percent(shape.radius)),
-                            ..default()
-                        },
-                        UiTransform::from_rotation(Rot2::radians(shape.turn)),
+                        TeleportPart { index, fill, edge },
+                        node,
+                        turn,
                         BackgroundColor(CLEAR),
                         BorderColor::all(CLEAR),
                     ));

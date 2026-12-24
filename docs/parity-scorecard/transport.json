@@ -1506,27 +1506,19 @@
   {
    "family": "transport",
    "scenario": "Zi’Tah Eschan Portal destination preview with the zone map owned (sheet, markers, cleanup)",
-   "needs": [
-    "kuluu-next-f6s0.20.46"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "With map key item 2307 owned and 49 silt, both clients draw the zone sheet on the Portal #2 row, drop it at the fare prompt and on the Nowhere row, redraw it after the refusal and drop it on Escape and on zoning; chat lines and focus agree. The reference draws a pulsing marker for every portal of the map and an 'Eschan Portal' label on the hovered one; Kuluu draws only a pale bar at the hovered position.",
-   "bead": "kuluu-next-f6s0.20.9",
-   "evidence": "artifacts/implement-0e8f-w13/ref/{r05,r06,r08,r09,r13,r18,r19}_ref.png and artifacts/implement-0e8f-w13/kuluu/{k05,k06,k08,k08a,k09,k13,k19}_kuluu.png; markers: ref/{r08,r08c}_ref.png against kuluu/k08a_kuluu.png",
+   "status": "matched",
+   "reason": "Kuluu 312f23752 matches the recorded reference within tolerance: a pulsing marker on every portal of the map (the same 8 on screen, within 5 px), the Eschan Portal label on the hovered one, the sheet's brightness and faint view of the scene, and removal at the fare prompt, the Nowhere row, Escape and disconnect (zoning checked in Ru'Aun with this build). Kuluu draws its own marker art, and its label is about 15% wider.",
+   "bead": "kuluu-next-f6s0.20.46",
+   "evidence": "artifacts/implement-0e8f-w13/ref/{r08,r08a,r08c,r05,r13,r19}_ref.png and artifacts/implement-0e8f-w24/kuluu/{zitah_p2_1,zitah_p2_4,zitah_p2_peak,zitah_fare,zitah_nowhere,zitah_after_refusal,zitah_escape,zitah_disconnect}.png",
    "identity": "november"
   },
   {
    "family": "transport",
    "scenario": "Ru’Aun Eschan Portal destination preview with the zone map owned (sheet, markers, cleanup)",
-   "needs": [
-    "kuluu-next-f6s0.20.46"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "With map key item 2308 owned and 49 silt, both clients draw the zone sheet on the Portal #2 row, drop it at the fare prompt and on the Nowhere row, redraw it after the refusal and drop it on Escape; chat lines and focus agree. The reference draws a pulsing marker for every portal of the map and an 'Eschan Portal' label on the hovered one; Kuluu draws only a pale bar at the hovered position.",
-   "bead": "kuluu-next-f6s0.20.9",
-   "evidence": "artifacts/implement-0e8f-w13/ref/{u03,u04,u06b,u07,u08}_ref.png and artifacts/implement-0e8f-w13/kuluu/{v03,v04,v06,v07,v08}_kuluu.png; markers: ref/u06b_ref.png against kuluu/v06_kuluu.png",
+   "status": "matched",
+   "reason": "Kuluu 312f23752 matches the recorded reference within tolerance: a pulsing marker on every portal of the map (the same set on screen, two partly under the top bar in both), the Eschan Portal label on the hovered one, the faint view of the scene, and removal at the fare prompt, the Nowhere row, Escape and zoning. Kuluu draws its own marker art.",
+   "bead": "kuluu-next-f6s0.20.46",
+   "evidence": "artifacts/implement-0e8f-w13/ref/{u03,u06b,u07,u08}_ref.png and artifacts/implement-0e8f-w24/kuluu/{ruaun_p2_1,ruaun_p2_2,ruaun_fare,ruaun_nowhere,ruaun_after_refusal,ruaun_escape,ruaun_zoned}.png",
    "identity": "november"
   }
  ]

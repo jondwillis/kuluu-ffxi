@@ -1,0 +1,14 @@
+{
+ "name": "equipment-window-closed-by-zone",
+ "specs": [
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798155297,
+ "ref": {
+  "menu_stack.open": false
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,95 @@
+{
+ "title": "Al Zahbi siege events 6, 7, 9, 10: what lights the Hall of Binding plate",
+ "actor": "implement-0e8f-w34",
+ "date": "2026-12-24",
+ "bead": "kuluu-next-ewm00",
+ "method": "Static read of game 30261102_0 DATs and the pinned reference handlers as evidence, plus stored frames, camera samples and the stored Kuluu client log. No build and no client launch.",
+ "result": "No missing Kuluu step was found. The plate is lit by one point light that the Astral Plinth's open routine starts 400 frames (6.67 s) after it begins. The previous event's end starts that routine. The stored reference runs began events 7 and 10 before that time; the Kuluu runs began them after it. The timing explanation is inferred, not checked live.",
+ "model": {
+  "plate": "Zone placement ar_d_socket at (136.72, 4.44, 120.11), DAT file 148 (ROM4/0/2.DAT). It is one model. It is the only placement near the plinth that binds light zz01; its light slots are pe01 and zz01.",
+  "pe01": "d_gu/effe/setr/poin/pe01, always on, colour bytes 26 62 6c, range 20, theta 1. With only this light the plate is dull green.",
+  "zz01": "d_gu/door/_jc1/soke/zz01, colour bytes 37 1e 6c, range 15, theta 32, both multipliers 0 at start. With this light the plate is pink.",
+  "owner": "Door-type NPC 16974270 (0x010301BE) 'Astral Plinth', door id _jc1, at (136.250, 1.325, 120.109). It is a prop: evst, eved, ints, inte. LSB sends status 8 (open)."
+ },
+ "event_dat": {
+  "file": "5868 (ROM4/0/53.DAT)",
+  "director": "block 44, actor 0x01030206",
+  "plinth_tags": {
+   "7": "0x4C, status 8",
+   "8": "0x4D, status 9"
+  },
+  "event_7": [
+   "0x27 plinth tag 8 at the start",
+   "0x29 Hall gate 0x010301B1 and Inner Sanctum door 0x010301BA tag 10 (0x4C open)",
+   "0x29 FX_01 to FX_05 tag 11 (0x4C open)",
+   "camera routine bl00",
+   "no later plinth request"
+  ],
+  "event_10": [
+   "same plinth, gate, door and FX requests as event 7",
+   "no later plinth request"
+  ],
+  "event_6_and_9": [
+   "0x29 Hall gate and Inner Sanctum door tag 11 (0x4D close)",
+   "0x29 FX_01 to FX_05 tag 11 (0x4C open)",
+   "0x27 plinth tag 7 before bl00",
+   "0x27 plinth tag 8 only after the bl00 plate shot"
+  ]
+ },
+ "routines_frames_at_60": {
+  "note": "A stage's delay runs after that stage.",
+  "evst_calls_stat": {
+   "0": "se01, key1 (generators key7, key3, key2, key1 and loop klp1)",
+   "100": "loop slp1",
+   "200": "loop llp1, se02",
+   "250": "tama: tmaa",
+   "260": "tmd1, tms1",
+   "390": "loop tlp4",
+   "395": "loops tlp2, tlp1",
+   "400": "frs1, zz01",
+   "401": "0x70 and 0x6F ramp zz01 to 1"
+  },
+  "ints_calls_ptst": {
+   "0": "se02, key1, slp1, llp1, pttm (tmbb, tmd1, tms1, tlp loops, zz01 and its ramps)"
+  },
+  "eved_calls_kill": {
+   "0": "0x70 and 0x6F ramp zz01 to 0 over 0 frames; 0x1E on key7, key3, key2, key1, tms2, tmd2, tmbb; 0x5F on the loops",
+   "1": "0x1E zz01"
+  },
+  "kill_does_not": "stop the stat or tama routine, or the generators tmaa, tmd1 and tms1"
+ },
+ "reference_rules": {
+  "0x1E": "On a live generator that is not attached to an actor, the stage destroys all of its elements (handler 0x10059C27, 0x100538E0).",
+  "light_end": "Destroying a point-light element writes zero colour to its light slot (0x10056390). So kill turns zz01 off when zz01 is already running.",
+  "zero_frame_ramp": "The ramp task writes its target when it ends (0x10060960), so a 0-frame ramp gives 0. Kuluu does the same."
+ },
+ "timing": {
+  "method": "Reference event end and close request are placed by matching reference camera samples to Kuluu cam.json samples of the same shot. Error is about 0.8 s.",
+  "seconds_from_evst_to_eved": {
+   "reference_cs7": 4.2,
+   "reference_cs10": 5.1,
+   "kuluu_cs7_after_cs6": 10.0,
+   "kuluu_cs10": 8.9
+  },
+  "kuluu_first_cs7": "ints ran 2.7 s before eved. ints starts zz01 at once, so kill put it out.",
+  "threshold_seconds": 6.67,
+  "fit": "Both reference gaps are below the threshold, so tama lights zz01 after kill. All Kuluu cases have zz01 running before kill, so it stays dark.",
+  "support": "In the reference cs 7 end shot the sphere in the plate's lower ring (key1, key2) is gone, and it is present in the cs 6 shot. So kill did run in the reference."
+ },
+ "kuluu_source": {
+  "vm": "ffxi-event vm.rs OP_DOOR_OPEN and OP_DOOR_CLOSE emit the status cue.",
+  "door": "kuluu-render-world zone_doors.rs trigger_event_doors and trigger_zone_doors select the status and add the routine beside the running one, so stat goes on after eved.",
+  "light": "kuluu-render-effects scheduler_runtime/routine_light.rs restarts zz01 at the 0x02 stage and applies the ramps.",
+  "log": "build/implement-0e8f-w14/client.log: _jc1 runs ints 20:56:28.119, eved 20:56:30.812; evst 20:56:46.726, eved 20:56:55.593; evst 21:01:18.792, eved 21:01:28.797."
+ },
+ "unit_cases": [
+  "Real DAT 148, _jc1: evst at frame 0, eved at frame 270: at frame 460 zz01 has range 15, attenuation 1/32 and non-zero colour; key1, key2, key3 and key7 have no live element.",
+  "evst at frame 0, eved at frame 540: at frame 600 zz01 has zero colour.",
+  "ints at frame 0, eved at frame 160: at frame 600 zz01 has zero colour."
+ ],
+ "unverified": [
+  "Kuluu draws the plate pink when eved comes 4.2 to 6.6 s after evst.",
+  "The reference draws the plate dull green when event 7 starts more than 7 s after the previous event ends."
+ ],
+ "separate_lead": "With the plinth open, the reference cs 6 orb is a clear sphere with a star and Kuluu's cs 9 orb is a solid white disc. Not researched here."
+}
