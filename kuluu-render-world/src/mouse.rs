@@ -503,8 +503,9 @@ pub fn collect_mouse_system(
     mut was_roles: Local<Option<MouseButtonRoles>>,
 ) {
     // A release outside the window may never arrive. Cancel the gesture when focus goes, before any
-    // consumer runs. Input after that still counts: a press on the window focuses it again, and the
-    // key drive injects pointer input without focus.
+    // consumer runs. A resting pointer keeps its position for screen-edge panning; a held gesture's
+    // is dropped, since a locked drag moves it off the window. Input after that still counts: a
+    // press on the window focuses it again, and the key drive injects pointer input without focus.
     let focused = windows.single().map_or(true, |(window, _)| window.focused);
     if was_focused.replace(focused) == Some(true) && !focused {
         motion.clear();
@@ -514,7 +515,11 @@ pub fn collect_mouse_system(
         if let Some(events) = window_events.as_deref() {
             window_cursor.clear(events);
         }
-        *state = MousePointer::default();
+        let held = state.left || state.right || state.middle;
+        *state = MousePointer {
+            cursor_pos: state.cursor_pos.filter(|_| !held),
+            ..default()
+        };
         return;
     }
 
@@ -682,8 +687,10 @@ pub fn mouse_camera_system(
                         mouse_drag_aim_axis(cursor, anchor, window.size(), saturation),
                         false,
                     ))
-                } else if window.focused
-                    && state.snapshot.stage == kuluu_snapshot::Stage::InZone
+                // Reference observation
+                // (docs/edge-pan-paired-observations-survey-5ef9-w57-20261203.json): the
+                // reference pans on through focus loss, so this branch does not test focus.
+                } else if state.snapshot.stage == kuluu_snapshot::Stage::InZone
                     && state.snapshot.self_char_id.is_some()
                     && !pointer.left
                     && !pointer.right
