@@ -10815,6 +10815,44 @@
    "bead": "kuluu-next-fk50.102",
    "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261223.json; artifacts/implement-084c-w19/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg falls at Vana 22:00 against noon from the lip pose (-260, 101, 463): fall and mist dimming",
+   "status": "matched",
+   "reason": "Night-over-noon mean luma of the fall region, 12 frames per cell: Kuluu over reference 0.985 at Vana 22 and 0.951 at Vana 0. Ground control 1.01. Mist drifts; the mean frames show no wider Kuluu mist.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S2 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines small fall sui2 at (-111, 1.8, 58): generators, live elements and alpha by age",
+   "status": "matched",
+   "reason": "All sui2 generators have equal live counts over 10 samples, and alpha and scale by element age agree. The drips are too small to see in frames.",
+   "bead": "kuluu-next-fk50.102",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S10 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure pond sheets (miz1) at !pos -360 -8 -430 at noon and night",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At noon the Kuluu pond water reads 1.2 to 1.28 times the reference luma (ground 1.00); at night 1.14. Kuluu particle alpha is 1.68x the reference stored alpha at noon.",
+   "bead": "kuluu-next-fk50.189",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S11 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines water bank at !pos -111 1 50: no gap between the water sheet and the bank",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a hard-edged dark strip along the water edge where the reference shows water and floor.",
+   "bead": "kuluu-next-fk50.190",
+   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S10 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "identity": "november"
   }
  ]
 }
