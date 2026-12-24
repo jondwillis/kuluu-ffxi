@@ -233,6 +233,16 @@ fn clear_campaign_view(
     view.cleared_at = Some(held);
 }
 
+/// The top panel stands on the side opposite the map cursor's half of the
+/// window. `cursor_x` is in viewport heights, so the window is `aspect` wide.
+fn panel_region(cursor_x: f32, aspect: f32) -> HudRegion {
+    if cursor_x < aspect * 0.5 {
+        HudRegion::RightMenus
+    } else {
+        HudRegion::LeftStack
+    }
+}
+
 /// What the spawned surface shows. The surface respawns when it changes.
 #[derive(Clone, PartialEq)]
 struct SurfaceKey {
@@ -240,6 +250,8 @@ struct SurfaceKey {
     image: Option<Handle<Image>>,
     /// The marker under the cursor.
     selected: Option<usize>,
+    /// Where the top panel stands.
+    panel: HudRegion,
     /// None until s2c 0x05E carries the block.
     besieged: Option<BesiegedInfo>,
     /// None until s2c 0x071 mode 3 arrives.
@@ -346,6 +358,7 @@ fn sync_surface(
         map,
         image,
         selected: RegionMarkerSet::selected(map_view),
+        panel: panel_region(map_view.cursor_screen().x, aspect),
         besieged: snapshot
             .filter(|_| map == RegionMap::Besieged)
             .and_then(|snapshot| snapshot.conquest_world.as_ref()?.besieged),
@@ -451,7 +464,7 @@ fn spawn_besieged_panel(commands: &mut Commands, key: &SurfaceKey, markers: &Reg
     commands
         .spawn((
             Surface(key.clone()),
-            map_panel_frame(HudPlace::at(HudRegion::RightMenus)),
+            map_panel_frame(HudPlace::at(key.panel)),
         ))
         .with_children(|panel| {
             let title = style::theme::TITLE;
@@ -536,7 +549,7 @@ fn spawn_ranks_panel(commands: &mut Commands, key: &SurfaceKey) {
     commands
         .spawn((
             Surface(key.clone()),
-            map_panel_frame(HudPlace::at(HudRegion::RightMenus)),
+            map_panel_frame(HudPlace::at(key.panel)),
         ))
         .with_children(|panel| {
             line(panel, "Coalition Rank", style::theme::TITLE, false);
@@ -766,6 +779,49 @@ mod tests {
         let messages = ffxi_dat::MenuTextTable::open_from_root(&root, 55648);
         assert_eq!(messages.get(5), Some(CALCULATING_HELP));
         assert_eq!(messages.get(6), Some(AWAITING_HELP));
+    }
+
+    #[test]
+    fn the_top_panel_stands_opposite_the_cursor_half() {
+        const ASPECT: f32 = 16.0 / 9.0;
+        let middle = ASPECT * 0.5;
+        assert_eq!(panel_region(middle - 0.01, ASPECT), HudRegion::RightMenus);
+        assert_eq!(panel_region(middle, ASPECT), HudRegion::LeftStack);
+        assert_eq!(panel_region(middle + 0.01, ASPECT), HudRegion::LeftStack);
+    }
+
+    /// The region of the context panel, which is the surface drawn over the map.
+    fn panel_places(app: &mut App) -> Vec<HudRegion> {
+        app.world_mut()
+            .query_filtered::<&HudPlace, With<GlobalZIndex>>()
+            .iter(app.world())
+            .map(|place| place.region)
+            .filter(|region| *region != HudRegion::RightColumn)
+            .collect()
+    }
+
+    #[test]
+    fn the_top_panel_follows_the_cursor_across_the_window() {
+        for map in [RegionMap::Besieged, RegionMap::Colonization] {
+            let mut app = App::new();
+            app.add_plugins(RegionMapsPresentationPlugin)
+                .init_resource::<SceneState>()
+                .insert_resource(page(map.page()));
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .colonization = Some(ColonizationInfo::default());
+            app.update();
+            // Without a zone the cursor opens left of the middle.
+            assert_eq!(panel_places(&mut app), [HudRegion::RightMenus], "{map:?}");
+            for (x, region) in [(1.0, HudRegion::LeftStack), (0.0, HudRegion::RightMenus)] {
+                let mut view = app.world_mut().resource_mut::<RegionView>();
+                let (_, map_view) = view.0.as_mut().expect("an open page");
+                map_view.origin.x = x - map_view.cursor.position.x * MAP_SIDE;
+                app.update();
+                assert_eq!(panel_places(&mut app), [region], "{map:?}");
+            }
+        }
     }
 
     #[test]
