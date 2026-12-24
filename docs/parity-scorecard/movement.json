@@ -324,7 +324,7 @@
    "bead": "kuluu-next-0cy.35",
    "evidence": "artifacts/implement-c399-w2/yorcia (baseline profile, local client on shared xi-trial; reference half artifacts/zz49/ref/P_run*.txt) | docs/trial-goldens/yorcia-site-p-end.json",
    "identity": "november",
-   "reason": "5 fresh-login runs at 30 FPS follow the reference route and end at (-505.96,-33.37), 0.2 yalm from reference (-505.8,-33.25); paths stay within 0.62 yalm of artifacts/zz49/ref/P_run0.txt. Kuluu reaches the blocker about 1 s later after the first push-back (kuluu-next-0cy.36)."
+   "reason": "5 fresh-login runs at 30 FPS follow the reference route and end at (-505.96,-33.37), 0.2 yalm from reference (-505.8,-33.25); paths stay within 0.62 yalm of artifacts/zz49/ref/P_run0.txt. The time to the blocker has its own row (kuluu-next-0cy.36)."
   },
   {
    "family": "movement",
@@ -819,11 +819,10 @@
   {
    "family": "movement",
    "scenario": "Yorcia Weald site P: the held run keeps the reference's pace after the first push-back off the blocker",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Route and end match, but Kuluu alternates two move directions for about 1 s after the push-back and reaches the blocker about 1 s late (distance at the same time up to 3.2 yalm).",
+   "status": "matched",
+   "reason": "From the same fresh login the reference alternates move directions after the push-back too. Kuluu stays within 0.62 yalm of one reference run and 1.49 of a second; the two reference runs differ by 1.99. Kuluu reaches the blocker at 4.03 s, the reference at 4.16 and 3.70 s. The earlier 1 s lag was against runs staged by !pos, with a different start camera and heading.",
    "bead": "kuluu-next-0cy.36",
-   "evidence": "artifacts/implement-c399-w2/yorcia; artifacts/zz49/ref/P_run0.txt",
+   "evidence": "artifacts/implement-c399-w46/{site-p-pace.txt,ref-motion.log.gz,ref-motion2.log.gz,site-p-kuluu.log.gz,site-p-*-frames.txt}",
    "identity": "november"
   },
   {
