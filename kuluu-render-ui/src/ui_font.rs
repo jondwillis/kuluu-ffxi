@@ -24,6 +24,11 @@ pub const UI_BODY_FONT: &[u8] = BOLD_FONT;
 pub struct UiFont(pub Handle<Font>);
 
 pub fn load_ui_font(mut fonts: ResMut<Assets<Font>>, mut ui_font: ResMut<UiFont>) {
+    // Bevy's own default face is a FiraMono subset without the lenticular brackets, and a new
+    // `TextFont` draws it until `apply_ui_font` runs; a span respawned each frame may never be reached.
+    fonts
+        .insert(AssetId::default(), Font::from_bytes(UI_BODY_FONT.to_vec()))
+        .expect("the default font id has no generation to reject");
     // Parse errors surface later in the text pipeline under Parley; the
     // unit tests below gate the bundled bytes at build time instead.
     ui_font.0 = fonts.add(Font::from_bytes(UI_BODY_FONT.to_vec()));
@@ -104,7 +109,8 @@ pub fn owned_font(
     (*handle != Handle::default()).then(|| handle.clone())
 }
 
-/// Builds a `TextFont` for a role: the owned face under `HudLettering::Owned`, the default face otherwise.
+/// Builds a `TextFont` for a role: the owned face under `HudLettering::Owned`, otherwise the
+/// default face, which [`load_ui_font`] makes [`UI_BODY_FONT`].
 pub fn hud_text_font(
     role: FontRole,
     size: f32,
@@ -742,6 +748,36 @@ mod tests {
         for index in 0..ffxi_dat::dmsg::ELEMENT_ICON_COUNT as u8 {
             let icon = ElementIcon::from_index(index).expect("icon");
             assert_ne!(body.glyph_id(icon.glyph()).0, 0, "{icon:?}");
+        }
+    }
+
+    #[test]
+    fn a_text_font_with_no_face_of_its_own_draws_the_brackets_and_symbols() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Font>>()
+            .init_resource::<UiFont>()
+            .add_systems(Startup, load_ui_font);
+        app.update();
+
+        let default = app
+            .world()
+            .resource::<Assets<Font>>()
+            .get(AssetId::default())
+            .expect("default face");
+        let font = FontArc::try_from_vec(default.data.data().to_vec()).expect("valid ttf");
+        let preview = [
+            OPEN_LENTICULAR,
+            CLOSE_LENTICULAR,
+            ffxi_proto::autotranslate::SHOWN_OPEN,
+            ffxi_proto::autotranslate::SHOWN_CLOSE,
+            '\u{2026}',
+            '\u{2605}',
+        ];
+        for ch in preview
+            .into_iter()
+            .chain(ElementIcon::ALL.map(ElementIcon::glyph))
+        {
+            assert_ne!(font.glyph_id(ch).0, 0, "U+{:04X} {ch}", ch as u32);
         }
     }
 
