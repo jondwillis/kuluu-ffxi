@@ -102,6 +102,7 @@ pub use text_tokens::TextTokenPlugin;
 #[cfg(test)]
 mod chat_over_choice_menu_tests;
 mod dialog;
+mod query_confirm;
 mod window_lock;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
 pub use gm_tell::GmTellUiPlugin;

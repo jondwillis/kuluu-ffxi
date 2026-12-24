@@ -430,6 +430,18 @@ pub enum EventActorFlag {
     DeferredTask,
 }
 
+/// Whether the selection window confirms the row under its cursor by itself
+/// (docs/event-timer-observations-implement-3417-20261223.json).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum QueryConfirm {
+    #[default]
+    Off,
+    /// Until a selection window closes.
+    Once,
+    /// Until the script turns it off or the event ends.
+    Held,
+}
+
 /// One staging effect the running event asked for. Emitted in execution order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EventCue {
@@ -705,6 +717,11 @@ pub enum EventCue {
         rate_milli: i32,
         curve: u8,
     },
+    /// 0xB4 cases 0x0A and 0x0B: open the countdown window at `units` of 1/60 s,
+    /// or close it with `None`.
+    Timer { units: Option<u32> },
+    /// 0xB4 case 6: whether the selection window answers itself.
+    QueryConfirm(QueryConfirm),
     /// 0xC8 and 0x8D name a signed submap; 0x89 leaves it unspecified.
     MapOpen {
         map_id: i32,

@@ -5114,7 +5114,7 @@ fn advance_engage(
 
 /// Steps the actor's engage machine, which a K.O. stops. A player that falls with its weapons
 /// drawn keeps them in hand on the ground and plays no sheathe; a revive puts them back without
-/// one (reference, sword in hand: kuluu-next-txo02).
+/// one (reference, sword in hand: kuluu-next-txo02). An unarmed one plays no sheathe either.
 fn step_engage(
     actor: &mut FfxiRenderActor,
     want_engaged: bool,
@@ -5131,6 +5131,9 @@ fn step_engage(
             actor.engage = EngageMachine::NotEngaged;
             actor.weapon_holds = WeaponHolds::default();
         }
+    } else if dead {
+        actor.engage = EngageMachine::NotEngaged;
+        return actor_state::EngageAnimationState::NotEngaged;
     }
     advance_engage(
         &mut actor.engage,
@@ -8781,7 +8784,9 @@ pub fn tick_live_ffxi_actors(
             let engage_state = {
                 let actor: &mut FfxiRenderActor = &mut actor;
                 let was_sheathing = matches!(actor.engage, EngageMachine::Sheathing { .. });
-                let state = step_engage(actor, engaged, dead, elapsed_frames);
+                // `dead` waits for the fall to start; the K.O. stops the machine before that.
+                let knocked_out = dead || wire_dead || (is_self && self_dead);
+                let state = step_engage(actor, engaged, knocked_out, elapsed_frames);
                 // Timing evidence: the sheathe starts on the frame the applied battle status falls.
                 if is_self
                     && !was_sheathing
@@ -17314,6 +17319,23 @@ mod pose_resolution_tests {
             assert!(step(true), "the fall and the corpse keep the weapon");
         }
         assert!(!step(false), "the revive puts it back at once");
+    }
+
+    #[test]
+    fn a_knocked_out_unarmed_player_plays_no_sheathe() {
+        let routines = synth_routines(&[(b"in 0", b"ind?"), (b"out0", b"otd?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 4),
+            keyed_test_anim(b"otd0", 1, 4),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+        actor.weapon_handles.clear();
+        for _ in 0..9 {
+            drive_engage(&mut actor, true);
+        }
+        assert!(matches!(actor.engage, EngageMachine::Engaged));
+        step_engage(&mut actor, false, true, 1.0);
+        assert!(matches!(actor.engage, EngageMachine::NotEngaged));
     }
 
     /// A draw whose routine keeps its actor busy ([`StageKind::BusyFor`]) leaves each weapon where the draw's clip

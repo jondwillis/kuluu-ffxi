@@ -67,6 +67,18 @@ pub struct MapViewCommand {
     pub curve: u8,
 }
 
+/// Whether an event's selection window confirms the row under its cursor by
+/// itself (docs/event-timer-observations-implement-3417-20261223.json).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum QueryConfirm {
+    #[default]
+    Off,
+    /// Until a selection window closes.
+    Once,
+    /// Until the script turns it off or the event ends.
+    Held,
+}
+
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
 /// reserves label width for the widest string inside the same bound, so the two
@@ -5123,6 +5135,13 @@ pub enum ViewerEvent {
     },
     /// Event script 0xB4 case 0x14: set or animate the open map window's view.
     MapViewSet(MapViewCommand),
+    /// Event script 0xB4 cases 0x0A and 0x0B: the countdown window opens with
+    /// `units` of 1/60 s left, or closes.
+    EventTimerSet {
+        units: Option<u32>,
+    },
+    /// Event script 0xB4 case 6: whether the selection window answers itself.
+    EventQueryConfirmSet(QueryConfirm),
 
     /// The house Moogle's Change Jobs row opened the job chooser: the reference starts
     /// the Moogle's own `job0` routine, a turn then a spinning loop that outlasts the menu.

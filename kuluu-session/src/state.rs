@@ -3023,6 +3023,8 @@ impl SessionState {
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapMarkerRemoved { .. }
             | AgentEvent::MapViewSet(_)
+            | AgentEvent::EventTimerSet { .. }
+            | AgentEvent::EventQueryConfirmSet(_)
             | AgentEvent::MapClosed
             | AgentEvent::EventActorPlaced { .. }
             | AgentEvent::EventActorModel { .. }
@@ -4014,6 +4016,12 @@ pub enum AgentEvent {
     },
     /// Event script 0xB4 case 0x14 on the open map window.
     MapViewSet(kuluu_snapshot::MapViewCommand),
+    /// The event countdown window opens with `units` of 1/60 s left, or closes.
+    EventTimerSet {
+        units: Option<u32>,
+    },
+    /// Whether the event's selection window answers itself.
+    EventQueryConfirmSet(kuluu_snapshot::QueryConfirm),
 
     LevelUp {
         player_id: u32,

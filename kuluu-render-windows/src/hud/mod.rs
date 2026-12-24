@@ -48,6 +48,7 @@ pub mod event_item_card;
 pub mod event_item_help;
 pub mod event_query;
 pub mod event_subtitle;
+pub mod event_timer;
 mod exchange_panes;
 pub mod fish_ranking;
 mod gil_panel;

@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 pub use kuluu_render_core::vana_time::moon_phase_label;
 use kuluu_render_core::vana_time::{
-    EARTH_EPOCH_UNIX, MOON_CYCLE_VANA_DAYS, MOON_PHASE_NAMES, MOON_PHASE_OFFSET,
+    moon_phase_name, EARTH_EPOCH_UNIX, MOON_CYCLE_VANA_DAYS, MOON_PHASE_OFFSET,
 };
 
 #[derive(Component)]
@@ -302,7 +302,7 @@ pub struct CelestialMaterials {
 pub struct MoonTransitionState {
     pub prev_sun_up: Option<bool>,
     pub prev_moon_up: Option<bool>,
-    pub prev_phase_bucket: Option<u8>,
+    pub prev_phase_name: Option<&'static str>,
     pub prev_disc_shown: Option<bool>,
     // Perf: last-written celestial outputs. Unconditional per-frame writes to
     // DirectionalLight/Transform and Assets::get_mut fire change detection /
@@ -735,13 +735,13 @@ fn moon_transition_toast(moon_up: bool) -> kuluu_render_core::snapshot::ToastEve
 }
 
 fn moon_phase_toast(
-    phase_bucket: u8,
+    phase: &str,
     illumination: f32,
     weekday: &str,
 ) -> kuluu_render_core::snapshot::ToastEvent {
     kuluu_render_core::snapshot::ToastEvent::debug(format!(
         "☾ Moon: {} ({:.0}% illuminated) — {}",
-        MOON_PHASE_NAMES[phase_bucket as usize],
+        phase,
         illumination * 100.0,
         weekday,
     ))
@@ -896,7 +896,7 @@ pub fn sun_moon_system(
     let MoonTransitionState {
         prev_sun_up,
         prev_moon_up,
-        prev_phase_bucket,
+        prev_phase_name,
         prev_disc_shown,
         sun_light_written,
         moon_light_written,
@@ -929,21 +929,17 @@ pub fn sun_moon_system(
     }
     *prev_moon_up = Some(moon_up_now);
 
-    let phase_bucket = ((sky.moon_phase * 8.0).floor() as i32).rem_euclid(8) as u8;
-    if let Some(prev) = *prev_phase_bucket {
-        if prev != phase_bucket {
+    let phase_name = moon_phase_name((sky.moon_phase * MOON_CYCLE_VANA_DAYS as f32).round() as u64);
+    if let Some(prev) = *prev_phase_name {
+        if prev != phase_name {
             let weekday = kuluu_render_core::vana_time::VanaWeekday::from_vana_day(vana_day_index(
                 &vana_clock,
             ))
             .name();
-            toasts.write(moon_phase_toast(
-                phase_bucket,
-                sky.moon_illumination,
-                weekday,
-            ));
+            toasts.write(moon_phase_toast(phase_name, sky.moon_illumination, weekday));
         }
     }
-    *prev_phase_bucket = Some(phase_bucket);
+    *prev_phase_name = Some(phase_name);
 
     let sun_dir = sky.sun_direction;
 
@@ -1339,8 +1335,8 @@ mod tests {
             (moon_transition_toast(true), "☾ Moonrise"),
             (moon_transition_toast(false), "☾ Moonset"),
             (
-                moon_phase_toast(0, 1.0, "Firesday"),
-                "☾ Moon: Full (100% illuminated) — Firesday",
+                moon_phase_toast("Full Moon", 1.0, "Firesday"),
+                "☾ Moon: Full Moon (100% illuminated) — Firesday",
             ),
         ];
         for (toast, want_text) in toasts {

@@ -1,0 +1,45 @@
+{
+  "bead": "kuluu-next-f6s0.27.13.4",
+  "reference": {
+    "pin": "4cb22de1",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "size": [
+      1280,
+      720
+    ]
+  },
+  "fixture": "Shared server, zone 230. From a GM: '!exec GetPlayerByName(NAME):startEvent(897,0,0,1,0,0,0,0,0)' runs Estiliphire's 'Spot the Difference!'. Choose 'Play normal mode.'; while 'Play the game?' is open send '!exec GetPlayerByName(NAME):updateEvent(1,0,0,0,0,0,0,0)'; choose Yes and confirm 'Cheers!'.",
+  "window": {
+    "menu": "menu    eventtim",
+    "box": "Untitled standard box, left 16, top 48, about 128 by 22.",
+    "text": "The time left as M:SS, centred in the standard text colour. No label, bar or colour change down to 0:06.",
+    "samples": [
+      "0:54",
+      "0:42",
+      "0:24",
+      "0:15",
+      "0:06"
+    ],
+    "at_zero": "The script closes the window and sets self-confirm, so the open 'Push the button when you spot something!' menu closes and the round's end scene starts: g6_ref.png shows no menu and no countdown.",
+    "closed_by": "The script closes it when the round ends. It is gone in the next frame g8_ref.png."
+  },
+  "opcodes": {
+    "0xB4 0x0A": "Opens the window. The operand is in 1/60 s: this event passes 3600 and the window counts 60 s. docs/venture-roll-research-20261202.md calls it seconds.",
+    "0xB4 0x0B": "Closes the window.",
+    "0xB4 0x06": "Sets the selection window's self-confirm mode. Parameter 0 turns it on until a selection window closes, 1 turns it off, and 2 keeps it on for later windows. While on, the window takes the row under its cursor on its next update. A mode set with no window open applies to the next window.",
+    "0xB4 0x0C": "Stores the units left, truncated to a whole unit, and 0 when the window is closed."
+  },
+  "static_only": "The four opcode rules come from the pinned recompilation; the frames confirm the rate and the close.",
+  "unobserved": [
+    "What the window shows at zero when the script leaves it open.",
+    "The Venture Roll event that showed 0:57 in docs/9mxi-lock-bundle-paired-observations-w44-20261202.json; the static read of its script finds no 0x0A."
+  ],
+  "evidence": "artifacts/implement-3417/event-timer/g1_ref.png to g8_ref.png",
+  "kuluu_check": {
+    "date": "2026-12-23",
+    "fixture": "The same event 897 in zone 230, Kuluu alone, key-drive captures.",
+    "result": "The box reads 0:55, 0:14, 0:07 and 0:00. By the next capture, 7 s after 0:00, the menu and the box are gone and Estiliphire says 'Too bad! You spotted 0 differences.', as in g7_ref.png.",
+    "evidence": "artifacts/implement-3417/event-timer/round1_kuluu.png to round5_kuluu.png"
+  }
+}
