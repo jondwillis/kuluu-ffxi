@@ -78,9 +78,9 @@
    "scenario": "Menu and window text size: list rows, help line, chat lines and panel titles",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 68e021d6d: capitals mostly 0.92 to 1.0, but the monospace face is heavier and wider: stem width 1.25 to 1.37 on help, list rows and chat, chat string width up to 1.16, help up to 1.10. Pill labels are thinner (stem 0.72 to 0.80). Currencies rows cap 0.75.",
+   "reason": "Kuluu 03dba39fb (regular face): list rows and item description inside 0.9 to 1.1. Chat strings 1.09 to 1.16 wide, chat stem 0.86 to 0.88, help x-height 0.875, pill x-height 0.857 and visibly lighter ink.",
    "bead": "kuluu-next-zqlo.31.11",
-   "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/text_metrics.json",
+   "evidence": "artifacts/implement-084c-w167/text_metrics.json, artifacts/implement-084c-w167/crop_chat_area.png",
    "identity": "november"
   },
   {
@@ -108,9 +108,9 @@
    "scenario": "UI style: Search criteria Name and Level forms (field boxes, buttons, pointer, size)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Name field has no box unless typing; OK/Cancel row 0.6 of reference width; labels smaller",
+   "reason": "Kuluu 03dba39fb: panels, field boxes, buttons and pointer now agree. The Name caret sits mid-field (reference left), and labels and buttons use the upright body face, not the italic menu face.",
    "bead": "kuluu-next-zqlo.31.6",
-   "evidence": "docs/ui-check-set-search-event-style-implement-084c-w130-20261224.json; artifacts/implement-084c-w130/search-boxes.json; Kuluu 6cb48d56d",
+   "evidence": "artifacts/implement-084c-w167/search_pairs_2x.png, artifacts/implement-084c-w167/search_boxes.json",
    "identity": "november"
   },
   {
@@ -118,19 +118,19 @@
    "scenario": "UI style: Blue Magic set editor (box widths, rows, pointer, size)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Status box 1.76x wide, slot and spell lists 0.82 to 0.84, text cap height 0.67",
+   "reason": "Kuluu 03dba39fb: box widths and positions now agree. Kuluu draws an extra 'Type >' row under the Type header, (Remove All) is not yellow, and the list has no scrollbar.",
    "bead": "kuluu-next-zqlo.31.6",
-   "evidence": "docs/ui-check-set-search-event-style-implement-084c-w130-20261224.json; artifacts/implement-084c-w130/blue-boxes.json; Kuluu 6cb48d56d",
+   "evidence": "artifacts/implement-084c-w167/blue_pair.png, artifacts/implement-084c-w167/blue_states.png",
    "identity": "november"
   },
   {
    "family": "ui",
    "scenario": "UI style: Automaton equipment window (boxes, cell grid, rows, pointer, size)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Cell grid 20 px left of the reference; text cap height 0.67",
+   "reason": "Kuluu 03dba39fb: boxes, cell grid (first cell 155,94 against 154,91), row pitch 18, pointer and detail box agree within tolerance.",
    "bead": "kuluu-next-zqlo.31.6",
-   "evidence": "docs/ui-check-set-search-event-style-implement-084c-w130-20261224.json; artifacts/implement-084c-w130/automaton-boxes.json; Kuluu 6cb48d56d",
+   "evidence": "artifacts/implement-084c-w167/auto_pair.png, artifacts/implement-084c-w167/automaton_row_kuluu.png",
    "identity": "november"
   },
   {
@@ -328,6 +328,16 @@
    "reason": "Cell art, pitch, filled item, orange focus, Cancel focus and framed pointer agree with the reference frames. Delivery Box and a focused View Wares were not reached.",
    "bead": "kuluu-next-zqlo.31.8",
    "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_syn.png, pair_trd.png, pair_chk.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: Software keyboard (chrome, key grid, title, pointer, row pitch)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 03dba39fb: chrome, key grid x and title agree. Row pitch is 18 against about 16 px, so the bottom row and Enter cross the frame's bottom border.",
+   "bead": "kuluu-next-zqlo.31.9",
+   "evidence": "artifacts/implement-084c-w167/softkb_pair.png, artifacts/implement-084c-w167/softkb_bottom_2x.png, artifacts/implement-084c-w133/ref-sk1.png",
    "identity": "november"
   }
  ]

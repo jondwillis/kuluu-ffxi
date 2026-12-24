@@ -1,0 +1,155 @@
+{
+ "date": "2026-12-24",
+ "worker": "implement-084c-w167",
+ "beads": [
+  "kuluu-next-zqlo.31.20",
+  "kuluu-next-zqlo.31.11",
+  "kuluu-next-l1cmj",
+  "kuluu-next-zqlo.31.6",
+  "kuluu-next-zqlo.31.9"
+ ],
+ "kuluu": "commit 03dba39fb (build/implement-084c-w151/bin/kuluu-03dba39fb), baseline menu profile, local server --why db, Surveynat",
+ "reference": "stored frames only; no reference launch",
+ "frames": "artifacts/implement-084c-w167/ (2560x1440, *_1x.png halved)",
+ "text_weight": {
+  "method": "ratios Kuluu/reference at 1280x720; string width = extent above half intensity; cap and x = modal glyph heights; stem = median summed coverage of thin horizontal runs. The method gives 2.23 on the w153 bold chat line, equal to w152. Pill stems on a bright body are less reliable. Code: artifacts/implement-084c-w167/textm.py",
+  "ratios_min_max": {
+   "help_bar": {
+    "stem": [
+     0.888,
+     0.888
+    ],
+    "cap": [
+     0.909,
+     0.909
+    ],
+    "x": [
+     0.875,
+     0.875
+    ],
+    "w": [
+     1.052,
+     1.052
+    ],
+    "strings": [
+     "help_select_item"
+    ]
+   },
+   "item_list_rows": {
+    "stem": [
+     0.919,
+     0.931
+    ],
+    "cap": [
+     1.0,
+     1.0
+    ],
+    "x": [
+     1.0,
+     1.0
+    ],
+    "w": [
+     0.931,
+     0.965
+    ],
+    "strings": [
+     "list_hume_slacks",
+     "list_hume_tunic",
+     "list_hume_m_gloves"
+    ]
+   },
+   "chat_lines": {
+    "stem": [
+     0.862,
+     0.877
+    ],
+    "cap": [
+     1.0,
+     1.0
+    ],
+    "x": [
+     1.0,
+     1.0
+    ],
+    "w": [
+     1.093,
+     1.158
+    ],
+    "strings": [
+     "chat_thank_you",
+     "chat_please_visit",
+     "chat_area"
+    ]
+   },
+   "item_description": {
+    "stem": [
+     0.9,
+     0.9
+    ],
+    "cap": [
+     1.0,
+     1.0
+    ],
+    "x": [
+     1.0,
+     1.0
+    ],
+    "w": [
+     1.059,
+     1.059
+    ],
+    "strings": [
+     "desc_lv1_all_jobs"
+    ]
+   },
+   "pill_labels": {
+    "stem": [
+     0.985,
+     1.0
+    ],
+    "cap": [
+     0.889,
+     0.889
+    ],
+    "x": [
+     0.857,
+     0.857
+    ],
+    "w": [
+     0.909,
+     0.938
+    ],
+    "strings": [
+     "pill_recycle_bin",
+     "pill_manual"
+    ]
+   }
+  },
+  "detail": "artifacts/implement-084c-w167/text_metrics.json",
+  "crops": "artifacts/implement-084c-w167/crop_<string>.png",
+  "pass": {
+   "item_list_rows": true,
+   "item_description": true,
+   "help_bar": false,
+   "chat_lines": false,
+   "pill_labels": false
+  },
+  "pill_ink": "bright-pixel count 0.62 to 0.70 of the reference; glyphs still look lighter",
+  "chat_size": "Keep 15 pt and add about -0.7 px tracking (predicted widths 1.01 to 1.07; chat wrap counts fixed cells, so change the cell width too). 14 pt predicts width 1.02 to 1.08, capital 0.91, x-height 0.875, which fails x-height."
+ },
+ "lenticular_brackets": "The macro line preview draws the brackets as glyphs in the line face (bracket_category_kuluu_1x.png, bracket_pair_4x.png). The picker rows use the italic menu face with slanted thin brackets; the reference uses the upright body face.",
+ "search_criteria": "Name and Level panels 112x72 and 112x92 (reference 112x72, 112x88), field box shown when not typing, large OK/Cancel, one pointer, none while typing. Still different: the Name caret sits mid-field (reference left); labels and buttons use the upright body face (reference italic menu face). search_pairs_2x.png, search_boxes.json.",
+ "blue_magic_set": "Panel x and widths agree by eye (status 16-128, slots 132-312, spells 315-493, detail box). Still different: an extra 'Type >' row under the 'Type' header; (Remove All) not yellow; no scrollbar; the spell panel is one row taller. blue_pair.png, blue_states.png.",
+ "automaton_equipment": "Panels, cell grid (first cell 155,94 against 154,91), row pitch 18, pointer and detail box agree within tolerance. auto_pair.png, automaton_row_kuluu.png.",
+ "software_keyboard": "Frame x 16-350, first key x 49, pitch 16 horizontal, title right 318, orange cursor key, dim rows, one pointer in the world and in the macro line editor. Fault: row pitch 18 against about 16, so the bottom row and Enter cross the frame's bottom border. softkb_pair.png, softkb_bottom_2x.png.",
+ "animation_report_f6s0_67_86": "Not observed. Only still frames were taken.",
+ "gross_faults": [
+  "Software keyboard bottom row crosses the frame border (softkb_bottom_2x.png)",
+  "Blue Magic Set Spells draws an extra 'Type >' row (blue_pair.png)",
+  "Search Name field caret is centred (search_pairs_2x.png)",
+  "Auto-translate picker uses the italic menu face (bracket_pair_4x.png)",
+  "Chat lines 1.09 to 1.16 of the reference width (crop_chat_area.png)",
+  "Set Spells help line starts clipped, 'et blue magic spells' (blue_open_kuluu_1x.png)"
+ ],
+ "state_restored": "Software Keyboard set back to Off (config.software_keyboard 0). Macros not changed. The local server was removed, so job, spell and attachment changes are gone."
+}
