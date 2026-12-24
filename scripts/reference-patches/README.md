@@ -204,3 +204,14 @@ It was applied to a clone of the `reference-november` worktree of the plain pin.
 Rebuild only the host after the change: run `compile_stale` from `tools/build_posix.py` for the host sources, link `host64`, copy it into the app bundle, and sign it ad hoc.
 Launch with `FFXI_DRAWLOG=<private absolute path> FFXI_DRAWLOG_FRAMES=40 scripts/run-reference.py --reference-root <clone> --reference-profile baseline`.
 Forty frames of a busy field scene take about 45 MB. Keep the captures out of Git.
+
+## Texture stages and vertex colour in the draw log
+
+`drawlog-stages.patch` (sha256 `d8f99896...3889c8d`, see Bead `kuluu-next-w7r7.156`) changes only the draw log in `runtime/portable/d3d8.c`.
+It applies to commit `1a0bd9a` of the clone `/Volumes/Kuluu/src/xi-ref-fog`. It is commit `7dc1469` on branch `kuluu/drawlog-stages-20261224` there.
+
+- Each draw gains one `stage<i>` line for every enabled texture stage: operations, arguments, coordinate source, address modes, texture and matrix.
+- A fixed-function draw from a vertex buffer with a diffuse element gains the lowest and highest vertex colour.
+- The projection line gains its depth terms.
+
+Rebuild only the host, as the section above describes.
