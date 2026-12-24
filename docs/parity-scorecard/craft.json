@@ -1028,12 +1028,11 @@
   {
    "family": "craft",
    "scenario": "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.10",
-   "evidence": "docs/fishing-arrow-visible-span-paired-observations-20261205.json; artifacts/implement-3417-w3/arrow-burst1-spans.txt (Kuluu 77dc35fa1, local slot 0 shim, 30 FPS capture_burst)",
-   "reason_class": "needs-fix",
+   "evidence": "docs/fishing-arrow-visible-span-paired-observations-20261205.json; docs/fishing-arrow-visible-span-kuluu-check-20261224.json; artifacts/implement-084c-w31/arrow-spans.txt (Kuluu 07d964cc8, local slot shim, 30 FPS capture_burst)",
    "identity": "november",
-   "reason": "Re-capture after e9ab2f2d9: three clean unpressed arrows show 1.405 s (k=9, reference 1.400), 1.066 s (k=7, 1.067) and 0.204 s (k=2, 0.233), each within one 30 fps frame. k=4 and k=6 are not yet captured (the host screen locked, so capture_burst returned black frames)."
+   "reason": "Kuluu 07d964cc8 against the stored reference half: unpressed arrows show (10k-6)/60 s, the window minus 6 ticks, as the reference does. Clean-arrow means are within one 30 fps frame for k=2..9 (k=4 0.580 s vs 0.567, n=2; k=6 0.870 s vs 0.900, n=5). Two k=6 arrows read 35 and 45 ms short under host load. Earlier k=9, 7, 2 check: artifacts/implement-3417-w3/arrow-burst1-spans.txt."
   },
   {
    "family": "craft",

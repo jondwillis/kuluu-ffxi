@@ -1,0 +1,439 @@
+{
+ "identity": {
+  "bead": "kuluu-next-dwfc.2.10",
+  "worker": "implement-084c-w31",
+  "date": "2026-12-24",
+  "reference": "stored: docs/fishing-arrow-visible-span-paired-observations-20261205.json (not launched)",
+  "kuluu": "07d964cc8 (contains e9ab2f2d9), baseline menu profile, minimal-ui, --timing --fps-cap 60, FFXI_WINDOW_SIZE=640x360 (1280x720 readback)",
+  "server": "local slot 1, shim xi-survey-shim:73e01519 fishing-0x115-fight-serve-known; no presses",
+  "fixture": "private Surveysixn, Selbina (248) 44.5 1.04142 -44.5 rot 64, rod 17391, Little Worm 17396, skill 48 row 2000; slot database removed at release",
+  "method": "capture_burst at 30 fps from the fight start, window raised under the focus lease. Arrow frames: at least 300 pixels with red >= 150 in the left or right chevron region (observed 0 or about 2800). span_s = last request_s - first request_s + 1/30. lower_s and upper_s are the arrow-frame and empty-frame brackets. clean = both edge gaps <= 50 ms. k is the nearest of 2..9 to the bracket midpoint.",
+  "limits": "Host load 23-31: bursts ran 23.7 to 29 fps, so the strict burst verdict (max gap 50 ms) failed. Unclean arrows carry up to 0.2 s edge uncertainty and their k can be ambiguous. Earlier cuts at burst edges are excluded."
+ },
+ "kuluu_arrows": {
+  "k=2": [
+   {
+    "burst": "g1",
+    "side": "right",
+    "first": 114,
+    "last": 119,
+    "frames": 6,
+    "span_s": 0.22,
+    "lower_s": 0.187,
+    "upper_s": 0.276,
+    "clean": false
+   },
+   {
+    "burst": "g2",
+    "side": "right",
+    "first": 209,
+    "last": 216,
+    "frames": 8,
+    "span_s": 0.241,
+    "lower_s": 0.207,
+    "upper_s": 0.282,
+    "clean": true
+   },
+   {
+    "burst": "g2",
+    "side": "left",
+    "first": 341,
+    "last": 345,
+    "frames": 5,
+    "span_s": 0.205,
+    "lower_s": 0.171,
+    "upper_s": 0.273,
+    "clean": false
+   },
+   {
+    "burst": "g2",
+    "side": "left",
+    "first": 518,
+    "last": 524,
+    "frames": 7,
+    "span_s": 0.221,
+    "lower_s": 0.187,
+    "upper_s": 0.25,
+    "clean": true
+   }
+  ],
+  "k=3": [
+   {
+    "burst": "g1",
+    "side": "right",
+    "first": 148,
+    "last": 159,
+    "frames": 12,
+    "span_s": 0.415,
+    "lower_s": 0.381,
+    "upper_s": 0.483,
+    "clean": false
+   },
+   {
+    "burst": "g2",
+    "side": "left",
+    "first": 432,
+    "last": 440,
+    "frames": 9,
+    "span_s": 0.39,
+    "lower_s": 0.357,
+    "upper_s": 0.422,
+    "clean": true
+   },
+   {
+    "burst": "g2",
+    "side": "left",
+    "first": 633,
+    "last": 646,
+    "frames": 14,
+    "span_s": 0.416,
+    "lower_s": 0.383,
+    "upper_s": 0.443,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 424,
+    "last": 435,
+    "frames": 12,
+    "span_s": 0.403,
+    "lower_s": 0.37,
+    "upper_s": 0.44,
+    "clean": true
+   }
+  ],
+  "k=4": [
+   {
+    "burst": "g1",
+    "side": "left",
+    "first": 18,
+    "last": 31,
+    "frames": 14,
+    "span_s": 0.57,
+    "lower_s": 0.537,
+    "upper_s": 0.627,
+    "clean": false
+   },
+   {
+    "burst": "g1",
+    "side": "left",
+    "first": 299,
+    "last": 307,
+    "frames": 9,
+    "span_s": 0.412,
+    "lower_s": 0.379,
+    "upper_s": 0.634,
+    "clean": false
+   },
+   {
+    "burst": "g1",
+    "side": "right",
+    "first": 423,
+    "last": 434,
+    "frames": 12,
+    "span_s": 0.478,
+    "lower_s": 0.445,
+    "upper_s": 0.561,
+    "clean": false
+   },
+   {
+    "burst": "g2",
+    "side": "right",
+    "first": 247,
+    "last": 261,
+    "frames": 15,
+    "span_s": 0.589,
+    "lower_s": 0.555,
+    "upper_s": 0.613,
+    "clean": true
+   },
+   {
+    "burst": "g2",
+    "side": "left",
+    "first": 293,
+    "last": 308,
+    "frames": 16,
+    "span_s": 0.553,
+    "lower_s": 0.52,
+    "upper_s": 0.608,
+    "clean": false
+   },
+   {
+    "burst": "g2",
+    "side": "left",
+    "first": 471,
+    "last": 483,
+    "frames": 13,
+    "span_s": 0.571,
+    "lower_s": 0.538,
+    "upper_s": 0.61,
+    "clean": true
+   }
+  ],
+  "k=5": [
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 367,
+    "last": 389,
+    "frames": 23,
+    "span_s": 0.735,
+    "lower_s": 0.702,
+    "upper_s": 0.757,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 469,
+    "last": 486,
+    "frames": 18,
+    "span_s": 0.745,
+    "lower_s": 0.712,
+    "upper_s": 0.821,
+    "clean": false
+   }
+  ],
+  "k=6": [
+   {
+    "burst": "g1",
+    "side": "left",
+    "first": 523,
+    "last": 540,
+    "frames": 18,
+    "span_s": 0.835,
+    "lower_s": 0.802,
+    "upper_s": 0.952,
+    "clean": false
+   },
+   {
+    "burst": "g2",
+    "side": "left",
+    "first": 375,
+    "last": 399,
+    "frames": 25,
+    "span_s": 0.869,
+    "lower_s": 0.835,
+    "upper_s": 0.909,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 10,
+    "last": 27,
+    "frames": 18,
+    "span_s": 0.815,
+    "lower_s": 0.782,
+    "upper_s": 0.882,
+    "clean": false
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 58,
+    "last": 81,
+    "frames": 24,
+    "span_s": 0.865,
+    "lower_s": 0.831,
+    "upper_s": 0.912,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "right",
+    "first": 107,
+    "last": 130,
+    "frames": 24,
+    "span_s": 0.892,
+    "lower_s": 0.858,
+    "upper_s": 0.915,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 307,
+    "last": 332,
+    "frames": 26,
+    "span_s": 0.855,
+    "lower_s": 0.822,
+    "upper_s": 0.891,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 516,
+    "last": 544,
+    "frames": 29,
+    "span_s": 0.87,
+    "lower_s": 0.837,
+    "upper_s": 0.918,
+    "clean": true
+   }
+  ],
+  "k=7": [
+   {
+    "burst": "g1",
+    "side": "right",
+    "first": 59,
+    "last": 84,
+    "frames": 26,
+    "span_s": 1.028,
+    "lower_s": 0.995,
+    "upper_s": 1.08,
+    "clean": true
+   },
+   {
+    "burst": "g1",
+    "side": "left",
+    "first": 188,
+    "last": 216,
+    "frames": 29,
+    "span_s": 1.078,
+    "lower_s": 1.044,
+    "upper_s": 1.1,
+    "clean": true
+   },
+   {
+    "burst": "g1",
+    "side": "left",
+    "first": 247,
+    "last": 274,
+    "frames": 28,
+    "span_s": 1.056,
+    "lower_s": 1.023,
+    "upper_s": 1.097,
+    "clean": true
+   },
+   {
+    "burst": "g2",
+    "side": "right",
+    "first": 29,
+    "last": 55,
+    "frames": 27,
+    "span_s": 1.002,
+    "lower_s": 0.968,
+    "upper_s": 1.128,
+    "clean": false
+   },
+   {
+    "burst": "g3",
+    "side": "right",
+    "first": 645,
+    "last": 677,
+    "frames": 33,
+    "span_s": 1.047,
+    "lower_s": 1.014,
+    "upper_s": 1.091,
+    "clean": true
+   }
+  ],
+  "k=8": [
+   {
+    "burst": "g1",
+    "side": "right",
+    "first": 327,
+    "last": 347,
+    "frames": 21,
+    "span_s": 1.067,
+    "lower_s": 1.034,
+    "upper_s": 1.281,
+    "clean": false
+   },
+   {
+    "burst": "g2",
+    "side": "right",
+    "first": 88,
+    "last": 121,
+    "frames": 34,
+    "span_s": 1.234,
+    "lower_s": 1.201,
+    "upper_s": 1.303,
+    "clean": false
+   },
+   {
+    "burst": "g2",
+    "side": "left",
+    "first": 149,
+    "last": 178,
+    "frames": 30,
+    "span_s": 1.224,
+    "lower_s": 1.191,
+    "upper_s": 1.251,
+    "clean": true
+   },
+   {
+    "burst": "g2",
+    "side": "right",
+    "first": 558,
+    "last": 597,
+    "frames": 40,
+    "span_s": 1.253,
+    "lower_s": 1.219,
+    "upper_s": 1.286,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 166,
+    "last": 204,
+    "frames": 39,
+    "span_s": 1.219,
+    "lower_s": 1.185,
+    "upper_s": 1.248,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 240,
+    "last": 271,
+    "frames": 32,
+    "span_s": 1.201,
+    "lower_s": 1.168,
+    "upper_s": 1.248,
+    "clean": true
+   },
+   {
+    "burst": "g3",
+    "side": "left",
+    "first": 575,
+    "last": 610,
+    "frames": 36,
+    "span_s": 1.229,
+    "lower_s": 1.196,
+    "upper_s": 1.266,
+    "clean": true
+   }
+  ],
+  "k=9": [
+   {
+    "burst": "g1",
+    "side": "right",
+    "first": 369,
+    "last": 402,
+    "frames": 34,
+    "span_s": 1.328,
+    "lower_s": 1.294,
+    "upper_s": 1.405,
+    "clean": false
+   },
+   {
+    "burst": "g1",
+    "side": "left",
+    "first": 465,
+    "last": 501,
+    "frames": 37,
+    "span_s": 1.395,
+    "lower_s": 1.362,
+    "upper_s": 1.444,
+    "clean": true
+   }
+  ]
+ },
+ "finding": "Clean arrows: k=4 mean 0.580 s (target 0.567, n=2); k=6 mean 0.870 s (target 0.900, n=5, range 0.855-0.892); k=2 0.231, k=3 0.403, k=5 0.735 (n=1), k=7 1.052, k=8 1.225, k=9 1.395 (n=1). Every per-k clean mean is within one 30 fps frame of (10k-6)/60 s. Two of five clean k=6 arrows miss by 35 and 45 ms, within the sampling error of the capture. The old 10k/60 s behaviour (k=6 = 1.0 s) is absent."
+}
