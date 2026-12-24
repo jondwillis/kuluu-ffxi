@@ -238,14 +238,23 @@ pub fn results_title(mode: &InputMode) -> &'static str {
     }
 }
 
-/// True when the results window stands without the Search rows.
+/// True when the results window stands without the rows under it: the Search
+/// rows, or the Party rows while the Search criteria menu or a criterion window
+/// takes their place
+/// (docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json
+/// `find_member`).
 pub fn hides_search_rows(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
-    stack.current().is_some_and(|l| l.kind == MenuKind::Search)
-        && (stack.search_mentor
-            || stack.search_results.is_some_and(|focus| focus.direct)
-            || stack.search_comment.is_some()
-            || stack.search_criteria.is_some()
-            || stack.search_refine.is_some())
+    let criteria = stack.search_criteria.is_some() || stack.search_refine.is_some();
+    stack.current().is_some_and(|level| match level.kind {
+        MenuKind::Search => {
+            stack.search_mentor
+                || stack.search_results.is_some_and(|focus| focus.direct)
+                || stack.search_comment.is_some()
+                || criteria
+        }
+        MenuKind::Party(_) => criteria && holds_results_level(stack),
+        _ => false,
+    })
 }
 
 /// The nation rank badge of a shown row.
@@ -1355,6 +1364,20 @@ mod tests {
             (menu.search_area, menu.search_zones, menu.search_results),
             (None, None, None)
         );
+    }
+
+    #[test]
+    fn the_criteria_menu_takes_the_party_rows_place() {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(Default::default()));
+        stack.search_results = Some(SearchResultsFocus {
+            over_party: true,
+            seekers: true,
+            ..Default::default()
+        });
+        assert!(!hides_search_rows(&stack));
+        stack.search_refine = Some(0);
+        assert!(hides_search_rows(&stack));
     }
 
     #[test]
