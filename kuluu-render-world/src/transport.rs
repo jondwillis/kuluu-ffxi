@@ -460,6 +460,7 @@ mod tests {
                 look: None,
                 death_motion_file_scope: None,
                 spell_effect: None,
+                light_multiplier: None,
                 delay_frames: 0,
                 duration_frames: 60,
                 id,

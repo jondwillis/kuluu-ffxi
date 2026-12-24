@@ -653,6 +653,7 @@ mod tests {
             turn_toward_step_degrees: None,
             overlay: None,
             spell_effect: None,
+            light_multiplier: None,
             sound_range: None,
             control_flow: None,
             motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,

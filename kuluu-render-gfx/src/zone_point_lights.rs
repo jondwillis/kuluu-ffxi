@@ -112,8 +112,16 @@ pub struct ActiveSceneLights {
     pub lights: Vec<ZonePointLight>,
 }
 
+/// Zone lights that a running routine drives. Each replaces the static light of its
+/// `light_id`, or adds one where the zone's static set holds none.
+#[derive(Resource, Default)]
+pub struct RoutineDrivenLights {
+    pub lights: Vec<ZonePointLight>,
+}
+
 pub fn build_active_scene_lights(
     faithful: Res<ZonePointLights>,
+    driven: Option<Res<RoutineDrivenLights>>,
     vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
     settings: Res<kuluu_render_core::graphics_settings::GraphicsSettings>,
     mut active: ResMut<ActiveSceneLights>,
@@ -125,11 +133,28 @@ pub fn build_active_scene_lights(
     } else {
         &[]
     };
-    let mut changed = active.lights.len() != source.len();
+    let driven = driven
+        .as_deref()
+        .filter(|_| enabled)
+        .map_or(&[][..], |d| d.lights.as_slice());
+    let merged = source
+        .iter()
+        .map(|light| {
+            driven
+                .iter()
+                .find(|d| d.light_id == light.light_id)
+                .unwrap_or(light)
+        })
+        .chain(
+            driven
+                .iter()
+                .filter(|d| source.iter().all(|light| light.light_id != d.light_id)),
+        );
+    let mut changed = false;
     {
         let target = &mut active.bypass_change_detection().lights;
-        target.truncate(source.len());
-        for (index, light) in source.iter().enumerate() {
+        let mut count = 0;
+        for (index, light) in merged.enumerate() {
             let evaluated = light.at_time(day);
             if let Some(old) = target.get_mut(index) {
                 changed |= old.light_id != evaluated.light_id
@@ -140,8 +165,12 @@ pub fn build_active_scene_lights(
                 *old = evaluated;
             } else {
                 target.push(evaluated);
+                changed = true;
             }
+            count = index + 1;
         }
+        changed |= target.len() != count;
+        target.truncate(count);
     }
     if changed {
         active.set_changed();
@@ -546,6 +575,7 @@ impl Plugin for ZonePointLightsPlugin {
         app.add_systems(Update, select_shadowed_zone_lights);
         app.init_resource::<ZonePointLights>()
             .init_resource::<ActiveSceneLights>()
+            .init_resource::<RoutineDrivenLights>()
             .add_systems(
                 Update,
                 (
