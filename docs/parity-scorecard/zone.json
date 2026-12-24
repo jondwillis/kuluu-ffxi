@@ -234,11 +234,10 @@
   {
    "family": "zone",
    "scenario": "Zone arrival with no NPC or mob in range: Downloading data bar end",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 6cb48d56d, --timing. West Ronfaure 147 -49.7 116: the reference clears the top bar 6 to 17 s after the world draws; Kuluu keeps it about 45 s (backstop) when no non-PC actor arrives. Same-zone and other-zone arrivals behave alike; Southern San d'Oria arrivals match within 2 s.",
+   "status": "matched",
+   "reason": "Kuluu 03dba39fb: 5 arrivals, each bar ends within 0.5 s of its own s2c 0x05E",
    "bead": "kuluu-next-01za0",
-   "evidence": "docs/zone-download-bar-same-zone-observations-20261224.md; artifacts/implement-084c-w142/",
+   "evidence": "artifacts/implement-084c-w168/ (docs/event36-walk-clip-and-zone-bar-check-implement-084c-w168-20261224.json), Kuluu 03dba39fb",
    "identity": "november"
   }
  ]

@@ -4576,6 +4576,27 @@
    "bead": "kuluu-next-f6s0.67.84",
    "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json; artifacts/implement-084c-w141/pair-e10-e16.png, ref-trust-ygnas-named.png",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event player walk clip stability: no restart burst during a scripted walk (Ceizak event 36)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.86",
+   "evidence": "artifacts/implement-084c-w168/ (docs/event36-walk-clip-and-zone-bar-check-implement-084c-w168-20261224.json), Kuluu 03dba39fb",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event player walk clip end and event emotes: Ceizak event 36",
+   "needs": [
+    "kuluu-next-1unu7"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Walk clip ends 0.4 s after the reference; pfc0/pfd0 not played; 0.45 s run0",
+   "bead": "kuluu-next-1unu7",
+   "evidence": "artifacts/implement-084c-w168/ (docs/event36-walk-clip-and-zone-bar-check-implement-084c-w168-20261224.json), Kuluu 03dba39fb",
+   "identity": "november"
   }
  ]
 }

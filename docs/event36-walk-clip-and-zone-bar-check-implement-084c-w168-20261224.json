@@ -1,0 +1,52 @@
+{
+ "id": "event36-walk-clip-and-zone-bar-check-implement-084c-w168-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w168",
+ "identity": {
+  "kuluu": "commit 03dba39fb (build/implement-084c-w151/bin/kuluu-03dba39fb), baseline; --timing (30 FPS) for run 1 and the bar, --fps-cap 20 for run 2",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, --timing",
+  "server": "shared xi-trial, host laptop",
+  "characters": "Surveyfivn (Kuluu), Surveyfivr (reference)"
+ },
+ "event_walk_clip": {
+  "bead": "kuluu-next-f6s0.67.86",
+  "inputs": "!zone 261, !hp 9999, walk 2 s, !cs 36, Enter every 6 s; motion_trace on the own character (slot 0)",
+  "fps_from_trace": {"kuluu_run1": 29.1, "reference_run1": 29.3, "kuluu_run2": 19.5},
+  "run1_30fps": {
+   "kuluu_changes": 35,
+   "reference_changes": 35,
+   "kuluu_clip_changes_under_0.3s": [[51.56, 0.25], [301.66, 0.23], [301.80, 0.14], [333.82, 0.21], [383.31, 0.23]],
+   "reference_clip_changes_under_0.3s": [[51.85, 0.24], [302.11, 0.23], [302.39, 0.28], [334.29, 0.24], [383.67, 0.24]],
+   "note": "Times are seconds after !cs 36. Each pair is one single-step walk or the gap before the next walk; both clients show them at the same event points. No burst of 30 to 100 ms restarts."
+  },
+  "run2_20fps": {
+   "kuluu_clip_changes_under_0.3s": [[26.42, 0.25], [237.23, 0.16], [237.39, 0.16], [310.27, 0.20]],
+   "gait_flip": "At 61.29 to 62.05 s one walk shows wlk0, run0 for 0.41 s, then wlk0. Run 1 and the reference show one wlk0 there.",
+   "bursts": "none"
+  },
+  "differences": [
+   "The reference stops the walk clip on the frame of the last drawn step (tail 0.0 s; 0.28 s once before a restart). Kuluu's long walks end about 0.4 s later relative to the same events: 4.32 s against 3.89 s and 7.71 s against 7.31 s.",
+   "At 393.6 and 398.9 s the reference player plays pfc0 and pfd0. Kuluu plays neither, and shows run0 for 0.45 s at 397.9 s (324.9 s in run 2)."
+  ],
+  "reference_restarts_outside_walks": "From 8.5 to 30.8 s after !cs 36 the reference restarts idl0 on every frame (new node, frame 1.5). It is in the event intro, not in a walk.",
+  "other_event_actors": "Not compared with a reference trace. Kuluu actor 17846786 alternates wlk0 and run0 every 0.1 to 0.27 s (390 to 406 s run 1, 317 to 333 s run 2). Other actors change idl0 to a gesture clip within 0.05 to 0.3 s.",
+  "doubled": "Kuluu submits two full bodies at one point for single 2 s polls: 780 with 782 (227 s run 1, 168 s run 2), 783 with 785 (168 s run 2), 782 with 784 (253 s run 2). 780 is hidden in the polls before and after run 1's. 829 (1 mesh) sits on 782 for long spans. The reference was not measured for this, and the burst frames are black (occluded window), so a visible double is not established."
+ },
+ "zone_bar": {
+  "bead": "kuluu-next-01za0",
+  "spec": "docs/zone-download-bar-end-condition-observations-20261224.md",
+  "fps": "Kuluu log summaries 26 to 30 FPS",
+  "times": "seconds after the GM line; frames about 0.5 s apart; kuluu_bar is first and last frame with the bar",
+  "arrivals": [
+   {"case": "pos1 !pos 147 -49.7 116 100", "c2s_05A": 5.70, "s2c_05E": 25.95, "kuluu_bar": [6.5, 25.5], "kuluu_clear": 26.0, "reference_bar": [7.5, "past 30"]},
+   {"case": "pos2", "c2s_05A": 6.75, "s2c_05E": 25.83, "kuluu_bar": [7.7, 25.3], "kuluu_clear": 26.0, "reference_bar": [9.5, 29.0]},
+   {"case": "pos3", "c2s_05A": 6.43, "s2c_05E": 25.59, "kuluu_bar": [7.2, 25.4], "kuluu_clear": 25.9, "reference_bar": [9.5, 27.0]},
+   {"case": "!homepoint 100 to 230", "c2s_05A": 4.59, "s2c_05E": 11.73, "kuluu_bar": [6.0, 11.3], "kuluu_clear": 11.9, "reference_bar": [6.5, 15.5]},
+   {"case": "!homepoint 230 to 230", "c2s_05A": 8.45, "s2c_05E": 35.15, "kuluu_bar": [8.8, 35.1], "kuluu_clear": 35.6, "reference_bar": [12.0, "past 40"]}
+  ],
+  "result": "matched: each Kuluu bar ends within 0.5 s of its own s2c 0x05E; no arrival reaches the 45 s backstop; NPCs are present after the 230 arrivals. The reference's own 0x05E was not traced in this run.",
+  "not_done": "Walked line 100 to 230. No pair_drive state path for the bar, so no golden. The login-streaming-banner and zone-arrival-gm-zone-100 files hold no state paths, so golden --require-match cannot run them; their notes of a 6.5 s bar describe one server queue time. The selbina login golden checks zone.id only and was not run."
+ },
+ "evidence_dir": "artifacts/implement-084c-w168/",
+ "cleanup": "Both characters restored by UPDATE to zone 172 (-111, 4.75, 52, prevzone 230); home point was not changed (230)."
+}
