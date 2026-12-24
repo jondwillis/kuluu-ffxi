@@ -506,6 +506,12 @@ impl DialogRunner {
         self.vm.set_player_race(race);
     }
 
+    /// Run the event in the session's work store; see
+    /// [`EventVm::set_event_work`].
+    pub fn set_event_work(&mut self, work: &crate::EventWork) {
+        self.vm.set_event_work(work);
+    }
+
     /// Install the Casting Time pane readout; see
     /// [`EventVm::set_casting_time_readout`].
     pub fn set_casting_time_readout(&mut self, readout: crate::CastingTimeReadout) {

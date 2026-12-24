@@ -345,6 +345,8 @@ pub struct DialogSession {
     /// The client game clock 0x83 stores, synced from the zone-in `GameTime`
     /// and nowhere else. `None` before the first zone-in.
     game_clock: Option<ffxi_event::vm::ClientGameClock>,
+    /// The work store every event of this character session runs in.
+    event_work: ffxi_event::EventWork,
     /// The Casting Time pane readout installed on every event VM.
     casting_time: ffxi_event::CastingTimeReadout,
     /// Motion holds awaiting the renderer's finish report, keyed by the wire
@@ -451,6 +453,7 @@ impl DialogSession {
             group: Default::default(),
             weather_forecast: None,
             game_clock: None,
+            event_work: Default::default(),
             casting_time: Default::default(),
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
@@ -676,6 +679,7 @@ impl DialogSession {
             params,
             crate::session::EVENT_TICK_PERIOD,
             |runner| {
+                runner.set_event_work(&self.event_work);
                 runner.set_cancel_enable(enable);
                 runner.set_actor_types(&self.entity_types);
                 runner.set_entity_positions(&self.entity_positions);
@@ -1538,6 +1542,11 @@ impl DialogSession {
     /// The logged-in character the dialog markers name.
     pub fn player(&self) -> &DialogPlayer {
         &self.player
+    }
+
+    /// Run every later event in `work`, which a zone change keeps.
+    pub fn set_event_work(&mut self, work: ffxi_event::EventWork) {
+        self.event_work = work;
     }
 
     /// Install the host's Casting Time readout for every later event VM.
@@ -9400,6 +9409,64 @@ pub(crate) mod tests {
             Some("Fodderchief Flayer, a hero's story! The deeds of , in all their glory")
         );
         assert_eq!(dialog.choices, ["None.", "New Adventurer."]);
+    }
+
+    /// Dremi (zone 289) event 9700 with the start flags in the high byte of
+    /// parameter 2. It writes the gate of the `Check area blessings.` row only
+    /// while flag bit 2 is clear, so a later event with the bit set reads the
+    /// value the earlier one left (docs/dremi-query-menu-mask-research-20261202.md).
+    /// Self-skips on another install.
+    #[test]
+    fn installed_dremi_menu_hides_the_row_an_earlier_event_gated() {
+        const ROW: &str = "Check area blessings.";
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event numbers observed on retail-2026-11 only");
+            return;
+        }
+        let root = Arc::new(root);
+        let menu = |session: &mut DialogSession, flags: i32| {
+            let begin = session.begin_ready(EventTrigger {
+                mode: 0,
+                event_zone: 289,
+                table_id: 289,
+                unique_no: 17_961_711,
+                act_index: 0,
+                event_id: 9700,
+                params: vec![0, 0, flags << 24 | 1 << 16],
+                npc_name: None,
+            });
+            let mut advance = match begin.expect("no event is active") {
+                Begin::Frame(frame) => Advance::Frame(frame),
+                _ => Advance::Waiting,
+            };
+            for _ in 0..256 {
+                advance = match advance {
+                    Advance::Frame(frame) if !frame.choices.is_empty() => return frame.choices,
+                    Advance::Frame(_) => session.advance(None),
+                    Advance::Ended { .. } => panic!("the event ended before its menu"),
+                    Advance::Waiting if session.pending_tag().is_some() => {
+                        session.apply_pending_num(&[0, 0, 0x7FF << 10, 0, 0, 0, 0, 0]);
+                        session.ack_server()
+                    }
+                    Advance::Waiting => session.tick(0.5),
+                };
+            }
+            panic!("no menu opened");
+        };
+        let mut session = DialogSession::new(Some(root.clone()), "Test".into());
+        menu(&mut session, 2);
+        session.clear();
+        let later = menu(&mut session, 6);
+        assert!(!later.iter().any(|row| row == ROW), "{later:?}");
+
+        let mut session = DialogSession::new(Some(root), "Test".into());
+        let first = menu(&mut session, 6);
+        assert!(first.iter().any(|row| row == ROW), "{first:?}");
+        assert_eq!(first.len(), later.len() + 1);
     }
 
     /// Zone 232 event 710, Ambleon's Gold World Pass dealer, on the November

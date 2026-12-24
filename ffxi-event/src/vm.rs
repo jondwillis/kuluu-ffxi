@@ -13,6 +13,8 @@ pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
 mod motion_load;
 pub use motion_load::MotionResidency;
+mod event_work;
+pub use event_work::EventWork;
 
 pub mod scene;
 

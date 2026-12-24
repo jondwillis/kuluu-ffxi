@@ -600,6 +600,7 @@ pub async fn run(
     let mut pending_key_items_seen = key_items::PendingKeyItemsSeen::new(resolved_char_id);
     let mut chat_receipts = ChatReceiptScope::new(true);
     let mut spawn_fallback: Option<Vec3> = None;
+    let event_work = ffxi_event::EventWork::default();
     emit_stage(&event_tx, Stage::MapBootstrap);
     tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
     let mut map = MapClient::connect(server_addr, current_seed).await?;
@@ -617,6 +618,7 @@ pub async fn run(
                 event_tx: &event_tx,
                 spell_table: spell_table.clone(),
                 spell_metadata: spell_metadata.clone(),
+                event_work: event_work.clone(),
             },
             &mut map,
             &mut cmd_rx,
@@ -685,6 +687,8 @@ struct MapSessionArgs<'a> {
     event_tx: &'a EventSender,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
     spell_metadata: SpellMetadata,
+    /// What the character's events leave for later ones, across zone changes.
+    event_work: ffxi_event::EventWork,
 }
 
 async fn run_map_session(
@@ -705,6 +709,7 @@ async fn run_map_session(
         event_tx,
         spell_table,
         spell_metadata,
+        event_work,
     } = args;
     // The resend task owns every later copy of the login, as in the reference.
     map.send_bootstrap(bootstrap).await?;
@@ -745,12 +750,6 @@ async fn run_map_session(
     let cutscene = crate::event_dialog::CutsceneScope::default();
     let self_act_index: Option<u16> = None;
     let name_cache: std::collections::HashMap<u32, String> = Default::default();
-
-    let target_cache: std::collections::HashMap<u16, u32> = Default::default();
-
-    let kind_cache: std::collections::HashMap<u32, CachedEntityKind> = Default::default();
-
-    let claim_cache: std::collections::HashMap<u32, u32> = Default::default();
 
     let npc_name_resolver = NpcNameResolver::new(cfg.dat_root.clone());
     let emote_text_resolver = EmoteTextResolver::new(cfg.dat_root.clone());
@@ -808,9 +807,9 @@ async fn run_map_session(
         cutscene,
         self_act_index,
         name_cache,
-        target_cache,
-        kind_cache,
-        claim_cache,
+        target_cache: Default::default(),
+        kind_cache: Default::default(),
+        claim_cache: Default::default(),
         name_miss_dedup,
         current_zone_id,
         current_zone_sub_no: None,
@@ -830,6 +829,7 @@ async fn run_map_session(
         blue_magic_receipts,
         vana_clock,
         casting_time: cfg.casting_time.clone(),
+        event_work,
         party_poll: Default::default(),
     };
     let self_login_received = drain_zone_flood(

@@ -47,8 +47,8 @@ pub use runner::{DialogFrame, DialogRunner, DialogStep, FrameSegment, EVENT_CANC
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{
     heading_wire_byte, ChocobetKind, ChocobetWindow, DeliveryClockTicks, DeliveryReadiness,
-    EventChoice, EventMessage, EventTextInput, EventTextInputKind, EventVm, ListSelection,
-    MapMarkerRef, MotionResidency, NameSlot, Park, PendingTag, RankingEntry, RankingReply,
-    RankingRequest, RankingView, RecipeReply, RecipeRequest, StepResult, WorldPassReply,
-    WorldPassRequest, NAME_SLOTS, OPCODE_BUDGET_PER_STEP,
+    EventChoice, EventMessage, EventTextInput, EventTextInputKind, EventVm, EventWork,
+    ListSelection, MapMarkerRef, MotionResidency, NameSlot, Park, PendingTag, RankingEntry,
+    RankingReply, RankingRequest, RankingView, RecipeReply, RecipeRequest, StepResult,
+    WorldPassReply, WorldPassRequest, NAME_SLOTS, OPCODE_BUDGET_PER_STEP,
 };
