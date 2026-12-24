@@ -10845,11 +10845,21 @@
   {
    "family": "world-render",
    "scenario": "Zeruhn Mines water bank at !pos -111 1 50: no gap between the water sheet and the bank",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "No dark strip since 238ea74d7; strip luma Kuluu/reference 1.02 (zone-in camera) and 1.00 (pitch -0.3 pose).",
+   "bead": "kuluu-next-fk50.190",
+   "evidence": "docs/zeruhn-water-bank-observations-implement-084c-w41-20261224.json (implement-084c-w41 2026-12-24, shared server, Kuluu 238ea74d7, stored reference, game 30261102_0)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zeruhn Mines wooden structure by !pos -111 1 50: same parts as the reference",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a hard-edged dark strip along the water edge where the reference shows water and floor.",
-   "bead": "kuluu-next-fk50.190",
-   "evidence": "docs/water-surface-paired-observations-implement-084c-w19-20261224.json case S10 (implement-084c-w19 2026-12-24, local server, Kuluu c6ff7e789, game 30261102_0)",
+   "reason": "Reference draws plank timbers with a horizontal beam; Kuluu draws gear-toothed machine textures and no beam.",
+   "bead": "kuluu-next-fk50.191",
+   "evidence": "docs/zeruhn-water-bank-observations-implement-084c-w41-20261224.json other_finding (implement-084c-w41 2026-12-24, Kuluu 238ea74d7, game 30261102_0)",
    "identity": "november"
   }
  ]
