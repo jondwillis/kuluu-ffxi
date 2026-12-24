@@ -950,12 +950,12 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension window with the unlock: category list and Celestite pane",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey): reference Tank shows slots 'Lv1 Celestite (Acc.)' and '(Defense)', six-item list with Acc./Defense green and help 'Improves accuracy and magic accuracy.'; Melee Fighter six items, none green; no key item 3375 = type rows inert. Kuluu opens no window.",
+   "evidence": "docs/trust-ascension-editor-kuluu-check-implement-084c-w80-20261224.json; reference half docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json; Kuluu 34cf95d98, local lock server slot 0 (synthetic provider), game 30261102_0; artifacts/implement-084c-w80/ a4_kuluu.png, k1_kuluu.png; reference artifacts/implement-084c-w54/r03_femain.png, t1.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference opens the Trust Ascension window (category list, Tank Celestite pane) under the 0x08F fixture. Kuluu has only the Status row text; no Trust Ascension window exists in Kuluu code. Missing feature."
+   "reason": "The windows open with the same seven rows and Celestite pane. First difference: the reference keeps the Status panel at the left of the category list; Kuluu does not draw it. Slot names longer than 'Celestite (Acc.)' also wrap and overlap the next slot row."
   },
   {
    "family": "status",
@@ -988,12 +988,12 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension type editor from s2c 0x08F zero, probe and slots fixtures, inside and outside the Mog House (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json trust-ascension-0x08f (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "docs/trust-ascension-editor-kuluu-check-implement-084c-w80-20261224.json; reference half docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json; Kuluu 34cf95d98, local lock server slot 0 (synthetic provider), game 30261102_0; artifacts/implement-084c-w80/ k1_kuluu.png, o2_kuluu.png, pr1_kuluu.png, s1_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference fills the type editor and Celestite list from each fixture and refuses changes outside the Mog House without a c2s 0x0C5. Kuluu opens no window."
+   "reason": "Keys, packets, list colours and the Mog House refusal agree. First difference: slot names longer than 'Celestite (Acc.)' wrap to two lines and overlap the next slot row. Also no list scrollbar, and the probe table draws Lv27-Lv31 badges where the reference draws none."
   },
   {
    "family": "status",
@@ -1079,12 +1079,11 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension Celestite registration pick sends c2s 0x0C5 (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.5.4",
-   "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t1 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
+   "evidence": "docs/trust-ascension-editor-kuluu-check-implement-084c-w80-20261224.json; reference half docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json; Kuluu 34cf95d98, local lock server slot 0 (synthetic provider), game 30261102_0; artifacts/implement-084c-w80/ c2s-trace.log",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Mog House, fixture trust-ascension-celestite-0x08f, Tank slot 1, pick Celestite (Defense) sends one 16-byte c2s 0x0C5 (c5084001 01040000 ...); after-register inject relabels the slot. Kuluu keeps the Trust Ascension row dim, Enter does nothing, no 0x0C5. Needs the window and the request."
+   "reason": "Both clients send 16 bytes for Tank slot 1 pick Celestite (Defense): 01 04 00... after the header (Kuluu c5082904, reference c5084001; bytes 2-3 are the sequence)."
   },
   {
    "family": "status",
@@ -1151,12 +1150,11 @@
   {
    "family": "status",
    "scenario": "Status > Trust Ascension type editor opened with no s2c 0x08F received sends c2s 0x0C6 (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.5.2",
-   "evidence": "survey-131d-w389 2026-12-08 local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour); reference pin 4cb22de1 baseline game 30261102_0 port 54389; Kuluu target/debug/kuluu HEAD 0c19475d2; level 99 WAR, key items 3361 and 3375, Mog House; artifacts/survey-131d-w389/tap1.json, m1_ref.png, m2_ref.png, s1_kuluu.png, k2_kuluu.png",
+   "evidence": "docs/trust-ascension-editor-kuluu-check-implement-084c-w80-20261224.json; reference half docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json; Kuluu 34cf95d98, local lock server slot 0 (synthetic provider), game 30261102_0; artifacts/implement-084c-w80/ a3_kuluu.png, c2s-trace.log",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Status > Trust Ascension > Tank with no 0x08F opens an empty type editor and sends exactly one 4-byte c2s 0x0C6 (hex c602ff00, header only) and no 0x0C5. Kuluu keeps the Trust Ascension row dim, Enter opens nothing and map_packet logs no opcode 197 or 198. Needs the window and the request."
+   "reason": "Both clients open an empty type editor and send one 4-byte c2s 0x0C6 (header only) and no 0x0C5."
   },
   {
    "family": "status",

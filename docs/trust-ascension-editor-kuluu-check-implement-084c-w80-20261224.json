@@ -1,0 +1,165 @@
+{
+ "schema": "kuluu-check/1",
+ "date": "2026-12-24",
+ "worker": "implement-084c-w80",
+ "beads": [
+  "kuluu-next-f6s0.27.2.5.1",
+  "kuluu-next-f6s0.27.2.5.2",
+  "kuluu-next-f6s0.27.2.5.3",
+  "kuluu-next-f6s0.27.2.5.4"
+ ],
+ "identities": {
+  "kuluu_commit": "34cf95d98",
+  "profile": "baseline",
+  "graphics": "minimal-ui, 15 FPS",
+  "keyboard": "Standard",
+  "audio": "muted",
+  "game_version": "30261102_0",
+  "reference_half": "docs/trust-ascension-editor-reference-observations-implement-084c-w54-20261224.json; 0x0C5 pick: docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t1"
+ },
+ "fixture": {
+  "server": "local LSB slot 0 (--why inject), discarded at release",
+  "character": "Shadecheck, WHM99, chars.moghouse=7 zone 230; outside: zone 231; key items added by GM",
+  "injections": [
+   "synthetic/trust-ascension-equipment-0x08f-zero.bin",
+   "synthetic/trust-ascension-equipment-0x08f-probe.bin",
+   "synthetic/trust-ascension-equipment-0x08f-slots.bin",
+   "synthetic/trust-ascension-celestite-0x08f.bin"
+  ]
+ },
+ "reference_launched": false,
+ "golden": "none: pair_drive golden records only with a reference attached, and the stored frames covered every scenario",
+ "results": [
+  {
+   "point": "Status row dim without key items; Enter opens nothing",
+   "result": "agrees",
+   "frames": [
+    "artifacts/implement-084c-w80/n1_kuluu.png"
+   ]
+  },
+  {
+   "point": "Status row enabled with 3375 alone",
+   "result": "agrees with the static rule",
+   "frames": [
+    "artifacts/implement-084c-w80/a1_kuluu.png"
+   ]
+  },
+  {
+   "point": "fe_main seven rows, help, row 1 dim without 3361",
+   "result": "rows and help agree",
+   "frames": [
+    "artifacts/implement-084c-w80/a2_kuluu.png",
+    "artifacts/implement-084c-w80/a4_kuluu.png"
+   ]
+  },
+  {
+   "point": "fe_main left Status panel",
+   "result": "differs: the reference keeps the Status panel at the left (artifacts/implement-084c-w54/r03_femain.png); Kuluu does not draw it and adds the help-bar title 'Trust Ascension'",
+   "frames": [
+    "artifacts/implement-084c-w80/a4_kuluu.png"
+   ]
+  },
+  {
+   "point": "First open sends c2s 0x0C6",
+   "result": "agrees: c602c300 (reference c602ff00/c6027300; bytes 2-3 are the sequence)",
+   "log": "artifacts/implement-084c-w80/c2s-trace.log"
+  },
+  {
+   "point": "Pick Defense into Tank slot 1 sends c2s 0x0C5",
+   "result": "agrees: c5082904 01040000 00000000 00000000 (reference c5084001 01040000 ...)",
+   "log": "artifacts/implement-084c-w80/c2s-trace.log"
+  },
+  {
+   "point": "Same pick clears the slot",
+   "result": "agrees: c5086704 01000400 ...",
+   "log": "artifacts/implement-084c-w80/c2s-trace.log"
+  },
+  {
+   "point": "Slot column names",
+   "result": "differs: a name longer than 'Celestite (Acc.)' wraps to two lines and overlaps the next slot row; the reference draws one line",
+   "frames": [
+    "artifacts/implement-084c-w80/k1_kuluu.png",
+    "artifacts/implement-084c-w80/k2_kuluu.png",
+    "artifacts/implement-084c-w80/c1_kuluu.png",
+    "artifacts/implement-084c-w54/t1.png"
+   ]
+  },
+  {
+   "point": "List scrollbar",
+   "result": "differs: not drawn with more than 11 rows",
+   "frames": [
+    "artifacts/implement-084c-w80/s1_kuluu.png",
+    "artifacts/implement-084c-w54/r05_tank_slots.png"
+   ]
+  },
+  {
+   "point": "Probe table (out-of-range Kind)",
+   "result": "differs: Kuluu draws Lv27..Lv31 badges; the reference draws none",
+   "frames": [
+    "artifacts/implement-084c-w80/pr1_kuluu.png",
+    "artifacts/implement-084c-w54/pr3.png"
+   ]
+  },
+  {
+   "point": "Zero table",
+   "result": "agrees",
+   "frames": [
+    "artifacts/implement-084c-w80/z1_kuluu.png"
+   ]
+  },
+  {
+   "point": "Ctrl+Alt+Left/Right type change with wrap, inside and outside the Mog House",
+   "result": "agrees",
+   "frames": [
+    "artifacts/implement-084c-w80/k1_kuluu.png",
+    "artifacts/implement-084c-w80/k2_kuluu.png",
+    "artifacts/implement-084c-w80/o3_kuluu.png"
+   ]
+  },
+  {
+   "point": "numpad+ window switch, inside and outside",
+   "result": "agrees",
+   "frames": [
+    "artifacts/implement-084c-w80/c2_kuluu.png",
+    "artifacts/implement-084c-w80/o4_kuluu.png"
+   ]
+  },
+  {
+   "point": "No wrap, list paging with Left/Right",
+   "result": "agrees",
+   "frames": [
+    "artifacts/implement-084c-w80/w1_kuluu.png",
+    "artifacts/implement-084c-w80/w2_kuluu.png",
+    "artifacts/implement-084c-w80/w3_kuluu.png"
+   ]
+  },
+  {
+   "point": "List-first pick is orange; Cancel drops it, then closes",
+   "result": "agrees",
+   "frames": [
+    "artifacts/implement-084c-w80/i1_kuluu.png",
+    "artifacts/implement-084c-w80/i2_kuluu.png"
+   ]
+  },
+  {
+   "point": "Confirm on a dim row",
+   "result": "agrees: no packet, focus stays",
+   "frames": [
+    "artifacts/implement-084c-w80/d1_kuluu.png"
+   ]
+  },
+  {
+   "point": "Pick outside the Mog House",
+   "result": "agrees: 70.DAT 178, no c2s 0x0C5",
+   "frames": [
+    "artifacts/implement-084c-w80/o2_kuluu.png"
+   ]
+  }
+ ],
+ "not_checked": [
+  "mouse",
+  "sounds",
+  "locked-slot confirm (no key reaches it)",
+  "slot cursor clamp across types"
+ ]
+}
