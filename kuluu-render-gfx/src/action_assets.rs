@@ -48,6 +48,13 @@ pub struct GlobalEffectDir {
     pub resource_tree: Option<Arc<crate::mesh_link::DatResourceTree>>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MmbMeshPart {
+    pub texture_name: String,
+    pub index_count: usize,
+}
+
 // A zone-spray generator (e.g. Bastok "abuk", Port Windurst "rivsea") links an MMB
 // mesh by its 4-byte DatId, not a D3M. Flattened here to sprite geometry so the
 // particle sim can build a SpriteTemplate without re-parsing the MMB.
@@ -65,6 +72,9 @@ pub struct MmbSpriteMesh {
     pub normals: Vec<[f32; 3]>,
 
     pub texture_name: String,
+    /// The index runs of [`Self::indices`], in model order. Adjacent models that name the same
+    /// texture share one run.
+    pub parts: Vec<MmbMeshPart>,
     /// Half the model-local bounding box from the MMB header, zero when the header has none.
     /// Its length is the radius the particle distance fade adds to the camera distance.
     pub bounds_half_extent: [f32; 3],
@@ -724,36 +734,15 @@ pub fn parse_action_tree_reporting(
 pub fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
     let dec = ffxi_dat::mmb::decrypt(data).ok()?;
     let models = ffxi_dat::mmb::parse_models(&dec);
-    let mut positions = Vec::new();
-    let mut uvs = Vec::new();
-    let mut colors = Vec::new();
-    let mut normals = Vec::new();
-    let mut indices = Vec::new();
-    let mut texture_name = String::new();
-    for m in &models {
-        if m.vertices.is_empty() || m.indices.is_empty() {
-            continue;
-        }
-        if texture_name.is_empty() && !m.texture_name.is_empty() {
-            texture_name = m.texture_name.clone();
-        }
-        let base = positions.len() as u32;
-        let vert_count = m.vertices.len() as u16;
-        for v in &m.vertices {
-            positions.push(v.pos);
-            uvs.push(v.uv);
-            normals.push(v.normal);
-            colors.push(
-                v.rgba
-                    .map(|c| c as f32 / ffxi_dat::mmb::VERTEX_COLOR_DIVISOR),
-            );
-        }
-        for tri in m.indices.as_chunks::<3>().0 {
-            if tri.iter().all(|&i| i < vert_count) {
-                indices.extend(tri.iter().map(|&i| base + i as u32));
-            }
-        }
-    }
+    let MergedMmbModels {
+        positions,
+        uvs,
+        colors,
+        normals,
+        indices,
+        texture_name,
+        parts,
+    } = merge_mmb_models(&models);
     if positions.is_empty() || indices.is_empty() {
         return None;
     }
@@ -770,8 +759,80 @@ pub fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
         normals,
         indices,
         texture_name,
+        parts,
         bounds_half_extent,
     })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+struct MergedMmbModels {
+    positions: Vec<[f32; 3]>,
+    uvs: Vec<[f32; 2]>,
+    colors: Vec<[f32; 4]>,
+    normals: Vec<[f32; 3]>,
+    indices: Vec<u32>,
+    texture_name: String,
+    parts: Vec<MmbMeshPart>,
+}
+
+// The models of one MMB in one vertex and index list. The reference draws each model with the
+// texture that the model itself names
+// (docs/zeruhn-water-wheel-observations-implement-084c-w41-20261224.json), so `parts` keeps the
+// index run of each.
+#[cfg(not(target_arch = "wasm32"))]
+fn merge_mmb_models(models: &[ffxi_dat::mmb::MmbModel]) -> MergedMmbModels {
+    let mut positions = Vec::new();
+    let mut uvs = Vec::new();
+    let mut colors = Vec::new();
+    let mut normals = Vec::new();
+    let mut indices: Vec<u32> = Vec::new();
+    let mut parts: Vec<MmbMeshPart> = Vec::new();
+    let mut texture_name = String::new();
+    for m in models {
+        if m.vertices.is_empty() || m.indices.is_empty() {
+            continue;
+        }
+        if texture_name.is_empty() && !m.texture_name.is_empty() {
+            texture_name = m.texture_name.clone();
+        }
+        let base = positions.len() as u32;
+        let first_index = indices.len();
+        let vert_count = m.vertices.len() as u16;
+        for v in &m.vertices {
+            positions.push(v.pos);
+            uvs.push(v.uv);
+            normals.push(v.normal);
+            colors.push(
+                v.rgba
+                    .map(|c| c as f32 / ffxi_dat::mmb::VERTEX_COLOR_DIVISOR),
+            );
+        }
+        for tri in m.indices.as_chunks::<3>().0 {
+            if tri.iter().all(|&i| i < vert_count) {
+                indices.extend(tri.iter().map(|&i| base + i as u32));
+            }
+        }
+        let index_count = indices.len() - first_index;
+        if index_count == 0 {
+            continue;
+        }
+        match parts.last_mut() {
+            Some(last) if last.texture_name == m.texture_name => last.index_count += index_count,
+            _ => parts.push(MmbMeshPart {
+                texture_name: m.texture_name.clone(),
+                index_count,
+            }),
+        }
+    }
+    MergedMmbModels {
+        positions,
+        uvs,
+        colors,
+        normals,
+        indices,
+        texture_name,
+        parts,
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -785,6 +846,49 @@ pub struct ActorAutoRunEffects {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn mmb_model(texture_name: &str, triangles: usize) -> ffxi_dat::mmb::MmbModel {
+        let vertex = ffxi_dat::mmb::MmbVertex {
+            pos: [0.0; 3],
+            delta: [0.0; 3],
+            normal: [0.0, 1.0, 0.0],
+            rgba: [128; 4],
+            uv: [0.0; 2],
+        };
+        ffxi_dat::mmb::MmbModel {
+            texture_name: texture_name.to_string(),
+            blending: 0,
+            render_state: ffxi_dat::mmb::MmbRenderState::from_blending(0),
+            vertex_blend_enabled: false,
+            vertices: vec![vertex; 3],
+            indices: [0, 1, 2].repeat(triangles),
+            camera_indices: None,
+        }
+    }
+
+    fn part(texture_name: &str, index_count: usize) -> MmbMeshPart {
+        MmbMeshPart {
+            texture_name: texture_name.to_string(),
+            index_count,
+        }
+    }
+
+    #[test]
+    fn merged_mmb_models_keep_each_texture_name_and_index_run_in_order() {
+        let merged = merge_mmb_models(&[mmb_model("kassya1", 2), mmb_model("suisya1", 3)]);
+        assert_eq!(merged.parts, [part("kassya1", 6), part("suisya1", 9)]);
+        assert_eq!(merged.indices[..6], [0, 1, 2, 0, 1, 2]);
+        assert_eq!(merged.indices[6..9], [3, 4, 5]);
+        assert_eq!(merged.texture_name, "kassya1");
+    }
+
+    #[test]
+    fn merged_mmb_models_with_one_texture_form_one_part() {
+        let merged = merge_mmb_models(&[mmb_model("suisya1", 1), mmb_model("suisya1", 2)]);
+        assert_eq!(merged.parts, [part("suisya1", 9)]);
+        assert_eq!(merged.indices.len(), 9);
+        assert_eq!(merged.texture_name, "suisya1");
+    }
 
     // docs/item-use-particle-lifetime-observations.json density_ancestry_contract.
     #[test]

@@ -5352,6 +5352,11 @@ impl Plugin for SchedulerRuntimePlugin {
                 crate::particle_sim::ride_camera_with_view_space_meshes
                     .before(bevy::transform::TransformSystems::Propagate),
             );
+            app.add_systems(
+                Update,
+                crate::particle_sim::attach_particle_mesh_parts
+                    .after(crate::particle_sim::sync_particle_meshes),
+            );
             // The sec3 0x60 elements' screen flash, from the generators this frame placed.
             app.add_systems(
                 Update,
