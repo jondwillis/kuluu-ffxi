@@ -1,0 +1,301 @@
+{
+ "actor": "implement-c399-w66",
+ "recorded": "2026-12-24",
+ "beads": [
+  "kuluu-next-w7r7.78",
+  "kuluu-next-w7r7.62"
+ ],
+ "label": "Reference draws of synmob models 2942, 2673, 2678 and 2404 against Kuluu, and the box that sizes an engaged actor's ground shadow",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "window": "1280x720",
+  "focal": 386,
+  "host": "Mac mini",
+  "server": "local slot 0, synthetic provider (!synmob), not LSB-produced behaviour",
+  "instrumented_clone": "/Volumes/Kuluu/src/xi-ref-fog branch kuluu/drawlog-stages-20261224 commit 7dc1469 (logging only)",
+  "kuluu_commit": "cb3b4f1fd",
+  "kuluu_sha256_prefix": "4843babdc416bb1c"
+ },
+ "artifacts": "artifacts/implement-c399-w66 (identity.md lists the files)",
+ "notation": "Blend factors, operations and arguments use Direct3D 8 names. TFACTOR is ARGB hex.",
+ "method": [
+  "One-frame draw logs of the reference. The body draws are the skinned draws of a frame less those of the same scene without the mob.",
+  "Live read of the reference shadow box corners and shadow globals of the mob.",
+  "Kuluu key-drive model_draws and particle_census in the same scene, and paired frames.",
+  "Static reading of the pinned recomp for the box choice. Behaviour only; no generated code is copied."
+ ],
+ "models": {
+  "2942": {
+   "scenes": "zone 270; idle on the player, at 7 and at 14 yalms; engaged at 2 yalms (4 logs); dead",
+   "reference_draws": [
+    {
+     "part": "body",
+     "draws": 147,
+     "triangles": 12836,
+     "where": "idle0, idle14, me2, eng2: the same 147 draws in each",
+     "blend": "off",
+     "depth": "test on, write on",
+     "alpha_test": "GREATER, ref 69 as logged",
+     "cull": "none",
+     "lighting": "on",
+     "fog": "on",
+     "tfactor": "80808080",
+     "stages": [
+      "colour MODULATE2X(texture, diffuse), alpha MODULATE2X(texture, TFACTOR)",
+      "colour MODULATE2X(current, TFACTOR), alpha MODULATE4X(current, TFACTOR)"
+     ],
+     "vertex_colour": "none; lit by the skinned vertex shader",
+     "texture": "256x256"
+    },
+    {
+     "part": "ground shadow, idle",
+     "draws": "terrain blob on the collision triangles",
+     "blend": "ZERO / INVSRCCOLOR, ADD",
+     "depth": "test on, write off",
+     "texture": "system kage_tex 256x256",
+     "tfactor": "not used",
+     "stages": [
+      "colour and alpha MODULATE2X(texture, diffuse)"
+     ]
+    },
+    {
+     "part": "ground shadow, engaged, farthest box corner 20 yalms deep or more",
+     "draws": 1,
+     "triangles": 2,
+     "blend": "ZERO / INVSRCCOLOR, ADD",
+     "depth": "test on, write off, zbias 0",
+     "texture": "system kage_tex 256x256",
+     "fog": "off",
+     "lighting": "off",
+     "cull": "none",
+     "half_width_yalms": 8.918,
+     "centre": "the mob's feet (-175.749, 29.341, -312.261)",
+     "order": "after all bodies, so it also darkens the characters",
+     "effect": "the flat dark sheet"
+    }
+   ],
+   "kuluu": {
+    "body_meshes": 147,
+    "visible": 147,
+    "particles_owned_by_mob": 0,
+    "shadow": "terrain blob sized from skeleton box 0 in every state; no flat quad in the engaged frames"
+   },
+   "difference": "Only the ground shadow. Body meshes and particles agree."
+  },
+  "2673": {
+   "scenes": "zone 270 idle, 6 and 12 yalms",
+   "reference_draws": [
+    {
+     "part": "body, plain parts",
+     "draws": 18,
+     "blend": "off",
+     "depth": "test on, write on",
+     "alpha_test": "GREATER, ref 69 as logged",
+     "cull": "none",
+     "lighting": "on",
+     "fog": "on",
+     "tfactor": "80808080",
+     "stages": [
+      "colour MODULATE2X(texture, diffuse), alpha MODULATE2X(texture, TFACTOR)",
+      "colour MODULATE2X(current, TFACTOR), alpha MODULATE4X(current, TFACTOR)"
+     ],
+     "vertex_colour": "none; lit by the skinned vertex shader",
+     "texture": "256x256 (14), 128x256 (4)"
+    },
+    {
+     "part": "body, shiny parts",
+     "draws": 42,
+     "blend": "off",
+     "depth": "test on, write on",
+     "alpha_test": "GREATER, ref 69 as logged",
+     "cull": "none",
+     "lighting": "on",
+     "fog": "on",
+     "tfactor": "06808080, 08808080 or 0a808080",
+     "stages": [
+      "colour MODULATE2X(texture, diffuse), alpha MODULATE2X(texture, TFACTOR)",
+      "colour MODULATEALPHA_ADDCOLOR(current, texture), alpha ADD(current, texture); environment texture, camera-space reflection coordinates"
+     ],
+     "vertex_colour": "none; lit by the skinned vertex shader",
+     "texture": "256x256 (32), 128x256 (10)"
+    }
+   ],
+   "blended_draws_of_the_model": 0,
+   "generators_with_live_elements": 0,
+   "kuluu": {
+    "body_meshes": 68,
+    "visible": 60,
+    "particles_owned_by_mob": 0
+   },
+   "difference": "None. 60 body draws in both. Dark blades, no glow."
+  },
+  "2678": {
+   "scenes": "zone 270 idle, 4 and 6 yalms",
+   "reference_draws": [
+    {
+     "part": "body, plain parts",
+     "draws": 64,
+     "blend": "off",
+     "depth": "test on, write on",
+     "alpha_test": "GREATER, ref 69 as logged",
+     "cull": "none",
+     "lighting": "on",
+     "fog": "on",
+     "tfactor": "80808080",
+     "stages": [
+      "colour MODULATE2X(texture, diffuse), alpha MODULATE2X(texture, TFACTOR)",
+      "colour MODULATE2X(current, TFACTOR), alpha MODULATE4X(current, TFACTOR)"
+     ],
+     "vertex_colour": "none; lit by the skinned vertex shader",
+     "texture": "256x256 (34), 128x128 (20), 128x256 (10)"
+    },
+    {
+     "part": "body, shiny parts",
+     "draws": 9,
+     "blend": "off",
+     "tfactor": "alpha 0c, 0f, 10, 1b or 2d; RGB 808080",
+     "stages": "as the shiny parts of 2673"
+    },
+    {
+     "part": "hand glow, generators acl2/1hk1, 2hk1, 1hk2, 1gl1, 2gl1, 1fr3, 2fr3",
+     "draws": 18,
+     "blend": "SRCALPHA / ONE, ADD",
+     "depth": "test on, write off",
+     "texture": "64x64",
+     "stages": [
+      "colour MODULATE2X(diffuse, texture), alpha MODULATE2X(diffuse, texture)",
+      "colour MODULATE2X(current, TFACTOR), alpha MODULATE4X(current, TFACTOR)"
+     ],
+     "vertex_colour": "128, alpha 0..128",
+     "live_elements_by_generator": "1hk2 4..6; each other 1..3"
+    }
+   ],
+   "kuluu": {
+    "body_meshes": 73,
+    "visible": 73,
+    "live_elements_by_generator": "the same seven generators; 1hk2 6, each other 1..3"
+   },
+   "difference": "None. Small yellow hand glow in both; no orange blobs or sparkles."
+  },
+  "2404": {
+   "scenes": "zone 270 idle; zone 234 at !pos 112 1 -70 and 113 1 -68, engaged and held",
+   "reference_draws": [
+    {
+     "part": "body",
+     "draws": 1,
+     "triangles": 1,
+     "blend": "off",
+     "depth": "test on, write on",
+     "alpha_test": "GREATER, ref 69 as logged",
+     "cull": "none",
+     "lighting": "on",
+     "fog": "on",
+     "tfactor": "80808080",
+     "stages": [
+      "colour MODULATE2X(texture, diffuse), alpha MODULATE2X(texture, TFACTOR)",
+      "colour MODULATE2X(current, TFACTOR), alpha MODULATE4X(current, TFACTOR)"
+     ],
+     "vertex_colour": "none; lit by the skinned vertex shader",
+     "texture": "4x4"
+    },
+    {
+     "part": "mandala and orbs, generators abs_/dg11, dg21, tmg1, tmg2, ha00",
+     "draws": 11,
+     "blend": "SRCALPHA / ONE, ADD",
+     "depth": "test on, write off",
+     "stages": "as the hand glow of 2678",
+     "texture": "64x64 and 64x32",
+     "tfactor_rgb": "dg11 807612, dg21 124480, tmg1 and tmg2 628062, ha00 1c6280"
+    }
+   ],
+   "kuluu": {
+    "body_meshes": 1,
+    "live_elements_by_generator": "dg11 3, dg21 3, tmg1 3, tmg2 3, ha00 3..4; element colours equal the reference TFACTOR colours"
+   },
+   "difference": "None. The orb over the brick patch at the Bastok Mines wall is whole in both clients (f/w6)."
+  }
+ },
+ "shadow_box_rule": {
+  "observed_live": [
+   "2942 idle: the corners equal skeleton box 0 (14.6 x 6.35 x 11.35 yalms).",
+   "2942 engaged: the corners equal skeleton box 1 (20 x 25 x 40). Shadow size 26.754, farthest corner 34.36, and the flat quad half width is 26.754 / 3 = 8.918.",
+   "2942 engaged at another spot: farthest corner 19.57, and the shadow is a terrain blob, not the quad.",
+   "2942 dead: the corners equal box 2 (0.2 x 3.03 x 0.25).",
+   "2404 engaged: the corners equal its box 1 (0.02 yalm wide).",
+   "Setting the engaged mob's no-shadow field to 1 removes the sheet from the next frame."
+  ],
+  "observed_static": {
+   "box_by_server_status": {
+    "0": [
+     0,
+     4,
+     7,
+     28,
+     31
+    ],
+    "1": [
+     1,
+     5,
+     6,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     50,
+     51,
+     52,
+     53,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     85
+    ],
+    "2": [
+     2,
+     3
+    ]
+   },
+   "other_statuses": 0,
+   "note": "Status is the server animation byte. Only 0, 1 and 3 were seen live."
+  },
+  "corrects": "docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json says the first box whatever the status. That trial had held idle mobs only.",
+  "rest_unchanged": "Size, flat quad at 20 yalms, place code, gray and blend stay as recorded there.",
+  "models_affected": {
+   "scan": "skeletons of model ids 0 to 3699 in the pinned install",
+   "models_with_three_boxes": 2639,
+   "engaged_extent_at_least_1.25_of_idle": 1366,
+   "at_least_2": 215,
+   "at_most_0.8": 177,
+   "at_most_0.5": 144,
+   "measure": "largest box edge, not the extent along the light"
+  }
+ },
+ "kuluu_cause": {
+  "observed": "ShadowCaster::from_skeleton (kuluu-render-actors/src/scene.rs) stores the corners of box 0 when the model loads. update_character_shadows (kuluu-render-world/src/character_shadow.rs) reads those corners in every status.",
+  "inferred": "With box 0 the farthest corner stays under 20 yalms, so Kuluu lays the small terrain blob under the body in place of the quad."
+ },
+ "findings_of_today_checked": {
+  "cb3b4f1fd_untextured_reverse_subtract": "No draw of these four models is an untextured reverse subtract. It explains nothing here.",
+  "kuluu-next-w7r7.156_specular_on_mmb": "No generator of these models draws an MMB-fallback specular element in the logs."
+ },
+ "idle_14_yalms": "On the slope of zone 270 the 14-yalm mob stands above the frame, so an uphill view holds no body in either client. A downhill view shows it in both. This is a likely cause of the blank frames of 2026-12-11 (inferred).",
+ "decision": {
+  "2942 ground sheet": "needs-fix",
+  "2942 body and particles": "agree",
+  "2673": "matched",
+  "2678": "matched",
+  "2404": "matched"
+ },
+ "limits": [
+  "2404: w40's camera (focal 566) was not repeated. Commit 238ea74d7 (blended zone tiles drawn before the water sheets) is the likely fix of the wall patch (inferred, not bisected).",
+  "The hk1 to hk2 split of the 18 hand glow draws is not resolved per draw."
+ ]
+}

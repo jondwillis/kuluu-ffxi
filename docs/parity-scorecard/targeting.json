@@ -810,6 +810,15 @@
    "bead": "kuluu-next-f6s0.37.15",
    "evidence": "artifacts/implement-3417/stnpc/kuluu-readbacks.json; artifacts/implement-3417-w11/empty2/pair_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Nameplate text partly behind a near wall: held mob behind an arch pier in Bastok Mines, anchor visible and anchor hidden",
+   "status": "matched",
+   "reason": "Both clients clip the plate per pixel at the same wall edge: 'Synmo' with the anchor side visible, 'Syn' with the plate centre behind the wall, and no plate when fully hidden.",
+   "bead": "kuluu-next-w7r7.114",
+   "evidence": "artifacts/implement-c399-w60/m1, artifacts/implement-c399-w60/m2, artifacts/implement-c399-w60/m3",
+   "identity": "c399-w60-453615431"
   }
  ]
 }

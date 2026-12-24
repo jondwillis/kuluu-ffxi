@@ -1,0 +1,52 @@
+diff --git a/runtime/portable/d3d8.c b/runtime/portable/d3d8.c
+index 3017f32..8bc20dc 100644
+--- a/runtime/portable/d3d8.c
++++ b/runtime/portable/d3d8.c
+@@ -3227,8 +3227,20 @@ static void cap_draw(GfxDraw* d, uint32_t prim, uint32_t count, uint32_t first,
+         const float* P = g_dev.cur.xf[3];
+         const float* V = g_dev.cur.xf[2];
+         const float* W = g_dev.cur.xf[24];
+-        fprintf(f, "\n  proj %.4f %.4f %.4f %.4f view t %.2f %.2f %.2f world t %.2f %.2f %.2f", P[0], P[5], P[8], P[9],
+-            V[12], V[13], V[14], W[12], W[13], W[14]);
++        fprintf(f, "\n  proj %.4f %.4f %.4f %.4f view t %.2f %.2f %.2f world t %.2f %.2f %.2f pz %.6f %.6f %.6f %.6f", P[0], P[5], P[8], P[9],
++            V[12], V[13], V[14], W[12], W[13], W[14], P[10], P[11], P[14], P[15]);
++    }
++    /* every enabled texture stage: its ops, TEXCOORDINDEX (high word: generated coordinates), address
++     * modes, texture and, when TEXTURETRANSFORMFLAGS is set, its matrix */
++    for (int i = 0; i < 8 && g_dev.cur.tss[i][1] != 1; ++i)
++    {
++        const uint32_t* st = g_dev.cur.tss[i];
++        Obj* st_tex = obj(g_dev.cur.tex[i]);
++        fprintf(f, "\n  stage%d c%u(%x,%x) a%u(%x,%x) tci %x addr %u/%u tex %08x %ux%u ttff %x", i, st[1], st[2], st[3], st[4],
++            st[5], st[6], st[11], st[13], st[14], g_dev.cur.tex[i], st_tex ? st_tex->width : 0, st_tex ? st_tex->height : 0,
++            st[24]);
++        for (int k = 0; st[24] && k < 16; ++k)
++            fprintf(f, " %.4f", g_dev.cur.xf[16 + i][k]);
+     }
+     fprintf(f, "\n  stack");
+     for (uint32_t a = g_cap_esp, k = 0; a < g_cap_esp + 0x600 && k < 12; a += 4)
+@@ -3271,6 +3283,24 @@ static void cap_draw(GfxDraw* d, uint32_t prim, uint32_t count, uint32_t first,
+                 u2f(rd32(base + at + 8)));
+     }
+     fprintf(f, "  box %.2f..%.2f  %.2f..%.2f  %.4f..%.4f\n", lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]);
++    if (!up_data && !(g_dev.cur.vs & 1) && (g_dev.cur.vs & 0x40) && !(g_dev.cur.vs == 0x152 && stride == 36))
++    { /* the diffuse range of any other fixed-function vertex buffer draw that carries one */
++        uint32_t lo4[4] = { 255, 255, 255, 255 }, hi4[4] = { 0, 0, 0, 0 };
++        for (uint32_t i = 0; i < n; ++i)
++        {
++            uint32_t at = (first + i) * stride + (uint32_t)d->u.offset[GFX_R_DIFFUSE];
++            if (at > size - 4)
++                break;
++            uint32_t c = rd32(base + at);
++            for (int k = 0; k < 4; ++k)
++            {
++                uint32_t v = (c >> (8 * k)) & 255;
++                lo4[k] = v < lo4[k] ? v : lo4[k];
++                hi4[k] = v > hi4[k] ? v : hi4[k];
++            }
++        }
++        fprintf(f, "  vcolor bgra min %u %u %u %u max %u %u %u %u\n", lo4[0], lo4[1], lo4[2], lo4[3], hi4[0], hi4[1], hi4[2], hi4[3]);
++    }
+     if (g_dev.cur.vs == 0x152 && stride == 36)
+     { /* the vertex colour range (bytes) of XYZ|NORMAL|DIFFUSE|TEX1 draws */
+         uint32_t cmin[4] = { 255, 255, 255, 255 }, cmax[4] = { 0, 0, 0, 0 };
