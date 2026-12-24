@@ -457,7 +457,8 @@
    "status": "matched",
    "bead": "kuluu-next-0cy.39",
    "evidence": "paired with stored reference 4cb22de/30261102_0 (artifacts/implement-c399-w1/ref-slide*.txt); Kuluu 07d964cc8 2026-12-24 at 30 FPS, 3 runs: 16-frame rim stop at (116.26,85.26), sent heading max diff 0.10-0.20 rad, mean 0.027-0.041, peak 0.79, rest 0.44; artifacts/implement-084c-w28/ (kul-slide*.txt, fountain3.out, stop.out, identity.json)",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Within tolerance, not identical. Rule set before the run: a 16-frame rim stop, peak and rest in the reference ranges with one packet step (0.0245 rad) of slack, and a mean sent-heading difference of at most 1.1 times the reference run-to-run mean (0.022) plus one packet step. Kuluu's mean difference (0.027-0.041 rad) is above the reference's own run-to-run mean (0.008-0.022) by up to 0.02 rad. At about 0.9 s Kuluu sends -0.22 to -0.25 rad where the reference faces -0.11 to -0.15."
   },
   {
    "family": "movement",
