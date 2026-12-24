@@ -61,7 +61,6 @@ const ARROW: Length = Length::points(7.0);
 const ARROW_STROKE: Length = Length::points(2.0);
 const CURSOR_ARROW_LEFT: Length = Length::points(18.0);
 const HEADER_ARROW_INSET: Length = Length::points(24.0);
-const SCROLLBAR_WIDTH: Length = Length::points(4.0);
 const SCROLLBAR_INSET: Length = Length::points(6.0);
 const GAUGE_WIDTH: Length = Length::points(72.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
@@ -461,7 +460,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                     position_type: PositionType::Absolute,
                     right: SCROLLBAR_INSET.val(),
                     top: TOP_PADDING.plus(HEADING_HEIGHT).val(),
-                    width: SCROLLBAR_WIDTH.val(),
+                    width: space::SCROLL_BAR_WIDTH.val(),
                     height: ROW_HEIGHT.times(VISIBLE_ROWS as f32).val(),
                     ..default()
                 },
@@ -979,5 +978,15 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert!(texts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_scroll_bar_takes_the_shared_width() {
+        let mut app = app_with_cursor_at_top();
+        app.update();
+        assert_eq!(
+            list_view::drawn_bar_width(app.world_mut(), SCROLLBAR_THUMB),
+            Some(space::SCROLL_BAR_WIDTH.val())
+        );
     }
 }
