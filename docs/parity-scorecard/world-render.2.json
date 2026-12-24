@@ -10754,6 +10754,26 @@
    "bead": "kuluu-next-dwfc.24",
    "evidence": "artifacts/implement-8d80-w15/door_open_ref_kuluu_dd26cdfaf.jpg; docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event 518 in Wajaom Woodlands: the first camera shot that starts with the afterimage (routine s002) blends from the outgoing shot as in the reference",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference holds the outgoing shot in the first new frame (old weight about 0.7 per 30 Hz frame); Kuluu cuts hard, 3 of 3 runs each",
+   "bead": "kuluu-next-f6s0.67.68",
+   "evidence": "artifacts/implement-c399-w9/cs518-cut-ref-3runs.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Metalworks first event of a zone visit (cs 930): the furnace arch behind the actors shows its dark door as in the reference",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows a hole with the sky colour in the arch on the first cs 930 after zone-in; correct outside the event and in later runs",
+   "bead": "kuluu-next-f6s0.67.69",
+   "evidence": "artifacts/implement-c399-w9/forge/fresh2-grid.png",
+   "identity": "november"
   }
  ]
 }
