@@ -554,6 +554,62 @@
    "evidence": "Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w379 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json block trial_a_invite_during_synthesis.",
    "identity": "november",
    "reason": "Both clients print '<name> invites you to join a party.' during the synthesis animation, before the result line, draw the party flag and open no prompt window. Synthesis outcome differs by chance (reference break, Kuluu success). The /join answer was not run."
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Languages: toggle French and leave",
+   "status": "matched",
+   "reason": "Same five rows, help lines, marks, toggle rules and one 0x0DB per changed leave. Kuluu draws the language letter beside the row pill (green or grey), the reference white inside it.",
+   "bead": "kuluu-next-zdd.6.5",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_lang_fr.png, artifacts/implement-084c-w14/cmp_lang_only.png, artifacts/implement-084c-w14/k_lang_help_sheet.png, artifacts/implement-084c-w14/kuluu_0db.log",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Alarm Type: select 3 and reopen",
+   "status": "matched",
+   "reason": "Same rows and help lines, stays open, underline on the stored row, reopens on the last cursor row, no packet. Sound not observed.",
+   "bead": "kuluu-next-zdd.6.6",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_al_sel3.png, artifacts/implement-084c-w14/cmp_al_re5_crop.png, artifacts/implement-084c-w14/k_al_help_sheet.png, artifacts/implement-084c-w14/kuluu_run2_c2s.log",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Alarm Type: list window header",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a 'Party' title on the Alarm Type list; the reference draws no title.",
+   "bead": "kuluu-next-zdd.6.10",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_al_sel3.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Find Member with only self seeking",
+   "status": "matched",
+   "reason": "Results window at once under 'Party', the own row, the result line, the five Options rows with two dim, Escape back to Find Member. The criteria menu has its own row.",
+   "bead": "kuluu-next-zdd.6.7",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_fm_self.png, artifacts/implement-084c-w14/cmp_fm_opt.png, artifacts/implement-084c-w14/k_fm_back_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > View Request with no pending request",
+   "status": "matched",
+   "reason": "'[0]' under 'Search', the 0 people line, compass and clock hidden, Escape back to View Request. The criteria menu has its own row.",
+   "bead": "kuluu-next-zdd.6.8",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_vr.png, artifacts/implement-084c-w14/cmp_vr_back.png",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Find Member and View Request: Search criteria menu from the results header",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu dims no rows (reference: Request, Friend, Linkshell 2, Ballista from Find Member; all but Request of these from View Request) and keeps the Party list drawn under the Search list.",
+   "bead": "kuluu-next-zdd.6.9",
+   "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu 07d964cc8, artifacts/implement-084c-w14/cmp_fm_crit_menu.png, artifacts/implement-084c-w14/cmp_vr_crit.png",
+   "identity": "november"
   }
  ]
 }
