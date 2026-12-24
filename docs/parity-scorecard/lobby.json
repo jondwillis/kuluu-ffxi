@@ -661,12 +661,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.14",
-   "evidence": "artifacts/implement-b978-w41/ancestry/; reference frames survey-8d0c-w112 (pin 4cb22de1 baseline, game 30261102_0); Kuluu 7f5c4e952, local slot 2, synthetic provider (not LSB-produced behaviour)",
-   "reason": "Galka swap and the Previous Race label match. The ground shadow under the preview model is much fainter than the reference's black shadow (kuluu-next-f6s0.32.7.14).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-c399-w40/s744/ (ratios.txt, sheet.jpg); reference frames survey-8d0c-w112 (artifacts/implement-c399-w38/s744/*_ref.png, pin 4cb22de1 baseline, game 30261102_0); Kuluu df29538c4, local slot 0, synthetic provider (not LSB-produced behaviour)",
+   "reason": "Galka swap and the Previous Race label match. The ground shadow under the preview model is opaque: shadow/ground 0.245 against the reference 0.251.",
+   "identity": "november"
   },
   {
    "family": "lobby",
@@ -701,10 +700,10 @@
    "family": "lobby",
    "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.7.14",
-   "evidence": "artifacts/implement-b978-w41/ancestry/; reference frames survey-8d0c-w112 (pin 4cb22de1 baseline, game 30261102_0); Kuluu 7f5c4e952, local slot 2, synthetic provider (not LSB-produced behaviour)",
+   "bead": "kuluu-next-f6s0.32.7.16",
+   "evidence": "artifacts/implement-c399-w40/s744/ (ratios.txt, sheet.jpg); reference frames survey-8d0c-w112 (artifacts/implement-c399-w38/s744/*_ref.png, pin 4cb22de1 baseline, game 30261102_0); Kuluu df29538c4, local slot 0, synthetic provider (not LSB-produced behaviour); artifacts/implement-c399-w40/s744/feet_g1_ref_after_before.png",
    "identity": "november",
-   "reason": "All modes, the Previous Race label and the ghost strength match on g1 to g6. Kuluu's ground shadow is much fainter than the reference's opaque black shadow (kuluu-next-f6s0.32.7.14).",
+   "reason": "Modes, label, ghost strength and ground shadow match (shadow/ground 0.243 to 0.246 against 0.251; overlap 0.336 against 0.311). In the translucent modes the Galka boots draw opaque; the reference fades them (kuluu-next-f6s0.32.7.16).",
    "reason_class": "needs-fix"
   },
   {
