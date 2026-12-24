@@ -4515,6 +4515,16 @@
    "bead": "kuluu-next-f6s0.27.7.20",
    "evidence": "docs/chocobo-naming-conditions-paired-implement-084c-w35-20261224.json other_observations; artifacts/implement-084c-w35/N_ref.png, N_kuluu.png, Z_ref.png, Z_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: the trainer stall chocobo shows its colour and large beak, talons and tail",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixture color 1, appearance 7: the reference stall chocobo is black with large beak, talons and tail; Kuluu draws it yellow and plain. Event 823 rewrites the look with 0xB6 case 0x0D, which Kuluu steps over.",
+   "bead": "kuluu-next-f6s0.27.7.20",
+   "evidence": "docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json",
+   "identity": "november"
   }
  ]
 }

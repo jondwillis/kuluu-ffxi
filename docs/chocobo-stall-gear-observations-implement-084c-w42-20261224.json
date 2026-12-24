@@ -1,0 +1,63 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.20",
+ "worker": "implement-084c-w42",
+ "date": "2026-12-24",
+ "identity": {
+  "reference": "pin 4cb22de1a999, game 30261102_0, FFXiMain.dll d809ebe33301, baseline profile, divisor 4 (15 FPS), control port 54342",
+  "kuluu": "build/implement-084c/bin/kuluu-07d964cc8 (main 07d964cc8), baseline menu profile, default run-client.py settings, --chat-keep-visible",
+  "server": "shared xi-trial, LSB 73e01519. char_chocobos rows are database fixtures, not LSB-produced.",
+  "characters": "Surveyfour (charid 15, reference), Surveyfoun (charid 16, Kuluu), accounts sv4ref1114 and sv4nat1114"
+ },
+ "fixture": {
+  "before": "No char_chocobos row for charid 15 or 16. Positions: 15 zone 230 (-84.400, -7.000, 91.100) rot 0; 16 zone 51 (610.542, -23.750, 356.247) rot 122.",
+  "case_A": "Row as in docs/chocobo-naming-conditions-paired-implement-084c-w35-20261224.json: stage 4, color 0, appearance 0.",
+  "case_B": "Same row with color 1 and appearance 7 (all three features).",
+  "restore": "Inserted rows deleted, 0 rows read back. Positions restored by UPDATE and read back equal to 'before'."
+ },
+ "inputs": [
+  "Both: !gotoid 17719570 (Hantileon, index 274).",
+  "Talk: reference scripts/reference_target.py --index 274 then Enter; Kuluu agent action talk. Enter past the greeting. Stop at the trainer menu; the stall shot is on screen.",
+  "Between cases: Down x12, Enter ('Nothing.'), UPDATE the row, talk again."
+ ],
+ "stall_actor": "Server entity 17719577, index 281 (status cutscene_only, npcs.yaml look type chocobo). Indexes 282 to 285 carry the same server look; Kuluu draws only 281.",
+ "look_reads": {
+  "columns": ["race", "head", "body", "hands", "legs", "feet"],
+  "case_A": {"reference_index_281": [32, 0, 1, 0, 0, 0], "kuluu_17719577": [32, 0, 1, 0, 0, 0]},
+  "case_B": {"reference_index_281": [33, 1, 1, 1, 0, 1], "kuluu_17719577": [32, 0, 1, 0, 0, 0], "reference_index_282_to_285": [32, 0, 1, 0, 0, 0]},
+  "method": "Reference: xi.game.entity Type, Race, Look.* over the control port (Type 8). Kuluu: pair_drive state --scene entities[].model."
+ },
+ "frames": {
+  "case_A": "artifacts/implement-084c-w42/A_ref.png shows a bare yellow chocobo. A_kuluu.png shows an empty stall (see other_observations). The Kuluu saddle for this row is in artifacts/implement-084c-w35/{Z,N}_kuluu.png.",
+  "case_B": "artifacts/implement-084c-w42/B_ref.png: black chocobo, large beak, talons and tail, no gear. B_kuluu.png: yellow chocobo with saddle and harness, plain features."
+ },
+ "parts": {
+  "source": "Read from the installed DATs: FFXiMain.dll equipment table rows 12 (race 32) and 13 (race 33), then texture names in each part file. This is DAT data, not a live read.",
+  "slots": "1 head, 2 body, 3 tail, 4 legs, 5 feet. The model id is the look word.",
+  "race_32": {
+   "body_0": "ROM/169/12.DAT, textures bdy_kura, bdy2_kur, kura (saddle and harness)",
+   "body_1": "ROM/169/13.DAT, textures bdy1_y, bdy2_y (no gear)",
+   "head_0_1": "ROM/169/16.DAT head_y2, ROM/169/17.DAT 2head_y2",
+   "tail_0_1": "ROM/169/18.DAT o_y2, ROM/169/19.DAT 2o_y2",
+   "legs_0": "ROM/188/68.DAT, no mesh",
+   "feet_0_1": "ROM/169/14.DAT fot2, ROM/169/15.DAT 2fot2"
+  }
+ },
+ "rule": [
+  "A chocobo look draws one part for each slot, at the model id that the look word holds. Body 0 is the saddled body; body 1 is the bare body. No separate visibility rule is involved.",
+  "The server NPC update gives the stall actor race 32 with body 1, so a yellow chocobo with no features is bare.",
+  "During event 823 the actor's look is rewritten for colour and features: opcode 0xB6 case 0x0D (width 14: race, head, body, hands, legs, feet from work values) sits in the routine at offset 25 of actor 17719577's event block (ROM/21/39.DAT). Static read; the write is inferred from the live change in case B."
+ ],
+ "kuluu_cause": [
+  "kuluu-render-actors ffxi_actor_render.rs load_mount_race loads model 0 for slots 1 to 5, and look_resolver.rs equipped_subject returns ActorSubject::Mount { race } without the look words. Every server chocobo look therefore draws the saddled body.",
+  "ffxi-event vm.rs handles 0xB6 cases 0x00, 0x0B, 0x0F, 0x16 and 0x17. Case 0x0D is stepped by width with no effect, so colour and features never reach the actor. Source read."
+ ],
+ "uncertain": [
+  "Whether Kuluu's VM runs the 17719577 routine at all: not tested (no build).",
+  "0xB6 case 0x0E and cases 0x01 to 0x0A were not examined.",
+  "The part files a mounted chocobo draws in the reference were not read. Kuluu's mount path uses body 0; keep it.",
+  "Chick and adolescent stages use other actors and were not read."
+ ],
+ "other_observations": [
+  "Not scored: at the first talk after zone-in, Kuluu's stall shot had no chocobo at the trainer menu (A_kuluu.png). The second talk framed it. w35 saw the same once."
+ ]
+}
