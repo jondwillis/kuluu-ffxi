@@ -15,7 +15,7 @@
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
-use kuluu_render::hud::chrome::{HelpRowSurface, PanelChrome};
+use kuluu_render::hud::chrome::{panel_frame, HelpRowSurface, PanelChrome};
 use kuluu_render::hud::downloading_indicator::{
     spawn_downloading_indicator, DownloadingIndicator, DownloadingIndicatorSet,
 };
@@ -71,15 +71,13 @@ pub(super) fn spawn_streaming_bar(mut commands: Commands) {
             ZoneStreamingBarRoot,
             HelpRowSurface,
             kuluu_render::hud_hide::HudHideExempt,
-            PanelChrome::HELP_BAR,
             HudPlace::at(HudRegion::TopBar),
             Node {
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 ..help_row_node()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
+            panel_frame(PanelChrome::HELP_BAR),
             GlobalZIndex(style::WINDOW_Z),
             Pickable::IGNORE,
         ))
@@ -166,6 +164,19 @@ mod tests {
     use std::time::Duration;
 
     const TICK: Duration = Duration::from_millis(100);
+
+    #[test]
+    fn the_bar_takes_the_help_bar_chrome() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_streaming_bar);
+        app.update();
+        let world = app.world_mut();
+        let mut bars =
+            world.query_filtered::<(&PanelChrome, &BackgroundColor), With<ZoneStreamingBarRoot>>();
+        let (chrome, fill) = bars.single(world).unwrap();
+        assert!(!chrome.follows_help_bar);
+        assert_eq!(fill.0, Color::NONE);
+    }
 
     fn app() -> App {
         let mut app = App::new();

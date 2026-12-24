@@ -183,11 +183,15 @@ fn apply_role_fonts(
         };
         select(entity, source, false);
     }
-    let job_source = if page.is_some_and(|page| *page == status_panel::StatusPageOpen::JobLevels) {
-        &italic
-    } else {
-        &regular
-    };
+    // The pages the reference was seen to draw oblique; they share their cells.
+    let oblique_page = page.is_some_and(|page| {
+        use status_panel::StatusPageOpen;
+        matches!(
+            *page,
+            StatusPageOpen::JobLevels | StatusPageOpen::CombatSkills | StatusPageOpen::CraftSkills
+        )
+    });
+    let job_source = if oblique_page { &italic } else { &regular };
     for entity in &job_cells {
         select(entity, job_source, false);
     }
@@ -308,8 +312,16 @@ mod tests {
         app.update();
         let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
         assert_eq!(font(&app, row), italic);
+        for page in [
+            status_panel::StatusPageOpen::CombatSkills,
+            status_panel::StatusPageOpen::CraftSkills,
+        ] {
+            app.world_mut().insert_resource(page);
+            app.update();
+            assert_eq!(font(&app, row), italic, "{page:?}");
+        }
         app.world_mut()
-            .insert_resource(status_panel::StatusPageOpen::CombatSkills);
+            .insert_resource(status_panel::StatusPageOpen::MagicSkills);
         app.update();
         assert_eq!(font(&app, row), regular(&app));
         app.world_mut()

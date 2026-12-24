@@ -492,7 +492,7 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let (state, mut node, fill, edge) = menu_field::cursor_row(false, on_type);
     list_view::place_header_label(&mut node);
     p.spawn((state, node, fill, edge)).with_children(|header| {
-        list_view::spawn_list_header_parts(header, "Type\u{25b8}", on_type);
+        list_view::spawn_list_header_parts(header, &list_view::header_label("Type"), on_type);
         menu_field::spawn_pointer(header);
     });
     for (row, line) in data

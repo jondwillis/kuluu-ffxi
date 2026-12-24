@@ -43,6 +43,9 @@ const TAB_RADIUS: style::Length = style::Length::points(3.0);
 const TAB_FILL: Color = theme::CHAT_TAB_FILL;
 const TAB_TEXT: Color = theme::CHAT_TAB_TEXT;
 
+/// The text caret, a thin bar as the reference draws it.
+pub(super) const CARET: char = '|';
+
 /// The draft as coloured runs, with the caret and the preview at `cursor`.
 fn draft_runs(
     prefix: &str,
@@ -66,7 +69,7 @@ fn draft_runs(
     }
     let mut runs = vec![(prefix.to_owned(), theme::TEXT)];
     draft(&mut runs, &text[..cursor]);
-    push(&mut runs, "_", theme::TEXT);
+    push(&mut runs, CARET.encode_utf8(&mut [0; 4]), theme::TEXT);
     if let Some(preview) = preview {
         push(&mut runs, preview, theme::CHAT_DRAFT_PREVIEW);
     }
@@ -117,19 +120,22 @@ type TabParts<'w, 's> = Query<
 /// chat frame's bottom border, so one rule separates log and input.
 fn chat_input_bar() -> (
     ChatInputBar,
-    crate::hud::chrome::PanelChrome,
     Node,
-    BackgroundColor,
-    BorderColor,
+    (
+        crate::hud::chrome::PanelChrome,
+        BackgroundColor,
+        BorderColor,
+    ),
 ) {
     (
         ChatInputBar,
-        crate::hud::chrome::PanelChrome::PLAIN,
         Node {
             width: Val::Percent(100.0),
             height: pt(INPUT_HEIGHT_PX),
             margin: UiRect::top(bar_margin_top(false)),
-            padding: UiRect::axes(pt(4.0), pt(4.0)),
+            // No vertical padding: the content box must hold a whole text line,
+            // or the clip cuts the foot of the caret and of descenders.
+            padding: UiRect::horizontal(pt(4.0)),
             border: UiRect::all(pt(INPUT_BORDER_PX)),
             align_items: AlignItems::Center,
             overflow: Overflow::clip(),
@@ -138,8 +144,7 @@ fn chat_input_bar() -> (
             display: Display::None,
             ..default()
         },
-        BackgroundColor(theme::FRAME_BG),
-        BorderColor::all(theme::FRAME_EDGE),
+        crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::PLAIN),
     )
 }
 
@@ -509,6 +514,15 @@ mod tests {
     use kuluu_render_ui::input_mode::ChatBuffer;
 
     #[test]
+    fn the_input_bar_takes_the_shared_hud_chrome() {
+        let mut world = World::new();
+        let bar = world.spawn(chat_input_bar()).id();
+        let chrome = world.get::<crate::hud::chrome::PanelChrome>(bar).unwrap();
+        assert!(!chrome.is_menu_window());
+        assert_eq!(world.get::<BackgroundColor>(bar).unwrap().0, Color::NONE);
+    }
+
+    #[test]
     fn a_prompt_leads_the_draft_in_its_own_colour() {
         let (root, spans) = line_runs(Some("Friend's Name:"), draft_runs("", "Ace", 3, None));
         assert_eq!(root, "");
@@ -516,11 +530,41 @@ mod tests {
             spans,
             [
                 ("Friend's Name:".to_owned(), theme::CHAT_PROMPT),
-                ("Ace_".to_owned(), theme::TEXT)
+                ("Ace|".to_owned(), theme::TEXT)
             ]
         );
         let (root, spans) = line_runs(None, draft_runs("> ", "Ace", 3, None));
-        assert_eq!((root.as_str(), spans.len()), ("> Ace_", 0));
+        assert_eq!((root.as_str(), spans.len()), ("> Ace|", 0));
+    }
+
+    #[test]
+    fn an_empty_or_short_draft_draws_the_whole_caret() {
+        for draft in ["", "hi"] {
+            let mut buffer = ChatBuffer::with_prefix(draft);
+            buffer.channel = Some(kuluu_render_ui::input_mode::ChatComposeChannel::Say);
+            let mut app = App::new();
+            app.insert_resource(InputMode::Chat(buffer))
+                .add_systems(Startup, spawn_chat_input)
+                .add_systems(Update, update_chat_input);
+            app.update();
+            let world = app.world_mut();
+            let (text, node) = world
+                .query_filtered::<(&Text, &Node), With<ChatInputText>>()
+                .single(world)
+                .unwrap();
+            assert_eq!(text.0, format!("{draft}{CARET}"));
+            assert_ne!(node.display, Display::None);
+            let bar = world
+                .query_filtered::<&Node, With<ChatInputBar>>()
+                .single(world)
+                .unwrap();
+            assert_eq!(bar.display, Display::Flex);
+            assert_eq!(bar.padding.top, Val::ZERO);
+            assert_eq!(bar.padding.bottom, Val::ZERO);
+            // Bevy's default line height is 1.2 times the font size.
+            let line_height = style::text_size::BODY.pt() * 1.2;
+            assert!(INPUT_HEIGHT_PX - 2.0 * INPUT_BORDER_PX >= line_height);
+        }
     }
 
     #[test]
@@ -537,7 +581,7 @@ mod tests {
             .query_filtered::<&Text, With<ChatInputText>>()
             .single(app.world())
             .unwrap();
-        assert_eq!(text.0, "hello_");
+        assert_eq!(text.0, "hello|");
         let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
             panic!("chat editor");
         };
@@ -687,7 +731,7 @@ mod tests {
             .query_filtered::<&Text, With<ChatInputText>>()
             .single(world)
             .unwrap();
-        assert_eq!(text.0, "_");
+        assert_eq!(text.0, "|");
         let tab = world
             .query_filtered::<&Node, With<ChatInputTab>>()
             .single(world)
@@ -733,7 +777,7 @@ mod tests {
             .query_filtered::<&Text, With<ChatInputText>>()
             .single(world)
             .unwrap();
-        assert_eq!(text.0, "_");
+        assert_eq!(text.0, "|");
         let tab = world
             .query_filtered::<&Node, With<ChatInputTab>>()
             .single(world)
@@ -803,13 +847,13 @@ mod tests {
             .query_filtered::<Entity, With<ChatInputText>>()
             .single(app.world())
             .unwrap();
-        assert_eq!(app.world().get::<Text>(text).unwrap().0, "> abcd_");
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "> abcd|");
         if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
             buffer.move_left();
             buffer.move_left();
         }
         app.update();
-        assert_eq!(app.world().get::<Text>(text).unwrap().0, "> ab_cd");
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "> ab|cd");
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         let mut bars = app
@@ -898,7 +942,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             text.0,
-            format!("> {}_", "0123456789".repeat(12)),
+            format!("> {}|", "0123456789".repeat(12)),
             "overflow characters stay out of the draft"
         );
 

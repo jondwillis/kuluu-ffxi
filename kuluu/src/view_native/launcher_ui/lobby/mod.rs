@@ -7,6 +7,7 @@
 //! `docs/lobby-session-paired-observations-20261128.json`.
 
 mod creation;
+pub(super) mod cursor_row;
 mod expansion_notice;
 mod feature_icons;
 mod help_bar;

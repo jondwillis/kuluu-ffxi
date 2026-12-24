@@ -839,18 +839,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
 fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
     (
         mark,
-        Node {
-            width: MARK_SIZE.val(),
-            height: MARK_SIZE.val(),
-            flex_shrink: 0.0,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            border: UiRect::all(Length::points(1.0).val()),
-            border_radius: BorderRadius::all(Length::points(3.0).val()),
-            ..default()
-        },
-        BackgroundColor(fill),
-        BorderColor::all(theme::SEARCH_MARK_EDGE),
+        crate::hud::chrome::mark_badge(MARK_SIZE, fill),
         Visibility::Hidden,
     )
 }

@@ -245,6 +245,10 @@ pub fn observed_motion_speed(ground_speed_yps: f32, speed_base: u8) -> Option<f3
 /// (docs/event-op-91-actor-speed-implement-084c-w76-20261224.json).
 const EVENT_ACTOR_SPEED_SCALE: f32 = 0.8;
 
+/// The animation speed, in yalms per second, of an event-moved actor that no 0x91 command paced
+/// (docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json).
+pub const DEFAULT_EVENT_ANIMATION_SPEED_YPS: f32 = 5.0;
+
 /// Motion speed of an actor whose event set its animation speed, in yalms per second, which must be
 /// positive. The paired run clip rates of both walks fit this
 /// (docs/event-vm-batch3-check-implement-084c-w96-20261224.json).
@@ -272,6 +276,23 @@ mod tests {
         let (gait, rate) = locomotion_for_motion_speed(event_motion_speed(7.25, 10.0));
         assert_eq!(gait, LocomotionGait::Run);
         assert!((rate * 30.0 - 27.10).abs() < 0.15, "{rate}");
+    }
+
+    /// Zone 261 event 36, no 0x91: actor 17846782 covers 3.89 yalms per second and actor 17846781
+    /// covers 1.27. The reference plays run0 at rate 1.0 and wlk0 at rate 0.97.
+    #[test]
+    fn an_unpaced_event_walk_uses_the_default_animation_speed() {
+        for (ground, gait, rate) in [
+            (3.89, LocomotionGait::Run, 1.0),
+            (1.27, LocomotionGait::Walk, 0.97),
+        ] {
+            let (picked, played) = locomotion_for_motion_speed(event_motion_speed(
+                ground,
+                DEFAULT_EVENT_ANIMATION_SPEED_YPS,
+            ));
+            assert_eq!(picked, gait, "{ground}");
+            assert!((played - rate).abs() < 0.04, "{ground}: {played}");
+        }
     }
 
     #[test]

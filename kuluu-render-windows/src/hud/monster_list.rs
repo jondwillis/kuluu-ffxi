@@ -1,6 +1,6 @@
-//! The list window of the monster Customization pages, beside the status panel:
-//! the Species list, a descriptor's word list or the instinct list, with the
-//! instinct panel under it. A word list also keeps its "Descriptor" submenu in
+//! The windows of the monster Customization pages, beside the status panel: the
+//! equipment panel, then the Species list, a descriptor's word list or the
+//! instinct list, with the instinct panel under both. A word list also keeps its "Descriptor" submenu in
 //! the menu column. A feature fills [`MonsterList`]; each window is a shared
 //! menu list.
 //!
@@ -13,10 +13,14 @@ use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 use super::item_ui::set_icon;
 use super::layout::{HudPlace, HudRegion};
+use super::list_view;
 use super::menu::{MainMenuRow, ProviderMenuRow, SET_ROW_TINT};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuProjectionKey, MenuRowId, MenuRowSelection};
+use super::monster_grid::{equip_panel_shown, spawn_equip_panel, MonsterGrid};
+use super::progression_panel::ProgressionPanelView;
 use super::style::{self, space, theme};
+use kuluu_render_ui::input_mode::InputMode;
 
 /// Rows the reference shows of each list before it scrolls.
 pub const MONSTER_LIST_ROWS: u8 = 11;
@@ -24,6 +28,17 @@ const DETAIL_CELL: CellSize = CellSize {
     frame: 32.0,
     icon: 30.0,
 };
+
+/// How a list row is drawn.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum MonsterRowKind {
+    #[default]
+    Item,
+    /// A filter row, drawn as the list's header with an arrow.
+    Header,
+    /// The "(Remove All)" row, drawn in the warning colour.
+    RemoveAll,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MonsterListRow {
@@ -35,6 +50,7 @@ pub struct MonsterListRow {
     pub set: bool,
     /// The item whose icon stands before the label.
     pub icon: Option<u16>,
+    pub kind: MonsterRowKind,
 }
 
 /// The panel under the instinct list. It stays, blank, on a row that is no
@@ -101,6 +117,7 @@ impl Plugin for MonsterListPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        super::monster_grid::register(app);
         app.init_resource::<MonsterList>()
             .init_resource::<ItemIconCache>()
             .add_systems(self.spawn_schedule, spawn_monster_list)
@@ -130,13 +147,26 @@ fn spawn_monster_list(mut commands: Commands) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|column| {
-            let (list, node, fill, border) = menu_list::frame();
             column
-                .spawn((ListPane, list, node, fill, border))
-                .with_children(|list| {
-                    menu_list::spawn_slots(list, usize::from(MONSTER_LIST_ROWS), |row, slot| {
-                        row.insert((ListSlot(slot), MainMenuRow { slot }));
-                    });
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    column_gap: space::GUTTER.val(),
+                    ..default()
+                })
+                .with_children(|windows| {
+                    spawn_equip_panel(windows);
+                    let (list, node, fill, border) = menu_list::frame();
+                    windows
+                        .spawn((ListPane, list, node, fill, border))
+                        .with_children(|list| {
+                            menu_list::spawn_slots(
+                                list,
+                                usize::from(MONSTER_LIST_ROWS),
+                                |row, slot| {
+                                    row.insert((ListSlot(slot), MainMenuRow { slot }));
+                                },
+                            );
+                        });
                 });
             spawn_detail(column);
         });
@@ -198,12 +228,21 @@ fn list_of(
         rows: model
             .rows
             .iter()
-            .map(|row| MenuListRow {
-                note: row.note.clone(),
-                enabled: row.enabled,
-                label_tint: row.set.then_some(SET_ROW_TINT),
-                icon: row.icon.and_then(&mut icon),
-                ..MenuListRow::new(row.label.clone())
+            .map(|row| {
+                let header = row.kind == MonsterRowKind::Header;
+                let tint = (row.kind == MonsterRowKind::RemoveAll).then_some(theme::WARN);
+                MenuListRow {
+                    note: row.note.clone(),
+                    enabled: row.enabled,
+                    label_tint: row.set.then_some(SET_ROW_TINT).or(tint),
+                    icon: row.icon.and_then(&mut icon),
+                    header,
+                    ..MenuListRow::new(if header {
+                        list_view::header_label(&row.label)
+                    } else {
+                        row.label.clone()
+                    })
+                }
             })
             .collect(),
         cursor: model.cursor,
@@ -224,6 +263,9 @@ fn submenu_of(labels: &[String], opened: usize) -> MenuList {
 
 fn update_lists(
     model: Res<MonsterList>,
+    grid: Res<MonsterGrid>,
+    mode: Option<Res<InputMode>>,
+    progression: Option<Res<ProgressionPanelView>>,
     mut cache: ResMut<ItemIconCache>,
     dat_root: Option<Res<ItemDatRoot>>,
     mut images: Option<ResMut<Assets<Image>>>,
@@ -232,11 +274,12 @@ fn update_lists(
     mut submenu: Query<(&mut Node, &mut MenuList), (With<SubmenuPane>, Without<ListPane>)>,
 ) {
     let model = model.0.as_ref();
-    let shown = if model.is_some() {
-        Display::Flex
-    } else {
-        Display::None
-    };
+    let shown =
+        if model.is_some() || equip_panel_shown(&grid, mode.as_deref(), progression.as_deref()) {
+            Display::Flex
+        } else {
+            Display::None
+        };
     for mut node in &mut column {
         if node.display != shown {
             node.display = shown;
@@ -382,6 +425,7 @@ mod tests {
                 enabled: true,
                 set: true,
                 icon: None,
+                kind: MonsterRowKind::Item,
             }],
             cursor,
             detail: None,
@@ -397,6 +441,29 @@ mod tests {
         assert_eq!((focused.cursor, focused.focused), (Some(0), true));
         assert_eq!(focused.rows[0].label_tint, Some(SET_ROW_TINT));
         assert_eq!(focused.rows[0].note.as_deref(), Some("Lv99"));
+    }
+
+    #[test]
+    fn a_filter_row_is_a_header_with_an_arrow_and_remove_all_warns() {
+        let mut model = model(Some(0));
+        model.rows[0].set = false;
+        model.rows[0].kind = MonsterRowKind::Header;
+        let header = list_of(&model, |_| None);
+        assert!(header.rows[0].header);
+        assert_eq!(header.rows[0].label, list_view::header_label("Rabbit"));
+        assert_eq!(header.rows[0].label_tint, None);
+
+        model.rows[0].set = true;
+        assert_eq!(
+            list_of(&model, |_| None).rows[0].label_tint,
+            Some(SET_ROW_TINT)
+        );
+
+        model.rows[0].set = false;
+        model.rows[0].kind = MonsterRowKind::RemoveAll;
+        let remove = list_of(&model, |_| None);
+        assert!(!remove.rows[0].header);
+        assert_eq!(remove.rows[0].label_tint, Some(theme::WARN));
     }
 
     #[test]

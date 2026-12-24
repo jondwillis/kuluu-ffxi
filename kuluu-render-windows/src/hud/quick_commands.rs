@@ -399,7 +399,7 @@ mod tests {
                 want
             );
             assert_eq!(rows[0].color, FOCUS_TINT);
-            assert_eq!(rows[1].color, theme::TEXT);
+            assert_eq!(rows[1].color, theme::PILL_TEXT);
             assert_eq!(pointers(&mut app), 1);
             assert!(shown(&mut app, 1).is_empty());
             // Each drawn row answers the pointer with its own provider row.
@@ -429,7 +429,7 @@ mod tests {
         assert_eq!(trade.color, theme::MUTED);
         assert_eq!(trade.note.as_deref(), Some("Target out of range."));
         let check = rows.iter().find(|row| row.label == "Check").unwrap();
-        assert_eq!(check.color, theme::TEXT);
+        assert_eq!(check.color, theme::PILL_TEXT);
         assert_eq!(check.note, None);
     }
 

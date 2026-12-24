@@ -201,14 +201,11 @@ pub(super) fn rebuild_stage(
                         left.spawn((SummaryText, label(model::summary(&form))));
                     }
                 });
-            body.spawn(Node {
-                justify_content: JustifyContent::Center,
-                ..column(AlignItems::Center)
-            })
-            .with_children(|middle| {
+            body.spawn(middle_column(stage)).with_children(|middle| {
                 if stage == CreationStage::Nation {
                     middle.spawn((NationHeading, label("")));
-                    middle.spawn((NationText, label("")));
+                    // The text table breaks its own lines.
+                    middle.spawn((NationText, label(""), TextLayout::no_wrap()));
                 }
             });
             body.spawn(column(AlignItems::FlexEnd))
@@ -258,6 +255,24 @@ fn column(align: AlignItems) -> Node {
         align_items: align,
         row_gap: space::GUTTER.times(2.0).val(),
         ..default()
+    }
+}
+
+/// The column between the two sides. On the nation stage it is as wide as its
+/// longest text line, and the sides share what is left.
+fn middle_column(stage: CreationStage) -> Node {
+    let node = Node {
+        justify_content: JustifyContent::Center,
+        ..column(AlignItems::Center)
+    };
+    if stage != CreationStage::Nation {
+        return node;
+    }
+    Node {
+        flex_basis: Val::Auto,
+        flex_grow: 0.0,
+        flex_shrink: 0.0,
+        ..node
     }
 }
 
@@ -627,6 +642,43 @@ fn set<F: bevy::ecs::query::QueryFilter>(texts: &mut Query<&mut Text, F>, value:
     for mut text in texts.iter_mut() {
         if text.0 != value {
             text.0 = value.clone();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::text::LineBreak;
+
+    /// The table lines themselves come from the install, so this holds the two
+    /// layout facts that keep each of them on one line.
+    #[test]
+    fn no_nation_text_line_can_wrap() {
+        for nation in 0..3 {
+            let mut world = World::new();
+            world.insert_resource(CreationStage::Nation);
+            world.insert_resource(CharCreateForm {
+                nation,
+                ..model::initial_form()
+            });
+            world.init_resource::<CreationWorlds>();
+            world.spawn(CreationRoot);
+            world.run_system_once(rebuild_stage).unwrap();
+            world.flush();
+
+            let (layout, column) = world
+                .query_filtered::<(&TextLayout, &ChildOf), With<NationText>>()
+                .single(&world)
+                .map(|(layout, child_of)| (layout.linebreak, child_of.parent()))
+                .unwrap();
+            assert_eq!(layout, LineBreak::NoWrap);
+            let column = world.get::<Node>(column).unwrap();
+            assert_eq!(
+                (column.flex_basis, column.flex_grow, column.flex_shrink),
+                (Val::Auto, 0.0, 0.0)
+            );
         }
     }
 }

@@ -22,6 +22,7 @@ pub mod chocobet;
 pub mod chrome;
 #[cfg(test)]
 mod chrome_audit;
+mod combat_readout;
 pub mod combat_vitals;
 pub mod combat_vitals_driver;
 pub mod combat_vitals_presentation;

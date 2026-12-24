@@ -397,7 +397,6 @@ fn spawn_network_status(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             NetworkStatusPanel,
-            crate::hud::chrome::PanelChrome::FOLLOWS_HELP_BAR,
             // The reference frames Network beside Help, at the end of the row.
             HudPlace::at(HudRegion::TopBar).order(1),
             Node {
@@ -413,8 +412,7 @@ fn spawn_network_status(mut commands: Commands) {
                 column_gap: pt(1.0),
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
+            crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::FOLLOWS_HELP_BAR),
             GlobalZIndex(style::WINDOW_Z + 1),
         ))
         .with_children(|p| {
@@ -650,6 +648,21 @@ mod tests {
         let world = app.world_mut();
         let mut panels = world.query_filtered::<&Visibility, With<NetworkStatusPanel>>();
         panels.iter(world).copied().collect()
+    }
+
+    #[test]
+    fn the_panel_takes_the_chrome_that_follows_the_help_bar() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_network_status);
+        app.update();
+        let world = app.world_mut();
+        let mut panels = world.query_filtered::<(
+            &crate::hud::chrome::PanelChrome,
+            &BackgroundColor,
+        ), With<NetworkStatusPanel>>();
+        let (chrome, fill) = panels.single(world).unwrap();
+        assert!(chrome.follows_help_bar);
+        assert_eq!(fill.0, Color::NONE);
     }
 
     #[test]
