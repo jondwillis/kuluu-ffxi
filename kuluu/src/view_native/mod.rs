@@ -712,6 +712,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             text_input::ChatInputPlugin,
             text_input::ItemNameCachePlugin,
             text_input::PhrasePickerPlugin,
+            text_input::SoftwareKeyboardPlugin,
         ),
         text_input::DeathUiPlugin,
         text_input::DeliveryUiPlugin,

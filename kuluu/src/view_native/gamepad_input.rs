@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 
+use bevy::ecs::system::SystemParam;
 use bevy::input::gamepad::{Gamepad, GamepadConnectionEvent};
 use bevy::input::keyboard::KeyboardInput;
 use bevy::input::ButtonState;
@@ -9,6 +10,10 @@ use bevy::window::PrimaryWindow;
 use bevy::input::gamepad::GamepadButton;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
+use kuluu_render::hud::macro_editor::MacroEditDraft;
+use kuluu_render::hud::software_keyboard::{
+    KeyboardDirection, SoftwareKeyboardPress, SoftwareKeyboardState,
+};
 use kuluu_render::hud_hide::HudHidden;
 use kuluu_render::keybinds::pad::{apply_camera_stick_deadzone, apply_stick_deadzone};
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings};
@@ -65,12 +70,15 @@ enum Function12 {
 }
 
 /// The reference takes a screenshot while the windows are hidden. Otherwise it
-/// opens the software keyboard from the field with no menu open, unless the
-/// option is Off (docs/software-keyboard-research-20261202.md s2).
-fn function_12(windows_hidden: bool, in_world: bool, keyboard_on: bool) -> Function12 {
+/// opens the software keyboard from the field with no menu open, or on a macro
+/// line under edit, unless the option is Off
+/// (docs/software-keyboard-research-20261202.md s2,
+/// docs/macro-picker-gamepad-survey-131d-w532-20261209.json). An open chat line
+/// takes no press (docs/macro-chat-draft-survey-8d0c-w135-20261209.json).
+fn function_12(windows_hidden: bool, takes_keyboard: bool, keyboard_on: bool) -> Function12 {
     if windows_hidden {
         Function12::Screenshot
-    } else if in_world && keyboard_on {
+    } else if takes_keyboard && keyboard_on {
         Function12::OpenSoftwareKeyboard
     } else {
         Function12::Nothing
@@ -557,6 +565,83 @@ pub(super) fn emit_pad_key(
     }));
 }
 
+/// What pad presses need to know about the software keyboard. Each part is
+/// absent without its owner.
+#[derive(SystemParam)]
+pub(super) struct KeyboardSeam<'w> {
+    open: MessageWriter<'w, OpenSoftwareKeyboard>,
+    state: Option<Res<'w, SoftwareKeyboardState>>,
+    presses: Option<ResMut<'w, Messages<SoftwareKeyboardPress>>>,
+    draft: Option<Res<'w, MacroEditDraft>>,
+}
+
+impl KeyboardSeam<'_> {
+    fn captures_pad(&self) -> bool {
+        self.state.as_ref().is_some_and(|s| s.captures_pad)
+    }
+
+    fn press(&mut self, press: SoftwareKeyboardPress) {
+        if let Some(presses) = self.presses.as_mut() {
+            presses.write(press);
+        }
+    }
+}
+
+/// A held d-pad repeats on the shared timer. Leaving the field under a held
+/// button re-arms the delay rather than stepping at once.
+fn cursor_step(
+    gamepad: &Gamepad,
+    menu_repeat: &mut (LauncherNavRepeat, bool),
+    delta_secs: f32,
+) -> Option<NavDir> {
+    let held = [
+        (GamepadButton::DPadUp, NavDir::Up),
+        (GamepadButton::DPadDown, NavDir::Down),
+        (GamepadButton::DPadLeft, NavDir::Left),
+        (GamepadButton::DPadRight, NavDir::Right),
+    ]
+    .into_iter()
+    .find(|(button, _)| gamepad.pressed(*button))
+    .map(|(_, dir)| dir);
+    let (repeat, was_world) = menu_repeat;
+    if std::mem::take(was_world) {
+        repeat.rearm(held);
+        None
+    } else {
+        repeat.update(held, delta_secs)
+    }
+}
+
+/// While the software keyboard is on top, the pad moves and presses its keys
+/// and does nothing else. A second function 12 press does nothing: what the
+/// reference does with it is unobserved.
+fn keyboard_presses(
+    gamepad: &Gamepad,
+    pad_bindings: &PadBindings,
+    keyboard: &mut KeyboardSeam,
+    menu_repeat: &mut (LauncherNavRepeat, bool),
+    delta_secs: f32,
+) {
+    for (pad_action, button) in pad_bindings.iter() {
+        if !gamepad.just_pressed(button) {
+            continue;
+        }
+        match pad_action {
+            PadAction::Confirm => keyboard.press(SoftwareKeyboardPress::Select),
+            PadAction::Cancel => keyboard.press(SoftwareKeyboardPress::Cancel),
+            _ => {}
+        }
+    }
+    if let Some(dir) = cursor_step(gamepad, menu_repeat, delta_secs) {
+        keyboard.press(SoftwareKeyboardPress::Move(match dir {
+            NavDir::Up => KeyboardDirection::Up,
+            NavDir::Down => KeyboardDirection::Down,
+            NavDir::Left => KeyboardDirection::Left,
+            NavDir::Right => KeyboardDirection::Right,
+        }));
+    }
+}
+
 /// Retail-layout digital dispatch: each configured [`PadAction`] fires its
 /// [`pad_action_effect`], plus the fixed d-pad roles (field targeting in
 /// `World` mode, cursor movement in menus — retail `padsin` slots 21-24).
@@ -574,7 +659,7 @@ pub(super) fn gamepad_action_system(
     mut pad_key_writer: MessageWriter<PadKeyEvent>,
     hud_hidden: Option<Res<HudHidden>>,
     config: Option<Res<ConfigFieldValues>>,
-    mut software_keyboard: MessageWriter<OpenSoftwareKeyboard>,
+    mut keyboard: KeyboardSeam,
     windows: Query<Entity, With<PrimaryWindow>>,
     time: Res<Time<Real>>,
     mut menu_repeat: Local<(LauncherNavRepeat, bool)>,
@@ -592,6 +677,16 @@ pub(super) fn gamepad_action_system(
         menu_repeat.0 = LauncherNavRepeat::default();
         return;
     };
+    if keyboard.captures_pad() {
+        keyboard_presses(
+            gamepad,
+            &pad_bindings,
+            &mut keyboard,
+            &mut menu_repeat,
+            time.delta_secs(),
+        );
+        return;
+    }
     // A trade window doesn't change InputMode (text_input.rs checks
     // trade_state.open ahead of the InputMode match), so without this it's
     // treated as World and D-pad/Confirm/Cancel go to combat/target actions
@@ -617,9 +712,11 @@ pub(super) fn gamepad_action_system(
             }
         }
         if pad_action == PadAction::Screenshot {
+            let macro_line = line_edit_opens(&mode)
+                && keyboard.draft.as_ref().is_some_and(|d| d.editing.is_some());
             match function_12(
                 hud_hidden.as_ref().is_some_and(|h| h.manual),
-                in_world,
+                in_world || macro_line,
                 config
                     .as_ref()
                     .is_some_and(|c| c.get_or(SOFTWARE_KEYBOARD, 0) != 0),
@@ -628,7 +725,7 @@ pub(super) fn gamepad_action_system(
                     pad_pressed.fired.insert(Action::Screenshot);
                 }
                 Function12::OpenSoftwareKeyboard => {
-                    software_keyboard.write(OpenSoftwareKeyboard);
+                    keyboard.open.write(OpenSoftwareKeyboard);
                 }
                 Function12::Nothing => {}
             }
@@ -648,56 +745,29 @@ pub(super) fn gamepad_action_system(
         }
     }
 
-    let dpad = [
-        (GamepadButton::DPadUp, Action::NavUp, None),
-        (GamepadButton::DPadDown, Action::NavDown, None),
-        (
-            GamepadButton::DPadLeft,
-            Action::NavLeft,
-            Some([Action::FishingReelLeft]),
-        ),
-        (
-            GamepadButton::DPadRight,
-            Action::NavRight,
-            Some([Action::FishingReelRight]),
-        ),
-    ];
     if in_world {
         menu_repeat.0 = LauncherNavRepeat::default();
         menu_repeat.1 = true;
-        for (button, _, world_actions) in dpad {
-            if !gamepad.just_pressed(button) {
-                continue;
-            }
-            if let Some(actions) = world_actions {
-                pad_pressed.fired.extend(actions);
-                pad_pressed.target_step = Some(match button {
-                    GamepadButton::DPadLeft => super::dpad_target::TargetStep::Left,
-                    _ => super::dpad_target::TargetStep::Right,
-                });
+        for (button, action, step) in [
+            (
+                GamepadButton::DPadLeft,
+                Action::FishingReelLeft,
+                super::dpad_target::TargetStep::Left,
+            ),
+            (
+                GamepadButton::DPadRight,
+                Action::FishingReelRight,
+                super::dpad_target::TargetStep::Right,
+            ),
+        ] {
+            if gamepad.just_pressed(button) {
+                pad_pressed.fired.insert(action);
+                pad_pressed.target_step = Some(step);
             }
         }
         return;
     }
-    // Menu cursor: a held d-pad repeats on the shared timer. Entering a menu
-    // under a held button re-arms the delay rather than stepping at once.
-    let held = dpad
-        .iter()
-        .find(|(button, _, _)| gamepad.pressed(*button))
-        .map(|(_, action, _)| *action);
-    let held_dir = held.map(|a| match a {
-        Action::NavUp => NavDir::Up,
-        Action::NavDown => NavDir::Down,
-        Action::NavLeft => NavDir::Left,
-        _ => NavDir::Right,
-    });
-    let (repeat, was_world) = &mut *menu_repeat;
-    let step = if std::mem::take(was_world) {
-        repeat.rearm(held_dir);
-        None
-    } else {
-        repeat.update(held_dir, time.delta_secs())
-    };
+    let step = cursor_step(gamepad, &mut menu_repeat, time.delta_secs());
     if let Some(dir) = step {
         let action = match dir {
             NavDir::Up => Action::NavUp,
@@ -1190,6 +1260,35 @@ mod tests {
             .resource_mut::<Messages<LauncherNav>>()
             .drain()
             .collect()
+    }
+
+    #[test]
+    fn an_open_software_keyboard_takes_the_pad() {
+        let mut app = virtual_input_app();
+        let mut state = SoftwareKeyboardState::default();
+        state.open(kuluu_render::hud::software_keyboard::KeyboardOwner::Chat);
+        app.insert_resource(state)
+            .add_message::<SoftwareKeyboardPress>();
+        let pad = app.world_mut().spawn_empty().id();
+        connect(&mut app, pad);
+        virtual_button(&mut app, pad, GamepadButton::South, 1.0);
+        virtual_button(&mut app, pad, GamepadButton::DPadRight, 1.0);
+        virtual_button(&mut app, pad, GamepadButton::RightTrigger, 1.0);
+        app.update();
+        let presses: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<SoftwareKeyboardPress>>()
+            .drain()
+            .collect();
+        assert_eq!(
+            presses,
+            [
+                SoftwareKeyboardPress::Select,
+                SoftwareKeyboardPress::Move(KeyboardDirection::Right),
+            ]
+        );
+        assert!(app.world().resource::<Messages<PadKeyEvent>>().is_empty());
+        assert!(app.world().resource::<PadPressed>().fired.is_empty());
     }
 
     #[test]
