@@ -276,9 +276,9 @@
    "scenario": "Synthesis: HQ result line and HQ flash",
    "status": "different",
    "bead": "kuluu-next-zdd.23.5.17",
-   "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
+   "evidence": "artifacts/implement-3417-w23/r1r.png artifacts/implement-3417-w23/k9k.png artifacts/implement-3417-w23/k9k2.png; Kuluu build a097f4db4",
    "identity": "november",
-   "reason": "HQ result line pairs. The reference HQ1 end burst (edxx) is a white spiral flash then a wider burst with a full-screen green wash, unlike its NQ burst. Kuluu NQ matches the reference NQ, but a Kuluu HQ end burst was not captured at density (host load held capture to 6-10 fps; repeat Kuluu runs were refused).",
+   "reason": "Fire HQ1 pairs: result line, ring burst, star rays, glow and crossed ellipses match on the crafter. The Wind HQ1 end burst with the full-screen green wash (seen on the reference by implement-3471-w235) is still not captured in Kuluu.",
    "reason_class": "needs-fix"
   },
   {
@@ -293,12 +293,11 @@
   {
    "family": "craft",
    "scenario": "Synthesis animation: crystal colour by element and observer view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.17",
-   "evidence": "artifacts/implement-3471-w235/hq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_ref.png artifacts/implement-3471-w235/nq1_sheet_kuluu.png artifacts/implement-3471-w235/dense_fire_sheet_ref.png artifacts/implement-3471-w235/dense_fire_sheet_kuluu.png artifacts/implement-3471-w235/fire_chat.txt; Kuluu build 5e75df7f0",
+   "evidence": "artifacts/implement-3417-w23/k9r.png artifacts/implement-3417-w23/r1k.png artifacts/implement-3417-w23/k9k.png artifacts/implement-3417-w23/r1r.png artifacts/implement-3417-w23/bursts.png; Kuluu build a097f4db4",
    "identity": "november",
-   "reason": "Fire crafter view pairs (orange burst on both clients, Wind green on both). Observer view per element not separated: both characters stood at one spot. Follow-up pairs a Fire observer view.",
-   "reason_class": "needs-fix"
+   "reason": "Fire HQ1 observed both ways (0x030 element 18, type 2): the reference observer of a Kuluu crafter and the Kuluu observer of a reference crafter, 5 yalms apart, show the same orange flame, ring burst, star rays, glow and ellipse. Crafter views match too. Wind crafter view matched earlier."
   },
   {
    "family": "craft",
@@ -1232,6 +1231,16 @@
    "reason": "Both routes print error entry 140 in mode 123. Items keeps the Use menu; Synthesis keeps the crystal list. Reference Surveyref 30/30, Kuluu Surveynat 35/35.",
    "bead": "kuluu-next-dd51",
    "evidence": "artifacts/implement-b978-w38/dd51/paired.png; docs/synthesis-observations.md",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: result item card after a successful synthesis",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference crafter shows an item card (icon, name, description) at the lower left after the result line. Kuluu prints only the line.",
+   "bead": "kuluu-next-vvvg7",
+   "evidence": "artifacts/implement-3417-w23/r1r.png artifacts/implement-3417-w23/r1_ref_crafter_end.png artifacts/implement-3417-w23/kuluu_crafter_after_result.png; Kuluu build a097f4db4",
    "identity": "november"
   }
  ]
