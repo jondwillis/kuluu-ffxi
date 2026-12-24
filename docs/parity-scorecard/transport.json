@@ -707,9 +707,9 @@
    "scenario": "Runic Portal: floor glyph and departure cutscene",
    "status": "different",
    "bead": "kuluu-next-f6s0.20.15",
-   "evidence": "docs/transport-paired-observations-20261128.json case runic-portal; artifacts/survey-8409-f/cases/rp/07-accept",
+   "evidence": "artifacts/implement-8d80-w16/runic-idle-glyph.png, runic-departure-montage.png, runic-departure-frames/ (Kuluu d9fb4591a, shared server) against artifacts/survey-8409-f/cases/rp/01-talk/rk.png and 07-accept/sheet-r.png",
    "identity": "november",
-   "reason": "Kuluu omits the floor glyph (starter of the idle glyph not established). The player placement, walk and kneel requests did not run, so the event was 6 s shorter (why they had no effect is inferred, not traced). The camera roll is authored and Kuluu draws it with the wrong sign (kuluu-next-dwfc.5.47). One stray free-camera frame before the zone change (source inferred). Observed on the 2026-11-28 build.",
+   "reason": "Kuluu d9fb4591a draws the idle floor glyph as the reference does, and the player is placed and walks into the circle. Still differs: no kneel is seen, the departure camera move starts about 10 s after Yes (reference 13.5 s), and the white fade is much stronger. No stray free-camera frame was seen. The camera roll is not scored until kuluu-next-dwfc.5.47.",
    "reason_class": "needs-fix"
   },
   {
