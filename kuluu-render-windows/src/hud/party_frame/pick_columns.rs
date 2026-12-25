@@ -114,10 +114,13 @@ pub(super) fn update_party_pick_columns_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render_ui::input_mode::MenuStack;
+    use kuluu_render_ui::menu_nav::{PartyMemberPick, PartyPickAction};
+    use kuluu_snapshot::SceneSnapshot;
 
-    #[test]
-    fn an_unknown_job_keeps_the_column_width() {
-        let mut member = PartyMember {
+    fn job_member() -> PartyMember {
+        PartyMember {
             id: 1,
             act_index: 0,
             name: None,
@@ -136,7 +139,50 @@ mod tests {
             party_no: 0,
             is_level_sync: false,
             in_mog_house: false,
-        };
+        }
+    }
+
+    /// The job column's visibility and whether its text was spawned, while
+    /// `action` picks on a one-row list.
+    fn job_column_while_picking(action: PartyPickAction) -> (Visibility, bool) {
+        let member = job_member();
+        let mut world = World::new();
+        world
+            .commands()
+            .spawn(Node::default())
+            .with_children(|line| spawn_pick_columns(line, &member));
+        world.flush();
+        let mut stack = MenuStack::root();
+        stack.party_pick = Some(PartyMemberPick::open_with_rows(
+            action,
+            &SceneSnapshot::default(),
+            vec![member.id],
+        ));
+        world.insert_resource(InputMode::Menu(stack));
+        world
+            .run_system_once(update_party_pick_columns_system)
+            .unwrap();
+        let mut columns =
+            world.query_filtered::<(&Visibility, Option<&Children>), With<PartyJobColumn>>();
+        let (visibility, children) = columns.single(&world).unwrap();
+        (*visibility, children.is_some())
+    }
+
+    #[test]
+    fn only_rearrange_draws_the_job_column() {
+        assert_eq!(
+            job_column_while_picking(PartyPickAction::Rearrange),
+            (Visibility::Inherited, true)
+        );
+        assert_eq!(
+            job_column_while_picking(PartyPickAction::Focus),
+            (Visibility::Hidden, false)
+        );
+    }
+
+    #[test]
+    fn an_unknown_job_keeps_the_column_width() {
+        let mut member = job_member();
         assert_eq!(job_column_text(&member), "[WHM99/WAR49]");
         member.main_job = 0;
         member.sub_job = 0;
