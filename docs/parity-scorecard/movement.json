@@ -1078,10 +1078,10 @@
    "family": "movement",
    "scenario": "Closed lift gate contact (Metalworks upper gate)",
    "status": "matched",
-   "reason": "x -52.135/-52.302 against reference -52.136/-52.303",
+   "reason": "x -52.135/-52.302 against reference -52.136/-52.303; rerun on 9b08a54a8",
    "bead": "kuluu-next-0cy.5",
-   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
-   "identity": "november"
+   "evidence": "docs/lift-deck-and-fishing-blob-kuluu-check-implement-084c-w491-20261225.json",
+   "identity": "084c-w491-9b08a54a8"
   },
   {
    "family": "movement",
@@ -1096,20 +1096,19 @@
    "family": "movement",
    "scenario": "Metalworks lift carries a boarded player up and down",
    "status": "matched",
-   "reason": "Follows the deck at 1.5 to 1.6 yalm/s; reference paired ride 2026-12-15 in docs/lift-observations.md",
+   "reason": "1.49 yalm/s both ways after the first sample; reference paired ride 2026-12-15 in docs/lift-observations.md. Ride-start jump is kuluu-next-0cy.46",
    "bead": "kuluu-next-0cy.5",
-   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
-   "identity": "november"
+   "evidence": "docs/lift-deck-and-fishing-blob-kuluu-check-implement-084c-w491-20261225.json",
+   "identity": "084c-w491-9b08a54a8"
   },
   {
    "family": "movement",
    "scenario": "Walking on a lift deck at rest (Metalworks)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu moves in jumps or not at all; reference walks full strides",
+   "status": "matched",
+   "reason": "Full strides on the deck, 4.9 to 5.0 yalm/s as on the landing, no jump of 0.8 yalm. Kuluu 9b08a54a8, not on main.",
    "bead": "kuluu-next-0cy.45",
-   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
-   "identity": "november"
+   "evidence": "docs/lift-deck-and-fishing-blob-kuluu-check-implement-084c-w491-20261225.json; reference docs/rid-door-lift-contact-reference-w-res-t-20261213.json S2e",
+   "identity": "084c-w491-9b08a54a8"
   }
  ]
 }

@@ -11303,12 +11303,11 @@
   {
    "family": "world-render",
    "scenario": "Shadows Normal: the ground blob under another player widens while a fishing rod is drawn",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-084c-w468: the server status 56 alone widens the reference blob (29x7 to 49x12 px), before the pose and the rod move, with or without an equipped rod. Kuluu takes skeleton box 0 for status 56 (ffxi-actor/src/ground_tilt.rs status_box_index), so its blob does not widen (implement-084c-w440 check).",
+   "status": "matched",
+   "reason": "Status 56: 50x12 px against reference 48x12 and 49x12; standing 30x8 (30x7 at full resolution) against 29x7. Kuluu 9b08a54a8, not on main.",
    "bead": "kuluu-next-ctw2.3.1.6",
-   "evidence": "docs/observation-readings-reference-implement-084c-w468-20261225.json",
-   "identity": "november"
+   "evidence": "docs/lift-deck-and-fishing-blob-kuluu-check-implement-084c-w491-20261225.json; reference docs/observation-readings-reference-implement-084c-w468-20261225.json",
+   "identity": "084c-w491-9b08a54a8"
   },
   {
    "family": "world-render",
