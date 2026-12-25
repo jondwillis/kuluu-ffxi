@@ -7,7 +7,7 @@ use kuluu_render_ui::menu_nav::PartyPickAction;
 use kuluu_snapshot::PartyMember;
 
 use super::{owned_art, ROW_POINTER_AT, ROW_POINTER_SIZE};
-use crate::hud::status_panel::job_abbrev;
+use crate::hud::status_panel::{job_abbrev, job_slot_blank};
 use crate::hud::style::{self, pt, theme};
 
 /// The jobs left of a member's row. Its text is spawned on the first pick.
@@ -51,10 +51,10 @@ pub(super) fn spawn_pick_columns(line: &mut ChildSpawnerCommands, m: &PartyMembe
     ));
 }
 
-/// "[WHM99/WAR49]". An unknown job is blank at the same width.
+/// "[WHM99/WAR49]". An unknown or Monstrosity job is blank at the same width.
 fn job_column_text(m: &PartyMember) -> String {
     let side = |job: u8, level: u8| {
-        if job == 0 {
+        if job_slot_blank(job) {
             " ".repeat(5)
         } else {
             format!("{}{level:2}", job_abbrev(job))
@@ -187,6 +187,14 @@ mod tests {
         assert_eq!(job_column_text(&member), "[WHM99/WAR49]");
         member.main_job = 0;
         member.sub_job = 0;
+        assert_eq!(job_column_text(&member), "[     /     ]");
+        // A Monstrosity slot is blank whatever its level.
+        member.main_job = 13;
+        member.main_job_lv = 99;
+        member.sub_job = 23;
+        member.sub_job_lv = 1;
+        assert_eq!(job_column_text(&member), "[NIN99/     ]");
+        member.main_job = 23;
         assert_eq!(job_column_text(&member), "[     /     ]");
     }
 }

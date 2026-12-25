@@ -34,16 +34,20 @@ const DETAIL_WIDTH: f32 = 366.0;
 /// Lines the detail card can show under the item name.
 const DETAIL_LINES: usize = 8;
 
-/// The help title of the list: the safe's name, then the count of listed
-/// furnishings and the safe's capacity. The reference showed "Mog Safe 3/50"
-/// for three furnishings and a stack of Herb Seeds
+/// The count beside the list's help title: the listed furnishings and the
+/// safe's capacity, which the bar stacks as it does a bag's fill. The
+/// reference showed "3/50" for three furnishings and a stack of Herb Seeds
 /// (docs/mog-layout-reference-observations-20261216.json).
-pub fn list_title(container: u8, listed: usize, snapshot: &SceneSnapshot) -> String {
-    let name = safe_name(container);
-    let Some(view) = snapshot.containers.iter().find(|view| view.id == container) else {
-        return name.to_string();
-    };
-    format!("{name} {listed}/{}", view.capacity)
+pub fn list_counter(
+    container: u8,
+    listed: usize,
+    snapshot: &SceneSnapshot,
+) -> Option<(usize, usize)> {
+    let view = snapshot
+        .containers
+        .iter()
+        .find(|view| view.id == container)?;
+    Some((listed, usize::from(view.capacity)))
 }
 
 /// The name of the Mog Safe that `container` is, as list titles show it.
@@ -478,7 +482,7 @@ mod tests {
     }
 
     #[test]
-    fn the_title_counts_the_listed_furnishings_against_the_capacity() {
+    fn the_counter_is_the_listed_furnishings_against_the_capacity() {
         let item = |index, item_no| InventoryItem {
             container: 1,
             index,
@@ -501,8 +505,10 @@ mod tests {
             }],
             ..SceneSnapshot::default()
         };
-        assert_eq!(list_title(1, 2, &snapshot), "Mog Safe 2/50");
-        assert_eq!(list_title(9, 0, &snapshot), "Mog Safe 2");
+        assert_eq!(list_counter(1, 2, &snapshot), Some((2, 50)));
+        assert_eq!(list_counter(9, 0, &snapshot), None);
+        assert_eq!(safe_name(1), "Mog Safe");
+        assert_eq!(safe_name(9), "Mog Safe 2");
     }
 
     /// Placed furnishings read in pale green, paler still under the cursor, and

@@ -1,0 +1,13 @@
+{
+  "title": "Damage and recovery number echo: what the reference adds to the frame behind it",
+  "actor": "implement-084c-w359",
+  "date": "2026-12-25",
+  "identity": "pinned reference 4cb22de1 baseline, game 30261102_0; frames captured by implement-084c-w61 on 2026-12-24, read here without a new launch",
+  "method": "mean sRGB of 9x9 blocks inside the echo and beside it, from the enlarged frame cure/s3z.png; the damage values are those recorded in the t448a description from damage/dmg2.png",
+  "samples": [
+    { "number": "recovery", "background": "grass", "behind": [82, 98, 66], "echo": [103, 149, 255] },
+    { "number": "recovery", "background": "hair", "behind": [208, 144, 110], "echo": [212, 184, 255] },
+    { "number": "damage", "background": "dark ground", "behind": [43, 48, 44], "echo": [170, 80, 72] }
+  ],
+  "rule": "The echo only lightens: it behaves as an addition to the frame behind it. Damage over a light background was not measured."
+}

@@ -385,7 +385,7 @@ pub(super) fn anchor(position: Vec2) -> Node {
 }
 
 /// A zero-size box at its anchor's point whose one child hangs off `side`.
-fn side_box(side: LabelSide) -> Node {
+pub(super) fn side_box(side: LabelSide) -> Node {
     let (flex_direction, justify_content) = match side {
         LabelSide::Above => (FlexDirection::Column, JustifyContent::FlexEnd),
         LabelSide::Below => (FlexDirection::Column, JustifyContent::FlexStart),
@@ -406,7 +406,7 @@ fn side_box(side: LabelSide) -> Node {
 }
 
 /// The margin that holds a `side_box` child clear of the marker.
-fn side_margin(side: LabelSide) -> UiRect {
+pub(super) fn side_margin(side: LabelSide) -> UiRect {
     let offset = LABEL_OFFSET.val();
     match side {
         LabelSide::Above => UiRect::bottom(offset),
@@ -481,7 +481,7 @@ fn crest_bar(width: f32, height: f32, color: Color) -> impl Bundle {
     )
 }
 
-fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
+pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
     if crest == Crest::Blank {
         return;
     }

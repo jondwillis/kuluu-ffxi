@@ -1,8 +1,12 @@
 use bevy::prelude::*;
 use kuluu_render_core::snapshot::SceneState;
-use kuluu_snapshot::{ConflictBoard, Entity as SceneEntity, EntityKind, SelfConflict};
+use kuluu_snapshot::{
+    BallistaBase, BallistaGauges, ConflictBoard, Entity as SceneEntity, EntityKind, SelfConflict,
+};
 
-use super::{ConflictScoreboard, ConflictScoreboardPlugin, ConflictView, Crest};
+use super::{
+    BallistaView, ConflictHud, ConflictScoreboard, ConflictScoreboardPlugin, ConflictView, Crest,
+};
 
 const SELF_ID: u32 = 7;
 
@@ -166,6 +170,95 @@ fn the_scoreboard_follows_the_allegiance_and_stays_single() {
 fn without_the_plugin_nothing_draws() {
     let mut app = App::new();
     app.insert_resource(scene(3));
+    app.update();
+    assert_eq!(boards(&mut app), 0);
+}
+
+fn gauges(blue_share: u16, red_share: u16) -> BallistaGauges {
+    BallistaGauges {
+        blue: BallistaBase {
+            percent: 50,
+            share: blue_share,
+            second: 9000,
+        },
+        red: BallistaBase {
+            percent: 101,
+            share: red_share,
+            second: 0x3FFF,
+        },
+        stars: 5,
+    }
+}
+
+#[test]
+fn the_base_hud_shows_for_the_two_sides_in_zone_286_without_data() {
+    for allegiance in [8, 9] {
+        let shown = BallistaView::new(allegiance, Some(286), None).unwrap();
+        assert_eq!(shown.gauges, BallistaGauges::default());
+        assert_eq!(shown.blue_share(), 0.0);
+        assert_eq!(shown.star_line(), "x 00");
+    }
+    for allegiance in [0, 2, 5, 0x27] {
+        assert_eq!(BallistaView::new(allegiance, Some(286), None), None);
+    }
+    assert_eq!(BallistaView::new(8, Some(104), None), None);
+    assert_eq!(BallistaView::new(8, None, None), None);
+}
+
+#[test]
+fn the_base_hud_fills_follow_the_record_values() {
+    let shown = BallistaView::new(8, Some(286), Some(&gauges(100, 300))).unwrap();
+    assert_eq!(shown.blue_share(), 0.25);
+    assert_eq!(shown.star_line(), "x 05");
+    let (blue, red) = (shown.gauges.blue, shown.gauges.red);
+    assert_eq!(super::percent_fill(blue), 0.5);
+    assert_eq!(super::percent_fill(red), 1.0);
+    assert_eq!(super::second_fill(blue), Some(300.0 / 720.0));
+    assert_eq!(super::second_fill(red), None);
+    let empty = BallistaView::new(9, Some(286), Some(&gauges(0, 0))).unwrap();
+    assert_eq!(empty.blue_share(), 0.0);
+}
+
+#[test]
+fn the_base_hud_shows_when_nation_data_hides_the_scoreboard() {
+    let shown = ConflictHud::new(8, Some(286), &scoreboard_fixture(), None).unwrap();
+    assert_eq!(shown.scoreboard, None);
+    assert!(shown.ballista.is_some());
+    assert_eq!(
+        ConflictHud::new(8, Some(104), &scoreboard_fixture(), None),
+        None
+    );
+}
+
+fn ballista_scene(allegiance: u8) -> SceneState {
+    let mut state = scene(allegiance);
+    state.snapshot.zone_id = Some(286);
+    state.snapshot.ballista_gauges = Some(gauges(100, 300));
+    state
+}
+
+fn drawn_base_hud(app: &mut App) -> Option<BallistaView> {
+    app.world_mut()
+        .query::<&ConflictScoreboard>()
+        .single(app.world())
+        .ok()
+        .and_then(|board| board.0.ballista)
+}
+
+#[test]
+fn the_base_hud_clears_with_the_zone_and_the_allegiance() {
+    let mut app = App::new();
+    app.add_plugins(ConflictScoreboardPlugin)
+        .insert_resource(ballista_scene(8));
+    app.update();
+    assert_eq!(drawn_base_hud(&mut app).unwrap().star_line(), "x 05");
+    let mut left = ballista_scene(8);
+    left.snapshot.zone_id = Some(104);
+    left.snapshot.ballista_gauges = None;
+    *app.world_mut().resource_mut::<SceneState>() = left;
+    app.update();
+    assert_eq!(drawn_base_hud(&mut app), None);
+    *app.world_mut().resource_mut::<SceneState>() = ballista_scene(0);
     app.update();
     assert_eq!(boards(&mut app), 0);
 }
