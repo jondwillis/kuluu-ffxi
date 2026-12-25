@@ -343,7 +343,7 @@ mod tests {
     }
 
     /// The File Slot picker and its confirm stand over the character list, so
-    /// its models stay (artifacts/implement-084c-w336/settings_picker_ref.png).
+    /// its models stay (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     #[test]
     fn preview_stays_through_the_file_slot_picker_and_confirm() {
         let mut app = preview_app();

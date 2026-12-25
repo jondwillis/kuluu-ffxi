@@ -723,8 +723,7 @@ pub mod theme {
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
     /// The lobby's pill buttons, sampled from the reference: a blue-violet
     /// pill, an orange one with gold lettering on the cursor
-    /// (artifacts/survey-568a-lobby-title/title-start-ref.png and
-    /// artifacts/implement-084c-w336/settings_confirm_ref.png).
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     pub const PILL_FILL: Color = Color::srgb_u8(112, 112, 164);
     pub const PILL_CURSOR_FILL: Color = Color::srgb_u8(134, 84, 52);
     pub const PILL_CURSOR_TEXT: Color = Color::srgb_u8(255, 204, 100);

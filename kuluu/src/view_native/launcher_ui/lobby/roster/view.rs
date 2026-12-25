@@ -507,7 +507,7 @@ mod tests {
 
     /// The reference keeps the roster grid and character info behind the File
     /// Slot picker and its confirm
-    /// (artifacts/implement-084c-w336/settings_confirm_ref.png).
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     #[test]
     fn roster_stays_through_the_file_slot_picker_and_confirm() {
         let mut app = roster_app();

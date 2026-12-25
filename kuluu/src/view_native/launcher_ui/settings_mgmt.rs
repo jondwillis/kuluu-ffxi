@@ -70,7 +70,7 @@ const CONFIRM_HEIGHT: Length = space::MARGIN.times(9.0);
 /// The mark of an empty slot's line, whose hyphens the face draws narrow.
 const EMPTY_SLOT_MARK: &str = "---";
 /// Extra spacing on an empty slot's line, which brings it to the reference
-/// width (artifacts/implement-084c-w336/settings_confirm_ref.png).
+/// width (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
 const EMPTY_SLOT_TRACKING_PX: f32 = 1.75;
 
 /// The reset prompt as the reference showed it; the lobby table does not
@@ -1022,7 +1022,7 @@ mod tests {
 
     /// The face's hyphens are narrow: an empty slot's dashes are spaced out to
     /// the reference width
-    /// (artifacts/implement-084c-w336/settings_confirm_ref.png).
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     #[test]
     fn the_dashed_slot_line_is_spaced_out_to_the_reference_width() {
         use bevy::ecs::system::RunSystemOnce;

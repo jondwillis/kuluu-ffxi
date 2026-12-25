@@ -33,7 +33,7 @@ const ROW_WIDTH: Length = Length::points(178.0);
 const ROW_HEIGHT: Length = Length::points(23.0);
 /// The reference's Config and Back letters are larger and wider than the other
 /// entries'. These bring them to its ink width
-/// (artifacts/survey-568a-lobby-title/title-start-ref.png).
+/// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
 const SHORT_ENTRY_SIZE: Length = text_size::BODY.times(1.2);
 const SHORT_ENTRY_TRACKING_PX: f32 = 1.8;
 /// The menu column's share of the screen width, which centres it where the
@@ -233,7 +233,7 @@ mod tests {
     }
 
     /// The reference draws a pill behind every entry and the cursor entry in
-    /// orange (artifacts/survey-568a-lobby-title/title-start-ref.png).
+    /// orange (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     #[test]
     fn every_title_entry_is_a_pill_and_the_cursor_entry_is_lit() {
         use super::super::super::cursor_row::AnswerRow;
@@ -272,7 +272,7 @@ mod tests {
 
     /// The reference's Config and Back are wider than the other entries: ink
     /// 67 and 49 at 1280x720
-    /// (artifacts/survey-568a-lobby-title/title-start-ref.png).
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     #[test]
     fn config_and_back_lay_out_near_the_reference_width() {
         use bevy::text::{FontSize, LetterSpacing};
@@ -323,7 +323,7 @@ mod tests {
 
     /// The reference hangs its menu under the logo, centred near 0.415 of the
     /// width, with the first row near 0.58 of the height
-    /// (artifacts/survey-568a-lobby-title/title-start-ref.png). The column
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json). The column
     /// takes that share of the screen, with the free height split above and
     /// below it.
     #[test]

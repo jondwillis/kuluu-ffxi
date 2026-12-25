@@ -205,7 +205,7 @@ mod tests {
     use bevy::text::LineBreak;
 
     /// The reference banners are 240 wide at 1280x720 and each name stands on
-    /// one line (artifacts/survey-568a-lobby-title/title-start-ref.png).
+    /// one line (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     #[test]
     fn each_banner_is_reference_wide_and_stays_on_one_line() {
         let mut world = World::new();

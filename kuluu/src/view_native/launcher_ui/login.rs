@@ -1058,7 +1058,7 @@ mod tests {
 
     /// The reference shows a refusal in the framed question box with a pill OK,
     /// not a flat panel
-    /// (artifacts/implement-084c-w336/name_refused_ok_box_ref.png).
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     #[test]
     fn a_refusal_stands_in_the_framed_box_with_a_pill_ok() {
         use super::super::lobby::cursor_row::AnswerRow;

@@ -540,7 +540,7 @@ mod tests {
             .expect("one pill OK with the starting focus");
         assert_eq!(world.get::<DialogChoice>(ok).map(|c| c.0), Some(0));
         // The reference OK pill is 88 of the box's 512, narrower than Yes
-        // and No (artifacts/implement-084c-w336/registered_ref.png).
+        // and No (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
         assert_eq!(
             world.get::<Node>(ok).unwrap().min_width,
             space::PANEL_WIDTH.times(4.5).times(88.0 / 512.0).val()

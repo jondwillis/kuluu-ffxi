@@ -50,7 +50,7 @@ fn label_color(lit: bool) -> Color {
 }
 
 /// The dark shadow under pill lettering, about 2 points as on the reference
-/// pills (artifacts/survey-568a-lobby-title/title-start-ref.png).
+/// pills (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
 fn pill_shadow() -> TextShadow {
     TextShadow {
         offset: Vec2::splat(2.0),
@@ -183,7 +183,7 @@ mod tests {
 
     /// The reference fills every pill and turns the cursor one orange with
     /// gold lettering
-    /// (artifacts/implement-084c-w336/settings_confirm_ref.png).
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     #[test]
     fn every_pill_is_filled_and_the_cursor_one_takes_the_orange() {
         let mut world = World::new();
