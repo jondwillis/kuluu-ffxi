@@ -1,0 +1,49 @@
+{
+ "record": "Kuluu check of five Equip. Set and slot label Beads on the batch 15 binary",
+ "actor": "implement-084c-w271",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "commit 5f5598ffb (build/implement-084c-w253/bin/kuluu-5f5598ffb)",
+ "setup": "private local slot (--why db --from trial), Surveysixn (charid 21, Hume male), Southern San d'Oria Mog House; baseline menu, --chat-keep-visible, private --user-dir; 1280x720 compared from 2560x1440 key-drive captures; stored reference frames only, no reference launch",
+ "fixture": "Inventory of char 21 replaced by SQL with char 20's Inventory (the w222 reference character) plus the ten w222 items in slots 41-50, bag size 60. Willow Fish. Rod and Little Worm equipped with /equip. Mannequin item 256 (race 1) in Mog Safe, placed through Layout.",
+ "evidence_dir": "artifacts/implement-084c-w271/",
+ "beads": {
+  "kuluu-next-zqlo.31.56": {
+   "inputs": "Menu > Equipment; Macros > Edit Equip. Set > Set001 > Edit; Mog House > Layout > mannequin > Equip",
+   "kuluu": "Bold italic near-white labels with a dark edge on all three grids, the brightest mark on an empty tile; unavailable mannequin cells dim.",
+   "reference": "artifacts/implement-084c-w243/equip_labels_pair.png (right half)",
+   "frames": "slot_labels_ref_equip_eqset_mannequin.png equip_window_kuluu.png mannequin_grid_kuluu.png",
+   "verdict": "passes; Equipment window tile fill differs (new, kuluu-next-zqlo.31.70)"
+  },
+  "kuluu-next-zqlo.31.57": {
+   "inputs": "Set001 > Edit > Enter on Main; Up; Down; Enter; Right; Left",
+   "kuluu": "List opens with the pointer and highlight on Storage Options; Down from the last item returns to it. Up from it goes to the last item (wraps). Enter and Right on it change nothing; Right and Left on Remove piece. change nothing.",
+   "reference": "artifacts/implement-084c-w222/s00_main_ref.png; docs/equip-set-and-macro-list-observation-implement-084c-w260-20261225.json, frames 16, 17, 19-21",
+   "frames": "list_main_kuluu.png list_main_up_kuluu.png so_enter_kuluu.png so_right_kuluu.png",
+   "verdict": "opening cursor and reachability pass; Enter/Right action fails: rework kuluu-next-zqlo.31.69 (container list, no wrap, Right/Left to last/first)"
+  },
+  "kuluu-next-zqlo.31.58": {
+   "inputs": "Enter on Main, Ammo, Head",
+   "kuluu": "Empty plates fill the pane: 2 under Main, 4 under Ammo, 6 under Head, as the reference.",
+   "reference": "artifacts/implement-084c-w222/s00_main_ref.png, w.png, abc.png",
+   "frames": "list_main_kuluu.png lists_ammo_head_grid.png",
+   "verdict": "passes"
+  },
+  "kuluu-next-zqlo.31.59": {
+   "inputs": "Enter on Main, Ammo, Head; Escape to grid",
+   "kuluu": "List focus help reads 'Select an item.'; grid focus keeps the slot description.",
+   "reference": "artifacts/implement-084c-w222/s00_main_ref.png; artifacts/implement-084c-w260/20_so_right.png",
+   "frames": "list_main_kuluu.png grid_after_lists_kuluu.png",
+   "verdict": "passes"
+  },
+  "kuluu-next-zqlo.31.60": {
+   "inputs": "Fresh client, Set001 > Edit with no slot list opened; later grid focus after the Main, Ammo and Head lists",
+   "kuluu": "Grid focus lists all equippable items whatever the lit cell, worn first then bag order, and keeps that order after slot lists. The visible rows agree with h.png.",
+   "reference": "artifacts/implement-084c-w222/h.png; docs/equip-set-and-macro-list-observation-implement-084c-w260-20261225.json (bag slot order, worn not moved first; sorted after a slot list)",
+   "frames": "grid_focus_fresh_kuluu.png grid_after_lists_kuluu.png",
+   "verdict": "the unfiltered list passes; the order fails the newer reference reading: rework kuluu-next-zqlo.31.69. h.png was not re-explained."
+  }
+ },
+ "state_restored": "Local slot released (private database removed). The client used a private USER folder under build/implement-084c-w271/. Client stopped, leases and reservation released.",
+ "golden": "none: piece list rows and slot labels have no state path"
+}

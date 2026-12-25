@@ -183,10 +183,10 @@
    "family": "menus-level-2",
    "scenario": "Macros: Edit Equip. Set > Edit slot editor",
    "status": "different",
-   "bead": "kuluu-next-zqlo.31.57",
-   "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/list_entry_kuluu.png artifacts/implement-084c-w249/grid_focus_kuluu.png",
-   "reason": "Slot lists and detail box match. Storage Options row is not selectable (.57), no empty icon plates (.58), list-focus help line (.59), grid focus list is filtered (.60).",
-   "identity": "084c-w249-d40dabfad",
+   "bead": "kuluu-next-zqlo.31.69",
+   "evidence": "docs/ui-check-batch15b-record-implement-084c-w271-20261225.json; artifacts/implement-084c-w271/list_main_kuluu.png artifacts/implement-084c-w271/so_enter_kuluu.png artifacts/implement-084c-w271/grid_focus_fresh_kuluu.png",
+   "reason": "5f5598ffb: slot lists, opening cursor, empty plates, help line and unfiltered grid list match. Still different: no storage container list, piece list merges other containers and wraps, no Right/Left jump, grid list order (.69).",
+   "identity": "084c-w271-5f5598ffb",
    "reason_class": "needs-fix"
   },
   {
