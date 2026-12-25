@@ -687,12 +687,11 @@
    "needs": [
     "kuluu-next-vxne.87"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At max width with 10 rows Kuluu draws the title about 35 px above the window.",
+   "status": "matched",
+   "reason": "Kuluu 645060056: the title sits on the rule at max and narrowed width with 10, 7 and 2 shown rows.",
    "bead": "kuluu-next-vxne.87",
-   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
-   "identity": "november"
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w88/",
+   "identity": "0e8f-w88-645060056"
   }
  ]
 }
