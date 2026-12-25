@@ -7594,6 +7594,7 @@ fn fixture_config() -> Config {
         dat_root: None,
         casting_time: Default::default(),
         event_ground: Default::default(),
+        style_lock: Default::default(),
         chocobo_race_data: None,
     }
 }

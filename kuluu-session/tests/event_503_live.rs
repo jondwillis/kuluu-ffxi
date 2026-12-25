@@ -315,6 +315,7 @@ async fn event_503_full_playback_against_live_lsb() {
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
         casting_time: Default::default(),
         event_ground: Default::default(),
+        style_lock: Default::default(),
         chocobo_race_data: None,
     };
 

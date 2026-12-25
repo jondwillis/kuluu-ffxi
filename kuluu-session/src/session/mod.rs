@@ -492,6 +492,10 @@ pub struct Config {
     /// renderer publishes into it.
     pub event_ground: crate::event_ground::EventGroundSlot,
 
+    /// The style lock state the zone-in burst sends. The host seeds and updates
+    /// it; a host without one keeps it empty and sends no request.
+    pub style_lock: crate::style_lock_record::StyleLockRecord,
+
     /// The race data that s2c 0x069 fills and event scripts read (0xBF). `None`
     /// drops the packet, and every script read writes 0.
     pub chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
@@ -864,6 +868,7 @@ async fn run_map_session(
         vana_clock,
         casting_time: cfg.casting_time.clone(),
         event_ground: cfg.event_ground.clone(),
+        style_lock: cfg.style_lock.clone(),
         event_work,
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
@@ -958,6 +963,17 @@ async fn run_map_session(
         // a second status set that carries the final Unity chat preference.
         payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
         sub_seq = sub_seq.wrapping_add(1);
+        // The reference sends the saved style lock state in this burst, after
+        // 0x118 (docs/slash-command-november-retrial-observations.json, `zone_in`).
+        if let Some(mode) = ctx.style_lock.zone_entry_mode(ctx.self_char_id) {
+            payload.extend(build_subpacket_style_lock(
+                sub_seq,
+                mode.as_u8(),
+                false,
+                &[],
+            ));
+            sub_seq = sub_seq.wrapping_add(1);
+        }
         payload.extend(build_subpacket_battlefield_req(sub_seq));
         sub_seq = sub_seq.wrapping_add(1);
         // A shell reported equipped in the zone-in burst (s2c 0x0E0) is asked
