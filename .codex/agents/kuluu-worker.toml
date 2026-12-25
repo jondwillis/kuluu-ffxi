@@ -84,6 +84,7 @@ Trials:
   `python3 scripts/artifact_store.py evidence-dir` prints that directory. It is in the main checkout, so it outlives your worktree.
   Cite `artifacts/<actor>/...` and name a Kuluu build by its commit. `scorecard_store.py set` refuses `build/` and worktree paths.
 - Edit scorecard rows with `scripts/scorecard_store.py`.
+  Run it from your worktree (`cd <path> && python3 scripts/scorecard_store.py ...`). From the main checkout it edits main's shards, and no hook stops it.
   Move a row to matched only when fresh Kuluu frames match the recorded reference within the 0.9 tolerance.
   Closing a Bead never moves a row.
 
