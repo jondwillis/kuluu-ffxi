@@ -104,6 +104,8 @@ pub use text_tokens::TextTokenPlugin;
 
 #[cfg(test)]
 mod chat_over_choice_menu_tests;
+#[cfg(test)]
+mod chat_over_equipment_tests;
 mod dialog;
 mod menu_key_repeat;
 mod query_confirm;
@@ -661,6 +663,10 @@ pub(crate) fn text_input_system(
                         continue;
                     }
                 }
+                if let Some(next) = chat_over_equipment(&bindings, ev.key_code, stack) {
+                    *mode = next;
+                    continue;
+                }
                 let chat_opener = slash_writers.provider_menu.chat_opener_candidate(
                     &ev.logical_key,
                     &bindings,
@@ -1196,6 +1202,23 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
+/// With the Equipment window open the reference answers `/equip`, typed or
+/// from a macro line, with the close-window line and changes nothing
+/// (docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json).
+fn refuse_equip_with_equipment_open(
+    outcome: &mut SlashOutcome,
+    word: Option<&str>,
+    equipment_window_open: bool,
+) {
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+    if equipment_window_open && word == Some("equip") {
+        *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CLOSE_OPEN_WINDOW,
+        ));
+    }
+}
+
 /// Whether the job and level rule refuses a typed cast of the spell. A
 /// missing record or receipt refuses nothing.
 fn spell_refused_for_job(
@@ -1695,6 +1718,11 @@ fn apply_chat_action_in(
                     slash_writers.check_target.open,
                 );
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
+                refuse_equip_with_equipment_open(
+                    &mut outcome,
+                    word.as_deref(),
+                    mode.equipment_window_open(),
+                );
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
                 echo_sent_command(&outcome, scene_state, slash_writers);
@@ -2240,6 +2268,26 @@ fn chat_over_cursor(
     let mut line = ChatBuffer::with_prefix("/");
     line.origin = kuluu_render::input_mode::ChatOrigin::World;
     line.under_sub_target = Some(Box::new(state.clone()));
+    Some(InputMode::Chat(line))
+}
+
+/// The chat key opens a slash line over the Equipment window. The window stays
+/// up under the line, and closing the line returns to it.
+fn chat_over_equipment(
+    bindings: &Bindings,
+    key_code: KeyCode,
+    stack: &MenuStack,
+) -> Option<InputMode> {
+    if !bindings.matches_keycode(Action::OpenChatCommand, key_code) {
+        return None;
+    }
+    let window = InputMode::Menu(stack.clone());
+    if !window.equipment_window_open() {
+        return None;
+    }
+    let mut line = ChatBuffer::with_prefix("/");
+    line.origin = kuluu_render::input_mode::ChatOrigin::World;
+    line.under_menu = Some(Box::new(window));
     Some(InputMode::Chat(line))
 }
 
