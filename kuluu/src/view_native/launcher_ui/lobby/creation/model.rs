@@ -184,10 +184,22 @@ pub(super) fn summary(form: &CharCreateForm) -> String {
 
 const STAT_NAMES: [&str; 7] = ["STR", "DEX", "VIT", "AGI", "INT", "MND", "CHR"];
 
-/// The base-stat block of a lobby race, STR to CHR, as the reference's race
-/// stage shows it on game 30261102_0.
-pub(super) fn stat_block(race: u8) -> Option<String> {
-    let values: [u8; 7] = match race {
+/// What each starting job adds to a race's Warrior stats, Warrior to Thief,
+/// the same for every race. Recorded in
+/// docs/copied-game-tables-static-read-implement-084c-w310-20261225.json.
+const JOB_STAT_OFFSETS: [[i8; 7]; 6] = [
+    [0, 0, 0, 0, 0, 0, 0],
+    [-1, 0, 2, -2, 0, 1, 0],
+    [-2, -2, 0, -1, 1, 3, 1],
+    [-3, 0, -1, 0, 3, 1, 0],
+    [-2, -1, 0, -1, 2, 2, 0],
+    [-2, 1, 0, 0, 2, 0, -1],
+];
+
+/// The base-stat block of a lobby race and starting job, STR to CHR, as the
+/// reference's creation stages show it on game 30261102_0.
+pub(super) fn stat_block(race: u8, job: u8) -> Option<String> {
+    let warrior: [u8; 7] = match race {
         1 | 2 => [8, 7, 6, 7, 5, 5, 6],
         3 | 4 => [9, 7, 7, 6, 4, 6, 6],
         5 | 6 => [7, 7, 6, 8, 7, 5, 6],
@@ -195,10 +207,11 @@ pub(super) fn stat_block(race: u8) -> Option<String> {
         8 => [9, 7, 8, 7, 5, 5, 5],
         _ => return None,
     };
+    let offsets = JOB_STAT_OFFSETS.get(usize::from(job).checked_sub(1)?)?;
     let lines: Vec<String> = STAT_NAMES
         .iter()
-        .zip(values)
-        .map(|(name, value)| format!("{name}: {value}"))
+        .zip(warrior.iter().zip(offsets))
+        .map(|(name, (base, offset))| format!("{name}: {}", base.saturating_add_signed(*offset)))
         .collect();
     Some(lines.join("\n"))
 }
@@ -214,6 +227,78 @@ pub(super) fn initial_form() -> CharCreateForm {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The stat blocks by starting job, Warrior to Thief, as
+    /// docs/copied-game-tables-static-read-implement-084c-w310-20261225.json
+    /// gives them.
+    const HUME: [[u8; 7]; 6] = [
+        [8, 7, 6, 7, 5, 5, 6],
+        [7, 7, 8, 5, 5, 6, 6],
+        [6, 5, 6, 6, 6, 8, 7],
+        [5, 7, 5, 7, 8, 6, 6],
+        [6, 6, 6, 6, 7, 7, 6],
+        [6, 8, 6, 7, 7, 5, 5],
+    ];
+    const ELVAAN: [[u8; 7]; 6] = [
+        [9, 7, 7, 6, 4, 6, 6],
+        [8, 7, 9, 4, 4, 7, 6],
+        [7, 5, 7, 5, 5, 9, 7],
+        [6, 7, 6, 6, 7, 7, 6],
+        [7, 6, 7, 5, 6, 8, 6],
+        [7, 8, 7, 6, 6, 6, 5],
+    ];
+    const TARUTARU: [[u8; 7]; 6] = [
+        [7, 7, 6, 8, 7, 5, 6],
+        [6, 7, 8, 6, 7, 6, 6],
+        [5, 5, 6, 7, 8, 8, 7],
+        [4, 7, 5, 8, 10, 6, 6],
+        [5, 6, 6, 7, 9, 7, 6],
+        [5, 8, 6, 8, 9, 5, 5],
+    ];
+    const MITHRA: [[u8; 7]; 6] = [
+        [8, 9, 6, 8, 5, 5, 5],
+        [7, 9, 8, 6, 5, 6, 5],
+        [6, 7, 6, 7, 6, 8, 6],
+        [5, 9, 5, 8, 8, 6, 5],
+        [6, 8, 6, 7, 7, 7, 5],
+        [6, 10, 6, 8, 7, 5, 4],
+    ];
+    const GALKA: [[u8; 7]; 6] = [
+        [9, 7, 8, 7, 5, 5, 5],
+        [8, 7, 10, 5, 5, 6, 5],
+        [7, 5, 8, 6, 6, 8, 6],
+        [6, 7, 7, 7, 8, 6, 5],
+        [7, 6, 8, 6, 7, 7, 5],
+        [7, 8, 8, 7, 7, 5, 4],
+    ];
+
+    fn drawn(race: u8, job: u8) -> Vec<u8> {
+        stat_block(race, job)
+            .unwrap()
+            .lines()
+            .zip(STAT_NAMES)
+            .map(|(line, name)| {
+                let value = line.strip_prefix(&format!("{name}: ")).unwrap();
+                value.parse().unwrap()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_race_and_starting_job_has_its_own_stat_block() {
+        let races = [
+            HUME, HUME, ELVAAN, ELVAAN, TARUTARU, TARUTARU, MITHRA, GALKA,
+        ];
+        for ((race, _), jobs) in RACES.iter().zip(races) {
+            for ((job, _), expected) in JOBS.iter().zip(jobs) {
+                assert_eq!(drawn(*race, *job), expected, "race {race} job {job}");
+            }
+        }
+        assert_eq!(drawn(1, 2), [7, 7, 8, 5, 5, 6, 6]);
+        assert_eq!(stat_block(1, 0), None);
+        assert_eq!(stat_block(1, 7), None);
+        assert_eq!(stat_block(9, 1), None);
+    }
 
     #[test]
     fn enter_walks_the_stages_in_order_and_ends_at_the_confirm() {
@@ -248,10 +333,9 @@ mod tests {
         assert_eq!(summary(&form), "Face 2  Hair B  Size L");
         assert_eq!(form.race, 7);
         assert_eq!(
-            stat_block(form.race).unwrap().lines().nth(1),
+            stat_block(form.race, form.job).unwrap().lines().nth(1),
             Some("DEX: 9")
         );
-        assert!((1..=8).all(|race| stat_block(race).is_some()));
         assert_eq!(stat_heading(form.race), "Mithra Female");
         assert_eq!(stat_heading(1), "Hume Male");
     }
