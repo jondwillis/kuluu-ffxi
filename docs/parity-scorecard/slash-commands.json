@@ -454,8 +454,8 @@
    "scenario": "/quest with no argument, outdoors",
    "status": "matched",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/quest.png; artifacts/implement-b978-w58/kuluu/kqm.png",
-   "reason": "Both open the Quests root with no chat line; one Escape returns to the world. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; docs/slash-command-windows-kuluu-checks-implement-0e8f-w40-20261224.json; artifacts/implement-0e8f-w40/quest_open1_kuluu.png; artifacts/implement-0e8f-w40/quest_open2_kuluu.png",
+   "reason": "Both open the Quests root with no chat line; one Escape returns to the world. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23. implement-0e8f-w40 2026-12-24 (Kuluu ba4aa9e7f, stored reference half): reopen is populated with one Escape to world; a zone change closes the window and the command opens it again.",
    "identity": "november"
   },
   {
@@ -463,8 +463,8 @@
    "scenario": "/mission with no argument, outdoors",
    "status": "matched",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/mission.png; artifacts/implement-b978-w58/kuluu/kqm.png",
-   "reason": "Both open the own nation mission page with no chat line; one Escape returns to the world. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; docs/slash-command-windows-kuluu-checks-implement-0e8f-w40-20261224.json; artifacts/implement-0e8f-w40/mission_open1_kuluu.png; artifacts/implement-0e8f-w40/mission_open2_kuluu.png",
+   "reason": "Both open the own nation mission page with no chat line; one Escape returns to the world. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23. implement-0e8f-w40 2026-12-24 (Kuluu ba4aa9e7f, stored reference half): reopen is populated with one Escape to world; a zone change closes the window and the command opens it again.",
    "identity": "november"
   },
   {

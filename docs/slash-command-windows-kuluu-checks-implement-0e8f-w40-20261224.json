@@ -1,0 +1,221 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.22",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w40",
+ "kuluu": {
+  "build": "main checkout target/debug/kuluu at ba4aa9e7f (contains af59dd276), 2026-12-24 12:53",
+  "profile": "run-client.py baseline, minimal-ui, 15 FPS, 1280x720, muted",
+  "server": "shared xi-trial",
+  "character": "Surveyfivn (char 18, San d'Oria, WHM 99)",
+  "game_version": "30261102_0"
+ },
+ "method": "Kuluu only. Slash lines typed through key-drive (pair_drive.py slash); menu_stack read after each step; one frame per case. The reference was not launched.",
+ "cases": [
+  {
+   "line": "aliases",
+   "case": "/rmap",
+   "expected": "docs/slash-command-november-gate4-observations.json row /rmap; docs/conquest-provider-observations.json observed_contract conquest.entry.direct",
+   "kuluu": "Conquest, same frame content as /regionmap",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/rmap_open1_kuluu.png"
+   ]
+  },
+  {
+   "line": "aliases",
+   "case": "/bmap",
+   "expected": "docs/slash-command-november-retrial-observations.json row /bmap (r51, cnqframe)",
+   "kuluu": "Besieged, same page as /besiegemap",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/bmap_open1_kuluu.png",
+    "artifacts/implement-0e8f-w40/besiegemap_open1_kuluu.png"
+   ]
+  },
+  {
+   "line": "aliases",
+   "case": "/cmap",
+   "expected": "docs/slash-command-november-retrial-observations.json observations.map_aliases; scorecard row /cmap (zdd.23.13)",
+   "kuluu": "Campaign, same page as /campaignmap",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/cmap_open1_kuluu.png",
+    "artifacts/implement-0e8f-w40/cmap_settled_kuluu.png"
+   ]
+  },
+  {
+   "line": "aliases",
+   "case": "/colmap",
+   "expected": "docs/slash-command-november-retrial-observations.json row /colmap (r53, cnqframe)",
+   "kuluu": "Colonization, same page as /colonizationmap",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/colmap_open1_kuluu.png"
+   ]
+  },
+  {
+   "line": "aliases",
+   "case": "/keyitem, /quest, /mission",
+   "expected": "docs/feature-census-commands.json lists no alias",
+   "kuluu": "no alias to run",
+   "verdict": "n/a",
+   "frames": []
+  },
+  {
+   "line": "close-reopen",
+   "case": "all eleven names: command, Escape, command",
+   "expected": "rows /keyitem /quest /mission /regionmap of docs/slash-command-november-retrial-observations.json (r25-r28); docs/conquest-provider-observations.json observed_contract conquest.entry.direct (immediate alias reopen, populated)",
+   "kuluu": "both openings show depth 1 with the same page and content; one Escape returns to the world each time; no chat line except the non-conquest notice of /regionmap and /rmap in zone 256",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/sheet_open_reopen.png"
+   ]
+  },
+  {
+   "line": "origin-escape",
+   "case": "slash origin",
+   "expected": "docs/direct-command-native-comparison.json results /mission /quest /keyitem /regionmap (reference: one Escape returns World)",
+   "kuluu": "one Escape to world, all eleven names",
+   "verdict": "holds",
+   "frames": []
+  },
+  {
+   "line": "origin-escape",
+   "case": "menu origin: Quests, Missions, Key Items, Region Info",
+   "expected": "docs/quest-journal-paired-observations-20261221.json observations; docs/mission-journal-observations-20261222.json observations (Escape returns to the caller); docs/trial-goldens/menu-nov-{quests-top-w439,p2-quests-w434,p2-missions-w434,l2-region-top-w439,l2-region-bes-w439}.json",
+   "kuluu": "depth 2 from Commands, Escape returns to Commands (depth 1); five goldens match. No reference record for Key Items Escape from Commands",
+   "verdict": "holds",
+   "frames": []
+  },
+  {
+   "line": "origin-escape",
+   "case": "menu origin: the four region maps",
+   "expected": "no stored reference state for Escape from an open map that was opened from the menu",
+   "kuluu": "map at depth 3; Escapes go to the Region Info list (cursor kept), Commands, world",
+   "verdict": "holds against the bead design; needs reference run",
+   "frames": [
+    "artifacts/implement-0e8f-w40/sheet_menu_maps.png"
+   ]
+  },
+  {
+   "line": "unavailable",
+   "case": "/regionmap in Al'Taieu (zone 33)",
+   "expected": "kuluu-next-zdd.23.14 (reference artifacts/survey-u86/ref/conquest.png, mode 123 notice); docs/parity-scorecard/hud.json",
+   "kuluu": "map with mode-123 'Current area is not subject to conquest.'",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/altaieu_regionmap_kuluu.png"
+   ]
+  },
+  {
+   "line": "unavailable",
+   "case": "/regionmap in Southern San d'Oria (zone 230)",
+   "expected": "docs/parity-scorecard/hud.json same row: no notice",
+   "kuluu": "no chat line, current region selected",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/zone_regionmap_reopen_z230_kuluu.png"
+   ]
+  },
+  {
+   "line": "unavailable",
+   "case": "/regionmap in Western Adoulin (zone 256)",
+   "expected": "none; zone unobserved",
+   "kuluu": "notice printed (Kuluu rule: no marker for the zone)",
+   "verdict": "needs reference run",
+   "frames": [
+    "artifacts/implement-0e8f-w40/regionmap_open1_kuluu.png"
+   ]
+  },
+  {
+   "line": "unavailable",
+   "case": "/mission, Right: Bastok and Windurst on a San d'Oria character",
+   "expected": "docs/mission-journal-observations-20261222.json observations projection.current_by_row",
+   "kuluu": "'Not allowed under current allegiance.', 'No completed missions.'",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/m_bastok_kuluu.png",
+    "artifacts/implement-0e8f-w40/m_windurst_kuluu.png"
+   ]
+  },
+  {
+   "line": "unavailable",
+   "case": "/quest, Current, Right to a region with no current quest",
+   "expected": "docs/quest-journal-paired-observations-20261221.json observations (empty list)",
+   "kuluu": "'No current quests.'; Escape returns to the root",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/q_bastok_current_kuluu.png"
+   ]
+  },
+  {
+   "line": "unavailable",
+   "case": "/campaignmap with no 0x071 mode 2 answer (shared server)",
+   "expected": "docs/campaign-research-20261202.md F4 (pending state: help line, no panels)",
+   "kuluu": "'Now obtaining information from server.', no panels, still after 8 s",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/cmap_settled_kuluu.png"
+   ]
+  },
+  {
+   "line": "unavailable",
+   "case": "missions of an expansion not held",
+   "expected": "none stored",
+   "kuluu": "not run: no observation and no fixture without an expansion",
+   "verdict": "needs reference run",
+   "frames": []
+  },
+  {
+   "line": "unavailable",
+   "case": "/besiegemap with no Besieged data",
+   "expected": "docs/besieged-research-20261202.md M6 (messages not drawn, unresolved)",
+   "kuluu": "not run: the shared server sends data",
+   "verdict": "needs reference run",
+   "frames": []
+  },
+  {
+   "line": "zone-cleanup",
+   "case": "!zone with each of the seven full commands' windows open, then the command again",
+   "expected": "bead design (reset on zone teardown); docs/key-item-observations.md (Kuluu contract). No stored reference state",
+   "kuluu": "window closed after every zone change; the command reopens it populated; /regionmap follows the new zone (San d'Oria control in 230)",
+   "verdict": "holds against the bead design; needs reference run",
+   "frames": [
+    "artifacts/implement-0e8f-w40/sheet_zone.png"
+   ]
+  },
+  {
+   "line": "session-cleanup",
+   "case": "!logoff with Key Items open, log in again in the same process, seven full commands",
+   "expected": "bead design; docs/key-item-session-cleanup-verification.json",
+   "kuluu": "launcher with an empty menu stack; after login all seven open populated, one Escape each. Only Key Items was open at logoff",
+   "verdict": "holds for Key Items; other six windows not open at logoff",
+   "frames": [
+    "artifacts/implement-0e8f-w40/logoff_keyitem_kuluu.png",
+    "artifacts/implement-0e8f-w40/sheet_relog.png"
+   ]
+  },
+  {
+   "line": "golden",
+   "case": "/besiegemap open in Selbina, numpad8 held",
+   "expected": "docs/trial-goldens/region-map-cursor-keys-player-still.json",
+   "kuluu": "match, exit 0 (after !pos 44.5 -2.5 -44.5 248)",
+   "verdict": "holds",
+   "frames": [
+    "artifacts/implement-0e8f-w40/golden_bes_selbina_kuluu.png"
+   ]
+  }
+ ],
+ "notes": [
+  "This build predates ff6675e15 (kuluu-next-zqlo.31.36), so the Quests root still wraps 'Objective List' and 'Number Completed :'. No new row.",
+  "After !logoff the launcher title screen showed six small icons numbered 3 to 8 at the lower left; not examined, not part of this Bead."
+ ],
+ "needs_reference_run": [
+  "/regionmap in Western Adoulin (zone 256): record chat lines and the selected region.",
+  "Each of Region Info > Conquest, Besieged, Campaign, Colonization, opened from Commands: Escape repeatedly and record the menu stack.",
+  "Each of /keyitem, /quest, /mission, /regionmap, /besiegemap, /campaignmap, /colonizationmap open, then '!zone 230' (or another zone): record the menu stack after arrival and on reopen.",
+  "Missions > Promathia, Aht Urhgan, Altana, Adoulin, Add-ons on a content ID without that expansion.",
+  "/besiegemap with no Besieged data (synthetic provider that withholds the 0x05E answer)."
+ ]
+}
