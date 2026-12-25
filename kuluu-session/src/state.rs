@@ -5771,13 +5771,6 @@ pub enum AgentCommand {
         /// Current Area or World search.
         #[serde(default)]
         name_word: Option<String>,
-        /// A master level range condition, minimum first, as a refined
-        /// search adds it.
-        #[serde(default)]
-        master_levels: Option<(u8, u8)>,
-        /// A race condition as its row index, as a refined search adds it.
-        #[serde(default)]
-        race: Option<u8>,
     },
 
     /// Ask the search server for the players of the current area who match a
@@ -5786,6 +5779,15 @@ pub enum AgentCommand {
     PlayerCriterionSearch {
         revision: u64,
         criterion: ffxi_proto::search::SearchCriterion,
+    },
+
+    /// Ask the search server with several conditions in one query, as a refine
+    /// choice does. `revision` is as in `PlayerSearch`; the answer comes back
+    /// under `scope`.
+    PlayerRefinedSearch {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        conditions: Box<ffxi_proto::search::SearchConditionSet>,
     },
 
     /// Monstrosity's Current Region (`zones` are the region's) or All Areas
