@@ -415,8 +415,10 @@ fn sync_layout_cursor(
     };
 }
 
-/// The wall cursor of `edit`: on the stored slot for Rearrange, else on the
-/// first free slot.
+/// The wall cursor of `edit`: on the stored slot for Rearrange, else on slot 0,
+/// held or not
+/// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
+/// The second floor takes the same rule; the reference was not read there.
 fn wall_cursor(
     table: &ffxi_dat::furnishing::FurnishingTable,
     snapshot: &SceneSnapshot,
@@ -434,10 +436,6 @@ fn wall_cursor(
     let slot = edit
         .from
         .and_then(|cell| u8::try_from(cell.column).ok())
-        .or_else(|| {
-            (0..ffxi_dat::furnishing::wall_slot_count(current_floor(snapshot)))
-                .find(|slot| !taken.contains(slot))
-        })
         .unwrap_or(0);
     WallCursor {
         slot,
