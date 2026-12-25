@@ -1,0 +1,58 @@
+{
+ "schema": "kuluu.kuluu-check/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w454",
+ "beads": ["kuluu-next-hogax", "kuluu-next-vzq4m", "kuluu-next-f6s0.27.23.9", "kuluu-next-f6s0.27.23.18"],
+ "identity": {
+  "host": "MacBook",
+  "kuluu_commit": "4ca91164f (stage branch implement-084c-stage5, not on main)",
+  "executable": "build/implement-084c-stage5/bin/kuluu-4ca91164f",
+  "profile": "run-client.py baseline menus, --timing (30 FPS), 2560x1440 compared at 1280x720",
+  "server": "private ephemeral local slot 0, lazy, --why inject (also conquest_system edits); removed",
+  "character": "Shadenative",
+  "reference": "stored frames only, pin 4cb22de1, game 30261102_0; no reference launch"
+ },
+ "frames_dir": "artifacts/implement-084c-w454/ (local only, not published)",
+ "fence": {
+  "inputs": "!addtime 1900 then relaunch (Vana 2:10, the reference lighting); !pos 159 -2 158.7 230; objective-fence-red with 20=159000, 24=158700, 28=6000 or 3000, 37=1; camera_view.py pitch -0.33 distance 4. r10: di-fence-blue-naga radius 10000 at !pos 0 -43.775 -238 289, pitch 0 look-rot 0",
+  "reference": ["artifacts/implement-084c-w421/r6-y059.png", "artifacts/implement-084c-w421/r3-y001.png", "artifacts/implement-084c-w412/14-fence-bright-r10-yaw0.png"],
+  "median_px_1280": {
+   "columns": ["core (g>=190)", "half brightness (b>=160)", "half-maximum blueness", "20 percent blueness (glow)"],
+   "reference_r6": [1.5, 11, 12, 20],
+   "kuluu_r6": [4, 15, 14, 30],
+   "reference_r3": [3, 16, 15, 26],
+   "kuluu_r3": [5, 20, 17, 33],
+   "reference_r10_core": "1 to 2",
+   "kuluu_r10_core": 5
+  },
+  "glow_colour_r10_rgb_6px_from_centre": {"reference": [67, 65, 155], "kuluu": [127, 125, 191], "background": [116, 112, 121], "note": "the reference halo darkens the white-ground background; the Kuluu halo lightens it"},
+  "height_ratio_kuluu_to_reference": {"r6": 1.04, "r10": [0.97, 0.98, 0.99]},
+  "curtain": "pass: no visible curtain or edge at r3, r6, r10",
+  "tips": "pass: tapered",
+  "view_angle_zero": "pass: look_rot 0 draws 315..60; look_rot 1, 16, 58, 69 and 251 also follow the rule",
+  "verdict": "curtain, taper, height and view rule pass; core 2 to 3 px too wide, half brightness 1.25 to 1.36 of the reference, glow paler",
+  "scripts": "width.py, w2.py, r10.py, h.py, run.py, detect.py, fence.py"
+ },
+ "conquest": {
+  "reference": "artifacts/implement-084c-w410/conquest/{A_open,B_open,B_zulk3,B_norv}_ref.png",
+  "inputs": "conquest_system UPDATEs (A: Ronfaure 600/300/100, Zulkheim 700/270/30, Norvallen 250/400/350; B: 100/100/800, 100/520/380, Norvallen player_homepoints 1 with mob_kills 0), 165 s or more, then re-zone to 100 and /regionmap",
+  "leader_row": "pass: San d'Oria in A and Windurst in B have the lighter track, bright fill and dimmed name; other fills muted",
+  "arrow_bbox_px_1280": {"reference_down_up_right_down_right": [[7, 10], [8, 7], [8, 8]], "kuluu": [[6, 10], [6.5, 6.5], [6.5, 6.5]]},
+  "beastmen_sentence": "pass: two lines, break after 'beastmen'",
+  "panel_width_px": {"reference": 112, "kuluu": 114},
+  "panel_height_ratio": {"tier": 0.98, "beastmen": 0.97, "bar_fill": 0.89},
+  "unobserved": "highlight pulse, leader on a tie, highlight of a largest Beastmen row",
+  "verdict": "matched within tolerance; diagonal arrows are about 1 px smaller",
+  "frames": "artifacts/implement-084c-w454/conquest/ (panels.png)"
+ },
+ "monster_skill": {
+  "inputs": "!addallmonstrosity, !zone 285, !zone 100, !pos -357 -52 268, Wild Rabbit 17186828 (ActIndex 12) targeted with Tab; RUST_LOG=info,map_packet=trace KULUU_TRACE_OUT_IDS=0x01A",
+  "reference": "docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json; artifacts/implement-084c-w437/",
+  "kuluu_slash": "/monsterskill \"Foot Kick\" <t>: 1a0e19010c4006010c00190001010000000000000000000000000000 (ActionID 0x19, parameter 257), no chat line",
+  "kuluu_menu": "title 'Foot Kick', 'Select target of ability.', Enter sends 1a0e28020c4006010c00190001010000000000000000000000000000 and returns to Commands on Abilities; TP 3000 / 1000 under the list",
+  "differs": "the Monster Skills submenu is hidden during target selection, and the monipulator Commands help line for Abilities is the job line (kuluu-next-f6s0.27.23.18)",
+  "not_checked": "Feretory (zone 285) refusal; a bare /monsterskill; non-enemy skill targets; server result handling",
+  "verdict": "send and target selection matched; two menu presentation differences filed",
+  "frames": "artifacts/implement-084c-w454/monster_slash.png, monster_menu1..4.png, kuluu-out-0x01A.log"
+ }
+}
