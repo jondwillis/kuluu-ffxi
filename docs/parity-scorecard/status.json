@@ -926,15 +926,11 @@
   {
    "family": "status",
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-hogax",
-   "evidence": "docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json | artifacts/implement-084c-w485/fence/ | artifacts/implement-084c-w412/14-fence-bright-r10-yaw0.png",
-   "reason_class": "needs-fix",
-   "identity": "084c-w485-43c251d9f",
-   "reason": "Kuluu 43c251d9f, stored reference half: matched at radius 6 and 3 (core within 1 px, half brightness 0.93 to 1.0, halo darkens ground, view rule, tips, no curtain). Differs at radius 10 only: half brightness 0.82 to 0.87 and 20 percent glow 0.63 to 0.72 of the reference.",
-   "needs": [
-    "kuluu-next-hogax"
-   ]
+   "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json",
+   "identity": "084c-w502-e9d545869",
+   "reason": "Kuluu e9d545869 against the w493 reference reading: mean ratios core 1.00, half brightness 1.02, 20 percent glow 1.05, outer 0.96, height 1.00. One case reads 0.83 on the glow, inside the reference pulse range. Radius 6 and 3, view rule, tips and removal matched on 43c251d9f (w485)."
   },
   {
    "family": "status",
@@ -1296,9 +1292,9 @@
    "family": "status",
    "scenario": "Objective area fence: the outer glow of the light pillars pulses",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "The reference outer glow pulses about plus or minus 12 percent with a 1.06 s period (w493, 22.5 to 28.5 px on one pillar). Kuluu e9d545869 does not pulse: widths are constant over 10 frames.",
-   "bead": "kuluu-next-hogax",
+   "bead": "kuluu-next-f6s0.27.23.20",
    "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | artifacts/implement-084c-w502/stage10/",
    "identity": "084c-w502-e9d545869"
   }

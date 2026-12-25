@@ -11265,12 +11265,11 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Shell yura child birth ticks (sec2 0x4F child emission clock)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference births at parent age 0,4,8 in 3 of 3 casts; Kuluu 0,2,6 or 0,4,6, then every 4 ticks two ticks early.",
+   "status": "matched",
+   "reason": "Kuluu e9d545869 at 30 FPS: the first three births at parent age 0, 4, 8 in all 10 casts; the reference has 0, 4, 8 in 3 of 3 casts (w413).",
    "bead": "kuluu-next-dwfc.5.60",
-   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
-   "identity": "november"
+   "evidence": "docs/water-ripple-first-sight-kuluu-check-implement-084c-w498-20261225.json | docs/particles-overlay-paired-implement-084c-w413-20261225.json",
+   "identity": "084c-w498-e9d545869"
   },
   {
    "family": "world-render",
