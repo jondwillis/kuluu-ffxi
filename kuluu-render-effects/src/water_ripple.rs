@@ -347,14 +347,71 @@ mod tests {
     const NEAR: f32 = 10.0 * 10.0;
     const FAR: f32 = 31.0 * 31.0;
 
+    /// [`ripple_step`] of an actor whose footstep effects are already loaded.
+    fn step(
+        active: bool,
+        effects_on: bool,
+        admitted: bool,
+        terrain: Option<TerrainType>,
+        camera_dist_sq: f32,
+    ) -> RippleStep {
+        let memory = &mut RippleMemory::own_character();
+        ripple_step(
+            memory,
+            active,
+            effects_on,
+            admitted,
+            terrain,
+            camera_dist_sq,
+        )
+    }
+
+    /// One frame of an actor with a ring model and Footstep Effects on.
+    fn frame(memory: &mut RippleMemory, terrain: TerrainType, camera_dist_sq: f32) -> RippleStep {
+        ripple_step(memory, false, true, true, Some(terrain), camera_dist_sq)
+    }
+
+    #[test]
+    fn standing_in_water_at_first_sight_draws_no_ring_until_it_steps_out_and_in() {
+        let memory = &mut RippleMemory::default();
+        for _ in 0..3 {
+            assert_eq!(frame(memory, RIPPLE_TERRAIN, NEAR), RippleStep::Keep);
+        }
+        assert_eq!(frame(memory, TerrainType::Sand, NEAR), RippleStep::Keep);
+        assert_eq!(frame(memory, RIPPLE_TERRAIN, NEAR), RippleStep::Start);
+    }
+
+    #[test]
+    fn an_actor_first_approached_in_the_water_draws_no_ring() {
+        let memory = &mut RippleMemory::default();
+        assert_eq!(frame(memory, TerrainType::Sand, FAR), RippleStep::Keep);
+        assert_eq!(frame(memory, RIPPLE_TERRAIN, FAR), RippleStep::Keep);
+        assert_eq!(frame(memory, RIPPLE_TERRAIN, NEAR), RippleStep::Keep);
+        assert_eq!(frame(memory, RIPPLE_TERRAIN, NEAR), RippleStep::Keep);
+    }
+
+    #[test]
+    fn an_actor_seen_dry_nearby_rings_when_approached_in_the_water() {
+        let memory = &mut RippleMemory::default();
+        assert_eq!(frame(memory, TerrainType::Sand, NEAR), RippleStep::Keep);
+        assert_eq!(frame(memory, RIPPLE_TERRAIN, FAR), RippleStep::Keep);
+        assert_eq!(frame(memory, RIPPLE_TERRAIN, NEAR), RippleStep::Start);
+    }
+
+    #[test]
+    fn the_own_character_rings_at_first_sight() {
+        let memory = &mut RippleMemory::own_character();
+        assert_eq!(frame(memory, RIPPLE_TERRAIN, NEAR), RippleStep::Start);
+    }
+
     #[test]
     fn water_under_the_feet_starts_one_ring() {
         assert_eq!(
-            ripple_step(false, true, true, Some(RIPPLE_TERRAIN), NEAR),
+            step(false, true, true, Some(RIPPLE_TERRAIN), NEAR),
             RippleStep::Start
         );
         assert_eq!(
-            ripple_step(true, true, true, Some(RIPPLE_TERRAIN), NEAR),
+            step(true, true, true, Some(RIPPLE_TERRAIN), NEAR),
             RippleStep::Keep
         );
     }
@@ -362,11 +419,11 @@ mod tests {
     #[test]
     fn footstep_effects_off_stops_and_blocks_the_ring() {
         assert_eq!(
-            ripple_step(true, false, true, Some(RIPPLE_TERRAIN), NEAR),
+            step(true, false, true, Some(RIPPLE_TERRAIN), NEAR),
             RippleStep::Stop
         );
         assert_eq!(
-            ripple_step(false, false, true, Some(RIPPLE_TERRAIN), NEAR),
+            step(false, false, true, Some(RIPPLE_TERRAIN), NEAR),
             RippleStep::Keep
         );
     }
@@ -374,13 +431,13 @@ mod tests {
     #[test]
     fn leaving_the_water_stops_the_ring() {
         assert_eq!(
-            ripple_step(true, true, true, Some(TerrainType::Sand), NEAR),
+            step(true, true, true, Some(TerrainType::Sand), NEAR),
             RippleStep::Stop
         );
-        assert_eq!(ripple_step(true, true, true, None, NEAR), RippleStep::Stop);
+        assert_eq!(step(true, true, true, None, NEAR), RippleStep::Stop);
         // The stop applies at any distance.
         assert_eq!(
-            ripple_step(true, true, true, Some(TerrainType::Sand), FAR),
+            step(true, true, true, Some(TerrainType::Sand), FAR),
             RippleStep::Stop
         );
     }
@@ -394,7 +451,7 @@ mod tests {
             None,
         ] {
             assert_eq!(
-                ripple_step(false, true, true, terrain, NEAR),
+                step(false, true, true, terrain, NEAR),
                 RippleStep::Keep,
                 "{terrain:?}"
             );
@@ -404,11 +461,11 @@ mod tests {
     #[test]
     fn a_far_actor_starts_no_ring_but_keeps_a_running_one() {
         assert_eq!(
-            ripple_step(false, true, true, Some(RIPPLE_TERRAIN), FAR),
+            step(false, true, true, Some(RIPPLE_TERRAIN), FAR),
             RippleStep::Keep
         );
         assert_eq!(
-            ripple_step(true, true, true, Some(RIPPLE_TERRAIN), FAR),
+            step(true, true, true, Some(RIPPLE_TERRAIN), FAR),
             RippleStep::Keep
         );
     }
@@ -416,15 +473,15 @@ mod tests {
     #[test]
     fn an_actor_without_a_ring_model_starts_none_and_keeps_a_running_one() {
         assert_eq!(
-            ripple_step(false, true, false, Some(RIPPLE_TERRAIN), NEAR),
+            step(false, true, false, Some(RIPPLE_TERRAIN), NEAR),
             RippleStep::Keep
         );
         assert_eq!(
-            ripple_step(true, true, false, Some(RIPPLE_TERRAIN), NEAR),
+            step(true, true, false, Some(RIPPLE_TERRAIN), NEAR),
             RippleStep::Keep
         );
         assert_eq!(
-            ripple_step(true, true, false, Some(TerrainType::Sand), NEAR),
+            step(true, true, false, Some(TerrainType::Sand), NEAR),
             RippleStep::Stop
         );
     }
