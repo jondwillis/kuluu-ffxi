@@ -124,6 +124,11 @@ impl PanelChrome {
         matches!(self.shape, ChromeShape::Menu | ChromeShape::MenuUnfocused)
     }
 
+    #[cfg(test)]
+    pub(crate) fn lacks_input(&self) -> bool {
+        self.shape == ChromeShape::MenuUnfocused
+    }
+
     fn stops(&self, kind: WindowType) -> Vec<(Color, f32)> {
         if kind == WindowType::BlueStripes {
             self.fill.to_vec()
@@ -311,6 +316,20 @@ pub fn menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
 pub fn unfocused_menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
     let (node, fill, border) = crate::hud::style::window_frame();
     (node, fill, (border, PanelChrome::MENU_UNFOCUSED))
+}
+
+/// The reference weakens the fill of a menu window while it does not have
+/// input, such as under its child menu. Writes only on a change, so the layers
+/// are redrawn once.
+pub(crate) fn set_menu_input(chrome: &mut Mut<PanelChrome>, has_input: bool) {
+    let want = if has_input {
+        PanelChrome::MENU
+    } else {
+        PanelChrome::MENU_UNFOCUSED
+    };
+    if chrome.shape != want.shape {
+        **chrome = want;
+    }
 }
 
 /// The width of a message box in percent of the screen, from the reference
