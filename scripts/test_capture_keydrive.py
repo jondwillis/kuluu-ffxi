@@ -1,4 +1,4 @@
-import json, os, socket, sys, tempfile, threading, unittest
+import json, os, socket, subprocess, sys, tempfile, threading, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -77,7 +77,7 @@ class Verdict(unittest.TestCase):
         live = lambda p: False
         self.assertEqual(ck.verdict(self.doc(), ".", is_blank=live), (True, []))
         self.assertIn("fps", ck.verdict(self.doc(fps=29.4), ".", is_blank=live)[1][0])
-        self.assertIn("max gap", ck.verdict(self.doc(gap=0.06), ".", is_blank=live)[1][0])
+        self.assertIn("max gap", ck.verdict(self.doc(gap=0.101), ".", is_blank=live)[1][0])
         self.assertIn("written 2", ck.verdict(self.doc(written=2), ".", is_blank=live)[1][0])
         ok, why = ck.verdict(self.doc(), ".", is_blank=lambda p: True)
         self.assertFalse(ok)
@@ -94,6 +94,35 @@ class Verdict(unittest.TestCase):
         ck.verdict(d, ".", check_all=True, is_blank=lambda p: seen.append(p) or False)
         self.assertEqual(len(seen), 9)
 
+
+
+class GapRule(unittest.TestCase):
+    def doc(self, gaps):
+        t = [0.0]
+        for g in gaps:
+            t.append(t[-1] + g)
+        return {"requested_count": len(t),
+                "summary": {"written": len(t), "achieved_fps": 30.0, "max_gap_s": max(gaps)},
+                "frames": [{"file": f"f{i:06d}.png", "request_s": x} for i, x in enumerate(t)]}
+
+    def test_clean_burst_with_one_84_ms_gap_passes(self):
+        doc = self.doc([1 / 30] * 100 + [0.084] + [1 / 30] * 100)
+        self.assertEqual(ck.verdict(doc, ".", is_blank=lambda p: False), (True, []))
+
+    def test_repeated_gaps_fail(self):
+        doc = self.doc([0.028, 0.028, 0.028, 0.084] * 25)
+        ok, why = ck.verdict(doc, ".", is_blank=lambda p: False)
+        self.assertFalse(ok)
+        self.assertEqual(why, ["25 of 100 gaps > 50 ms (25.0% > 10%)"])
+
+
+class OverLimit(unittest.TestCase):
+    def test_main_refuses_with_one_line(self):
+        run = subprocess.run([sys.executable, ck.__file__, "--port", "1", "--out", "unused", "--burst",
+                              "--seconds", "130"], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(run.stderr, f"capture_keydrive: 3900 frames is over the client's capture_burst "
+                                     f"limit of {ck.MAX_BURST}\n")
 
 
 class FramesIdenticalTest(unittest.TestCase):
