@@ -1,0 +1,116 @@
+{
+ "bead": "kuluu-next-f6s0.18.11.8.2.1.3",
+ "actor": "implement-084c-w296",
+ "date": "2026-12-25",
+ "question": "Paired re-trial of event_end_position.paired_retrial: the kept and the unkept walked NPC after event end.",
+ "identity": {
+  "reference": "November pinned build, build/reference-november, run-reference.py baseline --timing",
+  "game_version": "30261102_0",
+  "kuluu_commit": "324cc2919",
+  "kuluu_executable": "build/implement-084c-w269/bin/kuluu-324cc2919, run-client.py minimal-ui --timing",
+  "server": "shared xi-trial; no overlay: the server acked end values 68, 1, 11 (c2s 0x05B) with s2c 0x052",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu)"
+ },
+ "staging": {
+  "keep": "Mog Garden (280) !exec player:startEvent(2044); NPC 17924184 Susuroon is status DISAPPEAR on the server, so GetNPCByID(17924184):setStatus(0) before each run (restored to 2); server pose (10.779,0.274,0.101) rot 142",
+  "control": "Bastok Mines (234) !exec player:startEvent(1); NPC 17735682 Hani (status CUTSCENE_ONLY), server pose (-26.116,-88.075,0) rot 197"
+ },
+ "coordinates": "reference order (x, north, height); Kuluu drawn transform converted from Bevy x,-z",
+ "case_kept": {
+  "runs": 2,
+  "during_event_walk_end": {
+   "reference_drawn": [
+    -1.695,
+    -2.106,
+    0.38
+   ],
+   "kuluu_drawn": [
+    -1.695,
+    -2.106,
+    0.379
+   ]
+  },
+  "after_end": {
+   "reference_entity": [
+    -1.695,
+    -2.106,
+    0.3798
+   ],
+   "reference_entity_heading_deg": 263.4,
+   "reference_actor": "none (ActorPointer 0); not drawn",
+   "kuluu_entity_table": [
+    -1.695,
+    -2.106,
+    0.379
+   ],
+   "kuluu_drawn_transform": [
+    10.779,
+    0.274,
+    0.101
+   ],
+   "kuluu_drawn_heading_deg": 289.7,
+   "kuluu_drawn": "nothing visible in frames"
+  },
+  "difference_1": "Kuluu's NPC root Transform returns to the server pose at CutsceneEnded (10.779,0.274) and stays there; the reference entity and Kuluu's entity table keep the walked pose (-1.695,-2.106). Heading: reference 263.4 deg, Kuluu drawn 289.7 deg. Neither client draws the NPC, so no frame shows the difference.",
+  "difference_1_hypothesis": "Static reading, not proven: release_cutscene_actors (kuluu-render-actors/src/cutscene_actor_state.rs) writes the snapshot pose at CutsceneEnded before the session's committed pose arrives, and scene.rs does not later move an NPC root from the snapshot. The unit test sets the snapshot pose before the end.",
+  "despawn_under_keep": "run A: setStatus(2) after the end sent 0x00E mask 0x30 to both; both kept the entity at the walked pose"
+ },
+ "case_control": {
+  "runs": 2,
+  "during_event_walk": {
+   "reference_drawn": [
+    -46.102,
+    26.419,
+    0.0
+   ],
+   "kuluu_drawn": [
+    -46.102,
+    26.419,
+    0.0
+   ]
+  },
+  "after_end_2s": {
+   "reference_entity": [
+    -26.116,
+    -88.075,
+    0.0
+   ],
+   "kuluu_entity_table": [
+    -26.116,
+    -88.075,
+    0.0
+   ],
+   "kuluu_drawn_transform": [
+    -26.116,
+    -88.075,
+    0.0
+   ],
+   "drawn_heading_deg": {
+    "reference": 277.0,
+    "kuluu": 277.0
+   },
+   "drawn": "neither client"
+  },
+  "verdict": "matched"
+ },
+ "packets": {
+  "s2c_0x00E_around_end": "none for either NPC in either client",
+  "c2s_0x016": "no request for either NPC at the end; each client requested only its own player index",
+  "case_3": "no located witness; covered by the unit test only"
+ },
+ "other_differences": [
+  {
+   "reading": "After event 2044 ends the reference has no actor for Green Thumb Moogle and the furrow plants; Kuluu draws them. Both runs.",
+   "bead": "kuluu-next-f6s0.18.11.8.12"
+  }
+ ],
+ "not_shown": [
+  "Exact 2 s Kuluu reading: the Kuluu transform was logged on change; entity queries were taken 3 s or more after the end.",
+  "A visible frame of the kept NPC: neither client draws it after the end."
+ ],
+ "goldens": [
+  "docs/trial-goldens/event-keep-mog-garden-susuroon.json",
+  "docs/trial-goldens/event-keep-control-bastok-hani.json"
+ ],
+ "evidence": "artifacts/implement-084c-w296/"
+}
