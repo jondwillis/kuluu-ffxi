@@ -344,6 +344,9 @@ impl<'a> Keepalive<'a> {
         }
 
         for (opcode, body) in &flood_zone_messages {
+            if zone_line_speaker_absent(*opcode, body, &ctx.kind_cache) {
+                continue;
+            }
             emit_zone_message_chat(
                 *opcode,
                 body,
@@ -1798,6 +1801,9 @@ impl<'a> Keepalive<'a> {
         // dialog DAT that dialog_session owns, so it can't
         // live in handle_sub_packet.
         if ZONE_MESSAGE_OPCODES.contains(&sub.opcode) {
+            if zone_line_speaker_absent(sub.opcode, sub.data, &self.ctx.kind_cache) {
+                return true;
+            }
             emit_zone_message_chat(
                 sub.opcode,
                 sub.data,
