@@ -653,12 +653,10 @@ fn step_selection_state(
 /// Steps the death phase. Returns whether the actor holds a corpse pose, and the collapse clip
 /// while it plays.
 ///
-/// Retail's `dead` routine outranks locomotion and any in-flight action, so the collapse
-/// heads the selection chain; when its timer expires the held `cor?` takes over through the
-/// locomotion tier (ffxi-actor/src/actor_state.rs next_death_phase). A missing collapse clip
-/// would stall the corpse in Collapsing behind a pose that does not draw, so the clip is
-/// filtered to what this model ships: a dead actor without `ded?` settles straight to the
-/// held `cor?`.
+/// The collapse heads the selection chain, above any action in flight. When its timer expires the
+/// held `cor?` takes over through the locomotion tier ([`actor_state::next_death_phase`]). A
+/// missing collapse clip would leave the corpse waiting on a pose that does not draw, so an actor
+/// whose model lacks `ded?` settles straight to the held `cor?`.
 fn advance_collapse(
     inputs: &ActorAnimInputs,
     routines: &HashMap<DatId, Scheduler>,
