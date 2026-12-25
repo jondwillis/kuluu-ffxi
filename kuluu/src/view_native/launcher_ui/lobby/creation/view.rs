@@ -287,13 +287,27 @@ fn panel() -> impl Bundle {
     })
 }
 
-/// [`panel`] for a stage's choices, its pills set apart.
+/// The panel of a stage's choices, the reference's narrow one. Its pills stand
+/// at the right, which leaves room for the pointer at the left.
 fn rows_panel() -> impl Bundle {
-    panel_with(Node {
-        width: PANEL_WIDTH.val(),
-        row_gap: space::GUTTER.val(),
-        ..default()
-    })
+    (
+        Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexEnd,
+            width: space::PANEL_WIDTH.val(),
+            row_gap: space::PANEL_COLUMN_GAP.val(),
+            padding: UiRect {
+                left: space::GUTTER.val(),
+                right: space::GUTTER.times(3.0).val(),
+                top: space::GUTTER.times(2.0).val(),
+                bottom: space::GUTTER.times(2.0).val(),
+            },
+            border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
+            ..default()
+        },
+        BackgroundColor(theme::FRAME_BG),
+        BorderColor::all(theme::FRAME_EDGE),
+    )
 }
 
 /// The panel of the name field: at least as wide as [`panel`], and wider when
@@ -407,13 +421,7 @@ fn spawn_entered(parent: &mut ChildSpawnerCommands, heading: &str, value: &str) 
 
 /// A choice as a pill, its label at the left edge.
 fn spawn_pill_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
-    let pill = Node {
-        justify_content: JustifyContent::FlexStart,
-        padding: UiRect::axes(space::GUTTER.times(2.0).val(), space::GUTTER.val()),
-        border_radius: BorderRadius::MAX,
-        ..default()
-    };
-    let row = cursor_row::spawn_sized(list, pill, proportional(text), false);
+    let row = cursor_row::spawn_sized(list, cursor_row::small_pill(), proportional(text), false);
     choose_on_click(row, value);
 }
 

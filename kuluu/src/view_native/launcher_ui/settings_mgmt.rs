@@ -60,7 +60,6 @@ mod entry {
 
 /// The pills of the File Slot list and of the list's Load and Save, sized from the reference frame
 /// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
-const SLOT_PILL_WIDTH: Length = Length::points(88.0);
 /// The slot names' size. From the face's advances they lay out at 0.93 to
 /// 0.96 of the reference width, unverified on screen.
 const SLOT_TEXT_SIZE: Length = Length::points(13.0);
@@ -258,19 +257,6 @@ pub(super) fn spawn_list_buttons(panel: &mut ChildSpawnerCommands) {
     panel.spawn((ListHelp, hint(String::new())));
 }
 
-/// A pill of an "Options" window, with its label at the left.
-fn option_pill() -> Node {
-    Node {
-        width: SLOT_PILL_WIDTH.val(),
-        height: cursor_row::SMALL_PILL_HEIGHT.val(),
-        justify_content: JustifyContent::FlexStart,
-        align_items: AlignItems::Center,
-        padding: UiRect::left(space::GUTTER.times(2.0).val()),
-        border_radius: BorderRadius::MAX,
-        ..default()
-    }
-}
-
 /// The reference roster's Load over Save, as the File Slot window's pills.
 pub(super) fn spawn_list_button_pills(panel: &mut ChildSpawnerCommands) {
     panel
@@ -282,11 +268,16 @@ pub(super) fn spawn_list_button_pills(panel: &mut ChildSpawnerCommands) {
         })
         .with_children(|column| {
             for (mode, label) in [(SettingsMode::Load, "Load"), (SettingsMode::Save, "Save")] {
-                cursor_row::spawn_sized(column, option_pill(), slot_lettering(label), false)
-                    .insert((ListButton(mode), Button, TabIndex(0), Hovered::default()))
-                    .observe(move |_ev: On<Activate>, mut commands: Commands| {
-                        commands.run_system_cached_with(start, mode);
-                    });
+                cursor_row::spawn_sized(
+                    column,
+                    cursor_row::small_pill(),
+                    slot_lettering(label),
+                    false,
+                )
+                .insert((ListButton(mode), Button, TabIndex(0), Hovered::default()))
+                .observe(move |_ev: On<Activate>, mut commands: Commands| {
+                    commands.run_system_cached_with(start, mode);
+                });
             }
         });
 }
@@ -568,7 +559,7 @@ fn spawn_slot_window(screen: &mut ChildSpawnerCommands, lit: PickerRow, pickable
         for row_kind in PickerRow::ALL {
             let mut row = cursor_row::spawn_sized(
                 window,
-                option_pill(),
+                cursor_row::small_pill(),
                 slot_lettering(row_kind.label()),
                 row_kind == lit,
             );

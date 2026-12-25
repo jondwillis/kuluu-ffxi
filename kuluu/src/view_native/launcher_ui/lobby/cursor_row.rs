@@ -12,6 +12,23 @@ use super::text::proportional;
 /// "Options" windows. The reference draws their bodies 15 of its 720 rows,
 /// lower than its Yes, No and title pills.
 pub(crate) const SMALL_PILL_HEIGHT: Length = Length::points(15.0);
+/// The width of an "Options" window pill and of a creation stage pill: 88 of
+/// the reference's 1280 columns.
+pub(crate) const SMALL_PILL_WIDTH: Length = Length::points(88.0);
+
+/// A small pill with its label at the left, as in the "Options" windows and
+/// the creation stage rows.
+pub(crate) fn small_pill() -> Node {
+    Node {
+        width: SMALL_PILL_WIDTH.val(),
+        height: SMALL_PILL_HEIGHT.val(),
+        justify_content: JustifyContent::FlexStart,
+        align_items: AlignItems::Center,
+        padding: UiRect::left(space::GUTTER.times(2.0).val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    }
+}
 
 const ANSWER_FILL: Color = theme::PILL_FILL;
 const ANSWER_CURSOR_FILL: Color = theme::PILL_CURSOR_FILL;
