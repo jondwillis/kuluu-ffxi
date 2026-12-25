@@ -16842,7 +16842,7 @@ mod pose_resolution_tests {
         );
     }
 
-    fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
+    pub(super) fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
         let mut world = World::new();
         world.init_resource::<kuluu_render_core::snapshot::EventLog>();
         world.init_resource::<SpellSuffixCache>();

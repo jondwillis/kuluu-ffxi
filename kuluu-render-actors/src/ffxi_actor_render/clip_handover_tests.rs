@@ -4,10 +4,12 @@
 
 use super::baseline_motion_tests::{baseline_actor, frame, step};
 use super::engage_turn_tests::paced_clip;
-use super::pose_resolution_tests::synth_routines;
+use super::pose_resolution_tests::{ranged_overlay_world, synth_routines};
 use super::prepared_motion_tests::role;
 use super::*;
+use bevy::ecs::system::RunSystemOnce;
 use ffxi_actor::motion_queue::MotionNodeState;
+use ffxi_proto::melee::{AttackAnimation, CATEGORY_BASIC_ATTACK};
 
 /// Queue units in one drawn frame at 30 frames per second.
 const FRAME_UNITS: f32 = 2.0;
@@ -135,6 +137,36 @@ impl Play {
             self.sequence += 1;
             step(&mut self.actor, self.sequence);
         }
+    }
+
+    /// Delivers one server action of this actor.
+    fn act(&mut self, action_kind: u8, action_id: u32, animation: Option<u16>) {
+        let actor = std::mem::replace(&mut self.actor, render_actor_stub(0));
+        let actor_id = actor.world_id;
+        let (mut world, entity) = ranged_overlay_world(actor);
+        world
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id,
+                action_id,
+                action_kind,
+                target_id: None,
+                result: None,
+                animation,
+                outcome: None,
+                first_value: None,
+                first_resolution: None,
+            });
+        world.run_system_once(dispatch_action_overlay).unwrap();
+        self.actor = world
+            .entity_mut(entity)
+            .take::<FfxiRenderActor>()
+            .expect("the actor");
+    }
+
+    fn swing(&mut self) {
+        let animation = AttackAnimation::RightAttack.to_wire();
+        self.act(CATEGORY_BASIC_ATTACK, 0, Some(animation));
     }
 
     fn newest(&self, slot: usize) -> Option<MotionNodeState> {
@@ -309,4 +341,119 @@ fn a_model_without_rest_routines_still_rests() {
     play.pose = PoseState::Heal;
     assert_eq!(play.until_start(0, "rx00").units, CUT);
     assert_eq!(play.until_start(0, "rx10").units, CUT);
+}
+
+#[test]
+fn a_standing_swing_blends_over_its_stage_times_and_plays_once() {
+    // The player's `ati0` of 9672, and the rabbit's `ati2` of 1568.
+    for (duration, blend) in [(98, (12, 20)), (76, (10, 0))] {
+        let keys = duration as usize / 2 + 1;
+        let mut battle = weapon_clips();
+        battle.extend(both_slots("at0", keys, 1.0));
+        let mut play = Play::new(
+            standing_clips(),
+            battle,
+            vec![once(b"ati0", b"at0?", duration, blend)],
+        );
+        play.engaged = true;
+        play.run(20);
+        play.swing();
+        let start = play.until_start(0, "at00");
+        assert_eq!(start.units, f32::from(blend.0));
+        let swing = play.newest(0).unwrap();
+        assert_eq!(swing.outgoing_duration, f32::from(blend.1));
+        assert_eq!(swing.requested_loops, 1);
+    }
+}
+
+#[test]
+fn each_stage_of_a_chained_swing_blends_over_its_own_times() {
+    let stages = [
+        (0, b"atf?", 16, (10, 2)),
+        (16, b"ats?", 22, (6, 4)),
+        (38, b"atb?", 12, (4, 12)),
+    ];
+    let battle = [
+        both_slots("btl", 15, 0.35),
+        both_slots("atf", 9, 1.0),
+        both_slots("ats", 12, 1.0),
+        both_slots("atb", 7, 1.0),
+    ]
+    .concat();
+    let authored = stages.map(|(at, clip, duration, blend)| Authored {
+        at,
+        clip,
+        duration,
+        blend,
+        loops: 1,
+    });
+    let mut play = Play::new(standing_clips(), battle, vec![routine(b"ati0", &authored)]);
+    play.engaged = true;
+    play.run(20);
+    play.swing();
+    for (clip, blend) in [("atf0", (10, 2)), ("ats0", (6, 4)), ("atb0", (4, 12))] {
+        assert_eq!(
+            play.until_start(0, clip).units,
+            f32::from(blend.0),
+            "{clip}"
+        );
+        let out = play.newest(0).unwrap().outgoing_duration;
+        assert_eq!(out, f32::from(blend.1), "{clip}");
+    }
+}
+
+#[test]
+fn a_cast_pose_blends_over_the_times_of_its_own_or_its_linked_stage() {
+    let mut linking = once(b"cate", b"cast", 0, (0, 0));
+    linking.1.stages[0].stage.kind = StageKind::SubRoutine;
+    let routines = vec![
+        once(b"cawh", b"mw0?", 93, (16, 10)),
+        linking,
+        once(b"cast", b"ma0?", 24, (15, 6)),
+    ];
+    for (kind, id, clip, units, out) in [
+        (MAGIC_START_CATEGORY, b"cawh", "mw00", 16.0, 10.0),
+        (
+            ffxi_proto::melee::CATEGORY_SKILL_START,
+            b"cate",
+            "ma00",
+            15.0,
+            6.0,
+        ),
+    ] {
+        let mut own = standing_clips();
+        own.extend(both_slots("mw0", 15, 0.3));
+        own.extend(both_slots("ma0", 13, 1.0));
+        let mut play = Play::new(own, Vec::new(), routines.clone());
+        play.act(kind, u32::from_le_bytes(*id), None);
+        assert_eq!(play.until_start(0, clip).units, units, "{clip}");
+        let pose = play.newest(0).unwrap();
+        assert_eq!(pose.outgoing_duration, out, "{clip}");
+        assert_eq!(pose.requested_loops, 0, "{clip} holds until the finish");
+    }
+}
+
+#[test]
+fn the_stage_a_wind_up_settles_into_brings_its_own_times() {
+    let stages = [(0, b"mi0?", 28, (16, 0), 1), (28, b"mi1?", 99, (0, 10), 17)].map(
+        |(at, clip, duration, blend, loops)| Authored {
+            at,
+            clip,
+            duration,
+            blend,
+            loops,
+        },
+    );
+    let mut own = standing_clips();
+    own.extend(both_slots("mi0", 8, 0.5));
+    own.extend(both_slots("mi1", 26, 0.5));
+    let mut play = Play::new(own, Vec::new(), vec![routine(b"cait", &stages)]);
+    play.act(
+        ffxi_proto::melee::CATEGORY_ITEM_START,
+        u32::from_le_bytes(*b"cait"),
+        None,
+    );
+    assert_eq!(play.until_start(0, "mi00").units, 16.0);
+    assert_eq!(play.until_start(0, "mi10").units, CUT);
+    assert_eq!(play.newest(0).unwrap().outgoing_duration, 10.0);
 }
