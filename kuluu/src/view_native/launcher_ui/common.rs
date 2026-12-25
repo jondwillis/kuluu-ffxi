@@ -1,3 +1,4 @@
+use bevy::app::PropagateOver;
 use bevy::ecs::hierarchy::ChildOf;
 use bevy::feathers::controls::{ButtonVariant, FeathersButton};
 use bevy::feathers::font_styles::InheritableFont;
@@ -15,6 +16,7 @@ use bevy::ui_widgets::{
     Activate, Button, Checkbox, ControlOrientation, Scrollbar, ScrollbarThumb, ValueChange,
 };
 use bevy::window::PrimaryWindow;
+use kuluu_render::hud::style::theme;
 
 use crate::view_native::gamepad_input::{LauncherNav, NavDir, PageDir};
 use crate::view_native::widgets::text_field::{
@@ -593,6 +595,15 @@ pub(super) enum LauncherFocusMode {
 #[derive(Component, Debug, Clone, Copy)]
 pub(super) struct ChipDelete(pub(super) Entity);
 
+/// On a delete button while pad delete is armed on its chip.
+#[derive(Component, Debug, Clone, Copy)]
+pub(super) struct ArmedDeleteCue;
+
+/// The line that names the two answers to an armed delete. Hidden, and still
+/// laid out, while nothing is armed.
+#[derive(Component, Debug, Clone, Copy)]
+pub(super) struct ArmedDeleteHint;
+
 /// A widget the pad ring never lands on: the d-pad skips it, and only a
 /// deliberate pad input on its owner reaches it. Pointer and keyboard still can.
 #[derive(Component, Debug, Clone, Copy)]
@@ -838,6 +849,54 @@ pub(super) fn launcher_focus_nav_system(
                 }
             }
         }
+    }
+}
+
+/// Draws the armed state of [`LauncherFocusMode::ConfirmDelete`]: the chip's
+/// delete caption turns the danger colour and the [`ArmedDeleteHint`] shows.
+/// [`PropagateOver`] holds the button's own text colour off the caption until
+/// disarm, and its removal lets that colour return.
+pub(super) fn armed_delete_cue_system(
+    mode: Res<LauncherFocusMode>,
+    q_chip_delete: Query<&ChipDelete>,
+    q_cued: Query<Entity, With<ArmedDeleteCue>>,
+    q_children: Query<&Children>,
+    q_text: Query<(), With<Text>>,
+    mut q_hint: Query<&mut Visibility, With<ArmedDeleteHint>>,
+    mut commands: Commands,
+) {
+    let armed = match *mode {
+        LauncherFocusMode::ConfirmDelete(chip) => q_chip_delete.get(chip).ok().map(|d| d.0),
+        _ => None,
+    };
+    for button in q_cued.iter().filter(|button| Some(*button) != armed) {
+        commands.entity(button).try_remove::<ArmedDeleteCue>();
+        for caption in q_children.iter_descendants(button) {
+            if q_text.contains(caption) {
+                commands
+                    .entity(caption)
+                    .try_remove::<PropagateOver<TextColor>>();
+            }
+        }
+    }
+    if let Some(button) = armed.filter(|button| !q_cued.contains(*button)) {
+        commands.entity(button).try_insert(ArmedDeleteCue);
+        for caption in q_children.iter_descendants(button) {
+            if q_text.contains(caption) {
+                commands.entity(caption).try_insert((
+                    PropagateOver::<TextColor>::default(),
+                    TextColor(theme::DANGER),
+                ));
+            }
+        }
+    }
+    let shown = if armed.is_some() {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for mut visibility in &mut q_hint {
+        visibility.set_if_neq(shown);
     }
 }
 
@@ -1588,6 +1647,53 @@ mod tests {
         step(&mut app, LauncherNav::Move(NavDir::Up));
         step(&mut app, LauncherNav::Confirm);
         assert_eq!(deletes(&app), 0);
+    }
+
+    #[test]
+    fn armed_delete_shows_its_cue_until_disarmed() {
+        let (mut app, _, delete) = delete_app();
+        app.add_plugins(bevy::app::HierarchyPropagatePlugin::<
+            TextColor,
+            With<ThemedText>,
+        >::new(PostUpdate))
+            .add_systems(
+                Update,
+                armed_delete_cue_system.after(launcher_focus_nav_system),
+            );
+        app.world_mut()
+            .entity_mut(delete)
+            .insert((bevy::app::Propagate(TextColor(Color::WHITE)), ThemedText));
+        let caption = app
+            .world_mut()
+            .spawn((Text::new("X"), ThemedText, ChildOf(delete)))
+            .id();
+        let hint = app
+            .world_mut()
+            .spawn((ArmedDeleteHint, Visibility::Hidden))
+            .id();
+        let cue = |app: &App| {
+            (
+                app.world().get::<ArmedDeleteCue>(delete).is_some(),
+                app.world().get::<TextColor>(caption).map(|c| c.0),
+                app.world().get::<Visibility>(hint).copied(),
+            )
+        };
+        let idle = (false, Some(Color::WHITE), Some(Visibility::Hidden));
+        let armed = (true, Some(theme::DANGER), Some(Visibility::Inherited));
+        app.update();
+        assert_eq!(cue(&app), idle);
+        for disarm in [
+            LauncherNav::Cancel,
+            LauncherNav::Move(NavDir::Up),
+            LauncherNav::Confirm,
+        ] {
+            let pick = app.world().resource::<InputFocus>().get();
+            step(&mut app, LauncherNav::Secondary);
+            assert_eq!(cue(&app), armed);
+            step(&mut app, disarm);
+            assert_eq!(cue(&app), idle);
+            focus_on(&mut app, pick.expect("a chip holds focus"));
+        }
     }
 
     #[test]

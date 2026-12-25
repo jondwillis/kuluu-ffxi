@@ -1,0 +1,89 @@
+{
+ "id": "event-758-pause-causes-static-implement-d433-w7-20261225",
+ "bead": "kuluu-next-yxn4.24",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w7",
+ "evidence_class": "Static reading plus arithmetic on the stored 2026-11-17 pause times. Not yet confirmed live. No client was launched and nothing was compiled.",
+ "question": "Why are the pauses before 'Oh my', 'Your lack of reaction' and 'There is but one thing' in event 758 0.22 to 0.26 s shorter in Kuluu?",
+ "answer": "Three waits that Kuluu b3b33a5d did not have: the cold motion load of 0x5B (lines 1 and 2), the emote wait 0x99 (line 1), and the turn wait 0x76 (line 3). HEAD has the first two; it still steps over 0x76.",
+ "identity": {
+  "reference": "pin 4cb22de1, generated code of reference/xi-on-anything, FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "game": "30261102_0",
+  "script": "ROM/21/39.DAT (zone 230), block 0x010E6103, event 758, entry 902. Offsets below are positions in that block's event data. Lines are dialog entries 10118 to 10144 of the zone.",
+  "measured_kuluu": "b3b33a5dd3c58cb7d4f681e18416e77146f766a9",
+  "times": "docs/event-dialogue-pacing-observations.json observations.input_to_next_line_seconds",
+  "missing": "artifacts/cspace-c9e1 is not on this host and not in the shared index, so the raw traces were not read."
+ },
+ "opcodes_between_input_and_line": {
+  "Oh my (10119)": "1117 0x6E emote 6 on the player; 1124 0x99; 1129 0x2A; 1135 0x1C 15 units; 1138 0x52; 1153 0x45; 1170 0x5B file 20 'thk1', first use of file 20 in the event; 1185 message",
+  "Your lack of reaction (10125)": "1469 0x52; 1484 0x45 'lcxx'; 1501 0x55 'lcxx'; 1516 0x45; 1533 0x5B file 22 'ep00', first use of file 22 in the event; 1548 0x1C 30 units; 1551 message",
+  "There is but one thing (10142)": "2235 0x52; 2250 0x45; 2267 0x79 sub 0; 2277 0x4B heading 2700 on Meransarget (0x010E6102); 2284 0x6F; 2285 0x76 on Meransarget; 2290 0x1C 30 units; 2293 message",
+  "agreeing: Now all that remains (10138)": "2060 0x52; 2075 0x45; 2092 0x5B file 22 'ep05', file already used; 2107 0x53; 2120 message",
+  "agreeing: And resurrect (10141)": "2186 0x2A; 2192 0x1C 30 units; 2195 0x52; 2210 0x45; 2227 message",
+  "distinguishing": "Lines 1 and 2 hold the only first uses of motion files 20 and 22. Line 3 holds the only 0x76 of the event. The agreeing pauses have neither."
+ },
+ "reference_rules": {
+  "0x5B": "0x100B51F0. A motion file that is not resident holds the op for 3 updates and the advance ends that update, so a cold load costs 4 updates and a warm load 1. The 3 updates were observed (docs/event-wait-arm-after-scheduler-20261215.json loader_wait).",
+  "0x99": "0x100B7CE0 yields while actor byte +0x1BC is not 0. 0x6E (0x100B7C40, 0x100A0B90) sets it to 0x0C. The actor state step 0x1008B460 then moves one state an update: 0x0C asks for the emote file, 0x0D waits for it and starts the routine, 0x0B ends the state for an emote with no busy stage. So the hold is a cold file load plus the state steps, about 4 to 5 updates cold and 2 to 3 warm.",
+  "0x76": "0x100B7D50 yields while actor +0x12C bit 0x2 is set. When it is clear it stops the turn clips @tl0 and @tr0 (0x1008AF20) and advances 5 without a yield. An actor that does not resolve, or has no model, also advances.",
+  "turn_bit": "The per-actor step 0x1008CD90 recomputes the bit each frame for a built event actor. It is set while the event heading and the drawn heading differ by more than 16 of 4096 (0x1008D910).",
+  "0x4B": "0x100B6870 writes only the event heading (+0x154 of the event work), the field that 0x1E (0x100B2D20) writes. It does not set the drawn heading, so the body eases.",
+  "ease": "The drawn heading keeps 0.875 of the remaining angle each 1/60 s tick, 0.766 each 30 Hz frame (docs/npc-talk-turn-observations-implement-084c-w314-20261224.json; observed at 15 FPS on 0x1E turns).",
+  "0x6F": "0x100B07F0. A fixed wait of 16 units, 9 updates. Kuluu has the same."
+ },
+ "line_3_turn": {
+  "start_heading": "Meransarget's last heading comes from its request 0x0F (its block, offset 139): a walk from (-52.811, 97.958) to (-49.776, 98.023), 358.8 degrees by heading_toward.",
+  "target": "2700 of 4096, 237.3 degrees",
+  "angle": "121.5 degrees the short way",
+  "frames": "17 eased frames bring the rest to 16 of 4096 or less (19 after 16 frames, 14 after 17).",
+  "extra_wait": "17 less the 9 updates of the 0x6F gives about 8 to 9 frames at 30 Hz, 0.27 to 0.31 s. The 0x76 supplies it."
+ },
+ "arithmetic": {
+  "method": "The pause in frames is seconds over 34.2 ms (reference) or 33.3 ms (Kuluu b3b33a5d). The offset from input to script and from script to line comes from the pause before 'And resurrect', whose script part is one 0x1C of 30 units (16 updates): 1.5 frames in the reference, 2.6 in Kuluu. Both figures carry about one frame of error.",
+  "columns": "line / reference updates after the offset / Kuluu updates after the offset / difference / explained by",
+  "rows": [
+   ["Oh my", 16.0, 8.5, 7.5, "cold 0x5B 4, emote wait about 4"],
+   ["Your lack of reaction", 109.6, 104.9, 4.7, "cold 0x5B 4; the rest is within the error. 1 frame of the measured gap is host frame pace"],
+   ["There is but one thing", 33.6, 25.6, 8.0, "0x76 about 8 to 9"],
+   ["Hm?", 26.9, 23.2, 3.7, "emote wait about 4 (0x6E emote 34 at 2032). It is the same cause as line 1 and shows as 0.11 s"]
+  ]
+ },
+ "kuluu": {
+  "measured_build": "ffxi-event/src/vm.rs at b3b33a5d: 0x5B advanced with no hold and no yield; 0x6E and 0x99 both only advanced; 0x76 only advanced.",
+  "head": {
+   "0x5B": "Holds and yields since a0baa4c3f (vm/motion_load.rs, kuluu-session/src/event_motion_loader.rs). Expected to close line 2.",
+   "0x99": "Holds since 341279f61, on the renderer's report since bc44fae67 (vm.rs emote_running, event_dialog.rs EventCue::Emote). The number of updates that report takes is not known from the source.",
+   "0x76": "vm.rs OP_TURNCHECK still only advances. Line 3 is still open.",
+   "0x4B": "kuluu-render-effects/src/scheduler_runtime.rs CutsceneCue::ActorFace sets the body to the new heading at once; event_turn.rs says so in its header. The reference eases the turn and plays a turn clip above 0x200 of 4096.",
+   "pace": "EVENT_TICK_PERIOD is now 34 ms, so the frame pace term is gone."
+  }
+ },
+ "fix_owner": {
+  "wait": "ffxi-event/src/vm.rs OP_TURNCHECK in step_inner: yield without an advance while the named actor turns. Opcode 0x70 (0x100B7DD0) is the same wait for the event's own actor.",
+  "state": "One turn state for each event actor: the drawn heading eases to the event heading on the event update and is 'turning' above 16 of 4096. It starts at 0x4B, 0x39, 0x1E and 0x4A.",
+  "view": "kuluu-render-effects/src/scheduler_runtime/event_turn.rs: ease ActorFace as the look-at does.",
+  "related": "kuluu-next-dwfc.3.11 lists the 0x70 and 0x76 holds."
+ },
+ "unit_tests": [
+  "ffxi-event: actor at heading 4082, then 0x4B 2700, 0x6F, 0x76, 0x1C 30, message. At 2 units an update the 0x76 holds after the 0x6F until 17 eased updates are done; the message opens 8 to 9 updates later than with no turn.",
+  "ffxi-event: 0x76 with a heading difference of 16 passes in the same update; with 17 it holds. An actor that does not resolve passes."
+ ],
+ "paired_trial": {
+  "fixture": "Zone into 230 first so that the motion files are cold, then !cs 758. Both clients at 30 FPS with --timing, baseline profile, quiet host, Enter 75 frames after each line.",
+  "markers": "The key frame of each Enter and the frame of the next line. Reference: scripts/reference_actor_flags_trace.py --event-tasks (script offset of each task on each frame). Kuluu: event_trace step lines.",
+  "deciding_values": [
+   "updates at offset 1124 (0x99): expected 4 to 5 cold",
+   "updates at offsets 1170 and 1533 (0x5B): expected 3",
+   "updates at offset 2285 (0x76): expected 8 to 9 in the reference, 0 in Kuluu now",
+   "+0x12C bit 0x2 of 0x010E6102 from offset 2277: expected to clear as 0x76 passes"
+  ],
+  "accept": "Each of the three pauses within 0.1 s (3 frames), three runs. Also read 'Hm?', which shares the emote cause."
+ },
+ "unobserved": [
+  "Whether the November runs were the first !cs 758 after a zone-in. A repeat finds the motion files resident, and then lines 1 and 2 need another cause.",
+  "The live hold at 0x76 and Meransarget's drawn heading before 2277.",
+  "The ease at 30 FPS and after 0x4B; the observed turns are at 15 FPS after 0x1E.",
+  "The order of the actor step and the event script inside a frame, which moves each hold by one.",
+  "How many updates Kuluu HEAD holds the 0x99."
+ ]
+}

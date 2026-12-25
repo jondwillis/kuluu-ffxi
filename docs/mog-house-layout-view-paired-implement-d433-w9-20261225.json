@@ -1,0 +1,151 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.24.37"
+ ],
+ "identity": {
+  "actor": "implement-d433-w9",
+  "reference": "reference/xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing (30 FPS), FFXI_MOTIONLOG set",
+  "kuluu": "build/implement-d433/kuluu-8c645b35d (main 8c645b35d), baseline profile, run-client.py --timing (30 FPS)",
+  "server": "shared xi-trial, chars 13 Surveythrr (reference) and 14 Surveythrn (Kuluu), own Southern San d'Oria Mog House 1F",
+  "host": "Mac mini, quiet hold, no cargo or rustc, 1-minute load 2.2 to 3.0"
+ },
+ "fixture": "Simple Bed at column 14 row 4 (DAT x 3.6, z -3.0; first furnishing), armor box at column 4 row 16 (x -3.0, z 3.0); mannequin and flowerpot unplaced. Restored after the run (fixture-before.tsv).",
+ "frames": "artifacts/implement-d433-w9/",
+ "axes": "DAT axes: x east, y down, z north. Kuluu = (x, -y, -z). Yalms.",
+ "reference": {
+  "keys": "V and numpad 5 each step the view 0 > 1 > 2 > 0 in the object cursor. With the furnishing menu open (Rearrange / Remove) neither key does anything.",
+  "settled_bed": {
+   "mode0": {
+    "eye": [
+     3.6,
+     -7.2984,
+     -3.149
+    ],
+    "target": [
+     3.6,
+     -0.3,
+     -3.0
+    ]
+   },
+   "mode1": {
+    "eye": [
+     2.52,
+     -4.5,
+     -5.2
+    ],
+    "target": [
+     3.6,
+     -0.3,
+     -3.0
+    ]
+   },
+   "mode2": {
+    "eye": [
+     2.52,
+     -4.5,
+     1.0
+    ],
+    "target": [
+     3.6,
+     -0.3,
+     -3.0
+    ]
+   }
+  },
+  "settled_box": {
+   "mode0": {
+    "eye": [
+     -3.0,
+     -7.2984,
+     2.851
+    ],
+    "target": [
+     -3.0,
+     -0.3,
+     3.0
+    ]
+   },
+   "mode1": {
+    "eye": [
+     -2.1,
+     -4.5,
+     -1.0
+    ],
+    "target": [
+     -3.0,
+     -0.3,
+     3.0
+    ]
+   },
+   "mode2": {
+    "eye": [
+     -2.1,
+     -4.5,
+     5.2
+    ],
+    "target": [
+     -3.0,
+     -0.3,
+     3.0
+    ]
+   }
+  },
+  "ease": "Every frame at 30 FPS the eye and the target move 0.3 of the remaining way. Box step: eye x 3.6 > 1.62, 0.234, -0.736, -1.415 toward -3.0 (remaining x0.7 each). A mode change eases the same way. Change 2 > 0: the eye-target distance is 7.0 on the first changed row.",
+  "opening": "Layout eases from the chase pose (eye -0.0007, -2.65, -4.0; target 0, -1.15, 0). Mode 0 first row eye (1.079, -5.487, -6.183), target (1.08, -0.895, -0.9): distance 7.0. Settles within 0.05 after about 0.45 s. Mode 1 re-entry first row eye (0.756, -3.198, -4.36): no rescale.",
+  "leaving": "One eased row toward the no-selection pose, then the chase camera within one frame.",
+  "arrows_mode2": "Screen-relative: from the west box Right does nothing and Left selects the east bed; from the bed Right selects the box. The compass is flipped (S at top).",
+  "roof": "One frame per mode (l0_ref, r-mode1_ref, r-mode2_ref): no beam crosses the floor. Modes 1 and 2 show timbers along the walls and frame top. The frames do not identify which of those are the link-999 placements.",
+  "reentry": "Left in mode 1 with the second furnishing selected; re-entered in mode 1 with the first furnishing selected."
+ },
+ "kuluu": {
+  "settled": "Top-down eye (3.6, 7.3, 3.15) and (-3.0, 7.3, -2.85) in Kuluu axes: within 0.002 of the reference. Only this view exists.",
+  "step_ease": {
+   "max_eye_distance_at_equal_times": 0.144,
+   "mean": 0.026,
+   "samples": 35,
+   "alignment": "first changed sample of each client",
+   "limit": 0.2
+  },
+  "opening": "Cuts to the settled pose on the first changed sample.",
+  "keys": "V and numpad 5 leave the Layout view unchanged but switch the chase camera to first person behind it: after three presses and Escape the camera was at (0, 1.657, 0.5), the first-person eye.",
+  "reentry": "Left with the second furnishing selected; re-entered with the first."
+ },
+ "not_run": [
+  "2F pose values",
+  "gamepad button for the view change",
+  "placement-mode arrow reversal",
+  "mannequin close view (step 6)",
+  "gardening close-view offset"
+ ],
+ "cases": [
+  {
+   "case": "top-down settled eye",
+   "result": "matched"
+  },
+  {
+   "case": "one selection step, eye at equal times",
+   "result": "matched"
+  },
+  {
+   "case": "selection after leaving and re-entering",
+   "result": "matched"
+  },
+  {
+   "case": "opening ease",
+   "result": "different"
+  },
+  {
+   "case": "tilted view from the south",
+   "result": "different"
+  },
+  {
+   "case": "tilted view from the north and its arrows",
+   "result": "different"
+  },
+  {
+   "case": "view key in Kuluu toggles first person behind Layout",
+   "result": "different"
+  }
+ ],
+ "golden": "docs/trial-goldens/mog-layout-top-down-eye-1f.json (matched on Kuluu 8c645b35d)"
+}
