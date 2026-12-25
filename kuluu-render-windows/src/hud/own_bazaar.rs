@@ -12,6 +12,7 @@ use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::chrome::menu_frame;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_screen::stack_count_label;
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, row_color, ListViewport, LIST_ROWS};
@@ -223,6 +224,8 @@ struct PricesAnswers;
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 enum PricesText {
     RowName(usize),
+    /// The stack quantity over a row's icon.
+    RowCount(usize),
     RowPrice(usize),
     DetailName,
     DetailBody,
@@ -321,7 +324,7 @@ fn spawn_prices_surface(
                                 (),
                                 PricesRowBar(slot),
                                 PricesRowIcon(slot),
-                                (),
+                                PricesText::RowCount(slot),
                                 PricesText::RowName(slot),
                             )
                             .with_children(|row| {
@@ -491,6 +494,7 @@ type TextQuery<'w, 's> = Query<
         Option<&'static mut TintedText>,
         &'static mut TextColor,
         &'static mut BackgroundColor,
+        &'static mut Node,
     ),
 >;
 type RowIconQuery<'w, 's> = Query<
@@ -665,7 +669,7 @@ fn update_prices_texts(
         ),
         _ => (String::new(), Vec::new()),
     };
-    for (role, mut text, mut ti, mut color, mut background) in &mut texts {
+    for (role, mut text, mut ti, mut color, mut background, mut node) in &mut texts {
         let (want, tint, fill) = match *role {
             PricesText::RowName(slot) => match rows.get(start + slot) {
                 Some(row) => (
@@ -675,6 +679,13 @@ fn update_prices_texts(
                 ),
                 None => (String::new(), theme::TEXT, Color::NONE),
             },
+            PricesText::RowCount(slot) => (
+                rows.get(start + slot)
+                    .and_then(|row| stack_count_label(row.item_no, row.quantity))
+                    .unwrap_or_default(),
+                theme::TEXT,
+                Color::NONE,
+            ),
             PricesText::RowPrice(slot) => match rows.get(start + slot) {
                 Some(row) => (
                     row_price(row),
@@ -696,6 +707,10 @@ fn update_prices_texts(
             ),
             PricesText::Price(part) => stack_count::part_style(entry.map(|e| &e.price), part),
         };
+        // The count node takes no room over an icon that shows none.
+        if matches!(role, PricesText::RowCount(_)) {
+            set_display(&mut node, !want.is_empty());
+        }
         write_game_text(&mut text, ti.as_mut(), want);
         if color.0 != tint {
             color.0 = tint;
