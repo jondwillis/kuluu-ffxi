@@ -2896,6 +2896,8 @@ pub struct CutsceneScope {
 mod area_picker;
 mod event_actors;
 pub(crate) mod group_roster;
+#[cfg(test)]
+mod model_load_tests;
 
 impl CutsceneScope {
     pub(crate) fn prepare_actors(&mut self, mode: u16, dialog: &mut DialogSession) {
