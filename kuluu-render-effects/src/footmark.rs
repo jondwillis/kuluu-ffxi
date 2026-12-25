@@ -260,6 +260,76 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_water_landing_starts_only_the_zone_water_step() {
+        assert_eq!(
+            landing_generators(TerrainType::DeepWater),
+            &[(GeneratorSource::Zone, *b"fefs", *b"0900")]
+        );
+        assert!(leaves_mark(true, TerrainType::DeepWater));
+        assert!(!leaves_mark(false, TerrainType::DeepWater));
+        assert!(!leaves_mark(true, TerrainType::ShallowWater));
+    }
+
+    #[test]
+    fn a_water_step_starts_at_the_water_surface_and_a_dry_one_at_the_feet() {
+        let position = Vec3::new(4.0, -1.0, 7.0);
+        let water = FootLanded {
+            position,
+            terrain: TerrainType::DeepWater,
+        };
+        assert_eq!(landing_origin(water, Some(-0.5)), Vec3::new(4.0, -0.5, 7.0));
+        assert_eq!(landing_origin(water, None), position);
+        let sand = FootLanded {
+            position,
+            terrain: TerrainType::Sand,
+        };
+        assert_eq!(landing_origin(sand, Some(-0.5)), position);
+    }
+
+    #[test]
+    fn other_players_reach_the_effects_only_in_water() {
+        for terrain in [TerrainType::DeepWater, TerrainType::Sand, TerrainType::Snow] {
+            assert!(landing_is_drawn(true, true, terrain));
+        }
+        assert!(landing_is_drawn(false, true, TerrainType::DeepWater));
+        assert!(!landing_is_drawn(false, true, TerrainType::Sand));
+        assert!(!landing_is_drawn(false, false, TerrainType::DeepWater));
+    }
+
+    const SELBINA_ZONE: u16 = 248;
+
+    // Retail-byte guard (skips without an install): the water step generator of Selbina's
+    // footstep directory with the generators it starts.
+    #[test]
+    fn real_dat_selbina_water_step_starts_its_droplets_and_rings() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(SELBINA_ZONE).unwrap();
+        let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(&root)).unwrap();
+        let assets = crate::water_ripple::footstep_effect_assets(&bytes).expect("footstep dir");
+        let step = assets
+            .particle_def(SNOW_PUFF_DIR, b"0900")
+            .expect("0900 in fses/fefs");
+        assert_eq!(&step.mesh_id, b"asi2");
+        assert_eq!(step.attach_eid, 53, "the water-surface reference point");
+        assert_eq!(step.max_life_frames, 20.0);
+        assert_eq!(step.particles_per_emission, 0, "one element per emission");
+        assert!(!step.auto_run, "the footstep routine starts it");
+        assert_eq!(
+            step.immediate_generators[..2],
+            [Some(*b"a902"), Some(*b"a904")]
+        );
+        assert_eq!(step.child_generator, Some(*b"a901"));
+        for name in [b"a901", b"a902", b"a903", b"a904"] {
+            assert!(
+                assets.particle_def(SNOW_PUFF_DIR, name).is_some(),
+                "{name:?}"
+            );
+        }
+    }
+
     const SOUTH_GUSTABERG_ZONE: u16 = 107;
 
     // Retail-byte guard (skips without an install): South Gustaberg's footstep directory holds

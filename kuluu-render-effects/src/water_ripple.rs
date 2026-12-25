@@ -408,6 +408,13 @@ mod tests {
     }
 
     #[test]
+    fn the_emit_point_is_the_water_surface_above_the_feet() {
+        let feet = Vec3::new(4.0, -1.0, 7.0);
+        assert_eq!(water_point(feet, Some(-0.5)), Vec3::new(4.0, -0.5, 7.0));
+        assert_eq!(water_point(feet, None), feet);
+    }
+
+    #[test]
     fn the_ring_rises_to_the_water_surface_or_stays_at_the_feet() {
         assert_eq!(ring_lift(-1.0, Some(-0.5)), 0.5);
         assert_eq!(ring_lift(-1.0, None), 0.0);
