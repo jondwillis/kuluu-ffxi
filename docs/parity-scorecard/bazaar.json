@@ -245,9 +245,25 @@
    "scenario": "Check window on a player with a bazaar comment and no priced items: View Wares and comment",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference opens on View Wares with the comment bar; Kuluu opens on Main with View Wares dimmed and no comment. Different targets in the two checks.",
+   "reason": "Paired with equal targets (each client checks the other, both with comment 'Survey goods' and no priced items): the reference opens on View Wares with the comment bar; Kuluu c3fc788eb opens on Main with View Wares dimmed and no comment bar. s2c 0x0CA reaches Kuluu.",
    "bead": "kuluu-next-1yjl.98",
-   "evidence": "docs/privacy-presence-paired-observations-implement-0e8f-w57-20261224.json; artifacts/implement-0e8f-w57/frames (reference 4cb22de1 baseline, game 30261102_0, Kuluu c3fc788eb, xi-trial, 2026-12-24)",
+   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#check_view_wares",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-1yjl.98"
+   ]
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Check window on a player with no bazaar comment and no priced items: View Wares and empty comment bar",
+   "needs": [
+    "kuluu-next-1yjl.98"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference still opens on View Wares and draws the comment bar empty; Enter changes nothing. Kuluu c3fc788eb opens on Main with View Wares dimmed and no bar.",
+   "bead": "kuluu-next-1yjl.98",
+   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#check_view_wares",
    "identity": "november"
   }
  ]

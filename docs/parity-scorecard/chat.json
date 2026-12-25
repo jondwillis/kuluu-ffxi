@@ -740,11 +740,10 @@
   {
    "family": "chat",
    "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are still echoed and delivered with no warning line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.35",
-   "evidence": "docs/two-client-social-paired-observations-20261202.json#B_assist; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-23 implement-8d80-w35 (Kuluu dd26cdfaf, local LSB, muted eligible Shadenative): /assistj, /assiste, /aj and /ae echo 'Name(J/E) : text' with no warning line, as the stored reference sender did (docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json, docs/assist-muted-survey-131d-w78-20261205.json). The 'delivered' part does not hold on this server: LSB drops a muted Assist send (0x0b5_chat_std.cpp isMuted), and the server's last-message var did not advance for the muted sends; the local reference receiver saw nothing either (w78). Delivery was seen only on xi-trial (survey-485f-w54); whether that sender was muted in server memory is not established. Not scored; receipt is covered by the muted-sender receipt row. Evidence docs/landed-check-implement-8d80-w35-20261223.json.",
+   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#assist",
+   "reason": "Confirmed mute (char_flags.muted and [ASSIST]Muted read back after zone-in): each sender, reference and Kuluu c3fc788eb, echoes its /assistj line with no warning; neither receiver gets it. The clients agree. The 'delivered' part of the scenario text does not happen on this server; the earlier xi-trial delivery had no confirmed mute. /assiste muted was covered by survey-131d-w78.",
    "identity": "november"
   },
   {
@@ -1476,6 +1475,15 @@
    "bead": "kuluu-next-zqlo.31.61",
    "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/tabs_pair.png",
    "identity": "084c-w249-d40dabfad"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: a second client receives /assistj and /assiste lines in the Assist colours with the (J) or (E) tag, both directions, with the Assist filters ON",
+   "status": "matched",
+   "reason": "Kuluu c3fc788eb, both directions: sender echo 'Name(J|E) : text', receiver '[GM]Name(J|E) : text' (GM sender) in matching blue (J) and cyan (E) on both clients.",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#assist",
+   "identity": "november"
   }
  ]
 }
