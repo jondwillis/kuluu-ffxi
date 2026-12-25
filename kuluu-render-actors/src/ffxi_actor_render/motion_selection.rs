@@ -473,12 +473,12 @@ fn step_selection_state(
             if act.remaining <= 0.0 && !animation_locked && !end_pending {
                 match act.settle {
                     Some(settled) => {
-                        act.clip_id = settled;
+                        act.take_stage(settled);
                         act.settle = None;
                         act.looping = true;
                         act.num_loops = None;
                         act.remaining = CAST_TIMEOUT_FRAMES;
-                        Some(settled)
+                        Some(settled.clip)
                     }
                     None => {
                         let slot = coordinator.role_admission().animation_slot(act.clip_id);
@@ -664,22 +664,22 @@ fn advance_swing_chain(
     let Some(next) = act.chain[0].filter(|c| act.elapsed >= c.start) else {
         return;
     };
-    act.clip_id = next.clip;
+    act.take_stage(next.stage);
     act.chain = [act.chain[1], None];
     match fitted_clip_rate(
         battle_clips,
         animations,
-        next.clip,
-        next.duration * next.speed,
+        next.stage.clip,
+        next.stage.duration * next.speed,
     ) {
         Some(rate) => {
             act.authored_rate = Some(rate * next.speed);
-            act.remaining = (next.duration * 0.5).max(1.0);
+            act.remaining = (next.stage.duration * 0.5).max(1.0);
         }
         None => {
             act.authored_rate = None;
-            act.remaining = rest_clip_len_frames(battle_clips, next.clip)
-                .max(rest_clip_len_frames(animations, next.clip))
+            act.remaining = rest_clip_len_frames(battle_clips, next.stage.clip)
+                .max(rest_clip_len_frames(animations, next.stage.clip))
                 .max(1.0);
         }
     }
