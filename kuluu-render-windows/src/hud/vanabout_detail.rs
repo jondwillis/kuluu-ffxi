@@ -401,7 +401,7 @@ mod tests {
     #[test]
     fn the_lines_follow_the_reference_wording() {
         let detail = sample(false);
-        assert_eq!(detail.required_line(), "Number Required  2/1");
+        assert_eq!(detail.required_line(), "Number Required :  2/1");
         assert_eq!(detail.question(), "Remove objective?");
         assert!(sample(true).question().ends_with("hold Yes to proceed."));
     }
@@ -479,6 +479,53 @@ mod tests {
         for want in [REWARDS_LABEL, NOT_REPEATABLE, "1000 Spa. 5000 EXP"] {
             assert!(texts.iter().any(|text| text == want), "{want}");
         }
+    }
+
+    #[test]
+    fn the_title_takes_a_round_mark_and_the_lines_their_indents() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(false));
+        app.update();
+        let world = app.world_mut();
+        let surface = world
+            .query_filtered::<Entity, With<Surface>>()
+            .single(world)
+            .unwrap();
+        let pane = world.get::<Children>(surface).unwrap()[0];
+        let node = world.get::<Node>(pane).unwrap();
+        assert_eq!(
+            node.padding,
+            UiRect {
+                left: FOOTER_INSET.val(),
+                right: END_INSET.val(),
+                top: TOP_INSET.val(),
+                bottom: BOTTOM_INSET.val(),
+            }
+        );
+        assert_eq!(node.row_gap, LINE_GAP.val());
+
+        let title_row = world.get::<Children>(pane).unwrap()[0];
+        assert_eq!(
+            world.get::<Node>(title_row).unwrap().padding.left,
+            TITLE_INDENT.val()
+        );
+        let parts = world.get::<Children>(title_row).unwrap();
+        let (mark, title) = (parts[0], parts[1]);
+        let mark = world.get::<Node>(mark).unwrap();
+        assert_eq!(mark.position_type, PositionType::Absolute);
+        assert_eq!(mark.left, MARK_LEFT.val());
+        assert_eq!(mark.border_radius, BorderRadius::all(Val::Percent(50.0)));
+        assert_eq!(world.get::<Text>(title).unwrap().0, sample(false).title);
+
+        let viewport = world
+            .query_filtered::<&Node, With<DescriptionViewport>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(viewport.padding.left, DESCRIPTION_INDENT.val());
+        assert!(world
+            .query::<&Text>()
+            .iter(world)
+            .any(|text| text.0 == "Number Required :  2/1"));
     }
 
     #[test]
