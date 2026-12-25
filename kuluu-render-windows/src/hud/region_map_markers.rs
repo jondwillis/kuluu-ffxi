@@ -98,7 +98,8 @@ impl RegionMarkerSet {
         &self.points
     }
 
-    pub fn name(&self, index: usize) -> Option<&str> {
+    #[cfg(test)]
+    fn name(&self, index: usize) -> Option<&str> {
         self.markers.get(index).map(|(_, name)| name.as_str())
     }
 
