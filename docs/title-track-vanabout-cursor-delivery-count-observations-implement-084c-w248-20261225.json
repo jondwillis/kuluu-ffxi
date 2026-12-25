@@ -1,0 +1,146 @@
+{
+  "beads": [
+    "kuluu-next-f6s0.32.1.16",
+    "kuluu-next-zqlo.31.48",
+    "kuluu-next-zqlo.31.50"
+  ],
+  "date": "2026-12-25",
+  "actor": "implement-084c-w248",
+  "host": "laptop",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "title_runs_build": "/Volumes/Kuluu/src/xi-ref-audio (silent sound diagnostics patches), --silent-audio, FFXI_SOUND_LOG=1, --timing (30 FPS) unless stated",
+    "world_runs_build": "the default reference build, 15 FPS"
+  },
+  "evidence": "artifacts/implement-084c-w248/",
+  "title_track_schedule": {
+    "method": "Each run is a fresh launch with an empty USER folder, idle at the title menu (loby2win). Times are [sound] log times from the first play of music034.bgw to the first play of the next file.",
+    "runs": [
+      {
+        "run": 1,
+        "choice": "0 (*, default)",
+        "observed_s": 774,
+        "changes": [
+          {
+            "to": "music108",
+            "fade_start_s": 267.3,
+            "play_s": 273.8
+          }
+        ],
+        "note": "Host load was about 14 at launch."
+      },
+      {
+        "run": 2,
+        "choice": "0",
+        "observed_s": 600,
+        "changes": [
+          {
+            "to": "music108",
+            "fade_start_s": 136.6,
+            "play_s": 143.1
+          }
+        ]
+      },
+      {
+        "run": "choice 6",
+        "choice": "6 (We Are Vana'diel, music034), selected about 1 s after start",
+        "observed_s": 480,
+        "changes": [
+          {
+            "to": "music108",
+            "fade_start_s": 136.2,
+            "play_s": 142.7
+          }
+        ]
+      },
+      {
+        "run": "15 FPS control",
+        "choice": "0",
+        "fps_divisor": 4,
+        "observed_s": 225,
+        "changes": [
+          {
+            "to": "music108",
+            "fade_start_s": 148.5,
+            "play_s": 155.1
+          }
+        ]
+      },
+      {
+        "run": "4 (first choice 7 attempt, selection failed)",
+        "choice": "0",
+        "changes": [
+          {
+            "to": "music108",
+            "play_s": 146.5
+          }
+        ]
+      },
+      {
+        "run": "5, before the choice 7 selection",
+        "choice": "0",
+        "changes": [
+          {
+            "to": "music108",
+            "play_s": 144.9
+          }
+        ]
+      }
+    ],
+    "rule": [
+      "Choice 0 and choice 6 play music034. About 137 s after the start it fades out over about 6.4 s to silence, stops, and music108 starts from its beginning (-538 mB at volume 100).",
+      "The change happens about 143 to 147 s after the start in five of six runs; the earlier record measured about 145 s twice.",
+      "music108 then plays on. No second change was seen for up to about 500 s after it. The schedule does not loop back to music034 in the observed span.",
+      "Selecting choice 6 while music034 plays does not restart it or the time."
+    ],
+    "outliers_and_unknown": [
+      "Run 1 changed at 273.8 s, about one period late. Cause unknown; the host was heavily loaded.",
+      "The trigger is not identified. It is not a plain rendered-frame count: at 15 FPS the change came at 155 s, not at about 290 s.",
+      "The title DAT (ROM/0/23.DAT) loop routine lists backdrop clips only; no stage in it names track 34 or 108. The clip logs do not show a clip boundary at the change."
+    ],
+    "kuluu_target": "Choices 0 and 6: fade music034 from 137 s over 6.4 s, then start music108 and keep it. Acceptance tolerance in the Bead (2 s) fits runs 2, choice 6, 5 and the 2026-12-24 record; run 1 and the 15 FPS run are outside it."
+  },
+  "title_choice_7_random": {
+    "selected": "the ? icon, 223 s after the start, while music108 played (after the automatic change)",
+    "result": "The draw was sound3/win/music/data/music242.bgw at -589 mB. It played for 325 s with no change. The 2026-12-24 record drew music140 once.",
+    "unknown": [
+      "random pool",
+      "redraw on a later visit",
+      "choice 7 selected before the 137 s change"
+    ]
+  },
+  "vanabout_cursor": {
+    "bead": "kuluu-next-zqlo.31.48",
+    "fixture": "Local server (--why inject), GM !inject synthetic/roe-plaudits-0x110.bin then synthetic/roe-activelog-0x111-slots-43-62.bin, on both clients. The leased characters have no Vana'Bout objectives of their own.",
+    "reference": "The cursor mark is the shared hand pointer, the same mark as on the Quests root and the Commands menu. The cursor row text is pink. There is no '>' mark. Frame vanabout-list-cursor_ref.png.",
+    "kuluu": "build/implement-084c-w211/bin/kuluu-701622af1 draws a thin pink '>' left of the orb. Frame vanabout-list-cursor_kuluu.png. Different.",
+    "other_differences_seen": [
+      "Kuluu draws each progress gauge on the name line, over the end of long names. The reference draws it lower, between this row and the next, so no name is covered.",
+      "Kuluu hides the Commands menu while the list is open. The reference keeps it.",
+      "Kuluu header page arrows are white angle marks; the reference draws red triangles."
+    ]
+  },
+  "delivery_count_prompt": {
+    "bead": "kuluu-next-zqlo.31.50",
+    "route": "Local server, Mog House Moogle > Delivery Box > Send, recipient Surveynat, first slot, Fire crystal stack of 12. Nothing was sent.",
+    "prompt": "Help bar 'No. of Items / Set the number of items.'. The control over Current Gil reads All, left triangle, the count over /12, right triangle, 1, with + above and - below. It opens at 1.",
+    "keys": {
+      "Up": "+1, stops at 12",
+      "Down": "-1, stops at 1",
+      "Left": "sets 12 (All)",
+      "Right": "sets 1"
+    },
+    "sequence": "open 1; up 2; up 3; up 4; down 3; left 12; up 12; right 1; down 1; up 2; up 3; left 12; right 1; right 1; left 12",
+    "evidence": [
+      "delivery-count-prompt_ref.png",
+      "count-keys.png"
+    ]
+  },
+  "method_notes": [
+    "OrbStack on this host crashed at about 17:07 and restarted. No reading above was taken in that span; the local server was rebuilt before the delivery check.",
+    "The reference drops quick repeated keys in the title Config when frames are slow. Send icon moves 1.5 s apart and check a frame.",
+    "run-reference.py --silent-audio stops a launch whose null sink line takes over 60 s. From the network share it did twice; a local wrapper raised the limit to 300 s."
+  ]
+}
