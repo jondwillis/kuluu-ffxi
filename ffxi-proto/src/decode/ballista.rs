@@ -126,6 +126,76 @@ impl BallistaPacket {
     }
 }
 
+/// s2c 0x072 type 0, the values of the Ballista match HUD of zone 286, read
+/// from the body after the 4-byte header
+/// (docs/ballista-zone286-0x072-hud-observations-implement-084c-w362-20261225.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BallistaGaugesPacket {
+    /// The blue top row.
+    pub blue: BallistaGaugeRecord,
+    /// The red bottom row.
+    pub red: BallistaGaugeRecord,
+    /// The count beside the star, 0 to 7.
+    pub stars: u8,
+}
+
+/// The values of one team row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BallistaGaugeRecord {
+    /// The first bar, in percent of its width.
+    pub percent: u8,
+    /// This team's part of the share gauge.
+    pub share: u16,
+    /// The second bar, as the wire carries it.
+    pub second: u16,
+}
+
+impl BallistaGaugeRecord {
+    const PERCENT_MASK: u32 = 0x7F;
+    const SHARE_SHIFT: u32 = 7;
+    const SHARE_MASK: u32 = 0x3FF;
+    const SECOND_SHIFT: u32 = 17;
+    const SECOND_MASK: u32 = 0x3FFF;
+
+    fn unpack(word: u32) -> Self {
+        Self {
+            percent: (word & Self::PERCENT_MASK) as u8,
+            share: ((word >> Self::SHARE_SHIFT) & Self::SHARE_MASK) as u16,
+            second: ((word >> Self::SECOND_SHIFT) & Self::SECOND_MASK) as u16,
+        }
+    }
+}
+
+impl BallistaGaugesPacket {
+    const SIZE: usize = 16;
+    const TYPE_OFFSET: usize = 0;
+    const RED_OFFSET: usize = 4;
+    const BLUE_OFFSET: usize = 8;
+    const FLAGS_OFFSET: usize = 12;
+    const STARS_SHIFT: u32 = 1;
+    const STARS_MASK: u32 = 7;
+
+    /// `Ok(None)` for another packet type. Type 1 holds map markers, which the
+    /// reference draws on no map it can open
+    /// (docs/map-markers-0x072-draw-gate-static-research-survey-67d9-w18-20261205.json).
+    pub fn decode(body: &[u8]) -> Result<Option<Self>, DecodeError> {
+        let short_of = || DecodeError::Truncated(Self::SIZE, body.len());
+        if *body.get(Self::TYPE_OFFSET).ok_or_else(short_of)? != 0 {
+            return Ok(None);
+        }
+        let word = |o: usize| {
+            body.get(o..o + 4)
+                .map(|b| u32::from_le_bytes(b.try_into().unwrap()))
+                .ok_or_else(short_of)
+        };
+        Ok(Some(Self {
+            blue: BallistaGaugeRecord::unpack(word(Self::BLUE_OFFSET)?),
+            red: BallistaGaugeRecord::unpack(word(Self::RED_OFFSET)?),
+            stars: ((word(Self::FLAGS_OFFSET)? >> Self::STARS_SHIFT) & Self::STARS_MASK) as u8,
+        }))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

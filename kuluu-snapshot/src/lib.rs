@@ -1533,6 +1533,29 @@ pub struct ConflictBoard {
     pub flamme_flg: i32,
 }
 
+/// The values of the Ballista match HUD, from s2c 0x072 type 0
+/// (docs/ballista-zone286-0x072-hud-observations-implement-084c-w362-20261225.json).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BallistaGauges {
+    /// The blue top row.
+    pub blue: BallistaBase,
+    /// The red bottom row.
+    pub red: BallistaBase,
+    /// The count beside the star.
+    pub stars: u8,
+}
+
+/// One team row of [`BallistaGauges`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BallistaBase {
+    /// The first bar, in percent.
+    pub percent: u8,
+    /// This team's part of the share gauge.
+    pub share: u16,
+    /// The second bar, as the wire carries it.
+    pub second: u16,
+}
+
 /// The player's own pet as 0x068 PetSync reports it to the owner.
 /// The server keeps sending it while the pet is outside entity update range,
 /// so it stays when the pet entity leaves the scene.
@@ -2152,6 +2175,9 @@ pub struct SceneSnapshot {
     /// it without a [`Self::myroom`]; ordinary zones do not send it.
     #[serde(default)]
     pub room_login: bool,
+    /// The Ballista match HUD values; None until s2c 0x072 type 0 arrives.
+    #[serde(default)]
+    pub ballista_gauges: Option<BallistaGauges>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -5978,6 +6004,7 @@ mod tests {
             self_monster: None,
             monster_roster: None,
             room_login: false,
+            ballista_gauges: None,
             spell_recasts: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
@@ -7014,6 +7041,7 @@ mod tests {
             "self_monster",
             "monster_roster",
             "room_login",
+            "ballista_gauges",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7168,7 +7196,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

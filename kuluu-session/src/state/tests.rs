@@ -4199,6 +4199,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         | AgentEvent::EventActorPlaced { .. }
         | AgentEvent::EventActorModel { .. }
         | AgentEvent::SelfConflictUpdated { .. }
+        | AgentEvent::BallistaGaugesReceived { .. }
         | AgentEvent::ActorLevelSyncUpdated { .. } => (),
     }
 }

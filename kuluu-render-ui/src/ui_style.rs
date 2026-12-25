@@ -684,6 +684,17 @@ pub mod theme {
     pub const CONFLICT_FLAME_DARK: Color = Color::srgb_u8(92, 60, 76);
     pub const CONFLICT_PETRA: Color = Color::srgb_u8(226, 214, 196);
     pub const CONFLICT_GATE_BREACH: Color = Color::srgb_u8(214, 172, 56);
+    /// The Base rows of the Ballista match HUD: the team labels, the two bar
+    /// fills, their empty track, the two sides of the share gauge and the
+    /// weapon and creature icons.
+    pub const BALLISTA_BLUE_LABEL: Color = Color::srgb_u8(122, 170, 255);
+    pub const BALLISTA_RED_LABEL: Color = Color::srgb_u8(255, 112, 148);
+    pub const BALLISTA_PERCENT_FILL: Color = Color::srgb_u8(250, 160, 168);
+    pub const BALLISTA_SECOND_FILL: Color = Color::srgb_u8(190, 232, 160);
+    pub const BALLISTA_TRACK: Color = Color::srgb_u8(96, 112, 96);
+    pub const BALLISTA_SHARE_BLUE: Color = Color::srgb_u8(74, 104, 188);
+    pub const BALLISTA_SHARE_RED: Color = Color::srgb_u8(236, 92, 92);
+    pub const BALLISTA_ICON: Color = Color::srgb_u8(198, 190, 180);
 
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);
