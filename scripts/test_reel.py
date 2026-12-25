@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Tests for scripts/reel.py."""
+import json
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reel  # noqa: E402
+
+PNG = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", 1280, 720) + b"\x08\x02\x00\x00\x00"
+JPEG = (b"\xff\xd8" + b"\xff\xe0" + struct.pack(">H", 4) + b"\x00\x00"
+        + b"\xff\xc0" + struct.pack(">H", 11) + b"\x08" + struct.pack(">HH", 374, 640) + b"\x03\x01\x11\x00")
+
+
+class ReelTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.root = self.base / "reel"
+        reel.init(self.root)
+        data = reel.load(self.root)
+        data["shots"]["ice-cluster"] = {"title": "Ice", "what": "Ice cluster", "sides": ["kuluu", "reference"],
+                                        "status": "planned", "takes": [], "stills": []}
+        reel.save(self.root, data)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def burst(self, name, step, count=10):
+        """A capture_keydrive.py burst directory: PNG frames with readback times `step` seconds apart."""
+        directory = self.base / name
+        directory.mkdir()
+        frames = []
+        for i in range(count):
+            (directory / f"f{i:06d}.png").write_bytes(PNG)
+            frames.append({"file": f"f{i:06d}.png", "index": i, "readback_s": i * step})
+        (directory / "timestamps.json").write_text(json.dumps({"frames": frames, "started_unix_s": 100.5}))
+        return directory
+
+    def window_capture(self, step=1 / 30, count=10):
+        """A capture_windows.py output directory with one `ref` label of JPEG frames."""
+        capture = self.base / "cap"
+        (capture / "ref").mkdir(parents=True)
+        frames = []
+        for i in range(count):
+            (capture / "ref" / f"f{i:06d}.jpg").write_bytes(JPEG)
+            frames.append({"file": f"f{i:06d}.jpg", "t_mono": 5000 + i * step, "t_wall": 100.0 + i * step})
+        (capture / "ref" / "timestamps.json").write_text(json.dumps({"frames": frames, "frame_size": [640, 374]}))
+        (capture / "capture.json").write_text(json.dumps({"captures": {"ref": {"frame_count": count}}}))
+        return capture
+
+    def test_init_makes_the_editor_layout_and_the_marker(self):
+        for name in reel.DIRECTORIES:
+            self.assertTrue((self.root / name).is_dir())
+        self.assertTrue((self.root / ".metadata_never_index").exists())
+
+    def test_image_size_reads_png_and_jpeg_headers(self):
+        png, jpeg = self.base / "a.png", self.base / "a.jpg"
+        png.write_bytes(PNG)
+        jpeg.write_bytes(JPEG)
+        self.assertEqual(tuple(reel.image_size(png)), (1280, 720))
+        self.assertEqual(tuple(reel.image_size(jpeg)), (640, 374))
+
+    def test_a_smooth_pair_is_video_and_records_the_sync_offset(self):
+        sources = {"kuluu": self.burst("k", 1 / 30), **reel.capture_sides(self.window_capture())}
+        record = reel.take(self.root, "ice-cluster", sources, kuluu_commit="abc1234", note="first")
+        self.assertEqual({s: i["use"] for s, i in record["sides"].items()}, {"kuluu": "video", "reference": "video"})
+        self.assertEqual(record["sides"]["kuluu"]["size"], [1280, 720])
+        self.assertEqual(record["sync_offset_s"], {"kuluu": 0.5, "reference": 0.0})
+        take_dir = self.root / "footage" / "ice-cluster" / record["take"]
+        self.assertTrue((take_dir / "kuluu" / "f000009.png").exists())
+        self.assertTrue((take_dir / "reference" / "frames.ffconcat").exists())
+        self.assertEqual(json.loads((take_dir / "take.json").read_text())["identities"]["kuluu_commit"], "abc1234")
+        self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "captured")
+        self.assertTrue((self.base / "k" / "f000000.png").exists(), "a take copies unless --move is given")
+
+    def test_a_slow_burst_is_kept_as_stills_with_the_reason(self):
+        record = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("slow", 0.14)})
+        side = record["sides"]["kuluu"]
+        self.assertEqual(side["use"], "stills")
+        self.assertIn("below 24", side["reasons"][0])
+        self.assertIn("largest gap 140 ms", side["reasons"][1])
+        self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "stills")
+
+    def test_takes_of_one_day_get_rising_numbers(self):
+        first = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("a", 1 / 30)})["take"]
+        second = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("b", 1 / 30)})["take"]
+        self.assertTrue(first.endswith("-01") and second.endswith("-02"))
+
+    def test_concat_list_keeps_real_frame_durations(self):
+        directory = self.base / "c"
+        directory.mkdir()
+        reel.write_concat(directory, ["f0.png", "f1.png", "f2.png"], [0.0, 0.05, 0.08])
+        lines = (directory / "frames.ffconcat").read_text().splitlines()
+        self.assertEqual(lines[:5], ["ffconcat version 1.0", "file 'f0.png'", "duration 0.050000",
+                                     "file 'f1.png'", "duration 0.030000"])
+        self.assertEqual(lines[-1], "file 'f2.png'")
+
+    def test_stills_are_filed_under_the_shot_with_their_side(self):
+        frame = self.base / "pair.png"
+        frame.write_bytes(PNG)
+        self.assertEqual(reel.still(self.root, "ice-cluster", [frame], side="reference"), ["reference__pair.png"])
+        self.assertTrue((self.root / "stills" / "ice-cluster" / "reference__pair.png").exists())
+        self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "stills")
+
+    def test_encode_uses_the_concat_list_and_skips_stills(self):
+        record = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("k", 1 / 30)})
+        side_dir = self.root / "footage" / "ice-cluster" / record["take"] / "kuluu"
+        command = reel.ffmpeg_command(side_dir, record["sides"]["kuluu"], Path("out.mov"), "prores", 30)
+        self.assertIn(str(side_dir / "frames.ffconcat"), command)
+        self.assertIn("fps=30", command)
+        (side_dir / "frames.ffconcat").unlink()
+        command = reel.ffmpeg_command(side_dir, record["sides"]["kuluu"], Path("out.mov"), "prores", 30)
+        self.assertIn(str(side_dir / "f%06d.png"), command)
+
+    def test_encode_names_the_cause_when_ffmpeg_does_not_run(self):
+        with self.assertRaises(SystemExit) as stop:
+            reel.encode(self.root, ffmpeg="no-such-ffmpeg-binary")
+        self.assertIn("not on PATH", str(stop.exception.code))
+
+    def test_an_unknown_shot_or_an_empty_directory_stops(self):
+        with self.assertRaises(SystemExit):
+            reel.take(self.root, "missing", {"kuluu": self.burst("k", 1 / 30)})
+        (self.base / "empty").mkdir()
+        with self.assertRaises(SystemExit):
+            reel.measure(self.base / "empty")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -61,13 +61,13 @@ SECRET_LINES = [
 PLACEHOLDER = re.compile(r"(?i)synthetic|example|dummy|placeholder|fake|redacted|changeme|<[a-z_-]+>")
 # Paths that hold game data, recompilation output, build output, or local credentials.
 BLOCKED_PATHS = re.compile(
-    r"(^|/)(build|target(-[^/]*)?|generated|artifacts)/"
+    r"(^|/)(build|target(-[^/]*)?|generated|artifacts|reel)/"
     r"|\.(dat|DAT|dll|DLL|exe|EXE|spw|bin)$"
     r"|(^|/)\.beads/(embeddeddolt|dolt|credentials)"
     r"|(^|/)(local-login|credentials|\.env)[^/]*$"
 )
 # Spotlight marker files in the ignored build directories. They hold no content, so they may publish.
-ALLOWED_MARKERS = re.compile(r"(build|target|artifacts)/\.metadata_never_index")
+ALLOWED_MARKERS = re.compile(r"(build|target|artifacts|reel)/\.metadata_never_index")
 # A merge that was committed unresolved. Markdown may quote such a line, so it is not scanned.
 CONFLICT_MARKER = re.compile(r"^\+(<<<<<<<|>>>>>>>) ")
 # Permissively licensed font files may publish when SOURCES.md beside them lists their SHA-256.

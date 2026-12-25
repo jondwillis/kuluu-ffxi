@@ -9,6 +9,8 @@
 .beads/interactions.jsonl
 /artifacts/*
 !/artifacts/.metadata_never_index
+/reel/*
+!/reel/.metadata_never_index
 /generated/
 /build/*
 !/build/.metadata_never_index
