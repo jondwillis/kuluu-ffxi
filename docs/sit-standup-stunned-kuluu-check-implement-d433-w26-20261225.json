@@ -1,0 +1,44 @@
+{
+ "bead": "kuluu-next-f6s0.67.86.5",
+ "actor": "implement-d433-w26",
+ "date": "2026-12-25",
+ "host": "Mac mini (loaded; intervals indicative only)",
+ "kuluu": "commit 78326630d (build stage 1, debug), scripts/run-client.py --executable, baseline profile, --timing (30 FPS), KULUU_TRACE_OUT_IDS=0x0EA,0x0E8",
+ "server": "shared xi-trial; Surveysixn (WAR10), West Ronfaure -126 -62 273",
+ "reference": "no launch; docs/sit-standup-resend-interval-paired-implement-d433-w3-20261225.json (reference_stun: pin 4cb22de1)",
+ "fixture": "/sit; !addeffect 10 1 14; about 2 s later hold numpad2",
+ "stun_hold_within_9s": {
+  "sends": 8,
+  "first_send_after_hold_start_s": 0.21,
+  "intervals_s": [
+   1.11,
+   1.121,
+   2.041,
+   1.078,
+   1.118,
+   1.09,
+   1.028
+  ],
+  "sends_after_release": 0,
+  "position": "unchanged, status 47"
+ },
+ "stun_hold_16s_past_stun_end": {
+  "sends": 13,
+  "first_send_after_hold_start_s": 0.14,
+  "mean_interval_s": 1.066,
+  "last_send_after_stun_command_s": 15.05,
+  "result": "sends stop when the server accepts one after the stun ends; status 0 and the character walks"
+ },
+ "dead": {
+  "steps": "!hp 0 (status 3), hold numpad2 6 s",
+  "sends_0x0EA": 0
+ },
+ "not_checked": "/heal (0x0E8) under stun: no reference record; Sleep I, petrification, terror, Charm, Bind, freeze flag",
+ "row": "Stunned sit: a held movement key keeps sending the stand-up 0x0EA mode 2 about every 1 s -> matched",
+ "interval": "Loaded-host mean 1.07 s against the reference stun mean 1.03 s; agrees with the quiet-host w3 Kuluu sit mean 1.069 s",
+ "evidence": [
+  "artifacts/implement-d433-w26/sit/kuluu-0x0ea-trace.log",
+  "artifacts/implement-d433-w26/sit/run.txt",
+  "artifacts/implement-d433-w26/sit/stun.sh"
+ ]
+}
