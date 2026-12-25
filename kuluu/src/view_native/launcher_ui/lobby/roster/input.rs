@@ -10,6 +10,7 @@ use super::super::input::{self, LobbyKey};
 use super::super::{LobbyPromptOpen, LoginRequested, RenameRequested, RosterMode};
 use super::model::{character_at, RosterAction, RosterCursor};
 use crate::view_native::gamepad_input::LauncherNav;
+use crate::view_native::launcher_ui::char_preview::over_roster;
 use crate::view_native::launcher_ui::{CharListData, LauncherState, SelectedChar};
 
 pub(super) fn roster_keys_system(
@@ -26,11 +27,10 @@ pub(super) fn roster_keys_system(
     let pressed = input::read(&mut keys, &mut pad);
     // A message lives until its buffer swaps, which can be frames later. On
     // the roster's first frame the reader still holds the title menu's Enter.
-    // The Enter that pressed Cancel on the Delete prompt arrives in the frame
-    // the kept roster returns; it belongs to the prompt, not to a slot.
+    // The key that closed a screen over the kept roster arrives in the frame
+    // the roster returns; it belongs to that screen, not to the roster.
     let from_prompt = transitions.read().any(|event| {
-        event.exited == Some(LauncherState::CharDeleteConfirm)
-            && event.entered == Some(LauncherState::CharList)
+        event.exited.is_some_and(over_roster) && event.entered == Some(LauncherState::CharList)
     });
     if prompt.0 || !entered.is_empty() || from_prompt {
         return;
