@@ -2946,7 +2946,9 @@ fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
 
 /// Every form the reference could not use printed the command error: no
 /// spell, an unknown spell, no target argument (self-only spells included),
-/// and a target word that resolves to nobody.
+/// and a target word that resolves to nobody. In the Mog House a known spell
+/// with no target prints only the area refusal
+/// (docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json).
 fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
     let Some(spell_id) = args.first().and_then(|name| spell_id(ctx, name)) else {
@@ -2971,6 +2973,12 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     }
     let ((target_id, target_index), used) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, used)) => (pair, used),
+        Ok(TargetArg::Picker { used: 0, .. }) if ctx.facts.in_mog_house => {
+            return SlashOutcome::Feedback(CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::CANNOT_USE_HERE,
+            ));
+        }
         Ok(TargetArg::Picker { used: 0, .. }) => return command_error(ctx),
         Ok(TargetArg::Picker { narrow, .. }) => {
             return SlashOutcome::OpenSubTarget {
