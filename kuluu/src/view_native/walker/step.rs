@@ -929,6 +929,7 @@ mod tests {
             tris: vec![(lintel, n)],
             min: Vec3::new(-1.0, 2.0, -1.0),
             max: Vec3::new(1.0, 2.0, 1.0),
+            section: None,
         };
         let doors = [door];
         assert!(doors_in_column_slab(&doors, Vec2::ZERO, 1.8, 2.1));
