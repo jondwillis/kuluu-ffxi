@@ -138,6 +138,9 @@ pub struct ActorLookPublished {
     /// The look replaces one that differs only in the PC seat state (mounted or
     /// on foot). The reference keeps such a rider opaque.
     pub seat_change_only: bool,
+    /// The look replaces an NPC look of another model file. State the reference keeps on the
+    /// model object ends here.
+    pub npc_model_changed: bool,
 }
 
 /// Key of the look a wire entity currently shows.
@@ -7578,6 +7581,7 @@ pub fn poll_load_actor_tasks(
             wire_entity,
             actor_root: root,
             seat_change_only,
+            npc_model_changed: false,
         });
 
         // Animated mob extents need their own camera/picking policy (BakedActor, scene.rs);
@@ -10730,6 +10734,42 @@ mod mesh_dedup_tests {
     }
 
     #[test]
+    fn a_publication_of_another_npc_model_file_is_marked() {
+        let npc = |file_id| ActorPrepKey::Npc {
+            file_id,
+            graph_size: 0,
+            scale_percent: None,
+            mipmaps: true,
+            anisotropy: 1,
+        };
+        let (mut app, _wire) = arrival_app(false);
+        app.world_mut()
+            .resource_mut::<ActorLoadInFlight>()
+            .ready
+            .clear();
+        for (file_id, changed) in [(1, false), (1, false), (2, true)] {
+            app.world_mut()
+                .resource_mut::<ActorLoadInFlight>()
+                .ready
+                .push_back(PendingActorSpawn {
+                    entity_id: 1,
+                    key: Some(npc(file_id)),
+                    prepared: synth_prepared(2),
+                    images: Vec::new(),
+                    meshes: None,
+                });
+            app.update();
+            let published: Vec<_> = app
+                .world_mut()
+                .resource_mut::<Messages<ActorLookPublished>>()
+                .drain()
+                .map(|look| look.npc_model_changed)
+                .collect();
+            assert_eq!(published, [changed], "model file {file_id}");
+        }
+    }
+
+    #[test]
     fn publication_spawns_opaque_parts_and_announces_the_look() {
         let (mut app, wire) = arrival_app(false);
         app.update();
@@ -10745,6 +10785,7 @@ mod mesh_dedup_tests {
                 wire_entity: wire,
                 actor_root: root,
                 seat_change_only: false,
+                npc_model_changed: false,
             }]
         );
         let actor = app.world().get::<FfxiRenderActor>(root).unwrap();
