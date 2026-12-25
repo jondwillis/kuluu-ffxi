@@ -1,0 +1,173 @@
+{
+ "record": "windows-stage6-kuluu-check",
+ "actor": "implement-084c-w475",
+ "date": "2026-12-25",
+ "host": "laptop (MacBook)",
+ "build": "f037a74a7 (build/implement-084c-stage6/bin/kuluu-f037a74a7, stage branch implement-084c-stage6; not on main); not rebuilt",
+ "server": "shared xi-trial; Surveythrn (charid 14, account sv3nat1114)",
+ "kuluu_profile": "run-client.py defaults (baseline, minimal-ui, 15 FPS), KULUU_WINDOW_HIDDEN=1; 2560x1440 key-drive frames box-halved to 1280x720",
+ "reference": "Stored frames only; no reference client launched.",
+ "method": "scripts/ink_metrics.py and pixel positions on the 1280x720 frames. Acceptance band 0.9 to 1.1. Stem is reported, not judged (kuluu-next-zqlo.31.98).",
+ "inputs": [
+  "chars.moghouse=14, pos_zone 230 by UPDATE",
+  "key-drive menus; /sea all Survey; Moogle menu by /targetnpc"
+ ],
+ "fixture_restore": "chars position and moghouse, char_flags.disconnecting and idle char_recast times restored by UPDATE and read back; only playtime and logout times differ",
+ "evidence_local_only": true,
+ "beads": {
+  "kuluu-next-zqlo.31.152": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w475/equip_boots720.png",
+    "artifacts/implement-084c-w475/items720.png",
+    "artifacts/implement-084c-w475/equip_card720.png",
+    "artifacts/implement-084c-w475/vh_safe720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w315/l-bed1.png"
+   ],
+   "equipment_vs_items_card_hume_m_boots": {
+    "width_ratio_four_lines": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cap_ratio": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "storage_vs_reference_bed_card": {
+    "name_width": 1.05,
+    "line2_width": 1.04,
+    "description_width": 0.99,
+    "footer_width": 1.07,
+    "cap": [
+     0.92,
+     1.0,
+     0.92,
+     0.92
+    ]
+   },
+   "observed": "both cards proportional; Storage icon sits on its plate. No stored reference frame shows an equipment card with an item; the Items card is the comparison."
+  },
+  "kuluu-next-zqlo.31.153": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w475/safe2_t0720.png",
+    "artifacts/implement-084c-w475/safe2_t1720.png",
+    "artifacts/implement-084c-w475/safe2_t2720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w412/03-mogsafe2-list-t0.png"
+   ],
+   "observed": "Safe 2 0/50 shows the tinted bar on slot 1 (y 52-69, reference 53-69) and the pointer at the left edge"
+  },
+  "kuluu-next-zqlo.31.141": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w475/search_results720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w351/r21_ref.png"
+   ],
+   "count_x_px": {
+    "reference": [
+     173,
+     195
+    ],
+    "kuluu": [
+     175,
+     195
+    ]
+   },
+   "more_x_px": {
+    "kuluu": [
+     330,
+     372
+    ]
+   }
+  },
+  "kuluu-next-zqlo.31.142": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w475/gameplay720.png",
+    "artifacts/implement-084c-w475/config_global720.png",
+    "artifacts/implement-084c-w475/windows_w1720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w87/configpage_ref.png"
+   ],
+   "title_to_first_group_px": {
+    "gameplay": {
+     "reference": 19,
+     "kuluu": 20
+    },
+    "global": 28,
+    "window_1": 28
+   }
+  },
+  "kuluu-next-zqlo.31.149": {
+   "verdict": "matched (face, size, selected-row look, x inside the band)",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w475/keyq720.png",
+    "artifacts/implement-084c-w475/keyq_kuluu.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w412/06-keyitem-question.png"
+   ],
+   "cap_ratio": {
+    "yes": 1.0,
+    "no": 1.0
+   },
+   "label_left_x_px": {
+    "reference": [
+     72,
+     72
+    ],
+    "kuluu": [
+     65,
+     66
+    ]
+   },
+   "x_ratio": [
+    0.9,
+    0.92
+   ],
+   "offset_from_box_left_px": {
+    "reference": 56,
+    "kuluu": [
+     49,
+     50
+    ]
+   },
+   "label_width_px": {
+    "yes": {
+     "reference": 25,
+     "kuluu": 24
+    },
+    "no": {
+     "reference": 18,
+     "kuluu": 19
+    }
+   },
+   "selected_rgb": {
+    "reference": [
+     255,
+     121,
+     189
+    ],
+    "kuluu": [
+     255,
+     102,
+     158
+    ]
+   },
+   "letter_spacing": "In the 2560x1440 frame the e-to-s advance in 'Yes' equals the one in the question's 'gesture' (19 px left edge to left edge, 17.5 px centre to centre). The question sets 0.3 logical px; a missing 0.3 would differ by only 0.6 physical px, so the frame cannot prove it but shows no difference.",
+   "observed": "upright proportional labels, pink Yes, no bar. The answer indent stays 6 to 7 px short of the reference."
+  }
+ }
+}

@@ -696,6 +696,42 @@
    "bead": "kuluu-next-zm81.14",
    "evidence": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json; artifacts/implement-d433-w21/; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu build 8c645b35d; chars Surveyfour/Surveyfoun, xi-trial, 2026-12-25",
    "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Spinet placed without an Orchestrion: Symphonic Curator not offered, Mog House music is the server's random Spinet track",
+   "status": "matched",
+   "reason": "Neither client draws or targets a Curator. Each plays a Spinet-list track on entry and on re-entry (ref 230, 109; Kuluu 126, 49).",
+   "bead": "kuluu-next-zm81.56",
+   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json; artifacts/implement-d433-w31/; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu ccfa9ae18; chars Surveyfour/Surveyfoun, xi-trial, 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Spinet-only instrument query and 'Change music?' first page (event 30034 forced by !cs)",
+   "status": "matched",
+   "reason": "Both list None for now and Spinet; the song page is Not now, Selbina, Fighters of the Crystal with a scroll bar. Forced event, because the server hides the Curator.",
+   "bead": "kuluu-next-zm81.56",
+   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json; artifacts/implement-d433-w31/; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu ccfa9ae18; chars Surveyfour/Surveyfoun, xi-trial, 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Spinet commit with an Orchestrion placed: track after Yes, and after leaving and re-entering",
+   "status": "matched",
+   "reason": "Both play 112 after Yes and 126 after leaving to town and re-entering.",
+   "bead": "kuluu-next-zm81.56",
+   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json; artifacts/implement-d433-w31/; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu ccfa9ae18; chars Surveyfour/Surveyfoun, xi-trial, 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Spinet visitor playback in both owner directions: preview is silent for the visitor, commit changes the visitor's track",
+   "status": "matched",
+   "reason": "Each visitor heard 126 during the owner's preview and 112 after Yes, with each client as owner and as visitor.",
+   "bead": "kuluu-next-zm81.56",
+   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json; artifacts/implement-d433-w31/; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu ccfa9ae18; chars Surveyfour/Surveyfoun, xi-trial, 2026-12-25",
+   "identity": "november"
   }
  ]
 }

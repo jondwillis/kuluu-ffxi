@@ -67,6 +67,16 @@
    "bead": "kuluu-next-zqlo.31.11",
    "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/titles_top.png",
    "identity": "november"
+  },
+  {
+   "family": "menu",
+   "scenario": "List scroll bar: track and thumb colours",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Thumb 255,222,228 and track 118,114,166 on the RoE, Chat Filters and item lists against about 255,224,228 and 124,126,172. Build f037a74a7, not on main.",
+   "bead": "kuluu-next-zqlo.31.135",
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/objlist_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
   }
  ]
 }

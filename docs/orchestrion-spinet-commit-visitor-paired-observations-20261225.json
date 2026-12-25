@@ -1,0 +1,33 @@
+{
+ "schema": "kuluu.orchestrion-spinet-commit-visitor-paired-observations/1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w31",
+ "bead": "kuluu-next-zm81.56",
+ "host": "Mac mini; server xi-trial; builds ran on the host, so no timing is recorded",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, root /Volumes/Kuluu/src/xi-ref-audio, baseline, --timing --silent-audio, FFXI_SOUND_LOG=1; Surveyfour (char 15)",
+  "kuluu": "build/implement-d433/kuluu-ccfa9ae18, baseline menu profile, minimal-ui --timing, --sound --master-volume 0.001; Surveyfoun (char 16)"
+ },
+ "evidence_root": "artifacts/implement-d433-w31/",
+ "fixture": {
+  "staging": "Characters offline: SQL INSERT of Spinet (3677) in Mog Safe slot 7, grid col 2 row 2, extra 00 40. Second phase adds Orchestrion (426) in slot 8, col 8 row 2.",
+  "restore": "restore.sql: UPDATE of the chars position fields, DELETE of the two inserted rows and of char_vars mh-visit-npc; read back equals the values before."
+ },
+ "observed": {
+  "spinet_only_entry": "Both: no Curator model, Tab targets nothing. Entry music is a random Spinet-list track: reference opened music230, then music109 on re-entry; Kuluu got 0x05F slot 6 track 126, then 49.",
+  "spinet_only_query": "Server does not publish the Curator (isOrchestrionPlaced), so the query is not reachable in play. Forced with !cs 30034 0 65535 1 13: both show None for now / Spinet, then Change music? with Not now, Track: Selbina, Track: Fighters of the Crystal and a scroll bar. No song was selected in the forced event.",
+  "spinet_commit": "Orchestrion placed. Both: Spinet, Selbina, confirm cursor on No, Yes ends the event and 112 plays. After leaving to town and re-entering both play 126.",
+  "visitor_owner_kuluu_visitor_reference": "Visitor played 126; preview opened nothing new; after Yes the reference visitor opened music112.",
+  "visitor_owner_reference_visitor_kuluu": "Visitor played 126; no 0x05F during preview; after Yes slot 6 track 112 and bgm 112 started.",
+  "tab_difference": "At x=2 z=-6.5 heading 0 the reference Tab targets the Curator exactly beside the player; Kuluu targets nothing until moved to x=1.5. Filed as kuluu-next-p8spi."
+ },
+ "inputs": "Enter by residential door (!pos 160 -2 163, hold numpad8). Party by /pcmd add and /join outdoors (it did not form with the inviter inside the Mog House). Owner Moogle menu Open Mog; visitor !exec player:visitMogHouse(<owner id>, GetNPCByID(17719323)). Curator: !pos 2 0 -6.5, Tab, Enter (Kuluu 1.5 0 -6.5).",
+ "goldens": [
+  "docs/trial-goldens/spinet-only-instrument-query.json",
+  "docs/trial-goldens/spinet-only-song-list.json",
+  "docs/trial-goldens/spinet-commit-confirm.json"
+ ],
+ "not_run": [
+  "Missing-track fallback: needs an isolated install fixture: a copy of the 30261102_0 install with sound/win/music/data/music112.bgw removed, both clients launched with --game on that copy, the Orchestrion plus Spinet fixture, then commit Spinet Selbina and record what each client plays."
+ ]
+}

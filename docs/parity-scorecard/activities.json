@@ -867,10 +867,20 @@
   {
    "family": "activities",
    "scenario": "Chocobo digging: Commands list Dig row on refused ground",
-   "status": "unverified",
-   "reason": "Kuluu 4ca91164f leaves Dig out of the list on refused ground. The reference list was not observed there.",
+   "status": "matched",
+   "reason": "implement-084c-w468 reference reading: mounted on refused ground, West Ronfaure (-126,-62,273), the Commands list is Chat, Dismount, as Kuluu 4ca91164f showed at the same point (artifacts/implement-084c-w455/m-126.png).",
+   "bead": "kuluu-next-1yjl.93",
+   "evidence": "docs/observation-readings-reference-implement-084c-w468-20261225.json and docs/style-lock-zone-in-and-dig-gates-kuluu-check-implement-084c-w455-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo digging: /dig and the Dig row are silent in a Conflict match",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: at allegiance 3 and 5 /dig and the Dig row send nothing and print nothing; the row stays listed. Kuluu source sends: dig_gate has no Conflict term and the menu route does not read the gate (code reading, not launched).",
    "bead": "kuluu-next-4zobj",
-   "evidence": "docs/style-lock-zone-in-and-dig-gates-kuluu-check-implement-084c-w455-20261225.json",
+   "evidence": "docs/observation-readings-reference-implement-084c-w468-20261225.json",
    "identity": "november"
   }
  ]
