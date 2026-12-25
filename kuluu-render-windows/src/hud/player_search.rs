@@ -73,6 +73,13 @@ pub(super) const DETAIL_WIDTH: Length = ROW_TEXT_SIZE.times(style::MONO_ADVANCE_
 const NAME_WIDTH: Length = Length::points(96.0);
 pub(super) const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
+/// The title's column: a result row's mark, details and emblem columns, so the result count
+/// starts in the name column.
+const TITLE_WIDTH: Length = MARK_SIZE
+    .plus(ROW_END)
+    .plus(DETAIL_WIDTH)
+    .plus(ROW_END)
+    .plus(MARK_SIZE);
 /// The mark a result row draws in its first column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RowMark {
@@ -784,19 +791,30 @@ fn text_part(part: Part, size: Length, color: Color) -> impl Bundle {
 }
 
 fn spawn_title_row(row: &mut ChildSpawnerCommands) {
-    row.spawn(menu_list::focus_cell(false).0)
-        .with_children(|cell| {
-            cell.spawn((
-                Text::new("Search Results"),
-                TextLayout::no_wrap(),
-                style::text_font(LABEL_SIZE),
-                super::list_view::list_heading_style(),
-                TextColor(theme::TEXT),
-                style::text_outline(),
-            ));
-        });
+    row.spawn(Node {
+        width: TITLE_WIDTH.val(),
+        flex_grow: 0.0,
+        flex_shrink: 0.0,
+        ..menu_list::focus_cell(false).0
+    })
+    .with_children(|cell| {
+        cell.spawn((
+            Text::new("Search Results"),
+            TextLayout::no_wrap(),
+            style::text_font(LABEL_SIZE),
+            super::list_view::list_heading_style(),
+            TextColor(theme::TEXT),
+            style::text_outline(),
+        ));
+    });
     row.spawn(text_part(Part::Count, LABEL_SIZE, theme::TEXT));
-    row.spawn(text_part(Part::More, LABEL_SIZE, theme::TEXT));
+    row.spawn((
+        text_part(Part::More, LABEL_SIZE, theme::TEXT),
+        Node {
+            margin: UiRect::left(Val::Auto),
+            ..default()
+        },
+    ));
 }
 
 fn spawn_player_row(row: &mut ChildSpawnerCommands) {
@@ -1119,7 +1137,7 @@ mod tests {
         };
         let count = column_start(row(0), |part| matches!(part, Part::Count));
         let name = column_start(row(1), |part| matches!(part, Part::Name));
-        assert_eq!(count, name);
+        assert!((count - name).abs() < 0.01, "count {count}, name {name}");
 
         let title = world.get::<Children>(row(0)).unwrap()[0];
         assert_eq!(world.get::<Node>(title).unwrap().flex_grow, 0.0);
