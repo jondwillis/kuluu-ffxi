@@ -7,7 +7,7 @@ use kuluu_render_ui::menu_nav::PartyPickAction;
 use kuluu_snapshot::PartyMember;
 
 use super::{owned_art, ROW_POINTER_AT, ROW_POINTER_SIZE};
-use crate::hud::status_panel::job_abbrev;
+use crate::hud::status_panel::{job_abbrev, job_slot_blank};
 use crate::hud::style::{self, pt, theme};
 
 /// The jobs left of a member's row. Its text is spawned on the first pick.
@@ -51,10 +51,10 @@ pub(super) fn spawn_pick_columns(line: &mut ChildSpawnerCommands, m: &PartyMembe
     ));
 }
 
-/// "[WHM99/WAR49]". An unknown job is blank at the same width.
+/// "[WHM99/WAR49]". An unknown or Monstrosity job is blank at the same width.
 fn job_column_text(m: &PartyMember) -> String {
     let side = |job: u8, level: u8| {
-        if job == 0 {
+        if job_slot_blank(job) {
             " ".repeat(5)
         } else {
             format!("{}{level:2}", job_abbrev(job))

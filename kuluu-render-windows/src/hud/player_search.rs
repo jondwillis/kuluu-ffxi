@@ -349,10 +349,10 @@ pub fn project(
 }
 
 /// One job of a shown row: its code and a two-digit level ("BLM06"), or
-/// blank for an unset job. The reference padded a support level of 6; a
+/// blank for [`super::status_panel::job_slot_blank`]. The reference padded a support level of 6; a
 /// main level under 10 takes the same form but is unobserved.
 pub(super) fn job_field(job: u8, level: u8) -> String {
-    if job == 0 {
+    if super::status_panel::job_slot_blank(job) {
         return BLANK_JOB.to_string();
     }
     format!("{}{level:02}", super::status_panel::job_abbrev(job))
@@ -426,7 +426,7 @@ pub fn project_row(row: &PlayerSearchRow, own_zone: Option<u16>, party: &PartyNa
             "[{}/{}]{}",
             job_field(main, main_level),
             job_field(sub, sub_level),
-            super::party_member_list::race_abbrev(row.race),
+            super::party_member_list::race_tag(main, sub, row.race),
         ),
         _ => HIDDEN_DETAILS.to_string(),
     };
