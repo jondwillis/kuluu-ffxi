@@ -248,11 +248,11 @@
   {
    "family": "camera",
    "scenario": "Chase camera seat after a same-zone !pos in a Mog House and a !zone out of it",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference 4.0/+1.5 on both; Kuluu keeps 3.0.",
+   "reason": "2026-12-24 implement-084c-w234, Kuluu 6078dbc7d: seat 4.0 after !pos inside the Mog House and after !zone 231 from it; goldens camera-seat-room-reposition-w192 and camera-seat-game-arrival-w192 match the reference half. The door-menu exit keeps 3.0 (golden camera-seat-mog-door-exit-8mtd7).",
    "bead": "kuluu-next-8mtd7",
-   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
+   "evidence": "docs/batch11-zone-check-implement-084c-w234-20261224.json; docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json; docs/trial-goldens/camera-seat-room-reposition-w192.json; docs/trial-goldens/camera-seat-game-arrival-w192.json",
    "identity": "november"
   }
  ]

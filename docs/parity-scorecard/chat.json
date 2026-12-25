@@ -1466,6 +1466,16 @@
    "bead": "kuluu-next-zqlo.31.21",
    "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/picker_4x.png artifacts/implement-084c-w190/softkb_pair_3x.png",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: the tab strip rests on the log panel top",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu leaves a gap of about 5 px between the tabs and the panel rule; reference tabs touch it.",
+   "bead": "kuluu-next-zqlo.31.61",
+   "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/tabs_pair.png",
+   "identity": "084c-w249-d40dabfad"
   }
  ]
 }

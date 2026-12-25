@@ -297,21 +297,31 @@
   {
    "family": "macros",
    "scenario": "Equipment sets: Options > Style Lock on a filled set sends the set request and prints the lock lines",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference sends 0x053 set request with Flags 1 and prints 'Appearance locked to equipment set 1.' then 'Style lock mode enabled.'; Kuluu sends nothing and prints nothing.",
+   "reason": "d40dabfad: 0x053 count 9 mode 3 flag 1 and both lines as the stored reference half; only per-character item fields differ",
    "bead": "kuluu-next-zdd.20.2",
-   "evidence": "docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json style_lock; artifacts/implement-084c-w231/reference/r8.png; artifacts/implement-084c-w231/kuluu/kuluu-run1.log",
+   "evidence": "docs/ui-check-batch13b-record-implement-084c-w250-20261225.json",
    "identity": "november"
   },
   {
    "family": "macros",
    "scenario": "Macro book and set in use persist across logout and relaunch",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "d40dabfad: mcr.sys written at zone change, logout and shutdown with 2*(book*10+set); relaunch shows the chosen set",
+   "bead": "kuluu-next-zdd.20.3",
+   "evidence": "docs/ui-check-batch13b-record-implement-084c-w250-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro book list: mark on the book in use",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference writes mcr.sys at zone change, logout and shutdown and restores the book and set; Kuluu never writes it and starts at Book01 Set1.",
-   "bead": "kuluu-next-zdd.20.3",
-   "evidence": "docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json active_set; artifacts/implement-084c-w231/reference/r23.png; artifacts/implement-084c-w231/kuluu/k9.png",
+   "reason": "Reference underlines the current book row; Kuluu draws no mark",
+   "bead": "kuluu-next-zdd.20.5",
+   "evidence": "docs/ui-check-batch13b-record-implement-084c-w250-20261225.json",
    "identity": "november"
   }
  ]

@@ -1,0 +1,16 @@
+{
+ "name": "equip-set-menu-style-lock-zdd-20-2",
+ "specs": [
+  "chat[mode=202].text",
+  "chat[text=Style lock mode enabled.].mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Macros > Edit Equip. Set > filled Set001 > Options > Style Lock. Values transcribed from the reference half in docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json, not read from a live reference.",
+ "recorded_at": 1798160760,
+ "ref": {
+  "chat[mode=202].text": "Appearance locked to equipment set 1.",
+  "chat[text=Style lock mode enabled.].mode": 121
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,63 @@
+{
+ "actor": "implement-084c-w250",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "commit d40dabfad (build/implement-084c-w245/bin/kuluu-d40dabfad), batch 13",
+ "setup": "shared xi-trial, Shadenative (charid 8, account jwnat1102), run-client.py baseline minimal-ui 15 FPS, KULUU_WINDOW_HIDDEN=1, key-drive captures 2560x1440; no reference launch; the client loaded the reference baseline game 30261102_0 and wrote USER/8 there",
+ "evidence": "artifacts/implement-084c-w250/",
+ "beads": {
+  "kuluu-next-zdd.20.2": {
+   "fixture": "main Onion Sword and ammo Wooden Arrow equipped by /equip; Set001 filled with Options > Use Current > Yes (es0.dat)",
+   "inputs": "Macros > Edit Equip. Set > Set001 > Options > Style Lock; then /lockstyle off, wait 12 s, /lockstyleset 1. RUST_LOG=info,map_packet=trace KULUU_TRACE_OUT_IDS=0x053",
+   "kuluu": {
+    "c2s_0x053_menu": "534422010903010005000000964000000001000000000000000200000000000016030000a643000000040000 (272 hex characters in kuluu-run1.log; count 9, mode 3, byte 6 = 1)",
+    "c2s_0x053_lockstyleset_1": "header 5344 ssss 09 03 00 00 (byte 6 = 0), same entries as the menu send",
+    "chat_menu": [
+     "mode 202: Appearance locked to equipment set 1.",
+     "mode 121: Style lock mode enabled."
+    ],
+    "chat_lockstyleset": [
+     "mode 121: Style lock mode disabled. (/lockstyle off)",
+     "mode 121: Style lock mode enabled. (no Appearance line)"
+    ],
+    "menu_after": "Options closes, the set list stays open on Set001; the Options box is now drawn beside the list (m3_kuluu.png)"
+   },
+   "reference_evidence": "docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json style_lock.reference (c2s_0x053_run1, run2, lockstyleset_1, chat, chat line source); byte differences from it are the header sequence, the item index and item number of the other character's main weapon, and the ammo inventory index; lockstyleset also differs at byte 6 as it does in the reference",
+   "golden": "docs/trial-goldens/equip-set-menu-style-lock-zdd-20-2.json (values transcribed from the stored reference half; Kuluu check passed)",
+   "verdict": "matched",
+   "stored_golden_note": "not recorded from a live reference"
+  },
+  "kuluu-next-zdd.20.3": {
+   "fixture": "USER/8 mcr.sys held value 0 (Book01 Set1, Dec 20) before; copy kept in user8-before/",
+   "inputs": "/macro book 2 + /macro set 3, then !zone 231; /macro book 5 + /macro set 7, then /logout, end the process, relaunch; hold Ctrl; /macro book 2 + /macro set 3, /shutdown, relaunch, hold Ctrl",
+   "kuluu": {
+    "after_choice": "mcr.sys unchanged",
+    "after_zone_change": "value 24; MD5 of the last 4 bytes at offset 8 correct; header bytes 4..8 kept",
+    "after_logout": "value 92",
+    "relaunch_after_logout": "held palette Macro Set Book05 (#7) (relog_ctrl_kuluu.png)",
+    "after_shutdown": "value 24, process exited",
+    "relaunch_after_shutdown": "held palette Macro Set Book02 (#3) (shutdown_relaunch_ctrl_kuluu.png)"
+   },
+   "reference_evidence": "same docs record, active_set.reference: write at zone change, /logout and /shutdown, not on choice; value 2*(book*10+set), points Book02 Set3 = 24 and Book05 Set7 = 92; relog shows Book05 (#7) (reference/r23.png)",
+   "not_checked": "a reference-written mcr.sys loaded by Kuluu was not run; Kuluu read its own file in the same format",
+   "verdict": "matched",
+   "new_difference": "kuluu-next-zdd.20.5: the book list does not mark the book in use (reference/r22.png underlines Book05)"
+  },
+  "kuluu-next-zqlo.31.46": {
+   "inputs": "Config > Gameplay, Global, Misc., Misc. 2, Misc. 3, Misc. 4, Mouse/Cam., Windows > Shared, Chat Filters, Effects, Key Assignment, Log > Window 1 > Chat (multi-window Vertical)",
+   "kuluu": "Gameplay, Global, Misc. to Misc. 4, Mouse/Cam., Window Settings, Chat Filters, Effects and Key Assignment titles are italic bold; Global title matches the stored frame in size and place (config_titles_pair.png). The Log Settings (Window 1) panel title is upright regular (p5_logpanel_kuluu.png).",
+   "reference_evidence": "artifacts/implement-084c-w115/config_global_ref.png, config_chatfilters_ref.png, log_w1_chat_ref.png (italic bold 'Log Settings (Window 1)')",
+   "verdict": "form pages matched; acceptance 'every Config page title' not met: Log Settings panel title"
+  },
+  "kuluu-next-zqlo.31.47": {
+   "inputs": "Config > Chat Filters and Effects at top, about row 20 and the last row; Key Assignment top and last row",
+   "kuluu": "The scroll bar is inside the pane at every captured position (x 375..381 of 1280, pane edge 381). Key Assignment bar inside its pane. Only the Tell row carries the chime mark (list_pages.rs has one sound row), so no long-label chimed row exists.",
+   "reference_evidence": "artifacts/implement-084c-w115/config_chatfilters_ref.png (bar at the right edge inside the pane); acceptance is containment",
+   "verdict": "matched"
+  }
+ },
+ "restoration": {
+  "install_user_folder": "USER/8: es0.dat, mcr16.dat, mcr42.dat, mcr46.dat moved to artifacts/implement-084c-w250/user8-new/; original mcr.sys copied back; diff -rq with the copy taken before the run is empty",
+  "character": "Shadenative left in Northern San d'Oria (231) with Onion Sword and Wooden Arrow equipped; style lock off before /lockstyleset 1, then turned off again"
+ }
+}

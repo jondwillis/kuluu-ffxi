@@ -1,0 +1,76 @@
+{
+ "id": "event36-draw-fault-causes-implement-084c-w254-20261225",
+ "actor": "implement-084c-w254",
+ "beads": ["kuluu-next-f6s0.67.95", "kuluu-next-f6s0.67.89", "kuluu-next-f6s0.67.90"],
+ "identity": {
+  "kuluu": "6078dbc7d, --timing, debug log of the cue dispatch, no frame capture",
+  "reference": "stored halves only: implement-084c-w240 run1 and run2, implement-084c-w182 event30 (pin 4cb22de1). The reference was not launched: the stored halves and the script answered each question that a reference reading can decide.",
+  "game": "30261102_0, zone 261 event DAT, block of 17846829, event 36",
+  "server": "private local server slot 2, removed after the run"
+ },
+ "times": "Seconds after each side's own !cs 36, schedule docs/trial-goldens/event-36-ceizak-keys.json. Offsets such as 0x2326 are positions in the event script.",
+ "q1_786_not_drawn": {
+  "certainty": "NOT DECIDED. The state that removes the pixels was not found.",
+  "hide_at_396_84": "Proven, and correct behaviour. 0x1D81 is opcode 0x4E value 1 on 17846786, 120 units after tyk1. Kuluu runs it at 396.84. 0x2072 (value 0) shows the actor again: 402.33 in Kuluu. The reference runs the same cues; its frames r-397 to r-404 show no 786. This is not the fault.",
+  "ruled_out_411_417": {
+   "near_camera_fade": "786 is absent from the list of faded actors at all 8 readings. The eye is 1.6 to 3.5 yalm away and the fade ends at 0.5.",
+   "hide_or_culling": "submitted, 88 of 88 meshes visible, 411.09 to 423.87",
+   "position": "1.6 to 3.5 yalm in front of the eye, at most 0.94 yalm to the side; the reference has 3.3 to 4.4 yalm ahead and 0.9 to 1.8 to the side. 786 is inside the view.",
+   "pose_and_scale": "bounds are about 2.4 yalm high at the actor's position, the size of the tiger",
+   "0x6C_opacity": "no 0x6C in the main script names 786, and none of the requests made to 786 in this event contains one"
+  },
+  "remaining": "The draw side: material opacity, the skinned mesh on the GPU, or the materials after the model change. 17846787 has the same model 2752 and draws. One script difference: only 786 gets model 2752 followed by opcode 0x84 (0x11C5 and 0x11CC, 226.96 s), while hidden. This is a lead, not a cause.",
+  "not_read": "actor_joints returned an empty reply through this driver, so joint matrices were not read. key-drive has no reading of the drawn material opacity.",
+  "deciding_measurement": "At 412 to 416 s read the drawn material alpha and CutsceneOpacity of 786 (needs a new key-drive field), and repeat with the 0x84 cue ignored."
+ },
+ "q2_tracking_shot_late": {
+  "certainty": "proven (which wait); likely (the rule behind it)",
+  "chain": "0x231F emote 8 on the player, 0x2326 opcode 0x99 (wait for the player's animation), 0x232B line 8413, 0x2332 wait 200 units (3.33 s), then 0x235A camera sb44 and 0x2374 placement of 786",
+  "reference_s": {"walk_request_0x230B": 404.08, "placement_0x2374": 407.47, "span": 3.39},
+  "kuluu_s": {"walk_request_0x230B": 404.60, "camera_0x235A": 410.66, "placement_0x2374": 410.70, "span": 6.10},
+  "reading": "The reference span is the 200 unit wait alone, so opcode 0x99 passes at once. Kuluu holds 0x99 for the wave (2.44 to 2.47 s).",
+  "control": "At 0x0D88 the same pair (emote 7, 0x99) does wait in the reference: nod0 runs 162.03 to 163.23 s and 780 walks 1.65 s later, which is the wait of 90 units plus the next cues. The player had no 0xBA stage before that.",
+  "rule_likely": "0x99 does not wait for a player whose held-pose state (routine stage 0xBA value 1, set by slo0 and slo1) is on. Another property of the slo1 routine could give the same result.",
+  "deciding_measurement": "A second event that plays 0x6E then 0x99 on an actor after a 0xBA value 1 stage, or the reference's 0x99 test read at 404.2 s."
+ },
+ "q3_close_up_399": {
+  "certainty": "proven (the cue and the state); likely (why the release is lost)",
+  "source": "0x2042, opcode 0x45, starts camera route sa44 of file 810. Kuluu decodes it: 'camera route started routine=sa44' at 399.449 s.",
+  "cause": "17846796 is still the camera actor, and an actor camera has priority over a route. The release is 0x202C, opcode 0x5F case 3, routine cmof of file 3430: one stage 0xB9 value 0 at frame 0. One frame later 0x203C, opcode 0x5F case 2, stops all routines of 17846796.",
+  "kuluu": "cmof starts at 399.415 and the stop runs at 399.449. The eye stays on 17846796 (283.6, -0.2, 277.6) at focal 200 until 402.2 s.",
+  "reference": "eye (282.7,-1.5,-278.6) focal 565 at 399 to 401 s, back on 17846796 at 402 s with routine cmon",
+  "why_likely": "dispatch_actor_camera_stages ignores a stage whose routine no longer runs, so the stop one frame later can discard the release. The same pair at 410.627 and 410.662 s does release the camera, so the loss depends on timing or on the actor's routine state. Not separated.",
+  "deciding_measurement": "A unit test that starts cmof and stops the actor on the next update."
+ },
+ "q4_780_abf0": {
+  "certainty": "proven (the cue, and that it cannot be seen); likely (why the reference does not play it)",
+  "source": "0x0F41, opcode 0x5B, routine ded0 of file 3319 on 17846780: abe? for 269 units, then abf? (2 frames, endless) at 271 units",
+  "hidden": "0x0FC7, opcode 0x4E value 1, hides 780: 170.91 s in Kuluu. In the reference it is computed at about 171.3 s, from the end of 785's walk at 169.4 s and 115 units of waits. 780 is shown again at 0x1265. Both clips play on a hidden actor, so no pixel differs.",
+  "reference": "abe0 ends at 173.36 s and idl0 follows. abf0 is never seen.",
+  "likely": "A hidden actor's routine does not start its later motion stage. Nothing in the script acts on 780 at 173 s.",
+  "deciding_measurement": "The routine list of 780 in the reference at 172 s."
+ },
+ "q5_786_second_walk": {
+  "certainty": "proven",
+  "cause": "The same wait as q2. 0x236E, opcode 0x7A case 0, ends the walk request of 786 and 0x2374, opcode 0xBA, places it at (280.766,-230.069). The reference runs them at 407.47 s, while 786 is at (247.7,222.6). Kuluu runs them at 410.70 s, after 786 arrived at (229.3,216.7). Kuluu handles both cues correctly."
+ },
+ "q6_plant_on_tiger": {
+  "certainty": "proven for 17846787 (the state); likely (why the show is lost)",
+  "source": "Not an attached actor and not opcode 0x7E, which event 36 does not use on these actors. The plant is mesh wep3 (model slot 3) inside model 2752. 0x1B6D, opcode 0x2C routine sjof, hides slot 3 (stage 0xA3 value 1). 0x1CB7, routine sjon, shows it (value 0).",
+  "kuluu": "17846787 draws 62 of 88 meshes at 388.9 s, after sjof, and still 62 of 88 at 487.4 s, after sjon. The show had no effect.",
+  "reference": "r-486 shows the plant on 17846787",
+  "why_likely": "Both routines have length 0. record_slot_toggles sees a stage only while its routine is still listed, so a routine that ends first is missed.",
+  "786": "786 never runs sjof and has 88 of 88 meshes visible. Its missing plant is part of q1."
+ },
+ "q7_narration": {
+  "certainty": "proven (the opcode); the operand mapping is open",
+  "source": "0x2453 to 0x24B4, opcode 0x48, lines 8414 to 8420. Before them 0x2418 opcode 0x38 value 147 and 0x241B opcode 0x67 with operands -50 and -85. 0x256B opcode 0x68 ends it.",
+  "kuluu": "OP_HIDE_HUD drops both operands and the panel has a fixed centre place. Text left edge 0.067 of the width, height 0.48.",
+  "reference": "Text left edge 0.366 of the width for lines of two lengths, height 0.82",
+  "open": "One operand pair cannot fix the origin and unit. A second event with other 0x67 operands decides them."
+ },
+ "evidence": {
+  "directory": "artifacts/implement-084c-w254",
+  "contents": "run1/ (poll.jsonl, ku.log.gz, run.log), event-script/ (listing m84.txt and acts.txt, parsers), scripts/, q7-r442-k446.png, w240-ku.log.gz"
+ }
+}
