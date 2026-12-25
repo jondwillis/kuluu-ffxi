@@ -228,7 +228,17 @@ pub fn close_status_page_outside_status(
     }
 }
 
+/// Whether a member list, search row or party column draws this job's slot
+/// blank: no job, or Monstrosity, which the reference never names there
+/// (docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json).
+pub(crate) fn job_slot_blank(job_id: u8) -> bool {
+    job_id == 0 || job_id == kuluu_snapshot::MONSTROSITY_JOB
+}
+
 pub(crate) fn job_abbrev(job_id: u8) -> String {
+    if job_id == kuluu_snapshot::MONSTROSITY_JOB {
+        return String::new();
+    }
     if job_id == 0 {
         return "---".to_string();
     }
@@ -1602,6 +1612,7 @@ mod tests {
     fn job_abbrev_uses_canonical_codes() {
         assert_eq!(job_abbrev(0), "---");
         assert_eq!(job_abbrev(1), "WAR");
+        assert_eq!(job_abbrev(23), ""); // Monstrosity has no code
         assert_eq!(job_abbrev(2), "MNK"); // not "MON"
         assert_eq!(job_abbrev(3), "WHM"); // not "WHI"
         assert_eq!(job_abbrev(4), "BLM"); // not "BLA"

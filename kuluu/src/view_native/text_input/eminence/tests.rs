@@ -302,6 +302,8 @@ fn every_list_window_keeps_the_commands_column_drawn() {
         let presentation = projection(&app, page).unwrap().presentation;
         assert!(presentation.retain_root_backdrop, "{page:?}");
     }
+    let prompt = projection(&app, DETAIL_PAGE).unwrap().presentation;
+    assert!(prompt.retain_root_backdrop, "the question page");
 }
 
 #[test]
@@ -312,7 +314,8 @@ fn an_empty_current_list_reads_no_current_objectives_and_0_of_30() {
     assert!(page.rows.is_empty());
     let lists = app.world().resource::<QuestsListPages>();
     let current = lists.get(CURRENT_PAGE).unwrap();
-    assert_eq!(current.heading, "Current 0/30");
+    assert_eq!(current.heading, "Current");
+    assert_eq!(current.count.as_deref(), Some("0/30"));
     assert_eq!(current.empty.as_deref(), Some(NO_CURRENT));
 }
 
@@ -325,8 +328,10 @@ fn the_current_list_counts_and_orders_slots_63_42_then_0_to_29() {
     );
     let lists = app.world().resource::<QuestsListPages>();
     let current = lists.get(CURRENT_PAGE).unwrap();
+    assert_eq!(current.heading, "Current");
     assert_eq!(
-        current.heading, "Current 2/30",
+        current.count.as_deref(),
+        Some("2/30"),
         "every listed slot counts, as the Quests root does"
     );
     let rows: Vec<_> = current
@@ -416,10 +421,8 @@ fn set_opens_on_yes_and_yes_sends_one_request_and_keeps_the_detail() {
         .clone()
         .unwrap();
     assert_eq!(detail.detail.required_line(), "Number Required  0/1");
-    assert_eq!(
-        detail.detail.rewards_line(),
-        "Rewards: (Not Repeatable) 100 Spa. 300 EXP"
-    );
+    assert_eq!(detail.detail.rewards, "100 Spa. 300 EXP");
+    assert!(!detail.detail.repeatable);
     select(&mut app, DETAIL_PAGE, YES);
     assert_eq!(requests(&mut app), [EminenceRequest::Set(FIRST_STEP)]);
     let (kind, cursor, _) = top(&app);
@@ -439,9 +442,9 @@ fn set_opens_on_yes_and_yes_sends_one_request_and_keeps_the_detail() {
         .resource::<QuestsListPages>()
         .get(CURRENT_PAGE)
         .unwrap()
-        .heading
+        .count
         .clone();
-    assert_eq!(current, "Current 1/30");
+    assert_eq!(current.as_deref(), Some("1/30"));
 }
 
 #[test]
@@ -483,7 +486,7 @@ fn remove_opens_on_no_and_no_sends_nothing_and_keeps_the_selection() {
         .cloned()
         .unwrap();
     assert!(current.rows.is_empty());
-    assert_eq!(current.heading, "Current 0/30");
+    assert_eq!(current.count.as_deref(), Some("0/30"));
 }
 
 #[test]

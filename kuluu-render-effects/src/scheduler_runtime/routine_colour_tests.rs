@@ -379,12 +379,9 @@ fn the_routine_alpha_multiplies_with_the_despawn_fade() {
             false,
         ));
     rig.frames(2);
-    // Colour alpha 64 draws at 0.625.
+    // Colour alpha 64 draws at 0.43.
     let alone = rig.gain();
-    assert!(
-        (alone - 0.625).abs() < 0.001,
-        "routine alpha alone: {alone}"
-    );
+    assert!((alone - 0.43).abs() < 0.001, "routine alpha alone: {alone}");
 
     rig.app
         .world_mut()

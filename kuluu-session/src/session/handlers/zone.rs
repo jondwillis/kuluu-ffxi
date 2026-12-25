@@ -43,14 +43,19 @@ pub(super) fn handle(
             }
         }
         s2c::MUSIC_VOLUME => {
-            if sub.data.len() >= 4 {
-                let slot = u16::from_le_bytes([sub.data[0], sub.data[1]]) as u8;
-                let volume = u16::from_le_bytes([sub.data[2], sub.data[3]]) as u8;
-                tracing::info!(slot, volume, "0x060 MUSIC_VOLUME packet");
-                let _ = event_tx.send(AgentEvent::MusicVolumeChanged {
-                    slot,
+            if let Ok(music) = decode::MusicVolume::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let volume = music.volume.min(u16::from(ffxi_event::MUSIC_VOLUME_MAX)) as u8;
+                tracing::info!(
+                    fade_frames = music.fade_frames,
                     volume,
-                    fade_frames: 0,
+                    "0x060 MUSIC_VOLUME packet"
+                );
+                let _ = event_tx.send(AgentEvent::MusicVolumeChanged {
+                    slot: kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT,
+                    volume,
+                    fade_frames: music.fade_frames,
                 });
             }
         }
@@ -103,6 +108,11 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::ColonizationReceived {
                     data: kuluu_snapshot::ColonizationInfo {
                         coalition_ranks: packet.coalition_ranks,
+                        areas: packet.areas.map(|a| kuluu_snapshot::ColonizationArea {
+                            rate: a.rate,
+                            bivouacs: a.bivouacs,
+                            bivouacs_max: a.bivouacs_max,
+                        }),
                         bayld: packet.bayld,
                     },
                 });

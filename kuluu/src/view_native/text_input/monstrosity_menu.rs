@@ -17,6 +17,7 @@
 //! docs/monstrosity-species-faculties-open-points-reference-implement-084c-w162-20261224.json.
 
 use bevy::prelude::*;
+use ffxi_dat::instinct::instinct_list_key;
 use ffxi_dat::monipulator::{
     monster_name, open_name_words, open_species_order, MonipulatorSpecies, MonipulatorTable,
     VARIANT_BASE,
@@ -1013,8 +1014,8 @@ fn sync_set_rows(
 }
 
 /// The Faculties list: the two filters, Remove All, then the owned instincts
-/// the filters keep, in value order. Remove All and the instincts are dim
-/// outside the Feretory.
+/// the filters keep, in [`instinct_list_key`] order. Remove All and the
+/// instincts are dim outside the Feretory.
 fn faculties_page(
     roster: Option<&MonsterRoster>,
     data: &InstinctData,
@@ -1038,21 +1039,22 @@ fn faculties_page(
             MenuRowAction::OpenPage(REMOVE_ALL_PAGE),
         ),
     ];
-    rows.extend(
-        data.records
-            .iter()
-            .filter(|record| roster.is_some_and(|roster| roster.owns_instinct(record.value)))
-            .filter(|record| filters.matches(record, &data.families))
-            .map(|record| {
-                row(
-                    MenuRowId(u64::from(record.value)),
-                    record.name.clone(),
-                    instinct_help.clone(),
-                    in_feretory,
-                    MenuRowAction::Domain(MenuActionId(u64::from(record.value))),
-                )
-            }),
-    );
+    let mut listed: Vec<_> = data
+        .records
+        .iter()
+        .filter(|record| roster.is_some_and(|roster| roster.owns_instinct(record.value)))
+        .filter(|record| filters.matches(record, &data.families))
+        .collect();
+    listed.sort_by_key(|record| instinct_list_key(record.value));
+    rows.extend(listed.into_iter().map(|record| {
+        row(
+            MenuRowId(u64::from(record.value)),
+            record.name.clone(),
+            instinct_help.clone(),
+            in_feretory,
+            MenuRowAction::Domain(MenuActionId(u64::from(record.value))),
+        )
+    }));
     list_page(MenuVerticalPolicy::Paged(MONSTER_LIST_ROWS), rows)
 }
 
@@ -1567,6 +1569,40 @@ mod tests {
             panic!("menu");
         };
         assert_eq!(stack.current().unwrap().kind, kind(FACULTIES_PAGE));
+    }
+
+    #[test]
+    fn racial_instincts_list_both_tiers_of_a_race_together() {
+        let data = InstinctData {
+            records: (0x300..0x30C)
+                .map(|value| ffxi_dat::instinct::Instinct {
+                    value,
+                    name: format!("{value:x}"),
+                    log_name: String::new(),
+                    description: String::new(),
+                    cost: 3,
+                })
+                .collect(),
+            remove_all_label: None,
+            families: Vec::new(),
+        };
+        let owned = MonsterRoster {
+            special_instincts: vec![0xFF, 0x0F],
+            ..roster()
+        };
+        let page = faculties_page(
+            Some(&owned),
+            &data,
+            &InstinctFilter::default(),
+            std::array::from_fn(|_| String::new()),
+            true,
+        );
+        let labels: Vec<_> = page.rows.iter().skip(3).map(|row| &row.label[..]).collect();
+        // Hume, Elvaan, Tarutaru, Mithra and Galka, I then II, then the jobs.
+        assert_eq!(
+            labels,
+            ["300", "305", "301", "306", "302", "307", "303", "308", "304", "309", "30a", "30b"]
+        );
     }
 
     #[test]
@@ -2141,6 +2177,33 @@ mod tests {
                 ),
             )
             .unwrap();
+    }
+
+    #[test]
+    fn the_type_submenu_enables_families_whose_instincts_are_not_owned() {
+        let mut app = menu_app(FACULTIES_PAGE);
+        // Species 1 (owned) is a beast and species 2 (not owned) an aquan.
+        app.insert_resource(InstinctData {
+            families: vec![0, 13, 1],
+            records: [3, 6]
+                .map(|value| ffxi_dat::instinct::Instinct {
+                    value,
+                    name: format!("i{value}"),
+                    log_name: String::new(),
+                    description: String::new(),
+                    cost: 2,
+                })
+                .into(),
+            remove_all_label: None,
+        });
+        confirm(&mut app);
+        assert_eq!(
+            app.world().resource::<InstinctFilter>().view(),
+            Some(kuluu_render::hud::monster_filter::MonsterFilterView::Type {
+                cursor: 0,
+                enabled: 1 | 1 << 12,
+            })
+        );
     }
 
     #[test]

@@ -83,6 +83,8 @@ mod inventory;
 pub use inventory::*;
 mod delivery;
 pub use delivery::*;
+mod music_volume;
+pub use music_volume::*;
 mod abilities;
 pub use abilities::*;
 mod equip_inspect;
