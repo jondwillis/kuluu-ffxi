@@ -473,15 +473,18 @@ pub(super) struct MarkerStyle {
     pub crest: Option<Crest>,
 }
 
-/// The emblem a nation marker carries. The shapes are Kuluu's own vector
-/// art, matched to the reference's colour and shape class: a winged figure
-/// on red, a ring on the beastmen's pale square, an inverted wedge on
-/// Jeuno's white one, a blue disc on Bastok's white frame and a green tree
-/// on Windurst's yellow one (artifacts/w35-pair/ref3/bas.png).
+/// The emblem a nation or city marker carries. The shapes are Kuluu's own
+/// vector art, matched to the reference's colour and shape class: a winged
+/// figure on red, a ring on the beastmen's pale square, an inverted wedge on
+/// Jeuno's white one, a blue disc on Bastok's white frame, a green tree on
+/// Windurst's yellow one (artifacts/w35-pair/ref3/bas.png) and a gold-headed
+/// silver shield between two wings on Adoulin's blue
+/// (artifacts/implement-d433-w15/ref_city.png).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Crest {
     Nation(ConquestControl),
     Jeuno,
+    Adoulin,
     /// An area whose controller has not been received.
     Unknown,
     /// A region of the Besieged map whose data the server marks unavailable:
@@ -535,6 +538,10 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
         ),
         Crest::Nation(control) => (control_color(Some(control)), Color::BLACK.with_alpha(0.7)),
         Crest::Jeuno => (Color::WHITE, style::theme::COIN_EDGE),
+        Crest::Adoulin => (
+            control_color(Some(ConquestControl::Bastok)).darker(0.2),
+            style::theme::COIN_EDGE,
+        ),
         Crest::Unknown => (Color::BLACK.with_alpha(0.8), style::theme::MUTED),
         Crest::Unavailable => (Color::BLACK.with_alpha(0.8), Color::BLACK.with_alpha(0.9)),
         Crest::Candescence => (style::theme::COIN_FACE, style::theme::TEXT),
@@ -609,6 +616,51 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
                 face.spawn(crest_bar(70.0, 14.0, grey));
                 face.spawn(crest_bar(44.0, 14.0, grey));
                 face.spawn(crest_bar(18.0, 22.0, grey));
+            }
+            Crest::Adoulin => {
+                let silver = style::theme::TEXT.darker(0.05);
+                face.spawn(Node {
+                    width: Val::Percent(90.0),
+                    height: Val::Percent(80.0),
+                    flex_shrink: 0.0,
+                    justify_content: JustifyContent::SpaceBetween,
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|wings| {
+                    wings.spawn(crest_bar(14.0, 80.0, silver));
+                    wings
+                        .spawn(Node {
+                            width: Val::Percent(56.0),
+                            height: Val::Percent(100.0),
+                            flex_direction: FlexDirection::Column,
+                            align_items: AlignItems::Center,
+                            ..default()
+                        })
+                        .with_children(|body| {
+                            body.spawn((
+                                Node {
+                                    width: Val::Percent(64.0),
+                                    height: Val::Percent(36.0),
+                                    flex_shrink: 0.0,
+                                    border_radius: BorderRadius::MAX,
+                                    ..default()
+                                },
+                                BackgroundColor(style::theme::COIN_FACE),
+                            ));
+                            body.spawn((
+                                Node {
+                                    width: Val::Percent(100.0),
+                                    height: Val::Percent(60.0),
+                                    flex_shrink: 0.0,
+                                    border_radius: BorderRadius::bottom(Val::Percent(50.0)),
+                                    ..default()
+                                },
+                                BackgroundColor(silver),
+                            ));
+                        });
+                    wings.spawn(crest_bar(14.0, 80.0, silver));
+                });
             }
             Crest::Unknown | Crest::Unavailable => {
                 face.spawn((
