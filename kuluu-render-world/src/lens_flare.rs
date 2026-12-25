@@ -272,8 +272,8 @@ struct FlareElement {
     color: Vec4,
 }
 
-// This frame's flares, empty while gated off (no chain for the body that is up). The pass
-// applies occlusion and screen-edge clipping itself.
+// This frame's flares: every live set's chain for the sun and for the moon, wherever that body
+// is. The pass applies the behind-eye test, occlusion and screen-edge clipping itself.
 #[derive(Resource, Default, Clone)]
 pub struct LensFlareFrame(Vec<FlaringChain>);
 
@@ -286,8 +286,12 @@ struct FlaringChain {
     weight: f32,
 }
 
+/// The reference has no altitude test on the flare. A body under the horizon is hidden only by
+/// what covers its visibility box, so the flare fades as the box sinks behind the sea
+/// (docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json).
 pub fn lens_flare_system(
     sky: Res<VanaSky>,
+    sky_fx: Option<Res<kuluu_render_gfx::sun_moon::SkyFxOverride>>,
     vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
     sheet: Res<LensFlareSheet>,
     transition: Res<WeatherTransition>,
@@ -295,40 +299,38 @@ pub fn lens_flare_system(
     mut frame: ResMut<LensFlareFrame>,
 ) {
     frame.0.clear();
-    let (body, direction) = if sky.sun_altitude > 0.0 {
-        (CelestialBody::Sun, sky.sun_direction)
-    } else if sky.moon_altitude > 0.0 {
-        (CelestialBody::Moon, sky.moon_direction())
-    } else {
-        return;
-    };
+    let pinned = sky_fx.map(|ov| *ov).unwrap_or_default();
+    let bodies = [
+        (CelestialBody::Sun, sky.sun_direction, pinned.sun),
+        (CelestialBody::Moon, sky.moon_direction(), pinned.moon),
+    ];
     for (set, weight) in live_flare_shares(&transition, &zone_weather) {
-        let Some(chain) = sheet
-            .sets
-            .iter()
-            .find(|s| s.weather == set)
-            .map(|s| s.chain(body))
-            .filter(|c| !c.elements.is_empty())
-        else {
-            continue;
-        };
         if weight <= 0.0 {
             continue;
         }
-        let mut texture_factor = chain.modulation.apply(
-            chain.texture_factor,
-            vana_day_index(&vana_clock),
-            sky.moon_phase,
-            sky.hour / 24.0,
-        );
-        texture_factor.w *= weight;
-        frame.0.push(FlaringChain {
-            body,
-            set,
-            direction,
-            texture_factor,
-            weight,
-        });
+        let Some(flare_set) = sheet.sets.iter().find(|s| s.weather == set) else {
+            continue;
+        };
+        for (body, direction, switched_off) in bodies {
+            let chain = flare_set.chain(body);
+            if switched_off || chain.elements.is_empty() {
+                continue;
+            }
+            let mut texture_factor = chain.modulation.apply(
+                chain.texture_factor,
+                vana_day_index(&vana_clock),
+                sky.moon_phase,
+                sky.hour / 24.0,
+            );
+            texture_factor.w *= weight;
+            frame.0.push(FlaringChain {
+                body,
+                set,
+                direction,
+                texture_factor,
+                weight,
+            });
+        }
     }
 }
 
@@ -534,7 +536,6 @@ fn load_flare_chain(
 #[derive(Resource, Default)]
 struct LensFlarePassData {
     chains: Vec<ExtractedChain>,
-    body_dir: Option<Vec3>,
     // Only the primary zone view carries the flare.
     operator_cam: Option<Entity>,
 }
@@ -544,6 +545,8 @@ struct ExtractedChain {
     texture: AssetId<Image>,
     // The chain's weather share, which also scales its glare.
     weight: f32,
+    // Toward the chain's body.
+    direction: Vec3,
 }
 
 fn extract_lens_flare(
@@ -553,7 +556,6 @@ fn extract_lens_flare(
     zone_cameras: Extract<Query<Entity, With<kuluu_render_gfx::weather::ZoneViewCamera>>>,
 ) {
     data.operator_cam = zone_cameras.iter().next();
-    data.body_dir = frame.0.first().map(|flare| flare.direction);
     data.chains.clear();
     for flare in &frame.0 {
         let Some(chain) = sheet
@@ -582,6 +584,7 @@ fn extract_lens_flare(
             uniform: u,
             texture,
             weight: flare.weight,
+            direction: flare.direction,
         });
     }
 }
@@ -704,9 +707,9 @@ fn draw_lens_flare(
     mut ctx: RenderContext,
     mut pipe_state: Local<Option<((TextureFormat, bool), CachedRenderPipelineId)>>,
 ) {
-    let Some(sun_dir) = data.body_dir else {
+    if data.chains.is_empty() {
         return;
-    };
+    }
     let (ev, target, depth, msaa, resolution_override) = view.into_inner();
     let Some(operator_cam) = data.operator_cam else {
         return;
@@ -716,9 +719,6 @@ fn draw_lens_flare(
     {
         return;
     }
-    let Some(sun) = sun_screen_uv(ev, sun_dir) else {
-        return;
-    };
     let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else {
         return;
     };
@@ -757,7 +757,6 @@ fn draw_lens_flare(
         0.0,
         0.0,
     );
-    let glare_rate = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun));
     if gpu.uniforms.len() < data.chains.len() {
         gpu.uniforms
             .resize_with(data.chains.len(), UniformBuffer::default);
@@ -771,6 +770,11 @@ fn draw_lens_flare(
         let Some(flare_image) = images.get(chain.texture) else {
             continue;
         };
+        // The sun and the moon are opposite, so one of the two is behind the eye.
+        let Some(sun) = sun_screen_uv(ev, chain.direction) else {
+            continue;
+        };
+        let glare_rate = sun_glare_rate([DEFAULT_GLARE_COLOUR; 3], sun_glare_distance(sun));
         let mut uniform = chain.uniform.clone();
         uniform.sun = Vec4::new(sun.x, sun.y, size.width as f32, size.height as f32);
         uniform.glare = (glare_rate * chain.weight).extend(0.0);
@@ -1074,6 +1078,13 @@ mod tests {
     // The bodies `lens_flare_system` flares with the sun `altitude_deg` above the horizon, in a
     // zone whose set ships a chain for each body.
     fn flaring_bodies(altitude_deg: f32) -> Vec<(CelestialBody, Vec3)> {
+        flaring_bodies_with(altitude_deg, None)
+    }
+
+    fn flaring_bodies_with(
+        altitude_deg: f32,
+        pinned: Option<kuluu_render_gfx::sun_moon::SkyFxOverride>,
+    ) -> Vec<(CelestialBody, Vec3)> {
         let altitude = altitude_deg.to_radians();
         let chain = FlareChain {
             elements: vec![FlareElement {
@@ -1086,6 +1097,9 @@ mod tests {
             ..default()
         };
         let mut app = App::new();
+        if let Some(pinned) = pinned {
+            app.insert_resource(pinned);
+        }
         app.insert_resource(VanaSky {
             sun_altitude: altitude,
             sun_direction: Vec3::new(-altitude.cos(), altitude.sin(), 0.0),
@@ -1142,6 +1156,25 @@ mod tests {
                 (share - visible).abs() <= 0.5 / SUN_BOX_ROWS as f32,
                 "sun row {sun_row}: {share} against {visible}"
             );
+        }
+    }
+
+    #[test]
+    fn a_body_switched_off_by_the_sky_override_does_not_flare() {
+        for (sun, moon, expected) in [
+            (true, false, vec![CelestialBody::Moon]),
+            (false, true, vec![CelestialBody::Sun]),
+        ] {
+            let pinned = kuluu_render_gfx::sun_moon::SkyFxOverride {
+                sun,
+                moon,
+                ..default()
+            };
+            let bodies: Vec<_> = flaring_bodies_with(30.0, Some(pinned))
+                .into_iter()
+                .map(|f| f.0)
+                .collect();
+            assert_eq!(bodies, expected);
         }
     }
 }

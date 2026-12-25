@@ -818,10 +818,10 @@ pub struct SunMoonRenderCfg<'w> {
 }
 
 /// The AnimationTest box's night-fx kill switches (panel checkboxes in
-/// `kuluu::view_native::animation_test_scene`). Forcing an altitude below the horizon drives every
-/// consumer down its existing "below the horizon" path — light, disc, lens flare and the published
-/// zone dir-lighting scalars alike — instead of each one learning a new override. Only the box
-/// inserts it; without the resource (a real session) everything stays authored.
+/// `kuluu::view_native::animation_test_scene`). Forcing an altitude below the horizon drives the
+/// light, disc and published zone dir-lighting scalars down their existing "below the horizon"
+/// path. The lens flare has no altitude test, so it reads the sun and moon switches itself. Only
+/// the box inserts it; without the resource (a real session) everything stays authored.
 #[derive(Resource, Default, Debug, Clone, Copy)]
 pub struct SkyFxOverride {
     /// Sun pinned below the horizon: sun light, disc and landscape dir0 term off.
