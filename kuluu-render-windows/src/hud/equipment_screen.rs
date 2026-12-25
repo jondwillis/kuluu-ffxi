@@ -244,7 +244,8 @@ struct StorageItem {
     item_no: u16,
     reference: kuluu_snapshot::EquippedRef,
     count: Option<String>,
-    /// Whether the current main job and level can equip the item.
+    /// Whether the current main job and level can equip the item and the race
+    /// can wear it. The race is unchecked without the install's item table.
     equippable: bool,
 }
 
@@ -1427,7 +1428,10 @@ fn equipment_storage_rows(
                 .and_then(|bag| bag.items.iter().find(|it| it.index == container_index))
                 .and_then(|it| super::item_screen::stack_count_label(item_no, it.quantity));
             let equippable = ffxi_vocab::equip_info::lookup(item_no)
-                .is_none_or(|info| super::menu::equipment_job_fits(snap, &info));
+                .is_none_or(|info| super::menu::equipment_job_fits(snap, &info))
+                && table
+                    .and_then(|table| table.lookup(item_no))
+                    .is_none_or(|item| super::menu::equipment_race_fits(snap, item.races_mask));
             Some(StorageItem {
                 count,
                 label: super::item_meta::ItemDisplayName::list(table, item_no),

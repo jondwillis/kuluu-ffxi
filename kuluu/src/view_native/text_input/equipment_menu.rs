@@ -1,5 +1,6 @@
 use super::*;
 
+use kuluu_render::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
 
 const EQUIP_SLOT_INDEX_MAX: u8 = (kuluu_render::equip_slot::EquipmentIndex::ALL.len() - 1) as u8;
@@ -44,6 +45,8 @@ fn equipment_menu_input_system(
     target: Res<Target>,
     cmd_tx: Res<CommandTx>,
     item_boundary: Option<Res<super::super::slash_commands::ItemSubmissionBoundary>>,
+    dat_root: Option<Res<ItemDatRoot>>,
+    icon_cache: Option<ResMut<ItemIconCache>>,
     mut mode: ResMut<InputMode>,
     mut scene_state: ResMut<SceneState>,
     mut claims: ResMut<WorldKeyClaims>,
@@ -61,12 +64,22 @@ fn equipment_menu_input_system(
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
+    let table = icon_cache
+        .zip(dat_root)
+        .and_then(|(mut cache, root)| cache.table(&root));
+    let item_races = |item_no: u16| {
+        table
+            .as_ref()
+            .and_then(|table| table.lookup(item_no))
+            .map(|item| item.races_mask)
+    };
     let mut submit = EquipmentSubmit {
         dynamic: &dynamic,
         scene_state: &mut scene_state,
         cmd_tx: &cmd_tx.0,
         target_id: target.id,
         item_boundary: item_boundary.as_deref(),
+        item_races: &item_races,
     };
     for key in confirms {
         if confirm_equipment(stack, &mut submit) {
@@ -89,6 +102,8 @@ pub(super) struct EquipmentSubmit<'a> {
     pub cmd_tx: &'a Sender<AgentCommand>,
     pub target_id: Option<u32>,
     pub item_boundary: Option<&'a super::super::slash_commands::ItemSubmissionBoundary>,
+    /// An item's race mask from the install, or `None` without its item table.
+    pub item_races: &'a dyn Fn(u16) -> Option<u16>,
 }
 
 impl EquipmentSubmit<'_> {
@@ -189,11 +204,17 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
         }
         // Slot-first confirmations return to the grid on submission,
         // including rejected attempts.
-        // A row the job or level cannot equip keeps the list and submits
-        // nothing (kuluu-next-da43).
+        // A row the job or level cannot equip, or the race cannot wear, keeps
+        // the list and submits nothing (kuluu-next-da43,
+        // kuluu-next-1yjl.118).
         Some(DynamicMenuAction::EquipItem { item_no, .. })
             if ffxi_vocab::equip_info::lookup(item_no).is_some_and(|info| {
                 !kuluu_render::hud::menu::equipment_job_fits(&submit.scene_state.snapshot, &info)
+            }) || (submit.item_races)(item_no).is_some_and(|races_mask| {
+                !kuluu_render::hud::menu::equipment_race_fits(
+                    &submit.scene_state.snapshot,
+                    races_mask,
+                )
             }) => {}
         Some(action @ DynamicMenuAction::EquipItem { equip_slot, .. })
             if kind == MenuKind::EquipSlot(equip_slot) =>
