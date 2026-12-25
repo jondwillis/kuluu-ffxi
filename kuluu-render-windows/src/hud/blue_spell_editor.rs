@@ -23,7 +23,9 @@ use crate::hud::item_screen::DETAIL_LINE_PX;
 use crate::hud::list_view::{self, row_label_layout, ScrollGripKey};
 use crate::hud::menu_cell_art::MenuCellArtPlugin;
 use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
-use crate::hud::menu_list::{LIST_PADDING, TITLED_PANE_PADDING};
+use crate::hud::menu_list::{
+    self, MenuList, MenuListPlugin, MenuListRow, MenuListSet, LIST_PADDING, TITLED_PANE_PADDING,
+};
 use crate::hud::style::{space, spawn_title, text_font, text_size, theme, Length};
 use kuluu_render_ui::catalogue_art::CatalogueArt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -97,6 +99,10 @@ struct EditorRoot;
 #[derive(Component)]
 struct FamilyRoot;
 
+/// The pane under the slot and choice columns, drawn with or without a [`Detail`].
+#[derive(Component)]
+struct DetailPane;
+
 pub struct BlueSpellEditorUiPlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
 }
@@ -117,9 +123,12 @@ impl Plugin for BlueSpellEditorUiPlugin {
         if !app.is_plugin_added::<MenuCellArtPlugin>() {
             app.add_plugins(MenuCellArtPlugin);
         }
+        if !app.is_plugin_added::<MenuListPlugin>() {
+            app.add_plugins(MenuListPlugin);
+        }
         app.init_resource::<BlueSpellView>()
             .add_systems(self.spawn_schedule, (spawn_root, spawn_family_root))
-            .add_systems(Update, draw);
+            .add_systems(Update, draw.before(MenuListSet));
     }
 }
 
@@ -273,21 +282,22 @@ impl<'a> Icons<'a> {
 const ICON_BOX: f32 = 16.0;
 const ICON_TINT: u32 = 0x8080_8080;
 
-/// The Type window: the family names, the highlighted one under the cursor.
+/// The Type window: one pill per family, as the Magic Spells list draws its rows.
 fn family_window(window: &mut ChildSpawnerCommands, highlighted: usize) {
+    let (mut list, mut node, fill, border) = menu_list::frame();
+    let families = MenuList {
+        rows: FAMILIES.into_iter().map(MenuListRow::pill).collect(),
+        cursor: Some(highlighted),
+        focused: true,
+        ..default()
+    };
+    menu_list::present_unspawned(&mut node, &mut list, Some(families));
+    menu_list::place_titled_pane(&mut node);
     window
-        .spawn(titled_frame(space::PANEL_WIDTH))
+        .spawn((list, node, fill, border))
         .with_children(|panel| {
             box_title(panel, "Magic Spells");
-            for (row, name) in FAMILIES.iter().enumerate() {
-                let selected = row == highlighted;
-                panel
-                    .spawn(menu_field::cursor_row(selected, selected))
-                    .with_children(|entry| {
-                        menu_field::spawn_cursor_row_parts(entry, selected);
-                        list_label(entry, *name, theme::TEXT);
-                    });
-            }
+            menu_list::spawn_slots(panel, FAMILIES.len(), |_, _| {});
         });
 }
 
@@ -303,6 +313,12 @@ const LIST_WIDTH: Length = Length::points(180.0);
 const POINTS_HEIGHT: Length = Length::points(53.0);
 /// Width of the violet tile behind a slot number, in the same frame.
 const SLOT_TILE: Length = Length::points(16.0);
+/// Text lines the detail pane holds with nothing in it. Their height is that of
+/// the reference's empty pane, level with the Total Points/Max box.
+const DETAIL_MIN_LINES: f32 = 3.0;
+const DETAIL_MIN_HEIGHT: Length = Length::points(DETAIL_LINE_PX)
+    .times(DETAIL_MIN_LINES)
+    .plus(LIST_PADDING.times(2.0));
 
 const SLOT_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_slots");
 const CHOICE_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_choices");
@@ -413,17 +429,16 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                     .spawn(frame_parts(LIST_WIDTH))
                     .with_children(|choices| choice_column(choices, data, icons));
             });
-        if data.detail.is_some() {
-            let mut detail = frame_parts(LIST_WIDTH);
-            // Zero base width keeps the wrapped text from widening the lists above it;
-            // the minimum width then stretches the pane to the full width of both columns.
-            detail.0.width = Length::points(0.0).val();
-            detail.0.min_width = Val::Percent(100.0);
-            detail.0.flex_shrink = 1.0;
-            right
-                .spawn(detail)
-                .with_children(|detail| detail_box(detail, data));
-        }
+        let mut detail = frame_parts(LIST_WIDTH);
+        // Zero base width keeps the wrapped text from widening the lists above it;
+        // the minimum width then stretches the pane to the full width of both columns.
+        detail.0.width = Length::points(0.0).val();
+        detail.0.min_width = Val::Percent(100.0);
+        detail.0.min_height = DETAIL_MIN_HEIGHT.val();
+        detail.0.flex_shrink = 1.0;
+        right
+            .spawn((DetailPane, detail))
+            .with_children(|detail| detail_box(detail, data));
     });
     if let Some(yes) = data.cursor.prompt {
         root.spawn(frame_parts(LIST_WIDTH))
@@ -575,7 +590,7 @@ fn status_box(
 ) {
     box_title(p, "Status");
     label(p, status.name.clone(), theme::TITLE);
-    label(p, status.job.clone(), theme::TEXT);
+    label(p, status.job.clone(), status.job_emphasis.colour());
     if !status.sub_job.is_empty() {
         label(p, status.sub_job.clone(), theme::TEXT);
     }
@@ -632,6 +647,8 @@ fn prompt_box(p: &mut ChildSpawnerCommands, yes: bool) {
 mod tests {
     use super::*;
     use crate::hud::menu_field::MenuField;
+    use crate::hud::menu_list::MenuListSlot;
+    use crate::hud::status_sidebar::{status_sidebar_model, JobLineEmphasis};
 
     fn data(cursor: Cursor) -> ViewData {
         ViewData {
@@ -752,5 +769,72 @@ mod tests {
         });
         assert_eq!(asked.len(), 7, "rows plus the Yes and No plates");
         assert_eq!(asked.iter().filter(|m| m.1).count(), 1);
+    }
+
+    #[test]
+    fn the_detail_pane_stays_with_no_spell_highlighted() {
+        let view = data(Cursor::default());
+        assert!(view.detail.is_none());
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut panes = app
+            .world_mut()
+            .query_filtered::<(&Node, Option<&Children>), With<DetailPane>>();
+        let (pane, children) = panes.single(app.world()).expect("one detail pane");
+        assert_eq!(pane.min_height, DETAIL_MIN_HEIGHT.val());
+        assert!(children.is_none_or(|children| children.is_empty()));
+    }
+
+    #[test]
+    fn a_capped_job_line_takes_the_status_windows_colour() {
+        let mut status = status_sidebar_model(&Default::default(), &Default::default());
+        status.job = "Lv99 Blue Mage".to_owned();
+        status.sub_job = "Lv37 Black Mage".to_owned();
+        status.job_emphasis = JobLineEmphasis::Highlight;
+        let mut view = data(Cursor::default());
+        view.status = Some(status);
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut texts = app.world_mut().query::<(&Text, &TextColor)>();
+        let mut colour_of = |line: &str| {
+            texts
+                .iter(app.world())
+                .find(|(text, _)| text.0 == line)
+                .map(|(_, color)| color.0)
+        };
+        assert_eq!(
+            colour_of("Lv99 Blue Mage"),
+            Some(JobLineEmphasis::Highlight.colour())
+        );
+        assert_eq!(colour_of("Lv37 Black Mage"), Some(theme::TEXT));
+    }
+
+    #[test]
+    fn the_type_window_is_the_shared_pill_list_in_family_order() {
+        let mut app = App::new();
+        app.add_systems(Update, |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| family_window(root, 2));
+        });
+        app.update();
+        let mut lists = app.world_mut().query::<&MenuList>();
+        let list = lists.single(app.world()).expect("one family list");
+        assert!(list.rows.iter().all(|row| row.pill));
+        let labels: Vec<&str> = list.rows.iter().map(|row| row.label.as_str()).collect();
+        assert_eq!(labels, FAMILIES);
+        assert_eq!((list.cursor, list.focused), (Some(2), true));
+        let mut slots = app.world_mut().query::<&MenuListSlot>();
+        assert_eq!(slots.iter(app.world()).count(), FAMILIES.len());
     }
 }
