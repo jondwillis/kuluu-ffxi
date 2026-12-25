@@ -526,22 +526,22 @@
   {
    "family": "quests-roe",
    "scenario": "Quests root: count and value columns and Records of Eminence section gap",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "RoE count at x 162 against 197; section gap 26 px against 32.",
+   "reason": "Count x 200 against 198, value right edges, label x, heading and row rows within 0.9 to 1.1 of the stored frame.",
    "bead": "kuluu-next-zqlo.31.114",
-   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/quests_root_kuluu720.png",
-   "identity": "084c-w395-e00492145"
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/quests_root_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
   },
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence Objective List: scroll bar track extent",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Track starts at y 84 against 50; length 0.82 of the reference.",
+   "reason": "Track y 47..295 against 50..292 (1.02), x as reference, thumb share 0.73 against 0.72. Colours are tracked on kuluu-next-zqlo.31.135.",
    "bead": "kuluu-next-zqlo.31.116",
-   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_objlist_kuluu720.png",
-   "identity": "084c-w395-e00492145"
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_objlist_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
   },
   {
    "family": "quests-roe",
@@ -567,10 +567,30 @@
    "scenario": "Records of Eminence objective detail: the pane replaces the list",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "implement-1462-w87 2026-12-23: in the reference the detail replaces the list. Kuluu's detail pane is shorter than the list window and list rows show below it.",
+   "reason": "Kuluu 0675659b8: after the question is answered, and before the claim question opens, list rows show through the detail pane and the list pointer draws over it.",
    "bead": "kuluu-next-zdd.130",
-   "evidence": "Bead kuluu-next-zdd.130 description and notes",
-   "identity": "november"
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_claim_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence objective detail: title colour and mark by record state",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference title is green for a record in the log and yellow with a small mark when claimable; Kuluu draws white and one mark.",
+   "bead": "kuluu-next-zqlo.31.134",
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_claim_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence objective detail: down arrow after the description",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a down arrow on Deeds are the Best!; Kuluu draws none.",
+   "bead": "kuluu-next-zqlo.31.136",
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_set_deeds_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
   }
  ]
 }
