@@ -698,6 +698,7 @@ pub(crate) fn spawn_docked_page_scrollbar(
 
 /// Where the thumb sits and how much of the list the page covers, as fractions
 /// of the track. `None` for a list that fits on one page and so has no bar.
+/// The thumb stops at the track end, so a short last page does not push it out.
 pub fn thumb_geometry(start: usize, total: usize) -> Option<(f32, f32)> {
     thumb_geometry_for(start, total, LIST_ROWS)
 }
@@ -707,7 +708,10 @@ pub(super) fn thumb_geometry_for(
     total: usize,
     page_size: usize,
 ) -> Option<(f32, f32)> {
-    (total > page_size).then(|| (start as f32 / total as f32, page_size as f32 / total as f32))
+    (total > page_size).then(|| {
+        let height = page_size as f32 / total as f32;
+        ((start as f32 / total as f32).min(1.0 - height), height)
+    })
 }
 
 /// Drive a scrollbar spawned by [`spawn_scrollbar`] from the page it reports.
@@ -893,6 +897,24 @@ mod tests {
         assert_eq!((top, height), (0.0, 0.5));
         let (top, _) = thumb_geometry(LIST_ROWS, LIST_ROWS * 2).expect("scrollable");
         assert_eq!(top, 0.5, "the thumb sits where the page does");
+    }
+
+    #[test]
+    fn the_thumb_never_passes_the_track_end() {
+        // A list that turns whole pages starts its last page past `total - page`.
+        for (total, page) in [(13, 9), (10, 9), (55, 14)] {
+            for start in (0..total).step_by(page) {
+                let (top, height) = thumb_geometry_for(start, total, page).expect("scrollable");
+                assert!(top + height <= 1.0, "{start} of {total}: {top} + {height}");
+            }
+            let last = (total - 1) / page * page;
+            let (top, height) = thumb_geometry_for(last, total, page).expect("scrollable");
+            assert_eq!(
+                top + height,
+                1.0,
+                "the last page reaches the end of {total}"
+            );
+        }
     }
 
     /// The list's height must not depend on what is in it: a name too long for
