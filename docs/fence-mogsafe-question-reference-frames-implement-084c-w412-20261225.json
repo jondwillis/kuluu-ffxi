@@ -1,0 +1,55 @@
+{
+ "id": "fence-mogsafe-question-reference-frames-implement-084c-w412-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w412",
+ "beads": ["kuluu-next-ucg3.20.1", "kuluu-next-zqlo.31.123", "kuluu-next-zqlo.31.113"],
+ "kind": "reference observation only; no Kuluu client, no build",
+ "identity": {
+  "host": "MacBook (laptop)",
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "launcher baseline with --timing (fps divisor 2, 30 FPS), 1280x720; manifest artifacts/implement-084c-w412/reference-profile.json",
+  "server": "private local lock slot 4, lazy, --why inject; removed after the run. Fence packets are synthetic provider packets, not LSB behaviour",
+  "account": "svref1111, character Surveyref (charid 9, GM, godmode in zone 289)"
+ },
+ "inputs": {
+  "packets": "synthetic_provider.py local 4 render objective-fence-red (zone 230, byte 37=1 for blue) or di-fence-blue-naga (zone 289), with 20:FenceX 24:FenceZ 28:radius x1000 overrides; sent with !inject synthetic/<name>.bin; fence-clear is di-fence-clear",
+  "camera": "scripts/camera_view.py reference --pitch P --look-rot Y --motionlog; the *.row files beside the frames hold the motion-log camera row (player x,y,z, eye x,y,z, target x,y,z) for frames 21 to 25",
+  "mog_house": "chars moghouse=9 pos_zone=230 pos 0,0,0 offline; char_stats mhflag already had bit 0x20; Moogle > Layout > Enter > Layout > Mog Safe 2",
+  "key_item": "Commands page 2 > Key Items > Permanent Key Items > Down x4 > Enter",
+  "home_point": "!pos -110 0 -55 230, !exec player:setHP(0), Enter on Back to Home Point"
+ },
+ "frames_dir": "artifacts/implement-084c-w412/",
+ "fence_frames": {
+  "zone230_dawn_centre_152.58_152.683_on_character": {"07": "r3 yaw64", "08": "r3 yaw192", "09": "r3 pitch -0.76 yaw64", "10": "r2 yaw64", "11": "r3 centre 9 yalms along -z (wall occludes)"},
+  "zone289_centre_0_-238_on_character": {"12": "no fence", "13": "r3 yaw0", "14": "r10 yaw0", "15": "r10 yaw128", "16": "r3 yaw128", "20": "r3 yaw64 pitch -0.78"},
+  "zone289_ring_wholly_ahead": {"17": "r3 centre -9 along x (nothing seen)", "18": "r3 centre -247 z yaw64", "19": "r3 centre -244 z yaw64 pitch -0.69"},
+  "zone230_plaza_159_158.7": {"21-yaw0/64/128/192": "r6 on character, pitch -0.3", "22": "r4 centre +9 x (nothing seen; likely behind the wall)", "23": "r3 centre +6 x (partly behind the wall)", "24": "r1.5 on character, pitch -0.45", "25": "r12 pitch 0"},
+  "crops": {"26": "one pillar 4x, dark ground (from 07)", "27": "one pillar 4x, bright ground (from 13)"}
+ },
+ "fence_measured": {
+  "near_side": "No pillar of the near half was drawn in any frame: camera outside the ring (r1.5, r2), on it (r3), inside it (r6 to r12, near side behind the camera), and ring wholly ahead of the camera (frames 18, 19)",
+  "far_arc_extent": "beams seen from about 75 degrees one side of the view direction to 45 to 60 degrees the other (r1.5: 285..45 world degrees at view 358, nine beams); the end beams near 90 degrees were never seen; at r6 and above the frame edge bounds the arc",
+  "pillar_angles": "multiples of 15 degrees as atan2(wire FenceZ axis, wire FenceX axis): a pillar stands at +X from the centre",
+  "radius": "fitted base radius 6.2 to 6.5 for sent 6, 1.39 to 1.57 for sent 1.5, 2.87 to 3.13 for sent 3 (fit focal 616.7 px)",
+  "height_yalms": "3.5 to 4.1 (frame 25)",
+  "core_width": "11 to 12 px at about 5 yalms from the camera: about 0.1 yalm",
+  "halo_width": "bluish span 69 px (dark) and 78 px (bright) against the 11 to 12 px core, 6 to 7 times; soft edge, no hard border",
+  "wall_tint": "a faint translucent dark blue curtain joins neighbouring beams; its lower edge is scalloped (frames 10, 24)",
+  "blend": "alpha, not additive: over white ground the halo is darker than the ground",
+  "core_mean_rgb_dark_ground_frame07": [173, 235, 255],
+  "core_mean_rgb_bright_ground_frame13": [180, 238, 255],
+  "halo_rgb_inner_dark": [85, 103, 255]
+ },
+ "mog_safe_2_title": {
+  "frames": ["02-mogsafe2-chooser.png", "03-mogsafe2-list-t0..t7.png (5.7 s)", "04-mogsafe1-list.png"],
+  "value": "The chooser row reads 'Mog Safe 2'; the list window title reads 'Safe 2', whole and static, with the count 0/50 as a small slanted pair at its right. The Mog Safe list title reads 'Mog Safe' 3/50",
+  "title_ink_px": {"Safe 2": 49, "Mog Safe": 69, "cap": 12}
+ },
+ "question_boxes": {
+  "home_point": {"frame": "05-homepoint-question.png", "box": "x 130..381, y 497..584", "yes_pill": "x 189..275", "no_pill": "x 284..374", "pill_y": "561..577", "question_ink_px": 178, "cap_px": 12, "cursor": "No", "crop": "28-homepoint-box-4x.png"},
+  "key_item_examine": {"frame": "06-keyitem-question.png", "box": "the key item window itself, x 16..381, y 49..294", "answers": "Yes and No stacked, plain rows with no pill, at x 71, y 130 and 169; selected row pink with the hand cursor", "question_ink_px": 265, "cap_px": 12, "cursor": "Yes"},
+  "key_assign_reset": {"frame": "artifacts/vxne.8.1-c7a1/reference/default_prompt_no.png (stored)", "box": "x 130..381, y 617..703", "yes_pill": "x 189..275", "no_pill": "x 284..371", "question": "two lines: 'Reset keyboard assignment to' / 'default?', line pitch 16 px, first line 234 px", "cursor": "No"}
+ },
+ "fixture_restore": "chars row of charid 9 restored by UPDATE and read back; mhflag unchanged; the local server and its database were then removed"
+}
