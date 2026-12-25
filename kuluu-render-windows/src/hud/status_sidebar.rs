@@ -335,7 +335,7 @@ pub fn status_sidebar_model(
 /// keeps the sidebar beside both. A list that opens over Status, such as
 /// Currencies or a Celestite editor, hides it.
 pub fn status_list_is_current(mode: &InputMode) -> bool {
-    let InputMode::Menu(stack) = mode else {
+    let InputMode::Menu(stack) = mode.menu_presentation() else {
         return false;
     };
     let Some(status) = stack
@@ -361,7 +361,7 @@ pub fn status_list_is_current(mode: &InputMode) -> bool {
 
 /// The Customization windows of a monipulator keep the status panel beside them.
 pub fn customization_is_open(mode: &InputMode) -> bool {
-    let InputMode::Menu(stack) = mode else {
+    let InputMode::Menu(stack) = mode.menu_presentation() else {
         return false;
     };
     stack.levels.iter().any(|level| {
