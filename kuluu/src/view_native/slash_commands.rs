@@ -6421,6 +6421,30 @@ pub(crate) mod tests {
         }
     }
 
+    /// The reference refuses a bare `/shoot` with an NPC or another player
+    /// selected, and prints nothing for `/invite` and `/autogroup` there
+    /// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+    #[test]
+    fn bare_shoot_on_an_npc_or_a_player_is_a_command_error() {
+        let entities = [
+            ent(1, "Friend", EntityKind::Pc, 0.0, 0.0),
+            ent(2, "Aravoge", EntityKind::Npc, 0.0, 0.0),
+        ];
+        for target in [1, 2] {
+            let parse =
+                |line: &str| parse_slash_as(line, &entities, None, Some(target), &[], None, None);
+            let got = parse("/shoot");
+            assert!(is_command_error(&got, "/shoot"), "{target}: {got:?}");
+            for line in ["/invite", "/autogroup"] {
+                let got = parse(line);
+                assert!(
+                    matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                    "{line} {target}: {got:?}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn sit_no_arg_toggles() {
         match parse_slash_t("/sit", &empty_entities(), origin(), None, None) {
