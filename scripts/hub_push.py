@@ -71,6 +71,8 @@ BLOCKED_PATHS = re.compile(
 )
 # Spotlight marker files in the ignored build directories. They hold no content, so they may publish.
 ALLOWED_MARKERS = re.compile(r"(build|target|artifacts|reel)/\.metadata_never_index")
+# The workflow change log. Each host appends to its `changes` list, so sync joins the two lists.
+CHANGE_LOG = ".agents/goals/trial.json"
 # A merge that was committed unresolved. Markdown may quote such a line, so it is not scanned.
 CONFLICT_MARKER = re.compile(r"^\+(<<<<<<<|>>>>>>>) ")
 # Permissively licensed font files may publish when SOURCES.md beside them lists their SHA-256.
@@ -165,7 +167,7 @@ def integrate():
     if is_ancestor(HUB_REF, "HEAD"):
         return
     clashes = conflicts(HUB_REF)
-    if clashes and all(path.startswith(scorecard_store.SHARD_DIR + "/") for path in clashes):
+    if clashes and all(path.startswith(scorecard_store.SHARD_DIR + "/") or path == CHANGE_LOG for path in clashes):
         join_scorecard_rows(clashes)
         return
     if clashes:
@@ -182,8 +184,33 @@ def integrate():
     print(f"{'fast-forwarded' if fast else 'merged'} {LOCAL} to include {HUB_REF}")
 
 
+def join_change_log(top):
+    """Resolve a conflict in the workflow change log by keeping the entries that each host appended.
+
+    Both hosts append to the end of the `changes` list, so the same lines conflict on most merges.
+    Returns False when the two sides differ outside that list, because a person must then compare them.
+    """
+    ours, theirs = (json.loads(git("show", f":{stage}:{CHANGE_LOG}").stdout) for stage in (2, 3))
+    if {k: v for k, v in ours.items() if k != "changes"} != {k: v for k, v in theirs.items() if k != "changes"}:
+        return False
+    added = [entry for entry in ours["changes"] if entry not in theirs["changes"]]
+    lines = git("show", f":3:{CHANGE_LOG}").stdout.split("\n")
+    if added:
+        last = max(i for i, line in enumerate(lines) if line.lstrip().startswith('{"date"'))
+        indent = lines[last][:len(lines[last]) - len(lines[last].lstrip())]
+        lines[last] = lines[last].rstrip().rstrip(",") + ","
+        lines[last + 1:last + 1] = [indent + json.dumps(entry, ensure_ascii=False) + ("," if entry is not added[-1] else "")
+                                    for entry in added]
+    text = "\n".join(lines)
+    if json.loads(text)["changes"] != theirs["changes"] + added:
+        return False
+    (top / CHANGE_LOG).write_text(text)
+    git("add", "--", CHANGE_LOG)
+    return True
+
+
 def join_scorecard_rows(clashes):
-    """Merge the hub when only scorecard shards conflict, joining their rows by scenario.
+    """Merge the hub when only scorecard shards or the change log conflict, joining rows and entries.
 
     Both hosts often add rows to the same shard. A row that both sides changed still stops the merge,
     because a person must compare the two versions.
@@ -193,15 +220,20 @@ def join_scorecard_rows(clashes):
         sys.exit(f"merging {HUB_REF} failed; commit or move the files it names:\n"
                  f"{merged.stderr.strip() or merged.stdout.strip()}")
     top = Path(git("rev-parse", "--show-toplevel").stdout.strip())
-    _, both = scorecard_store.resolve_merge(root=top)
+    if CHANGE_LOG in clashes and not join_change_log(top):
+        git("merge", "--abort", check=False)
+        sys.exit(f"merging {HUB_REF} would conflict in {CHANGE_LOG} outside its `changes` list; resolve by hand")
+    shards = [path for path in clashes if path != CHANGE_LOG]
+    _, both = scorecard_store.resolve_merge(root=top) if shards else (None, [])
     if both:
         git("merge", "--abort", check=False)
         sys.exit(f"merging {HUB_REF} would change scorecard rows that both sides changed:\n  "
                  + "\n  ".join(f"[{family}] {scenario}" for family, scenario in both)
                  + "\nmerge by hand, then run `python3 scripts/scorecard_store.py merge --take ours` or `--take theirs`")
-    git("add", "--", scorecard_store.SHARD_DIR)
+    if shards:
+        git("add", "--", scorecard_store.SHARD_DIR)
     git("commit", "--no-edit", "-q")
-    print(f"merged {LOCAL} to include {HUB_REF}; joined scorecard rows in " + ", ".join(clashes))
+    print(f"merged {LOCAL} to include {HUB_REF}; joined scorecard rows and change log entries in " + ", ".join(clashes))
 
 
 def hub_moved(stderr):
