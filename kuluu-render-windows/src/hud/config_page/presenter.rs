@@ -889,6 +889,49 @@ mod tests {
         }
     }
 
+    /// The node that holds the text node reading `want`.
+    fn row_of(app: &mut App, want: &str) -> Node {
+        let world = app.world_mut();
+        let mut texts = world.query::<(&Text, &ChildOf)>();
+        let parent = texts
+            .iter(world)
+            .find_map(|(text, child)| (text.0 == want).then(|| child.parent()))
+            .unwrap_or_else(|| panic!("{want} is drawn"));
+        world.get::<Node>(parent).unwrap().clone()
+    }
+
+    /// Indents and the gap above the second section follow the reference Global page
+    /// (artifacts/implement-084c-w115/config_global_ref.png): from the window's edge, headings
+    /// start about one margin and a bullet in, their labels three margins and the options five.
+    #[test]
+    fn a_form_page_indents_and_spaces_its_sections_as_the_reference_does() {
+        use crate::hud::style::space;
+        let mut app = app();
+        let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+        stack.push(MenuKind::ConfigPage(ConfigPageId::Global));
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        app.update();
+
+        let first = row_of(&mut app, "Language Filter");
+        let second = row_of(&mut app, "Auto-Disconnect");
+        let label = row_of(&mut app, "Chat Language Filter");
+        let heading_indent = space::MARGIN.plus(Length::points(4.0)).val();
+        assert_eq!(first.padding.left, heading_indent);
+        assert_eq!(second.padding.left, heading_indent);
+        assert_eq!(label.padding.left, space::MARGIN.times(3.0).val());
+        assert_eq!(first.margin.top, Val::ZERO);
+        assert_eq!(second.margin.top, space::MARGIN.val());
+
+        let world = app.world_mut();
+        let pill_rows = world
+            .query::<&Node>()
+            .iter(world)
+            .filter(|node| node.padding.left == space::MARGIN.times(5.0).val())
+            .count();
+        assert_eq!(pill_rows, 2);
+    }
+
     #[test]
     fn a_form_page_title_takes_the_list_page_title_face() {
         let mut app = app();
