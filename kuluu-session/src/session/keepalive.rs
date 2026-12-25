@@ -1423,6 +1423,29 @@ impl<'a> Keepalive<'a> {
         key_item_updates
     }
 
+    /// A periodic datagram with nothing new, or whose new packets did not
+    /// leave, still carries every unacknowledged one, under a number of its
+    /// own.
+    async fn repeat_retained_packets(&mut self) {
+        if self.event_load_requesting()
+            || !self.send_cadence.due(std::time::Instant::now())
+            || self.map.retained_packets() == 0
+        {
+            return;
+        }
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        match self
+            .map
+            .send_encrypted(&[], datagram_header_id(self.sub_seq), self.server_last_seq)
+            .await
+        {
+            Ok(()) => self
+                .send_cadence
+                .sent(std::time::Instant::now(), self.map.unacked_datagrams()),
+            Err(e) => tracing::debug!(error = %e, "c2s repeat send failed"),
+        }
+    }
+
     /// Sends the tick datagram, then commits what it carried.
     async fn send_tick_payload(
         &mut self,
@@ -1431,7 +1454,9 @@ impl<'a> Keepalive<'a> {
         requests_in_payload: bool,
         key_item_updates: Vec<key_items::SeenUpdate>,
     ) {
-        if !payload.is_empty() {
+        if payload.is_empty() {
+            self.repeat_retained_packets().await;
+        } else {
             match self
                 .map
                 .send_encrypted(
@@ -1478,6 +1503,7 @@ impl<'a> Keepalive<'a> {
                         self.keepalive_send_failing = true;
                         tracing::warn!(error = %e, "keepalive send failing (link down?); holding until silence timeout");
                     }
+                    self.repeat_retained_packets().await;
                 }
             }
         }

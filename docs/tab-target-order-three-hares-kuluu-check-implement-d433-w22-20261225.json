@@ -1,0 +1,332 @@
+{
+ "bead": "kuluu-next-kva4.17",
+ "actor": "implement-d433-w22",
+ "date": "2026-12-25",
+ "kuluu": "commit 78326630d (build stage 1, branch implement-d433-w13; debug), launched with scripts/run-client.py --executable",
+ "launch": "baseline profile, --timing (30 FPS), 1280x720",
+ "server": "private local slot 0, lazy, --why inject; staged with !exec (NO_MOVE, setPos)",
+ "reference": "no reference launch; stored keyboard_runs and d-pad runs of docs/gamepad-dpad-left-right-target-order-observations-implement-3471-w201-20261221.json (pin 4cb22de1)",
+ "fixture": "West Ronfaure (100), player (-432,368) server x,z, heading 0, camera yaw east, pitch 0.359, focal 242 (saved zoom of the reference character, USER/7/cnf.dat); hares 17186878 idx62 (5.39), 17186877 idx61 (9.49), 17186876 idx60 (14.04) at the stored distances",
+ "extra_actors": "Aaveleon idx674 and Signpost idx691 (off the right edge, in the Tab ring as in the specification), Forest Hare idx63 (left of 62)",
+ "runs": [
+  {
+   "start": "idle",
+   "button": "tab",
+   "got": [
+    62,
+    60,
+    61,
+    674,
+    691,
+    63,
+    62
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": "idle",
+   "button": "shift+tab",
+   "got": [
+    62,
+    63,
+    691,
+    674,
+    61,
+    60,
+    62
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Signpost",
+    "Aaveleon",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "tab",
+   "got": [
+    60,
+    61,
+    674,
+    691,
+    63,
+    62,
+    60
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Aaveleon",
+    "Signpost",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "shift+tab",
+   "got": [
+    63,
+    691,
+    674,
+    61,
+    60,
+    62,
+    63
+   ],
+   "names": [
+    "Forest Hare",
+    "Signpost",
+    "Aaveleon",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": "idle",
+   "button": "dpad_right",
+   "got": [
+    1024,
+    61,
+    1024,
+    61,
+    1024,
+    61,
+    1024
+   ],
+   "names": [
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun"
+   ]
+  },
+  {
+   "start": "idle",
+   "button": "dpad_left",
+   "got": [
+    1024,
+    60,
+    62,
+    63,
+    1024,
+    60,
+    62
+   ],
+   "names": [
+    "Surveyfoun",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 1024,
+   "button": "dpad_right",
+   "got": [
+    61,
+    1024,
+    61,
+    1024,
+    61,
+    1024,
+    61
+   ],
+   "names": [
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 1024,
+   "button": "dpad_left",
+   "got": [
+    60,
+    62,
+    63,
+    1024,
+    60,
+    62,
+    63
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "dpad_right",
+   "got": [
+    60,
+    61,
+    1024,
+    61,
+    1024,
+    61,
+    1024
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun"
+   ]
+  },
+  {
+   "start": 62,
+   "button": "dpad_left",
+   "got": [
+    63,
+    1024,
+    60,
+    62,
+    63,
+    1024,
+    60
+   ],
+   "names": [
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 61,
+   "button": "dpad_right",
+   "got": [
+    1024,
+    61,
+    1024,
+    61,
+    1024,
+    61,
+    1024
+   ],
+   "names": [
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun"
+   ]
+  },
+  {
+   "start": 61,
+   "button": "dpad_left",
+   "got": [
+    60,
+    62,
+    63,
+    1024,
+    60,
+    62,
+    63
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 60,
+   "button": "dpad_right",
+   "got": [
+    61,
+    1024,
+    61,
+    1024,
+    61,
+    1024,
+    61
+   ],
+   "names": [
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare"
+   ]
+  },
+  {
+   "start": 60,
+   "button": "dpad_left",
+   "got": [
+    62,
+    63,
+    1024,
+    60,
+    62,
+    63,
+    1024
+   ],
+   "names": [
+    "Forest Hare",
+    "Forest Hare",
+    "Surveyfoun",
+    "Forest Hare",
+    "Forest Hare",
+    "Forest Hare",
+    "Surveyfoun"
+   ]
+  }
+ ],
+ "comparison": "Tab and Shift+Tab: hare order equal to the stored runs from idle and from 62; extras sit at their screen positions and both ends wrap. D-pad: the hare and self sequence equals the stored runs from idle, self, 62, 61 and 60 after the other actors are removed. The stored idle Left run visited the roaming Fodder between two self entries, so its filtered list repeats self.",
+ "goldens": [
+  "docs/trial-goldens/tab-three-hares-press-1-kva4-17.json",
+  "docs/trial-goldens/tab-three-hares-press-2-kva4-17.json",
+  "docs/trial-goldens/tab-three-hares-press-3-kva4-17.json"
+ ],
+ "evidence": [
+  "artifacts/implement-d433-w22/kva4.17/targets.json",
+  "artifacts/implement-d433-w22/kva4.17/s4.png"
+ ],
+ "verdict": "matched; no d-pad regression"
+}

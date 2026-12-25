@@ -5,6 +5,8 @@ use tokio::net::UdpSocket;
 
 use ffxi_proto::{blowfish, framing, md5, zlib};
 
+mod retention;
+
 pub const GP_CLI_LOGIN_SIZE: usize = 92;
 
 pub const BOOTSTRAP_DATAGRAM_SIZE: usize = framing::FFXI_HEADER_SIZE + GP_CLI_LOGIN_SIZE + 16;
@@ -40,6 +42,9 @@ pub struct MapClient {
     bytes_sent: std::sync::atomic::AtomicU64,
     bytes_recv: std::sync::atomic::AtomicU64,
     ledger: std::sync::Mutex<DatagramLedger>,
+    /// Set by the bootstrap, which opens a connection, and dropped with it. A
+    /// socket that never sent one repeats nothing.
+    retention: std::sync::Mutex<Option<retention::Retention>>,
 
     pub seed: [u8; 20],
 
@@ -117,6 +122,7 @@ impl MapClient {
             bytes_sent: std::sync::atomic::AtomicU64::new(0),
             bytes_recv: std::sync::atomic::AtomicU64::new(0),
             ledger: Default::default(),
+            retention: Default::default(),
             seed,
         })
     }
@@ -126,12 +132,30 @@ impl MapClient {
     /// sync falls in `(client_packet_id, header_u16[0]]` and then advances
     /// `client_packet_id` to the header value — anything outside the window is
     /// skipped with no log (vendor/server/src/map/map_networking.cpp MapNetworking::parse).
+    ///
+    /// After the bootstrap the datagram also carries, ahead of these
+    /// sub-packets, every one the server has not acknowledged, so a caller may
+    /// pass an empty payload to repeat them. That is every datagram, not only a
+    /// periodic one: a datagram without them would move the server past a lost
+    /// packet. An error means that none of `sub_packets_payload` was queued.
     pub async fn send_encrypted(
         &self,
         sub_packets_payload: &[u8],
         last_sub_sync: u16,
         ack_server_seq: u16,
     ) -> Result<()> {
+        let outgoing = match self.retention_mut().as_ref() {
+            Some(ring) => Some(
+                ring.compose(sub_packets_payload, last_sub_sync)
+                    .inspect_err(|e| tracing::warn!(error = %e, "c2s packets refused"))?,
+            ),
+            None => None,
+        };
+        let (sub_packets_payload, datagram_number) = outgoing
+            .as_ref()
+            .map_or((sub_packets_payload, last_sub_sync), |outgoing| {
+                (outgoing.payload.as_slice(), outgoing.number)
+            });
         let (compressed_bits, compressed) = self
             .compress_table
             .compress(sub_packets_payload)
@@ -143,9 +167,9 @@ impl MapClient {
         tail.extend_from_slice(&digest);
 
         let mut frame = vec![0u8; framing::FFXI_HEADER_SIZE + tail.len()];
-        frame[0..2].copy_from_slice(&last_sub_sync.to_le_bytes());
+        frame[0..2].copy_from_slice(&datagram_number.to_le_bytes());
         frame[2..4].copy_from_slice(&ack_server_seq.to_le_bytes());
-        frame[4..6].copy_from_slice(&last_sub_sync.to_le_bytes());
+        frame[4..6].copy_from_slice(&datagram_number.to_le_bytes());
 
         frame[framing::FFXI_HEADER_SIZE..].copy_from_slice(&tail);
 
@@ -161,8 +185,11 @@ impl MapClient {
         }
         self.bytes_sent
             .fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
-        self.ledger_mut().sent(last_sub_sync);
-        trace_map_packets("out", sub_packets_payload, last_sub_sync);
+        self.ledger_mut().sent(datagram_number);
+        trace_map_packets("out", sub_packets_payload, datagram_number);
+        if let (Some(outgoing), Some(ring)) = (outgoing, self.retention_mut().as_mut()) {
+            ring.commit(outgoing);
+        }
         Ok(())
     }
 
@@ -170,6 +197,19 @@ impl MapClient {
     /// has acknowledged yet.
     pub fn unacked_datagrams(&self) -> usize {
         self.ledger_mut().outstanding()
+    }
+
+    /// Sent c2s packets that wait for the server's acknowledgement.
+    pub fn retained_packets(&self) -> usize {
+        self.retention_mut()
+            .as_ref()
+            .map_or(0, retention::Retention::len)
+    }
+
+    fn retention_mut(&self) -> std::sync::MutexGuard<'_, Option<retention::Retention>> {
+        self.retention
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     fn ledger_mut(&self) -> std::sync::MutexGuard<'_, DatagramLedger> {
@@ -191,6 +231,7 @@ impl MapClient {
         }
         self.bytes_sent
             .fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
+        *self.retention_mut() = Some(Default::default());
         Ok(())
     }
 
@@ -250,8 +291,11 @@ impl MapClient {
             .fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
         let out = self.decode_datagram(buf, src)?;
         self.heard.store(true, std::sync::atomic::Ordering::Relaxed);
-        self.ledger_mut()
-            .acked(framing::Header::read(&out[..framing::FFXI_HEADER_SIZE]).sync_in);
+        let header = framing::Header::read(&out[..framing::FFXI_HEADER_SIZE]);
+        self.ledger_mut().acked(header.sync_in);
+        if let Some(ring) = self.retention_mut().as_mut() {
+            ring.server_datagram(header.id_and_size, header.sync_in);
+        }
         Ok(out)
     }
 
@@ -352,6 +396,7 @@ impl MapClient {
             .store(false, std::sync::atomic::Ordering::Relaxed);
         // The new server numbers datagrams afresh and never acknowledges an id of the old one.
         *self.ledger_mut() = DatagramLedger::default();
+        *self.retention_mut() = None;
         self.server = new_server;
         self.seed = new_seed;
         self.blowfish = derive_blowfish(&new_seed);
@@ -954,6 +999,84 @@ mod tests {
         client.ledger_mut().sent(7);
         client.ledger_mut().acked(7);
         assert_eq!(client.unacked_datagrams(), 0);
+    }
+
+    /// The map server side of a loopback pair: it reads the client's
+    /// datagrams and sends headers that acknowledge them.
+    async fn loopback_server(seed: [u8; 20]) -> (UdpSocket, MapClient, MapClient) {
+        let server = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let client =
+            MapClient::connect_with_local(server.local_addr().unwrap(), seed, "127.0.0.1:0")
+                .await
+                .unwrap();
+        let peer =
+            MapClient::connect_with_local(client.socket.local_addr().unwrap(), seed, "127.0.0.1:0")
+                .await
+                .unwrap();
+        (server, client, peer)
+    }
+
+    async fn received_packets(server: &UdpSocket, reader: &MapClient) -> Vec<u8> {
+        let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
+        let (count, source) = server.recv_from(&mut bytes).await.unwrap();
+        bytes.truncate(count);
+        reader.decode_datagram(bytes, source).unwrap()[framing::FFXI_HEADER_SIZE..].to_vec()
+    }
+
+    fn action_packet(number: u16) -> Vec<u8> {
+        let mut packet = framing::subpacket_header_word(
+            ffxi_proto::map::c2s::ACTION,
+            framing::subpacket_size_words(8),
+        )
+        .to_le_bytes()
+        .to_vec();
+        packet.extend(number.to_le_bytes());
+        packet.extend(u32::from(number).to_le_bytes());
+        packet
+    }
+
+    #[tokio::test]
+    async fn a_sent_packet_repeats_until_a_server_header_acknowledges_it() {
+        let (server, client, peer) = loopback_server([8; 20]).await;
+        client.send_bootstrap(&fixture_args()).await.unwrap();
+        let mut login = vec![0; BOOTSTRAP_DATAGRAM_SIZE];
+        server.recv_from(&mut login).await.unwrap();
+
+        let packet = action_packet(2);
+        client.send_encrypted(&packet, 2, 0).await.unwrap();
+        assert_eq!(received_packets(&server, &peer).await, packet);
+        client.send_encrypted(&[], 3, 0).await.unwrap();
+        assert_eq!(received_packets(&server, &peer).await, packet);
+
+        peer.send_encrypted(&[], 1, 2).await.unwrap();
+        client.recv_decrypted().await.unwrap();
+        assert_eq!(client.retained_packets(), 0);
+        let next = action_packet(4);
+        client.send_encrypted(&next, 4, 1).await.unwrap();
+        assert_eq!(received_packets(&server, &peer).await, next);
+    }
+
+    #[tokio::test]
+    async fn a_new_connection_starts_with_nothing_to_repeat() {
+        let (server, mut client, peer) = loopback_server([9; 20]).await;
+        client.send_bootstrap(&fixture_args()).await.unwrap();
+        client
+            .send_encrypted(&action_packet(2), 2, 0)
+            .await
+            .unwrap();
+        assert_eq!(client.retained_packets(), 1);
+        client.retarget(server.local_addr().unwrap(), [9; 20]);
+        assert_eq!(client.retained_packets(), 0);
+        client.send_bootstrap(&fixture_args()).await.unwrap();
+        assert_eq!(client.retained_packets(), 0);
+
+        let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
+        for _ in 0..3 {
+            server.recv_from(&mut bytes).await.unwrap();
+        }
+        let next = action_packet(2);
+        client.send_encrypted(&next, 2, 0).await.unwrap();
+        assert_eq!(received_packets(&server, &peer).await, next);
     }
 
     /// Use an ephemeral port so concurrent tests cannot collide with a configured DNAT pin.

@@ -107,6 +107,11 @@ pub(crate) fn apply_target_request_system(
     mut sfx: Option<ResMut<Messages<SfxEvent>>>,
     order: Option<Res<PartyRowOrder>>,
 ) {
+    let focal = view_fov
+        .as_deref()
+        .map_or(kuluu_render::ViewFov::default().focal_length, |fov| {
+            fov.focal_length
+        });
     for request in requests.read() {
         let before = target.id;
         match request {
@@ -115,11 +120,6 @@ pub(crate) fn apply_target_request_system(
             TargetRequest::Cycle(direction) => {
                 if let Ok((camera, cam_t)) = cam_q.single() {
                     let snapshot = &state.snapshot;
-                    let focal = view_fov
-                        .as_deref()
-                        .map_or(kuluu_render::ViewFov::default().focal_length, |fov| {
-                            fov.focal_length
-                        });
                     let drawn = nearest::drawn_from(camera, cam_t);
                     let next = tab_cycle_step(
                         &snapshot.entities,
@@ -151,10 +151,14 @@ pub(crate) fn apply_target_request_system(
                     (cam_q.single(), state.snapshot.self_char_id)
                 {
                     let cam_global = GlobalTransform::from(*cam_t);
+                    // Only the screen key is read; the d-pad has its own visibility test.
+                    let unfiltered = |_: Vec3| true;
+                    let key_camera = CycleCamera::new(cam_t, focal, &unfiltered);
                     let line = super::super::dpad_target::on_screen_targets(
                         &state.snapshot.entities,
                         Some(self_id),
                         |p| camera.world_to_ndc(&cam_global, p),
+                        |p| key_camera.key(p),
                     );
                     if let Some(next) = super::super::dpad_target::dpad_target_step(
                         &line, self_id, target.id, *step,

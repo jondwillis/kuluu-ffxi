@@ -158,8 +158,8 @@
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
    "status": "matched",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
-   "reason": "Rabbit model, nameplate, Monstrosity icon and A.M. Ra... party name match the reference frame.",
+   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/; docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json",
+   "reason": "Rabbit model, nameplate, Monstrosity icon and A.M. Ra... party name match. Passage 17944591 exit returns human model and name on both clients.",
    "identity": "november"
   },
   {
@@ -3241,9 +3241,9 @@
    "family": "content",
    "scenario": "Colonization Region Info top panel follows the marker under the cursor",
    "status": "matched",
-   "reason": "City, area and empty map panels as the reference; nonzero area values not observed on the reference.",
+   "reason": "City, area and empty map panels as the reference; area values 50% 2/3 and 100% 1/3 match on both clients (shim data). Bar colour differs (red/green), within tolerance.",
    "bead": "kuluu-next-zdd.23.18",
-   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
+   "evidence": "docs/region-colonization-area-values-paired-implement-d433-w15-20261225.json; artifacts/implement-d433-w15/",
    "identity": "november"
   },
   {
@@ -3281,6 +3281,45 @@
    "reason": "Reference sends 0x01A ActionID 0x19 with the skill id, after target selection from the menu. Kuluu refuses both: command error for /monsterskill, 'You cannot use that command here.' from the menu.",
    "bead": "kuluu-next-f6s0.27.23.9",
    "evidence": "docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json (Kuluu 0675659b8); artifacts/implement-084c-w437/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: own model and party name after a job change out of MON without zoning",
+   "status": "matched",
+   "reason": "Model 268 stays on both clients; party box returns to the character name on both.",
+   "bead": "kuluu-next-fk50.4",
+   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: own nameplate icon and name outside MON",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the Monstrosity icon outside MON; after an in-place job change the name is blank.",
+   "bead": "kuluu-next-fk50.196",
+   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: another player's monipulator nameplate in the Feretory",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows '?' and the character name; Kuluu shows the Monstrosity icon and the name.",
+   "bead": "kuluu-next-fk50.197",
+   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Colonization Region Info map: city marker emblem",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a white placeholder square where the reference draws a blue city emblem.",
+   "bead": "kuluu-next-436ob",
+   "evidence": "docs/region-colonization-area-values-paired-implement-d433-w15-20261225.json; artifacts/implement-d433-w15/",
    "identity": "november"
   }
  ]

@@ -471,6 +471,25 @@
    "bead": "kuluu-next-ucg3.27",
    "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w88/",
    "identity": "0e8f-w88-645060056"
+  },
+  {
+   "family": "hud",
+   "scenario": "Chat log: a one-row idle shrink step slides, about 0.25 s",
+   "status": "matched",
+   "reason": "Medians 0.232 s reference (8 frames, n=10) and 0.285 s Kuluu 8c645b35d (9 frames, n=7): 0.053 s apart, inside 10 percent plus one frame interval. Marginal.",
+   "bead": "kuluu-next-vxne.13",
+   "evidence": "docs/chat-row-slide-timing-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w3/slide/",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Chat log: a new line slides a shown log open by one row, about 0.25 s",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference slides 16 px over 8 frames (median 0.236 s, n=8); Kuluu 8c645b35d shows the whole row in one frame (0 s, n=7).",
+   "bead": "kuluu-next-vxne.13",
+   "evidence": "docs/chat-row-slide-timing-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w3/slide/",
+   "identity": "november"
   }
  ]
 }

@@ -176,6 +176,9 @@ pub struct CameraInputParams<'w> {
     pub cursor_lock: ResMut<'w, CursorLockRequest>,
     pub lock_on: ResMut<'w, LockOn>,
     pub transition: ResMut<'w, CameraTransition>,
+    /// While a Mog House Layout level is open, the view key belongs to it.
+    pub layout_view: Option<ResMut<'w, kuluu_render::mog_layout_view::MogLayoutView>>,
+    pub layout_cursor: Option<Res<'w, kuluu_render::mog_layout::MogLayoutCursor>>,
 }
 
 /// Messages the world input system sends. Bundled to stay within Bevy's
@@ -1281,9 +1284,32 @@ pub fn handle_input_system(
     }
 
     let first_person_chord = matches!(*mode, InputMode::World) && just(Action::ChordFirstPerson);
-    if !matches!(*mode, InputMode::Chat(_))
-        && (just(Action::ToggleFirstPerson) || first_person_chord)
-    {
+    let typing = matches!(*mode, InputMode::Chat(_));
+    let toggle_view = !typing && (just(Action::ToggleFirstPerson) || first_person_chord);
+    // The Layout also reads bare V, which the Full keyboard leaves unbound.
+    let bare_view_key = !typing
+        && !cmd_held
+        && keys.just_pressed(kuluu_render::mog_layout_view::LAYOUT_VIEW_KEY)
+        && !keys.any_pressed([
+            KeyCode::ControlLeft,
+            KeyCode::ControlRight,
+            KeyCode::AltLeft,
+            KeyCode::AltRight,
+        ]);
+    let layout_takes_view_key = (toggle_view || bare_view_key)
+        && camera.layout_view.as_deref_mut().is_some_and(|view| {
+            let level = state
+                .snapshot
+                .dialog
+                .as_ref()
+                .and_then(|dialog| dialog.mog_house_menu_level());
+            let selected = camera
+                .layout_cursor
+                .as_deref()
+                .is_some_and(|cursor| cursor.has_selection());
+            kuluu_render::mog_layout_view::take_view_key(level, selected, view)
+        });
+    if toggle_view && !layout_takes_view_key {
         chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
         camera_transition.begin(**camera_mode, chase.distance);
         cursor_lock.locked = false;
@@ -2183,6 +2209,7 @@ pub fn dispatch_movement_system(
     let status_lock =
         kuluu_render::movement_lock::MovementLock::from_effects(&state.snapshot.status_icons)
             .with_server_freeze(state.snapshot.self_frozen);
+    let dead = kuluu_render::hud::death_prompt::is_dead(&state);
     let move_actions = [
         Action::MoveForward,
         Action::MoveBackward,
@@ -2193,55 +2220,58 @@ pub fn dispatch_movement_system(
     ];
     let held_move =
         move_actions.iter().any(|a| bindings.pressed(*a, keys)) || pad_move != Vec2::ZERO;
-    let held_in_place =
-        if kuluu_render::hud::death_prompt::is_dead(&state) || status_lock.holds_in_place() {
-            true
-        } else if rest_stance.is_resting() {
-            use kuluu_render::combat_stance::RestKind;
-            let pressed_move =
-                move_actions.iter().any(|a| bindings.just_pressed(*a, keys)) || pad_move_started;
-            let repeat_due = if pressed_move || !held_move {
-                locals.stand_request_secs = 0.0;
-                false
-            } else {
-                locals.stand_request_secs += time.delta_secs();
-                locals.stand_request_secs >= STAND_REQUEST_REPEAT_SECS
-            };
-            if repeat_due {
-                locals.stand_request_secs = 0.0;
-            }
-            if pressed_move || repeat_due {
-                let stand = match rest_stance.kind {
-                    RestKind::Heal => Some(AgentCommand::Heal {
-                        mode: kuluu_session::state::HealMode::Off,
-                    }),
-                    RestKind::Sit => Some(AgentCommand::Sit {
-                        mode: kuluu_session::state::HealMode::Off,
-                    }),
-                    RestKind::None => None,
-                };
-                if let Some(stand) = stand {
-                    let _ = cmd_tx.0.try_send(stand);
-                }
-            }
-            // The character stays down until the server status ends the rest.
-            true
+    let held_in_place = if dead {
+        true
+    } else if rest_stance.is_resting() {
+        // The stand-up request comes before the movement lock: a lock holds the body, not the
+        // request. The reference keeps asking from a stunned sit
+        // (docs/sit-standup-resend-interval-paired-implement-d433-w3-20261225.json).
+        use kuluu_render::combat_stance::RestKind;
+        let pressed_move =
+            move_actions.iter().any(|a| bindings.just_pressed(*a, keys)) || pad_move_started;
+        let repeat_due = if pressed_move || !held_move {
+            locals.stand_request_secs = 0.0;
+            false
         } else {
-            // The stand-up clip runs before the character moves (retail's cost for
-            // breaking a rest); movement only starts if the keys are still held when it
-            // ends, so this gate reads `pressed` state fresh on the frame it lifts.
-            // The retail stand-up cost is unverified.
-            let blocked = rest_stance.exit_blocks_movement(time.delta_secs());
-            rest_stance.move_waiting = blocked && held_move;
-            blocked
+            locals.stand_request_secs += time.delta_secs();
+            locals.stand_request_secs >= STAND_REQUEST_REPEAT_SECS
         };
+        if repeat_due {
+            locals.stand_request_secs = 0.0;
+        }
+        if pressed_move || repeat_due {
+            let stand = match rest_stance.kind {
+                RestKind::Heal => Some(AgentCommand::Heal {
+                    mode: kuluu_session::state::HealMode::Off,
+                }),
+                RestKind::Sit => Some(AgentCommand::Sit {
+                    mode: kuluu_session::state::HealMode::Off,
+                }),
+                RestKind::None => None,
+            };
+            if let Some(stand) = stand {
+                let _ = cmd_tx.0.try_send(stand);
+            }
+        }
+        // The character stays down until the server status ends the rest.
+        true
+    } else if status_lock.holds_in_place() {
+        true
+    } else {
+        // The stand-up clip runs before the character moves (retail's cost for
+        // breaking a rest); movement only starts if the keys are still held when it
+        // ends, so this gate reads `pressed` state fresh on the frame it lifts.
+        // The retail stand-up cost is unverified.
+        let blocked = rest_stance.exit_blocks_movement(time.delta_secs());
+        rest_stance.move_waiting = blocked && held_move;
+        blocked
+    };
     if held_in_place {
         let sweep = qe_sweep(
             qe_dir(rotate_left, rotate_right, locked || first_person),
             chase.orbit_radius(),
             time.delta_secs(),
         );
-        let dead = kuluu_render::hud::death_prompt::is_dead(&state);
         let qe_turns_body = held_qe_turns_body(status_lock, dead, first_person) && sweep != 0.0;
         if !qe_turns_body {
             locals.qe_facing = None;
@@ -7758,6 +7788,9 @@ mod tests {
         assert_eq!(r.steer, 1);
     }
 
+    /// 3 s: a held key's request at the press and one more at each full second.
+    const HELD_TICKS: usize = 3 * RETAIL_MOVE_TICKS_PER_SEC as usize;
+
     /// Drives the real movement system one retail tick at a time, mirroring each
     /// emitted Move back into the snapshot the way the session mirrors our own
     /// commands, and reporting the resulting heading and position per tick.
@@ -7867,6 +7900,31 @@ mod tests {
 
         fn run(&mut self, ticks: usize) -> Vec<(u8, Vec2)> {
             (0..ticks).map(|_| self.tick()).collect()
+        }
+
+        /// Runs `ticks` ticks and returns every command they sent, ending each just-pressed edge
+        /// as the input plugin would.
+        fn commands_over(&mut self, ticks: usize) -> Vec<AgentCommand> {
+            let mut sent = Vec::new();
+            for _ in 0..ticks {
+                self.app
+                    .world_mut()
+                    .resource_mut::<Time<Fixed>>()
+                    .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+                self.app.update();
+                self.app
+                    .world_mut()
+                    .resource_mut::<ButtonInput<KeyCode>>()
+                    .clear();
+                sent.extend(std::iter::from_fn(|| self.commands.try_recv().ok()));
+            }
+            sent
+        }
+
+        fn set_server_status(&mut self, status: u8) {
+            let mut scene = self.app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_server_status = status;
         }
 
         /// Runs `ticks` ticks and returns every Move they sent, unlike [`Self::tick`], which keeps
@@ -8434,34 +8492,6 @@ mod tests {
             reconcile_self_rest_stance_system, RestKind, RestStance,
         };
         use kuluu_session::state::HealMode;
-        // 3 s: the send at the press and one more at each full second.
-        const HELD_TICKS: usize = 3 * RETAIL_MOVE_TICKS_PER_SEC as usize;
-
-        fn run(drive: &mut MoveDrive) -> Vec<AgentCommand> {
-            let mut sent = Vec::new();
-            for _ in 0..HELD_TICKS {
-                drive
-                    .app
-                    .world_mut()
-                    .resource_mut::<Time<Fixed>>()
-                    .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
-                drive.app.update();
-                // No input plugin runs here to end the just-pressed edge.
-                drive
-                    .app
-                    .world_mut()
-                    .resource_mut::<ButtonInput<KeyCode>>()
-                    .clear();
-                sent.extend(std::iter::from_fn(|| drive.commands.try_recv().ok()));
-            }
-            sent
-        }
-        fn set_status(drive: &mut MoveDrive, status: u8) {
-            let mut scene = drive.app.world_mut().resource_mut::<SceneState>();
-            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
-            scene.snapshot.self_server_status = status;
-        }
-
         for (status, kind) in [
             (animation::HEALING, RestKind::Heal),
             (animation::SIT, RestKind::Sit),
@@ -8470,11 +8500,11 @@ mod tests {
             drive
                 .app
                 .add_systems(Update, reconcile_self_rest_stance_system);
-            set_status(&mut drive, status);
-            run(&mut drive);
+            drive.set_server_status(status);
+            drive.commands_over(HELD_TICKS);
 
             drive.press(KeyCode::KeyW);
-            let sent = run(&mut drive);
+            let sent = drive.commands_over(HELD_TICKS);
             let request = if kind == RestKind::Heal {
                 AgentCommand::Heal {
                     mode: HealMode::Off,
@@ -8489,12 +8519,15 @@ mod tests {
             assert_eq!(drive.app.world().resource::<RestStance>().kind, kind);
 
             drive.release(KeyCode::KeyW);
-            assert!(run(&mut drive).is_empty(), "a released key asks no more");
+            assert!(
+                drive.commands_over(HELD_TICKS).is_empty(),
+                "a released key asks no more"
+            );
             drive.press(KeyCode::KeyW);
-            run(&mut drive);
+            drive.commands_over(HELD_TICKS);
 
-            set_status(&mut drive, animation::NONE);
-            let sent = run(&mut drive);
+            drive.set_server_status(animation::NONE);
+            let sent = drive.commands_over(HELD_TICKS);
             assert_eq!(
                 drive.app.world().resource::<RestStance>().kind,
                 RestKind::None
@@ -8505,6 +8538,36 @@ mod tests {
                 "{sent:?}"
             );
         }
+    }
+
+    /// A stun holds a sitting body, and a held movement key still asks the server to stand, at the
+    /// same pace.
+    #[test]
+    fn a_movement_key_asks_to_stand_from_a_stunned_sit() {
+        use ffxi_proto::decode::animation;
+        use kuluu_render::combat_stance::reconcile_self_rest_stance_system;
+        use kuluu_session::state::HealMode;
+        const STUN: u16 = 10;
+
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .add_systems(Update, reconcile_self_rest_stance_system);
+        drive.set_server_status(animation::SIT);
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .status_icons = vec![STUN];
+        drive.commands_over(HELD_TICKS);
+
+        drive.press(KeyCode::KeyW);
+        let sent = drive.commands_over(HELD_TICKS);
+        let request = AgentCommand::Sit {
+            mode: HealMode::Off,
+        };
+        assert_eq!(sent, vec![request; 3]);
     }
 
     /// Resting, Q turns the camera alone: the player stays down, facing where

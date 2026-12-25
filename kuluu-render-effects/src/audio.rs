@@ -550,8 +550,14 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
             // reconnect and the load. The arrival clears the slots in the same drain that the
             // new zone's 0x00A MusicNum refills them, so a changed track fades only then and
             // an unchanged one never restarts (reference zone change, kuluu-next-zm81.41).
+            // Every volume returns to full in one step, so a faded stream that carries over is
+            // audible again (static reading, kuluu-next-zm81.55).
             ViewerEvent::ZoneChanged { to, .. } if *to != kuluu_snapshot::ZONE_UNKNOWN => {
                 slots.tracks = [None; SLOT_COUNT];
+                slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
+                slots.slot_ramp = [None; SLOT_COUNT];
+                slots.live_gain = UNITY_SLOT_GAIN;
+                slots.live_ramp = None;
             }
             ViewerEvent::MusicChanged { slot, track_id } => {
                 let s = *slot as usize;

@@ -17,7 +17,7 @@ use super::client_era_check::{ClientEraStatus, EraVerdict};
 use super::common::{
     chip_group, hint, pick_directional, row, screen_root, spawn_breadcrumb,
     spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar,
-    ChipDelete, Crumb, DefaultFocusTarget, PadDeleteStop,
+    ArmedDeleteHint, ChipDelete, Crumb, DefaultFocusTarget, PadDeleteStop,
 };
 use super::lobby::{cursor_row, question_box, TitleCursor};
 use super::lobby_dialog::{dialog_text, spawn_box_screen, spawn_ok_answer, NOTICE_HEIGHT};
@@ -403,7 +403,14 @@ fn spawn_saved_accounts_row(
     // chips wrap onto many rows.
     const SAVED_ACCOUNTS_MAX_HEIGHT: f32 = 190.0;
 
-    panel.spawn(hint("Saved accounts on this server:"));
+    panel.spawn(row()).with_children(|r| {
+        r.spawn(hint("Saved accounts on this server:"));
+        r.spawn((
+            hint("Confirm: delete, Cancel: keep"),
+            ArmedDeleteHint,
+            Visibility::Hidden,
+        ));
+    });
     spawn_scroll_area(
         panel,
         Node {
