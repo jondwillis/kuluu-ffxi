@@ -1683,12 +1683,11 @@
   {
    "family": "communication",
    "scenario": "Search choice lists: title and help text of the Monstrosity and Comment lists",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference help reads 'Search current region.' / 'Search all areas.' on those rows and the title scrolls; Kuluu 41821ed12 keeps 'Select area to search.' and a static 'Search'.",
+   "status": "matched",
+   "reason": "Kuluu 0675659b8 gives the reference help line on every row and scrolls the list title after a sent search.",
    "bead": "kuluu-next-zdd.7.13",
-   "evidence": "docs/kuluu-check-focus-search-tints-implement-084c-w369-20261225.json",
-   "identity": "november-virtual-gamepad"
+   "evidence": "docs/misc-stage2-kuluu-check-implement-084c-w429-20261225.json",
+   "identity": "084c-w429-0675659b8"
   },
   {
    "family": "communication",
@@ -1702,22 +1701,20 @@
   {
    "family": "communication",
    "scenario": "Search > Monstrosity and Comment choice lists: scrolling title and help line per row",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After a search is sent the reference list scrolls its own title ('Search by Area', 'Comment Type'); Kuluu keeps 'Search'. The reference Monstrosity help follows the row; Kuluu keeps 'Select area to search.'.",
+   "status": "matched",
+   "reason": "Static title before a send, scrolling title after it, help per row and the reset on leaving Search all match.",
    "bead": "kuluu-next-zdd.7.13",
-   "evidence": "artifacts/implement-084c-w372/mon_cursor_rows.png, mon_region_title_strip.png, com_reopen_title_strip.png; artifacts/implement-084c-w369/mon_region_sent_kuluu.png, mon_all_sent_kuluu.png; docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json",
-   "identity": "084c-w372-41821ed12"
+   "evidence": "docs/misc-stage2-kuluu-check-implement-084c-w429-20261225.json",
+   "identity": "084c-w429-0675659b8"
   },
   {
    "family": "communication",
    "scenario": "Party member pick (Rearrange, Focus, Rmv. Member): the empty help bar fades out after about 3 s",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference fades the empty help bar about 3 s after entry, or at the first cursor move; Kuluu keeps it for the whole pick.",
+   "status": "matched",
+   "reason": "Rearrange, Focus and Rmv. Member fade 3.22 to 3.28 s after entry (reference 3.16 to 3.20); a cursor move starts the fade at once.",
    "bead": "kuluu-next-zdd.6.13",
-   "evidence": "artifacts/implement-084c-w372/timing/; artifacts/implement-084c-w320/party/r1_pick_kuluu.png, r10_esc1_kuluu.png; docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json",
-   "identity": "084c-w372-1c157d340"
+   "evidence": "docs/misc-stage2-kuluu-check-implement-084c-w429-20261225.json",
+   "identity": "084c-w429-0675659b8"
   },
   {
    "family": "communication",

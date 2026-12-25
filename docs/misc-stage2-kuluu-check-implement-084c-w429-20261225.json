@@ -1,0 +1,61 @@
+{
+ "actor": "implement-084c-w429",
+ "date": "2026-12-25",
+ "host": "Laptop.local (MacBook)",
+ "beads": ["kuluu-next-zdd.7.13", "kuluu-next-zdd.6.13", "kuluu-next-q8f1e.9", "kuluu-next-ctw2.3.1.1"],
+ "kuluu": "build/implement-084c-w404/bin/kuluu-0675659b8 (commit 0675659b8, on main as f698e37ad), baseline profile, 2560x1440 window",
+ "reference": "not launched; stored halves of implement-084c-w302, w315, w372 and w392 (pin 4cb22de1, game 30261102_0)",
+ "evidence_root": "artifacts/implement-084c-w429 (local only, not published)",
+ "golden": "none: no state path carries the help text, the title, the help-bar fade, the wall cursor slot or the ground shade",
+ "kuluu-next-zdd.7.13": {
+  "inputs": "Shared xi-trial, Shadenative, zone 243: Commands > Search > Monstrosity (Down, Down, Up, Enter, Escape, Enter); Search > Comment (six Downs); leave to Commands and reopen Monstrosity.",
+  "measured": {
+   "before_send": "title 'Search'; help 'Select area to search.', 'Search current region.', 'Search all areas.'",
+   "after_send": "title 'Search by Area' scrolling with a two-space gap; kept after Escape and reopen; 'Comment Type' scrolling on the Comment list",
+   "comment_rows": "all seven help lines equal the reference text in docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json",
+   "after_leaving_search": "title 'Search'"
+  },
+  "frames": ["search/sheet_mon.png", "search/sheet_com.png", "search/s_mon_fresh.png"],
+  "result": "matched"
+ },
+ "kuluu-next-zdd.6.13": {
+  "inputs": "Party of Shadenative (leader) and headless Shadecheck, --timing. capture_burst (20 fps requested) with Enter on Rearrange, Focus and Rmv. Member; a second Rearrange run with Down 1.5 s after Enter.",
+  "method": "seconds on the client burst clock, from the first frame that shows the pick (Rearrange, Focus, menu change) to the fade; mean luminance of the bar border, Help label and Network label",
+  "measured_seconds_fade_start_and_gone": {
+   "rearrange": [3.27, 3.51],
+   "focus": [3.28, 3.62],
+   "remove_member": [3.22, 3.70],
+   "rearrange_with_down_at_1.5": [1.52, 1.9]
+  },
+  "reference_seconds": {"rearrange": [3.16, 3.50], "focus": [3.17, 3.48], "remove_member": [3.17, 3.48], "rearrange_with_down_at_1.88": [1.90, 2.21]},
+  "other": "Help and Network labels fade with the bar; the Network readout stays; a later Down does not bring the bar back; Escape restores the Party help; Rmv. Member keeps the Party menu on screen.",
+  "frames": ["pick/pick4", "pick/pick4down", "pick/focus", "pick/rmv", "pick/p_esc.png"],
+  "not_run": ["Chg. Leader", "Rearrange with a first mark"],
+  "result": "matched"
+ },
+ "kuluu-next-q8f1e.9": {
+  "inputs": "Private local server slot 1 (--why db). Shadenative moved into her own 1F Mog House (chars.moghouse 8, pos_zone 230, mhflag 39) with two 3706 in Mog Safe slots 20 and 21. The database was removed at release.",
+  "measured": {
+   "first_clock": "placed on column 0 (extra byte 6 = 00)",
+   "second_clock_cursor": "opens on the held slot 0",
+   "enter_on_held": "two Enter presses change no row (slot 21 extra stays 00)",
+   "after_one_down": "Enter places the second clock on column 1"
+  },
+  "frames": ["mog/v2.png", "mog/v3.png", "mog/v4.png", "mog/w2.png"],
+  "not_run": "2F: the reference 2F opening slot is unobserved",
+  "result": "matched (1F)"
+ },
+ "kuluu-next-ctw2.3.1.1": {
+  "inputs": "Private local server slot 1, zone 270, Shadenative at (-223,30.25,111) rot 0, headless Shadecheck at (-219,30.25,108), !synmob hold 2340, native mobs despawned, !godmode. /localsettings shadows normal and off, each twice. The mob blob was read with the player moved to (-223,30.25,115).",
+  "method": "8-bit luminance of the Normal frame divided by the Off frame on the same pixels",
+  "measured": {
+   "player_silhouette_q10_q50_q90": [0.461, 0.477, 0.492],
+   "partner_blob_centre_9x9_min": 0.305,
+   "mob_blob_centre_9x9_min": 0.328,
+   "off": "no character shadow under the player, the partner or the mob; off against off mean absolute difference 0.09 of 255 in the static view"
+  },
+  "reference": {"player_silhouette": 0.509, "blob": "0.26 to 0.30 near the centre", "off": "no character shadow"},
+  "frames": ["shadow/sh_normal.png", "shadow/sh_off.png", "shadow/ratio0.png", "shadow/mob"],
+  "result": "Off and Normal pass; High draws as Normal (kuluu-next-ctw2.3.1.4), so the row stays different"
+ }
+}
