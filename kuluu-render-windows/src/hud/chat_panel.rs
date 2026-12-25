@@ -388,6 +388,8 @@ pub struct ChatArea {
 
 const CHAT_SPLIT_MIN_WIDTH_PX: f32 = 960.0;
 pub(super) const CHAT_WINDOW_GAP_PX: f32 = 4.0;
+/// Border of a log window.
+pub(super) const PANEL_BORDER: style::Length = style::Length::points(1.0);
 const CHAT_TAB_HEIGHT_PX: f32 = 20.0;
 /// Leave breathing room above the log controls at large text scales.
 const CHAT_TOP_CLEARANCE_PX: f32 = 16.0;
@@ -893,7 +895,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                 flex_shrink: 1.0,
                 height: pt(0.0),
                 padding: UiRect::axes(pt(4.0), pt(2.0)),
-                border: UiRect::all(pt(1.0)),
+                border: UiRect::all(PANEL_BORDER.val()),
                 flex_direction: FlexDirection::Column,
                 justify_content: JustifyContent::FlexEnd,
                 // Lines stack at the reference 16 px pitch.
@@ -2207,9 +2209,9 @@ pub fn apply_chat_layout(
                 0.0
             }
             + CHAT_WINDOW_GAP_PX * rows as f32
-            // The strip rests on the first panel, so it has one gap less.
+            // The strip rests on the panel's rule, so it has no gap or border.
             + if expanded {
-                super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX
+                super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX - PANEL_BORDER.pt()
             } else {
                 0.0
             };

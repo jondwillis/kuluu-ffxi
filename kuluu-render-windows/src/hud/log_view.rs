@@ -237,7 +237,8 @@ fn sync_log_view_mode(mode: Res<InputMode>, mut view: ResMut<LogViewMode>) {
 /// Spawns the tab strip as the first child of the log window group, so it sits
 /// above the full-screen panel at the left instead of inside it. It rests on the
 /// panel's top rule, as the reference tabs do
-/// (artifacts/implement-084c-w136/fulllog_ref.png).
+/// (artifacts/implement-084c-w136/fulllog_ref.png). The panel clips at its
+/// padding box, so the rule shows from inside its border.
 pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
     p.spawn((
         FullLogTabStrip,
@@ -245,8 +246,10 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
             align_self: AlignSelf::FlexStart,
             flex_shrink: 0.0,
             height: style::Length::points(STRIP_HEIGHT_PX).val(),
-            // Cancels the group's gap between its windows.
-            margin: UiRect::bottom(style::pt(-super::chat_panel::CHAT_WINDOW_GAP_PX)),
+            // Cancels the group's gap between its windows and the panel's border.
+            margin: UiRect::bottom(style::pt(
+                -(super::chat_panel::CHAT_WINDOW_GAP_PX + super::chat_panel::PANEL_BORDER.pt()),
+            )),
             flex_direction: FlexDirection::Row,
             display: Display::None,
             ..default()
@@ -511,6 +514,7 @@ mod tests {
 
     #[test]
     fn the_strip_leaves_no_gap_above_the_panel() {
+        use super::super::chat_panel::{CHAT_WINDOW_GAP_PX, PANEL_BORDER};
         let mut app = App::new();
         app.world_mut()
             .commands()
@@ -525,7 +529,7 @@ mod tests {
             .margin;
         assert_eq!(
             margin,
-            UiRect::bottom(style::pt(-super::super::chat_panel::CHAT_WINDOW_GAP_PX))
+            UiRect::bottom(style::pt(-(CHAT_WINDOW_GAP_PX + PANEL_BORDER.pt())))
         );
     }
 
