@@ -20,8 +20,10 @@ use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
 use ffxi_dat::DatRoot;
 use ffxi_event::{
-    ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, PendingTag, QueryConfirm,
+    ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, ListSelection, PendingTag,
+    QueryConfirm,
 };
+use ffxi_proto::linkshell_concierge::{ConciergeEntry, ConciergePacket};
 
 use crate::state::{AgentEvent, CutsceneActor, CutsceneCue, DialogState};
 
@@ -356,6 +358,9 @@ pub struct DialogSession {
     group: ffxi_event::vm::scene::GroupRoster,
     /// Member names and open Mog Houses, which the roster does not carry.
     member_details: group_roster::MemberDetails,
+    /// The concierge records of the talk, in slot order (s2c 0x048). A list pick
+    /// and the `7F 81` text code read them until the next event starts.
+    concierge_listing: Vec<ConciergeEntry>,
     /// The global weather forecast table 0x72 GETWEATHER reads, loaded once
     /// from the install's forecast DATs and shared across every runner
     /// (research/XiEvents/OpCodes/0x0072.md). `None` until the first event
@@ -472,6 +477,7 @@ impl DialogSession {
             event_ground: Default::default(),
             actor_names: Arc::default(),
             group: Default::default(),
+            concierge_listing: Vec::new(),
             weather_forecast: None,
             game_clock: None,
             zone_songs: Default::default(),
@@ -807,6 +813,7 @@ impl DialogSession {
                     frame.finished(),
                     &self.player,
                     &self.item_wording,
+                    &self.concierge_listing,
                     runner.cancel_armed(),
                 )
             }));
@@ -817,6 +824,7 @@ impl DialogSession {
                     *frame,
                     &self.player,
                     &self.item_wording,
+                    &self.concierge_listing,
                     runner.cancel_armed(),
                 );
                 self.runner = Some(runner);
@@ -946,7 +954,39 @@ impl DialogSession {
     ///
     /// [`active_end`]: Self::active_end
     fn advance(&mut self, choice: Option<u32>) -> Advance {
+        let list_open = self
+            .runner
+            .as_ref()
+            .is_some_and(DialogRunner::list_window_pending);
+        if let (true, Some(slot)) = (list_open, choice) {
+            return self.pick_concierge_slot(slot);
+        }
         self.drive(|runner, strings| runner.answer(choice, strings))
+    }
+
+    /// Answer the open list window with the record in list slot `slot`. A slot
+    /// that holds no record leaves the window open.
+    fn pick_concierge_slot(&mut self, slot: u32) -> Advance {
+        let Some(pick) = self.concierge_entry(slot).map(|entry| ListSelection {
+            slot: entry.slot,
+            group_id: entry.group_id,
+            attributes: entry.attributes,
+        }) else {
+            return Advance::Waiting;
+        };
+        self.drive(|runner, strings| runner.answer_list(Some(pick), strings))
+    }
+
+    /// The concierge record in list slot `slot`.
+    pub(crate) fn concierge_entry(&self, slot: u32) -> Option<&ConciergeEntry> {
+        self.concierge_listing
+            .iter()
+            .find(|entry| u32::from(entry.slot) == slot)
+    }
+
+    /// Keep the records of one s2c 0x048 for the running talk.
+    pub(crate) fn note_concierge_packet(&mut self, packet: &ConciergePacket) {
+        packet.apply_to(&mut self.concierge_listing);
     }
 
     /// Answer the open text-input window. An empty line is a reply: the
@@ -1026,6 +1066,7 @@ impl DialogSession {
             next.clone(),
             &self.player,
             &self.item_wording,
+            &self.concierge_listing,
             runner.cancel_armed(),
         );
         self.arm_segment(Some(next));
@@ -1463,6 +1504,7 @@ impl DialogSession {
                     frame.finished(),
                     &self.player,
                     &self.item_wording,
+                    &self.concierge_listing,
                     runner.cancel_armed(),
                 )
             }));
@@ -1496,6 +1538,7 @@ impl DialogSession {
                 *frame,
                 &self.player,
                 &self.item_wording,
+                &self.concierge_listing,
                 runner.cancel_armed(),
             ))),
             DialogStep::Ended { end_para } => Advance::Ended {
@@ -2051,6 +2094,7 @@ impl DialogSession {
         self.published_dialogs.clear();
         self.cues.clear();
         self.scene_actions.clear();
+        self.concierge_listing.clear();
         self.clear_zone_nums();
         self.finish();
     }
@@ -3572,7 +3616,7 @@ fn text_input_dialog(
 }
 
 /// The frame for an open list window: no choice rows, and the viewer answers
-/// with the picked group id as the event choice.
+/// with the picked row's list slot as the event choice.
 fn list_window_dialog(active: &ActiveEvent, cancel_armed: bool) -> DialogState {
     DialogState {
         event_id: active.agent_event_id,
@@ -3591,6 +3635,7 @@ fn frame_to_dialog(
     frame: ffxi_event::DialogFrame,
     player: &DialogPlayer,
     items: &ItemWording,
+    concierge: &[ConciergeEntry],
     cancel_armed: bool,
 ) -> DialogState {
     let ffxi_event::DialogFrame {
@@ -3623,6 +3668,7 @@ fn frame_to_dialog(
         let text = substitute_member_names(text, &player.member_names);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_name_slots(text, &params, &name_slots);
+        let text = substitute_concierge_names(text, &params, concierge);
         let text = substitute_title_names(text, &params, items);
         let text = substitute_roe_objective_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
@@ -3770,7 +3816,7 @@ fn key_item_runs(text: &str, names: &[String]) -> Vec<kuluu_snapshot::ChoiceColo
 }
 
 /// The item each choice row names through an item tag. A row's first item tag
-/// gives its item id, read from the frame parameters. The query window draws
+/// gives its item id, itself or through a frame parameter. The query window draws
 /// that item's name in the item colour; the tag does not make the row an
 /// item-aware query, so no item card opens for it.
 fn tagged_item_rows(choices: &[String], params: &[i32]) -> Vec<Option<u16>> {
@@ -3780,19 +3826,31 @@ fn tagged_item_rows(choices: &[String], params: &[i32]) -> Vec<Option<u16>> {
         .collect()
 }
 
-/// The item a string names through its first item tag, read from `params`.
+/// The item a string names through its first item tag. A literal tag holds the
+/// item id; the other tags hold the index of the parameter that has it.
 fn tagged_item(text: &str, params: &[i32]) -> Option<u16> {
-    [MARKER_ITEM, MARKER_ITEM_LOG]
-        .into_iter()
-        .filter_map(|marker| {
+    const TAGS: [(&str, bool); 6] = [
+        (MARKER_ITEM, false),
+        (MARKER_ITEM_LOG, false),
+        (MARKER_LITERAL_ITEM, true),
+        (MARKER_LITERAL_ITEM_PLURAL, true),
+        (MARKER_LITERAL_ITEM_ARTICLED, true),
+        (MARKER_LITERAL_ITEM_DEFINITE, true),
+    ];
+    TAGS.into_iter()
+        .filter_map(|(marker, literal)| {
             let open = format!("{{{marker}:");
             let at = text.find(&open)?;
             let digits: String = text[at + open.len()..]
                 .chars()
                 .take_while(char::is_ascii_digit)
                 .collect();
-            let index = digits.parse::<usize>().ok()?;
-            let id = u16::try_from(*params.get(index)?).ok()?;
+            let operand = digits.parse::<usize>().ok()?;
+            let id = if literal {
+                u16::try_from(operand).ok()?
+            } else {
+                u16::try_from(*params.get(operand)?).ok()?
+            };
             (id != 0).then_some((at, id))
         })
         .min_by_key(|&(at, _)| at)
@@ -3902,6 +3960,26 @@ pub fn substitute_name_slots(
         Some(slot.map(ffxi_event::NameSlot::text).unwrap_or_default())
     });
     ffxi_event::resolve_slot_choice_brackets(&text, params, slots)
+}
+
+/// Print the linkshell name of a concierge record in the `{ConciergeName:N}`
+/// markers of dialog text. The value of parameter N is the record's list slot; a
+/// slot with no record prints nothing.
+///
+/// The reference stops the event when the record's linkshell type byte is 0,
+/// which no registration at the concierge writes. Kuluu prints the name of such
+/// a record too
+/// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+pub(crate) fn substitute_concierge_names(
+    text: String,
+    params: &[i32],
+    listing: &[ConciergeEntry],
+) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_CONCIERGE_NAME, &|index| {
+        let slot = params.get(index).copied().unwrap_or(0);
+        let entry = listing.iter().find(|entry| i32::from(entry.slot) == slot);
+        Some(entry.map(|entry| entry.name.clone()).unwrap_or_default())
+    })
 }
 
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog
@@ -6557,6 +6635,211 @@ pub(crate) mod tests {
             "the readiness tick must dispatch the selected entry"
         );
         assert!(!session.readiness_pending());
+    }
+
+    /// The concierge records of the paired pick trial
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    fn concierge_records() -> ffxi_proto::linkshell_concierge::ConciergePacket {
+        use ffxi_proto::linkshell_concierge::{ConciergeEntry, ConciergeLanguage, ConciergePacket};
+        let entry =
+            |slot, group_id, name: &str, attributes, language, members_left| ConciergeEntry {
+                slot,
+                group_id,
+                name: name.to_string(),
+                color: 0xF0F0,
+                language: Some(language),
+                members_left,
+                attributes,
+            };
+        ConciergePacket::Records(vec![
+            entry(
+                1,
+                101,
+                "AlphaShell",
+                0x0005_40C5,
+                ConciergeLanguage::English,
+                3,
+            ),
+            entry(
+                4,
+                102,
+                "BetaShell",
+                0x0005_8203,
+                ConciergeLanguage::Japanese,
+                8,
+            ),
+        ])
+    }
+
+    /// Update the session until its next frame, and acknowledge each request
+    /// the script sends on the way with the s2c 0x05C numbers `reply`.
+    fn next_event_frame(
+        session: &mut DialogSession,
+        mut advance: Advance,
+        reply: Option<&[i32; 8]>,
+    ) -> DialogState {
+        for _ in 0..300 {
+            advance = match advance {
+                Advance::Frame(dialog) => return *dialog,
+                Advance::Waiting if session.has_pending_tag() => {
+                    if let Some(num) = reply {
+                        session.apply_pending_num(num);
+                    }
+                    session.ack_server()
+                }
+                Advance::Waiting => session.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32()),
+                Advance::Ended { error, .. } => panic!("the event ended: {error:?}"),
+            };
+        }
+        panic!("the event shows no frame");
+    }
+
+    /// A pick hands the script the slot, group id and attribute word of the
+    /// listed record, and `7F 81` prints the linkshell in that slot, in a
+    /// message, a question and its rows. A slot with no record is no answer.
+    #[test]
+    fn a_concierge_pick_names_the_record_in_its_slot() {
+        // 71 40, 71 41 into message parameters 1 to 3, the line, the question.
+        let program = vec![
+            0x71, 0x40, 0x00, 0x80, 0x71, 0x41, 0x03, 0x10, 0x04, 0x10, 0x05, 0x10, 0x1D, 0x00,
+            0x80, 0x23, 0x24, 0x01, 0x80, 0x00, 0x80, 0x00, 0x80, 0x25, 0x21,
+        ];
+        let entries: [&[u8]; 2] = [
+            b"\x7f\x81\x01, correct? \x0a\x01 \x0a\x02 \x0a\x03\x7f\x31\x00",
+            b"Information for \x7f\x81\x01:\x07\x0bJoin \x7f\x81\x01.\x07Back.\x7f\x31\x00",
+        ];
+        for (slot, name, words) in [
+            (1, "AlphaShell", "1 101 344261"),
+            (4, "BetaShell", "4 102 360963"),
+        ] {
+            let (mut session, trigger) = position_update_session();
+            session.event_dat = Some(Arc::new(EventDat {
+                blocks: vec![selected_event(
+                    NPC,
+                    trigger.event_id,
+                    program.clone(),
+                    vec![0, 1],
+                )],
+            }));
+            session.strings = Some(StringDat::parse(&synth_dat(&entries)).unwrap());
+            let Begin::Frame(list) = session.begin_ready(trigger).unwrap() else {
+                panic!("the list window opens");
+            };
+            assert!(list.concierge_list);
+            session.note_concierge_packet(&concierge_records());
+            assert!(matches!(session.advance(Some(9)), Advance::Waiting));
+
+            let picked = session.advance(Some(slot));
+            let line = next_event_frame(&mut session, picked, None);
+            assert_eq!(
+                line.prompt.as_deref(),
+                Some(format!("{name}, correct? {words}").as_str())
+            );
+            let confirmed = session.advance(Some(0));
+            let detail = next_event_frame(&mut session, confirmed, None);
+            assert_eq!(
+                detail.prompt.as_deref(),
+                Some(format!("Information for {name}:").as_str())
+            );
+            assert_eq!(detail.choices, [format!("Join {name}."), "Back.".into()]);
+        }
+    }
+
+    /// Event 6100 of the installed zone 231 prints the reference's confirm line
+    /// and detail rows for both linkshells
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    #[test]
+    #[ignore = "needs the game install (FFXI_DAT_PATH)"]
+    fn the_installed_concierge_event_prints_the_reference_detail() {
+        const NORTHERN_SAN_DORIA: u16 = 231;
+        const CONCIERGE: u32 = 17_723_854;
+        const LIST_ROW: &str = "Show me recruiting linkshells.";
+        const POSTED: i32 = 787_924_800;
+        // Parameter 0 is time zone | days << 2 | hours << 10.
+        const HOURS: i32 = 798_483 << 10;
+        let cases = [
+            (
+                1,
+                "AlphaShell",
+                1 | (21 << 2) | HOURS,
+                ["EN", "3", "7-18", "JST", "MWF"],
+            ),
+            (
+                4,
+                "BetaShell",
+                3 | (64 << 2) | HOURS,
+                ["JP", "8", "19+", "GMT", "Su"],
+            ),
+        ];
+        for (slot, name, schedule, [language, wanted, active, zone, days]) in cases {
+            let root = ffxi_dat::archive::open_test_install().expect("game install");
+            let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+            session.set_player_position(Default::default());
+            let begin = session
+                .begin_ready(EventTrigger {
+                    mode: 0,
+                    event_zone: NORTHERN_SAN_DORIA,
+                    table_id: NORTHERN_SAN_DORIA,
+                    unique_no: CONCIERGE,
+                    act_index: 462,
+                    event_id: 6100,
+                    params: vec![0, 1000, 0, 0, 0, 2, 2, 0],
+                    npc_name: Some("Linkshell Concierge".into()),
+                })
+                .unwrap();
+            let mut frame = match begin {
+                Begin::Frame(dialog) => *dialog,
+                Begin::Waiting => next_event_frame(&mut session, Advance::Waiting, None),
+                _ => panic!("the event starts"),
+            };
+            while !frame.concierge_list {
+                let row = frame.choices.iter().position(|row| row == LIST_ROW);
+                assert_eq!(row.is_none(), frame.choices.is_empty(), "{frame:?}");
+                let answered = session.advance(Some(row.unwrap_or(0) as u32));
+                frame = next_event_frame(&mut session, answered, None);
+            }
+            session.note_concierge_packet(&concierge_records());
+            let picked = session.advance(Some(slot));
+            let line = next_event_frame(&mut session, picked, None);
+            assert_eq!(
+                line.prompt.as_deref(),
+                Some(format!("{name}, correct?").as_str())
+            );
+
+            let reply = [schedule, POSTED, 0, 0, 0, 2, 0, 0];
+            let confirmed = session.advance(Some(0));
+            let detail = next_event_frame(&mut session, confirmed, Some(&reply));
+            assert_eq!(
+                detail.prompt.as_deref(),
+                Some(format!("Information for {name}:").as_str())
+            );
+            let mut rows = detail.choices.clone();
+            // The date follows the time zone of the machine that runs the test.
+            assert!(rows.remove(8).starts_with("Date posted: "));
+            assert_eq!(
+                rows,
+                [
+                    format!("Language: {language}."),
+                    format!("Number of New Members Wanted: {wanted}."),
+                    format!("Active Members: {active}."),
+                    format!("Time Zone: {zone}."),
+                    format!("Days Active: {days}."),
+                    "Times Active (Weekdays): 6:00 p.m. to 11:00 p.m.".to_string(),
+                    "Times Active (Weekend): 10:00 a.m. to 11:00 p.m.".to_string(),
+                    "Linkshell characteristics.".to_string(),
+                    "Receive linkpearl.".to_string(),
+                    "Back.".to_string(),
+                ]
+            );
+            assert_eq!(detail.choice_item_tags[9], Some(515));
+
+            let opened = session.advance(Some(7));
+            let characteristics = next_event_frame(&mut session, opened, None);
+            assert_eq!(
+                characteristics.choices,
+                ["New players welcome.", "Adults only.", "Back"]
+            );
+        }
     }
 
     /// Event 503's master block runs 0x42 as its second opcode (the VM's cancel
@@ -9385,6 +9668,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             false,
         );
         assert_eq!(dialog.log_mode, std::num::NonZeroU8::new(123));
@@ -9426,6 +9710,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             true,
         );
         assert_eq!(dialog.default_choice, Some(1), "the script's opening row");
@@ -9474,6 +9759,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             false,
         );
         let prompt = dialog.prompt.as_deref().expect("prompt");
@@ -9523,6 +9809,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             true,
         );
         assert_eq!(dialog.item_card, Some(10022));
@@ -9566,6 +9853,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             true,
         );
         assert_eq!(dialog.item_rows, vec![None, Some(4112)]);
@@ -9585,6 +9873,17 @@ pub(crate) mod tests {
         ];
         let rows = tagged_item_rows(&choices, &[19333, 19334, 0]);
         assert_eq!(rows, vec![Some(19334), None, Some(19333), None]);
+    }
+
+    /// "Receive linkpearl." of the concierge detail names item 515 in its tag,
+    /// not through a parameter. The reference draws that name green
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    #[test]
+    fn a_literal_item_tag_row_names_its_item() {
+        let entry: &[u8] = b"Which?\x07\x0bReceive \x01\x05 \x82\x83\x84\x80.\x07Back.";
+        let strings = StringDat::parse(&synth_dat(&[entry])).unwrap();
+        let (_, choices) = strings.menu(0).expect("a menu");
+        assert_eq!(tagged_item_rows(&choices, &[]), [Some(515), None]);
     }
 
     /// A tagged row's item stays out of `item_rows`, which opens the item
@@ -9629,6 +9928,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             true,
         );
         assert!(dialog.item_rows.is_empty(), "no item-aware query");
@@ -9682,6 +9982,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             false,
         );
         assert_eq!(dialog.prompt.as_deref(), Some("Choose a word.(???)"));
@@ -9884,6 +10185,7 @@ pub(crate) mod tests {
             license,
             &DialogPlayer::named("Zeid"),
             &wording,
+            &[],
             false,
         );
         assert_eq!(
@@ -9898,6 +10200,7 @@ pub(crate) mod tests {
             header,
             &DialogPlayer::named("Zeid"),
             &wording,
+            &[],
             false,
         );
         assert_eq!(dialog.prompt.as_deref(), Some("Debug menu for :"));
@@ -9952,6 +10255,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Surveynat"),
             &wording,
+            &[],
             false,
         );
         assert_eq!(

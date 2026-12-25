@@ -51,6 +51,11 @@ pub struct ConciergeEntry {
     pub language: Option<ConciergeLanguage>,
     /// New members the linkshell still wants.
     pub members_left: u8,
+    /// The attribute word as received. The concierge event splits it itself: the
+    /// language, the members wanted, the active members in bits 14 and 15 and the
+    /// characteristics from bit 16
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    pub attributes: u32,
 }
 
 /// One s2c 0x048 packet.
@@ -89,9 +94,25 @@ impl ConciergePacket {
                 color: u16::from_le_bytes([record[COLOR_OFFSET], record[COLOR_OFFSET + 1]]),
                 language,
                 members_left: ((attrs >> ATTR_MEMBERS_SHIFT) & ATTR_MEMBERS_MASK) as u8,
+                attributes: attrs,
             });
         }
         Some(Self::Records(entries))
+    }
+
+    /// Updates `listing`, which stays in slot order: a header empties it and a
+    /// record replaces the entry in its slot.
+    pub fn apply_to(&self, listing: &mut Vec<ConciergeEntry>) {
+        match self {
+            Self::Header => listing.clear(),
+            Self::Records(entries) => {
+                for entry in entries {
+                    listing.retain(|e| e.slot != entry.slot);
+                    listing.push(entry.clone());
+                }
+                listing.sort_by_key(|e| e.slot);
+            }
+        }
     }
 }
 
@@ -136,6 +157,58 @@ mod tests {
         );
         assert_eq!(rows[1].group_id, 101);
         assert_eq!(rows[1].color, 0xF0F0);
+    }
+
+    /// The two record packets of the paired pick trial, without their 4-byte headers
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json):
+    /// AlphaShell in slot 1, BetaShell in slot 4 and GammaShell in slot 7.
+    fn pick_trial() -> [Vec<u8>; 2] {
+        let empty = "00".repeat(24);
+        let alpha = "650000003512f0f0016cc40806d20530cf00000000000000";
+        let beta = "660000003812ff0f01705501b4814c33f000000000000000";
+        let gamma = "670000003b120f0f0084134d06d20530cf00000000000000";
+        [
+            format!("ff01ffff0302030203020302{empty}{alpha}{empty}{empty}00000000c54005000000000000000000"),
+            format!("04ffff070302030203020302{beta}{empty}{empty}{gamma}03820500000000000000000005410100"),
+        ]
+        .map(|body| hex(&body))
+    }
+
+    #[test]
+    fn an_entry_keeps_the_whole_attribute_word() {
+        let mut listing = Vec::new();
+        for body in pick_trial() {
+            ConciergePacket::decode(&body)
+                .expect("a record packet")
+                .apply_to(&mut listing);
+        }
+        let words: Vec<_> = listing
+            .iter()
+            .map(|e| (e.slot, e.group_id, e.name.as_str(), e.attributes))
+            .collect();
+        assert_eq!(
+            words,
+            [
+                (1, 101, "AlphaShell", 0x0005_40C5),
+                (4, 102, "BetaShell", 0x0005_8203),
+                (7, 103, "GammaShell", 0x0001_4105),
+            ]
+        );
+        assert_eq!(listing[1].language, Some(ConciergeLanguage::Japanese));
+        assert_eq!(listing[1].members_left, 8);
+    }
+
+    #[test]
+    fn a_listing_replaces_a_repeated_slot_and_empties_on_a_header() {
+        let [first, second] = pick_trial().map(|body| ConciergePacket::decode(&body).unwrap());
+        let mut listing = Vec::new();
+        for packet in [&second, &first, &first] {
+            packet.apply_to(&mut listing);
+        }
+        let slots: Vec<u8> = listing.iter().map(|e| e.slot).collect();
+        assert_eq!(slots, [1, 4, 7]);
+        ConciergePacket::Header.apply_to(&mut listing);
+        assert!(listing.is_empty());
     }
 
     #[test]
