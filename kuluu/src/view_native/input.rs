@@ -3038,8 +3038,8 @@ fn seed_floor_on_deck(
 }
 
 /// A rider's feet sit on the lift platform, whatever the walker's column probe
-/// found under the shaft. Landing on the platform also ends any fall the probe
-/// started, so a descending platform is not integrated as a drop every tick
+/// found under the shaft. The walker is told it is carried, so it keeps walking
+/// but never integrates a descending platform as a drop
 /// (research/xim/src/jsMain/kotlin/xim/poc/Scene.kt checkElevatorInteraction
 /// snaps the rider's y to the platform actor's).
 fn ride_lift(
@@ -3055,10 +3055,11 @@ fn ride_lift(
     } else {
         wire
     };
-    match elevators.carry(&mut walker.lift, from, dt_secs) {
+    let platform = elevators.carry(&mut walker.lift, from, dt_secs);
+    walker.reference.set_carried(platform.is_some());
+    match platform {
         Some(platform_z) => {
             walker.mode = super::walker::WalkMode::Stopped;
-            walker.reference.reset();
             platform_z
         }
         None => wire[2],
