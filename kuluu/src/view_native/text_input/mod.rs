@@ -104,6 +104,8 @@ pub use text_tokens::TextTokenPlugin;
 
 #[cfg(test)]
 mod chat_over_choice_menu_tests;
+#[cfg(test)]
+mod chat_over_equipment_tests;
 mod dialog;
 mod menu_key_repeat;
 mod query_confirm;
@@ -660,6 +662,10 @@ pub(crate) fn text_input_system(
                     {
                         continue;
                     }
+                }
+                if let Some(next) = chat_over_equipment(&bindings, ev.key_code, stack) {
+                    *mode = next;
+                    continue;
                 }
                 let chat_opener = slash_writers.provider_menu.chat_opener_candidate(
                     &ev.logical_key,
@@ -2240,6 +2246,26 @@ fn chat_over_cursor(
     let mut line = ChatBuffer::with_prefix("/");
     line.origin = kuluu_render::input_mode::ChatOrigin::World;
     line.under_sub_target = Some(Box::new(state.clone()));
+    Some(InputMode::Chat(line))
+}
+
+/// The chat key opens a slash line over the Equipment window. The window stays
+/// up under the line, and closing the line returns to it.
+fn chat_over_equipment(
+    bindings: &Bindings,
+    key_code: KeyCode,
+    stack: &MenuStack,
+) -> Option<InputMode> {
+    if !bindings.matches_keycode(Action::OpenChatCommand, key_code) {
+        return None;
+    }
+    let window = InputMode::Menu(stack.clone());
+    if !window.equipment_window_open() {
+        return None;
+    }
+    let mut line = ChatBuffer::with_prefix("/");
+    line.origin = kuluu_render::input_mode::ChatOrigin::World;
+    line.under_menu = Some(Box::new(window));
     Some(InputMode::Chat(line))
 }
 
