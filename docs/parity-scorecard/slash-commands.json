@@ -872,15 +872,11 @@
   {
    "family": "slash-commands",
    "scenario": "/bank2 with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.111",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-1yjl.111"
-   ],
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'That cannot be used right now.'; Kuluu opens Mog Safe 2."
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f",
+   "reason": "Like for like with Mog House 2F locked: the w80 pair compared different fixtures (reference character mhflag 0; Kuluu character with 0x20 set, Mog Safe 2 unlocked). With 0x20 clear, Kuluu 2ddb5046f prints 'That cannot be used right now.' (mode 123) and opens nothing, as the reference. The reference with Mog Safe 2 unlocked outdoors is unobserved (kuluu-next-1yjl.111 follow-up)."
   },
   {
    "family": "slash-commands",
@@ -941,15 +937,11 @@
   {
    "family": "slash-commands",
    "scenario": "/focustarget with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.112",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november",
-   "reason": "Reference prints the command error; Kuluu prints the party-member refusal.",
-   "needs": [
-    "kuluu-next-1yjl.112"
-   ],
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f",
+   "reason": "Kuluu 2ddb5046f prints '>> /focustarget' and the command error standing and resting with no target; a mob target keeps the refusal, as the stored w80 reference half."
   },
   {
    "family": "slash-commands",
@@ -2483,67 +2475,47 @@
   {
    "family": "slash-commands",
    "scenario": "/sit and /sitchair while engaged",
-   "needs": [
-    "kuluu-next-1yjl.108"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference ignores them and stays engaged; Kuluu sits and disengages.",
+   "status": "matched",
+   "reason": "2026-12-25 Kuluu 2ddb5046f against the stored w80 reference half: engaged, both print nothing and status stays 1; standing still sits (47) and uses the chair (63).",
    "bead": "kuluu-next-1yjl.108",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
    "scenario": "/fish while resting",
-   "needs": [
-    "kuluu-next-1yjl.109"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the healing refusal; Kuluu 'You cannot fish here.'",
+   "status": "matched",
+   "reason": "Kuluu 2ddb5046f prints 'You cannot use that command while healing.' (mode 123), as the stored w80 reference half.",
    "bead": "kuluu-next-1yjl.109",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
    "scenario": "/fish while engaged",
-   "needs": [
-    "kuluu-next-1yjl.109"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference is silent; Kuluu prints 'You cannot use that command at this time.'",
+   "status": "matched",
+   "reason": "Kuluu 2ddb5046f prints nothing and stays engaged, as the stored w80 reference half.",
    "bead": "kuluu-next-1yjl.109",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
    "scenario": "/shoot with no argument and a mob targeted",
-   "needs": [
-    "kuluu-next-1yjl.110"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference command error; Kuluu opens the sub-target cursor.",
+   "status": "matched",
+   "reason": "Kuluu 2ddb5046f prints the command error and opens no cursor, not engaged and engaged, as the stored w80 reference half.",
    "bead": "kuluu-next-1yjl.110",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
    "scenario": "/invite and /autogroup with no argument and a mob targeted",
-   "needs": [
-    "kuluu-next-1yjl.110"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference command error; Kuluu silent.",
+   "status": "matched",
+   "reason": "Kuluu 2ddb5046f prints the command error, not engaged and engaged; with no target both stay silent.",
    "bead": "kuluu-next-1yjl.110",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
@@ -2588,6 +2560,175 @@
    "reason": "Both select the mob ahead at 20, 30, 40, 45 and 49 yalms, neither at 50 or 60 (mob not loaded) or behind at 30 and 40, and neither when a slope keeps the mob off screen.",
    "bead": "kuluu-next-1yjl.113",
    "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset N with the Equipment window open is refused with the close-window line",
+   "needs": [
+    "kuluu-next-1yjl.117"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses /equipset 1; Kuluu equips the set.",
+   "bead": "kuluu-next-1yjl.117",
+   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
+   "identity": "0e8f-w90-6b7cc771f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip with the Items or Status window open is refused with the close-window line",
+   "needs": [
+    "kuluu-next-1yjl.117"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses /equip body; Kuluu runs it.",
+   "bead": "kuluu-next-1yjl.117",
+   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
+   "identity": "0e8f-w90-6b7cc771f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lockstyle, /lockstyleset, /item and /sit run with the Equipment window open",
+   "status": "matched",
+   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
+   "identity": "0e8f-w90-6b7cc771f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip runs with the main menu or the spell list open and is refused at the Equipment item list",
+   "status": "matched",
+   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
+   "identity": "0e8f-w90-6b7cc771f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset of a set holding an item the race cannot wear prints no line and leaves the slot",
+   "status": "matched",
+   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
+   "identity": "0e8f-w90-6b7cc771f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ma with no target in a Mog House prints only the area refusal",
+   "needs": [
+    "kuluu-next-1yjl.119"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the command error echo and line instead.",
+   "bead": "kuluu-next-1yjl.119",
+   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
+   "identity": "0e8f-w90-6b7cc771f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/ma on <me> in a Mog House prints the area refusal",
+   "status": "matched",
+   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
+   "identity": "0e8f-w90-6b7cc771f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands (/sit to /jobemote) with an NPC targeted, except /shoot, /dig and /bank2",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands (/sit to /jobemote) with another player targeted, except /shoot, /dig and /bank2",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands (/sit to /jobemote) in the own Mog House, except /layout, /garden, /map, /fish, /dig, /focustarget and the storage commands",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/shoot with no argument and an NPC or another player targeted",
+   "needs": [
+    "kuluu-next-1yjl.124"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the command error; Kuluu prints 'Unable to see any qualified targets.'.",
+   "bead": "kuluu-next-1yjl.124",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dig with no argument in a city street or the Mog House",
+   "needs": [
+    "kuluu-next-1yjl.93"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints nothing; Kuluu prints 'You cannot dig here.'.",
+   "bead": "kuluu-next-1yjl.93",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/fish with no argument in the Mog House",
+   "needs": [
+    "kuluu-next-1yjl.120"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints nothing; Kuluu prints 'You cannot fish here.'.",
+   "bead": "kuluu-next-1yjl.120",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/map with no argument in the Mog House",
+   "needs": [
+    "kuluu-next-1yjl.121"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses with 'You cannot use that command here.'; Kuluu opens the Map menu.",
+   "bead": "kuluu-next-1yjl.121",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Storage commands in the Mog House print the Moogle line",
+   "needs": [
+    "kuluu-next-1yjl.122"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference also prints the Moogle's storage line for /bank, /storage, /sack, /case and the wardrobes; Kuluu prints nothing.",
+   "bead": "kuluu-next-1yjl.122",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout and /garden in the own Mog House",
+   "needs": [
+    "kuluu-next-1yjl.123"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens Layout mode or the furnishing chooser; Kuluu prints the command error.",
+   "bead": "kuluu-next-1yjl.123",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
    "identity": "november"
   }
  ]

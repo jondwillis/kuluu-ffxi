@@ -1174,6 +1174,15 @@
    "bead": "kuluu-next-q8f1e.9",
    "evidence": "artifacts/implement-084c-w372/kuluu_1f_second_cursor_slot1.png, kuluu_placement_extra.txt; artifacts/implement-084c-w315/c1-cursor.png; docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json",
    "identity": "084c-w372-41821ed12"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout list title: name and listed count shown whole",
+   "status": "matched",
+   "reason": "Mog Safe with stacked 9/50 is whole and does not scroll, as w315 l-full.png.",
+   "bead": "kuluu-next-q8f1e.8",
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/mh6.png",
+   "identity": "084c-w397-e00492145"
   }
  ]
 }

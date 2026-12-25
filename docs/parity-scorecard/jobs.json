@@ -524,6 +524,46 @@
    "bead": "kuluu-next-f6s0.25.4",
    "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w81/s1_set_montage.png, s2_set_montage.png; artifacts/implement-0e8f-w77/",
    "identity": "0e8f-w81-4dcc96f77"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells detail pane: description, stat bonus, Job Trait and facts text, order and wrap",
+   "status": "matched",
+   "reason": "Spells 513, 519, 521, 522, 547, 650, 699: name and family, description wrap, stat line, Job Trait line and facts values equal the reference, pane under both columns.",
+   "bead": "kuluu-next-xfr0.11",
+   "evidence": "docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json; artifacts/implement-0e8f-w94/k_519_kuluu.png; artifacts/build-implement-c262-w43/ref/s09_519_ref.png",
+   "identity": "0e8f-w94-4dcc96f77"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells detail pane: text colour, line indent, facts spacing and face",
+   "needs": [
+    "kuluu-next-f6s0.25.5"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: all white, body indented about one character, two spaces between facts fields, proportional. Kuluu: blue name, grey-blue family and facts, 2 px indent, one space, fixed pitch.",
+   "bead": "kuluu-next-f6s0.25.5",
+   "evidence": "docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json; artifacts/implement-0e8f-w94/k_519_kuluu.png; artifacts/build-implement-c262-w43/ref/s09_519_ref.png",
+   "identity": "0e8f-w94-4dcc96f77"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: spell row icons",
+   "status": "matched",
+   "reason": "Box and curl icons and their element colours agree on the ten rows around Seedspray.",
+   "bead": "kuluu-next-xfr0.11",
+   "evidence": "docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json; artifacts/implement-0e8f-w94/k_650_kuluu.png; artifacts/build-implement-c262-w43/ref/s11_650_ref.png",
+   "identity": "0e8f-w94-4dcc96f77"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: Type header placement",
+   "status": "matched",
+   "reason": "Right-aligned Type header above (Remove All) in the spell column on both.",
+   "bead": "kuluu-next-xfr0.11",
+   "evidence": "docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json; artifacts/implement-0e8f-w94/k_editor_kuluu.png; artifacts/build-implement-c262-w43/ref/s05_ref.png",
+   "identity": "0e8f-w94-4dcc96f77"
   }
  ]
 }

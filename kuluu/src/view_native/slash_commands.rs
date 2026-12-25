@@ -349,7 +349,7 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "auto-group command (no-argument form only)",
-        handler: bare_party_word,
+        handler: parse_autogroup_command,
     },
     Command {
         names: &["recruit", "rec"],
@@ -396,11 +396,32 @@ fn bare_party_word(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
+/// Whether the current target is a monster.
+fn mob_targeted(c: &SlashCtx) -> bool {
+    c.current_target
+        .and_then(|id| c.entities.iter().find(|e| e.id == id))
+        .is_some_and(|e| e.kind == kuluu_snapshot::EntityKind::Mob)
+}
+
+/// Bare `/autogroup` is silent with no target. With a monster targeted the
+/// reference prints the command error
+/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
+fn parse_autogroup_command(c: &SlashCtx) -> SlashOutcome {
+    if c.rest.trim().is_empty() && mob_targeted(c) {
+        command_error(c)
+    } else {
+        bare_party_word(c)
+    }
+}
+
 /// The reference answered `/invite <name>` with the command error and sent
 /// nothing (docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json).
-/// More than one word is unobserved.
+/// More than one word is unobserved. Bare with a monster targeted it prints the
+/// command error too
+/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
 fn parse_invite_command(c: &SlashCtx) -> SlashOutcome {
-    if c.rest.split_whitespace().count() == 1 {
+    let words = c.rest.split_whitespace().count();
+    if words == 1 || (words == 0 && mob_targeted(c)) {
         command_error(c)
     } else {
         bare_party_word(c)
@@ -1579,10 +1600,23 @@ pub(crate) const FISHING_COMMANDS: &[Command] = &[Command {
     set: CommandSet::Retail,
     usage: "",
     summary: "cast a line (drives the fishing mini-game)",
-    // The native preflight follows research/xim FishingStartEvent.kt
-    // implementation history. Target effects use the recorded outcome contract.
-    handler: |c| SlashOutcome::FishingAttempt(c.fishing),
+    handler: parse_fish,
 }];
+
+/// Resting, the reference refuses `/fish` with the healing line; engaged, it
+/// prints nothing
+/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
+/// Both come before the water check, whose preflight follows research/xim
+/// FishingStartEvent.kt implementation history.
+fn parse_fish(c: &SlashCtx) -> SlashOutcome {
+    if c.facts.healing {
+        return status_menus::while_healing();
+    }
+    if c.facts.attack_stance {
+        return SILENT;
+    }
+    SlashOutcome::FishingAttempt(c.fishing)
+}
 
 /// Registers [`FISHING_COMMANDS`] with the shared dispatcher, once.
 pub(crate) fn register_fishing_commands(app: &mut App) {
@@ -6226,6 +6260,92 @@ pub(crate) mod tests {
         }
     }
 
+    fn parse_at_target(
+        line: &str,
+        target: Option<u32>,
+        facts: SlashFacts<'static>,
+    ) -> SlashOutcome {
+        let entities = [
+            crate::view_native::text_input::text_tokens::tests::named_entity(1, "Friend"),
+            WireEntity {
+                kind: kuluu_snapshot::EntityKind::Mob,
+                ..crate::view_native::text_input::text_tokens::tests::named_entity(2, "Rabbit")
+            },
+        ];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            target,
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            facts,
+        )
+    }
+
+    fn engaged() -> SlashFacts<'static> {
+        SlashFacts {
+            attack_stance: true,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn sit_and_sitchair_are_ignored_while_engaged() {
+        for line in ["/sit", "/sit on", "/sitchair", "/sitchair 1"] {
+            let got = parse_at_target(line, Some(2), engaged());
+            assert!(
+                matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{line}: {got:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn fish_refuses_while_resting_and_is_silent_while_engaged() {
+        let resting = SlashFacts {
+            healing: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            match parse_at_target("/fish", None, resting) {
+                SlashOutcome::Feedback(feedback) => feedback,
+                other => panic!("expected a refusal, got {other:?}"),
+            },
+            CommandFeedback::game_message(MessageResource::Errors, error_message::WHILE_HEALING)
+        );
+        let got = parse_at_target("/fish", Some(2), engaged());
+        assert!(
+            matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+            "{got:?}"
+        );
+    }
+
+    #[test]
+    fn bare_shoot_invite_and_autogroup_on_a_monster_are_command_errors() {
+        for line in ["/shoot", "/invite", "/inv", "/autogroup", "/ag"] {
+            for facts in [SlashFacts::default(), engaged()] {
+                let got = parse_at_target(line, Some(2), facts);
+                assert!(is_command_error(&got, line), "{line}: {got:?}");
+            }
+        }
+        for line in ["/invite", "/autogroup"] {
+            for target in [None, Some(1)] {
+                let got = parse_at_target(line, target, SlashFacts::default());
+                assert!(
+                    matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                    "{line} {target:?}: {got:?}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn sit_no_arg_toggles() {
         match parse_slash_t("/sit", &empty_entities(), origin(), None, None) {
@@ -7439,14 +7559,11 @@ pub(crate) mod tests {
         ));
     }
 
-    /// Solo, a bare command with no target prints the refusal line, not a
-    /// command error (re-observed in kuluu-next-f6s0.100).
     #[test]
-    fn focustarget_bare_solo_refuses() {
-        use crate::view_native::focus_target::refused_feedback;
+    fn focustarget_bare_without_target_is_a_command_error() {
         for party in [vec![], vec![named_member(1, "Selfy")]] {
-            let (change, feedback) = focus_parts(focus_line("/focustarget", &party, None, None));
-            assert_eq!((change, feedback), (None, refused_feedback()));
+            let got = focus_line("/focustarget", &party, None, None);
+            assert!(is_command_error(&got, "/focustarget"), "{got:?}");
         }
     }
 
