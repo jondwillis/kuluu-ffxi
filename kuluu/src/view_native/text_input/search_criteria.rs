@@ -25,7 +25,7 @@ use kuluu_snapshot::PlayerSearchScope;
 
 use super::chat_availability::SelfChatAvailability;
 use super::player_search::{
-    PlayerSearchQueries, PlayerSearchSubmit, SearchFilter, SearchList, SearchOrigin,
+    refined, PlayerSearchQueries, PlayerSearchSubmit, SearchFilter, SearchList, SearchOrigin,
     SearchRowConfirmed,
 };
 
@@ -47,7 +47,7 @@ pub struct SearchCriteriaMemory {
     master_max: u8,
     master_field: RangeField,
     comment_cursor: usize,
-    /// The refine row last chosen, which the refine menu reopens on.
+    /// The row the cursor was left on, which the refine menu reopens on.
     refine_row: usize,
     refine_shown: bool,
 }
@@ -229,7 +229,7 @@ fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
             filter: SearchFilter {
                 job: Some(*job),
                 levels: None,
-                ..SearchFilter::default()
+                name: None,
             },
             zone: None,
             name: None,
@@ -241,7 +241,7 @@ fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
             filter: SearchFilter {
                 job: None,
                 levels: Some((*min, *max)),
-                ..SearchFilter::default()
+                name: None,
             },
             zone: None,
             name: None,
@@ -340,9 +340,23 @@ fn refine_step(cursor: usize, down: bool) -> usize {
     (cursor.min(rows - 1) + step) % rows
 }
 
-/// True when a refine row label opens a criteria window.
-fn refine_kind(label: &str) -> Option<CriteriaKind> {
-    CriteriaKind::from_search_label(label)
+/// What a confirmed refine row does. It acts as the Search row of its name,
+/// except that Area opens the area list, a Unity list needs a Unity leader and
+/// Request is dim under a Find Member list and the Mute List
+/// (docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json).
+fn refine_start(
+    label: &str,
+    shells: [Option<u32>; 2],
+    own_unity: Option<u8>,
+    member_list: bool,
+) -> RowStart {
+    let start = row_start(label, shells);
+    match start {
+        RowStart::List(SearchPickKind::Unity) if own_unity.unwrap_or(0) == 0 => RowStart::Inert,
+        RowStart::List(SearchPickKind::Monstrosity) => RowStart::Inert,
+        RowStart::Send(SearchCriterion::Request) if member_list => RowStart::Inert,
+        _ => start,
+    }
 }
 
 fn search_criteria_input_system(
@@ -366,6 +380,9 @@ fn search_criteria_input_system(
         .map(|ev| ev.logical_key.clone())
         .collect();
     let shells = [0, 1].map(|slot| super::linkshell::equipped_shell_id(&scene.snapshot, slot));
+    let own_unity = availability
+        .as_deref()
+        .and_then(SelfChatAvailability::unity_affiliation);
     let opened: Option<RowStart> = confirmed
         .read()
         .map(|row| row_start(&row.label, shells))
@@ -444,10 +461,9 @@ fn search_criteria_input_system(
         return;
     }
 
+    let kept = queries.as_deref().and_then(PlayerSearchQueries::conditions);
+
     if let Some(mut nav) = stack.search_pick {
-        let own_unity = availability
-            .as_deref()
-            .and_then(SelfChatAvailability::unity_affiliation);
         let mut open = true;
         for key in keys {
             claims.claim(&key);
@@ -463,10 +479,15 @@ fn search_criteria_input_system(
                     pick_confirm(nav.kind, nav.focus.cursor, own_unity)
                 {
                     memory.remember_pick(&nav);
-                    submits.write(PlayerSearchSubmit {
+                    let choice = PlayerSearchSubmit {
                         origin,
                         scope,
                         ..criterion_submit(criterion)
+                    };
+                    let refining = stack.search_refine.take().is_some();
+                    submits.write(match kept {
+                        Some(kept) if refining => refined(kept, choice),
+                        _ => choice,
                     });
                     open = stays;
                     break;
@@ -509,9 +530,8 @@ fn search_criteria_input_system(
             let refining = stack.search_refine.take().is_some();
             if let Some(submit) = submit_for(&outcome) {
                 let choice = PlayerSearchSubmit { origin, ..submit };
-                let kept = queries.as_deref().and_then(PlayerSearchQueries::conditions);
                 submits.write(match kept {
-                    Some(kept) if refining => kept.refined(choice),
+                    Some(kept) if refining => refined(kept, choice),
                     _ => choice,
                 });
             }
@@ -522,9 +542,12 @@ fn search_criteria_input_system(
     let Some(cursor) = stack.search_refine else {
         return;
     };
+    let member_list = stack
+        .search_results
+        .is_some_and(|focus| focus.seekers || focus.mute_list);
     let mut close_refine = false;
-    let mut open_kind = None;
     let mut open_area = false;
+    let mut start = RowStart::Inert;
     let mut moved = None;
     for key in keys {
         if matches_action(bindings, Action::NavUp, &key) {
@@ -538,14 +561,9 @@ fn search_criteria_input_system(
         } else if matches_action(bindings, Action::NavConfirm, &key) {
             claims.claim(&key);
             let label = view::REFINE_ROWS[cursor.min(view::REFINE_ROWS.len() - 1)];
-            if label == "Area" {
-                open_area = true;
-            } else {
-                open_kind = refine_kind(label);
-            }
-            if open_area || open_kind.is_some() {
-                memory.refine_row = cursor;
-            }
+            memory.refine_row = cursor;
+            open_area = label == "Area";
+            start = refine_start(label, shells, own_unity, member_list);
             break;
         } else if matches_action(bindings, Action::NavCancel, &key) {
             claims.claim(&key);
@@ -555,21 +573,40 @@ fn search_criteria_input_system(
     }
     if let Some(next) = moved {
         stack.search_refine = Some(next);
+        memory.refine_row = next;
     } else if close_refine {
         stack.search_refine = None;
     } else if open_area {
         stack.search_refine = None;
         stack.search_area = Some(ListFocus::default());
-    } else if let Some(kind) = open_kind {
-        let nav = memory.open(kind, main_level);
-        stack.search_criteria = Some(Box::new(nav));
+    } else {
+        match start {
+            RowStart::Window(kind) => {
+                let nav = memory.open(kind, main_level);
+                stack.search_criteria = Some(Box::new(nav));
+            }
+            RowStart::List(kind) => stack.search_pick = Some(memory.open_pick(kind)),
+            RowStart::Send(criterion) => {
+                stack.search_refine = None;
+                let choice = PlayerSearchSubmit {
+                    origin,
+                    ..criterion_submit(criterion)
+                };
+                submits.write(match kept {
+                    Some(kept) => refined(kept, choice),
+                    None => choice,
+                });
+            }
+            RowStart::Inert => {}
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::view_native::text_input::player_search::SearchConditions;
+    use crate::view_native::text_input::player_search::conditions_of;
+    use ffxi_proto::search::{SearchConditionSet, SearchReach};
 
     #[test]
     fn each_submitting_editor_builds_its_search_request() {
@@ -585,7 +622,8 @@ mod tests {
             job.filter,
             SearchFilter {
                 job: Some(1),
-                ..SearchFilter::default()
+                levels: None,
+                name: None
             }
         );
         assert_eq!(job.name, None);
@@ -595,8 +633,9 @@ mod tests {
         assert_eq!(
             levels.filter,
             SearchFilter {
+                job: None,
                 levels: Some((99, 99)),
-                ..SearchFilter::default()
+                name: None
             }
         );
         assert!(submit_for(&CriteriaOutcome::None).is_none());
@@ -647,25 +686,43 @@ mod tests {
     }
 
     #[test]
-    fn refine_rows_map_to_the_observed_criteria_and_inert_rows() {
-        assert_eq!(refine_kind("Area"), None);
-        assert_eq!(refine_kind("Name"), Some(CriteriaKind::Name));
-        assert_eq!(refine_kind("Job"), Some(CriteriaKind::Job));
-        assert_eq!(refine_kind("Country"), Some(CriteriaKind::Country));
-        assert_eq!(refine_kind("Race"), Some(CriteriaKind::Race));
-        assert_eq!(refine_kind("Level"), Some(CriteriaKind::Level));
-        assert_eq!(refine_kind("Master Level"), Some(CriteriaKind::MasterLevel));
-        assert_eq!(refine_kind("Rank"), Some(CriteriaKind::Rank));
-        for inert in [
-            "Request",
-            "Unity",
-            "Friend",
-            "Linkshell",
-            "Ballista",
-            "Comment",
+    fn refine_rows_open_a_window_or_list_or_send_at_once() {
+        let start = |label| refine_start(label, [Some(5), Some(7)], Some(1), false);
+        for (label, kind) in [
+            ("Name", CriteriaKind::Name),
+            ("Job", CriteriaKind::Job),
+            ("Country", CriteriaKind::Country),
+            ("Race", CriteriaKind::Race),
+            ("Level", CriteriaKind::Level),
+            ("Master Level", CriteriaKind::MasterLevel),
+            ("Rank", CriteriaKind::Rank),
         ] {
-            assert_eq!(refine_kind(inert), None, "{inert}");
+            assert_eq!(start(label), RowStart::Window(kind), "{label}");
         }
+        for (label, criterion) in [
+            ("Request", SearchCriterion::Request),
+            ("Linkshell", SearchCriterion::Linkshell(5)),
+            ("Linkshell 2", SearchCriterion::Linkshell2(7)),
+        ] {
+            assert_eq!(start(label), RowStart::Send(criterion), "{label}");
+        }
+        for (label, kind) in [
+            ("Unity", SearchPickKind::Unity),
+            ("Comment", SearchPickKind::Comment),
+        ] {
+            assert_eq!(start(label), RowStart::List(kind), "{label}");
+        }
+        for inert in ["Area", "Friend", "Ballista"] {
+            assert_eq!(start(inert), RowStart::Inert, "{inert}");
+        }
+        for no_leader in [None, Some(0)] {
+            let unity = refine_start("Unity", [None, None], no_leader, false);
+            assert_eq!(unity, RowStart::Inert);
+        }
+        assert_eq!(
+            refine_start("Request", [None, None], None, true),
+            RowStart::Inert
+        );
     }
 
     #[test]
@@ -743,97 +800,104 @@ mod tests {
         assert_eq!(memory.open_pick(SearchPickKind::Unity).focus.cursor, 0);
     }
 
-    fn kept_area() -> SearchConditions {
-        SearchConditions {
-            scope: PlayerSearchScope::CurrentArea,
-            zone: None,
-            filter: SearchFilter::default(),
-        }
-    }
+    const ZONE: u16 = 230;
 
-    fn refine(kept: &SearchConditions, outcome: CriteriaOutcome) -> PlayerSearchSubmit {
-        kept.refined(submit_for(&outcome).unwrap())
-    }
-
-    #[test]
-    fn a_refine_choice_adds_to_the_kept_conditions() {
-        let job = refine(&kept_area(), CriteriaOutcome::SubmitJob(1));
-        let kept = SearchConditions::of(&job).unwrap();
-        let master = refine(&kept, CriteriaOutcome::SubmitMasterLevels(0, 0));
-        let kept = SearchConditions::of(&master).unwrap();
-        let race = refine(&kept, CriteriaOutcome::SubmitRace(2));
-        assert_eq!(race.scope, PlayerSearchScope::CurrentArea);
-        assert_eq!(race.list, SearchList::Query);
-        assert_eq!(
-            race.filter,
-            SearchFilter {
-                job: Some(1),
-                master_levels: Some((0, 0)),
-                race: Some(2),
-                ..SearchFilter::default()
-            }
-        );
-
-        let kept = SearchConditions::of(&race).unwrap();
-        let name = refine(&kept, CriteriaOutcome::SubmitName("Lobbyrtwo".into()));
-        assert_eq!(name.scope, PlayerSearchScope::CurrentArea, "the area stays");
-        assert_eq!(name.name, None);
-        assert_eq!(name.filter.name.as_deref(), Some("Lobbyrtwo"));
-        let second = refine(
-            &SearchConditions::of(&name).unwrap(),
-            CriteriaOutcome::SubmitJob(7),
-        );
-        assert_eq!(second.filter.job, Some(7), "a second value replaces");
-        assert_eq!(second.filter.name.as_deref(), Some("Lobbyrtwo"));
-        assert_eq!(second.filter.race, Some(2));
-    }
-
-    #[test]
-    fn a_refine_area_choice_keeps_the_other_conditions() {
-        let job = refine(&kept_area(), CriteriaOutcome::SubmitJob(1));
-        let kept = SearchConditions::of(&job).unwrap();
-        let area = PlayerSearchSubmit {
+    fn current_area() -> PlayerSearchSubmit {
+        PlayerSearchSubmit {
             scope: PlayerSearchScope::CurrentArea,
             origin: SearchOrigin::Menu,
             filter: SearchFilter::default(),
             zone: None,
             name: None,
             list: SearchList::Query,
-        };
-        assert_eq!(kept.refined_area(area.clone()), job);
-        let all = kept.refined_area(PlayerSearchSubmit {
-            scope: PlayerSearchScope::AllAreas,
-            ..area
-        });
-        assert_eq!(all.scope, PlayerSearchScope::World);
-        assert_eq!(all.filter.job, Some(1));
+        }
+    }
+
+    fn kept_by(submit: &PlayerSearchSubmit) -> SearchConditionSet {
+        conditions_of(submit, &[233, 230], Some(ZONE), |_| vec!["Held".into()]).unwrap()
+    }
+
+    fn refine(kept: &SearchConditionSet, choice: PlayerSearchSubmit) -> SearchConditionSet {
+        kept_by(&refined(kept, choice))
+    }
+
+    fn chosen(kept: &SearchConditionSet, outcome: CriteriaOutcome) -> SearchConditionSet {
+        refine(kept, submit_for(&outcome).unwrap())
     }
 
     #[test]
-    fn a_name_search_keeps_its_name_for_the_next_choice() {
-        let name = submit_for(&CriteriaOutcome::SubmitName("Lobbyrtwo".into())).unwrap();
-        let kept = SearchConditions::of(&name).unwrap();
-        let job = refine(&kept, CriteriaOutcome::SubmitJob(2));
-        assert_eq!(job.scope, PlayerSearchScope::World);
-        assert_eq!(job.name, None);
-        assert_eq!(job.filter.name.as_deref(), Some("Lobbyrtwo"));
-        assert_eq!(job.filter.job, Some(2));
-    }
-
-    #[test]
-    fn a_criterion_with_no_combined_form_is_sent_alone() {
-        let job = refine(&kept_area(), CriteriaOutcome::SubmitJob(1));
-        let kept = SearchConditions::of(&job).unwrap();
-        let country = refine(&kept, CriteriaOutcome::SubmitCountry(2));
+    fn a_refine_choice_adds_to_the_kept_conditions() {
+        let kept = kept_by(&current_area());
+        assert_eq!(kept.reach, SearchReach::Zone(ZONE));
+        assert!(!kept.end_tag);
+        let kept = chosen(&kept, CriteriaOutcome::SubmitJob(1));
+        let kept = chosen(&kept, CriteriaOutcome::SubmitCountry(0));
+        let kept = chosen(&kept, CriteriaOutcome::SubmitRank(2));
         assert_eq!(
-            country.list,
-            SearchList::Criterion(SearchCriterion::Country(2))
+            (kept.job, kept.country, kept.rank),
+            (Some(1), Some(0), Some(2))
         );
-        assert_eq!(country.filter, SearchFilter::default());
+        let kept = chosen(&kept, CriteriaOutcome::SubmitLevels(5, 10));
+        let kept = chosen(&kept, CriteriaOutcome::SubmitMasterLevels(0, 0));
+        assert_eq!(
+            (kept.levels, kept.master_levels),
+            (Some((0, 0)), Some((0, 0))),
+            "one range serves both"
+        );
+        let kept = chosen(&kept, CriteriaOutcome::SubmitName("Lobbyrtwo".into()));
+        let kept = chosen(&kept, CriteriaOutcome::SubmitJob(7));
+        assert_eq!(kept.reach, SearchReach::Zone(ZONE), "the area stays");
+        assert_eq!(kept.name.as_deref(), Some("Lobbyrtwo"));
+        assert_eq!(kept.job, Some(7), "a second value replaces");
+        assert_eq!(kept.rank, Some(2));
     }
 
     #[test]
-    fn the_refine_menu_wraps_and_reopens_on_the_last_chosen_row() {
+    fn a_refined_search_is_sent_under_its_areas_scope() {
+        let job = submit_for(&CriteriaOutcome::SubmitJob(1)).unwrap();
+        for (scope, sent) in [
+            (
+                PlayerSearchScope::CurrentArea,
+                PlayerSearchScope::CurrentArea,
+            ),
+            (PlayerSearchScope::Region, PlayerSearchScope::Region),
+            (PlayerSearchScope::AllAreas, PlayerSearchScope::World),
+        ] {
+            let kept = kept_by(&PlayerSearchSubmit {
+                scope,
+                ..current_area()
+            });
+            let submit = refined(&kept, job.clone());
+            assert_eq!(submit.scope, sent, "{scope:?}");
+            assert!(matches!(submit.list, SearchList::Refined(_)));
+        }
+    }
+
+    #[test]
+    fn region_mute_find_member_and_request_lists_keep_their_conditions() {
+        let job = |kept: &SearchConditionSet| chosen(kept, CriteriaOutcome::SubmitJob(1));
+        let region = job(&kept_by(&PlayerSearchSubmit {
+            scope: PlayerSearchScope::Region,
+            ..current_area()
+        }));
+        assert_eq!(region.reach, SearchReach::Zones(vec![233, 230]));
+        let list = |list| {
+            job(&kept_by(&PlayerSearchSubmit {
+                scope: PlayerSearchScope::World,
+                list,
+                ..current_area()
+            }))
+        };
+        assert!(list(SearchList::Mute).asks_muted());
+        let seekers = list(SearchList::Seekers);
+        assert!(seekers.asks_seekers());
+        assert_eq!(seekers.reach, SearchReach::Zones(vec![233, 230]));
+        let requests = list(SearchList::Requests(Default::default()));
+        assert_eq!(requests.held_requests, Some(vec!["Held".to_string()]));
+    }
+
+    #[test]
+    fn the_refine_menu_wraps_and_reopens_on_the_row_it_was_left_on() {
         let last = view::REFINE_ROWS.len() - 1;
         assert_eq!(refine_step(0, false), last);
         assert_eq!(refine_step(last, true), 0);

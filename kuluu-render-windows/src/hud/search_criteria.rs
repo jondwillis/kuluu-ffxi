@@ -134,28 +134,24 @@ const LEVEL_MAX_TEXT: &str = "Enter the maximum level to search.";
 const MASTER_MIN_TEXT: &str = "Enter the minimum master level to search.";
 const REFINE_AREA_HELP: &str = "Refine search by area.";
 
-/// Refine rows dimmed under a Find Member list; the cursor still lands on them.
-const FIND_MEMBER_DIM_ROWS: [&str; 4] = ["Request", "Friend", "Linkshell 2", "Ballista"];
-/// Refine rows dimmed under a Search result
-/// (docs/storage-dim-refine-observations-implement-084c-w484-20261225.json
-/// `search_refine`).
+/// Refine rows dimmed under a Find Member list and under the Mute List; the
+/// cursor still lands on them.
+const MEMBER_LIST_DIM_ROWS: [&str; 3] = ["Request", "Friend", "Ballista"];
+/// Refine rows dimmed under a Search result or a View Request list.
 const SEARCH_DIM_ROWS: [&str; 2] = ["Friend", "Ballista"];
-/// Refine rows dimmed under a View Request list.
-const VIEW_REQUEST_DIM_ROWS: [&str; 3] = ["Friend", "Linkshell 2", "Ballista"];
 
-/// The dimmed rows of the refine menu, by the Party list the results came from
-/// (docs/party-submenu-observations-implement-084c-w13-20261223.json
-/// `find_member.behaviour`, `view_request.behaviour_no_pending_request`; a solo
-/// character without a friend list), else the Search rows' own.
+/// The dimmed rows of the refine menu by the list the results came from, apart
+/// from the linkshell rows, which follow the equipped slots
+/// (docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json
+/// `rules.dim_rows`).
 fn refine_dim_rows(mode: &InputMode) -> &'static [&'static str] {
     let focus = match mode {
         InputMode::Menu(stack) => stack.search_results,
         _ => None,
     };
     match focus {
-        Some(focus) if !focus.over_party => &SEARCH_DIM_ROWS,
-        Some(focus) if focus.seekers => &FIND_MEMBER_DIM_ROWS,
-        Some(focus) if focus.requests => &VIEW_REQUEST_DIM_ROWS,
+        Some(focus) if focus.seekers || focus.mute_list => &MEMBER_LIST_DIM_ROWS,
+        Some(focus) if focus.requests || !focus.over_party => &SEARCH_DIM_ROWS,
         _ => &[],
     }
 }
@@ -453,6 +449,7 @@ pub fn list_rows(kind: CriteriaKind, text: Option<&SearchCriteriaText>) -> Vec<S
 pub(super) fn list_model(
     mode: &InputMode,
     text: Option<&SearchCriteriaText>,
+    shells: [bool; 2],
 ) -> Option<(String, MenuList)> {
     if let Some(nav) = open(mode) {
         if !nav.kind.is_list() {
@@ -478,6 +475,10 @@ pub(super) fn list_model(
             search_comment::genre_list(pick.focus.cursor),
         ));
     }
+    // The Unity list has its own window, which takes the refine menu's place.
+    if pick_open(mode).is_some() {
+        return None;
+    }
     let cursor = refine_cursor(mode)?;
     let dimmed = refine_dim_rows(mode);
     Some((
@@ -486,7 +487,8 @@ pub(super) fn list_model(
             rows: REFINE_ROWS
                 .iter()
                 .map(|row| MenuListRow {
-                    enabled: !dimmed.contains(row),
+                    enabled: !dimmed.contains(row)
+                        && !super::menu::linkshell_row_slot(row).is_some_and(|slot| !shells[slot]),
                     ..MenuListRow::pill(*row)
                 })
                 .collect(),
@@ -606,12 +608,18 @@ fn spawn_list_window(mut commands: Commands) {
 fn update_list_window(
     mode: Option<Res<InputMode>>,
     text: Option<Res<SearchCriteriaText>>,
+    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     mut lists: Query<(&mut Node, &mut MenuList), With<CriteriaListWindow>>,
     mut titles: Query<&mut Text, With<CriteriaListTitle>>,
 ) {
+    let shells = [0, 1].map(|slot| {
+        scene
+            .as_deref()
+            .is_some_and(|scene| super::menu::linkshell_equipped(&scene.snapshot, slot))
+    });
     let want = mode
         .as_deref()
-        .and_then(|mode| list_model(mode, text.as_deref()));
+        .and_then(|mode| list_model(mode, text.as_deref(), shells));
     if let Ok(mut title) = titles.single_mut() {
         let text = want
             .as_ref()
@@ -1343,7 +1351,7 @@ mod tests {
     fn the_refine_menu_dims_rows_by_the_party_list_it_came_from() {
         use kuluu_render_ui::input_mode::MenuKind;
         use kuluu_render_ui::menu_nav::SearchResultsFocus;
-        let dimmed = |focus: SearchResultsFocus| {
+        let dimmed_with = |focus: SearchResultsFocus, shells: [bool; 2]| {
             let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
             stack.push(if focus.over_party {
                 MenuKind::Party(Default::default())
@@ -1352,13 +1360,14 @@ mod tests {
             });
             stack.search_results = Some(focus);
             stack.search_refine = Some(0);
-            let (_, list) = list_model(&InputMode::Menu(stack), None).expect("refine menu");
+            let (_, list) = list_model(&InputMode::Menu(stack), None, shells).expect("refine menu");
             list.rows
                 .into_iter()
                 .filter(|row| !row.enabled)
                 .map(|row| row.label)
                 .collect::<Vec<_>>()
         };
+        let dimmed = |focus| dimmed_with(focus, [true, true]);
         let over_party = SearchResultsFocus {
             over_party: true,
             ..Default::default()
@@ -1368,16 +1377,27 @@ mod tests {
                 seekers: true,
                 ..over_party
             }),
-            FIND_MEMBER_DIM_ROWS
+            MEMBER_LIST_DIM_ROWS
+        );
+        assert_eq!(
+            dimmed(SearchResultsFocus {
+                mute_list: true,
+                ..Default::default()
+            }),
+            MEMBER_LIST_DIM_ROWS
         );
         assert_eq!(
             dimmed(SearchResultsFocus {
                 requests: true,
                 ..over_party
             }),
-            VIEW_REQUEST_DIM_ROWS
+            SEARCH_DIM_ROWS
         );
         assert_eq!(dimmed(SearchResultsFocus::default()), SEARCH_DIM_ROWS);
+        assert_eq!(
+            dimmed_with(SearchResultsFocus::default(), [true, false]),
+            ["Friend", "Linkshell 2", "Ballista"]
+        );
     }
 
     #[test]

@@ -459,8 +459,6 @@ impl Keepalive<'_> {
                 zones,
                 name,
                 name_word,
-                master_levels,
-                race,
             } => {
                 let _ = self
                     .event_tx
@@ -472,8 +470,6 @@ impl Keepalive<'_> {
                         job,
                         levels,
                         name: name_word,
-                        master_levels,
-                        race,
                     },
                     zones,
                     name,
@@ -502,6 +498,11 @@ impl Keepalive<'_> {
                     }
                 }
             }
+            AgentCommand::PlayerRefinedSearch {
+                revision,
+                scope,
+                conditions,
+            } => self.spawn_refined_search(revision, scope, *conditions),
             AgentCommand::PlayerMonstrositySearch {
                 revision,
                 scope,
@@ -1374,6 +1375,29 @@ impl Keepalive<'_> {
             return;
         };
         self.spawn_search_request(revision, scope, request);
+    }
+
+    /// Sends the several conditions of a refine choice; a query longer than
+    /// the observed frame fails without a request.
+    fn spawn_refined_search(
+        &self,
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        conditions: ffxi_proto::search::SearchConditionSet,
+    ) {
+        use ffxi_proto::search::PlayerSearchRequest;
+        let _ = self
+            .event_tx
+            .send(AgentEvent::PlayerSearchRequested { revision, scope });
+        match PlayerSearchRequest::combined(conditions).filter(PlayerSearchRequest::fits_frame) {
+            Some(request) => self.spawn_search_request(revision, scope, request),
+            None => {
+                tracing::warn!("refined search: the query does not fit the observed frame");
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::PlayerSearchUnavailable { revision, scope });
+            }
+        }
     }
 
     fn spawn_monstrosity_search(
