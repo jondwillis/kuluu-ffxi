@@ -93,6 +93,16 @@ pub mod c2s {
     // VM sends it from 0x71 case 0x01 for a typed event reply.
     pub const PASSWARDS: u16 = 0x060;
 
+    /// Fields of c2s 0x015 (vendor/server/src/map/packets/c2s/0x015_pos.h), as byte ranges of
+    /// the subpacket, header included.
+    pub mod pos {
+        pub const MOVE_FLAME: std::ops::Range<usize> = 18..20;
+        /// MoveFlame of a standing player, as the pinned reference sends it
+        /// (docs/remote-caster-mw00-control-implement-084c-w332-20261224.json). A moving
+        /// player was not recorded.
+        pub const MOVE_FLAME_STANDING: u16 = 2;
+    }
+
     /// The `Mode` field of the c2s event-end packets.
     /// GP_CLI_COMMAND_EVENTEND_MODE, vendor/server/src/map/packets/c2s/0x05b_eventend.h.
     pub mod event_end_mode {
