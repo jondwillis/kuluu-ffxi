@@ -4567,7 +4567,7 @@ pub mod ground_tests {
         );
         assert_eq!(geom.tri_mesh_flags, vec![1, 1, 1, 1, 0, 0]);
         assert_eq!(
-            geom.camera_triangles().len(),
+            geom.camera_triangles(None).len(),
             geom.tri_count() - 2,
             "camera_triangles drops exactly the skipped ones"
         );

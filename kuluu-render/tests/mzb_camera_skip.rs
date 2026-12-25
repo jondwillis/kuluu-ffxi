@@ -34,7 +34,9 @@ fn camera_skip_set_matches_the_measured_shape() {
          means the predicate changed meaning",
         geom.tri_count()
     );
-    assert_eq!(geom.camera_triangles().len(), geom.tri_count() - skipped);
+    let total = geom.tri_count();
+    let geom = kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(geom);
+    assert_eq!(geom.camera_triangles().len(), total - skipped);
 }
 
 /// The camera must actually stop seeing a skipped triangle — a filter that
@@ -93,6 +95,7 @@ fn camera_triangles_really_drops_a_skipped_surface() {
         before > 0,
         "the unfiltered set must hit the chosen triangle"
     );
+    let geom = kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(geom);
     assert_eq!(
         hits_at_target(&geom.camera_triangles()),
         before - 1,
