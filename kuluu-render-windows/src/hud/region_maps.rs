@@ -16,7 +16,8 @@ use bevy::window::PrimaryWindow;
 use ffxi_dat::region_markers::{RegionMarker, RegionMarkerKind};
 use ffxi_dat::DatRoot;
 use kuluu_snapshot::{
-    BesiegedInfo, CampaignInfluence, ColonizationArea, ColonizationInfo, SceneSnapshot,
+    BesiegedInfo, CampaignInfluence, CampaignZone, ColonizationArea, ColonizationInfo,
+    ConquestControl, SceneSnapshot,
 };
 
 use kuluu_render_core::components::InGameEntity;
@@ -28,7 +29,7 @@ use super::conquest_cursor::{MapView, MAP_SIDE};
 use super::conquest_map::load_map_image;
 use super::conquest_presenter::{
     held_direction, map_panel_frame, panel_text, place_anchor, place_map, points_box_frame,
-    spawn_cursor, CursorNode, MapNode,
+    spawn_crest, spawn_cursor, Crest, CursorNode, MapNode,
 };
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
@@ -60,6 +61,14 @@ const ADOULIN_CITY_REGION: u16 = 1;
 const ADOULIN_FIRST_AREA_REGION: u16 = 2;
 /// The diameter of the dot before a stronghold's base dungeon.
 const BASE_DOT: Length = Length::points(6.0);
+
+/// The sides of a Campaign area count and influence bar, in packet order.
+const CAMPAIGN_SIDES: [&str; 4] = ["San d'Oria", "Bastok", "Windurst", "Beastmen"];
+/// The name entry of Jeuno, the one Campaign seat that is not a nation.
+const JEUNO_SEAT_TEXT: u16 = 3;
+/// An area's influence bar is full at this value.
+const INFLUENCE_FULL: f32 = 250.0;
+const OWNER_EMBLEM: Length = Length::points(22.0);
 
 /// Order words the reference showed for the values it was given: 1 to 3 from
 /// docs/lock-bundle-4y3c-paired-observations-20261203.json A1, and 4, which
@@ -121,8 +130,8 @@ impl RegionMap {
         }
     }
 
-    /// The help line for what `snapshot` holds. Campaign keeps the waiting
-    /// line; its table is not drawn yet. Colonization had no line.
+    /// The help line for what `snapshot` holds. The reference kept Campaign's
+    /// waiting line with its data drawn. Colonization had no line.
     pub fn help(self, snapshot: &SceneSnapshot) -> &'static str {
         match (self, snapshot.conquest_world.as_ref()) {
             (Self::Campaign, _) | (Self::Besieged, None) => AWAITING_HELP,
@@ -141,11 +150,11 @@ impl RegionMap {
     }
 
     /// The label of the points box at the lower right.
-    const fn points_label(self) -> Option<&'static str> {
+    const fn points_label(self) -> &'static str {
         match self {
-            Self::Besieged => Some("Imperial Standing"),
-            Self::Colonization => Some("Bayld"),
-            Self::Campaign => None,
+            Self::Besieged => "Imperial Standing",
+            Self::Campaign => "Allied Notes",
+            Self::Colonization => "Bayld",
         }
     }
 }
@@ -270,6 +279,8 @@ struct SurfaceKey {
     unavailable: bool,
     /// None until s2c 0x071 mode 3 arrives.
     colonization: Option<ColonizationInfo>,
+    /// None until a s2c 0x071 mode 2 table completes after the last request.
+    campaign: Option<CampaignInfluence>,
 }
 
 #[derive(Component)]
@@ -324,6 +335,7 @@ struct PageSources<'w, 's> {
     windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
     time: Option<Res<'w, Time>>,
     keys: Option<Res<'w, ButtonInput<KeyCode>>>,
+    campaign: Res<'w, CampaignView>,
 }
 
 fn sync_surface(
@@ -386,6 +398,9 @@ fn sync_surface(
         colonization: snapshot
             .filter(|_| map == RegionMap::Colonization)
             .and_then(|snapshot| snapshot.colonization),
+        campaign: snapshot
+            .filter(|_| map == RegionMap::Campaign)
+            .and_then(|snapshot| sources.campaign.data(snapshot).cloned()),
     };
     if !surfaces.is_empty() && surfaces.iter().all(|(_, surface)| surface.0 == key) {
         for mut node in &mut maps {
@@ -451,7 +466,14 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSe
             node,
         ))
         .with_children(|map| {
-            markers.spawn(map, key.map, key.selected, candescence, key.unavailable);
+            markers.spawn(
+                map,
+                key.map,
+                key.selected,
+                candescence,
+                key.unavailable,
+                key.campaign.as_ref(),
+            );
             spawn_cursor(map, view.cursor.position, key.selected.is_some());
         });
     });
@@ -483,6 +505,10 @@ enum TopPanel {
     CoalitionRank,
     /// The Colonization area at this place in s2c 0x071 mode 3.
     ColonizationArea(usize),
+    /// The Campaign area counts of each side.
+    ControlledAreas,
+    /// The Campaign area at this place in s2c 0x071 mode 2.
+    CampaignArea(usize),
 }
 
 fn top_panel(
@@ -505,7 +531,19 @@ fn top_panel(
                 Some(TopPanel::ColonizationArea(usize::from(area)))
             }
         }
-        RegionMap::Campaign => None,
+        // The pinned selector's rule (docs/campaign-research-20261202.md, F4).
+        // The panel of a nation or stronghold marker is not observed.
+        RegionMap::Campaign => match marker {
+            None => Some(TopPanel::ControlledAreas),
+            Some(marker) => match marker.kind {
+                RegionMarkerKind::Zone => Some(TopPanel::CampaignArea(usize::from(marker.area))),
+                RegionMarkerKind::Seat if marker.text_id == JEUNO_SEAT_TEXT => {
+                    Some(TopPanel::ControlledAreas)
+                }
+                RegionMarkerKind::Front => Some(TopPanel::ControlledAreas),
+                _ => None,
+            },
+        },
     }
 }
 
@@ -534,6 +572,22 @@ fn spawn_top_panel(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMa
                 .and_then(|data| data.areas.get(index).copied());
             if let Some(area) = area {
                 spawn_panel(commands, key, |panel| area_rows(panel, area));
+            }
+        }
+        TopPanel::ControlledAreas => {
+            if let Some(data) = &key.campaign {
+                spawn_panel(commands, key, |panel| {
+                    controlled_rows(panel, data.controlled);
+                });
+            }
+        }
+        TopPanel::CampaignArea(index) => {
+            let zone = key
+                .campaign
+                .as_ref()
+                .and_then(|data| *data.zones.get(index)?);
+            if let Some(zone) = zone {
+                spawn_panel(commands, key, |panel| campaign_area_rows(panel, zone));
             }
         }
     }
@@ -719,17 +773,79 @@ fn area_rows(panel: &mut ChildSpawnerCommands, area: ColonizationArea) {
     );
 }
 
+fn controlled_rows(panel: &mut ChildSpawnerCommands, controlled: [u8; 4]) {
+    line(panel, "Controlled Areas", style::theme::TITLE, false);
+    for (side, count) in CAMPAIGN_SIDES.iter().zip(controlled) {
+        pair_row(panel, *side, count.to_string(), false);
+    }
+}
+
+fn campaign_owner(owner: u8) -> Option<ConquestControl> {
+    match owner {
+        1 => Some(ConquestControl::SanDOria),
+        2 => Some(ConquestControl::Bastok),
+        3 => Some(ConquestControl::Windurst),
+        4 => Some(ConquestControl::Beastmen),
+        _ => None,
+    }
+}
+
+fn campaign_area_rows(panel: &mut ChildSpawnerCommands, zone: CampaignZone) {
+    if let Some(owner) = campaign_owner(zone.owner) {
+        panel
+            .spawn(Node {
+                justify_content: JustifyContent::Center,
+                ..default()
+            })
+            .with_children(|row| spawn_crest(row, OWNER_EMBLEM, Crest::Nation(owner)));
+    }
+    let of = |value: u16, max: u16| format!("{value}/{max}");
+    pair_row(
+        panel,
+        "Fortifications",
+        of(zone.fortifications, zone.fortifications_max),
+        false,
+    );
+    pair_row(
+        panel,
+        "Resources",
+        of(zone.resources, zone.resources_max),
+        false,
+    );
+    line(panel, "Influence", style::theme::TITLE, false);
+    for (side, influence) in CAMPAIGN_SIDES.iter().zip(zone.influence) {
+        panel
+            .spawn(Node {
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::SpaceBetween,
+                column_gap: style::space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|row| {
+                line(row, *side, style::theme::TEXT, false);
+                spawn_bar(
+                    row,
+                    f32::from(influence) / INFLUENCE_FULL,
+                    style::theme::GOOD,
+                    empty_bar(),
+                );
+            });
+    }
+}
+
 fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
-    let Some(label) = key.map.points_label() else {
-        return;
-    };
+    let label = key.map.points_label();
     let value = match key.map {
         RegionMap::Besieged => key.besieged.map(|data| data.imperial_standing.to_string()),
         RegionMap::Colonization => key.colonization.map(|data| data.bayld.to_string()),
-        RegionMap::Campaign => None,
+        RegionMap::Campaign => key
+            .campaign
+            .as_ref()
+            .map(|data| data.allied_notes.to_string()),
     };
-    // The reference opens the Imperial Standing box only once data arrived.
-    if key.map == RegionMap::Besieged && value.is_none() {
+    // The reference opens the Imperial Standing and Allied Notes boxes only
+    // once data arrived.
+    if key.map != RegionMap::Colonization && value.is_none() {
         return;
     }
     commands
