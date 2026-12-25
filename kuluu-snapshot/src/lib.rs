@@ -4933,6 +4933,10 @@ pub enum CutsceneCue {
     /// [`ViewerEvent::CutsceneEnded`]. `speed` is the raw operand; the renderer
     /// scales it with `ffxi_event::vm::scene::EVENT_ANIMATION_SPEED_SCALE`.
     ActorAnimationSpeed { actor: CutsceneActor, speed: i32 },
+    /// The server released the running event (s2c 0x052 case 2). A screen colour that
+    /// already reached black stays past [`ViewerEvent::CutsceneEnded`], until the next
+    /// event start, a zone change or session loss.
+    ScreenColourHold,
 }
 
 /// The text one 0x028 result shows over its target.

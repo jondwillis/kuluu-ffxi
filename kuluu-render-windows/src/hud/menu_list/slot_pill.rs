@@ -61,11 +61,14 @@ pub(super) struct LeadingDot;
 
 /// The pill fill of a slot row, in the focus colours on the cursor row.
 pub(super) fn pill_fill(focused: bool) -> BackgroundGradient {
-    let colors = if focused {
+    gradient(if focused {
         FOCUS_PILL_STOPS
     } else {
         PILL_STOPS
-    };
+    })
+}
+
+fn gradient(colors: [Color; 5]) -> BackgroundGradient {
     BackgroundGradient::from(LinearGradient::to_bottom(
         colors
             .into_iter()
@@ -73,6 +76,26 @@ pub(super) fn pill_fill(focused: bool) -> BackgroundGradient {
             .map(|(color, at)| ColorStop::percent(color, at))
             .collect(),
     ))
+}
+
+/// The fill of a pill row. A tinted row keeps its own colour until the cursor
+/// is on it.
+pub(super) fn row_pill_fill(tint: Option<Color>, focused: bool) -> BackgroundGradient {
+    match tint {
+        Some(tint) if !focused => gradient(tinted_stops(tint)),
+        _ => pill_fill(focused),
+    }
+}
+
+/// [`PILL_STOPS`]' light and shade over `tint`.
+fn tinted_stops(tint: Color) -> [Color; 5] {
+    [
+        tint.mix(&Color::BLACK, 0.3),
+        tint.mix(&Color::WHITE, 0.25),
+        tint,
+        tint.mix(&Color::BLACK, 0.45),
+        tint.mix(&Color::BLACK, 0.7),
+    ]
 }
 
 /// A sphere in `color`: a highlight above the centre, the colour, and a

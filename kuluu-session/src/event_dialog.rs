@@ -2787,9 +2787,11 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::ActorLookAt {
             actor: from,
             target: toward,
+            heading,
         } => CutsceneCue::ActorLookAt {
             actor: actor(from),
             target: actor(toward),
+            heading,
         },
         EventCue::ActorStopAction { actor: target, key } => CutsceneCue::ActorStopAction {
             actor: actor(target),
@@ -2977,6 +2979,7 @@ pub struct CutsceneScope {
     open: bool,
     camera_locked: bool,
     published: bool,
+    server_released: bool,
     /// Display names event scripts gave actors (0xB5 case 0), keyed by target
     /// index. The latest rename wins. A script resets its own renames, so
     /// these outlive the event and drop only with the zone.
@@ -3004,6 +3007,7 @@ impl CutsceneScope {
             return;
         }
         self.open = true;
+        self.server_released = false;
         tracing::info!(
             event_id,
             "cutscene session opened (player pinned until CutsceneEnded)"
@@ -3179,6 +3183,13 @@ impl CutsceneScope {
         }
     }
 
+    /// The server released the running event (s2c 0x052 case 2). The end of this session
+    /// then tells the viewer to hold a black screen. The reference keeps it until a zone
+    /// change (docs/event-15-end-screen-colour-paired-implement-084c-w328-20261224.json).
+    pub(crate) fn server_release(&mut self) {
+        self.server_released = true;
+    }
+
     /// Close the session, releasing everything it still owns. Idempotent, and
     /// safe to call on a path that had no event running.
     pub fn end(&mut self, exit: EventSessionExit, event_tx: &EventSender) {
@@ -3205,6 +3216,16 @@ impl CutsceneScope {
         }
         self.open = false;
         self.published = false;
+        if std::mem::take(&mut self.server_released)
+            && !matches!(
+                exit,
+                EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
+            )
+        {
+            let _ = event_tx.send(AgentEvent::CutsceneCue {
+                cue: CutsceneCue::ScreenColourHold,
+            });
+        }
         tracing::info!(?exit, "cutscene session closed (player unpinned)");
         let _ = event_tx.send(AgentEvent::CutsceneEnded);
     }
@@ -6582,6 +6603,65 @@ pub(crate) mod tests {
                 "floor of {zone:?}, height held {held}: {linear:?}"
             );
         }
+    }
+
+    /// The reference NPC that Mog Garden event 2044 keeps ends on the heading of its last turn
+    /// toward another actor, not on its walk heading
+    /// (docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json, `case_kept`).
+    #[test]
+    fn a_kept_actor_keeps_the_heading_of_its_last_turn_toward_an_actor() {
+        use ffxi_event::{cue::ActorRetention, vm::scene::EventPosition};
+        // Place the event entity at heading 0, turn it toward the local player, then hold.
+        let mut program = vec![0x37, 0, 0x80, 1, 0x80, 2, 0x80, 3, 0x80, 0x4A];
+        program.extend(ActorLookup::EVENT_ENTITY.0.to_le_bytes());
+        program.extend(ActorLookup::LOCAL_PLAYER.0.to_le_bytes());
+        program.push(0x26);
+        let (mut session, trigger) = position_update_session();
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![selected_event(
+                NPC,
+                trigger.event_id,
+                program,
+                vec![(-1_695i32) as u32, (-2_106i32) as u32, 379, 0],
+            )],
+        }));
+        session.note_entity_position(NPC, EventPosition::default());
+        session.set_player_position(EventPosition {
+            x: -1_695,
+            y: 379,
+            z: -1_106,
+            heading: 0,
+        });
+        session.begin_ready(trigger).unwrap();
+        session.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32());
+
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        for cue in session.take_cues() {
+            scope.push(cue, &tx);
+        }
+        scope.push(
+            ResolvedCue::ActorRetention {
+                actor: CutsceneActor::Entity { server_id: NPC },
+                change: ActorRetention::Keep,
+            },
+            &tx,
+        );
+        scope.end(EventSessionExit::ScriptEnded, &tx);
+        let kept: Vec<_> = drain(&mut rx)
+            .into_iter()
+            .filter_map(|event| match event {
+                AgentEvent::EventActorPlaced {
+                    id: NPC,
+                    position,
+                    heading,
+                } => Some((position.x, position.y, heading)),
+                _ => None,
+            })
+            .collect();
+        // The player stands along +y, a quarter turn from heading 0.
+        assert_eq!(kept, [(-1.695, -2.106, 192)]);
     }
 
     /// The admission update runs initialization only; the session's next event
@@ -11712,6 +11792,61 @@ pub(crate) mod tests {
                 "{exit:?} must close the session last: {events:?}"
             );
             assert!(!scope.is_open(), "{exit:?}");
+        }
+    }
+
+    fn screen_colour_holds(events: &[AgentEvent]) -> usize {
+        events
+            .iter()
+            .filter(|ev| {
+                matches!(
+                    ev,
+                    AgentEvent::CutsceneCue {
+                        cue: CutsceneCue::ScreenColourHold
+                    }
+                )
+            })
+            .count()
+    }
+
+    /// Only a session that the server released marks the screen colour to be held. A script
+    /// that ends by itself does not, and a zone change or session loss never does.
+    #[test]
+    fn only_a_server_released_session_holds_the_screen_colour() {
+        for (released, exit, holds) in [
+            (false, EventSessionExit::ScriptEnded, 0),
+            (false, EventSessionExit::Cancelled, 0),
+            (false, EventSessionExit::WatchdogReleased, 0),
+            (true, EventSessionExit::ScriptEnded, 1),
+            (true, EventSessionExit::ZoneChanged, 0),
+            (true, EventSessionExit::Disconnected, 0),
+        ] {
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+            let mut scope = CutsceneScope::default();
+            scope.start(1, &tx);
+            if released {
+                scope.server_release();
+            }
+            scope.end(exit, &tx);
+            let events = drain(&mut rx);
+            assert_eq!(
+                screen_colour_holds(&events),
+                holds,
+                "{released} {exit:?}: {events:?}"
+            );
+            assert!(
+                matches!(events.last(), Some(AgentEvent::CutsceneEnded)),
+                "{exit:?} must close the session last: {events:?}"
+            );
+
+            scope.start(2, &tx);
+            scope.end(EventSessionExit::ScriptEnded, &tx);
+            let events = drain(&mut rx);
+            assert_eq!(
+                screen_colour_holds(&events),
+                0,
+                "the next session starts unreleased: {events:?}"
+            );
         }
     }
 
