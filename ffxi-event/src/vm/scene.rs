@@ -1229,18 +1229,22 @@ impl EventVm {
 
     /// The one-shot body turn of 0x1E and 0x4A: the yaw from the actor's work
     /// position to the target's. Neither turns when either is not loaded.
-    pub(super) fn turn_work_heading_toward(&mut self, actor: ActorLookup, target: ActorLookup) {
-        let Some((from, to)) = self
-            .loaded_position(actor)
-            .zip(self.loaded_position(target))
-        else {
-            return;
-        };
+    /// Returns the new heading, or `None` when the actor did not turn.
+    pub(super) fn turn_work_heading_toward(
+        &mut self,
+        actor: ActorLookup,
+        target: ActorLookup,
+    ) -> Option<i32> {
+        let from = self.loaded_position(actor)?;
+        let to = self.loaded_position(target)?;
         let dx = (to.x - from.x) as f32;
         let dz = (to.z - from.z) as f32;
-        if dx != 0.0 || dz != 0.0 {
-            self.set_work_heading(actor, heading_toward(dx, dz));
+        if dx == 0.0 && dz == 0.0 {
+            return None;
         }
+        let heading = heading_toward(dx, dz);
+        self.set_work_heading(actor, heading);
+        Some(heading)
     }
 
     /// A placement made by another actor's script (0x36 or 0xBA) moves the
@@ -2026,8 +2030,12 @@ impl EventVm {
             OP_DTURA => {
                 let actor = ActorLookup(self.eventgetcode2(DTURA_ACTOR_OFS));
                 let target = ActorLookup(self.eventgetcode2(DTURA_TARGET_OFS));
-                self.turn_work_heading_toward(actor, target);
-                self.cues.push(EventCue::ActorLookAt { actor, target });
+                let heading = self.turn_work_heading_toward(actor, target);
+                self.cues.push(EventCue::ActorLookAt {
+                    actor,
+                    target,
+                    heading,
+                });
                 self.advance(op);
             }
             // `OP_STOP_ACTION`: stop the event entity's current action and
@@ -2057,10 +2065,11 @@ impl EventVm {
             // actor stays at its last 0x39 value across the sub 0 at 587.
             OP_LOOK_AND_TALK => {
                 let target = ActorLookup(self.eventgetcode2(LOOK_AND_TALK_TARGET_OFS));
-                self.turn_work_heading_toward(ActorLookup::EVENT_ENTITY, target);
+                let heading = self.turn_work_heading_toward(ActorLookup::EVENT_ENTITY, target);
                 self.cues.push(EventCue::ActorLookAt {
                     actor: ActorLookup::EVENT_ENTITY,
                     target,
+                    heading,
                 });
                 self.advance(op);
             }

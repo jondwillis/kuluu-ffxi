@@ -8,7 +8,7 @@ use bevy::feathers::font_styles::InheritableFont;
 use bevy::feathers::theme::ThemedText;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::ButtonState;
-use bevy::input_focus::tab_navigation::TabIndex;
+use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -19,7 +19,7 @@ use ffxi_dat::xistring::{
 
 use super::common::{row, screen_root, spawn_panel, DefaultFocusTarget};
 use super::lobby::cursor_row::{self, AnswerPointer, AnswerRow};
-use super::lobby::warning_mark;
+use super::lobby::{question_box, warning_mark};
 use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
 use crate::view_native::DatRootRes;
 
@@ -194,7 +194,8 @@ pub(super) fn spawn_register_prompt(
     commands
         .spawn((LobbyDialogRoot, screen_root()))
         .with_children(|root| {
-            spawn_panel(root, 420.0, |panel| {
+            let frame = (question_box::frame(), TabGroup::default());
+            root.spawn(frame).with_children(|panel| {
                 warning_mark::spawn_prompt_line(panel, dialog_text(prompt));
                 panel.spawn(cursor_row::answers()).with_children(|answers| {
                     spawn_answer(answers, "Yes", 0).observe(
@@ -420,6 +421,41 @@ mod tests {
             AlignItems::FlexStart,
             "the mark stays at the top"
         );
+    }
+
+    #[test]
+    fn the_register_prompt_stands_in_the_framed_question_box() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render::hud::style::{space, theme};
+
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::scene::ScenePlugin,
+        ))
+        .insert_resource(CharCreateForm::default())
+        .init_resource::<InputFocus>();
+        let world = app.world_mut();
+        world.run_system_once(spawn_register_prompt).unwrap();
+        world.flush();
+
+        let mark = world
+            .query_filtered::<Entity, With<warning_mark::WarningMark>>()
+            .single(world)
+            .expect("one warning mark");
+        let line = world.get::<ChildOf>(mark).expect("its line").parent();
+        let frame = world.get::<ChildOf>(line).expect("its box").parent();
+        assert_eq!(
+            world.get::<BorderColor>(frame),
+            Some(&BorderColor::all(theme::FRAME_EDGE))
+        );
+        let node = world.get::<Node>(frame).unwrap();
+        assert_eq!(node.min_width, space::PANEL_WIDTH.times(4.5).val());
+        assert_eq!(node.min_height, space::MARGIN.times(9.0).val());
+        assert!(world
+            .get::<bevy::input_focus::tab_navigation::TabGroup>(frame)
+            .is_some());
     }
 
     #[test]

@@ -135,6 +135,11 @@ impl EventActors {
             CutsceneCue::ActorFace {
                 actor: CutsceneActor::Entity { server_id },
                 heading,
+            }
+            | CutsceneCue::ActorLookAt {
+                actor: CutsceneActor::Entity { server_id },
+                heading: Some(heading),
+                ..
             } => {
                 if let Some(pose) = self.poses.get_mut(&server_id) {
                     pose.heading = heading;

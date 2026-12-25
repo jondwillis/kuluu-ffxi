@@ -29,7 +29,8 @@
     },
     "help_line": "scrolls right to left and repeats after a gap, about 50 to 60 px/s at 1280 wide",
     "register_confirm": "a yellow warning triangle at the top left of the box, Yes and No, cursor on No; No returns to the nation stage",
-    "warning_mark_boxes": "Stored reference frames, read 2026-12-25: the register question (artifacts/implement-084c-w221/ref/confirm.png, artifacts/implement-b978-w39/ref/e3_ref.png) and the login question 'Log in with \"<name>\"?' (artifacts/implement-084c-w213/cl-confirm.png) show the same mark at the same place. The OK error box FFXI-3111 (artifacts/implement-b978-w39/ref/n-check_ref.png) shows none. The delete question and the 'Player data registered.' notice have no frame in this read."
+    "warning_mark_boxes": "Stored reference frames, read 2026-12-25: the register question (artifacts/implement-084c-w221/ref/confirm.png, artifacts/implement-b978-w39/ref/e3_ref.png) and the login question 'Log in with \"<name>\"?' (artifacts/implement-084c-w213/cl-confirm.png) show the same mark at the same place. The OK error box FFXI-3111 (artifacts/implement-b978-w39/ref/n-check_ref.png) shows none. The delete question and the 'Player data registered.' notice have no frame in this read.",
+    "confirm_box_size": "Stored reference frames at 1280x720, read 2026-12-24: the register question (artifacts/implement-084c-w221/ref/confirm.png) and the login question (artifacts/implement-084c-w213/cl-confirm.png) draw one framed box of about 512x143, centred across the screen, with the mark and prompt at its top and Yes and No at its lower right."
   },
   "dat_opens": {
     "method": "FFXI_DATS_TRACE=1 with an extra --dats overlay linking ROM*; files opened while each race was first highlighted, as ROM path = file id (bytes)",
