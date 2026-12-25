@@ -20666,3 +20666,7 @@ mod look_change_gap_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/engage_turn_tests.rs"]
 mod engage_turn_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/clip_handover_tests.rs"]
+mod clip_handover_tests;
