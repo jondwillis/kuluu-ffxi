@@ -30,7 +30,8 @@ pub struct MenuLabelFace;
 
 /// Text the reference draws proportional and upright takes [`LIST_FONT`]: Config page and colour
 /// list rows, the Font Colors sample, item and other list rows, the help bar title and hint, chat
-/// log lines and unboxed event messages. The entity's text runs take the face with it.
+/// log lines, the chat composer and unboxed event messages. The entity's text runs take the face
+/// with it.
 #[derive(Component)]
 pub struct ProportionalFace;
 

@@ -1,7 +1,9 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
+use crate::hud::chat_panel::chat_letter_spacing;
 use crate::hud::style::{self, theme};
+use crate::hud::typography::ProportionalFace;
 use crate::hud::world_commands::{ChatModeDetail, ChatModeDetails, WorldChatMode};
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -138,7 +140,7 @@ fn chat_input_bar() -> (
             border: UiRect::all(pt(INPUT_BORDER_PX)),
             align_items: AlignItems::Center,
             overflow: Overflow::clip(),
-            // A scrolled draft cuts at the padding's inner edge, on a cell boundary.
+            // A scrolled draft cuts at the padding's inner edge, on a glyph boundary.
             overflow_clip_margin: OverflowClipMargin::content_box(),
             display: Display::None,
             ..default()
@@ -229,8 +231,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
         line.spawn((
             ChatInputText,
             Text::new("> _"),
-            style::text_font(style::text_size::BODY),
-            composer_letter_spacing(),
+            composer_text_style(),
             TextLayout {
                 linebreak: bevy::text::LineBreak::NoWrap,
                 ..default()
@@ -240,38 +241,46 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
     });
 }
 
-/// The spacing of every chat input text, root and span.
-fn composer_letter_spacing() -> bevy::text::LetterSpacing {
-    bevy::text::LetterSpacing::Px(style::text_size::CHAT_TRACKING_PX)
+/// The face, size and spacing of every chat input text, root and span.
+fn composer_text_style() -> impl Bundle {
+    (
+        style::text_font(style::text_size::BODY),
+        ProportionalFace,
+        chat_letter_spacing(),
+    )
 }
 
-/// Drawn advance of one character of the composer's tracked monospaced face,
-/// in logical pixels.
-fn chat_input_advance() -> f32 {
-    kuluu_render_ui::ui_font::text_width_px("0", style::text_size::BODY.pt())
-        + style::text_size::CHAT_TRACKING_PX
+/// Laid-out width of composer text, from the face's glyph advances and the
+/// prose tracking. It omits kerning.
+fn composer_width_px(text: &str) -> f32 {
+    kuluu_render_ui::ui_font::list_text_width_px(text, style::text_size::BODY.pt())
+        + style::text_size::PROSE_TRACKING_PX * text.chars().count() as f32
 }
 
 /// From the bar's left edge to where a message starts after a short chat
 /// command, where the reference phrase list starts
 /// (artifacts/implement-084c-w167/bracket_pair_4x.png).
 pub(super) fn message_start_px() -> f32 {
-    INPUT_BORDER_PX + INPUT_PADDING_PX + COMMAND_PREFIX_CELLS * chat_input_advance()
+    INPUT_BORDER_PX + INPUT_PADDING_PX + COMMAND_PREFIX_CELLS * style::text_size::CHAT_CELL_PX
 }
 
-/// Left shift that keeps the caret visible in a clipped composer row. The
-/// caret is one glyph after the prefix and the draft before it; a wider draft
-/// scrolls the row left by whole cells, so no glyph is cut in two.
-fn caret_follow_offset(
-    prefix_chars: usize,
-    before_chars: usize,
-    visible_width: f32,
-    advance: f32,
-) -> f32 {
-    let caret_right = (prefix_chars + before_chars + 1) as f32 * advance;
-    let overflow = (caret_right - visible_width).max(0.0);
-    // The slack absorbs float error when the overflow is a whole number of cells.
-    (overflow / advance - 1e-3).ceil().max(0.0) * advance
+/// Left shift that keeps the caret visible in a clipped composer row.
+/// `through_caret` is the drawn line up to and including the caret. A wider
+/// line scrolls left by whole glyphs, so no glyph is cut in two.
+fn caret_follow_offset(through_caret: &str, visible_width: f32) -> f32 {
+    let overflow = composer_width_px(through_caret) - visible_width;
+    // The slack absorbs float error when the overflow ends on a glyph edge.
+    if overflow <= 1e-3 {
+        return 0.0;
+    }
+    let mut edge = 0.0;
+    for glyph in through_caret.chars() {
+        edge += composer_width_px(glyph.encode_utf8(&mut [0; 4]));
+        if edge >= overflow - 1e-3 {
+            break;
+        }
+    }
+    edge
 }
 
 /// Spawns the input line as the first (bottom) child of the chat stack.
@@ -412,19 +421,15 @@ pub fn update_chat_input(
                         + computed.padding.min_inset.x
                         + computed.padding.max_inset.x;
                     let visible_width = (computed.size.x - chrome) * scale;
-                    caret_follow_offset(
-                        prefix.chars().count()
-                            + buffer
-                                .prompt
-                                .map_or(0, |prompt| prompt.label().chars().count()),
-                        draft_runs("", &buffer.text[..buffer.cursor()], buffer.cursor(), None)
-                            .iter()
-                            .map(|(run, _)| run.chars().count())
-                            .sum::<usize>()
-                            - 1,
-                        visible_width,
-                        chat_input_advance(),
-                    )
+                    let mut through_caret = buffer
+                        .prompt
+                        .map_or_else(String::new, |prompt| prompt.label().to_owned());
+                    through_caret.push_str(prefix);
+                    let cursor = buffer.cursor();
+                    for (run, _) in draft_runs("", &buffer.text[..cursor], cursor, None) {
+                        through_caret.push_str(&run);
+                    }
+                    caret_follow_offset(&through_caret, visible_width)
                 });
                 let left = pt(-offset);
                 if line.left != left {
@@ -450,8 +455,7 @@ fn respawn_spans(commands: &mut Commands, text: Entity, spans: &[(String, Color)
             for (run, colour) in spans {
                 line.spawn((
                     TextSpan::new(run.clone()),
-                    style::text_font(style::text_size::BODY),
-                    composer_letter_spacing(),
+                    composer_text_style(),
                     TextColor(*colour),
                 ));
             }
@@ -916,7 +920,7 @@ mod tests {
         // A draft that fits never scrolls.
         assert_eq!(caret_follow_offset(line, width), 0.0);
         assert_eq!(caret_follow_offset(line, width + 50.0), 0.0);
-        // The first glyph is the narrowest scroll step.
+        // The first glyph is the smallest scroll step.
         let first = composer_width_px(">");
         assert!((caret_follow_offset(line, width - 1.0) - first).abs() < 1e-3);
         // A larger overflow scrolls to the next glyph edge at or past it.
@@ -959,9 +963,8 @@ mod tests {
             .unwrap();
         // The caret ends inside the bar, less than one glyph short of its edge.
         let follows = |app: &App, through_caret: String| {
-            let Val::Px(left) = app.world().get::<Node>(line).unwrap().left else {
-                panic!("the line shifts in pixels");
-            };
+            let left = style::points_of(app.world().get::<Node>(line).unwrap().left)
+                .expect("the line shifts by a layout length");
             let caret_right = composer_width_px(&through_caret) + left;
             assert!(
                 (visible - style::text_size::BODY.pt()..=visible + 1e-2).contains(&caret_right),
