@@ -4,7 +4,7 @@ Author: implement-d433-w20, 2026-12-25. File-only. Nothing here was run: no clie
 Scripts and flags were checked against `--help` and source. Lines marked UNCHECKED were not.
 implement-d433-w40 ran group A on 2026-12-25 with build `9466a341e`; its takes are in
 `docs/reel-takes-20261225.json`. implement-d433-w43 ran group B the same day; group D is still unrun.
-implement-d433-w45 ran group C the same day.
+implement-d433-w45 ran group C the same day. implement-d433-w53 ran group D with build `d58be4bf0`; see "Group D as run".
 Not in this runsheet: `ceizak-event-36`. It stays with the MacBook session (kuluu-next-yo5ip) until its fixes land.
 
 Placeholders: `<A>` actor, `<SOCK>` agent socket, `<KD>` key-drive port, `<RP>` reference control port,
@@ -474,6 +474,21 @@ ACTION='python3 scripts/pair_drive.py --ref-port <RP> --key-drive <KD> --agent <
 If that looks wrong, file one side per take with `--side ref`, then `--side kuluu`. The burst lasts about 7 to 10 s.
 The Kuluu `/` line is typed into the chat box and shows briefly. Sound is not recorded.
 Afterwards delete the spare fireworks: `PD chat '!exec player:delItem(4169, <count>)'`.
+
+## Group D as run (implement-d433-w53, 2026-12-25)
+
+- D1: `!exec player:startEvent(200)` leaves a chat line; use `!cs 200`. The event runs about 142 s with Enter every 4 s
+  from 14 s, not 100 s. Do not send Enter after the event ends: it opens the chat menu and switches to tell mode.
+  Poll `state --path player` and stop Enter when the event ends.
+- D1: Jugner aggro kills the character during the event. Take `zone:82`, then run
+  `!exec DisallowRespawn(<id>,true);DespawnMob(<id>)` for each mob within 40 yalms (17113186-17113191, 17113490 seen).
+  Restore with `DisallowRespawn(<id>,false)`.
+- D1: one reference recorder over a 118 s Kuluu burst gave 21 and 27 fps with stall clusters. One side at a time gave
+  29.1 to 29.8 fps. Film both sides in one Vana hour, in a stable light window; dusk differs visibly.
+- D2: start the reference event from the Kuluu agent route, so neither log shows a GM line:
+  `!exec GetPlayerByName("<REFNAME>"):startEvent(14)`, then `!cs 14`, 0.15 s apart.
+- D3: `/item "Little Comet" <me>` works on both. A full inventory makes `!additem` fail with no error: check the DB row.
+  One side at a time, with both characters using the item in each run, gave 30 fps (26.6 with both recorders).
 
 ## Cleanup (every group)
 
