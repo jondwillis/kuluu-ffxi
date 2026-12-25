@@ -6,7 +6,8 @@ use bevy::prelude::*;
 use ffxi_audio::{find_audio, AudioKind};
 use std::path::Path;
 
-use super::{se_mixer, AudioMuteState, SLOT_COUNT};
+use super::{se_mixer, AudioMuteState, BgmSlots, BGM_SWITCH_FADE_OUT_SECS, SLOT_COUNT};
+use kuluu_render_actors::routine_timeline::PacedRoutineClock;
 use kuluu_render_core::audio_state::TitleAudio;
 
 /// The playback slot of the title track, past the wire's music slots.
@@ -18,9 +19,112 @@ const CHOICE_TRACKS: [u16; 7] = [34, 108, 242, 179, 140, 58, 34];
 /// The title Config choice that draws a song at random.
 pub const RANDOM_TITLE_CHOICE: u8 = CHOICE_TRACKS.len() as u8;
 
+/// The title Config choice that plays the newest song and later gives way to
+/// [`MARCH_TRACK`].
+const NEWEST_TITLE_CHOICE: u8 = 0;
+
+/// The song that follows the newest song: Vana'diel March.
+const MARCH_TRACK: u16 = 108;
+
+/// Paced frames the newest song plays before its fade starts. The count stops
+/// below zero, not at it. The reference holds each version's song for its own
+/// time; this one belongs to track 34
+/// (docs/title-music-change-trigger-implement-084c-w265-20261225.json).
+const NEWEST_HOLD_FRAMES: f32 = 7740.0;
+
+/// Paced frames of the fade that ends the newest song.
+const NEWEST_FADE_FRAMES: f32 = 360.0;
+
+/// Frames per host second of [`PacedRoutineClock`] at its default settings:
+/// 2 frames in each 34 ms update.
+const PACED_FRAMES_PER_SEC: f32 = 2.0 / 0.034;
+
+/// A title track and the fade that leads to it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TitleTrack {
+    pub id: u16,
+    /// Seconds the track before it takes to fade out.
+    pub lead_fade_secs: f32,
+}
+
+impl TitleTrack {
+    /// A track the player chose. It follows the usual switch fade.
+    pub fn chosen(id: u16) -> Self {
+        Self {
+            id,
+            lead_fade_secs: BGM_SWITCH_FADE_OUT_SECS,
+        }
+    }
+}
+
 /// The title track the lobby asks for. `None` leaves the slot music in charge.
-#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub struct TitleMusic(pub Option<u16>);
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
+pub struct TitleMusic(pub Option<TitleTrack>);
+
+/// The title track of one lobby visit. A new visit starts from the default.
+#[derive(Debug, Default)]
+pub struct TitleSchedule {
+    choice: Option<u8>,
+    track: Option<TitleTrack>,
+    hold: Option<TitleHold>,
+}
+
+/// The time left to the newest song. It runs on the title scene's paced clock,
+/// so the change keeps its place in the scene.
+#[derive(Debug)]
+struct TitleHold {
+    clock: PacedRoutineClock,
+    frames_left: f32,
+}
+
+impl TitleSchedule {
+    /// Takes `choice` when it differs from the last one; `draw` names its track.
+    /// A choice of the track in force changes neither the track nor its hold.
+    pub fn choose(&mut self, choice: u8, draw: impl FnOnce() -> u16) {
+        if self.choice == Some(choice) {
+            return;
+        }
+        self.choice = Some(choice);
+        let id = draw();
+        if self.track.is_some_and(|track| track.id == id) {
+            return;
+        }
+        self.track = Some(TitleTrack::chosen(id));
+        self.hold = (choice == NEWEST_TITLE_CHOICE).then(|| TitleHold {
+            clock: PacedRoutineClock::default(),
+            frames_left: NEWEST_HOLD_FRAMES,
+        });
+    }
+
+    /// Runs the hold for `seconds` of host time while the track plays.
+    pub fn advance(&mut self, seconds: f32, playing: bool) {
+        let Some(hold) = self.hold.as_mut().filter(|_| playing) else {
+            return;
+        };
+        hold.frames_left -= hold.clock.advance(seconds);
+        if hold.frames_left < 0.0 {
+            self.hold = None;
+            self.track = Some(TitleTrack {
+                id: MARCH_TRACK,
+                lead_fade_secs: NEWEST_FADE_FRAMES / PACED_FRAMES_PER_SEC,
+            });
+        }
+    }
+
+    pub fn track(&self) -> Option<TitleTrack> {
+        self.track
+    }
+}
+
+/// Whether the title track's time runs: it plays, or the player muted music.
+/// A muted track has no entity, and the reference counts its time all the same.
+pub fn title_track_runs(slots: Option<&BgmSlots>, mute: &AudioMuteState) -> bool {
+    mute.bgm
+        || slots.is_some_and(|slots| {
+            slots.active_entity.is_some()
+                && slots.active.is_some_and(|(slot, _)| slot == TITLE_SLOT)
+        })
+}
 
 /// The track of `choice`. The random choice draws one of `installed` by
 /// `seed`, or the newest song when the list is empty.
@@ -59,7 +163,7 @@ pub fn title_audio(percent: u8) -> TitleAudio {
 /// Puts the title track and volume in force, or lifts both with `None`.
 /// Writes only on a change, so a steady lobby does not mark the settings changed.
 pub fn apply_title_request(
-    request: Option<(u16, u8)>,
+    request: Option<(TitleTrack, u8)>,
     music: &mut ResMut<TitleMusic>,
     mute: &mut ResMut<AudioMuteState>,
 ) {

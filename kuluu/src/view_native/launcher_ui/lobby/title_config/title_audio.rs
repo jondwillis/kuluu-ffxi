@@ -3,8 +3,8 @@
 
 use bevy::prelude::*;
 use kuluu_render::audio::{
-    apply_title_request, installed_title_tracks, title_music_track, AudioMuteState, BgmSlots,
-    TitleMusic, RANDOM_TITLE_CHOICE,
+    apply_title_request, installed_title_tracks, title_music_track, title_track_runs,
+    AudioMuteState, BgmSlots, TitleMusic, TitleSchedule, RANDOM_TITLE_CHOICE,
 };
 
 use super::model::TitleSettings;
@@ -39,45 +39,39 @@ pub(super) fn screen_music(state: Option<&LauncherState>) -> TitleScreenMusic {
     }
 }
 
-/// The song drawn for the random choice. It holds until the choice or the
-/// lobby is left, so one visit plays one song.
-#[derive(Default)]
-pub(super) struct Drawn(Option<u16>);
-
+/// Publishes the lobby's track and volume. The schedule lasts one lobby visit,
+/// so the random choice plays one song and the newest song keeps its time
+/// across the lobby screens.
 pub(super) fn publish_title_audio(
     state: Option<Res<State<LauncherState>>>,
     settings: Res<TitleSettings>,
+    time: Res<Time>,
     slots: Option<Res<BgmSlots>>,
     music: Option<ResMut<TitleMusic>>,
     mute: Option<ResMut<AudioMuteState>>,
-    mut drawn: Local<Drawn>,
+    mut schedule: Local<TitleSchedule>,
 ) {
     let (Some(mut music), Some(mut mute)) = (music, mute) else {
         return;
     };
-    let request = match screen_music(state.as_deref().map(State::get)) {
-        TitleScreenMusic::Keep => return,
-        TitleScreenMusic::Stop => {
-            drawn.0 = None;
-            None
-        }
+    match screen_music(state.as_deref().map(State::get)) {
+        TitleScreenMusic::Keep => {}
+        TitleScreenMusic::Stop => *schedule = TitleSchedule::default(),
         TitleScreenMusic::Play => {
             let choice = settings.0.music;
-            let track = if choice == RANDOM_TITLE_CHOICE {
-                *drawn.0.get_or_insert_with(|| {
-                    let installed = slots
-                        .and_then(|slots| slots.install_root.clone())
-                        .map(|root| installed_title_tracks(&root))
-                        .unwrap_or_default();
-                    title_music_track(choice, &installed, clock_seed())
-                })
-            } else {
-                drawn.0 = None;
-                title_music_track(choice, &[], 0)
-            };
-            Some((track, settings.0.volume))
+            schedule.choose(choice, || {
+                let installed = slots
+                    .as_ref()
+                    .filter(|_| choice == RANDOM_TITLE_CHOICE)
+                    .and_then(|slots| slots.install_root.as_deref())
+                    .map(installed_title_tracks)
+                    .unwrap_or_default();
+                title_music_track(choice, &installed, clock_seed())
+            });
         }
-    };
+    }
+    schedule.advance(time.delta_secs(), title_track_runs(slots.as_deref(), &mute));
+    let request = schedule.track().map(|track| (track, settings.0.volume));
     apply_title_request(request, &mut music, &mut mute);
 }
 
