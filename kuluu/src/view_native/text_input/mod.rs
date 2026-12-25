@@ -222,6 +222,8 @@ pub struct SlashWriters<'w, 's> {
     pub provider_menu: ProviderMenuBridge<'w>,
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
+    /// Names a monipulator's skills; without it `/monsterskill` knows none.
+    command_text: Option<Res<'w, kuluu_render::command_text::OriginalCommandText>>,
     pub feedback: MessageWriter<'w, crate::view_native::command_feedback::CommandFeedbackEmitted>,
     pub option_commands: MessageWriter<'w, crate::view_native::client_options::OptionCommandIssued>,
     pub storage_commands:
@@ -1539,7 +1541,6 @@ fn info_facts<'a>(
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
         play_time_s: snapshot.play_time_total_s(kuluu_snapshot::recast_now_unix()),
-        dig_refused: slash_writers.dig_spot.as_deref().is_some_and(|d| d.refused),
         chat_mode_prefix: slash_writers
             .default_chat_mode
             .as_ref()
@@ -1574,9 +1575,14 @@ fn self_state_facts<'a>(
         costume: snapshot
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
+        own_mog_house: snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house(),
         in_event: snapshot.dialog.is_some(),
         fishing: self_is_fishing(snapshot),
         in_mog_house: snapshot.self_in_mog_house(),
+        dig: Some(crate::view_native::dig_gate::DigFacts::observe(
+            snapshot,
+            slash_writers.dig_spot.as_deref().is_some_and(|d| d.refused),
+        )),
         ..info_facts(scene_state, slash_writers)
     }
 }
@@ -1680,6 +1686,15 @@ fn apply_chat_action_in(
                 let item_names = |item_no: u16| typed_item_names(item_record(item_no), item_no);
                 let item_races = |item_no: u16| item_record(item_no).map(|item| item.races_mask);
                 let (main_job, main_level) = self_main_job(&scene_state.snapshot);
+                let monster_skills = scene_state.snapshot.is_monipulator().then(|| {
+                    slash_writers
+                        .command_text
+                        .as_deref()
+                        .map(|text| {
+                            catalogue_menu::learned_monster_skills(&scene_state.snapshot, text)
+                        })
+                        .unwrap_or_default()
+                });
                 let job_refuses_spell = |id: u16| {
                     spell_refused_for_job(
                         &scene_state.snapshot,
@@ -1711,6 +1726,7 @@ fn apply_chat_action_in(
                             .spells_known_received
                             .then_some(&scene_state.snapshot.spells_known[..]),
                         job_refuses_spell: Some(&job_refuses_spell),
+                        monster_skills: monster_skills.as_deref(),
                         gear: Some(crate::view_native::slash_commands::GearFacts {
                             inventory: scene_state.snapshot.inventory_main(),
                             equipped: &scene_state.snapshot.equipped_refs,
@@ -2128,6 +2144,7 @@ fn sub_target_action_for(
         A::CastSpell { spell_id } => Some(S::Spell(spell_id)),
         A::JobAbility { ability_id } | A::PetAbility { ability_id } => Some(S::Ability(ability_id)),
         A::Weaponskill { skill_id } => Some(S::WeaponSkill(skill_id)),
+        A::MonsterSkill { skill_id } => Some(S::MonsterSkill(skill_id)),
         A::RangedAttack => Some(S::Ranged),
         // Both act on the player, so neither opens the sub-target cursor.
         A::Dismount | A::ChocoboDig | A::Mount { .. } => None,
@@ -2163,6 +2180,7 @@ fn dynamic_action_for(
         S::Spell(spell_id) => A::CastSpell { spell_id },
         S::Ability(ability_id) => A::JobAbility { ability_id },
         S::WeaponSkill(skill_id) => A::Weaponskill { skill_id },
+        S::MonsterSkill(skill_id) => A::MonsterSkill { skill_id },
         S::Ranged => A::RangedAttack,
         S::Item {
             container,
@@ -2560,6 +2578,19 @@ enum DynamicActionSubmission {
     NotSubmitted,
 }
 
+/// The request of a weapon skill row or a monster skill row.
+fn skill_request(
+    action: kuluu_render::hud::menu::DynamicMenuAction,
+    skill_id: u32,
+) -> (&'static str, ActionKind) {
+    match action {
+        kuluu_render::hud::menu::DynamicMenuAction::MonsterSkill { .. } => {
+            ("monsterskill", ActionKind::MonsterSkill { skill_id })
+        }
+        _ => ("weaponskill", ActionKind::Weaponskill { skill_id }),
+    }
+}
+
 /// Fires a confirmed dynamic-menu action. OpenItemAction and DropItem are
 /// pushed as submenus by confirm_menu_at_cursor and do not dispatch here.
 fn dispatch_dynamic_menu_action(
@@ -2667,22 +2698,21 @@ fn dispatch_dynamic_menu_action(
                 },
             )
         }
-        A::Weaponskill { skill_id } => {
+        A::Weaponskill { skill_id } | A::MonsterSkill { skill_id } => {
+            let (label, kind) = skill_request(action, u32::from(skill_id));
             let Some((tid, tidx)) = pick_target(true) else {
                 push_system_chat_line(
                     scene_state,
-                    "[menu] weaponskill: requires a battle target".into(),
+                    format!("[menu] {label}: requires a battle target"),
                 );
                 return DynamicActionSubmission::NotSubmitted;
             };
             (
-                "weaponskill",
+                label,
                 AgentCommand::Action {
                     target_id: tid,
                     target_index: tidx,
-                    kind: ActionKind::Weaponskill {
-                        skill_id: skill_id as u32,
-                    },
+                    kind,
                 },
             )
         }
@@ -5193,6 +5223,38 @@ mod sub_target_pick_tests {
             monstrosity: false,
             costume: None,
         }
+    }
+
+    /// docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json,
+    /// `monster_skill.reference_menu`: a monster skill row takes a target and
+    /// then sends ActionID 0x19 with the skill id.
+    #[test]
+    fn a_monster_skill_takes_a_target_and_sends_its_action() {
+        use kuluu_render::hud::menu::DynamicMenuAction as A;
+        let action = A::MonsterSkill { skill_id: 257 };
+        let sub = sub_target_action_for(action).expect("a target step");
+        assert_eq!(sub, SubTargetAction::MonsterSkill(257));
+        assert!(kuluu_render::sub_target::action_flags(sub).can_target_enemy());
+        assert_eq!(dynamic_action_for(sub), action);
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        let sent = dispatch_dynamic_menu_action(
+            action,
+            Some(7),
+            Vec3::default(),
+            &[ent(7, EntityKind::Mob, 3.0)],
+            &tx,
+            &mut SceneState::default(),
+            None,
+        );
+        assert_eq!(sent, DynamicActionSubmission::Submitted);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: 7,
+                kind: ActionKind::MonsterSkill { skill_id: 257 },
+                ..
+            })
+        ));
     }
 
     fn party_member(id: u32) -> PartyMember {

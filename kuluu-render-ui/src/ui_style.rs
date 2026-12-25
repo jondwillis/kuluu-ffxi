@@ -702,6 +702,12 @@ pub mod theme {
         Color::srgb_u8(211, 191, 191),
         Color::srgb_u8(224, 150, 188),
     ];
+    /// The Conquest influence bars: the leading side's track, the other
+    /// tracks, their muted fill, and the leading side's dimmed name.
+    pub const CONQUEST_LEADER_TRACK: Color = Color::srgb_u8(122, 138, 159);
+    pub const CONQUEST_TRACK: Color = Color::srgb_u8(64, 62, 92);
+    pub const CONQUEST_TRAILING_FILL: Color = Color::srgb_u8(140, 80, 112);
+    pub const CONQUEST_LEADER_NAME: Color = Color::srgb_u8(146, 143, 151);
 
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);

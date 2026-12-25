@@ -1813,10 +1813,12 @@ mod tests {
                     text.0.clone(),
                     color.0,
                     layout.justify,
+                    layout.linebreak,
                     *spacing,
                 )
             })
             .collect();
+        // A no-wrap heading has no width bound, so it would not centre.
         assert_eq!(
             shown_heading,
             [(
@@ -1825,6 +1827,7 @@ mod tests {
                 heading,
                 theme::TEXT,
                 Justify::Center,
+                bevy::text::LineBreak::WordBoundary,
                 LetterSpacing::Px(style::text_size::FORM_TRACKING_PX),
             )]
         );

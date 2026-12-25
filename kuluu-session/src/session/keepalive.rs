@@ -697,6 +697,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::ChangeJob { .. }
             | AgentCommand::MarkKeyItemsSeen { .. }
             | AgentCommand::OpenMogMenu
+            | AgentCommand::OpenMogMenuRow { .. }
             | AgentCommand::DebugDrive { .. }
             | AgentCommand::DebugHeights
             | AgentCommand::Screenshot { .. }
@@ -1064,8 +1065,7 @@ impl<'a> Keepalive<'a> {
             }
             payload.extend(build_subpacket_clistatus(self.sub_seq));
             self.sub_seq = self.sub_seq.wrapping_add(1);
-            payload.extend(build_subpacket_unity_chat_setting(self.sub_seq, true));
-            self.sub_seq = self.sub_seq.wrapping_add(1);
+            push_zone_entry_settings(payload, &self.ctx, &mut self.sub_seq);
             payload.extend(build_subpacket_battlefield_req(self.sub_seq));
             self.sub_seq = self.sub_seq.wrapping_add(1);
             if std::mem::take(&mut self.server_message_request_pending) {

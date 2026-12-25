@@ -131,6 +131,11 @@ pub enum DynamicMenuAction {
         skill_id: u16,
     },
 
+    /// A monipulator's skill, by its monster skill id.
+    MonsterSkill {
+        skill_id: u16,
+    },
+
     PetAbility {
         ability_id: u16,
     },

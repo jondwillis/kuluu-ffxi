@@ -78,7 +78,7 @@ impl Plugin for TargetSelectionPlugin {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::time::Duration;
 
     use bevy::state::app::StatesPlugin;
@@ -92,7 +92,7 @@ mod tests {
     use crate::view_native::gamepad_input::PadPressed;
     use crate::view_native::input::{handle_input_system, AutoRun, CommandTx, WorldInputClaim};
 
-    fn input_app(with_selection: bool) -> App {
+    pub(crate) fn input_app(with_selection: bool) -> App {
         let (tx, _rx) = tokio::sync::mpsc::channel(1);
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, StatesPlugin))

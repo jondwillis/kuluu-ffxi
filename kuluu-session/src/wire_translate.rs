@@ -117,6 +117,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         held_linkshell_items: s.held_linkshell_items(),
         self_blue_magic_sources: s.self_blue_magic_sources.clone(),
         self_automaton: s.self_automaton.clone(),
+        self_chocobo_index: s.self_chocobo_index,
         received_miscdata_job_operands: s.received_miscdata_job_operands,
         spell_recasts: s.spell_recasts.clone(),
         key_items: s.key_items.clone(),

@@ -851,6 +851,17 @@ impl Keepalive<'_> {
                 tracing::debug!(table_index, "key-item mark-seen queued");
                 self.pending_key_items_seen.enqueue(table_index, ids);
             }
+            AgentCommand::OpenMogMenuRow { row } => {
+                if self.dialog_session.active_end().is_none() && !self.local_menu.active() {
+                    self.ctx
+                        .mog
+                        .open_mog_menu(&mut self.local_menu, self.ctx.current_zone_id);
+                    match self.local_menu.take_root_row(row) {
+                        Some(advance) => self.apply_local_menu(advance).await,
+                        None => self.local_menu.clear(),
+                    }
+                }
+            }
             AgentCommand::OpenMogMenu => {
                 if self.dialog_session.active_end().is_none() {
                     // Soft warning only: MISC_MOGMENU zones (nomad moogles)

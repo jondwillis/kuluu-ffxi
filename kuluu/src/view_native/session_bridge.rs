@@ -38,6 +38,7 @@ fn bridge_connecting(
     dat_root_res: Res<DatRootRes>,
     dev_event_release: Option<Res<DevEventRelease>>,
     race_data: Option<Res<ChocoboRaceDataStore>>,
+    style_lock: Option<Res<super::style_lock::StyleLockRecordHandle>>,
     mut next_phase: ResMut<NextState<AppPhase>>,
     mut err: ResMut<LoginErrorMsg>,
 ) {
@@ -75,6 +76,9 @@ fn bridge_connecting(
         dat_root: dat_root_res.0.clone(),
         casting_time: casting_time.0.clone(),
         event_ground,
+        style_lock: style_lock
+            .map(|record| record.0.clone())
+            .unwrap_or_default(),
         chocobo_race_data: race_data.map(|data| data.0.clone()),
     };
 

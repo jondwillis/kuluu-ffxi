@@ -828,6 +828,9 @@ fn update_rows(
                 || dim_locked_safe_furnishing(
                     item,
                     metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
+                    scene
+                        .as_ref()
+                        .is_some_and(|s| s.snapshot.self_in_mog_house()),
                 )
                 || (tag.pane == StoragePane::Inventory
                     && scene.as_ref().is_some_and(|s| {
@@ -914,8 +917,15 @@ fn update_scrollbars(
     }
 }
 
-fn dim_locked_safe_furnishing(item: &InventoryItem, is_furnishing: bool) -> bool {
-    item.container == ffxi_proto::map::container::LOC_MOGSAFE && item.locked && is_furnishing
+fn dim_locked_safe_furnishing(
+    item: &InventoryItem,
+    is_furnishing: bool,
+    in_mog_house: bool,
+) -> bool {
+    in_mog_house
+        && item.container == ffxi_proto::map::container::LOC_MOGSAFE
+        && item.locked
+        && is_furnishing
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1268,15 +1278,19 @@ mod tests {
         }
     }
 
+    /// Installed furniture rows are dim in the own Mog House
+    /// (docs/safe-furnishing-dimming-observations.json) and white outdoors
+    /// (docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json).
     #[test]
-    fn locked_furnishings_dim_only_in_the_safe() {
+    fn locked_furnishings_dim_only_in_the_safe_inside_the_house() {
         let mut slot = item();
-        assert!(!dim_locked_safe_furnishing(&slot, true));
+        assert!(!dim_locked_safe_furnishing(&slot, true, true));
         slot.locked = true;
-        assert!(dim_locked_safe_furnishing(&slot, true));
-        assert!(!dim_locked_safe_furnishing(&slot, false));
+        assert!(dim_locked_safe_furnishing(&slot, true, true));
+        assert!(!dim_locked_safe_furnishing(&slot, true, false));
+        assert!(!dim_locked_safe_furnishing(&slot, false, true));
         slot.container = ffxi_proto::map::container::LOC_INVENTORY;
-        assert!(!dim_locked_safe_furnishing(&slot, true));
+        assert!(!dim_locked_safe_furnishing(&slot, true, true));
     }
 
     fn screen() -> ViewHouseScreen {
