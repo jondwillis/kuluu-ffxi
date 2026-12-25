@@ -297,7 +297,8 @@ pub struct TokenValues {
     pub grid_cell: Option<String>,
     /// The focus target's name while focus targeting is enabled (`<focust>`).
     pub focus_name: Option<String>,
-    /// The engaged monster's name (`<bt>`).
+    /// The name of the monster the party battles (`<bt>`): the engaged
+    /// target, or else a monster the party or alliance has claimed.
     pub battle_name: Option<String>,
     /// The last sub-target pick's name (`<lastst>`).
     pub last_sub_target_name: Option<String>,
@@ -375,7 +376,11 @@ impl TokenValues {
                 .iter()
                 .map(|occupant| match occupant {
                     Some(crate::view_native::party_slots::SlotOccupant::Member(member)) => {
-                        member.name.clone().filter(|n| !n.is_empty())
+                        member.name.clone().filter(|n| !n.is_empty()).or_else(|| {
+                            self_name
+                                .clone()
+                                .filter(|_| Some(member.id) == snapshot.self_char_id)
+                        })
                     }
                     Some(crate::view_native::party_slots::SlotOccupant::SelfPlayer) => {
                         self_name.clone()
@@ -454,8 +459,14 @@ impl TokenValues {
         self
     }
 
-    /// The same values with the names of the engaged target and of the last
+    /// The same values with the names of the battle target and of the last
     /// sub-target pick filled in, each looked up among the scene's entities.
+    ///
+    /// The reference expanded `<bt>` while idle as long as a party member or
+    /// pet fought a party-claimed monster
+    /// (docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json).
+    /// Which of two claimed monsters it names is unobserved; the lowest id is
+    /// taken here.
     pub fn with_battle_and_last_pick(
         mut self,
         snapshot: &SceneSnapshot,
@@ -469,10 +480,24 @@ impl TokenValues {
                 .and_then(|e| e.name.clone())
                 .filter(|name| !name.is_empty())
         };
-        self.battle_name = match snapshot.current_goal {
+        let engaged = match snapshot.current_goal {
             Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => name_of(target_id),
             _ => None,
         };
+        self.battle_name = engaged.or_else(|| {
+            let ctx = kuluu_render::name_claim::SelfContext {
+                self_id: snapshot.self_char_id,
+                party: &snapshot.party,
+                self_server_status: snapshot.self_server_status,
+            };
+            snapshot
+                .entities
+                .iter()
+                .filter(|e| kuluu_render::name_claim::is_party_claimed(e, ctx))
+                .map(|e| e.id)
+                .min()
+                .and_then(name_of)
+        });
         self.last_sub_target_name = last_pick.and_then(name_of);
         self
     }
@@ -750,6 +775,45 @@ pub(crate) mod tests {
         let (text, missing) = expand("<bt> <lastst>", &values);
         assert_eq!(text, "<bt> <lastst>");
         assert_eq!(missing, vec!["<bt>".to_string(), "<lastst>".to_string()]);
+    }
+
+    #[test]
+    fn solo_party_row_without_a_name_takes_the_player_name() {
+        let snapshot = SceneSnapshot {
+            self_char_id: Some(1),
+            char_name: Some("Me".into()),
+            party: vec![kuluu_snapshot::PartyMember {
+                name: None,
+                ..crate::view_native::slash_commands::tests::party_member(1, 1, 0)
+            }],
+            ..Default::default()
+        };
+        let values = TokenValues::from_scene(&snapshot, None, None);
+        assert_eq!(expand("<p0> <p1>", &values).0, "Me <p1>");
+    }
+
+    #[test]
+    fn battle_token_takes_a_party_claimed_monster_while_idle() {
+        let mut snapshot = SceneSnapshot {
+            self_char_id: Some(1),
+            party: vec![
+                crate::view_native::slash_commands::tests::party_member(1, 1, 0),
+                crate::view_native::slash_commands::tests::party_member(2, 2, 0),
+            ],
+            ..Default::default()
+        };
+        let mut hare = named_entity(9, "Forest Hare");
+        hare.kind = kuluu_snapshot::EntityKind::Mob;
+        snapshot.entities.push(hare);
+        let bt = |snapshot: &SceneSnapshot| {
+            let values = TokenValues::default().with_battle_and_last_pick(snapshot, None);
+            expand("<bt>", &values).0
+        };
+        assert_eq!(bt(&snapshot), "<bt>");
+        snapshot.entities[0].claim_id = 2;
+        assert_eq!(bt(&snapshot), "Forest Hare");
+        snapshot.entities[0].claim_id = 77;
+        assert_eq!(bt(&snapshot), "<bt>");
     }
 
     #[test]
