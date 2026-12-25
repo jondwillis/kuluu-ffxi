@@ -10021,6 +10021,53 @@ fn self_char_status_sets_and_clears_the_own_invisible_flag() {
     }
 }
 
+#[test]
+fn self_char_status_carries_the_own_hide_flag_to_the_snapshot() {
+    use crate::state::SessionState;
+    use crate::wire_translate::state_to_snapshot;
+    use ffxi_proto::map::s2c;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut state = SessionState {
+        char_id: Some(7),
+        ..Default::default()
+    };
+    for (flags0, hide) in [(1u32, true), (0, false)] {
+        let mut body = self_effect_source_body(7);
+        body[0x24..0x28].copy_from_slice(&flags0.to_le_bytes());
+        for event in sub_packet_events_for_actor(s2c::CHAR_STATUS, &body, &names, 7) {
+            state.apply_event(&event);
+        }
+        assert_eq!(state_to_snapshot(&state).self_hide_flag, hide);
+    }
+}
+
+#[test]
+fn an_event_mode_word_goes_out_with_the_event_session() {
+    use crate::state::CutsceneCue;
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+    let mut scope = crate::event_dialog::CutsceneScope::default();
+    let mut modes = |scope: &mut crate::event_dialog::CutsceneScope, mode: Option<u16>| {
+        match mode {
+            Some(mode) => scope.set_server_mode(mode, &tx),
+            None => scope.start(7, &tx),
+        }
+        std::iter::from_fn(|| rx.try_recv().ok())
+            .filter_map(|event| match event {
+                AgentEvent::CutsceneCue {
+                    cue: CutsceneCue::ServerMode { mode },
+                } => Some(mode),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert!(modes(&mut scope, Some(0x010B)).is_empty(), "not open yet");
+    assert_eq!(modes(&mut scope, None), [0x010B]);
+    assert!(modes(&mut scope, Some(0x010B)).is_empty(), "unchanged");
+    assert_eq!(modes(&mut scope, Some(0)), [0], "a chained event");
+    scope.end(crate::event_dialog::EventSessionExit::ScriptEnded, &tx);
+    assert!(modes(&mut scope, None).is_empty(), "the end drops the word");
+}
+
 #[tokio::test]
 async fn genuine_complete_empty_effect_source_publishes_once_and_empties_the_ribbon() {
     use crate::state::{SessionState, Stage};

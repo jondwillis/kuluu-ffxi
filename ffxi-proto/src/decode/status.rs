@@ -894,6 +894,15 @@ mod char_status_tests {
     }
 
     #[test]
+    fn char_status_reads_the_own_hide_flag() {
+        let mut body = vec![0u8; 0x5C];
+        assert!(!CharStatus::decode(&body).unwrap().hide_flag);
+        // `flags0_t.HideFlag`, bit 0 (vendor/server/src/map/packets/char_status.cpp).
+        body[CharStatus::FLAGS0_OFFSET] = 1;
+        assert!(CharStatus::decode(&body).unwrap().hide_flag);
+    }
+
+    #[test]
     fn char_status_fishing_timer_zero_when_truncated_before_field() {
         // dead_counter2 is the last guaranteed field; fishing_timer sits past it and must
         // default to 0 rather than panic when the body stops short.

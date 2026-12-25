@@ -187,6 +187,7 @@ fn track_event_other_pcs(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_core::snapshot::SceneState;
 
     const SELF_ID: u32 = 7;
     const OTHER_ID: u32 = 8;
@@ -198,6 +199,7 @@ mod tests {
     fn app() -> App {
         let mut app = App::new();
         app.init_resource::<Time>()
+            .init_resource::<SceneState>()
             .init_resource::<EventLog>()
             .init_resource::<EntityTable>()
             .configure_sets(
@@ -425,5 +427,80 @@ mod tests {
                 "{exit:?} closed the span"
             );
         }
+    }
+
+    /// Zone 4 event 14, the Manaclipper departure: the server's mode word.
+    const DEPARTURE_MODE: u16 = 0x010B;
+
+    fn server_mode(app: &mut App, mode: u16) {
+        push(app, ViewerEvent::CutsceneStarted { event_id: 14 });
+        push(
+            app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::ServerMode { mode },
+            },
+        );
+        app.update();
+    }
+
+    fn set_hide_flag(app: &mut App, hide: bool) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_hide_flag = hide;
+        app.update();
+    }
+
+    #[test]
+    fn the_server_mode_word_withholds_other_pcs_without_a_mode_cue() {
+        let mut app = app();
+        server_mode(&mut app, DEPARTURE_MODE);
+        assert!(hides(&app, OTHER_ID, EntityKind::Pc));
+        assert!(!hides(&app, OTHER_ID, EntityKind::Npc), "bit 0x10 clear");
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "no own hide flag");
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::LocalMode { mode: 0x2010 },
+            },
+        );
+        app.update();
+        assert!(hides(&app, OTHER_ID, EntityKind::Pc), "the words combine");
+        assert!(hides(&app, OTHER_ID, EntityKind::Npc));
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "event end");
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 15 });
+        app.update();
+        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "a new event");
+    }
+
+    #[test]
+    fn the_own_hide_flag_withholds_the_own_player_during_an_event() {
+        let mut app = app();
+        set_hide_flag(&mut app, true);
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "no event");
+        server_mode(&mut app, 0x0109);
+        assert!(hides(&app, SELF_ID, EntityKind::Pc));
+        assert!(hides(
+            &app,
+            crate::scene::mount_actor_id(SELF_ID),
+            EntityKind::Pc
+        ));
+        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "bit 0x02 clear");
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::EventParticipant { server_id: SELF_ID },
+            },
+        );
+        app.update();
+        assert!(hides(&app, SELF_ID, EntityKind::Pc), "admitted");
+        set_hide_flag(&mut app, false);
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "flag cleared");
+        set_hide_flag(&mut app, true);
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "event end");
     }
 }

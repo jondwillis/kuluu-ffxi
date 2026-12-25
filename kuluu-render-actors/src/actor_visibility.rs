@@ -251,4 +251,14 @@ mod tests {
         assert!(!ActorVisibility::Shown.hides_nameplate());
         assert_eq!(ActorVisibility::Shown.body_opacity(), 1.0);
     }
+
+    #[test]
+    fn a_withheld_own_character_is_hidden() {
+        for (invisible, participant) in [(false, false), (true, false), (true, true)] {
+            assert_eq!(
+                ActorVisibility::decide(true, invisible, true, participant),
+                ActorVisibility::Hidden
+            );
+        }
+    }
 }
