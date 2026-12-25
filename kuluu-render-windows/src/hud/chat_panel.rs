@@ -4275,6 +4275,31 @@ mod tests {
     }
 
     #[test]
+    fn the_replaced_icon_goes_after_the_stamp_and_before_the_sender() {
+        let mut line = ChatLine {
+            channel: ChatChannel::Shout,
+            sender: "Daisy".into(),
+            text: "hi".into(),
+            ..Default::default()
+        };
+        let marked = |line: &ChatLine| {
+            let mut segments = segment_line(line);
+            insert_replaced_icon(&mut segments, line);
+            segments
+                .into_iter()
+                .map(|(text, _)| text)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(marked(&line), [INFO_SEGMENT, "Daisy : hi"]);
+        line.stamp = "[04:57]".into();
+        assert_eq!(marked(&line), ["[04:57] ", INFO_SEGMENT, "Daisy : hi"]);
+        assert!(matches!(
+            crate::hud::icon_cell::LineRun::from_segment(INFO_SEGMENT, Color::WHITE),
+            crate::hud::icon_cell::LineRun::Info
+        ));
+    }
+
+    #[test]
     fn a_rank_icon_in_a_sender_is_its_own_segment() {
         let icon = ffxi_proto::assist_channel::RankIcon::new(1, 1);
         let line = ChatLine {

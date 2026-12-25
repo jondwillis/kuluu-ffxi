@@ -975,6 +975,30 @@ mod tests {
     }
 
     #[test]
+    fn only_a_line_the_term_filter_replaced_carries_the_marker() {
+        use crate::term_filter::{TermFilterMode, TermFilterRules};
+        let line = |channel, text: &str| ChatLine {
+            channel,
+            text: text.into(),
+            ..Default::default()
+        };
+        let mut state = SceneState::default();
+        state.snapshot.chat_base_seq = 3;
+        state.snapshot.chat = vec![
+            line(ChatChannel::Shout, "a badterm b"),
+            line(ChatChannel::Say, crate::term_filter::DELETED_TEXT),
+            line(ChatChannel::Shout, "plain"),
+        ];
+        let rules = TermFilterRules::new(TermFilterMode::DisplayNameOnly, b"badterm\n", b"");
+        state.admit_server_chat_with_terms(&Default::default(), Default::default(), &rules);
+        let marked: Vec<bool> = rendered_chat(&state)
+            .into_iter()
+            .map(|line| state.is_term_replaced(line))
+            .collect();
+        assert_eq!(marked, [true, false, false]);
+    }
+
+    #[test]
     fn screen_drops_battle_lines_on_arrival_and_log_keeps_them() {
         use crate::damage_display::{DamageDisplayMode, DamageDisplayPolicy};
         let off = crate::chat_filter::ChatFilterPolicy::default();
