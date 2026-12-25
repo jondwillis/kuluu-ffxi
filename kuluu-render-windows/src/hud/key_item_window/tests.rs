@@ -293,6 +293,32 @@ fn the_examine_prompt_replaces_the_list_inside_the_window() {
     );
 }
 
+/// Unlike the in-game question box, the reference stacks this question's Yes and
+/// No as plain rows inside the key item window
+/// (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
+#[test]
+fn the_examine_question_is_stacked_plain_rows_in_the_key_item_window() {
+    let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
+    let world = app.world_mut();
+    let (list, layout, node, children) = world
+        .query_filtered::<(&MenuList, &AnswerLayout, &Node, &Children), With<KeyItemWindowList>>()
+        .single(world)
+        .unwrap();
+    assert!(*layout == AnswerLayout::Stacked);
+    assert_eq!(node.flex_direction, FlexDirection::Column);
+    assert!(list.rows.iter().all(|row| !row.pill));
+    let answers: Vec<Entity> = children.iter().collect();
+    for child in answers {
+        let Some(node) = world.get::<Node>(child) else {
+            continue;
+        };
+        if world.get::<KeyItemWindowRow>(child).is_some() {
+            assert_eq!(node.min_width, Val::ZERO);
+            assert_eq!(node.margin.right, Val::ZERO);
+        }
+    }
+}
+
 #[test]
 fn the_detail_shows_the_name_and_description_in_the_window() {
     let mut app = examining(MenuKind::KeyItemDetail { id: 1 });

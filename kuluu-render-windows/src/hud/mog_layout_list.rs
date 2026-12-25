@@ -51,10 +51,12 @@ pub fn list_counter(
     Some((listed, usize::from(view.capacity)))
 }
 
-/// The name of the Mog Safe that `container` is, as list titles show it.
+/// The name of the Mog Safe that `container` is, as list titles show it. The
+/// reference shortens the second safe's to "Safe 2", which fits the title box
+/// whole.
 pub fn safe_name(container: u8) -> &'static str {
     if container == ffxi_proto::map::container::LOC_MOGSAFE2 {
-        "Mog Safe 2"
+        "Safe 2"
     } else {
         "Mog Safe"
     }
@@ -564,7 +566,16 @@ mod tests {
         assert_eq!(list_counter(1, 2, &snapshot), Some((2, 50)));
         assert_eq!(list_counter(9, 0, &snapshot), None);
         assert_eq!(safe_name(1), "Mog Safe");
-        assert_eq!(safe_name(9), "Mog Safe 2");
+    }
+
+    /// The reference titles the second safe's list "Safe 2", while its chooser
+    /// row reads "Mog Safe 2"
+    /// (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
+    #[test]
+    fn the_second_safe_list_title_is_the_short_one() {
+        use ffxi_proto::map::container::{LOC_MOGSAFE, LOC_MOGSAFE2};
+        assert_eq!(safe_name(LOC_MOGSAFE), "Mog Safe");
+        assert_eq!(safe_name(LOC_MOGSAFE2), "Safe 2");
     }
 
     /// Placed furnishings read in pale green, paler still under the cursor, and
