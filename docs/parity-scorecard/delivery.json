@@ -385,22 +385,20 @@
   {
    "family": "delivery",
    "scenario": "Delivery send: item count prompt captions stay inside the card",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 5f5598ffb: All and 1 overflow the count card and are cut at 12; the value box widens.",
+   "status": "matched",
+   "reason": "Kuluu 1c157d340: All, value, /12 and 1 are inside the card at 1 and 12; the value box keeps its width.",
    "bead": "kuluu-next-zqlo.31.71",
-   "evidence": "docs/ui-check-batch15c-record-implement-084c-w272-20261225.json; artifacts/implement-084c-w272/count12_crop_kuluu.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w321/m05.png, m06_12.png against artifacts/implement-084c-w248/count-keys.png",
+   "identity": "084c-w321-1c157d340"
   },
   {
    "family": "delivery",
    "scenario": "Check window: empty slot label emphasis and slant",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 5f5598ffb draws upright faint labels; the reference draws italic bright ones.",
+   "status": "matched",
+   "reason": "Kuluu 1c157d340: empty slot labels are bold italic near white.",
    "bead": "kuluu-next-zqlo.31.72",
-   "evidence": "docs/ui-check-batch15c-record-implement-084c-w272-20261225.json; artifacts/implement-084c-w272/check_window_pair.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w321/ck8.png against artifacts/implement-084c-w222/ck1_ref.png",
+   "identity": "084c-w321-1c157d340"
   }
  ]
 }

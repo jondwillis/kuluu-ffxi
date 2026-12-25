@@ -220,12 +220,11 @@
   {
    "family": "equipment",
    "scenario": "Equipment window: empty slot tile fill and bevel",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 5f5598ffb draws dark flat tiles; the reference draws light bevelled tiles.",
+   "status": "matched",
+   "reason": "Kuluu 1c157d340: empty tiles are light and bevelled on the Equipment window.",
    "bead": "kuluu-next-zqlo.31.70",
-   "evidence": "docs/ui-check-batch15b-record-implement-084c-w271-20261225.json; artifacts/implement-084c-w271/slot_labels_ref_equip_eqset_mannequin.png",
-   "identity": "084c-w271-5f5598ffb"
+   "evidence": "artifacts/implement-084c-w321/g01_equip.png against artifacts/implement-084c-w271/slot_labels_ref_equip_eqset_mannequin.png",
+   "identity": "084c-w321-1c157d340"
   }
  ]
 }
