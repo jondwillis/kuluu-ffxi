@@ -11,6 +11,7 @@ use bevy::picking::events::{PointerClick, PointerPress};
 use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
 
+use super::list_presenter::spawn_title;
 use super::ConfigFieldValuesExt;
 use super::ConfigPageIdExt;
 use super::{
@@ -77,7 +78,6 @@ const UNDERLINE: Color = Color::srgb_u8(219, 26, 41);
 const TRACK_FILL: Color = Color::srgb_u8(51, 59, 107);
 const LEVEL_FILL: Color = Color::srgb_u8(168, 201, 255);
 const KNOB_FILL: Color = Color::srgb_u8(143, 158, 71);
-const HEADING_BAR: Color = Color::srgba_u8(115, 102, 140, 140);
 const BULLET_FILL: Color = Color::srgb_u8(149, 179, 90);
 const BULLET_EDGE: Color = Color::srgb_u8(86, 99, 49);
 
@@ -257,28 +257,7 @@ fn spawn_config_page(mut commands: Commands) {
             border,
         ))
         .with_children(|window| {
-            window
-                .spawn((
-                    Node {
-                        padding: UiRect::axes(HEADING_INDENT.val(), HAIRLINE.val()),
-                        margin: UiRect::bottom(ROW_GAP.val()),
-                        ..default()
-                    },
-                    BackgroundGradient::from(LinearGradient::to_right(vec![
-                        ColorStop::percent(HEADING_BAR, 0.0),
-                        ColorStop::percent(HEADING_BAR.with_alpha(0.0), 100.0),
-                    ])),
-                ))
-                .with_children(|strip| {
-                    style::spawn_outlined(
-                        strip,
-                        Node::default(),
-                        ConfigPageTitle,
-                        "",
-                        LABEL_SIZE,
-                        theme::TEXT,
-                    );
-                });
+            spawn_title(window, ConfigPageTitle);
             window.spawn((
                 ConfigPageBody::default(),
                 Node {
@@ -854,6 +833,7 @@ fn publish_config_help(
 mod tests {
     use super::super::{ConfigKey, PageKey, PageOutcome};
     use super::*;
+    use crate::hud::typography::MenuLabelFace;
     use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
 
     fn app() -> App {
@@ -885,6 +865,14 @@ mod tests {
             .collect();
         out.sort();
         out
+    }
+
+    #[test]
+    fn a_form_page_title_takes_the_list_page_title_face() {
+        let mut app = app();
+        let world = app.world_mut();
+        let mut faces = world.query_filtered::<Has<MenuLabelFace>, With<ConfigPageTitle>>();
+        assert!(faces.single(world).unwrap());
     }
 
     #[test]
