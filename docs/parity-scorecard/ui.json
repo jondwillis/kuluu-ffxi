@@ -588,10 +588,10 @@
    "scenario": "Lobby notice, settings save confirm and File Slot picker: framed box, pill buttons and text face",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "OK lettering width 0.94 and cap 1.00. The result box sits 32 px higher than the reference (kuluu-next-zqlo.31.158). 'Player data registered.' not checked live.",
+   "reason": "OK lettering width 0.94 and cap 1.00. Settings result and registration notices are 503x207 at y256 against 512x208 at y257.",
    "bead": "kuluu-next-zqlo.31.145",
-   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
-   "identity": "084c-w474-f037a74a7"
+   "evidence": "2026-12-25 laptop, Kuluu 9b08a54a8 (stage 8, not on main), docs/stage8-kuluu-check-implement-084c-w496-20261225.json",
+   "identity": "084c-w496-9b08a54a8"
   },
   {
    "family": "ui",

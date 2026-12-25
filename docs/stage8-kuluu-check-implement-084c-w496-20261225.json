@@ -1,0 +1,164 @@
+{
+ "record": "stage8-kuluu-check",
+ "actor": "implement-084c-w496",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "beads": [
+  "kuluu-next-zqlo.31.117",
+  "kuluu-next-zqlo.31.136",
+  "kuluu-next-zqlo.31.158",
+  "kuluu-next-zqlo.31.159",
+  "kuluu-next-zqlo.31.160"
+ ],
+ "build": {
+  "commit": "9b08a54a8",
+  "executable_name": "kuluu-9b08a54a8",
+  "branch": "implement-084c-stage8",
+  "on_main": false
+ },
+ "setup": "run-client.py defaults, baseline menu profile, 1280x720 logical (2560x1440 halved), 15 FPS; account jwnat1102. Lobby surfaces behind scripts/lobby_provider.py with the w447 fixture (two launches: main pass, sign-in refusal with --login-error 3305). Game surfaces on shared xi-trial, character Shadenative (charid 8). Stored reference frames only; no reference client.",
+ "inputs": "Lobby: expansion notice, roster, Settings Management Load from Server, Create Character (Hume male; face, hair, size, job, name Jobcheck, world, Gold World Pass, nation, Yes). Game: !exec player:setEminenceCompleted(12); Objective List > Combat (Wide Area) > Combat (General); set Vanquish Multiple Enemies I; Current; Tutorial > Basics: Deeds are the Best! numpad minus twice; set Call Forth an Alter Ego; !exec player:setEminenceProgress(932,1,1); Vanquish One Enemy detail.",
+ "fixture_restore": "The character Jobcheck was registered by the provider only (local 0x22/0x21), not in the database. Charid 8: before-dump of chars, char_exp, char_history, char_stats, char_points, char_vars, char_jobs, char_skills, char_inventory, char_equip; after logout only the chars row differed; restored by UPDATE; readback of those tables equals the before-dump.",
+ "evidence_storage": "artifacts/implement-084c-w496/ (local only, not published; lobby frames show account and character names)",
+ "surfaces": [
+  {
+   "surface": "creation job stage",
+   "bead": "kuluu-next-zqlo.31.117",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w496/11-job_720.png",
+     "artifacts/implement-084c-w496/12-black_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-b978-w39/ref/s-job_ref.png"
+    ]
+   },
+   "verdict": "labels fit; lettering cap over the limit by one pixel",
+   "measured": {
+    "labels": "all six on one line inside the 88 pill",
+    "pill_and_pitch": "88x15 at pitch 16 (unchanged)",
+    "red_mage": "width 65/62 = 1.05, cap 10/9 = 1.11, stem 0.73 (ink_metrics.py; Kuluu crop 36,85,115,100, reference 50,101,129,116)",
+    "width_ratio_all_labels": {
+     "Warrior": 0.92,
+     "Monk": 0.97,
+     "White Mage": 1.08,
+     "Black Mage": 1.01,
+     "Red Mage": 1.05,
+     "Thief": 0.89
+    },
+    "cap_ratio_all_labels": 1.11,
+    "other_stages": "race, face, hair, size and nation pills unchanged; world stage plain rows"
+   }
+  },
+  {
+   "surface": "RoE detail page 2 arrow",
+   "bead": "kuluu-next-zqlo.31.136",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w496/36-deeds-p1_720.png",
+     "artifacts/implement-084c-w496/37-deeds-p2_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w443/r43-deeds-p1.png",
+     "artifacts/implement-084c-w443/r52-page2.png"
+    ]
+   },
+   "verdict": "arrow follows the last line; 11 px left of the reference, over the 10 px limit",
+   "measured": {
+    "page_2_arrow": "x236..248 y150..161 against x247..260 y149..160",
+    "page_2_last_line_end_to_arrow_gap_px": [
+     11,
+     12
+    ],
+    "page_2_line_block_right_edge": [
+     225,
+     235
+    ],
+    "page_1_arrow": "x353..365 y166..177 against x353..366 y165..176"
+   }
+  },
+  {
+   "surface": "RoE list marks for a completed repeatable record",
+   "bead": "kuluu-next-zqlo.31.159",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w496/28-general_720.png",
+     "artifacts/implement-084c-w496/32-current_720.png",
+     "artifacts/implement-084c-w496/26-objlist_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w443/r33-after-claim-current.png",
+     "artifacts/implement-084c-w443/r37-general-after.png"
+    ]
+   },
+   "verdict": "matched",
+   "measured": {
+    "completed_repeatable": "small tan dot on Current and Combat (General)",
+    "never_completed": "large mark",
+    "category_rows": "unchanged",
+    "vanabout": "not checked: its row is disabled on this character"
+   }
+  },
+  {
+   "surface": "RoE small mark colour",
+   "bead": "kuluu-next-zqlo.31.160",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w496/41-cf-claim_720.png",
+     "artifacts/implement-084c-w496/43-done-detail_720.png",
+     "artifacts/implement-084c-w496/30-after-set_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w443/r08-claimable-detail.png"
+    ]
+   },
+   "verdict": "matched",
+   "measured": {
+    "mean_rgb": {
+     "claimable": [
+      134,
+      140,
+      92
+     ],
+     "completed": [
+      134,
+      139,
+      92
+     ],
+     "completed_repeatable": [
+      134,
+      139,
+      92
+     ],
+     "reference_claimable": [
+      140,
+      146,
+      94
+     ]
+    },
+    "size_px": "8x8 against 8x7"
+   }
+  },
+  {
+   "surface": "lobby result notices",
+   "bead": "kuluu-next-zqlo.31.158",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w496/05-server_720.png",
+     "artifacts/implement-084c-w496/18-regnotice_720.png",
+     "artifacts/implement-084c-w496/19-refusal_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/14-save-result.png"
+    ]
+   },
+   "verdict": "matched",
+   "measured": {
+    "settings_result_box": "503x207 at 388,256 against 512x208 at 384,257",
+    "registration_box": "503x207 at 388,256",
+    "help_bar": "at its old place; File Slot window drawn",
+    "sign_in_refusal_box": "y239..446, unchanged on purpose, not scored (no reference frame of its position)"
+   }
+  }
+ ]
+}

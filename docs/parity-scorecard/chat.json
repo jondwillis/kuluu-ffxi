@@ -1660,7 +1660,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference: Space and slash open a line over either window, which stays; Escape returns to it. Kuluu (implement-084c-stage8 chat_over_equipment, from code) opens a line only by slash and only over Equipment.",
-   "bead": "kuluu-next-1yjl.129",
+   "bead": "kuluu-next-1yjl.130",
    "evidence": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json; artifacts/implement-084c-w489/chatkey/",
    "identity": "november"
   }
