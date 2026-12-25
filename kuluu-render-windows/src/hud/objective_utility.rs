@@ -5,8 +5,8 @@
 //!
 //! Every member reads `SceneSnapshot::objective`, which the session builds
 //! packet by packet. The box and the rows share one column at the start of the
-//! status icon row, so the icons start right of them. Drawing the fence is not
-//! part of this tree.
+//! status icon row, so the icons start right of them. The world-space fence is
+//! drawn by `kuluu_render_world::objective_fence`.
 
 mod column;
 mod countdown;

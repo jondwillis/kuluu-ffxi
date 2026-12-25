@@ -8211,6 +8211,9 @@ fn objective_utility_applies_each_packet_by_its_flags() {
     let fence = state.objective.fence.unwrap();
     assert_eq!((fence.radius, fence.blue), (8.0, false));
     assert_eq!(state.objective.gate_id, Some(13));
+    apply_objective_case(&mut state, "fence-blue");
+    let fence = state.objective.fence.unwrap();
+    assert_eq!((fence.radius, fence.blue), (3.0, true));
     apply_objective_case(&mut state, "fence-removed-by-countdown");
     assert_eq!(state.objective.fence, None);
     assert_eq!(state.objective.gate_id, Some(13));

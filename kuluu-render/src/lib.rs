@@ -251,6 +251,8 @@ pub use kuluu_render_world::nameplate;
 pub use kuluu_render_world::nameplate_billboard;
 pub use kuluu_render_world::nameplate_final_pass;
 pub use kuluu_render_world::nameplate_icons;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::objective_fence;
 pub use kuluu_render_world::picking;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::rumble;
@@ -425,7 +427,7 @@ impl PluginGroup for WorldPresentationPlugins {
 
 /// Self-contained viewer features that read shared scene state and that no
 /// other system needs: the gameplay gamma pass, lens flare, the scheduler
-/// afterimage, and on native also camera rumble, the DAT celestial particles,
+/// afterimage, and on native also the objective fence, camera rumble, the DAT celestial particles,
 /// weather particles, zone clouds and retail character ground shadows. Disable
 /// a member to omit it; the zone particle, zone sound and debug chat owners
 /// stay in [`ViewerCorePlugin`] because the native teardown resets their state.
@@ -440,6 +442,7 @@ impl PluginGroup for ViewerFeaturePlugins {
             .add(fishing_spot::FishingEligibilityPlugin);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
+            .add(objective_fence::ObjectiveFencePlugin)
             .add(rumble::RumblePlugin)
             .add(camera_shake::CameraShakePlugin)
             .add(celestial_particles::CelestialParticlesPlugin)
@@ -1277,6 +1280,7 @@ mod world_presentation_tests {
         #[cfg(not(target_arch = "wasm32"))]
         {
             assert!(group.enabled::<zone_clouds::ZoneCloudsPlugin>());
+            assert!(group.enabled::<objective_fence::ObjectiveFencePlugin>());
             let without = ViewerFeaturePlugins
                 .build()
                 .disable::<weather_particles::WeatherParticlesPlugin>();
