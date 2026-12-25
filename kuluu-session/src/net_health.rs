@@ -1,6 +1,22 @@
 use std::time::{Duration, Instant};
 
-pub const MAP_SILENCE_TIMEOUT: Duration = Duration::from_secs(60);
+/// Silence from a map server that has answered the login, after which the
+/// session ends. The reference shows FFXI-4001 between 88.7 and 90.7 s of
+/// silence, and recovers from 68 s
+/// (docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json).
+pub const MAP_SILENCE_TIMEOUT: Duration = Duration::from_secs(90);
+/// Wait for the map server's first reply to the login. The reference value
+/// for this case is not observed; this is Kuluu's own limit.
+pub const MAP_LOGIN_REPLY_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// How long the map connection may stay silent before the session ends.
+pub fn silence_limit(login_answered: bool) -> Duration {
+    if login_answered {
+        MAP_SILENCE_TIMEOUT
+    } else {
+        MAP_LOGIN_REPLY_TIMEOUT
+    }
+}
 
 const RATE_REFRESH: Duration = Duration::from_secs(3);
 /// Silence age at which a tick lowers the percentage.
@@ -155,6 +171,15 @@ impl NetHealth {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json:
+    /// the reference is still in game at 88.7 s of silence and shows the
+    /// notice by 90.7 s. The login reply wait keeps Kuluu's own 60 s.
+    #[test]
+    fn an_answered_map_may_stay_silent_for_ninety_seconds() {
+        assert_eq!(silence_limit(true), Duration::from_secs(90));
+        assert_eq!(silence_limit(false), Duration::from_secs(60));
+    }
 
     /// Runs ticks `from..=to`, each 3 s after the one before.
     fn run(h: &mut NetHealth, t0: Instant, from: u32, to: u32, age: Duration) {
