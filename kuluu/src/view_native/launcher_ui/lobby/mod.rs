@@ -20,6 +20,7 @@ mod text;
 mod title_art;
 mod title_config;
 mod title_menu;
+pub(super) mod warning_mark;
 mod world_entry;
 
 use bevy::app::{PluginGroup, PluginGroupBuilder};

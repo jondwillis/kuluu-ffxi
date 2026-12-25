@@ -1,12 +1,13 @@
-//! Login confirmation view: a centred box over the roster with a notice
+//! Login confirmation view: a centred box over the roster with the warning
 //! mark, the prompt and the Yes and No answers at its lower right.
 
 use bevy::picking::events::PointerClick;
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, text_size};
+use kuluu_render::hud::style::space;
 
 use super::super::cursor_row;
 use super::super::text::label;
+use super::super::warning_mark;
 use super::input::Submit;
 use super::model::{Choice, LoginConfirm, LoginConfirmState};
 
@@ -15,7 +16,6 @@ pub(super) struct LoginConfirmRoot;
 
 const BOX_FILL: Color = kuluu_render::hud::style::theme::FRAME_BG;
 const BOX_EDGE: Color = kuluu_render::hud::style::theme::FRAME_EDGE;
-const MARK_FILL: Color = kuluu_render::hud::style::theme::WARN;
 
 /// Rebuilds the box whenever the prompt opens, closes or moves its cursor.
 pub(super) fn sync_login_confirm_view(
@@ -65,17 +65,7 @@ fn spawn_box(commands: &mut Commands, confirm: &LoginConfirm) {
                     BorderColor::all(BOX_EDGE),
                 ))
                 .with_children(|panel| {
-                    panel
-                        .spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            column_gap: space::MARGIN.val(),
-                            ..default()
-                        })
-                        .with_children(|line| {
-                            spawn_mark(line);
-                            line.spawn((label(confirm.prompt.text.clone()), Pickable::IGNORE));
-                        });
+                    warning_mark::spawn_prompt_line(panel, label(confirm.prompt.text.clone()));
                     panel.spawn(cursor_row::answers()).with_children(|answers| {
                         for choice in confirm.prompt.choices {
                             spawn_answer(answers, choice, choice == confirm.cursor);
@@ -83,35 +73,6 @@ fn spawn_box(commands: &mut Commands, confirm: &LoginConfirm) {
                     });
                 });
         });
-}
-
-/// A round notice mark in Kuluu's own drawing.
-fn spawn_mark(line: &mut ChildSpawnerCommands) {
-    let size = text_size::BODY.times(1.6);
-    line.spawn((
-        Node {
-            width: size.val(),
-            height: size.val(),
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            border_radius: BorderRadius::MAX,
-            flex_shrink: 0.0,
-            ..default()
-        },
-        BackgroundColor(MARK_FILL),
-        Pickable::IGNORE,
-    ))
-    .with_children(|mark| {
-        mark.spawn((
-            Text::new("!"),
-            TextFont {
-                font_size: text_size::BODY.into(),
-                ..default()
-            },
-            TextColor(Color::BLACK),
-            Pickable::IGNORE,
-        ));
-    });
 }
 
 fn spawn_answer(answers: &mut ChildSpawnerCommands, choice: Choice, on: bool) {
