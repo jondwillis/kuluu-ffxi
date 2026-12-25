@@ -15,6 +15,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{MogHouseMenuLevel, SceneSnapshot};
 
 use super::chrome::menu_frame;
+use super::detail_badges::DetailBadges;
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
@@ -90,6 +91,10 @@ struct CardLine(usize);
 #[derive(Component)]
 struct CardIcon;
 
+/// This card's item detail badge row.
+#[derive(Component)]
+struct CardBadges;
+
 pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = item_ui::transparent_placeholder(&mut images);
     let (mut list, fill, border) = menu_frame();
@@ -142,6 +147,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|card| {
+            card.spawn((CardBadges, DetailBadges::node()));
             spawn_detail_icon(card, (CardIcon, ImageNode::new(placeholder)));
             card.spawn(Node {
                 flex_direction: FlexDirection::Column,
@@ -253,6 +259,7 @@ pub(super) struct CardParts<'w, 's> {
         Without<ListName>,
     >,
     icon: Query<'w, 's, &'static mut ImageNode, With<CardIcon>>,
+    badges: Query<'w, 's, &'static mut DetailBadges, With<CardBadges>>,
 }
 
 /// The colour of a row's name.
@@ -418,6 +425,12 @@ pub(super) fn update_layout_list(
             layout.justify = justify;
         }
         set_display(&mut node, value.is_some());
+    }
+    let badge_input = item_ui::badge_input(focused, &art.root, &mut art.cache);
+    for mut badges in &mut card.badges {
+        if badges.input != badge_input {
+            badges.input = badge_input;
+        }
     }
     let handle = focused.and_then(|item| art.icon(item));
     for mut image in &mut card.icon {
