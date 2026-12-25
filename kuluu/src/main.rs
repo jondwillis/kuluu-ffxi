@@ -448,6 +448,7 @@ async fn run_command_async(args: Args, auth: auth_client::AuthClient) -> Result<
 
                 event_end: session::EventEndPolicy::Immediate,
                 casting_time: Default::default(),
+                event_ground: Default::default(),
                 chocobo_race_data: Some(Default::default()),
                 dat_root: dat_root.clone(),
             };

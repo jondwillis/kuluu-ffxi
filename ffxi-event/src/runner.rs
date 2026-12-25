@@ -527,6 +527,23 @@ impl DialogRunner {
         self.vm.set_zone_rects(rects);
     }
 
+    /// Install the event zone's floor query; see [`EventVm::set_event_ground`].
+    pub fn set_event_ground(
+        &mut self,
+        ground: Option<std::sync::Arc<dyn crate::vm::scene::EventGround>>,
+    ) {
+        self.vm.set_event_ground(ground);
+    }
+
+    /// Name the actors that keep their server height; see
+    /// [`EventVm::set_server_height_holds`].
+    pub fn set_server_height_holds(
+        &mut self,
+        holds: std::sync::Arc<std::collections::HashSet<u32>>,
+    ) {
+        self.vm.set_server_height_holds(holds);
+    }
+
     /// Install the zone number 0xD4 case 0 opens the map on
     /// (research/XiEvents/OpCodes/0x00D4.md); see [`EventVm::set_current_zone`].
     /// The session injects the event zone before driving.

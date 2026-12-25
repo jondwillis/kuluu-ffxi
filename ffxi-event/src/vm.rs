@@ -1202,8 +1202,13 @@ struct ActorMovement {
     position: Option<scene::EventPosition>,
     /// Authored MainSpeed units; movement converts these with EVENT_SPEED_SCALE.
     speed: i32,
-    /// The player's latest scripted walk is a 0x5A walk, which collision can hold.
+    /// The actor's latest scripted walk is a 0x5A walk. Collision can hold the player's.
+    /// Another actor's is drawn at its work height, so the ground pass publishes that height.
     walk_spatial: bool,
+    /// The 0x33 floor-snap hold: the actor keeps its height over the ground pass.
+    floor_snap_hold: bool,
+    /// The last walk step asks the next ground pass to leave the height alone.
+    skip_ground: bool,
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
@@ -1374,6 +1379,11 @@ pub struct EventVm {
     /// per zone and shares one copy across every VM; empty when the host has no
     /// install, where 0x82 misses and jumps.
     zone_rects: Arc<Vec<ffxi_dat::zone_interaction::ZoneInteraction>>,
+    /// The floor query the scene owner grounds its actors with. Only the VM that owns the
+    /// scheduler reads it: actor work positions are shared, so task VMs need no copy.
+    event_ground: Option<Arc<dyn scene::EventGround>>,
+    /// Server ids of the actors that keep their server height. The scene owner reads it.
+    server_height_holds: Arc<std::collections::HashSet<u32>>,
     /// The zone number 0xD4 case 0 opens the map on: retail's
     /// `pGlobalNowZone->ZoneNo`, injected by the host via
     /// [`Self::set_current_zone`] before driving
@@ -1864,6 +1874,8 @@ impl EventVm {
             mog_visit_members: [None; MOG_VISIT_SLOTS],
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
+            event_ground: None,
+            server_height_holds: Arc::default(),
             current_zone: 0,
             dat_root: None,
             chocobo_race_data: None,
@@ -2928,11 +2940,13 @@ impl EventVm {
     /// Supply host elapsed time; WAIT/SLEEP consume it during interpreter dispatch.
     /// Player movement and external action holds retain their separate host-clock policy.
     pub fn tick(&mut self, dt_secs: f32) {
+        let regrounded = self.ground_event_actors();
         let selected = self.interpreter_clock_selected();
         if selected {
             self.tick_scene(dt_secs);
         }
         self.tick_tasks(dt_secs);
+        self.publish_regrounded(regrounded);
         self.release_delayed_casts(dt_secs);
         let hold_dt = dt_secs * WAIT_UNITS_PER_SEC;
         // Child task VMs tick too; only the scheduler owner drains the shared
@@ -4441,11 +4455,11 @@ impl EventVm {
                             ActorLookup(self.eventgetcode2(ACTOR_FLAG_TARGET_OFS)),
                         ),
                     };
-                    self.cues.push(EventCue::ActorFlag {
-                        target,
-                        flag,
-                        set: self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0,
-                    });
+                    let set = self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0;
+                    if op == OP_EVENT_FLAG_SNAP_HOLD {
+                        self.set_floor_snap_hold(target, set);
+                    }
+                    self.cues.push(EventCue::ActorFlag { target, flag, set });
                     self.advance(op);
                 }
                 OP_ACTOR_FLAG_2F | OP_ACTOR_FLAG_86 => {
@@ -5404,10 +5418,13 @@ impl EventVm {
                         // of the actor at +2, the bit 0x33 writes on the event entity
                         // (docs/event-woh-gates-floor-hold-observations-20261221.json).
                         (OP_ENTITYSPEED, 0x05) => {
+                            let target = ActorLookup(self.eventgetcode2(SNAP_HOLD_TARGET_OFS));
+                            let set = self.byte_at(SNAP_HOLD_VALUE_OFS) & 1 != 0;
+                            self.set_floor_snap_hold(target, set);
                             self.cues.push(EventCue::ActorFlag {
-                                target: ActorLookup(self.eventgetcode2(SNAP_HOLD_TARGET_OFS)),
+                                target,
                                 flag: EventActorFlag::FloorSnapHold,
-                                set: self.byte_at(SNAP_HOLD_VALUE_OFS) & 1 != 0,
+                                set,
                             });
                         }
                         (OP_MOVE, 0x01) => {

@@ -53,6 +53,7 @@ impl EventVm {
             Some(goal)
         } else {
             let known = self.seed_actor_work_position().is_some();
+            self.actor_state.lock().unwrap().movement.walk_spatial = false;
             self.cues.push(EventCue::ActorMove {
                 actor: ActorLookup::EVENT_ENTITY,
                 goal,
@@ -64,6 +65,7 @@ impl EventVm {
         let scene = self.scene.as_mut().unwrap();
         scene.motion = motion;
         scene.motion_spatial = false;
+        scene.motion_settling = false;
         scene.smove_budget = Some(budget);
         scene.controls_position |= player;
     }
