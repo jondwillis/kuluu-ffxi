@@ -8,6 +8,15 @@
    "evidence": "artifacts/little-comet-568a/trial.json and reference-fire-frames.json/current-fire-frames.json.",
    "identity": "november",
    "reason": "Both clients show a bright cluster above the user that spreads and fades on the same successful item use. The verdict covers the visible burst, with audio and exact frame timing outside the trial."
+  },
+  {
+   "family": "effects",
+   "scenario": "Little Comet effect ends after completion and leaves nothing after a zone change",
+   "status": "matched",
+   "reason": "Generators crac kir1 and kir2 are live in both, then gone in both after completion and after !zone during the effect. Kuluu ba4aa9e7f.",
+   "bead": "kuluu-next-f6s0.38.4",
+   "evidence": "artifacts/implement-0e8f-w50/c_z_mid.json, artifacts/implement-0e8f-w50/c_z_after.json, artifacts/implement-0e8f-w50/c_z2_mid2.json, artifacts/implement-0e8f-w50/c_z2_after.json; docs/handheld-firework-audio-and-lifecycle-paired-observations-implement-0e8f-w50-20261224.json",
+   "identity": "november"
   }
  ]
 }

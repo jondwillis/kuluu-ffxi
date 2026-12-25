@@ -155,5 +155,55 @@
   "/besiegemap with no Besieged data (needs a synthetic provider that withholds the 0x05E answer)",
   "session cleanup on the reference"
  ],
- "evidence_dir": "artifacts/implement-0e8f-w45/"
+ "evidence_dir": "artifacts/implement-0e8f-w45/",
+ "besiegemap_availability_paired_w50": {
+  "actor": "implement-0e8f-w50",
+  "date": "2026-12-24",
+  "identities": {
+   "reference_pin": "4cb22de1",
+   "game": "30261102_0",
+   "profile": "baseline, --timing",
+   "kuluu_build": "ba4aa9e7f (target/debug/kuluu), --timing",
+   "server": "local server slot 0 (--why inject), xi-survey-shim:73e01519, synthetic provider (not LSB-produced behaviour)",
+   "characters": "local copies Surveyfour (reference) and Surveyfivn (Kuluu), Southern San d'Oria"
+  },
+  "fixtures": {
+   "available": "besieged-0x05e-region-info (0x9C = 1)",
+   "unavailable": "besieged-0x05e-region-info-unavailable (0x9C = 0)"
+  },
+  "cases": [
+   {
+    "fixture": "available",
+    "route": "/besiegemap, Escape, /besiegemap",
+    "reference": "menu stack [cnqframe]; no chat line; Orders: Intercept Enemy; Battle Status three forces with Lv and state on separate lines; Imperial Standing box 123456; one Escape to world; reopen equal",
+    "kuluu": "one Region Info level; no chat line; same content (Lv and state on one line, already scored within tolerance); box 123456; one Escape to world; reopen equal",
+    "verdict": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w50/avail_open_ref.png",
+     "artifacts/implement-0e8f-w50/avail_open_kuluu.png"
+    ]
+   },
+   {
+    "fixture": "unavailable",
+    "route": "Commands > Region Info > Besieged, then /besiegemap, Escape, /besiegemap",
+    "reference": "help line \"Server is now calculating regional influences.\"; no Orders/Battle Status panel; no Imperial Standing box; West Aht Urhgan marker is a \"?\" icon; no chat line; menu route stack Commands, region list (row 1), map, one level per Escape; slash route one Escape to world; reopen equal",
+    "kuluu": "same help line; an Orders:/Battle Status: panel with no rows stays at the upper left; no Imperial Standing box; West Aht Urhgan marker stays the plain dot; no chat line; same Escape stacks; reopen equal",
+    "verdict": "differs: empty status panel; city marker does not change to \"?\"",
+    "frames": [
+     "artifacts/implement-0e8f-w50/unavail_menu_ref.png",
+     "artifacts/implement-0e8f-w50/unavail_menu_kuluu.png",
+     "artifacts/implement-0e8f-w50/unavail_open_ref.png",
+     "artifacts/implement-0e8f-w50/unavail_reopen_kuluu.png"
+    ]
+   },
+   {
+    "fixture": "no answer to 0x05A",
+    "verdict": "not run",
+    "reason": "synthetic_region_info.cpp only replaces the LSB 0x05E/0x071 reply; without a listed packet the stock reply is sent. It has no route to withhold the answer."
+   }
+  ],
+  "not_observed": [
+   "values of 0x9C other than 0 and 1"
+  ]
+ }
 }

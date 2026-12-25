@@ -1,0 +1,59 @@
+{
+ "bead": "kuluu-next-f6s0.38.4",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w50",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_app": "/Volumes/Kuluu/src/xi-ref-audio (silent-sound patches), sha256 30aaa6257530725e83e6e207b60d704a28255c8ba61519e3e75f1f7f25d94815, FFXI_SOUND_LOG=1 --silent-audio",
+  "game": "30261102_0",
+  "profile": "baseline, --timing",
+  "kuluu": "ba4aa9e7f target/debug/kuluu, --timing --sound --master-volume 0.001, RUST_LOG=info,audio=info",
+  "server": "shared xi-trial",
+  "characters": "reference Shadecheck (7), Kuluu Shadenative (8); West Ronfaure (100) !pos -244.4 -29.5 0.45 and -243.4",
+  "item": "4169 Little Comet, !additem 4169 5 each",
+  "host": "Mac mini, load 20-35"
+ },
+ "method": "Each use by one client, observed by both. Sounds: reference [sound] open/play lines (se011077 buffer hash db8b6624), Kuluu audio::sfx requests. Effect: scripts/reference_particle_census.py and Kuluu key-drive particle_census (no id), compared with idle baselines. Kuluu requests are playback intent at a muted level, not speaker capture.",
+ "audio": {
+  "verdict": "matched",
+  "uses": [
+   {
+    "user": "Kuluu",
+    "reference_se011077_s": 8.35,
+    "kuluu_se011077_s": 8.01
+   },
+   {
+    "user": "reference",
+    "reference_se011077_s": 5.39,
+    "kuluu_se011077_s": 5.8
+   },
+   {
+    "user": "reference",
+    "reference_se011077_s": 4.72,
+    "kuluu_se011077_s": 4.79
+   },
+   {
+    "user": "Kuluu",
+    "reference_se011077_s": 5.81,
+    "kuluu_se011077_s": 5.85
+   }
+  ],
+  "reference_buffer_stop": "natural stop about 7.7 s after play",
+  "other": "No other sound tied to the use in both clients (one reference own use also logged se000009 once; not repeated). Reference plays se124006 at intervals with and without a use; Kuluu requested no se124006. Lead only, not scored."
+ },
+ "lifecycle": {
+  "generators": "directory crac: kir1, kir2 (live in both clients about 7-10 s after the command)",
+  "completion": {
+   "verdict": "matched",
+   "detail": "No live crac generator in either client at 13 s and later after the command."
+  },
+  "zone_change": {
+   "verdict": "matched",
+   "detail": "Two uses (reference user; Kuluu user). crac kir1/kir2 live in both, then !zone 101 on both clients: no crac row live in either about 25 s later, and none 2 s after that on the second use."
+  },
+  "not_observed": "Sound cut-off on zoning: the one-shot ended about as the zone started. Census was not taken during the zone load."
+ },
+ "not_compared": "Caster item motion was not separately recorded. A frame sequence was attempted, but captures took 10-20 s each at this host load.",
+ "restore": "chars position fields and char_inventory rows for 7 and 8 equal the before dump; char_stats equal; accounts_sessions empty.",
+ "evidence": "artifacts/implement-0e8f-w50/ (ref_sound.log, kuluu_sfx.log, c_*.json censuses, use_times.txt, before dumps)"
+}
