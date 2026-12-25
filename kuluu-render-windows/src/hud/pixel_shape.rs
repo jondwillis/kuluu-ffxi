@@ -3,7 +3,7 @@
 
 use bevy::prelude::*;
 
-use crate::hud::style::pt;
+use crate::hud::style::{pt, theme};
 
 /// One rectangle of a shape, in points: x, y, width, height.
 pub(super) type Span = [f32; 4];
@@ -52,6 +52,30 @@ pub(super) fn side_triangle(width: f32, rows: u8, points_left: bool) -> Vec<Span
             [x, f32::from(row), w, 1.0]
         })
         .collect()
+}
+
+const PAGE_ARROW_WIDTH: f32 = 14.0;
+const PAGE_ARROW_ROWS: u8 = 9;
+
+/// A window's page arrow, pointing out from the side it stands on.
+#[derive(Component)]
+pub(super) struct PageArrow {
+    pub(super) points_left: bool,
+}
+
+/// A red page arrow placed by `node`.
+pub(super) fn spawn_page_arrow(parent: &mut ChildSpawnerCommands, node: Node, points_left: bool) {
+    parent
+        .spawn((PageArrow { points_left }, node))
+        .with_children(|slot| {
+            spawn_shape(
+                slot,
+                PAGE_ARROW_WIDTH,
+                f32::from(PAGE_ARROW_ROWS),
+                &side_triangle(PAGE_ARROW_WIDTH, PAGE_ARROW_ROWS, points_left),
+                theme::DANGER,
+            );
+        });
 }
 
 /// The triangle cut from a top left corner by an angled edge, in one-point

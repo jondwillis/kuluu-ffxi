@@ -13,9 +13,12 @@
 //! Row text, orb and gauge colours follow the row class (see
 //! [`VanaboutRowClass::look`]); the palette comes from the paired observation
 //! docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json.
-//! The window also draws the shared hand pointer on the cursor row, header
-//! page arrows, a scrollbar
-//! and eight full rows; the cursor reaches the eighth before the list scrolls.
+//! The window also draws the shared hand pointer on the cursor row, red
+//! header page arrows, a scrollbar and eight full rows; the cursor reaches the
+//! eighth before the list scrolls. Each gauge sits on the lower edge of its
+//! row, below the name, with its count drawn over it
+//! (docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json
+//! and its reference frame).
 //!
 //! The same window draws each page in [`QuestsListPages`]: the Records of
 //! Eminence Current list and Objective List levels share the reference list
@@ -37,7 +40,7 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::vanabout_detail::VanaboutDetailView;
-use super::{chrome, item_screen::CoversCompassClock};
+use super::{chrome, item_screen::CoversCompassClock, pixel_shape};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 /// The page of the Quests route that this plugin draws.
@@ -60,8 +63,6 @@ const NAME_INSET: Length = Length::points(56.0);
 const ORB_LEFT: Length = Length::points(38.0);
 const ORB_LARGE: Length = Length::points(12.0);
 const ORB_SMALL: Length = Length::points(8.0);
-const ARROW: Length = Length::points(7.0);
-const ARROW_STROKE: Length = Length::points(2.0);
 const HEADER_ARROW_INSET: Length = Length::points(24.0);
 const SCROLLBAR_INSET: Length = Length::points(6.0);
 const GAUGE_WIDTH: Length = Length::points(72.0);
@@ -431,12 +432,11 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                     ..default()
                 },
             ));
-            spawn_header_arrows(panel, first > 0, first + VISIBLE_ROWS < total);
+            spawn_header_arrows(panel);
             panel
                 .spawn(Node {
                     flex_direction: FlexDirection::Column,
                     height: ROW_HEIGHT.times(VISIBLE_ROWS as f32).val(),
-                    overflow: Overflow::clip(),
                     ..default()
                 })
                 .with_children(|rows| {
@@ -475,31 +475,10 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
         });
 }
 
-/// A chevron that points along `angle` (0 is right), drawn from two borders.
-fn chevron(angle: f32, colour: Color) -> impl Bundle {
-    (
-        Node {
-            width: ARROW.val(),
-            height: ARROW.val(),
-            border: UiRect {
-                top: ARROW_STROKE.val(),
-                right: ARROW_STROKE.val(),
-                ..default()
-            },
-            ..default()
-        },
-        BorderColor::all(colour),
-        UiTransform::from_rotation(Rot2::radians(angle + std::f32::consts::FRAC_PI_4)),
-    )
-}
-
-/// Page arrows in the heading line, lit when more rows lie in that direction.
-fn spawn_header_arrows(panel: &mut ChildSpawnerCommands, more_above: bool, more_below: bool) {
-    for (left, angle, lit) in [
-        (true, std::f32::consts::PI, more_above),
-        (false, 0.0, more_below),
-    ] {
-        let colour = if lit { theme::TEXT } else { theme::MUTED };
+/// The page arrows at both ends of the heading line. The reference draws both
+/// red at the top of a list that only scrolls down, so neither dims.
+fn spawn_header_arrows(panel: &mut ChildSpawnerCommands) {
+    for left in [true, false] {
         let mut node = Node {
             position_type: PositionType::Absolute,
             top: TOP_PADDING.plus(Length::points(4.0)).val(),
@@ -510,9 +489,7 @@ fn spawn_header_arrows(panel: &mut ChildSpawnerCommands, more_above: bool, more_
         } else {
             node.right = HEADER_ARROW_INSET.val();
         }
-        panel.spawn(node).with_children(|slot| {
-            slot.spawn(chevron(angle, colour));
-        });
+        pixel_shape::spawn_page_arrow(panel, node, left);
     }
 }
 
@@ -589,50 +566,55 @@ fn spawn_row(
                 &row.name.clone().unwrap_or_default(),
                 row.class.text_colour(selected),
             ));
-            line.spawn(Node {
-                position_type: PositionType::Absolute,
-                right: GAUGE_RIGHT.val(),
-                top: Val::ZERO,
-                height: Val::Percent(100.0),
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::Center,
-                ..default()
-            })
-            .with_children(|gauge| {
-                gauge
-                    .spawn((
-                        Node {
-                            width: GAUGE_WIDTH.val(),
-                            height: GAUGE_HEIGHT.val(),
-                            flex_shrink: 0.0,
-                            border_radius: BorderRadius::all(GAUGE_HEIGHT.val()),
-                            ..default()
-                        },
-                        BackgroundColor(GAUGE_TRACK),
-                    ))
-                    .with_children(|track| {
-                        track.spawn((
-                            Node {
-                                width: Val::Percent(row.gauge_fraction() * 100.0),
-                                height: Val::Percent(100.0),
-                                border_radius: BorderRadius::all(GAUGE_HEIGHT.val()),
-                                ..default()
-                            },
-                            BackgroundColor(look.gauge_fill),
-                        ));
-                    });
-                gauge.spawn((
-                    Text::new(progress),
-                    style::text_font(text_size::SMALL),
-                    style::text_outline(),
-                    TextColor(theme::TEXT),
-                    Node {
-                        margin: UiRect::left(space::GUTTER.val()),
-                        ..default()
-                    },
-                ));
-            });
+            spawn_gauge(line, progress, row.gauge_fraction(), look.gauge_fill);
         });
+}
+
+/// Marks a row's progress gauge.
+#[derive(Component)]
+struct RowGauge;
+
+/// The gauge centred on the row's lower edge, so it covers no name, with the
+/// count drawn over its right end.
+fn spawn_gauge(line: &mut ChildSpawnerCommands, progress: String, fraction: f32, fill: Color) {
+    line.spawn((
+        RowGauge,
+        Node {
+            position_type: PositionType::Absolute,
+            right: GAUGE_RIGHT.val(),
+            bottom: GAUGE_HEIGHT.times(-0.5).val(),
+            width: GAUGE_WIDTH.val(),
+            height: GAUGE_HEIGHT.val(),
+            justify_content: JustifyContent::FlexEnd,
+            align_items: AlignItems::Center,
+            border_radius: BorderRadius::all(GAUGE_HEIGHT.val()),
+            ..default()
+        },
+        BackgroundColor(GAUGE_TRACK),
+    ))
+    .with_children(|track| {
+        track.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::ZERO,
+                width: Val::Percent(fraction * 100.0),
+                height: Val::Percent(100.0),
+                border_radius: BorderRadius::all(GAUGE_HEIGHT.val()),
+                ..default()
+            },
+            BackgroundColor(fill),
+        ));
+        track.spawn((
+            Text::new(progress),
+            style::text_font(text_size::SMALL),
+            style::text_outline(),
+            TextColor(theme::TEXT),
+            Node {
+                margin: UiRect::right(space::GUTTER.val()),
+                ..default()
+            },
+        ));
+    });
 }
 
 fn pointer_intents(
@@ -1011,6 +993,37 @@ mod tests {
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn each_gauge_sits_on_the_lower_edge_of_its_row() {
+        let mut app = app_with_cursor_at_top();
+        app.update();
+        let world = app.world_mut();
+        let gauges: Vec<Node> = world
+            .query_filtered::<&Node, With<RowGauge>>()
+            .iter(world)
+            .cloned()
+            .collect();
+        assert_eq!(gauges.len(), VISIBLE_ROWS);
+        for node in gauges {
+            assert_eq!(node.top, Val::Auto, "not centred over the name");
+            assert_eq!(node.bottom, GAUGE_HEIGHT.times(-0.5).val());
+        }
+    }
+
+    #[test]
+    fn the_header_draws_the_shared_page_arrows() {
+        let mut app = app_with_cursor_at_top();
+        app.update();
+        let world = app.world_mut();
+        let mut sides: Vec<bool> = world
+            .query::<&pixel_shape::PageArrow>()
+            .iter(world)
+            .map(|arrow| arrow.points_left)
+            .collect();
+        sides.sort_unstable();
+        assert_eq!(sides, [false, true]);
     }
 
     #[test]
