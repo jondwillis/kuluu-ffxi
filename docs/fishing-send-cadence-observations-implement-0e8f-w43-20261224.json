@@ -1,0 +1,43 @@
+{
+  "id": "fishing-send-cadence-observations-implement-0e8f-w43-20261224",
+  "beads": ["kuluu-next-dwfc.2.16"],
+  "kind": "reference and Kuluu observation; one client at a time, one local server",
+  "question": "Do the idle c2s datagram intervals agree, what is Kuluu's press-to-0x110 delay over 20 presses, and how long does Kuluu take from a fishing result to idle?",
+  "identity": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "reference": "baseline, --timing (30 FPS), Shadecheck",
+    "kuluu": "66b5521c1 (dev build), --timing (30 FPS), baseline, Surveyfivn",
+    "server": "local slot 0, fixture c2s-packet-log-settings, zone 248 only, Selbina (44.5, 1.04142, -44.5)",
+    "host": "Mac mini, loaded (load 17 to 32 during the Kuluu casts)"
+  },
+  "idle_interval": {
+    "timed": "Every client-to-server UDP datagram at the map server's interface (tcpdump in the map container's network namespace), about 30 s, character standing still. Both clients, same capture and clock. An idle datagram is the periodic position datagram (0x015): the reference sent no other packet id in its window, and the map log, which omits only 0x015, has no line for Kuluu in its window.",
+    "reference_s": {"intervals": 71, "mean": 0.416, "median": 0.416, "sd": 0.083, "min": 0.280, "max": 0.887},
+    "reference_client_side_0x015_s": {"intervals": 76, "mean": 0.417, "median": 0.417, "sd": 0.081, "min": 0.278, "max": 0.886},
+    "kuluu_s": {"intervals": 74, "mean": 0.404, "median": 0.400, "sd": 0.024, "min": 0.322, "max": 0.499},
+    "verdict": "Agree: medians differ by 0.016 s. The reference interval is more scattered."
+  },
+  "press_to_0x110_at_5_s": {
+    "kuluu_method": "Key-drive Enter 5.0 s after status 56. Map-log receipt time less 0.025 s, the median receipt-minus-client-send of the 12 reference 0x110 sends of this session (0.023 to 0.037). The press time is taken before the key-drive request, so the value includes its input latency.",
+    "kuluu_s": [0.253, 0.160, 0.285, 0.205, 0.268, 0.570, 0.144, 0.267, 0.393, 0.166, 0.188, 0.170, 0.166, 0.275, 0.173, 0.577, 0.365, 0.169, 0.568, 0.268],
+    "kuluu": {"n": 20, "min": 0.144, "median": 0.260, "max": 0.577, "mean": 0.282},
+    "reference_new_s": [0.382, 0.164, 0.340, 0.097, 0.158, 0.376],
+    "reference_new": {"n": 6, "min": 0.097, "median": 0.252, "max": 0.382},
+    "reference_with_w27": {"n": 12, "min": 0.097, "median": 0.340, "max": 0.491, "mean": 0.302},
+    "verdict": "Medians differ by 0.08 s against 12 reference casts (0.11 s against the earlier 6 alone, 0.008 s against the new 6 alone). Three of 20 Kuluu delays (0.568 to 0.577 s) exceed the reference maximum by less than 0.1 s. Every Enter cast printed 'You give up.'"
+  },
+  "result_to_idle_s": {
+    "measure": "First status 62 to the next status 0.",
+    "kuluu_give_up": {"n": 20, "min": 3.694, "median": 3.998, "max": 4.020},
+    "reference_give_up_this_session": {"n": 6, "min": 3.578, "median": 3.765, "max": 3.796},
+    "reference_give_up_w27_casts": {"n": 8, "min": 3.548, "median": 3.719, "max": 3.767},
+    "kuluu_no_catch": [3.998, 3.803, 4.000, 3.999],
+    "reference_no_bite_stored": "3.58 to 3.85 s (n=19), docs/fishing-paired-observations-20261202.json",
+    "kuluu_lost_catch_after_a_bite_with_no_input": [3.998],
+    "reference_timeout_stored": "3.86 to 4.27 s (n=3)",
+    "not_measured": ["line break", "rod break", "catch"],
+    "verdict": "Kuluu runs about 0.23 to 0.28 s long on give-up and no-catch, inside the 0.3 s tolerance. No constant was changed."
+  },
+  "evidence": "artifacts/implement-0e8f-w43/ (udp.log, map-110.log, idle_ref.json, idle_kuluu.json, ref_casts.jsonl, kuluu_casts.log, kuluu_casts.jsonl, nocatch.log, kuluu_nocatch.jsonl, an.py, idle_an.py, idle2.py)"
+}
