@@ -908,7 +908,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         // Drawn by `hud::macro_editor`; the keys move a 2x10 grid.
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => &[],
         // Drawn by `hud::equip_set`; its owner moves the grid and piece list.
-        MenuKind::EquipSetEdit { .. } | MenuKind::EquipSetPiece { .. } => &[],
+        MenuKind::EquipSetEdit { .. }
+        | MenuKind::EquipSetPiece { .. }
+        | MenuKind::EquipSetStorage { .. } => &[],
         MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => {
             DROP_CONFIRM_ENTRIES
         }
@@ -974,7 +976,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         }
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => "Macro",
         MenuKind::EquipSetEdit { .. } => "Equipment",
-        MenuKind::EquipSetPiece { .. } => "Storage Options",
+        MenuKind::EquipSetPiece { .. } | MenuKind::EquipSetStorage { .. } => "Storage Options",
         MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => "Options",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
@@ -1035,6 +1037,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::MacroEdit { .. }
             | MenuKind::EquipSetEdit { .. }
             | MenuKind::EquipSetPiece { .. }
+            | MenuKind::EquipSetStorage { .. }
     )
 }
 
