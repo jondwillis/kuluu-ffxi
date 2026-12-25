@@ -8,6 +8,7 @@ pub const STEP_MAX: f32 = kuluu_render::dat_mzb::MAX_GROUND_STEP_UP;
 /// Retail's 45 degree floor/wall rule: a face is FLOOR if its normal.y >=
 /// FLOOR_COS, otherwise it's a WALL. Single definition in
 /// `dat_mzb::FLOOR_NORMAL_MIN`.
+/// The retail rule is unverified implementation history (research/XIClient).
 pub const FLOOR_COS: f32 = kuluu_render::dat_mzb::FLOOR_NORMAL_MIN;
 
 /// Total height range under which the window carries no ramp at all (poof):
@@ -93,6 +94,7 @@ pub const DEPEN_MAX_PUSH: f32 = 0.15;
 /// Dynamic obstacles: search radius for the contact candidate: retail seeds
 /// its nearest-actor scan with a squared distance of 64, so only actors
 /// within 8 yalms of the projected position are ever candidates.
+/// The retail seed value is unverified.
 pub const CONTACT_SEARCH_RADIUS: f32 = 8.0;
 
 /// Retail's contact block budget, decremented each tick by
@@ -100,6 +102,7 @@ pub const CONTACT_SEARCH_RADIUS: f32 = 8.0;
 /// GameManager::CheckTick, which returns `60 / EffectiveFramerate` -- so the
 /// unit is a sixtieth of a second and the window holds at ~0.5 s on any
 /// framerate.
+/// Identified binary (static read): docs/reference-citation-actors-walker-contracts.json.
 pub const CONTACT_BLOCK_TICKS: f32 = 30.0;
 
 /// The tick unit `CONTACT_BLOCK_TICKS` counts in, imported from the movement
@@ -116,6 +119,7 @@ pub const CONTACT_TICKS_PER_SEC: f32 = crate::view_native::input::RETAIL_MOVE_TI
 /// default `GameManager::FPSDivisor` of 2 makes that `RETAIL_FPS`. The walker
 /// integrates on a fixed clock, so that per-frame accumulator is re-expressed
 /// here as a continuous acceleration and a terminal speed.
+/// Identified binary (static read, fall step): docs/reference-citation-actors-walker-contracts.json.
 #[derive(Clone, Copy, Debug)]
 pub struct FallModel {
     /// Downward acceleration, yalms/s^2.
@@ -126,13 +130,16 @@ pub struct FallModel {
 
 /// Growth of retail's per-frame fall step, per `CONTACT_TICKS_PER_SEC` tick
 /// (`GameManager::CheckTick` is the elapsed frame time in those ticks).
+/// Identified binary (static read): docs/reference-citation-actors-walker-contracts.json.
 const FALL_STEP_GAIN_PER_TICK: f32 = 0.040_833_335;
 
-/// Ceiling retail clamps that per-frame fall step to, in yalms.
+/// Ceiling retail clamps that per-frame fall step to, in yalms
+/// (identified binary: docs/reference-citation-actors-walker-contracts.json).
 const FALL_STEP_MAX: f32 = 1.0;
 
 /// The rendered-frame rate retail applies the fall step on, imported rather
 /// than re-typed.
+/// The retail frame rate is unverified here.
 const FALL_FRAMES_PER_SEC: f32 = kuluu_render::scheduler_runtime::RETAIL_FPS;
 
 impl Default for FallModel {

@@ -537,6 +537,7 @@ pub(crate) fn row_lit(on_cursor: bool, count_prompt_open: bool) -> bool {
 
 /// Retail paints the cursor row gold and dims a row the player cannot act on
 /// (a ware they cannot afford, an entry the window will not take).
+/// The retail colours are unverified here.
 pub fn row_color(cursor: bool, enabled: bool) -> Color {
     match (cursor, enabled) {
         (true, _) => theme::CURSOR,

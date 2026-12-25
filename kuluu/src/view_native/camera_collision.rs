@@ -136,7 +136,8 @@ pub struct LeashState {
     /// Retail's locked camera ([`super::locked_camera`]) and the target it is locked on, while a lock
     /// holds.
     locked: Option<Lock>,
-    /// The locked target and the height of its camera point, read once per lock as retail does.
+    /// The locked target and the height of its camera point, read once per lock as retail does
+    /// (identified binary, see [`super::locked_camera`]).
     target_rise: Option<(u32, f32)>,
     /// How far the rendered view still sits from the chase rig's after a lock released.
     handoff: Option<Handoff>,
@@ -385,6 +386,7 @@ struct Lock {
 /// starts wherever the lock left the eye, and the released rig starts there too. The look point eases
 /// from the locked one to the focus at the share per tick retail's look point follows its goal with
 /// ([`super::locked_camera::follow_share`]).
+/// Identified binary for the follow share: see [`super::locked_camera`].
 #[derive(Clone, Copy, Default)]
 struct Handoff {
     eye: Vec3,
@@ -405,7 +407,8 @@ impl Handoff {
 
 /// Whether the chase camera should collide with zone MMB static placements (Mog
 /// House furniture and the exit-door model). Inside a Mog House this is always
-/// on — retail's "furniture camera collision" — because the interior is sealed
+/// on — the "furniture camera collision" (an unverified retail claim) — because the
+/// interior is sealed
 /// only by ~two dozen MMB placements and the closed door is one of them; without
 /// this the camera slips through the doorway gap in the MZB wall and escapes the
 /// room. Enabling it zone-wide would raycast thousands of city placements every
@@ -422,6 +425,7 @@ impl Handoff {
 /// triangles are filtered by retail's `DoubleSidedSkipPolicy`
 /// ([`ffxi_dat::mzb::double_sided_skip`]) while MMB models carry no
 /// `CollisionMeshHeader.Flags` and are raycast whole.
+/// The retail skip policy is unverified implementation history (research/XIClient).
 pub fn camera_collides_with_mmb(source: CameraCollisionSource, in_mog_house: bool) -> bool {
     source.uses_mmb() || in_mog_house
 }

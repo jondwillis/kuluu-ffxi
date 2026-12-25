@@ -60,6 +60,7 @@ pub struct DialogGridLabel {
 }
 
 /// Retail delivery box is a 2x4 grid.
+/// That grid shape is unverified against retail.
 pub const MAX_GRID_CELLS: usize = 8;
 
 #[derive(Message, Debug, Clone, Copy)]
@@ -226,6 +227,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             // only disables primitive drawing when field_48 == 0, so the cutscene
             // text box stays visible through HIDE_HUD (research/XiEvents/OpCodes/
             // 0x0067.md). The panel must survive apply_hud_hidden with it.
+            // The retail behaviour is unverified implementation history.
             HudHideExempt,
             DialogPanel,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::Centre),
@@ -958,6 +960,40 @@ mod tests {
                         .choice
                 })
                 .collect()
+        }
+
+        /// With the Mog House menu plugin omitted, the root frame's rows show
+        /// in this panel and each answers its own choice. With the plugin the
+        /// panel leaves the frame to it.
+        #[test]
+        fn the_mog_menu_rows_answer_without_the_mog_house_plugin() {
+            let rows = ["Storage", "Delivery Box", "Change Jobs", "Remodel"];
+            let mog_root = || {
+                let mut x = d();
+                x.npc_id = kuluu_snapshot::MOG_MENU_NPC_ID;
+                x.prompt = Some(kuluu_snapshot::MOG_MENU_ROOT_PROMPT.into());
+                x.choices = rows.map(String::from).into();
+                x
+            };
+            let show = |owned: bool| {
+                let mut app = app_with_panel();
+                if owned {
+                    app.init_resource::<MogHouseMenuOwned>();
+                }
+                app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(mog_root());
+                app.insert_resource(InputMode::Dialog(DialogCursor::default()));
+                run_draw(&mut app);
+                app
+            };
+
+            let mut app = show(false);
+            let world = app.world_mut();
+            assert_eq!(panel_display(world), Display::Flex);
+            assert_eq!(row_labels(world), rows);
+            assert_eq!(row_choices(world), [0, 1, 2, 3]);
+
+            let mut app = show(true);
+            assert_eq!(panel_display(app.world_mut()), Display::None);
         }
 
         #[test]

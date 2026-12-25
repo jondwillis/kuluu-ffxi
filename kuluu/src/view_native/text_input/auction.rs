@@ -316,6 +316,7 @@ fn browse(
 /// `InputMode::Auction` are owned by [`auction_mode_sync_system`]; Esc at the
 /// root closes the UI client-side (retail keeps no server-side "closed"
 /// notion).
+/// That retail keeps none is unverified.
 #[allow(clippy::too_many_arguments)]
 fn handle_auction_key(
     key: &Key,
@@ -327,6 +328,7 @@ fn handle_auction_key(
 ) -> Option<InputMode> {
     // Async op in flight: retail closes the panes and ignores input while the
     // dot spinner runs.
+    // The retail behaviour is unverified here.
     if scene_state.snapshot.auction.busy.is_some() {
         return None;
     }
@@ -452,6 +454,7 @@ fn nav_horizontal(
 
 /// Esc: back out one level, retail-style; `Some(World)` only when closing the
 /// whole UI from the root menu.
+/// The retail style is unverified.
 fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option<InputMode> {
     match &screen.screen {
         AhScreen::Root { .. } => {

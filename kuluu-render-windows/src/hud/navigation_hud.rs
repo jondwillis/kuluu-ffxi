@@ -79,6 +79,7 @@ impl Plugin for NavigationHudPlugin {
 /// covers the compass and the clock. The zone streaming banner and a route
 /// chart zone ([`crate::minimap::retail::ZoneMapKind::RouteChart`]) hide only
 /// the compass. The clock keeps its place under the empty compass slot.
+/// Unverified here against the reference.
 pub(crate) fn hide_compass_and_clock(
     view: Option<Res<crate::hud::log_view::LogViewMode>>,
     arrival: Option<Res<kuluu_render_core::zone_arrival::ZoneArrivalState>>,

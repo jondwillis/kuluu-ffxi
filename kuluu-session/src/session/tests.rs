@@ -3090,6 +3090,7 @@ fn talknumwork2_substitutes_the_caught_item() {
     // Retail colours the item name apart from the rest of the line, so the
     // substitution must survive as its own span rather than being flattened
     // into the surrounding text.
+    // The retail colouring is unverified here.
     let item: Vec<&crate::state::ChatSpan> = line
         .spans
         .iter()

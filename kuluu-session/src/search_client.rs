@@ -92,7 +92,7 @@ async fn drain_ah_list<S: AsyncRead + AsyncWrite + Unpin>(
         if page.is_final {
             break page.total_count;
         }
-        // Retail pulls the catalog a page at a time. LSB queues every page up
+        // Retail pulls the catalog a page at a time (unverified). LSB queues every page up
         // front (search_handler.cpp HandleAuctionHouseRequest), so its surplus
         // re-dump lands behind the pages we are still reading and is dropped
         // when we close; a server that pages on demand sends nothing at all

@@ -75,8 +75,18 @@ Button map:
 
 Gamepad names above follow `PadBindings::retail` in `kuluu-render-ui/src/keybinds/pad.rs`.
 The grips send keyboard keys, because a gamepad has no extra buttons for them. Keys follow the Standard keyboard preset.
-On a Deck on 2026-12-25, Steam did not apply this layout after `install`.
-It loaded its `controller_neptune_gamepad+mouse.vdf` template for the shortcut, so the grip keys are unverified ([kva4.8](#known-gaps)).
+### How Steam selects the layout
+
+Observed on a Deck on 2026-12-25. Both paths are under `Steam Controller Configs/<id>/config/`.
+
+- `configset_controller_neptune.vdf` needs `"kuluu" { "autosave" "1" }`. The key is the shortcut name in lower case.
+  Steam then loads `kuluu/controller_neptune.vdf`. Without the entry it loads a template.
+- `configset_<serial>.vdf`, named after the Deck's controller serial, wins over that file.
+  Steam recorded `"kuluu" { "template" "controller_neptune_gamepad+mouse.vdf" }` there. Remove that entry.
+
+`install` writes the first entry and removes a Deck template entry from the second.
+The 2026-12-19 AppImage predates that step, so edit both files with Steam closed, or build a new AppImage.
+The grip keys are unverified ([kva4.8](#known-gaps)).
 
 ## Launch in Game Mode
 
@@ -110,7 +120,7 @@ Tracked under the epic `kuluu-next-kva4`.
 | --- | --- |
 | `kuluu-next-kva4.5` | `PlatformProfile`: one owner for per-OS seams and form-factor detection |
 | `kuluu-next-kva4.7` | Install detection for Steam and Proton prefixes and SD-card libraries |
-| `kuluu-next-kva4.8` | The AppImage runs in Game Mode; Steam does not apply the shipped layout; the AppImage writes no log |
+| `kuluu-next-kva4.8` | The AppImage runs in Game Mode; grip keys and the rebuilt installer are unverified; the AppImage writes no log |
 | `kuluu-next-kva4.11` | Launcher login: pad focus cannot reach the username and password fields; chip delete needs a deliberate press |
 | `kuluu-next-kva4.12` | Verify the Steam on-screen keyboard request in Game Mode |
 | `kuluu-next-kva4.13` | HorizonXI server profile does not match on the Deck |

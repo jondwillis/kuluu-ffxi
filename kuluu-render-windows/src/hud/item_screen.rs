@@ -171,6 +171,7 @@ impl Plugin for ItemsWindowPlugin {
 }
 
 /// Retail's bag-flip order in the item window.
+/// The retail order is unverified.
 pub const BAG_DISPLAY_ORDER: &[u8] = {
     use ffxi_proto::map::container as c;
     &[
@@ -289,6 +290,7 @@ pub fn items_window_bags(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
 /// accessible bag in display order, then the Options box, then back to the
 /// first bag. Returns the newly shown bag id when the bag changed (the caller
 /// resets the list cursor).
+/// The retail key behaviour is unverified.
 pub fn select_active_window(
     snap: &kuluu_snapshot::SceneSnapshot,
     active: &mut ItemScreenContainer,
@@ -1199,6 +1201,7 @@ fn augment_description_lines(
 
 /// Retail prints the window-change key's glyph before "Sort" ("+ :Sort"); ours
 /// follows whatever SelectActiveWindow is bound to.
+/// The retail glyph is unverified here.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn update_item_screen(
     mode: Res<InputMode>,

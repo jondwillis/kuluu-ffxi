@@ -140,7 +140,8 @@ fn panel_frame() -> (
 }
 
 /// Retail anchors the Wide Scan roster on the left screen edge; the other
-/// submodes keep the panel top-right (vanilla reference, kuluu-lf42).
+/// submodes keep the panel top-right (noted on kuluu-lf42 as a
+/// reference observation; no tracked record, so unverified).
 fn panel_region(mode: MapSubMode) -> HudRegion {
     if mode == MapSubMode::WideScan {
         HudRegion::LeftStack
@@ -766,6 +767,7 @@ pub fn map_open(mode: &InputMode) -> bool {
 /// Retail hides a CHAR-typed entry with no name — no list row, no map dot
 /// (research/XiPackets world/server/0x00F4 `Type` note). Shared by the row
 /// builder and the dot layer so the two surfaces never disagree.
+/// The retail hiding rule is unverified (research/XiPackets).
 fn widescan_entry_hidden(e: &kuluu_snapshot::WidescanEntry, snap: &SceneSnapshot) -> bool {
     e.kind == ffxi_proto::map::tracking::kind::CHAR
         && e.name.is_empty()

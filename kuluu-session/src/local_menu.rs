@@ -258,6 +258,7 @@ enum Action {
     /// Rebuild the box-content menu from the stored slot snapshot.
     DeliveryBack,
     /// The retail Accept → Get take chain for an inbox slot.
+    /// The retail chain is unverified here.
     DeliveryTake {
         box_no: DeliveryBoxNo,
         slot: u8,
@@ -483,6 +484,7 @@ pub struct LocalMenuSession {
     /// Send-panel recipient, kept across per-op menu rebuilds (retail keeps the
     /// locked name until the panel closes). Server-verified via 0x04D Query
     /// before empty-slot rows activate.
+    /// That retail keeps it locked is unverified.
     recipient: Option<String>,
     /// The items of the Layout safes. Closing a menu keeps them.
     furniture: SafeFurnishings,
@@ -855,6 +857,7 @@ impl LocalMenuSession {
     /// The box-content menu, rendered once the 0x04D open flow settles: one row
     /// per occupied slot, Cancel closes the box (PostClose). Retail shows this
     /// as an 8-slot grid panel; the dialog list carries the same choices.
+    /// The retail panel is unverified here.
     pub fn open_delivery_box(
         &mut self,
         box_no: DeliveryBoxNo,
@@ -873,6 +876,7 @@ impl LocalMenuSession {
         }
         // Build the retail 2x4 grid overlay alongside the flat rows: each
         // selectable cell records the choice index of the row it activates.
+        // The retail grid shape is unverified here.
         let mut cells: Vec<DialogGridCell> = Vec::with_capacity(pbx::SLOT_COUNT);
         for (i, cell) in slots.iter().enumerate() {
             match cell {
@@ -1084,6 +1088,7 @@ impl LocalMenuSession {
             }
             // Retail lets you choose which box to open (Receive default); the
             // dedicated screen also toggles between them in-window.
+            // Reference observation for the Receive default: docs/delivery-input-observations.md.
             Action::OpenDeliveryBox => Advance::Frame(self.push(delivery_menu())),
             Action::DeliveryOpen { box_no } => Advance::DeliveryOpen { box_no },
             Action::DeliverySlot { box_no, slot } => {
@@ -1497,6 +1502,7 @@ fn recipient_entry_frame() -> DialogState {
 
 /// Quantity rows 1..=stack for a picked stack. Retail uses a numeric spinner;
 /// the dialog list carries the same range.
+/// The retail spinner is unverified here.
 fn quantity_menu(slot: u8, inventory_slot: u8, item_no: u16, quantity: u32) -> Menu {
     let rows = (1..=quantity)
         .map(|q| {

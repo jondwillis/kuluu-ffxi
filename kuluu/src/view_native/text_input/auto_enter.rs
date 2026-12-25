@@ -2,7 +2,7 @@
 //! message frames advance themselves after their read time instead of
 //! parking on Enter.
 //!
-//! Retail mechanism: the message box waits at the continue-prompt code that
+//! Retail mechanism (unverified lead): the message box waits at the continue-prompt code that
 //! ends the entry's text stream — `7F 31/32/33/37` show the ▼ prompt and wait
 //! for a key press, `7F 34/35/36 NN` self-advance after NN seconds
 //! (research/cexi-docs/dialog/format.md, "the continue-prompt codes"). The
@@ -34,6 +34,7 @@ const BLACKLIST: &[&str] = &["Paintbrush of Souls", "Geomantic Reservoir"];
 
 /// Seconds of display per character: retail's dialog typing pace, so a line
 /// is still readable before auto-enter advances it. Deliberate tuning.
+/// The retail typing pace is unverified.
 const READ_TIME_PER_CHAR: f32 = 0.025;
 /// Short lines still get a beat to land.
 const READ_TIME_MIN: f32 = 1.5;

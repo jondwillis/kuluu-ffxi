@@ -341,6 +341,7 @@ pub struct DialogSession {
     /// load gate reads. Fed from
     /// [`crate::session::event_transport::receive`]; an absent entry is Type 0.
     /// research/XiEvents/OpCodes/0x005B.md
+    /// Retail field and offset are partial: docs/reference-citation-events-dialog-contracts.json.
     entity_types: std::collections::HashMap<u32, u8>,
     actor_table_positions: std::collections::HashMap<u32, u16>,
     /// The entities whose last positioned 0x00E told the client to keep the server
@@ -1388,6 +1389,7 @@ impl DialogSession {
     /// owning event must not be drained by a Mode-0 EVENT_END: that would
     /// kill the server-side event mid-transaction and OnEventUpdate would find
     /// no currentEvent (vendor/server/src/map/packets/c2s/0x05b_eventend.cpp).
+    /// That retail's tag is global per event is unverified.
     pub fn has_pending_tag(&self) -> bool {
         self.runner
             .as_ref()
@@ -1435,6 +1437,7 @@ impl DialogSession {
     /// box hides until the next message opcode reopens it; a plain
     /// `Advance::Waiting` cannot signal this because ticks parked while a frame
     /// is up report Waiting too.
+    /// The retail flag behaviour is unverified (research/XiEvents).
     pub fn take_frame_closed(&mut self) -> bool {
         let up = self.text_input_open || self.runner.as_ref().is_some_and(|r| r.frame_displayed());
         let closed = self.frame_was_up && !up;
@@ -1850,6 +1853,7 @@ impl DialogSession {
     /// under both its server id and target index: the VM's 0x5B/0x66 gate
     /// resolves a named actor to one of those keys (retail's GetActorIndex,
     /// research/XiEvents/Event VM Functions.md).
+    /// Partial contract: docs/reference-citation-events-dialog-contracts.json.
     pub fn note_entity_type(&mut self, unique_no: u32, act_index: u16, type_: u8) {
         self.note_actor_table_position(unique_no, act_index);
         self.entity_types.insert(unique_no, type_);
@@ -2507,6 +2511,7 @@ pub enum ResolvedCue {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MapOp {
     /// Open the Map on zone `map_id`; `tutorial` is retail's help-flag operand.
+    /// The retail operand's meaning is unverified.
     Open {
         map_id: u16,
         submap: Option<i16>,
@@ -2964,11 +2969,12 @@ pub enum EventSessionExit {
 
 /// The event session's ownership of the client state its cues change.
 ///
-/// 0x46 case 1 takes camera control and 1310 of 5269 retail event bodies never
+/// 0x46 case 1 takes camera control and 1310 of 5269 installed event bodies never
 /// issue the matching case 0 — an unpaired lock is the norm, and retail's de
 /// facto release is the zone change. So the lock is scoped to the session and
 /// dropped at every [`EventSessionExit`], never latched by the bytecode alone:
 /// a permanently locked camera after a cutscene is worse than no lock at all.
+/// That retail releases at the zone change is unverified.
 #[derive(Debug, Default)]
 pub struct CutsceneScope {
     actors: event_actors::EventActors,
@@ -5321,6 +5327,7 @@ fn arm_motion_hold(
         // the VM's hold keys on the zone sentinel while the renderer's report keys
         // on the cue's actor1.
         // research/XiEvents/OpCodes/0x002D.md
+        // The retail behaviour here is unverified (research/XiEvents).
         EventCue::ZoneScheduler { key, actor1, .. } => {
             let units = root
                 .and_then(|root| ffxi_dat::scheduler::zone_scene_file_id(root, zone, key))
@@ -7116,6 +7123,7 @@ pub(crate) mod tests {
     /// clock after NN seconds, exactly like a key press: the Bastok intro
     /// narration advances with no player input, while the manual line that
     /// follows it still waits for one.
+    /// The timed codes are an unverified lead (research/cexi-docs); no trial paired them.
     #[test]
     fn auto_prompt_frames_advance_on_the_session_clock() {
         use crate::test_support::NPC;
@@ -7728,6 +7736,7 @@ pub(crate) mod tests {
         // Type the way a 0x0E CHAR_NPC would, under its target index (the
         // server id's low 10 bits, retail's GetActorIndex).
         // research/XiEvents/OpCodes/0x005B.md
+        // Partial contract: docs/reference-citation-events-dialog-contracts.json.
         session.note_entity_type(NPC, (NPC & 1023) as u16, 2);
         let trigger = EventTrigger {
             mode: 0,
@@ -7794,7 +7803,7 @@ pub(crate) mod tests {
         program.extend(0u32.to_le_bytes()); // actor2 @5
         program.extend(KEY); // key @9
         program.push(0x54); // WAITMAPSCHEDULOR @13
-        program.extend(0u32.to_le_bytes()); // actor1 @14 (retail's guard only)
+        program.extend(0u32.to_le_bytes()); // actor1 @14 (retail's guard only, unverified)
         program.extend(0u32.to_le_bytes()); // actor2 @18
         program.extend(KEY); // key @22
         program.push(0x21); // END @26
@@ -11753,7 +11762,7 @@ pub(crate) mod tests {
             .collect()
     }
 
-    /// 0x46 case 1 with no matching case 0 is the norm (1310 of 5269 retail
+    /// 0x46 case 1 with no matching case 0 is the norm (1310 of 5269 installed
     /// event bodies), so the scope — not the bytecode — has to give the camera
     /// back, on every way out of the session. Each variant here is a real call
     /// site in `session::keepalive_loop`.

@@ -121,6 +121,7 @@ pub fn lock_frame(span: f32, focal_length: f32) -> LockFrame {
 /// on retail's default focal. At the menu's retail FOV that is the live focal itself; a wider menu FOV
 /// keeps retail's cone and band, so the locked view widens with it as the free camera's does, and the
 /// zoom keys still move the band as retail's do.
+/// Identified binary: see the module provenance.
 pub fn lock_focal(live_focal: f32, menu_fov_deg: f32) -> f32 {
     live_focal * RETAIL_DEFAULT_FOCAL_LENGTH / ViewFov::focal_for_deg(menu_fov_deg)
 }
@@ -191,7 +192,8 @@ impl LockedCamera {
 
     /// One frame of `dt` seconds: the look point follows the blend of the two camera points, the eye is
     /// held inside the cone round the target-to-player line, and its distance eases into the band. The
-    /// band push runs along the eye's direction from before the cone turn, as retail's does.
+    /// band push runs along the eye's direction from before the cone turn, as retail's does
+    /// (identified binary, module provenance).
     pub fn step(self, world: &LockedWorld, dt: f32) -> Self {
         let share = follow_share(dt);
         let goal = world.player_point.lerp(world.target_point, LOOK_BLEND);

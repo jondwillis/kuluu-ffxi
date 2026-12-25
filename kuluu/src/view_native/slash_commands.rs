@@ -62,6 +62,7 @@ const MAX_ZONE_ID: u16 = 600;
 
 /// Retail wraps an action name containing spaces in these (`/ma "Cure II"
 /// <me>`), so an argument list cannot simply split on whitespace.
+/// Unverified: no tracked observation of retail's quoting.
 const ARG_QUOTE: char = '"';
 const TARGET_TOKEN_OPEN: char = '<';
 const TARGET_TOKEN_CLOSE: char = '>';
@@ -118,6 +119,7 @@ const PET_TARGET_TOKEN: &str = "<pet>";
 
 /// Retail target tokens Kuluu parses but has no state to answer with yet, kept
 /// apart from a typo so the two report differently.
+/// Token list: identified binary, docs/feature-census-target-selectors.json.
 const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ht>", "<r>", "<scan>"];
 
 struct SlashCtx<'a> {
@@ -137,9 +139,9 @@ struct SlashCtx<'a> {
     /// Native fishing eligibility, evaluated by the renderer against the
     /// loaded zone collision (`kuluu_render::fishing_spot`).
     fishing: kuluu_render::fishing_spot::FishingGate,
-    /// The reactor's engaged target, retail's `<bt>`.
+    /// The reactor's engaged target, retail's `<bt>` (docs/feature-census-target-selectors.json).
     battle_target: Option<u32>,
-    /// The player's own pet by act_index, retail's `<pet>`.
+    /// Own pet by act_index, retail's `<pet>` (docs/feature-census-target-selectors.json).
     self_pet_targid: Option<u16>,
     facts: SlashFacts<'a>,
 }
@@ -1782,6 +1784,7 @@ fn lock_style_set_command(c: &SlashCtx) -> SlashOutcome {
 /// A retail command Kuluu answers only in part. The reference output for the
 /// missing form is unknown, so the player sees nothing and the log names the
 /// command.
+/// That reference output is unverified.
 fn unsupported(c: &SlashCtx) -> SlashOutcome {
     SlashOutcome::Feedback(CommandFeedback::Unimplemented {
         feature: format!("/{}", c.cmd),
@@ -2059,6 +2062,7 @@ pub enum SlashOutcome {
 
     /// The action wants retail's sub-target cursor: `<st>` and its narrowed
     /// forms, or an action typed with no target argument.
+    /// Unverified: no tracked record that all of these open retail's cursor.
     OpenSubTarget {
         action: kuluu_render::input_mode::SubTargetAction,
         /// A token filter (`<stpc>` etc.) applied alongside the action's TARGETTYPE mask.
@@ -2073,7 +2077,7 @@ pub enum SlashOutcome {
     },
 
     /// Dev-only (the `/widescan` command is gated to debug builds); the
-    /// retail-faithful path is the Map screen's Wide Scan submenu.
+    /// retail-faithful path is the Map screen's Wide Scan submenu (unverified).
     #[cfg(debug_assertions)]
     Widescan,
 
@@ -2266,6 +2270,7 @@ pub enum KeybindUpdate {
 /// command id, so a handler is reached by the long form whichever alias was
 /// typed; with no table the typed word stands in, which still reaches every
 /// long form.
+/// That retail dispatches on the id is unverified.
 /// Every plugin-provided group, for tests of the full command set.
 #[cfg(test)]
 pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
@@ -2471,6 +2476,8 @@ const EVENT_ALLOWED_COMMANDS: &[&str] = &[
 /// The reference's dispatcher checks a command's class before its handler
 /// runs, so an event-locked player gets message 67 for every retail command
 /// outside [`EVENT_ALLOWED_COMMANDS`].
+/// Reference observation for `/logout` and `/attack` only:
+/// docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json.
 fn refused_during_event(word: &str, ctx: &SlashCtx) -> bool {
     ctx.facts.in_event && !EVENT_ALLOWED_COMMANDS.contains(&word)
 }
@@ -2616,7 +2623,7 @@ fn parse_canned_emote(cmd: &str, rest: &str, ctx: &SlashCtx) -> Option<SlashOutc
 /// differently still lands: `/nod` and `/yes` are both emote 7, but the enum
 /// only calls it `Yes`.
 fn canned_emote(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Option<SlashOutcome> {
-    // The scraped names match in any case; retail words do not.
+    // The scraped names match in any case; retail words do not (unverified).
     if word.bytes().any(|b| b.is_ascii_uppercase()) {
         return None;
     }
@@ -2676,6 +2683,7 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
 
 /// Split a retail command's arguments, honouring the double quotes that wrap a
 /// name containing spaces.
+/// Unverified: no tracked observation of retail's quoting.
 fn split_command_args(rest: &str) -> Vec<String> {
     let mut args: Vec<String> = Vec::new();
     let mut current = String::new();
@@ -2712,6 +2720,7 @@ fn split_command_args(rest: &str) -> Vec<String> {
 
 /// A spell/ability/weaponskill argument: retail takes the name, and Kuluu keeps
 /// accepting the raw id the menus and the agent socket speak in.
+/// That retail takes only the name is unverified.
 fn action_id(word: &str, by_name: fn(&str) -> Option<u16>) -> Option<u32> {
     word.parse::<u32>()
         .ok()
@@ -2818,7 +2827,7 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
 /// What an action command's target argument resolved to.
 enum TargetArg {
     Resolved((u32, u16), usize),
-    /// Retail's sub-target cursor takes it from here.
+    /// Retail's sub-target cursor takes it from here (unverified).
     Picker {
         narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
         used: usize,
@@ -2829,6 +2838,7 @@ enum TargetArg {
 /// sub-target token, hands the choice to retail's cursor; `<me>`, `<t>`,
 /// `<bt>`, `<pet>`, party slots, a name, or a raw `id [index]` pair resolve
 /// here and the action fires without the cursor.
+/// Unverified: no tracked record of which forms retail sends to its cursor.
 fn resolve_command_target(args: &[String], ctx: &SlashCtx) -> Result<TargetArg, String> {
     let Some(first) = args.first() else {
         return Ok(TargetArg::Picker {
@@ -3473,7 +3483,10 @@ pub(crate) mod tests {
         )
     }
 
-    fn parse_with_registry(buffer: &str, registry: &SlashCommandRegistry) -> SlashOutcome {
+    pub(crate) fn parse_with_registry(
+        buffer: &str,
+        registry: &SlashCommandRegistry,
+    ) -> SlashOutcome {
         parse_slash_with(
             buffer,
             registry,
@@ -4754,6 +4767,68 @@ pub(crate) mod tests {
             assert!(
                 !matches!(out, SlashOutcome::Command(_)) && !is_silent(&out),
                 "{line} must stay unclaimed without the shorthand plugin: {out:?}"
+            );
+        }
+    }
+
+    /// `/equipset N` and `/lockstyleset N` have one owner, the shorthand
+    /// plugin: a second claim is refused, and omitting it leaves unrelated
+    /// commands as they were.
+    #[test]
+    fn equip_set_and_lock_style_set_have_one_owner() {
+        let mut without = SlashCommandRegistry::default();
+        without.register("Chat", CHAT_COMMANDS).unwrap();
+        let mut app = App::new();
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Chat", CHAT_COMMANDS)
+            .unwrap();
+        app.add_plugins(ActionShorthandPlugin);
+        let mut with = app.world_mut().resource_mut::<SlashCommandRegistry>();
+
+        for name in ["equipset", "lockstyleset"] {
+            let owners: Vec<&str> = with
+                .groups
+                .iter()
+                .filter(|(_, group)| group.iter().any(|c| c.names.contains(&name)))
+                .map(|(title, _)| *title)
+                .collect();
+            assert_eq!(owners, ["Action shorthand"], "/{name}");
+            assert!(
+                !COMMANDS
+                    .iter()
+                    .any(|(_, group)| group.iter().any(|c| c.names.contains(&name))),
+                "/{name} must not be built in"
+            );
+        }
+        assert!(with
+            .register("Second owner", ACTION_SHORTHAND_COMMANDS)
+            .is_err());
+
+        assert!(matches!(
+            parse_with_registry("/equipset 1", &with),
+            SlashOutcome::EquipSet { set: 0, .. }
+        ));
+        assert!(matches!(
+            parse_with_registry("/lockstyleset 1", &with),
+            SlashOutcome::LockStyleSet { set: 0, .. }
+        ));
+        for line in ["/equipset 1", "/lockstyleset 1"] {
+            let out = parse_with_registry(line, &without);
+            assert!(
+                !matches!(
+                    out,
+                    SlashOutcome::EquipSet { .. } | SlashOutcome::LockStyleSet { .. }
+                ),
+                "{line}: {out:?}"
+            );
+        }
+        for line in ["/s hello", "/p hello"] {
+            assert_eq!(
+                format!("{:?}", parse_with_registry(line, &without)),
+                format!("{:?}", parse_with_registry(line, &with)),
+                "{line} must not depend on the shorthand plugin"
             );
         }
     }
@@ -7617,7 +7692,7 @@ pub(crate) mod tests {
         }
     }
 
-    /// The form retail macros are written in, and the one a player types.
+    /// The form retail macros are written in (unverified), and the one a player types.
     #[test]
     fn job_ability_takes_a_quoted_name_and_the_self_token() {
         let flee = u32::from(ffxi_vocab::ability_names::id_for("Flee").expect("Flee present"));
@@ -7684,6 +7759,7 @@ pub(crate) mod tests {
 
     /// A self-only ability needs no target argument, as in retail and as the
     /// menus already dispatch it.
+    /// That retail needs no target either is unverified.
     #[test]
     fn a_self_only_ability_targets_self_without_a_token() {
         let entities = vec![ent(9, "Me", EntityKind::Pc, 0.0, 0.0)];
@@ -7853,6 +7929,7 @@ pub(crate) mod tests {
 
     /// `<st>` and its suffixed forms open retail's sub-target cursor instead of
     /// resolving a target here.
+    /// Unverified: no tracked observation of retail's `<st>` forms.
     #[test]
     fn st_token_opens_the_picker_on_the_spell_mask() {
         let cure = u32::from(ffxi_vocab::spell_names::id_for("Cure").expect("Cure present"));
@@ -8824,6 +8901,7 @@ pub(crate) mod tests {
 
     /// The doubled-slash exit quits; retail has no single-slash exit, so that
     /// form is a miss with a hint.
+    /// Unverified: that retail has no single-slash exit.
     #[test]
     fn exit_is_an_extension_command_and_quits() {
         assert!(matches!(
@@ -8870,6 +8948,7 @@ pub(crate) mod tests {
     /// may name one command on each surface (magic casts as retail does while
     /// its doubled form opens the menu retail has no command for) — neither is
     /// "wrong", so those are skipped too.
+    /// The claims about retail's commands here are unverified.
     #[test]
     fn a_name_answers_only_on_its_own_surface() {
         for (_, cmds) in COMMANDS {
@@ -9063,6 +9142,8 @@ pub(crate) mod tests {
 
     /// A retail command with no handler says so when it is given something
     /// to do. A word that is no command prints nothing, as in the reference.
+    /// Reference observation for the spell commands' error line only:
+    /// docs/action-shorthand-observations.json.
     #[test]
     fn a_retail_command_kuluu_lacks_says_so_and_an_unknown_word_does_not() {
         match parse_slash_t("/automove zzz", &empty_entities(), origin(), None, None) {
@@ -9153,6 +9234,7 @@ pub(crate) mod tests {
 
     /// Retail commands whose own lines are the subject of other open work.
     /// Remove a name when its command prints only what the reference prints.
+    /// What the reference prints for each is unverified until observed.
     const NATIVE_TEXT_EXEMPTIONS: &[(&str, &str)] = &[
         ("logout", "kuluu-next-vtci: logout prompt and status lines"),
         ("shutdown", "kuluu-next-vtci"),
@@ -9161,6 +9243,7 @@ pub(crate) mod tests {
     /// The baseline profile answers the retail set only, so a retail handler
     /// that composes its own English prints a line the reference never does.
     /// The one line allowed names a form Kuluu has not built.
+    /// That the reference never prints it is unverified for unobserved commands.
     #[test]
     fn no_retail_handler_returns_text_of_its_own() {
         let registry = all_plugin_commands();
@@ -9722,6 +9805,7 @@ pub(crate) mod tests {
     /// Unique per surface. The same word may name a retail command and a Kuluu
     /// one -- `/emote` sends free-form text as retail does, `//emote` plays a
     /// named one -- but not two on the same surface.
+    /// That retail's `/emote` sends free-form text is unverified.
 
     #[test]
     fn every_agent_command_on_the_chat_surface_reaches_its_handler() {

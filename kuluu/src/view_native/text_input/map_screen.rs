@@ -435,6 +435,7 @@ pub(super) fn page_dir(bindings: &Bindings, key: &Key) -> Option<i32> {
 
 /// Page a clamped list cursor by `page` rows (retail Wide Scan left/right);
 /// the ends clamp rather than wrap.
+/// The retail paging is unverified.
 pub(super) fn page_cursor(cursor: usize, len: usize, dir: i32, page: usize) -> usize {
     if len == 0 {
         return 0;
@@ -496,6 +497,7 @@ pub(super) fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::M
 // cancel (the Wide Scan submode's Cancel), so an active track survives closing
 // the map and keeps driving the compass pointer (research/XiPackets
 // world/client/0x00F6).
+// That retail sends it only then is unverified (research/XiPackets).
 fn close_map_screen(
     stack: &mut MenuStack,
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,

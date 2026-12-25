@@ -1455,7 +1455,7 @@ pub(crate) fn update_trade_window(
 
     let snap: &SceneSnapshot = &state.snapshot;
     let theirs = &snap.player_trade.theirs;
-    // Retail art carries the OK/Cancel captions.
+    // Retail art carries the OK/Cancel captions (unverified here).
     let art_ready = |focus: TradeFocus| {
         cell_q
             .iter()

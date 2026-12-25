@@ -11,7 +11,7 @@
 //! picker without closing it; the rows stay for a later Buy selection.
 //!
 //! Retail splits the window across four menu primitives — `shop`, `shopmain`,
-//! `shopbuy`, `shopsell` (research/XIClient
+//! `shopbuy`, `shopsell` (unverified implementation history: research/XIClient
 //! src/XIClient/source/UI/Windows/PrimMng.cpp) — which is the Buy/Sell picker
 //! parented over a ware list and a per-side confirm box modelled here.
 
@@ -643,6 +643,7 @@ fn buy_row(item: &ShopItem) -> ShopRow {
 /// The help bar's title and line, or `None` while the Buy/Sell picker has
 /// focus: the reference shows no help bar there. The count control and the
 /// answers keep the list's title and line.
+/// The retail wording is unverified.
 pub fn help_bar_content(state: &ShopScreenState, snap: &SceneSnapshot) -> Option<(String, String)> {
     let (title, hint) = match state.focus {
         ShopFocus::Menu => return None,

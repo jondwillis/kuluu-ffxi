@@ -813,7 +813,7 @@ fn role_value(
             let color = if slot == focused_slot && !on_wares {
                 theme::CURSOR
             } else if filled {
-                // Retail keeps the label under the icon, dimmed so the icon reads.
+                // Retail keeps the label under the icon, dimmed so the icon reads (unverified).
                 theme::FAINT
             } else {
                 slot_name_style().1 .0

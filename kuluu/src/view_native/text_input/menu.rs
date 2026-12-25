@@ -183,7 +183,7 @@ pub(super) fn confirm_menu_at_cursor(
     {
         activate_current_time(vana_clock, host_clock, vana_clock_visible, scene_state);
         // Mirrors the Debug toggles: the menu stays open (provisional pending
-        // retail capture, bead kuluu-y5hq retail_unknowns).
+        // retail capture, unverified; bead kuluu-y5hq retail_unknowns).
         return None;
     }
 
@@ -199,6 +199,7 @@ pub(super) fn confirm_menu_at_cursor(
                 // seeded on the current target when it passes the mask, else
                 // self, else the nearest candidate (initial_candidate). Esc
                 // restores this menu with its cursor intact.
+                // The retail confirm step is unverified here.
                 let return_to = InputMode::Menu(stack.clone());
                 let mut next = open_sub_target(sub_action, target_id, scene_state, return_to);
                 if let Some(InputMode::SubTarget(state)) = next.as_mut() {
@@ -753,6 +754,7 @@ pub(super) fn handle_menu_key(
 
     // The Equipment screen is a 2D retail icon grid: arrows move between grid
     // cells (cursor stays an internal slot index), not down a linear list.
+    // The retail grid navigation is unverified.
     if matches!(kind, MenuKind::Equipment) {
         let delta = if bindings.matches_logical(Action::NavLeft, key) {
             Some((-1, 0))
