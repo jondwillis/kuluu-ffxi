@@ -864,11 +864,11 @@
   {
    "family": "items",
    "scenario": "Dimmed item rows: row icon dims with the name (equipped Linkshell, locked furnishing)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference dims the icon of a dim row (equipped Linkshell in Items and Mog Safe inventory, Brass Flowerpot). Kuluu dims only the name text. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired check 2026-12-25: the reference does not tint the icon of a dim row (same icon equipped and unequipped in one frame). Names are dim for the equipped Pearlsack and Linkpearl in Items and Trade and for placed furnishings, in both clients. The scenario text states the old premise, which is wrong.",
    "bead": "kuluu-next-zdd.81",
-   "evidence": "artifacts/zdd.72-c7a1/ref1/02-items.png; artifacts/zdd.74-c7a1/r1/05-open00.png; artifacts/zdd.77-c7a1/pair-items.png, pair-mog-safe-crop.png",
-   "identity": "november"
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
   },
   {
    "family": "items",

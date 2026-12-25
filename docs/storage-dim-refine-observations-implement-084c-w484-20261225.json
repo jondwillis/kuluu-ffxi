@@ -1,0 +1,200 @@
+{
+  "beads": [
+    "kuluu-next-zdd.82",
+    "kuluu-next-zdd.93",
+    "kuluu-next-zdd.81"
+  ],
+  "actor": "implement-084c-w484",
+  "date": "2026-12-25",
+  "identity": {
+    "host": "laptop, private local server slot 2 (--why db, copy of the shared trial database)",
+    "reference": "xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, 1280x720, 15 FPS, Lobbyrtwo (charid 27, GM 5)",
+    "kuluu": "kuluu-9219f51ea (commit 9219f51ea), baseline menu profile, 2560x1440 captures of a 1280x720 window, Lobbykone (charid 28)"
+  },
+  "fixture": "Both characters: inventory 30/30; Pearlsack (514) in linkshell slot 1 and Linkpearl (515) in slot 2 (char_equip 16, 17); Mog Safe: Simple Bed, Maple Table, Brass Flowerpot, Herb Seeds x2, Fire Crystal x6; Mog Wardrobe: items 12631, 12754; own Mog House 1F, then Southern San d'Oria (-110,0,-55). Local database, discarded at release.",
+  "frames": {
+    "reference": "artifacts/implement-084c-w484/ref/",
+    "kuluu": "artifacts/implement-084c-w484/kuluu/"
+  },
+  "storage_options": {
+    "auto": {
+      "inputs": "Mog Safe window, Numpad+, Enter on Auto, Up, Enter on Yes",
+      "reference": "Title Items, help 'Sort items?', a Commands box Yes/No under Options with No chosen. Yes sorts the pane that had the focus and returns to it; the cursor keeps its row index. Inventory pane: packet 0x03A category 0 (3a04722d00000000). Mog Safe pane: category 1 (3a04ac2d01000000). Server slots do not change.",
+      "safe_order_before": [
+        "Simple Bed",
+        "Maple Table",
+        "Brass Flowerpot",
+        "Herb Seeds",
+        "Fire Crystal",
+        "Rusty Leggings"
+      ],
+      "safe_order_after": [
+        "Fire Crystal",
+        "Rusty Leggings",
+        "Simple Bed",
+        "Maple Table",
+        "Brass Flowerpot",
+        "Herb Seeds"
+      ],
+      "frames": [
+        "sortyn_ref.png",
+        "sort_yes_inv_ref.png",
+        "sortyn_safe_ref.png",
+        "sort_yes_safe_ref.png"
+      ],
+      "kuluu": "Enter does nothing (auto_enter_kuluu.png)"
+    },
+    "manual": {
+      "inputs": "Numpad+, Down, Enter; Enter on a row; Down; Enter; Escape",
+      "reference": [
+        "Help 'Select item to move.', title stays the container with its count, focus on the pane, cursor on row 1.",
+        "Enter picks a row: its name turns orange. Enter on another row moves the picked item there and shifts the rows between. No packet.",
+        "Enter on a dim destination (placed Simple Bed) does nothing. The cursor stops at the last item; blank cells take no cursor.",
+        "Right does not leave the pane while the mode runs.",
+        "Escape with a pick drops it and keeps the mode. The next Escape returns to Options on Manual. The next returns to the window.",
+        "The order stays after closing to the Storage list and reopening. Zone change and relog were not observed."
+      ],
+      "frames": [
+        "manual_on_ref.png",
+        "manual_pick_ref.png",
+        "manual_dest2_ref.png",
+        "manual_drop2_ref.png",
+        "manual_pick_held_ref.png",
+        "manual_esc_held_ref.png",
+        "manual_esc_held2_ref.png",
+        "manual_right_ref.png",
+        "mem_safe_order_ref.png"
+      ],
+      "kuluu": "Enter does nothing (manual_enter_kuluu.png)"
+    },
+    "switch_inventory": {
+      "reference": "Enter on Inventory in itmstora does nothing, from the Mog Safe and from the Mog Wardrobe. Escape: Options on Switch, the window, the Storage list. The November frame with 'Select item to move.' is the remembered Manual row of the Options box.",
+      "kuluu": "same",
+      "result": "matched",
+      "frames": [
+        "wd_sw_inv_enter_ref.png",
+        "switch_inv_kuluu.png"
+      ]
+    },
+    "row_memory": {
+      "reference": "The Options row stays chosen after closing the Mog menu and opening the Mog Wardrobe again.",
+      "kuluu": "same",
+      "result": "matched",
+      "frames": [
+        "mem_opt_ref.png",
+        "mem_opt2_kuluu.png"
+      ]
+    },
+    "view_house": {
+      "inside_own_house": "reference: root menu View House opens the normal bank window with Options",
+      "outside": "reference: view-only window, no Options box, Numpad+ does nothing, every row but the cursor row is dim. Kuluu: same without the dim.",
+      "frames": [
+        "vh_out_add_ref.png",
+        "vh_out_add_kuluu.png"
+      ]
+    },
+    "typed_command": "/satchel reading in docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json"
+  },
+  "dim_rows": {
+    "icons": {
+      "reference": "Icons of dim rows are not tinted. In one frame (items_dup_ref.png) the equipped Pearlsack and Linkpearl have dim names, and their unequipped copies have bright names. Mean icon RGB, dim then bright: Pearlsack 121.8,107.1,138.4 and 113.5,100.2,131.0; Linkpearl 142.8,136.1,136.2 and 131.9,125.8,127.9. Storage-pane icons are pixel-identical while the name is dim and while it is bright.",
+      "conclusion": "The November statement that the reference dims the icon is wrong. Kuluu dims the name only and matches.",
+      "result": "matched",
+      "frames": [
+        "items_dup_ref.png",
+        "mogsafe_invpane_ref.png",
+        "mogsafe_after_move_ref.png",
+        "items2_lp_kuluu.png",
+        "trade_picker_kuluu.png",
+        "trade_picker2_kuluu.png"
+      ]
+    },
+    "linkshell_slots": "Linkshell slot 1 (Pearlsack) and slot 2 (Linkpearl) names are dim in Items in both clients; the detail card shows <Surveyls>. Trade picker: Kuluu matches the stored artifacts/linkshell-uncharted95/trade-open.png.",
+    "simple_bed": "The placed Simple Bed and Brass Flowerpot are dim when the cursor is elsewhere, in both clients.",
+    "full_inventory": {
+      "reference": "With the inventory at 30/30 every Mog Safe name is dim; at 29/30 only the placed furnishings are dim.",
+      "kuluu": "Maple Table, Herb Seeds and Fire Crystal stay bright at 30/30.",
+      "result": "different",
+      "frames": [
+        "mogsafe_row5_ref.png",
+        "safe_full_row5_kuluu.png"
+      ]
+    }
+  },
+  "search_refine": {
+    "inputs": "Search > Area > Current Area; Enter on the results title; refine rows; then Escape",
+    "reference": [
+      "The refine menu has 15 rows; Friend and Ballista are dim. Up on Area wraps to Comment and Down wraps back. It opens on the row last used.",
+      "A choice sends the earlier conditions plus the new one, closes the refine menu and returns to the results with the 17 Search rows and help 'Add condition to search.'.",
+      "A second value for one condition replaces the first. Area > Current Area keeps the other conditions.",
+      "Escape from the refine menu returns to the results; Escape again returns to the Search rows. A choice from the Search rows then starts a new query."
+    ],
+    "reference_requests_type_0x03": [
+      {
+        "choice": "Area",
+        "cond": "0014e608"
+      },
+      {
+        "choice": "refine Job WAR",
+        "cond": "0034214e6080"
+      },
+      {
+        "choice": "refine Master Level 0",
+        "cond": "0074000068429cc100"
+      },
+      {
+        "choice": "refine Race Elvaan",
+        "cond": "00740000684a88539820"
+      },
+      {
+        "choice": "Search rows Job MNK (new query)",
+        "cond": "0034414e6080"
+      },
+      {
+        "choice": "refine Name Lobbyrtwo",
+        "cond": "02999bf162f3cba77de34414e608"
+      },
+      {
+        "choice": "refine Area Current Area",
+        "cond": "02999bf162f3cba77de34414e608"
+      },
+      {
+        "choice": "refine Job PLD",
+        "cond": "02999bf162f3cba77de34e14e608"
+      }
+    ],
+    "kuluu": [
+      "Opens with the same rows and help; no row is dim; Up on Area does not wrap; a fresh open starts on Area.",
+      "Each choice sends only its own condition and the refine menu stays open."
+    ],
+    "kuluu_requests": [
+      "0014e608",
+      "0034214e6080",
+      "0034614e6080",
+      "00240a7304",
+      "0014e609040808"
+    ],
+    "capture": "Search TCP relayed and logged; decoded with artifacts/implement-084c-w261/search/searchdec.py; every hash matched.",
+    "frames": [
+      "refine_menu_ref.png",
+      "refine_job_done_ref.png",
+      "r3_done_ref.png",
+      "r7_wrap_ref.png",
+      "s_refine_kuluu.png",
+      "s_job_done_kuluu.png",
+      "s_race_done_kuluu.png"
+    ]
+  },
+  "linkshell2_search_row": {
+    "reference": "Linkshell 2 is enabled in the Search rows with a Linkpearl in slot 2 (search_menu_ref.png).",
+    "kuluu": "Linkshell 2 is dim with the same equipment (s_results_kuluu.png).",
+    "result": "different"
+  },
+  "not_observed": [
+    "request bytes for refine Country, Level, Rank, Request, Unity, Linkshell, Comment",
+    "order persistence of a storage sort across zone change or relog",
+    "Auto and Manual from the inventory pane in Manual mode",
+    "mouse input"
+  ],
+  "goldens": "none: the deciding values are request bytes and draw colors, which pair_drive golden does not read"
+}

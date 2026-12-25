@@ -1500,12 +1500,15 @@
   {
    "family": "communication",
    "scenario": "Search: after results, the Search menu refines the search (15 rows, help \"Refine search by area.\")",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-zdd.7",
-   "evidence": "docs/search-criteria-evidence-implement-2660-w46-20261219.json; build/implement-2660-w46/final_refine.png, final_results.png; prior docs/static-alias-reaudit-b0c-survey-8d0c-w72-20261208.json and build/survey-8d0c-w72/shots/srch3_ref.png",
-   "reason_class": null,
-   "reason": "2026-12-19 w46 Kuluu baseline on xi-trial zone 230 (Surveyfivn): with results open, Enter on Search rows opens the 15-row refine menu (Area..Comment; no Monstrosity or Edit Comment) with Area selected, help 'Refine search by area.' and results kept left; Down reaches Name with 'Refine search by character name.'; a criterion opens from refine and Escape returns to refine, then to Search rows; normal Search with results open shows 'Add condition to search.'.",
-   "identity": "november"
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "reason_class": "needs-fix",
+   "reason": "Rows, help and Escape order match. Reference dims Friend and Ballista, wraps the cursor and reopens on the last row; Kuluu does not.",
+   "identity": "084c-w484-9219f51ea",
+   "needs": [
+    "kuluu-next-zdd.134"
+   ]
   },
   {
    "family": "communication",
@@ -1756,6 +1759,26 @@
    "bead": "kuluu-next-zdd.7.4",
    "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
    "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: a refine choice adds its condition to the earlier query and closes the refine menu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends the earlier conditions plus the new one and returns to the results. Kuluu sends only the new one and keeps the menu open.",
+   "bead": "kuluu-next-zdd.134",
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search rows: Linkshell 2 is enabled with a shell in linkshell slot 2",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the row enabled; Kuluu draws it dim with the same Linkpearl equipped.",
+   "bead": "kuluu-next-zdd.135",
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
   }
  ]
 }
