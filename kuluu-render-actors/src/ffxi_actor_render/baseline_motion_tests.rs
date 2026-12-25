@@ -43,6 +43,24 @@ fn locked_step(actor: &mut FfxiRenderActor, sequence: u64, locked: bool) {
     super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, locked);
 }
 
+/// One drawn frame at 30 frames per second: two queue units, one skeleton frame.
+pub(super) fn frame(actor: &mut FfxiRenderActor, sequence: &mut u64) {
+    *sequence += 1;
+    actor.prepared_publication = Some(MotionPublication {
+        sequence: *sequence,
+        frame: MotionClockFrame {
+            delta: OriginalMotionDelta::new(2.0).unwrap(),
+            stored_delta: 2.0,
+            raw_delta: 2.0,
+            mean: 2.0,
+            whole_budget: 2,
+            fractional_carry: 0.0,
+            frame_counter: *sequence as u32,
+        },
+    });
+    super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, false);
+}
+
 fn body(actor: &FfxiRenderActor) -> Vec<MotionNodeState> {
     actor.prepared_motions().unwrap().nodes(role(0)).collect()
 }
@@ -810,24 +828,6 @@ mod event_gestures {
         }
         actor.animations = Arc::new(own);
         actor
-    }
-
-    /// One drawn frame: two queue units, one skeleton frame.
-    fn frame(actor: &mut FfxiRenderActor, sequence: &mut u64) {
-        *sequence += 1;
-        actor.prepared_publication = Some(MotionPublication {
-            sequence: *sequence,
-            frame: MotionClockFrame {
-                delta: OriginalMotionDelta::new(2.0).unwrap(),
-                stored_delta: 2.0,
-                raw_delta: 2.0,
-                mean: 2.0,
-                whole_budget: 2,
-                fractional_carry: 0.0,
-                frame_counter: *sequence as u32,
-            },
-        });
-        super::super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, false);
     }
 
     fn gesture(loops: u16, transition_out: u16) -> CompletionMotion<'static> {

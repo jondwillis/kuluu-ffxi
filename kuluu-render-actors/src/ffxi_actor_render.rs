@@ -15073,7 +15073,7 @@ mod pose_resolution_tests {
         }
     }
 
-    fn synth_routines(pairs: &[(&[u8; 4], &[u8; 4])]) -> HashMap<DatId, Scheduler> {
+    pub(super) fn synth_routines(pairs: &[(&[u8; 4], &[u8; 4])]) -> HashMap<DatId, Scheduler> {
         use ffxi_dat::scheduler::{SchedulerStage, TimedStage};
         let mut out = HashMap::new();
         for &(name, clip) in pairs {
@@ -20442,3 +20442,7 @@ mod dual_wield_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/look_change_gap_tests.rs"]
 mod look_change_gap_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/engage_turn_tests.rs"]
+mod engage_turn_tests;
