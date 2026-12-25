@@ -609,6 +609,45 @@ mod tests {
     }
 
     #[test]
+    fn owned_key_item_names_sort_into_the_matches() {
+        let mut picker = PhrasePicker {
+            groups: vec![group(1, "Words", &["Limit points", "Limit"])],
+            key_items: vec![(606, "Limit breaker".into())],
+            ..Default::default()
+        };
+        let mut buffer = ChatBuffer::with_prefix("/s Limit");
+        keys(&mut picker, &mut buffer, &[Key::Tab]);
+        assert_eq!(
+            picker.view().rows,
+            ["Limit", "Limit breaker", "Limit points", "Limit"]
+        );
+        keys(&mut picker, &mut buffer, &[Key::ArrowDown, Key::Enter]);
+        assert_eq!(buffer.text, format!("/s {}", draft_key_item_token(606)));
+    }
+
+    #[test]
+    fn an_item_with_a_dictionary_text_gets_its_own_row_after_the_phrase() {
+        let mut picker = PhrasePicker {
+            groups: vec![group(2, "Words", &["Linkshell"])],
+            items: vec![(513, "Linkshell".into())],
+            ..Default::default()
+        };
+        let mut buffer = ChatBuffer::with_prefix("/s Linkshell");
+        keys(&mut picker, &mut buffer, &[Key::Tab]);
+        assert_eq!(picker.view().rows, ["Linkshell", "Linkshell", "Linkshell"]);
+        keys(&mut picker, &mut buffer, &[Key::Enter]);
+        assert_eq!(buffer.text, format!("/s {}", draft_token(2, 1)));
+
+        let mut buffer = ChatBuffer::with_prefix("/s Linkshell");
+        keys(
+            &mut picker,
+            &mut buffer,
+            &[Key::Tab, Key::ArrowDown, Key::Enter],
+        );
+        assert_eq!(buffer.text, format!("/s {}", draft_item_token(513)));
+    }
+
+    #[test]
     fn a_word_with_no_match_opens_the_categories() {
         let mut picker = picker();
         let mut buffer = ChatBuffer::with_prefix("zzqx");
