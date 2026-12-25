@@ -27,6 +27,7 @@ use kuluu_render::target_strobe::TargetExpressions;
 use kuluu_render::SceneState;
 use serde::{Deserialize, Serialize};
 
+use kuluu_session::job_mastery_record::JobMasteryRecord;
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 
 use super::auto_target::AutoAttack;
@@ -316,6 +317,12 @@ impl ClientOptions {
     }
 }
 
+/// The record the session's zone-in burst reads the job master display flag
+/// from. A store seeds it with the saved flags before login; the session writes
+/// each later command.
+#[derive(Resource, Debug, Default, Clone)]
+pub struct JobMasteryRecordHandle(pub JobMasteryRecord);
+
 /// The options the reference kept across a relaunch, as the options file
 /// holds them. A switch without a key has its first state.
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
@@ -324,6 +331,14 @@ pub struct SavedOptions {
     pub switches: BTreeMap<String, bool>,
     pub timestamp: ChatTimestamp,
     pub subtarget_step: Option<u32>,
+}
+
+impl SavedOptions {
+    /// The saved job master display flag, `None` if none was saved.
+    pub fn job_mastery_display(&self) -> Option<bool> {
+        let key = Switch::JobMasteryDisplay.saved_key()?;
+        self.switches.get(key).copied()
+    }
 }
 
 /// The state of the kept options at one moment, cheap to compare each frame.
@@ -862,6 +877,7 @@ impl Plugin for OptionCommandsPlugin {
             .add_message::<ChatFilterSwitched>()
             .add_message::<CommandFeedbackEmitted>()
             .init_resource::<ClientOptions>()
+            .init_resource::<JobMasteryRecordHandle>()
             .init_resource::<super::slash_commands::SlashCommandRegistry>()
             .add_systems(
                 Update,

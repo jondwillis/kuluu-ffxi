@@ -177,8 +177,10 @@ impl PhrasePicker {
         )
     }
 
-    /// Entries and category names that start with `word`, ignoring case, one
-    /// row for each text. A category name sorts by its bare name.
+    /// Entries, category names and cached item names that start with `word`,
+    /// ignoring case, one row for each text. A category name sorts by its bare
+    /// name. Key item names are left out: the reference has not been observed
+    /// completing one.
     fn matches(&self, word: &str) -> Vec<Item> {
         let prefix = word.to_lowercase();
         let starts = |text: &str| text.to_lowercase().starts_with(&prefix);
@@ -205,6 +207,15 @@ impl PhrasePicker {
                     };
                     found.push((entry.text.clone(), item));
                 }
+            }
+        }
+        for (id, name) in &self.items {
+            if starts(name) && seen.insert(name.clone()) {
+                let item = Item {
+                    text: name.clone(),
+                    row: Row::Item(*id),
+                };
+                found.push((name.clone(), item));
             }
         }
         sorted(found)
@@ -565,6 +576,36 @@ mod tests {
         keys(&mut picker, &mut buffer, &[Key::Escape]);
         assert!(picker.open.is_none());
         assert_eq!(buffer.text, "/p ");
+    }
+
+    #[test]
+    fn a_typed_prefix_of_a_cached_item_name_completes_to_the_item() {
+        let mut picker = picker();
+        picker.items = vec![(16535, "Bronze Sword".into()), (18276, "Excalibur".into())];
+        let mut buffer = ChatBuffer::with_prefix("/s Excalib");
+        keys(&mut picker, &mut buffer, &[Key::Tab]);
+        assert_eq!(picker.view().rows, ["Excalibur", "Excalib"]);
+        keys(&mut picker, &mut buffer, &[Key::Enter]);
+        assert!(picker.open.is_none());
+        assert_eq!(buffer.text, format!("/s {}", draft_item_token(18276)));
+    }
+
+    #[test]
+    fn item_matches_sort_into_the_one_flat_list_ignoring_case() {
+        let mut picker = picker();
+        picker.items = vec![(1, "Helm".into()), (2, "Hello!".into())];
+        let mut buffer = ChatBuffer::with_prefix("HEL");
+        keys(&mut picker, &mut buffer, &[Key::Tab]);
+        assert_eq!(
+            picker.view().rows,
+            [
+                "Hello!",
+                "Helm",
+                "Help me out!",
+                "\u{3010}Helpers\u{3011}",
+                "HEL"
+            ]
+        );
     }
 
     #[test]

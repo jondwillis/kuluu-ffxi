@@ -6,7 +6,8 @@ use bevy::prelude::{App, IntoScheduleConfigs, Plugin, ResMut, Resource, Update};
 use serde::{Deserialize, Serialize};
 
 use crate::view_native::client_options::{
-    ClientOptions, KeptOptions, OptionCommandSet, OptionConsumers, SavedOptions,
+    ClientOptions, JobMasteryRecordHandle, KeptOptions, OptionCommandSet, OptionConsumers,
+    SavedOptions,
 };
 
 pub const OPTION_FILE_VERSION: u32 = 1;
@@ -65,6 +66,17 @@ impl OptionStore {
     /// One character's options, `None` if the file or character is absent.
     pub fn load_for(&self, char_id: u32) -> Result<Option<SavedOptions>> {
         Ok(self.load_all()?.chars.remove(&char_id))
+    }
+
+    /// Writes every saved job master display flag into `record`, so the first
+    /// login's zone-in burst has it before the character is identified.
+    pub fn seed(&self, record: &JobMasteryRecordHandle) -> Result<()> {
+        for (char_id, saved) in self.load_all()?.chars {
+            if let Some(shown) = saved.job_mastery_display() {
+                record.0.set(char_id, shown);
+            }
+        }
+        Ok(())
     }
 
     /// Replaces one character's options and rewrites the file atomically.
@@ -181,7 +193,14 @@ pub struct OptionStorePlugin;
 
 impl Plugin for OptionStorePlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(load_or_default())
+        let store = load_or_default();
+        app.init_resource::<JobMasteryRecordHandle>();
+        if let Some(file) = &store.store {
+            if let Err(e) = file.seed(app.world().resource::<JobMasteryRecordHandle>()) {
+                tracing::warn!(path = %file.path().display(), error = %e, "client options: load failed");
+            }
+        }
+        app.insert_resource(store)
             .init_resource::<ClientOptions>()
             .add_systems(Update, sync_client_options.after(OptionCommandSet));
     }
@@ -444,6 +463,23 @@ mod tests {
             store.load_for(9).unwrap().is_none(),
             "a switch saves nothing"
         );
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn a_saved_job_master_display_flag_is_recorded_before_any_character_is_known() {
+        let path = tmp_path();
+        let mut app = app(path.clone(), 7);
+        app.update();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::JobMasteryDisplay),
+            "/jobmasterdisp off",
+        );
+        let record = JobMasteryRecordHandle::default();
+        OptionStore::new(path.clone()).seed(&record).unwrap();
+        assert!(!record.0.shown(7));
+        assert!(record.0.shown(8));
         std::fs::remove_file(&path).ok();
     }
 

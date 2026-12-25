@@ -270,7 +270,8 @@ pub mod c2s {
     pub const SEARCH_COMMENT: u16 = 0x0E0;
 
     // Sent by the pinned reference for `/jobmasterdisp off` and `on`
-    // (docs/option-command-observations.json).
+    // (docs/option-command-observations.json) and at every zone entry
+    // (docs/observation-readings-reference-implement-084c-w468-20261225.json).
     pub const JOB_MASTERY_DISPLAY: u16 = 0x11B;
 
     // Sent by the pinned reference after a full hold on Yes in the Vana'Bout

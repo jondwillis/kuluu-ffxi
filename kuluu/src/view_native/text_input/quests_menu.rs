@@ -166,6 +166,7 @@ pub fn vanabout_rows(log: &RoeActiveLog, objectives: &RoeObjectiveTable) -> Vec<
                 required,
                 removable: REMOVABLE_SLOTS.contains(&slot) && objective.is_some(),
                 class,
+                record_dot: false,
             }
         })
         .collect()

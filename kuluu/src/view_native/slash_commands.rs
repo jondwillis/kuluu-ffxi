@@ -5743,6 +5743,7 @@ pub(crate) mod tests {
             chocobo_index: 0,
             ground_refused: true,
             s_zone: false,
+            in_conflict: false,
         };
 
     #[test]
@@ -5757,6 +5758,14 @@ pub(crate) mod tests {
             SlashFacts {
                 dig: Some(crate::view_native::dig_gate::DigFacts {
                     on_chocobo: false,
+                    ..RIDING_ON_STONE
+                }),
+                ..Default::default()
+            },
+            SlashFacts {
+                dig: Some(crate::view_native::dig_gate::DigFacts {
+                    ground_refused: false,
+                    in_conflict: true,
                     ..RIDING_ON_STONE
                 }),
                 ..Default::default()

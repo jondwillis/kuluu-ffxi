@@ -405,6 +405,29 @@ fn a_completed_objective_reveals_its_follower() {
     assert_eq!(basics.rows[0].class, VanaboutRowClass::Done);
 }
 
+/// A completed or claimable record draws the small dot in the Current and
+/// Objective lists
+/// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
+#[test]
+fn a_completed_or_claimable_record_takes_the_dot_in_both_lists() {
+    for (completed, count, dot) in [(true, 0, true), (false, 1, true), (false, 0, false)] {
+        let mut app = base_app(true);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.roe_active_log = Some(log(&[(0, FIRST_STEP, count)]));
+            let mut bytes = vec![0; 512];
+            bytes[0] = u8::from(completed) << FIRST_STEP;
+            scene.snapshot.roe.completed = bytes;
+        }
+        app.update();
+        let lists = app.world().resource::<QuestsListPages>();
+        for page in [CURRENT_PAGE, category_page(BASICS)] {
+            let row = &lists.get(page).unwrap().rows[0];
+            assert_eq!(row.record_dot, dot, "{completed} {count} {page:?}");
+        }
+    }
+}
+
 #[test]
 fn set_opens_on_yes_and_yes_sends_one_request_and_keeps_the_detail() {
     let mut app = base_app(true);

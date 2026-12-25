@@ -6,8 +6,8 @@
 //! the objective title after a round mark, the indented description,
 //! `Number Required : count/required`, the reward heading with the repeatable
 //! flag, and the rewards. The last three stay at the window's foot while the
-//! description clips above them. A down triangle beside the last description
-//! line marks a second page; the owner passes whichever page is shown, and the
+//! description clips above them. A down triangle after the last description
+//! line's text marks a second page; the owner passes whichever page is shown, and the
 //! triangle stays on both. The question stands in a second box under the pane,
 //! with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
@@ -32,7 +32,7 @@ use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::pixel_shape::{apex_triangle, spawn_shape};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
-use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, VANABOUT_PAGE};
+use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, ROE_DOT_MARK, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -76,10 +76,10 @@ const TITLE_GAP: Length = space::MARGIN;
 const MARK_LEFT: Length = space::GUTTER.times(6.0);
 const TITLE_INDENT: Length = space::GUTTER.times(14.0);
 const DESCRIPTION_INDENT: Length = space::MARGIN.plus(space::GUTTER);
-// The next-page triangle, sized and inset as the reference draws it.
+// The next-page triangle, sized and spaced as the reference draws it.
 const NEXT_ARROW_WIDTH: f32 = 13.0;
 const NEXT_ARROW_ROWS: u8 = 12;
-const NEXT_ARROW_RIGHT: Length = space::GUTTER.times(2.0);
+const NEXT_ARROW_GAP: Length = space::GUTTER.times(4.0);
 const NEXT_ARROW_BOTTOM: Length = space::GUTTER;
 
 /// The question over the Yes | No row.
@@ -119,8 +119,8 @@ pub struct VanaboutDetail {
     pub rewards: String,
     pub repeatable: bool,
     pub state: DetailState,
-    /// The record has been completed at least once, which draws the small mark
-    /// whatever the log state is.
+    /// The record has been completed at least once, which draws the small tan
+    /// dot whatever the log state is.
     pub completed: bool,
     /// The record has a second description page, marked by the down triangle on
     /// either page.
@@ -366,9 +366,8 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
         });
 }
 
-/// The description, with the next-page triangle beside its last line. The
-/// triangle takes no room from the text, so the text wraps as it does without
-/// one.
+/// The description. With a second page, its last line shares a row with the
+/// next-page triangle, so the triangle follows that line's text.
 fn spawn_description(viewport: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
     viewport
         .spawn(Node {
@@ -377,30 +376,50 @@ fn spawn_description(viewport: &mut ChildSpawnerCommands, detail: &VanaboutDetai
             ..default()
         })
         .with_children(|block| {
-            block.spawn(line(detail.description.clone(), theme::TEXT));
             if !detail.has_next_page {
+                block.spawn(line(detail.description.clone(), theme::TEXT));
                 return;
             }
+            let text = detail.description.trim_end();
+            let (head, last) = match text.rsplit_once('\n') {
+                Some((head, last)) => (Some(head), last),
+                None => (None, text),
+            };
+            if let Some(head) = head {
+                block.spawn(line(head.to_owned(), theme::TEXT));
+            }
             block
-                .spawn((
-                    NextPageArrow,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        right: NEXT_ARROW_RIGHT.val(),
-                        bottom: NEXT_ARROW_BOTTOM.val(),
-                        ..default()
-                    },
-                ))
-                .with_children(|slot| {
-                    spawn_shape(
-                        slot,
-                        NEXT_ARROW_WIDTH,
-                        f32::from(NEXT_ARROW_ROWS),
-                        &apex_triangle(NEXT_ARROW_WIDTH, NEXT_ARROW_ROWS, false),
-                        theme::TEXT,
-                    );
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexEnd,
+                    column_gap: NEXT_ARROW_GAP.val(),
+                    ..default()
+                })
+                .with_children(|row| {
+                    row.spawn(line(last.to_owned(), theme::TEXT));
+                    spawn_next_page_arrow(row);
                 });
         });
+}
+
+fn spawn_next_page_arrow(row: &mut ChildSpawnerCommands) {
+    row.spawn((
+        NextPageArrow,
+        Node {
+            flex_shrink: 0.0,
+            margin: UiRect::bottom(NEXT_ARROW_BOTTOM.val()),
+            ..default()
+        },
+    ))
+    .with_children(|slot| {
+        spawn_shape(
+            slot,
+            NEXT_ARROW_WIDTH,
+            f32::from(NEXT_ARROW_ROWS),
+            &apex_triangle(NEXT_ARROW_WIDTH, NEXT_ARROW_ROWS, false),
+            theme::TEXT,
+        );
+    });
 }
 
 /// The title line: the round objective mark, then the title.
@@ -411,10 +430,14 @@ fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
         DetailState::Done => VanaboutRowClass::Done,
     };
     let look = class.look();
-    let small = VanaboutRowClass::Done.look();
-    let (orb, orb_size) = match detail.state {
-        DetailState::Plain | DetailState::InLog if detail.completed => (small.orb, small.orb_size),
-        _ => (look.orb, look.orb_size),
+    // Claimable and Done are Records of Eminence states; a Vana'Bout detail is
+    // Plain and never completed, so it keeps its class mark.
+    let dot =
+        detail.completed || matches!(detail.state, DetailState::Claimable | DetailState::Done);
+    let (orb_size, orb) = if dot {
+        ROE_DOT_MARK
+    } else {
+        (look.orb_size, look.orb)
     };
     let colour = match detail.state {
         DetailState::Plain => theme::DETAIL_TITLE,
@@ -681,23 +704,23 @@ mod tests {
 
     /// The title colour follows the log state and the mark size follows
     /// completion: a large mark until the record has been completed once or can
-    /// be claimed, a small one after
-    /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
+    /// be claimed, the one small tan dot after
+    /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json,
+    /// docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json).
     #[test]
     fn the_title_colour_follows_the_log_and_the_mark_size_follows_completion() {
         let in_log = VanaboutRowClass::InLog.look();
         let claimable = VanaboutRowClass::Completable.look();
         let done = VanaboutRowClass::Done.look();
         let large = (in_log.orb_size, in_log.orb);
-        let claim = (claimable.orb_size, claimable.orb);
-        let small = (done.orb_size, done.orb);
+        let small = (done.orb_size, theme::ROE_DOT);
         for (state, completed, colour, mark_look) in [
             (DetailState::Plain, false, theme::DETAIL_TITLE, large),
             (DetailState::Plain, true, theme::DETAIL_TITLE, small),
             (DetailState::InLog, false, theme::DETAIL_TITLE_IN_LOG, large),
             (DetailState::InLog, true, theme::DETAIL_TITLE_IN_LOG, small),
-            (DetailState::Claimable, false, claimable.text, claim),
-            (DetailState::Claimable, true, claimable.text, claim),
+            (DetailState::Claimable, false, claimable.text, small),
+            (DetailState::Claimable, true, claimable.text, small),
             (DetailState::Done, true, done.text, small),
         ] {
             let mut app = app(VANABOUT_DETAIL_PAGE, 0);
@@ -745,6 +768,62 @@ mod tests {
                 .iter(app.world())
                 .count();
             assert_eq!(arrows, usize::from(has_next_page));
+        }
+    }
+
+    /// The reference draws the triangle just after the last line's text, on
+    /// the short last line of a second page too
+    /// (docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json).
+    #[test]
+    fn the_down_arrow_follows_the_last_description_line() {
+        for (description, head, last) in [
+            (
+                "Locations:\nBastok Markets\nWindurst Woods",
+                Some("Locations:\nBastok Markets"),
+                "Windurst Woods",
+            ),
+            ("One line.\n", None, "One line."),
+        ] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+            let mut detail = sample(false);
+            detail.description = description.into();
+            detail.has_next_page = true;
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+            app.update();
+            let world = app.world_mut();
+            let arrow = world
+                .query_filtered::<Entity, With<NextPageArrow>>()
+                .single(world)
+                .unwrap();
+            let node = world.get::<Node>(arrow).unwrap();
+            assert_eq!(
+                node.position_type,
+                PositionType::Relative,
+                "in the flex line"
+            );
+            assert_eq!(node.flex_shrink, 0.0);
+            let line = world.get::<ChildOf>(arrow).unwrap().parent();
+            let row = world.get::<Node>(line).unwrap();
+            assert_eq!(row.flex_direction, FlexDirection::Row);
+            assert_eq!(
+                row.justify_content,
+                JustifyContent::Default,
+                "packed at the left"
+            );
+            assert_eq!(row.column_gap, NEXT_ARROW_GAP.val());
+            let parts = world.get::<Children>(line).unwrap();
+            assert_eq!((parts.len(), parts[1]), (2, arrow));
+            assert_eq!(world.get::<Text>(parts[0]).unwrap().0, last);
+            assert_eq!(world.get::<Node>(parts[0]).unwrap().flex_grow, 0.0);
+
+            let block = world.get::<ChildOf>(line).unwrap().parent();
+            let lines = world.get::<Children>(block).unwrap();
+            assert_eq!(lines[lines.len() - 1], line);
+            let above: Vec<&str> = lines[..lines.len() - 1]
+                .iter()
+                .map(|text| world.get::<Text>(*text).unwrap().0.as_str())
+                .collect();
+            assert_eq!(above, head.into_iter().collect::<Vec<_>>());
         }
     }
 

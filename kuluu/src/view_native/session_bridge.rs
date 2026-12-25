@@ -39,6 +39,7 @@ fn bridge_connecting(
     dev_event_release: Option<Res<DevEventRelease>>,
     race_data: Option<Res<ChocoboRaceDataStore>>,
     style_lock: Option<Res<super::style_lock::StyleLockRecordHandle>>,
+    job_mastery: Option<Res<super::client_options::JobMasteryRecordHandle>>,
     mut next_phase: ResMut<NextState<AppPhase>>,
     mut err: ResMut<LoginErrorMsg>,
 ) {
@@ -77,6 +78,9 @@ fn bridge_connecting(
         casting_time: casting_time.0.clone(),
         event_ground,
         style_lock: style_lock
+            .map(|record| record.0.clone())
+            .unwrap_or_default(),
+        job_mastery: job_mastery
             .map(|record| record.0.clone())
             .unwrap_or_default(),
         chocobo_race_data: race_data.map(|data| data.0.clone()),

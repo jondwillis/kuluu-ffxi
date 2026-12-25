@@ -65,15 +65,15 @@ pub use codec::{
     build_subpacket_guild_buy, build_subpacket_guild_list_req, build_subpacket_guild_sell,
     build_subpacket_house_open, build_subpacket_house_remodel, build_subpacket_item_move,
     build_subpacket_item_search, build_subpacket_item_stack, build_subpacket_item_use,
-    build_subpacket_job_mastery_display, build_subpacket_layout_end, build_subpacket_layout_place,
-    build_subpacket_layout_remove, build_subpacket_mannequin_dress,
-    build_subpacket_map_markers_req, build_subpacket_motion, build_subpacket_myroom_job,
-    build_subpacket_pbx, build_subpacket_recipe, build_subpacket_remove_objective,
-    build_subpacket_reqlogout, build_subpacket_reqsubmapnum, build_subpacket_roe_request,
-    build_subpacket_search_comment, build_subpacket_shop_buy, build_subpacket_shop_sell_req,
-    build_subpacket_shop_sell_set, build_subpacket_sit, build_subpacket_style_lock,
-    build_subpacket_tracking_end, build_subpacket_tracking_list, build_subpacket_tracking_start,
-    build_subpacket_world_pass, log_action_sent,
+    build_subpacket_job_mastery_display, build_subpacket_job_mastery_zone_entry,
+    build_subpacket_layout_end, build_subpacket_layout_place, build_subpacket_layout_remove,
+    build_subpacket_mannequin_dress, build_subpacket_map_markers_req, build_subpacket_motion,
+    build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_recipe,
+    build_subpacket_remove_objective, build_subpacket_reqlogout, build_subpacket_reqsubmapnum,
+    build_subpacket_roe_request, build_subpacket_search_comment, build_subpacket_shop_buy,
+    build_subpacket_shop_sell_req, build_subpacket_shop_sell_set, build_subpacket_sit,
+    build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
+    build_subpacket_tracking_start, build_subpacket_world_pass, log_action_sent,
 };
 
 struct NpcNameResolver {
@@ -496,6 +496,10 @@ pub struct Config {
     /// it; a host without one keeps it empty and sends no request.
     pub style_lock: crate::style_lock_record::StyleLockRecord,
 
+    /// The job master display flag the zone-in burst sends. The host seeds it
+    /// from its saved state; a host without one keeps it empty, which is on.
+    pub job_mastery: crate::job_mastery_record::JobMasteryRecord,
+
     /// The race data that s2c 0x069 fills and event scripts read (0xBF). `None`
     /// drops the packet, and every script read writes 0.
     pub chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
@@ -869,6 +873,7 @@ async fn run_map_session(
         casting_time: cfg.casting_time.clone(),
         event_ground: cfg.event_ground.clone(),
         style_lock: cfg.style_lock.clone(),
+        job_mastery: cfg.job_mastery.clone(),
         event_work,
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
@@ -1032,9 +1037,16 @@ async fn run_map_session(
 /// server holds Inactive; the server answers with a second status set that
 /// carries the final Unity chat preference. It sends the recorded style lock
 /// state as c2s 0x053 after that
-/// (docs/slash-command-november-retrial-observations.json, `zone_in`).
+/// (docs/slash-command-november-retrial-observations.json, `zone_in`). The job
+/// master display flag, c2s 0x11B, goes between the two
+/// (docs/observation-readings-reference-implement-084c-w468-20261225.json).
 fn push_zone_entry_settings(payload: &mut Vec<u8>, ctx: &MapConnectionContext, sub_seq: &mut u16) {
     payload.extend(build_subpacket_unity_chat_setting(*sub_seq, true));
+    *sub_seq = sub_seq.wrapping_add(1);
+    payload.extend(build_subpacket_job_mastery_zone_entry(
+        *sub_seq,
+        ctx.job_mastery.shown(ctx.self_char_id),
+    ));
     *sub_seq = sub_seq.wrapping_add(1);
     if let Some(mode) = ctx.style_lock.zone_entry_mode(ctx.self_char_id) {
         payload.extend(build_subpacket_style_lock(
