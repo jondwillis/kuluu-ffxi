@@ -24,6 +24,28 @@ Mac mini reference build with the term filter folder: `/Volumes/Kuluu/src/xi-ref
 Launch with `python3 scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-userdir --ffxiuser-dir <folder>`. Launch verified 2026-12-07 (`kuluu-next-vufv`): the log shows `[recomp] ffxiuser -> <folder>`.
 The fork's mirror remote on the mini is `Jonathans-Mac-mini-8044.local:/Volumes/Kuluu/git/xi-on-anything.git`. See the [pin update procedure](reference-pin-update.md).
 
+## Devices under test
+
+A device under test runs Kuluu builds made on a host. It has no clone, no build slots, and no trial server.
+
+| | Steam Deck LCD |
+| --- | --- |
+| Role | device-under-test |
+| OS | SteamOS 3.9, Desktop Mode and Game Mode |
+| Access | ssh over the tailnet |
+| Driver | `scripts/deck.py` |
+
+`scripts/deck.py` reads the ssh destination from `~/.config/kuluu/deck.json` on each host, as `{"host": "..."}`.
+The file is untracked. `KULUU_DECK_HOST` overrides it. Accept the Deck's host key once on each host before the first run.
+
+The commands are `status`, `deploy`, `session game|desktop`, `launch`, `pad`, `screenshot`, `logs`, and `stop`.
+The script docstring gives the options. `pad` drives a virtual gamepad on the Deck (`scripts/deck/virtual_pad.py`).
+The Deck belongs to a person. Ask first when `status` shows a running client or a Game Mode session that you did not start.
+
+- Send all pad tokens of one launch in one `pad` call. After the pad closes, Steam moves the controller to another slot.
+  Kuluu then reads the old slot's successor, and a second `pad` call moves nothing. `stop` and `launch` again.
+- A saved account can be on the Deck's launcher. Do not press `a` there unless the trial has its own credentials.
+
 ## Shared services
 
 The mini serves these on its Tailscale address `100.83.177.9`. They are not reachable from the LAN.
