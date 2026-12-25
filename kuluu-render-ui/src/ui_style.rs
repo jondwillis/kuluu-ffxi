@@ -785,6 +785,11 @@ pub mod theme {
     pub const SEARCH_AUTO_PARTY_MARK: Color = Color::srgb_u8(196, 92, 40);
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
+    /// An objective detail title, outside the Records of Eminence log and in
+    /// it, from the reference detail frames
+    /// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
+    pub const DETAIL_TITLE: Color = Color::WHITE;
+    pub const DETAIL_TITLE_IN_LOG: Color = Color::srgb_u8(208, 255, 212);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
     /// The name of a placed furnishing in the Layout list
     /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).

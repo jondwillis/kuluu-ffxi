@@ -417,8 +417,9 @@ fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
         _ => (look.orb, look.orb_size),
     };
     let colour = match detail.state {
-        DetailState::Plain => theme::TITLE,
-        DetailState::InLog | DetailState::Claimable | DetailState::Done => look.text,
+        DetailState::Plain => theme::DETAIL_TITLE,
+        DetailState::InLog => theme::DETAIL_TITLE_IN_LOG,
+        DetailState::Claimable | DetailState::Done => look.text,
     };
     pane.spawn(Node {
         flex_shrink: 0.0,
