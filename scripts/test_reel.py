@@ -90,6 +90,11 @@ class ReelTest(unittest.TestCase):
         self.assertIn("largest gap 140 ms", side["reasons"][1])
         self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "stills")
 
+    def test_a_burst_is_timed_by_the_drawn_frame_not_by_its_late_readback(self):
+        meta = {"frames": [{"client_elapsed_s": 5.0, "readback_s": 0.1}, {"client_elapsed_s": 5.033, "readback_s": 3.4}]}
+
+        self.assertEqual(reel.frame_times(meta), [5.0, 5.033])
+
     def test_takes_of_one_day_get_rising_numbers(self):
         first = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("a", 1 / 30)})["take"]
         second = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("b", 1 / 30)})["take"]

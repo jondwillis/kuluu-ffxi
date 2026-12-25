@@ -152,7 +152,8 @@ def frame_times(meta):
     frames = meta.get("frames") if isinstance(meta, dict) else None
     if not frames:
         return None
-    for key in ("t_mono", "readback_s", "client_elapsed_s"):
+    # A client burst stamps client_elapsed_s on the frame it requests; readback_s is the later GPU delivery.
+    for key in ("t_mono", "client_elapsed_s", "readback_s"):
         if all(isinstance(f, dict) and key in f for f in frames):
             return [float(f[key]) for f in frames]
     return None
