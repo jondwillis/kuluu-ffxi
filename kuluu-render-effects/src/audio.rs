@@ -838,6 +838,11 @@ impl SfxCameraEar {
         self.world_from_view.translation.into()
     }
 
+    /// The distance of `point` along the view axis; negative behind the eye.
+    pub fn view_depth(&self, point: Vec3) -> f32 {
+        -self.world_from_view.inverse().transform_point3(point).z
+    }
+
     /// Whether `emitter` is behind the camera, and its pan byte.
     ///
     /// Bevy cameras look down -Z, so positive view depth is behind the eye. The reference
