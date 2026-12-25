@@ -17,6 +17,7 @@
 //! docs/monstrosity-species-faculties-open-points-reference-implement-084c-w162-20261224.json.
 
 use bevy::prelude::*;
+use ffxi_dat::instinct::instinct_list_key;
 use ffxi_dat::monipulator::{
     monster_name, open_name_words, open_species_order, MonipulatorSpecies, MonipulatorTable,
     VARIANT_BASE,
@@ -1013,8 +1014,8 @@ fn sync_set_rows(
 }
 
 /// The Faculties list: the two filters, Remove All, then the owned instincts
-/// the filters keep, in value order. Remove All and the instincts are dim
-/// outside the Feretory.
+/// the filters keep, in [`instinct_list_key`] order. Remove All and the
+/// instincts are dim outside the Feretory.
 fn faculties_page(
     roster: Option<&MonsterRoster>,
     data: &InstinctData,
@@ -1038,21 +1039,22 @@ fn faculties_page(
             MenuRowAction::OpenPage(REMOVE_ALL_PAGE),
         ),
     ];
-    rows.extend(
-        data.records
-            .iter()
-            .filter(|record| roster.is_some_and(|roster| roster.owns_instinct(record.value)))
-            .filter(|record| filters.matches(record, &data.families))
-            .map(|record| {
-                row(
-                    MenuRowId(u64::from(record.value)),
-                    record.name.clone(),
-                    instinct_help.clone(),
-                    in_feretory,
-                    MenuRowAction::Domain(MenuActionId(u64::from(record.value))),
-                )
-            }),
-    );
+    let mut listed: Vec<_> = data
+        .records
+        .iter()
+        .filter(|record| roster.is_some_and(|roster| roster.owns_instinct(record.value)))
+        .filter(|record| filters.matches(record, &data.families))
+        .collect();
+    listed.sort_by_key(|record| instinct_list_key(record.value));
+    rows.extend(listed.into_iter().map(|record| {
+        row(
+            MenuRowId(u64::from(record.value)),
+            record.name.clone(),
+            instinct_help.clone(),
+            in_feretory,
+            MenuRowAction::Domain(MenuActionId(u64::from(record.value))),
+        )
+    }));
     list_page(MenuVerticalPolicy::Paged(MONSTER_LIST_ROWS), rows)
 }
 

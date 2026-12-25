@@ -288,11 +288,7 @@ pub(super) fn apply_choices(
                 pops = 1;
             }
             FACULTIES_PAGE if action.action == TYPE_FILTER_ACTION => {
-                let owned = data
-                    .records
-                    .iter()
-                    .filter(|record| roster.owns_instinct(record.value));
-                filter.open_type(owned, &data.families);
+                filter.open_type(&data.records, &data.families);
             }
             FACULTIES_PAGE if action.action == COST_FILTER_ACTION => filter.open_cost(),
             FACULTIES_PAGE => {
