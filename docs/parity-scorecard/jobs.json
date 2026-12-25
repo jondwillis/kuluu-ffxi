@@ -325,14 +325,11 @@
    "family": "jobs",
    "scenario": "Blue Mage: learning a spell from a monster ('learns X!' line)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.25.1",
+   "bead": "kuluu-next-jxrbk",
    "evidence": "docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
    "identity": "0e8f-w46-ba4aa9e7f",
    "reason": "Live learn on both: same text and order (defeats, learns, EXP); reference line is white (mode 129), Kuluu line is yellow.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-jxrbk"
-   ]
+   "reason_class": "needs-fix"
   },
   {
    "family": "jobs",
@@ -458,39 +455,30 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic list: position of a newly learned spell",
-   "needs": [
-    "kuluu-next-jtfvd"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference appends the new spell at the end (row 157); Kuluu inserts it in spell-id order.",
-   "bead": "kuluu-next-f6s0.25.1",
+   "bead": "kuluu-next-jtfvd",
    "evidence": "docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
    "identity": "0e8f-w46-ba4aa9e7f"
   },
   {
    "family": "jobs",
    "scenario": "Blue Magic browse list: enabled state of spells that are not set",
-   "needs": [
-    "kuluu-next-cql5o"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "No set spells: reference dims all rows; Kuluu draws most rows white.",
-   "bead": "kuluu-next-f6s0.25.1",
+   "bead": "kuluu-next-cql5o",
    "evidence": "docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
    "identity": "0e8f-w46-ba4aa9e7f"
   },
   {
    "family": "jobs",
    "scenario": "Magic spell list: Left/Right page step",
-   "needs": [
-    "kuluu-next-o7lfg"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference Right moves the cursor 12 rows; Kuluu left, right, numpad4/6 and pagedown do not move it.",
-   "bead": "kuluu-next-f6s0.25.1",
+   "bead": "kuluu-next-o7lfg",
    "evidence": "docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
    "identity": "0e8f-w46-ba4aa9e7f"
   }

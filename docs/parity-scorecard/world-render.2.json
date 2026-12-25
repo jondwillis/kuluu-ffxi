@@ -11006,13 +11006,10 @@
   {
    "family": "world-render",
    "scenario": "MMB-fallback specular element, zone 267 hyou ice cluster at (444,-284)",
-   "needs": [
-    "kuluu-next-w7r7.163"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws white stalagmite bases that the reference draws grey (base box 1.25 to 1.29); the large pillar is 0.96 to 1.01.",
-   "bead": "kuluu-next-w7r7.160",
+   "bead": "kuluu-next-w7r7.163",
    "evidence": "docs/mmb-fallback-specular-sample-views-implement-0e8f-w31-20261224.json (implement-0e8f-w31 2026-12-24, shared xi-trial, pin 4cb22de1, game 30261102_0, baseline, Kuluu ba4aa9e7f)",
    "identity": "november"
   }
