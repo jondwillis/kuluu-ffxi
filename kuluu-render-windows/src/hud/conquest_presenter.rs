@@ -24,6 +24,7 @@ use super::conquest_map::{
 };
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuRoute};
+use super::region_maps::panel_region;
 use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
 use kuluu_snapshot::{ConquestControl, ConquestPoints, ConquestWorld};
@@ -75,6 +76,8 @@ struct SurfaceKey {
     selected: Option<ConquestMarker>,
     current: Option<ConquestMarker>,
     current_locality: bool,
+    /// Where the context panel stands.
+    panel: HudRegion,
     /// The opening ranking is still up.
     intro: bool,
 }
@@ -349,6 +352,7 @@ fn sync_surface(
         current_locality: snapshot
             .zone_id
             .is_some_and(|zone| locations.localities.iter().any(|entry| entry.zone == zone)),
+        panel: panel_region(map_view.cursor_screen().x, aspect),
         intro,
     };
     if surfaces.iter().all(|(_, surface)| surface.0 == key) && !surfaces.is_empty() {
@@ -913,16 +917,12 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
     if lines.is_empty() {
         return;
     }
-    // The reference keeps the panel at the right edge with the cursor in
-    // either half of the map. Whether it moves when the cursor sits under the
-    // panel is not observed.
-    let region = HudRegion::RightMenus;
     let indent = || Node {
         margin: UiRect::left(style::space::GUTTER.val()),
         ..default()
     };
     commands
-        .spawn(panel_frame(key, HudPlace::at(region)))
+        .spawn(panel_frame(key, HudPlace::at(key.panel)))
         .with_children(|panel| {
             for line in lines {
                 match line {
@@ -1251,6 +1251,7 @@ mod tests {
             selected,
             current: selected.filter(|_| inside),
             current_locality: inside,
+            panel: HudRegion::RightMenus,
             intro: false,
         };
         let mut ecs = World::new();
