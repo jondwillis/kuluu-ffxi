@@ -1623,6 +1623,16 @@
    "bead": "kuluu-next-u8sx",
    "evidence": "artifacts/nameplate-size-20261110/reference-v5-symbols/10-symbols-a.png; native-v125-modes/96-modes.png",
    "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Tab on a typed prefix of an [Items] name completes it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference completes '/s Excalib' to Excalibur; Kuluu opens the category list.",
+   "bead": "kuluu-next-wr1qr",
+   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "identity": "november"
   }
  ]
 }

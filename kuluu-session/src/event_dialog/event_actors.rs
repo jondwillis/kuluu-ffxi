@@ -149,6 +149,10 @@ impl EventActors {
                 actor: CutsceneActor::Entity { server_id },
                 heading,
             }
+            | CutsceneCue::ActorTurn {
+                actor: CutsceneActor::Entity { server_id },
+                heading,
+            }
             | CutsceneCue::ActorLookAt {
                 actor: CutsceneActor::Entity { server_id },
                 heading: Some(heading),

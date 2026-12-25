@@ -2353,12 +2353,11 @@
   {
    "family": "slash-commands",
    "scenario": "/translate <term>: request (c2s 0x02B) and the dictionary reply line; language arguments rejected",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11.2",
-   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/translate_ref.png; artifacts/implement-084c-w445/translate_kuluu.png",
-   "identity": "084c-w445-0675659b8",
-   "reason": "2026-12-25 paired: found line equal in text and colour; unknown English term reads (E)=>(E) in the reference and (E)=>(J) in Kuluu.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "identity": "november",
+   "reason": "Golden translate-lines matches, 6 of 6 paths; unknown English term reads (E)⇒(E). After stage 6 is on the hub."
   },
   {
    "family": "slash-commands",
@@ -2741,42 +2740,38 @@
   {
    "family": "slash-commands",
    "scenario": "/translate reply when the typed name differs in letter case, is quoted, or has an unrecognised second word",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the item's own name ({Potion} for POTION), accepts a quoted multi-word name, and asks for the first word when the second is not a language. Kuluu echoes the typed case and prints a command error for the other two.",
+   "status": "matched",
+   "reason": "POTION prints {Potion}, the quoted two-word name is found, 'onion sword' asks for onion. After stage 6 is on the hub.",
    "bead": "kuluu-next-1yjl.11.2",
-   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json",
-   "identity": "084c-w445-0675659b8"
+   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/translate reply line draws the item name in Auto-Translate brackets",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws green and red bracket glyphs; Kuluu draws literal braces.",
+   "status": "matched",
+   "reason": "Within tolerance: green opening and red closing braces around the name. After stage 6 is on the hub.",
    "bead": "kuluu-next-1yjl.11.2",
-   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/translate_ref_brackets.png; artifacts/implement-084c-w445/translate_kuluu_brackets.png",
-   "identity": "084c-w445-0675659b8"
+   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/translate adds the found item to the Auto-Translate Items category",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference Items list gained Excalibur (32 to 33) and Tab completes it; Kuluu does not add it.",
+   "status": "matched",
+   "reason": "Excalibur is listed in [Items] after /translate excalibur. Tab completion of the name has its own row. After stage 6 is on the hub.",
    "bead": "kuluu-next-1yjl.11.2",
-   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/at_items_after_excalibur_ref.png; artifacts/implement-084c-w445/at_kuluu_sheet.png",
-   "identity": "084c-w445-0675659b8"
+   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "Command typed while Layout or a furnishing chooser is open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'You cannot use that command while changing the layout of your room.' (mode 123); Kuluu 4ca91164f prints 'You cannot use that command at this time.' for /bank in Layout.",
+   "status": "matched",
+   "reason": "All observed commands give the reference result in the Layout menu; chooser and Mog Safe list refuse the same way. After stage 6 is on the hub.",
    "bead": "kuluu-next-1yjl.127",
-   "evidence": "docs/command-sweep-followups-kuluu-check-implement-084c-w453-20261225.json",
-   "identity": "084c-w453-4ca91164f"
+   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -2787,6 +2782,16 @@
    "bead": "kuluu-next-1yjl.129",
    "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
    "identity": "084c-w461-ref"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Job mastery display: c2s 0x11B at login and zone entry carries the stored display flag",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends byte 4 = the stored flag (1 on, 0 off) at login and each zone entry and keeps off across a restart. Kuluu sends no 0x11B there and does not persist the flag.",
+   "bead": "kuluu-next-1yjl.40.1",
+   "evidence": "docs/observation-readings-reference-implement-084c-w468-20261225.json",
+   "identity": "november"
   }
  ]
 }

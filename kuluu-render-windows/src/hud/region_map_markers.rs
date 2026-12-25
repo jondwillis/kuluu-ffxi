@@ -37,6 +37,8 @@ pub(super) struct HeroismGauge;
 const SPRITE_SAN_DORIA: u16 = 4;
 const SPRITE_BASTOK: u16 = 5;
 const SPRITE_WINDURST: u16 = 6;
+/// The sprite of the Colonization map's city.
+const SPRITE_ADOULIN: u16 = 21;
 
 impl RegionMap {
     const fn marker_map(self) -> RegionMarkerMap {
@@ -272,6 +274,7 @@ fn marker_style(
                 SPRITE_SAN_DORIA => Crest::Nation(ConquestControl::SanDOria),
                 SPRITE_BASTOK => Crest::Nation(ConquestControl::Bastok),
                 SPRITE_WINDURST => Crest::Nation(ConquestControl::Windurst),
+                SPRITE_ADOULIN => Crest::Adoulin,
                 _ => Crest::Jeuno,
             };
             emblem(crest, style::theme::CITY_LABEL)
@@ -342,6 +345,16 @@ mod tests {
     }
 
     #[test]
+    fn the_adoulin_city_seat_takes_its_own_emblem() {
+        let set = set();
+        let mut seat = set.markers[0].0;
+        let crest = |marker: &RegionMarker| marker_style(marker, false, false, false).crest;
+        assert_eq!(crest(&seat), Some(Crest::Jeuno));
+        seat.sprite = SPRITE_ADOULIN;
+        assert_eq!(crest(&seat), Some(Crest::Adoulin));
+    }
+
+    #[test]
     fn each_campaign_owner_has_its_own_area_colour() {
         let colors: Vec<Color> = (0..=4).map(|owner| owned_area_style(owner).color).collect();
         for (index, color) in colors.iter().enumerate() {
@@ -378,6 +391,10 @@ mod tests {
         assert_eq!(campaign.name(9), Some("The Norvallen Front"));
         let colonization = load(RegionMap::Colonization);
         assert_eq!(colonization.name(0), Some("The Sacred City of Adoulin"));
+        assert_eq!(
+            colonization.marker(0).map(|marker| marker.sprite),
+            Some(SPRITE_ADOULIN)
+        );
         assert_eq!(colonization.name(1), Some("Yahse Hunting Grounds"));
         assert_eq!(colonization.name(8), Some("Ra'Kaznar"));
         assert_eq!(colonization.name(9), Some("Western Adoulin"));

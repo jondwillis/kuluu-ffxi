@@ -92,6 +92,10 @@ const COALITIONS: [&str; 6] = [
 const FORCES_TIER: u8 = 100;
 const BAR_WIDTH: Length = Length::points(90.0);
 const BAR_HEIGHT: Length = Length::points(4.0);
+/// The reference drew the Col. Rate bar red at 50% and at 100%
+/// (artifacts/implement-d433-w15/ref_yahse.png, ref_ceizak.png). Its colour at
+/// other rates is unobserved.
+const COL_RATE_FILL: Color = style::theme::DANGER;
 
 fn order_word(words: &[&'static str], order: u8) -> &'static str {
     words.get(usize::from(order)).copied().unwrap_or_default()
@@ -763,7 +767,7 @@ fn area_rows(panel: &mut ChildSpawnerCommands, area: ColonizationArea) {
     spawn_bar(
         panel,
         f32::from(area.rate) / 100.0,
-        style::theme::GOOD,
+        COL_RATE_FILL,
         empty_bar(),
     );
     pair_row(
@@ -1206,6 +1210,36 @@ mod tests {
 
         select(&mut app, RegionMap::Colonization, 0.65);
         assert_shows(&mut app, &["Bayld"], &["Coalition Rank", "Col. Rate"]);
+    }
+
+    #[test]
+    fn the_colonization_rate_bar_is_red_at_the_observed_rates() {
+        let mut app = App::new();
+        app.add_plugins(RegionMapsPresentationPlugin)
+            .init_resource::<SceneState>()
+            .insert_resource(page(RegionMap::Colonization.page()));
+        install_markers(&mut app, RegionMap::Colonization, colonization_markers());
+        for rate in [50, 100] {
+            let mut data = ColonizationInfo::default();
+            data.areas[0].rate = rate;
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .colonization = Some(data);
+            app.update();
+            select(&mut app, RegionMap::Colonization, 0.2);
+            let world = app.world_mut();
+            let fills: Vec<Color> = world
+                .query::<(&Node, &Children)>()
+                .iter(world)
+                .filter(|(node, _)| node.width == BAR_WIDTH.val())
+                .flat_map(|(_, children)| children.iter())
+                .collect::<Vec<_>>()
+                .into_iter()
+                .map(|fill| world.get::<BackgroundColor>(fill).expect("a fill").0)
+                .collect();
+            assert_eq!(fills, [COL_RATE_FILL], "{rate}%");
+        }
     }
 
     #[test]

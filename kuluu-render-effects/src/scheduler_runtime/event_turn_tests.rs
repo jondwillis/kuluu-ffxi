@@ -30,6 +30,13 @@ const LEFT_AFTER_FRAME: [f32; 5] = [0.586, 0.344, 0.201, 0.118, 0.069];
 /// Frames after which the trace shows no turn.
 const SETTLED_FRAMES: usize = 40;
 
+#[derive(Resource, Default)]
+struct Reports(Vec<CutsceneMotionDone>);
+
+fn collect_reports(mut done: MessageReader<CutsceneMotionDone>, mut reports: ResMut<Reports>) {
+    reports.0.extend(done.read().copied());
+}
+
 struct Talk {
     app: App,
     npc: Entity,
@@ -45,6 +52,7 @@ impl Talk {
             .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
             .init_resource::<EntityPrediction>()
             .init_resource::<CutsceneActorState>()
+            .init_resource::<Reports>()
             .insert_resource(MotionProbe::init())
             .add_plugins(NpcTurnRoutinePlugin)
             .add_systems(
@@ -55,6 +63,10 @@ impl Talk {
                     release_cutscene_actors,
                 )
                     .chain(),
+            )
+            .add_systems(
+                Update,
+                collect_reports.after(event_turn::drive_event_actor_turns),
             );
         let world = app.world_mut();
         world
@@ -138,6 +150,19 @@ impl Talk {
                 target: kuluu_snapshot::CutsceneActor::LocalPlayer,
             },
         });
+    }
+
+    fn yaw(&mut self, heading: i32) {
+        self.push(kuluu_snapshot::ViewerEvent::Cutscene {
+            cue: CutsceneCue::ActorTurn {
+                actor: kuluu_snapshot::CutsceneActor::Entity { server_id: FEMITTE },
+                heading,
+            },
+        });
+    }
+
+    fn reports(&self) -> &[CutsceneMotionDone] {
+        &self.app.world().resource::<Reports>().0
     }
 
     fn end_event(&mut self) {
@@ -343,4 +368,67 @@ fn a_flagged_npc_turns_to_the_talker_without_a_step() {
     talk.look_at_player();
     talk.assert_eases(heading_towards(SIDE), -1.5603);
     assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
+}
+
+const TURN_REPORT: CutsceneMotionDone = CutsceneMotionDone {
+    actor: kuluu_snapshot::CutsceneActor::Entity { server_id: FEMITTE },
+    key: ffxi_event::TURN_HOLD_KEY,
+};
+
+/// A yaw of 121.5 degrees (1382 of 4096) from the rest heading, as line 3 of event 758 has.
+#[test]
+fn a_yaw_eases_and_reports_when_the_drawn_heading_is_within_the_window() {
+    const YAW: i32 = 97 * 16 + 1382;
+    let turn = 1382.0 * TAU / 4096.0;
+    let target = heading_to_rad(REST_HEADING) + turn;
+    let mut talk = Talk::new(SIDE);
+    talk.yaw(YAW);
+    talk.assert_eases(target, turn);
+    assert_eq!(talk.started(), [RIGHT]);
+    assert_eq!(talk.reports(), []);
+    let mut frames = LEFT_AFTER_FRAME.len();
+    while talk.reports().is_empty() && frames < SETTLED_FRAMES {
+        talk.frame();
+        frames += 1;
+    }
+    assert_eq!(talk.reports(), [TURN_REPORT]);
+    assert_eq!(frames, 9, "36 ticks of 1/60 s leave 16/4096 or less");
+    talk.settle();
+    assert_eq!(talk.reports(), [TURN_REPORT], "one report for each cue");
+}
+
+#[test]
+fn a_yaw_inside_the_window_reports_at_once() {
+    let mut talk = Talk::new(SIDE);
+    talk.yaw(97 * 16 + 16);
+    talk.frame();
+    assert_eq!(talk.reports(), [TURN_REPORT]);
+}
+
+#[test]
+fn a_yaw_of_an_actor_that_is_not_drawn_reports_at_once() {
+    let mut talk = Talk::new(SIDE);
+    talk.app
+        .world_mut()
+        .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+        .by_id
+        .remove(&FEMITTE);
+    talk.yaw(97 * 16 + 1382);
+    talk.frame();
+    assert_eq!(talk.reports(), [TURN_REPORT]);
+}
+
+#[test]
+fn an_actor_that_despawns_in_a_turn_reports() {
+    let mut talk = Talk::new(SIDE);
+    talk.yaw(97 * 16 + 1382);
+    talk.frame();
+    assert_eq!(talk.reports(), []);
+    talk.app
+        .world_mut()
+        .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+        .by_id
+        .remove(&FEMITTE);
+    talk.frame();
+    assert_eq!(talk.reports(), [TURN_REPORT]);
 }

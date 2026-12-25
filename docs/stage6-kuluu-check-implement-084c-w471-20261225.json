@@ -1,0 +1,64 @@
+{
+ "title": "Stage 6 Kuluu check: network bands, /translate, ship deck, Layout mode commands",
+ "actor": "implement-084c-w471",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-xgt2", "kuluu-next-1yjl.11.2", "kuluu-next-yxn4.11.7", "kuluu-next-1yjl.127"],
+ "identity": {
+  "host": "MacBook (laptop)",
+  "kuluu": "build/implement-084c-stage6/bin/kuluu-f037a74a7 (commit f037a74a7, stage branch implement-084c-stage6; not on main)",
+  "reference": "stored halves only, no launch: pin 4cb22de1, game 30261102_0, baseline",
+  "server": "private local server slot 3 (synthetic_provider.py local, --why transport), released",
+  "character": "Surveysixn (charid 21) on the local copy; position and moghouse restored by UPDATE and read back"
+ },
+ "evidence_dir": "artifacts/implement-084c-w471 (local only; not published)",
+ "network": {
+  "reference_record": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json",
+  "method": "docker pause of the slot map container for about 52 s, unpause 0.6 s, pause about 52 s, so the percentage reaches 0 inside the 60 s timeout; key-drive frames about every 0.6 s; median RGB of the pixels that are green in the first 100% frame",
+  "baseline_owned_art": {
+   "60_to_100": [115, 152, 94],
+   "30_to_59": [163, 157, 99],
+   "1_to_29": [139, 89, 82],
+   "0": [135, 88, 80],
+   "bands": "green at 64 (and 60 and above), olive at 58 to 34, red at 28 to 4, static at 0",
+   "compare": "every band value equals the reference value",
+   "differs": "at 0% Kuluu keeps a solid arrow head; the reference draws faded dashes with no head. The moving highlight is lighter (164,188,150) than the base; the reference dim phase is darker (95,121,80). The highlight was not scored."
+  },
+  "client_dat_art": {
+   "selection": "KULUU_HUD_ART=client-dat (comparison selection, not baseline)",
+   "bright_and_dim": {"60_to_100": [[80, 162, 80], [69, 135, 69]], "30_to_59": [[157, 162, 80], [136, 135, 69]], "1_to_29": [[156, 83, 80], [136, 53, 69]], "0": [[154, 81, 79]]},
+   "compare": "bands and the headless dashes at 0 match the reference; colours are more saturated than the reference medians"
+  }
+ },
+ "translate": {
+  "golden": "pair_drive.py golden translate-lines --require-match: match true, 6 paths, 0 diffs, exit 0",
+  "lines": [
+   "121 The item Zzqqx does not exist. (E)⇒(E)",
+   "121 The item Zzqqx does not exist. (J)⇒(E)",
+   "121 {Potion} has been added to your Auto-Translate dictionary.",
+   "121 {Onion Sword} has been added to your Auto-Translate dictionary.",
+   "121 The item onion does not exist. (E)⇒(E)",
+   "157 >> /translate, ...A command error occurred.",
+   "121 {Excalibur} has been added to your Auto-Translate dictionary."
+  ],
+  "brackets": "green opening and red closing braces on screen",
+  "items_category": "41 entries, Excalibur listed in name order",
+  "tab_prefix": "'/s Excalib' + Tab opens the category list; the reference completes it (kuluu-next-wr1qr)"
+ },
+ "layout_mode": {
+  "reference_record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json",
+  "refused_layout_line_123": ["/map", "/bank", "/layout", "/garden", "/equip range \"Chakram\"", "/equip main \"Chakram\"", "/check", "/checkparam <me>", "/target <me>", "/equipset 1", "/search all"],
+  "refused_here_line_123": ["/ma \"Cure\" <me>", "/ja \"Convert\" <me>", "/item \"Apple Pie\" <me>"],
+  "runs": ["/sit (status 47 then 0)", "/wave", "/say hello", "/clock", "/servmes"],
+  "silent": ["/attack", "/lockon", "/inventory", "/jobchange"],
+  "furnishing_chooser": "/map /check /bank give the layout line, /ma gives the here line",
+  "mog_safe_item_list": "/map gives the layout line, /sit runs",
+  "chat_line": "opens over the Layout menu, the chooser and the item list, and each level returns after Enter",
+  "not_run": "!pos from the Layout menu"
+ },
+ "ship": {
+  "manaclipper_departure": "event 14 frames f000 to f043 show no white panel, slab or column; hull, mast, sail, ropes, cabin and lamps drawn. Stored reference: w376 run 2 frames through artifacts/implement-084c-w444/shot2_pair_sheet.jpg",
+  "ferry": "Selbina berth: hull, deck house, mast and sails drawn",
+  "airship": "Port San d'Oria berth: hull, engine pillars, door and figurehead drawn; file 31006 holds one MMB, ship/mode/fune",
+  "dat": "files 31020, 31022 and 31023 also hold ship/effe MMBs and 31025 holds ship/main MMBs; no live check of those four"
+ }
+}

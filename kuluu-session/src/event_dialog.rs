@@ -2170,8 +2170,10 @@ impl DialogSession {
             .pending_motion_holds
             .remove(&(actor, key))
             .expect("entry held above");
-        // A routine the renderer finished has started its sound.
-        self.motion_settle_secs = 0.0;
+        // A routine the renderer finished has started its sound. A turn plays none.
+        if vm_key != ffxi_event::TURN_HOLD_KEY {
+            self.motion_settle_secs = 0.0;
+        }
         if let Some(runner) = self.runner.as_mut() {
             runner.release_action_hold(lookup, vm_key);
         }
@@ -2200,7 +2202,9 @@ impl DialogSession {
                 age_secs = now.duration_since(armed).as_secs_f32(),
                 "motion hold released on its deadline without a renderer finish report"
             );
-            self.motion_settle_secs = 0.0;
+            if vm_key != ffxi_event::TURN_HOLD_KEY {
+                self.motion_settle_secs = 0.0;
+            }
             if let Some(runner) = self.runner.as_mut() {
                 runner.release_action_hold(lookup, vm_key);
             }
@@ -2782,6 +2786,13 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             actor: target,
             heading,
         } => CutsceneCue::ActorFace {
+            actor: actor(target),
+            heading,
+        },
+        EventCue::ActorTurn {
+            actor: target,
+            heading,
+        } => CutsceneCue::ActorTurn {
             actor: actor(target),
             heading,
         },
@@ -5133,6 +5144,10 @@ type PendingMotionHolds = std::collections::HashMap<
     ),
 >;
 
+/// The length that times a turn hold's deadline, in WAIT* units: a half circle eases to within
+/// 16/4096 of its target in under 40 of them.
+const TURN_HOLD_UNITS: f32 = 60.0;
+
 /// Slack added to a routine's authored length before the sweep may release its hold.
 /// The renderer starts the routine on a later frame than the cue and advances it by
 /// clamped frame deltas, so a healthy finish report lands after the authored length
@@ -5267,6 +5282,21 @@ fn arm_motion_hold(
                 None,
             );
         }
+        // A body turn: the renderer reports when the drawn heading reaches the
+        // event heading, and 0x76 waits for that report.
+        EventCue::ActorTurn { actor, .. }
+        | EventCue::ActorLookAt {
+            actor,
+            heading: Some(_),
+            ..
+        } => arm_pending_motion_hold(
+            runner,
+            pending,
+            actor,
+            resolve_actor(actor, event_entity),
+            ffxi_event::TURN_HOLD_KEY,
+            Some(TURN_HOLD_UNITS),
+        ),
         // 0x6E: the renderer plays the emote's routine out of the actor's
         // race emote file and reports under the routine name when the emote
         // stops holding its actor. The VM's hold names the emote alone, as
@@ -8204,6 +8234,73 @@ pub(crate) mod tests {
         assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
     }
 
+    /// Event 758's yaw and turn check on the event entity, run up to the 0x76.
+    fn session_at_a_turn_check(heading: u32) -> DialogSession {
+        use crate::test_support::{NPC, ZONE};
+        const EVENT: u16 = 758;
+        let mut program = vec![0x4B];
+        program.extend(ActorLookup::EVENT_ENTITY.0.to_le_bytes()); // actor @1
+        program.extend(0x8000u16.to_le_bytes()); // heading @5 -> references[0]
+        program.push(0x76); // TURNCHECK @7
+        program.extend(ActorLookup::EVENT_ENTITY.0.to_le_bytes()); // actor @8
+        program.push(0x21); // END @12
+        let block = selected_event(NPC, EVENT, program, vec![heading]);
+        let mut session = DialogSession::new(None, "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        let trigger = EventTrigger {
+            event_id: EVENT,
+            ..schedulor_trigger()
+        };
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
+        session
+    }
+
+    #[test]
+    fn a_yaw_parks_the_turn_check_until_the_renderer_reports_the_turn() {
+        use crate::test_support::NPC;
+        const HEADING: u32 = 2700;
+        let mut session = session_at_a_turn_check(HEADING);
+        let cues = take_scene_cues(&mut session);
+        let [ResolvedCue::Scene(CutsceneCue::ActorTurn { actor, heading })] = cues.as_slice()
+        else {
+            panic!("expected the ActorTurn cue: {cues:?}");
+        };
+        assert_eq!(*actor, CutsceneActor::Entity { server_id: NPC });
+        assert_eq!(*heading, HEADING as i32);
+        assert!(
+            matches!(session.tick(1.0), Advance::Waiting),
+            "0x76 waits on the turn report, not on a clock"
+        );
+        session.motion_done(*actor, ffxi_event::TURN_HOLD_KEY);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+    }
+
+    /// A session with no renderer, or a turn the renderer never reports: the hold ages out on its
+    /// deadline, so the event still finishes.
+    #[test]
+    fn a_turn_check_with_no_report_ends_on_the_hold_deadline() {
+        let mut session = session_at_a_turn_check(2700);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        let hold = session.pending_motion_holds.values_mut().next().unwrap();
+        assert_eq!(
+            hold.3,
+            std::time::Duration::from_secs(1) + MOTION_HOLD_RENDER_GRACE
+        );
+        hold.2 -= hold.3 + std::time::Duration::from_millis(1);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+        assert!(session.pending_motion_holds.is_empty());
+    }
+
     #[test]
     fn a_repeated_schedulor_issue_needs_one_report_per_issue() {
         use crate::test_support::NPC;
@@ -10912,6 +11009,12 @@ pub(crate) mod tests {
                     continue;
                 };
                 match cue {
+                    crate::state::CutsceneCue::ActorTurn { actor, .. }
+                    | crate::state::CutsceneCue::ActorLookAt {
+                        actor,
+                        heading: Some(_),
+                        ..
+                    } => session.motion_done(actor, ffxi_event::TURN_HOLD_KEY),
                     crate::state::CutsceneCue::Scheduler { actor, tag, .. } => {
                         session.motion_done(actor, tag);
                     }
@@ -11192,6 +11295,12 @@ pub(crate) mod tests {
                     continue;
                 };
                 match cue {
+                    crate::state::CutsceneCue::ActorTurn { actor, .. }
+                    | crate::state::CutsceneCue::ActorLookAt {
+                        actor,
+                        heading: Some(_),
+                        ..
+                    } => session.motion_done(actor, ffxi_event::TURN_HOLD_KEY),
                     crate::state::CutsceneCue::Scheduler { actor, tag, .. } => {
                         session.motion_done(actor, tag);
                     }

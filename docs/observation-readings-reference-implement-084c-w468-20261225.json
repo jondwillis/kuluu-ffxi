@@ -1,0 +1,71 @@
+{
+ "schema": "reference-observations",
+ "observer": "implement-084c-w468",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-1yjl.40.1", "kuluu-next-ctw2.3.1.6", "kuluu-next-no2u", "kuluu-next-4zobj"],
+ "identity": {
+  "host": "MacBook (laptop), macOS Metal",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_build": "build/reference-november (stock pin app, no idle patch), scripts/run-reference.py baseline profile, 1280x720, --timing (30 FPS). Manifest: artifacts/implement-084c-w468/reference-profile.json",
+  "server": "ephemeral local server slot 0 (--why inject, lazy, all zones), released after the run",
+  "clients": "A: Surveyfivr (charid 17). B: Surveyfivn (charid 18). Both reference clients."
+ },
+ "evidence_root": "artifacts/implement-084c-w468",
+ "job_mastery_display": {
+  "bead": "kuluu-next-1yjl.40.1",
+  "packet": "c2s 0x11B, 8 bytes, body shown after the 4-byte header",
+  "readings": [
+   {"state": "default on, login and zone entry", "body": "01 00 00 00"},
+   {"state": "/jobmasterdisp off (command)", "body": "00 00 00 00"},
+   {"state": "zone entry after off (!zone 230)", "body": "00 00 00 00"},
+   {"state": "login after a client restart, same USER folder, off", "body": "00 00 00 00"},
+   {"state": "login with a new empty USER folder while the server held chars.job_master=0", "body": "01 00 00 00", "server_after": "job_master=1"}
+  ],
+  "also": "A bare /jobmasterdisp toggles: after the restart it printed 'Job mastery display (★) is enabled.'",
+  "rule": "At login and at each zone entry the client sends 0x11B with byte 4 = the display flag (1 on, 0 off) and bytes 5..7 = 0. The flag is stored by the client per character in its USER folder, default on. The server value does not override it."
+ },
+ "ground_blob_under_fishing_status": {
+  "bead": "kuluu-next-ctw2.3.1.6",
+  "fixture": "zone 270, observer B (-223,30.25,111), partner A (-219,30.25,108), Vana about 17:40, mobs despawned, Shadows Normal against Off; blob = connected pixels with Normal/Off luminance below 0.75 (ctw2/m.py)",
+  "readings_px": [
+   {"pose": "standing, no rod", "width": 29, "depth": 7},
+   {"pose": "Willow Fishing Rod equipped, standing", "width": 29, "depth": 7},
+   {"pose": "setAnimation(56), rod equipped", "width": 48, "depth": 12},
+   {"pose": "setAnimation(56), ranged slot emptied", "width": 49, "depth": 12},
+   {"pose": "setAnimation(56), after a new zone entry with the ranged slot empty", "width": 49, "depth": 12}
+  ],
+  "ratio_to_standing": "width 1.66 to 1.69, depth 1.71",
+  "rod_drawn_without_equipment": "The fishing animation draws a rod with nothing in the ranged slot (ctw2/c frames: bare56b_normal.png).",
+  "transition": "Capture about every 0.28 s. In in_04 (1.17 s after the send) the blob is already 49x12 while the body still stands and no rod is drawn; the arm motion starts in in_05. On the return to status 0, the first frame (0.07 s) already shows 29x7 and no rod.",
+  "cause": "The server status. Status 56 sizes the blob larger before the fishing pose moves and before the rod is drawn; the equipped rod has no effect."
+ },
+ "auto_disconnect": {
+  "bead": "kuluu-next-no2u",
+  "method": "Read the host idle-timer statics (g_idle_on, g_idle_period, g_idle_deadline) with lldb breakpoints on s1140_idle_enable, s1141_idle_period, s1148_idle_hook and gamecore_idle_tick (no2u/log.py, no2u/idle.log). Config > Global Auto-Disconnect 10 on A.",
+  "readings": [
+   {"step": "select 10", "calls": "s1141, s1140", "on": 1, "period_ms": 600000},
+   {"step": "K.O. by !hp 0 from B", "calls": "s1140 twice", "on": 0},
+   {"step": "while K.O. (about 45 s)", "calls": "no s1140, s1141 or s1148", "on": 0},
+   {"step": "raise sent and accepted with Enter", "calls": "s1148 for the Enter only", "on": 0},
+   {"step": "about 12 minutes after the raise, no input", "calls": "none", "on": 0},
+   {"step": "A zones (!zone 230)", "calls": "s1140 three times", "on": 1, "period": "full 600000 from zone entry"},
+   {"step": "second K.O., raise, accept, 45 s", "calls": "s1140 twice at the K.O. only", "on": 0},
+   {"step": "A zones again (!zone 270), then no input", "calls": "s1140", "on": 1, "warning": "540.04 s after the arming call; chat shows 'Auto-disconnect in 60 seconds.' (no2u/warn.png)"}
+  ],
+  "rule": "K.O. disarms the idle timer. Accepting a raise does not arm it again. The next zone entry arms it with the full period. Seen twice.",
+  "earlier_no_warning": "implement-084c-w410 saw no warning without a K.O. in a session that had already had two K.O. and raise cycles; this rule accounts for that. Not rechecked in that build.",
+  "limits": "Read from the calls the game makes into the host; the port's timer warns only while on=1. Return to home point and a setting change after a raise were not observed."
+ },
+ "conflict_dig_gate": {
+  "bead": "kuluu-next-4zobj",
+  "fixture": "West Ronfaure (-400,-19,-214), B on a chocobo (!mount 0), !setallegiance N",
+  "readings": [
+   {"allegiance": 0, "commands": ["Chat", "Dig", "Dismount"], "slash_and_row": "each sends one 0x01A action 0x11; the server answers that there are no gysahl greens"},
+   {"allegiance": 3, "commands": ["Chat", "Dig", "Dismount"], "slash_and_row": "no 0x01A, no line; the list stays open on Dig"},
+   {"allegiance": 5, "commands": ["Chat", "Dig", "Dismount"], "slash_and_row": "no 0x01A, no line"}
+  ],
+  "rule": "In a Conflict match /dig and the Dig row are silent. The row stays listed.",
+  "refused_ground": "West Ronfaure (-126,-62,273), mounted: list is Chat, Dismount; /dig prints 'You cannot dig here.' and sends no dig action (dig/r1.png)."
+ }
+}

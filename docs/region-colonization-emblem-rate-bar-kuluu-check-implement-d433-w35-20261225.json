@@ -1,0 +1,22 @@
+{
+ "actor": "implement-d433-w35",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-436ob", "kuluu-next-zdd.23.26"],
+ "label": "synthetic provider with shims (not LSB-produced behaviour)",
+ "identities": {
+  "host": "Mac mini",
+  "kuluu": "66e1a1d00, baseline menu profile, minimal-ui, 15 FPS, character Surveyfoun",
+  "reference": "stored half of docs/region-colonization-area-values-paired-implement-d433-w15-20261225.json (pin 4cb22de1 baseline, game 30261102_0)",
+  "server": "local slot 0, --why inject, image xi-survey-shim:73e01519, shim colonization-0x071-mode3; released"
+ },
+ "inputs": "/colmap, then numpad cursor to Ceizak and to Yahse",
+ "frames": "artifacts/implement-d433-w35/{k_colmap,k_m2,k_m3}_kuluu.png against artifacts/implement-d433-w15/{ref_city,ref_ceizak,ref_yahse}.png",
+ "results": {
+  "city": "Both: blue square emblem with a gold frame, a light figure with a gold top. Kuluu's is its own simpler vector art.",
+  "ceizak": "Both: Col. Rate 100%, red bar, Bivouacs 1/3.",
+  "yahse": "Both: Col. Rate 50%, red bar, Bivouacs 2/3.",
+  "remaining": "The reference bar has a round cap at each end; Kuluu's has none (within tolerance).",
+  "unobserved": "The bar colour at rates other than 50 and 100 (0% shows no fill)."
+ },
+ "golden": "None. No state path carries the emblem or the bar colour."
+}

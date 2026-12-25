@@ -586,12 +586,12 @@
   {
    "family": "ui",
    "scenario": "Lobby notice, settings save confirm and File Slot picker: framed box, pill buttons and text face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Character list stays behind, Load/Save are pills, notice OK pill 86x15. Differs: OK lettering cap 1.22 and width 1.24 of the reference. 'Player data registered.' not checked live.",
+   "reason": "OK lettering width 0.94 and cap 1.00. The result box sits 32 px higher than the reference (kuluu-next-zqlo.31.158). 'Player data registered.' not checked live.",
    "bead": "kuluu-next-zqlo.31.145",
-   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
-   "identity": "084c-w447-a8490daa9"
+   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "identity": "084c-w474-f037a74a7"
   },
   {
    "family": "ui",
@@ -720,12 +720,12 @@
   {
    "family": "ui",
    "scenario": "Lobby login refusal box chrome: framed box and pill OK",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Box 504x208, pill 86x15 reading OK, Escape and Enter return to sign-in. Differs: OK lettering cap 1.22 of the reference.",
+   "reason": "Box 503x207, OK pill and lettering match (width 0.94, cap 1.00).",
    "bead": "kuluu-next-zqlo.31.145",
-   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
-   "identity": "084c-w447-a8490daa9"
+   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "identity": "084c-w474-f037a74a7"
   },
   {
    "family": "ui",
@@ -917,12 +917,12 @@
   {
    "family": "ui",
    "scenario": "Config > Misc. 2 Key Assignment Default: reset question box position and Yes/No pills",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Question wraps as the reference, but the box is at x16..267 against 130..381 and the answers have no 85 px pills.",
+   "reason": "Box x130..381, side-by-side pills, two-line question and cursor No as the reference. Build f037a74a7, not on main.",
    "bead": "kuluu-next-zqlo.31.113",
-   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/keyreset_kuluu720.png",
-   "identity": "084c-w448-a8490daa9"
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/keyreset_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
   },
   {
    "family": "ui",
@@ -936,12 +936,12 @@
   {
    "family": "ui",
    "scenario": "Records of Eminence objective detail: title colour tint",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Not-in-log title 201,223,251 against white; in-log 190,250,238 against 208,255,212.",
+   "reason": "White, mint and yellow title ink within 0.96 to 1.09 of the stored frames. Build f037a74a7, not on main.",
    "bead": "kuluu-next-zqlo.31.150",
-   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/deeds_set_kuluu720.png",
-   "identity": "084c-w448-a8490daa9"
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/cf_after_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
   },
   {
    "family": "ui",

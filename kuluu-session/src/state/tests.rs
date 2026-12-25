@@ -458,6 +458,29 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
     assert_eq!(s.monstrosity, Default::default());
 }
 
+/// The reference draws the normal player marks on another player's monipulator
+/// (docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json).
+#[test]
+fn another_monipulator_has_no_monster_mark() {
+    const SELF_ID: u32 = 7;
+    const PEER_ID: u32 = 8;
+    let s = SessionState {
+        char_id: Some(SELF_ID),
+        ..Default::default()
+    };
+    let marked = |new_character| {
+        let mut entity = make_test_entity(PEER_ID, Some("Tester"), EntityKind::Pc);
+        entity.monstrosity = Some(true);
+        entity.char_flags = Some(ffxi_proto::decode::CharFlags {
+            new_character,
+            ..Default::default()
+        });
+        crate::wire_translate::entity_to_wire_in(&s, &entity).monstrosity
+    };
+    assert!(!marked(true));
+    assert!(!marked(false));
+}
+
 /// The own character gets no 0x00D General block, so its marker and party box
 /// name come from the monster state.
 #[test]
@@ -466,7 +489,12 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
     const SELF_ID: u32 = 7;
     let mut s = SessionState {
         char_id: Some(SELF_ID),
+        stage: Stage::InZone,
         ..Default::default()
+    };
+    let clistatus = |main_job| AgentEvent::SelfCliStatusMainJobReceived {
+        char_id: SELF_ID,
+        main_job,
     };
     let info = |mjob_no| AgentEvent::JobInfoUpdated {
         info: JobInfoState {
@@ -499,6 +527,8 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
         words: [1, 128],
     };
     assert!(s.apply_event(&AgentEvent::MonstrosityPartyNameReceived { name: Some(name) }));
+    assert!(!marked(&s, SELF_ID), "the record alone marks nothing");
+    s.apply_event(&clistatus(23));
     assert!(marked(&s, SELF_ID));
     assert!(!marked(&s, SELF_ID + 1));
     let shown = |s: &SessionState| {
@@ -515,6 +545,9 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
     );
     s.apply_event(&AgentEvent::MonstrosityPartyNameReceived { name: None });
     assert_eq!(shown(&s), None);
+    // A job change in place: 0x061 names the new job, and 0x01B still says Monstrosity.
+    s.apply_event(&clistatus(1));
+    assert!(!marked(&s, SELF_ID));
     s.apply_event(&info(1));
     assert!(!marked(&s, SELF_ID));
 }

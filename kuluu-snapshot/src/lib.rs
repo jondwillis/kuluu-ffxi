@@ -563,6 +563,8 @@ pub struct Entity {
     /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) — the character is a
     /// monstrosity (Feretory). Written in the Model block only; drives the retail
     /// Monstrosity nameplate marker. See ffxi-proto's `PosHead::monstrosity`.
+    /// The snapshot sets it only for the own character: another player's monipulator shows the
+    /// normal player marks.
     /// research/XiPackets/world/server/0x000D/
     #[serde(default)]
     pub monstrosity: bool,
@@ -2190,6 +2192,15 @@ pub struct SceneSnapshot {
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
 pub const MONSTROSITY_JOB: u8 = 23;
+
+/// Whether the own nameplate is a monster's: the icon, and the words with the species. `main_job`
+/// is the s2c 0x061 CLISTATUS main job. The login word and the 0x01B job stay on Monstrosity
+/// after a job change out of it, because the server keeps the monster record until logout
+/// (vendor/server/src/map/packets/s2c/0x01b_job_info.cpp)
+/// (docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json).
+pub fn shows_monster_plate(main_job: Option<u8>) -> bool {
+    main_job == Some(MONSTROSITY_JOB)
+}
 
 /// The first special instinct value; values below it are `3 * species + tier`.
 pub const SPECIAL_INSTINCT_BASE: u16 = 0x300;
@@ -5013,6 +5024,9 @@ pub enum CutsceneCue {
     /// or 0x00A `EventMode`). The reference keeps it beside the word of [`Self::LocalMode`]
     /// (docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json, `reference_rule`).
     ServerMode { mode: u16 },
+    /// Ease the body of `actor` to `heading`, in the units of [`Self::ActorFace`]. The renderer
+    /// reports under [`ffxi_event::TURN_HOLD_KEY`] when the drawn heading reaches it.
+    ActorTurn { actor: CutsceneActor, heading: i32 },
 }
 
 /// The text one 0x028 result shows over its target.
@@ -5909,6 +5923,13 @@ mod tests {
         ));
     }
     use super::*;
+
+    #[test]
+    fn only_the_monstrosity_main_job_shows_the_monster_plate() {
+        assert!(super::shows_monster_plate(Some(super::MONSTROSITY_JOB)));
+        assert!(!super::shows_monster_plate(Some(1)));
+        assert!(!super::shows_monster_plate(None));
+    }
 
     fn sample_auction() -> AuctionUi {
         let mut sales_status = [None; AH_SALES_SLOT_COUNT];

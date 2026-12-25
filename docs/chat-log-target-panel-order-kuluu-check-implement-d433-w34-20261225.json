@@ -1,0 +1,21 @@
+{
+ "bead": "kuluu-next-vxne.13",
+ "actor": "implement-d433-w34",
+ "date": "2026-12-25",
+ "kuluu": "commit a3eac106f (branch implement-d433-w29), --menu-profile baseline, minimal-ui, 15 FPS",
+ "server": "private local slot 0; West Ronfaure (100); no reference launch",
+ "frames": {
+  "A_full_log": {"files": ["A-fulllog-target.png (1280x720)", "A2-fulllog-800.png (800x600)"], "result": "the expanded log ends left of the target and solo party panels; no overlap, so no order to see"},
+  "A_side_by_side": {"files": ["A3-sidebyside-target.png (1280x720)", "A4-sidebyside-1920.png (1920x1080)"], "result": "--chat-layout SideBySide drew one full-width window; no overlap with the panels"},
+  "B_commands_menu": {"files": ["B-commands-menu.png (1280x720)", "B2-menu-800x360.png"], "result": "no overlap"},
+  "B_commands_menu_short_window": {"files": ["B3-menu-800x310.png"], "result": "overlap: the Target panel is on top of the Commands menu and hides the Region Info and Map rows"},
+  "C_npc_dialog": {"files": ["C-npc.png (1280x720)"], "result": "Aaveleon's line is drawn in the chat log; the Target panel is not shown during the event; the solo party panel does not overlap the log"}
+ },
+ "reference_order": {
+  "party_panel_over_log_window": "observed before: docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json",
+  "target_panel_over_commands_menu": "unobserved; the stored menu/main frame (docs/ui-size-alignment-paired-implement-084c-w87-20261224.json) has no frame file on this host and its layout does not overlap at 1280x720",
+  "target_panel_over_dialog_or_full_log": "unobserved"
+ },
+ "evidence": "artifacts/implement-d433-w34/vxne13/",
+ "verdict": "no overlap at 1280x720, 800x600 or 1920x1080; at 800x310 the target panel covers the Commands menu"
+}

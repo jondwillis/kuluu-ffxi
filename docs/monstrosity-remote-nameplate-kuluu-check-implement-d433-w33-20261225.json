@@ -1,0 +1,24 @@
+{
+ "schema": "kuluu.landed-check.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w33",
+ "beads": [
+  "kuluu-next-fk50.197"
+ ],
+ "identities": {
+  "kuluu": "2cf850dc3 (build/implement-d433-w25/kuluu-2cf850dc3 in worktree implement-d433-w25), baseline menu, minimal-ui, 15 FPS, Surveyfoun (charid 16)",
+  "reference": "4cb22de1, game 30261102_0, baseline, 15 FPS, Surveyfour (charid 15), drove the other monipulator",
+  "server": "shared xi-trial"
+ },
+ "evidence_root": "artifacts/implement-d433-w33/",
+ "compared_with": "docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json, artifacts/implement-d433-w27/new_on_target_ref.png and new_off_ref.png; artifacts/implement-d433-w14/i9_ref.png",
+ "result": "pass",
+ "observed": {
+  "west_ronfaure_new_adventurer_on": "Other monipulator plate red '?' and 'Surveyfour'; Target header '?' and Surveyfour (on_kuluu.png).",
+  "west_ronfaure_new_adventurer_off": "Plate linkshell pearl and 'Surveyfour'; Target header name only, no icon (off_kuluu.png).",
+  "feretory_new_adventurer_on": "Other monipulator plate red '?' and 'Surveyfour' (f2, i7).",
+  "monstrosity_icon_on_other": "Never drawn."
+ },
+ "not_observed": "A non-new-adventurer monipulator inside the Feretory on the reference (the server does not spawn players there), Belligerency state, a monipulator without a linkshell.",
+ "restore": "Shared with the fk50.196 record; restored.sql identical to before.sql."
+}

@@ -921,6 +921,25 @@
    "bead": "kuluu-next-f6s0.100",
    "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
    "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "targeting",
+   "scenario": "No-target Tab on an actor exactly beside the player (Symphonic Curator, Mog House 1F)",
+   "status": "matched",
+   "reason": "Kuluu 93e23738b: Tab, F8 and /targetnpc take the Curator at x=2 z=-6.5 heading 0, as the stored reference; the w36 angle, own-spot, range and tie-by-depth poses match too.",
+   "bead": "kuluu-next-p8spi",
+   "evidence": "docs/trial-goldens/first-pick-mog-curator-beside-p8spi.json; docs/nearest-target-boundary-and-tie-reference-observations-implement-d433-w36-20261225.json; artifacts/implement-d433-w38/kuluu-poses.jsonl; artifacts/implement-d433-w38/mog-curator-tab-kuluu.png",
+   "identity": "implement-d433-w38-93e23738b"
+  },
+  {
+   "family": "targeting",
+   "scenario": "No-target first pick on an equal-distance, equal-depth tie between two actors that arrived together",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference takes Fulchia, Kuluu takes Rumoie (later arrival). One reference sample.",
+   "bead": "kuluu-next-q48qy",
+   "evidence": "docs/nearest-target-boundary-and-tie-reference-observations-implement-d433-w36-20261225.json; artifacts/implement-d433-w38/kuluu-poses.jsonl (tie-yaw0)",
+   "identity": "implement-d433-w38-93e23738b"
   }
  ]
 }

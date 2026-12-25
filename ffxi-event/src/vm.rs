@@ -36,7 +36,7 @@ use crate::cue::{
     MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT,
     STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2,
     STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
-    STATUS_EVENT_MOUNT,
+    STATUS_EVENT_MOUNT, TURN_HOLD_KEY,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -583,6 +583,7 @@ const OP_TURNWAIT: u8 = 0x70;
 const OP_FRAME_TICK: u8 = 0x57;
 const OP_LOADWAIT: u8 = 0x80;
 const OP_TURNCHECK: u8 = 0x76;
+const TURNCHECK_ACTOR_OFS: usize = 1;
 const OP_ANIMWAIT: u8 = 0x99;
 const OP_EMOT: u8 = 0x6E;
 const OP_TRANSPAR: u8 = 0x6C;
@@ -2819,14 +2820,28 @@ impl EventVm {
             || self.entity_in_pool(actor.0)
     }
 
+    /// Lets a 0x76 of this pass see the turn of `actor` before the host arms its hold from the
+    /// cue.
+    fn start_turn(&mut self, actor: ActorLookup) {
+        let actor = self.resolve_hold_actor(actor);
+        self.pending_action_starts.push((actor, TURN_HOLD_KEY));
+    }
+
     /// True while any host-armed or this-pass started action holds the event
     /// entity: retail's `AnimationPlay` is a per-entity "any animation" flag
     /// (research/XiEvents/OpCodes/0x009B.md), not a routine slot.
     fn entity_animation_running(&self) -> bool {
         let actor = self.resolve_hold_actor(ActorLookup::EVENT_ENTITY);
-        self.action_holds.iter().any(|h| h.actor == actor)
-            || self.pending_action_holds.iter().any(|(a, _)| *a == actor)
-            || self.pending_action_starts.iter().any(|(a, _)| *a == actor)
+        let animates = |a: &ActorLookup, k: &FourCc| *a == actor && *k != TURN_HOLD_KEY;
+        self.action_holds.iter().any(|h| animates(&h.actor, &h.key))
+            || self
+                .pending_action_holds
+                .iter()
+                .any(|(a, k)| animates(a, k))
+            || self
+                .pending_action_starts
+                .iter()
+                .any(|(a, k)| animates(a, k))
     }
 
     /// Whether an emote of `actor` holds a 0x99, which waits for nothing else the actor plays
@@ -4399,7 +4414,8 @@ impl EventVm {
                     let actor = ActorLookup(self.eventgetcode2(YAW_ACTOR_OFS));
                     let heading = self.getworkofs(YAW_HEADING_OFS, 0);
                     self.set_work_heading(actor, heading);
-                    self.cues.push(EventCue::ActorFace { actor, heading });
+                    self.start_turn(actor);
+                    self.cues.push(EventCue::ActorTurn { actor, heading });
                     self.advance(op);
                 }
                 // 0x36: place the event entity at the work-operand position, no
@@ -4935,10 +4951,18 @@ impl EventVm {
                     }
                     self.exec_pointer += LOADWAIT_SIZE;
                 }
-                // The turn wait yields only while the named entity turns. This VM does not
-                // read that state, so it takes the advance for an entity that does not
-                // resolve (docs/reference-citation-events-vm-contracts.json).
-                OP_TURNCHECK => self.exec_pointer += LOADWAIT_SIZE,
+                // 0x76 yields while the named entity turns, which the host reports through the
+                // turn hold. It takes the advance at once for an entity that does not resolve
+                // (docs/reference-citation-events-vm-contracts.json).
+                OP_TURNCHECK => {
+                    let actor = ActorLookup(self.eventgetcode2(TURNCHECK_ACTOR_OFS));
+                    if self.actor_resolved(actor) && self.action_running(actor, TURN_HOLD_KEY) {
+                        self.parked_on_action_hold = true;
+                        return StepResult::Waiting;
+                    }
+                    self.parked_on_action_hold = false;
+                    self.exec_pointer += LOADWAIT_SIZE;
+                }
                 OP_TRANSPAR => {
                     self.cues.push(EventCue::Transpar {
                         actor: ActorLookup(self.eventgetcode2(TRANSPAR_ACTOR_OFS)),
@@ -8134,6 +8158,74 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
     }
 
+    fn turncheck_program(actor: u32) -> Vec<u8> {
+        let mut data = vec![OP_TURNCHECK];
+        data.extend_from_slice(&actor.to_le_bytes());
+        data.push(OP_END);
+        data
+    }
+
+    #[test]
+    fn turncheck_holds_while_the_host_reports_a_turn() {
+        const ACTOR: u32 = 0x010E_6102;
+        let mut e = vm(turncheck_program(ACTOR), vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([(ACTOR, 0)]));
+        e.hold_action_pending(ActorLookup(ACTOR), TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer, 0, "0x76 holds in place");
+        e.tick(3600.0);
+        assert_eq!(e.step(), StepResult::Waiting, "no clock releases it");
+        e.release_action_hold(ActorLookup(ACTOR), TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer, LOADWAIT_SIZE);
+    }
+
+    #[test]
+    fn turncheck_passes_an_actor_that_does_not_turn() {
+        const ACTOR: u32 = 0x010E_6102;
+        let mut e = vm(turncheck_program(ACTOR), vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([(ACTOR, 0)]));
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    #[test]
+    fn turncheck_passes_an_actor_that_does_not_resolve() {
+        const ACTOR: u32 = 0x010E_6102;
+        let mut e = vm(turncheck_program(ACTOR), vec![]);
+        e.hold_action_pending(ActorLookup(ACTOR), TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    #[test]
+    fn turncheck_holds_for_the_yaw_of_the_same_pass() {
+        const ACTOR: u32 = 0x010E_6102;
+        let mut data = vec![OP_YAW];
+        data.extend_from_slice(&ACTOR.to_le_bytes());
+        data.extend_from_slice(&REF0);
+        data.extend(turncheck_program(ACTOR));
+        let mut e = vm(data, vec![2700]);
+        e.set_actor_types(&std::collections::HashMap::from([(ACTOR, 0)]));
+        assert_eq!(e.step(), StepResult::Waiting);
+    }
+
+    #[test]
+    fn a_cancelled_event_ends_a_turn_check() {
+        const ACTOR: u32 = 0x010E_6102;
+        let mut e = vm(turncheck_program(ACTOR), vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([(ACTOR, 0)]));
+        e.hold_action_pending(ActorLookup(ACTOR), TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.force_cancel();
+        assert_eq!(e.step(), StepResult::Cancelled);
+    }
+
+    #[test]
+    fn a_turn_hold_is_no_animation_of_the_event_entity() {
+        let mut e = vm(vec![OP_ANIM_YIELD, OP_END], vec![]);
+        e.hold_action_pending(ActorLookup::EVENT_ENTITY, TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
     fn loadextscheduler_then_wait_program(actor: u32, key: [u8; 4]) -> Vec<u8> {
         let mut data = vec![OP_LOADEXTSCHEDULER];
         data.extend_from_slice(&REF0);
@@ -10487,7 +10579,7 @@ mod tests {
         operands.extend_from_slice(&REF0);
         assert_eq!(
             cues_of(OP_YAW, &operands, vec![100]),
-            [EventCue::ActorFace {
+            [EventCue::ActorTurn {
                 actor: ActorLookup(NPC_SERVER_ID),
                 heading: 100,
             }]
