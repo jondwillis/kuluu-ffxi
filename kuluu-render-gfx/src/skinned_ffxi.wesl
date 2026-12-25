@@ -109,6 +109,8 @@ struct FfxiInstance {
     outline_tag: f32,
     overlay_colour: vec4<f32>,
     overlay_offset: vec2<f32>,
+    linear_opacity: f32,
+    linear_composite_gain: f32,
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
     ambient_tint: vec3<f32>,
     // Phase of the area-cursor pulse, 0 at rest.
@@ -293,30 +295,25 @@ fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>, fog_range: vec4<f3
     return color;
 }
 
-// Exponent that approximates a stored-byte blend where the target blends linear light. Without it
-// a dark body over a bright backdrop looks much too faint. It is fitted on one frame pair, the
-// Ancestry Moogle at opacity 0.375
-// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). It draws the actor too solid
-// over a dark backdrop, and no exponent fits both
-// (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json).
-const LINEAR_LIGHT_FADE_EXPONENT: f32 = 0.57;
-
-// Output alpha for blended draws. The record holds display alphas, the strength of a stored-byte
-// blend. Outside a whole-actor composite this is the instance opacity.
+// Output alpha for blended draws. The record holds each fade twice: the alpha of a stored-byte
+// blend, and the alpha for a target that blends linear light. Outside a whole-actor composite
+// this is the instance opacity.
 // During a composite, every texel that survives the alpha test takes the uniform gain, so the
 // composite matches the opaque image. Texel and TFACTOR alpha only gate coverage: face meshes
 // carry TFACTOR alpha 0 and half-scale texel alpha, yet the opaque actor draws them solid.
 // Whether the reference intermediate image keeps texel alpha below one is unverified.
 fn presented_alpha(rec: FfxiInstance) -> f32 {
-    var alpha = rec.opacity;
-    if (rec.composite_gain > 0.0) {
-        alpha = alpha * saturate(rec.composite_gain);
-    }
+    var opacity = rec.opacity;
+    var gain = rec.composite_gain;
     @if(FFXI_LINEAR_LIGHT_FADE)
     {
-        alpha = pow(alpha, LINEAR_LIGHT_FADE_EXPONENT);
+        opacity = rec.linear_opacity;
+        gain = rec.linear_composite_gain;
     }
-    return alpha;
+    if (gain <= 0.0) {
+        return opacity;
+    }
+    return opacity * saturate(gain);
 }
 
 // Gamma-space colour that the overlay draw assumes under a fragment where the body draw

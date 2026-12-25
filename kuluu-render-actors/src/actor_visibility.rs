@@ -10,6 +10,7 @@
 //! publishes it.
 
 use bevy::prelude::*;
+use kuluu_render_gfx::skinned_ffxi_material::FadeAlpha;
 
 /// Opacity of the own body while the server flags it invisible: actor colour alpha 0x27 over
 /// the neutral 0x80, the value the reference gives the own player.
@@ -24,17 +25,32 @@ pub const SELF_TRANSLUCENT_OPACITY: f32 = 39.0 / 128.0;
 /// (docs/own-invisible-body-alpha-paired-implement-c399-w64-20261224.json).
 const ACTOR_COLOUR_ALPHA_GAIN: f32 = 1.25;
 
+/// Exponent that approximates a stored-byte blend where the target blends linear light. Without
+/// it a dark body over a bright backdrop looks much too faint. It is fitted on one frame pair,
+/// the Ancestry Moogle at opacity 0.375
+/// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). It draws the actor too
+/// solid over a dark backdrop, and no exponent fits both
+/// (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json).
+const LINEAR_LIGHT_FADE_EXPONENT: f32 = 0.57;
+
+/// The linear-light blend alpha that approximates a reference opacity.
+pub(crate) fn linear_blend_alpha(opacity: f32) -> f32 {
+    opacity.powf(LINEAR_LIGHT_FADE_EXPONENT)
+}
+
 /// The opacity the reference draws for an actor colour alpha of `alpha`, where 1 is the
 /// neutral byte 0x80.
 pub(crate) fn actor_colour_opacity(alpha: f32) -> f32 {
     (alpha * ACTOR_COLOUR_ALPHA_GAIN).min(1.0)
 }
 
-/// The display alpha of an actor whose reference colour alpha is `alpha`: the strength of a blend
-/// on stored bytes, as the reference blends. The actor shader adapts it where the target blends
-/// linear light instead.
-pub(crate) fn actor_colour_blend_alpha(alpha: f32) -> f32 {
-    actor_colour_opacity(alpha)
+/// The blend alphas of an actor whose reference colour alpha is `alpha`.
+pub(crate) fn actor_colour_blend_alpha(alpha: f32) -> FadeAlpha {
+    let opacity = actor_colour_opacity(alpha);
+    FadeAlpha {
+        stored_bytes: opacity,
+        linear_light: linear_blend_alpha(opacity),
+    }
 }
 
 /// How an actor is drawn.
@@ -80,14 +96,19 @@ impl ActorVisibility {
         }
     }
 
-    /// The display alpha this decision gives the body, multiplied into the actor's composite gain.
-    pub fn body_opacity(self) -> f32 {
+    /// The alphas this decision gives the body, multiplied into the actor's composite gain.
+    pub fn body_fade(self) -> FadeAlpha {
         match self {
             Self::SelfTranslucent | Self::SelfTranslucentNamed => {
                 actor_colour_blend_alpha(SELF_TRANSLUCENT_OPACITY)
             }
-            Self::Shown | Self::Hidden => 1.0,
+            Self::Shown | Self::Hidden => FadeAlpha::OPAQUE,
         }
+    }
+
+    /// The display alpha of [`Self::body_fade`].
+    pub fn body_opacity(self) -> f32 {
+        self.body_fade().stored_bytes
     }
 
     /// Whether the decision changes how the body draws, so the actor needs a composite draw.

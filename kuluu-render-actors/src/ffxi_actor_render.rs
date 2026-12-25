@@ -5,7 +5,7 @@ mod prop;
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{spawn_prop_actors, tick_prop_actors, PropActor, PropActorLoad};
 
-use crate::actor_visibility::actor_colour_blend_alpha;
+use crate::actor_visibility::{actor_colour_blend_alpha, linear_blend_alpha};
 use std::collections::HashMap;
 use std::fs;
 use std::sync::Arc;
@@ -55,9 +55,10 @@ use crate::scene::BakedActor;
 use crate::skeleton_authority::{Composition, Correction, Look, SkeletonAuthority};
 use kuluu_render_core::dat_root::main_dll_for_root;
 use kuluu_render_gfx::skinned_ffxi_material::{
-    FfxiInstance, FfxiInstanceSlot, FfxiJointMatrices, FfxiLightingUniform, FfxiSkinRegistry,
-    FfxiSkinSlot, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache, ATTR_COLOR, ATTR_JOINT0,
-    ATTR_JOINT1, ATTR_JOINT_WEIGHT, ATTR_NORMAL0, ATTR_NORMAL1, ATTR_POSITION0, ATTR_POSITION1,
+    FadeAlpha, FfxiInstance, FfxiInstanceSlot, FfxiJointMatrices, FfxiLightingUniform,
+    FfxiSkinRegistry, FfxiSkinSlot, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache, ATTR_COLOR,
+    ATTR_JOINT0, ATTR_JOINT1, ATTR_JOINT_WEIGHT, ATTR_NORMAL0, ATTR_NORMAL1, ATTR_POSITION0,
+    ATTR_POSITION1,
 };
 
 #[derive(Debug, Clone)]
@@ -7492,17 +7493,27 @@ pub fn poll_load_actor_tasks(
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct CutsceneOpacity(pub f32);
 
-/// The display alpha of an actor at `near_factor` from the camera eye.
-fn near_fade_blend_alpha(near_factor: f32) -> f32 {
+/// The blend alphas of an actor at `near_factor` from the camera eye.
+fn near_fade_blend_alpha(near_factor: f32) -> FadeAlpha {
     actor_colour_blend_alpha(near_factor)
 }
 
 impl CutsceneOpacity {
-    /// The display alpha that draws this event opacity. The gain of an actor colour alpha is
-    /// inferred here: the one recorded event opacity, 0.375, fits display alpha 0.43
-    /// (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json).
+    /// The blend alphas that draw this event opacity. The stored-byte alpha infers the gain of
+    /// an actor colour alpha: the one recorded event opacity, 0.375, fits display alpha 0.43
+    /// (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json). The linear-light
+    /// alpha takes no gain.
+    pub fn fade_alpha(self) -> FadeAlpha {
+        let opacity = self.0.clamp(0.0, 1.0);
+        FadeAlpha {
+            stored_bytes: actor_colour_blend_alpha(opacity).stored_bytes,
+            linear_light: linear_blend_alpha(opacity),
+        }
+    }
+
+    /// The display alpha of [`Self::fade_alpha`].
     pub fn blend_alpha(self) -> f32 {
-        actor_colour_blend_alpha(self.0.clamp(0.0, 1.0))
+        self.fade_alpha().stored_bytes
     }
 }
 
@@ -7599,9 +7610,11 @@ pub fn apply_self_body_fade(
         } else {
             1.0
         };
-        let opacity = camera
-            * near.map_or(1.0, |near| near_fade_blend_alpha(near.0))
-            * event.map_or(1.0, |event| event.blend_alpha());
+        let alpha = FadeAlpha::same(camera)
+            * near.map_or(FadeAlpha::OPAQUE, |near| near_fade_blend_alpha(near.0))
+            * event.map_or(FadeAlpha::OPAQUE, |event| event.fade_alpha());
+        // The linear-light alpha is below 1 whenever either alpha is, so it decides the phase.
+        let opacity = alpha.linear_light;
         // Opaque parts already match their spawn state, so only the frame that ends a fade writes.
         let last = applied.get(&root.0).copied().unwrap_or(1.0);
         if opacity >= 1.0 && last >= 1.0 {
@@ -7622,7 +7635,7 @@ pub fn apply_self_body_fade(
             else {
                 continue;
             };
-            registry.set_instance_opacity(slot.0, opacity);
+            registry.set_instance_opacity(slot.0, alpha);
             let Some(current) = materials.get(&material.0) else {
                 continue;
             };
@@ -7669,7 +7682,6 @@ pub fn apply_self_body_fade(
 mod self_body_fade_tests {
     use super::*;
     use bevy::asset::{AssetApp, AssetPlugin};
-    use kuluu_render_gfx::skinned_ffxi_material::FadeAlpha;
 
     #[test]
     fn a_partial_fade_blends_the_self_body_and_an_opaque_one_restores_it() {

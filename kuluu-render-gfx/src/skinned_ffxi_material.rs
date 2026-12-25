@@ -173,6 +173,39 @@ pub struct FfxiSkin {
     pub lighting: FfxiLightingUniform,
 }
 
+/// The alpha of a fade in each of the two blends an actor part can draw through. A view picks
+/// one when the pipeline specializes, so the record holds both.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FadeAlpha {
+    /// For a blend on stored bytes, as the reference blends.
+    pub stored_bytes: f32,
+    /// For an HDR view that blends in linear light.
+    pub linear_light: f32,
+}
+
+impl FadeAlpha {
+    pub const OPAQUE: Self = Self::same(1.0);
+
+    /// A fade that draws the same alpha in both blends.
+    pub const fn same(alpha: f32) -> Self {
+        Self {
+            stored_bytes: alpha,
+            linear_light: alpha,
+        }
+    }
+}
+
+impl std::ops::Mul for FadeAlpha {
+    type Output = Self;
+
+    fn mul(self, other: Self) -> Self {
+        Self {
+            stored_bytes: self.stored_bytes * other.stored_bytes,
+            linear_light: self.linear_light * other.linear_light,
+        }
+    }
+}
+
 /// One per-submesh record in the shared `instances` storage buffer (binding 3),
 /// indexed per draw via `MeshTag`. `flags.x` = has_texture, `.y` = realistic
 /// lighting, `.z` = receive shadows, `.w` = target-strobe highlight; `tint` =
@@ -204,6 +237,10 @@ pub struct FfxiInstance {
     pub overlay_colour: Vec4,
     /// Body overlay texture offset (U, V), read only by the overlay draw. Zero at rest.
     pub overlay_offset: Vec2,
+    /// What [`Self::opacity`] is for a view that blends the fade in linear light.
+    pub linear_opacity: f32,
+    /// What [`Self::composite_gain`] is for a view that blends the fade in linear light.
+    pub linear_composite_gain: f32,
     /// Multiplier of the body ambient lighting term from a routine colour stage: RGB over 128.
     /// One at rest. It does not scale the diffuse term.
     pub ambient_tint: Vec3,
@@ -227,6 +264,8 @@ impl Default for FfxiInstance {
             outline_tag: 0.0,
             overlay_colour: Vec4::ZERO,
             overlay_offset: Vec2::ZERO,
+            linear_opacity: 1.0,
+            linear_composite_gain: 0.0,
             ambient_tint: Vec3::ONE,
             area_pulse: 0.0,
         }
@@ -479,18 +518,26 @@ impl FfxiSkinRegistry {
         self.instances[slot as usize].opacity
     }
 
-    pub fn set_instance_opacity(&mut self, slot: u32, opacity: f32) {
-        if self.instances[slot as usize].opacity != opacity {
-            self.instances[slot as usize].opacity = opacity;
-            self.instance_meta[slot as usize].epoch = self.next_epoch();
+    pub fn set_instance_opacity(&mut self, slot: u32, opacity: FadeAlpha) {
+        let inst = &mut self.instances[slot as usize];
+        if inst.opacity == opacity.stored_bytes && inst.linear_opacity == opacity.linear_light {
+            return;
         }
+        inst.opacity = opacity.stored_bytes;
+        inst.linear_opacity = opacity.linear_light;
+        self.instance_meta[slot as usize].epoch = self.next_epoch();
     }
 
-    pub fn set_instance_composite_gain(&mut self, slot: u32, gain: f32) {
-        if self.instances[slot as usize].composite_gain != gain {
-            self.instances[slot as usize].composite_gain = gain;
-            self.instance_meta[slot as usize].epoch = self.next_epoch();
+    pub fn set_instance_composite_gain(&mut self, slot: u32, gain: FadeAlpha) {
+        let inst = &mut self.instances[slot as usize];
+        if inst.composite_gain == gain.stored_bytes
+            && inst.linear_composite_gain == gain.linear_light
+        {
+            return;
         }
+        inst.composite_gain = gain.stored_bytes;
+        inst.linear_composite_gain = gain.linear_light;
+        self.instance_meta[slot as usize].epoch = self.next_epoch();
     }
 
     /// Sets the scene alpha of the opaque body draw; see [`FfxiInstance::outline_tag`].
@@ -657,8 +704,8 @@ const BODY_OVERLAY_DEF: &str = "FFXI_BODY_OVERLAY";
 /// Fragment shader def of a body draw without blending, whose alpha can carry
 /// [`FfxiInstance::outline_tag`].
 const OPAQUE_BODY_DEF: &str = "FFXI_OPAQUE_BODY";
-/// Fragment shader def of a body draw that blends in linear light, so its display alpha needs
-/// the linear-light approximation.
+/// Fragment shader def of a body draw that blends in linear light, so it reads the
+/// [`FadeAlpha::linear_light`] fields of its record.
 const LINEAR_LIGHT_FADE_DEF: &str = "FFXI_LINEAR_LIGHT_FADE";
 
 #[derive(Resource, Default)]
