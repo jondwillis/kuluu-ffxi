@@ -157,6 +157,9 @@ fn spawn_list_window(mut commands: Commands) {
                 .spawn(Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
+                    // A flex item is otherwise at least as wide as its widest
+                    // row, which would push the scroll bar out of the pane.
+                    min_width: Val::ZERO,
                     ..default()
                 })
                 .with_children(|column| {
@@ -579,6 +582,26 @@ mod tests {
         );
         let window = world.get::<ChildOf>(track).unwrap().parent();
         assert!(world.get::<ListWindow>(window).is_some());
+    }
+
+    #[test]
+    fn a_wide_row_cannot_push_the_scroll_bar_out_of_the_pane() {
+        let mut app = app(ConfigPageId::ChatFilters);
+        let world = app.world_mut();
+        let thumb = world
+            .query_filtered::<Entity, With<ListThumb>>()
+            .single(world)
+            .unwrap();
+        let track = world.get::<ChildOf>(thumb).unwrap().parent();
+        assert_eq!(world.get::<Node>(track).unwrap().flex_shrink, 0.0);
+        let window = world.get::<ChildOf>(track).unwrap().parent();
+        let column = world
+            .get::<Children>(window)
+            .unwrap()
+            .iter()
+            .find(|child| *child != track && world.get::<Children>(*child).is_some())
+            .expect("the title and rows column");
+        assert_eq!(world.get::<Node>(column).unwrap().min_width, Val::ZERO);
     }
 
     #[test]
