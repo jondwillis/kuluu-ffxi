@@ -270,16 +270,19 @@ mod tests {
         }
     }
 
+    /// The reference curve for a linear fade: opaque down to 0.8 of the neutral byte, then 0.86
+    /// of it (docs/trove-chest-fade-same-session-implement-084c-w360-20261225.json). The bytes
+    /// truncate, so frames 19 and 72 sit just under the values for an unrounded alpha.
     #[test]
-    fn a_fade_to_zero_from_the_initial_colour_is_opaque_until_the_gain_is_used_up() {
+    fn a_fade_to_zero_from_the_initial_colour_steps_down_below_four_fifths_alpha() {
         assert_eq!(INITIAL_COLOUR[3], 128.0);
         let mut task = RoutineActorColour::starting(INITIAL_COLOUR, [128, 128, 128, 0], 90, false);
         for (frame, drawn) in [
             (0.0, 1.0),
             (17.0, 1.0),
-            (18.0, 0.996),
-            (45.0, 0.625),
-            (72.0, 0.244),
+            (19.0, 0.672),
+            (45.0, 0.43),
+            (72.0, 0.168),
             (90.0, 0.0),
         ] {
             task.elapsed_frames = frame;
