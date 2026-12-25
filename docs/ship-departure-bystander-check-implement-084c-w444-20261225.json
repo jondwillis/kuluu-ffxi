@@ -1,0 +1,32 @@
+{
+ "schema": "kuluu-half-check/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w444",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "beads": ["kuluu-next-yxn4.11.4", "kuluu-next-yxn4.11.6"],
+ "identity": {
+  "host": "MacBook",
+  "kuluu": "commit 0675659b8 (build/implement-084c-w404/bin/kuluu-0675659b8), --timing, baseline menu profile, minimal-ui",
+  "reference": "stored only, no launch: pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, docs/manaclipper-departure-camera-paired-implement-084c-w376-20261225.json run 2 frames",
+  "server": "synthetic_provider.py local slot 0, --why transport, released",
+  "character": "Surveynat (charid 10) on a local copy of account svnat1111"
+ },
+ "evidence_dir": "artifacts/implement-084c-w444 (local only; not published to the share)",
+ "inputs": "vana_time.py to --at 17:30 (lead 40 to 60 Vana minutes), !addtime, !zone 4. Bystander runs: no ticket, !pos 405 -20 478 4, camera_pose pitch 0.45 distance 45 turned to the ship from the transport_pose query. Ride run: !addkeyitem MANACLIPPER_TICKET, !pos 489 -3 700 4, camera pose cleared.",
+ "bystander": {
+  "definition": "seconds after the first entities reading with ship animation 19 (poll about every 0.17 s)",
+  "dep1": "status 2 at 43.18 s; the ship left the fixed view near 44 s, so this run does not time the hide",
+  "dep2": "status 2 at 41.42 s; ship drawn at 41.77 and 43.39 s, not drawn at 44.99 s; path pose last moves at 44.99 s",
+  "dep3": "status 2 at 41.17 s; 10 fps burst: ship drawn in the frame at 44.98 s, gone at 45.08 s",
+  "result": "The ship stays drawn after status DISAPPEAR and is hidden when its 2700-frame (45 s) sequence ends.",
+  "not_run": "ferry and airship departures"
+ },
+ "deck_shapes": {
+  "kuluu": "Seen aboard in event 14: flat white panels, white slabs on the deck and a translucent column (ride/frames 4 to 20 s after the cutscene starts, shot 2 about 11 to 20 s); white slabs also on the distant deck in shot 1",
+  "reference": "w376 run 2 frames f000464 to f000484 show the same camera views of the deck in shot 2 with none of these shapes; its shot 1 frames show none",
+  "pair_sheet": "artifacts/implement-084c-w444/shot2_pair_sheet.jpg",
+  "particle_census": "During shot 2 (census_017.88.json) no live generator is attached to the ship; live rows near it are zone water, dock lamps and one water routine effect",
+  "ship_dat": "file 31021 (ROM3/0/44.DAT): 12 MMB chunks. ship/mode holds one (fune). ship/effe holds 11 (hun0 hikr hun1 hun3 hun4 hun5 kaim mado poul rump yuka), used by the generators of that directory",
+  "cause_lead": "Inferred from code and DAT, not confirmed by a run: load_transport in kuluu-render-world/src/transport.rs takes every MMB chunk as a static ship part, so the 11 generator models of ship/effe are drawn as opaque geometry at the ship origin."
+ }
+}
