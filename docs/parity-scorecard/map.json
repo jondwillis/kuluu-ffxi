@@ -648,6 +648,24 @@
    "bead": "kuluu-next-8nzq.2",
    "evidence": "artifacts/implement-b978-w39/wide-scan/kuluu_whole_map.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map Markers lists no allied-party member who is on another map region of the same zone",
+   "status": "matched",
+   "reason": "Both clients omit the ally's row and square, from either map, and list it on the same map.",
+   "bead": "kuluu-next-rvly.32",
+   "evidence": "Paired 2026-12-24 (implement-0e8f-w38): docs/map-party-dots-other-region-paired-observations-implement-0e8f-w38-20261224.json; artifacts/implement-0e8f-w38/rvly32/ref-map2-ally-on-map3.png, artifacts/implement-0e8f-w38/rvly32/kuluu-map2-ally-on-map3.png, artifacts/implement-0e8f-w38/rvly32/ref-map3-allies-on-map2.png, artifacts/implement-0e8f-w38/rvly32/kuluu-map3-allies-on-map2.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map Markers lists no allied-party member who is in another zone when the Map is opened",
+   "status": "matched",
+   "reason": "Both clients omit the zoned ally's row and square and keep the own-party member.",
+   "bead": "kuluu-next-rvly.32",
+   "evidence": "Paired 2026-12-24 (implement-0e8f-w38): docs/map-party-dots-other-region-paired-observations-implement-0e8f-w38-20261224.json; artifacts/implement-0e8f-w38/rvly32/ref-map2-ally-zone230.png, artifacts/implement-0e8f-w38/rvly32/kuluu-map2-ally-zone230.png",
+   "identity": "november"
   }
  ]
 }
