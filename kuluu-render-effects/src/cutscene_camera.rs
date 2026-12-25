@@ -2196,6 +2196,64 @@ mod tests {
         );
     }
 
+    /// The pose rules of a camera actor end with its camera: on the event end, on a zone change,
+    /// and when another actor takes the camera.
+    #[test]
+    fn only_the_actor_that_drives_the_camera_carries_the_mark() {
+        const CAMERA_ACTOR: u32 = 17_846_796;
+        const OTHER_ACTOR: u32 = 17_846_787;
+        let spawn = |app: &mut App, id: u32| {
+            let render =
+                kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_skeleton_clips(
+                    id,
+                    Vec::new(),
+                );
+            let actor = app.world_mut().spawn(Transform::default()).id();
+            let child = app.world_mut().spawn((render, ChildOf(actor))).id();
+            (actor, child)
+        };
+        let marked = |app: &App, child: Entity| {
+            app.world()
+                .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+                .expect("the render actor")
+                .drives_event_camera()
+        };
+        for end in [
+            kuluu_snapshot::ViewerEvent::CutsceneEnded,
+            kuluu_snapshot::ViewerEvent::ZoneChanged {
+                from: Some(261),
+                to: 256,
+            },
+        ] {
+            let mut app = hold_app();
+            app.add_systems(
+                Update,
+                mark_actor_camera_driver.after(advance_cutscene_camera_task),
+            );
+            let (camera_actor, camera_child) = spawn(&mut app, CAMERA_ACTOR);
+            let (other_actor, other_child) = spawn(&mut app, OTHER_ACTOR);
+            hold_step(&mut app, 1);
+            assert!(!marked(&app, camera_child));
+
+            app.world_mut()
+                .resource_mut::<CutsceneCameraTasks>()
+                .take_actor_camera(other_actor);
+            hold_step(&mut app, 1);
+            assert!(marked(&app, other_child));
+
+            app.world_mut()
+                .resource_mut::<CutsceneCameraTasks>()
+                .take_actor_camera(camera_actor);
+            hold_step(&mut app, 1);
+            assert!(marked(&app, camera_child));
+            assert!(!marked(&app, other_child));
+
+            app.world_mut().resource_mut::<EventLog>().push(end);
+            hold_step(&mut app, 1);
+            assert!(!marked(&app, camera_child));
+        }
+    }
+
     /// The local player's rendered Transform lags its pose, so the live attach follows the
     /// snapshot pose, as the route's start matrix does.
     #[test]
