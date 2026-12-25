@@ -15322,6 +15322,47 @@ mod pose_resolution_tests {
         }
     }
 
+    /// docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `stand_up_by_movement_key`: with a movement key held, the first base pick after `rx20` is
+    /// `run0`, and no `idl0` starts between them in 10 of 10 reference runs.
+    #[test]
+    fn a_stand_up_into_movement_starts_no_idle() {
+        let mut actor = prepared_motion_tests::actor_with_membership(Some(vec![0]));
+        actor.animations = Arc::new(
+            ["rx00", "rx10", "rx20", "idl0", "run0"]
+                .into_iter()
+                .map(|name| (*prepared_motion_tests::clip(name)).clone())
+                .collect(),
+        );
+        let select = |actor: &mut FfxiRenderActor| {
+            motion_selection::select_motion(actor, 1.0, false, None)
+                .id
+                .as_str()
+        };
+        actor.inputs.rest = RestKind::Heal;
+        for _ in 0..30 {
+            select(&mut actor);
+        }
+
+        actor.inputs.rest = RestKind::None;
+        actor.inputs.stand_up_into_move = true;
+        // The gate holds movement until the stand-up reports that it is done.
+        for _ in 0..30 {
+            let id = select(&mut actor);
+            assert!(id.starts_with("rx2"), "{id}");
+        }
+        assert!(
+            !matches!(actor.rest_phase, RestPlayback::Stopping { .. }),
+            "the movement gate is released"
+        );
+
+        actor.inputs.stand_up_into_move = false;
+        actor.inputs.moving = true;
+        actor.inputs.forward_vel = 1.0;
+        let id = select(&mut actor);
+        assert!(id.starts_with("run"), "{id}");
+    }
+
     pub(super) fn synth_routines(pairs: &[(&[u8; 4], &[u8; 4])]) -> HashMap<DatId, Scheduler> {
         use ffxi_dat::scheduler::{SchedulerStage, TimedStage};
         let mut out = HashMap::new();

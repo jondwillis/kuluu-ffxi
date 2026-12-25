@@ -3937,6 +3937,29 @@ mod tests {
         scene.snapshot.entities.push(ent(1, 0.0, 0.0));
         (app, rx)
     }
+    /// A movement key held against the stand-up is published for the pose owner, which holds the
+    /// stand-up pose until movement starts
+    /// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `stand_up_by_movement_key`).
+    #[test]
+    fn a_movement_key_held_against_the_stand_up_is_published() {
+        use kuluu_render::combat_stance::{RestExit, RestStance};
+        let (mut app, _commands) = movement_app();
+        app.world_mut().resource_mut::<RestStance>().exit = RestExit::Playing;
+        app.update();
+        assert!(!app.world().resource::<RestStance>().move_waiting);
+
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyW);
+        app.update();
+        assert!(app.world().resource::<RestStance>().move_waiting);
+
+        app.world_mut().resource_mut::<RestStance>().exit = RestExit::Idle;
+        app.update();
+        assert!(!app.world().resource::<RestStance>().move_waiting);
+    }
+
     #[test]
     fn selected_aim_owner_receives_target_without_legacy_angle_writes() {
         use kuluu_render::first_person_aim::FirstPersonAimTarget;
