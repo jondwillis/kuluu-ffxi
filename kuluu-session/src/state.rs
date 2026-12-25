@@ -1961,6 +1961,9 @@ pub enum CutsceneCue {
         actor: CutsceneActor,
         speed: i32,
     },
+    /// The server released the running event (s2c 0x052 case 2): a screen colour that
+    /// already reached black stays after the event ends.
+    ScreenColourHold,
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name

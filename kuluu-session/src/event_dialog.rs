@@ -3181,6 +3181,9 @@ impl CutsceneScope {
         }
     }
 
+    /// The server released the running event (s2c 0x052 case 2).
+    pub(crate) fn server_release(&mut self) {}
+
     /// Close the session, releasing everything it still owns. Idempotent, and
     /// safe to call on a path that had no event running.
     pub fn end(&mut self, exit: EventSessionExit, event_tx: &EventSender) {
@@ -11773,6 +11776,61 @@ pub(crate) mod tests {
                 "{exit:?} must close the session last: {events:?}"
             );
             assert!(!scope.is_open(), "{exit:?}");
+        }
+    }
+
+    fn screen_colour_holds(events: &[AgentEvent]) -> usize {
+        events
+            .iter()
+            .filter(|ev| {
+                matches!(
+                    ev,
+                    AgentEvent::CutsceneCue {
+                        cue: CutsceneCue::ScreenColourHold
+                    }
+                )
+            })
+            .count()
+    }
+
+    /// Only a session that the server released marks the screen colour to be held. A script
+    /// that ends by itself does not, and a zone change or session loss never does.
+    #[test]
+    fn only_a_server_released_session_holds_the_screen_colour() {
+        for (released, exit, holds) in [
+            (false, EventSessionExit::ScriptEnded, 0),
+            (false, EventSessionExit::Cancelled, 0),
+            (false, EventSessionExit::WatchdogReleased, 0),
+            (true, EventSessionExit::ScriptEnded, 1),
+            (true, EventSessionExit::ZoneChanged, 0),
+            (true, EventSessionExit::Disconnected, 0),
+        ] {
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+            let mut scope = CutsceneScope::default();
+            scope.start(1, &tx);
+            if released {
+                scope.server_release();
+            }
+            scope.end(exit, &tx);
+            let events = drain(&mut rx);
+            assert_eq!(
+                screen_colour_holds(&events),
+                holds,
+                "{released} {exit:?}: {events:?}"
+            );
+            assert!(
+                matches!(events.last(), Some(AgentEvent::CutsceneEnded)),
+                "{exit:?} must close the session last: {events:?}"
+            );
+
+            scope.start(2, &tx);
+            scope.end(EventSessionExit::ScriptEnded, &tx);
+            let events = drain(&mut rx);
+            assert_eq!(
+                screen_colour_holds(&events),
+                0,
+                "the next session starts unreleased: {events:?}"
+            );
         }
     }
 

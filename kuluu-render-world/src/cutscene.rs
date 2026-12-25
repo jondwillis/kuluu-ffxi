@@ -468,6 +468,75 @@ mod tests {
         assert_eq!(drawn_dark(&mut app), 0.0, "returns to clear");
     }
 
+    /// An event that faded to black and has not ended yet.
+    fn black_event_app() -> App {
+        let mut app = test_app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 15 });
+        push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
+        step(&mut app, FADE_FRAMES as f32);
+        assert_eq!(drawn_dark(&mut app), 1.0);
+        app
+    }
+
+    fn screen_colour_hold() -> ViewerEvent {
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::ScreenColourHold,
+        }
+    }
+
+    /// docs/event-15-end-screen-colour-paired-implement-084c-w328-20261224.json
+    #[test]
+    fn a_black_screen_survives_a_server_release_until_the_zone_change() {
+        let mut app = black_event_app();
+        push(&mut app, screen_colour_hold());
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 1.0);
+        wait_out_black_hold(&mut app);
+        step(&mut app, FADE_FRAMES as f32);
+        assert_eq!(drawn_dark(&mut app), 1.0, "black after the release");
+        assert!(!app.world().resource::<CutsceneMode>().active);
+        assert!(!app.world().resource::<HudHidden>().cutscene);
+
+        push(
+            &mut app,
+            ViewerEvent::ZoneChanged {
+                from: Some(31),
+                to: 31,
+            },
+        );
+        step(&mut app, 1.0);
+        assert_eq!(drawn_dark(&mut app), 0.0, "the zone change clears it");
+    }
+
+    /// Guard: an event that ends by its own script keeps its black only for the zone hold.
+    #[test]
+    fn an_event_that_ends_by_its_own_script_lifts_its_black_after_the_zone_hold() {
+        let mut app = black_event_app();
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 1.0);
+        assert_eq!(drawn_dark(&mut app), 1.0, "held for a zone change");
+        wait_out_black_hold(&mut app);
+        step(&mut app, FADE_FRAMES as f32);
+        assert_eq!(drawn_dark(&mut app), 0.0);
+    }
+
+    /// Only a black screen was observed to stay, so a fade that the release interrupts ends
+    /// as it does without the release.
+    #[test]
+    fn a_server_release_before_black_does_not_hold_the_screen() {
+        let mut app = test_app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 15 });
+        push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
+        step(&mut app, FADE_FRAMES as f32 / 2.0);
+        push(&mut app, screen_colour_hold());
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 1.0);
+        step(&mut app, FADE_FRAMES as f32);
+        wait_out_black_hold(&mut app);
+        step(&mut app, FADE_FRAMES as f32);
+        assert_eq!(drawn_dark(&mut app), 0.0);
+    }
+
     #[test]
     fn the_camera_lock_hides_the_hud_and_gates_player_camera_input() {
         let mut app = test_app();
