@@ -676,8 +676,6 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(28) => MONSTER_HIT_ON_PLAYER_COLOR,
         // The "Effects others resist" row, measured on mode 69.
         Some(63 | 67..=69 | 170 | 189) => OTHERS_RESIST_COLOR,
-        // The "HP/MP others recover" row, measured on mode 34.
-        Some(22..=24 | 27 | 34 | 35 | 42 | 43 | 162 | 165 | 187 | 188) => OTHERS_RECOVER_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
         Some(36) => OWN_DEFEAT_COLOR,
@@ -725,9 +723,8 @@ const DEFEATED_BY_COLOR: Color = Color::srgb_u8(255, 132, 187);
 // log is darkest: modes 25 and 40 both read this, against (254,253,255) for a miss
 // (docs/monster-skill-chat-modes-implement-b978-w21-20261222.json).
 const OTHERS_DAMAGE_COLOR: Color = Color::srgb_u8(255, 241, 253);
-// The same average for a member's drain line and for "No effect on <outsider>."
+// The same average for "No effect on <outsider>."
 // (docs/config-window2-chat-colour-observations-implement-b978-20261223.json).
-const OTHERS_RECOVER_COLOR: Color = Color::srgb_u8(248, 255, 255);
 const OTHERS_RESIST_COLOR: Color = Color::srgb_u8(255, 246, 198);
 const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
 
@@ -1788,12 +1785,25 @@ fn is_font_colors_channel(channel: ChatChannel) -> bool {
 /// The channels whose glyphs the reference adds to the log background.
 fn is_additive_channel(channel: ChatChannel) -> bool {
     is_font_colors_channel(channel)
+        || is_recover_channel(channel)
         || matches!(
             channel,
             ChatChannel::GameMessage {
                 log_mode: Some(GAME_MESSAGE_FAINT_LOG_MODE)
             }
         )
+}
+
+/// The HP/MP recovery lines, the first row of the For Self and For Others lists. At
+/// their default levels the reference draws a near-white core with blue edges, which
+/// is the row's unclamped colour added to the log
+/// (docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json).
+fn is_recover_channel(channel: ChatChannel) -> bool {
+    use crate::hud::config_submenu::{RowGroup, RowGroupExt};
+    [RowGroup::ForSelf, RowGroup::ForOthers]
+        .into_iter()
+        .filter_map(|group| group.rows().first())
+        .any(|row| row.channels.contains(&channel))
 }
 
 /// A Font Colors channel's unclamped default: eight sRGB bytes per default
@@ -5164,6 +5174,20 @@ mod tests {
     }
 
     #[test]
+    fn a_recovery_line_adds_its_unclamped_row_colour_to_the_log_background() {
+        for (mode, tint) in [(31, [192, 288, 384]), (43, [288, 384, 480])] {
+            let line = line_on(ChatChannel::GameMessage {
+                log_mode: Some(mode),
+            });
+            assert_eq!(
+                lit_base(&line, None, true).map(|base| base.tint.0),
+                Some(tint),
+                "{mode}"
+            );
+        }
+    }
+
+    #[test]
     fn game_messages_take_the_colour_of_their_log_mode() {
         let plain = ChatChannel::GameMessage { log_mode: None };
         let faint = ChatChannel::GameMessage {
@@ -5190,10 +5214,10 @@ mod tests {
         };
         assert_eq!(resist(59), Color::WHITE);
         assert_eq!(resist(69), OTHERS_RESIST_COLOR);
-        assert_eq!(resist(34), OTHERS_RECOVER_COLOR);
         // A mode with no measured colour takes its row's default levels.
         for (mode, levels) in [
             (31, [24, 36, 48]),
+            (34, [36, 48, 60]),
             (65, [32, 32, 32]),
             (100, [32, 32, 4]),
             (105, [32, 32, 4]),
