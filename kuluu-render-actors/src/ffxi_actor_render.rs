@@ -2346,6 +2346,9 @@ pub struct FfxiRenderActor {
     event_hold: bool,
     /// Set while the action is a Motion stage an event cue started.
     event_motion: Option<EventMotion>,
+    /// An event routine asked the actor to keep the last frame of its one-shot motions
+    /// ([`Self::keep_event_motion_ends`]).
+    keeps_motion_ends: bool,
     /// The blend, in routine units, that a stage 0x28 asks the next idle selection of the
     /// prepared queue to use ([`Self::transition_to_idle`]).
     idle_blend: Option<f32>,
@@ -3218,14 +3221,30 @@ impl FfxiRenderActor {
     /// or a changed base pick replaces it, or [`Self::release_event_motion_end`] ends the hold
     /// (docs/event36-input-schedule-and-end-hold-implement-084c-w205-20261224.json).
     pub fn hold_event_motion_end(&mut self) {
-        if let Some(event) = self.event_motion.as_mut() {
-            event.holds_end = true;
+        self.event_motion.get_or_insert_default().holds_end = true;
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
         }
+    }
+
+    /// Makes the actor keep the last frame of every later one-shot event motion, until
+    /// [`Self::release_event_motion_end`]. The request outlives the routine that made it: the
+    /// player of zone 261 event 36 holds its wave emote for 7.9 s after `slo0` and `slo1` asked,
+    /// though the emote's own routine does not
+    /// (docs/event36-player-clips-cause-implement-084c-w247-20261225.json).
+    pub fn keep_event_motion_ends(&mut self) {
+        self.keeps_motion_ends = true;
+    }
+
+    /// Whether [`Self::keep_event_motion_ends`] is in force.
+    pub fn keeps_event_motion_ends(&self) -> bool {
+        self.keeps_motion_ends
     }
 
     /// Lets a one-shot event motion end with its clip. A routine that starts on the actor does not
     /// ask for this: actor 17846787 of zone 261 event 36 keeps aa70 while `sjon` starts.
     pub fn release_event_motion_end(&mut self) {
+        self.keeps_motion_ends = false;
         if let Some(event) = self.event_motion.as_mut() {
             event.holds_end = false;
         }
@@ -4454,6 +4473,7 @@ pub fn make_render_actor(
         corpse_hold: None,
         event_hold: false,
         event_motion: None,
+        keeps_motion_ends: false,
         idle_blend: None,
         routine_corpse: false,
         seen_alive: false,
