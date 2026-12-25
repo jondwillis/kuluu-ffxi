@@ -12321,14 +12321,18 @@ mod tests {
         assert!(!holds_unlimited(&app, child));
     }
 
-    /// A running event routine still owns its actor's pose, so the hold stays.
+    /// A running event routine owns the pose it has played, so the hold stays.
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn the_event_end_keeps_a_hold_a_running_event_routine_owns() {
         let mut routine = ActiveScheduler::from_scheduler(&make_scheduler(
             *b"stp0",
-            vec![stage(600, StageKind::Motion, 0x05, *b"aa2?")],
+            vec![
+                stage(0, StageKind::Motion, 0x05, *b"tlk?"),
+                stage(600, StageKind::Motion, 0x05, *b"aa2?"),
+            ],
         ));
+        routine.cursor = 1;
         routine.cutscene_motion_actor = Some(kuluu_snapshot::CutsceneActor::Entity {
             server_id: 0x010E_60CF,
         });
