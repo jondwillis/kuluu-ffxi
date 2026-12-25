@@ -8,6 +8,9 @@ use bevy::prelude::*;
 pub struct RestStance {
     pub kind: RestKind,
     pub exit: RestExit,
+    /// A movement key is held and the stand-up holds it back. The movement gate writes it each
+    /// tick; the pose owner reads it.
+    pub move_waiting: bool,
 }
 
 /// Retail charges you for standing up: cancelling a rest plays the stand-up

@@ -279,6 +279,10 @@ pub struct ActorAnimInputs {
     /// A `dead` routine, started by the server on a live actor, ended on its corpse pose. The
     /// actor holds [`Self::corpse_hold`] as a dead one does, until a new motion replaces it.
     pub routine_corpse: bool,
+
+    /// A movement key is held while the stand-up holds movement back. The stand-up pose then
+    /// stays until movement starts.
+    pub stand_up_into_move: bool,
 }
 
 impl Default for ActorAnimInputs {
@@ -307,6 +311,7 @@ impl Default for ActorAnimInputs {
             corpse_hold: None,
             ships_death_routine: true,
             routine_corpse: false,
+            stand_up_into_move: false,
         }
     }
 }

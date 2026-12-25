@@ -973,9 +973,10 @@ impl ActiveScheduler {
     }
 
     /// The MovementLock twin of [`Self::locks_at`]: true while a 0x2E interval covers `frame`.
-    /// Parsed as data; players are never movement-locked by a routine (record:
+    /// A cast or a ranged aim never movement-locks a player (record:
     /// .agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
-    /// "Players are never movement-locked by a cast or a ranged aim").
+    /// "Players are never movement-locked by a cast or a ranged aim"), so only
+    /// [`ActiveSchedulers::item_movement_locked_now`] holds one.
     pub fn movement_locks_at(&self, frame: u32) -> bool {
         self.stages.iter().enumerate().any(|(index, t)| {
             self.branches.stage_admitted(index) == Some(true)
@@ -1349,6 +1350,17 @@ impl ActiveSchedulers {
     /// test itself (ActionTimer1 reached 2 and 3 when a hit reaction overlapped a swing).
     pub fn is_locked_now(&self) -> bool {
         self.routines.iter().any(|r| r.locks_at(r.current_frame()))
+    }
+
+    /// True while an item task graph's MovementLock interval covers its current frame. A user
+    /// who runs through the finish stops there
+    /// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `item_use_move_during_ready_pose`). Whether the lock stages of other routine kinds hold a
+    /// player is not observed.
+    pub fn item_movement_locked_now(&self) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.item_motion && r.movement_locks_at(r.current_frame()))
     }
 
     /// Every 0x89 LockLookAt interval this entity's running routines cover, each read at its own

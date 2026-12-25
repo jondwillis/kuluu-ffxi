@@ -59,6 +59,8 @@ pub struct MoveEnvParams<'w, 's> {
     pub roots: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderRoot>,
     /// The self actor's engage machine: the weapon draw/sheathe hold gate.
     pub actors: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderActor>,
+    /// The user's running routines, for the movement lock of an item finish.
+    pub schedulers: Query<'w, 's, &'static kuluu_render::routine_timeline::ActiveSchedulers>,
     /// The self actor's knockback: its lock and the shove the walker owes it.
     pub self_knockback: ResMut<'w, kuluu_render::ffxi_actor_render::SelfKnockback>,
     pub cutscene: Res<'w, kuluu_render::cutscene::CutsceneMode>,
@@ -1766,6 +1768,7 @@ pub fn dispatch_movement_system(
     let move_intent = &mut stance.move_intent;
     // Default to stopped so every early return below reports no movement.
     **move_intent = kuluu_render::combat_stance::SelfMoveIntent::default();
+    rest_stance.move_waiting = false;
     // The authored heading is taken on every tick this system runs, acting or not, because that
     // consumption is what bounds its life to one walker tick: a turn published just as a menu takes the
     // keys, or just before a zone change, cannot resurface behind them.
@@ -2180,23 +2183,23 @@ pub fn dispatch_movement_system(
     let status_lock =
         kuluu_render::movement_lock::MovementLock::from_effects(&state.snapshot.status_icons)
             .with_server_freeze(state.snapshot.self_frozen);
+    let move_actions = [
+        Action::MoveForward,
+        Action::MoveBackward,
+        Action::StrafeLeft,
+        Action::StrafeRight,
+        Action::TurnLeft,
+        Action::TurnRight,
+    ];
+    let held_move =
+        move_actions.iter().any(|a| bindings.pressed(*a, keys)) || pad_move != Vec2::ZERO;
     let held_in_place =
         if kuluu_render::hud::death_prompt::is_dead(&state) || status_lock.holds_in_place() {
             true
         } else if rest_stance.is_resting() {
             use kuluu_render::combat_stance::RestKind;
-            let move_actions = [
-                Action::MoveForward,
-                Action::MoveBackward,
-                Action::StrafeLeft,
-                Action::StrafeRight,
-                Action::TurnLeft,
-                Action::TurnRight,
-            ];
             let pressed_move =
                 move_actions.iter().any(|a| bindings.just_pressed(*a, keys)) || pad_move_started;
-            let held_move =
-                move_actions.iter().any(|a| bindings.pressed(*a, keys)) || pad_move != Vec2::ZERO;
             let repeat_due = if pressed_move || !held_move {
                 locals.stand_request_secs = 0.0;
                 false
@@ -2228,7 +2231,9 @@ pub fn dispatch_movement_system(
             // breaking a rest); movement only starts if the keys are still held when it
             // ends, so this gate reads `pressed` state fresh on the frame it lifts.
             // The retail stand-up cost is unverified.
-            rest_stance.exit_blocks_movement(time.delta_secs())
+            let blocked = rest_stance.exit_blocks_movement(time.delta_secs());
+            rest_stance.move_waiting = blocked && held_move;
+            blocked
         };
     if held_in_place {
         let sweep = qe_sweep(
@@ -2412,6 +2417,13 @@ pub fn dispatch_movement_system(
     let hold_applies = env.hud_panels.engage_anim_lock;
     #[cfg(not(feature = "enhanced-engage-move-lock-off"))]
     let hold_applies = true;
+    // An item finish's movement lock holds the player as the draw does.
+    let item_lock = state
+        .snapshot
+        .self_char_id
+        .and_then(|id| env.tracked.by_id.get(&id).copied())
+        .and_then(|wire| env.schedulers.get(wire).ok())
+        .is_some_and(|routines| routines.item_movement_locked_now());
     let engage_transition = hold_applies
         && state
             .snapshot
@@ -2420,7 +2432,7 @@ pub fn dispatch_movement_system(
             .and_then(|wire| env.roots.get(wire).ok())
             .and_then(|root| env.actors.get(root.0).ok())
             .is_some_and(|actor| actor.engage_transition_in_progress());
-    if engage_transition {
+    if engage_transition || item_lock {
         forward = 0;
         strafe = 0;
     }
@@ -2440,6 +2452,7 @@ pub fn dispatch_movement_system(
     let shoved = shove != bevy::math::Vec2::ZERO;
     let steer_in_chase = (!first_person && !locked && (pf != 0.0 || ps != 0.0))
         && !engage_transition
+        && !item_lock
         && !knockback.active;
     // Q/E's turn this tick behind the player; the draw hold and a knockback
     // leave it to the camera alone.
@@ -2448,7 +2461,7 @@ pub fn dispatch_movement_system(
     } else {
         qe_sweep(resolved.rotate_dir, chase.orbit_radius(), time.delta_secs())
     };
-    let move_held = engage_transition || knockback.active;
+    let move_held = engage_transition || item_lock || knockback.active;
     if move_held {
         turn_camera_alone(&mut chase, qe);
     }
@@ -3937,6 +3950,116 @@ mod tests {
         scene.snapshot.entities.push(ent(1, 0.0, 0.0));
         (app, rx)
     }
+    /// A movement key held against the stand-up is published for the pose owner, which holds the
+    /// stand-up pose until movement starts
+    /// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `stand_up_by_movement_key`).
+    #[test]
+    fn a_movement_key_held_against_the_stand_up_is_published() {
+        use kuluu_render::combat_stance::{RestExit, RestStance};
+        let (mut app, _commands) = movement_app();
+        app.world_mut().resource_mut::<RestStance>().exit = RestExit::Playing;
+        app.update();
+        assert!(!app.world().resource::<RestStance>().move_waiting);
+
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyW);
+        app.update();
+        assert!(app.world().resource::<RestStance>().move_waiting);
+
+        app.world_mut().resource_mut::<RestStance>().exit = RestExit::Idle;
+        app.update();
+        assert!(!app.world().resource::<RestStance>().move_waiting);
+    }
+
+    /// An item finish's movement lock holds a user who keeps a movement key down
+    /// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `item_use_move_during_ready_pose`).
+    #[test]
+    fn an_item_finish_movement_lock_stops_a_held_run() {
+        use ffxi_dat::scheduler::{Scheduler, SchedulerStage, StageKind, TimedStage};
+        use kuluu_render::frame_clock::ROUTINE_FPS;
+        use kuluu_render::routine_timeline::{ActiveScheduler, ActiveSchedulers, RoutineLookup};
+        let stage = |kind: StageKind, raw_type: u8, stage_words: u8, frames: i16| TimedStage {
+            frame: 0,
+            stage: SchedulerStage {
+                hand_off_to: None,
+                kind,
+                raw_type,
+                stage_words,
+                delay_frames: frames,
+                duration_frames: frames,
+                id: [0; 4],
+                max_loops: 0,
+                transition_in: 0,
+                transition_out: 0,
+                model_transform: None,
+                follow_points: None,
+                screen_color: None,
+                afterimage: None,
+                actor_fade: None,
+                idle_transition_time: None,
+                flinch_duration: None,
+                knockback: None,
+                defend_pose: None,
+                model_visibility: None,
+                look: None,
+                death_motion_file_scope: None,
+                actor_rotation: None,
+                turn_toward_step_degrees: None,
+                overlay: None,
+                animation_mode: None,
+                hand: None,
+                spell_effect: None,
+                light_multiplier: None,
+                sound_range: None,
+                control_flow: None,
+                random_group: None,
+                local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
+            },
+        };
+        let schedulers = vec![Scheduler {
+            name: *b"main",
+            stages: vec![
+                stage(StageKind::MovementLock, 0x2E, 4, 60),
+                stage(StageKind::Unknown, 0x00, 2, 0),
+            ],
+        }];
+        let mut active =
+            ActiveScheduler::item_completion(&RoutineLookup::new().with_dat(&schedulers))
+                .expect("item graph");
+        active.tick_tasks(1.0 / ROUTINE_FPS);
+
+        let (mut app, _commands) = movement_app();
+        let user = app.world_mut().spawn(ActiveSchedulers::one(active)).id();
+        app.world_mut()
+            .resource_mut::<kuluu_render::scene::TrackedEntities>()
+            .by_id
+            .insert(1, user);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyW);
+        app.update();
+        assert!(
+            !app.world()
+                .resource::<kuluu_render::combat_stance::SelfMoveIntent>()
+                .moving
+        );
+
+        app.world_mut()
+            .entity_mut(user)
+            .remove::<ActiveSchedulers>();
+        app.update();
+        assert!(
+            app.world()
+                .resource::<kuluu_render::combat_stance::SelfMoveIntent>()
+                .moving
+        );
+    }
+
     #[test]
     fn selected_aim_owner_receives_target_without_legacy_angle_writes() {
         use kuluu_render::first_person_aim::FirstPersonAimTarget;
