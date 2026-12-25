@@ -68,6 +68,21 @@ Event 36 (Ceizak Battlegrounds) has three stored reference halves:
 ### Golden steps and scene state
 
 `compare` and `golden` read state paths on both sides. `golden NAME --path P...` with the reference attached writes `docs/trial-goldens/NAME.json`. With only Kuluu attached it checks Kuluu against that file, so a landed check needs no reference.
+
+When a stored observation record already holds the reference values, do not write the golden by hand.
+Run `golden NAME --from-record SPEC` (or `"from_record"` in a golden step). It needs no reference.
+SPEC is a JSON file:
+
+```json
+{"record": "docs/<observation>.json", "paths": [{"path": "target.id", "value": 17186878}], "tol": 0, "keys": ["tab"], "note": "start state and fixture"}
+```
+
+- `record` is a file in the repository. It must have `date`, and `reference` with `pin` and `game`.
+- Each `paths` entry has `value`, and `path` or `ref` and `kuluu`. Take each value from the record.
+- `loose`, `tol`, `note`, and `keys` are optional. `tol` applies to all paths.
+- The golden holds `source` (record path and reference identity). `recorded_at` is the record date.
+- The check does not send `keys`. Send them before the check.
+- With Kuluu attached, the same command also compares Kuluu. Add `--require-match` to fail on a difference.
 Beyond the base state, three scene sections have one schema on both sides (`scripts/pair_state.py` owns the adapters, and reference field names stay there):
 
 - `entities[i]`: `id`, `name`, `model` (`race`, `look` list), `pos` (`x`,`y`,`z`), `anim`, `anim_set`.
