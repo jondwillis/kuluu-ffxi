@@ -1,0 +1,89 @@
+{
+ "worker": "implement-084c-w414",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-zqlo.31.109",
+  "kuluu-next-zqlo.31.110",
+  "kuluu-next-zqlo.31.117"
+ ],
+ "identity": {
+  "host": "MacBook",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "profile": "baseline, 1280x720, 15 FPS (no --timing), UI Scale and Interface Shape unmodified",
+  "settings": "new USER folder per launch (Title Config defaults: Logout Destination Title Screen, Background Aspect Ratio 16:9); Title volume set to Min before the music observation",
+  "server": "ephemeral local slot 5 (--why inject) behind scripts/lobby_provider.py; fixture = rename-required.json plus login.expansions 16383 (copy in artifacts/implement-084c-w414/fx.json); no database write",
+  "account": "sv3ref1114 copy; characters Surveythrr and synthetic Renameme"
+ },
+ "audio": {
+  "method": "--sound launch with an extra --dats overlay and FFXI_DATS_TRACE=1, stderr timestamped; each music file open is one line",
+  "files": "artifacts/implement-084c-w414/music-opens.log, artifacts/implement-084c-w414/marks"
+ },
+ "inputs": {
+  "expansion_notice": "sign-in with login expansions 0x3FFF; no key",
+  "title_config": "Enter on the notice; Down x3; Enter",
+  "roster": "close Config (Escape); Up x3; Enter",
+  "rename_notice": "roster: Down (Renameme), Enter; Enter on OK opens the name entry; Escape returns to the roster",
+  "file_slot_picker": "roster: numpad Add",
+  "save_confirm": "picker: Down (Slot A), Enter; cursor on No",
+  "save_failure": "confirm: Left (Yes), Enter with the synthetic character selected (it has no local settings file)"
+ },
+ "frames": {
+  "expansion_notice": "artifacts/implement-084c-w414/01-signin-expansion-notice.png",
+  "title_menu": "artifacts/implement-084c-w414/02-title.png",
+  "title_config_open": "artifacts/implement-084c-w414/03-title-config-open.png",
+  "roster": "artifacts/implement-084c-w414/06-roster.png",
+  "rename_notice": "artifacts/implement-084c-w414/07-rename-first.png",
+  "rename_entry": "artifacts/implement-084c-w414/08-rename-entry.png",
+  "file_slot_picker_server": "artifacts/implement-084c-w414/10-slot-picker.png",
+  "file_slot_picker_slot_a": "artifacts/implement-084c-w414/12-now.png",
+  "save_confirm": "artifacts/implement-084c-w414/13-slot-a-confirm.png",
+  "save_failure_notice": "artifacts/implement-084c-w414/14-save-result.png",
+  "after_failure_ok": "artifacts/implement-084c-w414/15-after-failure-ok.png",
+  "picker_with_sound": "artifacts/implement-084c-w414/18-sound-picker.png",
+  "confirm_with_sound": "artifacts/implement-084c-w414/19-sound-confirm.png"
+ },
+ "stored_frames_reused": {
+  "provenance": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json (same pin, game, baseline 1280x720, lobby provider two-worlds)",
+  "race": "artifacts/implement-b978-w39/ref/race1_ref.png",
+  "face": "artifacts/implement-b978-w39/ref/s-face_ref.png",
+  "hair": "artifacts/implement-b978-w39/ref/s-hair_ref.png",
+  "size": "artifacts/implement-b978-w39/ref/s-size_ref.png",
+  "job": "artifacts/implement-b978-w39/ref/s-job_ref.png",
+  "name": "artifacts/implement-b978-w39/ref/s-name_ref.png",
+  "world": "artifacts/implement-b978-w39/ref/n-world_ref.png",
+  "pass": "artifacts/implement-b978-w39/ref/n-pass_ref.png",
+  "nation": [
+   "artifacts/implement-b978-w39/ref/e2_ref.png",
+   "artifacts/implement-b978-w39/ref/d4_ref.png"
+  ],
+  "refusal_ok": [
+   "artifacts/implement-084c-w336/name_refused_ok_box_ref.png",
+   "artifacts/implement-b978-w39/ref/a-check_ref.png"
+  ],
+  "title_config_earlier": "artifacts/implement-3417-w17/lobby/r10_ref.png"
+ },
+ "measured": {
+  "notice_box": "x 384..896, y 257..464 (512x208): expansion, rename, save failure, name refusal",
+  "notice_ok_pill": "x 783..870 (about 88x16), lower right, one button, selected style (orange, gold text, pointer at left); no unselected state exists",
+  "save_confirm_box": "x 384..896, y 265..408; Yes pill x 617..737, No pill x 744..862 (about 120); unselected blue-violet, selected orange",
+  "creation_pills": "panel 112 wide (x 32..144); pill x 49..135 (about 88), about 14 high, pitch 16; labels left aligned; selected orange with gold lettering and pointer",
+  "title_menu": "pills x 442..620, centre x 531; row centres y 421, 449, 475, 501, 527",
+  "title_config_window": "x 100..466, y 101..385; no overlap with the pills (rows start y about 410)",
+  "title_entry_ink_width_px": {
+   "Select Character": 124,
+   "Create Character": 128,
+   "Delete Character": 129,
+   "Config": 67,
+   "Back": 49,
+   "method": "scripts/ink_metrics.py, crops x 460..602 (Config 480..576, Back 490..576), y the 14 rows of each pill"
+  }
+ },
+ "answers": {
+  "creation_rows_are_pills": "yes for race, face, hair, size, job and nation; no for world (plain text rows in a box with a pointer); name and pass are text fields",
+  "roster_behind_file_slot": "yes: models, logo, roster grid, info block and count lines stay behind the picker, the confirm and the failure notice",
+  "music_on_file_slot": "yes: the title song streams without a gap over 0.6 s on the picker and confirm, including the scheduled change from music034 to music108",
+  "save_failure_notice": "'Unable to save settings file. File not found.' in the 512x208 box with one OK; the roster and the File Slot window stay behind; OK returns to the roster"
+ }
+}
