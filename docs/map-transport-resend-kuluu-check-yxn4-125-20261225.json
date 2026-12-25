@@ -16,12 +16,33 @@
   "npc_talk": "Violitte: 0x01A sent twice 396 ms apart, one s2c 0x034.",
   "zone_change": "Valkurm Dunes to Southern San d'Oria and back, and a relaunch: each arrived in zone. GAMEOK, CLISTATUS, GROUP_LIST_REQ, ZONE_TRANSITION and SendResRdy repeated once at zone-in.",
   "idle": "70 s idle: 174 sub-packets, 0 repeats. No full-ring warning in either run.",
-  "fishing": "Not exercised: Kuluu answered /fish with 'You cannot fish here.' at the position the character was found in. No 0x110 packet was sent."
+  "fishing": "Exercised in a second check, see fishing_check. The first run stood where /fish was refused."
  },
  "remaining_difference": "A command request leaves at once in its own datagram and the next periodic datagram repeats it, 0 to 470 ms later. The reference queues the request for the periodic datagram, so its first repeat is one send interval (400 ms or more) later.",
  "not_exercised": [
   "more than one repeat of a request, so the interval ladder under delay",
   "a lost or delayed server reply"
  ],
- "evidence": "artifacts/implement-d433-w19/: client1-packets.log, client-packets.log, repeats.txt, an2.py, hp.png, npc.png"
+ "evidence": "artifacts/implement-d433-w19/: client1-packets.log, client-packets.log, repeats.txt, an2.py, hp.png, npc.png",
+ "fishing_check": {
+  "identity": {
+   "kuluu_commit": "ccfa9ae18",
+   "kuluu_profile": "baseline, 15 FPS; not a timing measurement",
+   "server": "xi-trial",
+   "character": "Shadenative (charid 8)",
+   "date": "2026-12-25",
+   "fixture": "Selbina bank (zone 248, 44.5,1.04142,-44.5), Willow rod 17391 and Little Worm 17396; restored by UPDATE and read back equal"
+  },
+  "method": "Three /fish casts, each fight played by scripts/kuluu_fish_bot.py. RUST_LOG=map_packet=trace; KULUU_TRACE_OUT_IDS includes 0x110. Outbound repeats grouped by opcode and sub-packet number.",
+  "results": {
+   "casts": "3 casts, 3 ended in status 62 (release). Each cast had one server status sequence 56, 57, 62, 0 and one 0x115 datagram. Bait 99 to 96.",
+   "requests": "3 0x01A Fish actions, sent 1, 1 and 2 times. 12 0x110 requests (modes 2, 5, 3, 4 per cast): cast 1 sent 3, 5, 3 and 2 times, casts 2 and 3 once each.",
+   "traced_totals": "671 outbound sub-packets, 707 sends, 14 repeated, at most 5 sends. All repeats had equal bytes and left in consecutive datagrams.",
+   "after_answer": "No request left again after the server datagram that carried its answer. The trace does not log the header acknowledgement number, so the stop at the acknowledgement is not read directly here.",
+   "full_ring": "0 'c2s packets refused' warnings.",
+   "server_duplicates": "48 of 531 server datagram stamps were logged 2 to 5 times. The packet trace logs before the stale drop (session/keepalive.rs on_datagram), so duplicate 0x115 and 0x037 trace lines are not dispatched twice. Whether the server resends more under c2s retention was not measured."
+  },
+  "verdict": "pass: no double cast, double result or stalled cast",
+  "evidence": "artifacts/implement-d433-w30/: client.log, analysis.txt, an.py, bot1.log, bot2.log, bot3.log, cast1_kuluu.png, before.txt, after.txt"
+ }
 }
