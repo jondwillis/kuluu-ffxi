@@ -1048,6 +1048,42 @@ mod tests {
         assert!((0.9..=1.1).contains(&ratio), "pill span: {ratio}");
     }
 
+    /// The reference sets the Gameplay page's first heading 19 px below its title's centre, not
+    /// the 28 of the other form pages (artifacts/implement-084c-w87/configpage_ref.png). Kuluu
+    /// measured 28 with the room above the page body (artifacts/implement-084c-w449/gameplay.png).
+    #[test]
+    fn the_gameplay_page_starts_close_under_its_title() {
+        use crate::hud::style::points_of;
+        const PADDED_GAP_PX: f32 = 28.0;
+        let mut app = app();
+        let body_top = |app: &mut App| {
+            let world = app.world_mut();
+            let top = world
+                .query_filtered::<&Node, With<ConfigPageBody>>()
+                .single(world)
+                .unwrap()
+                .padding
+                .top;
+            points_of(top).unwrap_or(0.0)
+        };
+        let gameplay = body_top(&mut app);
+        let gap = PADDED_GAP_PX - points_of(TITLE_GAP.val()).unwrap() + gameplay;
+        assert!((17.0..=21.0).contains(&gap), "title gap: {gap}");
+
+        // A page opened after it takes the room back.
+        for page in [
+            ConfigPageId::Global,
+            ConfigPageId::Gameplay,
+            ConfigPageId::Global,
+        ] {
+            let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+            stack.push(MenuKind::ConfigPage(page));
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+        }
+        assert_eq!(body_top(&mut app), points_of(TITLE_GAP.val()).unwrap());
+    }
+
     #[test]
     fn a_form_page_title_takes_the_list_page_title_face() {
         let mut app = app();
