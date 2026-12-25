@@ -766,12 +766,12 @@
   {
    "family": "vendor",
    "scenario": "NPC shop Buy list window: width and price text style",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "List window 382 px wide against 274; prices upright and larger.",
    "bead": "kuluu-next-zqlo.31.115",
-   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/shop_count_max_kuluu720.png",
-   "identity": "084c-w395-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "vendor",
