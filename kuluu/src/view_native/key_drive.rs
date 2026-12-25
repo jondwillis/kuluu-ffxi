@@ -94,6 +94,7 @@ mod recasts;
 mod resize;
 #[cfg(test)]
 mod rest_keys;
+mod routine_census;
 mod routine_clock;
 mod rumble;
 mod scene_reads;
