@@ -1,0 +1,19 @@
+{
+ "name": "monstrosity-feretory-self-model-fk50-4",
+ "specs": [
+  "entities[name=Surveyfour].model=entities[name=Surveyfoun].model"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798214969,
+ "ref": {
+  "entities[name=Surveyfour].model": {
+   "race": null,
+   "look": [
+    268
+   ]
+  }
+ },
+ "ref_missing": []
+}
