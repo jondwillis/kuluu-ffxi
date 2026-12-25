@@ -576,6 +576,9 @@ pub enum TitlePlace {
     /// A fixed distance from the right end, as the reference help bar's
     /// "Help" sits.
     RightEnd,
+    /// Centred, with no rule beside it. A title that nearly fills its frame
+    /// leaves rule stubs that read as dashes, and the reference draws none.
+    Bare,
 }
 
 /// The rule right of a [`TitlePlace::RightEnd`] title, from the reference help
@@ -612,12 +615,16 @@ pub fn spawn_title_row_at(
     // The left side's share and fade stops, and the right side's share and length.
     // A long left side keeps its fade short.
     let (left_grow, left_from, left_to, right_grow, right_basis) = match place {
-        TitlePlace::Centred => (1.0, 35.0, 88.0, 1.0, Val::ZERO),
+        TitlePlace::Centred | TitlePlace::Bare => (1.0, 35.0, 88.0, 1.0, Val::ZERO),
         TitlePlace::RightOfCentre => (RIGHT_TITLE_RULE_SHARE, 35.0, 88.0, 1.0, Val::ZERO),
         TitlePlace::RightEnd => (1.0, 4.0, 96.0, 0.0, END_TITLE_RULE_TAIL.val()),
     };
     // Each side is clear at both ends and solid between `from` and `to`
     // percent of its length. The outer end has the longer fade.
+    // A bare title keeps its undisplayed sides, which mark the panel as titled
+    // for the chrome.
+    let bare = place == TitlePlace::Bare;
+    let side_display = if bare { Display::None } else { Display::Flex };
     let side = |margin: UiRect, grow: f32, basis: Val, from: f32, to: f32| {
         (
             TitleRule { from, to },
@@ -626,6 +633,7 @@ pub fn spawn_title_row_at(
                 flex_basis: basis,
                 height: pt(RULE_HEIGHT),
                 margin,
+                display: side_display,
                 ..default()
             },
             title_rule_gradient(TOP_RULE, from, to),
@@ -646,6 +654,11 @@ pub fn spawn_title_row_at(
                 left: px(-1),
                 right: px(-1),
                 align_items: AlignItems::Center,
+                justify_content: if bare {
+                    JustifyContent::Center
+                } else {
+                    JustifyContent::Default
+                },
                 ..default()
             },
         ))
