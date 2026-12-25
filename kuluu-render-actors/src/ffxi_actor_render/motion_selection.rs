@@ -926,13 +926,17 @@ pub(super) fn select_motion(
             // SAFETY (ffxi-actor/src/actor_state.rs RestPhase): the rest state machine advances
             // only once selection reaches the Rest tier; a higher-priority override that
             // resolved above leaves it untouched.
-            let standing_up = matches!(rest_phase, RestPlayback::Stopping { .. });
+            let standing_up = matches!(
+                rest_phase,
+                RestPlayback::Stopping { .. } | RestPlayback::Stood { .. }
+            );
             let clip = advance_rest_phase(
                 rest_phase,
                 inputs.rest,
                 routines,
                 animations,
                 elapsed_frames,
+                inputs.stand_up_into_move && !inputs.moving,
             );
             one_pass_ended |= standing_up && clip.is_none();
             let id = clip?;

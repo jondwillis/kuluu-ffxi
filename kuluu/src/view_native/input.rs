@@ -1766,6 +1766,7 @@ pub fn dispatch_movement_system(
     let move_intent = &mut stance.move_intent;
     // Default to stopped so every early return below reports no movement.
     **move_intent = kuluu_render::combat_stance::SelfMoveIntent::default();
+    rest_stance.move_waiting = false;
     // The authored heading is taken on every tick this system runs, acting or not, because that
     // consumption is what bounds its life to one walker tick: a turn published just as a menu takes the
     // keys, or just before a zone change, cannot resurface behind them.
@@ -2180,23 +2181,23 @@ pub fn dispatch_movement_system(
     let status_lock =
         kuluu_render::movement_lock::MovementLock::from_effects(&state.snapshot.status_icons)
             .with_server_freeze(state.snapshot.self_frozen);
+    let move_actions = [
+        Action::MoveForward,
+        Action::MoveBackward,
+        Action::StrafeLeft,
+        Action::StrafeRight,
+        Action::TurnLeft,
+        Action::TurnRight,
+    ];
+    let held_move =
+        move_actions.iter().any(|a| bindings.pressed(*a, keys)) || pad_move != Vec2::ZERO;
     let held_in_place =
         if kuluu_render::hud::death_prompt::is_dead(&state) || status_lock.holds_in_place() {
             true
         } else if rest_stance.is_resting() {
             use kuluu_render::combat_stance::RestKind;
-            let move_actions = [
-                Action::MoveForward,
-                Action::MoveBackward,
-                Action::StrafeLeft,
-                Action::StrafeRight,
-                Action::TurnLeft,
-                Action::TurnRight,
-            ];
             let pressed_move =
                 move_actions.iter().any(|a| bindings.just_pressed(*a, keys)) || pad_move_started;
-            let held_move =
-                move_actions.iter().any(|a| bindings.pressed(*a, keys)) || pad_move != Vec2::ZERO;
             let repeat_due = if pressed_move || !held_move {
                 locals.stand_request_secs = 0.0;
                 false
@@ -2228,7 +2229,9 @@ pub fn dispatch_movement_system(
             // breaking a rest); movement only starts if the keys are still held when it
             // ends, so this gate reads `pressed` state fresh on the frame it lifts.
             // The retail stand-up cost is unverified.
-            rest_stance.exit_blocks_movement(time.delta_secs())
+            let blocked = rest_stance.exit_blocks_movement(time.delta_secs());
+            rest_stance.move_waiting = blocked && held_move;
+            blocked
         };
     if held_in_place {
         let sweep = qe_sweep(

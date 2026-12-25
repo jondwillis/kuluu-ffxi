@@ -4250,11 +4250,24 @@ impl ActionPlayback {
 enum RestPlayback {
     Inactive,
 
-    Starting { kind: RestKind, remaining: f32 },
+    Starting {
+        kind: RestKind,
+        remaining: f32,
+    },
 
-    Looping { kind: RestKind },
+    Looping {
+        kind: RestKind,
+    },
 
-    Stopping { kind: RestKind, remaining: f32 },
+    Stopping {
+        kind: RestKind,
+        remaining: f32,
+    },
+
+    /// The stand-up clip has ended and keeps the pose until the movement it released starts.
+    Stood {
+        kind: RestKind,
+    },
 }
 
 impl LoadedActor {
@@ -5088,12 +5101,18 @@ fn rest_clip_len_frames(animations: &[SkeletonAnimation], id: DatId) -> f32 {
 /// Advances the rest state machine one frame. Only the middle (Loop) phase loops; In/Out are
 /// one-shots that hold their last frame (looping them replays the kneel from frame 0 as the
 /// character finishes standing up).
+///
+/// `await_move` keeps the stand-up pose after its end while a held movement key has not moved the
+/// actor yet, so no idle starts between the stand-up and the run
+/// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+/// `stand_up_by_movement_key`).
 fn advance_rest_phase(
     phase: &mut RestPlayback,
     desired: RestKind,
     routines: &HashMap<DatId, Scheduler>,
     animations: &[SkeletonAnimation],
     elapsed_frames: f32,
+    await_move: bool,
 ) -> Option<DatId> {
     use actor_state::RestPhase;
 
@@ -5153,13 +5172,26 @@ fn advance_rest_phase(
                 begin_in(phase, kind)
             } else {
                 let remaining = remaining - elapsed_frames;
-                if remaining <= 0.0 {
-                    *phase = RestPlayback::Inactive;
-                    None
-                } else {
+                if remaining > 0.0 {
                     *phase = RestPlayback::Stopping { kind, remaining };
                     actor_state::rest_animation_id_phase(kind, RestPhase::Out)
+                } else if await_move {
+                    *phase = RestPlayback::Stood { kind };
+                    actor_state::rest_animation_id_phase(kind, RestPhase::Out)
+                } else {
+                    *phase = RestPlayback::Inactive;
+                    None
                 }
+            }
+        }
+        RestPlayback::Stood { kind } => {
+            if desired != RestKind::None {
+                begin_in(phase, desired)
+            } else if await_move {
+                actor_state::rest_animation_id_phase(kind, RestPhase::Out)
+            } else {
+                *phase = RestPlayback::Inactive;
+                None
             }
         }
     }
@@ -9136,6 +9168,7 @@ pub fn tick_live_ffxi_actors(
         .and_then(|e| crate::fishing_rod::angler_phase(&state.snapshot, e))
         .or_else(|| crate::fishing_rod::predicted_phase(&state.snapshot));
     let self_walking = self_move.walking(walk_mode.walking);
+    let self_stand_up_into_move = rest.move_waiting;
     // The input-driven player's clip and rate follow its packet speed (actor_motion::self_motion_speed).
     // Scripted walks and mounts keep their own gait owners.
     let self_locomotion = (self_move.scripted_speed.is_none()
@@ -9439,6 +9472,7 @@ pub fn tick_live_ffxi_actors(
                 engage_state,
                 dead,
                 rest: rest_kind,
+                stand_up_into_move: is_self && self_stand_up_into_move,
                 fishing_phase,
                 special,
                 mount_or_chocobo: idles_on_chocobo_clip(
@@ -15242,7 +15276,8 @@ mod pose_resolution_tests {
         let anims: Vec<SkeletonAnimation> = Vec::new();
         let mut phase = RestPlayback::Inactive;
         let step = |phase: &mut RestPlayback, desired| {
-            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0).map(|d| d.as_str())
+            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0, false)
+                .map(|d| d.as_str())
         };
 
         assert_eq!(step(&mut phase, RestKind::Kneel).as_deref(), Some("rx0?"));
@@ -15259,7 +15294,7 @@ mod pose_resolution_tests {
         let anims = vec![synth_anim(b"rx00", 4), synth_anim(b"rx20", 4)];
         let mut phase = RestPlayback::Inactive;
         let looping = |phase: &mut RestPlayback, desired| {
-            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0)
+            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0, false)
                 .map(|_| matches!(phase, RestPlayback::Looping { .. }))
         };
 
