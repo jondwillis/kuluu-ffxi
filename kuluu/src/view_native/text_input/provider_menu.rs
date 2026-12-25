@@ -2479,6 +2479,81 @@ pub(super) mod tests {
             }
         }
     }
+    /// Without the Search Results provider the party menu still sends its
+    /// command and the chat and party words still dispatch.
+    #[test]
+    fn omitting_the_search_provider_keeps_chat_and_party() {
+        use super::super::player_search::PlayerSearchUiPlugin;
+        use crate::view_native::slash_commands::tests::parse_with_registry;
+        use crate::view_native::slash_commands::{
+            ChatCommandsPlugin, PartyInteractionPlugin, SlashCommandRegistry, SlashOutcome,
+        };
+        use bevy::state::app::StatesPlugin;
+        use kuluu_render::hud::party_menu::{PartyIntent, PartyRole};
+
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut app = App::new();
+        app.add_plugins((StatesPlugin, bevy::time::TimePlugin))
+            .init_state::<crate::view_native::AppPhase>()
+            .init_resource::<SceneState>()
+            .init_resource::<InputMode>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Bindings>()
+            .init_resource::<WorldKeyClaims>()
+            .add_message::<KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
+            .insert_resource(CommandTx(tx))
+            .add_plugins((
+                NativeCommandMenuPlugins
+                    .build()
+                    .disable::<PlayerSearchUiPlugin>(),
+                ChatCommandsPlugin,
+                PartyInteractionPlugin,
+            ));
+        assert!(!app.is_plugin_added::<PlayerSearchUiPlugin>());
+
+        let member = |id, name: &str, leader| kuluu_snapshot::PartyMember {
+            id,
+            name: Some(name.into()),
+            act_index: 0,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: leader,
+            is_alliance_leader: false,
+            party_no: 0,
+            is_level_sync: false,
+            in_mog_house: false,
+        };
+        let mut scene = SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![member(1, "One", false), member(2, "Two", true)];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::of(&scene.snapshot)));
+        stack.party_request = Some(PartyIntent::Leave);
+        app.insert_resource(scene)
+            .insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert!(matches!(rx.try_recv(), Ok(AgentCommand::PartyLeave)));
+
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        assert!(matches!(
+            parse_with_registry("/s hello", registry),
+            SlashOutcome::Command(AgentCommand::Chat { .. })
+        ));
+        assert!(matches!(
+            parse_with_registry("/join", registry),
+            SlashOutcome::Command(AgentCommand::PartyRespond { accept: true })
+        ));
+    }
+
     #[test]
     fn forced_handoff_cannot_replace_a_new_modal_owner() {
         let mut app = App::new();

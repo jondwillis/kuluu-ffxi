@@ -1515,6 +1515,56 @@ mod tests {
         app.update();
     }
 
+    /// Placing an item found below the first page leaves the list scrolled at
+    /// it, as the reference does (docs/logging-trade-observations-20261122.json).
+    #[test]
+    fn placing_an_item_keeps_the_list_scroll() {
+        use bevy::input::keyboard::KeyCode;
+        let mut app = open_pane(TradeFocus::Slot(0), 0);
+        let items = (1..=2 * kuluu_render::hud::trade::TRADE_LIST_ROWS as u8)
+            .map(|index| kuluu_snapshot::InventoryItem {
+                container: 0,
+                index,
+                item_no: 4358,
+                quantity: 1,
+                locked: false,
+                unselectable: false,
+                lock_flg: 0,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            })
+            .collect();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 80,
+                items,
+            });
+
+        press(&mut app, KeyCode::Enter, Key::Enter);
+        let cursor = kuluu_render::hud::trade::TRADE_LIST_ROWS + 4;
+        for _ in 0..cursor {
+            press(&mut app, KeyCode::ArrowDown, Key::ArrowDown);
+        }
+        let scrolled = app.world().resource::<TradeState>().list;
+        assert!(scrolled.start > 0, "the row is below the first page");
+        press(&mut app, KeyCode::Enter, Key::Enter);
+
+        let trade = app.world().resource::<TradeState>();
+        assert_eq!(trade.picker, None);
+        assert_eq!(
+            trade.slots[0].map(|item| usize::from(item.inv_slot)),
+            Some(cursor + 1)
+        );
+        assert_eq!(trade.list, scrolled);
+    }
+
     fn spawn_cell(app: &mut App, focus: TradeFocus) -> Entity {
         app.world_mut()
             .spawn((TradeCell { focus }, Hovered::default()))

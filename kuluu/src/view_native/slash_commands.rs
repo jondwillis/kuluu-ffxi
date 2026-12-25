@@ -3473,7 +3473,10 @@ pub(crate) mod tests {
         )
     }
 
-    fn parse_with_registry(buffer: &str, registry: &SlashCommandRegistry) -> SlashOutcome {
+    pub(crate) fn parse_with_registry(
+        buffer: &str,
+        registry: &SlashCommandRegistry,
+    ) -> SlashOutcome {
         parse_slash_with(
             buffer,
             registry,
@@ -4754,6 +4757,68 @@ pub(crate) mod tests {
             assert!(
                 !matches!(out, SlashOutcome::Command(_)) && !is_silent(&out),
                 "{line} must stay unclaimed without the shorthand plugin: {out:?}"
+            );
+        }
+    }
+
+    /// `/equipset N` and `/lockstyleset N` have one owner, the shorthand
+    /// plugin: a second claim is refused, and omitting it leaves unrelated
+    /// commands as they were.
+    #[test]
+    fn equip_set_and_lock_style_set_have_one_owner() {
+        let mut without = SlashCommandRegistry::default();
+        without.register("Chat", CHAT_COMMANDS).unwrap();
+        let mut app = App::new();
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Chat", CHAT_COMMANDS)
+            .unwrap();
+        app.add_plugins(ActionShorthandPlugin);
+        let mut with = app.world_mut().resource_mut::<SlashCommandRegistry>();
+
+        for name in ["equipset", "lockstyleset"] {
+            let owners: Vec<&str> = with
+                .groups
+                .iter()
+                .filter(|(_, group)| group.iter().any(|c| c.names.contains(&name)))
+                .map(|(title, _)| *title)
+                .collect();
+            assert_eq!(owners, ["Action shorthand"], "/{name}");
+            assert!(
+                !COMMANDS
+                    .iter()
+                    .any(|(_, group)| group.iter().any(|c| c.names.contains(&name))),
+                "/{name} must not be built in"
+            );
+        }
+        assert!(with
+            .register("Second owner", ACTION_SHORTHAND_COMMANDS)
+            .is_err());
+
+        assert!(matches!(
+            parse_with_registry("/equipset 1", &with),
+            SlashOutcome::EquipSet { set: 0, .. }
+        ));
+        assert!(matches!(
+            parse_with_registry("/lockstyleset 1", &with),
+            SlashOutcome::LockStyleSet { set: 0, .. }
+        ));
+        for line in ["/equipset 1", "/lockstyleset 1"] {
+            let out = parse_with_registry(line, &without);
+            assert!(
+                !matches!(
+                    out,
+                    SlashOutcome::EquipSet { .. } | SlashOutcome::LockStyleSet { .. }
+                ),
+                "{line}: {out:?}"
+            );
+        }
+        for line in ["/s hello", "/p hello"] {
+            assert_eq!(
+                format!("{:?}", parse_with_registry(line, &without)),
+                format!("{:?}", parse_with_registry(line, &with)),
+                "{line} must not depend on the shorthand plugin"
             );
         }
     }

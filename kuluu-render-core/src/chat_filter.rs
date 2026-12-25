@@ -1,4 +1,5 @@
-//! The Config > Chat Filters gate of battle results, shared by chat admission and popups.
+//! The Config > Chat Filters gate of battle results and canned emote lines, shared by
+//! chat admission and popups.
 //!
 //! The reference drops a battle result before it prints when the row for the
 //! result's category is ON (docs/chat-filter-option-words.md). Lines already in
@@ -84,7 +85,7 @@ impl ChatFilterPolicy {
         BattleMessageFilter::from_snapshot(self.effective_words(snapshot), snapshot)
     }
 
-    /// True when `line` is a battle line whose row is ON, using the exact
+    /// True when `line` is a battle or emote line whose row is ON, using the exact
     /// reference tables when the line carries decoded result metadata and the
     /// observed mode table otherwise.
     pub fn hides_with_filter(&self, line: &ChatLine, filter: &BattleMessageFilter) -> bool {
@@ -155,6 +156,10 @@ fn hides_system_notice(line: &ChatLine, system: u8) -> bool {
     ) && system_notice_level(&line.text).is_some_and(|level| system >= level)
 }
 
+/// The `chatfilters_1` bit of the Emotes row (docs/chat-filter-option-words.md,
+/// row 9).
+const EMOTE_ROW_BIT: u32 = 3;
+
 /// The observed log-mode row table, for lines without decoded result metadata.
 fn hides_line_with_words(line: &ChatLine, words: Option<[u32; 2]>, system: u8) -> bool {
     if matches!(
@@ -167,6 +172,12 @@ fn hides_line_with_words(line: &ChatLine, words: Option<[u32; 2]>, system: u8) -
     }
     if hides_system_notice(line, system) {
         return true;
+    }
+    // A canned emote has no sender. `/em` free text has one, and the reference
+    // was not observed filtering it.
+    if line.channel == ChatChannel::Emote {
+        return line.sender.is_empty()
+            && words.is_some_and(|[low, _]| low & (1 << EMOTE_ROW_BIT) != 0);
     }
     let (
         Some([low, high]),

@@ -4779,6 +4779,21 @@ mod tests {
         assert_eq!(decay.shown_rows, 0);
     }
 
+    /// The row cap of the default collapsed bar keeps all of six Hold lines.
+    #[test]
+    fn six_hold_lines_keep_six_rows() {
+        let row_px = [FALLBACK_ROW_PX; EXPANDED_ROWS];
+        let max_lines = LogWindowSettings::default().max_lines;
+        let cap = rows_that_fit(&row_px, panel_max_height_px(max_lines) - PANEL_CHROME_PX);
+        let mut decay = ChatPanelDecay::default();
+        decay.window.reactive = true;
+        for line in 0..6 {
+            decay.lines_arrived(1, true, cap, 0.1 * line as f32);
+        }
+        run(&mut decay, cap, 0.5, 9.5);
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (6, 6.0));
+    }
+
     #[test]
     fn a_later_line_keeps_the_longer_wait_and_ignores_its_own_hold() {
         let first_drop = |first_held: bool, second_held: bool| {
