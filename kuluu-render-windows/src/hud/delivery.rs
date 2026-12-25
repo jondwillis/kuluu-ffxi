@@ -18,6 +18,7 @@ use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnap
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::list_view::{self, ListViewport, LIST_ROWS};
+use crate::hud::stack_count::{self, StackCount, StackCountPart};
 
 mod notice;
 pub mod send_rule;
@@ -67,7 +68,8 @@ impl Default for DeliveryFocus {
     }
 }
 
-/// Help bar title and hint where the reference text is observed. Send box
+/// Help bar title and hint where the reference text is observed. The item
+/// list and the item count control each have their own. Send box
 /// with no recipient: the Recipient pane, and the grid with its empty slots,
 /// OK and Cancel.
 /// Send box with a confirmed recipient: an empty slot.
@@ -80,7 +82,13 @@ pub fn help_bar_content(
 ) -> Option<(&'static str, &'static str)> {
     let delivery_box = delivery_box?;
     if let Some(binding) = &state.selector {
-        return matches!(binding.target, SpinnerTarget::Gil { .. }).then_some(PRICE_SET_HELP);
+        return Some(match binding.target {
+            SpinnerTarget::Gil { .. } => PRICE_SET_HELP,
+            SpinnerTarget::ItemQty { .. } => ITEM_COUNT_HELP,
+        });
+    }
+    if matches!(state.focus, DeliveryFocus::InvRow(_)) {
+        return Some(ITEM_PICK_HELP);
     }
     let empty = |slot: usize| delivery_box.slots.get(slot).is_some_and(Option::is_none);
     if delivery_box.box_no == DeliveryBoxNo::Incoming {
@@ -129,6 +137,15 @@ fn focused_sender<'a>(d: &'a DeliveryBoxState, screen: &DeliveryScreenState) -> 
 
 /// The gil amount is the same control, title and help as the auction's Price Set.
 const PRICE_SET_HELP: (&str, &str) = ("Price Set", crate::hud::auction::HELP_PRICE_SET);
+
+/// The item list the Send grid's empty slot opens.
+const ITEM_PICK_HELP: (&str, &str) = ("Items", "Select an item.");
+
+/// The count control has the same title and help in every window.
+const ITEM_COUNT_HELP: (&str, &str) = (
+    crate::hud::view_house::QUANTITY_TITLE,
+    crate::hud::view_house::QUANTITY_HELP,
+);
 
 const SEND_HELP: (&str, &str) = (
     "Deliveries",
@@ -547,11 +564,28 @@ fn page_list(
 /// The active digit's tint, which rides a cell's background rather than its
 /// text (untracked note auction-house.md "Price Set").
 fn spinner_slot_bg(screen: &DeliveryScreenState, role: Role) -> Color {
-    let (Role::Spinner(slot) | Role::Price(slot), Some(b)) = (role, screen.selector.as_ref())
-    else {
-        return Color::NONE;
-    };
-    digit_spinner::slot_style(&b.spinner, slot, b.target.unit()).2
+    match (role, screen.selector.as_ref()) {
+        (Role::Count(part), Some(b)) => {
+            stack_count::part_style(Some(&item_count(&b.spinner)), part).2
+        }
+        (Role::Price(slot), Some(b)) => {
+            digit_spinner::slot_style(&b.spinner, slot, b.target.unit()).2
+        }
+        _ => Color::NONE,
+    }
+}
+
+/// The item count as the shared count control draws it. The delivery keys
+/// step one decimal place at a time, so a place above the ones digit is marked.
+fn item_count(spinner: &DigitSpinner) -> StackCount {
+    StackCount {
+        value: spinner.value,
+        max: spinner.cap,
+        min: spinner.min,
+        gil: false,
+        digitwise: spinner.place > 0,
+        cursor: spinner.place,
+    }
 }
 
 fn clamp_slot(slot: usize) -> usize {
@@ -630,7 +664,8 @@ pub fn begin_gil_stage(current_gil: u32, first_free: Option<usize>) -> Option<Sp
     })
 }
 
-/// Build the send list rows from a snapshot's LOC_INVENTORY. `dat` answers the
+/// Build the send list rows from a snapshot's LOC_INVENTORY: equipped items
+/// first, then the rest, each group in bag order. `dat` answers the
 /// item DAT for the display name, the flag word and the item type. Gil (slot 0
 /// / item 65535) and empty slots are skipped.
 pub fn build_inventory<G>(snap: &SceneSnapshot, dat: G) -> Vec<InvRow>
@@ -645,34 +680,39 @@ where
         let slot = chat.linkshells[0].reference.value;
         (slot.index != 0).then_some((slot.container, slot.index))
     });
-    snap.inventory_main()
-        .iter()
-        .filter(|it| it.index != 0 && it.item_no != GIL_ITEM_NO && it.item_no != 0)
-        .map(|it| {
-            let (name, flags, item_type) = dat(it.item_no);
-            let [kind, sub_kind] =
-                crate::hud::item_ui::augment_header(snap, it.container, it.index, it.item_no)
-                    .unwrap_or_default();
-            let grey =
-                send_rule::send_row_grey(send_rule::SendRowFacts {
+    let mut rows: Vec<(bool, InvRow)> =
+        snap.inventory_main()
+            .iter()
+            .filter(|it| it.index != 0 && it.item_no != GIL_ITEM_NO && it.item_no != 0)
+            .map(|it| {
+                let (name, flags, item_type) = dat(it.item_no);
+                let [kind, sub_kind] =
+                    crate::hud::item_ui::augment_header(snap, it.container, it.index, it.item_no)
+                        .unwrap_or_default();
+                let equipped =
+                    snap.equipped_refs.iter().flatten().any(|worn| {
+                        worn.container == it.container && worn.container_index == it.index
+                    });
+                let grey = send_rule::send_row_grey(send_rule::SendRowFacts {
                     flags,
                     aug_ex: AugmentBadges::decode(it.item_no, item_type, kind, sub_kind).added_ex,
                     same_account,
-                    equipped: snap.equipped_refs.iter().flatten().any(|worn| {
-                        worn.container == it.container && worn.container_index == it.index
-                    }),
+                    equipped,
                     linkshell_one: linkshell_one == Some((it.container, it.index)),
                     lock_flg: it.lock_flg,
                 });
-            InvRow {
-                inv_slot: it.index,
-                item_no: it.item_no,
-                quantity: it.quantity,
-                dim: grey,
-                name,
-            }
-        })
-        .collect()
+                let row = InvRow {
+                    inv_slot: it.index,
+                    item_no: it.item_no,
+                    quantity: it.quantity,
+                    dim: grey,
+                    name,
+                };
+                (equipped, row)
+            })
+            .collect();
+    rows.sort_by_key(|(equipped, _)| !equipped);
+    rows.into_iter().map(|(_, row)| row).collect()
 }
 
 /// Current gil = quantity of the gil item at LOC_INVENTORY slot 0.
@@ -772,7 +812,8 @@ enum Role {
     CellQty(usize),
     StagedGil,
     SenderLine,
-    Spinner(SpinnerSlot),
+    /// A node of the item count control over the Current Gil box.
+    Count(StackCountPart),
     /// A cell of the gil amount control that replaces the item card.
     Price(SpinnerSlot),
     DetailName,
@@ -930,7 +971,12 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                 },
             );
 
-            exchange_panes::spawn_under(root, |strip| {
+            let count_cover = |panel: &mut ChildSpawnerCommands| {
+                exchange_panes::spawn_gil_cover(panel, DeliveryFrame(FrameId::SpinnerBox), |b| {
+                    stack_count::spawn(b, |part| DeliveryText(Role::Count(part)))
+                });
+            };
+            exchange_panes::spawn_under_with(root, count_cover, |strip| {
                 strip
                     .spawn((
                         DeliveryPricePanel,
@@ -1013,28 +1059,6 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                     });
                             });
                     });
-            });
-
-            // The staging counter has no observed reference place yet; it
-            // follows the panes.
-            let (mut n, bg, bd) = menu_frame();
-            n.display = Display::None;
-            let face = menu_cell_art::BareCell {
-                fill: None,
-                edge: crate::hud::chrome::PANEL_EDGE,
-            };
-            root.spawn((
-                DeliveryFrame(FrameId::SpinnerBox),
-                face,
-                MenuCellFocus(false),
-                n,
-                bg,
-                bd,
-            ))
-            .with_children(|p| {
-                digit_spinner::spawn_row(p, digit_spinner::slots(), |s| {
-                    DeliveryText(Role::Spinner(s))
-                });
             });
         });
 }
@@ -1645,13 +1669,11 @@ fn text_value(
             Some(name) if !outgoing => (name.to_string(), COMMITTED_NAME, true),
             _ => (String::new(), theme::TEXT, false),
         },
-        Role::Spinner(slot) => match &screen.selector {
-            Some(b) => {
-                let (s, c, _) = digit_spinner::slot_style(&b.spinner, slot, b.target.unit());
-                (s, c, true)
-            }
-            None => (String::new(), theme::TEXT, false),
-        },
+        Role::Count(part) => {
+            let count = screen.selector.as_ref().map(|b| item_count(&b.spinner));
+            let (s, c, _) = stack_count::part_style(count.as_ref(), part);
+            (s, c, count.is_some())
+        }
         Role::Price(slot) => match &screen.selector {
             Some(b) => {
                 let (s, c, _) = digit_spinner::slot_style(&b.spinner, slot, b.target.unit());
@@ -1716,9 +1738,18 @@ fn resting_slot(screen: &DeliveryScreenState, outgoing: bool) -> Option<usize> {
 }
 
 /// "Recipient", with the state of the parcel under the grid cursor. A staged
-/// parcel anywhere reads as preparing while the cursor is on no parcel.
+/// parcel anywhere reads as preparing while the cursor is on no parcel, except
+/// on the grid's buttons.
 fn recipient_label(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
     use ffxi_proto::map::pbx::stat;
+    // The grid's OK and Cancel are on no parcel, and the reference names no
+    // state there even with a parcel staged.
+    if matches!(
+        screen.focus,
+        DeliveryFocus::SendOk | DeliveryFocus::GridCancel
+    ) {
+        return "Recipient".to_string();
+    }
     let slot = focused_slot(screen).or_else(|| resting_slot(screen, true));
     let state = slot
         .and_then(|i| d.slots.get(i))

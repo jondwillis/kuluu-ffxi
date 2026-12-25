@@ -848,22 +848,9 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             );
 
             let quantity_box = |panel: &mut ChildSpawnerCommands| {
-                let (mut node, mut fill, _) = crate::hud::chrome::menu_frame();
-                // The control replaces the Current Gil box, so nothing shows through.
-                fill.0 = fill.0.with_alpha(1.0);
-                node.position_type = PositionType::Absolute;
-                node.left = Val::ZERO;
-                node.right = Val::ZERO;
-                node.top = Val::ZERO;
-                node.bottom = Val::ZERO;
-                node.display = Display::None;
-                node.align_items = AlignItems::Center;
-                node.justify_content = JustifyContent::Center;
-                panel
-                    .spawn((TradeQuantityBox, node, fill))
-                    .with_children(|b| {
-                        stack_count::spawn(b, |part| TradeText(TradeRole::Count(part)));
-                    });
+                exchange_panes::spawn_gil_cover(panel, TradeQuantityBox, |b| {
+                    stack_count::spawn(b, |part| TradeText(TradeRole::Count(part)));
+                });
             };
             exchange_panes::spawn_under_with(root, quantity_box, |d| {
                 d.spawn((TradeDetailBadges, DetailBadges::node()));
