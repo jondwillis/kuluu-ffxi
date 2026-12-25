@@ -4,14 +4,17 @@
 //! colour to the stage's RGBA over the stage's frames; 0 frames means at once. The task
 //! outlives the routine that started it. A later stage on the same actor replaces it, and the
 //! new task starts from the colour the old one had reached. The alpha byte scales the body
-//! opacity: [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
+//! opacity with the reference gain ([`RoutineActorColour::drawn_opacity`]), and
+//! [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
 //! The RGB bytes scale only the ambient lighting term of the body ([`RoutineActorColour::ambient_multiplier`]).
 //!
 //! The component sits on the wire entity, which survives a look publication that replaces
 //! the render root. A revival, the entity's removal and a zone teardown end it. Mount
 //! departures keep their own presentation and are not given a colour.
 //! Rule sources: `docs/synmob-dead-routine-fade-research-20261211.md` and
-//! `docs/actor-colour-tint-reference-observations-20261221.md`.
+//! `docs/actor-colour-tint-reference-observations-20261221.md`,
+//! `docs/trove-chest-kesu-fade-static-trace-implement-0e8f-w30-20261224.json` and
+//! `docs/actor-colour-start-alpha-reference-observations-implement-0e8f-w36-20261224.json`.
 
 use std::collections::HashMap;
 
@@ -19,6 +22,7 @@ use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
 use kuluu_snapshot::EntityKind;
 
+use crate::actor_visibility::actor_colour_opacity;
 use crate::defeat_latch::DeadFromAction;
 use crate::ffxi_actor_render::FfxiRenderRoot;
 use crate::routine_timeline::SchedulerStageEvent;
@@ -30,9 +34,9 @@ use kuluu_render_core::frame_clock::ROUTINE_FPS;
 /// The channel value that leaves an actor's colour unchanged.
 const NEUTRAL_CHANNEL: f32 = 128.0;
 
-/// The colour an actor has before any stage ran. Its alpha is 255, above the 128 the draw
-/// clamps at, so a fade to 0 stays opaque until its value falls below 128: the first half.
-const INITIAL_COLOUR: [f32; 4] = [NEUTRAL_CHANNEL, NEUTRAL_CHANNEL, NEUTRAL_CHANNEL, 255.0];
+/// The colour an actor has before any stage ran: the reference builds a model with all four
+/// bytes at 0x80.
+const INITIAL_COLOUR: [f32; 4] = [NEUTRAL_CHANNEL; 4];
 
 /// Orders the colour systems: stage consumption, then the colour update.
 /// The actor fade composition runs after this set in the same frame.
@@ -90,9 +94,18 @@ impl RoutineActorColour {
         Vec3::new(colour[0], colour[1], colour[2]) / NEUTRAL_CHANNEL
     }
 
-    /// The opacity the colour gives the body: 0 is invisible, 1 is the model's own.
+    /// The colour alpha over the neutral byte, at most 1. It is not yet the drawn opacity.
     pub fn alpha(&self) -> f32 {
         (self.current()[3] / NEUTRAL_CHANNEL).clamp(0.0, 1.0)
+    }
+
+    /// The opacity the reference draws for this colour: 0 is invisible, 1 is the model's own.
+    /// It is the composite gain as it stands. The display exponent of
+    /// [`crate::actor_visibility`] is not applied: with it a fading chest stayed further above
+    /// the reference frames
+    /// (docs/trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224.json).
+    pub fn drawn_opacity(&self) -> f32 {
+        actor_colour_opacity(self.alpha())
     }
 
     /// Whether the task has ended on a colour that changes nothing: neutral RGB at full
@@ -235,13 +248,21 @@ mod tests {
     }
 
     #[test]
-    fn a_fade_to_zero_from_the_initial_colour_stays_opaque_for_its_first_half() {
-        let mut task = RoutineActorColour::starting(INITIAL_COLOUR, [128, 128, 128, 0], 100, true);
-        task.elapsed_frames = 49.0;
-        assert_eq!(task.alpha(), 1.0);
-        task.elapsed_frames = 75.0;
-        assert!((task.alpha() - 0.5).abs() < 0.01, "{}", task.alpha());
-        task.elapsed_frames = 100.0;
+    fn a_fade_to_zero_from_the_initial_colour_is_opaque_until_the_gain_is_used_up() {
+        assert_eq!(INITIAL_COLOUR[3], 128.0);
+        let mut task = RoutineActorColour::starting(INITIAL_COLOUR, [128, 128, 128, 0], 90, false);
+        for (frame, drawn) in [
+            (0.0, 1.0),
+            (17.0, 1.0),
+            (18.0, 0.996),
+            (45.0, 0.625),
+            (72.0, 0.244),
+            (90.0, 0.0),
+        ] {
+            task.elapsed_frames = frame;
+            let got = task.drawn_opacity();
+            assert!((got - drawn).abs() < 0.001, "frame {frame}: {got}");
+        }
         assert!(task.hides_body());
     }
 

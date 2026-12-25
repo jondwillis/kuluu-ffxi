@@ -205,7 +205,7 @@ impl WholeActorFade {
         colour: Option<&RoutineActorColour>,
         visibility: Option<&ActorVisibility>,
     ) -> Option<f32> {
-        let routine = colour.map(RoutineActorColour::alpha);
+        let routine = colour.map(RoutineActorColour::drawn_opacity);
         let translucent = visibility
             .filter(|v| v.translucent())
             .map(|v| v.body_opacity());
@@ -772,6 +772,7 @@ mod tests {
     use bevy::render::view::{ExtractedView, RetainedViewEntity};
 
     use super::*;
+    use crate::actor_visibility::actor_colour_opacity;
     use kuluu_render_core::config_values::ConfigFieldValues;
     use kuluu_render_gfx::outline_pass::{ActorOutlines, BLUR_EFFECT};
     use kuluu_render_gfx::skinned_ffxi_material::FfxiInstance;
@@ -1353,7 +1354,7 @@ mod tests {
         }
         set_routine_alpha(&mut app, wire, 0.0, 128, 13.0, 26);
         for &(part, slot) in &parts {
-            assert_eq!(gain(&mut app, slot), 0.5);
+            assert_eq!(gain(&mut app, slot), actor_colour_opacity(0.5));
             assert!(blended(&app, part));
         }
 
@@ -1405,7 +1406,7 @@ mod tests {
         }
         for &(_, slot) in &parts {
             let alpha = gain(&mut app, slot);
-            assert!(alpha > DEPARTED_GAIN && alpha < 0.05, "{alpha}");
+            assert_eq!(alpha, actor_colour_opacity(2.0 / 128.0));
         }
 
         set_routine_alpha(&mut app, wire, 128.0, 0, 51.0, 51);
