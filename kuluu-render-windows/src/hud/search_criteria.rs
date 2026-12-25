@@ -136,19 +136,24 @@ const REFINE_AREA_HELP: &str = "Refine search by area.";
 
 /// Refine rows dimmed under a Find Member list; the cursor still lands on them.
 const FIND_MEMBER_DIM_ROWS: [&str; 4] = ["Request", "Friend", "Linkshell 2", "Ballista"];
+/// Refine rows dimmed under a Search result
+/// (docs/storage-dim-refine-observations-implement-084c-w484-20261225.json
+/// `search_refine`).
+const SEARCH_DIM_ROWS: [&str; 2] = ["Friend", "Ballista"];
 /// Refine rows dimmed under a View Request list.
 const VIEW_REQUEST_DIM_ROWS: [&str; 3] = ["Friend", "Linkshell 2", "Ballista"];
 
 /// The dimmed rows of the refine menu, by the Party list the results came from
 /// (docs/party-submenu-observations-implement-084c-w13-20261223.json
 /// `find_member.behaviour`, `view_request.behaviour_no_pending_request`; a solo
-/// character without a friend list). No record covers Commands > Search.
+/// character without a friend list), else the Search rows' own.
 fn refine_dim_rows(mode: &InputMode) -> &'static [&'static str] {
     let focus = match mode {
-        InputMode::Menu(stack) => stack.search_results.filter(|focus| focus.over_party),
+        InputMode::Menu(stack) => stack.search_results,
         _ => None,
     };
     match focus {
+        Some(focus) if !focus.over_party => &SEARCH_DIM_ROWS,
         Some(focus) if focus.seekers => &FIND_MEMBER_DIM_ROWS,
         Some(focus) if focus.requests => &VIEW_REQUEST_DIM_ROWS,
         _ => &[],
@@ -1372,7 +1377,7 @@ mod tests {
             }),
             VIEW_REQUEST_DIM_ROWS
         );
-        assert!(dimmed(SearchResultsFocus::default()).is_empty());
+        assert_eq!(dimmed(SearchResultsFocus::default()), SEARCH_DIM_ROWS);
     }
 
     #[test]
