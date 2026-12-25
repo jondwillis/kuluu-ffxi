@@ -528,3 +528,145 @@ fn a_swing_that_ends_early_still_leaves_over_its_own_time() {
         assert_eq!((start.units, start.key), (units, 0.35));
     }
 }
+
+/// The key a clip of `keys` keys at `rate` shows on the frame it starts in phase with
+/// `replaced`, a clip of `old_keys` keys at `old_rate` (`rule.proof.aligned_start`).
+fn in_phase(
+    replaced: &MotionNodeState,
+    (old_keys, old_rate): (f32, f32),
+    (keys, rate): (f32, f32),
+) -> f32 {
+    let old_span = (old_keys - 1.0) / old_rate;
+    let span = (keys - 1.0) / rate;
+    let lead = 0.5 * rate * 16.0;
+    let frames = ((replaced.key_clock + lead) * span / old_span).rem_euclid(span);
+    (frames * rate + rate).rem_euclid(keys - 1.0)
+}
+
+fn assert_in_phase(start: &Start, old: (f32, f32), new: (f32, f32)) {
+    assert_eq!(start.units, 16.0);
+    let expected = in_phase(&start.replaced, old, new);
+    assert!(
+        (start.key - expected).abs() < 1e-3,
+        "starts on {}, in phase is {expected}",
+        start.key
+    );
+}
+
+#[test]
+fn a_base_pick_over_a_playing_clip_starts_in_phase_over_16_units() {
+    let mut own = standing_clips();
+    own.extend(both_slots("wlk", 19, 0.5));
+    let mut play = Play::new(own, Vec::new(), Vec::new());
+    play.pose = PoseState::Walk;
+    let start = play.until_start(0, "wlk0");
+    assert_in_phase(&start, (15.0, 0.25), (19.0, 0.5));
+    play.run(20);
+    play.pose = PoseState::Idle;
+    let start = play.until_start(0, "idl0");
+    assert_in_phase(&start, (19.0, 0.5), (15.0, 0.25));
+    assert_eq!(play.newest(1).unwrap().key_clock, start.key);
+}
+
+#[test]
+fn a_base_pick_starts_an_empty_slot_on_its_first_key() {
+    let mut own = vec![paced_clip("idl0", 15, 0.25)];
+    own.extend(both_slots("wlk", 19, 0.5));
+    let mut play = Play::new(own, Vec::new(), Vec::new());
+    assert!(play.newest(1).is_none());
+    play.pose = PoseState::Walk;
+    play.until_start(0, "wlk0");
+    assert_eq!(play.newest(1).unwrap().key_clock, 0.5);
+}
+
+#[test]
+fn an_interrupted_cast_pose_hands_over_in_phase() {
+    let mut own = standing_clips();
+    own.extend(both_slots("mw0", 15, 0.3));
+    let routines = vec![once(b"cawh", b"mw0?", 93, (16, 10))];
+    let mut play = Play::new(own, Vec::new(), routines);
+    play.act(MAGIC_START_CATEGORY, u32::from_le_bytes(*b"cawh"), None);
+    play.run(30);
+    play.act(MAGIC_START_CATEGORY, u32::from_le_bytes(*b"spwh"), None);
+    let start = play.until_start(0, "idl0");
+    assert_in_phase(&start, (15.0, 0.3), (15.0, 0.25));
+}
+
+#[test]
+fn a_run_that_interrupts_a_swing_starts_in_phase() {
+    let mut own = standing_clips();
+    own.extend(both_slots("run", 13, 0.5));
+    let mut battle = weapon_clips();
+    battle.extend(both_slots("at0", 50, 1.0));
+    let mut play = Play::new(own, battle, Vec::new());
+    play.engaged = true;
+    play.run(20);
+    play.actor.begin_swing_motion(
+        DatId::from_str("at0?"),
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames: 98.0,
+            max_loops: 1,
+            transition_in: HalfFrames::from_dat(12),
+            transition_out: HalfFrames::from_dat(20),
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        },
+    );
+    play.run(10);
+    play.pose = PoseState::Run;
+    let start = play.until_start(0, "run0");
+    assert_eq!(start.replaced.clip.as_str(), "at00");
+    assert_in_phase(&start, (50.0, 1.0), (13.0, 0.5));
+}
+
+/// The w295 case: a turn's `idl0` still plays on slot 0 and leaves over 30 units, and the draw
+/// that slot 1 has finished leaves over 20.
+#[test]
+fn a_draw_finished_on_slot_1_gives_the_stance_the_longer_time_of_both_slots() {
+    for lags in [false, true] {
+        let mut play = Play::new(
+            standing_clips(),
+            weapon_clips(),
+            vec![once(b"in 0", b"ind?", 72, (10, 20))],
+        );
+        play.engaged = true;
+        play.run(2);
+        play.actor.begin_turn_motion(
+            DatId::from_str("idl?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 240.0,
+                max_loops: 1,
+                transition_in: HalfFrames::from_dat(30),
+                transition_out: HalfFrames::from_dat(30),
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        if lags {
+            play.lag_the_queue();
+        }
+        let start = play.until_start(0, "btl0");
+        assert_eq!(start.replaced.clip.as_str(), "idl0");
+        assert!(start.replaced.remaining_loops > 0, "idl0 still plays");
+        assert_eq!((start.units, start.key), (30.0, 0.35));
+        let upper = play.newest(1).unwrap();
+        assert_eq!(upper.clip.as_str(), "btl1");
+        assert_eq!(upper.ramp_remaining + FRAME_UNITS, 30.0);
+    }
+}
+
+/// The w316 case: a travelling swing holds slot 1 only, and its end restarts the stance.
+#[test]
+fn a_swing_finished_on_slot_1_restarts_the_stance_over_its_own_time() {
+    let mut battle = weapon_clips();
+    battle.push(paced_clip("amb1", 35, 1.0));
+    let routines = vec![once(b"ati0", b"amb?", 68, (10, 20))];
+    let mut play = Play::new(standing_clips(), battle, routines);
+    play.engaged = true;
+    play.run(20);
+    play.swing();
+    play.until_start(1, "amb1");
+    let start = play.until_start(0, "btl0");
+    assert_eq!(start.replaced.clip.as_str(), "btl0");
+    assert_eq!((start.units, start.key), (20.0, 0.35));
+}

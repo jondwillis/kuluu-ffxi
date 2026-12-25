@@ -129,16 +129,18 @@ fn travel_appends_the_gait_and_a_stop_returns_to_idle() {
     actor.inputs = inputs_for_pose(PoseState::Run, false);
     step(&mut actor, 2);
     assert_eq!(body_clips(&actor), ["idl0", "run0"]);
-    // The base pick blend lasts 15 one-unit steps.
+    // The base pick blend lasts 16 one-unit steps.
     for sequence in 3..=16 {
         step(&mut actor, sequence);
     }
+    assert_eq!(body_clips(&actor), ["idl0", "run0"]);
+    step(&mut actor, 17);
     assert_eq!(body_clips(&actor), ["run0"]);
     actor.inputs = inputs_for_pose(PoseState::Walk, false);
-    step(&mut actor, 17);
+    step(&mut actor, 18);
     assert_eq!(body_clips(&actor).last().unwrap(), "wlk0");
     actor.inputs = inputs_for_pose(PoseState::Idle, false);
-    step(&mut actor, 18);
+    step(&mut actor, 19);
     assert_eq!(body_clips(&actor).last().unwrap(), "idl0");
     assert_no_native_layers(&actor);
 }
@@ -241,7 +243,7 @@ fn an_engaged_stop_with_a_stance_clip_or_without_a_chase_is_unchanged() {
     step(&mut actor, 1);
     actor.inputs = inputs_for_pose(PoseState::Idle, true);
     // Run out the base pick blend.
-    for sequence in 2..=16 {
+    for sequence in 2..=17 {
         step(&mut actor, sequence);
     }
     assert_eq!(body_clips(&actor), ["idl0"]);
