@@ -755,6 +755,27 @@ class FakeCallReference(pd.Reference):
         return self.replies[cmd]
 
 
+class RefStatusServerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.environ["KULUU_TRIAL_TIMING"] = "off"
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def test_golden_compares_reference_server_status_with_kuluu_status(self):
+        ref = FakeCallReference({"lua": 4}, state={"menu": "", "player": {"index": 1024, "status": 0}})
+        out = pd.Pair(ref, None).golden("g1", ["player.status_server=player.status"], directory=self.tmp)
+        self.assertEqual(out["mode"], "record")
+        kuluu = StubSide({"player": {"status": 4}})
+        self.assertTrue(pd.Pair(None, kuluu).golden("g1", directory=self.tmp)["match"])
+        self.assertEqual(ref.state()["player"]["status"], 0)
+        self.assertIn(("lua", {"code": "return xi.game.entity(1024, 'StatusServer')"}), ref.calls)
+
+    def test_an_unreadable_server_status_leaves_the_path_missing(self):
+        ref = FakeCallReference({"lua": None}, state={"player": {"index": 1024, "status": 0}})
+        out = pd.Pair(ref, StubSide({"player": {"status": 4}})).compare(["player.status_server=player.status"])
+        self.assertEqual(out["diffs"][0]["missing"], ["ref"])
+
+
 class RefWindowsTests(unittest.TestCase):
     def setUp(self):
         import reference_menu as rm

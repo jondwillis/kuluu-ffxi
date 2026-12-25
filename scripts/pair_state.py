@@ -181,6 +181,16 @@ def chat_lines(reply, side):
     return [{"mode": line.get("mode"), "text": line.get("text")} for line in lines if line.get("hidden") is not True]
 
 
+def ref_server_status(call, index):
+    """The server status of the entity at `index`, or None. Read through the control `lua` command.
+
+    The control `state` status is the client's own copy, which can return to 0 while the server status
+    holds (docs/nameplate-overlap-and-event-10098-status-observation-implement-084c-w278-20261225.json).
+    """
+    value = call("lua", {"code": "return xi.game.entity(%d, 'StatusServer')" % index})
+    return value if type(value) is int else None
+
+
 def ref_chat(call, limit=CHAT_LINES):
     return chat_lines(call("chat_log", {"since": 0, "limit": limit}), "reference")
 
