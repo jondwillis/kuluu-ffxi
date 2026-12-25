@@ -156,14 +156,29 @@ const COMMAND_PREFIX_CELLS: f32 = 3.0;
 /// inner edge of the bar's top border.
 pub(super) const MODE_TAB_TOP_PX: f32 = INPUT_HEIGHT_PX - INPUT_BORDER_PX + TAB_HEIGHT.pt();
 
-/// The bar's top margin. Without a tab it overlaps the chat frame's bottom
-/// border. With one it leaves the tab a strip of its own under the log.
-fn bar_margin_top(tabbed: bool) -> Val {
+/// The bar's top margin in pixels. Without a tab it overlaps the chat frame's
+/// bottom border. With one, the gap holds the tab, which covers the frame's
+/// bottom edge: the bar and its margin take two log rows, as in the reference.
+fn bar_margin_top_px(tabbed: bool) -> f32 {
     if tabbed {
-        pt(TAB_HEIGHT.pt() - super::BOTTOM_LEFT_ROW_GAP_PX)
+        TAB_HEIGHT.pt() - 2.0 * super::BOTTOM_LEFT_ROW_GAP_PX
     } else {
-        pt(-(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0))
+        -(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0)
     }
+}
+
+fn bar_margin_top(tabbed: bool) -> Val {
+    pt(bar_margin_top_px(tabbed))
+}
+
+/// The height the open input line takes from the stack's log window, or zero
+/// while no line is open.
+pub(super) fn input_line_height_px(mode: &InputMode, details: Option<&ChatModeDetails>) -> f32 {
+    let InputMode::Chat(buffer) = mode else {
+        return 0.0;
+    };
+    let tabbed = tab_content(buffer, details).is_some();
+    INPUT_HEIGHT_PX + bar_margin_top_px(tabbed) + super::BOTTOM_LEFT_ROW_GAP_PX
 }
 
 fn spawn_input_text(p: &mut ChildSpawnerCommands) {
@@ -171,6 +186,8 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
         ChatInputTab,
         // The tab sits above the bar, whose clip is only for a long draft.
         OverrideClip,
+        // It covers the bottom edge of the log window above it.
+        GlobalZIndex(super::chat_panel::CHAT_LOG_Z + 1),
         Node {
             display: Display::None,
             position_type: PositionType::Absolute,
