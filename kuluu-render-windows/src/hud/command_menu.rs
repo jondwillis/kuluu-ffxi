@@ -232,6 +232,9 @@ const MONIPULATOR_DIM_ROWS: [&str; 2] = ["Synthesis", "Party"];
 /// Entry of the menu help table that refuses the Mog House row to a visitor.
 const HOUSE_REFUSAL_HELP: u16 = 42;
 
+/// The Abilities row of the monipulator's main menu.
+const MONIPULATOR_ABILITIES_HELP: &str = "Display monster skills and abilities.";
+
 #[derive(Debug, Clone)]
 pub(crate) struct RootMenuModel {
     entries: Vec<&'static str>,
@@ -276,6 +279,13 @@ impl RootMenuModel {
     /// The refusal help when `label` is the Mog House row of a visitor.
     pub(crate) fn house_refusal(&self, label: &str) -> Option<&str> {
         self.house_refusal.as_deref().filter(|_| label == HOUSE_ROW)
+    }
+
+    /// The help line that replaces the usual one of `label` in this state.
+    pub(crate) fn help_override(&self, label: &str) -> Option<&str> {
+        let monster = self.monipulator && label == "Abilities";
+        self.house_refusal(label)
+            .or(monster.then_some(MONIPULATOR_ABILITIES_HELP))
     }
 
     /// Whether the monipulator rows refuse `label`.

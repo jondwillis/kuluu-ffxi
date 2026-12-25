@@ -374,6 +374,7 @@ fn detail_of(
         required: objective.required,
         rewards: rewards_text(objective.sparks, objective.exp),
         state: DetailState::Plain,
+        completed: false,
         // Every Vana'Bout objective observed so far is not repeatable.
         repeatable: false,
         has_next_page: false,

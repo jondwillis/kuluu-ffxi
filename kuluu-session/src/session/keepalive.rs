@@ -2199,15 +2199,16 @@ impl<'a> Keepalive<'a> {
             return true;
         }
 
-        if self.receive.elapsed() > crate::net_health::MAP_SILENCE_TIMEOUT {
-            let reason = if self.map.login_answered() {
-                "no server packets for 60s"
+        let answered = self.map.login_answered();
+        let limit = crate::net_health::silence_limit(answered);
+        if self.receive.elapsed() > limit {
+            let seconds = limit.as_secs();
+            let reason = if answered {
+                format!("no server packets for {seconds}s")
             } else {
-                "no login reply from the map server for 60s"
+                format!("no login reply from the map server for {seconds}s")
             };
-            let _ = self.event_tx.send(AgentEvent::Disconnected {
-                reason: reason.into(),
-            });
+            let _ = self.event_tx.send(AgentEvent::Disconnected { reason });
             return true;
         }
         false

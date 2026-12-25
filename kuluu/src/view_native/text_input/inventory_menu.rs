@@ -177,12 +177,12 @@ pub(super) fn inventory_key(
         return InventoryKey::Unclaimed;
     }
     let entry_count = kuluu_render::hud::menu::entry_count(kind, t.dynamic, t.dlss_supported);
-    // The Items window is a stack of panes: one per accessible bag plus the
-    // Options box. The "Select active window" key (Numpad + on the full
-    // keyboard) steps focus through them; Up/Down clamp at both ends and
-    // Left/Right shift cursor and page together by a full row count. Unverified
-    // lead (untracked note 2026-09-11-items-window.md): does the reference do
-    // the same?
+    // The "Select active window" key (Numpad + on the full keyboard) toggles
+    // focus between the item list and the Options box, as the reference does
+    // (docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json);
+    // the enhanced bag tabs add the other bags to that cycle. Up/Down clamp at
+    // both ends, and Left/Right shift cursor and page together by a full row
+    // count.
     use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey};
     use kuluu_render::hud::item_screen::step_cursor;
     if let MenuKind::ItemRetrieve {

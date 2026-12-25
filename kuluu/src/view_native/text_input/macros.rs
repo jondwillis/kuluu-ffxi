@@ -533,7 +533,7 @@ pub(super) fn macro_run_system(
     }
     while let Some(line) = run.next_line(Instant::now()) {
         // The line runs over an open window that some commands refuse.
-        let window_open = GearWindows::open(&mode).any();
+        let window_open = gear_window_open(&mode);
         let mut typed = kuluu_render::input_mode::ChatBuffer::with_prefix(&line);
         typed.under_menu = window_open.then(|| Box::new(mode.clone()));
         let previous = std::mem::replace(mode.bypass_change_detection(), InputMode::Chat(typed));
@@ -559,7 +559,7 @@ pub(super) fn macro_run_system(
             &mut slash_writers,
             &mut outcomes,
         );
-        if matches!(*mode, InputMode::World) || (window_open && GearWindows::open(&mode).any()) {
+        if matches!(*mode, InputMode::World) || (window_open && gear_window_open(&mode)) {
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();

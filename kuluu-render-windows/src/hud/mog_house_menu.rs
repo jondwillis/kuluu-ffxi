@@ -5,13 +5,13 @@
 //! The reference draws every row at once in a Commands-width column at the
 //! lower left, above the chat log, with no title. The help bar names the
 //! focused row. The Layout menu takes the same place. The safe chooser opens
-//! at the upper right; the Layout menu stays drawn behind it and the root
-//! menu does not. Input stays with the dialog input owner; this module reads
-//! the snapshot frame and the `InputMode::Dialog` cursor and writes the
-//! shared menu lists only. The plugin also adds the Layout furnishing list
-//! ([`crate::hud::mog_layout_list`]) and the mannequin's slot grid
-//! ([`crate::hud::mog_mannequin`]). Other submenus keep their generic
-//! owners.
+//! at the upper right; the menu that opened it in the Layout view stays drawn
+//! behind it and the root menu does not. Input stays with the dialog input
+//! owner; this module reads the snapshot frame and the `InputMode::Dialog`
+//! cursor and writes the shared menu lists only. The plugin also adds the
+//! Layout furnishing list ([`crate::hud::mog_layout_list`]) and the
+//! mannequin's slot grid ([`crate::hud::mog_mannequin`]). Other submenus keep
+//! their generic owners.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
@@ -348,7 +348,8 @@ fn plain_rows<'a>(
     }
 }
 
-/// Rows drawn as pill buttons, as the reference drew the Gardening rows.
+/// Rows drawn as pill buttons, as the reference drew the Gardening and Layout
+/// rows.
 fn pill_rows<'a>(
     labels: impl Iterator<Item = &'a str>,
     cursor: Option<usize>,
@@ -470,10 +471,11 @@ fn presentation(
             help: place_help(),
             ..Presentation::default()
         },
-        // The Layout menu stays behind the chooser with its first row marked.
+        // [`keep_opening_menu`] replaces these rows with the menu that opened
+        // the chooser.
         MogHouseMenuLevel::LayoutSafe => Presentation {
-            lower: Some(plain_rows(layout_rows(), Some(0), false)),
-            chooser: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            lower: Some(pill_rows(layout_rows(), Some(0), false)),
+            chooser: Some(pill_rows(labels(), cursor, cursor.is_some())),
             help: safe_help(),
             ..Presentation::default()
         },
@@ -558,13 +560,42 @@ fn presentation(
     }
 }
 
+/// The safe chooser opens over the Layout menu or a furnishing's menu, and the
+/// reference keeps that menu drawn behind it with Layout marked
+/// (artifacts/implement-084c-w412/02-mogsafe2-chooser.png). The chooser's frame
+/// carries only its own rows, so `opening` holds the last of those menus.
+fn keep_opening_menu(
+    level: Option<MogHouseMenuLevel>,
+    lower: &mut Option<MenuList>,
+    opening: &mut Option<MenuList>,
+) {
+    match level {
+        Some(MogHouseMenuLevel::Layout | MogHouseMenuLevel::LayoutItem) => {
+            opening.clone_from(lower);
+        }
+        Some(MogHouseMenuLevel::LayoutSafe) => {
+            if let Some(menu) = opening {
+                *lower = Some(MenuList {
+                    cursor: menu
+                        .rows
+                        .iter()
+                        .position(|row| row.label == LAYOUT_ROWS[0].0),
+                    focused: false,
+                    ..menu.clone()
+                });
+            }
+        }
+        _ => {}
+    }
+}
+
 /// The rows of a Layout menu, with a row the frame marks unavailable dim.
 fn layout_list(
     choices: &[String],
     colors: &[Vec<ChoiceColorRun>],
     cursor: Option<usize>,
 ) -> MenuList {
-    let mut list = plain_rows(choices.iter().map(String::as_str), cursor, cursor.is_some());
+    let mut list = pill_rows(choices.iter().map(String::as_str), cursor, cursor.is_some());
     for (row, entry) in list.rows.iter_mut().enumerate() {
         entry.enabled = !has_run(colors, row, kuluu_snapshot::CHOICE_RUN_UNAVAILABLE);
     }
@@ -718,6 +749,7 @@ fn update_mog_house_menu(
     hud_hidden: Option<Res<HudHidden>>,
     status_text: Option<Res<crate::hud::status_text::StatusText>>,
     mut help: ResMut<MogHouseMenuHelp>,
+    mut opening: Local<Option<MenuList>>,
     mut windows: Query<
         (&mut Node, &mut MenuList),
         (With<MogHouseMenuWindow>, Without<MogSafeChooserWindow>),
@@ -757,7 +789,7 @@ fn update_mog_house_menu(
             .unwrap_or_default()
     });
     let Presentation {
-        lower,
+        mut lower,
         chooser,
         mut grid,
         help: want_help,
@@ -788,6 +820,11 @@ fn update_mog_house_menu(
     if let (Some(columns), Some(text)) = (grid.as_mut(), status_text.as_deref()) {
         name_jobs_from_install(columns, &text.jobs);
     }
+    keep_opening_menu(
+        frame.and_then(|dialog| dialog.mog_house_menu_level()),
+        &mut lower,
+        &mut opening,
+    );
     for (mut node, mut list) in &mut windows {
         menu_list::present(&mut node, &mut list, lower.clone());
     }
@@ -1251,6 +1288,93 @@ mod tests {
         let mut choosers =
             world.query_filtered::<Has<CoversCompassClock>, With<MogSafeChooserWindow>>();
         assert!(choosers.iter(world).all(|covers| !covers));
+    }
+
+    /// artifacts/implement-084c-w412/02-mogsafe2-chooser.png and the Layout
+    /// and Remove All frames of the reference draw these rows as pills.
+    #[test]
+    fn the_layout_menus_and_their_safe_chooser_draw_pill_rows() {
+        let labels =
+            |rows: &[&str]| -> Vec<String> { rows.iter().map(|row| row.to_string()).collect() };
+        for (level, rows) in [
+            (
+                MogHouseMenuLevel::Layout,
+                labels(&["Layout", "Remove All", "Back"]),
+            ),
+            (
+                MogHouseMenuLevel::LayoutItem,
+                labels(&["Rearrange", "Remove", "Layout", "Remove All"]),
+            ),
+            (
+                MogHouseMenuLevel::LayoutSafe,
+                labels(&["Mog Safe", "Mog Safe 2"]),
+            ),
+        ] {
+            let shown = presentation(
+                level,
+                &rows,
+                &[],
+                Some(1),
+                true,
+                None,
+                ["", ""],
+                |_| None,
+                false,
+            );
+            for list in [shown.lower, shown.chooser].into_iter().flatten() {
+                assert!(list.rows.iter().all(|row| row.pill), "{level:?}");
+            }
+        }
+    }
+
+    /// artifacts/implement-084c-w412/02-mogsafe2-chooser.png: a furnishing's
+    /// menu stays behind the chooser it opened, with Layout marked.
+    #[test]
+    fn the_menu_that_opened_the_safe_chooser_stays_behind_it() {
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        let mut app = App::new();
+        app.insert_resource(SceneState::default())
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .init_resource::<MogHouseMenuHelp>()
+            .add_systems(Startup, spawn_mog_house_menu)
+            .add_systems(Update, update_mog_house_menu);
+        let mut lower = |level: MogHouseMenuLevel, rows: &[&str]| {
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                choices: rows.iter().map(|row| row.to_string()).collect(),
+                ..Default::default()
+            });
+            app.update();
+            let world = app.world_mut();
+            world
+                .query_filtered::<&MenuList, With<MogHouseMenuWindow>>()
+                .single(world)
+                .unwrap()
+                .clone()
+        };
+        let safes = ["Mog Safe", "Mog Safe 2"];
+        for (level, rows, layout_row) in [
+            (
+                MogHouseMenuLevel::LayoutItem,
+                &["Rearrange", "Remove", "Layout", "Remove All"][..],
+                2,
+            ),
+            (
+                MogHouseMenuLevel::Layout,
+                &["Layout", "Remove All", "Back"][..],
+                0,
+            ),
+        ] {
+            lower(level, rows);
+            let behind = lower(MogHouseMenuLevel::LayoutSafe, &safes);
+            let drawn: Vec<&str> = behind.rows.iter().map(|row| row.label.as_str()).collect();
+            assert_eq!(drawn, rows);
+            assert_eq!(behind.cursor, Some(layout_row));
+            assert!(!behind.focused);
+        }
     }
 
     #[test]

@@ -1,3 +1,5 @@
+use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input::ButtonState;
 use bevy::prelude::*;
 use ffxi_dat::roe_category::{
     RoeCategory, RoeCategoryTree, RoeChild, RoeChildKey, RoeCondition, ROE_ROOT_KEY,
@@ -14,7 +16,7 @@ use kuluu_render::hud::vanabout_list::{
     QuestsListPages, VanaboutListPresentationAvailable, VanaboutRowClass,
 };
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
-use kuluu_snapshot::{RoeActiveLog, RoeLogSlot, Stage};
+use kuluu_snapshot::{RoeActiveLog, RoeLogSlot, RoeState, Stage};
 
 use super::model::{
     category_page, rewards_text, EminenceRequest, ObjectiveStatus, CURRENT_PAGE, DETAIL_PAGE, NO,
@@ -23,6 +25,7 @@ use super::model::{
 use super::EminencePlugin;
 use crate::view_native::text_input::provider_menu::ProviderMenuAction;
 use crate::view_native::text_input::quests_menu::{QuestsMenuPlugin, RoeObjectives};
+use crate::view_native::text_input::WorldKeyClaims;
 use crate::view_native::AppPhase;
 
 const FIRST_STEP: u16 = 1;
@@ -700,4 +703,105 @@ fn a_sent_request_locks_input_until_the_next_log_or_the_window_closes() {
     open(&mut app, &pages);
     select(&mut app, basics, FIRST_STEP_ROW);
     assert_eq!(top(&app).0, prompt_kind(), "closing the window releases it");
+}
+
+/// A record completed before and set again reads as completed, which draws the
+/// small mark.
+#[test]
+fn a_record_completed_before_marks_its_detail_completed() {
+    for completed in [false, true] {
+        let mut app = base_app(true);
+        if completed {
+            let mut bits = vec![0; RoeState::COMPLETED_BYTES];
+            bits[usize::from(FIRST_STEP >> 3)] |= 1 << (FIRST_STEP & 7);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .roe
+                .completed = bits;
+        }
+        open(&mut app, &[CURRENT_PAGE]);
+        set_log(&mut app, &[(0, FIRST_STEP, 0)]);
+        select(&mut app, CURRENT_PAGE, FIRST_STEP_ROW);
+        app.update();
+        let view = app
+            .world()
+            .resource::<QuestsDetailOverlay>()
+            .0
+            .clone()
+            .unwrap();
+        assert_eq!(view.detail.state, DetailState::InLog);
+        assert_eq!(view.detail.completed, completed);
+    }
+}
+
+fn press_numpad_minus(app: &mut App) {
+    app.world_mut().write_message(KeyboardInput {
+        key_code: KeyCode::NumpadSubtract,
+        logical_key: Key::Character("-".into()),
+        state: ButtonState::Pressed,
+        text: None,
+        repeat: false,
+        window: Entity::PLACEHOLDER,
+    });
+    // One frame turns the page, the next publishes it.
+    app.update();
+    app.update();
+}
+
+fn drawn_page(app: &App) -> (String, bool) {
+    let view = app
+        .world()
+        .resource::<QuestsDetailOverlay>()
+        .0
+        .clone()
+        .unwrap();
+    (view.detail.description, view.detail.has_next_page)
+}
+
+fn current_detail(next_page: &str) -> App {
+    let mut app = base_app(true);
+    let mut record = objective(FIRST_STEP, "First Step Forward", 1);
+    record.next_page = next_page.into();
+    app.world_mut().resource_mut::<RoeObjectives>().0 =
+        RoeObjectiveTable::from_objectives([record, objective(LATER, "Later Step", 1)]);
+    open(&mut app, &[CURRENT_PAGE]);
+    set_log(&mut app, &[(0, FIRST_STEP, 0)]);
+    select(&mut app, CURRENT_PAGE, FIRST_STEP_ROW);
+    app.update();
+    app
+}
+
+fn minus_claimed(app: &App) -> bool {
+    app.world()
+        .resource::<WorldKeyClaims>()
+        .contains(&Key::Character("-".into()))
+}
+
+/// Numpad minus turns a two-page detail, with the question open or closed, and
+/// the triangle stays on both pages
+/// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
+#[test]
+fn numpad_minus_turns_the_detail_between_its_two_pages() {
+    let mut app = current_detail("Where.");
+    let first = ("Open the main menu.".to_string(), true);
+    let second = ("Where.".to_string(), true);
+    assert_eq!(drawn_page(&app), first);
+    press_numpad_minus(&mut app);
+    assert_eq!(drawn_page(&app), second);
+    assert!(minus_claimed(&app), "the menu must not read the key");
+    assert_eq!(top(&app).0, prompt_kind(), "the question stays open");
+
+    pop(&mut app);
+    assert_eq!(drawn_page(&app), second);
+    press_numpad_minus(&mut app);
+    assert_eq!(drawn_page(&app), first);
+}
+
+#[test]
+fn a_detail_with_one_page_leaves_numpad_minus_alone() {
+    let mut app = current_detail("");
+    press_numpad_minus(&mut app);
+    assert_eq!(drawn_page(&app), ("Open the main menu.".to_string(), false));
+    assert!(!minus_claimed(&app));
 }

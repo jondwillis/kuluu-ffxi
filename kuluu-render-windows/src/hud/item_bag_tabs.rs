@@ -1,10 +1,11 @@
 //! Optional bag tab strip above the Items list (enhancement).
 //!
-//! The reference Items window has no tab strip: panes change only through the
-//! window-change key (`item_screen::select_active_window`) and the Options box.
-//! This plugin adds one tab per pane for pointer jumps. It reads the window's
-//! shared state and registers no transfer or sort command of its own, so
-//! omitting it leaves the baseline window unchanged.
+//! The reference Items window has no tab strip, and its window-change key only
+//! toggles the list and the Options box. This plugin adds one tab per pane for
+//! pointer jumps and lets the window-change key
+//! (`item_screen::select_active_window`) step through the panes too. It
+//! registers no transfer or sort command of its own, so omitting it leaves the
+//! baseline window unchanged.
 
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -12,6 +13,7 @@ use bevy::prelude::*;
 use bevy::ui::px;
 use bevy::ui_widgets::Button;
 
+use crate::hud::item_detail::SortOptions;
 use crate::hud::item_screen::{
     item_screen_mode, items_open, items_window_bags, set_display, unleased_locker_pane,
     ItemScreenContainer, ItemScreenMode, ItemWindowRoot, BAG_DISPLAY_ORDER, LIST_WIDTH_PX,
@@ -32,6 +34,9 @@ pub struct ItemBagTabsSet;
 
 impl Plugin for ItemBagTabsPlugin {
     fn build(&self, app: &mut App) {
+        app.world_mut()
+            .get_resource_or_init::<SortOptions>()
+            .window_key_cycles_bags = true;
         app.add_systems(
             Update,
             (
@@ -192,7 +197,7 @@ pub(crate) fn update_bag_tabs(
 }
 
 /// Clicking a tab jumps straight to that bag (the keyboard path is the
-/// "Select active window" key stepping through the panes).
+/// "Select active window" key, which this plugin lets step through the panes).
 pub(crate) fn bag_tab_mouse_system(
     mut mode: ResMut<InputMode>,
     state: Res<SceneState>,
@@ -255,6 +260,15 @@ mod tests {
     fn every_display_order_bag_has_a_tab_label() {
         for &id in BAG_DISPLAY_ORDER {
             assert_ne!(tab_label(id), "?", "container {id} missing a tab label");
+        }
+    }
+
+    #[test]
+    fn only_the_plugin_lets_the_window_key_cycle_bags() {
+        for with_tabs in [false, true] {
+            let mut app = app(with_tabs);
+            let sort = app.world_mut().get_resource_or_init::<SortOptions>();
+            assert_eq!(sort.window_key_cycles_bags, with_tabs);
         }
     }
 

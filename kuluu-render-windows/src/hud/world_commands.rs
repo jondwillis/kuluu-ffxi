@@ -1138,6 +1138,63 @@ mod tests {
         assert!(InputMode::Menu(menu).ability_target_parent().is_none());
     }
 
+    /// artifacts/implement-084c-w437/n4_ref.png: a monster skill waiting for
+    /// its target keeps the category page; the job list on the same page does
+    /// not.
+    #[test]
+    fn a_monster_skill_target_step_parks_the_category_page() {
+        use kuluu_render_ui::input_mode::{ProviderTargetOrigin, SubTargetAction, SubTargetState};
+        let mut providers = MenuProviders::default();
+        commands(&mut providers, MenuSurface::FeatureOwned);
+        publish(
+            &mut providers,
+            MenuRoute::Abilities,
+            ABILITY_CATEGORIES,
+            &[
+                (MenuRowId(1), "Monster Traits"),
+                (MenuRowId(2), "Monster Skills"),
+            ],
+            MenuSurface::FeatureOwned,
+        );
+        let category = MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page: ABILITY_CATEGORIES,
+        };
+        let skills = MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page: catalogue_menu::AbilityCategory::Weapon.page(),
+        };
+        let InputMode::Menu(menu) = stack(&[(category, 1), (skills, 0)], 0) else {
+            unreachable!()
+        };
+        let key = providers
+            .projection(MenuRoute::Abilities, ABILITY_CATEGORIES)
+            .unwrap()
+            .key;
+        let target = |action| {
+            let mut state = SubTargetState::open(action, 0, InputMode::Menu(menu.clone()));
+            state.provider_origin = Some(ProviderTargetOrigin {
+                selection: crate::hud::menu_navigation::MenuRowSelection {
+                    projection: key,
+                    row: MenuRowId(1),
+                },
+                self_id: 1,
+                zone_generation: 0,
+                confirm_to: None,
+            });
+            InputMode::SubTarget(state)
+        };
+        let parked = target(SubTargetAction::MonsterSkill(257))
+            .ability_target_parent()
+            .unwrap();
+        let current = parked.current().unwrap();
+        assert_eq!(current.kind, category);
+        assert_eq!(current.cursor, 1);
+        assert!(target(SubTargetAction::WeaponSkill(1))
+            .ability_target_parent()
+            .is_none());
+    }
+
     /// A provider that publishes the generic surface keeps the generic menu.
     #[test]
     fn pages_of_another_surface_are_not_drawn() {

@@ -10,12 +10,13 @@ use super::super::creation::{
     filtered_entry, name_help, name_panel, size_name_field, spawn_field_display,
     spawn_random_name_callout,
 };
-use super::super::cursor_row;
 use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry};
+use super::super::{cursor_row, question_box};
 use super::model::{RenameState, Stage};
 use crate::view_native::launcher_ui::char_create::name_entry;
 use crate::view_native::launcher_ui::common::DefaultFocusTarget;
+use crate::view_native::launcher_ui::lobby_dialog::dialog_text;
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldProps};
 use crate::view_native::DatRootRes;
@@ -71,35 +72,46 @@ pub(super) fn sync_rename_view(
             GlobalZIndex(10),
             Pickable::IGNORE,
         ))
-        .with_children(|screen| {
-            screen
-                .spawn((
-                    Node {
-                        flex_direction: FlexDirection::Column,
-                        row_gap: space::MARGIN.val(),
-                        padding: UiRect::all(space::MARGIN.val()),
-                        min_width: space::PANEL_WIDTH.times(3.0).val(),
-                        border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
-                        border_radius: BorderRadius::all(space::GUTTER.times(3.0).val()),
-                        ..default()
-                    },
-                    BackgroundColor(theme::FRAME_BG),
-                    BorderColor::all(theme::FRAME_EDGE),
-                ))
-                .with_children(|panel| match &rename.stage {
-                    Stage::Notice => {
-                        panel.spawn(label(lobby_entry(dat.as_deref(), entry::RENAME_PROMPT)));
-                        spawn_ok(panel);
-                    }
-                    Stage::Entry => {}
-                    Stage::Checking(_) => {
-                        panel.spawn(label(lobby_entry(dat.as_deref(), entry::CHECKING_NAME)));
-                    }
-                    Stage::Refused(text) => {
-                        panel.spawn(label(text.clone()));
-                        spawn_ok(panel);
-                    }
-                });
+        .with_children(|screen| match &rename.stage {
+            Stage::Notice => {
+                let text = lobby_entry(dat.as_deref(), entry::RENAME_PROMPT);
+                spawn_notice(screen, text);
+            }
+            Stage::Entry => {}
+            Stage::Checking(_) => {
+                spawn_progress(screen, lobby_entry(dat.as_deref(), entry::CHECKING_NAME));
+            }
+            Stage::Refused(text) => spawn_notice(screen, text.clone()),
+        });
+}
+
+/// The progress line in a small frame of its own.
+fn spawn_progress(screen: &mut ChildSpawnerCommands, text: String) {
+    screen
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                padding: UiRect::all(space::MARGIN.val()),
+                min_width: space::PANEL_WIDTH.times(3.0).val(),
+                border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
+                border_radius: BorderRadius::all(space::GUTTER.times(3.0).val()),
+                ..default()
+            },
+            BackgroundColor(theme::FRAME_BG),
+            BorderColor::all(theme::FRAME_EDGE),
+        ))
+        .with_children(|panel| {
+            panel.spawn(label(text));
+        });
+}
+
+/// The notice or refusal in the shared notice box, over its OK.
+fn spawn_notice(screen: &mut ChildSpawnerCommands, text: String) {
+    screen
+        .spawn(question_box::notice_frame())
+        .with_children(|panel| {
+            panel.spawn(question_box::notice_body(dialog_text(text)));
+            spawn_ok(panel);
         });
 }
 
@@ -176,23 +188,25 @@ fn spawn_name_field(parent: &mut ChildSpawnerCommands) {
 
 /// OK answers a click as Enter does.
 fn spawn_ok(panel: &mut ChildSpawnerCommands) {
-    panel.spawn(cursor_row::answers()).with_children(|answers| {
-        cursor_row::spawn_ok(answers, "OK", true).observe(
-            |_: On<PointerClick>,
-             mut state: ResMut<RenameState>,
-             mut prompt: ResMut<super::super::LobbyPromptOpen>| {
-                match state.0.as_mut() {
-                    Some(rename) if matches!(rename.stage, Stage::Notice) => {
-                        rename.stage = Stage::Entry;
+    panel
+        .spawn(question_box::notice_answers())
+        .with_children(|answers| {
+            cursor_row::spawn_ok(answers, "OK", true).observe(
+                |_: On<PointerClick>,
+                 mut state: ResMut<RenameState>,
+                 mut prompt: ResMut<super::super::LobbyPromptOpen>| {
+                    match state.0.as_mut() {
+                        Some(rename) if matches!(rename.stage, Stage::Notice) => {
+                            rename.stage = Stage::Entry;
+                        }
+                        _ => {
+                            state.0 = None;
+                            prompt.0 = false;
+                        }
                     }
-                    _ => {
-                        state.0 = None;
-                        prompt.0 = false;
-                    }
-                }
-            },
-        );
-    });
+                },
+            );
+        });
 }
 
 #[cfg(test)]
@@ -223,6 +237,20 @@ mod tests {
         world.resource_mut::<RenameState>().0 = None;
         world.run_system_once(sync_rename_view).unwrap();
         assert!(roots(&mut world).is_empty());
+    }
+
+    #[test]
+    fn the_notice_and_the_refusal_stand_in_the_shared_notice_box() {
+        use super::super::super::question_box::{notice_sizes, reference_notice_size};
+        for stage in [Stage::Notice, Stage::Refused("Refused.".into())] {
+            let mut world = World::new();
+            let mut rename = Rename::new(CharSlot::default());
+            rename.stage = stage;
+            world.insert_resource(RenameState(Some(rename)));
+            world.run_system_once(sync_rename_view).unwrap();
+            world.flush();
+            assert_eq!(notice_sizes(&mut world), [reference_notice_size()]);
+        }
     }
 
     #[test]

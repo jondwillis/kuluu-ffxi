@@ -7,8 +7,8 @@
 //! `Number Required : count/required`, the reward heading with the repeatable
 //! flag, and the rewards. The last three stay at the window's foot while the
 //! description clips above them. A down triangle beside the last description
-//! line marks a second page; the pane does not page to it, because what the
-//! reference shows there is unobserved. The question stands in a second box under it,
+//! line marks a second page; the owner passes whichever page is shown, and the
+//! triangle stays on both. The question stands in a second box under the pane,
 //! with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
 //! reference shows two questions in turn: `Remove
@@ -93,7 +93,7 @@ pub enum DetailQuestion {
     Claim,
 }
 
-/// Where the objective stands, which sets the title colour and the mark.
+/// Where the objective stands, which sets the title colour.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum DetailState {
     /// A white title: the record is not in the log, or the pane's colour for
@@ -119,7 +119,11 @@ pub struct VanaboutDetail {
     pub rewards: String,
     pub repeatable: bool,
     pub state: DetailState,
-    /// The description has a second page, marked by the down triangle.
+    /// The record has been completed at least once, which draws the small mark
+    /// whatever the log state is.
+    pub completed: bool,
+    /// The record has a second description page, marked by the down triangle on
+    /// either page.
     pub has_next_page: bool,
     pub prompt: bool,
     pub question: DetailQuestion,
@@ -407,9 +411,15 @@ fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
         DetailState::Done => VanaboutRowClass::Done,
     };
     let look = class.look();
+    let small = VanaboutRowClass::Done.look();
+    let (orb, orb_size) = match detail.state {
+        DetailState::Plain | DetailState::InLog if detail.completed => (small.orb, small.orb_size),
+        _ => (look.orb, look.orb_size),
+    };
     let colour = match detail.state {
-        DetailState::Plain => theme::TITLE,
-        DetailState::InLog | DetailState::Claimable | DetailState::Done => look.text,
+        DetailState::Plain => theme::DETAIL_TITLE,
+        DetailState::InLog => theme::DETAIL_TITLE_IN_LOG,
+        DetailState::Claimable | DetailState::Done => look.text,
     };
     pane.spawn(Node {
         flex_shrink: 0.0,
@@ -421,8 +431,8 @@ fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
         row.spawn(row_mark(
             MARK_LEFT,
             Length::points(LINE_PITCH),
-            look.orb_size,
-            look.orb,
+            orb_size,
+            orb,
         ));
         row.spawn(line(detail.title.clone(), colour));
     });
@@ -494,6 +504,7 @@ mod tests {
             required: 1,
             rewards: "1000 Spa. 5000 EXP".into(),
             state: DetailState::Plain,
+            completed: false,
             repeatable: false,
             has_next_page: false,
             prompt: true,
@@ -636,30 +647,16 @@ mod tests {
             .any(|text| text.0 == "Number Required :  2/1"));
     }
 
-    /// The reference draws a green title and a large mark for a record in the
-    /// log (artifacts/implement-084c-w336/roe_remove_ref.png), a yellow title
-    /// and a small mark for a claimable one (roe_claim_ref.png), and a white
-    /// title for one not in the log (roe_set_ref.png).
+    /// The reference detail title is white outside the log and mint green in
+    /// it, where the list rows keep their own inks
+    /// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
+    /// Each channel of the title ink is within the 0.9 tolerance of it.
     #[test]
-    fn the_title_colour_and_mark_follow_the_record_state() {
-        let in_log = VanaboutRowClass::InLog.look();
-        let claimable = VanaboutRowClass::Completable.look();
-        let done = VanaboutRowClass::Done.look();
-        for (state, colour, size, orb) in [
-            (
-                DetailState::Plain,
-                theme::TITLE,
-                in_log.orb_size,
-                in_log.orb,
-            ),
-            (DetailState::InLog, in_log.text, in_log.orb_size, in_log.orb),
-            (
-                DetailState::Claimable,
-                claimable.text,
-                claimable.orb_size,
-                claimable.orb,
-            ),
-            (DetailState::Done, done.text, done.orb_size, done.orb),
+    fn the_detail_title_takes_the_reference_inks() {
+        for (state, reference) in [
+            (DetailState::Plain, [255.0, 255.0, 255.0]),
+            (DetailState::InLog, [208.0, 255.0, 212.0]),
+            (DetailState::Claimable, [255.0, 255.0, 184.0]),
         ] {
             let mut app = app(VANABOUT_DETAIL_PAGE, 0);
             let mut detail = sample(false);
@@ -673,22 +670,60 @@ mod tests {
                 .unwrap();
             let pane = world.get::<Children>(surface).unwrap()[0];
             let title_row = world.get::<Children>(pane).unwrap()[0];
+            let title = world.get::<Children>(title_row).unwrap()[1];
+            let ink = world.get::<TextColor>(title).unwrap().0.to_srgba();
+            for (channel, want) in [ink.red, ink.green, ink.blue].into_iter().zip(reference) {
+                let ratio = channel * 255.0 / want;
+                assert!((0.9..=1.1).contains(&ratio), "{state:?} {ratio}");
+            }
+        }
+    }
+
+    /// The title colour follows the log state and the mark size follows
+    /// completion: a large mark until the record has been completed once or can
+    /// be claimed, a small one after
+    /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
+    #[test]
+    fn the_title_colour_follows_the_log_and_the_mark_size_follows_completion() {
+        let in_log = VanaboutRowClass::InLog.look();
+        let claimable = VanaboutRowClass::Completable.look();
+        let done = VanaboutRowClass::Done.look();
+        let large = (in_log.orb_size, in_log.orb);
+        let claim = (claimable.orb_size, claimable.orb);
+        let small = (done.orb_size, done.orb);
+        for (state, completed, colour, mark_look) in [
+            (DetailState::Plain, false, theme::DETAIL_TITLE, large),
+            (DetailState::Plain, true, theme::DETAIL_TITLE, small),
+            (DetailState::InLog, false, theme::DETAIL_TITLE_IN_LOG, large),
+            (DetailState::InLog, true, theme::DETAIL_TITLE_IN_LOG, small),
+            (DetailState::Claimable, false, claimable.text, claim),
+            (DetailState::Claimable, true, claimable.text, claim),
+            (DetailState::Done, true, done.text, small),
+        ] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+            let mut detail = sample(false);
+            detail.state = state;
+            detail.completed = completed;
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+            app.update();
+            let world = app.world_mut();
+            let surface = world
+                .query_filtered::<Entity, With<Surface>>()
+                .single(world)
+                .unwrap();
+            let pane = world.get::<Children>(surface).unwrap()[0];
+            let title_row = world.get::<Children>(pane).unwrap()[0];
             let parts = world.get::<Children>(title_row).unwrap();
             let (mark, title) = (parts[0], parts[1]);
+            let case = (state, completed);
+            assert_eq!(world.get::<TextColor>(title).unwrap().0, colour, "{case:?}");
             assert_eq!(
-                world.get::<TextColor>(title).unwrap().0,
-                colour,
-                "{state:?}"
-            );
-            assert_eq!(
-                world.get::<Node>(mark).unwrap().width,
-                size.val(),
-                "{state:?}"
-            );
-            assert_eq!(
-                world.get::<BackgroundColor>(mark).unwrap().0,
-                orb,
-                "{state:?}"
+                (
+                    world.get::<Node>(mark).unwrap().width,
+                    world.get::<BackgroundColor>(mark).unwrap().0
+                ),
+                (mark_look.0.val(), mark_look.1),
+                "{case:?}"
             );
         }
     }

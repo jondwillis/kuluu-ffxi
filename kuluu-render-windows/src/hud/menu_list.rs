@@ -19,7 +19,7 @@ mod slot_pill;
 use bevy::ecs::system::EntityCommands;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::text::LetterSpacing;
+use bevy::text::{LetterSpacing, LineHeight};
 use bevy::ui_widgets::Button;
 
 use super::chrome::{menu_frame, spawn_title_row, PanelChrome};
@@ -58,6 +58,15 @@ const QUESTION_GAP: Length = Length::points(24.0);
 /// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
 pub(super) const QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH.times(2.25);
 pub(super) const QUESTION_BOX_HEIGHT: Length = Length::points(88.0);
+/// The reference Raise box, 112 by 64 at 1280x720: two question lines 14 apart
+/// over two stacked pills (artifacts/implement-084c-w443/h02-raise-box.png).
+pub(super) const STACKED_QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH;
+const STACKED_QUESTION_BOX_HEIGHT: Length = ROW_HEIGHT.times(4.0);
+const STACKED_QUESTION_PITCH: Length = Length::points(14.0);
+/// The line height of a list face text left to Bevy's default.
+const DEFAULT_LINE_HEIGHT: f32 = 1.2;
+/// Room left of a stacked question's pill, which leaves it 88 wide.
+const STACKED_ANSWER_INDENT: Length = PILL_ROW_INDENT.plus(style::space::GUTTER.times(2.0));
 /// Room between a list frame's rules and its first and last rows, for windows that size
 /// their own frame.
 pub(super) const FRAME_PADDING: Length = Length::points(4.0);
@@ -413,7 +422,13 @@ impl Plugin for MenuListPlugin {
         app.add_systems(
             Update,
             (
-                (draw_menu_lists, draw_label_strokes, draw_label_spans).chain(),
+                (
+                    restyle_row_faces,
+                    draw_menu_lists,
+                    draw_label_strokes,
+                    draw_label_spans,
+                )
+                    .chain(),
                 draw_row_icons,
                 draw_row_counts,
                 row_badge::draw,
@@ -425,17 +440,97 @@ impl Plugin for MenuListPlugin {
     }
 }
 
+/// The parts of a list's question line that its answer layout sets.
+type QuestionLine = (
+    &'static RowPart,
+    &'static mut TextLayout,
+    &'static mut LetterSpacing,
+    &'static mut LineHeight,
+    &'static mut Node,
+);
+
+/// Wraps a question, and condenses a stacked one into its narrow box.
 fn wrap_questions(
-    lists: Query<&Children, With<WrappedQuestion>>,
-    mut parts: Query<(&RowPart, &mut TextLayout)>,
+    lists: Query<(&Children, Option<&AnswerLayout>), With<WrappedQuestion>>,
+    mut parts: Query<QuestionLine, Without<WrappedQuestion>>,
 ) {
-    for children in &lists {
+    for (children, answer_layout) in &lists {
+        let stacked = answer_layout == Some(&AnswerLayout::Stacked);
+        let (tracking, line_height, side) = if stacked {
+            (
+                style::text_size::NARROW_TRACKING_PX,
+                STACKED_QUESTION_PITCH.pt() / style::text_size::LIST.pt(),
+                style::space::GUTTER,
+            )
+        } else {
+            (
+                style::text_size::LIST_ROW_TRACKING_PX,
+                DEFAULT_LINE_HEIGHT,
+                ROW_END,
+            )
+        };
+        let tracking = LetterSpacing::Px(tracking);
+        let line_height = LineHeight::RelativeToFont(line_height);
+        let margin = UiRect::horizontal(side.val());
         for child in children.iter() {
-            let Ok((RowPart::Question, mut layout)) = parts.get_mut(child) else {
+            let Ok((RowPart::Question, mut layout, mut spacing, mut height, mut node)) =
+                parts.get_mut(child)
+            else {
                 continue;
             };
             if layout.linebreak != bevy::text::LineBreak::WordBoundary {
                 layout.linebreak = bevy::text::LineBreak::WordBoundary;
+            }
+            spacing.set_if_neq(tracking);
+            height.set_if_neq(line_height);
+            if node.margin != margin {
+                node.margin = margin;
+            }
+        }
+    }
+}
+
+/// Gives the row labels of a list whose [`RowText`] changed after they spawned that role's
+/// face and size.
+fn restyle_row_faces(
+    mut commands: Commands,
+    lists: Query<(Entity, &RowText), Changed<RowText>>,
+    children: Query<&Children>,
+    parents: Query<&ChildOf>,
+    labels: Query<(&RowPart, Has<MenuLabelFace>)>,
+    strokes: Query<(), With<style::OutlineStroke>>,
+    mut fonts: Query<&mut TextFont>,
+) {
+    for (list, role) in &lists {
+        let menu = *role == RowText::Menu;
+        let size = bevy::text::FontSize::from(role.label_size());
+        for label in children.iter_descendants(list) {
+            let Ok((RowPart::Label, menu_face)) = labels.get(label) else {
+                continue;
+            };
+            if menu_face == menu {
+                continue;
+            }
+            if menu {
+                commands
+                    .entity(label)
+                    .remove::<ProportionalFace>()
+                    .insert(MenuLabelFace);
+            } else {
+                commands
+                    .entity(label)
+                    .remove::<MenuLabelFace>()
+                    .insert(ProportionalFace);
+            }
+            let Ok(holder) = parents.get(label) else {
+                continue;
+            };
+            for &layer in children.get(holder.parent()).into_iter().flatten() {
+                if layer == label || strokes.contains(layer) {
+                    if let Ok(mut font) = fonts.get_mut(layer) {
+                        font.font_size = size;
+                    }
+                }
             }
         }
     }
@@ -457,6 +552,23 @@ pub(super) fn shape_question_box(node: &mut Node) {
     node.min_width = QUESTION_BOX_WIDTH.val();
     node.min_height = QUESTION_BOX_HEIGHT.val();
     node.align_content = AlignContent::SpaceBetween;
+}
+
+/// [`shape_question_box`] for a question that stands at the lower left, past
+/// the status panel, in the list column.
+pub(super) fn shape_column_question_box(node: &mut Node) {
+    shape_question_box(node);
+    node.margin.left = style::space::LIST_COLUMN_INDENT.val();
+}
+
+/// Gives a question list the shape of the box whose answers stack under the
+/// question, as the Raise offer's.
+pub(super) fn shape_stacked_question_box(node: &mut Node) {
+    node.width = STACKED_QUESTION_BOX_WIDTH.val();
+    node.min_width = STACKED_QUESTION_BOX_WIDTH.val();
+    node.min_height = STACKED_QUESTION_BOX_HEIGHT.val();
+    node.align_content = Node::default().align_content;
+    node.margin.left = Val::ZERO;
 }
 
 /// Shows `want` in a list frame, or hides the frame. A hidden list keeps no
@@ -610,6 +722,7 @@ pub(super) fn spawn_slots_in(
         style::text_font(style::text_size::LIST),
         ProportionalFace,
         LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX),
+        LineHeight::default(),
         TextColor(theme::TEXT),
         TextLayout::no_wrap(),
         style::text_outline(),
@@ -988,6 +1101,14 @@ fn place_answer(node: &mut Mut<Node>, answers: bool, last: bool) {
     }
 }
 
+/// The list changes that redraw its rows.
+type ListRedrawn = Or<(
+    Changed<MenuList>,
+    Changed<AnswerLayout>,
+    Changed<CursorRow>,
+    Changed<RowText>,
+)>;
+
 #[allow(clippy::type_complexity)]
 fn draw_menu_lists(
     mut lists: Query<
@@ -999,11 +1120,7 @@ fn draw_menu_lists(
             Option<&CursorRow>,
             Option<&RowText>,
         ),
-        (
-            Or<(Changed<MenuList>, Changed<AnswerLayout>, Changed<CursorRow>)>,
-            Without<MenuListSlot>,
-            Without<RowPart>,
-        ),
+        (ListRedrawn, Without<MenuListSlot>, Without<RowPart>),
     >,
     mut slots: Query<(&MenuListSlot, &mut Node, &Children), (Without<RowPart>, Without<MenuList>)>,
     mut cells: Query<
@@ -1098,11 +1215,15 @@ fn draw_menu_lists(
                 continue;
             };
             let slot = slot.0;
-            let answers = list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked);
+            let stacked = answer_layout == Some(&AnswerLayout::Stacked);
+            let answers = list.question.is_some() && !stacked;
             place_answer(&mut node, answers, slot + 1 == list.rows.len());
             let row = list.rows.get(slot);
-            let pill_bar = row.is_some_and(|row| row.pill) && list.question.is_none();
-            let (indent, end) = if pill_bar && row.is_some_and(|row| row.centered) {
+            let pill = row.is_some_and(|row| row.pill);
+            let pill_bar = pill && list.question.is_none();
+            let (indent, end) = if pill && stacked && list.question.is_some() {
+                (STACKED_ANSWER_INDENT, PILL_ROW_END)
+            } else if pill_bar && row.is_some_and(|row| row.centered) {
                 (PILL_ROW_INDENT, PILL_ROW_INDENT)
             } else if pill_bar {
                 (PILL_ROW_INDENT, PILL_ROW_END)
@@ -1588,6 +1709,30 @@ pub(super) mod probe {
         pub pointer: bool,
     }
 
+    /// The letter spacing of the label of each visible row of the list on `list`. A hidden
+    /// slot keeps the spacing of the last row it drew.
+    pub fn shown_label_spacings(world: &World, list: Entity) -> Vec<f32> {
+        fn labels(world: &World, entity: Entity, out: &mut Vec<Entity>) {
+            if matches!(world.get::<RowPart>(entity), Some(RowPart::Label)) {
+                out.push(entity);
+            }
+            for child in world.get::<Children>(entity).into_iter().flatten() {
+                labels(world, *child, out);
+            }
+        }
+        let mut found = Vec::new();
+        for row in shown(world, list) {
+            labels(world, row.entity, &mut found);
+        }
+        found
+            .into_iter()
+            .map(|label| match world.get::<LetterSpacing>(label) {
+                Some(LetterSpacing::Px(px)) => *px,
+                _ => 0.0,
+            })
+            .collect()
+    }
+
     /// The font size, letter spacing, menu-face tag and proportional-face tag of
     /// each row label under the list on `list`.
     pub fn label_styles(
@@ -1626,6 +1771,7 @@ pub(super) mod probe {
         app.add_systems(
             Update,
             (
+                restyle_row_faces,
                 draw_menu_lists,
                 draw_label_strokes,
                 draw_label_spans,
@@ -2560,6 +2706,50 @@ mod tests {
         }
         assert_eq!(answers[0].margin.right, Val::ZERO);
         assert_eq!(answers[1].margin.right, POINTER_ROOM.val());
+    }
+
+    /// The reference stacked question, two lines 14 apart, over pills 88 wide
+    /// that start 20 inside the box
+    /// (artifacts/implement-084c-w443/h02-raise-box.png).
+    #[test]
+    fn a_stacked_question_condenses_and_insets_its_pills() {
+        let (mut app, list) = app(MenuList {
+            question: Some("Allow yourself\n to be revived?".into()),
+            rows: vec![MenuListRow::pill("Yes"), MenuListRow::pill("No")],
+            cursor: Some(0),
+            focused: true,
+        });
+        app.add_systems(Update, wrap_questions);
+        app.world_mut()
+            .entity_mut(list)
+            .insert((AnswerLayout::Stacked, WrappedQuestion));
+        app.update();
+        let world = app.world();
+        let children = world.get::<Children>(list).unwrap();
+        let question = children
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::Question)))
+            .expect("question line");
+        assert_eq!(
+            world.get::<LetterSpacing>(question),
+            Some(&LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX))
+        );
+        assert_eq!(
+            world.get::<LineHeight>(question),
+            Some(&LineHeight::RelativeToFont(14.0 / 15.0))
+        );
+        assert_eq!(
+            world.get::<Node>(question).unwrap().margin,
+            UiRect::horizontal(Length::points(2.0).val())
+        );
+        for child in children.iter() {
+            let node = world.get::<Node>(child).unwrap();
+            if world.get::<MenuListSlot>(child).is_none() || node.display == Display::None {
+                continue;
+            }
+            assert_eq!(node.padding.left, Length::points(20.0).val());
+            assert_eq!(node.padding.right, PILL_ROW_END.val());
+        }
     }
 
     #[test]

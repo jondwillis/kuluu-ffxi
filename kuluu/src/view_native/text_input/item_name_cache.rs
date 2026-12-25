@@ -259,6 +259,17 @@ mod tests {
     }
 
     #[test]
+    fn a_translate_answer_offers_its_item_to_the_cache() {
+        let mut body = vec![0u8; 4 + ffxi_proto::translate::TERM_LEN * 2];
+        body[0] = 1;
+        body[2] = 1;
+        body[3] = 1;
+        let reply = ffxi_proto::translate::TranslateReply::decode(&body).unwrap();
+        let found: Vec<String> = phrase_texts(&reply.line(Some("Excalibur"))).collect();
+        assert_eq!(found, ["Excalibur"]);
+    }
+
+    #[test]
     fn a_received_line_offers_its_phrases_without_delimiters() {
         let line = format!("Bob : {{typed}} {PHRASE_OPEN}Bronze Sword{PHRASE_CLOSE} ok");
         let found: Vec<String> = phrase_texts(&line).collect();

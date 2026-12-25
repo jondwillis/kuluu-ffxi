@@ -7,6 +7,13 @@ use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
 
 const ARROW_PHASE_COUNT: usize = 4;
+const NETMETER_GROUP: &str = "menu    netmeter";
+/// Three colour families of [`ARROW_PHASE_COUNT`] phases, then one static shaft.
+const NETMETER_ELEMENT_COUNT: usize = 13;
+const NETMETER_STATIC_ELEMENT: usize = 12;
+/// Where each arrow's row starts in the netmeter element's coordinates.
+const SEND_ROW_Y: f32 = 8.0;
+const RECV_ROW_Y: f32 = 17.0;
 const ARROW_PHASE_HZ: f64 = 30.0;
 
 /// The network indicator: send and receive arrows, rates, and link health.
@@ -123,7 +130,33 @@ fn reset_arrow_provider(
 pub(super) struct ArrowArtLayer {
     send: bool,
     stroke: bool,
-    phases: [Handle<Image>; ARROW_PHASE_COUNT],
+    /// This layer's sprite in every netmeter element.
+    elements: Vec<ArrowSprite>,
+}
+
+#[derive(Clone)]
+struct ArrowSprite {
+    image: Handle<Image>,
+    rect: Rect,
+}
+
+fn arrow_row_y(send: bool) -> f32 {
+    if send {
+        SEND_ROW_Y
+    } else {
+        RECV_ROW_Y
+    }
+}
+
+fn arrow_layer_node(send: bool, rect: Rect) -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: pt(rect.min.x),
+        top: pt(rect.min.y - arrow_row_y(send)),
+        width: pt(rect.width()),
+        height: pt(rect.height()),
+        ..default()
+    }
 }
 
 fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
@@ -265,8 +298,8 @@ fn update_owned_arrow_art(
         });
         let base = health_color(health);
         let shaft_phase = if segment.send { phase } else { 3 - phase };
-        let highlighted =
-            segment.segment == shaft_phase || (segment.segment == 4 && phase % 2 == 1);
+        let highlighted = HealthBand::of(health) != HealthBand::Down
+            && (segment.segment == shaft_phase || (segment.segment == 4 && phase % 2 == 1));
         color.set_if_neq(BackgroundColor(if highlighted {
             base.mix(&Color::WHITE, 0.35)
         } else {
@@ -289,16 +322,25 @@ fn load_network_arrow_art(
     let (Some(mut atlas), Some(root)) = (atlas, root) else {
         return;
     };
-    let Some(phases) = (0..ARROW_PHASE_COUNT)
-        .map(|phase| atlas.ensure_element("menu    netmeter", phase, &root, &mut images))
+    // The corner colours of each element carry its family's tint.
+    let Some(elements) = (0..NETMETER_ELEMENT_COUNT)
+        .map(|element| {
+            atlas.ensure_element_texture_gradient(
+                NETMETER_GROUP,
+                element,
+                NETMETER_GROUP,
+                &root,
+                &mut images,
+            )
+        })
         .collect::<Option<Vec<_>>>()
     else {
         return;
     };
-    if phases.iter().any(|quads| quads.len() != 4) {
+    if elements.iter().any(|quads| quads.len() != 4) {
         return;
     }
-    let quads = &phases[0];
+    let quads = &elements[0];
     for (entity, slot, children) in &slots {
         for child in children.iter() {
             commands.entity(child).insert(Visibility::Hidden);
@@ -326,32 +368,24 @@ fn load_network_arrow_art(
                         ))
                         .with_children(|arrow| {
                             let indices = if slot.send { [0, 2] } else { [1, 3] };
-                            let y = if slot.send { 8.0 } else { 17.0 };
                             for index in indices {
                                 let quad = &quads[index];
                                 arrow.spawn((
-                                    Node {
-                                        position_type: PositionType::Absolute,
-                                        left: pt(quad.rect.min.x),
-                                        top: pt(quad.rect.min.y - y),
-                                        width: pt(quad.rect.width()),
-                                        height: pt(quad.rect.height()),
-                                        ..default()
-                                    },
+                                    arrow_layer_node(slot.send, quad.rect),
                                     quad.transform(),
                                     ArrowArtLayer {
                                         send: slot.send,
                                         stroke,
-                                        phases: std::array::from_fn(|phase| {
-                                            phases[phase][index].image.clone()
-                                        }),
+                                        elements: elements
+                                            .iter()
+                                            .map(|quads| ArrowSprite {
+                                                image: quads[index].image.clone(),
+                                                rect: quads[index].rect,
+                                            })
+                                            .collect(),
                                     },
                                     ImageNode {
-                                        color: if stroke {
-                                            Color::BLACK
-                                        } else {
-                                            health_color(100)
-                                        },
+                                        color: arrow_layer_color(stroke),
                                         ..ImageNode::new(quad.image.clone())
                                     },
                                 ));
@@ -362,28 +396,41 @@ fn load_network_arrow_art(
     }
 }
 
+fn arrow_layer_color(stroke: bool) -> Color {
+    if stroke {
+        Color::BLACK
+    } else {
+        Color::WHITE
+    }
+}
+
 fn update_network_arrow_art(
     time: Res<Time>,
     state: Res<SceneState>,
-    mut layers: Query<(&ArrowArtLayer, &mut ImageNode)>,
+    mut layers: Query<(&ArrowArtLayer, &mut ImageNode, &mut Node)>,
 ) {
     let phase = arrow_phase(time.elapsed_secs_f64());
-    for (layer, mut image) in &mut layers {
-        if image.image != layer.phases[phase] {
-            image.image = layer.phases[phase].clone();
-        }
+    for (layer, mut image, mut node) in &mut layers {
         let health = shown_health(if layer.send {
             state.snapshot.net_stats.send_health
         } else {
             state.snapshot.net_stats.recv_health
         });
-        let color = if layer.stroke {
-            Color::BLACK
-        } else {
-            health_color(health)
+        let Some(sprite) = layer.elements.get(arrow_element(health, phase)) else {
+            continue;
         };
+        if image.image != sprite.image {
+            image.image = sprite.image.clone();
+        }
+        let color = arrow_layer_color(layer.stroke);
         if image.color != color {
             image.color = color;
+        }
+        let want = arrow_layer_node(layer.send, sprite.rect);
+        if (node.left, node.top, node.width, node.height)
+            != (want.left, want.top, want.width, want.height)
+        {
+            *node = want;
         }
     }
 }
@@ -607,20 +654,52 @@ fn shown_health(health: Option<u8>) -> u8 {
     health.unwrap_or(NO_SAMPLE_HEALTH)
 }
 
+/// The reference steps the arrows through these bands, with no ramp between
+/// them (docs/network-indicator-research-20261202.md 1.3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HealthBand {
+    Good,
+    Fair,
+    Poor,
+    Down,
+}
+
+impl HealthBand {
+    fn of(pct: u8) -> Self {
+        match pct {
+            60.. => Self::Good,
+            30..=59 => Self::Fair,
+            1..=29 => Self::Poor,
+            0 => Self::Down,
+        }
+    }
+}
+
 pub fn health_color(pct: u8) -> Color {
-    let good = Color::srgb(0.0, 0.85, 0.0);
-    let warn = Color::srgb(1.0, 0.85, 0.0);
-    let bad = crate::hud::style::theme::HEALTH_LOW;
-    let f = (pct as f32 / 100.0).clamp(0.0, 1.0);
-    if f >= 0.5 {
-        warn.mix(&good, (f - 0.5) * 2.0)
-    } else {
-        bad.mix(&warn, f * 2.0)
+    match HealthBand::of(pct) {
+        HealthBand::Good => theme::NETWORK_GOOD,
+        HealthBand::Fair => theme::NETWORK_FAIR,
+        HealthBand::Poor => theme::NETWORK_POOR,
+        HealthBand::Down => theme::NETWORK_DOWN,
+    }
+}
+
+/// The netmeter element drawn at `pct` in animation `phase`. At 0 the element
+/// does not animate.
+fn arrow_element(pct: u8, phase: usize) -> usize {
+    match HealthBand::of(pct) {
+        HealthBand::Good => phase,
+        HealthBand::Fair => ARROW_PHASE_COUNT + phase,
+        HealthBand::Poor => 2 * ARROW_PHASE_COUNT + phase,
+        HealthBand::Down => NETMETER_STATIC_ELEMENT,
     }
 }
 
 fn animated_arrow_color(health: u8, t: f32) -> Color {
     let base = health_color(health);
+    if HealthBand::of(health) == HealthBand::Down {
+        return base;
+    }
     let speed = 1.5 + (health as f32 / 100.0) * 4.5;
     let pulse = 0.5 + 0.5 * (t * speed).sin();
     let alpha = 0.45 + 0.55 * pulse;
@@ -803,11 +882,6 @@ mod tests {
         assert_eq!(percent_text(&mut app), "88%");
     }
 
-    fn rgb(c: Color) -> (f32, f32, f32) {
-        let s = c.to_srgba();
-        (s.red, s.green, s.blue)
-    }
-
     #[test]
     fn dat_phase_clock_is_independent_of_render_rate() {
         let cases: &[(f64, &[usize])] = &[
@@ -828,17 +902,21 @@ mod tests {
     }
 
     #[test]
-    fn dat_layers_and_outlines_advance_together_without_alpha_pulsing() {
+    fn dat_layers_and_outlines_step_through_their_health_family() {
         let mut app = App::new();
         app.init_resource::<Time>()
             .init_resource::<SceneState>()
             .init_resource::<Assets<Image>>()
             .add_systems(Update, update_network_arrow_art);
-        let phases: [Handle<Image>; 4] = std::array::from_fn(|_| {
-            app.world_mut()
-                .resource_mut::<Assets<Image>>()
-                .add(Image::default())
-        });
+        let elements: Vec<ArrowSprite> = (0..NETMETER_ELEMENT_COUNT)
+            .map(|element| ArrowSprite {
+                image: app
+                    .world_mut()
+                    .resource_mut::<Assets<Image>>()
+                    .add(Image::default()),
+                rect: Rect::new(element as f32, 10.0, element as f32 + 5.0, 14.0),
+            })
+            .collect();
         let entities = [true, false]
             .into_iter()
             .flat_map(|send| [true, false].map(|stroke| (send, stroke)))
@@ -848,63 +926,95 @@ mod tests {
                         ArrowArtLayer {
                             send,
                             stroke,
-                            phases: phases.clone(),
+                            elements: elements.clone(),
                         },
                         ImageNode::default(),
+                        Node::default(),
                     ))
                     .id()
             })
             .collect::<Vec<_>>();
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .net_stats
-            .send_health = Some(100);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .net_stats
-            .recv_health = Some(50);
-        for tick in 0..12 {
-            let mut time = Time::<()>::default();
-            time.advance_by(std::time::Duration::from_secs_f64(
-                (tick as f64 + 0.5) / 30.0,
-            ));
-            app.world_mut().insert_resource(time);
-            app.update();
-            for &entity in &entities {
-                let world = app.world();
-                let layer = world.get::<ArrowArtLayer>(entity).unwrap();
-                let image = world.get::<ImageNode>(entity).unwrap();
-                assert_eq!(image.image, phases[tick % 4]);
-                assert_eq!(
-                    image.color,
-                    if layer.stroke {
-                        Color::BLACK
-                    } else {
-                        health_color(if layer.send { 100 } else { 50 })
-                    }
-                );
+        for (health, base) in [(100, Some(0)), (58, Some(4)), (16, Some(8)), (0, None)] {
+            let stats = &mut app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .net_stats;
+            stats.send_health = Some(health);
+            stats.recv_health = Some(health);
+            for tick in 0..8 {
+                let mut time = Time::<()>::default();
+                time.advance_by(std::time::Duration::from_secs_f64(
+                    (tick as f64 + 0.5) / 30.0,
+                ));
+                app.world_mut().insert_resource(time);
+                app.update();
+                let element = base.map_or(NETMETER_STATIC_ELEMENT, |base| base + tick % 4);
+                for &entity in &entities {
+                    let world = app.world();
+                    let layer = world.get::<ArrowArtLayer>(entity).unwrap();
+                    let image = world.get::<ImageNode>(entity).unwrap();
+                    assert_eq!(image.image, elements[element].image);
+                    assert_eq!(image.color, arrow_layer_color(layer.stroke));
+                    let node = world.get::<Node>(entity).unwrap();
+                    assert_eq!(node.left, pt(element as f32));
+                    assert_eq!(node.top, pt(10.0 - arrow_row_y(layer.send)));
+                }
             }
         }
     }
 
     #[test]
-    fn full_health_is_green() {
-        let (r, g, b) = rgb(health_color(100));
-        assert!(g > 0.8 && r < 0.05 && b < 0.05);
+    fn arrow_colour_steps_at_the_band_edges() {
+        for (pct, color) in [
+            (100, theme::NETWORK_GOOD),
+            (60, theme::NETWORK_GOOD),
+            (59, theme::NETWORK_FAIR),
+            (30, theme::NETWORK_FAIR),
+            (29, theme::NETWORK_POOR),
+            (1, theme::NETWORK_POOR),
+            (0, theme::NETWORK_DOWN),
+        ] {
+            assert_eq!(health_color(pct), color, "{pct}%");
+        }
     }
 
     #[test]
-    fn zero_health_is_red() {
-        let (r, g, b) = rgb(health_color(0));
-        assert!(r > 0.8 && g < 0.25 && b < 0.25);
+    fn each_band_selects_its_netmeter_family() {
+        for (pct, phase, element) in [
+            (100, 0, 0),
+            (60, 3, 3),
+            (59, 0, 4),
+            (30, 3, 7),
+            (29, 1, 9),
+            (1, 3, 11),
+            (0, 0, 12),
+            (0, 2, 12),
+        ] {
+            assert_eq!(arrow_element(pct, phase), element, "{pct}% phase {phase}");
+        }
     }
 
     #[test]
-    fn mid_health_is_yellowish() {
-        let (r, g, b) = rgb(health_color(50));
-        assert!(r > 0.8 && g > 0.8 && b < 0.05);
+    fn owned_arrows_hold_still_at_zero() {
+        let mut app = indicator_app();
+        app.insert_resource(HudCursorArt::Owned);
+        app.world_mut().run_schedule(EnterGame);
+        let stats = &mut app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats;
+        stats.send_health = Some(0);
+        stats.recv_health = Some(0);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut segments = world.query::<(&OwnedArrowSegment, &BackgroundColor)>();
+        assert_eq!(segments.iter(world).count(), 10);
+        assert!(segments
+            .iter(world)
+            .all(|(_, color)| color.0 == theme::NETWORK_DOWN));
     }
 
     #[test]

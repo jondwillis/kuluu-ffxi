@@ -73,6 +73,13 @@ pub(super) const DETAIL_WIDTH: Length = ROW_TEXT_SIZE.times(style::MONO_ADVANCE_
 const NAME_WIDTH: Length = Length::points(96.0);
 pub(super) const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
+/// The title's column: a result row's mark, details and emblem columns, so the result count
+/// starts in the name column.
+const TITLE_WIDTH: Length = MARK_SIZE
+    .plus(ROW_END)
+    .plus(DETAIL_WIDTH)
+    .plus(ROW_END)
+    .plus(MARK_SIZE);
 /// The mark a result row draws in its first column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RowMark {
@@ -784,19 +791,30 @@ fn text_part(part: Part, size: Length, color: Color) -> impl Bundle {
 }
 
 fn spawn_title_row(row: &mut ChildSpawnerCommands) {
-    row.spawn(menu_list::focus_cell(false).0)
-        .with_children(|cell| {
-            cell.spawn((
-                Text::new("Search Results"),
-                TextLayout::no_wrap(),
-                style::text_font(LABEL_SIZE),
-                super::list_view::list_heading_style(),
-                TextColor(theme::TEXT),
-                style::text_outline(),
-            ));
-        });
+    row.spawn(Node {
+        width: TITLE_WIDTH.val(),
+        flex_grow: 0.0,
+        flex_shrink: 0.0,
+        ..menu_list::focus_cell(false).0
+    })
+    .with_children(|cell| {
+        cell.spawn((
+            Text::new("Search Results"),
+            TextLayout::no_wrap(),
+            style::text_font(LABEL_SIZE),
+            super::list_view::list_heading_style(),
+            TextColor(theme::TEXT),
+            style::text_outline(),
+        ));
+    });
     row.spawn(text_part(Part::Count, LABEL_SIZE, theme::TEXT));
-    row.spawn(text_part(Part::More, LABEL_SIZE, theme::TEXT));
+    row.spawn((
+        text_part(Part::More, LABEL_SIZE, theme::TEXT),
+        Node {
+            margin: UiRect::left(Val::Auto),
+            ..default()
+        },
+    ));
 }
 
 fn spawn_player_row(row: &mut ChildSpawnerCommands) {
@@ -1083,6 +1101,49 @@ mod tests {
                 LetterSpacing::Px(style::text_size::FORM_TRACKING_PX)
             )]
         );
+    }
+
+    /// The reference count stands just after the title, in the column where a result row's name
+    /// starts, and `more` stays at the right end (artifacts/implement-084c-w351/r21_ref.png).
+    #[test]
+    fn the_result_count_stands_after_the_title_in_the_name_column() {
+        use crate::hud::style::points_of;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.run_system_once(spawn_results_window).unwrap();
+        world.flush();
+        let rows: Vec<(Entity, usize)> = world
+            .query::<(Entity, &RowSlot)>()
+            .iter(&world)
+            .map(|(entity, slot)| (entity, slot.0))
+            .collect();
+        let row = |want: usize| rows.iter().find(|(_, slot)| *slot == want).unwrap().0;
+        let px = |val: Val| points_of(val).unwrap_or(0.0);
+        let column_start = |parent: Entity, want: fn(&Part) -> bool| {
+            let gap = px(world.get::<Node>(parent).unwrap().column_gap);
+            let mut start = 0.0;
+            for cell in world.get::<Children>(parent).unwrap().to_vec() {
+                let holds = std::iter::once(cell)
+                    .chain(world.get::<Children>(cell).into_iter().flatten().copied())
+                    .any(|entity| world.get::<Part>(entity).is_some_and(want));
+                if holds {
+                    return start;
+                }
+                let node = world.get::<Node>(cell).unwrap();
+                start += px(node.width) + px(node.margin.left) + px(node.margin.right) + gap;
+            }
+            panic!("the row draws the part");
+        };
+        let count = column_start(row(0), |part| matches!(part, Part::Count));
+        let name = column_start(row(1), |part| matches!(part, Part::Name));
+        assert!((count - name).abs() < 0.01, "count {count}, name {name}");
+
+        let title = world.get::<Children>(row(0)).unwrap()[0];
+        assert_eq!(world.get::<Node>(title).unwrap().flex_grow, 0.0);
+        let more = world.get::<Children>(row(0)).unwrap()[2];
+        assert!(matches!(world.get::<Part>(more), Some(Part::More)));
+        assert_eq!(world.get::<Node>(more).unwrap().margin.left, Val::Auto);
     }
 
     #[test]

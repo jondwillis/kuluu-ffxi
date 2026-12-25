@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 use ffxi_dat::{
     scheduler::Scheduler,
-    vehicle::{size4_model, PointList, Size4Model, Spline, POINT_LIST_KIND},
+    vehicle::{hull_mesh_chunks, size4_model, PointList, Size4Model, Spline, POINT_LIST_KIND},
     walk, ChunkKind, DatRoot,
 };
 pub use kuluu_render_gfx::zone_spawn_tags::{VoyageBackdrop, VoyageState};
@@ -46,13 +46,12 @@ fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
     let bytes = std::fs::read(root.resolve(file_id).ok()?.path_under(root)).ok()?;
     let mut asset = TransportAsset {
         file_id,
-        meshes: Vec::new(),
+        meshes: hull_mesh_chunks(&bytes),
         routines: Vec::new(),
         paths: HashMap::new(),
     };
-    for (idx, chunk) in walk(&bytes).filter_map(Result::ok).enumerate() {
+    for chunk in walk(&bytes).filter_map(Result::ok) {
         match ChunkKind::from_u8(chunk.kind) {
-            Some(ChunkKind::Mmb) => asset.meshes.push(idx),
             Some(ChunkKind::Scheduler) => {
                 if let Ok(s) = Scheduler::parse(chunk.name, chunk.data) {
                     asset.routines.push(s);
