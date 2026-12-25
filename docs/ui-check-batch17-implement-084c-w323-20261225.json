@@ -1,0 +1,34 @@
+{
+  "actor": "implement-084c-w323",
+  "date": "2026-12-25",
+  "host": "laptop",
+  "build": "1c157d340 (build/implement-084c-w286/bin/kuluu-1c157d340, debug native-window)",
+  "server": "shared xi-trial, account svnat1111 (Surveynat, charid 10), baseline profile, 1280x720 logical, 15 FPS",
+  "reference": "Stored frames only; no reference client launched.",
+  "evidence": "artifacts/implement-084c-w323/",
+  "checks": {
+    "kuluu-next-zqlo.31.73": {
+      "result": "holds",
+      "arrows_on": ["root1.png", "root2.png", "root_compare.png"],
+      "no_arrows_on": {"status": "sub_status.png", "items": "sub_items.png", "party": "sub_party.png", "search": "sub_search.png", "macros": "sub_macros.png", "config": "sub_config.png", "quick_menu": "quick.png"},
+      "records_of_eminence": "Current, Objective List and Tutorial headings start at x=73 (reference 76); arrows 26..42 and 356..371 (reference 26..42 and 357..373). Frames roe_current.png, roe_objlist.png, roe_tutorial.png.",
+      "not_checked": "Vana'Bout itself: the row is disabled on this character and needs a synthetic fixture. It uses the same window as the RoE pages above."
+    },
+    "kuluu-next-7m8.27.1.5": {"result": "holds", "frame": "name_15.png", "text": "All 15 letters of 'Annoyinghorizon' show inside the field."},
+    "kuluu-next-7m8.27.1.4": {
+      "result": "holds",
+      "frames": ["register_confirm.png", "login_confirm.png"],
+      "text": "Warning triangle at the top left of both boxes. Register confirm answered No; the character count stayed 2 (charlist_after.png). Box size differs: kuluu-next-7m8.27.1.6."
+    },
+    "kuluu-next-zqlo.31.77": {
+      "result": "items 1 to 3 hold; item 4 open",
+      "frames": ["set_compare.png", "k_set_open.png", "k_type_list.png", "k_spell_highlighted.png"],
+      "empty_pane": "Drawn under both columns. Its bottom is at about y=281; the points box and the reference pane end at about y=295.",
+      "job_line": "Lv99 Blue Mage draws blue.",
+      "type_list": "18 pill rows in reference order, pointer on Aquans.",
+      "title": "Kuluu reads 'Type Refine'; the reference scrolls 'Refine by Type'."
+    }
+  },
+  "new_beads": ["kuluu-next-zqlo.31.81", "kuluu-next-zqlo.31.82", "kuluu-next-7m8.27.1.6"],
+  "fixture": "!changejob BLU 99, then !changejob RDM 75 (restored to RDM75/BLM37). BLU was already 99."
+}

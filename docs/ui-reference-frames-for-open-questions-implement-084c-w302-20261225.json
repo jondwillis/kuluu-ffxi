@@ -1,0 +1,198 @@
+{
+ "record": "Reference frames for open questions left by fix writers. Reference half only; no Kuluu window launched and no row scored.",
+ "actor": "implement-084c-w302",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "reference": "build/reference-november (pin 4cb22de), game 30261102_0, launcher baseline, 1280x720, 15 FPS, private --user-dir per launch, control port 54320. Second launch with FFXI_NET_TRACE=2 for items 7 and 8.",
+ "server": "shared xi-trial; Surveyfour (charid 15); headless partner Surveyfoun (charid 16, build 5f5598ffb) for item 6 only",
+ "items": [
+  {
+   "item": 1,
+   "bead": "kuluu-next-zqlo.31.77",
+   "question": "Full title of the Blue Magic Type list.",
+   "answer": "'Refine by Type'. It scrolls and repeats with a gap of two spaces.",
+   "frames": [
+    "artifacts/implement-084c-w302/item1_type_title/title_strip.png",
+    "artifacts/implement-084c-w302/item1_type_title/t00.png",
+    "artifacts/implement-084c-w302/item1_type_title/t08.png",
+    "artifacts/implement-084c-w302/item1_type_title/t09.png"
+   ]
+  },
+  {
+   "item": 2,
+   "bead": [
+    "kuluu-next-zqlo.31.75",
+    "kuluu-next-zqlo.31.61"
+   ],
+   "question": "Full-screen log with Multi-window Vertical, Horizontal and OFF: tabs, tab on opening, channel tab content, panel height.",
+   "answer": {
+    "tabs_multi_window": [
+     "Window 1",
+     "Window 2",
+     "Say",
+     "Tell",
+     "Party",
+     "Linkshell",
+     "Linkshell 2",
+     "Assist J",
+     "Assist E",
+     "Unity",
+     "Shout"
+    ],
+    "tabs_off": "The same without Window 2.",
+    "tab_on_open": "Window 1 when Window 1 had focus, in Vertical and Horizontal.",
+    "window_2_focus": "Not reached. numpad+ cycles log window (pointer on Window 1), status icons, no highlight. Up, Down, Left, Right, shift+numpad+, ctrl+numpad+ and a left click did not give Window 2 focus. The tab on opening from Window 2 is unobserved.",
+    "channel_tab": "With Say ON in both windows' Log settings, both HUD windows showed the /say lines and the Say tab listed each line once. Echo lines showed in Window 1 only.",
+    "window_tabs": "The Window 1 and Window 2 tabs each list that window's lines. numpad+ steps the tabs.",
+    "panel": "One full-screen panel with the tab strip on its top. Top rule about y=49, bottom about y=703; the same in Vertical, Horizontal and OFF. Kuluu's Tabbed layout reads as OFF."
+   },
+   "frames": [
+    "artifacts/implement-084c-w302/item2_full_log/vertical_hud_after_lines.png",
+    "artifacts/implement-084c-w302/item2_full_log/v_full_open_w1focus.png",
+    "artifacts/implement-084c-w302/item2_full_log/v_tab_window2.png",
+    "artifacts/implement-084c-w302/item2_full_log/v_tab_say.png",
+    "artifacts/implement-084c-w302/item2_full_log/h_hud.png",
+    "artifacts/implement-084c-w302/item2_full_log/h_full_open_w1focus.png",
+    "artifacts/implement-084c-w302/item2_full_log/h_tab_window2.png",
+    "artifacts/implement-084c-w302/item2_full_log/h_tab_say.png",
+    "artifacts/implement-084c-w302/item2_full_log/off_full_open.png",
+    "artifacts/implement-084c-w302/item2_full_log/log_settings_w1_say_on.png",
+    "artifacts/implement-084c-w302/item2_full_log/log_settings_w2_after.png",
+    "artifacts/implement-084c-w302/item2_full_log/v_cycle1.png",
+    "artifacts/implement-084c-w302/item2_full_log/v_cycle2.png",
+    "artifacts/implement-084c-w302/item2_full_log/v_cycle3.png"
+   ]
+  },
+  {
+   "item": 3,
+   "bead": "kuluu-next-zqlo.31.69",
+   "question": "Storage Options container list: ends, Left/Right, cursor on reopening, heading picture, long piece list paging.",
+   "answer": {
+    "ends": "The container list wraps: Up on Inventory goes to Mog Wardrobe 8, Down on Mog Wardrobe 8 goes to Inventory. The piece list does not wrap (w260 record).",
+    "left_right": "No effect in the container list.",
+    "reopen": "The cursor opens on the container the piece list currently shows. After choosing Mog Safe it opened on Mog Safe. After choosing Wardrobe 2, moving to Wardrobe 3, Escape and Enter, it opened on Wardrobe 2. This corrects the w260 reading 'cursor on Inventory at every open'.",
+    "heading": "Mog Wardrobe 2: '2' on a yellow plate. Mog Safe: blank cell.",
+    "long_list": "Ammo list of 14 entries, 10 rows visible. Right: the view moves down one page (clamped to the end) and the cursor keeps its row; on the last view Right moves to the last entry, then does nothing. Left: the view moves up one page and the cursor keeps its row; on the first view Left moves to the first entry."
+   },
+   "frames": [
+    "artifacts/implement-084c-w302/item3_edit_equip/so_open.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/so_up_at_first.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/so_down_at_last.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/lr_c0.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/lr_c1_right.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/lr_c2_left.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/so_escape.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/so_reenter.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/so_after_safe.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/mog_safe_picked.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/wardrobe2_picked.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/so_moved_w3.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/so_escape_reenter_w2.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/heading_cells.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/ammo_list.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/page_left3.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/page_right_a.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/page_right_b.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/page_right_c.png",
+    "artifacts/implement-084c-w302/item3_edit_equip/long_left1.png"
+   ]
+  },
+  {
+   "item": 4,
+   "bead": "kuluu-next-zqlo.31.73",
+   "question": "Records of Eminence pages: heading alignment and page arrow position.",
+   "answer": "Heading is left aligned: text starts at x=76 on Current, Objective List and the Tutorial sub-page (window x 16..381), and x=77 on Vana'Bout (w248 frame). Arrows sit about 10 px inside the window edges (left about x 26..42, right about x 357..373), at the heading's height. Current also shows '1/30' at x=203.",
+   "frames": [
+    "artifacts/implement-084c-w302/item4_eminence/roe_current.png",
+    "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
+    "artifacts/implement-084c-w302/item4_eminence/roe_tutorial.png",
+    "artifacts/implement-084c-w302/item4_eminence/quests_root.png",
+    "artifacts/implement-084c-w248/vanabout-list-cursor_ref.png"
+   ]
+  },
+  {
+   "item": 5,
+   "bead": "kuluu-next-zqlo.31.71",
+   "question": "Count prompt at lowest and highest value outside Delivery.",
+   "answer": "NPC shop purchase (Aveline, grapes, 1 and 12) and NPC trade (Fire Crystal x12, 1 and 12): 'All', both side arrows, the value, '/12' and '1' are inside the count box at both ends; the box and value field keep one width. Recycle Bin not reached: its item rows drew dim and Enter picked nothing on this server. Synthesis crystal prompt not tried.",
+   "frames": [
+    "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_min.png",
+    "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png",
+    "artifacts/implement-084c-w302/item5_count_prompt/trade_min.png",
+    "artifacts/implement-084c-w302/item5_count_prompt/trade_max.png",
+    "artifacts/implement-084c-w302/item5_count_prompt/recycle_initial.png"
+   ]
+  },
+  {
+   "item": 6,
+   "bead": "kuluu-next-zqlo.31.72",
+   "question": "/check of a PC with pieces: labels under equipped items. Mannequin Equip grid.",
+   "answer": "Slot labels are drawn under equipped items, at the same brightness as on empty slots; the item icon covers most of the label (the final 's' of Hands and Legs stays visible). Mannequin grid skipped: needs a placed mannequin (item 256) in a Mog House with exdata race 1 and at least one unusable slot, on a local slot.",
+   "frames": [
+    "artifacts/implement-084c-w302/item6_check/check_a.png",
+    "artifacts/implement-084c-w302/item6_check/check_grid_8x.png"
+   ]
+  },
+  {
+   "item": 7,
+   "bead": "kuluu-next-zdd.7.10",
+   "question": "Monstrosity Current Region and All Areas bytes, Escape after a Monstrosity search, four Comment categories.",
+   "answer": {
+    "monstrosity_current_region": {
+     "request_type": "0x00",
+     "cond": "0014e90a740539c29cc10c80005800c00000",
+     "entries": "areas 233, 232, 231, 230, area end, flags1=0, flags2=0x300000 (from zone 230)"
+    },
+    "monstrosity_all_areas": {
+     "request_type": "0x00",
+     "cond": "00640002c006000000",
+     "entries": "no area entry, flags1=0, flags2=0x300000"
+    },
+    "monstrosity_current_area_note": "The w261 capture of Current Area was request type 0x03.",
+    "after_send": "The pick list stays open and a chat line reports the result ('in this region' / 'in all known areas'). Escape closes the list and returns to the Search menu with the cursor on Monstrosity.",
+    "comment": {
+     "request_type": "0x03",
+     "Item": "0014e6091000000400",
+     "Linkshell": "0014e6091000000500",
+     "Looking for Friends": "0014e6091000000600",
+     "Others": "0014e6091000000700",
+     "after_send": "A Search Results window opens. Escape returns to the Search menu on Comment. The category list reopens on the last category."
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w302/item7_search/mon_list.png",
+    "artifacts/implement-084c-w302/item7_search/mon_region_sent.png",
+    "artifacts/implement-084c-w302/item7_search/mon_all_sent.png",
+    "artifacts/implement-084c-w302/item7_search/mon_escape1.png",
+    "artifacts/implement-084c-w302/item7_search/comment_list.png",
+    "artifacts/implement-084c-w302/item7_search/comment_item_sent.png",
+    "artifacts/implement-084c-w302/item7_search/comment_linkshell_sent.png",
+    "artifacts/implement-084c-w302/item7_search/comment_friends_sent.png",
+    "artifacts/implement-084c-w302/item7_search/comment_others_sent.png",
+    "artifacts/implement-084c-w302/item7_search/comment_after_escape.png",
+    "artifacts/implement-084c-w302/item7_search/search_requests.txt",
+    "artifacts/implement-084c-w302/item7_search/ref_search_send_lines.log"
+   ],
+   "decode": "search_requests.txt is the output of artifacts/implement-084c-w261/search/searchdec.py, in send order: Region, All Areas, Item, Linkshell, Looking for Friends, Others; every hash matched."
+  },
+  {
+   "item": 8,
+   "bead": "kuluu-next-zqlo.31.33",
+   "question": "Titles and scrolling: Linkshells Seeking Members, Recycling Bin, friend list handle box.",
+   "answer": {
+    "linkshells_seeking_members": "Not a help-bar title: a separate box with an item picture, the full string visible; the help bar reads 'Linkshell'. From a stored frame; not reproduced live (no listings on the shared server), so scrolling was judged from one frame only.",
+    "recycling_bin": "Help title 'Recycling Bin' scrolls; the 0/10 counter overlaps it.",
+    "friend_list_handle_box": "Help title box shows a 'Handle' caption and two lines, 'FFXI' and 'ID:00-0', on this server. Static over 8 frames."
+   },
+   "frames": [
+    "artifacts/implement-b978-w39/concierge-pick/pick.png",
+    "artifacts/implement-084c-w302/item8_help_titles/recycle_open_00.png",
+    "artifacts/implement-084c-w302/item8_help_titles/recycle_open_01.png",
+    "artifacts/implement-084c-w302/item8_help_titles/recycle_open_02.png",
+    "artifacts/implement-084c-w302/item8_help_titles/friendlist_00.png",
+    "artifacts/implement-084c-w302/item8_help_titles/friendlist_07.png"
+   ]
+  }
+ ],
+ "state_restored": "Surveyfour: job GEO99/BLM49 and position zone 230 (-110,0,-55) restored; added ammo 17318, 17319, 17336, 17337 removed by SQL after logout; inventory otherwise equals the pre-run dump except two empty rows (slots 57, 58, itemId 0, quantity 0) deleted because they made !additem fail. Surveyfoun: equipment back to the linkshell only. Both reference launches and the headless partner stopped."
+}

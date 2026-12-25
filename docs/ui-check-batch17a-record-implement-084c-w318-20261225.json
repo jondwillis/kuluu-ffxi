@@ -1,0 +1,37 @@
+{
+ "actor": "implement-084c-w318",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "commit 1c157d340 (build/implement-084c-w286/bin/kuluu-1c157d340), batch 17; merged to main as 43b96ac15",
+ "setup": "shared xi-trial server, Surveythrn, West Ronfaure, run-client.py baseline minimal-ui 15 FPS, KULUU_WINDOW_HIDDEN=1, key-drive captures 2560x1440 compared at 1280x720",
+ "reference": "Stored frames only, no reference launch: artifacts/implement-084c-w115, w136, w270 and w302",
+ "evidence": "artifacts/implement-084c-w318/",
+ "beads": {
+  "kuluu-next-zqlo.31.75": {
+   "inputs": "Config > Windows > Shared > Multi-window Horizontal, numpad+, Enter, numpad+, numpad+; repeated with Vertical; OFF opened first",
+   "kuluu": "One full-screen panel with the tab strip on its top. Tabs Window 1, Window 2, Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Shout; strip ends at x 414 against 413. Opens on Window 1; the selected tab widens to its full label. The Window 2 tab lists the Window 2 line, the Say tab lists the say line once. Vertical draws the same panel and tabs. OFF has no Window 2 tab.",
+   "not_checked": "A say line accepted by both windows (the line in this trial reached one window); Window 2 focus before opening",
+   "reference_evidence": "artifacts/implement-084c-w270/refhoriz_full_ref.png; artifacts/implement-084c-w302/item2_full_log/{h_full_open_w1focus,h_tab_window2,h_tab_say,v_full_open_w1focus,v_tab_window2}.png; pair artifacts/implement-084c-w318/horiz_full_pair.png",
+   "verdict": "matched"
+  },
+  "kuluu-next-zqlo.31.61": {
+   "inputs": "numpad+, Enter with multi-window OFF, Horizontal and Vertical",
+   "kuluu": "No gap in any of the three: at 2560x1440 the tab cells run to y 115 and the panel rule fills y 116-117, with no background row between them. Panel top y 58 against 49 in the reference (9 px of 720, inside tolerance).",
+   "reference_evidence": "artifacts/implement-084c-w136/fulllog_ref.png; pairs artifacts/implement-084c-w318/{tabs_off_pair,off_full_pair}.png",
+   "verdict": "matched"
+  },
+  "kuluu-next-zqlo.31.53": {
+   "inputs": "Config > Chat Filters, Effects, Font Colors > Chat, Log > Window 1 > Chat",
+   "kuluu": "Longest label, Kuluu/reference in px: Chat Filters 257.5/265 (0.97), Effects 184.5/189 (0.98), Font Colors 263.5/278 (0.95), Log Settings 263.5/278 (0.95; 0.91 before). Row pitch: 15.96/16.15, 16.04/16.08, 18.00/18.20, 16.00/16.08. Per-row width ratios: Chat Filters 0.84 to 1.04 (three short words under 0.9: Tell 24/28, Yell, Assist J), the other three lists 0.93 to 1.03. Stroke coverage inside the label boxes, Kuluu/reference: 0.91, 0.90, 0.96, 0.96, so the face is still somewhat lighter than the reference. Shared face pinned by list_rows_take_the_shared_list_face and log_rows_take_the_shared_proportional_list_face.",
+   "reference_evidence": "artifacts/implement-084c-w115/{config_chatfilters_ref,config_effects_ref,fontcolors_chat_ref,log_w1_chat_ref}.png; pairs artifacts/implement-084c-w318/{chatfilters,effects,fontchat,logw1chat}_pair.png",
+   "verdict": "matched"
+  },
+  "kuluu-next-zqlo.31.76": {
+   "inputs": "Config > Log > Window 1 > Chat > Enter",
+   "kuluu": "Red left and right triangles at the title strip ends.",
+   "reference_evidence": "artifacts/implement-084c-w115/log_w1_chat_ref.png; pair artifacts/implement-084c-w318/logtitle_pair.png",
+   "verdict": "matched"
+  }
+ },
+ "new_beads": ["kuluu-next-zqlo.31.78"]
+}

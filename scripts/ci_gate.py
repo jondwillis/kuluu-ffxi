@@ -42,7 +42,7 @@ CLIPPY_ARGS = ["--", "-D", "warnings", "-A", "clippy::disallowed_methods"]
 # Paths that no Rust build or Rust lint reads, apart from the files that `include_str!` or
 # `include_bytes!` name. docs/ and .beads/ take most hub commits, so a merge of those skips the checks.
 NOT_COMPILED = {".agents", ".beads", ".claude", ".codex", ".github", ".pi", "artifacts", "build",
-                "docs", "reference", "target"}
+                "docs", "reel", "reference", "target"}
 INCLUDE = re.compile(r'include_(?:str|bytes)!\(\s*"([^"]+)"')
 
 
