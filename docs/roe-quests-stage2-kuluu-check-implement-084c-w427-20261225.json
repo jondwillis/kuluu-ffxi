@@ -1,0 +1,788 @@
+{
+ "record": "roe-quests-stage2-kuluu-check",
+ "actor": "implement-084c-w427",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "0675659b8 (build/implement-084c-w404/bin/kuluu-0675659b8; on local main as f698e37ad)",
+ "server": "shared xi-trial; Surveyfour (charid 15, account sv4ref1114); run-client.py defaults (minimal-ui, baseline menu, 15 FPS), 1280x720 logical, frames box-halved to *720.png",
+ "inputs": "Key-drive: Commands page 2 > Quests > Records of Eminence > Objective List > Tutorial > Basics; Set Deeds are the Best! (No) and Call Forth an Alter Ego (Yes); Current > Call Forth (Remove question, No); !exec player:setEminenceProgress(932,1,1); claim question (No); Key Items > Permanent > Job gesture: white mage; Config > Misc. 2 > Default; !exec player:setHP(0) > Back to Home Point (No)",
+ "fixture_restore": "eminence, char_exp geo, char_stats hp/mp/death, deleted expLost var and the KO-removed char_effects restored by UPDATE/INSERT after logout; dump then differs from the saved one only in playtime and timestamps",
+ "reference": "Stored frames only; no reference client launched.",
+ "evidence": "artifacts/implement-084c-w427/ (local only; not published)",
+ "reference_frames": [
+  "artifacts/implement-084c-w302/item4_eminence/quests_root.png",
+  "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
+  "artifacts/implement-084c-w336/roe_set_ref.png",
+  "artifacts/implement-084c-w336/roe_remove_ref.png",
+  "artifacts/implement-084c-w336/roe_claim_ref.png",
+  "artifacts/implement-084c-w412/05-homepoint-question.png",
+  "artifacts/implement-084c-w412/06-keyitem-question.png",
+  "artifacts/vxne.8.1-c7a1/reference/default_prompt_no.png"
+ ],
+ "surfaces": {
+  "kuluu-next-zqlo.31.114": {
+   "frames": [
+    "artifacts/implement-084c-w427/quests_root_kuluu720.png"
+   ],
+   "measured": {
+    "roe_count": {
+     "kuluu": {
+      "x": 200,
+      "y": 159,
+      "width": 32,
+      "cap": 11,
+      "stem": 1.64
+     },
+     "ref": {
+      "x": 198,
+      "y": 160,
+      "width": 30,
+      "cap": 12,
+      "stem": 1.8
+     },
+     "ratio": {
+      "width": 1.07,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.91
+     }
+    },
+    "sparks_value": {
+     "kuluu": {
+      "x": 138,
+      "y": 250,
+      "width": 37,
+      "cap": 11,
+      "stem": 1.71
+     },
+     "ref": {
+      "x": 142,
+      "y": 251,
+      "width": 32,
+      "cap": 11,
+      "stem": 1.9
+     },
+     "ratio": {
+      "width": 1.16,
+      "cap": 1.0,
+      "pitch": null,
+      "stem": 0.9
+     }
+    },
+    "unity_label": {
+     "kuluu": {
+      "x": 185,
+      "y": 250,
+      "width": 132,
+      "cap": 11,
+      "stem": 1.66
+     },
+     "ref": {
+      "x": 185,
+      "y": 251,
+      "width": 134,
+      "cap": 11,
+      "stem": 1.87
+     },
+     "ratio": {
+      "width": 0.99,
+      "cap": 1.0,
+      "pitch": null,
+      "stem": 0.89
+     }
+    },
+    "unity_value": {
+     "kuluu": {
+      "x": 358,
+      "y": 250,
+      "width": 8,
+      "cap": 11,
+      "stem": 1.75
+     },
+     "ref": {
+      "x": 341,
+      "y": 251,
+      "width": 23,
+      "cap": 11,
+      "stem": 1.79
+     },
+     "ratio": {
+      "width": 0.35,
+      "cap": 1.0,
+      "pitch": null,
+      "stem": 0.98
+     }
+    },
+    "heading": {
+     "kuluu": {
+      "x": 39,
+      "y": 127,
+      "width": 160,
+      "cap": 11,
+      "stem": 1.59
+     },
+     "ref": {
+      "x": 37,
+      "y": 128,
+      "width": 162,
+      "cap": 12,
+      "stem": 1.8
+     },
+     "ratio": {
+      "width": 0.99,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.88
+     }
+    },
+    "current": {
+     "kuluu": {
+      "x": 74,
+      "y": 63,
+      "width": 57,
+      "cap": 11,
+      "stem": 1.62
+     },
+     "ref": {
+      "x": 70,
+      "y": 63,
+      "width": 53,
+      "cap": 12,
+      "stem": 1.83
+     },
+     "ratio": {
+      "width": 1.08,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.89
+     }
+    },
+    "completed": {
+     "kuluu": {
+      "x": 74,
+      "y": 95,
+      "width": 82,
+      "cap": 11,
+      "stem": 1.65
+     },
+     "ref": {
+      "x": 71,
+      "y": 96,
+      "width": 77,
+      "cap": 12,
+      "stem": 1.81
+     },
+     "ratio": {
+      "width": 1.06,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.91
+     }
+    },
+    "roe_current": {
+     "kuluu": {
+      "x": 74,
+      "y": 159,
+      "width": 57,
+      "cap": 11,
+      "stem": 1.65
+     },
+     "ref": {
+      "x": 71,
+      "y": 160,
+      "width": 53,
+      "cap": 12,
+      "stem": 1.92
+     },
+     "ratio": {
+      "width": 1.08,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.86
+     }
+    },
+    "objlist": {
+     "kuluu": {
+      "x": 74,
+      "y": 191,
+      "width": 105,
+      "cap": 11,
+      "stem": 1.63
+     },
+     "ref": {
+      "x": 71,
+      "y": 192,
+      "width": 108,
+      "cap": 12,
+      "stem": 1.85
+     },
+     "ratio": {
+      "width": 0.97,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.88
+     }
+    },
+    "vana": {
+     "kuluu": {
+      "x": 74,
+      "y": 223,
+      "width": 77,
+      "cap": 11,
+      "stem": 1.57
+     },
+     "ref": {
+      "x": 72,
+      "y": 223,
+      "width": 76,
+      "cap": 13,
+      "stem": 1.65
+     },
+     "ratio": {
+      "width": 1.01,
+      "cap": 0.85,
+      "pitch": null,
+      "stem": 0.95
+     }
+    },
+    "plaudits": {
+     "kuluu": {
+      "x": 200,
+      "y": 223,
+      "width": 68,
+      "cap": 11,
+      "stem": 1.59
+     },
+     "ref": {
+      "x": 197,
+      "y": 225,
+      "width": 70,
+      "cap": 11,
+      "stem": 1.85
+     },
+     "ratio": {
+      "width": 0.97,
+      "cap": 1.0,
+      "pitch": null,
+      "stem": 0.86
+     }
+    },
+    "deeds": {
+     "kuluu": {
+      "x": 39,
+      "y": 272,
+      "width": 55,
+      "cap": 11,
+      "stem": 1.59
+     },
+     "ref": {
+      "x": 37,
+      "y": 271,
+      "width": 53,
+      "cap": 11,
+      "stem": 1.93
+     },
+     "ratio": {
+      "width": 1.04,
+      "cap": 1.0,
+      "pitch": null,
+      "stem": 0.82
+     }
+    },
+    "numcomp": {
+     "kuluu": {
+      "x": 186,
+      "y": 272,
+      "width": 181,
+      "cap": 11,
+      "stem": 1.64
+     },
+     "ref": {
+      "x": 185,
+      "y": 270,
+      "width": 180,
+      "cap": 12,
+      "stem": 1.95
+     },
+     "ratio": {
+      "width": 1.01,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.84
+     }
+    }
+   },
+   "window_bottom_px": [
+    291,
+    295
+   ],
+   "sparks_to_deeds_pitch_px": [
+    22,
+    20
+   ],
+   "row": "matched",
+   "outside_bead": "digit runs 1.16 wide (.137); Unity Accolades reads 0 (kuluu-next-f6s0.21.5)"
+  },
+  "kuluu-next-zqlo.31.116": {
+   "frames": [
+    "artifacts/implement-084c-w427/roe_objlist_kuluu720.png",
+    "artifacts/implement-084c-w427/roe_tutorial_kuluu720.png"
+   ],
+   "track_x": {
+    "kuluu": [
+     376,
+     381
+    ],
+    "ref": [
+     375,
+     381
+    ]
+   },
+   "track_y": {
+    "kuluu": [
+     47,
+     295
+    ],
+    "ref": [
+     50,
+     292
+    ]
+   },
+   "track_length_ratio": 1.02,
+   "thumb_share": {
+    "kuluu": 0.73,
+    "ref": 0.72
+   },
+   "row": "matched",
+   "outside_bead": "unfilled track and thumb colours (.135)"
+  },
+  "kuluu-next-zqlo.31.112": {
+   "frames": [
+    "artifacts/implement-084c-w427/roe_set_deeds_kuluu720.png",
+    "artifacts/implement-084c-w427/roe_remove_kuluu720.png",
+    "artifacts/implement-084c-w427/roe_claim_kuluu720.png"
+   ],
+   "measured_set": {
+    "mark": {
+     "kuluu": {
+      "x": 49,
+      "y": 70,
+      "width": 12,
+      "cap": 12,
+      "stem": null
+     },
+     "ref": {
+      "x": 48,
+      "y": 69,
+      "width": 14,
+      "cap": 14,
+      "stem": 1.39
+     },
+     "ratio": {
+      "width": 0.86,
+      "cap": 0.86,
+      "pitch": null,
+      "stem": null
+     }
+    },
+    "title": {
+     "kuluu": {
+      "x": 67,
+      "y": 70,
+      "width": 151,
+      "cap": 11,
+      "stem": 1.63
+     },
+     "ref": {
+      "x": 67,
+      "y": 70,
+      "width": 153,
+      "cap": 12,
+      "stem": 1.92
+     },
+     "ratio": {
+      "width": 0.99,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.85
+     }
+    },
+    "desc1": {
+     "kuluu": {
+      "x": 56,
+      "y": 102,
+      "width": 254,
+      "cap": 11,
+      "stem": 1.66
+     },
+     "ref": {
+      "x": 57,
+      "y": 100,
+      "width": 256,
+      "cap": 12,
+      "stem": 1.88
+     },
+     "ratio": {
+      "width": 0.99,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.88
+     }
+    },
+    "desc2": {
+     "kuluu": {
+      "x": 57,
+      "y": 115,
+      "width": 297,
+      "cap": 14,
+      "stem": 1.66
+     },
+     "ref": {
+      "x": 58,
+      "y": 116,
+      "width": 302,
+      "cap": 12,
+      "stem": 1.91
+     },
+     "ratio": {
+      "width": 0.98,
+      "cap": 1.17,
+      "pitch": null,
+      "stem": 0.87
+     }
+    },
+    "desc3": {
+     "kuluu": {
+      "x": 56,
+      "y": 131,
+      "width": 227,
+      "cap": 14,
+      "stem": 1.72
+     },
+     "ref": {
+      "x": 57,
+      "y": 133,
+      "width": 231,
+      "cap": 11,
+      "stem": 1.95
+     },
+     "ratio": {
+      "width": 0.98,
+      "cap": 1.27,
+      "pitch": null,
+      "stem": 0.88
+     }
+    },
+    "desc4": {
+     "kuluu": {
+      "x": 56,
+      "y": 150,
+      "width": 250,
+      "cap": 11,
+      "stem": 1.62
+     },
+     "ref": {
+      "x": 57,
+      "y": 148,
+      "width": 253,
+      "cap": 12,
+      "stem": 1.88
+     },
+     "ratio": {
+      "width": 0.99,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.86
+     }
+    },
+    "desc5": {
+     "kuluu": {
+      "x": 56,
+      "y": 163,
+      "width": 287,
+      "cap": 14,
+      "stem": 1.61
+     },
+     "ref": {
+      "x": 57,
+      "y": 164,
+      "width": 286,
+      "cap": 12,
+      "stem": 1.92
+     },
+     "ratio": {
+      "width": 1.0,
+      "cap": 1.17,
+      "pitch": null,
+      "stem": 0.84
+     }
+    },
+    "numreq": {
+     "kuluu": {
+      "x": 39,
+      "y": 232,
+      "width": 143,
+      "cap": 11,
+      "stem": 1.61
+     },
+     "ref": {
+      "x": 37,
+      "y": 231,
+      "width": 137,
+      "cap": 11,
+      "stem": 1.98
+     },
+     "ratio": {
+      "width": 1.04,
+      "cap": 1.0,
+      "pitch": null,
+      "stem": 0.81
+     }
+    },
+    "count": {
+     "kuluu": {
+      "x": 195,
+      "y": 232,
+      "width": 22,
+      "cap": 11,
+      "stem": 1.64
+     },
+     "ref": {
+      "x": 198,
+      "y": 230,
+      "width": 20,
+      "cap": 12,
+      "stem": 1.78
+     },
+     "ratio": {
+      "width": 1.1,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.92
+     }
+    },
+    "rewards": {
+     "kuluu": {
+      "x": 39,
+      "y": 252,
+      "width": 67,
+      "cap": 11,
+      "stem": 1.7
+     },
+     "ref": {
+      "x": 37,
+      "y": 251,
+      "width": 65,
+      "cap": 11,
+      "stem": 2.01
+     },
+     "ratio": {
+      "width": 1.03,
+      "cap": 1.0,
+      "pitch": null,
+      "stem": 0.84
+     }
+    },
+    "notrep": {
+     "kuluu": {
+      "x": 240,
+      "y": 252,
+      "width": 130,
+      "cap": 11,
+      "stem": 1.62
+     },
+     "ref": {
+      "x": 238,
+      "y": 249,
+      "width": 131,
+      "cap": 13,
+      "stem": 1.75
+     },
+     "ratio": {
+      "width": 0.99,
+      "cap": 0.85,
+      "pitch": null,
+      "stem": 0.93
+     }
+    },
+    "rtext": {
+     "kuluu": {
+      "x": 39,
+      "y": 272,
+      "width": 136,
+      "cap": 11,
+      "stem": 1.69
+     },
+     "ref": {
+      "x": 38,
+      "y": 270,
+      "width": 142,
+      "cap": 12,
+      "stem": 1.88
+     },
+     "ratio": {
+      "width": 0.96,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.9
+     }
+    }
+   },
+   "measured_remove": {
+    "mark": {
+     "kuluu": {
+      "x": 49,
+      "y": 70,
+      "width": 12,
+      "cap": 12,
+      "stem": null
+     },
+     "ref": {
+      "x": 48,
+      "y": 69,
+      "width": 14,
+      "cap": 14,
+      "stem": 1.43
+     },
+     "ratio": {
+      "width": 0.86,
+      "cap": 0.86,
+      "pitch": null,
+      "stem": null
+     }
+    },
+    "title": {
+     "kuluu": {
+      "x": 66,
+      "y": 70,
+      "width": 173,
+      "cap": 11,
+      "stem": 1.59
+     },
+     "ref": {
+      "x": 67,
+      "y": 70,
+      "width": 180,
+      "cap": 12,
+      "stem": 1.88
+     },
+     "ratio": {
+      "width": 0.96,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.85
+     }
+    },
+    "desc1": {
+     "kuluu": {
+      "x": 56,
+      "y": 102,
+      "width": 289,
+      "cap": 11,
+      "stem": 1.59
+     },
+     "ref": {
+      "x": 57,
+      "y": 100,
+      "width": 298,
+      "cap": 12,
+      "stem": 1.91
+     },
+     "ratio": {
+      "width": 0.97,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.83
+     }
+    },
+    "count": {
+     "kuluu": {
+      "x": 195,
+      "y": 232,
+      "width": 22,
+      "cap": 11,
+      "stem": 1.64
+     },
+     "ref": {
+      "x": 198,
+      "y": 230,
+      "width": 20,
+      "cap": 12,
+      "stem": 1.79
+     },
+     "ratio": {
+      "width": 1.1,
+      "cap": 0.92,
+      "pitch": null,
+      "stem": 0.92
+     }
+    }
+   },
+   "mark_diameter_px": {
+    "kuluu": 13,
+    "ref": 14
+   },
+   "wraps": "match the reference",
+   "row": "matched",
+   "crop_note": "desc caps of 14 px include the descenders of the line above",
+   "outside_bead": "state colour of title and mark (.134), down arrow (.136), list rows show through the pane (kuluu-next-zdd.130). The Vana'Bout detail was not opened: the row is disabled on this character and no frame is stored."
+  },
+  "kuluu-next-zqlo.31.113": {
+   "frames": [
+    "artifacts/implement-084c-w427/roe_set_deeds_kuluu720.png",
+    "artifacts/implement-084c-w427/roe_claim_kuluu720.png",
+    "artifacts/implement-084c-w427/roe_remove_kuluu720.png"
+   ],
+   "box": {
+    "kuluu": [
+     130,
+     381,
+     298,
+     386
+    ],
+    "ref": [
+     130,
+     381,
+     298,
+     386
+    ]
+   },
+   "yes_pill_x": {
+    "kuluu": [
+     190,
+     275
+    ],
+    "ref": [
+     190,
+     275
+    ]
+   },
+   "no_pill_x": {
+    "kuluu": [
+     285,
+     371
+    ],
+    "ref": [
+     284,
+     371
+    ]
+   },
+   "question_width_ratio": {
+    "set": 0.96,
+    "claim": 1.0,
+    "remove": 0.98
+   },
+   "question_stem_ratio": {
+    "set": 0.87,
+    "claim": 0.84,
+    "remove": 0.83
+   },
+   "row": "matched",
+   "other_consumers": {
+    "key_item_examine": "stacked plain Yes/No, no pills, as the reference; question width 1.01; vertical positions differ (.133). artifacts/implement-084c-w427/keyq_kuluu720.png",
+    "home_point": "differs: no pills, box 224 wide against 252, question width 0.97 (.132). artifacts/implement-084c-w427/hp_question_kuluu720.png",
+    "key_assign_reset": "differs: one line in a box x16..529 against x130..381. The fix 8e52431f0 (branch implement-084c-w415) is not in this build. artifacts/implement-084c-w427/keyreset_kuluu720.png"
+   }
+  }
+ }
+}

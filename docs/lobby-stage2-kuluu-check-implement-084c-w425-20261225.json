@@ -1,0 +1,200 @@
+{
+ "record": "lobby-stage2-kuluu-check",
+ "actor": "implement-084c-w425",
+ "date": "2026-12-25",
+ "host": "MacBook",
+ "beads": [
+  "kuluu-next-zqlo.31.108",
+  "kuluu-next-zqlo.31.109",
+  "kuluu-next-zqlo.31.111"
+ ],
+ "build": {
+  "commit": "0675659b8",
+  "executable": "build/implement-084c-w404/bin/kuluu-0675659b8",
+  "on_main_as": "f698e37ad"
+ },
+ "setup": "run-client.py minimal-ui defaults, 1280x720 logical (2560x1440 box-halved), 15 FPS, baseline menu profile, shared xi-trial, account lease sv6nat1114. No reference launch: stored frames only. Refusal: bad credentials file for a nonexistent user.",
+ "evidence_storage": "local only (not published)",
+ "inputs": {
+  "refusal": "Enter on the pre-filled sign-in form; Escape; separately Enter on the box",
+  "title": "Enter on the sign-in form",
+  "title_config": "Down x3, Enter; Escape",
+  "roster": "Up x3, Enter",
+  "login_confirm": "Enter; Right; Enter",
+  "load_save": "Numpad+ (Load), Right (Save), Enter",
+  "save_notice": "Enter on Server; Enter on OK",
+  "slot_a_confirm": "Down, Enter",
+  "creation": "title: Down, Enter; Enter (face stage); nothing registered"
+ },
+ "surfaces": [
+  {
+   "surface": "title menu",
+   "bead": "kuluu-next-zqlo.31.109",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w425/10-title_720.png",
+    "reference": "artifacts/implement-084c-w414/02-title.png",
+    "side_by_side": "artifacts/implement-084c-w425/title-pills-kuluu-vs-ref.png"
+   },
+   "measured": {
+    "centre_x": "531 vs 531",
+    "row_centres_y": "419,446,473,500,527 vs 421,449,475,501,527",
+    "pill_x": "442..620 vs 442..620",
+    "width_ratio": {
+     "Select Character": 1.04,
+     "Create Character": 1.04,
+     "Delete Character": 1.02,
+     "Config": 0.93,
+     "Back": 0.96
+    },
+    "cap_ratio": {
+     "Select": 0.92,
+     "Create": 0.92,
+     "Delete": 0.92,
+     "Config": 1.0,
+     "Back": 1.08
+    },
+    "stem_ratio": {
+     "Select": 0.9,
+     "Create": 0.72,
+     "Delete": 0.73,
+     "Config": 0.68,
+     "Back": 0.66
+    },
+    "shadow": "about 2 px by eye on the 4x crop, both sides",
+    "banner_wrap": "none; banner width 240 vs 240",
+    "pills": "every row; unselected blue-violet, cursor orange with gold text and pointer"
+   }
+  },
+  {
+   "surface": "title Config window over the title menu",
+   "bead": "kuluu-next-zqlo.31.128",
+   "verdict": "different",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w425/11-title-config_720.png",
+    "reference": "artifacts/implement-084c-w414/03-title-config-open.png"
+   },
+   "measured": {
+    "window": "x103..473 y101..543 vs x100..466 y101..385 (height 1.56)",
+    "overlap": "covers x442..473 of all five title pills; reference none"
+   }
+  },
+  {
+   "surface": "title expansion banner column",
+   "bead": "kuluu-next-zqlo.31.131",
+   "verdict": "different",
+   "measured": {
+    "column": "x1024..1264 y16..364 pitch 32 vs x960..1200 y75..542 pitch about 43"
+   }
+  },
+  {
+   "surface": "login confirm",
+   "bead": "kuluu-next-zqlo.31.108",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w425/13-login-confirm_720.png",
+     "artifacts/implement-084c-w425/16-no-cursor_720.png"
+    ],
+    "reference": "artifacts/implement-084c-w213/cl-confirm.png"
+   },
+   "measured": {
+    "box": "x388..892 y271..415 vs x384..896 y265..408",
+    "yes_pill_width": "117 vs about 118",
+    "pills": "both visible; cursor orange, the other blue-violet"
+   }
+  },
+  {
+   "surface": "File Slot picker rows",
+   "bead": "kuluu-next-zqlo.31.108",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w425/29-save-picker_720.png",
+     "artifacts/implement-084c-w425/31-picker-slot-a_720.png"
+    ],
+    "reference": "artifacts/implement-084c-w336/settings_picker_ref.png"
+   },
+   "measured": {
+    "pill_width": "88 vs 87",
+    "pitch": "16 vs 16",
+    "pills": "all five rows; cursor orange with pointer"
+   }
+  },
+  {
+   "surface": "save-to-slot confirm",
+   "bead": "kuluu-next-zqlo.31.108",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w425/32-slot-a-confirm_720.png",
+    "reference": "artifacts/implement-084c-w336/settings_confirm_ref.png"
+   },
+   "measured": {
+    "box": "504x144 vs 512x144",
+    "dashed_slot_line_width": "255 vs 262 (0.97)",
+    "yes_no_pill_width": "about 117 vs 118",
+    "default": "No in both"
+   }
+  },
+  {
+   "surface": "save failure notice (Server slot)",
+   "bead": "kuluu-next-zqlo.31.108",
+   "verdict": "different",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w425/30-server-notice_720.png",
+    "reference": "artifacts/implement-084c-w336/registered_ref.png"
+   },
+   "measured": {
+    "ok_pill_width": "86 vs 88 (0.98)",
+    "ok_pill_height": "22 vs about 14-16 (kuluu-next-zqlo.31.130)",
+    "backdrop": "character list gone (kuluu-next-zqlo.31.110, fix not in this build)"
+   }
+  },
+  {
+   "surface": "character list Load/Save box",
+   "bead": "kuluu-next-zqlo.31.129",
+   "verdict": "different",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w425/25-picker-focus_720.png",
+    "reference": "artifacts/implement-084c-w414/10-slot-picker.png"
+   },
+   "measured": {
+    "rows": "flat grey rectangles, blue outline cursor; reference pills, orange cursor with pointer"
+   }
+  },
+  {
+   "surface": "creation race and face rows",
+   "bead": "kuluu-next-zqlo.31.117",
+   "verdict": "different",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w425/34-create_720.png",
+     "artifacts/implement-084c-w425/35-create-face_720.png"
+    ],
+    "reference": "artifacts/implement-b978-w39/ref/race1_ref.png"
+   },
+   "measured": {
+    "rows": "plain text rows with a blue cursor bar; reference pills, orange cursor. The .117 fix is not in this build"
+   }
+  },
+  {
+   "surface": "sign-in refusal box",
+   "bead": "kuluu-next-zqlo.31.111",
+   "verdict": "framed box and pill present",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w425/04-refusal_kuluu.png",
+     "artifacts/implement-084c-w425/refusal-keys.png",
+     "artifacts/implement-084c-w425/09-after-enter_kuluu.png"
+    ],
+    "reference": "artifacts/implement-084c-w336/name_refused_ok_box_ref.png"
+   },
+   "measured": {
+    "box": "504x208 vs 512x208",
+    "ok_pill": "'Back to login' 133x22 vs 'OK' 88x about 16",
+    "text": "left-aligned block centred in the box, no red title",
+    "keys": "Escape and Enter each return to the sign-in form"
+   }
+  }
+ ]
+}

@@ -588,24 +588,25 @@
    "scenario": "Lobby notice, settings save confirm and File Slot picker: framed box, pill buttons and text face",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Framed boxes, proportional text (0.97-0.98) and pill order match (Kuluu e00492145). Differs: notice OK pill 1.32, dashed Slot A line 0.78, unselected pills barely visible, roster hidden behind the picker; 'Player data registered.' not checked live",
+   "reason": "Kuluu 0675659b8: pills on every picker and answer row with orange cursor; notice OK width 0.98, dashed Slot A line 0.97. Differs: the save-failure notice hides the character list; Load/Save are flat rows; notice OK pill about 1.4 times as tall; 'Player data registered.' not checked live.",
    "bead": "kuluu-next-zqlo.31.94",
-   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/settings_confirm_kuluu.png",
-   "identity": "november",
+   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/30-server-notice_720.png",
+   "identity": "084c-w425-0675659b8",
    "needs": [
-    "kuluu-next-zqlo.31.108",
-    "kuluu-next-zqlo.31.110"
+    "kuluu-next-zqlo.31.110",
+    "kuluu-next-zqlo.31.129",
+    "kuluu-next-zqlo.31.130"
    ]
   },
   {
    "family": "ui",
    "scenario": "Records of Eminence Set, Remove and claim pages: Commands column and question box",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Commands column and box position match; Yes/No pills are 0.75 wide and the question text 0.86 to 0.91 in a fixed-pitch face.",
+   "reason": "Box, pill extents and question widths (0.96 to 1.0) match the three stored frames.",
    "bead": "kuluu-next-zqlo.31.113",
-   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_claim_kuluu720.png",
-   "identity": "084c-w395-e00492145"
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_claim_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
   },
   {
    "family": "ui",
@@ -694,102 +695,102 @@
   {
    "family": "ui",
    "scenario": "Automaton and Blue Magic set Status columns: proportional italic face and value column",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Upright fixed pitch; STR row width 0.68 (automaton) and 1.54 (Blue) of the reference.",
    "bead": "kuluu-next-zqlo.31.105",
-   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/status_columns_ref_kuluu.png",
-   "identity": "084c-w393-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Item description card: icon backing and name colour",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "No grey square behind the icon; name tinted blue where the reference is white.",
    "bead": "kuluu-next-zqlo.31.106",
-   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/pair_itemcard.png",
-   "identity": "084c-w393-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Currencies window: value slant",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Values upright; the reference draws them slanted.",
    "bead": "kuluu-next-zqlo.31.107",
-   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/pair_currencies.png",
-   "identity": "084c-w393-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Lobby login refusal box chrome: framed box and pill OK",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu e00492145 draws a dark rounded panel with a full-width flat OK",
-   "bead": "kuluu-next-zqlo.31.111",
-   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/login_refusal_kuluu.png",
-   "identity": "november"
+   "reason": "Kuluu 0675659b8: framed box 504x208 against 512x208 with a pill and left-aligned block. Differs: pill 22 px high against about 16, and labelled 'Back to login' (133 px) where the lobby refusal reads OK (88 px).",
+   "bead": "kuluu-next-zqlo.31.130",
+   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/04-refusal_kuluu.png vs artifacts/implement-084c-w336/name_refused_ok_box_ref.png",
+   "identity": "084c-w425-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Records of Eminence objective detail: title mark, indent, line positions and Number Required colon",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "No title mark or colon; title and description 12 to 21 px higher and 28 px left of the reference.",
+   "reason": "Mark 13 against 14 px, title, description lines and foot rows within 2 px, wraps and colon as the reference. State colours are tracked on kuluu-next-zqlo.31.134.",
    "bead": "kuluu-next-zqlo.31.112",
-   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_set_callforth_kuluu720.png",
-   "identity": "084c-w395-e00492145"
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_set_deeds_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Trade item list: icon and name indent",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Name offset from panel edge 28 px against 22.",
+   "reason": "Name offset from panel edge 22.5 px against 22 (1.02); icon 1 px right; row pitch 18.",
    "bead": "kuluu-next-zqlo.31.118",
-   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
-   "identity": "084c-w397-e00492145"
+   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
+   "identity": "084c-w426-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Equipment Storage Options header colour and arrow",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Light blue text and a 5 px arrow against white and 9 px.",
+   "reason": "Equipment header: white text, arrow 8 px against 8, width 0.96. The Edit Equip. Set row has its own entry.",
    "bead": "kuluu-next-zqlo.31.119",
-   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
-   "identity": "084c-w397-e00492145"
+   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
+   "identity": "084c-w426-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Config form pages: first header gap and pill pitch",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Title to first header 20 to 21.5 px against 28; pill row span 0.89 to 0.90.",
+   "reason": "Title to first header 29.5 and 28 px against 28; pill pitch 40 against 40, span 0.98.",
    "bead": "kuluu-next-zqlo.31.120",
-   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
-   "identity": "084c-w397-e00492145"
+   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
+   "identity": "084c-w426-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Party member list and search rows: name column; party job column width",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Bracket to name 156 px against 133; job column 95 against 86 px.",
+   "reason": "Bracket to name 134 and 130 px against 133; job column 88 against 85 px.",
    "bead": "kuluu-next-zqlo.31.121",
-   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
-   "identity": "084c-w397-e00492145"
+   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
+   "identity": "084c-w426-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Mog House Layout list row pitch and furnishing card face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Pitch 20 px against 18; card fixed pitch.",
    "bead": "kuluu-next-zqlo.31.122",
-   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
-   "identity": "084c-w397-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "ui",
@@ -809,6 +810,96 @@
    "bead": "kuluu-next-tyq",
    "evidence": "draws-trade.txt (reference draw log #880)",
    "identity": "october"
+  },
+  {
+   "family": "ui",
+   "scenario": "Edit Equip. Set piece list: Storage Options row arrow, gap and placement",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Small arrow with no gap, label right-aligned; the reference centres it with a larger arrow after a 5 px gap.",
+   "bead": "kuluu-next-zqlo.31.119",
+   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
+   "identity": "084c-w426-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Edit Equip. Set piece list: item row face and icon plate",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Item names are bold italic and icons have no plate; the reference rows are upright with a grey plate.",
+   "bead": "kuluu-next-zqlo.31.125",
+   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
+   "identity": "084c-w426-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Party Member List and Search Results: italic names and header",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws names and the Search Results header upright; the reference draws them italic.",
+   "bead": "kuluu-next-zqlo.31.126",
+   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
+   "identity": "084c-w426-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config Gameplay: Sound group title and Sound Effects Volume label placement",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Title and label share one baseline and read as one phrase; the reference offsets them.",
+   "bead": "kuluu-next-zqlo.31.127",
+   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
+   "identity": "084c-w426-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Return to Home Point? question box: size and Yes/No pill buttons",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu box is 224 wide against 252 and the answers have no pills.",
+   "bead": "kuluu-next-zqlo.31.132",
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/hp_question_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key item examine question: question and Yes/No row positions",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Question 25 px higher than the reference; answer pitch 29 against 39 px.",
+   "bead": "kuluu-next-zqlo.31.133",
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/keyq_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Shop, trade and equipment item cards: face and name colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Cards draw a fixed-pitch face; trade and equipment names are tinted; the reference is proportional and white.",
+   "bead": "kuluu-next-zqlo.31.138",
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Blue Magic set window: Total Points/Max title and value size",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Title width 0.87 and cap 0.78, value width 0.77 of the reference.",
+   "bead": "kuluu-next-zqlo.31.139",
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Mog House furnishing card: Ex badge",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference Vana'clock card draws an Ex badge; Kuluu draws none.",
+   "bead": "kuluu-next-zqlo.31.140",
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   }
  ]
 }
