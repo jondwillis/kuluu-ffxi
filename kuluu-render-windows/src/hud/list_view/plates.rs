@@ -142,6 +142,9 @@ pub(crate) fn storage_heading_label(label: &str) -> String {
 
 /// The "Storage Options" heading of the Equipment and Edit Equip. Set item lists: bold oblique,
 /// white and centred. The owner sets the node that gives it the width to centre in.
+///
+/// The heading keeps a wrapping line break: Bevy UI lays out no-wrap text without a width
+/// bound, and `Justify::Center` then has nothing to centre in.
 pub(crate) fn storage_heading_style() -> impl Bundle {
     (
         text_font(STORAGE_HEADING_SIZE),
@@ -149,7 +152,7 @@ pub(crate) fn storage_heading_style() -> impl Bundle {
         TextColor(theme::TEXT),
         TextLayout {
             justify: Justify::Center,
-            linebreak: LineBreak::NoWrap,
+            linebreak: LineBreak::WordBoundary,
         },
     )
 }
