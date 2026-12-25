@@ -189,7 +189,6 @@ impl Plugin for StyleLockStorePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::prelude::*;
     use kuluu_session::state::StyleLockMode;
 
     use crate::view_native::style_lock::add_style_lock_state;
