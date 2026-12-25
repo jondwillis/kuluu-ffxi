@@ -1205,6 +1205,33 @@ impl PredictSample {
         }
     }
 
+    /// Takes a pose that no position packet carried: the one an ended event committed to the
+    /// entity. The event already moved the actor there, so it neither walks nor turns to it
+    /// (docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json).
+    /// A repeated snapshot carries the pose of its packet and changes nothing.
+    fn take_committed_pose(&mut self, position: Vec3, heading: u8) {
+        if position != self.server_pos {
+            self.server_pos = position;
+            self.rendered_pos = position;
+            self.wire_jump_sq = 0.0;
+            self.segment_started = false;
+            self.sample_dirty = false;
+            if let Some(arrival) = self.npc_arrival.as_mut() {
+                arrival.loaded_ticks = None;
+                arrival.remaining_ticks = 0;
+            }
+        }
+        if heading != self.wire_heading {
+            self.wire_heading = heading;
+            self.target_heading = heading;
+            self.rendered_heading_rad = heading_to_rad(heading);
+            if let Some(arrival) = self.npc_arrival.as_mut() {
+                arrival.stationary_heading = heading;
+                arrival.turn = None;
+            }
+        }
+    }
+
     /// Reports horizontal travel or an active arrival budget.
     /// Counter-timed NPCs retain their logical countdown; other movers use the measured segment clock.
     /// Vertical motion and freshly seeded positions do not keep locomotion active.
@@ -1350,6 +1377,7 @@ impl EntityPrediction {
     }
 
     /// Consumes each stamped NPC position once; snapshot repetition cannot restart its arrival clock.
+    /// A new pose under an unchanged stamp is one that an event committed, and places the actor.
     pub(crate) fn observe_counter_timed_npc(
         &mut self,
         id: u32,
@@ -1362,13 +1390,14 @@ impl EntityPrediction {
         let sample = self.by_id.entry(id).or_insert_with(|| {
             PredictSample::seed(server_pos, heading, speed, speed_base, Mover::Server)
         });
-        sample.take_wire_heading(heading);
         sample.packet_speed = speed;
         sample.packet_speed_base = speed_base;
         let previous = sample.npc_arrival;
         if previous.is_some_and(|arrival| arrival.stamp == stamp) {
+            sample.take_committed_pose(server_pos, heading);
             return;
         }
+        sample.take_wire_heading(heading);
         let ticks = NpcArrival::budget(stamp);
         sample.mover = Mover::Server;
         sample.npc_arrival = Some(NpcArrival {
