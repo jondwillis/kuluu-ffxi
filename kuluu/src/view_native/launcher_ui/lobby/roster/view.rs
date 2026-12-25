@@ -5,11 +5,12 @@
 use bevy::input_focus::InputFocus;
 use bevy::picking::events::{PointerClick, PointerOver};
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, text_size};
+use kuluu_render::hud::chrome;
+use kuluu_render::hud::style::{self, space, text_size};
 use kuluu_session::lobby_client::CharSlot;
 
 use super::super::help_bar::{self, LobbyHelpText};
-use super::super::text::{entry, label, lobby_entry, RosterNames};
+use super::super::text::{entry, label, lobby_entry, proportional_at, RosterNames};
 use super::super::RosterMode;
 use super::input::ChosenSlot;
 use super::model::{
@@ -48,10 +49,11 @@ pub(super) struct RosterNameCache(RosterNames);
 const SLOT_FILL: Color = kuluu_render::hud::style::theme::CELL_BG;
 const SLOT_CURSOR_FILL: Color = kuluu_render::hud::style::theme::CURSOR_BG;
 const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
-const OPTIONS_FILL: Color = kuluu_render::hud::style::theme::FRAME_BG;
 const RENAME_NAME_COLOR: Color = kuluu_render::hud::style::theme::ROSTER_RENAME_NAME;
 const MARK_COLOR: Color = kuluu_render::hud::style::theme::ROSTER_RACE_CHANGE_MARK;
 const RACE_CHANGE_MARK: &str = "\u{2605}";
+/// The line under the Options title, condensed to the box as the reference's.
+const SETTINGS_HINT: &str = "+ : Settings Management";
 
 /// A roster entry's name colour: yellow while it must be renamed.
 pub(super) fn name_color(character: Option<&CharSlot>) -> Color {
@@ -132,31 +134,34 @@ pub(super) fn spawn_roster(
 }
 
 fn spawn_options(top: &mut ChildSpawnerCommands) {
-    top.spawn((
-        RosterOptions,
-        Node {
-            flex_direction: FlexDirection::Column,
-            align_items: AlignItems::Stretch,
-            padding: UiRect::all(space::GUTTER.times(2.0).val()),
-            row_gap: space::GUTTER.val(),
-            border_radius: BorderRadius::all(space::GUTTER.times(2.0).val()),
-            ..default()
-        },
-        BackgroundColor(OPTIONS_FILL),
-    ))
-    .with_children(|options| {
-        options.spawn((
-            label("Options"),
-            Node {
-                align_self: AlignSelf::Center,
-                ..default()
-            },
-            Pickable::IGNORE,
-        ));
-        options.spawn((label("+ : Settings Management"), Pickable::IGNORE));
-        // Load above Save, as the reference stacks them.
-        spawn_list_button_pills(options);
-    });
+    let (mut node, fill, edge) = chrome::menu_frame();
+    node.width = space::PANEL_WIDTH.val();
+    node.align_items = AlignItems::Center;
+    node.padding = UiRect {
+        top: space::GUTTER.times(3.0).val(),
+        bottom: space::GUTTER.val(),
+        ..default()
+    };
+    // The reference box stands in from the edge further than the count lines.
+    node.margin.right = space::MARGIN.val();
+    chrome::clear_title(&mut node);
+    top.spawn((RosterOptions, node, fill, edge))
+        .with_children(|options| {
+            chrome::spawn_title_row(options, |row| {
+                style::spawn_title(row, (), "Options");
+            });
+            options.spawn((
+                proportional_at(
+                    SETTINGS_HINT,
+                    text_size::SMALL,
+                    text_size::NARROW_TRACKING_PX,
+                ),
+                TextLayout::no_wrap(),
+                Pickable::IGNORE,
+            ));
+            // Load above Save, as the reference stacks them.
+            spawn_list_button_pills(options);
+        });
 }
 
 fn spawn_grid(middle: &mut ChildSpawnerCommands, chars: &CharListData) {
