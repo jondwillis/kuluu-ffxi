@@ -626,7 +626,7 @@ pub mod text_size {
     pub const PROSE_TRACKING_PX: f32 = 0.2;
     /// Letter spacing, in logical pixels, of an item row's name and value, which the
     /// proportional list face draws at [`LIST`] size.
-    pub const ITEM_TRACKING_PX: f32 = -0.4;
+    pub const ITEM_TRACKING_PX: f32 = 0.1;
     /// Letter spacing, in logical pixels, of a Config form label in the menu face.
     pub const FORM_TRACKING_PX: f32 = 1.1;
     /// The reference chat cell. Log continuation lines indent by two of them, and the phrase
