@@ -560,8 +560,8 @@ const ITEM_TARGET_HINT: &str = "Select target to use item on.";
 
 /// Help-bar title and hint while the Items window's Options box has focus
 /// (docs/items-window-observations.md).
-const SORT_CONFIRM_HINT: &str = "Sort items?";
-const MOVE_ITEM_HINT: &str = "Select item to move.";
+pub const SORT_CONFIRM_HINT: &str = "Sort items?";
+pub const MOVE_ITEM_HINT: &str = "Select item to move.";
 
 pub fn option_help(id: SortOptionId) -> (&'static str, &'static str) {
     match id {

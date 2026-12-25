@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Context, Result};
@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 pub const ITEM_ORDER_FILE_VERSION: u32 = 1;
 const ITEM_ORDER_FILE: &str = "item-order.json";
+const STORAGE_ORDER_FILE: &str = "storage-order.json";
 
 /// On-disk display orders keyed by character id: Items (inventory slot
 /// indices) and Emote List (emote ids), one file each. The reference keeps both
@@ -184,8 +185,57 @@ pub fn sync_item_order(
     }
 }
 
-/// Persists the Items display order per character. Host-side storage for the
-/// reference's client-side order; omit it to keep the order session-only.
+/// Each storage container's display order, as slot indices. Auto and Manual
+/// move in a storage window write it; like the Items order it is client-side.
+#[derive(Resource, Debug, Default, Clone, PartialEq, Eq)]
+pub struct StorageOrders(pub BTreeMap<u8, Vec<u8>>);
+
+impl StorageOrders {
+    /// The file layout is the Items one, so each container is stored as its
+    /// id, its length and its slots.
+    fn flatten(&self) -> Vec<u8> {
+        let mut flat = Vec::new();
+        for (&container, slots) in &self.0 {
+            let len = u8::try_from(slots.len()).unwrap_or(u8::MAX);
+            flat.extend([container, len]);
+            flat.extend(slots.iter().take(usize::from(len)));
+        }
+        flat
+    }
+
+    fn unflatten(flat: &[u8]) -> Self {
+        let mut orders = BTreeMap::new();
+        let mut rest = flat;
+        while let [container, len, tail @ ..] = rest {
+            let len = usize::from(*len).min(tail.len());
+            orders.insert(*container, tail[..len].to_vec());
+            rest = &tail[len..];
+        }
+        Self(orders)
+    }
+}
+
+#[derive(Resource)]
+pub(crate) struct StorageOrderStoreRes(ItemOrderStoreRes);
+
+/// Keeps [`StorageOrders`] in step with its store, as [`sync_item_order`] does
+/// for the Items order.
+pub(crate) fn sync_storage_order(
+    scene_state: Res<SceneState>,
+    mut orders: ResMut<StorageOrders>,
+    res: Option<ResMut<StorageOrderStoreRes>>,
+) {
+    let (Some(id), Some(mut res)) = (scene_state.snapshot.self_char_id, res) else {
+        return;
+    };
+    if let Some(flat) = res.0.sync(id, &orders.flatten()) {
+        *orders = StorageOrders::unflatten(&flat);
+    }
+}
+
+/// Persists the Items and storage display orders per character. Host-side
+/// storage for the reference's client-side orders; omit it to keep them
+/// session-only.
 pub struct ItemOrderStorePlugin;
 
 impl Plugin for ItemOrderStorePlugin {
@@ -194,7 +244,15 @@ impl Plugin for ItemOrderStorePlugin {
             ITEM_ORDER_FILE,
             "item order",
         ))
-        .add_systems(Update, sync_item_order.run_if(has_sort_options));
+        .init_resource::<StorageOrders>()
+        .insert_resource(StorageOrderStoreRes(ItemOrderStoreRes::in_config_dir(
+            STORAGE_ORDER_FILE,
+            "storage order",
+        )))
+        .add_systems(
+            Update,
+            (sync_item_order.run_if(has_sort_options), sync_storage_order),
+        );
     }
 }
 
@@ -308,6 +366,28 @@ mod tests {
         app.world_mut().resource_mut::<SortOptions>().order = vec![1];
         app.update();
         assert_eq!(std::fs::read(&path).unwrap(), corrupt);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn storage_orders_round_trip_per_container_across_a_reload() {
+        let path = tmp_path();
+        let storage_app = |path: PathBuf| {
+            let mut app = app(tmp_path(), 7);
+            app.init_resource::<StorageOrders>()
+                .insert_resource(StorageOrderStoreRes(ItemOrderStoreRes::new(Some(
+                    ItemOrderStore::new(path),
+                ))))
+                .add_systems(Update, sync_storage_order);
+            app.update();
+            app
+        };
+        let mut first = storage_app(path.clone());
+        let orders = StorageOrders(BTreeMap::from([(1, vec![5, 3, 4]), (8, vec![2])]));
+        *first.world_mut().resource_mut::<StorageOrders>() = orders.clone();
+        first.update();
+        let second = storage_app(path.clone());
+        assert_eq!(*second.world().resource::<StorageOrders>(), orders);
         std::fs::remove_file(&path).ok();
     }
 

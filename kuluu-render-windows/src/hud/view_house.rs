@@ -11,7 +11,8 @@ use super::chrome::menu_frame;
 use super::detail_badges::DetailBadges;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
-    detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_FONT_PX, DETAIL_ICON_GAP_PX,
+    detail_card_frame, detail_card_text, spawn_detail_icon, CONFIRM_ROWS, CONFIRM_TITLE,
+    DETAIL_FONT_PX, DETAIL_ICON_GAP_PX, PICKED,
 };
 use super::item_ui::{self, theme};
 use super::layout::{HudPlace, HudRegion};
@@ -107,6 +108,17 @@ pub struct StorageView {
     /// Some while the count control (No. of Items) has the input for the
     /// stack under the focused pane's cursor (kuluu-next-f6s0.24.1.4).
     pub quantity: Option<StackCount>,
+    /// Some while Manual Sort's move mode owns the focused pane's cursor.
+    pub manual: Option<StorageMove>,
+}
+
+/// Manual Sort's move mode in a storage window
+/// (docs/storage-dim-refine-observations-implement-084c-w484-20261225.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct StorageMove {
+    /// The focused pane's slot Enter picked. The next Enter inserts it at the
+    /// cursor row.
+    pub picked: Option<u8>,
 }
 
 /// Which list beside a storage window holds the input
@@ -118,6 +130,8 @@ pub enum StorageOptionsFocus {
     Options(usize),
     /// The Switch list, on a row of [`StorageView::switch_rows`].
     Switch(usize),
+    /// Auto's "Sort items?" prompt; `yes` is the Commands cursor.
+    SortConfirm { yes: bool },
 }
 
 /// One row of the Switch list. Container 0 is the Inventory row.
@@ -254,6 +268,8 @@ enum Surface {
     Containers,
     MoogleContainers,
     Options,
+    /// The Commands box of Auto's prompt, under the Options rows.
+    Confirm,
     Switch,
     Detail,
     Quantity,
@@ -456,6 +472,30 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                 );
             }
             menu_list::spawn_slots(list, OPTION_BUTTONS.len(), |_, _| {});
+            list.spawn((
+                Surface::Confirm,
+                MenuList::default(),
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    display: Display::None,
+                    ..default()
+                },
+                Pickable::IGNORE,
+            ))
+            .with_children(|confirm| {
+                style::spawn_outlined(
+                    confirm,
+                    Node {
+                        margin: UiRect::left(menu_list::FRAME_PADDING.times(2.0).val()),
+                        ..default()
+                    },
+                    (),
+                    CONFIRM_TITLE,
+                    style::text_size::TITLE,
+                    theme::MUTED,
+                );
+                menu_list::spawn_slots(confirm, CONFIRM_ROWS.len(), |_, _| {});
+            });
         });
     // The Switch list takes the Options box's place in the same corner.
     let (list, mut switch, bg, border) = menu_list::frame();
@@ -597,6 +637,18 @@ fn options_list(surface: &Surface, view: &StorageView) -> MenuList {
             focused: cursor.is_some(),
         };
     }
+    if matches!(surface, Surface::Confirm) {
+        let cursor = match view.options {
+            Some(StorageOptionsFocus::SortConfirm { yes }) => Some(usize::from(!yes)),
+            _ => None,
+        };
+        return MenuList {
+            question: None,
+            rows: CONFIRM_ROWS.into_iter().map(MenuListRow::pill).collect(),
+            cursor,
+            focused: cursor.is_some(),
+        };
+    }
     let cursor = match view.options {
         Some(StorageOptionsFocus::Options(row)) => Some(row),
         _ => None,
@@ -633,6 +685,9 @@ fn update_surface(
                 view.is_some_and(|v| v.composition == StorageComposition::Bank) && switch.is_none()
             }
             Surface::Switch => switch.is_some(),
+            Surface::Confirm => view.is_some_and(|v| {
+                matches!(v.options, Some(StorageOptionsFocus::SortConfirm { .. }))
+            }),
             Surface::Containers => {
                 projection.is_some()
                     && screen.selector == StorageSelector::ViewHouse
@@ -648,8 +703,12 @@ fn update_surface(
             }
         };
         if let (Some(list), Some(view)) = (
-            list.as_mut()
-                .filter(|_| matches!(surface, Surface::Options | Surface::Switch)),
+            list.as_mut().filter(|_| {
+                matches!(
+                    surface,
+                    Surface::Options | Surface::Switch | Surface::Confirm
+                )
+            }),
             view,
         ) {
             let want = show.then(|| options_list(surface, view));
@@ -800,10 +859,29 @@ fn update_rows(
                 && v.focused == tag.pane
                 && start.saturating_add(tag.slot) == cursor
         });
+        let row = active.map(|v| v.rows(tag.pane).2.saturating_add(tag.slot));
+        let picked = item.is_some_and(|item| {
+            active.is_some_and(|v| {
+                v.focused == tag.pane && v.manual.and_then(|m| m.picked) == Some(item.index)
+            })
+        });
+        let whole_row_dim = active.zip(row).is_some_and(|(v, row)| {
+            dim_whole_row(
+                v,
+                tag.pane,
+                row,
+                scene
+                    .as_ref()
+                    .is_some_and(|s| s.snapshot.self_in_mog_house()),
+            )
+        });
         color.set_if_neq(TextColor(if counting && item.is_some() {
             item_ui::PENDING_EQUIPMENT
+        } else if picked {
+            PICKED
         } else if item.is_some_and(|item| {
             blocked
+                || whole_row_dim
                 || item.unselectable
                 || dim_locked_safe_furnishing(
                     item,
@@ -894,6 +972,22 @@ fn update_scrollbars(
             (rows.len(), start)
         });
         list_view::apply_scrollbar(&mut track_node, &mut thumb_node, start, total);
+    }
+}
+
+/// Storage rows the reference dims as a group
+/// (docs/storage-dim-refine-observations-implement-084c-w484-20261225.json):
+/// every storage name while the inventory is full, and every row but the
+/// cursor row in the view-only View House window outside the Mog House.
+fn dim_whole_row(view: &StorageView, pane: StoragePane, row: usize, in_mog_house: bool) -> bool {
+    match view.composition {
+        StorageComposition::Bank => {
+            pane == StoragePane::Storage
+                && view.inventory.len() >= usize::from(view.inventory_capacity)
+        }
+        StorageComposition::ReadOnly => {
+            view.origin == StorageOrigin::Selector && !in_mog_house && row != view.storage_cursor
+        }
     }
 }
 
@@ -1135,6 +1229,66 @@ mod tests {
         (options, switch)
     }
 
+    fn bank_view(inventory: usize) -> StorageView {
+        let mut view = screen().active.unwrap();
+        view.composition = StorageComposition::Bank;
+        view.inventory = vec![item(); inventory];
+        view
+    }
+
+    #[test]
+    fn a_full_inventory_dims_every_storage_row_and_leaves_the_inventory_pane() {
+        let full = bank_view(30);
+        for row in 0..3 {
+            assert!(dim_whole_row(&full, StoragePane::Storage, row, true));
+            assert!(!dim_whole_row(&full, StoragePane::Inventory, row, true));
+        }
+        let room = bank_view(29);
+        assert!(!dim_whole_row(&room, StoragePane::Storage, 0, true));
+        assert!(!dim_whole_row(&room, StoragePane::Storage, 1, true));
+    }
+
+    #[test]
+    fn view_house_outside_the_mog_house_dims_all_rows_but_the_cursor_row() {
+        let mut view = screen().active.unwrap();
+        view.storage_cursor = 1;
+        let dim = |view: &StorageView, inside| {
+            (0..3)
+                .map(|row| dim_whole_row(view, StoragePane::Storage, row, inside))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(dim(&view, false), [true, false, true]);
+        assert_eq!(dim(&view, true), [false; 3], "inside a Mog House");
+        view.origin = StorageOrigin::Command;
+        assert_eq!(dim(&view, false), [false; 3], "a typed command");
+    }
+
+    /// Auto's prompt shows Yes and No pills under the Options rows with the
+    /// pointer on No.
+    #[test]
+    fn the_sort_prompt_shows_the_commands_rows_under_the_options_box() {
+        let mut app = presented_app(true);
+        let confirm = |app: &mut App| {
+            let world = app.world_mut();
+            let mut lists = world.query::<(&Surface, &Node, &MenuList)>();
+            lists
+                .iter(world)
+                .find(|(surface, ..)| matches!(surface, Surface::Confirm))
+                .and_then(|(_, node, list)| (node.display != Display::None).then(|| list.clone()))
+        };
+        set_options(&mut app, Some(StorageOptionsFocus::Options(0)));
+        assert!(confirm(&mut app).is_none());
+        set_options(
+            &mut app,
+            Some(StorageOptionsFocus::SortConfirm { yes: false }),
+        );
+        let list = confirm(&mut app).expect("the Commands box");
+        assert_eq!(list.rows, CONFIRM_ROWS.map(MenuListRow::pill).to_vec());
+        assert_eq!((list.cursor, list.focused), (Some(1), true));
+        let options = options_lists(&mut app).0.expect("Options stays up");
+        assert_eq!((options.cursor, options.focused), (None, false));
+    }
+
     fn set_options(app: &mut App, options: Option<StorageOptionsFocus>) {
         let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
         let view = screen.active.as_mut().unwrap();
@@ -1299,6 +1453,7 @@ mod tests {
                 options: None,
                 switch_rows: Vec::new(),
                 quantity: None,
+                manual: None,
             }),
             ..default()
         }
