@@ -605,6 +605,45 @@ mod tests {
         assert_eq!(drawn, [ElementIcon::Water]);
     }
 
+    /// An empty Layout list still rests the cursor on its first slot
+    /// (artifacts/implement-084c-w412/03-mogsafe2-list-t0.png).
+    #[test]
+    fn an_empty_layout_list_shows_the_cursor_on_its_first_slot() {
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        let level = MogHouseMenuLevel::LayoutList;
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![2],
+                ..Default::default()
+            }),
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot::default())
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        app.update();
+        let world = app.world_mut();
+        let mut bars = world.query::<(&ListBar, &Visibility)>();
+        let shown: Vec<usize> = bars
+            .iter(world)
+            .filter(|(_, visibility)| **visibility != Visibility::Hidden)
+            .map(|(ListBar(slot), _)| *slot)
+            .collect();
+        assert_eq!(shown, [0]);
+    }
+
     #[test]
     fn the_page_follows_the_cursor_one_row_at_a_time() {
         assert_eq!(page_top(0, 3, 3), 0);
