@@ -71,6 +71,9 @@ Beyond the base state, three scene sections have one schema on both sides (`scri
   Keys: `damage_display`, `shadows`, `weapon_effect`, `area_display`, `party_icon_display`, `timer_display`, the `0x99` bits `icon_type`, `furniture_camera_collision`, `target_expressions`, `effects_0`..`effects_17` (option `0x92` bits), and `chat_filter_1`..`chat_filter_55` (0 OFF, 1 ON, 2 Hold).
   Option map: `docs/config-option-ids-static-research-20261204.md`. Rows not yet mapped read as missing.
 
+`player.status` is the reference client's own status copy, but the last received server status on Kuluu.
+During an event the reference copy can return to 0; compare `player.status_server=player.status` for the server status on both sides.
+
 `i` is an index, `-1` for the last item, or `FIELD=VALUE`. Examples: `entities[name=Funguar].anim`, `chat[mode=20].text`, `chat[-1].text`.
 A scene section is read only when a path names it. `state --scene` prints all three. `--tol N` (or `"tol"` in a step) lets numbers such as `pos` differ by N; a golden keeps its recorded tolerance.
 Example step: `{"do":"golden","name":"funguar-hit-lines","paths":["entities[name=Funguar].name","chat[mode=20].text","chat[mode=21].text"]}`.

@@ -310,9 +310,9 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "docs/lobby-check-batch11-implement-084c-w237-20261224.json",
+   "evidence": "docs/batch16-title-music-engage-macro-check-implement-084c-w284-20261225.json; artifacts/implement-084c-w284/title_audio.log; docs/lobby-check-batch11-implement-084c-w237-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 on 6078dbc7d: window rows, music icons inside the panel, title-volume fade at world entry and lobby menu cues match; choices 0-5 and persistence matched on 63e11bedc. Differ: choice * does not change track from 034 to 108 after about 145 s; aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9).",
+   "reason": "2026-12-25 on 324cc2919: choice * fades track 034 at 131.62 s and starts 108 at 137.95 s (reference frame rule 131.6 and 138.0; reference wall times on this laptop 142.7-146.5 s); choice 6 has no later change. Window rows, music icons, title-volume fade, menu cues (6078dbc7d) and choices 0-5 and persistence (63e11bedc) matched. Differ: aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9).",
    "identity": "november",
    "needs": [
     "kuluu-next-f6s0.32.1.5",
