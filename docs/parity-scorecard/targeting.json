@@ -939,6 +939,16 @@
    "bead": "kuluu-next-q48qy",
    "evidence": "docs/first-pick-equal-depth-order-observations-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/trial.jsonl",
    "identity": "implement-d433-w47-9466a341e"
+  },
+  {
+   "family": "targeting",
+   "scenario": "No-target Tab or Enter on a player who moved onto an NPC from beyond it",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference takes the NPC (the moved player is drawn 0.00005 yalm farther), Kuluu takes the player (server position, exact tie). From the near side both take the player.",
+   "bead": "kuluu-next-njbc7",
+   "evidence": "docs/first-pick-overlap-retrial-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/overlap.jsonl",
+   "identity": "implement-d433-w47-9466a341e"
   }
  ]
 }
