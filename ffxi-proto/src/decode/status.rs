@@ -98,10 +98,10 @@ impl CharStatus {
     pub(crate) const EFFECT_SOURCE_LEN: usize = Self::EFFECT_HIGH_OFFSET + 8;
     pub(crate) const UNIQUE_NO_OFFSET: usize = 0x20;
     pub(crate) const FLAGS0_OFFSET: usize = 0x24;
-    /// `flags0_t.hpp : 8` at bits 16..24 (vendor/server/src/map/packets/char_status.cpp flags0_t).
     /// `flags0_t.Chocobo_Index : 3` (vendor/server/src/map/packets/char_status.cpp flags0_t).
     pub(crate) const CHOCOBO_INDEX_SHIFT: u32 = 13;
     pub(crate) const CHOCOBO_INDEX_MASK: u32 = 0x7;
+    /// `flags0_t.hpp : 8` at bits 16..24 (vendor/server/src/map/packets/char_status.cpp flags0_t).
     pub(crate) const HPP_SHIFT: u32 = 16;
     pub(crate) const HPP_MASK: u32 = 0xFF;
     /// `flags0_t.HideFlag`, the first bit (vendor/server/src/map/packets/char_status.cpp).
