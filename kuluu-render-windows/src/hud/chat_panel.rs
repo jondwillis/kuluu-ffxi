@@ -4013,11 +4013,12 @@ mod tests {
         assert!(party.iter().all(|&z| log < z), "log {log}, party {party:?}");
     }
 
+    /// The target panel covers the log, and the windows cover the target panel.
     #[test]
-    #[ignore = "kuluu-next-vxne.13: the target panel is placed at layer 0, under the log"]
     fn the_log_draws_under_the_target_panel() {
         let (log, target, _) = log_target_and_party_layers();
         assert!(log < target, "log {log}, target {target}");
+        assert!(target < style::WINDOW_Z, "target {target}");
     }
 
     #[test]
