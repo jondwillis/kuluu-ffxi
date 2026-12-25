@@ -457,3 +457,74 @@ fn the_stage_a_wind_up_settles_into_brings_its_own_times() {
     assert_eq!(play.until_start(0, "mi10").units, CUT);
     assert_eq!(play.newest(0).unwrap().outgoing_duration, 10.0);
 }
+
+/// The last clip of a window that ended while the queue still had one frame of it to play.
+fn assert_ended_early(start: &Start) {
+    assert_eq!(start.replaced.remaining_loops, 1, "the clip still plays");
+}
+
+#[test]
+fn a_draw_or_sheathe_window_that_ends_early_still_leaves_over_its_own_time() {
+    for blend in [(8, 8), (10, 20)] {
+        let mut play = Play::new(
+            standing_clips(),
+            weapon_clips(),
+            vec![
+                once(b"in 0", b"ind?", 72, blend),
+                once(b"out0", b"otd?", 72, blend),
+            ],
+        );
+        for (engaged, clip, next, rate) in
+            [(true, "ind0", "btl0", 0.35), (false, "otd0", "idl0", 0.25)]
+        {
+            play.engaged = engaged;
+            play.until_start(0, clip);
+            play.lag_the_queue();
+            let start = play.until_start(0, next);
+            assert_ended_early(&start);
+            assert_eq!(start.units, f32::from(blend.1), "{clip} to {next}");
+            assert_eq!(start.key, rate, "{next} starts on its first key");
+            play.run(30);
+        }
+    }
+}
+
+#[test]
+fn a_stand_up_that_ends_early_still_leaves_over_its_own_time() {
+    for (pose, last, out) in [
+        (PoseState::Heal, "rx20", 20.0),
+        (PoseState::Sit, "si20", 10.0),
+    ] {
+        let mut play = Play::new(rest_clips(), Vec::new(), rest_routines());
+        play.pose = pose;
+        play.run(100);
+        play.pose = PoseState::Idle;
+        play.until_start(0, last);
+        play.lag_the_queue();
+        let start = play.until_start(0, "idl0");
+        assert_ended_early(&start);
+        assert_eq!((start.units, start.key), (out, 0.25), "{last}");
+    }
+}
+
+#[test]
+fn a_swing_that_ends_early_still_leaves_over_its_own_time() {
+    // The rabbit's `ati2` authors no transition-out, so the stance cuts in.
+    for (blend, units) in [((12, 20), 20.0), ((10, 0), CUT)] {
+        let mut battle = weapon_clips();
+        battle.extend(both_slots("at0", 50, 1.0));
+        let mut play = Play::new(
+            standing_clips(),
+            battle,
+            vec![once(b"ati0", b"at0?", 98, blend)],
+        );
+        play.engaged = true;
+        play.run(20);
+        play.swing();
+        play.until_start(0, "at00");
+        play.lag_the_queue();
+        let start = play.until_start(0, "btl0");
+        assert_ended_early(&start);
+        assert_eq!((start.units, start.key), (units, 0.35));
+    }
+}
