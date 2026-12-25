@@ -4,8 +4,8 @@
 //! This plugin draws it while the owner's detail page or the Vana'Bout list is
 //! the top menu level:
 //! the objective title after a round mark, the indented description,
-//! `Number Required : count/required`, the reward heading with the repeatable flag, and the rewards. The last
-//! three stay at the window's foot while the description clips above them. The
+//! `Number Required : count/required`, the reward heading with the repeatable
+//! flag, and the rewards. The last three stay at the window's foot while the description clips above them. The
 //! question stands in a second box under it, with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
 //! reference shows two questions in turn: `Remove
@@ -68,7 +68,7 @@ const BOTTOM_INSET: Length = space::GUTTER.times(5.0);
 const LINE_GAP: Length = space::GUTTER.times(2.0);
 /// Room between the title line and the description.
 const TITLE_GAP: Length = space::MARGIN;
-/// These three are measured from [`FOOTER_INSET`].
+// The mark and the indents are offsets from [`FOOTER_INSET`].
 const MARK_LEFT: Length = space::GUTTER.times(6.0);
 const TITLE_INDENT: Length = space::GUTTER.times(14.0);
 const DESCRIPTION_INDENT: Length = space::MARGIN.plus(space::GUTTER);
