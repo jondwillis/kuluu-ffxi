@@ -215,7 +215,10 @@ fn apply_role_fonts(
             | EquipRole::CellCount(_)
             | EquipRole::StorageCount(_) => &italic,
             EquipRole::CellLabel(_) => &menu_face,
-            EquipRole::StorageRow(_) => &list_face,
+            // The item card's lines keep the face the shared card gives them.
+            EquipRole::StorageRow(_) | EquipRole::DetailName | EquipRole::DetailRow(_) => {
+                &list_face
+            }
             _ => &regular,
         };
         select(entity, source, false);
