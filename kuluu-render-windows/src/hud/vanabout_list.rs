@@ -1079,6 +1079,26 @@ mod tests {
     }
 
     #[test]
+    fn a_row_with_a_name_and_no_progress_takes_the_small_row_mark() {
+        let mut app = app(
+            vec![
+                view_row(43, Some("Tutorial"), 0, None),
+                view_row(44, None, 0, None),
+            ],
+            1,
+        );
+        app.update();
+        let world = app.world_mut();
+        let marks: Vec<_> = world
+            .query::<(&Node, &BackgroundColor)>()
+            .iter(world)
+            .filter(|(_, colour)| colour.0 == ORB_IN_LOG)
+            .map(|(node, _)| (node.width, node.height))
+            .collect();
+        assert_eq!(marks, [(ORB_SMALL.val(), ORB_SMALL.val())]);
+    }
+
+    #[test]
     fn an_open_detail_replaces_the_vanabout_list() {
         use super::super::vanabout_detail::{DetailQuestion, VanaboutDetail};
         let mut app = app_with_cursor_at_top();
