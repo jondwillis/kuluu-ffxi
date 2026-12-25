@@ -33,6 +33,7 @@ pub mod equip_set_option {
     pub const DELETE: usize = 4;
     pub const USE_CURRENT: usize = 5;
     pub const EQUIP: usize = 6;
+    pub const STYLE_LOCK: usize = 7;
 }
 
 pub const PAGE_ROWS: usize = 20;

@@ -15,7 +15,7 @@ use kuluu_render::hud::equip_set::{
 };
 use kuluu_render::hud::equipment_screen::EquipmentItemOrder;
 use kuluu_render::hud::macro_menu::equip_set_option::{
-    CHANGE_NAME, COPY, DELETE, EDIT, EQUIP, PASTE, USE_CURRENT,
+    CHANGE_NAME, COPY, DELETE, EDIT, EQUIP, PASTE, STYLE_LOCK, USE_CURRENT,
 };
 use kuluu_render::hud::macro_menu::list_index;
 
@@ -418,10 +418,11 @@ fn option(
             stack.pop();
         }
         // Style Lock: an empty set only returns to the list.
-        _ => {
+        STYLE_LOCK => {
             stack.pop();
             return sets.get(set).filter(|s| !s.is_empty()).map(|_| set);
         }
+        _ => {}
     }
     None
 }
@@ -697,7 +698,7 @@ mod tests {
         app.world_mut()
             .resource_mut::<EquipmentSets>()
             .store(0, set.clone());
-        options_row(&mut app, 7);
+        options_row(&mut app, STYLE_LOCK);
         tap(&mut app, Key::Enter);
         assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
         match rx.try_recv() {
@@ -713,7 +714,7 @@ mod tests {
     #[test]
     fn style_lock_on_an_empty_set_sends_nothing() {
         let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetOptions { set: 4 });
-        options_row(&mut app, 7);
+        options_row(&mut app, STYLE_LOCK);
         tap(&mut app, Key::Enter);
         assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
         assert!(rx.try_recv().is_err());
