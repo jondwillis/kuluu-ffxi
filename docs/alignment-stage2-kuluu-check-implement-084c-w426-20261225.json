@@ -1,0 +1,55 @@
+{
+ "record": "alignment-stage2-kuluu-check",
+ "actor": "implement-084c-w426",
+ "date": "2026-12-25",
+ "host": "Laptop.local, loaded (no quiet hold; no timing checks)",
+ "kuluu": {
+  "commit": "0675659b8 (on local main as merge f698e37ad)",
+  "build": "build/implement-084c-w404/bin/kuluu-0675659b8",
+  "profile": "run-client.py defaults (baseline, minimal-ui, 15 FPS, 1280x720; 2560x1440 frames downscaled with Lanczos), KULUU_WINDOW_HIDDEN=1",
+  "server": "shared xi-trial"
+ },
+ "reference": "stored frames only; no reference client launched. Pin and game as in each frame's index entry.",
+ "characters": "Trialxk (tp24nat1212, charid 87); Trialyk (tp25nat1212, charid 89) as headless partner, moved with !pos next to Trialxk for the party",
+ "method": "ink extents at half coverage between the crop median and 98.5th percentile luma (ink_metrics.py rule), and visual crops at the same scale. Positions are compared as offsets within a window, not absolute pixels.",
+ "evidence_dir": "artifacts/implement-084c-w426/ (local only; not published to the share)",
+ "beads": {
+  "kuluu-next-zqlo.31.118": {
+   "verdict": "pass",
+   "frames": ["artifacts/implement-084c-w426/trade_list_kuluu.png", "artifacts/implement-084c-w426/trade_cursor_kuluu.png", "artifacts/implement-084c-w426/trade_count_kuluu.png"],
+   "reference_frames": ["artifacts/implement-084c-w302/item5_count_prompt/trade_max.png"],
+   "name_ink_x": {"reference": 222, "kuluu": 222.5},
+   "icon_x": {"reference": 203, "kuluu": 204},
+   "name_offset_from_panel_edge": {"reference": 22, "kuluu": 22.5, "ratio": 1.02},
+   "row_pitch_px": {"reference": 18, "kuluu": 18},
+   "other": "Stack counts 4, 98, 1 on icons; none on equipment; cursor bar and hand pointer follow the row. No Delivery frame was taken."
+  },
+  "kuluu-next-zqlo.31.119": {
+   "verdict": "Equipment header passes; Edit Equip. Set row differs",
+   "frames": ["artifacts/implement-084c-w426/equipment_kuluu.png", "artifacts/implement-084c-w426/equipset_edit_kuluu.png"],
+   "reference_frames": ["artifacts/implement-084c-w115/equipment_ref.png", "artifacts/implement-084c-w115/equipset_edit_ref.png"],
+   "equipment_header": {"text_rgb": {"reference": [240, 230, 229], "kuluu": [249, 251, 254]}, "text_width_px": {"reference": 110, "kuluu": 106, "ratio": 0.96}, "arrow_width_px": {"reference": 8, "kuluu": 8}, "arrow_height_px": {"reference": 10, "kuluu": 8}, "text_to_arrow_gap_px": {"reference": 5, "kuluu": 6}, "stem_ratio": 1.19},
+   "equip_set_row": {"arrow": "small U+25B8, about 0.5 to 0.7 of the reference size", "gap_px": {"reference": 5, "kuluu": 0}, "text_left_px": {"reference": 239, "kuluu": 262}, "layout": "Kuluu right-aligns the label; the reference centres it over the list"}
+  },
+  "kuluu-next-zqlo.31.120": {
+   "verdict": "pass",
+   "frames": ["artifacts/implement-084c-w426/config_global_kuluu.png", "artifacts/implement-084c-w426/windows_w1_kuluu.png", "artifacts/implement-084c-w426/gameplay_kuluu.png", "artifacts/implement-084c-w426/mousecam_kuluu.png"],
+   "reference_frames": ["artifacts/implement-084c-w115/config_global_ref.png", "artifacts/implement-084c-w115/windows_w1_ref.png"],
+   "title_to_first_header_centre_px": {"global": {"reference": 28, "kuluu": 29.5, "ratio": 1.05}, "window1": {"reference": 28, "kuluu": 28, "ratio": 1.0}},
+   "idle_pill_pitch_px": {"reference": 40, "kuluu": 40},
+   "idle_pill_row_span_px": {"reference": 272, "kuluu": 267, "ratio": 0.98},
+   "clipping": "Last pill inside the window; Gameplay and Mouse/Camera show no clipped label or control."
+  },
+  "kuluu-next-zqlo.31.121": {
+   "verdict": "pass",
+   "frames": ["artifacts/implement-084c-w426/member_list_kuluu.png", "artifacts/implement-084c-w426/search_results_kuluu.png", "artifacts/implement-084c-w426/rearrange_kuluu.png"],
+   "reference_frames": ["artifacts/implement-084c-w351/r19_ref.png", "artifacts/implement-084c-w351/r20_ref.png", "artifacts/implement-084c-w351/r21_ref.png"],
+   "bracket_to_name_px": {"member_list": {"reference": 133, "kuluu": 134, "ratio": 1.01}, "search_results": {"reference": 133, "kuluu": 130, "ratio": 0.98}},
+   "details_width_px": {"reference": 107, "kuluu": 104, "ratio": 0.97},
+   "rearrange_job_column_width_px": {"reference": 85, "kuluu": 88, "ratio": 1.04, "stem_ratio": 0.64},
+   "comment_dot": "Set on Trialyk; drawn between emblem and name, clear of both."
+  }
+ },
+ "new_beads": ["kuluu-next-zqlo.31.125", "kuluu-next-zqlo.31.126", "kuluu-next-zqlo.31.127"],
+ "cleanup": "Party broken up, partner comment cleared, clients and partner stopped. Trialyk position restored and char_flags.disconnecting reset by UPDATE; dumps of both characters otherwise equal the pre-run dump."
+}
