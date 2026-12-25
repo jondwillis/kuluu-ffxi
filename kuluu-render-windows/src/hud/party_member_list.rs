@@ -17,6 +17,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::menu_list::{self, FRAME_PADDING, ROW_END, ROW_HEIGHT};
 use super::player_search::{DETAIL_WIDTH, MARK_SIZE, ROW_TEXT_SIZE};
 use super::style::{self, space, theme, Length};
+use super::typography::CatalogueItalic;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -276,6 +277,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
         .with_children(|mark| {
             mark.spawn((
                 Part::EmblemRank,
+                CatalogueItalic,
                 Text::new(""),
                 style::text_font(Length::points(9.0)),
                 TextColor(Color::WHITE),
@@ -286,6 +288,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
         .with_children(|cell| {
             cell.spawn((
                 Part::Name,
+                CatalogueItalic,
                 Text::new(""),
                 TextLayout::no_wrap(),
                 style::text_font(ROW_TEXT_SIZE),
