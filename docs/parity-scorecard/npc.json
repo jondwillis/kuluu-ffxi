@@ -4598,9 +4598,9 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 324cc2919: clip order matches but starts differ past the 0.33 s spread: +0.35 to +0.78 s from 393 to 416 s, -0.74 to -0.96 s from 471 to 496 s, 781 +0.9 to +1.4 s at 16 to 32 s. 780 plays abf0 while hidden. 786 lacks a 0.14 s wlk0 at 407.5 s.",
-   "bead": "kuluu-next-f6s0.67.89",
-   "evidence": "docs/event36-batch16-check-implement-084c-w282-20261225.json; artifacts/implement-084c-w282/run1; Kuluu 324cc2919, stored reference w240/w182",
+   "reason": "Kuluu d7bf330db: starts at 388 to 416 s are within -0.27 to +0.20 s of the reference. After 470 s every clip is 1.0 to 1.2 s early. 786 lacks a 0.14 s wlk0 at 407.5 s. 780 plays abf0 while hidden.",
+   "bead": "kuluu-next-f6s0.67.117",
+   "evidence": "docs/event36-batch18-check-implement-084c-w337-20261224.json; artifacts/implement-084c-w337/run1; Kuluu d7bf330db, stored reference w240/w182",
    "identity": "november"
   },
   {
@@ -4616,11 +4616,10 @@
   {
    "family": "npc",
    "scenario": "Ceizak event 36 beast shots at 394 to 420 s: actor draws and camera",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 324cc2919: the close-up camera at 399.5 to 402 s now matches (focal 565). Kuluu draws no pixel of 17846786 (composite_gain at DEPARTED_GAIN, 396 to 416 s) where the reference draws it at 396 and 408 to 413 s. The sb44 camera starts 0.7 s late.",
+   "status": "matched",
+   "reason": "Kuluu d7bf330db: 17846786 is drawn with its plant at 396 and 408 to 413 s, the close-up focal is 565 and the tracking camera has the reference focal with a 0.17 s lead, inside the reference spread.",
    "bead": "kuluu-next-f6s0.67.95",
-   "evidence": "docs/event36-batch16-check-implement-084c-w282-20261225.json; artifacts/implement-084c-w282/sheet-408-414.png; Kuluu 324cc2919, stored reference w240/w182",
+   "evidence": "docs/event36-batch18-check-implement-084c-w337-20261224.json; artifacts/implement-084c-w337/sheet-408-413.png, sheet-396-400.png; Kuluu d7bf330db, stored reference w240",
    "identity": "november"
   },
   {
@@ -4628,9 +4627,9 @@
    "scenario": "Ceizak event 36 end scene: book, cave map and tiger (440 to 500 s)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 324cc2919: book, camera poses and cave map match. 17846787 draws 62 of 88 meshes at 486 to 489.5 s (no plant on its back). Cuts and clips run 0.74 to 0.96 s early after 471 s. Narration line position is on kuluu-next-f6s0.67.104.",
-   "bead": "kuluu-next-f6s0.67.90",
-   "evidence": "docs/event36-batch16-check-implement-084c-w282-20261225.json; artifacts/implement-084c-w282/sheet-440-500.png; Kuluu 324cc2919, stored reference w240/w182",
+   "reason": "Kuluu d7bf330db: book, cave map and camera poses match and 17846787 draws 88 of 88 meshes at 484 to 489 s. Cuts and clips run 1.0 to 1.2 s early after 470 s. Narration line position is on kuluu-next-f6s0.67.104.",
+   "bead": "kuluu-next-f6s0.67.117",
+   "evidence": "docs/event36-batch18-check-implement-084c-w337-20261224.json; artifacts/implement-084c-w337/sheet-end.png; Kuluu d7bf330db, stored reference w240",
    "identity": "november"
   },
   {
@@ -4684,12 +4683,11 @@
   {
    "family": "npc",
    "scenario": "Standing NPC turns to the talker with the turn step and back at the event end (default talk event)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w314: the reference eases the drawn yaw (0.875 of the angle is left per 1/60 s tick) and plays the wlk0 half step for a turn above 32 of 256, then does the same back to the rest heading at the event end (Femitte and Aquillina, 15 FPS). Kuluu 324cc2919 sets the yaw in one frame and plays no step, both ways.",
+   "status": "matched",
+   "reason": "Kuluu d7bf330db: drawn yaw eases at 0.58-0.586 per 1/15 s, same step halves both ways, no step below 32 of 256 steps, steps back at the event end (Femitte).",
    "bead": "kuluu-next-q8f1e.4",
-   "evidence": "docs/npc-talk-turn-observations-implement-084c-w314-20261224.json; docs/playtest-group1-check-implement-084c-w307-20261224.json; artifacts/implement-084c-w314/femitte_behind_1.json; artifacts/implement-084c-w307/npc_talk_yaw.log",
-   "identity": "november"
+   "evidence": "docs/engage-teleport-talk-turn-check-implement-084c-w338-20261224.json; artifacts/implement-084c-w338/behind_motion.json; artifacts/implement-084c-w338/talk-yaw.json; against artifacts/implement-084c-w314/",
+   "identity": "084c-w338-d7bf330db"
   },
   {
    "family": "npc",
@@ -4725,6 +4723,16 @@
    "reason": "Reference stays black until a zone change; Kuluu restores the scene at release. HUD, message and control agree.",
    "bead": "kuluu-next-f6s0.67.115",
    "evidence": "docs/event-15-end-screen-colour-paired-implement-084c-w328-20261224.json; artifacts/implement-084c-w328/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor whose 0x00E has name-visibility bit 5, after the event shows it: overhead name",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone 256 event 5054, Amchuchu: the reference draws no name over the actor; Kuluu 1c157d340 draws 'Amchuchu' after the show cue.",
+   "bead": "kuluu-next-f6s0.67.88",
+   "evidence": "docs/event-name-hidden-bit-observation-implement-084c-w335-20261224.json; artifacts/implement-084c-w335/sheet-ref-ev2-5.png; artifacts/implement-084c-w335/sheet-kuluu-ev2-5.png",
    "identity": "november"
   }
  ]

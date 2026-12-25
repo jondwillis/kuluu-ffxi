@@ -608,6 +608,30 @@ fn message_cue_is_not_layout_or_displayed_text() {
     assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
 }
 
+/// `7F 81 <n>` names the linkshell in the list slot that parameter `n`
+/// numbers. Zone 231 entry 19323 is the confirm line of the concierge. The
+/// operand 1 must not read as an inline tag, which would hide the prompt code.
+#[test]
+fn a_linkshell_name_code_reads_its_slot_parameter() {
+    let mut confirm = vec![CC_AUTO, 0x81, 0x01];
+    confirm.extend_from_slice(b", correct?");
+    confirm.extend_from_slice(&[CC_AUTO, 0x31, 0x00, CC_NEWLINE]);
+    let mut query = b"Information for ".to_vec();
+    query.extend_from_slice(&[CC_AUTO, 0x81, 0x01, b':', CC_NEWLINE, CC_SELECTION]);
+    query.extend_from_slice(b"Back.");
+    let dat = StringDat::parse(&synth(&[&confirm, &query])).expect("parse");
+    let name = format!("{{{MARKER_CONCIERGE_NAME}:1}}");
+    let segments = dat.prompt_segments(0).expect("entry");
+    assert_eq!(segments.len(), 1);
+    assert_eq!(segments[0].text, format!("{name}, correct?"));
+    assert_eq!(segments[0].wait, SegmentWait::Confirm);
+    let (prompt, options) = dat.menu(1).expect("a menu");
+    assert_eq!(prompt.trim(), format!("Information for {name}:"));
+    assert_eq!(options, ["Back."]);
+    assert_eq!(dat.param_slots(0), Some(0b10));
+    assert!(!dat.has_unmodelled_code(0));
+}
+
 #[test]
 fn render_markers_match_emitted_output() {
     // The render layer strips {Auto…}/{SetColor…}, resolves {Choice:…}, and

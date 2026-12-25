@@ -1058,6 +1058,14 @@ pub struct PredictSample {
     /// does in retail - only facing is held.
     pub orientation_hold_frames: f32,
 
+    /// Whether the actor's weapon draw holds the drawn yaw this frame. [`predict_entities_system`] copies it from the
+    /// render actor before each step, so the hold ends with the draw, however the draw ends.
+    yaw_held_by_draw: bool,
+
+    /// The drawn yaw is on a turn that a weapon draw interrupts, and eases at [`EntityPrediction::ENGAGE_TURN_TAU`].
+    /// It clears when the yaw reaches the heading or the actor moves off.
+    turns_into_draw: bool,
+
     /// Seconds since the last consumed position update.
     /// Legacy ingestion requires a changed position; stamped NPC packets also refresh unchanged positions.
     pub sample_age: f32,
@@ -1118,6 +1126,33 @@ impl PredictSample {
         }
     }
 
+    /// Whether the drawn yaw is far enough from the received heading for the turn routine to play.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn turn_is_due(&self) -> bool {
+        heading_turn_direction(
+            heading_byte_for_rad(self.rendered_heading_rad),
+            self.wire_heading,
+        )
+        .is_some()
+    }
+
+    /// Exchanges the turn of an engaging actor with its render actor. The render actor's engage machine owns the hold;
+    /// this sample owns the yaw. Players start no turn routine, and an actor that moves off turns without a hold: what
+    /// the reference draws then is not observed.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn share_engage_turn(
+        &mut self,
+        kind: EntityKind,
+        dt: f32,
+        actor: &mut crate::ffxi_actor_render::FfxiRenderActor,
+    ) {
+        let stands = kind != EntityKind::Pc && !self.is_chasing();
+        actor.set_turn_due(stands && self.turn_is_due());
+        let elapsed_frames = dt * crate::ffxi_actor_render::FRAME_RATE;
+        self.yaw_held_by_draw = stands && actor.draw_holds_yaw(elapsed_frames);
+        self.turns_into_draw = stands && (self.turns_into_draw || actor.turns_into_draw());
+    }
+
     pub(crate) fn has_authored_npc_timing(&self) -> bool {
         self.npc_arrival.is_some()
     }
@@ -1149,6 +1184,8 @@ impl PredictSample {
             idle_frames: 0,
             rendered_heading_rad: heading_to_rad(heading),
             orientation_hold_frames: 0.0,
+            yaw_held_by_draw: false,
+            turns_into_draw: false,
             sample_age: 0.0,
             // One AI tick per slot (vendor/server/src/map/map_constants.h kLogicUpdateRate):
             // the first segment budget is
@@ -1281,6 +1318,14 @@ impl EntityPrediction {
     pub const SNAP_NORMAL_EPS_RATIO: f32 = 1e-3;
 
     pub const HEADING_TAU: f32 = 0.10;
+
+    /// The heading ease of a monster's turn that a weapon draw interrupts, before and after the hold. The reference
+    /// closes 0.235 of the gap in each 30 fps frame
+    /// (docs/engage-draw-during-turn-paired-observation-implement-084c-w295-20261225.json, joint 0 yaw).
+    const ENGAGE_TURN_TAU: f32 = 0.125;
+
+    /// The gap at which such a turn has arrived: half a step of the wire's 256.
+    const ENGAGE_TURN_ARRIVED_RAD: f32 = std::f32::consts::PI / 256.0;
 
     /// Squared XZ distance at which the chase counts as arrived on target. The clamp below lands
     /// exactly on `server_pos`, so this only has to clear float noise, not a real gap.
@@ -1614,6 +1659,17 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         }
     }
 
+    if !s.yaw_held_by_draw {
+        ease_heading(s, dt);
+    }
+
+    s.last_update = if record_outcome { outcome } else { None };
+
+    (s.rendered_pos, s.rendered_heading_rad)
+}
+
+/// Turns the drawn yaw toward the target heading for one frame.
+fn ease_heading(s: &mut PredictSample, dt: f32) {
     let target = heading_to_rad(s.target_heading);
     let rightward = (target - s.rendered_heading_rad).rem_euclid(std::f32::consts::TAU);
     let dh = match heading_turn_direction(
@@ -1625,12 +1681,16 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         None if rightward > std::f32::consts::PI => rightward - std::f32::consts::TAU,
         None => rightward,
     };
-    let alpha_h = 1.0 - (-dt / EntityPrediction::HEADING_TAU).exp();
-    s.rendered_heading_rad += dh * alpha_h;
-
-    s.last_update = if record_outcome { outcome } else { None };
-
-    (s.rendered_pos, s.rendered_heading_rad)
+    let tau = if s.turns_into_draw {
+        EntityPrediction::ENGAGE_TURN_TAU
+    } else {
+        EntityPrediction::HEADING_TAU
+    };
+    let left = (-dt / tau).exp();
+    s.rendered_heading_rad += dh * (1.0 - left);
+    if (dh * left).abs() < EntityPrediction::ENGAGE_TURN_ARRIVED_RAD {
+        s.turns_into_draw = false;
+    }
 }
 
 /// Publishes each remote entity's final per-frame transform.
@@ -1646,16 +1706,20 @@ pub struct RemoteTransformSet;
 /// its transform. A running cutscene owns a touched entity's transform until
 /// CutsceneEnded releases it, so those are skipped. The probe's travel direction
 /// is toward the target at the tween's close-in rate (gap over remaining segment
-/// budget) while chasing, still otherwise.
+/// budget) while chasing, still otherwise. The render actor of an engaging monster
+/// says when its weapon draw holds the yaw.
 pub fn predict_entities_system(
     time: Res<Time>,
     mut prediction: ResMut<EntityPrediction>,
     mut probe: ResMut<MotionProbe>,
     cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
-    mut q: Query<(&WorldEntity, &mut Transform), Without<IsSelf>>,
+    mut q: Query<(&WorldEntity, &mut Transform, Option<&Children>), Without<IsSelf>>,
+    #[cfg(not(target_arch = "wasm32"))] mut q_render: Query<
+        &mut crate::ffxi_actor_render::FfxiRenderActor,
+    >,
 ) {
     let dt = time.delta_secs().max(1e-4);
-    for (world, mut transform) in &mut q {
+    for (world, mut transform, children) in &mut q {
         if !matches!(
             world.kind,
             EntityKind::Mob | EntityKind::Pc | EntityKind::Pet | EntityKind::Npc
@@ -1676,6 +1740,16 @@ pub fn predict_entities_system(
         if !sample.initialized {
             continue;
         }
+        // Without a render actor nothing draws a weapon, so nothing holds the yaw.
+        sample.yaw_held_by_draw = false;
+        #[cfg(not(target_arch = "wasm32"))]
+        for child in children.into_iter().flatten() {
+            if let Ok(mut actor) = q_render.get_mut(*child) {
+                sample.share_engage_turn(world.kind, dt, &mut actor);
+            }
+        }
+        #[cfg(target_arch = "wasm32")]
+        let _ = children;
         let (pos, heading_rad) = advance_prediction(sample, dt, probe.enabled);
         if probe.enabled {
             if let Some(u) = sample.last_update {

@@ -1,0 +1,413 @@
+{
+ "id": "clip-handover-blend-static-implement-084c-w346-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w346",
+ "bead": "kuluu-next-w7r7.165",
+ "method": "Static reading of stored motion traces and motion DATs; no client was started and nothing was built.",
+ "identity": {
+  "reference": "4cb22de1, game 30261102_0",
+  "kuluu": "324cc2919 (w316), 1c157d340 and 324cc2919 (w332), d7bf330db (w338)",
+  "installed_motion_data": "game 30261102_0; file 7072 Hume M, 9672 / 9677 / 9682 weapon motion sets, 1568 rabbit (file identified by stage lengths 74, 80 and 76 units = clip lengths 37, 40 and 38)"
+ },
+ "traces": [
+  "artifacts/implement-084c-w316/main/",
+  "artifacts/implement-084c-w295/",
+  "artifacts/implement-084c-w338/",
+  "artifacts/implement-084c-w332/",
+  "artifacts/implement-084c-w329/"
+ ],
+ "units": "One unit is 1/60 s. The reference counts 2 units per 30 FPS frame.",
+ "resolution": "Sample period 0.034 s in both clients. Overlap runs from the first sample that holds both clips to the first sample without the outgoing clip, so it reads up to one period shorter than units / 60. The reference trace field `speed` (node offset 0x14) is the units left on the incoming ramp, so reference units are exact. A reference draw, sheathe or rest clip starts after the queue update of its frame (first sample on key 0), so it shows one more shared sample than a start before the update. Kuluu traces have no such field: its units come from code.",
+ "rule": {
+  "stage_in": "A Motion stage of a routine blends in over the transition-in that its DAT stage authors. 0 plays as 1 unit, a cut in one frame.",
+  "base_pick_after_a_played_out_clip": "When the newest clip of slot 0 or slot 1 has played its last loop, the next idle, walk, run or battle stance blends in over the larger transition-out of the two slots and starts on its first key.",
+  "base_pick_over_a_playing_clip": "Otherwise the base pick blends over 16 units and starts in phase with the clip it replaces.",
+  "proof": {
+   "stage_values": "Every first counter value agrees with the DAT stage: the counter minus the one 2-unit step a start may already have taken.",
+   "two_slots": "w295 engages while turning: slot 0 plays an unfinished idl0 (out 30), slot 1 has a finished ink1 (out 20); btl0 starts over 30 units on its first key, 4 of 4. With slot 1 empty it takes 16 units and an aligned start, 5 of 5. w316: a finished amb1 on slot 1 (18 left after one step) restarts btl0 on slot 0 over 20 units, 9 of 9.",
+   "aligned_start": "start key = (outgoing key + 0.5 * incoming key rate * 16) * incoming span / outgoing span, spans in frames. It gives the observed first key within 0.008 in 45 of 45 starts from a different clip; with 15 units the error is 0.03 to 0.09. See artifacts/implement-084c-w346/aligned-start-check.txt.",
+   "static_reading": "The base pick code of the pinned reference (evidence only) holds the 16-unit constant, the larger-of-two-slots choice and the switch between aligned and zero start. It also excludes the `jmp` family from the aligned start; no trace covers that."
+  }
+ },
+ "corrects": "docs/event36-gesture-handover-static-implement-084c-w189-20261224.json gives 15 units for a base pick. The value is 16. A 30 FPS overlap cannot tell them apart; the counter and the aligned start can.",
+ "table_columns": "overlap is min, median, max seconds; kuluu_cuts counts starts with no shared sample",
+ "table": [
+  {
+   "transition": "wlk0 to idl0",
+   "reference_units": 16,
+   "source": "base pick over a playing clip",
+   "reference_n": 3,
+   "reference_overlap_s": [0.237, 0.238, 0.241],
+   "kuluu_units": 15,
+   "kuluu_n": 3,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.224, 0.235, 0.237],
+   "note": "Five more idl0 starts are the turn routine stage `@tl0` / `@tr0` idl? in 30: 0.51 s."
+  },
+  {
+   "transition": "idl0 to wlk0",
+   "reference_units": 16,
+   "source": "base pick over a playing clip",
+   "reference_n": 3,
+   "reference_overlap_s": [0.239, 0.239, 0.24],
+   "kuluu_units": 15,
+   "kuluu_n": 3,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.237, 0.238, 0.238],
+   "note": "The turn routine starts are left out: stage in 30 in both clients."
+  },
+  {
+   "transition": "run0 to idl0",
+   "reference_units": 16,
+   "source": "base pick over a playing clip",
+   "reference_n": 16,
+   "reference_overlap_s": [0.238, 0.239, 0.24],
+   "kuluu_units": 15,
+   "kuluu_n": 9,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.231, 0.238, 0.298]
+  },
+  {
+   "transition": "idl0 to run0",
+   "reference_units": 16,
+   "source": "base pick over a playing clip",
+   "reference_n": 7,
+   "reference_overlap_s": [0.237, 0.239, 0.241],
+   "kuluu_units": 15,
+   "kuluu_n": 9,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.236, 0.239, 0.291]
+  },
+  {
+   "transition": "wlk0 to ink0",
+   "reference_units": 10,
+   "source": "9682 `in 0` ink? in 10",
+   "reference_n": 6,
+   "reference_overlap_s": [0.17, 0.171, 0.173],
+   "kuluu_units": 1,
+   "kuluu_n": 6,
+   "kuluu_cuts": 6,
+   "kuluu_overlap_s": null,
+   "note": "The turn routine starts idl0 over the draw 0.10 s later; the walk clip still leaves after 10 units."
+  },
+  {
+   "transition": "wlk0 to inf0",
+   "reference_units": 10,
+   "source": "9677 `in 0` inf? in 10",
+   "reference_n": 3,
+   "reference_overlap_s": [0.17, 0.171, 0.173],
+   "kuluu_units": 1,
+   "kuluu_n": 3,
+   "kuluu_cuts": 3,
+   "kuluu_overlap_s": null,
+   "note": "The turn routine starts idl0 over the draw 0.10 s later; the walk clip still leaves after 10 units."
+  },
+  {
+   "transition": "idl0 to ind0",
+   "reference_units": 8,
+   "source": "9672 `in 0` ind? in 8",
+   "reference_n": 9,
+   "reference_overlap_s": [0.136, 0.137, 0.138],
+   "kuluu_units": 1,
+   "kuluu_n": 8,
+   "kuluu_cuts": 8,
+   "kuluu_overlap_s": null
+  },
+  {
+   "transition": "idl0 to ink0",
+   "reference_units": 10,
+   "source": "9682 `in 0` ink? in 10",
+   "reference_n": 8,
+   "reference_overlap_s": [0.17, 0.171, 0.173],
+   "kuluu_units": 1,
+   "kuluu_n": 4,
+   "kuluu_cuts": 4,
+   "kuluu_overlap_s": null
+  },
+  {
+   "transition": "idl0 to inf0",
+   "reference_units": 10,
+   "source": "9677 `in 0` inf? in 10",
+   "reference_n": 11,
+   "reference_overlap_s": [0.169, 0.171, 0.172],
+   "kuluu_units": 1,
+   "kuluu_n": 2,
+   "kuluu_cuts": 2,
+   "kuluu_overlap_s": null
+  },
+  {
+   "transition": "ind0 to btl0",
+   "reference_units": 8,
+   "source": "9672 `in 0` ind? out 8",
+   "reference_n": 8,
+   "reference_overlap_s": [0.102, 0.102, 0.103],
+   "kuluu_units": "1 or 15",
+   "kuluu_n": 7,
+   "kuluu_cuts": 5,
+   "kuluu_overlap_s": [0.235, 0.235, 0.235]
+  },
+  {
+   "transition": "ink0 to btl0",
+   "reference_units": 20,
+   "source": "9682 `in 0` ink? out 20",
+   "reference_n": 8,
+   "reference_overlap_s": [0.307, 0.308, 0.309],
+   "kuluu_units": "1 or 15",
+   "kuluu_n": 4,
+   "kuluu_cuts": 2,
+   "kuluu_overlap_s": [0.236, 0.239, 0.242]
+  },
+  {
+   "transition": "inf0 to btl0",
+   "reference_units": 10,
+   "source": "9677 `in 0` inf? out 10",
+   "reference_n": 11,
+   "reference_overlap_s": [0.136, 0.137, 0.138],
+   "kuluu_units": "1 or 15",
+   "kuluu_n": 2,
+   "kuluu_cuts": 1,
+   "kuluu_overlap_s": [0.242, 0.242, 0.242]
+  },
+  {
+   "transition": "btl0 to otd0",
+   "reference_units": 8,
+   "source": "9672 `out0` otd? in 8",
+   "reference_n": 8,
+   "reference_overlap_s": [0.136, 0.136, 0.138],
+   "kuluu_units": 1,
+   "kuluu_n": 9,
+   "kuluu_cuts": 9,
+   "kuluu_overlap_s": null
+  },
+  {
+   "transition": "btl0 to otf0",
+   "reference_units": 10,
+   "source": "9677 `out0` otf? in 10",
+   "reference_n": 14,
+   "reference_overlap_s": [0.169, 0.171, 0.172],
+   "kuluu_units": 1,
+   "kuluu_n": 0,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": "no trace"
+  },
+  {
+   "transition": "otd0 to idl0",
+   "reference_units": 8,
+   "source": "9672 `out0` otd? out 8",
+   "reference_n": 8,
+   "reference_overlap_s": [0.102, 0.102, 0.103],
+   "kuluu_units": "1 or 15",
+   "kuluu_n": 8,
+   "kuluu_cuts": 4,
+   "kuluu_overlap_s": [0.234, 0.238, 0.257]
+  },
+  {
+   "transition": "otf0 to idl0",
+   "reference_units": 10,
+   "source": "9677 `out0` otf? out 10",
+   "reference_n": 14,
+   "reference_overlap_s": [0.136, 0.137, 0.138],
+   "kuluu_units": null,
+   "kuluu_n": 0,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": "no trace"
+  },
+  {
+   "transition": "otk0 to idl0",
+   "reference_units": 20,
+   "source": "9682 `out0` otk? out 20",
+   "reference_n": 13,
+   "reference_overlap_s": [0.306, 0.307, 0.311],
+   "kuluu_units": null,
+   "kuluu_n": 0,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": "no trace"
+  },
+  {
+   "transition": "idl0 to mw00",
+   "reference_units": 16,
+   "source": "7072 `cawh` mw0? in 16",
+   "reference_n": 54,
+   "reference_overlap_s": [0.237, 0.239, 0.242],
+   "kuluu_units": 16,
+   "kuluu_n": 9,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.231, 0.237, 0.279]
+  },
+  {
+   "transition": "mw00 to mw10",
+   "reference_units": 10,
+   "source": "7072 `sswh` mw1? in 10",
+   "reference_n": 49,
+   "reference_overlap_s": [0.131, 0.136, 0.139],
+   "kuluu_units": 10,
+   "kuluu_n": 0,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": "no direct start: these builds play idl0 between the two (kuluu-next-f6s0.67.112); idl0 to mw10 overlaps 0.132, 0.136, 0.252"
+  },
+  {
+   "transition": "mw10 to mw20",
+   "reference_units": 0,
+   "source": "7072 `sswh` mw2? in 0",
+   "reference_n": 52,
+   "reference_overlap_s": null,
+   "kuluu_units": 0,
+   "kuluu_n": 18,
+   "kuluu_cuts": 18,
+   "kuluu_overlap_s": null
+  },
+  {
+   "transition": "mw20 to idl0",
+   "reference_units": 20,
+   "source": "7072 `sswh` mw2? out 20",
+   "reference_n": 52,
+   "reference_overlap_s": [0.305, 0.307, 0.313],
+   "kuluu_units": 20,
+   "kuluu_n": 16,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.287, 0.305, 0.322]
+  },
+  {
+   "transition": "idl0 to rx00",
+   "reference_units": 10,
+   "source": "7072 `res0` rx0? in 10",
+   "reference_n": 39,
+   "reference_overlap_s": [0.169, 0.171, 0.173],
+   "kuluu_units": 1,
+   "kuluu_n": 12,
+   "kuluu_cuts": 12,
+   "kuluu_overlap_s": null
+  },
+  {
+   "transition": "rx00 to rx10",
+   "reference_units": 0,
+   "source": "7072 `res0` rx1? in 0",
+   "reference_n": 39,
+   "reference_overlap_s": [0.033, 0.034, 0.035],
+   "kuluu_units": 1,
+   "kuluu_n": 12,
+   "kuluu_cuts": 12,
+   "kuluu_overlap_s": null
+  },
+  {
+   "transition": "rx10 to rx20",
+   "reference_units": 10,
+   "source": "7072 `res2` rx2? in 10",
+   "reference_n": 39,
+   "reference_overlap_s": [0.169, 0.171, 0.174],
+   "kuluu_units": 1,
+   "kuluu_n": 12,
+   "kuluu_cuts": 12,
+   "kuluu_overlap_s": null
+  },
+  {
+   "transition": "rx20 to idl0",
+   "reference_units": 20,
+   "source": "7072 `res2` rx2? out 20",
+   "reference_n": 29,
+   "reference_overlap_s": [0.304, 0.307, 0.312],
+   "kuluu_units": "1 or 15",
+   "kuluu_n": 12,
+   "kuluu_cuts": 7,
+   "kuluu_overlap_s": [0.24, 0.253, 0.28]
+  },
+  {
+   "transition": "btl0 to at00",
+   "reference_units": 10,
+   "source": "1568 `ati0` at0? in 10 (rabbit)",
+   "reference_n": 53,
+   "reference_overlap_s": [0.132, 0.137, 0.147],
+   "kuluu_units": 16,
+   "kuluu_n": 47,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.199, 0.238, 0.281]
+  },
+  {
+   "transition": "at00 to btl0",
+   "reference_units": 10,
+   "source": "1568 `ati0` at0? out 10 (rabbit)",
+   "reference_n": 51,
+   "reference_overlap_s": [0.134, 0.137, 0.244],
+   "kuluu_units": 15,
+   "kuluu_n": 50,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.204, 0.238, 0.299],
+   "note": "One of 51 reference starts interrupted the clip: 16 units, aligned start."
+  },
+  {
+   "transition": "at20 to btl0",
+   "reference_units": 0,
+   "source": "1568 `ati2` at2? out 0 (rabbit)",
+   "reference_n": 64,
+   "reference_overlap_s": null,
+   "kuluu_units": 15,
+   "kuluu_n": 41,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.231, 0.237, 0.284]
+  },
+  {
+   "transition": "btl0 to at00",
+   "reference_units": 12,
+   "source": "9672 `ati0` at0? in 12 (player, w316)",
+   "reference_n": 5,
+   "reference_overlap_s": [0.169, 0.17, 0.172],
+   "kuluu_units": 16,
+   "kuluu_n": 10,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.233, 0.251, 0.279]
+  },
+  {
+   "transition": "at00 to btl0",
+   "reference_units": 20,
+   "source": "9672 `ati0` at0? out 20 (player)",
+   "reference_n": 5,
+   "reference_overlap_s": [0.307, 0.307, 0.31],
+   "kuluu_units": 15,
+   "kuluu_n": 8,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.228, 0.246, 0.278],
+   "note": "One more was interrupted before its end: 16 units, 0.239 s, aligned start."
+  },
+  {
+   "transition": "at20 to btl0",
+   "reference_units": 20,
+   "source": "9672 `ati2` at2? out 20 (player)",
+   "reference_n": 4,
+   "reference_overlap_s": [0.306, 0.308, 0.31],
+   "kuluu_units": 15,
+   "kuluu_n": 13,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.228, 0.241, 0.266]
+  },
+  {
+   "transition": "cm00 to idl0",
+   "reference_units": 20,
+   "source": "stage not looked up; units from the counter",
+   "reference_n": 3,
+   "reference_overlap_s": [0.308, 0.308, 0.309],
+   "kuluu_units": 20,
+   "kuluu_n": 3,
+   "kuluu_cuts": 0,
+   "kuluu_overlap_s": [0.305, 0.305, 0.312]
+  }
+ ],
+ "kuluu_code": {
+  "scope": "baseline profile, kuluu-render-actors/src/ffxi_actor_render/",
+  "draw_sheathe_rest": "baseline_motion.rs selection_request: the EngageOverlay and Rest tiers keep the request defaults, 1 unit in and 1 unit out (named_motion.rs NamedMotionRequest::new). ffxi_actor_render.rs engage_timeline drops the stage transitions; advance_rest_phase never had them.",
+  "swing_and_cast_start": "ffxi_actor_render.rs dispatch_action_overlay sets LOCOMOTION_XFADE_IN (16 units) and LOCOMOTION_XFADE_OUT (15 units) for every action. The cast start is right by coincidence. A standing swing has no loop limit, so its clip never counts as played out.",
+  "base_pick": "baseline_motion.rs BASE_PICK_BLEND = 15 and base_pick_blend, which reads slot 0 only. Every base pick starts on key 0; MotionStart::Aligned exists in motion_queue.rs and no baseline request uses it.",
+  "window_race": "The draw, sheathe and rest windows count down apart from the queue. When the window ends one step before the clip completes, base_pick_blend sees a playing clip and takes 15 units; otherwise it takes 1. Cuts: 5 of 7 ind0, 2 of 4 ink0, 1 of 2 inf0, 4 of 8 otd0, 7 of 12 rx20.",
+  "right_already": "Motion stages started by scheduler_runtime.rs carry the DAT values: mw10, mw20, cm00, turn steps, event gestures."
+ },
+ "also_seen": [
+  "The rest loop rx10 advances 0.301 keys per frame in the reference (stage fitted to 93 units) and 0.25 in Kuluu."
+ ],
+ "not_decided": [
+  "Whether slot 2 counts for a played-out clip.",
+  "The `jmp` exclusion.",
+  "Kuluu overlap for otf0 and otk0 to idl0: no trace.",
+  "Kuluu same-name restarts: its trace has no node id.",
+  "Frame rates other than 30 FPS."
+ ],
+ "evidence": "artifacts/implement-084c-w346/ (hand.py, final.py, align.py, stages.py, transitions.json, motion-stages.txt)"
+}

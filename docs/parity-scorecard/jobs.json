@@ -481,16 +481,6 @@
   },
   {
    "family": "jobs",
-   "scenario": "Blue Magic Set Spells list: rows the job level does not allow",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu d7f02e092 at BLU5: Sandspin white, higher-level rows muted, the same rows as the reference frame.",
-   "bead": "kuluu-next-f6s0.25.2",
-   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/b_set_ref.png; artifacts/implement-0e8f-w70/setspells5_kuluu_kuluu.png",
-   "identity": "0e8f-w70-d7f02e092"
-  },
-  {
-   "family": "jobs",
    "scenario": "Blue Magic set window: empty detail pane, job line colour, Type family rows and title",
    "status": "different",
    "reason_class": "needs-fix",
@@ -498,6 +488,16 @@
    "bead": "kuluu-next-zqlo.31.77",
    "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/set_compare.png; artifacts/implement-084c-w323/k_type_list.png",
    "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells list: rows the job level does not allow",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu d7f02e092 at BLU5: Sandspin white, higher-level rows muted, the same rows as the reference frame.",
+   "bead": "kuluu-next-f6s0.25.2",
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/b_set_ref.png; artifacts/implement-0e8f-w70/setspells5_kuluu_kuluu.png",
+   "identity": "0e8f-w70-d7f02e092"
   }
  ]
 }

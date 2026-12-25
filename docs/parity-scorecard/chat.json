@@ -739,15 +739,6 @@
   },
   {
    "family": "chat",
-   "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are echoed to the sender with no warning line and are not delivered",
-   "status": "matched",
-   "bead": "kuluu-next-1yjl.35",
-   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#assist",
-   "reason": "Confirmed mute (char_flags.muted and [ASSIST]Muted read back after zone-in): each sender, reference and Kuluu c3fc788eb, echoes its /assistj line with no warning; neither receiver gets it. The clients agree. The 'delivered' part of the scenario text does not happen on this server; the earlier xi-trial delivery had no confirmed mute. /assiste muted was covered by survey-131d-w78.",
-   "identity": "november"
-  },
-  {
-   "family": "chat",
    "scenario": "Speaker panel: a held Tell is pinned as a bordered top row in its own colour once the log is full",
    "status": "matched",
    "bead": "kuluu-next-0v2r",
@@ -1478,6 +1469,25 @@
   },
   {
    "family": "chat",
+   "scenario": "Full-screen log in Horizontal multi-window: one full panel with the tab strip",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "One full panel, same tabs, Window 2 tab lists its lines (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.75",
+   "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/horiz_full_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are echoed to the sender with no warning line and are not delivered",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.35",
+   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#assist",
+   "reason": "Confirmed mute (char_flags.muted and [ASSIST]Muted read back after zone-in): each sender, reference and Kuluu c3fc788eb, echoes its /assistj line with no warning; neither receiver gets it. The clients agree. The 'delivered' part of the scenario text does not happen on this server; the earlier xi-trial delivery had no confirmed mute. /assiste muted was covered by survey-131d-w78.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
    "scenario": "Assist channel: a second client receives /assistj and /assiste lines in the Assist colours with the (J) or (E) tag, both directions, with the Assist filters ON",
    "status": "matched",
    "reason": "Kuluu c3fc788eb, both directions: sender echo 'Name(J|E) : text', receiver '[GM]Name(J|E) : text' (GM sender) in matching blue (J) and cyan (E) on both clients.",
@@ -1487,12 +1497,12 @@
   },
   {
    "family": "chat",
-   "scenario": "Full-screen log in Horizontal multi-window: one full panel with the tab strip",
-   "status": "matched",
+   "scenario": "Chat log box and full-screen log: log lines use a proportional face",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "One full panel, same tabs, Window 2 tab lists its lines (Kuluu 1c157d340)",
-   "bead": "kuluu-next-zqlo.31.75",
-   "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/horiz_full_pair.png",
+   "reason": "Kuluu draws the monospace body face",
+   "bead": "kuluu-next-zqlo.31.78",
+   "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/off_full_pair.png",
    "identity": "november"
   },
   {
@@ -1519,16 +1529,6 @@
    "status": "matched",
    "reason": "Paired 2026-12-24, reference 4cb22de1, Kuluu 12eac7e02: <t> <hpp> <p1> <pet> arrive expanded in both directions, in the same form.",
    "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (extra: /party); artifacts/implement-0e8f-w63/party-line_ref.png",
-   "identity": "november"
-  },
-  {
-   "family": "chat",
-   "scenario": "Chat log box and full-screen log: log lines use a proportional face",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the monospace body face",
-   "bead": "kuluu-next-zqlo.31.78",
-   "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/off_full_pair.png",
    "identity": "november"
   }
  ]

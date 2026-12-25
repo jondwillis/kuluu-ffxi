@@ -72,6 +72,17 @@ fn motion_resources(clips: &[SkeletonAnimation]) -> Vec<MotionResource> {
         .collect()
 }
 
+/// The resources of `set` that play on the body role.
+fn body_resources(set: &[MotionResource]) -> Vec<MotionResource> {
+    set.iter()
+        .filter(|resource| resource.role.index() == 0)
+        .map(|resource| MotionResource {
+            clip: Arc::clone(&resource.clip),
+            role: resource.role,
+        })
+        .collect()
+}
+
 fn source(resources: &[MotionResource]) -> [MotionDirectory<'_>; 1] {
     [MotionDirectory { resources }]
 }
@@ -205,7 +216,10 @@ pub(super) fn request_baseline_motion(
     };
     let state = &mut actor.baseline_motion;
     if state.requested == Some(key) && state.waist_gated == gated {
-        if matches!(selection.tier, PoseTier::Locomotion) {
+        // A draw that ends on slot 1 keeps its last frame for the stance to blend from.
+        if matches!(selection.tier, PoseTier::Locomotion)
+            && !actor.engage_overlay_progress.shared_with_turn()
+        {
             drop_played_out_layers(&mut prepared.queue, &state.nodes);
         }
         // A held gait keeps the rate its last pick set.
@@ -241,26 +255,25 @@ pub(super) fn request_baseline_motion(
     }
     ResourceSet::refresh(&mut state.own, &actor.animations);
     ResourceSet::refresh(&mut state.battle, &actor.battle_clips);
-    let action_resources = motion_resources(&actor.action_clips);
-    let action_directories = source(&action_resources);
-    let battle_directories = source(
-        state
-            .battle
-            .as_ref()
-            .map_or(&[][..], |set| &set.resources[..]),
-    );
+    let mut action_resources = motion_resources(&actor.action_clips);
+    let battle = state
+        .battle
+        .as_ref()
+        .map_or(&[][..], |set| &set.resources[..]);
     let own = state.own.as_ref().map_or(&[][..], |set| &set.resources[..]);
+    let battle_body: Vec<MotionResource>;
+    let battle_directories = if selection.turn_over_draw {
+        action_resources = body_resources(&action_resources);
+        battle_body = body_resources(battle);
+        source(&battle_body)
+    } else {
+        source(battle)
+    };
+    let action_directories = source(&action_resources);
     let own_body: Vec<MotionResource>;
     let own_directories =
-        if plays_body_only(&selection, !battle_directories[0].resources.is_empty()) {
-            own_body = own
-                .iter()
-                .filter(|resource| resource.role.index() == 0)
-                .map(|resource| MotionResource {
-                    clip: Arc::clone(&resource.clip),
-                    role: resource.role,
-                })
-                .collect();
+        if selection.turn_over_draw || plays_body_only(&selection, !battle.is_empty()) {
+            own_body = body_resources(own);
             source(&own_body)
         } else {
             source(own)

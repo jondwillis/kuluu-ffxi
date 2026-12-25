@@ -1,0 +1,64 @@
+{
+ "id": "event36-batch18-check-implement-084c-w337-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w337",
+ "beads": ["kuluu-next-f6s0.67.89", "kuluu-next-f6s0.67.105", "kuluu-next-f6s0.67.95", "kuluu-next-f6s0.67.90", "kuluu-next-f6s0.67.94"],
+ "identity": {
+  "kuluu": "d7bf330db (batch 18 stage A, not on main at the time), build/implement-084c-w322/bin/kuluu-d7bf330db, --timing, RUST_LOG=info,kuluu_render::scheduler_runtime=debug",
+  "reference": "stored only, no launch: artifacts/implement-084c-w240/run1 (traces) and run2 (frames, camera); artifacts/implement-084c-w182/event30 less 0.17 s; pin 4cb22de1, game 30261102_0",
+  "server": "private local server slot 0 (lazy), account sv6nat1114, character Surveysixn; released after the run"
+ },
+ "method": {
+  "schedule": "docs/trial-goldens/event-36-ceizak-keys.json through pair_drive.replay_keys (artifacts/implement-084c-w337/scripts/drive.py); latest key 0.01 s late in both runs",
+  "run1": "motion_trace only, fresh client, cargo quiet hold. 28.6 fps mean; 28.7 fps and largest gap 0.12 s in 388-416 s. One 1.09 s gap at the MAPLOAD (470.4-471.5 s).",
+  "run2": "fresh client; motion_trace plus screenshots and model_draws. 27.0 fps. Used for draw readings and frames; its captures add wlk0 blips on 17846786, so run1 holds the timing values.",
+  "host_load": "1 min load 10 to 16 on 10 CPUs"
+ },
+ "time_base": "seconds after the !cs 36 send; offset = Kuluu run1 minus reference w240",
+ "tolerance": "reference run-to-run spread 0.00 to 0.33 s",
+ "readings": {
+  "f6s0.67.89_window_388_416": {
+   "columns": "reference s / offset run1 / offset run2",
+   "787_aa50": "388.35 / +0.11 / +0.12",
+   "787_ae80": "393.45 / +0.04 / +0.09",
+   "784_aec0": "403.91 / -0.08 / -0.04",
+   "786_placement_idl0": "407.51 / -0.13 / -0.06",
+   "all_starts_780_to_787": "-0.27 to +0.20 (run1), except the two model reloads where the reference draws no clip for 0.4-0.5 s (782 at 414.71, 784 at 391.95; Kuluu switches straight)",
+   "786_second_walk": "ends at x 246.7 (reference 247.9), never reaches (229,217); Kuluu has no 0.14 s wlk0 at 407.54",
+   "verdict": "pass"
+  },
+  "f6s0.67.105_loadwait": {
+   "mapload_move": "reference 470.54, Kuluu 469.56 (-0.98)",
+   "780_wlk0": "reference 477.90, Kuluu 476.77 (run2 476.84); wanted 477.5-477.9: fail",
+   "787_wlk0": "reference 484.60, Kuluu 483.44 (483.48); wanted about 484.28: fail",
+   "784_wlk0": "reference 490.29, Kuluu 489.13 (489.21); wanted about 490.02: fail",
+   "from_the_move_to_wlk0": "780 7.21 against 7.36 (-0.15), 787 13.88 against 14.06 (-0.18), 784 19.57 against 19.75 (-0.18); on 324cc2919 780 was 6.71. The hold is there and the three are inside the spread.",
+   "hold_at_414_2": "none: 783 aag0 415.35 against 415.46",
+   "verdict": "hold works; absolute times fail because the MAPLOAD is early (kuluu-next-f6s0.67.117)"
+  },
+  "f6s0.67.94_end_hold": {
+   "columns": "reference start+length / Kuluu run1",
+   "782_ad80": "198.55 / 198.59: pass",
+   "782_adz0": "232.01+35.37 / 232.05+35.39: pass",
+   "784_aec0": "403.91+66.61 / 403.84+65.46 (-1.15): fail",
+   "787_ae80": "393.45+77.07 / 393.49+75.81 (-1.26): fail",
+   "cause": "starts now match; both end at 469.30, from the early MAPLOAD (0.98 s) and idl0 0.26 s before the move (kuluu-next-f6s0.67.117)"
+  },
+  "f6s0.67.95_beast_shots": {
+   "model_draws_17846786": "composite_gain 0.0 and 88 of 88 visible at 396 and 408 to 416 s; composite_gain 0.0 at 230 s",
+   "frames": "beast and plant drawn at 408, 409, 411, 413 s; close-up at 400 s matches. Same camera focal (711.3 against 709.2 at 408; 565.04 at 400); Kuluu eye about 1.4 yalm (0.17 s) ahead. Framing differs by run phase inside that lead. Sky and ambient colour differ (server Vana time), not part of the row.",
+   "verdict": "pass"
+  },
+  "f6s0.67.90_end_scene": {
+   "model_draws_17846787": "62 of 88 after sjof (389, 390 s); 88 of 88 visible at 484 to 489 s",
+   "frames": "book on black at 444 and 452 and the cave at 498 match. At 486 the tiger is partly out of frame because the cut is about 1.1 s early, so the plant is not in the Kuluu frame; the w297 control frame showed it at 88 meshes.",
+   "verdict": "plant meshes pass; row stays different for the early cuts"
+  },
+  "regressions": {
+   "waypoint_17825973_nothing": "idl0 0.48 s and aa20 1.03 s after the key, idl0 before aa20, ScriptEnded. Pass.",
+   "cs955_zone_230": "one tl10 after each of the two player tlk0/tlk1 pairs; ScriptEnded. Pass."
+  }
+ },
+ "not_refreshed": "No golden was refreshed: the replay did not pass on the post-MAPLOAD times.",
+ "evidence": "artifacts/implement-084c-w337/ (run1/, run2/ with frames and poll.jsonl, reg/, scripts/, sheet-408-413.png, sheet-396-400.png, sheet-end.png)"
+}

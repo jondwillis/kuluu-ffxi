@@ -1,0 +1,39 @@
+{
+  "id": "event-name-hidden-bit-observation-implement-084c-w335-20261224",
+  "date": "2026-12-24",
+  "actor": "implement-084c-w335",
+  "bead": "kuluu-next-f6s0.67.88",
+  "question": "During an event, does the reference draw the name of an event actor whose s2c 0x00E carries name-visibility bit 5, after the event's show cue?",
+  "identity": {
+    "reference": "pin 4cb22de1, game 30261102_0, build/reference-november, baseline profile, 15 FPS",
+    "kuluu": "build/implement-084c-w286/bin/kuluu-1c157d340, minimal-ui graphics profile, 15 FPS",
+    "server": "shared xi-trial; leased pair Shadecheck (reference) and Shadenative (Kuluu)",
+    "inputs": "!pos 85 -2.5 -68 256, then !cs 5054, Enter to advance dialog"
+  },
+  "witness": {
+    "zone": 256,
+    "event": 5054,
+    "actor": "Amchuchu, server id 17826029, status cutscene_only",
+    "server_row": "build/lsb-server/data/zones/western_adoulin/npcs.yaml: name_vis 120, entity_flags 2073",
+    "show_cue": "0x4E show of 17826029 at offset 68 of the director block 17826028, under the opening fade",
+    "selection": "Scan of every zone's event DAT entries for a 0x4E show or 0xB5 name whose target has name_vis bit 5, byte 0x22 bit 0 clear and an ordinary model. 143 events matched; evidence scan.py and hits.json."
+  },
+  "packet": {
+    "reference_0x00E": "0e24e700ed001001ed00570000000000000000000000000000000000323264000619080000000020000000780000000001000a06e610762076300240025000600070000000000000",
+    "fields": "mask 0x57, status 6, byte 0x21 0x19, byte 0x22 0x08, byte 0x2B 0x78",
+    "arrival": "sent at event start",
+    "kuluu_payload": "not logged: KULUU_TRACE_IN_IDS also needs trace logging for the map_packet target"
+  },
+  "observed": {
+    "reference": "No name over Amchuchu in three dialog lines, wide and close shots. The same frames draw the player's name (ev4).",
+    "kuluu": "'Amchuchu' is drawn over the actor in the same wide shots (ev2 to ev4). The close shot has no name in frame.",
+    "frames": "artifacts/implement-084c-w335/sheet-ref-ev2-5.png, sheet-kuluu-ev2-5.png, ev2..ev5 pairs"
+  },
+  "result": "different, needs-fix",
+  "wanted": "A 0x00E actor with name-visibility bit 5 keeps its name hidden during an event, even after the event shows it.",
+  "test_change": "kuluu-render-world/src/nameplate_billboard.rs a_running_event_decides_the_names_of_its_own_actors: with name_vis 0x20, the step 'an actor the event shows is named' must expect Hidden; assert the shown-and-named case with name_vis 0.",
+  "not_observed": [
+    "The exception for byte 0x22 bit 0 (static reading only).",
+    "A 0xB5 event name on an actor with bit 5."
+  ]
+}

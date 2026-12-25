@@ -737,6 +737,11 @@ pub mod theme {
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// The name of a placed furnishing in the Layout list
+    /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
+    pub const PLACED_FURNISHING_TEXT: Color = Color::srgb_u8(176, 242, 205);
+    /// The paler shade of [`PLACED_FURNISHING_TEXT`] under the cursor.
+    pub const PLACED_FURNISHING_CURSOR_TEXT: Color = Color::srgb_u8(214, 234, 214);
     /// A pill button's label ink. The reference draws it pure white
     /// (docs/ui-pill-label-ink-20261224.json).
     pub const PILL_TEXT: Color = Color::WHITE;
