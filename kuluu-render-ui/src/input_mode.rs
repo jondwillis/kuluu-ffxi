@@ -61,6 +61,8 @@ pub enum SubTargetAction {
     Spell(u16),
     Ability(u16),
     WeaponSkill(u16),
+    /// A monipulator's skill, by its monster skill id.
+    MonsterSkill(u16),
     /// Ranged attack — targets an enemy, carries no id.
     Ranged,
     Item {

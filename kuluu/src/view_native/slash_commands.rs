@@ -166,6 +166,9 @@ pub struct SlashFacts<'a> {
     /// The player's job and pet abilities. `None` until the server's lists
     /// arrive; `/pet` and `/bstpet` then name nothing.
     pub abilities: Option<AbilityFacts<'a>>,
+    /// The monipulator's learned skills by id and name. `None` for a player
+    /// who is not a monipulator.
+    pub monster_skills: Option<&'a [(u16, String)]>,
     /// The server reports the drawn-weapon stance even when the battle target has disappeared.
     pub attack_stance: bool,
     /// A sub-target cursor is up (`SceneState::sub_target_open`).
@@ -1251,9 +1254,7 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "<skill> [target]",
         summary: "monster skill",
-        // Kuluu has no Monstrosity form, and the reference refuses every
-        // form for a player who is not a monster.
-        handler: command_error,
+        handler: monster_skill_command,
     },
     Command {
         names: &["mount"],
@@ -1398,6 +1399,49 @@ fn pet_ability_command(
             })
         }
         Ok(TargetArg::Picker { .. }) | Err(_) => command_error(c),
+    }
+}
+
+/// `/monsterskill <name> <target>` for a monipulator
+/// (docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json).
+/// The reference refuses every form for a player who is not a monster. A name
+/// without a target is unobserved and takes the command error.
+fn monster_skill_command(c: &SlashCtx) -> SlashOutcome {
+    let args = split_command_args(c.rest);
+    let skill_id = c
+        .facts
+        .monster_skills
+        .zip(args.first())
+        .and_then(|(learned, word)| {
+            learned
+                .iter()
+                .find(|(_, name)| name.eq_ignore_ascii_case(word))
+        })
+        .map(|(id, _)| *id);
+    let Some(skill_id) = skill_id.filter(|_| args.len() > 1) else {
+        return command_error(c);
+    };
+    if c.zone_id == Some(crate::view_native::text_input::monstrosity_edit::FERETORY_ZONE) {
+        return SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CANNOT_USE_HERE,
+        ));
+    }
+    match resolve_command_target(&args[1..], c) {
+        Ok(TargetArg::Resolved((target_id, target_index), _)) => {
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id,
+                target_index,
+                kind: ActionKind::MonsterSkill {
+                    skill_id: u32::from(skill_id),
+                },
+            })
+        }
+        Ok(TargetArg::Picker { narrow, .. }) => SlashOutcome::OpenSubTarget {
+            action: kuluu_render::input_mode::SubTargetAction::MonsterSkill(skill_id),
+            narrow,
+        },
+        Err(_) => command_error(c),
     }
 }
 
