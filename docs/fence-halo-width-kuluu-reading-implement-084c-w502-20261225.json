@@ -1,0 +1,595 @@
+{
+ "schema": "kuluu.kuluu-check/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w502",
+ "beads": [
+  "kuluu-next-hogax"
+ ],
+ "kind": "Kuluu reading against the stored w493 reference half; no reference launch, no build, no source change",
+ "identity": {
+  "host": "laptop",
+  "kuluu_commit": "9b08a54a8 (on the hub in merge ff8795c22)",
+  "executable": "build/implement-084c-stage8/bin/kuluu-9b08a54a8",
+  "profile": "run-client.py baseline menus, --timing; 2560x1440 box-filtered to 1280x720, as w485",
+  "server": "private local slot 2, lazy, zones 230,289, --why inject; removed",
+  "character": "Surveythrn (account sv3nat1114)",
+  "reference": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json and artifacts/implement-084c-w493/table.json; pin 4cb22de1"
+ },
+ "inputs": {
+  "packets": "objective-fence-red rendered with 37=1, 20/24/28 patched per case; di-fence-clear between cases",
+  "time_weather": "!addtime to about Vana 12:02 before each zone group, !setweather 0; captures end 13:01 (289) and 12:39 (230)",
+  "pose": "camera_pose from the w493 .row (289-r10-1, 230-r6-0). Kuluu eye readback equals the reference eye to 0.0001 yalm: 289 (-2.7736,-44.9184,-237.9467), 230 (162.9965,-3.3848,158.5313). Both 289 cases use standoff 2.77; the reference mixed 2.38 and 2.77"
+ },
+ "method": "meas.py unchanged but for the frame directory. table.py body with two changes: four cases only, and the standoff comes from each .row (no column fit or reference frame filter). Thresholds unchanged. 3 no-fence and 10 fence frames per case over 15 to 17 s. world = px*depth/695. Reference columns are the record's table.json.",
+ "frames": {
+  "dir": "artifacts/implement-084c-w502/ (local only)",
+  "per_case": {
+   "289 r10": [
+    "289-r10-0",
+    "289-r10-1",
+    "289-r10-2",
+    "289-r10-3",
+    "289-r10-4",
+    "289-r10-5",
+    "289-r10-6",
+    "289-r10-7",
+    "289-r10-8",
+    "289-r10-9"
+   ],
+   "230 r10": [
+    "230-r10-0",
+    "230-r10-1",
+    "230-r10-2",
+    "230-r10-3",
+    "230-r10-4",
+    "230-r10-5",
+    "230-r10-6",
+    "230-r10-7",
+    "230-r10-8",
+    "230-r10-9"
+   ],
+   "289 r6": [
+    "289-r6-0",
+    "289-r6-1",
+    "289-r6-2",
+    "289-r6-3",
+    "289-r6-4",
+    "289-r6-5",
+    "289-r6-6",
+    "289-r6-7",
+    "289-r6-8",
+    "289-r6-9"
+   ],
+   "230 r6": [
+    "230-r6-0",
+    "230-r6-1",
+    "230-r6-2",
+    "230-r6-3",
+    "230-r6-4",
+    "230-r6-5",
+    "230-r6-6",
+    "230-r6-7",
+    "230-r6-8",
+    "230-r6-9"
+   ]
+  },
+  "none": [
+   "289-none-0..2",
+   "230-none-0..2"
+  ],
+  "native_check": [
+   "230native-none-0..2",
+   "230native-r6-0..5"
+  ],
+  "scripts": [
+   "drv.py",
+   "cap.py",
+   "meas.py",
+   "table_w493.py",
+   "run_table.py",
+   "fin.py"
+  ]
+ },
+ "table": {
+  "289 r10": {
+   "pillars": [
+    "45",
+    "30",
+    "330",
+    "315"
+   ],
+   "reference": {
+    "px": {
+     "core": 1.0,
+     "halfbright": 13.0,
+     "blue50": 13.0,
+     "blue20": 26.5
+    },
+    "depth": 10.7,
+    "yalm": {
+     "core": 0.015,
+     "halfbright": 0.2,
+     "blue50": 0.2,
+     "blue20": 0.408
+    }
+   },
+   "kuluu": {
+    "px": {
+     "core": 0.5,
+     "halfbright": 10.5,
+     "blue50": 10.5,
+     "blue20": 17.5
+    },
+    "depth": 10.66,
+    "yalm": {
+     "core": 0.008,
+     "halfbright": 0.161,
+     "blue50": 0.161,
+     "blue20": 0.268
+    },
+    "range_px": {
+     "core": [
+      0.5,
+      0.5
+     ],
+     "halfbright": [
+      10.5,
+      10.5
+     ],
+     "blue50": [
+      10.5,
+      10.5
+     ],
+     "blue20": [
+      17.5,
+      17.5
+     ]
+    }
+   },
+   "ratio": {
+    "core": 0.5,
+    "halfbright": 0.8,
+    "blue50": 0.8,
+    "blue20": 0.66
+   },
+   "ratio_per_pillar_median": {
+    "core": 0.25,
+    "halfbright": 0.78,
+    "blue50": 0.8,
+    "blue20": 0.65
+   }
+  },
+  "230 r10": {
+   "pillars": [
+    "225",
+    "210"
+   ],
+   "reference": {
+    "px": {
+     "core": 1.5,
+     "halfbright": 11.0,
+     "blue50": 11.5,
+     "blue20": 25.5
+    },
+    "depth": 11.61,
+    "yalm": {
+     "core": 0.025,
+     "halfbright": 0.184,
+     "blue50": 0.192,
+     "blue20": 0.426
+    }
+   },
+   "kuluu": {
+    "px": {
+     "core": 1.0,
+     "halfbright": 9.0,
+     "blue50": 10.5,
+     "blue20": 22.0
+    },
+    "depth": 11.6,
+    "yalm": {
+     "core": 0.017,
+     "halfbright": 0.15,
+     "blue50": 0.175,
+     "blue20": 0.367
+    },
+    "range_px": {
+     "core": [
+      1.0,
+      1.0
+     ],
+     "halfbright": [
+      9.0,
+      9.0
+     ],
+     "blue50": [
+      10.5,
+      10.5
+     ],
+     "blue20": [
+      21.0,
+      22.0
+     ]
+    }
+   },
+   "ratio": {
+    "core": 0.67,
+    "halfbright": 0.82,
+    "blue50": 0.91,
+    "blue20": 0.86
+   },
+   "ratio_per_pillar_median": {
+    "core": 0.75,
+    "halfbright": 0.83,
+    "blue50": 0.92,
+    "blue20": 0.88
+   }
+  },
+  "289 r6": {
+   "pillars": [
+    "45",
+    "30",
+    "330",
+    "315"
+   ],
+   "reference": {
+    "px": {
+     "core": 1.75,
+     "halfbright": 16.75,
+     "blue50": 16.25,
+     "blue20": 32.0
+    },
+    "depth": 7.53,
+    "yalm": {
+     "core": 0.019,
+     "halfbright": 0.181,
+     "blue50": 0.176,
+     "blue20": 0.347
+    }
+   },
+   "kuluu": {
+    "px": {
+     "core": 2.0,
+     "halfbright": 13.5,
+     "blue50": 13.0,
+     "blue20": 24.0
+    },
+    "depth": 7.5,
+    "yalm": {
+     "core": 0.022,
+     "halfbright": 0.146,
+     "blue50": 0.14,
+     "blue20": 0.259
+    },
+    "range_px": {
+     "core": [
+      2.0,
+      2.0
+     ],
+     "halfbright": [
+      13.5,
+      13.5
+     ],
+     "blue50": [
+      13.0,
+      13.0
+     ],
+     "blue20": [
+      24.0,
+      24.0
+     ]
+    }
+   },
+   "ratio": {
+    "core": 1.14,
+    "halfbright": 0.8,
+    "blue50": 0.8,
+    "blue20": 0.75
+   },
+   "ratio_per_pillar_median": {
+    "core": 1.5,
+    "halfbright": 0.81,
+    "blue50": 0.8,
+    "blue20": 0.75
+   }
+  },
+  "230 r6": {
+   "pillars": [
+    "225",
+    "210",
+    "195",
+    "165",
+    "150",
+    "135",
+    "120"
+   ],
+   "reference": {
+    "px": {
+     "core": 2.5,
+     "halfbright": 13.0,
+     "blue50": 14.0,
+     "blue20": 29.5
+    },
+    "depth": 9.07,
+    "yalm": {
+     "core": 0.033,
+     "halfbright": 0.17,
+     "blue50": 0.183,
+     "blue20": 0.385
+    }
+   },
+   "kuluu": {
+    "px": {
+     "core": 1.0,
+     "halfbright": 11.0,
+     "blue50": 12.0,
+     "blue20": 27.0
+    },
+    "depth": 9.07,
+    "yalm": {
+     "core": 0.013,
+     "halfbright": 0.143,
+     "blue50": 0.157,
+     "blue20": 0.352
+    },
+    "range_px": {
+     "core": [
+      1,
+      2
+     ],
+     "halfbright": [
+      11,
+      11
+     ],
+     "blue50": [
+      12,
+      12
+     ],
+     "blue20": [
+      27,
+      29
+     ]
+    }
+   },
+   "ratio": {
+    "core": 0.4,
+    "halfbright": 0.85,
+    "blue50": 0.86,
+    "blue20": 0.91
+   },
+   "ratio_per_pillar_median": {
+    "core": 0.5,
+    "halfbright": 0.83,
+    "blue50": 0.88,
+    "blue20": 0.87
+   }
+  },
+  "230 r6 unoccluded": {
+   "pillars": [
+    "225",
+    "165",
+    "150",
+    "135",
+    "120"
+   ],
+   "reference": {
+    "px": {
+     "core": 3.5,
+     "halfbright": 14.5,
+     "blue50": 14.5,
+     "blue20": 33.5
+    },
+    "depth": 8.42,
+    "yalm": {
+     "core": 0.042,
+     "halfbright": 0.176,
+     "blue50": 0.176,
+     "blue20": 0.406
+    }
+   },
+   "kuluu": {
+    "px": {
+     "core": 1.0,
+     "halfbright": 12.0,
+     "blue50": 13.0,
+     "blue20": 27.0
+    },
+    "depth": 8.42,
+    "yalm": {
+     "core": 0.012,
+     "halfbright": 0.145,
+     "blue50": 0.157,
+     "blue20": 0.327
+    },
+    "range_px": {
+     "core": [
+      1,
+      2
+     ],
+     "halfbright": [
+      11,
+      11
+     ],
+     "blue50": [
+      12,
+      12
+     ],
+     "blue20": [
+      27,
+      29
+     ]
+    }
+   },
+   "ratio": {
+    "core": 0.29,
+    "halfbright": 0.83,
+    "blue50": 0.9,
+    "blue20": 0.81
+   },
+   "ratio_per_pillar_median": {
+    "core": 0.5,
+    "halfbright": 0.83,
+    "blue50": 0.88,
+    "blue20": 0.87
+   }
+  },
+  "mean_record": {
+   "core": 0.68,
+   "halfbright": 0.82,
+   "blue50": 0.84,
+   "blue20": 0.8
+  },
+  "mean_unoccluded": {
+   "core": 0.65,
+   "halfbright": 0.81,
+   "blue50": 0.85,
+   "blue20": 0.77
+  },
+  "height_289_r10": {
+   "45": {
+    "reference_top_y": [
+     154,
+     154,
+     156
+    ],
+    "kuluu_top_y": [
+     168.0,
+     168,
+     168
+    ],
+    "reference_yalm": 4.03,
+    "kuluu_yalm": 3.82,
+    "ratio": 0.95
+   },
+   "30": {
+    "reference_top_y": [
+     184,
+     184,
+     186
+    ],
+    "kuluu_top_y": [
+     196.0,
+     196,
+     196
+    ],
+    "reference_yalm": 4.02,
+    "kuluu_yalm": 3.82,
+    "ratio": 0.95
+   },
+   "330": {
+    "reference_top_y": [
+     186,
+     186,
+     188
+    ],
+    "kuluu_top_y": [
+     196.0,
+     196,
+     196
+    ],
+    "reference_yalm": 4.03,
+    "kuluu_yalm": 3.86,
+    "ratio": 0.96
+   },
+   "315": {
+    "reference_top_y": [
+     159,
+     158,
+     162
+    ],
+    "kuluu_top_y": [
+     171.0,
+     171,
+     171
+    ],
+    "reference_yalm": 4.04,
+    "kuluu_yalm": 3.85,
+    "ratio": 0.95
+   }
+  }
+ },
+ "variation_over_time": {
+  "kuluu_per_frame_range_px": {
+   "289 r10": {
+    "core": [
+     0.5,
+     0.5
+    ],
+    "halfbright": [
+     10.5,
+     10.5
+    ],
+    "blue50": [
+     10.5,
+     10.5
+    ],
+    "blue20": [
+     17.5,
+     17.5
+    ]
+   },
+   "230 r10": {
+    "core": [
+     1.0,
+     1.0
+    ],
+    "halfbright": [
+     9.0,
+     9.0
+    ],
+    "blue50": [
+     10.5,
+     10.5
+    ],
+    "blue20": [
+     21.0,
+     22.0
+    ]
+   },
+   "289 r6": {
+    "core": [
+     2.0,
+     2.0
+    ],
+    "halfbright": [
+     13.5,
+     13.5
+    ],
+    "blue50": [
+     13.0,
+     13.0
+    ],
+    "blue20": [
+     24.0,
+     24.0
+    ]
+   },
+   "230 r6": {
+    "core": [
+     1,
+     2
+    ],
+    "halfbright": [
+     11,
+     11
+    ],
+    "blue50": [
+     12,
+     12
+    ],
+    "blue20": [
+     27,
+     29
+    ]
+   }
+  },
+  "result": "No pulse. Half-brightness and half-blueness do not change over 10 frames in any case. Glow20 is constant in 289 and moves 1 to 2 px in zone 230 (21-22, 27-29). The reference series pulses 22.5-28.5 px on one pillar with a 1.06 s period."
+ },
+ "sensitivity": {
+  "native_1280": "230 r6 rendered at 1280x720: half brightness 11, half blueness 12, glow20 27, the same as the 2560 downsample; core 0 against 1",
+  "reference_frame_choice": "The same script without the w493 frame filter reads the reference 289 r6 as half brightness 19, half blueness 19, glow20 39.5 (record 16.8/16.2/32). Ratios against that would be 0.71, 0.68, 0.61. The other three reference cases reproduce the record.",
+  "occlusion": "Zone 230 had the seasonal decorated tree (date 12-25) behind the r6 pillars 210 and 195, which the reference frames do not have; the 'unoccluded' row drops them (and 180 is behind the character in both clients and is in neither set)."
+ },
+ "depth_note": "Per-case camera depth is the median pillar depth in each table row; it matches the record within 0.04 yalm.",
+ "verdict": "STILL DIFFERS. Mean Kuluu/reference over the four cases: core 0.68, half brightness 0.82, half blueness 0.84, glow20 0.80. Only 230 r10 half blueness (0.91) and 230 r6 glow20 (0.91) are within 0.9 to 1.1. Height 0.95 to 0.96 (289 r10). No scorecard row changed."
+}
