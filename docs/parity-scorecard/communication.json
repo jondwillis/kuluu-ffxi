@@ -1642,11 +1642,12 @@
   {
    "family": "communication",
    "scenario": "Linkshell Concierge: picking a recruiting row shows the confirm line and the linkshell detail",
-   "status": "unverified",
-   "reason": "Kuluu prints a blank name, language and member count. The reference blocks after the pick, so no reference detail exists.",
+   "status": "different",
+   "reason": "Paired: the reference prints '<name>, correct?' and fills the detail. Kuluu leaves the name blank, shows Language '..', Wanted 0, Active 1-6 and no characteristics, cuts the Times Active rows, draws 'linkpearl' white and keeps the list cursor on the picked row. Packets after the confirm match.",
    "bead": "kuluu-next-d69im",
-   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
-   "identity": "november"
+   "evidence": "docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json; artifacts/implement-084c-w294/",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
