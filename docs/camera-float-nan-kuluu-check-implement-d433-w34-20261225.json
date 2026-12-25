@@ -1,0 +1,20 @@
+{
+ "bead": "kuluu-next-t6cb4",
+ "actor": "implement-d433-w34",
+ "date": "2026-12-25",
+ "kuluu": {"fix": "commit a3eac106f (branch implement-d433-w29), --menu-profile baseline, 15 FPS", "before_fix": "commit 78326630d (stage build), --menu-profile baseline --timing"},
+ "server": "private local slot 0, lazy, --why inject; West Ronfaure (100), server (x,z) (-432,368); no reference launch",
+ "steps": "GM !pos -432 Y 368 100 (wire y negative is up; ground y -50.24), then key-drive {\"camera\":...} lines, reading world_input before and after each request. Y -300 floats with no fall; Y -30 is below ground and stays; Y -55 falls to -50.24.",
+ "requests": ["pitch 0.359 focal 242", "focal 242", "yaw 1.5", "yaw -1.5708", "focal 350", "pitch 1.57", "pitch -1.57", "yaw -1.5708 pitch 0.359", "continuous requests through the zone change (yaw, pitch 0.359, focal 242)"],
+ "results": {
+  "fix": "every camera field finite in every sample; the camera kept answering with no zone change",
+  "before_fix": "every camera field finite; three !pos tries (-300, -30, -55) with continuous requests and one stepped pitch sequence at -300 did not reproduce the NaN",
+  "pre_request_chase_pitch": "0.359 rest; 1.047 and -1.047 are the extremes the requests reached (a request of 1.57 or -1.57 lands there, not at the 1.521 clamp)",
+  "same_on_both_builds": {"1.57 from 0.359": 1.047, "then 0.359": -0.796, "then -1.57": -0.981, "again -1.57": -1.047, "then 0.359": -0.593},
+  "camera_pose_override": "a pose at pitch 1.57 or -1.57, distance 200, then clear, leaves chase_pitch unchanged (before_fix build only)"
+ },
+ "conclusion": "The w22 NaN is not reproduced. A near-vertical chase eye was not reachable from key-drive camera requests. The fix build and the build before it gave the same pitches, so the runs do not show that the fixed bound engaged or that it addresses the w22 cause.",
+ "other": "A pitch request far from the current pitch does not land on the requested value (1.047 then 0.359 gives -0.796); repeated requests converge. Both builds do this.",
+ "evidence": "artifacts/implement-d433-w34/t6cb4/",
+ "verdict": "finite after the fix; fault not reproduced; cause unconfirmed"
+}
