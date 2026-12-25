@@ -11452,6 +11452,16 @@
    "bead": "kuluu-next-ptu4.23",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/trust/; artifacts/implement-084c-w506/trust.tap.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Falling Star hos2 and Protect III pik3 live element counts",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Peak live: hos2 reference 12, Kuluu 15; pik3 reference 12, Kuluu 13.",
+   "bead": "kuluu-next-l8xvr",
+   "evidence": "docs/water-ripple-first-sight-kuluu-check-implement-084c-w498-20261225.json; artifacts/implement-084c-w498/",
+   "identity": "november"
   }
  ]
 }
