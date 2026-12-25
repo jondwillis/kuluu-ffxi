@@ -1,0 +1,203 @@
+{
+ "beads": [
+  "kuluu-next-1yjl.117",
+  "kuluu-next-1yjl.118",
+  "kuluu-next-1yjl.119",
+  "kuluu-next-1yjl.120",
+  "kuluu-next-1yjl.121",
+  "kuluu-next-1yjl.122"
+ ],
+ "leg": "Kuluu-only check of the stage 4 fixes against stored reference observations",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w451",
+ "identities": {
+  "kuluu": "commit a8490daa9 (build/implement-084c-stage4/bin/kuluu-a8490daa9), run-client.py default baseline profile, 15 FPS (no timing claim)",
+  "server": "shared xi-trial",
+  "host": "MacBook",
+  "reference": "not launched; stored halves from the w86 and w90 records (xi-on-anything 4cb22de1, game 30261102_0)",
+  "stored_reference": [
+   "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json"
+  ]
+ },
+ "fixture": {
+  "character": "Surveynat (charid 10), Hume M, RDM75/BLM37 (the w90 half used WHM99/WHM49 Hume M)",
+  "setup": "chars.moghouse=10, zone 230, pos 0,0,0 staged offline; !additem 12633; per-launch USER folder with Ctrl+1 '/wait 8','/equip body','/echo m1', Ctrl+2 '/wait 8','/equip body \"Hume Tunic\"','/echo m2', es0.dat Set001 body = Hume Tunic (artifacts/implement-084c-w451/seed-macros-equipset.py)",
+  "left": "!delitem 12633, body unequipped, position and moghouse restored; row dump equals the before dump except playtime and logout stamps"
+ },
+ "method": [
+  "Slash lines through pair_drive slash (which closes windows first); lines typed over the Equipment window used key-drive text and Enter.",
+  "Items, Status, main menu and spell list used the Ctrl macros. Outbound 0x050/0x051 from the map_packet trace (KULUU_TRACE_OUT_IDS)."
+ ],
+ "goldens": "None recorded: pair_drive golden records only with the reference attached.",
+ "cases": {
+  "kuluu-next-1yjl.117": {
+   "result": "matches the stored reference",
+   "equipment_window": {
+    "/equipset 1": [
+     123,
+     "You must close the currently open window to use that command."
+    ],
+    "/equip body": [
+     123,
+     "You must close the currently open window to use that command."
+    ],
+    "body": "stayed empty, no 0x050/0x051",
+    "/lockstyle on": [
+     121,
+     "Style lock mode enabled."
+    ]
+   },
+   "items_window_macro": {
+    "/equip body": [
+     123,
+     "You must close the currently open window to use that command."
+    ],
+    "body": "Hume Tunic stayed on, no 0x050/0x051"
+   },
+   "status_window_macro": {
+    "/equip body": [
+     123,
+     "You must close the currently open window to use that command."
+    ],
+    "body": "Hume Tunic stayed on, no 0x050/0x051"
+   },
+   "main_menu_macro": {
+    "/equip body": [
+     121,
+     "Equipment removed."
+    ],
+    "c2s_0x050": 1
+   },
+   "white_magic_list_macro": {
+    "/equip body \"Hume Tunic\"": [
+     121,
+     "Equipment changed."
+    ],
+    "c2s_0x050": 1
+   },
+   "frames": [
+    "artifacts/implement-084c-w451/eq-window-refused.png",
+    "artifacts/implement-084c-w451/Items-before.png",
+    "artifacts/implement-084c-w451/Items-after.png",
+    "artifacts/implement-084c-w451/Status-before.png",
+    "artifacts/implement-084c-w451/Status-after.png",
+    "artifacts/implement-084c-w451/mainmenu-after.png",
+    "artifacts/implement-084c-w451/spelllist-before.png",
+    "artifacts/implement-084c-w451/spelllist-after.png"
+   ],
+   "not_observed": "/equipset under the Items and Status windows, in either client"
+  },
+  "kuluu-next-1yjl.118": {
+   "result": "matches the stored reference",
+   "body_list": "Elvaan Jerkin 12633 dimmed, Hume Tunic white",
+   "enter_on_jerkin": "list stays open, no line, no 0x050",
+   "positive_control": "Enter on Hume Tunic then sent one 0x050 and equipped it",
+   "frames": [
+    "artifacts/implement-084c-w451/eq-body-list.png",
+    "artifacts/implement-084c-w451/eq-jerkin-cursor.png",
+    "artifacts/implement-084c-w451/eq-jerkin-enter.png"
+   ]
+  },
+  "kuluu-next-1yjl.119": {
+   "result": "matches the stored reference",
+   "mog_house": {
+    "/ma \"Cure\"": [
+     [
+      123,
+      "You cannot use that command here."
+     ]
+    ],
+    "/ma \"Cure\" <me>": [
+     [
+      123,
+      "You cannot use that command here."
+     ]
+    ]
+   },
+   "outdoors": {
+    "/ma \"Cure\"": [
+     [
+      157,
+      ">> /ma \"Cure\""
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   }
+  },
+  "kuluu-next-1yjl.120": {
+   "result": "matches the stored reference",
+   "mog_house": {
+    "/fish": []
+   },
+   "outdoors": {
+    "/fish": [
+     [
+      123,
+      "You cannot fish here."
+     ]
+    ]
+   }
+  },
+  "kuluu-next-1yjl.121": {
+   "result": "matches the stored reference",
+   "mog_house": {
+    "/map": [
+     [
+      123,
+      "You cannot use that command here."
+     ]
+    ],
+    "menu": "none"
+   },
+   "outdoors": {
+    "/map": "Map opens (out-map.png)"
+   }
+  },
+  "kuluu-next-1yjl.122": {
+   "result": "matches the stored reference",
+   "mog_house": {
+    "lines": [
+     141,
+     "Moogle : I'll look after your items, kupo!"
+    ],
+    "opened_with_line": [
+     "/bank",
+     "/storage",
+     "/sack",
+     "/case",
+     "/wardrobe",
+     "/wardrobe2",
+     "/wardrobe3",
+     "/wardrobe4",
+     "/wardrobe5",
+     "/wardrobe6",
+     "/wardrobe7",
+     "/wardrobe8"
+    ],
+    "/recycle": "opened, no line",
+    "/locker": [
+     123,
+     "You do not currently have access to a Mog Locker."
+    ],
+    "/satchel": [
+     [
+      157,
+      ">> /satchel"
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ]
+   },
+   "frames": [
+    "artifacts/implement-084c-w451/mh-bank.png",
+    "artifacts/implement-084c-w451/mh-refusals.png"
+   ]
+  }
+ }
+}

@@ -108,9 +108,10 @@ That file holds the password in plain text. Treat the Deck as the trust boundary
 ## Logs
 
 With no terminal, a Linux client writes its log to `kuluu.log` beside the executable. Each start replaces the file.
+An AppImage writes it beside the `.AppImage` file (`$APPIMAGE`), because the executable is in a read-only mount.
 Set `KULUU_LOG_FILE=<path>` to write elsewhere.
-`python3 scripts/deck.py logs` copies the file from the Deck.
-An AppImage writes no `kuluu.log`, because the executable is in a read-only mount ([kva4.8](#known-gaps)).
+`python3 scripts/deck.py logs` copies the file from the deploy folder on the Deck.
+To collect an AppImage run, keep the AppImage in that folder, or set `KULUU_DECK_DIR` to its folder.
 
 ## Known gaps
 
@@ -120,7 +121,7 @@ Tracked under the epic `kuluu-next-kva4`.
 | --- | --- |
 | `kuluu-next-kva4.5` | `PlatformProfile`: one owner for per-OS seams and form-factor detection |
 | `kuluu-next-kva4.7` | Install detection for Steam and Proton prefixes and SD-card libraries |
-| `kuluu-next-kva4.8` | The AppImage runs in Game Mode; grip keys and the rebuilt installer are unverified; the AppImage writes no log |
+| `kuluu-next-kva4.8` | The AppImage runs in Game Mode; grip keys and the rebuilt installer are unverified |
 | `kuluu-next-kva4.11` | Launcher login: pad focus cannot reach the username and password fields; chip delete needs a deliberate press |
 | `kuluu-next-kva4.12` | Verify the Steam on-screen keyboard request in Game Mode |
 | `kuluu-next-kva4.13` | HorizonXI server profile does not match on the Deck |

@@ -1,0 +1,27 @@
+{
+  "schema": "kuluu.reference-observation.v1",
+  "date": "2026-12-25",
+  "actor": "implement-d433-w14",
+  "beads": ["kuluu-next-fk50.4", "kuluu-next-fk50.196", "kuluu-next-fk50.197"],
+  "identities": {
+    "kuluu": "8c645b35d (build/implement-d433/kuluu-8c645b35d), baseline menu, minimal-ui, 15 FPS, game 30261102_0, Surveyfoun (charid 16)",
+    "reference": "4cb22de, reference/xi-on-anything on the Mac mini, game 30261102_0, baseline 1280x720, 15 FPS, Surveyfour (charid 15)",
+    "server": "shared xi-trial"
+  },
+  "frames": "artifacts/implement-d433-w14/ (NAME_ref.png, NAME_kuluu.png)",
+  "steps": "Both: !gotoid 17744183, passage, Take me now! (Kuluu first moved by !pos 81.6 8.5 -233 236 and Tab, because /targetnpc picks Suspicious Galka 17744182). Feretory: !gotoid 17944591, passage, Leave Monstrosity's clutches., Stop participating? Yes. Re-enter by passage. Then !changejob 1 99 and !changesjob 3 49 on both.",
+  "matched": {
+    "entry_and_exit_menus": "Take me now!/Absolutely not!; What will you do? with Stalk prey as a monipulator., Leave Monstrosity's clutches., Quit.; Stop participating? with cursor on Yes. (q2, g5, g6, g7)",
+    "passage_exit": "Both return to Port Bastok at the entry position with the human model and the character name in the party box (h1).",
+    "reentry": "One own rabbit, one own Rabbit plate with the icon, party box A.M. Ra... (i4, i7).",
+    "changejob_without_zoning": "Self model stays 268 on both clients; party box returns to Surveyf... on both (j1)."
+  },
+  "different": {
+    "own_marker_outside_mon": "Reference '? Surveyfour'/'? Surveyfoun'; Kuluu own plate has the Monstrosity icon outside MON, before entry (c0) and after the passage exit (h1).",
+    "own_name_after_changejob": "Reference '? Surveyfour'; Kuluu icon with a blank name, still blank 25 s later (j1, j2).",
+    "other_monipulator_marker": "Reference '? Surveyfoun' on the other rabbit (i9_ref); Kuluu Monstrosity icon with 'Surveyfour' (i8_kuluu). Mirrored viewers, one scene each."
+  },
+  "goldens": ["docs/trial-goldens/monstrosity-feretory-self-model-fk50-4.json", "docs/trial-goldens/monstrosity-changejob-self-model-fk50-4.json"],
+  "uncertain": "After a zone-in at the same point, one client sometimes did not list the other player until it re-zoned; both clients showed this. Not compared: the effect wears-off chat lines after the passage exit.",
+  "restore": "All charid tables of 15 and 16 dumped before (before.sql), restored after logout, and read back with no difference."
+}

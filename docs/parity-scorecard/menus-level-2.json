@@ -225,15 +225,14 @@
   {
    "family": "menus-level-2",
    "scenario": "Region Info > Conquest map and points box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vzq4m",
-   "evidence": "docs/fence-conquest-stage3-kuluu-check-implement-084c-w439-20261225.json | artifacts/implement-084c-w439/conquest/ | artifacts/implement-084c-w410/conquest/",
-   "identity": "084c-w439-23eb07231",
-   "reason": "Kuluu 23eb07231 (not on main) 2026-12-25, stored reference half: bar fills, tier rows, sentences and panel side match states A and B. Differs: no largest-share row highlight and other fills not muted, smaller tier arrows, and the beastmen sentence widens the panel instead of wrapping.",
+   "evidence": "docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json | artifacts/implement-084c-w454/conquest/ | artifacts/implement-084c-w410/conquest/",
+   "identity": "084c-w454-4ca91164f",
+   "reason": "Within tolerance: Kuluu 4ca91164f (not on main) 2026-12-25, stored reference half, states A and B: bar fills, largest-share highlight, tier rows and arrows, two-line beastmen sentence, panel side and width match. Diagonal arrows are about 1 px smaller and the bar panel is 0.89 of the reference height. Highlight pulse and tie behaviour unobserved.",
    "needs": [
     "kuluu-next-vzq4m"
-   ],
-   "reason_class": "needs-fix"
+   ]
   },
   {
    "family": "menus-level-2",

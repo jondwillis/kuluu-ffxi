@@ -751,11 +751,10 @@
    "family": "ui",
    "scenario": "Equipment Storage Options header colour and arrow",
    "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Equipment header: white text, arrow 8 px against 8, width 0.96. The Edit Equip. Set row has its own entry.",
+   "reason": "Both screens: white text, arrow 7 px against 8, width 0.96.",
    "bead": "kuluu-next-zqlo.31.119",
-   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
-   "identity": "084c-w426-0675659b8"
+   "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
+   "identity": "084c-w457-9219f51ea"
   },
   {
    "family": "ui",
@@ -790,12 +789,10 @@
   {
    "family": "ui",
    "scenario": "Mog House Layout list title for Mog Safe 2",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Title marquee-scrolls; no reference frame of Mog Safe 2 stored.",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.123",
-   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
-   "identity": "084c-w397-e00492145"
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/safe2_t0720.png; artifacts/implement-084c-w412/",
+   "identity": "084c-w450-a8490daa9"
   },
   {
    "family": "ui",
@@ -809,12 +806,11 @@
   {
    "family": "ui",
    "scenario": "Edit Equip. Set piece list: Storage Options row arrow, gap and placement",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Label left x 223 against 239 (not centred); arrow 7 px against 8, gap 6 against 5, white text, width 0.96.",
+   "status": "matched",
+   "reason": "Label left x 237 against 239, width 105 against 110, arrow 7 against 8, gap about 6 against 5, white, one line.",
    "bead": "kuluu-next-zqlo.31.119",
-   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
-   "identity": "084c-w449-a8490daa9"
+   "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
+   "identity": "084c-w457-9219f51ea"
   },
   {
    "family": "ui",
@@ -849,62 +845,60 @@
   {
    "family": "ui",
    "scenario": "Return to Home Point? question box: size and Yes/No pill buttons",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu box is 224 wide against 252 and the answers have no pills.",
+   "reason": "Box x130..381, pills x191..275 and x285..371 against 189..275 and 284..371; question width 0.97; box stands on the chat log as the reference.",
    "bead": "kuluu-next-zqlo.31.132",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/hp_question_kuluu720.png",
-   "identity": "084c-w427-0675659b8"
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/hp_question_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Key item examine question: question and Yes/No row positions",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Question 25 px higher than the reference; answer pitch 29 against 39 px.",
+   "reason": "Question top 79 against 80, answer centres 130 and 170 against 130 and 169, no pills. Label face is tracked on kuluu-next-zqlo.31.149.",
    "bead": "kuluu-next-zqlo.31.133",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/keyq_kuluu720.png",
-   "identity": "084c-w427-0675659b8"
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/keyq_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Shop, trade and equipment item cards: face and name colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Cards draw a fixed-pitch face; trade and equipment names are tinted; the reference is proportional and white.",
+   "reason": "Shop and trade cards match. The equipment card (and the Storage window card) still draw a fixed-pitch face.",
    "bead": "kuluu-next-zqlo.31.138",
-   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
-   "identity": "084c-w424-0675659b8"
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/eq0720.png",
+   "identity": "084c-w450-a8490daa9",
+   "needs": [
+    "kuluu-next-zqlo.31.152"
+   ]
   },
   {
    "family": "ui",
    "scenario": "Blue Magic set window: Total Points/Max title and value size",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Title width 0.87 and cap 0.78, value width 0.77 of the reference.",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.139",
-   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
-   "identity": "084c-w424-0675659b8"
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/blue_set720.png",
+   "identity": "084c-w450-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Mog House furnishing card: Ex badge",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference Vana'clock card draws an Ex badge; Kuluu draws none.",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.140",
-   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
-   "identity": "084c-w424-0675659b8"
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/clock720.png",
+   "identity": "084c-w450-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Equipment Storage Options header: centred label",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Label left-aligned at x 318 against 353; centred in the 0675659b8 frame. Regression from the NoWrap shared style.",
+   "status": "matched",
+   "reason": "Label centred: left x 346 against 353, one line.",
    "bead": "kuluu-next-zqlo.31.119",
-   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
-   "identity": "084c-w449-a8490daa9"
+   "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
+   "identity": "084c-w457-9219f51ea"
   },
   {
    "family": "ui",
@@ -925,6 +919,54 @@
    "bead": "kuluu-next-zqlo.31.142",
    "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
    "identity": "084c-w449-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config > Misc. 2 Key Assignment Default: reset question box position and Yes/No pills",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Question wraps as the reference, but the box is at x16..267 against 130..381 and the answers have no 85 px pills.",
+   "bead": "kuluu-next-zqlo.31.113",
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/keyreset_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key item examine question: answer label face and selected-row look",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Slanted small labels (cap 0.82) with an orange bar against upright text, pink when selected.",
+   "bead": "kuluu-next-zqlo.31.149",
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/keyq_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Records of Eminence objective detail: title colour tint",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Not-in-log title 201,223,251 against white; in-log 190,250,238 against 208,255,212.",
+   "bead": "kuluu-next-zqlo.31.150",
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/deeds_set_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Mog House furnishing card: element icon before the storage number",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.124",
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/safe1_list720.png; artifacts/implement-084c-w315/l-bed1.png",
+   "identity": "084c-w450-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Mog House Layout empty list cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference highlights the first empty slot; Kuluu draws no cursor.",
+   "bead": "kuluu-next-zqlo.31.153",
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/safe2_t0720.png; artifacts/implement-084c-w412/03-mogsafe2-list-t0.png",
+   "identity": "084c-w450-a8490daa9"
   }
  ]
 }

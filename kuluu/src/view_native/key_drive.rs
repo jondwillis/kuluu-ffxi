@@ -88,6 +88,8 @@ mod fog_range;
 mod input_injection;
 mod key_names;
 mod knob_query;
+#[cfg(test)]
+mod layout_keys;
 mod menu_stack;
 mod model_draws;
 mod particle_census;

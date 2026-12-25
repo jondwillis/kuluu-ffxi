@@ -3779,7 +3779,7 @@ pub fn update_active_zone_visibility(
 }
 
 /// Whether a placement carrying `link` is hidden: it stands in for the interior
-/// now active, or the Mog House Layout view is open and hides it.
+/// now active, or the Mog House Layout view from above is open and hides it.
 fn placement_suppressed(link: u32, active_sub_area: Option<u32>, in_layout: bool) -> bool {
     mzb::is_suppressed_placeholder(link, active_sub_area)
         || (in_layout && link == mzb::LAYOUT_HIDDEN_LINK)
@@ -3813,7 +3813,7 @@ pub fn select_zone_mmb_lod(
     let eye = camera_t.translation();
     let cull = cull.cull();
 
-    let in_layout = layout.is_some_and(|view| view.active);
+    let in_layout = layout.is_some_and(|view| view.hides_roof());
 
     for (chunk_t, lod, link, slot, mut vis) in lod_q.iter_mut() {
         let suppressed =

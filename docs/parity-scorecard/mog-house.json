@@ -1083,8 +1083,9 @@
    "scenario": "Layout view with no menu: object cursor, arrow selection and camera follow",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.3.2",
-   "evidence": "Layout over placed furnishings opens with no menu; the arrow marks the selection and five arrow steps reached the same furnishing and view (artifacts/implement-1462-w88/kb1_kuluu.png artifacts/implement-1462-w88/kb5_kuluu.png against artifacts/implement-1462-w88/b1_ref.png artifacts/implement-1462-w88/b5_ref.png); docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w9/ref-step.txt, artifacts/implement-d433-w9/k-step.json; docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json; artifacts/implement-1462-w88/kb1_kuluu.png artifacts/implement-1462-w88/b1_ref.png",
+   "identity": "d433-w9-8c645b35d",
+   "reason": "One selection step eased 0.3 per 30 Hz frame: Kuluu eye within 0.144 yalm of the reference at equal times (mean 0.026)."
   },
   {
    "family": "mog-house",
@@ -1201,6 +1202,64 @@
    "bead": "kuluu-next-o1jr",
    "evidence": "docs/mog-house-camera-paired-observations-20261203-w53.json",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view mode 0 (top-down): settled eye over the selected furnishing",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.37",
+   "evidence": "artifacts/implement-d433-w9/l0_ref.png, artifacts/implement-d433-w9/l0_kuluu.png; docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json",
+   "reason": "Eye (3.6, 7.3, 3.15) in Kuluu axes, within 0.002 of the reference; first furnishing selected on re-entry in both.",
+   "identity": "d433-w9-8c645b35d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view: opening eases from the chase camera to the selection",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.37",
+   "evidence": "artifacts/implement-d433-w9/k-open.json, artifacts/implement-d433-w9/ref-motion.log; docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json",
+   "reason": "The reference eases 0.3 per frame from the chase pose, about 0.45 s; Kuluu cuts.",
+   "reason_class": "needs-fix",
+   "identity": "d433-w9-8c645b35d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view mode 1: tilted view from the south on V or numpad 5",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.37",
+   "evidence": "artifacts/implement-d433-w9/r-mode1_ref.png, artifacts/implement-d433-w9/ref-mode1.txt, artifacts/implement-d433-w9/k-v.json; docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json",
+   "reason": "Kuluu has no tilted view. The reference mode survives leaving and re-entering Layout.",
+   "reason_class": "needs-fix",
+   "identity": "d433-w9-8c645b35d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view mode 2: tilted view from the north with screen-relative arrows",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.37",
+   "evidence": "artifacts/implement-d433-w9/r-mode2_ref.png, artifacts/implement-d433-w9/ref-mode2.txt, artifacts/implement-d433-w9/ref-m2left.txt; docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json",
+   "reason": "Kuluu has no tilted view.",
+   "reason_class": "needs-fix",
+   "identity": "d433-w9-8c645b35d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view: V or numpad 5 leaves the chase camera first-person setting unchanged",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.37",
+   "evidence": "artifacts/implement-d433-w9/k-leave.json, artifacts/implement-d433-w9/k-left_kuluu.png, artifacts/implement-d433-w9/r-left_ref.png; docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json",
+   "reason": "In Kuluu the key toggles first person behind the Layout view; after Escape the camera is in first person.",
+   "reason_class": "needs-fix",
+   "identity": "d433-w9-8c645b35d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Menu Remodel row without the second floor: dim, and Enter does nothing",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.6",
+   "evidence": "artifacts/implement-d433-w9/d5_ref.png, artifacts/implement-d433-w9/d5_kuluu.png, artifacts/implement-d433-w9/d2_ref.png, artifacts/implement-d433-w9/d4_kuluu.png; docs/mog-house-remodel-dim-row-paired-implement-d433-w9-20261225.json",
+   "reason": "Both dim the row, show Change house style, and ignore Enter. The dim label tint under the cursor differs: amber in the reference, blue-grey in Kuluu.",
+   "identity": "d433-w9-8c645b35d"
   }
  ]
 }
