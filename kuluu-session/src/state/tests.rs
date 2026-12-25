@@ -458,10 +458,10 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
     assert_eq!(s.monstrosity, Default::default());
 }
 
-/// The reference draws the red '?' on another monipulator who is a new adventurer
-/// (docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json).
+/// The reference draws the normal player marks on another player's monipulator
+/// (docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json).
 #[test]
-fn another_new_adventurer_monipulator_loses_the_monster_mark() {
+fn another_monipulator_has_no_monster_mark() {
     const SELF_ID: u32 = 7;
     const PEER_ID: u32 = 8;
     let s = SessionState {
@@ -478,7 +478,7 @@ fn another_new_adventurer_monipulator_loses_the_monster_mark() {
         crate::wire_translate::entity_to_wire_in(&s, &entity).monstrosity
     };
     assert!(!marked(true));
-    assert!(marked(false));
+    assert!(!marked(false));
 }
 
 /// The own character gets no 0x00D General block, so its marker and party box

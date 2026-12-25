@@ -563,7 +563,8 @@ pub struct Entity {
     /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) — the character is a
     /// monstrosity (Feretory). Written in the Model block only; drives the retail
     /// Monstrosity nameplate marker. See ffxi-proto's `PosHead::monstrosity`.
-    /// It is clear for another player who is a new adventurer, whose plate shows that mark.
+    /// The snapshot sets it only for the own character: another player's monipulator shows the
+    /// normal player marks.
     /// research/XiPackets/world/server/0x000D/
     #[serde(default)]
     pub monstrosity: bool,
