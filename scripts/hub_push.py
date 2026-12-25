@@ -5,8 +5,8 @@ GitHub `origin` branch `kuluu-main` is the shared hub for every machine. Local `
 The repository is public, so every push publishes. Publishing:
 
   1. fetches the hub branch and merges it when both sides have new commits;
-  2. scans the outgoing commits for credentials, large files, game or build output, and Rust files
-     that are not in rustfmt layout (scripts/rust_format.py);
+  2. scans the outgoing commits for credentials, large files, game or build output, merge conflict
+     markers, and Rust files that are not in rustfmt layout (scripts/rust_format.py);
   3. runs the CI checks of scripts/ci_gate.py on the merged `main`;
   4. pushes `main` to the hub, and retries the merge when another machine pushed first.
 
@@ -68,6 +68,8 @@ BLOCKED_PATHS = re.compile(
 )
 # Spotlight marker files in the ignored build directories. They hold no content, so they may publish.
 ALLOWED_MARKERS = re.compile(r"(build|target|artifacts)/\.metadata_never_index")
+# A merge that was committed unresolved. Markdown may quote such a line, so it is not scanned.
+CONFLICT_MARKER = re.compile(r"^\+(<<<<<<<|>>>>>>>) ")
 # Permissively licensed font files may publish when SOURCES.md beside them lists their SHA-256.
 FONT_FILE = re.compile(r"kuluu-render/assets/fonts/[^/]+\.(ttf|otf)")
 FONT_SOURCES = "kuluu-render/assets/fonts/SOURCES.md"
@@ -120,12 +122,15 @@ def scan(base, tip="HEAD"):
         size = git("cat-file", "-s", f"{tip}:{path}", check=False).stdout.strip()
         if size.isdigit() and int(size) > MAX_BYTES:
             problems.append(f"file over {MAX_BYTES} bytes: {path}")
-    path = None
+    path, unresolved = None, []
     for line in git("diff", "-U0", "--no-renames", since, tip).stdout.splitlines():
         if line.startswith("+++ "):
             path = line[6:]
         elif line.startswith("+") and any(p.search(line) for p in SECRET_LINES) and not PLACEHOLDER.search(line):
             problems.append(f"possible credential in {path}: {line[1:80].strip()}")
+        elif CONFLICT_MARKER.match(line) and path not in unresolved and not str(path).endswith(".md"):
+            unresolved.append(path)
+    problems += [f"merge conflict marker in {path} (resolve the merge, then commit)" for path in unresolved]
     problems += [f"not in rustfmt layout: {path} (run `{rust_format.FIX_HINT} {path}`, then commit)"
                  for path in rust_format.unformatted(base, tip)]
     return problems

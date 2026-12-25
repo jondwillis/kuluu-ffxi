@@ -229,6 +229,15 @@ class HubRepoTest(unittest.TestCase):
         self.assertIn("blocked path: build/out.txt", err.getvalue())
         self.assertEqual(hub_push.pre_push([f"(delete) {'0' * 40} refs/heads/old {base}"]), 0)
 
+    def test_scan_stops_a_commit_that_kept_conflict_markers(self):
+        base = sh(self.here, "rev-parse", "HEAD")
+        self.commit(self.here, "rows.json", '{\n<<<<<<< HEAD\n "a": 1\n=======\n "a": 2\n>>>>>>> other\n}\n')
+        self.assertEqual(hub_push.scan(base), ["merge conflict marker in rows.json (resolve the merge, then commit)"])
+        self.commit(self.here, "rows.json", '{\n "a": 1\n}\n')
+        self.assertEqual(hub_push.scan(base), [])
+        self.commit(self.here, "notes.md", "A conflict looks like this:\n<<<<<<< HEAD\n")
+        self.assertEqual(hub_push.scan(base), [])
+
 
 if __name__ == "__main__":
     unittest.main()
