@@ -963,12 +963,20 @@
   {
    "family": "ui",
    "scenario": "Mog House Layout chooser and submenu: rows and pill look",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws plain rows and a 'Layout / Remove All / Back' menu; the reference draws pill rows and 'Rearrange / Remove / Layout / Remove All'.",
+   "status": "matched",
+   "reason": "Pill rows in the chooser and Layout menus, with the opening menu kept behind the chooser.",
    "bead": "kuluu-next-zqlo.31.155",
-   "evidence": "docs/windows-stage6-kuluu-check-implement-084c-w475-20261225.json; artifacts/implement-084c-w475/chooser2720.png; artifacts/implement-084c-w412/02-mogsafe2-chooser.png",
-   "identity": "084c-w475-f037a74a7"
+   "evidence": "docs/windows-stage7-kuluu-check-implement-084c-w487-20261225.json",
+   "identity": "084c-w487-43c251d9f"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key item examine question: answer label horizontal position",
+   "status": "matched",
+   "reason": "Answer label left x 71 to 72 against 72 at 1280x720.",
+   "bead": "kuluu-next-zqlo.31.156",
+   "evidence": "docs/windows-stage7-kuluu-check-implement-084c-w487-20261225.json",
+   "identity": "084c-w487-43c251d9f"
   }
  ]
 }
