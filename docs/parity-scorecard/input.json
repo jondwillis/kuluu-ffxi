@@ -847,9 +847,9 @@
    "scenario": "Gamepad: D-pad Left and Right step on-screen targets by horizontal angle with self as home slot",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired against the recorded reference (w201): idle gives self, Left/Right nearest-centre then outward then self, crossing via the centre. Tab not changed (kuluu-next-kva4.17). Open: angle limit, ties.",
+   "reason": "Re-check against the recorded reference (w201) on 78326630d: hare and self order equal from idle, self and each hare. Open: angle limit, ties.",
    "bead": "kuluu-next-kva4.14",
-   "evidence": "artifacts/implement-3471-w202/dpad-repeat-and-target-step-kuluu-trial.json (Kuluu build 028794e37)",
+   "evidence": "docs/tab-target-order-three-hares-kuluu-check-implement-d433-w22-20261225.json (Kuluu 78326630d)",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -1013,6 +1013,15 @@
    "bead": "kuluu-next-f6s0.67.86.5",
    "evidence": "docs/sit-standup-resend-interval-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w3/resend/",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Tab and Shift+Tab order with three on-screen monsters left, near centre and right",
+   "status": "matched",
+   "reason": "Kuluu 78326630d against the stored reference runs: Tab steps left, near centre, right and wraps; Shift+Tab reverses; idle first press takes the near left hare on both. Extra natural actors differ by spawn.",
+   "bead": "kuluu-next-kva4.17",
+   "evidence": "docs/tab-target-order-three-hares-kuluu-check-implement-d433-w22-20261225.json | docs/gamepad-dpad-left-right-target-order-observations-implement-3471-w201-20261221.json",
+   "identity": "d433-w22-78326630d"
   }
  ]
 }

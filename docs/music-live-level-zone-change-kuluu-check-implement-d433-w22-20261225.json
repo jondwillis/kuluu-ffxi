@@ -1,0 +1,24 @@
+{
+ "bead": "kuluu-next-zm81.55",
+ "actor": "implement-d433-w22",
+ "date": "2026-12-25",
+ "kuluu": "commit 78326630d (build stage 1, branch implement-d433-w13; debug), launched with scripts/run-client.py --executable",
+ "launch": "baseline profile, --timing (30 FPS), --sound --master-volume 0.001, RUST_LOG=info,audio::fade=info, character Surveyfoun",
+ "server": "private local slot 0, lazy, --why inject (synthetic provider, not LSB-produced behaviour); removed after the run",
+ "reference": "no reference launch; compared with docs/music-live-level-zone-change-static-implement-d433-w5-20261225.json (static, pin 4cb22de1)",
+ "level_scale": "with master volume 0.001 the full level logs as -6000 mB",
+ "same_track": {
+  "steps": "!zone 234 (track 152); !inject music-0x060-fade-60-vol0; wait 5 s; !zone 235 (track 152); 17 s later !inject the same packet with volume 32 as a probe",
+  "observed": "fade ran to -10000 mB; the zone change logged no bgm transition and no 'bgm 152 started' line; the probe ramp's first step was -6051 mB, falling toward about -7197, so the live level was back at full",
+  "note": "the reset itself writes no log line; the probe ramp is the evidence of the level"
+ },
+ "different_track": {
+  "steps": "!zone 100 (track 109) while the live level was at volume 32",
+  "observed": "transition (1,152) to (1,109); the old stream faded from -6133 mB (full, not the -7197 of the volume-32 level) to -10000 in about 1.0 s; 'bgm 109 started' followed"
+ },
+ "not_checked": "live reference (acceptance 3); listening; the exact time of the step in the load",
+ "evidence": [
+  "artifacts/implement-d433-w22/zm81.55/kuluu-audio.log"
+ ],
+ "verdict": "Kuluu matches the static specification; row waits for the live reference check"
+}
