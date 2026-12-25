@@ -179,7 +179,8 @@ fn apply_role_fonts(
             | EquipRole::StatusILvl
             | EquipRole::StatusAttr(_)
             | EquipRole::StatusCombat
-            | EquipRole::Resistance(_) => &italic,
+            | EquipRole::Resistance(_)
+            | EquipRole::CellLabel(_) => &italic,
             _ => &regular,
         };
         select(entity, source, false);
@@ -333,6 +334,25 @@ mod tests {
             *app.world().get::<LineHeight>(row).unwrap(),
             LineHeight::Px(17.0)
         );
+    }
+
+    #[test]
+    fn equipment_slot_labels_take_the_italic_face() {
+        use crate::hud::equipment_screen::{EquipRole, EquipText};
+        use kuluu_render_core::equip_slot::EquipmentIndex;
+        let mut app = app(Some(HudFace::Oblique), None);
+        let label = app
+            .world_mut()
+            .spawn((
+                EquipText(EquipRole::CellLabel(EquipmentIndex::Main)),
+                Text::new("Main"),
+                TextFont::from_font_size(9.0),
+            ))
+            .id();
+        app.update();
+        let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
+        assert_eq!(font(&app, label), italic);
+        assert_ne!(font(&app, label), regular(&app));
     }
 
     #[test]

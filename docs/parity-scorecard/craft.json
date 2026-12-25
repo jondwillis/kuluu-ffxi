@@ -1258,6 +1258,16 @@
    "bead": "kuluu-next-7w8w",
    "evidence": "artifacts/implement-c399-w39/weapon/am_sheathed_ref.png, artifacts/implement-c399-w39/weapon/am_sheathed_kuluu.png, artifacts/implement-c399-w39/weapon/am_high_view_ref.png, artifacts/implement-c399-w39/weapon/am_high_view_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis: empty description panel with nothing selected",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws an empty icon plate; Kuluu draws none",
+   "bead": "kuluu-next-zqlo.31.51",
+   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "identity": "november"
   }
  ]
 }
