@@ -2976,6 +2976,10 @@ pub struct CutsceneScope {
     camera_locked: bool,
     published: bool,
     server_released: bool,
+    /// The server mode word of the latest event.
+    server_mode: u16,
+    /// The mode word the open session has published. Zero needs no cue.
+    sent_server_mode: u16,
     /// Display names event scripts gave actors (0xB5 case 0), keyed by target
     /// index. The latest rename wins. A script resets its own renames, so
     /// these outlive the event and drop only with the zone.
@@ -3004,11 +3008,31 @@ impl CutsceneScope {
         }
         self.open = true;
         self.server_released = false;
+        self.sent_server_mode = 0;
         tracing::info!(
             event_id,
             "cutscene session opened (player pinned until CutsceneEnded)"
         );
         let _ = event_tx.send(AgentEvent::CutsceneStarted { event_id });
+        self.publish_server_mode(event_tx);
+    }
+
+    /// Takes the server mode word of an event. It goes out now when the session is open,
+    /// else with its start.
+    pub(crate) fn set_server_mode(&mut self, mode: u16, event_tx: &EventSender) {
+        self.server_mode = mode;
+        if self.open {
+            self.publish_server_mode(event_tx);
+        }
+    }
+
+    fn publish_server_mode(&mut self, event_tx: &EventSender) {
+        let mode = self.server_mode;
+        if std::mem::replace(&mut self.sent_server_mode, mode) != mode {
+            let _ = event_tx.send(AgentEvent::CutsceneCue {
+                cue: CutsceneCue::ServerMode { mode },
+            });
+        }
     }
 
     /// Open the session for a zone-in event, or announce the open one again. The 0x00A that
@@ -3189,6 +3213,7 @@ impl CutsceneScope {
     /// Close the session, releasing everything it still owns. Idempotent, and
     /// safe to call on a path that had no event running.
     pub fn end(&mut self, exit: EventSessionExit, event_tx: &EventSender) {
+        self.server_mode = 0;
         if matches!(
             exit,
             EventSessionExit::ZoneChanged | EventSessionExit::Disconnected

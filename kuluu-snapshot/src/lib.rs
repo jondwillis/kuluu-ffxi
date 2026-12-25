@@ -1859,6 +1859,10 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub self_frozen: bool,
 
+    /// 0x037 `Flags0.HideFlag`: the server hides the own character from the player.
+    #[serde(default)]
+    pub self_hide_flag: bool,
+
     /// The client's own movement lock, separate from a running event.
     #[serde(default)]
     pub control_lock: ControlLock,
@@ -4995,6 +4999,10 @@ pub enum CutsceneCue {
     /// before [`ViewerEvent::CutsceneEnded`], because the snapshot that carries the status can
     /// arrive after it.
     DoorStatusKept { actor: CutsceneActor, status: u8 },
+    /// The mode word the server sent with the running event (s2c 0x032, 0x033, 0x034 `Mode`,
+    /// or 0x00A `EventMode`). The reference keeps it beside the word of [`Self::LocalMode`]
+    /// (docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json, `reference_rule`).
+    ServerMode { mode: u16 },
 }
 
 /// The text one 0x028 result shows over its target.
@@ -6149,6 +6157,7 @@ mod tests {
             self_fishing: None,
             self_server_status: 0,
             self_frozen: false,
+            self_hide_flag: false,
             control_lock: ControlLock::default(),
             self_mount: None,
             self_casting: None,
@@ -7001,6 +7010,7 @@ mod tests {
             "self_fishing",
             "self_server_status",
             "self_frozen",
+            "self_hide_flag",
             "control_lock",
             "self_mount",
             "self_casting",

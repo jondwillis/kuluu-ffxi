@@ -745,7 +745,7 @@ pub fn sync_entities_system(
 /// and the plate goes. The server's status packet sets that flag for GM hide and for the
 /// Invisible effect alike.
 ///
-/// The same hide applies to another player character while the local player's event mode
+/// The same hide applies to a player character, the own one included, while the running event
 /// withholds it ([`crate::event_other_pcs::EventOtherPcHide`]).
 ///
 /// Runs every frame; it owns nodes nothing else writes (the actor root's Visibility is set
@@ -843,8 +843,10 @@ pub fn apply_invis_flag_system(
         if let Some(mut mm) = orb_mat {
             if hide && mm.0 != materials.invis_orb {
                 mm.0 = materials.invis_orb.clone();
-            } else if !hide && !is_self && mm.0 == materials.invis_orb {
-                mm.0 = if aggroing {
+            } else if !hide && mm.0 == materials.invis_orb {
+                mm.0 = if is_self {
+                    materials.self_pc.clone()
+                } else if aggroing {
                     materials.aggro.clone()
                 } else if ent.kind == EntityKind::Mob {
                     let claim = table.get(ent.id).map_or(0, |r| r.entity.claim_id);

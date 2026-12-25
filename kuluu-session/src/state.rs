@@ -878,6 +878,9 @@ pub struct SessionState {
     pub received_self_server_status: Option<u8>,
     /// 0x037's freeze flag; false after each zone-in until the server sets it.
     pub self_frozen: bool,
+    /// 0x037's own hide flag; false after each zone-in until the server sets it.
+    #[serde(default)]
+    pub self_hide_flag: bool,
 
     /// Genuine LOGIN self word within the conservatively retained current actor and zone receipt scope.
     /// None is unknown; this does not infer a Magic mode or permission.
@@ -3083,6 +3086,7 @@ impl SessionState {
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
             | AgentEvent::SelfFrozenUpdated { .. }
+            | AgentEvent::SelfHideFlagUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::BallistaGaugesReceived { .. }
@@ -4270,6 +4274,10 @@ pub enum AgentEvent {
     /// Self 0x037 `Flags1.FreezeFlag`.
     SelfFrozenUpdated {
         frozen: bool,
+    },
+    /// Self 0x037 `Flags0.HideFlag`.
+    SelfHideFlagUpdated {
+        hide: bool,
     },
     /// Self 0x037 Costume model id; 0 is no costume.
     SelfCostumeUpdated {
