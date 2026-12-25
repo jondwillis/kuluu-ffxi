@@ -2761,16 +2761,17 @@ impl EventVm {
     /// entity: retail's `AnimationPlay` is a per-entity "any animation" flag
     /// (research/XiEvents/OpCodes/0x009B.md), not a routine slot.
     fn entity_animation_running(&self) -> bool {
-        self.actor_animation_running(ActorLookup::EVENT_ENTITY)
-    }
-
-    /// The per-actor form of [`Self::entity_animation_running`], which 0x99
-    /// polls for the actor its operand names.
-    fn actor_animation_running(&self, actor: ActorLookup) -> bool {
-        let actor = self.resolve_hold_actor(actor);
+        let actor = self.resolve_hold_actor(ActorLookup::EVENT_ENTITY);
         self.action_holds.iter().any(|h| h.actor == actor)
             || self.pending_action_holds.iter().any(|(a, _)| *a == actor)
             || self.pending_action_starts.iter().any(|(a, _)| *a == actor)
+    }
+
+    /// Whether an emote of `actor` holds a 0x99, which waits for nothing else the actor plays
+    /// (docs/event-emote-wait-rule-implement-084c-w256-20261225.json). The host arms this hold
+    /// under [`EMOTE_ANIMATION_KEY`] and releases it when the emote stops holding its actor.
+    fn emote_running(&self, actor: ActorLookup) -> bool {
+        self.action_running(actor, EMOTE_ANIMATION_KEY)
     }
 
     fn arm_pending_tag(&mut self, tag: PendingTag) {
@@ -4023,11 +4024,10 @@ impl EventVm {
                     }
                     self.advance(op);
                 }
-                // 0x99 yields while any hold on the named actor runs. Like 0x9B
-                // it names no routine key, so it waits on the actor alone.
+                // 0x99 yields while an emote of the named actor holds it.
                 OP_ANIMWAIT => {
                     let actor = ActorLookup(self.eventgetcode2(ANIMWAIT_ACTOR_OFS));
-                    if self.actor_animation_running(actor) {
+                    if self.emote_running(actor) {
                         self.parked_on_action_hold = true;
                         return StepResult::Waiting;
                     }

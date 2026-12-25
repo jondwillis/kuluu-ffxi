@@ -393,10 +393,11 @@ pub struct ActiveScheduler {
     /// The key the finish report names when it is not `name`. An event emote plays its
     /// weapon routine but reports under the weapon-free routine
     /// (`ffxi_vocab::emote_anim::emote_routine`), the key kuluu-session arms its hold with.
+    /// Only an emote sets it, so it also selects when the report goes out.
     pub cutscene_motion_key: Option<[u8; 4]>,
 
-    /// Set once the finish report went out: the routine lingers past its last
-    /// stage for the post-finish TTL, so the report fires exactly once.
+    /// Set once the finish report went out: the routine lingers past the report
+    /// (for the post-finish TTL, or an emote for its clip), so it fires once.
     pub done_reported: bool,
 
     /// The control-flow decisions that admit or skip each stage, made at the routine's clock.
@@ -902,6 +903,18 @@ impl ActiveScheduler {
         self.cursor >= self.stages.len()
             && !self.branches.pending()
             && self.tasks.as_ref().is_none_or(|tasks| tasks.is_empty())
+    }
+
+    /// Whether the event script that waits on this routine goes on. A routine wait ends with the
+    /// routine. The wait after an emote (0x99) ends once the emote has started and no busy stage
+    /// of it holds the actor, even while its clip plays
+    /// (docs/event-emote-wait-rule-implement-084c-w256-20261225.json).
+    fn event_wait_over(&self) -> bool {
+        if self.cutscene_motion_key.is_some() {
+            self.current_frame() >= self.busy_end_frame(BusyHold::Actor).unwrap_or(0)
+        } else {
+            self.finished()
+        }
     }
 
     pub fn current_frame(&self) -> u32 {
@@ -1495,7 +1508,7 @@ pub fn tick_active_schedulers(
                 });
                 dispatch_due_stages(sched, entity, &mut writer);
             }
-            if !sched.done_reported && sched.finished() {
+            if !sched.done_reported && sched.event_wait_over() {
                 if let Some(actor) = sched.cutscene_motion_actor {
                     motion_done.write(CutsceneMotionDone {
                         actor,
