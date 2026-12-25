@@ -1123,7 +1123,7 @@ mod tests {
         let column_start = |parent: Entity, want: fn(&Part) -> bool| {
             let gap = px(world.get::<Node>(parent).unwrap().column_gap);
             let mut start = 0.0;
-            for &cell in world.get::<Children>(parent).unwrap().iter() {
+            for cell in world.get::<Children>(parent).unwrap().to_vec() {
                 let holds = std::iter::once(cell)
                     .chain(world.get::<Children>(cell).into_iter().flatten().copied())
                     .any(|entity| world.get::<Part>(entity).is_some_and(want));
