@@ -1,0 +1,67 @@
+{
+ "id": "event36-motion-stage-check-implement-084c-w390-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w390",
+ "beads": ["kuluu-next-f6s0.67.117", "kuluu-next-f6s0.67.105", "kuluu-next-f6s0.67.94", "kuluu-next-f6s0.67.108", "kuluu-next-f6s0.67.91", "kuluu-next-f6s0.67.92"],
+ "identity": {
+  "kuluu": "c8aab94ae, build/implement-084c-w363/bin/kuluu-c8aab94ae, --timing, RUST_LOG=info,kuluu_render::scheduler_runtime=debug, baseline menu profile",
+  "reference": "stored only, no launch: artifacts/implement-084c-w240/run1 (traces) and run2 (frames)",
+  "server": "private local server slot 0 (lazy, --why other), account sv6nat1114, character Surveysixn (charid 21); character row restored by UPDATE and confirmed; server released"
+ },
+ "method": {
+  "schedule": "docs/trial-goldens/event-36-ceizak-keys.json through pair_drive.replay_keys (artifacts/implement-084c-w390/scripts/drive.py); every key was sent on time",
+  "added_to_the_golden_setup": "!addtime 526 before !zone 261 so that 440 s falls at Vana 01:09 (the hour of the w240 440 s frame), and !setweather 1 after the setup",
+  "captures": "motion_trace (ids 21, 17846780-787, 17846796, 17846829); screenshots and clock_hold, fog_range, screen_colour, event_actors, model_draws at 435, 440 and 445 s",
+  "runs": 1
+ },
+ "time_base": "seconds after the !cs 36 send",
+ "frame_rate": {
+  "trace_mean_fps": {"0-550": 27.3, "388-416": 27.0, "415-471": 28.9, "470-496": 28.3},
+  "gaps": "largest gap 1.056 s, at the MAPLOAD (w337 had 1.09 s there); 0.119 s in 388-416 s",
+  "client_5s_summaries": "n=110, mean 27.5, min 17.9; under 25 FPS at about 13-28, 73-88, 178, 364-394, 474 and 505 s",
+  "host_load": "1 min load 21 to 29 on 10 CPUs; quiet hold held, a build was already compiling",
+  "counted": "yes; not repeated: no long gap outside the MAPLOAD hitch"
+ },
+ "readings": {
+  "f6s0.67.117": {
+   "tab2_cue_to_17846780_placement": "415.363 to 469.991 s (client log) = 54.628 s = 1606.7 updates of 34 ms; reference 1607 updates; wanted 54.5-54.9 s: pass",
+   "placement_move_in_trace": "Kuluu 470.03, reference 470.54 (-0.51 s wall time)",
+   "784_aec0_held": "Kuluu 65.88 (403.90 to 469.78); reference 66.61: -0.73, pass",
+   "787_ae80_held": "Kuluu 76.18 (393.60 to 469.78); reference 77.07: -0.89, fail by 0.09 s",
+   "held_lengths_on_drawn_samples": "first to last trace sample that shows the clip: aec0 reference 66.37, Kuluu 65.84 (-0.53); ae80 reference 76.83, Kuluu 76.14 (-0.69). The 66.61 and 77.07 figures run to the next sample that holds the actor (470.52), over a 0.24 s span after 470.28 with no actor sample. Both are inside 0.8 s on this measure.",
+   "idl0_before_the_move": "0.25 s (469.78 to 470.03); not a fault by the coordinator reading"
+  },
+  "f6s0.67.105": {
+   "columns": "reference s / Kuluu s / offset",
+   "780_wlk0": "477.90 / 477.27 / -0.63; wanted 477.5-477.9: fail",
+   "787_wlk0": "484.60 / 483.92 / -0.68; wanted near 484.28: fail",
+   "784_wlk0": "490.29 / 489.64 / -0.66; wanted near 490.02: fail",
+   "from_the_placement_move": "780 7.24 against 7.36 (-0.12), 787 13.89 against 14.06 (-0.17), 784 19.61 against 19.75 (-0.14): inside the reference spread of 0.33 s",
+   "hold_at_414_2": "none: 783 aag0 415.43 against 415.46"
+  },
+  "f6s0.67.94": {
+   "782_ad80_start": "198.58 (reference 198.55): pass",
+   "782_adz0_length": "35.33 (35.37): pass",
+   "784_aec0_length": "65.88 (66.61): -0.73, pass",
+   "787_ae80_length": "76.18 (77.07): -0.89, fail by 0.09 s; -0.69 on drawn samples"
+  },
+  "f6s0.67.91": {
+   "796_388_397": "idle-only samples at 389.73 (0.029 s) and 394.41 (0.028 s); the reference has none. a3e0 388.56 (ref 388.35), a3f0 389.19 (389.07), a3g0 389.76 (389.68), a3h0 393.56 (393.45), a3i0 394.44 (394.44). Not met.",
+   "780_787_388_396": "no idle-only span under 0.2 s",
+   "other_idle_spans_under_0_2_s_whole_run": "Kuluu: 782 403.49 (0.058), 785 168.69 (0.066), 786 407.44 (0.092). Reference: 782 403.57 (0.034), 786 226.30 (0.068), 786 407.51 (0.034)."
+  },
+  "f6s0.67.92": {
+   "781_aa70_start": "Kuluu 32.26, reference 30.93 (+1.33; was 32.22): still differs. wlk0 22.75 (+1.30), idl0 25.52 (+1.41) and aa60 28.71 (+1.28) are late too",
+   "781_ab10_start": "Kuluu 112.40, reference 112.43 (-0.03; was 114.97): agrees"
+  },
+  "f6s0.67.108_book_colour": {
+   "vana_time": "w240 440 s frame wall 1798159127 = Vana 01:09; w319 frame = Vana 08:45; this run's frame = Vana 01:09; clock_hold inactive at 435, 440 and 445 s",
+   "weather": "this run forced sunshine; the w240 weather was not recorded",
+   "mean_rgb_left_page": {"reference_w240": [116.2, 126.1, 170.3], "kuluu_w390": [106.1, 119.5, 164.5], "kuluu_w240_same_server_and_time_as_the_reference": [117.4, 126.7, 168.7], "kuluu_w319_at_08_45": [198.8, 183.5, 158.4]},
+   "mean_rgb_right_page": {"reference_w240": [65.0, 62.1, 86.3], "kuluu_w390": [63.9, 64.7, 82.3], "kuluu_w240_same_server_and_time_as_the_reference": [67.3, 64.4, 87.7], "kuluu_w319_at_08_45": [118.1, 108.5, 98.3]},
+   "verdict": "The warm cream follows the time of day at capture. At the same Vana hour the colours agree within the 0.9 tolerance. No differing draw."
+  },
+  "still_differs_in_the_clip_row": "786 has no 0.14 s wlk0 at 407.54; 780 plays abf0 while hidden (173.31 to 226.4); 781 22.75 to 34 s is 1.3 to 1.4 s late; every clip after 470 s is 0.56 to 0.70 s early in wall time"
+ },
+ "evidence": "artifacts/implement-084c-w390/ (run1/ with trace, frames, poll.jsonl, client.log; report.txt; extra.txt; colour.txt; sheet-book-440.png; scripts/)"
+}
