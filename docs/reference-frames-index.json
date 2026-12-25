@@ -367,17 +367,26 @@
   "search/level": [
    {"path": "artifacts/implement-084c-w103/level_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search Level field"}
   ],
+  "search/level-range": [
+   {"path": "artifacts/implement-084c-w484/ref/m1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Master Level Min-Max window"}
+  ],
   "search/monstrosity": [
    {"path": "artifacts/implement-084c-w302/item7_search/mon_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Monstrosity search pick list"}
   ],
   "search/name": [
    {"path": "artifacts/implement-084c-w103/name_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search Name field with OK and Cancel"}
   ],
+  "search/refine-dim-mute-list": [
+   {"path": "artifacts/implement-084c-w484/ref/ml1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Refine menu under Mute List: Request, Friend, Ballista dim"}
+  ],
   "search/refine-menu": [
    {"path": "artifacts/implement-084c-w484/ref/refine_menu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Refine menu after Enter on the results title"}
   ],
   "search/results": [
    {"path": "artifacts/implement-084c-w351/r21_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Search Results rows"}
+  ],
+  "search/unity-list": [
+   {"path": "artifacts/implement-084c-w484/ref/u2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Refine Unity opens the Unity list"}
   ],
   "shop/buy": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at maximum"},
