@@ -3434,6 +3434,50 @@
    "bead": "kuluu-next-zqlo.31.40",
    "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/keyassign_title_2x.png",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Term Filter leaves say, party and tell lines and the player's own lines unfiltered in every mode, and Off shows every line",
+   "status": "matched",
+   "reason": "Paired both directions in one party (reference 4cb22de + ffxiuser-dir patch, game 30261102_0; Kuluu fb31be66c; 2026-12-24): all three modes, identical presence on both clients. Shout control was dropped under On and replaced under Display Name Only, so the list was loaded.",
+   "bead": "kuluu-next-vxne.9.3",
+   "evidence": "docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Term Filter leaves party list, nameplate and search result names unchanged when the name is a listed term",
+   "status": "matched",
+   "reason": "Party list and nameplates under On and Display Name Only, /sea all results under On: names shown unchanged on both clients (reference 4cb22de + ffxiuser-dir patch, game 30261102_0; Kuluu fb31be66c; 2026-12-24).",
+   "bead": "kuluu-next-vxne.9.3",
+   "evidence": "docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Term Filter entry without (n) also tests the sender name",
+   "needs": [
+    "kuluu-next-vxne.9.6"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With the sender's name as an entry the reference drops (On) or replaces (Display Name Only) that sender's neutral shout; Kuluu shows it. With (n)<name> both show it (reference 4cb22de + ffxiuser-dir patch, game 30261102_0; Kuluu fb31be66c; 2026-12-24).",
+   "bead": "kuluu-next-vxne.9.3",
+   "evidence": "docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Term Filter Display Name Only replacement line carries an info icon before the sender name",
+   "needs": [
+    "kuluu-next-vxne.9.7"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a blue info icon before the replaced line; Kuluu draws none (reference 4cb22de + ffxiuser-dir patch, game 30261102_0; Kuluu fb31be66c; 2026-12-24).",
+   "bead": "kuluu-next-vxne.9.3",
+   "evidence": "docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
+   "identity": "november"
   }
  ]
 }
