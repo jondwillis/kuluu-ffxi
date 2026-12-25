@@ -1509,6 +1509,99 @@ mod tests {
         }
     }
 
+    /// A shop window with the list open over `snapshot`, driven by the plugin.
+    fn listing_app(snapshot: SceneSnapshot) -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
+        app.init_asset::<Image>();
+        app.add_message::<PointerPress>()
+            .add_message::<MouseWheel>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(ShopScreenState {
+                focus: ShopFocus::List,
+                ..ShopScreenState::opened()
+            })
+            .add_plugins(ShopPresentationPlugin::new(Startup));
+        app.update();
+        app
+    }
+
+    /// The list frame's width and the display of each row's rank column.
+    fn list_shape(app: &mut App) -> (Val, Vec<Display>) {
+        let world = app.world_mut();
+        let width = world
+            .query_filtered::<&Node, With<ShopListBox>>()
+            .single(world)
+            .unwrap()
+            .width;
+        let columns: Vec<Entity> = world
+            .query::<(&ShopText, &ChildOf)>()
+            .iter(world)
+            .filter(|(tag, _)| matches!(tag.0, ShopTextRole::RowRank(_)))
+            .map(|(_, of)| of.parent())
+            .collect();
+        let shown = columns
+            .into_iter()
+            .map(|column| world.get::<Node>(column).unwrap().display)
+            .collect();
+        (width, shown)
+    }
+
+    /// The reference list is 274 wide on a shop with no guild rank
+    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png) and
+    /// 382 wide where it names ranks
+    /// (artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png).
+    #[test]
+    fn the_list_takes_the_rank_column_only_where_a_row_names_a_rank() {
+        let mut plain = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        });
+        let (width, columns) = list_shape(&mut plain);
+        assert_eq!(width, pt(274.5));
+        assert_eq!(columns, [Display::None; LIST_ROWS]);
+
+        let mut shop = shop_with(&[(0, 4148, 328)]);
+        shop.items[0].skill = 53;
+        shop.items[0].guild_info = 200;
+        let mut ranked = listing_app(SceneSnapshot {
+            shop: Some(shop),
+            ..Default::default()
+        });
+        let (width, columns) = list_shape(&mut ranked);
+        assert_eq!(width, pt(382.5));
+        assert_eq!(columns, [Display::Flex; LIST_ROWS]);
+    }
+
+    /// The reference draws small slanted prices.
+    #[test]
+    fn buy_prices_draw_slanted_at_the_value_size() {
+        let mut app = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        });
+        let mut prices = app.world_mut().query::<(
+            &ShopText,
+            &TextFont,
+            Has<crate::hud::typography::CatalogueItalic>,
+            Has<crate::hud::typography::ProportionalFace>,
+        )>();
+        let size = style::text_font(style::text_size::VALUE).font_size;
+        let mut seen = 0;
+        for (tag, font, slanted, proportional) in prices.iter(app.world()) {
+            if matches!(tag.0, ShopTextRole::RowPrice(_)) {
+                seen += 1;
+                assert_eq!(font.font_size, size);
+                assert!(slanted);
+                assert!(!proportional);
+            }
+        }
+        assert_eq!(seen, LIST_ROWS);
+    }
+
     #[test]
     fn the_answers_draw_as_a_menu_list_with_the_pointer_on_the_selected_one() {
         let mut app = App::new();
