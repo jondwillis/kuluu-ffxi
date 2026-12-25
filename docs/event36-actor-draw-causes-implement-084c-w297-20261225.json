@@ -1,0 +1,73 @@
+{
+ "id": "event36-actor-draw-causes-implement-084c-w297-20261225",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w297",
+ "beads": ["kuluu-next-f6s0.67.95", "kuluu-next-f6s0.67.90"],
+ "identity": {
+  "kuluu": "324cc2919 (batch 16 stage A), --timing, RUST_LOG event_cue_actor, event_trace, map_packet and kuluu_render::scheduler_runtime at trace",
+  "reference": "not launched. Stored halves of implement-084c-w240 (run1 trace, run2 frames), the script listing of implement-084c-w254, and the generated code of pin 4cb22de1 read as evidence only. No reference reading was missing.",
+  "server": "private local server slot 3 (--from trial, lazy), character Trialak; removed after the runs",
+  "game": "30261102_0, zone 261 event 36"
+ },
+ "times": "Seconds after !cs 36; script places carry Kuluu times unless the reference is named. schedule docs/trial-goldens/event-36-ceizak-keys.json. Offsets such as 0x11C5 are places in artifacts/implement-084c-w254/event-script/m84.txt; tag offsets are in acts.txt.",
+ "runs": {
+  "run1": "the server as it is. 17846787 arrives with model 2710 (s2c 0x00E).",
+  "run2": "control: the private server sends model 2752 for 17846787 (data/zones/ceizak_battlegrounds/npcs.yaml in the container). Nothing else changed.",
+  "sampling": "model_draws 8 times per second from 384 to 398 s, 4 per second from 470 to 496 s, 1 to 2 per second elsewhere; entities once per second from 380 to 420 s and 470 to 495 s. All queries on the drive connection."
+ },
+ "common_cause": "The reference keeps the routine colour (stages 0x29, 0x2A) and the wep mesh slot flags (stages 0x75, 0xA3) on the model object. A model change destroys that object, so the new model starts neutral with every slot shown. Kuluu keeps both on the entity that outlives the model (RoutineActorColour and ModelSlotToggles on the wire entity), so they pass to the next model.",
+ "q1_786_not_drawn": {
+  "certainty": "proven",
+  "state": "RoutineActorColour at alpha 0 (128,128,128,0) on 17846786. The fade that carries it is of kind Routine; hides_body is true, so the gain is DEPARTED_GAIN. Not Departure, not Withheld.",
+  "why_not_the_others": "The gain follows the colour stage to the last digit: 0.927734375 at 203.51 s in both runs is floor(alpha) 95/128 x 1.25. Withheld is one flag for all NPCs, and 17846787 reads 0.0 in the same replies. A departure needs a mob corpse.",
+  "set_by": {
+   "input": "0x10E1, opcode 0xCD (value 178, file 70613, routine main) on 17846786, sent at 202.36 s",
+   "stage": "0x29 to (128,128,128,0), 58 frames after the start, over 40 frames: starts at about 203.3 s, alpha 0 at 204.0 s. The first sample at DEPARTED_GAIN is 204.01 s."
+  },
+  "earlier_fade_in": "0x0B50, opcode 0xCD value 177 at 123.48 s, sets alpha 0 and returns to 128. That is why 786 draws from 125 to 203 s.",
+  "clearing_input": {
+   "place": "0x11C5 (block 12 tag 21, opcode 0xB6 case 0, model 2752) and 0x11CC (tag 22, opcode 0x84, model rebuild), 226.27 s",
+   "not_at_396_or_408": "No input at 396 or 408 s ends the state in the reference. 0x1D16 (394.0 s) and 0x2072 (about 402.8 s) only show the actor, and 0x2374 only places it. The state had ended 168 s earlier.",
+   "reference": "Stored trace: the motion layers of 786 are empty at 226.269 s and again at 226.371 s, and idl0 restarts from frame 0.4 each time. Before, idl0 was at frame 14.4. The model object was replaced twice, also while hidden. A new model has colour 0x80808080 (docs/trove-chest-kesu-fade-static-trace-implement-0e8f-w30-20261224.json).",
+   "kuluu": "The new model is published by 226.51 s (29 to 88 meshes) and the gain stays 1.17549435e-38. It also stays through the next change to model 260 (18 meshes, 472.5 s) to the end of the event. 0x84 has no effect in Kuluu."
+  },
+  "packets": "One 0x00E for each actor before the event models, at about 4 s. No later 0x00E or 0x00D names them, so no packet sets or clears the state."
+ },
+ "q2_plant_not_drawn": {
+  "certainty": "proven, with a control run",
+  "meshes": "The 26 built meshes of the two model meshes named wep3 (model slot 3) in file 53047 (ROM9/2/24.DAT, model 2752). The 62 drawn meshes are hh_b. model_draws gives counts only, so the split 26 and 62 comes from the slot change itself, not from a list of names.",
+  "state": "ModelSlotToggles.slots[3] = hidden: the 0x75 flag, not the 0xA3 flag",
+  "set_by": "The init routine of model 2710 (file 53005, ROM9/1/110.DAT): stage 0x75 value 1 slot 3. The server sends model 2710 for 17846787 at about 4.4 s; the event changes it to 2752 at 5.40 s (opcode 0xB6 case 0, block 13 tag 39, offset 0x020D). Kuluu keeps the flag.",
+  "sjon": "sjon does start on 787: cue at 393.72 s (0x1CB7), finished at 393.77 s. Its stage 0xA3 value 0 clears only the 0xA3 flag that sjof set at 386.03 s (0x1B6D). The 0x75 flag stays, and either flag hides the slot.",
+  "what_shows_the_plant_in_the_reference": [
+   "0x020D at about 5 s: the model change drops the 0x75 flag with the 2710 model. Stored trace: 787 layers empty at 4.775 s, idl0 from frame 0.4 at 5.250 s.",
+   "0x1CB7 sjon: clears the 0xA3 flag of sjof.",
+   "0x25BA MAPLOAD: the models of all actors are dropped and built again. Stored trace: 786 and 787 layers empty at 470.52 s, idl0 again at 471.0 s. This alone would also show the plant at 486 s."
+  ],
+  "control": {
+   "run1_model_2710": "inherited meshes of 787 after sjon (393.76 to 394.5 s): 62 of 88; at 484 to 489 s 62 of 88",
+   "run2_model_2752": "62 of 88 after sjof, 88 of 88 from 393.76 s; at 484 to 489 s 88 of 88. The frame at 486 s draws the green plant on the back; run1 at the same pose does not (crop-486-run1-left-run2-right.png)"
+  }
+ },
+ "fix_specification": {
+  "owner": "kuluu-render-actors. One rule in one place for both states: src/ffxi_actor_render.rs poll_load_actor_tasks marks the publication, src/routine_colour.rs and src/model_slot_visibility.rs drop their state.",
+  "contract": [
+   "ActorLookPublished gets a field npc_model_changed. It is true when the new key is an NPC model change against the PublishedLookKey it replaces (ActorPrepKey::is_npc_model_change). Compute it before the key is replaced.",
+   "On such a publication, the wire entity loses RoutineActorColour and its ModelSlotToggles return to the default, in the same update, before the fade composition and before the new model's init is folded.",
+   "A first publication, a seat change, a PC appearance change and a quality change keep both states. The PC case is not observed here.",
+   "The slot folds skip a routine whose model_root is not the current root. Without this, the old init stays listed for 2 s and can set the flag again.",
+   "The init of the new model still sets its slots, also when its value equals the value of the old model."
+  ],
+  "second_step": "EventActorFlag::ModelRebuild (0x84) and ActorAttachmentsReleased (0x34 MAPLOAD, kuluu-render-effects/src/actor_attachment_release.rs) end both states too, with no model change. Event 36 is right without this step, because 0xB6 comes first.",
+  "test_q1": "kuluu-render-effects/src/scheduler_runtime/routine_colour_tests.rs, with Rig: run a routine with a caster colour to (128,128,128,0), 40 frames at frame 58; after 100 frames the gain is 1.17549435e-38. Replace the root and its part, write ActorLookPublished with npc_model_changed, run 20 frames at 30 FPS. Expect no RoutineActorColour and gain 0.0. Today the gain stays 1.17549435e-38.",
+  "test_q2": "kuluu-render-actors/src/model_slot_visibility.rs: root A with a routine init (0x75 hide slot 3, model_root A). Replace it by root B with a slot 3 mesh, publish with npc_model_changed. Expect the mesh Inherited on the next update and 2 s later. Then sjof (0xA3 value 1): Hidden. Then sjon (0xA3 value 0): Inherited. Today it is Hidden at every step. A second case: root B has its own init with 0x75 hide slot 3; expect Hidden.",
+  "kuluu_check": "Key schedule, model_draws. 17846786: composite_gain 0.0 from 1 s after 226.5 s, and at 396, 409, 411 and 413 s; frames against r-396 and r-408 to r-413. 17846787: inherited_meshes 62 from 386.1 s, 88 from 393.8 s and visible_meshes 88 at 484 to 489 s; frame at 486 s against r-486 (plant)."
+ },
+ "unconfirmed": [
+  "The fade kind (Routine) is read from the code and the gain values. model_draws does not print it. The field would be WholeActorFade.kind in kuluu/src/view_native/key_drive/model_draws.rs.",
+  "The slot flags are not printed either; the control run decides Q2 instead. The field would be ModelSlotToggles.slots and slot_hides in the same reply.",
+  "The mesh names of the 26 are from the model file and the slot rule, not from a list in the reply."
+ ],
+ "ruled_out": "For Q2: sjon does not start, sjon is too short, a stop cue, and a later 0x75 or 0xA3 stage in files 69776, 70094, 70096 or 70753.",
+ "evidence": "artifacts/implement-084c-w297/ (run1/, run2/ with poll.jsonl, trace, frames and drive.log; run1-client.log.gz, run2-client.log.gz; scripts/, sheet-486-control.png, crop-486-run1-left-run2-right.png)"
+}
