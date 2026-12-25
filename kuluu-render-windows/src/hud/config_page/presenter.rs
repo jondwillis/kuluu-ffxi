@@ -40,6 +40,8 @@ const CONTROL_INDENT: Length = space::MARGIN.times(5.0);
 /// [`space::SECTION_GAP`]; its other sections follow on the row pitch
 /// (artifacts/implement-084c-w115/config_global_ref.png).
 const SPACED_SECTIONS: &[(ConfigPageId, &str)] = &[(ConfigPageId::Global, "Auto-Disconnect")];
+/// Extra room between the title strip and the first row of every page.
+const TITLE_GAP: Length = space::MARGIN.times(0.5);
 /// Room the page rows keep clear of the window's right edge.
 const PAGE_RIGHT_PADDING: Length = MARK_GAP.times(2.0);
 const BULLET_SIZE: Length = Length::points(7.0);
@@ -59,7 +61,7 @@ const SMALL_LABEL_SIZE: Length = Length::points(9.0);
 /// The reference keeps short pages at this height, blank below the rows.
 const PAGE_MIN_HEIGHT: Length = Length::points(248.0);
 const NARROW_PILL_WIDTH: Length = Length::points(28.0);
-const NARROW_PILL_GAP: Length = Length::points(8.0);
+const NARROW_PILL_GAP: Length = space::MARGIN.times(0.75);
 const DOT_SIZE: Length = Length::points(13.0);
 /// Eight dots fit the window width (Windows > Shared, Window Type).
 const DOT_GAP: Length = Length::points(19.0);
@@ -273,7 +275,11 @@ fn spawn_config_page(mut commands: Commands) {
                 Node {
                     flex_direction: FlexDirection::Column,
                     row_gap: ROW_GAP.val(),
-                    padding: UiRect::right(PAGE_RIGHT_PADDING.val()),
+                    padding: UiRect {
+                        right: PAGE_RIGHT_PADDING.val(),
+                        top: TITLE_GAP.val(),
+                        ..UiRect::ZERO
+                    },
                     ..default()
                 },
             ));
