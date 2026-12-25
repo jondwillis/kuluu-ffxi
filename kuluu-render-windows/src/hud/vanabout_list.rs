@@ -751,6 +751,7 @@ mod tests {
             required,
             removable: slot <= 52,
             class: VanaboutRowClass::InLog,
+            record_dot: false,
         }
     }
 
@@ -1166,6 +1167,36 @@ mod tests {
             .map(|(node, _)| (node.width, node.height))
             .collect();
         assert_eq!(marks, [(ORB_SMALL.val(), ORB_SMALL.val())]);
+    }
+
+    /// Mark size follows completion in the reference lists: a completed or
+    /// claimable record draws the small tan dot whatever its row class is
+    /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
+    #[test]
+    fn a_record_dot_row_draws_the_small_tan_dot_and_others_keep_their_class_mark() {
+        for class in [VanaboutRowClass::InLog, VanaboutRowClass::Completable] {
+            for record_dot in [false, true] {
+                let mut row = view_row(43, Some("Row"), 0, Some(1));
+                row.class = class;
+                row.record_dot = record_dot;
+                let mut app = app(vec![row], 0);
+                app.update();
+                let look = class.look();
+                let (size, colour) = if record_dot {
+                    ROE_DOT_MARK
+                } else {
+                    (look.orb_size, look.orb)
+                };
+                let world = app.world_mut();
+                let marks: Vec<_> = world
+                    .query::<(&Node, &BackgroundColor)>()
+                    .iter(world)
+                    .filter(|(node, _)| node.border_radius == BorderRadius::all(Val::Percent(50.0)))
+                    .map(|(node, fill)| (node.width, fill.0))
+                    .collect();
+                assert_eq!(marks, [(size.val(), colour)], "{class:?} {record_dot}");
+            }
+        }
     }
 
     #[test]
