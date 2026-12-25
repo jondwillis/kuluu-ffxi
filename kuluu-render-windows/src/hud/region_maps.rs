@@ -1091,6 +1091,21 @@ mod tests {
         ]
     }
 
+    /// Gives `map` an image. The markers are drawn on the image, and it needs
+    /// an install, so the stub root holds only empty file tables.
+    fn install_map_image(app: &mut App, map: RegionMap) {
+        let path = std::env::temp_dir().join(format!("kuluu-region-map-{}", std::process::id()));
+        std::fs::create_dir_all(&path).unwrap();
+        std::fs::write(path.join("VTABLE.DAT"), [1]).unwrap();
+        std::fs::write(path.join("FTABLE.DAT"), [0, 0]).unwrap();
+        let root = Arc::new(DatRoot::open(&path).unwrap().with_overlays(Vec::new()));
+        let mut content = app.world_mut().resource_mut::<RegionMapContent>();
+        content.sync_source(Some(&root));
+        content.images.push((map, Some(Handle::default())));
+        app.insert_resource(UiElementDatRoot(Some(root)))
+            .init_resource::<Assets<Image>>();
+    }
+
     fn install_markers(app: &mut App, map: RegionMap, markers: Vec<(RegionMarker, String)>) {
         app.world_mut()
             .resource_mut::<RegionMapContent>()
@@ -1322,6 +1337,7 @@ mod tests {
             .resource_mut::<SceneState>()
             .snapshot
             .campaign = Some(campaign_data());
+        install_map_image(&mut app, RegionMap::Campaign);
         install_markers(&mut app, RegionMap::Campaign, campaign_markers());
         app.update();
         assert_shows(
