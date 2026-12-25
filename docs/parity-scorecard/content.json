@@ -3275,15 +3275,6 @@
   },
   {
    "family": "content",
-   "scenario": "Monstrosity: using a monster skill in a field zone (menu select and /monsterskill)",
-   "status": "matched",
-   "reason": "Kuluu 4ca91164f (not on main) 2026-12-25: /monsterskill and the menu send 0x01A ActionID 0x19 with parameter 257 as the reference does; the menu opens target selection and returns to Commands. Submenu and help line differences are a separate row (kuluu-next-f6s0.27.23.18).",
-   "bead": "kuluu-next-f6s0.27.23.9",
-   "evidence": "docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json | artifacts/implement-084c-w454/ | artifacts/implement-084c-w437/",
-   "identity": "084c-w454-4ca91164f"
-  },
-  {
-   "family": "content",
    "scenario": "Monstrosity: own model and party name after a job change out of MON without zoning",
    "status": "matched",
    "reason": "Model 268 stays on both clients; party box returns to the character name on both.",
@@ -3308,8 +3299,8 @@
    "reason_class": "needs-fix",
    "reason": "Reference shows '?' and the character name; Kuluu shows the Monstrosity icon and the name.",
    "bead": "kuluu-next-fk50.197",
-   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/",
-   "identity": "november"
+   "evidence": "docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json observed.new_adventurer_on (zone 100); artifacts/implement-d433-w14/i9_ref.png (Feretory)",
+   "identity": "d433-w27-78326630d"
   },
   {
    "family": "content",
@@ -3323,6 +3314,15 @@
   },
   {
    "family": "content",
+   "scenario": "Monstrosity: using a monster skill in a field zone (menu select and /monsterskill)",
+   "status": "matched",
+   "reason": "Kuluu 4ca91164f (not on main) 2026-12-25: /monsterskill and the menu send 0x01A ActionID 0x19 with parameter 257 as the reference does; the menu opens target selection and returns to Commands. Submenu and help line differences are a separate row (kuluu-next-f6s0.27.23.18).",
+   "bead": "kuluu-next-f6s0.27.23.9",
+   "evidence": "docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json | artifacts/implement-084c-w454/ | artifacts/implement-084c-w437/",
+   "identity": "084c-w454-4ca91164f"
+  },
+  {
+   "family": "content",
    "scenario": "Monstrosity: Monster Skills submenu and Commands help line during and after a monster skill",
    "status": "different",
    "reason_class": "needs-fix",
@@ -3330,6 +3330,16 @@
    "bead": "kuluu-next-f6s0.27.23.18",
    "evidence": "docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json | artifacts/implement-084c-w454/monster_menu3.png | artifacts/implement-084c-w437/n4_ref.png",
    "identity": "084c-w454-4ca91164f"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: another player's monipulator plate and Target header when that player is not a new adventurer",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the linkshell pearl (normal player marker) and no Target icon; Kuluu draws the Monstrosity icon in both. Observed in West Ronfaure.",
+   "bead": "kuluu-next-fk50.197",
+   "evidence": "docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json observed.new_adventurer_off; artifacts/implement-d433-w27/new_off_ref.png and new_off_kuluu.png",
+   "identity": "d433-w27-78326630d"
   }
  ]
 }

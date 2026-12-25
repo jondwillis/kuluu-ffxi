@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Require named regression contracts, including ignored tests, before CI tests."""
+"""Require named regression contracts, including ignored tests, before CI tests.
 
+Every run compiles the unit tests of the listed crates. It takes no arguments.
+"""
+
+import argparse
 from pathlib import Path
 import subprocess
 import sys
@@ -28,6 +32,10 @@ CONTRACTS = [
 
 
 def main():
+    # Reject every argument, so `--help` or a typed flag cannot start the compile.
+    argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+    ).parse_args()
     # Validate every group before executing contracts. Exact names prevent a
     # renamed or removed test from silently turning a Cargo filter into success.
     groups = []

@@ -15,6 +15,10 @@ use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::snapshot::SceneState;
 
+pub use crate::self_facing::{
+    self_terrain_facing_system, self_visual_yaw_system, SelfFacingHistory, SelfFacingMode,
+    SelfFacingPlugin, SelfTerrainFacingSystems,
+};
 pub use kuluu_render_core::coords::{ffxi_to_bevy, heading_to_quat, mzb_to_bevy};
 pub use kuluu_render_core::nameplate_locator::{NameplateLocator, JOINT_NAMEPLATE_RISE};
 pub use kuluu_render_core::target_state::{LastTalkTarget, Target, TrackedEntities};
@@ -1006,147 +1010,6 @@ pub fn pick_mob_material(
     }
 }
 
-/// Existing response for standing turns and movement modes without a measured facing baseline.
-const SELF_VISUAL_YAW_RATE: f32 = 14.0;
-
-#[derive(SystemParam)]
-pub struct SelfFacingMode<'w> {
-    intent: Option<Res<'w, crate::combat_stance::SelfMoveIntent>>,
-    camera: Option<Res<'w, kuluu_render_core::view_camera::CameraMode>>,
-    lock: Option<Res<'w, kuluu_render_core::lock_on::LockOn>>,
-    cutscene: Option<Res<'w, kuluu_render_core::cutscene_mode::CutsceneMode>>,
-    cadence: Option<Res<'w, SelfMotionCadence>>,
-}
-
-#[derive(Default)]
-pub struct SelfFacingHistory {
-    owner: Option<(Entity, Option<u16>)>,
-    position: Vec2,
-    heading: u8,
-    following_motion: bool,
-    motion: crate::motion_facing::MotionFacing,
-    /// Terrain frames counted when facing last read the cadence; `None` without a cadence.
-    cadence_frames: Option<u64>,
-}
-
-pub fn self_visual_yaw_system(
-    time: Res<Time>,
-    state: Res<SceneState>,
-    mode: SelfFacingMode,
-    mut q_self: Query<(Entity, &mut Transform, Option<&CurrRenderPos>), With<IsSelf>>,
-    mut history: Local<SelfFacingHistory>,
-    mut published: ResMut<crate::combat_stance::SelfPublishedFacing>,
-) {
-    let Ok((entity, mut t, frame_position)) = q_self.single_mut() else {
-        *history = SelfFacingHistory::default();
-        published.set_if_neq(default());
-        return;
-    };
-    let position = Vec2::new(t.translation.x, t.translation.z);
-    let heading = state.snapshot.drawn_self_pos().heading;
-    let owner = (entity, state.snapshot.zone_id);
-    let changed_owner = history.owner != Some(owner);
-    let displacement = position.distance_squared(history.position);
-    let moving = mode.intent.as_ref().is_some_and(|intent| intent.moving);
-    let free = mode
-        .intent
-        .as_ref()
-        .is_some_and(|intent| !intent.locked && intent.scripted_speed.is_none())
-        && !mode.camera.as_ref().is_some_and(|camera| {
-            **camera == kuluu_render_core::view_camera::CameraMode::FirstPerson
-        })
-        && !mode
-            .lock
-            .as_ref()
-            .is_some_and(|lock| lock.target_id.is_some())
-        && !mode
-            .cutscene
-            .as_ref()
-            .is_some_and(|cutscene| cutscene.active);
-    let standing_turn = !moving && displacement < 1e-8 && heading != history.heading;
-    let requested = mode
-        .intent
-        .as_ref()
-        .map_or(Vec2::ZERO, |intent| intent.travel);
-    // The reference filters the actor position of each 30 Hz terrain frame. The Transform is
-    // interpolated between those frames at the render phase, so facing reads the frame position
-    // and advances once per frame the terrain owner ran, with that frame's request.
-    let mut steps = Vec::with_capacity(2);
-    let motion_position = match mode
-        .cadence
-        .as_ref()
-        .filter(|cadence| cadence.enabled)
-        .zip(frame_position)
-    {
-        Some((cadence, frame)) => {
-            let motion_position = Vec2::new(frame.0.x, frame.0.z);
-            let last = history.cadence_frames.replace(cadence.frames);
-            let recorded = last.and_then(|last| cadence.frames_since(last));
-            match (last, recorded) {
-                (Some(_), Some(frames)) => steps
-                    .extend(frames.map(|frame| (frame.position, frame.requested, cadence.period))),
-                _ => {
-                    let frames = last.map_or(0, |last| cadence.frames.saturating_sub(last));
-                    steps.push((motion_position, requested, frames as f32 * cadence.period));
-                }
-            }
-            motion_position
-        }
-        None => {
-            history.cadence_frames = None;
-            steps.push((position, requested, time.delta_secs()));
-            position
-        }
-    };
-    if changed_owner || displacement > 64.0 || !free || standing_turn {
-        history.motion.reset(motion_position);
-        history.following_motion = false;
-        steps.drain(..steps.len().saturating_sub(1));
-    }
-    history.owner = Some(owner);
-    history.position = position;
-    history.heading = heading;
-    if free && moving {
-        history.following_motion = true;
-    }
-    if free && history.following_motion {
-        let forward = t.rotation * Vec3::X;
-        let mut yaw = forward.z.atan2(forward.x);
-        for &(position, requested, dt) in &steps {
-            if let Some(next) = history.motion.step(position, requested, yaw, dt) {
-                yaw = next;
-                t.rotation = Quat::from_rotation_y(-yaw);
-            }
-        }
-    } else {
-        history.motion.reset(motion_position);
-        let target = heading_to_quat(heading);
-        let alpha = 1.0 - (-SELF_VISUAL_YAW_RATE * time.delta_secs()).exp();
-        t.rotation = t.rotation.slerp(target, alpha);
-    }
-    let forward = t.rotation * Vec3::X;
-    published.set_if_neq(crate::combat_stance::SelfPublishedFacing(
-        (free && history.following_motion)
-            .then(|| crate::combat_stance::facing_byte_for_yaw(forward.z.atan2(forward.x))),
-    ));
-    trace!(
-        target: "kuluu_render::self_facing",
-        elapsed = time.elapsed_secs_f64(),
-        x = position.x,
-        z = position.y,
-        frame_x = motion_position.x,
-        frame_z = motion_position.y,
-        frames = steps.len(),
-        yaw = forward.z.atan2(forward.x),
-        travel_x = requested.x,
-        travel_z = requested.y,
-        heading,
-        moving,
-        free,
-        "rendered self facing"
-    );
-}
-
 /// Attaches [`PrevRenderPos`] and [`CurrRenderPos`] to the local player entity
 /// on the frame it becomes IsSelf, seeded from its current Transform so the
 /// very first interpolation lerps between two identical points (no origin
@@ -1210,7 +1073,10 @@ impl SelfMotionCadence {
     }
 
     /// Frames closed after `since`, oldest first, or `None` when some were not recorded.
-    fn frames_since(&self, since: u64) -> Option<impl Iterator<Item = &SelfMotionFrame>> {
+    pub(crate) fn frames_since(
+        &self,
+        since: u64,
+    ) -> Option<impl Iterator<Item = &SelfMotionFrame>> {
         let count = self.frames.saturating_sub(since);
         let recorded = self
             .recent
@@ -2697,6 +2563,7 @@ mod self_facing_tests {
             .init_resource::<crate::combat_stance::SelfPublishedFacing>()
             .insert_resource(kuluu_render_core::view_camera::CameraMode::Chase)
             .init_resource::<kuluu_render_core::lock_on::LockOn>()
+            .init_resource::<SelfFacingHistory>()
             .add_systems(Update, self_visual_yaw_system);
         let player = app.world_mut().spawn((IsSelf, Transform::default())).id();
         app.update();

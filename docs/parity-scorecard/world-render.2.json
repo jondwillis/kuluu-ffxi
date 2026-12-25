@@ -11156,10 +11156,10 @@
   {
    "family": "world-render",
    "scenario": "Selbina sheet water brightness at pose 60 1.04 -60, Vana about 16 (weather 0)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The stored reference frame reads water box median RGB 33,105,90; Kuluu e3b2e5762 reads 63,130,112. Reference hour and weekday were not matched. Cause not examined (2026-12-24). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired 2026-12-25, Kuluu 9219f51ea, matched hour (16.1-16.3), Firesday, weather 0, focal 446: water box median RGB ratios 1.00/1.00/0.99, 1.00/0.99/0.98, 1.00/0.99/1.00.",
    "bead": "kuluu-next-fk50.193",
-   "evidence": "artifacts/implement-084c-w25/ref/p3_out.png; artifacts/implement-084c-w40/d",
+   "evidence": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json; artifacts/implement-084c-w470/frames",
    "identity": "november"
   },
   {

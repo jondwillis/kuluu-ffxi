@@ -957,12 +957,11 @@
   {
    "family": "movement",
    "scenario": "Movement stand-up from rest: rx20 hands over to run0 with no idle clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu b74c69bff starts idl0 0.94 to 0.95 s after rx20 and run0 one frame later, 10 of 10. The reference goes from rx20 to run0 at 0.99 s with no idl0, 10 of 10.",
+   "status": "matched",
+   "reason": "Kuluu 9219f51ea: rx20 hands over to run0 with no idl0, 20 of 20, at 0.97 to 1.00 s. Reference half is the stored w422 trace: 10 of 10 at 0.99 s.",
    "bead": "kuluu-next-f6s0.67.86.4",
-   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
-   "identity": "084c-w422-b74c69bff"
+   "evidence": "docs/motion-standup-item-use-kuluu-check-implement-084c-w463-20261225.json; artifacts/implement-084c-w463/; reference artifacts/implement-084c-w422/stand-ref.json",
+   "identity": "084c-w463-9219f51ea"
   },
   {
    "family": "movement",

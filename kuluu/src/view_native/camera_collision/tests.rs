@@ -965,9 +965,16 @@ fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
 }
 
 /// The camera's angle round from behind the player after `frames` 30 FPS frames. The player
-/// starts with the camera behind, turns `turn` radians and, if `step` is set, moves one walk
-/// frame along its new facing before standing still.
-fn swing_trial(view: CameraView, turn: f32, step: bool, frames: usize) -> Vec<f32> {
+/// starts with the camera behind. The body turns `turn` radians and the camera input turns the
+/// camera `camera_turn` radians. If `step` is set, the player moves one walk frame along its new
+/// facing before standing still.
+fn swing_trial(
+    view: CameraView,
+    turn: f32,
+    camera_turn: f32,
+    step: bool,
+    frames: usize,
+) -> Vec<f32> {
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
         .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
@@ -999,6 +1006,7 @@ fn swing_trial(view: CameraView, turn: f32, step: bool, frames: usize) -> Vec<f3
         .spawn((OperatorCamera, Transform::default()));
     // Heading 0 faces +x, and its zone-in camera sits behind on -x.
     app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().yaw += camera_turn;
     {
         let mut t = app.world_mut().get_mut::<Transform>(player).unwrap();
         t.rotation = Quat::from_rotation_y(-turn);
@@ -1016,29 +1024,28 @@ fn swing_trial(view: CameraView, turn: f32, step: bool, frames: usize) -> Vec<f3
 }
 
 #[test]
-fn chase_cam_swings_behind_after_movement_and_stops_in_its_dead_zone() {
-    let rels = swing_trial(CameraView::ChaseCam, 0.8, true, 60);
-    let last = *rels.last().unwrap();
-    assert!((0.13..0.15).contains(&last), "final rel {last}");
-    // The reference keeps about 0.946 of the angle per frame and stops at its dead zone edge,
-    // 32 steps from 0.8.
-    let stopped = rels.iter().position(|r| (r - last).abs() < 1e-4).unwrap();
-    assert!(stopped.abs_diff(32) <= 3, "stopped after {stopped} frames");
-    assert!(
-        rels[1] / rels[0] > 0.93 && rels[1] / rels[0] < 0.96,
-        "{rels:?}"
-    );
+fn chase_cam_swings_behind_a_turned_body_and_stops_at_its_window_edge() {
+    for step in [false, true] {
+        let rels = swing_trial(CameraView::ChaseCam, 0.8, 0.0, step, 60);
+        let last = *rels.last().unwrap();
+        assert!(
+            (0.135..0.1416).contains(&last),
+            "step {step}: final rel {last}"
+        );
+        assert!(rels.windows(2).all(|w| w[1] <= w[0] + 1e-4), "{rels:?}");
+    }
 }
 
+/// The camera input holds the swing off until the player leaves the spot.
 #[test]
-fn chase_cam_holds_an_offset_while_the_player_stands() {
-    let rels = swing_trial(CameraView::ChaseCam, 0.8, false, 30);
+fn chase_cam_holds_an_offset_after_a_camera_turn_while_the_player_stands() {
+    let rels = swing_trial(CameraView::ChaseCam, 0.0, 0.8, false, 30);
     assert!(rels.iter().all(|r| (r - 0.8).abs() < 1e-4), "{rels:?}");
 }
 
 #[test]
 fn normal_view_never_swings() {
-    let rels = swing_trial(CameraView::Normal, 0.8, true, 60);
+    let rels = swing_trial(CameraView::Normal, 0.8, 0.0, true, 60);
     let last = *rels.last().unwrap();
     assert!((last - 0.8).abs() < 0.05, "Normal drifted to {last}");
 }
@@ -1046,7 +1053,7 @@ fn normal_view_never_swings() {
 #[test]
 fn chase_cam_leaves_a_camera_the_player_faces() {
     // Turned to face the camera, as the reference's backward walk left it at rel -3.07.
-    let rels = swing_trial(CameraView::ChaseCam, 2.6, true, 40);
+    let rels = swing_trial(CameraView::ChaseCam, 2.6, 0.0, true, 40);
     let last = *rels.last().unwrap();
     assert!((last - 2.6).abs() < 0.05, "facing camera swung to {last}");
 }

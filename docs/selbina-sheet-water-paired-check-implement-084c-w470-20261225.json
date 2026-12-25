@@ -1,0 +1,32 @@
+{
+ "bead": "kuluu-next-fk50.193",
+ "actor": "implement-084c-w470",
+ "date": "2026-12-25",
+ "host": "laptop (MacBook)",
+ "identity": {
+  "kuluu": "9219f51ea, --timing, baseline menu profile, 2560x1440 capture resized to 1280x720 (Lanczos)",
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, --timing, baseline profile, 1280x720",
+  "server": "ephemeral local slot 1, --why time, lazy; !addtime 1068; not shared-server behaviour",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), both at the pose",
+  "frames": "artifacts/implement-084c-w470/frames"
+ },
+ "pose": "zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, focal 446 on both (reference wheel, 4 notches from 350), standoff 3.0 read back on both",
+ "camera": {
+  "kuluu": {"view_focal": 446.0, "chase_pitch": 0.35, "chase_yaw": 1.1045, "chase_distance": 3.0, "view_translation": [62.680, 1.194, 61.349]},
+  "reference": {"view_focal": 446.0, "pitch_rad": -0.367, "look_rot_rad": -2.6807, "standoff": 3.0, "motionlog_eye_game_axes": [62.687, -1.252, -61.334]},
+  "note": "The Bead names distance 4. The reference standoff at this pose reads 3.0 and is fixed; the character draws at the same size as in the stored artifacts/implement-084c-w25/ref/p3_out.png."
+ },
+ "matched_state": {
+  "weekday": "Firesday (!time on both, 1519/9/9)",
+  "weather": "reference readback 0 (fine) before and after the captures; Kuluu zone-in weather_number 0, none changed",
+  "vana_hour_after_each_pair_ref_kuluu": {"p1": [16.117, 16.129], "p2": [16.200, 16.203], "p3": [16.283, 16.280]},
+  "vana_hour_before_p1_ref_kuluu": [16.067, 16.088]
+ },
+ "method": "Median RGB of box (100,250,350,400) at 1280x720; ratio is Kuluu over reference.",
+ "water_box": {
+  "p1": {"reference": [36, 112, 97], "kuluu": [36, 112, 96], "ratio": [1.000, 1.000, 0.990]},
+  "p2": {"reference": [35, 110, 95], "kuluu": [35, 109, 93], "ratio": [1.000, 0.991, 0.979]},
+  "p3": {"reference": [34, 107, 92], "kuluu": [34, 106, 92], "ratio": [1.000, 0.991, 1.000]}
+ },
+ "result": "matched"
+}
