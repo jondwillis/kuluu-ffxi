@@ -10950,11 +10950,11 @@
   {
    "family": "world-render",
    "scenario": "Shallow-water ripple ring: a Trust standing in water",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu starts i900 for the Trust; the reference has no i900 instance for it.",
+   "reason": "Paired 2026-12-25: Shantotto gets no ring in either client; Kupipi and Nanaa Mihgo get one after walking in from dry ground; one ring per player.",
    "bead": "kuluu-next-f6s0.20.44",
-   "evidence": "artifacts/implement-c399-w65/ripple/observations.json; artifacts/implement-c399-w65/ripple/trust3/pair_ref.png",
+   "evidence": "docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json; artifacts/implement-084c-w399/ref_i900_walk3_in2.json; Kuluu e00492145 (build not final), reference 4cb22de",
    "identity": "november"
   },
   {
@@ -11011,6 +11011,16 @@
    "reason": "Live pair over 24 frames at the pose, Kuluu 92e95ac15 (zone MMB lit per vertex): stalagmite base box 0.96/0.93/0.92 and pillar base box 0.99/0.97/0.96 of the reference (RGB). The earlier rule gave 1.30 on the base. Three-frame sets read lower (0.83) because mist drifts over the geometry; the clearest frames give 0.93/0.90/0.90.",
    "bead": "kuluu-next-w7r7.163",
    "evidence": "docs/kamihr-ice-cluster-live-pair-implement-0e8f-w53-20261224.json; artifacts/implement-0e8f-w53/ (implement-0e8f-w53 2026-12-24, local server, pin 4cb22de1, game 30261102_0, baseline, Kuluu 92e95ac15)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shallow-water ripple ring: an actor already standing in water when first seen",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws no ring for another player or a Trust that stood in water when the observer loaded; Kuluu draws one.",
+   "bead": "kuluu-next-6sr7j",
+   "evidence": "docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json; artifacts/implement-084c-w399/ref_i900_firstsight2.json, kuluu_i900_firstsight2.json",
    "identity": "november"
   }
  ]

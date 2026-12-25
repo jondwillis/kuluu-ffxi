@@ -4747,6 +4747,15 @@
    "bead": "kuluu-next-f6s0.67.108",
    "evidence": "docs/event36-motion-stage-check-implement-084c-w390-20261225.json; artifacts/implement-084c-w390/sheet-book-440.png; Kuluu c8aab94ae, stored reference w240",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC model scale set in a later Info chunk: Trust Kupipi and Nanaa Mihgo body height beside a player",
+   "status": "matched",
+   "reason": "Paired 2026-12-25: Kuluu/reference height 0.97 for Kupipi and Nanaa Mihgo, 0.95 for the Shantotto control.",
+   "bead": "kuluu-next-dwfc.5.59",
+   "evidence": "docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json; artifacts/implement-084c-w399/s11_ref.png, s11_kuluu.png, scale1_ref.png, scale1_kuluu.png; Kuluu e00492145 (build not final)",
+   "identity": "november"
   }
  ]
 }

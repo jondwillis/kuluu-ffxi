@@ -598,11 +598,11 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: ripple rings trail a running character in shallow water",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.43",
-   "evidence": "artifacts/implement-c399-w65/ripple/observations.json; artifacts/implement-c399-w65/ripple/selbina_walk_ref/pair_ref.png; artifacts/implement-c399-w65/ripple/kuluu_walk4.census.json",
+   "evidence": "docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json; artifacts/implement-084c-w399/run_ref.json, run_kuluu.json; Kuluu e00492145 (build not final), reference 4cb22de",
    "identity": "november",
-   "reason": "Re-observed 2026-12-24 while moving: the reference leaves i900 rings at their birth positions and runs 0900/a901-a904 step splashes; Kuluu rings follow the actor and no step splash runs. The earlier matched score compared the ring at the feet only.",
+   "reason": "Paired 2026-12-25: both leave i900 rings 2.5 yalms apart and run 0900 with a901 to a904 about every 1.9 yalms while running; they stop with the input.",
    "reason_class": "needs-fix"
   },
   {

@@ -1,0 +1,174 @@
+{
+ "label": "Paired check of NPC model scale from merged Info chunks, the water ring gate, and the running ripple trail",
+ "actor": "implement-084c-w399",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-dwfc.5.59",
+  "kuluu-next-f6s0.20.44",
+  "kuluu-next-f6s0.20.43",
+  "kuluu-next-6sr7j"
+ ],
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1a, build/reference-november, game 30261102_0, baseline, --timing",
+  "kuluu": "e00492145 (build/implement-084c-w389/bin/kuluu-e00492145, branch implement-084c-w389-b), baseline, --timing. Not on main; its unit test pass found one failing test in another area, so this build is not final.",
+  "server": "shared xi-trial",
+  "characters": "Surveyref (reference), Surveynat (Kuluu)",
+  "place": "North Gustaberg 106 shallows, x -214 to -173, y about 460"
+ },
+ "model_scale": {
+  "bead": "kuluu-next-dwfc.5.59",
+  "note": "Measured on Trusts, not the Windurst NPC. Both clients view the same server actors, with both players at one position. Camera yaw matched; Kuluu pitch and distance matched by eye (distance 3.45, pitch 0.42). Heights in pixels of one crop scale per row. 'normalized' divides by the player height ratio Kuluu/reference of 1.047.",
+  "kupipi_3002_later_chunk_82_87_92": {
+   "reference_px": 255,
+   "kuluu_px": 260,
+   "ratio": 1.02,
+   "normalized": 0.97,
+   "nameplate_to_head_reference_px": 72,
+   "nameplate_to_head_kuluu_px": 69
+  },
+  "nanaa_3005_later_chunk_89_93_97": {
+   "reference_px": 480,
+   "kuluu_px": 490,
+   "ratio": 1.02,
+   "normalized": 0.97,
+   "nameplate_to_head_reference_px": 215,
+   "nameplate_to_head_kuluu_px": 205
+  },
+  "shantotto_3000_first_chunk_control": {
+   "reference_px": 297,
+   "kuluu_px": 294,
+   "ratio": 0.99,
+   "normalized": 0.95
+  },
+  "expected_without_fix": {
+   "kupipi": 1.22,
+   "nanaa": 1.12
+  },
+  "frames": [
+   "artifacts/implement-084c-w399/scale1_ref.png",
+   "artifacts/implement-084c-w399/scale1_kuluu.png",
+   "artifacts/implement-084c-w399/scale_kupipi_shantotto_ref_vs_kuluu_crop.png",
+   "artifacts/implement-084c-w399/s11_ref.png",
+   "artifacts/implement-084c-w399/s11_kuluu.png",
+   "artifacts/implement-084c-w399/crop2.png"
+  ],
+  "result": "matched (inside 0.9 to 1.1)"
+ },
+ "water_ring_gate": {
+  "bead": "kuluu-next-f6s0.20.44",
+  "method": "Players and Trusts walked from dry ground into the water; fefs/i900 census per client. The reference census names each instance's actor. The Kuluu census gives counts only.",
+  "walk1": {
+   "reference_rings": [
+    "Surveyref",
+    "Surveynat",
+    "Kupipi"
+   ],
+   "not_ringed": [
+    "Shantotto",
+    "Nanaa Mihgo"
+   ]
+  },
+  "walk2": {
+   "reference_rings": [
+    "Surveyref",
+    "Surveynat",
+    "Nanaa Mihgo"
+   ],
+   "not_ringed": [
+    "Shantotto",
+    "Kupipi"
+   ]
+  },
+  "walk3": {
+   "reference_rings": [
+    "Surveyref",
+    "Surveynat",
+    "Kupipi",
+    "Nanaa Mihgo"
+   ],
+   "not_ringed": [
+    "Shantotto"
+   ],
+   "kuluu_instances": 4,
+   "actors_in_party_and_players": 5
+  },
+  "unexplained": "Walks 1 and 2: the reference gave one ring-eligible Trust no ring. It had a ring in another walk. Kuluu per-actor names were not read in walks 1 and 2.",
+  "not_checked": [
+   "chocobo ring",
+   "race 0 and monster-looking equipped looks",
+   "footstep sounds"
+  ],
+  "files": [
+   "artifacts/implement-084c-w399/ref_i900_walk3_in2.json",
+   "artifacts/implement-084c-w399/kuluu_i900_walk3_in2.json",
+   "artifacts/implement-084c-w399/ref_i900_walk3_in.json",
+   "artifacts/implement-084c-w399/ref_i900_walk2_in.json",
+   "artifacts/implement-084c-w399/ring_walk1_ref_i900.json",
+   "artifacts/implement-084c-w399/walk3_in2_ref.png",
+   "artifacts/implement-084c-w399/walk3_in2_kuluu.png"
+  ],
+  "result": "matched: Shantotto has no ring, Kupipi and Nanaa Mihgo can ring, one ring per player"
+ },
+ "first_sight": {
+  "bead": "kuluu-next-6sr7j",
+  "reference": "one instance, own character only, at 20 s and 40 s after re-entry with three ring-eligible actors in water",
+  "kuluu": "four instances",
+  "files": [
+   "artifacts/implement-084c-w399/ref_i900_firstsight.json",
+   "artifacts/implement-084c-w399/ref_i900_firstsight2.json",
+   "artifacts/implement-084c-w399/kuluu_i900_firstsight2.json",
+   "artifacts/implement-084c-w399/firstsight_ref.png",
+   "artifacts/implement-084c-w399/firstsight_kuluu.png"
+  ],
+  "result": "different"
+ },
+ "running_trail": {
+  "bead": "kuluu-next-f6s0.20.43",
+  "method": "Run east 3 s with numpad8 from -196 459.6, both clients, particle census during the run. Reference census polled at about 0.4 s, Kuluu at about 0.13 s.",
+  "distance_yalms": {
+   "reference": 15.2,
+   "kuluu": 14.9
+  },
+  "step_generator_0900_positions": {
+   "reference": [
+    -195.0,
+    -193.2,
+    -191.1,
+    -187.0,
+    -184.8,
+    -182.9,
+    -181.1
+   ],
+   "reference_note": "one poll gap between -191.1 and -187.0",
+   "kuluu_first_run": [
+    -194.1,
+    -192.2,
+    -190.3,
+    -188.4,
+    -186.7,
+    -185.0,
+    -183.3,
+    -181.4
+   ]
+  },
+  "children": "a901 to a904 ran in both clients and stopped after the input ended",
+  "ring_birth_spacing_yalms": {
+   "reference": 2.5,
+   "kuluu": 2.5
+  },
+  "dry_ground": "Kuluu walk at -214 to -206: no fefs generator with live particles",
+  "footstep_effects_off": "Kuluu with footstep_effects=0, same run: no fefs generator with live particles. Reference not run with OFF.",
+  "lost_frame": "The first Kuluu mid-run frame was overwritten; run_kuluu_mid.png is from a second launch (run_kuluu2.json).",
+  "files": [
+   "artifacts/implement-084c-w399/run_ref.json",
+   "artifacts/implement-084c-w399/run_ref2.json",
+   "artifacts/implement-084c-w399/run_kuluu.json",
+   "artifacts/implement-084c-w399/run_kuluu2.json",
+   "artifacts/implement-084c-w399/run_kuluu_dry.json",
+   "artifacts/implement-084c-w399/run_kuluu_off.json",
+   "artifacts/implement-084c-w399/run_ref_mid_ref.png",
+   "artifacts/implement-084c-w399/run_kuluu_mid.png"
+  ],
+  "result": "matched"
+ }
+}
