@@ -11006,11 +11006,11 @@
   {
    "family": "world-render",
    "scenario": "MMB-fallback specular element, zone 267 hyou ice cluster at (444,-284)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws white stalagmite bases that the reference draws grey (base box 1.25 to 1.29); the large pillar is 0.96 to 1.01.",
+   "reason": "Live pair over 24 frames at the pose, Kuluu 92e95ac15 (zone MMB lit per vertex): stalagmite base box 0.96/0.93/0.92 and pillar base box 0.99/0.97/0.96 of the reference (RGB). The earlier rule gave 1.30 on the base. Three-frame sets read lower (0.83) because mist drifts over the geometry; the clearest frames give 0.93/0.90/0.90.",
    "bead": "kuluu-next-w7r7.163",
-   "evidence": "docs/mmb-fallback-specular-sample-views-implement-0e8f-w31-20261224.json (implement-0e8f-w31 2026-12-24, shared xi-trial, pin 4cb22de1, game 30261102_0, baseline, Kuluu ba4aa9e7f)",
+   "evidence": "docs/kamihr-ice-cluster-live-pair-implement-0e8f-w53-20261224.json; artifacts/implement-0e8f-w53/ (implement-0e8f-w53 2026-12-24, local server, pin 4cb22de1, game 30261102_0, baseline, Kuluu 92e95ac15)",
    "identity": "november"
   }
  ]

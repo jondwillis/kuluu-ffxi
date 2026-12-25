@@ -126,6 +126,7 @@ struct VertexOutput {
     @location(2) world_position: vec3<f32>,
     @location(3) color: vec4<f32>,
     @location(4) point_light: vec3<f32>,
+    @location(5) lit_color: vec3<f32>,
 };
 
 @vertex
@@ -143,6 +144,11 @@ fn vertex(v: Vertex) -> VertexOutput {
     out.uv = v.uv;
     out.color = v.color;
     out.point_light = authored_point_irradiance(out.world_normal, out.world_position);
+    // The reference lights zone meshes per vertex (LIGHTING 1, SHADEMODE GOURAUD), so the
+    // saturated lit colour is what interpolates. A per-fragment product of interpolated
+    // normal and vertex colour peaks between vertices where both turn.
+    let irradiance = scene_irradiance(out.world_normal, vec2<f32>(1.0)) + out.point_light;
+    out.lit_color = saturate(irradiance * v.color.rgb);
     return out;
 }
 
@@ -196,7 +202,7 @@ fn decode_srgb(g: vec3<f32>) -> vec3<f32> {
     return select(pow((g + 0.055) / 1.055, vec3<f32>(2.4)), g / 12.92, g <= vec3<f32>(0.04045));
 }
 
-fn scene_irradiance(n: vec3<f32>, p: vec3<f32>, shadow_scale: vec2<f32>, frag_coord: vec2<f32>) -> vec3<f32> {
+fn scene_irradiance(n: vec3<f32>, shadow_scale: vec2<f32>) -> vec3<f32> {
     var rgb = lighting.ambient.rgb;
     let nl0 = max(dot(n, -lighting.dir0_dir.xyz), 0.0);
     rgb += shadow_scale.x * nl0 * lighting.dir0_color.rgb * lighting.dir0_color.w;
@@ -319,7 +325,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (lighting.time_params.z > 0.0) {
         point_light *= point_shadow_share(n, in.world_position, in.clip_position.xy);
     }
-    let lit = (scene_irradiance(n, in.world_position, shadow_scale, in.clip_position.xy) + point_light) * in.color.rgb;
+    // Shadows only take their share of the light from the per-vertex lit colour.
+    let unshadowed = scene_irradiance(n, vec2<f32>(1.0)) + in.point_light;
+    let shadowed = scene_irradiance(n, shadow_scale) + point_light;
+    let lit = in.lit_color * select(vec3<f32>(1.0), shadowed / unshadowed, unshadowed > vec3<f32>(0.0));
     // research/xim ParticleGeneratorParser.kt:431-434: ToD color.rgb is a setter folded
     // over the lit texel; color multiplier (.w) scales the emitted alpha.
     @if(!FFXI_SKY_CANOPY_CHAIN)

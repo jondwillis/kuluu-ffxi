@@ -194,6 +194,17 @@
    "host": "laptop",
    "date": "2026-12-25"
   },
+  "0e8f-w56-ba4aa9e7f": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, silent sound log",
+   "kuluu_commit": "ba4aa9e7f",
+   "kuluu_profile": "run-client.py, --timing --sound --master-volume 0.001",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-24"
+  },
   "084c-w271-5f5598ffb": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
