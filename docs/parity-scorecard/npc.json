@@ -4638,7 +4638,11 @@
    "family": "npc",
    "scenario": "Event-spawned NPCs are removed at the event end",
    "needs": [
+<<<<<<< HEAD
     "kuluu-next-f6s0.18.11.8.11"
+=======
+    "kuluu-next-f6s0.18.11.8.10"
+>>>>>>> implement-0e8f-w52
    ],
    "status": "different",
    "reason_class": "needs-fix",
@@ -4646,6 +4650,18 @@
    "bead": "kuluu-next-f6s0.18.11.8.10",
    "evidence": "docs/event-cleanup-and-preempted-wait-paired-observations-implement-0e8f-w47-20261224.json case_1",
    "identity": "0e8f-w47-ba4aa9e7f"
+<<<<<<< HEAD
+=======
+  },
+  {
+   "family": "npc",
+   "scenario": "Event routine keeps its clock while the task waiting on it (0x55) is preempted",
+   "status": "matched",
+   "reason": "Fei'Yin event 14: reference releases the 0x55 wait 190 updates after routine start through a 38-update preemption; Kuluu releases at 190 to 193 updates, within 0.04 s on the warm run.",
+   "bead": "kuluu-next-f6s0.18.11.8.10",
+   "evidence": "docs/event-cleanup-and-preempted-wait-paired-observations-implement-0e8f-w47-20261224.json case_2_paired; artifacts/implement-0e8f-w52/",
+   "identity": "november"
+>>>>>>> implement-0e8f-w52
   }
  ]
 }
