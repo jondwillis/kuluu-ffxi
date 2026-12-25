@@ -3260,7 +3260,7 @@
    "family": "content",
    "scenario": "Besieged Region Info with 0x05E unavailable (0x9C=0): status panel",
    "needs": [
-    "kuluu-next-1yjl.22"
+    "kuluu-next-zdd.23.23"
    ],
    "status": "different",
    "reason_class": "needs-fix",
@@ -3273,7 +3273,7 @@
    "family": "content",
    "scenario": "Besieged Region Info with 0x05E unavailable (0x9C=0): city marker",
    "needs": [
-    "kuluu-next-1yjl.22"
+    "kuluu-next-zdd.23.23"
    ],
    "status": "different",
    "reason_class": "needs-fix",

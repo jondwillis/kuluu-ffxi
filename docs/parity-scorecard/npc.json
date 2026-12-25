@@ -4641,7 +4641,7 @@
    "family": "npc",
    "scenario": "Event-spawned NPCs are removed at the event end",
    "needs": [
-    "kuluu-next-f6s0.18.11.8.10"
+    "kuluu-next-f6s0.18.11.8.11"
    ],
    "status": "different",
    "reason_class": "needs-fix",
