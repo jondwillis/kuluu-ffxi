@@ -1792,30 +1792,15 @@ pub fn dispatch_motion_stages(
                 .get(ev.actor)
                 .is_ok_and(|s| s.runs_event_cue(ev.identity.routine_instance))
         };
-        // An event routine that starts on an actor ends the hold an earlier one left on it: the
-        // Waypoint's held activation pose blends back to idle when `stp0` starts, 40 frames
-        // before `stp0` plays its own motion
-        // (docs/waypoint-activation-scheduler-observations-20261129.json rule 4). The first stage
-        // of a flattened routine is its own start marker.
-        // A routine whose first Motion stage names the held clip keeps it playing: the reference
-        // starts the player's tl10 once in cs 955, though tlk1 asks for it again
-        // (docs/cs955-player-and-move-speed-20261221.json).
+        // An event routine that starts on an actor takes over the Motion stages an earlier one has
+        // left, but the clip that plays goes on until a stage replaces it: the player of zone 261
+        // event 36 repeats ri0? for 4.5 s after `stop` starts
+        // (docs/event36-clip-and-wait-causes-implement-084c-w264-20261225.json). The first stage of
+        // a flattened routine is its own start marker.
         if ev.stage.stage.kind == StageKind::StartRoutineMarker
             && ev.identity.stage_slot == 0
             && event_routine()
         {
-            let first_motion = q_scheds
-                .get(ev.actor)
-                .ok()
-                .and_then(|s| s.first_motion_id(ev.identity.routine_instance))
-                .map(|id| ffxi_dat::datid::DatId::from_name(&id));
-            for &child in q_children.get(ev.actor).into_iter().flatten() {
-                if let Ok(mut actor) = q_actors.get_mut(child) {
-                    if first_motion.is_none_or(|clip| actor.active_action_clip() != Some(&clip)) {
-                        actor.release_unlimited_motion();
-                    }
-                }
-            }
             if let Ok(mut schedulers) = q_scheds.get_mut(ev.actor) {
                 schedulers.supersede_event_motions(ev.identity.routine_instance);
             }

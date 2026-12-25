@@ -905,6 +905,18 @@ impl ActiveScheduler {
             && self.tasks.as_ref().is_none_or(|tasks| tasks.is_empty())
     }
 
+    /// Whether the clock of this routine has passed one of its Motion stages.
+    pub fn has_played_motion(&self) -> bool {
+        self.stages
+            .iter()
+            .enumerate()
+            .take(self.cursor)
+            .any(|(index, t)| {
+                t.stage.kind == StageKind::Motion
+                    && self.branches.stage_admitted(index) != Some(false)
+            })
+    }
+
     /// Whether the event script that waits on this routine goes on. A routine wait ends with the
     /// routine. The wait after an emote (0x99) ends once the emote has started and no busy stage
     /// of it holds the actor, even while its clip plays
