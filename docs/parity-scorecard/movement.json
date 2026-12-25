@@ -959,10 +959,10 @@
    "scenario": "Movement stand-up from rest: rx20 hands over to run0 with no idle clip",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu c8aab94ae starts idl0 0.05 s before run0 (one observation); the reference goes from rx20 to run0, 3 of 3.",
+   "reason": "Kuluu b74c69bff starts idl0 0.94 to 0.95 s after rx20 and run0 one frame later, 10 of 10. The reference goes from rx20 to run0 at 0.99 s with no idl0, 10 of 10.",
    "bead": "kuluu-next-f6s0.67.86.4",
-   "evidence": "docs/motion-stage-kuluu-check-implement-084c-w387-20261225.json; artifacts/implement-084c-w387/; stored reference artifacts/implement-084c-w316/, -w329/, -w346/",
-   "identity": "november"
+   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
+   "identity": "084c-w422-b74c69bff"
   },
   {
    "family": "movement",
