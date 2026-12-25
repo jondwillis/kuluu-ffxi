@@ -235,8 +235,8 @@
    "scenario": "Level-up effect and colour of the line",
    "status": "matched",
    "bead": "kuluu-next-o9ra.1",
-   "evidence": "Kuluu-only check 2026-12-21 against the stored reference half artifacts/parity-o9ra1-combo-20261220 (inspect/ref_body_sheet.png, ref frames kill/ref f058-f074; reference 4cb22de, game 30261102_0). West Ronfaure (100), Surveyfivn WAR 12->13, first !givexp 3000 level-up after a fresh login. Kuluu worktree implement-846d-w57 (target/debug/kuluu sha256 5aa8b7e024c8797b0ef21e5e83a5808b67122b92bffd081d339ce581f26e329e, MacBookPro), frames build-implement-846d-w57 givexp2/keydrive f315-f379, sheet sheet2.png. Earlier: w43 givexp2/givexp3/kill6 and paired runs in artifacts/parity-o9ra-20261220.",
-   "reason": "Body glow now matches: full-body mean blue gain over the glow Kuluu 18.1 vs reference 18.4 (0.98), peak 26.6 vs 25.7, coverage (dB>20) 0.26 vs 0.29 (0.90); broad blue sheen over legs and torso, fades by about 1.5 s. Before the fix Kuluu gave about 2.8 gain and 0.04 coverage. Fix: overlay UV from the world-space normal and gamma-space add onto the re-shaded body. Kill release (1.2-1.4 s vs 1.0-1.5 s), !givexp hold, line text, colour and order matched earlier.",
+   "evidence": "docs/target-overlay-closing-check-implement-084c-w508-20261225.json (Kuluu 9b08a54a8 against stored ref frames artifacts/parity-o9ra1-combo-20261220, 2026-12-25); first check 2026-12-21 artifacts/parity-o9ra1-combo-20261220, ref 4cb22de1, game 30261102_0",
+   "reason": "Body glow matches: same blue striped glow on the body; rechecked on 9b08a54a8: daylight peak blue gain ratio 0.91, start within 0.04 s, end 0.1 to 0.2 s later than the reference. Kill release, !givexp hold, line text, colour and order matched earlier.",
    "identity": "november"
   },
   {
@@ -2463,9 +2463,9 @@
    "family": "combat",
    "scenario": "Target body overlay: Break on a monster",
    "status": "unverified",
-   "reason": "The stone slabs cover the monster during the overlay window in both clients.",
-   "bead": "kuluu-next-dwfc.4.42",
-   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "reason": "Not decidable from stored paired frames: the stone slabs are on screen at the overlay window (routine frames 181 to 209) in both clients, and no overlay-free control exists.",
+   "bead": "kuluu-next-dwfc.4.45",
+   "evidence": "docs/target-overlay-closing-check-implement-084c-w508-20261225.json; artifacts/implement-084c-w492/; ref 4cb22de1; 2026-12-25",
    "identity": "november"
   },
   {
