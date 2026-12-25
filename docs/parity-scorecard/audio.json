@@ -625,6 +625,15 @@
    "bead": "kuluu-next-zm81.48",
    "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json; Kuluu 491c3b43a (2026-12-24, implement-084c-w18): artifacts/implement-084c-w18/kuluu-fix-491c3b43a.log",
    "identity": "november-lldb-sound-probe"
+  },
+  {
+   "family": "audio",
+   "scenario": "Using a Little Comet plays the firework sound",
+   "status": "matched",
+   "reason": "Both play se011077 for own and other-character use, within 0.5 s of each other, in four uses. Kuluu ba4aa9e7f.",
+   "bead": "kuluu-next-f6s0.38.4",
+   "evidence": "artifacts/implement-0e8f-w50/ref_sound.log, artifacts/implement-0e8f-w50/kuluu_sfx.log; docs/handheld-firework-audio-and-lifecycle-paired-observations-implement-0e8f-w50-20261224.json",
+   "identity": "november-instrumented-audio"
   }
  ]
 }
