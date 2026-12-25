@@ -32,6 +32,7 @@
   "audio_state": "core",
   "battle_tables": "core",
   "byte_space_particles": "effects",
+  "byte_space_target": "gfx",
   "byte_space_ui": "ui",
   "camera": "world",
   "camera_shake": "world",

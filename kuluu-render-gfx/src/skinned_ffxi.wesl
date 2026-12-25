@@ -293,16 +293,30 @@ fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>, fog_range: vec4<f3
     return color;
 }
 
-// Output alpha for blended draws. Outside a whole-actor composite this is the instance opacity.
+// Exponent that approximates a stored-byte blend where the target blends linear light. Without it
+// a dark body over a bright backdrop looks much too faint. It is fitted on one frame pair, the
+// Ancestry Moogle at opacity 0.375
+// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). It draws the actor too solid
+// over a dark backdrop, and no exponent fits both
+// (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json).
+const LINEAR_LIGHT_FADE_EXPONENT: f32 = 0.57;
+
+// Output alpha for blended draws. The record holds display alphas, the strength of a stored-byte
+// blend. Outside a whole-actor composite this is the instance opacity.
 // During a composite, every texel that survives the alpha test takes the uniform gain, so the
 // composite matches the opaque image. Texel and TFACTOR alpha only gate coverage: face meshes
 // carry TFACTOR alpha 0 and half-scale texel alpha, yet the opaque actor draws them solid.
 // Whether the reference intermediate image keeps texel alpha below one is unverified.
 fn presented_alpha(rec: FfxiInstance) -> f32 {
-    if (rec.composite_gain <= 0.0) {
-        return rec.opacity;
+    var alpha = rec.opacity;
+    if (rec.composite_gain > 0.0) {
+        alpha = alpha * saturate(rec.composite_gain);
     }
-    return rec.opacity * saturate(rec.composite_gain);
+    @if(FFXI_LINEAR_LIGHT_FADE)
+    {
+        alpha = pow(alpha, LINEAR_LIGHT_FADE_EXPONENT);
+    }
+    return alpha;
 }
 
 // Gamma-space colour that the overlay draw assumes under a fragment where the body draw
@@ -349,6 +363,11 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (rec.outline_tag > 0.0) {
         return vec4<f32>(body.colour.rgb, rec.outline_tag);
     }
+    // The byte-space target is an 8-bit UNORM copy of the scene, where the blend mixes stored
+    // bytes as the reference does (byte_space_target.rs).
+    @if(BYTE_SPACE_TARGET)
+    return vec4<f32>(encode_srgb(saturate(body.colour.rgb)), body.colour.a);
+    @if(!BYTE_SPACE_TARGET)
     return body.colour;
 }
 

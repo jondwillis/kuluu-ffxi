@@ -5,7 +5,7 @@ mod prop;
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{spawn_prop_actors, tick_prop_actors, PropActor, PropActorLoad};
 
-use crate::actor_visibility::{actor_colour_blend_alpha, linear_blend_alpha};
+use crate::actor_visibility::actor_colour_blend_alpha;
 use std::collections::HashMap;
 use std::fs;
 use std::sync::Arc;
@@ -7489,15 +7489,17 @@ pub fn poll_load_actor_tasks(
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct CutsceneOpacity(pub f32);
 
-/// The blend alpha of an actor at `near_factor` from the camera eye.
+/// The display alpha of an actor at `near_factor` from the camera eye.
 fn near_fade_blend_alpha(near_factor: f32) -> f32 {
     actor_colour_blend_alpha(near_factor)
 }
 
 impl CutsceneOpacity {
-    /// The linear-light blend alpha that draws this event opacity at the reference strength.
+    /// The display alpha that draws this event opacity. The gain of an actor colour alpha is
+    /// inferred here: the one recorded event opacity, 0.375, fits display alpha 0.43
+    /// (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json).
     pub fn blend_alpha(self) -> f32 {
-        linear_blend_alpha(self.0.clamp(0.0, 1.0))
+        actor_colour_blend_alpha(self.0.clamp(0.0, 1.0))
     }
 }
 
@@ -7844,9 +7846,24 @@ mod self_body_fade_tests {
         assert_eq!(near_fade_blend_alpha(0.85), 1.0, "opaque below factor 1");
         assert_eq!(registry.instance_opacity(far_slot), 1.0);
         assert!(
-            (registry.instance_opacity(event_slot) - 0.375f32.powf(0.57)).abs() < 1e-6,
-            "a 0x6C event opacity draws through the same blended path at its linear-light alpha"
+            (registry.instance_opacity(event_slot) - 0.469).abs() < 1e-3,
+            "a 0x6C event opacity draws through the same blended path at its display alpha"
         );
+        // Only a fading part may enter the byte-space path; a far actor keeps its opaque draw.
+        let slots = [self_slot, npc_slot, event_slot, far_slot];
+        let mut parts = app
+            .world_mut()
+            .query::<(&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>)>();
+        let world = app.world();
+        let materials = world.resource::<Assets<FfxiSkinnedMaterial>>();
+        let mut eligible = [false; 4];
+        for (slot, material) in parts.iter(world) {
+            if let Some(at) = slots.iter().position(|wanted| *wanted == slot.0) {
+                eligible[at] = materials.get(&material.0).unwrap().byte_space_eligible();
+                assert_eq!(material.0 != opaque, eligible[at]);
+            }
+        }
+        assert_eq!(eligible, [true, true, true, false]);
     }
 }
 
