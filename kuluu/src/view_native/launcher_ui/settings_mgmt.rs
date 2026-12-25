@@ -1182,6 +1182,74 @@ mod tests {
         );
     }
 
+    /// The reference keeps the character list and the File Slot window behind
+    /// the result notice, with the slot's help line
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_result_notice_stands_over_the_list_and_the_slot_window() {
+        use super::super::char_preview::over_roster;
+        use super::super::lobby::help_bar::LobbyHelpText;
+        use super::super::lobby_dialog::LobbyDialogPlugin;
+
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::state::app::StatesPlugin))
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<DefaultCharName>()
+            .init_resource::<CharListData>()
+            .insert_resource(SettingsTask::sample(SettingsMode::Save))
+            .add_plugins((SettingsManagementPlugin, LobbyDialogPlugin));
+        let options = app
+            .world_mut()
+            .spawn((RosterOptions, Visibility::Inherited))
+            .id();
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::SettingsSlots);
+        app.update();
+
+        app.world_mut()
+            .run_system_cached_with(pick_row, PickerRow::Server)
+            .unwrap();
+        app.update();
+
+        let state = app.world().resource::<State<LauncherState>>().get();
+        assert!(over_roster(state), "{state:?}");
+        assert_eq!(
+            app.world().get::<Visibility>(options),
+            Some(&Visibility::Hidden)
+        );
+        let world = app.world_mut();
+        assert!(texts::<()>(world).contains(&"File Slot".to_owned()));
+        assert_eq!(
+            texts::<With<LobbyHelpText>>(world),
+            ["Save settings file to the PlayOnline server."]
+        );
+    }
+
+    #[test]
+    fn a_failed_task_reports_over_the_character_list() {
+        use super::super::char_preview::over_roster;
+
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<CharacterSettingsReplaced>()
+            .init_resource::<PendingLobbyNotice>()
+            .init_resource::<DefaultCharName>()
+            // With no slot the task fails before it touches a file.
+            .insert_resource(SettingsTask::new(SettingsMode::Save, CharSlot::default()));
+        app.world_mut().run_system_cached(run_task).unwrap();
+
+        let NextState::Pending(state) = app.world().resource::<NextState<LauncherState>>() else {
+            panic!("the task reports");
+        };
+        assert!(over_roster(state), "{state:?}");
+    }
+
     /// The rename box leaves the roster drawn, so its Load and Save buttons
     /// stay on screen; neither a click nor the pad ring may use them.
     #[test]
