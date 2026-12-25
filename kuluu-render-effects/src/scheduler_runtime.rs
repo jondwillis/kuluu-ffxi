@@ -4324,6 +4324,8 @@ pub struct PendingHitReaction {
     /// unqualified pending reaction would be consumed by whichever routine reached its callback
     /// first.
     pub armed_by: [u8; 4],
+    /// The add-effect and spikes kinds of this swing's result.
+    pub reaction: kuluu_snapshot::ResultReaction,
 }
 
 // ROM/0/0.DAT dam0/daml switch-test field selectors, as carried by CF_FIELD_SELECTOR_OP words.
