@@ -486,6 +486,16 @@ impl SessionState {
                 self.self_conflict.gate_breach = gate_breach.unwrap_or(before.gate_breach);
                 before != self.self_conflict
             }
+            AgentEvent::BallistaGaugesReceived { gauges } => {
+                // A second reply within one zone visit has not been observed; static
+                // research says the reference drops it
+                // (docs/map-markers-0x072-draw-gate-static-research-survey-67d9-w18-20261205.json).
+                if self.ballista_gauges.is_some() {
+                    return false;
+                }
+                self.ballista_gauges = Some(*gauges);
+                true
+            }
             AgentEvent::SelfFrozenUpdated { frozen } => {
                 if self.self_frozen == *frozen {
                     return false;

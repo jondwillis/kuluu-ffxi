@@ -565,6 +565,9 @@ pub struct SessionState {
     /// The player's Conflict match values, cleared by a zone change.
     #[serde(default)]
     pub self_conflict: kuluu_snapshot::SelfConflict,
+    /// The Ballista match HUD values, cleared by a zone change.
+    #[serde(default)]
+    pub ballista_gauges: Option<kuluu_snapshot::BallistaGauges>,
     /// The character's own search comment lines, as last set or sent.
     #[serde(default)]
     pub own_search_comment: [String; 3],
@@ -2743,6 +2746,7 @@ impl SessionState {
             || self.self_pet_targid.is_some()
             || self.own_pet.is_some()
             || self.self_conflict != Default::default()
+            || self.ballista_gauges.is_some()
             || !self.entity_masters.is_empty()
             || !self.geo_indi.is_empty()
             || trade.partner.is_some()
@@ -2767,6 +2771,7 @@ impl SessionState {
         self.self_pet_targid = None;
         self.own_pet = None;
         self.self_conflict = Default::default();
+        self.ballista_gauges = None;
         self.entity_masters.clear();
         self.geo_indi.clear();
         // A trade cannot survive a zone change; the counters stay so
@@ -3074,6 +3079,7 @@ impl SessionState {
             | AgentEvent::SelfFrozenUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfConflictUpdated { .. }
+            | AgentEvent::BallistaGaugesReceived { .. }
             | AgentEvent::CsMountArmed { .. }
             | AgentEvent::SelfCastStarted { .. }
             | AgentEvent::SelfCastProgress { .. }
@@ -4551,6 +4557,10 @@ pub enum AgentEvent {
         petra_count: Option<i32>,
         board: Option<kuluu_snapshot::ConflictBoard>,
         gate_breach: Option<bool>,
+    },
+    /// s2c 0x072 type 0: the Ballista match HUD values.
+    BallistaGaugesReceived {
+        gauges: kuluu_snapshot::BallistaGauges,
     },
 
     /// The unlock sets of s2c 0x0AD.
