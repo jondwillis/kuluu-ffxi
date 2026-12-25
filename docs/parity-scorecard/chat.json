@@ -1498,12 +1498,12 @@
   {
    "family": "chat",
    "scenario": "<p0> in chat text expands to the player's own name after a fresh solo login",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24, reference 4cb22de1 game 30261102_0, Kuluu 12eac7e02: reference prints the own name; a freshly logged in solo Kuluu prints <p0> literal while <hp> expands. In a party, and after leaving one, both expand.",
+   "reason": "Kuluu d7f02e092 fresh solo login: /echo x<p0>x prints the own name, as the stored reference reading.",
    "bead": "kuluu-next-1yjl.99",
-   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (states A, B; extra: fresh login)",
-   "identity": "november"
+   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json; artifacts/implement-0e8f-w70/tokens-kuluu-d7f02e092.txt",
+   "identity": "0e8f-w70-d7f02e092"
   },
   {
    "family": "chat",
