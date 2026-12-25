@@ -739,7 +739,7 @@
   },
   {
    "family": "chat",
-   "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are still echoed and delivered with no warning line",
+   "scenario": "Assist channel: a muted eligible sender's /assistj and /assiste lines are echoed to the sender with no warning line and are not delivered",
    "status": "matched",
    "bead": "kuluu-next-1yjl.35",
    "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#assist",
