@@ -975,10 +975,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 .after(camera_transition_system),
         );
 
-        app.add_systems(
-            Update,
-            scene::self_visual_yaw_system.after(sync_entities_system),
-        );
+        app.add_plugins(scene::SelfFacingPlugin);
         add_rider_transform_systems(app);
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(

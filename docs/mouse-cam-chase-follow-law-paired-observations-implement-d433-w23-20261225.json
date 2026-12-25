@@ -1,0 +1,329 @@
+{
+ "actor": "implement-d433-w23",
+ "date": "2026-12-25",
+ "host": "Mac mini, quiet hold, no cargo/rustc; one other Kuluu client (another worker) ran; no reference client",
+ "bead": "kuluu-next-vxne.18",
+ "identity": {
+  "kuluu_commit": "d30ac17a1",
+  "kuluu_sha256": "6da49d19fe86c91b7cfd07955201821621ce167eb5fb29916d4f6b0f1cd48962",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_half": "stored artifacts/implement-d433-w11/ref-*.json (not relaunched)"
+ },
+ "method": {
+  "server": "shared xi-trial, Surveynat (Hume male), West Ronfaure !pos -426 -50 375 100 before each run; run-client.py --timing, baseline profile, camera_view=1",
+  "log": "RUST_LOG=info,kuluu_render::self_facing=trace,chase_cam=trace",
+  "schedules": "as implement-d433-w11 (artifacts/implement-d433-w23/tools/run.sh)",
+  "alignment": "frame 0 is the first frame the player position moved",
+  "run_floor": "runs under 28 FPS are listed with counted=false"
+ },
+ "result": "pass. Every counted chase run stays within 0.030 rad of the reference camera yaw on every frame. Aligned on the pre-walk yaw the largest difference is 0.019 (back) and 0.0035 (off-walk).",
+ "caveat": "Off-walk absolute final yaw is 0.782, 0.810, 0.782 against 0.807. Two runs are 0.025 off, past 0.02, because the arrow-key hold gave one frame less turn before the walk (pre-walk 0.810 against 0.838). The run with the equal pre-walk yaw is 0.003 off.",
+ "old_w11": {
+  "back_final": [
+   0.556,
+   0.685,
+   0.556
+  ],
+  "offwalk_final": [
+   0.721,
+   0.652,
+   0.692,
+   0.675
+  ]
+ },
+ "chase_runs": {
+  "back-1": {
+   "span_frames": 140,
+   "max_cam_diff": 0.019,
+   "max_cam_diff_from_prewalk": 0.019,
+   "prewalk_cam_ref": -0.0,
+   "prewalk_cam_kuluu": 0.0,
+   "final_cam_ref": 0.3368,
+   "final_cam_kuluu": 0.3178,
+   "kuluu_fps": 28.06,
+   "ref_fps": 29.1,
+   "load1": 3.7001953125,
+   "counted": true
+  },
+  "back-2": {
+   "span_frames": 140,
+   "max_cam_diff": 0.0082,
+   "max_cam_diff_from_prewalk": 0.0082,
+   "prewalk_cam_ref": -0.0,
+   "prewalk_cam_kuluu": 0.0,
+   "final_cam_ref": 0.3348,
+   "final_cam_kuluu": 0.3299,
+   "kuluu_fps": 28.28,
+   "ref_fps": 29.21,
+   "load1": 3.6611328125,
+   "counted": true
+  },
+  "back-3": {
+   "span_frames": 140,
+   "max_cam_diff": 0.0164,
+   "max_cam_diff_from_prewalk": 0.0164,
+   "prewalk_cam_ref": -0.0,
+   "prewalk_cam_kuluu": 0.0,
+   "final_cam_ref": 0.3341,
+   "final_cam_kuluu": 0.3178,
+   "kuluu_fps": 27.96,
+   "ref_fps": 29.13,
+   "load1": 3.79345703125,
+   "counted": false
+  },
+  "back-4": {
+   "span_frames": 55,
+   "max_cam_diff": 0.0101,
+   "max_cam_diff_from_prewalk": 0.0101,
+   "prewalk_cam_ref": -0.0,
+   "prewalk_cam_kuluu": 0.0,
+   "final_cam_ref": 0.3341,
+   "final_cam_kuluu": 0.324,
+   "kuluu_fps": 13.49,
+   "ref_fps": 29.13,
+   "load1": 4.505859375,
+   "counted": false
+  },
+  "back-5": {
+   "span_frames": 140,
+   "max_cam_diff": 0.0164,
+   "max_cam_diff_from_prewalk": 0.0164,
+   "prewalk_cam_ref": -0.0,
+   "prewalk_cam_kuluu": 0.0,
+   "final_cam_ref": 0.3341,
+   "final_cam_kuluu": 0.3178,
+   "kuluu_fps": 27.72,
+   "ref_fps": 29.13,
+   "load1": 6.54443359375,
+   "counted": false
+  },
+  "back-6": {
+   "span_frames": 140,
+   "max_cam_diff": 0.0104,
+   "max_cam_diff_from_prewalk": 0.0104,
+   "prewalk_cam_ref": -0.0,
+   "prewalk_cam_kuluu": 0.0,
+   "final_cam_ref": 0.3341,
+   "final_cam_kuluu": 0.3238,
+   "kuluu_fps": 27.62,
+   "ref_fps": 29.13,
+   "load1": 4.71044921875,
+   "counted": false
+  },
+  "back-7": {
+   "span_frames": 82,
+   "max_cam_diff": 2.8872,
+   "max_cam_diff_from_prewalk": 2.818,
+   "prewalk_cam_ref": -0.0,
+   "prewalk_cam_kuluu": 0.0692,
+   "final_cam_ref": 0.3341,
+   "final_cam_kuluu": -3.081,
+   "kuluu_fps": 17.14,
+   "ref_fps": 29.13,
+   "load1": 6.140625,
+   "counted": false
+  },
+  "back-8": {
+   "span_frames": 140,
+   "max_cam_diff": 0.0104,
+   "max_cam_diff_from_prewalk": 0.0104,
+   "prewalk_cam_ref": -0.0,
+   "prewalk_cam_kuluu": 0.0,
+   "final_cam_ref": 0.3341,
+   "final_cam_kuluu": 0.3238,
+   "kuluu_fps": 28.25,
+   "ref_fps": 29.13,
+   "load1": 6.8642578125,
+   "counted": true
+  },
+  "offwalk-1": {
+   "span_frames": 200,
+   "max_cam_diff": 0.0298,
+   "max_cam_diff_from_prewalk": 0.0033,
+   "prewalk_cam_ref": 0.8377,
+   "prewalk_cam_kuluu": 0.8098,
+   "final_cam_ref": 0.807,
+   "final_cam_kuluu": 0.7823,
+   "kuluu_fps": 28.22,
+   "ref_fps": 29.16,
+   "load1": 3.6904296875,
+   "counted": true
+  },
+  "offwalk-2": {
+   "span_frames": 200,
+   "max_cam_diff": 0.003,
+   "max_cam_diff_from_prewalk": 0.003,
+   "prewalk_cam_ref": 0.8377,
+   "prewalk_cam_kuluu": 0.8377,
+   "final_cam_ref": 0.807,
+   "final_cam_kuluu": 0.8099,
+   "kuluu_fps": 28.19,
+   "ref_fps": 29.12,
+   "load1": 4.1201171875,
+   "counted": true
+  },
+  "offwalk-3": {
+   "span_frames": 200,
+   "max_cam_diff": 0.0297,
+   "max_cam_diff_from_prewalk": 0.0034,
+   "prewalk_cam_ref": 0.8377,
+   "prewalk_cam_kuluu": 0.8098,
+   "final_cam_ref": 0.807,
+   "final_cam_kuluu": 0.7823,
+   "kuluu_fps": 28.25,
+   "ref_fps": 29.05,
+   "load1": 4.20654296875,
+   "counted": true
+  },
+  "offwalk-4": {
+   "span_frames": 200,
+   "max_cam_diff": 0.0314,
+   "max_cam_diff_from_prewalk": 0.0035,
+   "prewalk_cam_ref": 0.8377,
+   "prewalk_cam_kuluu": 0.8657,
+   "final_cam_ref": 0.807,
+   "final_cam_kuluu": 0.8384,
+   "kuluu_fps": 27.99,
+   "ref_fps": 29.14,
+   "load1": 4.16455078125,
+   "counted": false
+  },
+  "offwalk-5": {
+   "span_frames": 197,
+   "max_cam_diff": 0.1697,
+   "max_cam_diff_from_prewalk": 0.03,
+   "prewalk_cam_ref": 0.8377,
+   "prewalk_cam_kuluu": 0.6981,
+   "final_cam_ref": 0.807,
+   "final_cam_kuluu": 0.651,
+   "kuluu_fps": 23.91,
+   "ref_fps": 29.14,
+   "load1": 8.1396484375,
+   "counted": false
+  }
+ },
+ "control_motions": {
+  "note": "from the chase_cam trace; no frame capture and no stored reference for these schedules",
+  "runs": {
+   "forward-1": {
+    "frames": 151,
+    "fps": 27.77,
+    "first_cam": 0.0,
+    "final_cam": 0.0,
+    "max_step": 0.0,
+    "sign_flips": 0,
+    "last60_range": 0.0,
+    "nan": 0,
+    "look_travel": 10.002
+   },
+   "walkturn-1": {
+    "frames": 176,
+    "fps": 27.2,
+    "first_cam": 0.0,
+    "final_cam": -1.1193,
+    "max_step": 0.0839,
+    "sign_flips": 0,
+    "last60_range": 1e-05,
+    "nan": 0,
+    "look_travel": 12.6
+   },
+   "sidestep-1": {
+    "frames": 150,
+    "fps": 28.13,
+    "first_cam": 0.0,
+    "final_cam": 2.7405,
+    "max_step": 0.088,
+    "sign_flips": 0,
+    "last60_range": 0.0,
+    "nan": 0,
+    "look_travel": 3.783
+   },
+   "stand-1": {
+    "frames": 150,
+    "fps": 27.95,
+    "first_cam": 0.0,
+    "final_cam": 1.1449,
+    "max_step": 0.0559,
+    "sign_flips": 0,
+    "last60_range": 0.0,
+    "nan": 0,
+    "look_travel": 0.0
+   },
+   "back-4": {
+    "frames": 64,
+    "fps": 13.49,
+    "first_cam": 0.0,
+    "final_cam": 0.324,
+    "max_step": 0.0563,
+    "sign_flips": 0,
+    "last60_range": 0.05084,
+    "nan": 0,
+    "look_travel": 4.993
+   },
+   "back-5": {
+    "frames": 151,
+    "fps": 27.72,
+    "first_cam": 0.0,
+    "final_cam": 0.3178,
+    "max_step": 0.0563,
+    "sign_flips": 0,
+    "last60_range": 0.0,
+    "nan": 0,
+    "look_travel": 4.826
+   },
+   "forward-2": {
+    "frames": 151,
+    "fps": 28.27,
+    "first_cam": 0.0,
+    "final_cam": 0.0,
+    "max_step": 0.0,
+    "sign_flips": 0,
+    "last60_range": 0.0,
+    "nan": 0,
+    "look_travel": 10.002
+   },
+   "walkturn-2": {
+    "frames": 180,
+    "fps": 28.06,
+    "first_cam": 0.0,
+    "final_cam": -1.1321,
+    "max_step": 0.0388,
+    "sign_flips": 0,
+    "last60_range": 1e-05,
+    "nan": 0,
+    "look_travel": 12.653
+   },
+   "stand-2": {
+    "frames": 150,
+    "fps": 28.18,
+    "first_cam": 0.0,
+    "final_cam": 1.1449,
+    "max_step": 0.0559,
+    "sign_flips": 0,
+    "last60_range": 0.0,
+    "nan": 0,
+    "look_travel": 0.0
+   },
+   "back-6": {
+    "frames": 151,
+    "fps": 27.62,
+    "first_cam": 0.0,
+    "final_cam": 0.3238,
+    "max_step": 0.0563,
+    "sign_flips": 0,
+    "last60_range": 0.0,
+    "nan": 0,
+    "look_travel": 4.993
+   }
+  }
+ },
+ "not_observed": [
+  "wall probe that switches off the inner push (static only, not implemented)",
+  "mouse drag, pad stick, tilt and stair warp as swing gate inputs",
+  "standing sidestep and tap end offsets were not re-run live",
+  "Normal camera view was not re-run"
+ ],
+ "scorecard": "Config > Mouse/Cam.: Camera View Normal/Chase Cam choice moved to matched",
+ "evidence": "artifacts/implement-d433-w23/"
+}

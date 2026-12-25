@@ -868,12 +868,9 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Shop and trade cards match. The equipment card (and the Storage window card) still draw a fixed-pitch face.",
-   "bead": "kuluu-next-zqlo.31.138",
+   "bead": "kuluu-next-zqlo.31.152",
    "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/eq0720.png",
-   "identity": "084c-w450-a8490daa9",
-   "needs": [
-    "kuluu-next-zqlo.31.152"
-   ]
+   "identity": "084c-w450-a8490daa9"
   },
   {
    "family": "ui",

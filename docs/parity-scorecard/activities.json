@@ -869,7 +869,7 @@
    "scenario": "Chocobo digging: Commands list Dig row on refused ground",
    "status": "unverified",
    "reason": "Kuluu 4ca91164f leaves Dig out of the list on refused ground. The reference list was not observed there.",
-   "bead": "kuluu-next-1yjl.93",
+   "bead": "kuluu-next-4zobj",
    "evidence": "docs/style-lock-zone-in-and-dig-gates-kuluu-check-implement-084c-w455-20261225.json",
    "identity": "november"
   }

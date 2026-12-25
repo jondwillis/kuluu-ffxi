@@ -5,7 +5,7 @@ use kuluu_render::camera::{chase_swing_step, CameraView};
 use kuluu_render::components::{CurrRenderPos, IsSelf};
 use kuluu_render::dat_mzb::{CameraCollisionSource, DrawDistance, ZoneGeomMode};
 use kuluu_render::mog_house::PlacedFurniture;
-use kuluu_render::scene::{BakedActor, SelfMotionCadence};
+use kuluu_render::scene::{BakedActor, SelfMotionCadence, SelfTerrainFacingSystems};
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{
     third_person_anchor_y, yaw_for_heading, CameraMode, ChaseCamera, OperatorCamera,
@@ -37,9 +37,11 @@ use super::locked_camera::{
 /// direct camera actions, so this build does not apply it to manual orbit input.
 const LOCK_TURN_RATE: f32 = 12.0;
 
-/// Squared ground travel in one frame above which the player counts as moving for the Chase Cam
-/// swing. A walk covers about 0.17 yalm per 30 FPS frame.
-const CHASE_SWING_MOVE_EPSILON_SQ: f32 = 1e-6;
+/// After a camera turn or tilt the Chase Cam swing waits for this many ticks on which the first
+/// follow stage is more than [`SWING_GATE_YALMS`] from where the input left it
+/// (docs/chase-cam-follow-law-implement-d433-w16-20261225.json).
+const SWING_GATE_TICKS: f32 = 4.0;
+const SWING_GATE_YALMS: f32 = 0.5;
 
 // The reference's free-eye distance band, per 60 Hz tick: past the outer distance the eye moves
 // toward the focus by this share per yalm of excess, and far past it by half the excess. Inside the
@@ -149,10 +151,8 @@ pub struct LeashState {
     freeze: f32,
     /// Clock ticks of short frames that the band has not run yet, less than one reference frame.
     band_carry: f32,
-    /// The player's ground position last frame, so a different one now is character movement.
-    player: Option<Vec2>,
-    /// A Chase Cam swing is running: movement started it and it has not yet reached its dead zone.
-    swing: bool,
+    /// The Chase Cam swing's wait after camera input.
+    swing_gate: SwingGate,
     /// Ticks the focus still follows the seed's anchor rather than the body ([`SEAT_HOLD_TICKS`]).
     seat_hold: f32,
     /// The player's feet last frame, so a lift deck's carry since then is known.
@@ -234,6 +234,64 @@ fn follow_focus(lead: Vec3, focus: Vec3, anchor: Vec3, dt: f32) -> (Vec3, Vec3) 
     (lead, focus)
 }
 
+/// Holds the Chase Cam swing off after a camera turn or tilt until the player leaves the spot. The
+/// default is open, as after a placement.
+#[derive(Clone, Copy, Default)]
+struct SwingGate {
+    /// The first follow stage's ground position at the last camera input.
+    at: Vec2,
+    /// Ticks still to spend away from `at`.
+    ticks: f32,
+}
+
+impl SwingGate {
+    /// The gate closed by camera input while the first follow stage is at `lead`.
+    fn closed(lead: Vec3) -> Self {
+        Self {
+            at: Vec2::new(lead.x, lead.z),
+            ticks: SWING_GATE_TICKS,
+        }
+    }
+
+    /// Spends one step of `ticks` with the first follow stage at `lead`. Returns whether the swing
+    /// runs on this step.
+    fn step(&mut self, lead: Vec3, ticks: f32) -> bool {
+        if self.ticks > 0.0 && Vec2::new(lead.x, lead.z).distance(self.at) > SWING_GATE_YALMS {
+            self.ticks -= ticks;
+            if self.ticks <= FREEZE_SPENT_TICKS {
+                self.ticks = 0.0;
+            }
+        }
+        self.ticks <= 0.0
+    }
+}
+
+/// The counters that the free eye's ticks spend.
+struct EyeTicks<'a> {
+    /// Ticks left before the eye moves again.
+    freeze: &'a mut f32,
+    swing: Option<ChaseSwing<'a>>,
+}
+
+impl<'a> EyeTicks<'a> {
+    /// The ticks of a frame on which no swing runs.
+    fn unswung(freeze: &'a mut f32) -> Self {
+        Self {
+            freeze,
+            swing: None,
+        }
+    }
+}
+
+/// What the Chase Cam swing reads inside the free eye's tick loop.
+struct ChaseSwing<'a> {
+    /// The unit horizontal direction behind the body.
+    behind: Vec2,
+    /// The first follow stage after this frame's follow.
+    lead: Vec3,
+    gate: &'a mut SwingGate,
+}
+
 /// The free eye's height gap above the focus at the end of last frame, and the ticks left before
 /// it is held again.
 #[derive(Clone, Copy, Default)]
@@ -283,7 +341,15 @@ fn follow_free_eye(
         tilted,
         outer_pull: true,
     };
-    follow_free_eye_band(eye, focus, dt, fallback, height, band, freeze)
+    follow_free_eye_band(
+        eye,
+        focus,
+        dt,
+        fallback,
+        height,
+        band,
+        EyeTicks::unswung(freeze),
+    )
 }
 
 /// Which parts of the free eye's band run this frame.
@@ -298,7 +364,8 @@ struct FreeBand {
     outer_pull: bool,
 }
 
-/// [`follow_free_eye`] with the band parts that `band` selects.
+/// [`follow_free_eye`] with the band parts that `band` selects. With a swing, each tick that its
+/// gate passes also swings the eye ([`chase_swing_step`]), before the band and with the band's reach.
 fn follow_free_eye_band(
     mut eye: Vec3,
     focus: Vec3,
@@ -306,8 +373,9 @@ fn follow_free_eye_band(
     fallback: Vec3,
     height: Option<EyeHeight>,
     band: FreeBand,
-    freeze: &mut f32,
+    counters: EyeTicks,
 ) -> (Vec3, EyeHeight) {
+    let EyeTicks { freeze, mut swing } = counters;
     let FreeBand { tilted, outer_pull } = band;
     let ticks = dt.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let mut holdoff = height.map_or(0.0, |h| (h.holdoff - ticks).max(0.0));
@@ -328,6 +396,14 @@ fn follow_free_eye_band(
         }
         let to_focus = focus - eye;
         let reach = to_focus.length();
+        if let Some(swing) = swing.as_mut() {
+            if swing.gate.step(swing.lead, share) {
+                if let Some(step) = chase_swing_step(eye, focus, swing.behind, reach, share) {
+                    eye.x += step.x;
+                    eye.z += step.y;
+                }
+            }
+        }
         if reach > FREE_FAR_DISTANCE {
             eye += to_focus / reach * (reach - FREE_FAR_DISTANCE) * 0.5 * share;
         } else if outer_pull && reach > FREE_OUTER_DISTANCE {
@@ -663,17 +739,24 @@ pub struct CameraRig {
 }
 
 /// Advances the camera rig on the player's terrain frames, after the fixed movement step
-/// has published them. Without it [`resolve_camera`] solves every render frame.
+/// has published them and the body has turned for them ([`SelfTerrainFacingSystems`]). Without it
+/// [`resolve_camera`] solves every render frame.
 pub struct CameraTerrainFramePlugin;
 
 impl Plugin for CameraTerrainFramePlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<CameraRig>().add_systems(
-            FixedUpdate,
-            step_camera_on_terrain_frame
-                .after(super::input::stair_capture_system)
-                .run_if(in_state(super::AppPhase::InGame)),
-        );
+        app.init_resource::<CameraRig>()
+            .configure_sets(
+                FixedUpdate,
+                SelfTerrainFacingSystems.after(super::input::apply_self_prediction_system),
+            )
+            .add_systems(
+                FixedUpdate,
+                step_camera_on_terrain_frame
+                    .after(super::input::stair_capture_system)
+                    .after(SelfTerrainFacingSystems)
+                    .run_if(in_state(super::AppPhase::InGame)),
+            );
     }
 }
 
@@ -1159,28 +1242,14 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     chase.turn_owed -= qe_catch;
     chase.yaw += qe_catch;
 
-    // Chase Cam: movement starts a swing round the player toward the point behind the facing, and
-    // the swing runs on after the player stops until its dead zone. It turns the rig as Q/E's catch
-    // does, so it adds to the band's drag rather than replacing it.
+    // The unit ground direction behind the body's facing (+x of its rotation).
+    let behind = {
+        let forward = self_t.rotation * Vec3::X;
+        Vec2::new(-forward.x, -forward.z).normalize_or_zero()
+    };
     let chase_cam = view
         .as_ref()
         .is_some_and(|view| **view == CameraView::ChaseCam);
-    let moved = leash_state
-        .player
-        .is_some_and(|last| last.distance_squared(pivot_xz) > CHASE_SWING_MOVE_EPSILON_SQ);
-    let mut swing = chase_cam && !locked && !chase.snap_to_anchor && (leash_state.swing || moved);
-    // The yaw that puts the eye behind the body's facing (+x of its rotation).
-    let behind = {
-        let forward = self_t.rotation * Vec3::X;
-        (-forward.x).atan2(-forward.z)
-    };
-    if swing {
-        let rel = continuous_yaw(0.0, chase.yaw - behind);
-        match chase_swing_step(rel, dt) {
-            Some(step) => chase.yaw += step,
-            None => swing = moved,
-        }
-    }
 
     // Lock release: the reference's one camera keeps the locked eye, so the free eye starts there with
     // its height hold measured from it. Its yaw is the locked bearing, which the rig already holds.
@@ -1239,12 +1308,16 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let mut eye_holdoff = 0.0;
     let mut freeze = leash_state.freeze;
     let mut band_carry = leash_state.band_carry;
+    let mut swing_gate = leash_state.swing_gate;
     // Camera input ends a recovery, as the reference's input countdown does.
     let mut trail = leash_state.trail;
     // A seat starts from no history: the reference clears its look points on a placement.
     let seating = !locked && (eye_prev.is_none() || previous_focus.is_none());
     if seating {
         trail = EyeTrail::default();
+        swing_gate = SwingGate::default();
+    } else if manual_yaw != 0.0 || tilted {
+        swing_gate = SwingGate::closed(lead_focus);
     }
     let placement = if in_zone {
         None
@@ -1318,7 +1391,14 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                         tilted: false,
                         outer_pull,
                     },
-                    &mut freeze,
+                    EyeTicks {
+                        freeze: &mut freeze,
+                        swing: chase_cam.then_some(ChaseSwing {
+                            behind,
+                            lead: lead_focus,
+                            gate: &mut swing_gate,
+                        }),
+                    },
                 );
                 eye_holdoff = height.holdoff;
                 match terrain {
@@ -1463,11 +1543,11 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         elapsed = time.elapsed_secs_f64(),
         x = player_pos.x,
         z = player_pos.z,
-        behind,
+        behind = behind.x.atan2(behind.y),
         yaw = chase.yaw,
-        rel = continuous_yaw(0.0, chase.yaw - behind),
+        rel = continuous_yaw(0.0, chase.yaw - behind.x.atan2(behind.y)),
         hd = Vec2::new(view_eye.x - player_pos.x, view_eye.z - player_pos.z).length(),
-        swing,
+        swing = chase_cam && swing_gate.ticks <= 0.0,
         snap = chase.snap_to_anchor,
         terrain = terrain.is_some(),
         look = ?drawn_look,
@@ -1497,8 +1577,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         first_person: false,
         freeze,
         band_carry,
-        player: Some(pivot_xz),
-        swing,
+        swing_gate,
         seat_hold,
         feet: Some(player_pos),
         seat_drop,
@@ -1509,9 +1588,9 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
 
 /// Re-seat the free camera on an unlocked route frame: the eye at the route eye, the focus and look
 /// point at the route target, and the lead focus on the player anchor. The chase yaw and pitch are
-/// recorded from that pair, so the next step does not read the seed as a turn, a tilt or a zoom,
-/// and the player's position as of now, so a scripted walk does not start a Chase Cam swing.
-/// The trail is camera state the override does not touch. The band's tick carry restarts.
+/// recorded from that pair, so the next step does not read the seed as a turn, a tilt or a zoom.
+/// The trail is camera state the override does not touch. The band's tick carry restarts, and the
+/// Chase Cam gate is open, as after a placement.
 fn seed_route_frame(
     state: &mut LeashState,
     chase: &mut ChaseCamera,
@@ -1541,7 +1620,6 @@ fn seed_route_frame(
         look: Some(frame.target),
         trail: state.trail,
         seat_drop: state.seat_drop,
-        player: Some(Vec2::new(anchor.x, anchor.z)),
         feet: state.feet,
         ..Default::default()
     };
@@ -1668,7 +1746,7 @@ fn settle_placement(
                 placement.offset,
                 Some(height),
                 band,
-                &mut 0.0,
+                EyeTicks::unswung(&mut 0.0),
             );
             let met = meet_terrain(start, moved, rising, held.holdoff, false, trail, world);
             touched |= met != moved || trail.recovering;
@@ -1759,7 +1837,7 @@ fn tilt_free_eye(
                 tilted: true,
                 outer_pull: tilt.outer_pull,
             },
-            freeze,
+            EyeTicks::unswung(freeze),
         );
         height = Some(held);
         eye = match world {
@@ -1978,6 +2056,8 @@ pub fn draw_camera_collision_debug(
     }
 }
 
+#[cfg(test)]
+mod chase_swing_tests;
 #[cfg(test)]
 mod route_seed_tests;
 #[cfg(test)]

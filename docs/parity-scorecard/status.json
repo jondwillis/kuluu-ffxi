@@ -1256,11 +1256,11 @@
   {
    "family": "status",
    "scenario": "Currencies window: animated side pointer beside the selected row",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows a yellow/white animated side pointer beside the selected row. Kuluu draws a text '>' prefix. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 9219f51ea: one animated owned pointer beside the cursor row, no text prefix, at row 1 and at the scrolled tenth row; place within 4 px and height 18 against 19 px at 720p. Cadence is not time-matched.",
    "bead": "kuluu-next-zdd.9.6",
-   "evidence": "artifacts/currency-status-20261110/reference/04-currencies.png, 05-scrolled.png",
-   "identity": "october"
+   "evidence": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json ; artifacts/implement-084c-w469/cur_row10.png ; artifacts/implement-084c-w113/currencies-scrolled_ref.png",
+   "identity": "november"
   },
   {
    "family": "status",

@@ -7,6 +7,10 @@
    {"path": "artifacts/implement-084c-w302/item6_check/check_a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "/check of a PC: slot labels drawn under equipped items"},
    {"path": "artifacts/implement-084c-w109/check-self-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Check window of self: 4x4 cells with slot names"}
   ],
+  "commands/equipset-window-refusal": [
+   {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
+   {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
+  ],
   "config/chatfilters": [
    {"path": "artifacts/implement-084c-w115/config_chatfilters_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Chat Filters"}
   ],
@@ -57,6 +61,9 @@
   ],
   "delivery/count-prompt": [
    {"path": "artifacts/implement-084c-w248/delivery-count-prompt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Delivery count prompt"}
+  ],
+  "disconnect/connection-lost": [
+   {"path": "artifacts/implement-084c-w458/run1-90/cap/ref/f000110.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "--timing, 1280x720", "date": "2026-12-25", "record": "docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json", "note": "FFXI-4001 notice after 90 s of map silence"}
   ],
   "equip-set/edit": [
    {"path": "artifacts/implement-084c-w115/equipset_edit_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Edit Equip. Set: item list with its \"Storage Options\" header row"}
@@ -111,6 +118,10 @@
   ],
   "items/sort-menu": [
    {"path": "artifacts/implement-084c-w87/sortmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Sort menu"}
+  ],
+  "items/window-moghouse": [
+   {"path": "artifacts/implement-084c-w469/ref/items_open_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Items window in the own Mog House, Inventory"},
+   {"path": "artifacts/implement-084c-w469/ref/plus1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Numpad+ in Mog House Items: focus on Options, Auto-sort, Inventory page stays"}
   ],
   "key-item/examine-question": [
    {"path": "artifacts/implement-084c-w412/06-keyitem-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Key item examine question: stacked plain Yes/No inside the key item window, cursor Yes"}
@@ -184,7 +195,10 @@
   ],
   "lobby/save-notice": [
    {"path": "artifacts/implement-084c-w414/14-save-result.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "\"Unable to save settings file. File not found.\" notice, one OK; list and File Slot window behind"},
-   {"path": "artifacts/implement-084c-w414/15-after-failure-ok.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list after OK on the save failure notice"}
+   {"path": "artifacts/implement-084c-w414/15-after-failure-ok.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list after OK on the save failure notice"},
+   {"path": "artifacts/implement-084c-w461/d02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'Settings file saved.' for a character with a filled USER folder"},
+   {"path": "artifacts/implement-084c-w461/d05-wr-only.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'File not found' failure: the USER folder holds only wr.dat"},
+   {"path": "artifacts/implement-084c-w461/d01.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'Unable to save settings file.' with no PlayOnlineViewer folder beside the install (port artifact)"}
   ],
   "lobby/settings-options": [
    {"path": "artifacts/implement-084c-w414/10-slot-picker.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Load and Save Options box, cursor on Load; no File Slot window yet (the file name and record say picker)"},
@@ -251,11 +265,19 @@
   "mog-house/layout-refusal": [
    {"path": "artifacts/implement-084c-w443/m02-layout-12.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Layout mode command refusals in the log"}
   ],
+  "mog-house/layout-wall-cursor-2f": [
+   {"path": "artifacts/implement-084c-w461/b11.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F, slot 0 held by a Vana'clock: the second placement's red cursor is on it"},
+   {"path": "artifacts/implement-084c-w461/b14.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F: one Down from slot 0 puts the cursor on the first south-wall slot"},
+   {"path": "artifacts/implement-084c-w461/b04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F, slot 0 free: the first placement's red cursor is on it"}
+  ],
   "mog-house/orchestrion-instrument-query": [
    {"path": "artifacts/implement-d433-w21/q1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json", "note": "Orchestrion and Spinet placed"}
   ],
   "mog-house/orchestrion-spinet-list": [
    {"path": "artifacts/implement-d433-w21/s1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json", "note": "Orchestrion and Spinet placed"}
+  ],
+  "nameplate/moghouse-moogle": [
+   {"path": "artifacts/implement-084c-w469/ref/mh_f8_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "1F Mog House at zone-in rest, F8: player and Moogle plates"}
   ],
   "party/job-column": [
    {"path": "artifacts/implement-084c-w351/r20_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Job strings left of the party box: [NIN99/WHM49] and a blank sub job"}
@@ -372,6 +394,9 @@
    {"path": "artifacts/implement-084c-w421/r3b-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -90.4, pillars 210..315; the set moved two pillars"},
    {"path": "artifacts/implement-084c-w421/r3-y012.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -17.1, pillars 300..45, one step after yaw 0"},
    {"path": "artifacts/implement-084c-w421/off6-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "character 3 yalms +X in an r6 ring; pillars 240..345 follow camera forward, not eye-to-centre"}
+  ],
+  "world/selbina-water": [
+   {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"}
   ]
  }
 }

@@ -67,10 +67,10 @@
    "scenario": "Connection lost: 68 s of map server silence before recovery",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference stays in game and recovers; Kuluu shows FFXI-4001 near 60 s.",
+   "reason": "Reference stays in game and recovers. It shows FFXI-4001 only after 90 s of map silence (88.7 to 90.7 s, three runs). Kuluu shows the same notice at 60 s (59.7 to 60.0 s, three runs).",
    "bead": "kuluu-next-hwxa4",
-   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/pause/late.png",
-   "identity": "084c-w445-0675659b8"
+   "evidence": "docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json; docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w458/",
+   "identity": "084c-w458-9219f51ea"
   }
  ]
 }

@@ -1,0 +1,488 @@
+{
+ "actor": "implement-d433-w16",
+ "date": "2026-12-25",
+ "bead": "kuluu-next-vxne.18",
+ "extends": "docs/mouse-cam-chase-swing-frames-paired-observations-implement-d433-w11-20261225.json",
+ "question": "What is the reference Chase Cam follow law, stated so that it reproduces every stored reference trace?",
+ "evidence_class": "offline model on stored live reference traces, plus static reading of the pinned generated C. No client was launched and no Kuluu code was built or run.",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "binary": "FFXiMain.unpacked.dll",
+  "sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "kuluu_source_read": "dac79651a"
+ },
+ "inputs": [
+  "artifacts/implement-d433-w11/ref-{back-1..3,offwalk-1..4}.json",
+  "artifacts/vxne.7-ref-c7a1/{chase,fchase}-*.json"
+ ],
+ "script": "docs/chase-cam-follow-law-implement-d433-w16-20261225.py",
+ "method": "The eye is seeded from frame 0, and again on each frame with the camera key down plus one, then runs free. Per frame the model reads only the recorded look point, player position and body heading. Two 60 Hz ticks per 30 FPS frame. Terrain is not modeled.",
+ "law": [
+  "Each tick, reach = 3D distance from the eye to the look point, taken before the swing. The look point is the eased focus, not the player.",
+  "Gate. A camera turn or tilt input of at least 0.01 stores the first-follow-stage position and sets a counter to 4. Later ticks without input take 1 off the counter only while the first stage is more than 0.5 yalm horizontally from the stored position. The swing runs once the counter is 0, on that same tick. A placement and the return from first person set the counter to 0.",
+  "The first follow stage closes 0.125 of its gap to the player per tick. The focus closes 0.25 of its gap to that stage per tick; both ticks of the first stage run before the focus.",
+  "Angle window. With b the horizontal direction behind the body and e the horizontal direction from the look point to the eye, the swing acts only while -0.5 < dot(b, e) < 0.99, that is between 0.1415 and 2.0944 rad.",
+  "Swing. The eye moves horizontally 0.025 of the way toward look + b * reach. Height does not change. There is no clamp at the edge of the window.",
+  "The distance band then runs in the same tick with the pre-swing reach and direction: the outer pull past 6.0, the 3D inner push below 3.0, then the horizontal inner push below 3.0 on the current eye.",
+  "Player movement is not a condition. The swing also runs while the player stands."
+ ],
+ "constants": {
+  "k_per_tick_fitted": 0.025,
+  "k_per_tick_static": 0.025,
+  "fit_note": "0.0200 to 0.0300 in 0.0001 steps on back-1..3 only. The window, gate and band constants were read from the binary, not fitted.",
+  "dot_min": -0.5,
+  "dot_max": 0.99,
+  "gate_yalms": 0.5,
+  "gate_ticks": 4,
+  "input_threshold": 0.01,
+  "first_stage_share": 0.125,
+  "focus_share": 0.25,
+  "w11_0.054": "Not a constant of the binary. Two ticks of 0.025 give 0.0494 per frame. The behind point is at the 3D reach (4.27), not at the horizontal distance (4.0), which makes the step look larger."
+ },
+ "camera_yaw_error_rad": {
+  "by_scenario": {
+   "back": {
+    "runs": 5,
+    "law": {
+     "max": 0.0002,
+     "rms": 0.0002
+    },
+    "previous_yaw": {
+     "max": 0.0565,
+     "rms": 0.0251
+    },
+    "no_gate": {
+     "max": 0.0002,
+     "rms": 0.0002
+    },
+    "gate_on_body": {
+     "max": 0.0002,
+     "rms": 0.0002
+    },
+    "no_band": {
+     "max": 2.9991,
+     "rms": 2.6151
+    },
+    "angular_k": {
+     "max": 2.896,
+     "rms": 2.3012
+    }
+   },
+   "offwalk": {
+    "runs": 6,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0047,
+     "rms": 0.0016
+    },
+    "no_gate": {
+     "max": 0.5411,
+     "rms": 0.1643
+    },
+    "gate_on_body": {
+     "max": 0.028,
+     "rms": 0.0081
+    },
+    "no_band": {
+     "max": 0.0043,
+     "rms": 0.0035
+    },
+    "angular_k": {
+     "max": 0.0002,
+     "rms": 0.0001
+    }
+   },
+   "sidestep": {
+    "runs": 2,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0581,
+     "rms": 0.029
+    },
+    "no_gate": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "gate_on_body": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "angular_k": {
+     "max": 0.045,
+     "rms": 0.0164
+    }
+   },
+   "diagfwd": {
+    "runs": 2,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0283,
+     "rms": 0.015
+    },
+    "no_gate": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "gate_on_body": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.0082,
+     "rms": 0.0031
+    },
+    "angular_k": {
+     "max": 0.0266,
+     "rms": 0.0132
+    }
+   },
+   "diagback": {
+    "runs": 2,
+    "law": {
+     "max": 0.0001,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.1045,
+     "rms": 0.0537
+    },
+    "no_gate": {
+     "max": 0.0001,
+     "rms": 0.0
+    },
+    "gate_on_body": {
+     "max": 0.0001,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.6935,
+     "rms": 0.2822
+    },
+    "angular_k": {
+     "max": 0.1766,
+     "rms": 0.0913
+    }
+   },
+   "walk": {
+    "runs": 2,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_gate": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "gate_on_body": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.0003,
+     "rms": 0.0002
+    },
+    "angular_k": {
+     "max": 0.0,
+     "rms": 0.0
+    }
+   },
+   "walkturn": {
+    "runs": 2,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0271,
+     "rms": 0.0098
+    },
+    "no_gate": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "gate_on_body": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.0541,
+     "rms": 0.0266
+    },
+    "angular_k": {
+     "max": 0.0278,
+     "rms": 0.012
+    }
+   },
+   "walkcam": {
+    "runs": 2,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0022,
+     "rms": 0.0009
+    },
+    "no_gate": {
+     "max": 0.0384,
+     "rms": 0.0133
+    },
+    "gate_on_body": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.0036,
+     "rms": 0.0028
+    },
+    "angular_k": {
+     "max": 0.0011,
+     "rms": 0.0004
+    }
+   },
+   "pulse6": {
+    "runs": 2,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0534,
+     "rms": 0.0216
+    },
+    "no_gate": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "gate_on_body": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "angular_k": {
+     "max": 0.0583,
+     "rms": 0.0245
+    }
+   },
+   "pulse15": {
+    "runs": 2,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0581,
+     "rms": 0.0237
+    },
+    "no_gate": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "gate_on_body": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "angular_k": {
+     "max": 0.0449,
+     "rms": 0.016
+    }
+   },
+   "offstand": {
+    "runs": 2,
+    "law": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "previous_yaw": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_gate": {
+     "max": 0.6986,
+     "rms": 0.6593
+    },
+    "gate_on_body": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "no_band": {
+     "max": 0.0,
+     "rms": 0.0
+    },
+    "angular_k": {
+     "max": 0.0,
+     "rms": 0.0
+    }
+   }
+  },
+  "columns": {
+   "law": "the law above",
+   "previous_yaw": "body heading of the previous frame",
+   "no_gate": "band and swing without the input gate",
+   "gate_on_body": "gate measured on the player position instead of the first follow stage",
+   "no_band": "swing without the distance band",
+   "angular_k": "0.0274 of the remaining angle per tick at a fixed radius, near the current Kuluu law"
+  },
+  "held_out": "Everything except back"
+ },
+ "answers": {
+  "forward_walk_gate": "An explicit gate is needed. Band and swing alone miss offwalk by 0.541 rad. The separating input is the camera key pressed before the walk, not the movement direction, key state or body angle. In offwalk the gate opens on the second tick of frame 48, six frames after the walk starts. By then the body is 0.146 rad from behind, so one tick of swing enters the dead zone and the swing ends. The small yaw drift after that is the focus moving past a still eye.",
+  "body_yaw_frame": "Current frame. The previous frame's heading misses back by 0.057, sidestep by 0.058 and diagback by 0.105 rad.",
+  "w11_corrections": [
+   "cause c (forward input suppresses the swing) is replaced by the camera-input gate",
+   "the 0.054 share is replaced by 0.025 per tick toward the 3D-reach point",
+   "cause d (current-frame body yaw) is confirmed"
+  ]
+ },
+ "static_locators": {
+  "0x1001EE60": "free camera update",
+  "0x1001FAA0..0x1001FAAF": "reads config id 0x91; off skips the swing. Camera View by its effect here, not by a config table lookup",
+  "0x1001FAB5..0x1001FBB6": "input gate",
+  "0x1001FBBC..0x1001FCEF": "behind point, angle window and swing",
+  "0x1001FCB1": "share = integer 50 at 0x1035221C * 0.01 * 0.05. No other instruction names that address",
+  "0x1001FCFF..0x1001FE6D": "distance band",
+  "0x1001F97A..0x1001FA30": "wall probe before the ticks",
+  "0x10021110": "placement: counter 0, freeze 8 ticks",
+  "0x100A5EAC, 0x100A66D3": "callers"
+ },
+ "unobserved": [
+  "Wall probe (static only): with Chase Cam on and the eye 1 to 3 yalms from the look point horizontally, a line 3.1 yalms out is tested. If it is blocked, the inner push is off for that frame.",
+  "Mouse drag, pad stick and tilt as gate inputs: only the right arrow key is in the traces. The static read covers the turn and tilt axes; the drag route feeds the turn axis.",
+  "A Q/E turn as a gate input.",
+  "Frame rates other than 30 FPS.",
+  "The 2.094 rad edge is crossed in back only, on one side.",
+  "fchase-walkturn has one frame where the recorded look point is 0.15 yalm from the follow stages; the camera yaw still fits."
+ ],
+ "kuluu_fix_spec": "In the Bead note of implement-d433-w16.",
+ "unit_test_data": {
+  "axes": "reference x, y (down), z. Bevy = (x, -y, -z). behind in Bevy = (-cos h, 0, -sin h)",
+  "swing_frames": [
+   {
+    "run": "back-3",
+    "frame": 12,
+    "eye0": [
+     -430.0,
+     -52.7815,
+     375.0
+    ],
+    "look": [
+     -426.0174,
+     -51.2803,
+     374.9999
+    ],
+    "body": 0.7358,
+    "eye1": [
+     -429.9588,
+     -52.7815,
+     375.1407
+    ]
+   },
+   {
+    "run": "back-3",
+    "frame": 13,
+    "eye0": [
+     -429.9588,
+     -52.7815,
+     375.1407
+    ],
+    "look": [
+     -426.0578,
+     -51.2767,
+     375.0005
+    ],
+    "body": 1.3036,
+    "eye1": [
+     -429.8203,
+     -52.7815,
+     375.3316
+    ]
+   },
+   {
+    "run": "back-3",
+    "frame": 15,
+    "eye0": [
+     -429.6039,
+     -52.7815,
+     375.508
+    ],
+    "look": [
+     -426.2065,
+     -51.2633,
+     375.0074
+    ],
+    "body": 2.0896,
+    "eye1": [
+     -429.3455,
+     -52.7815,
+     375.6419
+    ]
+   },
+   {
+    "run": "back-3",
+    "frame": 16,
+    "eye0": [
+     -429.3455,
+     -52.7815,
+     375.6419
+    ],
+    "look": [
+     -426.3087,
+     -51.2539,
+     375.0161
+    ],
+    "body": 2.3615,
+    "eye1": [
+     -429.3455,
+     -52.7815,
+     375.6419
+    ]
+   },
+   {
+    "run": "chase-sidestep",
+    "frame": 13,
+    "eye0": [
+     -429.9993,
+     -52.7819,
+     375.0751
+    ],
+    "look": [
+     -426.0005,
+     -51.2832,
+     374.942
+    ],
+    "body": 0.6537,
+    "eye1": [
+     -429.9691,
+     -52.7828,
+     375.1966
+    ]
+   }
+  ],
+  "gate_offwalk_4": "walk 0.170 yalm per frame from frame 42 after a camera turn; no swing through frame 47, one tick in frame 48 (camera yaw 0.8350 to 0.8304), none after"
+ }
+}

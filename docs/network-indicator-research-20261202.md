@@ -114,7 +114,7 @@ The source-derived values above estimate the Kuluu send spacing (about 156 ms) f
 | 4 | Kuluu shows min(send, recv), sampled every 500 ms. The reference has one value that changes only on a 3 s tick by −6 or +12. | different | needs-fix | ucg3.19.2 |
 | 5 | Kuluu decays from 3 s of silence and reaches 0 at 60 s, linear in time. The reference waits 10 s, then steps. | different (row exists) | needs-fix | ucg3.19.2 |
 | 6 | Kuluu refreshes `last_recv` on every decrypted datagram, stale ones included. The reference stamps only fresh packets. | undecided (small) | needs-fix if observable | ucg3.19.2 |
-| 7 | Disconnect: Kuluu at 60 s of silence. Reference at 3 × [[0x104e1ca4]+0xc] ms, value unknown, with message 0xfa1. | undecided | undecided | new survey row |
+| 7 | Disconnect: Kuluu at 60 s of silence. Reference at 3 × [[0x104e1ca4]+0xc] ms, observed as 90 s (map-silence-timeout-paired-observations-implement-084c-w458-20261225.json), with message 0xfa1. | different | needs-fix | hwxa4 |
 | 8 | Kuluu colours the text with a continuous green-to-red ramp. The reference text colour is constant. Health shows only in the arrow family, with bands at 60 and 30, and a static element at 0. | different | needs-fix | xgt2 |
 | 9 | Kuluu colours the send and receive arrows separately. The reference uses one family from the single percent for both. | different | needs-fix | xgt2 |
 | 10 | Kuluu animates arrows at a fixed 30 Hz plus a health-speed pulse. The reference slows the phase step as the percent falls and stops it at 0. | different | needs-fix | xgt2 (g1ie notes) |

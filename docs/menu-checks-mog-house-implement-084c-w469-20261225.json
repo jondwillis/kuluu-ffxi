@@ -1,0 +1,48 @@
+{
+  "beads": ["kuluu-next-zdd.9.6", "kuluu-next-zdd.80", "kuluu-next-zdd.75"],
+  "actor": "implement-084c-w469",
+  "date": "2026-12-25",
+  "identity": {
+    "host": "laptop, shared xi-trial",
+    "reference": "xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, 1280x720, 15 FPS, Trialar (charid 40)",
+    "kuluu": "build/implement-084c-stage5/bin/kuluu-9219f51ea, baseline menu profile, minimal-ui 15 FPS, 2560x1440 captures of a 1280x720 window, Trialak (charid 41), view_focal 350",
+    "fixture": "chars.moghouse=charid, pos_zone 230, pos 0,0,0 rot 192; Mog Wardrobe (location 8) slots 1,2 = items 12631, 12754; Mog Safe 4 items. Rows restored after."
+  },
+  "currencies": {
+    "reference": "artifacts/implement-084c-w113/{currencies,currencies-scrolled}_ref.png",
+    "kuluu": "artifacts/implement-084c-w469/{cur_row1,cur_row10,cur_row10b,cur_row10c,cur_back}.png",
+    "observed": "One pointer beside the cursor row and no text prefix, at row 1 and after 9 Down presses. The list scrolled to start at Conquest Points (Windurst) with the cursor on Valor Points, as in the reference frame. Up 9 returns to row 1. Three captures on one row show three poses.",
+    "measured_720p": {
+      "pointer_x": {"reference": [24, 56], "kuluu": [28, 57]},
+      "pointer_height": {"reference": 19, "kuluu": 18},
+      "row_pitch": {"reference": 29, "kuluu": 29}
+    },
+    "not_checked": "pointer cadence against a time-indexed reference capture"
+  },
+  "nameplates": {
+    "reference": ["artifacts/zdd.80-c7a1/r1/01-f8.png", "artifacts/implement-084c-w469/ref/mh_f8_ref.png"],
+    "kuluu": ["artifacts/implement-084c-w469/mh_f8.png", "artifacts/implement-084c-w469/mh_f8_enter.png"],
+    "inputs": "1F Mog House at zone-in rest, F8",
+    "measured_720p": {"player_plate_centre_y": 183, "moogle_plate_centre_y": 213, "reference_gap": 30, "kuluu_gap": 30, "ratio": 1.0}
+  },
+  "items_reopen": {
+    "kuluu": "artifacts/implement-084c-w469/{k_items_row4,k_items_reopen}.png",
+    "observed": "Down 4, Escape, Escape, reopen: menu_stack top row 4 (Hume M Gloves), drawn on the top line of the page."
+  },
+  "items_numpad_add_in_mog_house": {
+    "reference": {
+      "frames": "artifacts/implement-084c-w469/ref/{items_open,plus1,plus2,plus3,plus4,plus5,plus6,right,right_plus}_ref.png",
+      "observed": "Numpad+ toggles between the Inventory list and Options. Six presses alternate inventor and itmsort2. No other bag pane appears, although Mog Safe and Mog Wardrobe hold items. After Right (cursor row 10) one press also goes to Options and the list keeps that page.",
+      "options_focus": {"title": "Auto-sort", "help": "Automatically rearrange items.", "list": "the Inventory page stays drawn", "cursor": "Auto"},
+      "presses_per_cycle": 2
+    },
+    "kuluu": {
+      "frames": "artifacts/implement-084c-w469/{k_items_reopen,k_plus1..k_plus16,k_right,k_right_plus}.png",
+      "observed": "15 presses per cycle: presses 1 to 14 step through other bag panes (1 = Mog Safe 4/50, 6 = Mog Wardrobe 2/80, the rest empty), press 15 reaches Options, press 16 returns to Inventory. At Options the list behind shows (inventory empty), not the Inventory page.",
+      "presses_per_cycle": 15
+    },
+    "result": "different",
+    "fix_target": "kuluu-render-windows/src/hud/item_screen.rs select_active_window: in the baseline profile Numpad+ toggles the current list and Options; bag pane cycling belongs to ItemBagTabsPlugin. The list stays drawn while Options has focus.",
+    "not_observed": "Numpad+ outdoors with items in Satchel, Sack or Case (the Bead records outdoors as Options directly)"
+  }
+}
