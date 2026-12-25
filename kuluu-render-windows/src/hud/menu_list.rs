@@ -1750,6 +1750,55 @@ mod tests {
     }
 
     #[test]
+    fn an_item_list_picture_sits_on_the_item_plate() {
+        let mut app = App::new();
+        app.add_systems(Update, (draw_row_icons, draw_row_counts).chain());
+        let row = MenuListRow {
+            icon: Some(Handle::default()),
+            ..MenuListRow::new("Hume Tunic")
+        };
+        app.world_mut()
+            .commands()
+            .spawn((
+                Node::default(),
+                RowText::Item,
+                MenuList {
+                    rows: vec![row],
+                    ..default()
+                },
+                RowIconCounts(vec![Some("7".into())]),
+            ))
+            .with_children(|list| spawn_slots_in(list, RowText::Item, 2, |_, _| {}));
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut plates: Vec<(Display, Display)> = world
+            .query_filtered::<(Entity, &Node), With<list_view::CompactSlot>>()
+            .iter(world)
+            .map(|(plate, node)| {
+                let icon = world.get::<Children>(plate).unwrap()[0];
+                assert!(world.get::<RowIcon>(icon).is_some());
+                (node.display, world.get::<Node>(icon).unwrap().display)
+            })
+            .collect();
+        plates.sort_by_key(|(plate, _)| *plate == Display::None);
+        assert_eq!(
+            plates,
+            [
+                (Display::Flex, Display::Flex),
+                (Display::None, Display::None)
+            ]
+        );
+        let count: Vec<String> = world
+            .query_filtered::<&Text, With<RowIconCount>>()
+            .iter(world)
+            .map(|text| text.0.clone())
+            .filter(|text| !text.is_empty())
+            .collect();
+        assert_eq!(count, ["7"]);
+    }
+
+    #[test]
     fn a_long_pill_label_condenses_into_the_command_column() {
         let spacing = |label: &str| pill_label_spacing(&MenuListRow::pill(label));
         assert_eq!(spacing("Status"), 0.0);

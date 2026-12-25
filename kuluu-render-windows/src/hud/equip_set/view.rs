@@ -1072,20 +1072,33 @@ mod tests {
         assert_eq!(styles, [(theme::TEXT, style::text_outline()); 16]);
     }
 
+    /// The reference draws these rows upright, each picture on the grey plate of its Equipment
+    /// list (artifacts/implement-084c-w115/equipset_edit_ref.png).
     #[test]
-    fn a_row_with_no_item_draws_a_bevelled_box() {
-        let image = blank_piece_image();
-        let texels = image.data.as_deref().unwrap();
-        let at = |x: u32, y: u32| {
-            let i = ((y * BLANK_PIECE_SIDE + x) * 4) as usize;
-            texels[i..i + 4].to_vec()
-        };
-        let want = |color: Color| color.to_srgba().to_u8_array().to_vec();
-        let middle = BLANK_PIECE_SIDE / 2;
-        let last = BLANK_PIECE_SIDE - 1;
-        assert_eq!(at(0, 0), want(theme::EMPTY_ICON_SHADE));
-        assert_eq!(at(middle, middle), want(theme::EMPTY_ICON_FACE));
-        assert_eq!(at(last, last), want(theme::EMPTY_ICON_LIGHT));
+    fn the_piece_rows_take_the_item_list_face() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows);
+        menu_list::probe::add_draw(&mut app);
+        app.update();
+        let pane = app
+            .world_mut()
+            .query_filtered::<Entity, With<PieceWindow>>()
+            .single(app.world())
+            .unwrap();
+        app.world_mut().get_mut::<MenuList>(pane).unwrap().rows =
+            vec![MenuListRow::new("Hume Tunic")];
+        app.update();
+        let styles = menu_list::probe::label_styles(app.world(), pane);
+        assert_eq!(
+            styles[0],
+            (
+                style::text_size::LIST.into(),
+                style::text_size::ITEM_TRACKING_PX,
+                false,
+                true
+            )
+        );
     }
 
     #[test]
