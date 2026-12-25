@@ -1,0 +1,342 @@
+{
+ "surfaces": {
+  "blue-magic/type-title": [
+   {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
+  ],
+  "check/window": [
+   {"path": "artifacts/implement-084c-w302/item6_check/check_a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "/check of a PC: slot labels drawn under equipped items"},
+   {"path": "artifacts/implement-084c-w109/check-self-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Check window of self: 4x4 cells with slot names"}
+  ],
+  "config/chatfilters": [
+   {"path": "artifacts/implement-084c-w115/config_chatfilters_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Chat Filters"}
+  ],
+  "config/effects": [
+   {"path": "artifacts/implement-084c-w115/config_effects_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Effects"}
+  ],
+  "config/fontcolors": [
+   {"path": "artifacts/implement-084c-w115/config_fontcolors_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Font Colors list"}
+  ],
+  "config/fontcolors-editor": [
+   {"path": "artifacts/implement-084c-w115/fontcolors_editor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Font colour editor"}
+  ],
+  "config/gamepad": [
+   {"path": "artifacts/implement-084c-w115/config_gamepad_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Gamepad"}
+  ],
+  "config/gameplay": [
+   {"path": "artifacts/implement-084c-w87/configpage_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Config Gameplay page"}
+  ],
+  "config/global": [
+   {"path": "artifacts/implement-084c-w115/config_global_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config Global page: first header, idle-time pills"}
+  ],
+  "config/key-assign-reset": [
+   {"path": "artifacts/vxne.8.1-c7a1/reference/default_prompt_no.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "unrecorded", "date": "2026-11-23", "record": "docs/key-assignment-observations-20261124.json", "note": "Key Assignment Default question box, two lines, cursor No"}
+  ],
+  "config/log": [
+   {"path": "artifacts/implement-084c-w115/config_log_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Log list"}
+  ],
+  "config/misc": [
+   {"path": "artifacts/implement-084c-w115/config_misc_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Misc."}
+  ],
+  "config/misc2": [
+   {"path": "artifacts/implement-084c-w115/config_misc2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Misc. 2"}
+  ],
+  "config/misc3": [
+   {"path": "artifacts/implement-084c-w115/config_misc3_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Misc. 3"}
+  ],
+  "config/misc4": [
+   {"path": "artifacts/implement-084c-w115/config_misc4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Misc. 4"}
+  ],
+  "config/mousecam": [
+   {"path": "artifacts/implement-084c-w115/config_mousecam_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Mouse/Camera"}
+  ],
+  "config/root": [
+   {"path": "artifacts/implement-084c-w87/config1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Config root list"}
+  ],
+  "config/windows": [
+   {"path": "artifacts/implement-084c-w115/config_windows_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Windows list"}
+  ],
+  "delivery/count-prompt": [
+   {"path": "artifacts/implement-084c-w248/delivery-count-prompt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Delivery count prompt"}
+  ],
+  "equip-set/edit": [
+   {"path": "artifacts/implement-084c-w115/equipset_edit_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Edit Equip. Set: item list with its \"Storage Options\" header row"}
+  ],
+  "equip-set/list": [
+   {"path": "artifacts/implement-084c-w115/equipset_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Equip. Set list"}
+  ],
+  "equip-set/options": [
+   {"path": "artifacts/implement-084c-w115/equipset_options_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Equip. Set options box"}
+  ],
+  "equipment/storage-containers": [
+   {"path": "artifacts/implement-084c-w302/item3_edit_equip/so_open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Storage Options container list open in Edit Equip. Set"},
+   {"path": "artifacts/implement-084c-w302/item3_edit_equip/heading_cells.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Container heading pictures (Mog Wardrobe number plate)"}
+  ],
+  "equipment/storage-options-header": [
+   {"path": "artifacts/implement-084c-w115/equipment_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Equipment window: white \"Storage Options\" header with arrow over the item list"}
+  ],
+  "equipment/window": [
+   {"path": "artifacts/implement-084c-w87/equipment_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Equipment window"}
+  ],
+  "help-bar/friend-list": [
+   {"path": "artifacts/implement-084c-w302/item8_help_titles/friendlist_00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Friend list handle box with two lines"}
+  ],
+  "help-bar/recycle-bin": [
+   {"path": "artifacts/implement-084c-w302/item8_help_titles/recycle_open_00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Help title Recycling Bin scrolling, 0/10 counter overlaps"}
+  ],
+  "hud/chat-log": [
+   {"path": "artifacts/implement-084c-w115/chatlog_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "HUD with chat log, party box, compass and clock"},
+   {"path": "artifacts/implement-084c-w87/hud_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "HUD chat log"}
+  ],
+  "hud/party-box": [
+   {"path": "artifacts/implement-084c-w115/party2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Party box with two members"}
+  ],
+  "items/description": [
+   {"path": "artifacts/implement-084c-w115/itemdesc_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Item list with scroll bar and the item description card"}
+  ],
+  "items/drop-confirm": [
+   {"path": "artifacts/implement-084c-w115/dropconfirm_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Drop confirm box"}
+  ],
+  "items/list": [
+   {"path": "artifacts/implement-084c-w87/items_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Items list with help bar and description"}
+  ],
+  "items/menu": [
+   {"path": "artifacts/implement-084c-w87/itemmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Item menu"}
+  ],
+  "items/sort-menu": [
+   {"path": "artifacts/implement-084c-w87/sortmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Sort menu"}
+  ],
+  "key-item/examine-question": [
+   {"path": "artifacts/implement-084c-w412/06-keyitem-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Key item examine question: stacked plain Yes/No inside the key item window, cursor Yes"}
+  ],
+  "linkshell/list": [
+   {"path": "artifacts/implement-084c-w109/linkshell-ref-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Linkshell list"}
+  ],
+  "lobby/creation-face": [
+   {"path": "artifacts/implement-b978-w39/ref/s-face_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation face stage pills"}
+  ],
+  "lobby/creation-hair": [
+   {"path": "artifacts/implement-b978-w39/ref/s-hair_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation hair stage pills"}
+  ],
+  "lobby/creation-job": [
+   {"path": "artifacts/implement-b978-w39/ref/s-job_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation job stage pills"}
+  ],
+  "lobby/creation-name": [
+   {"path": "artifacts/implement-b978-w39/ref/s-name_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation name stage: text field, not pills"}
+  ],
+  "lobby/creation-nation": [
+   {"path": "artifacts/implement-b978-w39/ref/e2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Nation stage, creation pills"},
+   {"path": "artifacts/implement-b978-w39/ref/d4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Nation stage, creation pills"}
+  ],
+  "lobby/creation-pass": [
+   {"path": "artifacts/implement-b978-w39/ref/n-pass_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "World pass stage: text field"}
+  ],
+  "lobby/creation-race": [
+   {"path": "artifacts/implement-b978-w39/ref/race1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation race stage: left-aligned pills, selected orange with pointer"}
+  ],
+  "lobby/creation-size": [
+   {"path": "artifacts/implement-b978-w39/ref/s-size_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation size stage pills"}
+  ],
+  "lobby/creation-world": [
+   {"path": "artifacts/implement-b978-w39/ref/n-world_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "World stage: plain text rows in a box with a pointer, not pills"}
+  ],
+  "lobby/expansion-notice": [
+   {"path": "artifacts/implement-084c-w414/01-signin-expansion-notice.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Expansion notice at sign-in: 512x208 box, one selected OK pill lower right"}
+  ],
+  "lobby/file-slot-picker": [
+   {"path": "artifacts/implement-084c-w414/11-slot-a-confirm.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "File Slot window, cursor on Server, list behind; Server and Slot A-D labels left aligned (not a confirm)"},
+   {"path": "artifacts/implement-084c-w414/12-now.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "File Slot window, cursor on Slot A"},
+   {"path": "artifacts/implement-084c-w336/settings_picker_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json", "note": "File Slot picker over the character list, cursor on Server"}
+  ],
+  "lobby/login-confirm": [
+   {"path": "artifacts/survey-568a-lobby-title/login-confirm-open-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS requested", "date": "2026-11-22", "record": "docs/lobby-roster-observations-20261122.json", "note": "\"Log in with <name>?\" box over the list, cursor on Yes"},
+   {"path": "artifacts/implement-084c-w213/cl-confirm.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS, silent audio", "date": "2026-12-24", "record": "docs/lobby-logout-default-and-menu-cues-reference-implement-084c-w213-20261224.json", "note": "Login confirm box, cursor on Yes"}
+  ],
+  "lobby/notice-ok": [
+   {"path": "artifacts/implement-084c-w336/registered_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json", "note": "\"Player data registered.\" notice with one OK pill over the nation scene"}
+  ],
+  "lobby/refusal-box": [
+   {"path": "artifacts/implement-b978-w39/ref/a-check_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation refusal box with one OK pill"},
+   {"path": "artifacts/implement-084c-w336/name_refused_ok_box_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json", "note": "Name-refused box in creation: framed striped box, orange OK pill"}
+  ],
+  "lobby/rename-entry": [
+   {"path": "artifacts/implement-084c-w414/08-rename-entry.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Name entry for a rename"},
+   {"path": "artifacts/implement-084c-w414/09-rename-escaped.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list after Escape from the rename entry"}
+  ],
+  "lobby/rename-notice": [
+   {"path": "artifacts/implement-084c-w414/07-rename-first.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Rename-required notice over the character list; Load/Save stays behind; one OK"}
+  ],
+  "lobby/roster": [
+   {"path": "artifacts/implement-084c-w414/06-roster.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list with the selected model, slot grid and info block"},
+   {"path": "artifacts/survey-568a-lobby-title/paired-roster-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS requested", "date": "2026-11-22", "record": "docs/lobby-roster-observations-20261122.json", "note": "Character list with one character"},
+   {"path": "artifacts/survey-568a-lobby-title/roster-option-tab-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS requested", "date": "2026-11-22", "record": "docs/lobby-roster-observations-20261122.json", "note": "Character list with the cursor on the option box side"}
+  ],
+  "lobby/save-confirm": [
+   {"path": "artifacts/implement-084c-w414/13-slot-a-confirm.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Save-to-Slot A confirm, cursor on No; list and File Slot window behind"},
+   {"path": "artifacts/implement-084c-w414/19-sound-confirm.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Save confirm, run with sound"},
+   {"path": "artifacts/implement-084c-w336/settings_confirm_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json", "note": "Save-to-Slot A confirm with the dashed Slot A line, cursor on No"}
+  ],
+  "lobby/save-notice": [
+   {"path": "artifacts/implement-084c-w414/14-save-result.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "\"Unable to save settings file. File not found.\" notice, one OK; list and File Slot window behind"},
+   {"path": "artifacts/implement-084c-w414/15-after-failure-ok.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list after OK on the save failure notice"}
+  ],
+  "lobby/settings-options": [
+   {"path": "artifacts/implement-084c-w414/10-slot-picker.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Load and Save Options box, cursor on Load; no File Slot window yet (the file name and record say picker)"},
+   {"path": "artifacts/implement-084c-w414/18-sound-picker.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Load and Save Options box, cursor on Load, run with sound (the file name says picker)"}
+  ],
+  "lobby/title": [
+   {"path": "artifacts/implement-084c-w414/02-title.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Title menu, a pill on every row"},
+   {"path": "artifacts/implement-084c-w414/05-title-after-config.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Title menu after Config closes"},
+   {"path": "artifacts/survey-568a-lobby-title/title-start-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS requested", "date": "2026-11-22", "record": "docs/lobby-roster-observations-20261122.json", "note": "Title menu, cursor on Select Character; pills, logo and expansion banners"},
+   {"path": "artifacts/implement-3417-w17/lobby/r00_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, control-port screenshot", "date": "2026-12-23", "record": "docs/lobby-rescore-observations-implement-3417-w17-20261223.json", "note": "Title menu, cursor on Select Character"}
+  ],
+  "lobby/title-config": [
+   {"path": "artifacts/implement-084c-w414/03-title-config-open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Title Config window open beside the title pills; does not overlap them"},
+   {"path": "artifacts/implement-084c-w414/04-title-config-volume-min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Title Config with volume at Min"},
+   {"path": "artifacts/implement-084c-w213/cfg-open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS, silent audio", "date": "2026-12-24", "record": "docs/lobby-logout-default-and-menu-cues-reference-implement-084c-w213-20261224.json", "note": "First open of title Config: Logout Destination underlines Title Screen"},
+   {"path": "artifacts/implement-3417-w17/lobby/r10_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, control-port screenshot", "date": "2026-12-23", "record": "docs/lobby-rescore-observations-implement-3417-w17-20261223.json", "note": "Title Config window over the title menu"}
+  ],
+  "lobby/title-gamepad": [
+   {"path": "artifacts/implement-3417-w17/lobby/r11-gamepad_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, control-port screenshot", "date": "2026-12-23", "record": "docs/lobby-rescore-observations-implement-3417-w17-20261223.json", "note": "Title Config Gamepad button assignment window"}
+  ],
+  "log/full-screen": [
+   {"path": "artifacts/implement-084c-w302/item2_full_log/off_full_open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Full-screen log, Multi-window OFF, tab strip on top"},
+   {"path": "artifacts/implement-084c-w302/item2_full_log/v_full_open_w1focus.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Full-screen log, Multi-window Vertical, Window 1 tab"}
+  ],
+  "log/settings": [
+   {"path": "artifacts/implement-084c-w302/item2_full_log/log_settings_w1_say_on.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Log settings, Window 1, Say ON"}
+  ],
+  "macros/book-list": [
+   {"path": "artifacts/implement-084c-w115/macrobook_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Macro book list"}
+  ],
+  "macros/editor": [
+   {"path": "artifacts/implement-084c-w87/macros5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Macro editor and line options"}
+  ],
+  "macros/palette-alt": [
+   {"path": "artifacts/implement-084c-w115/palette_alt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Alt macro palette"}
+  ],
+  "macros/palette-ctrl": [
+   {"path": "artifacts/implement-084c-w115/palette_ctrl_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Ctrl macro palette"}
+  ],
+  "macros/set": [
+   {"path": "artifacts/implement-084c-w87/macros4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Macro set and its options"}
+  ],
+  "magic/list": [
+   {"path": "artifacts/implement-084c-w87/magic_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Magic list"}
+  ],
+  "menu/main": [
+   {"path": "artifacts/implement-084c-w87/mainmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Main menu and network bar"}
+  ],
+  "mog-house/furnishing-card": [
+   {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the light element icon (Vana'clock)"},
+   {"path": "artifacts/implement-084c-w315/l-bed1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the blue water drop (Simple Bed) and storage number"}
+  ],
+  "mog-house/layout-chooser": [
+   {"path": "artifacts/implement-084c-w412/02-mogsafe2-chooser.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Layout chooser row reads \"Mog Safe 2\""}
+  ],
+  "mog-house/layout-list": [
+   {"path": "artifacts/implement-084c-w412/03-mogsafe2-list-t0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Layout list for Mog Safe 2: title \"Safe 2\", static, count 0/50"},
+   {"path": "artifacts/implement-084c-w412/04-mogsafe1-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Layout list for Mog Safe: title \"Mog Safe\", count 3/50"},
+   {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Layout list for Mog Safe, full: 18 px rows, furnishing card with a pale element orb (Vana'clock)"}
+  ],
+  "party/job-column": [
+   {"path": "artifacts/implement-084c-w351/r20_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Job strings left of the party box: [NIN99/WHM49] and a blank sub job"}
+  ],
+  "party/member-list": [
+   {"path": "artifacts/implement-084c-w351/r19_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Party Member List: bracket, job column and name"}
+  ],
+  "question-box/home-point": [
+   {"path": "artifacts/implement-084c-w412/05-homepoint-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Home Point question after KO: side-by-side Yes and No pills, cursor No"}
+  ],
+  "quests/roe-current": [
+   {"path": "artifacts/implement-084c-w302/item4_eminence/roe_current.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "RoE Current page with 1/30, page arrows"}
+  ],
+  "quests/roe-detail": [
+   {"path": "artifacts/implement-084c-w336/roe_set_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "RoE objective detail with the Set question box below"},
+   {"path": "artifacts/implement-084c-w336/roe_remove_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "RoE objective detail with the Remove question box below"}
+  ],
+  "quests/roe-objective-list": [
+   {"path": "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "RoE Objective List page; scroll track runs the whole window"},
+   {"path": "artifacts/implement-084c-w302/item4_eminence/roe_tutorial.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "RoE Tutorial sub-page"}
+  ],
+  "quests/roe-question": [
+   {"path": "artifacts/implement-084c-w336/roe_set_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Set objective?\" box, Yes and No pills"},
+   {"path": "artifacts/implement-084c-w336/roe_claim_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Receive rewards?\" box"},
+   {"path": "artifacts/implement-084c-w336/roe_remove_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Remove objective?\" box"}
+  ],
+  "quests/root": [
+   {"path": "artifacts/implement-084c-w302/item4_eminence/quests_root.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Quests root: RoE count, Sparks, Unity Accolades and Deeds rows"},
+   {"path": "artifacts/implement-084c-w248/quests-root_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Quests root with page arrows beside the Commands box, page 2"}
+  ],
+  "quests/vanabout-list": [
+   {"path": "artifacts/implement-084c-w248/vanabout-list-cursor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Vana'Bout list: hand pointer and pink row text"}
+  ],
+  "search/comment": [
+   {"path": "artifacts/implement-084c-w302/item7_search/comment_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Search Comment category list"}
+  ],
+  "search/criteria-rows": [
+   {"path": "artifacts/implement-084c-w103/searchrows_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search criteria rows"}
+  ],
+  "search/level": [
+   {"path": "artifacts/implement-084c-w103/level_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search Level field"}
+  ],
+  "search/monstrosity": [
+   {"path": "artifacts/implement-084c-w302/item7_search/mon_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Monstrosity search pick list"}
+  ],
+  "search/name": [
+   {"path": "artifacts/implement-084c-w103/name_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search Name field with OK and Cancel"}
+  ],
+  "search/results": [
+   {"path": "artifacts/implement-084c-w351/r21_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Search Results rows"}
+  ],
+  "shop/buy": [
+   {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at maximum"},
+   {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at 1"}
+  ],
+  "shop/buy-ranks": [
+   {"path": "artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-21", "record": "none", "note": "Guild shop Buy list with rank words (Cletae): wider window"}
+  ],
+  "status/combat-skills": [
+   {"path": "artifacts/implement-084c-w113/combat_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Combat Skills page"}
+  ],
+  "status/craft-skills": [
+   {"path": "artifacts/implement-084c-w113/craft_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Craft Skills page"}
+  ],
+  "status/currencies": [
+   {"path": "artifacts/implement-084c-w113/currencies_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Currencies window, cursor on the first row"}
+  ],
+  "status/job-levels": [
+   {"path": "artifacts/implement-084c-w113/job-levels_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Job Levels page"}
+  ],
+  "status/profile": [
+   {"path": "artifacts/implement-084c-w113/profile_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Status Profile page"}
+  ],
+  "status/window": [
+   {"path": "artifacts/implement-084c-w87/status_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Status menu and Status window"}
+  ],
+  "synthesis/window": [
+   {"path": "artifacts/implement-084c-w109/synthesis-ref-open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Synthesis window, empty cells"}
+  ],
+  "trade/item-list": [
+   {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at maximum"},
+   {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at 1"}
+  ],
+  "trade/window": [
+   {"path": "artifacts/implement-b978-w40/trade-ref-tr7.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Trade window with slot cells and OK, Cancel"}
+  ],
+  "windows/shared": [
+   {"path": "artifacts/implement-084c-w115/windows_shared_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Shared settings page"}
+  ],
+  "windows/window1": [
+   {"path": "artifacts/implement-084c-w115/windows_w1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Window 1 settings page"}
+  ],
+  "windows/window2": [
+   {"path": "artifacts/implement-084c-w115/windows_w2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Window 2 settings page"}
+  ],
+  "world/objective-fence": [
+   {"path": "artifacts/implement-084c-w421/r3b-y063.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -89.2, pillars 240..345 (8), r3 ring on character"},
+   {"path": "artifacts/implement-084c-w421/r3b-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -90.4, pillars 210..315; the set moved two pillars"},
+   {"path": "artifacts/implement-084c-w421/r3-y012.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -17.1, pillars 300..45, one step after yaw 0"},
+   {"path": "artifacts/implement-084c-w421/off6-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "character 3 yalms +X in an r6 ring; pillars 240..345 follow camera forward, not eye-to-centre"}
+  ]
+ }
+}

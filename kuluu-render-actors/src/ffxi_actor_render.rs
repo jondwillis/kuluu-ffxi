@@ -2360,6 +2360,8 @@ pub struct FfxiRenderActor {
     /// An event routine asked the actor to keep the last frame of its one-shot motions
     /// ([`Self::keep_event_motion_ends`]).
     keeps_motion_ends: bool,
+    /// The actor drives the event camera ([`Self::set_drives_event_camera`]).
+    drives_camera: bool,
     /// The blend, in routine units, that a stage 0x28 asks the next idle selection of the
     /// prepared queue to use ([`Self::transition_to_idle`]).
     idle_blend: Option<f32>,
@@ -3304,6 +3306,21 @@ impl FfxiRenderActor {
     /// Whether [`Self::keep_event_motion_ends`] is in force.
     pub fn keeps_event_motion_ends(&self) -> bool {
         self.keeps_motion_ends
+    }
+
+    /// Tells the actor whether it drives the event camera. While it does, no idle, walk or run
+    /// starts on it: the clip that plays goes on, and a finished event gesture keeps its last frame
+    /// until a routine starts another clip. The held gesture is a reference observation (actor
+    /// 17846796 of zone 261 event 36). That a walk or run does not start either is read from
+    /// FFXiMain.dll 30261102_0, VA 0x100C7241, and not observed
+    /// (docs/event36-gesture-gap-and-late-start-cause-implement-084c-w396-20261225.json).
+    pub fn set_drives_event_camera(&mut self, drives: bool) {
+        self.drives_camera = drives;
+    }
+
+    /// Whether the actor drives the event camera.
+    pub fn drives_event_camera(&self) -> bool {
+        self.drives_camera
     }
 
     /// Lets a one-shot event motion end with its clip. A routine that starts on the actor does not
@@ -4653,6 +4670,7 @@ pub fn make_render_actor(
         event_hold: false,
         event_motion: None,
         keeps_motion_ends: false,
+        drives_camera: false,
         idle_blend: None,
         routine_corpse: false,
         seen_alive: false,

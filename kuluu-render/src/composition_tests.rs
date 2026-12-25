@@ -1239,3 +1239,13 @@ mod map_composition {
         );
     }
 }
+
+/// The ground shadows read Config > Misc. Shadows from the same initial value
+/// the page shows.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn the_shadow_quality_initial_value_is_the_misc_page_value() {
+    use crate::character_shadow::{SHADOW_QUALITY_INITIAL, SHADOW_QUALITY_KEY};
+    use crate::hud::config_page::ConfigKeyExt;
+    assert_eq!(SHADOW_QUALITY_KEY.initial(), SHADOW_QUALITY_INITIAL);
+}

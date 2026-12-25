@@ -9407,8 +9407,8 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "sun flare: sun below the sea line, box fully hidden in both (reference 1.00, Kuluu 1.00) at Selbina dock Vana 18:08 to 18:18, look-rot 120: reference keeps rim glow, Kuluu none",
-   "evidence": "docs/sun-flare-residual5-occluder-fraction-1p0-survey-131d-w409-20261208.json pairs.fraction_1.0_sun_below_horizon",
-   "reason": "Both boxes are fully covered. The reference keeps a warm glow at the ridge rim and behind the pier; Kuluu draws none once the sun altitude is 0 or below. Same altitude gate as the w31 sea-horizon row."
+   "evidence": "docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json; reference pin 4cb22de1 baseline game 30261102_0; Kuluu commit 41821ed12; local server slot 2 (synthetic provider (not LSB-produced behaviour)); implement-084c-w383 2026-12-25",
+   "reason": "Not reproduced on 2026-12-25 at look-rot 120 (!pos 44.5 1.04 -44.5): both clients draw the rim glow, and the box under the sun differs by 0.7 luma levels or less below altitude 0. Kept different until a build with b61ecb311 is checked."
   },
   {
    "family": "world-render",
@@ -10859,11 +10859,10 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Shell yura child spawn side (sec2 0x4F counted pick)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24 (implement-084c-w84), Kuluu 34cf95d98, two casts per client. The spawn side now matches: 35 elements in each, none on the opposite side, angle within 12 degrees. The birth ticks still differ and repeat. First differing value: the second yur0 birth is at parent age 4 in the reference and 2 in Kuluu (3.3 in one cast). The reference births at 0, 4, 8; Kuluu at 0, 2, 6.",
+   "status": "matched",
+   "reason": "Three casts per client: equal generator counts and 35 yura children each; spawn side matched (also 2026-12-24 by element). The birth tick offset is its own row.",
    "bead": "kuluu-next-dwfc.5.21",
-   "evidence": "docs/shell-yura-spawn-side-and-birth-ticks-implement-084c-w84-20261224.json; artifacts/implement-084c-w84/shell/",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
    "identity": "november"
   },
   {
@@ -10977,11 +10976,10 @@
   {
    "family": "world-render",
    "scenario": "Mob skill miss on a player: Miss! popup over the target (message 188)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws Miss! over the target for Fluid Toss with result message 188; Kuluu draws none (other-PC target, frames f30-41). combat_popups main_text has no 188.",
+   "status": "matched",
+   "reason": "implement-084c-w407 2026-12-25: Kuluu b74c69bff draws Miss! over the other PC after Fluid Toss, as the reference record says. The reference frames are no longer on disk; the record was used.",
    "bead": "kuluu-next-ptu4.23",
-   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/ptu423-miss-f246.png; docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json",
    "identity": "november"
   },
   {
@@ -11265,6 +11263,16 @@
    "bead": "kuluu-next-yk0b",
    "evidence": "artifacts/sandoria-structure-20261106/qvri-inj-s0a55n.png; pair-qvri-eye.png",
    "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Shell yura child birth ticks (sec2 0x4F child emission clock)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference births at parent age 0,4,8 in 3 of 3 casts; Kuluu 0,2,6 or 0,4,6, then every 4 ticks two ticks early.",
+   "bead": "kuluu-next-dwfc.5.60",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
   }
  ]
 }

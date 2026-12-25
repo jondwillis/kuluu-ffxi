@@ -99,7 +99,7 @@ pub(super) fn update_party_pick_columns_system(
                     Node::default(),
                     (),
                     &column.text,
-                    style::text_size::NAME.pt(),
+                    style::text_size::VALUE,
                     theme::TEXT,
                 );
             });
@@ -179,6 +179,38 @@ mod tests {
             job_column_while_picking(PartyPickAction::Focus),
             (Visibility::Hidden, false)
         );
+    }
+
+    /// The reference draws the thirteen characters of the job column 86 px wide
+    /// (artifacts/implement-084c-w351/r20_ref.png), which the value text size gives.
+    #[test]
+    fn the_job_column_takes_the_value_text_size() {
+        let member = job_member();
+        let mut world = World::new();
+        world
+            .commands()
+            .spawn(Node::default())
+            .with_children(|line| spawn_pick_columns(line, &member));
+        world.flush();
+        let mut stack = MenuStack::root();
+        stack.party_pick = Some(PartyMemberPick::open_with_rows(
+            PartyPickAction::Rearrange,
+            &SceneSnapshot::default(),
+            vec![member.id],
+        ));
+        world.insert_resource(InputMode::Menu(stack));
+        world
+            .run_system_once(update_party_pick_columns_system)
+            .unwrap();
+        world.flush();
+        let sizes: Vec<_> = world
+            .query::<&TextFont>()
+            .iter(&world)
+            .map(|font| font.font_size)
+            .collect();
+        let want = bevy::text::FontSize::from(style::text_size::VALUE);
+        assert!(!sizes.is_empty());
+        assert!(sizes.iter().all(|size| *size == want), "{sizes:?}");
     }
 
     #[test]

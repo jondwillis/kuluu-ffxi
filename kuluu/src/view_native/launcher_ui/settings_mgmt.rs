@@ -20,6 +20,7 @@ use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 use bevy::ui_widgets::{Activate, Button};
 use kuluu_render::hud::style::{self, space, Length};
 use kuluu_render::hud::typography::MenuLabelFace;
@@ -66,6 +67,11 @@ const SLOT_PILL_HEIGHT: Length = Length::points(15.0);
 const SLOT_TEXT_SIZE: Length = Length::points(13.0);
 /// The box of a question, the same as the other lobby confirms.
 const CONFIRM_HEIGHT: Length = space::MARGIN.times(9.0);
+/// The mark of an empty slot's line, whose hyphens the face draws narrow.
+const EMPTY_SLOT_MARK: &str = "---";
+/// Extra spacing on an empty slot's line, which brings it to the reference
+/// width (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+const EMPTY_SLOT_TRACKING_PX: f32 = 1.75;
 
 /// The reset prompt as the reference showed it; the lobby table does not
 /// hold it.
@@ -170,43 +176,66 @@ pub(super) struct ListButton(SettingsMode);
 #[derive(Component)]
 struct SettingsRoot;
 
+/// The roster's Options box, which the File Slot window takes the place of.
+#[derive(Component)]
+pub(super) struct RosterOptions;
+
+/// Above the roster, so a click meant for this screen never reaches a slot.
+const SETTINGS_LAYER: i32 = 1;
+
 pub(crate) struct SettingsManagementPlugin;
 
 impl Plugin for SettingsManagementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(OnEnter(LauncherState::SettingsSlots), spawn_picker)
-            .add_systems(OnExit(LauncherState::SettingsSlots), despawn_root)
-            .add_systems(OnEnter(LauncherState::SettingsConfirm), spawn_confirm)
-            .add_systems(OnExit(LauncherState::SettingsConfirm), despawn_root)
-            .add_systems(
-                Update,
-                (picker_keys_system, light_focused_answer, picker_help_system)
-                    .chain()
-                    .run_if(in_state(LauncherState::SettingsSlots)),
+        app.add_systems(
+            OnEnter(LauncherState::SettingsSlots),
+            (spawn_picker, hide_roster_options),
+        )
+        .add_systems(
+            OnExit(LauncherState::SettingsSlots),
+            (despawn_root, show_roster_options),
+        )
+        .add_systems(
+            OnEnter(LauncherState::SettingsConfirm),
+            (spawn_confirm, hide_roster_options),
+        )
+        .add_systems(
+            OnExit(LauncherState::SettingsConfirm),
+            (despawn_root, show_roster_options),
+        )
+        .add_systems(
+            Update,
+            (picker_keys_system, light_focused_answer, picker_help_system)
+                .chain()
+                .run_if(in_state(LauncherState::SettingsSlots)),
+        )
+        .add_systems(
+            Update,
+            (
+                confirm_keys_system,
+                light_focused_answer,
+                confirm_help_system,
             )
-            .add_systems(
-                Update,
-                (confirm_keys_system, light_focused_answer)
-                    .chain()
-                    .run_if(in_state(LauncherState::SettingsConfirm)),
+                .chain()
+                .run_if(in_state(LauncherState::SettingsConfirm)),
+        )
+        .add_systems(
+            Update,
+            (
+                list_keys_system.in_set(LobbyInputSet::Screen),
+                list_help_system,
             )
-            .add_systems(
-                Update,
-                (
-                    list_keys_system.in_set(LobbyInputSet::Screen),
-                    list_help_system,
-                )
-                    .run_if(in_state(LauncherState::CharList)),
-            )
-            .init_resource::<ReturnToOptions>()
-            .add_systems(
-                Update,
-                return_to_options_system
-                    .after(super::common::focus_default_target_system)
-                    .run_if(in_state(LauncherState::CharList)),
-            )
-            .add_message::<CharacterSettingsReplaced>()
-            .add_systems(Update, forget_replaced_settings_system);
+                .run_if(in_state(LauncherState::CharList)),
+        )
+        .init_resource::<ReturnToOptions>()
+        .add_systems(
+            Update,
+            return_to_options_system
+                .after(super::common::focus_default_target_system)
+                .run_if(in_state(LauncherState::CharList)),
+        )
+        .add_message::<CharacterSettingsReplaced>()
+        .add_systems(Update, forget_replaced_settings_system);
     }
 }
 
@@ -488,7 +517,7 @@ pub(super) fn spawn_picker(
     let first = PickerRow::ALL[task.row.min(PickerRow::ALL.len() - 1)];
     let help = row_help(dat.as_deref(), task.mode, first);
     commands
-        .spawn((SettingsRoot, screen_root()))
+        .spawn((SettingsRoot, GlobalZIndex(SETTINGS_LAYER), screen_root()))
         .with_children(|screen| {
             screen.spawn(Node {
                 flex_grow: 1.0,
@@ -608,6 +637,26 @@ fn picker_help_system(
     help_bar::show(&mut help, &row_help(dat.as_deref(), task.mode, *row_kind));
 }
 
+/// Hides the roster's Options box under the File Slot window. The reset
+/// prompt opens no window, so the box stays.
+fn hide_roster_options(
+    task: Res<SettingsTask>,
+    mut boxes: Query<&mut Visibility, With<RosterOptions>>,
+) {
+    if task.mode == SettingsMode::Reset {
+        return;
+    }
+    for mut visibility in &mut boxes {
+        *visibility = Visibility::Hidden;
+    }
+}
+
+fn show_roster_options(mut boxes: Query<&mut Visibility, With<RosterOptions>>) {
+    for mut visibility in &mut boxes {
+        *visibility = Visibility::Inherited;
+    }
+}
+
 /// `Slot A (Lobbyrone: 2026, Nov. 28 10:36:57)`, or dashes for an empty
 /// slot.
 fn slot_line(dat: Option<&DatRootRes>, slot: Slot, saved: Option<(&str, i64)>) -> String {
@@ -681,6 +730,22 @@ fn confirm_text(dat: Option<&DatRootRes>, task: &SettingsTask) -> String {
     format!("{line1}\n{line2}\n\n{line3}")
 }
 
+/// The slot line under the question, indented.
+fn spawn_slot_line(panel: &mut ChildSpawnerCommands, line: String) {
+    panel
+        .spawn(Node {
+            margin: UiRect::left(space::MARGIN.times(2.0).val()),
+            ..default()
+        })
+        .with_children(|indent| {
+            let empty = line.contains(EMPTY_SLOT_MARK);
+            let mut text = indent.spawn(dialog_text(line));
+            if empty {
+                text.insert(LetterSpacing::Px(EMPTY_SLOT_TRACKING_PX));
+            }
+        });
+}
+
 pub(super) fn spawn_confirm(
     mut commands: Commands,
     task: Res<SettingsTask>,
@@ -694,7 +759,7 @@ pub(super) fn spawn_confirm(
     let help = chosen.map(|row| row_help(dat.as_deref(), task.mode, row));
     let screen = spawn_box_screen(
         &mut commands,
-        SettingsRoot,
+        (SettingsRoot, GlobalZIndex(SETTINGS_LAYER)),
         CONFIRM_HEIGHT,
         help.as_deref(),
         |panel| {
@@ -705,13 +770,7 @@ pub(super) fn spawn_confirm(
             };
             panel.spawn(dialog_text(question));
             if let Some(line) = slot_line {
-                panel.spawn((
-                    Node {
-                        margin: UiRect::left(space::MARGIN.times(2.0).val()),
-                        ..default()
-                    },
-                    children![dialog_text(line)],
-                ));
+                spawn_slot_line(panel, line);
             }
             panel.spawn(cursor_row::answers()).with_children(|answers| {
                 spawn_answer(answers, "Yes", 0, false).observe(
@@ -744,6 +803,20 @@ fn after_no(mode: SettingsMode) -> LauncherState {
         SettingsMode::Reset => LauncherState::CharList,
         _ => LauncherState::SettingsSlots,
     }
+}
+
+/// Keeps every help bar on the chosen slot's line, the roster's bar behind
+/// the prompt's too, so no other line shows through.
+fn confirm_help_system(
+    task: Res<SettingsTask>,
+    mut help: Query<&mut Text, With<LobbyHelpText>>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let Some(slot) = task.slot.filter(|_| task.mode != SettingsMode::Reset) else {
+        return;
+    };
+    let line = row_help(dat.as_deref(), task.mode, PickerRow::Local(slot));
+    help_bar::show(&mut help, &line);
 }
 
 /// Left and Right move between Yes and No. Escape does nothing: the
@@ -945,6 +1018,70 @@ mod tests {
             texts::<With<LobbyHelpText>>(world),
             ["Save settings file to the PlayOnline server."]
         );
+    }
+
+    /// The face's hyphens are narrow: an empty slot's dashes are spaced out to
+    /// the reference width
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+    #[test]
+    fn the_dashed_slot_line_is_spaced_out_to_the_reference_width() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::LetterSpacing;
+        use kuluu_render::hud::style::text_size;
+        use kuluu_render::ui_font::list_text_width_px;
+
+        let line = slot_line(None, Slot::A, None);
+        let mut world = World::new();
+        let spawned = line.clone();
+        world
+            .run_system_once(move |mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|panel| {
+                    spawn_slot_line(panel, spawned.clone());
+                });
+            })
+            .unwrap();
+        world.flush();
+        let LetterSpacing::Px(tracking) = *world
+            .query::<&LetterSpacing>()
+            .single(&world)
+            .expect("one line")
+        else {
+            panic!("pixel tracking");
+        };
+        let width = list_text_width_px(&line, text_size::BODY.pt())
+            + tracking * line.chars().count() as f32;
+        assert!((0.9..=1.1).contains(&(width / 263.0)), "{width}");
+    }
+
+    /// The File Slot window takes the place of the roster's Options box, and
+    /// draws over the roster so its clicks never reach a slot.
+    #[test]
+    fn the_slot_window_replaces_the_options_box_over_the_roster() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = screen(|world| {
+            world.spawn((RosterOptions, Visibility::Inherited));
+            world.run_system_once(spawn_picker).unwrap();
+            world.run_system_once(hide_roster_options).unwrap();
+        });
+        let world = app.world_mut();
+        let options = world
+            .query_filtered::<&Visibility, With<RosterOptions>>()
+            .single(world)
+            .expect("the Options box");
+        assert_eq!(*options, Visibility::Hidden);
+        let layer = world
+            .query_filtered::<&GlobalZIndex, With<SettingsRoot>>()
+            .single(world)
+            .expect("the picker's layer");
+        assert!(layer.0 > 0);
+
+        world.run_system_once(show_roster_options).unwrap();
+        let options = world
+            .query_filtered::<&Visibility, With<RosterOptions>>()
+            .single(world)
+            .expect("the Options box");
+        assert_eq!(*options, Visibility::Inherited);
     }
 
     #[test]

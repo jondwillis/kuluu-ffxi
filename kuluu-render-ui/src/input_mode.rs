@@ -1050,6 +1050,9 @@ pub struct MenuStack {
     /// The Unity, Monstrosity or Comment list while it is open on the Search
     /// level.
     pub search_pick: Option<crate::search_nav::SearchPickNav>,
+    /// A search was sent since the Search level opened. The pick lists then
+    /// title the help bar with their own names.
+    pub search_sent: bool,
     /// The Search level opened from the Help Desk Mentor Search row. The
     /// results window opens alone and Escape returns to the Help Desk.
     pub search_mentor: bool,
@@ -1111,6 +1114,7 @@ impl MenuStack {
             search_criteria: None,
             search_refine: None,
             search_pick: None,
+            search_sent: false,
             search_mentor: false,
         }
     }
@@ -1288,6 +1292,7 @@ impl MenuStack {
                         self.search_criteria = None;
                         self.search_refine = None;
                         self.search_pick = None;
+                        self.search_sent = false;
                         self.search_mentor = false;
                     }
                     _ => {}
@@ -1516,6 +1521,15 @@ pub struct WorldCommandsEntry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn leaving_the_search_menu_forgets_that_a_search_was_sent() {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        stack.search_sent = true;
+        assert!(stack.pop());
+        assert!(!stack.search_sent);
+    }
 
     /// A focused log sits over the main menu only, and the menu stays the mode.
     #[test]

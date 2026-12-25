@@ -1,10 +1,12 @@
 use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
-use bevy::ui::{BackgroundGradient, Gradient};
 use kuluu_snapshot::MyRoom;
 
-use super::chrome::{apply_panel_chrome, ChromeLayer, PanelChrome, PANEL_EDGE};
+use super::chrome::{
+    apply_panel_chrome, fade_paint, faded, hold_fade_alpha, ChromeLayer, FadePaint, PanelChrome,
+    PANEL_EDGE,
+};
 use super::typography::CatalogueItalic;
 use crate::hud::style::{self, space, text_size, theme};
 use kuluu_render_core::snapshot::SceneState;
@@ -159,15 +161,6 @@ pub struct ZoneFlashLabel;
 #[derive(Component)]
 pub struct ZoneFlashAlpha(pub f32);
 
-/// The unfaded paint of one shared chrome node under the banner.
-#[derive(Component, Clone)]
-struct ChromePaint {
-    gradient: Option<BackgroundGradient>,
-    image: Option<Color>,
-    fill: Option<Color>,
-    edge: Option<BorderColor>,
-}
-
 pub fn spawn_zone_flash(mut commands: Commands) {
     commands
         .spawn((
@@ -264,32 +257,18 @@ pub fn update_zone_flash(
         **text = name;
     }
 
-    let alpha = if t < HOLD_SECS {
-        1.0
-    } else {
-        let fade_t = (t - HOLD_SECS) / FADE_SECS;
-        1.0 - fade_t.clamp(0.0, 1.0)
-    };
+    let alpha = hold_fade_alpha(t, HOLD_SECS, FADE_SECS);
     banner_alpha.0 = alpha;
     tc.0 = faded(theme::TITLE, alpha);
 }
 
-type PaintNode = (
-    Option<&'static ChromePaint>,
-    Option<&'static mut BackgroundGradient>,
-    Option<&'static mut ImageNode>,
-    Option<&'static mut BackgroundColor>,
-    Option<&'static mut BorderColor>,
-);
-
-/// Fades the shared chrome with the label. The chrome owner paints its layers
-/// once, so the first paint seen on each node is the value at full opacity.
+/// Fades the shared chrome with the label.
 fn fade_zone_flash_chrome(
     mut commands: Commands,
     banner_q: Query<(&ZoneFlashAlpha, &Children), With<ZoneFlashBanner>>,
     layers: Query<(), With<ChromeLayer>>,
     children: Query<&Children>,
-    mut paints: Query<PaintNode>,
+    mut paints: Query<FadePaint>,
 ) {
     let Ok((&ZoneFlashAlpha(alpha), roots)) = banner_q.single() else {
         return;
@@ -299,60 +278,7 @@ fn fade_zone_flash_chrome(
         .filter(|root| layers.contains(*root))
         .flat_map(|root| std::iter::once(root).chain(children.iter_descendants(root)))
         .collect();
-    for entity in nodes {
-        let Ok((paint, gradient, image, fill, edge)) = paints.get_mut(entity) else {
-            continue;
-        };
-        let paint = paint.cloned().unwrap_or_else(|| {
-            let paint = ChromePaint {
-                gradient: gradient.as_deref().cloned(),
-                image: image.as_ref().map(|image| image.color),
-                fill: fill.as_ref().map(|fill| fill.0),
-                edge: edge.as_deref().copied(),
-            };
-            commands.entity(entity).insert(paint.clone());
-            paint
-        });
-        if let (Some(mut gradient), Some(base)) = (gradient, paint.gradient) {
-            let want = faded_gradient(base, alpha);
-            if *gradient != want {
-                *gradient = want;
-            }
-        }
-        if let (Some(mut image), Some(base)) = (image, paint.image) {
-            let want = faded(base, alpha);
-            if image.color != want {
-                image.color = want;
-            }
-        }
-        if let (Some(mut fill), Some(base)) = (fill, paint.fill) {
-            fill.0 = faded(base, alpha);
-        }
-        if let (Some(mut edge), Some(base)) = (edge, paint.edge) {
-            *edge = BorderColor {
-                top: faded(base.top, alpha),
-                right: faded(base.right, alpha),
-                bottom: faded(base.bottom, alpha),
-                left: faded(base.left, alpha),
-            };
-        }
-    }
-}
-
-fn faded(c: Color, alpha: f32) -> Color {
-    c.with_alpha(c.alpha() * alpha)
-}
-
-fn faded_gradient(mut gradient: BackgroundGradient, alpha: f32) -> BackgroundGradient {
-    for part in &mut gradient.0 {
-        // The shared chrome draws linear gradients only.
-        if let Gradient::Linear(linear) = part {
-            for stop in &mut linear.stops {
-                stop.color = faded(stop.color, alpha);
-            }
-        }
-    }
-    gradient
+    fade_paint(&mut commands, nodes, &mut paints, alpha);
 }
 
 #[cfg(test)]
@@ -434,6 +360,7 @@ mod tests {
 
     #[test]
     fn the_shared_chrome_fades_with_the_banner_and_back() {
+        use crate::hud::chrome::faded_gradient;
         use bevy::ecs::system::RunSystemOnce;
         use bevy::ui::{ColorStop, LinearGradient};
         let base: BackgroundGradient = LinearGradient::to_bottom(vec![ColorStop::percent(

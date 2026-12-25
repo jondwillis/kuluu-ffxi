@@ -225,11 +225,16 @@
   {
    "family": "menus-level-2",
    "scenario": "Region Info > Conquest map and points box",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-zdd.23.9",
-   "evidence": "artifacts/implement-b978-w41/menus37/conquest.jpg; reference artifacts/implement-b978-w40/recheck34/influence-crop.png",
+   "evidence": "docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json; artifacts/implement-084c-w410/conquest/",
    "identity": "november",
-   "reason": "2026-12-22 implement-b978-w41: Kuluu branch implement-b978-w41 (baseline, game 30261102_0) against the stored reference 4cb22de frame. Influence names and bars indented, bars with end caps, tally days right-aligned."
+   "reason": "Paired 2026-12-25 (implement-084c-w410, Kuluu b74c69bff, reference 4cb22de1, local LSB conquest fixtures). Differs with nonzero influence: the reference fills the own-region bars by each share (60/30/10/0 and 10/10/80/0) and shows other regions as Minimal, Minor, Major or Dominant with arrows; Kuluu draws empty tracks and no rows. The reference also moves the panel to the left edge when the cursor is in the right half. Matches: beastmen-dominant text, Jeuno help line, labels and Conquest Points box.",
+   "needs": [
+    "kuluu-next-zdd.23.9",
+    "kuluu-next-zdd.23.25"
+   ],
+   "reason_class": "needs-fix"
   },
   {
    "family": "menus-level-2",

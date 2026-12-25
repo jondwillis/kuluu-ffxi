@@ -1,14 +1,15 @@
-//! The lobby's answer rows: a rounded bar with a pointer at its left edge,
-//! lit on the answer the cursor is on.
+//! The lobby's pill buttons, such as the title entries and a box's answers:
+//! a filled rounded bar with a pointer at its left edge, orange with gold
+//! lettering on the one the cursor is on.
 
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, theme};
+use kuluu_render::hud::style::{space, text_outline, theme, Length};
 
-use super::question_box::ANSWER_WIDTH;
+use super::question_box::{ANSWER_WIDTH, OK_WIDTH};
 use super::text::proportional;
 
-const ANSWER_FILL: Color = theme::CELL_BG;
-const ANSWER_CURSOR_FILL: Color = theme::CURSOR_BG;
+const ANSWER_FILL: Color = theme::PILL_FILL;
+const ANSWER_CURSOR_FILL: Color = theme::PILL_CURSOR_FILL;
 const POINTER_COLOR: Color = theme::CURSOR;
 
 #[derive(Component)]
@@ -17,6 +18,10 @@ pub(crate) struct AnswerRow;
 /// The pointer of an [`AnswerRow`], shown on the lit one only.
 #[derive(Component)]
 pub(crate) struct AnswerPointer;
+
+/// The lettering of an [`AnswerRow`].
+#[derive(Component)]
+pub(crate) struct AnswerLabel;
 
 /// The line that holds a prompt's answers, at its right.
 pub(crate) fn answers() -> Node {
@@ -36,6 +41,23 @@ fn fill(lit: bool) -> Color {
     }
 }
 
+fn label_color(lit: bool) -> Color {
+    if lit {
+        theme::PILL_CURSOR_TEXT
+    } else {
+        theme::TEXT
+    }
+}
+
+/// The dark shadow under pill lettering, about 2 points as on the reference
+/// pills (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+fn pill_shadow() -> TextShadow {
+    TextShadow {
+        offset: Vec2::splat(2.0),
+        ..text_outline()
+    }
+}
+
 fn shown(lit: bool) -> Visibility {
     if lit {
         Visibility::Inherited
@@ -50,8 +72,26 @@ pub(crate) fn spawn<'a>(
     text: &str,
     lit: bool,
 ) -> EntityCommands<'a> {
+    spawn_at_least(answers, ANSWER_WIDTH, text, lit)
+}
+
+/// The lone OK of a notice.
+pub(crate) fn spawn_ok<'a>(
+    answers: &'a mut ChildSpawnerCommands,
+    text: &str,
+    lit: bool,
+) -> EntityCommands<'a> {
+    spawn_at_least(answers, OK_WIDTH, text, lit)
+}
+
+fn spawn_at_least<'a>(
+    answers: &'a mut ChildSpawnerCommands,
+    min_width: Length,
+    text: &str,
+    lit: bool,
+) -> EntityCommands<'a> {
     let pill = Node {
-        min_width: ANSWER_WIDTH.val(),
+        min_width: min_width.val(),
         justify_content: JustifyContent::Center,
         padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
         border_radius: BorderRadius::MAX,
@@ -85,7 +125,11 @@ pub(crate) fn spawn_sized<'a>(
             shown(lit),
             Pickable::IGNORE,
         ));
-        answer.spawn((lettering, Pickable::IGNORE));
+        answer.spawn((lettering, Pickable::IGNORE)).insert((
+            AnswerLabel,
+            TextColor(label_color(lit)),
+            pill_shadow(),
+        ));
     });
     row
 }
@@ -95,14 +139,94 @@ pub(crate) fn light(
     on: Entity,
     rows: &mut Query<(Entity, &mut BackgroundColor, &Children), With<AnswerRow>>,
     pointers: &mut Query<&mut Visibility, With<AnswerPointer>>,
+    labels: &mut Query<&mut TextColor, With<AnswerLabel>>,
 ) {
-    for (row, mut color, children) in rows {
-        let lit = row == on;
-        color.set_if_neq(BackgroundColor(fill(lit)));
-        for &child in children {
-            if let Ok(mut visibility) = pointers.get_mut(child) {
-                visibility.set_if_neq(shown(lit));
-            }
+    for (row, color, children) in rows {
+        paint(row == on, color, children, pointers, labels);
+    }
+}
+
+/// Sets one pill's fill, pointer and lettering to `lit`.
+pub(crate) fn paint(
+    lit: bool,
+    mut color: Mut<BackgroundColor>,
+    children: &Children,
+    pointers: &mut Query<&mut Visibility, With<AnswerPointer>>,
+    labels: &mut Query<&mut TextColor, With<AnswerLabel>>,
+) {
+    color.set_if_neq(BackgroundColor(fill(lit)));
+    for &child in children {
+        if let Ok(mut visibility) = pointers.get_mut(child) {
+            visibility.set_if_neq(shown(lit));
         }
+        if let Ok(mut text) = labels.get_mut(child) {
+            text.set_if_neq(TextColor(label_color(lit)));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+
+    fn pill(world: &World, row: Entity) -> (Color, Color) {
+        let fill = world.get::<BackgroundColor>(row).unwrap().0;
+        let label = world
+            .get::<Children>(row)
+            .unwrap()
+            .iter()
+            .find(|child| world.get::<AnswerLabel>(*child).is_some())
+            .expect("the answer's label");
+        (fill, world.get::<TextColor>(label).unwrap().0)
+    }
+
+    /// The reference fills every pill and turns the cursor one orange with
+    /// gold lettering
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+    #[test]
+    fn every_pill_is_filled_and_the_cursor_one_takes_the_orange() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(answers()).with_children(|row| {
+                    spawn(row, "Yes", false);
+                    spawn(row, "No", true);
+                });
+            })
+            .unwrap();
+        world.flush();
+        let mut rows: Vec<Entity> = world
+            .query_filtered::<Entity, With<AnswerRow>>()
+            .iter(&world)
+            .collect();
+        rows.sort_by_key(|row| pill(&world, *row).0 != theme::PILL_FILL);
+        let [plain, lit] = rows[..] else {
+            panic!("two pills, got {rows:?}");
+        };
+        assert_eq!(pill(&world, plain), (theme::PILL_FILL, theme::TEXT));
+        assert_eq!(
+            pill(&world, lit),
+            (theme::PILL_CURSOR_FILL, theme::PILL_CURSOR_TEXT)
+        );
+        assert_ne!(theme::PILL_FILL, theme::PILL_CURSOR_FILL);
+
+        world
+            .run_system_once(
+                move |mut rows: Query<
+                    (Entity, &mut BackgroundColor, &Children),
+                    With<AnswerRow>,
+                >,
+                      mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
+                      mut labels: Query<&mut TextColor, With<AnswerLabel>>| {
+                    light(plain, &mut rows, &mut pointers, &mut labels);
+                },
+            )
+            .unwrap();
+        assert_eq!(pill(&world, lit), (theme::PILL_FILL, theme::TEXT));
+        assert_eq!(
+            pill(&world, plain),
+            (theme::PILL_CURSOR_FILL, theme::PILL_CURSOR_TEXT)
+        );
     }
 }

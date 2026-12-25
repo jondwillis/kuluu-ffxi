@@ -38,6 +38,9 @@ pub use kuluu_render_ui::menu_nav::{
 
 /// The help line while the area list is open.
 pub const AREA_HELP: &str = "Select area to search.";
+/// Help-bar title over an area choice: the map's area picker, and the
+/// Monstrosity list after a search.
+pub const SEARCH_BY_AREA_TITLE: &str = "Search by Area";
 /// The help line while the results window is open.
 pub const RESULTS_HELP: &str = "Add condition to search.";
 pub const MUTE_LIST_TITLE: &str = "Mute List";
@@ -60,9 +63,14 @@ const BLANK_JOB: &str = "     ";
 /// this tall; how it pages a longer answer through `more…` is unobserved.
 pub const MAX_ROWS: usize = 14;
 const WINDOW_WIDTH_PANELS: f32 = 3.25;
-const DETAIL_WIDTH: Length = Length::points(116.0);
+/// The text of a player row, here and in the Member List.
+pub(super) const ROW_TEXT_SIZE: Length = style::text_size::TITLE;
+/// Characters of a shown row's widest details, such as "[NIN99/WHM49]Tar".
+const DETAIL_GLYPHS: f32 = 16.0;
+/// The details column, as wide as its text in the monospaced face.
+pub(super) const DETAIL_WIDTH: Length = ROW_TEXT_SIZE.times(style::MONO_ADVANCE_EM * DETAIL_GLYPHS);
 const NAME_WIDTH: Length = Length::points(96.0);
-const MARK_SIZE: Length = Length::points(14.0);
+pub(super) const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 /// The mark a result row draws in its first column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -296,7 +304,8 @@ pub(super) fn comment_color(comment: Option<u32>) -> Option<Color> {
 
 const COMMENT_MARK_SIZE: Length = Length::points(5.0);
 
-/// The round comment mark. It keeps its column on every row.
+/// The round comment mark. It sits in the gap before the name and takes no width of its own,
+/// so a row's name starts where the reference draws it.
 pub(super) fn comment_mark<M: Component>(mark: M) -> impl Bundle {
     (
         mark,
@@ -305,7 +314,12 @@ pub(super) fn comment_mark<M: Component>(mark: M) -> impl Bundle {
             height: COMMENT_MARK_SIZE.val(),
             flex_shrink: 0.0,
             align_self: AlignSelf::FlexStart,
-            margin: UiRect::top(COMMENT_MARK_SIZE.times(0.5).val()),
+            margin: UiRect {
+                left: ROW_END.times(-1.0).val(),
+                right: COMMENT_MARK_SIZE.times(-1.0).val(),
+                top: COMMENT_MARK_SIZE.times(0.5).val(),
+                ..UiRect::ZERO
+            },
             border_radius: BorderRadius::MAX,
             ..default()
         },
@@ -800,7 +814,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
         ..default()
     })
     .with_children(|cell| {
-        cell.spawn(text_part(Part::Details, LABEL_SIZE, theme::TEXT));
+        cell.spawn(text_part(Part::Details, ROW_TEXT_SIZE, theme::TEXT));
     });
     row.spawn(mark_node(Mark::Emblem, theme::DANGER))
         .with_children(|mark| {
@@ -818,7 +832,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
         ..default()
     })
     .with_children(|cell| {
-        cell.spawn(text_part(Part::Name, LABEL_SIZE, theme::TEXT));
+        cell.spawn(text_part(Part::Name, ROW_TEXT_SIZE, theme::TEXT));
     });
     row.spawn(Node {
         flex_shrink: 0.0,
@@ -837,7 +851,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
                 });
         }
     });
-    row.spawn(text_part(Part::Zone, LABEL_SIZE, theme::TEXT));
+    row.spawn(text_part(Part::Zone, ROW_TEXT_SIZE, theme::TEXT));
 }
 
 fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
@@ -1048,6 +1062,57 @@ mod tests {
             .single(app.world())
             .unwrap();
         assert!(chrome.is_menu_window());
+    }
+
+    /// A result row has the columns of a Member List row, whose name the reference starts
+    /// 133 px right of the opening bracket (artifacts/implement-084c-w351/r21_ref.png).
+    #[test]
+    fn a_result_row_places_the_name_as_the_reference_does() {
+        use crate::hud::style::{points_of, text_size};
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.run_system_once(spawn_results_window).unwrap();
+        world.flush();
+        let row = world
+            .query::<(Entity, &RowSlot)>()
+            .iter(&world)
+            .find_map(|(entity, slot)| (slot.0 == 1).then_some(entity))
+            .unwrap();
+        let children: Vec<Entity> = world.get::<Children>(row).unwrap().to_vec();
+        let part_of = |cell: Entity| {
+            world
+                .get::<Children>(cell)
+                .and_then(|texts| texts.iter().find_map(|t| world.get::<Part>(t)))
+        };
+        let at = |want: fn(&Part) -> bool| {
+            children
+                .iter()
+                .position(|cell| part_of(*cell).is_some_and(want))
+                .unwrap()
+        };
+        let details = at(|part| matches!(part, Part::Details));
+        let name = at(|part| matches!(part, Part::Name));
+
+        let px = |val: Val| points_of(val).unwrap_or(0.0);
+        let gap = px(world.get::<Node>(row).unwrap().column_gap);
+        let offset: f32 = children[details..name]
+            .iter()
+            .map(|cell| {
+                let node = world.get::<Node>(*cell).unwrap();
+                px(node.width) + px(node.margin.left) + px(node.margin.right) + gap
+            })
+            .sum();
+        let ratio = offset / 133.0;
+        assert!((0.9..=1.1).contains(&ratio), "name column: {ratio}");
+
+        for cell in [children[details], children[name]] {
+            let text = world.get::<Children>(cell).unwrap()[0];
+            assert_eq!(
+                world.get::<TextFont>(text).unwrap().font_size,
+                bevy::text::FontSize::from(text_size::TITLE)
+            );
+        }
     }
 
     fn answer(rows: Vec<PlayerSearchRow>, total: u16) -> PlayerSearchView {

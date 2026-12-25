@@ -76,9 +76,13 @@ Trials:
   For a performance or frame-rate row, use `--fps-cap 60` and `--fps-divisor 1`. Capture tools refuse a client launched too slow.
   Read the printed slot N, then use `local N creds SOURCE OUT` (a trial credential file and an absolute output path). Finish with `local N lock release`.
 - Launch Kuluu through `scripts/run-client.py`. It sets `FFXI_AGENT_LISTEN` and `FFXI_KEY_DRIVE` when unset and prints both; never relaunch to add a socket. Drive it with `scripts/pair_drive.py`. Use the baseline profile.
+- Never set a fixed key-drive or control port. Let each launcher choose, read the port it prints, and pass that port to every driver command.
+  A port from an earlier launch can now belong to another worker's client; a driver that sends to it moves that worker's character.
 - Keep GM lines at 129 bytes or less, and send them 2 s apart.
 - Movement keys follow the keyboard preset. A default `run-client.py` launch seeds Standard: walk with `numpad8/2/4/6`, not W/A/S/D.
   `--keyboard none`, `--graphics-profile saved`, or a changed Keyboard Size gives other keys. See verify `references/trial-driving.md`, Key-drive input.
+- Before you write a UI fix or launch the reference for a frame, run `python3 scripts/reference_frames.py find <surface or word>`.
+  After you capture a reference frame, add it with `reference_frames.py add` and commit `docs/reference-frames-index.json`.
 - Do not launch the reference when the Bead's recorded observation covers the scenario. Compare fresh Kuluu frames with the recorded reference.
 - Measure text width, cap height, row pitch, and stem with `python3 scripts/ink_metrics.py`. Do not write a measuring script.
 - Put scratch files in `build/<actor>/`. Keep game assets, frames, and dumps out of Git.

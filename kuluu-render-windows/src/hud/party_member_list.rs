@@ -15,6 +15,7 @@ use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState, PartyMemberListVi
 
 use super::layout::{HudPlace, HudRegion};
 use super::menu_list::{self, FRAME_PADDING, ROW_END, ROW_HEIGHT};
+use super::player_search::{DETAIL_WIDTH, MARK_SIZE, ROW_TEXT_SIZE};
 use super::style::{self, space, theme, Length};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -29,9 +30,6 @@ const WINDOW_WIDTH_PANELS: f32 = 3.25;
 /// after nine letters; no longer name was observed.
 const NAME_GLYPHS: usize = 9;
 const ELLIPSIS: char = '\u{2026}';
-const DETAIL_WIDTH: Length = Length::points(116.0);
-const MARK_SIZE: Length = Length::points(14.0);
-const LABEL_SIZE: Length = Length::points(12.0);
 /// Name colour of the observed rows, a pale yellow.
 pub(super) const NAME_TINT: Color = Color::srgb_u8(255, 245, 158);
 
@@ -269,7 +267,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
             Part::Details,
             Text::new(""),
             TextLayout::no_wrap(),
-            style::text_font(LABEL_SIZE),
+            style::text_font(ROW_TEXT_SIZE),
             TextColor(theme::TEXT),
             style::text_outline(),
         ));
@@ -290,7 +288,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
                 Part::Name,
                 Text::new(""),
                 TextLayout::no_wrap(),
-                style::text_font(LABEL_SIZE),
+                style::text_font(ROW_TEXT_SIZE),
                 TextColor(NAME_TINT),
                 style::text_outline(),
             ));
@@ -449,6 +447,59 @@ mod tests {
             .find(|(mark, ..)| matches!(mark, Mark::Unknown))
             .unwrap();
         assert_eq!((unknown.1, unknown.2, unknown.3), (&badge, &fill, &edge));
+    }
+
+    /// The reference starts a row's name 133 px right of its opening bracket and draws the
+    /// sixteen characters of a shown row's details 107 px wide
+    /// (artifacts/implement-084c-w351/r19_ref.png).
+    #[test]
+    fn the_row_text_and_name_column_follow_the_reference() {
+        use crate::hud::style::{points_of, text_size};
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.run_system_once(spawn_window).unwrap();
+        world.flush();
+        let row = world
+            .query::<(Entity, &RowSlot)>()
+            .iter(&world)
+            .find_map(|(entity, slot)| (slot.0 == 0).then_some(entity))
+            .unwrap();
+        let children: Vec<Entity> = world.get::<Children>(row).unwrap().to_vec();
+        let part_of = |cell: Entity| {
+            world
+                .get::<Children>(cell)
+                .and_then(|texts| texts.iter().find_map(|t| world.get::<Part>(t)))
+        };
+        let at = |want: fn(&Part) -> bool| {
+            children
+                .iter()
+                .position(|cell| part_of(*cell).is_some_and(want))
+                .unwrap()
+        };
+        let details = at(|part| matches!(part, Part::Details));
+        let name = at(|part| matches!(part, Part::Name));
+
+        let px = |val: Val| points_of(val).unwrap_or(0.0);
+        let gap = px(world.get::<Node>(row).unwrap().column_gap);
+        let columns: f32 = children[details..name]
+            .iter()
+            .map(|cell| {
+                let node = world.get::<Node>(*cell).unwrap();
+                px(node.width) + px(node.margin.left) + px(node.margin.right) + gap
+            })
+            .sum();
+        let offset = columns + px(world.get::<Node>(children[name]).unwrap().padding.left);
+        let ratio = offset / 133.0;
+        assert!((0.9..=1.1).contains(&ratio), "name column: {ratio}");
+
+        for cell in [children[details], children[name]] {
+            let text = world.get::<Children>(cell).unwrap()[0];
+            assert_eq!(
+                world.get::<TextFont>(text).unwrap().font_size,
+                bevy::text::FontSize::from(text_size::TITLE)
+            );
+        }
     }
 
     fn anonymous(name: &str) -> PartyMemberListRow {

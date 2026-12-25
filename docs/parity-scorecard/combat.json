@@ -2359,11 +2359,10 @@
   {
    "family": "combat",
    "scenario": "Damage and recovery number echo: blend and strength (0x5C dam1 and cur1)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-084c-w61 2026-12-24: the reference echo lightens what is behind it, like an additive blend. Kuluu blends it normally. Damage band under a dealt 24: reference adds (127,32,28) to the background, Kuluu (70,3,9) at strength 0.4. Recovery echo over hair: reference pale lavender (212,185,255), Kuluu opaque blue (20,60,220). Lag (one game frame) and visibility agree.",
+   "status": "matched",
+   "reason": "implement-084c-w407 2026-12-25: Kuluu b74c69bff adds the echo. Damage over dark ground, recovery over grass and hair are within 30 per channel of the stored reference. A very dark background was not compared (kuluu-next-jyaae).",
    "bead": "kuluu-next-t448a",
-   "evidence": "artifacts/implement-084c-w61/damage/dmg2.png and frames/, cure/s3z.png and k61z.png; ref 4cb22de1 baseline; Kuluu d80a40e16; 2026-12-24",
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/t448a-damage-f175.png, t448a-cure-grass-f99.png, t448a-cure-hair-f93.png",
    "identity": "november"
   },
   {
@@ -2441,6 +2440,53 @@
    "bead": "kuluu-next-w7r7.165",
    "evidence": "docs/motion-stage-kuluu-check-implement-084c-w387-20261225.json; artifacts/implement-084c-w387/; stored reference artifacts/implement-084c-w316/, -w329/, -w346/",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: Dark Harvest tints the monster it hits, not the caster",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Presence, red colour and actor match in 3 casts. Kuluu peaks 4.14-4.27 s after send, reference 3.73-3.85 s, with equal effect onset. The actor was the Kuluu client, so the cause is open.",
+   "bead": "kuluu-next-dwfc.4.43",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: Thunder Thrust on a monster draws as the reference does",
+   "status": "matched",
+   "reason": "Three casts: neither client shows a measurable overlay on the monster (below 3 of 255 levels) or on the caster.",
+   "bead": "kuluu-next-dwfc.4.42",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: Break on a monster",
+   "status": "unverified",
+   "reason": "The stone slabs cover the monster during the overlay window in both clients.",
+   "bead": "kuluu-next-dwfc.4.42",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Break cast by a player: the target monster is not lit while the cast orb passes",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu turns the monster pink at 5.8-6.4 s in 2 casts; the reference leaves it unchanged. Camera viewpoints differ.",
+   "bead": "kuluu-next-dwfc.4.44",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster engage while turning: turn step into weapon draw and draw into battle stance hand-overs (paired motion trace)",
+   "status": "matched",
+   "reason": "wlk0 shares 4 frames with ink0 in Kuluu and 5 in the reference (one 30 FPS frame), 6 of 6. btl0 starts on its first key and takes 0.48 s as the reference, except the slot 1 drop runs (kuluu-next-w7r7.166).",
+   "bead": "kuluu-next-w7r7.165",
+   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
+   "identity": "084c-w422-b74c69bff"
   }
  ]
 }

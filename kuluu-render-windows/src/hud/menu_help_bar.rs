@@ -6,6 +6,7 @@
 //! is bag fill, NOT cursor position.
 
 mod marquee;
+mod pick_fade;
 
 use crate::hud::style::pt;
 use bevy::prelude::*;
@@ -92,6 +93,7 @@ impl Plugin for MenuHelpBarPlugin {
                 exclude_covered_name_box.before(bevy::ui::UiSystems::Prepare),
             );
         marquee::install(app);
+        pick_fade::install(app);
     }
 }
 
@@ -771,6 +773,7 @@ pub fn update_menu_help_bar(
     sources: HelpSources,
     page: Option<Res<crate::hud::status_panel::StatusPageOpen>>,
     page_view: Option<Res<crate::hud::help_desk_page::PrimerPageView>>,
+    pick_fade: Option<Res<pick_fade::PickBarFade>>,
     mut views: HelpBarViews,
 ) {
     let Ok(mut node) = views.bar.single_mut() else {
@@ -781,14 +784,14 @@ pub fn update_menu_help_bar(
     // after a drill the right column, and the parent again once focus toggles.
     let presented = mode.menu_presentation();
     let (content, is_menu) = match presented {
-        // The bar stays drawn and empty while the party-list member picker is
-        // open (docs/party-menu-observations.json `member_picker`).
+        // The party-list member picker opens with an empty bar, which then
+        // fades and stays gone for the rest of the pick.
         // The log window focused over the main menu titles the bar.
         InputMode::Menu(stack) if stack.log_focus.as_ref().is_some_and(|s| !s.chat_expanded) => {
             (Some(log_window_bar()), false)
         }
         InputMode::Menu(stack) if stack.party_pick.is_some() => (
-            Some(BarContent {
+            (!pick_fade.is_some_and(|fade| fade.gone())).then(|| BarContent {
                 title: String::new(),
                 counter: None,
                 hint: String::new(),
@@ -840,11 +843,16 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
-        // The Search title stays while a pick list owns the keys, with the
-        // list's own line.
+        // A pick list keeps the Search title until a search is sent, then
+        // takes its own; its line follows the cursor.
         mode if crate::hud::search_criteria::pick_open(mode).is_some() => (
             crate::hud::search_criteria::pick_open(mode).map(|pick| BarContent {
-                title: crate::hud::player_search::results_title(mode).to_string(),
+                title: crate::hud::search_criteria::pick_title(
+                    pick,
+                    matches!(mode, InputMode::Menu(stack) if stack.search_sent),
+                )
+                .unwrap_or_else(|| crate::hud::player_search::results_title(mode))
+                .to_string(),
                 counter: None,
                 hint: crate::hud::search_criteria::pick_help(
                     pick,
@@ -1740,6 +1748,10 @@ fn equipment_storage_phrase(cursor: usize) -> String {
 
 #[cfg(test)]
 mod mog_house_tests;
+#[cfg(test)]
+mod pick_fade_tests;
+#[cfg(test)]
+mod search_tests;
 #[cfg(test)]
 mod tests {
     #[test]

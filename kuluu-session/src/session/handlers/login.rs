@@ -352,6 +352,7 @@ fn open_zone_in_scene(
         event_mode = ev.event_mode,
         "0x00A LOGIN carries a zone-in cutscene"
     );
+    cutscene.set_server_mode(ev.event_mode, event_tx);
     cutscene.start_zone_in(
         crate::event_dialog::agent_event_id(self_char_id, ev.event_para),
         ev.hides_hud(),

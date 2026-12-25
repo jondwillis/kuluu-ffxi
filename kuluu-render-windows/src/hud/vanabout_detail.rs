@@ -3,10 +3,11 @@
 //! The Quests owner describes the open objective in [`VanaboutDetailView`].
 //! This plugin draws it while the owner's detail page or the Vana'Bout list is
 //! the top menu level:
-//! the objective title, the description, `Number Required count/required`,
-//! the reward heading with the repeatable flag, and the rewards. The last
-//! three stay at the window's foot while the description clips above them. The
-//! question stands in a second box under it, with pill Yes and No answers
+//! the objective title after a round mark, the indented description,
+//! `Number Required : count/required`, the reward heading with the repeatable
+//! flag, and the rewards. The last three stay at the window's foot while the
+//! description clips above them. The question stands in a second box under it,
+//! with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
 //! reference shows two questions in turn: `Remove
 //! objective?` with the cursor on Yes, then a hold prompt with the cursor on
@@ -28,7 +29,7 @@ use super::menu_list::{self, MenuList, MenuListRow, WrappedQuestion};
 use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
-use super::vanabout_list::{rgb8, TEXT_DONE, VANABOUT_PAGE};
+use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, TEXT_DONE, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -50,10 +51,6 @@ pub const REWARDS_LABEL: &str = "Rewards:";
 pub const NOT_REPEATABLE: &str = "(Not Repeatable)";
 
 const PANE_WIDTH: Length = Length::points(366.0);
-/// The question box, narrower than the detail window and level with its right
-/// edge. The reference draws it 252 by 88 at 1280x720.
-const QUESTION_WIDTH: Length = Length::points(252.0);
-const QUESTION_HEIGHT: Length = Length::points(88.0);
 /// The reference line pitch of the pane's text.
 const LINE_PITCH: f32 = 16.0;
 const NOT_REPEATABLE_COLOR: Color = rgb8(255, 140, 190);
@@ -61,7 +58,21 @@ const GAUGE_WIDTH: Length = Length::points(120.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_TRACK: Color = theme::CELL_EDGE;
 const DONE_COUNT: Color = rgb8(97, 224, 255);
-const SECTION_GAP: Length = space::GUTTER.times(3.0);
+/// The pane's insets give the reference's indents and line rows at 1280x720:
+/// footer lines 20 and title mark 32 from the frame, description 38, title text
+/// 48, and footer lines 20 apart
+/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+const FOOTER_INSET: Length = space::GUTTER.times(10.0);
+const END_INSET: Length = space::GUTTER.times(5.0);
+const TOP_INSET: Length = space::MARGIN.plus(space::GUTTER.times(2.0));
+const BOTTOM_INSET: Length = space::GUTTER.times(5.0);
+const LINE_GAP: Length = space::GUTTER.times(2.0);
+/// Room between the title line and the description.
+const TITLE_GAP: Length = space::MARGIN;
+// The mark and the indents are offsets from [`FOOTER_INSET`].
+const MARK_LEFT: Length = space::GUTTER.times(6.0);
+const TITLE_INDENT: Length = space::GUTTER.times(14.0);
+const DESCRIPTION_INDENT: Length = space::MARGIN.plus(space::GUTTER);
 
 /// The question over the Yes | No row.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -107,7 +118,7 @@ impl VanaboutDetail {
     }
 
     pub fn required_line(&self) -> String {
-        format!("{REQUIRED_LABEL}  {}", self.count_text())
+        format!("{REQUIRED_LABEL} :  {}", self.count_text())
     }
 }
 
@@ -271,18 +282,24 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
     node.width = Val::Percent(100.0);
     node.height = space::LIST_PANE_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
-    node.row_gap = SECTION_GAP.val();
+    node.row_gap = LINE_GAP.val();
+    node.padding = UiRect {
+        left: FOOTER_INSET.val(),
+        right: END_INSET.val(),
+        top: TOP_INSET.val(),
+        bottom: BOTTOM_INSET.val(),
+    };
     surface
         .spawn((node, background, border))
         .with_children(|pane| {
-            let title = if detail.done { TEXT_DONE } else { theme::TITLE };
-            pane.spawn(line(detail.title.clone(), title));
+            spawn_title(pane, detail);
             pane.spawn((
                 DescriptionViewport,
                 Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
                     min_height: Val::ZERO,
+                    padding: UiRect::left(DESCRIPTION_INDENT.val()),
                     overflow: Overflow::clip_y(),
                     ..default()
                 },
@@ -293,7 +310,7 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
                 }
             });
             if detail.done {
-                pane.spawn(line(format!("{REQUIRED_LABEL}  "), theme::TEXT))
+                pane.spawn(line(format!("{REQUIRED_LABEL} :  "), theme::TEXT))
                     .with_child((
                         TextSpan::new(detail.count_text()),
                         style::text_font(text_size::BODY),
@@ -318,6 +335,31 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
         });
 }
 
+/// The title line: the round objective mark, then the title.
+fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
+    let (colour, class) = if detail.done {
+        (TEXT_DONE, VanaboutRowClass::Done)
+    } else {
+        (theme::TITLE, VanaboutRowClass::InLog)
+    };
+    let look = class.look();
+    pane.spawn(Node {
+        flex_shrink: 0.0,
+        margin: UiRect::bottom(TITLE_GAP.plus(LINE_GAP.times(-1.0)).val()),
+        padding: UiRect::left(TITLE_INDENT.val()),
+        ..default()
+    })
+    .with_children(|row| {
+        row.spawn(row_mark(
+            MARK_LEFT,
+            Length::points(LINE_PITCH),
+            look.orb_size,
+            look.orb,
+        ));
+        row.spawn(line(detail.title.clone(), colour));
+    });
+}
+
 /// The question box: the shared list window with its question over pill
 /// answers.
 fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, cursor: usize) {
@@ -332,10 +374,7 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
             focused: true,
         }),
     );
-    node.width = QUESTION_WIDTH.val();
-    node.min_width = QUESTION_WIDTH.val();
-    node.min_height = QUESTION_HEIGHT.val();
-    node.align_content = AlignContent::SpaceBetween;
+    menu_list::shape_question_box(&mut node);
     surface
         .spawn((list, node, background, border, WrappedQuestion))
         .with_children(|window| {
@@ -401,7 +440,7 @@ mod tests {
     #[test]
     fn the_lines_follow_the_reference_wording() {
         let detail = sample(false);
-        assert_eq!(detail.required_line(), "Number Required  2/1");
+        assert_eq!(detail.required_line(), "Number Required :  2/1");
         assert_eq!(detail.question(), "Remove objective?");
         assert!(sample(true).question().ends_with("hold Yes to proceed."));
     }
@@ -479,6 +518,53 @@ mod tests {
         for want in [REWARDS_LABEL, NOT_REPEATABLE, "1000 Spa. 5000 EXP"] {
             assert!(texts.iter().any(|text| text == want), "{want}");
         }
+    }
+
+    #[test]
+    fn the_title_takes_a_round_mark_and_the_lines_their_indents() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(false));
+        app.update();
+        let world = app.world_mut();
+        let surface = world
+            .query_filtered::<Entity, With<Surface>>()
+            .single(world)
+            .unwrap();
+        let pane = world.get::<Children>(surface).unwrap()[0];
+        let node = world.get::<Node>(pane).unwrap();
+        assert_eq!(
+            node.padding,
+            UiRect {
+                left: FOOTER_INSET.val(),
+                right: END_INSET.val(),
+                top: TOP_INSET.val(),
+                bottom: BOTTOM_INSET.val(),
+            }
+        );
+        assert_eq!(node.row_gap, LINE_GAP.val());
+
+        let title_row = world.get::<Children>(pane).unwrap()[0];
+        assert_eq!(
+            world.get::<Node>(title_row).unwrap().padding.left,
+            TITLE_INDENT.val()
+        );
+        let parts = world.get::<Children>(title_row).unwrap();
+        let (mark, title) = (parts[0], parts[1]);
+        let mark = world.get::<Node>(mark).unwrap();
+        assert_eq!(mark.position_type, PositionType::Absolute);
+        assert_eq!(mark.left, MARK_LEFT.val());
+        assert_eq!(mark.border_radius, BorderRadius::all(Val::Percent(50.0)));
+        assert_eq!(world.get::<Text>(title).unwrap().0, sample(false).title);
+
+        let viewport = world
+            .query_filtered::<&Node, With<DescriptionViewport>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(viewport.padding.left, DESCRIPTION_INDENT.val());
+        assert!(world
+            .query::<&Text>()
+            .iter(world)
+            .any(|text| text.0 == "Number Required :  2/1"));
     }
 
     #[test]

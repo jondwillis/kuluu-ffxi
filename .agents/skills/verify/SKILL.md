@@ -202,6 +202,7 @@ Two events use these checks. Closing an implementation Bead needs the Kuluu half
 Scoring a scorecard row as matched needs both halves; the implementer scores it in the same launch ([implement step 6](../bead-cycle/SKILL.md#implement-mode)).
 Reuse a stored reference half when its reference pin, game, settings, and scenario still apply. The reference does not change under one pin.
 Capture a new reference half when stored evidence does not apply, and for timing, motion, audio, and packet order.
+Find stored frames of a UI surface with `python3 scripts/reference_frames.py find <surface or word>`. Record each new frame with its `add` verb.
 
 Replay the affected scenarios in Kuluu, and in the reference when a new half is needed, with matched prerequisites, inputs, and settings.
 Use `scripts/pair_drive.py` to drive and capture both clients. Do not write per-worker drivers; see [trial driving](references/trial-driving.md#shared-paired-driver).

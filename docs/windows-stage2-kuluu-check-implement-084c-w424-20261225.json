@@ -1,0 +1,240 @@
+{
+ "record": "windows-stage2-kuluu-check",
+ "actor": "implement-084c-w424",
+ "date": "2026-12-25",
+ "host": "laptop (MacBook)",
+ "build": "0675659b8 (build/implement-084c-w404/bin/kuluu-0675659b8, branch implement-084c-w404-b, not on main); compile and unit tests recorded by implement-084c-w404; not rebuilt",
+ "server": "shared xi-trial; Surveyfoun (charid 16, account sv4nat1114)",
+ "kuluu_profile": "run-client.py defaults (baseline, minimal-ui, 15 FPS), KULUU_WINDOW_HIDDEN=1; 2560x1440 key-drive frames box-halved to 1280x720",
+ "reference": "Stored frames only (pin 4cb22de, game 30261102_0, baseline, 1280x720); no reference client launched.",
+ "method": "scripts/ink_metrics.py width, cap height, row pitch and stem coverage (kuluu / reference); window edges and colours read from frame pixels. Acceptance band 0.9 to 1.1. Stem is reported, not judged (kuluu-next-zqlo.31.98).",
+ "inputs": [
+  "!pos -140.5 -6 46 230 (Aveline), !pos -187.5 -8.8 14.5 230 (Cletae)",
+  "!changejob BLU 99 (restored by UPDATE)",
+  "chars.moghouse=16 by UPDATE (restored)",
+  "one Vana'clock (3706) inserted in Mog Safe slot 7 (deleted)"
+ ],
+ "fixture_restore": "position, zone, moghouse, jobs, mhflag, eminence restored by UPDATE and slot 7 row deleted; only playtime, last_logout and lastupdate differ from the dump taken before",
+ "evidence_local_only": true,
+ "beads": {
+  "kuluu-next-zqlo.31.105": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w424/automaton720.png",
+    "artifacts/implement-084c-w424/blue_set720.png"
+   ],
+   "reference_frames": [
+    "artifacts/cf72-w28/ref/s3.png",
+    "artifacts/implement-084c-w302/setup/setsp.png"
+   ],
+   "ratios": {
+    "automaton_STR_row_width": 1.03,
+    "automaton_HP_row_width": 1.02,
+    "automaton_MP_row_width": 1.11,
+    "automaton_melee_row_width": 0.99,
+    "automaton_STR_to_CHR_pitch": 1.0,
+    "automaton_cap": 0.89,
+    "blue_STR_row_width": 1.03,
+    "blue_HP_row_width": 1.07,
+    "blue_name_width": 1.01,
+    "value_right_edge_px_ref_kuluu": [
+     87,
+     87
+    ],
+    "stem": "1.2 to 1.6"
+   },
+   "observed": "both columns slanted proportional; 8 pt gap before Melee; no dashes around Total Points/Max; Blue labels and name white; automaton column inside its frame",
+   "outside_acceptance": {
+    "total_points_title_width": 0.87,
+    "total_points_title_cap": 0.78,
+    "total_value_width": 0.77,
+    "bead": "kuluu-next-zqlo.31.139"
+   }
+  },
+  "kuluu-next-zqlo.31.106": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w424/items_rod720.png",
+    "artifacts/implement-084c-w424/items720.png",
+    "artifacts/implement-084c-w424/shop_buy720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w87/items_ref.png",
+    "artifacts/implement-084c-w115/itemdesc_ref.png",
+    "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png"
+   ],
+   "plate_px_ref_kuluu": [
+    [
+     32,
+     32
+    ],
+    [
+     32,
+     32
+    ]
+   ],
+   "rod_name_width": 0.98,
+   "boots_name_width": 1.02,
+   "name_cap": 0.92,
+   "name_rgb_ref_kuluu": [
+    [
+     255,
+     255,
+     255
+    ],
+    [
+     231,
+     234,
+     242
+    ]
+   ],
+   "shop_card": "plate 32x32 and white name; fixed-pitch face (name width 0.95, description 0.88)",
+   "other_cards": {
+    "trade": "name tinted 204,227,254 and fixed pitch; reference white and proportional (trade_max.png)",
+    "equipment": "name tinted 204,227,254 and fixed pitch; no stored reference card with an item",
+    "bazaar_auction": "no stored reference frame; not compared",
+    "bead": "kuluu-next-zqlo.31.138"
+   }
+  },
+  "kuluu-next-zqlo.31.107": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w424/currencies720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w113/currencies_ref.png"
+   ],
+   "value_digit_width_px_ref_kuluu": [
+    6,
+    6
+   ],
+   "value_digit_cap_px_ref_kuluu": [
+    [
+     9,
+     9
+    ],
+    [
+     9,
+     8
+    ]
+   ],
+   "row_pitch": 1.0,
+   "labels_width": 0.99,
+   "cursor_value": "pink"
+  },
+  "kuluu-next-zqlo.31.115": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w424/shop_buy720.png",
+    "artifacts/implement-084c-w424/cletae_buy720.png",
+    "artifacts/implement-084c-w424/shop_sell720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png",
+    "artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png"
+   ],
+   "aveline_list_x_ref_kuluu": [
+    [
+     16,
+     290
+    ],
+    [
+     16,
+     290
+    ]
+   ],
+   "cletae_list_x_ref_kuluu": [
+    [
+     16,
+     396
+    ],
+    [
+     16,
+     398
+    ]
+   ],
+   "list_height": 1.04,
+   "price_width": {
+    "192 G": 1.0,
+    "79 G": 0.96,
+    "34 G": 0.97,
+    "75 G": 0.96,
+    "16,000 G": 1.02
+   },
+   "price_cap": 1.0,
+   "rank_Apprentice_width": 1.04,
+   "name_width": "0.97 to 1.06",
+   "price_right_edge_px": {
+    "aveline_ref_kuluu": [
+     275,
+     279
+    ],
+    "cletae_ref_kuluu": [
+     275,
+     267
+    ]
+   },
+   "sell_list": "narrow, no prices; no stored reference Sell frame, not scored"
+  },
+  "kuluu-next-zqlo.31.122": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w424/layout_list720.png",
+    "artifacts/implement-084c-w424/layout_clock720.png",
+    "artifacts/implement-084c-w424/wall720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w315/l-bed1.png",
+    "artifacts/implement-084c-w315/l-full.png",
+    "artifacts/implement-084c-w315/a1.png"
+   ],
+   "row_pitch": 1.0,
+   "row_widths": [
+    1.0,
+    0.99,
+    0.99
+   ],
+   "title_width": 1.0,
+   "card_name_width": [
+    1.05,
+    1.01
+   ],
+   "card_line_widths": [
+    0.99,
+    1.02,
+    0.98
+   ],
+   "card_line_pitch": 1.0,
+   "observed": "long Vana'clock description wraps at the same words and stays inside the card; placed names green; title Mog Safe with stacked count; red double wall outline on the cursor slot",
+   "not_observed": "blue outline of a held wall slot (no wall slot was held)",
+   "differs_outside_acceptance": {
+    "storage_mark": "glyph where the reference draws an icon (kuluu-next-zqlo.31.124)",
+    "ex_badge": "missing on the Vana'clock card (kuluu-next-zqlo.31.140)"
+   }
+  },
+  "kuluu-next-zqlo.31.93_reading_only": {
+   "kuluu_frames": [
+    "artifacts/implement-084c-w424/status720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w87/status_ref.png"
+   ],
+   "level_prefix_width": [
+    1.14,
+    1.17
+   ],
+   "level_prefix_cap": 0.78,
+   "job_main_cap": 0.89,
+   "job_sub_cap": 0.78,
+   "job_name_width": "not comparable (different jobs)",
+   "hp_row_width": 1.07,
+   "hp_value_width": 0.83,
+   "hp_value_note": "different digits (9999/9999 against 1179/1179); the reference slash is spaced",
+   "str_to_chr_width": 0.99,
+   "str_row_width": 1.02,
+   "str_to_chr_pitch": 1.0,
+   "str_to_chr_cap": 0.89,
+   "stem": "1.1 to 1.34"
+  }
+ }
+}

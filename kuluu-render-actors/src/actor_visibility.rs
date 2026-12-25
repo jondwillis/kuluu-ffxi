@@ -82,7 +82,9 @@ impl ActorVisibility {
         self_participant: bool,
     ) -> Self {
         if is_self {
-            if invisible && self_participant {
+            if event_hide {
+                Self::Hidden
+            } else if invisible && self_participant {
                 Self::SelfTranslucentNamed
             } else if invisible {
                 Self::SelfTranslucent
@@ -250,5 +252,15 @@ mod tests {
         assert!((s.body_opacity() - 0.381).abs() < 0.001);
         assert!(!ActorVisibility::Shown.hides_nameplate());
         assert_eq!(ActorVisibility::Shown.body_opacity(), 1.0);
+    }
+
+    #[test]
+    fn a_withheld_own_character_is_hidden() {
+        for (invisible, participant) in [(false, false), (true, false), (true, true)] {
+            assert_eq!(
+                ActorVisibility::decide(true, invisible, true, participant),
+                ActorVisibility::Hidden
+            );
+        }
     }
 }

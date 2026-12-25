@@ -1,0 +1,203 @@
+{
+ "schema": "kuluu.paired-observations/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w410",
+ "host": "Laptop.local (MacBook, Darwin 27, 10 CPUs)",
+ "identities": {
+  "kuluu_commit": "b74c69bff",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_builds": {
+   "bell_and_conquest": "/Volumes/Kuluu/src/xi-ref-audio app (silent sound log, sha256 30aaa625 before local ad-hoc re-sign), run from a local clone of build/reference-november",
+   "auto_disconnect": "/Volumes/Kuluu/src/xi-ref-w101 app (idle patch 74bae67 plus gamepad commits, sha256 6766ce51 before re-sign), same local clone method"
+  },
+  "server": "ephemeral local LSB slot 1 (--why db), lazy; shared xi-trial not touched",
+  "characters": "reference Shadecheck (7), Kuluu Shadenative (8), headless performer Readability (6, main hand Dream Bell 18863)",
+  "profile": "baseline, 1280x720, --timing (30 FPS) on both"
+ },
+ "i828_bell_listener": {
+  "inputs": "Headless performer sends MOTION 73 param 6 (C4) and 13 (C5), five times each, 7 s apart; both listeners hear the same broadcast; both /bellsw on. Southern San d'Oria, 1 yalm apart.",
+  "metric": "ms from the inbound s2c 0x05A in each listener to its sound start (reference: packet_in Lua handler to [sound] play, clock offset interval 43 ms; Kuluu: map_client recv to audio::sfx request).",
+  "reference": {
+   "C4": {
+    "ms": [
+     1707,
+     1643,
+     1608,
+     1727,
+     1614
+    ],
+    "mean": 1660,
+    "median": 1643,
+    "min": 1608,
+    "max": 1727
+   },
+   "C5": {
+    "ms": [
+     1620,
+     1606,
+     1616,
+     1612,
+     1624
+    ],
+    "mean": 1616,
+    "median": 1616,
+    "min": 1606,
+    "max": 1624
+   },
+   "all": {
+    "ms": [
+     1707,
+     1643,
+     1608,
+     1727,
+     1614,
+     1620,
+     1606,
+     1616,
+     1612,
+     1624
+    ],
+    "mean": 1638,
+    "median": 1618.0,
+    "min": 1606,
+    "max": 1727
+   },
+   "se": {
+    "C4": 6142,
+    "C5": 6149
+   },
+   "fps": 29.3
+  },
+  "kuluu": {
+   "C4": {
+    "ms": [
+     1612,
+     1631,
+     1600,
+     1609,
+     1647
+    ],
+    "mean": 1620,
+    "median": 1612,
+    "min": 1600,
+    "max": 1647
+   },
+   "C5": {
+    "ms": [
+     1582,
+     1621,
+     1664,
+     1611,
+     1635
+    ],
+    "mean": 1623,
+    "median": 1621,
+    "min": 1582,
+    "max": 1664
+   },
+   "all": {
+    "ms": [
+     1612,
+     1631,
+     1600,
+     1609,
+     1647,
+     1582,
+     1621,
+     1664,
+     1611,
+     1635
+    ],
+    "mean": 1621,
+    "median": 1616.5,
+    "min": 1582,
+    "max": 1664
+   },
+   "se": {
+    "C4": 6142,
+    "C5": 6149
+   },
+   "fps": 29.5
+  },
+  "host_load_1min": [
+   9.0,
+   13.7
+  ],
+  "quiet_hold": true,
+  "result": "Timestamps match: medians 1618 ms (reference) and 1617 ms (Kuluu). Silence with /bellsw off rests on the 2026-12-23 w54 check.",
+  "evidence": "artifacts/implement-084c-w410/bell/"
+ },
+ "zdd_23_9_conquest": {
+  "inputs": "conquest_system rows set by UPDATE on the local database; 160 s wait for the world broadcast; /regionmap from West Ronfaure (own region Ronfaure), cursor moved with numpad holds.",
+  "states": {
+   "A": {
+    "ronfaure_600_300_100": {
+     "reference_own_region_bar_fill": "38, 19, 6 of 65 px (0.58, 0.29, 0.09); Beastmen 0",
+     "kuluu": "four empty tracks"
+    },
+    "zulkheim_700_270_30_byte_7": {
+     "reference": "San d'Oria Dominant, Bastok Minor, Windurst Minimal"
+    },
+    "norvallen_250_400_350_byte_21": {
+     "reference": "Minor, Minor, Minor; panel at the left edge",
+     "kuluu": "no rows; panel at the right edge"
+    }
+   },
+   "B": {
+    "ronfaure_100_100_800": {
+     "reference_own_region_bar_fill": "6, 6, 51 of 65 px (0.09, 0.09, 0.78); Beastmen 0",
+     "kuluu": "four empty tracks"
+    },
+    "zulkheim_100_520_380_byte_24": {
+     "reference": "San d'Oria Minimal, Bastok Major, Windurst Minor"
+    },
+    "norvallen_beastmen_byte_64": {
+     "reference": "The beastmen are dominant.; panel left",
+     "kuluu": "same text; panel right"
+    }
+   }
+  },
+  "mapping": {
+   "influence_byte": "san_tier + 4*bastok_tier + 16*windurst_tier; 64 = beastmen dominant; 0 = three Minimal rows (earlier observation)",
+   "tiers": {
+    "0": "Minimal, blue down arrow",
+    "1": "Minor, blue down-right arrow",
+    "2": "Major, pale pink up-right arrow",
+    "3": "Dominant, pink up arrow"
+   },
+   "own_region_bars": "fill is linear in each nation share sent as the 0x05E current-region percentages"
+  },
+  "jeuno": "Both print \"This region is currently under the control of Jeuno.\" and no panel.",
+  "result": "Acceptance observation holds (several states and Jeuno). Kuluu differs: bar fill, tier rows, panel side.",
+  "evidence": "artifacts/implement-084c-w410/conquest/"
+ },
+ "no2u_auto_disconnect_after_raise": {
+  "inputs": "Config > Global Auto-Disconnect 10 on both; !hp 0 (KO), !raise from Kuluu, Enter on the Yes row of the Revival prompt on both at T0; no further input.",
+  "kuluu": {
+   "warning_after_raise_s": {
+    "sample1": [
+     540.1,
+     541.0
+    ],
+    "sample2": [
+     540.2,
+     541.0
+    ]
+   },
+   "note": "range is Enter send end to start; log target idle_disconnect; unattended expiry executed 60.0 s after the warning",
+   "fps": 29.7
+  },
+  "reference": {
+   "sample1": "no warning line in the chat log readback; frames were not watched at +540, no disconnect by +581",
+   "sample2": "no warning line in frames +533 to +552 or +633 to +690; no dialog",
+   "non_ko_control": "last key at NONKO_T: no warning in frames +525 to +621 and no ending dialog at about +640"
+  },
+  "host_load_1min": [
+   10.4,
+   32.5
+  ],
+  "result": "Not measured: the reference never warned, also without a K.O., so this app as launched does not arm or keeps resetting its idle period. Cause not found. Not a Kuluu difference.",
+  "evidence": "artifacts/implement-084c-w410/no2u/"
+ }
+}

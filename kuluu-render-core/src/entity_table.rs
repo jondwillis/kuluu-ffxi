@@ -105,6 +105,12 @@ impl EntityRecord {
         self.cutscene_shown
     }
 
+    /// Whether the running event keeps this spawn out: by a hide cue, or because
+    /// the event's scene map leaves it out without a show cue.
+    pub fn event_hidden(&self) -> bool {
+        !self.cutscene_shown.unwrap_or(!self.event_scene)
+    }
+
     /// Whether the reference holds no actor for this `DISAPPEAR` record, so
     /// nothing attached to the actor draws either.
     pub fn disappeared_without_actor(&self) -> bool {

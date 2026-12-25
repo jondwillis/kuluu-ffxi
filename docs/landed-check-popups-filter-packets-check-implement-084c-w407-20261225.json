@@ -1,0 +1,76 @@
+{
+ "title": "Landed check of kuluu-next-rvly.44, t448a, dwfc.5.58, ptu4.23 (message 188), vxne.9.6 and vxne.9.7",
+ "actor": "implement-084c-w407",
+ "date": "2026-12-25",
+ "identity": {
+  "host": "MacBook (Laptop.local), load 20 to 29 from other sessions; a quiet hold covered the packet capture",
+  "kuluu": "build of commit b74c69bff (build/implement-084c-w389/bin/kuluu-b74c69bff), baseline menu profile, minimal-ui, game 30261102_0",
+  "reference": "pin 4cb22de1, baseline profile, --timing, game 30261102_0 (launched for the packet capture only; other halves are the stored ones)",
+  "server": "shared xi-trial for map markers and Term Filter; local slot 3 (--why empty-zone, --from trial) for popups and packets",
+  "characters": "Trialtk (observer), headless Kuluu Surveythrr (partner), Trialtr (reference)"
+ },
+ "evidence_dir": "artifacts/implement-084c-w407/",
+ "map_markers_party_page": {
+  "bead": "kuluu-next-rvly.44",
+  "inputs": "Two-client party in Southern San d'Oria, /map, Markers, on Trialtk with Surveythrr (10 letters) as member",
+  "kuluu": "'Surveyth...' with the blue square on the first row, nine empty pills",
+  "stored_reference": "artifacts/implement-b978-w40/p/lists.png: 'Surveyth...'",
+  "verdict": "same"
+ },
+ "term_filter": {
+  "beads": ["kuluu-next-vxne.9.6", "kuluu-next-vxne.9.7"],
+  "inputs": "prohibited.txt 'kuluutermx' and 'Surveythrr', allowed.txt 'kuluutermx ok' in the isolated profile; partner sends shout, say, party, tell and a shout holding the term",
+  "display_name_only": "both shouts replaced by 'Surveythrr :  ***This message has been deleted.***' with a blue round i before the name; say, party and tell shown",
+  "on": "neutral shout and term shout hidden; say, party and tell shown",
+  "entry_with_n_tag_on": "neutral shout shown; shout holding the name hidden; shout holding kuluutermx hidden; say, party and tell shown",
+  "golden": "pair_drive.py golden term-filter-display-name-only-replacement --require-match: match true",
+  "icon_against_stored_reference": "artifacts/implement-0e8f-w66/last_dno_k_ref.png (copied here): same icon position, shape and order before the name",
+  "verdict": "same"
+ },
+ "popup_echo": {
+  "bead": "kuluu-next-t448a",
+  "damage_over_dark_ground": {
+   "kuluu": {"behind": [[52,51,53],[53,58,49],[57,64,50],[50,53,46]], "echo": [[172,82,78],[172,87,75],[173,91,75],[171,84,73]]},
+   "stored_reference": {"behind": [43,48,44], "echo": [170,80,72]}
+  },
+  "recovery_over_grass": {
+   "kuluu": {"behind": [[63,63,38],[71,71,60]], "echo": [[93,140,249],[92,140,250]]},
+   "stored_reference": {"behind": [82,98,66], "echo": [103,149,255]}
+  },
+  "recovery_over_hair": {
+   "kuluu": {"behind": [[189,134,92],[176,126,88]], "echo": [[197,176,255],[189,174,254]]},
+   "stored_reference": {"behind": [208,144,110], "echo": [212,184,255]}
+  },
+  "recovery_over_very_dark": {
+   "kuluu": {"behind": [25,27,17], "echo": [64,125,244]},
+   "note": "Not compared: the reference was not measured on a background this dark. A constant sRGB add as measured on grass would give about (46,78,206). Follow-up Bead."
+  },
+  "not_measured": "Damage over a light background (not measured in the reference either)",
+  "gpu": "no wgpu error or panic in the client logs",
+  "verdict": "within 30 per channel on every compared background"
+ },
+ "mob_skill_miss": {
+  "bead": "kuluu-next-ptu4.23",
+  "inputs": "Ooze 17396050 held 5 yalms from Surveythrr in Castle Oztroja, !exec useMobAbility(432) from the partner",
+  "kuluu": "pale green 'Miss!' over the other PC after the burst (frames 240 to 252 of the 30 fps capture)",
+  "stored_reference": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json and the Bead note: Miss! over the target; the frames are no longer on disk, only the record",
+  "not_done": "The other result types of the Bead (110, 522, 158/324, 163, 229, 44, 353, 577, 252, pet and trust targets) were not observed",
+  "verdict": "same for message 188"
+ },
+ "c2s_0x015_standing_caster": {
+  "bead": "kuluu-next-dwfc.5.58",
+  "method": "reference_packet_tap c2s 0x015 --payload; Kuluu KULUU_TRACE_OUT_IDS=0x015 with RUST_LOG=map_packet=trace; same spot and lines, one client at a time acting",
+  "cases": "idle with no target; 5 self Cure; idle after; Carrion Worm selected; 5 Stone on it; 3 self Cure with it selected; after Escape",
+  "offensive_spell": "Stone, not Dia: /ma Dia gave a command error on this BLM99/WHM49 fixture",
+  "median_interval_s": {"reference": [0.409,0.41], "kuluu": [0.4,0.409]},
+  "kuluu_range_s": [0.398,0.412],
+  "reference_range_s": [0.271,0.953],
+  "move_flame": {"reference": 2, "kuluu": 2},
+  "face_target": "no target: 0 on both; self Cure: own index (reference 1025, Kuluu 1024, each that client's index) and it stays; mob selected and Stone: 67 on both; self Cure with the mob selected: 67 on both; after Escape: 67 on both",
+  "one_difference_seen_once": "the reference sent face target 0 for about 3.5 s during the third Cure with the mob selected, then 67 again; cause not known",
+  "not_covered": "walking MoveFlame",
+  "files": ["p015-ref-self.json","p015-ref-mob.json","p015-kuluu.log","marks-ref.json","marks-ref-mob.json","marks-kuluu.json"],
+  "golden": "none: pair_drive has no state path for packet fields",
+  "verdict": "same"
+ }
+}
