@@ -35,13 +35,11 @@ fn spawn_box(commands: &mut Commands, confirm: &LoginConfirm) {
     commands
         .spawn((
             LoginConfirmRoot,
+            // The same area as the other question boxes, above the footer.
             Node {
-                position_type: PositionType::Absolute,
-                width: Val::Percent(100.0),
-                height: Val::Percent(100.0),
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
-                ..default()
+                ..super::super::screen_root()
             },
             GlobalZIndex(10),
             Pickable::IGNORE,
