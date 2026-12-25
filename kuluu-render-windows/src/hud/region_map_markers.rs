@@ -7,15 +7,16 @@
 use std::sync::Arc;
 
 use bevy::prelude::*;
+use ffxi_dat::conquest_regions::LabelSide;
 use ffxi_dat::region_markers::{
     read_region_markers, RegionMarker, RegionMarkerKind, RegionMarkerMap,
 };
 use ffxi_dat::DatRoot;
-use kuluu_snapshot::ConquestControl;
+use kuluu_snapshot::{CampaignInfluence, ConquestControl};
 
 use super::conquest_cursor::{ConquestCursor, MapView};
 use super::conquest_map::ConquestMapLocations;
-use super::conquest_presenter::{spawn_marker, Crest, MarkerStyle};
+use super::conquest_presenter::{anchor, side_box, side_margin, spawn_marker, Crest, MarkerStyle};
 use super::region_maps::RegionMap;
 use super::style::{self, Length};
 
@@ -24,6 +25,13 @@ const ZONE_NAME_FILE: u32 = 55661;
 
 const EMBLEM: Length = Length::points(22.0);
 const ORB: Length = Length::points(12.0);
+/// The heroism gauge under the selected Campaign area; it is full at 100.
+const HEROISM_WIDTH: Length = Length::points(22.0);
+const HEROISM_HEIGHT: Length = Length::points(3.0);
+
+/// The heroism gauge of the Campaign area under the cursor.
+#[derive(Component)]
+pub(super) struct HeroismGauge;
 
 /// The sprites of the Campaign map's four seats.
 const SPRITE_SAN_DORIA: u16 = 4;
@@ -74,7 +82,7 @@ impl RegionMarkerSet {
         ))
     }
 
-    fn new(markers: Vec<(RegionMarker, String)>) -> Self {
+    pub(super) fn new(markers: Vec<(RegionMarker, String)>) -> Self {
         // An entry the reference never draws must not take the cursor.
         let points = ConquestMapLocations::of_points(markers.iter().map(|(marker, _)| {
             if marker.used {
@@ -92,6 +100,18 @@ impl RegionMarkerSet {
 
     pub fn name(&self, index: usize) -> Option<&str> {
         self.markers.get(index).map(|(_, name)| name.as_str())
+    }
+
+    pub fn marker(&self, index: usize) -> Option<&RegionMarker> {
+        self.markers.get(index).map(|(marker, _)| marker)
+    }
+
+    /// The installed name of `zone`'s marker.
+    pub fn zone_name(&self, zone: u16) -> Option<&str> {
+        self.markers
+            .iter()
+            .find(|(marker, _)| marker.used && marker.zone == Some(zone))
+            .map(|(_, name)| name.as_str())
     }
 
     /// Opens on the marker of `zone`, or on the map's home marker.
@@ -122,8 +142,9 @@ impl RegionMarkerSet {
     /// Draws the markers that show with `selected` under the cursor. A zone
     /// of the Besieged and Colonization maps shows only while its region or
     /// one of that region's zones is selected. A Campaign area always shows,
-    /// and names itself only under the cursor. With `unavailable` Besieged
-    /// data, a region takes the unknown marker.
+    /// names itself only under the cursor, and takes its owner's colour once
+    /// `campaign` data names it. With `unavailable` Besieged data, a region
+    /// takes the unknown marker.
     pub fn spawn(
         &self,
         parent: &mut ChildSpawnerCommands,
@@ -131,6 +152,7 @@ impl RegionMarkerSet {
         selected: Option<usize>,
         candescence: Option<u8>,
         unavailable: bool,
+        campaign: Option<&CampaignInfluence>,
     ) {
         let region = selected
             .and_then(|index| self.markers.get(index))
@@ -152,15 +174,75 @@ impl RegionMarkerSet {
                 name.as_str()
             };
             let holds_candescence = candescence.is_some_and(|at| usize::from(at) == index);
+            let area = campaign
+                .filter(|_| campaign_area)
+                .and_then(|data| *data.zones.get(usize::from(marker.area))?);
+            let position = Vec2::new(marker.map_x, marker.map_y);
             spawn_marker(
                 parent,
-                Vec2::new(marker.map_x, marker.map_y),
+                position,
                 label,
                 marker.label_side,
-                marker_style(marker, campaign_area, holds_candescence, unavailable),
+                area.map_or_else(
+                    || marker_style(marker, campaign_area, holds_candescence, unavailable),
+                    |area| owned_area_style(area.owner),
+                ),
             );
+            if let Some(area) = area.filter(|_| selected == Some(index)) {
+                spawn_heroism(parent, position, area.heroism);
+            }
         }
     }
+}
+
+/// An area's marker in its owner's colour. Owner codes 1 to 4 are San d'Oria,
+/// Bastok, Windurst and the beastmen; the reference showed red, blue, yellow,
+/// purple and grey markers, and which code takes which is not observed.
+fn owned_area_style(owner: u8) -> MarkerStyle {
+    let color = match owner {
+        1 => style::theme::DANGER,
+        2 => style::theme::DANGER.rotate_hue(225.0),
+        3 => style::theme::WARN,
+        4 => style::theme::DANGER.rotate_hue(280.0),
+        _ => style::theme::MUTED,
+    };
+    MarkerStyle {
+        size: ORB,
+        round: true,
+        color,
+        label: style::theme::TEXT,
+        crest: None,
+    }
+}
+
+fn spawn_heroism(map: &mut ChildSpawnerCommands, position: Vec2, heroism: u8) {
+    let share = (f32::from(heroism) / 100.0).min(1.0);
+    map.spawn(anchor(position)).with_children(|point| {
+        point
+            .spawn(side_box(LabelSide::Below))
+            .with_children(|below| {
+                below
+                    .spawn((
+                        HeroismGauge,
+                        Node {
+                            width: HEROISM_WIDTH.val(),
+                            height: HEROISM_HEIGHT.val(),
+                            flex_shrink: 0.0,
+                            margin: side_margin(LabelSide::Below),
+                            ..default()
+                        },
+                        BackgroundColor(Color::BLACK.with_alpha(0.6)),
+                    ))
+                    .with_child((
+                        Node {
+                            width: Val::Percent(share * 100.0),
+                            height: Val::Percent(100.0),
+                            ..default()
+                        },
+                        BackgroundColor(style::theme::GOOD),
+                    ));
+            });
+    });
 }
 
 fn marker_style(
@@ -214,7 +296,6 @@ fn marker_style(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ffxi_dat::conquest_regions::LabelSide;
 
     const ASPECT: f32 = 16.0 / 9.0;
 
@@ -231,6 +312,7 @@ mod tests {
                     label_side: LabelSide::Above,
                     kind,
                     sprite: 0,
+                    area: 0,
                     used: true,
                 },
                 format!("at {x}"),
@@ -256,6 +338,18 @@ mod tests {
             marker_style(seat, false, false, true).crest,
             marker_style(seat, false, false, false).crest
         );
+    }
+
+    #[test]
+    fn each_campaign_owner_has_its_own_area_colour() {
+        let colors: Vec<Color> = (0..=4).map(|owner| owned_area_style(owner).color).collect();
+        for (index, color) in colors.iter().enumerate() {
+            assert!(
+                !colors[..index].contains(color),
+                "owner {index}: {colors:?}"
+            );
+            assert_eq!(owned_area_style(index as u8).crest, None);
+        }
     }
 
     #[test]

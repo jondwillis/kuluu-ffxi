@@ -349,10 +349,10 @@ pub fn project(
 }
 
 /// One job of a shown row: its code and a two-digit level ("BLM06"), or
-/// blank for an unset job. The reference padded a support level of 6; a
+/// blank for [`super::status_panel::job_slot_blank`]. The reference padded a support level of 6; a
 /// main level under 10 takes the same form but is unobserved.
 pub(super) fn job_field(job: u8, level: u8) -> String {
-    if job == 0 {
+    if super::status_panel::job_slot_blank(job) {
         return BLANK_JOB.to_string();
     }
     format!("{}{level:02}", super::status_panel::job_abbrev(job))
@@ -426,7 +426,7 @@ pub fn project_row(row: &PlayerSearchRow, own_zone: Option<u16>, party: &PartyNa
             "[{}/{}]{}",
             job_field(main, main_level),
             job_field(sub, sub_level),
-            super::party_member_list::race_abbrev(row.race),
+            super::party_member_list::race_tag(main, sub, row.race),
         ),
         _ => HIDDEN_DETAILS.to_string(),
     };
@@ -1078,6 +1078,26 @@ mod tests {
         assert_eq!(second.mark, RowMark::Hidden);
         assert_eq!(second.emblem, None);
         assert_eq!(second.zone, None);
+    }
+
+    /// A Monstrosity job slot is blank and the row has no race tag.
+    #[test]
+    fn a_monstrosity_job_is_blank_and_omits_the_race() {
+        let main = PlayerSearchRow {
+            jobs: Some((23, 23)),
+            levels: Some((99, 99)),
+            ..shown()
+        };
+        let sub = PlayerSearchRow {
+            jobs: Some((13, 23)),
+            levels: Some((99, 1)),
+            ..shown()
+        };
+        let rows = project(&answer(vec![main, sub], 2), None, &PartyNames::default())
+            .expect("rows")
+            .rows;
+        assert_eq!(rows[0].details, "[     /     ]");
+        assert_eq!(rows[1].details, "[NIN99/     ]");
     }
 
     /// '/sea all' in Southern San d'Oria: a support level of 6 reads
