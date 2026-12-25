@@ -366,7 +366,7 @@ fn the_spawned_panel_draws_the_shared_count_control() {
 
     let world = app.world_mut();
     let mut q = world.query::<(&DeliveryText, &Text)>();
-    let mut part = |want| {
+    let part = |want| {
         q.iter(world)
             .find_map(|(tag, text)| (tag.0 == Role::Count(want)).then(|| text.0.clone()))
             .expect("the count control draws every part")
