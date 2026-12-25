@@ -9,6 +9,8 @@ use bevy::prelude::{Camera, GlobalTransform, Quat, Transform, Vec3};
 use kuluu_render::{ffxi_to_bevy, yaw_for_heading};
 use kuluu_snapshot::{Entity, EntityKind, SceneSnapshot, Vec3 as WireVec3};
 
+use super::actor_order::ActorOrder;
+
 /// The reference compares the squared distance with 2500 (50 yalms).
 const RANGE_SQ: f32 = 50.0 * 50.0;
 
@@ -46,9 +48,11 @@ pub struct Viewer {
 
 /// The actor the reference rule picks, or `None` when no actor qualifies.
 /// `project` maps a world point to normalized device coordinates, and `depth`
-/// gives its distance along the camera view axis. `entities` is in arrival order.
+/// gives its distance along the camera view axis. `order` breaks a tie of both
+/// distance and depth.
 pub fn nearest_target<F>(
     entities: &[Entity],
+    order: &ActorOrder,
     viewer: Viewer,
     candidates: Candidates,
     project: F,
@@ -58,7 +62,10 @@ where
     F: Fn(Vec3) -> Option<Vec3>,
 {
     let pick = |monsters_only: bool| {
-        let rule = PickRule::FirstTarget { depth: &depth };
+        let rule = PickRule::FirstTarget {
+            depth: &depth,
+            order,
+        };
         nearest_matching(entities, viewer, &project, rule, |e| match candidates {
             Candidates::Everyone => true,
             Candidates::Players => e.kind == EntityKind::Pc,
@@ -85,10 +92,12 @@ where
 #[derive(Clone, Copy)]
 enum PickRule<'a> {
     /// The observed rule of [`nearest_target`]: [`ahead_inclusive`]; on a tie the
-    /// smaller view depth wins, then the newest arrival, whatever the kind. The
-    /// reference draw list keeps its previous order at equal depth and takes a
-    /// new actor at its head.
-    FirstTarget { depth: &'a dyn Fn(Vec3) -> f32 },
+    /// smaller view depth wins, then the earlier place in [`ActorOrder`],
+    /// whatever the kind.
+    FirstTarget {
+        depth: &'a dyn Fn(Vec3) -> f32,
+        order: &'a ActorOrder,
+    },
     /// F9, whose boundary and tie are unobserved: strictly ahead, and the
     /// earliest arrival wins a tie.
     PartyMember,
@@ -123,11 +132,11 @@ where
             if !(dist_sq < RANGE_SQ && ahead && drawn(feet, project)) {
                 return None;
             }
-            let (view_depth, order) = match rule {
-                PickRule::FirstTarget { depth } => (depth(feet), entities.len() - arrival),
+            let (view_depth, tie) = match rule {
+                PickRule::FirstTarget { depth, order } => (depth(feet), order.rank(e.id)),
                 PickRule::PartyMember => (0.0, arrival),
             };
-            Some((e.id, dist_sq, view_depth, order))
+            Some((e.id, dist_sq, view_depth, tie))
         })
         .min_by(|a, b| {
             a.1.total_cmp(&b.1)
@@ -158,18 +167,26 @@ fn ahead_inclusive(viewer: Viewer, at: WireVec3) -> bool {
 /// through the operator camera.
 pub fn nearest_in_view(
     snapshot: &SceneSnapshot,
+    order: &ActorOrder,
     candidates: Candidates,
     camera: &Camera,
     camera_transform: &Transform,
 ) -> Option<u32> {
-    let to_view = GlobalTransform::from(*camera_transform).affine().inverse();
     nearest_target(
         &snapshot.entities,
+        order,
         viewer_in(snapshot),
         candidates,
         camera_projection(camera, camera_transform),
-        |world_pos| -to_view.transform_point3(world_pos).z,
+        view_depth(camera_transform),
     )
+}
+
+/// The distance of a world point along the view axis of the camera at
+/// `camera_transform`.
+pub(super) fn view_depth(camera_transform: &Transform) -> impl Fn(Vec3) -> f32 {
+    let to_view = GlobalTransform::from(*camera_transform).affine().inverse();
+    move |world_pos| -to_view.transform_point3(world_pos).z
 }
 
 fn viewer_in(snapshot: &SceneSnapshot) -> Viewer {
@@ -255,6 +272,35 @@ where
 mod tests {
     use super::*;
 
+    /// The order left by one update per actor, in roster order.
+    fn arrived(entities: &[Entity]) -> ActorOrder {
+        let mut order = ActorOrder::default();
+        for listed in 1..=entities.len() {
+            order.update(0, &entities[..listed], None);
+        }
+        order
+    }
+
+    fn pick_by_arrival<F>(
+        entities: &[Entity],
+        viewer: Viewer,
+        candidates: Candidates,
+        project: F,
+        depth: impl Fn(Vec3) -> f32,
+    ) -> Option<u32>
+    where
+        F: Fn(Vec3) -> Option<Vec3>,
+    {
+        nearest_target(
+            entities,
+            &arrived(entities),
+            viewer,
+            candidates,
+            project,
+            depth,
+        )
+    }
+
     /// An NPC at a recorded Bastok Mines position (LSB x, height, z).
     fn npc(id: u32, x: f32, height: f32, z: f32) -> Entity {
         Entity {
@@ -315,7 +361,7 @@ mod tests {
 
     #[test]
     fn the_bug_pose_skips_the_adjacent_npc_behind_the_player() {
-        let pick = nearest_target(
+        let pick = pick_by_arrival(
             &bastok(),
             viewer(232),
             Candidates::NonPlayers,
@@ -329,7 +375,7 @@ mod tests {
     fn the_pick_follows_the_player_heading() {
         // Recorded picks: rot 128 Neigepance, rot 32 Zopago.
         for (heading, id) in [(128, 53), (32, 144)] {
-            let pick = nearest_target(
+            let pick = pick_by_arrival(
                 &bastok(),
                 viewer(heading),
                 Candidates::NonPlayers,
@@ -346,11 +392,11 @@ mod tests {
         let culled = |p: Vec3| (p.x < 53.0).then_some(Vec3::new(0.0, 0.0, 0.5));
         let mut actors = bastok();
         actors.push(npc(141, 51.53, 0.0, -83.94)); // Gregory, 18.6
-        let pick = nearest_target(&actors, viewer(232), Candidates::NonPlayers, culled, flat);
+        let pick = pick_by_arrival(&actors, viewer(232), Candidates::NonPlayers, culled, flat);
         assert_eq!(pick, Some(141));
         let behind_camera = |_: Vec3| Some(Vec3::new(0.0, 0.0, -0.5));
         assert_eq!(
-            nearest_target(
+            pick_by_arrival(
                 &actors,
                 viewer(232),
                 Candidates::NonPlayers,
@@ -388,7 +434,7 @@ mod tests {
         pc.kind = EntityKind::Pc;
         actors.push(pc);
         assert_eq!(
-            nearest_target(
+            pick_by_arrival(
                 &actors,
                 viewer(232),
                 Candidates::NonPlayers,
@@ -398,7 +444,7 @@ mod tests {
             Some(170)
         );
         assert_eq!(
-            nearest_target(&actors, viewer(232), Candidates::Everyone, everywhere, flat),
+            pick_by_arrival(&actors, viewer(232), Candidates::Everyone, everywhere, flat),
             Some(7)
         );
     }
@@ -432,9 +478,9 @@ mod tests {
                 at(11, EntityKind::Mob, mob.0, mob.1),
                 at(12, EntityKind::Npc, npc_pos.0, npc_pos.1),
             ];
-            let pick = nearest_target(&actors, viewer(232), Candidates::F8, everywhere, flat);
+            let pick = pick_by_arrival(&actors, viewer(232), Candidates::F8, everywhere, flat);
             assert_eq!(pick, Some(want), "{name}: F8");
-            let single = nearest_target(
+            let single = pick_by_arrival(
                 &actors,
                 viewer(232),
                 Candidates::NonPlayers,
@@ -467,7 +513,7 @@ mod tests {
             point.name = Some(name.to_string());
             let mut actors = bastok();
             actors.push(point);
-            let pick = |c| nearest_target(&actors, viewer(232), c, everywhere, flat);
+            let pick = |c| pick_by_arrival(&actors, viewer(232), c, everywhere, flat);
             assert_eq!(pick(Candidates::F8), Some(170), "{name}: F8");
             assert_eq!(pick(Candidates::NonPlayers), Some(80), "{name}: /targetnpc");
             assert_eq!(pick(Candidates::Everyone), Some(80), "{name}: Enter");
@@ -481,7 +527,7 @@ mod tests {
         let mut near = npc(82, 53.0, 0.87, -99.5);
         near.name = Some("Goal Point".to_string());
         let pick = |actors: &[Entity]| {
-            nearest_target(actors, viewer(232), Candidates::F8, everywhere, flat)
+            pick_by_arrival(actors, viewer(232), Candidates::F8, everywhere, flat)
         };
         assert_eq!(pick(&[door.clone()]), Some(81));
         assert_eq!(pick(&[door, near]), Some(82));
@@ -502,7 +548,7 @@ mod tests {
             self_id: Some(3),
         };
         assert_eq!(
-            nearest_target(
+            pick_by_arrival(
                 &[player, fulchia],
                 viewer,
                 Candidates::Everyone,
@@ -524,7 +570,7 @@ mod tests {
             ..viewer(0)
         };
         assert_eq!(
-            nearest_target(
+            pick_by_arrival(
                 &[far.clone(), mob],
                 viewer,
                 Candidates::NonPlayers,
@@ -534,7 +580,7 @@ mod tests {
             Some(9)
         );
         assert_eq!(
-            nearest_target(&[far], viewer, Candidates::NonPlayers, everywhere, flat),
+            pick_by_arrival(&[far], viewer, Candidates::NonPlayers, everywhere, flat),
             None
         );
     }
@@ -559,7 +605,7 @@ mod tests {
         };
         let near_npc = npc(7, 1.0, 0.0, 0.0);
         let pick = |actors: &[Entity]| {
-            nearest_target(actors, viewer, Candidates::Players, everywhere, flat)
+            pick_by_arrival(actors, viewer, Candidates::Players, everywhere, flat)
         };
         assert_eq!(pick(&[near_npc.clone(), pc(5, 18.0), pc(6, 4.0)]), Some(6));
         assert_eq!(pick(&[pc(5, 18.0), pc(6, -4.0)]), Some(5));
@@ -585,7 +631,7 @@ mod tests {
             self_id: Some(1),
         };
         let pick = |actors: &[Entity]| {
-            nearest_target(actors, viewer, Candidates::Enemies, everywhere, flat)
+            pick_by_arrival(actors, viewer, Candidates::Enemies, everywhere, flat)
         };
         let others = [
             of(3, EntityKind::Npc, 1.0),
@@ -622,7 +668,7 @@ mod tests {
         // Heading 64 faces the server's -z.
         let ahead = npc(6, -432.0, 0.0, 360.0);
         assert_eq!(
-            nearest_target(
+            pick_by_arrival(
                 &[beside, ahead],
                 at_spot(-432.0, 368.0, 64),
                 Candidates::Everyone,
@@ -638,7 +684,7 @@ mod tests {
         let (x, z) = (158.522, 164.928);
         for (heading, picked) in [(0, Some(5)), (64, None), (128, Some(5)), (192, Some(5))] {
             for candidates in [Candidates::Everyone, Candidates::NonPlayers, Candidates::F8] {
-                let pick = nearest_target(
+                let pick = pick_by_arrival(
                     &[npc(5, x, 0.0, z)],
                     at_spot(x, z, heading),
                     candidates,
@@ -658,7 +704,7 @@ mod tests {
             e
         };
         let pick = |actors: &[Entity]| {
-            nearest_target(
+            pick_by_arrival(
                 actors,
                 at_spot(0.0, 0.0, 0),
                 Candidates::Everyone,
@@ -711,11 +757,23 @@ mod tests {
                         let case = format!("{degrees} side {side} at {distance} {candidates:?}");
                         let (camera, transform) = view_camera(Vec3::ZERO, looks[0]);
                         let scene = scene_at(viewer, vec![actor.clone(), next.clone()]);
-                        let pick = nearest_in_view(&scene, candidates, &camera, &transform);
+                        let pick = nearest_in_view(
+                            &scene,
+                            &arrived(&scene.entities),
+                            candidates,
+                            &camera,
+                            &transform,
+                        );
                         assert_eq!(pick, Some(if accepted { 5 } else { 6 }), "{case}");
                         let (camera, transform) = view_camera(Vec3::ZERO, looks[1]);
                         let scene = scene_at(viewer, vec![actor.clone()]);
-                        let pick = nearest_in_view(&scene, candidates, &camera, &transform);
+                        let pick = nearest_in_view(
+                            &scene,
+                            &arrived(&scene.entities),
+                            candidates,
+                            &camera,
+                            &transform,
+                        );
                         assert_eq!(pick, accepted.then_some(5), "turned, {case}");
                     }
                 }
@@ -726,7 +784,7 @@ mod tests {
     #[test]
     fn the_range_limit_is_strictly_below_fifty_yalms() {
         let pick = |distance: f32| {
-            nearest_target(
+            pick_by_arrival(
                 &[npc(5, distance, 0.0, 0.0)],
                 at_spot(0.0, 0.0, 0),
                 Candidates::Everyone,
@@ -753,7 +811,13 @@ mod tests {
             for (degrees, id) in [(19.0_f32, 5), (-16.0, 6)] {
                 let (sin, cos) = degrees.to_radians().sin_cos();
                 let (camera, transform) = view_camera(player, Vec3::new(cos, 0.0, sin));
-                let pick = nearest_in_view(&scene, Candidates::Everyone, &camera, &transform);
+                let pick = nearest_in_view(
+                    &scene,
+                    &arrived(&scene.entities),
+                    Candidates::Everyone,
+                    &camera,
+                    &transform,
+                );
                 assert_eq!(pick, Some(id), "camera {degrees}");
             }
         }

@@ -230,6 +230,9 @@ pub struct SlashWriters<'w, 's> {
         MessageWriter<'w, crate::view_native::slash_commands::StorageCommandIssued>,
     pub delivery_commands:
         MessageWriter<'w, crate::view_native::slash_commands::DeliveryBoxCommandIssued>,
+    /// Absent without the target selection plugin; a tie of the nearest picks
+    /// then falls to roster order.
+    actor_order: Option<Res<'w, crate::view_native::target_selection::actor_order::ActorOrder>>,
     /// Absent without a player search owner; the search commands then do nothing.
     pub player_searches: Option<ResMut<'w, Messages<PlayerSearchSubmit>>>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
@@ -1127,8 +1130,10 @@ fn nearest_of(
     slash_writers: &SlashWriters,
 ) -> Option<u32> {
     let (camera, camera_transform) = slash_writers.operator_camera.single().ok()?;
+    let no_order = Default::default();
     crate::view_native::target_selection::nearest::nearest_in_view(
         &scene_state.snapshot,
+        slash_writers.actor_order.as_deref().unwrap_or(&no_order),
         candidates,
         camera,
         camera_transform,

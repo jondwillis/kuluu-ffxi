@@ -10,6 +10,7 @@ use kuluu_snapshot::ReactorGoal;
 
 use crate::view_native::input::{KeyActionSources, WorldInputClaim};
 
+use super::actor_order::ActorOrder;
 use super::model::{
     tab_cycle_step, CycleCamera, CycleDirection, NearestPick, TargetRequest, TARGET_KEYS,
 };
@@ -106,6 +107,7 @@ pub(crate) fn apply_target_request_system(
     table: Option<Res<SystemSfxTable>>,
     mut sfx: Option<ResMut<Messages<SfxEvent>>>,
     order: Option<Res<PartyRowOrder>>,
+    actor_order: Res<ActorOrder>,
 ) {
     let focal = view_fov
         .as_deref()
@@ -130,6 +132,7 @@ pub(crate) fn apply_target_request_system(
                         || {
                             nearest::nearest_in_view(
                                 snapshot,
+                                &actor_order,
                                 nearest::Candidates::Everyone,
                                 camera,
                                 cam_t,
@@ -144,7 +147,14 @@ pub(crate) fn apply_target_request_system(
             TargetRequest::Nearest(pick) => {
                 let camera = cam_q.single().ok();
                 let order = order.as_deref().cloned().unwrap_or_default();
-                apply_nearest(*pick, &state.snapshot, &order, &mut target, camera);
+                apply_nearest(
+                    *pick,
+                    &state.snapshot,
+                    &actor_order,
+                    &order,
+                    &mut target,
+                    camera,
+                );
             }
             TargetRequest::DpadStep(step) => {
                 if let (Ok((camera, cam_t)), Some(self_id)) =
@@ -241,6 +251,7 @@ pub(crate) fn apply_sub_target_start_system(
 fn apply_nearest(
     pick: NearestPick,
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    actor_order: &ActorOrder,
     order: &PartyRowOrder,
     target: &mut Target,
     camera: Option<(&Camera, &Transform)>,
@@ -249,7 +260,13 @@ fn apply_nearest(
         NearestPick::PartyRow(row) => drawn_party_rows(snapshot, order).get(row).copied(),
         NearestPick::SelfActor => snapshot.self_char_id,
         NearestPick::NearestNpc => camera.and_then(|(camera, cam_t)| {
-            nearest::nearest_in_view(snapshot, nearest::Candidates::F8, camera, cam_t)
+            nearest::nearest_in_view(
+                snapshot,
+                actor_order,
+                nearest::Candidates::F8,
+                camera,
+                cam_t,
+            )
         }),
         NearestPick::NearestPartyMember => camera.and_then(|(camera, cam_t)| {
             let self_id = snapshot.self_char_id?;
@@ -264,7 +281,13 @@ fn apply_nearest(
             party_frame::allied_party_leader(&snapshot.party, snapshot.self_char_id, window)
         }
         NearestPick::Enter => camera.and_then(|(camera, cam_t)| {
-            nearest::nearest_in_view(snapshot, nearest::Candidates::Everyone, camera, cam_t)
+            nearest::nearest_in_view(
+                snapshot,
+                actor_order,
+                nearest::Candidates::Everyone,
+                camera,
+                cam_t,
+            )
         }),
     };
     if let Some(id) = picked {
@@ -272,11 +295,13 @@ fn apply_nearest(
     }
 }
 
-/// Drops any open sub-target cursor when the game ends.
+/// Drops any open sub-target cursor and the actor order when the game ends.
 pub(crate) fn cleanup_target_selection_on_exit(
     mut mode: ResMut<InputMode>,
     mut scene_state: ResMut<SceneState>,
+    mut actor_order: ResMut<ActorOrder>,
 ) {
+    actor_order.clear();
     if sub_target::cursor_is_up(&mode) {
         *mode = InputMode::World;
     }
