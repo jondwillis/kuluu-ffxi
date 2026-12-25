@@ -1262,11 +1262,11 @@
   {
    "family": "craft",
    "scenario": "Synthesis: empty description panel with nothing selected",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference draws an empty icon plate; Kuluu draws none",
+   "reason": "2026-12-25 implement-084c-w251, Kuluu d40dabfad against the stored reference frame syn2_ref.png: the description panel draws the empty icon plate with nothing selected.",
    "bead": "kuluu-next-zqlo.31.51",
-   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "evidence": "docs/ui-check-batch13c-record-implement-084c-w251-20261225.json; artifacts/implement-084c-w251/synthesis_pair.png; artifacts/implement-084c-w222/syn2_ref.png",
    "identity": "november"
   }
  ]
