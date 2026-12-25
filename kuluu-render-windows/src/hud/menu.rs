@@ -2403,6 +2403,12 @@ pub(super) fn update_main_menu(
                 .then(|| super::party_menu::LANGUAGE_ROWS.get(list_idx))
                 .flatten();
             let spoken = language.is_some_and(|row| dynamic.party_languages & row.mask != 0);
+            // The reference underlines the macro book in use. The equipment
+            // set list was not observed and takes no mark.
+            let book_in_use = matches!(view.kind, MenuKind::MacroBooks { page }
+            if macro_library.as_deref().is_some_and(|library| {
+                library.book == super::macro_menu::list_index(page, list_idx)
+            }));
             let party_mark = spoken
                 || (view.kind == MenuKind::PartyAlarmType
                     && list_idx == usize::from(dynamic.party_alarm));
@@ -2419,6 +2425,7 @@ pub(super) fn update_main_menu(
                 trailing: language.map(|row| row.letter.to_string()),
                 centered: view.kind == MenuKind::PartyAlarmType,
                 underlined: party_mark
+                    || book_in_use
                     || projection.zip(provided).is_some_and(|(projection, row)| {
                         projection.presentation.underlined_row == Some(row.id)
                     }),
@@ -2939,6 +2946,33 @@ mod tests {
         // Flipping from either page lands on the other page's first row.
         assert_eq!(root_other_page_cursor(0), ROOT_PAGE_1_LEN);
         assert_eq!(root_other_page_cursor(ROOT_PAGE_1_LEN), 0);
+    }
+
+    #[test]
+    fn the_book_list_underlines_only_the_book_in_use() {
+        let mut app = root_menu_app(0);
+        app.insert_resource(crate::hud::macro_bar::MacroLibrary {
+            book: 24,
+            ..Default::default()
+        });
+        let underlined = |app: &mut App, page: u8| {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Macros);
+            stack.push(MenuKind::MacroBooks { page });
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+            let world = app.world_mut();
+            let mut panes = world.query_filtered::<&MenuList, With<MainMenuPane>>();
+            let list = panes.single(world).unwrap();
+            list.rows
+                .iter()
+                .enumerate()
+                .filter_map(|(row, entry)| entry.underlined.then_some(row))
+                .collect::<Vec<_>>()
+        };
+        // Book25 is row 5 of the second page.
+        assert_eq!(underlined(&mut app, 1), [4]);
+        assert!(underlined(&mut app, 0).is_empty());
     }
 
     fn root_menu_app(cursor: usize) -> App {
