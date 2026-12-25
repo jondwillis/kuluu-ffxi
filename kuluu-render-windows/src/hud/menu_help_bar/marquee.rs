@@ -323,7 +323,7 @@ mod tests {
         );
     }
     /// The reference scrolls "Customization" in the name box, and a title that fits stays still
-    /// (artifacts/implement-084c-w162/03-customization.png).
+    /// (docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json).
     #[test]
     fn a_title_wider_than_the_name_box_scrolls() {
         use kuluu_render_ui::ui_font::list_text_width_px;

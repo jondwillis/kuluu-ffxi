@@ -5143,9 +5143,6 @@ fn death_collapse_clip(routines: &HashMap<DatId, Scheduler>) -> Option<(DatId, f
 
 pub use ffxi_vocab::magic::CATEGORY_MAGIC_START as MAGIC_START_CATEGORY;
 
-/// The s2c 0x028 category that starts a weapon or monster skill's wind-up.
-const MOBSKILL_START_CATEGORY: u8 = 7;
-
 // The routine a ranged finish runs. It names the weapon's `ls??` shot through its
 // equipment-motion stage (crate::ranged_motion).
 const RANGED_FINISH_ROUTINE: &str = "shlg";
@@ -9581,7 +9578,9 @@ pub fn dispatch_action_overlay(
                         // A monster skill's wind-up loops the linked clip until the finish or an
                         // interrupt drops it
                         // (docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json).
-                        None if action_kind == MOBSKILL_START_CATEGORY && start.is_some() => {
+                        None if action_kind == ffxi_proto::melee::CATEGORY_SKILL_START
+                            && start.is_some() =>
+                        {
                             match linked_motion_clip(&actor.routines, routine) {
                                 Some(id) => {
                                     looping = true;
