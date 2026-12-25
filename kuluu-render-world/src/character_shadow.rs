@@ -38,6 +38,7 @@ use kuluu_render_actors::ffxi_actor_render::{
 use kuluu_render_actors::routine_colour::RoutineActorColour;
 use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
+use kuluu_render_core::config_values::{ConfigFieldValues, ConfigKey};
 use kuluu_render_core::element_sort::GROUND_SHADOW_SORT_BIAS;
 use kuluu_render_gfx::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
 use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
@@ -105,6 +106,32 @@ const MIN_MSS: f32 = 0.01;
 /// The silhouette camera: `pi/16` field of view, `12 * mss` from the actor.
 const SILHOUETTE_FOV: f32 = PI / 16.0;
 const SILHOUETTE_DISTANCE_PER_MSS: f32 = 12.0;
+
+pub const SHADOW_QUALITY_KEY: ConfigKey = ConfigKey::new("shadows");
+/// The Config > Misc. page's initial value of [`SHADOW_QUALITY_KEY`].
+pub const SHADOW_QUALITY_INITIAL: u16 = 1;
+
+/// Config > Misc. Shadows
+/// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RetailCharacterShadowQuality {
+    /// Draws as [`Self::Normal`]: a silhouette for every actor is not implemented.
+    High,
+    Normal,
+    Off,
+}
+
+impl RetailCharacterShadowQuality {
+    pub fn from_values(values: Option<&ConfigFieldValues>) -> Self {
+        match values.map_or(SHADOW_QUALITY_INITIAL, |values| {
+            values.get_or(SHADOW_QUALITY_KEY, SHADOW_QUALITY_INITIAL)
+        }) {
+            0 => Self::High,
+            2 => Self::Off,
+            _ => Self::Normal,
+        }
+    }
+}
 
 /// Draws the retail ground shadows in the baseline profile.
 pub struct CharacterShadowPlugin;
@@ -783,9 +810,10 @@ fn blob_shape(taken_by_event: bool, place_code: bool, deep: bool) -> BlobShape {
 fn update_character_shadows(
     mut commands: Commands,
     state: Res<CharacterShadowAssets>,
-    (settings, owners): (
+    (settings, owners, config): (
         Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
         Option<Res<kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners>>,
+        Option<Res<ConfigFieldValues>>,
     ),
     (scene, geom, weather, clock, mut ground_memo): (
         Option<Res<kuluu_render_core::snapshot::SceneState>>,
@@ -848,7 +876,9 @@ fn update_character_shadows(
                 .as_ref()
                 .is_some_and(|s| owners.character_shadow_cast(s))
     });
-    let (Some(geom), Some((eye, _))) = (geom, eye) else {
+    let off = RetailCharacterShadowQuality::from_values(config.as_deref())
+        == RetailCharacterShadowQuality::Off;
+    let (Some(geom), Some((eye, _)), false) = (geom, eye, off) else {
         set_shown(&mut visibility, entities, false, false, false);
         if let Ok((mut camera, _)) = cameras.get_mut(entities.camera) {
             if camera.is_active {
