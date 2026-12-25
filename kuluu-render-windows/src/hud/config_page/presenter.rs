@@ -23,7 +23,7 @@ use super::{
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
-use crate::hud::style::{self, text_size, theme, Length};
+use crate::hud::style::{self, space, text_size, theme, Length};
 use crate::hud::typography::MenuLabelFace;
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -31,9 +31,17 @@ use kuluu_render_ui::input_mode::InputMode;
 /// quarter of a 1280 px frame.
 const PAGE_WIDTH: Length = Length::points(360.0);
 /// Room from the window's left edge to a section bullet.
-const HEADING_INDENT: Length = Length::points(8.0);
-/// Room from the window's left edge to labels and controls.
-const CONTROL_INDENT: Length = Length::points(72.0);
+const HEADING_INDENT: Length = space::MARGIN.plus(MARK_GAP);
+/// Room from the window's left edge to a label on its own line.
+const SUBLABEL_INDENT: Length = space::MARGIN.times(3.0);
+/// Room from the window's left edge to controls.
+const CONTROL_INDENT: Length = space::MARGIN.times(5.0);
+/// Sections the reference sets apart from the one above by
+/// [`space::SECTION_GAP`]; its other sections follow on the row pitch
+/// (artifacts/implement-084c-w115/config_global_ref.png).
+const SPACED_SECTIONS: &[(ConfigPageId, &str)] = &[(ConfigPageId::Global, "Auto-Disconnect")];
+/// Room the page rows keep clear of the window's right edge.
+const PAGE_RIGHT_PADDING: Length = MARK_GAP.times(2.0);
 const BULLET_SIZE: Length = Length::points(7.0);
 const ROW_GAP: Length = Length::points(2.0);
 const HAIRLINE: Length = Length::points(1.0);
@@ -265,7 +273,7 @@ fn spawn_config_page(mut commands: Commands) {
                 Node {
                     flex_direction: FlexDirection::Column,
                     row_gap: ROW_GAP.val(),
-                    padding: UiRect::right(HEADING_INDENT.val()),
+                    padding: UiRect::right(PAGE_RIGHT_PADDING.val()),
                     ..default()
                 },
             ));
@@ -332,10 +340,16 @@ fn spawn_page(body: &mut ChildSpawnerCommands, page: ConfigPageId) {
     let mut index = 0;
     for section in page.page().sections {
         let first = section.fields.first();
+        let gap = if SPACED_SECTIONS.contains(&(page, section.heading)) {
+            space::SECTION_GAP.val()
+        } else {
+            Val::ZERO
+        };
         body.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
             padding: UiRect::left(HEADING_INDENT.val()),
+            margin: UiRect::top(gap),
             ..default()
         })
         .with_children(|row| {
@@ -369,7 +383,11 @@ fn spawn_page(body: &mut ChildSpawnerCommands, page: ConfigPageId) {
 
 fn spawn_field(body: &mut ChildSpawnerCommands, index: usize, field: &ConfigField) {
     if field.placement == LabelPlacement::OwnLine {
-        body.spawn(control_row()).with_children(|row| {
+        body.spawn(Node {
+            padding: UiRect::left(SUBLABEL_INDENT.val()),
+            ..control_row()
+        })
+        .with_children(|row| {
             row.spawn(label(field.label, theme::TEXT));
             if matches!(field.control, ConfigControl::Slider(s) if s.value_text) {
                 row.spawn((

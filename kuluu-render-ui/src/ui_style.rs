@@ -95,6 +95,8 @@ pub mod space {
 
     pub const MARGIN: Length = Length::points(16.0);
     pub const GUTTER: Length = Length::points(2.0);
+    /// Extra room above a form section that stands apart from the one before it.
+    pub const SECTION_GAP: Length = MARGIN;
     /// Adjacent detail-badge circles overlap by this much: the reference
     /// draws them one point wider than their pitch.
     pub const BADGE_OVERLAP: Length = Length::points(1.0);
