@@ -28,12 +28,18 @@ const CONSTANT_KEY_ORDER_STEP: f32 = 1.0e-4;
 const PINNED_OFFSET_MAX: f32 = 512.0;
 
 /// Sort bias of a blended zone tile. The reference draws all zone geometry, blended tiles
-/// included, then the actors with their ground shadows, then the generator elements
+/// included, then the actors with their ground shadows (a fading actor first, see
+/// [`ACTOR_COMPOSITE_SORT_BIAS`]), then the generator elements
 /// (`docs/water-shadow-observations-implement-084c-w25-20261224.json`). A tile adds the view depth
 /// of its mesh centre to this, so tiles keep their order among themselves. The gap to
 /// [`GROUND_SHADOW_SORT_BIAS`] holds a tile whose centre is far behind the camera, and the
 /// celestial layers of the sky stay below the band.
 pub const ZONE_TILE_SORT_BIAS: f32 = -1200.0;
+/// Sort bias of a fading actor's depth and colour draws: after every blended zone tile and before
+/// every ground shadow. Its depth write then hides the shadow behind the actor, as in the
+/// reference. The actors add their anchor's view depth, so they keep their order among
+/// themselves.
+pub const ACTOR_COMPOSITE_SORT_BIAS: f32 = -900.0;
 /// Sort bias of a character ground shadow: after every blended zone tile and before every
 /// constant-key element, whose distance is never below `-PINNED_OFFSET_MAX`. A water sheet writes
 /// depth above the floor that carries the shadow, so a shadow drawn later fails its depth test.

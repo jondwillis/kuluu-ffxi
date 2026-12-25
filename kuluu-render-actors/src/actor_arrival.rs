@@ -58,6 +58,7 @@ use crate::ffxi_actor_render::{
 };
 use crate::routine_colour::{RoutineActorColour, RoutineColourSystems};
 use kuluu_render_core::components::{IsSelf, MorphIn};
+use kuluu_render_core::element_sort::ACTOR_COMPOSITE_SORT_BIAS;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::zone_arrival::ZoneArrivalState;
 use kuluu_render_gfx::graphics::enhanced::{EnhancedGraphicsOwners, EnhancedLever};
@@ -687,7 +688,8 @@ fn extract_whole_actor_fade_sort_keys(
     }
 }
 
-/// Places every draw of one actor at its anchor distance, with its depth draws first.
+/// Places every draw of one actor at its anchor distance in the composite band, with its depth
+/// draws first.
 fn pin_whole_actor_fade_sort(
     keys: Res<WholeActorFadeSortKeys>,
     mut phases: ResMut<ViewSortedRenderPhases<Transparent3d>>,
@@ -707,7 +709,7 @@ fn pin_whole_actor_fade_sort(
 fn sorting_info(anchor: Vec3, depth: bool) -> TransparentSortingInfo3d {
     TransparentSortingInfo3d::Sorted {
         mesh_center: anchor,
-        depth_bias: if depth { DEPTH_FIRST_BIAS } else { 0.0 },
+        depth_bias: ACTOR_COMPOSITE_SORT_BIAS + if depth { DEPTH_FIRST_BIAS } else { 0.0 },
     }
 }
 
