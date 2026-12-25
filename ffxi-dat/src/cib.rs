@@ -189,7 +189,41 @@ pub struct Cib {
     pub range_type: RangeType,
 }
 
+/// The leading body bytes (movement, footstep material and size, motion index and option) whose
+/// high bit means "not set". The other fields are unset only at [`CIB_UNSET`].
+const SIGNED_FIELDS: usize = 5;
+
+fn field_is_set(index: usize, byte: u8) -> bool {
+    if index < SIGNED_FIELDS {
+        byte & 0x80 == 0
+    } else {
+        byte != CIB_UNSET
+    }
+}
+
 impl Cib {
+    /// The one Info a model reads from all its Info chunks, given as (name, body) in file order.
+    /// A model can split its Info over several chunks, also in nested directories. Each field
+    /// takes the value of the first chunk that sets it
+    /// (docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json).
+    /// A field that no chunk sets keeps the first chunk's byte. A chunk shorter than [`CIB_LEN`]
+    /// is skipped. `None` without any Info chunk.
+    pub fn merged<'a>(chunks: impl IntoIterator<Item = ([u8; 4], &'a [u8])>) -> Option<Self> {
+        let mut chunks = chunks
+            .into_iter()
+            .filter_map(|(name, body)| Some((name, body.first_chunk::<CIB_LEN>()?)));
+        let (name, first) = chunks.next()?;
+        let mut merged = *first;
+        for (_, body) in chunks {
+            for (index, (field, later)) in merged.iter_mut().zip(body).enumerate() {
+                if !field_is_set(index, *field) && field_is_set(index, *later) {
+                    *field = *later;
+                }
+            }
+        }
+        Self::parse(name, &merged).ok()
+    }
+
     pub fn parse(name: [u8; 4], body: &[u8]) -> Result<Self> {
         if body.len() < CIB_LEN {
             return Err(DatError::TruncatedChunk {

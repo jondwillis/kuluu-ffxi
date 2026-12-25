@@ -196,7 +196,7 @@ fn equipped_foot_info(
     kuluu_render_actors::look_resolver::equipment_dat_id(dll, FEET_SLOT, feet, race)
         .and_then(|file_id| root.resolve(file_id).ok())
         .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-        .and_then(|bytes| ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes).first_cib())
+        .and_then(|bytes| ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes).merged_cib())
         .map(|cib| FootInfo {
             material: cib.footstep_material,
             size: cib.footstep_size,
@@ -562,7 +562,7 @@ mod tests {
                 .unwrap();
         let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(&root)).unwrap();
         let cib = ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes)
-            .first_cib()
+            .merged_cib()
             .expect("bare feet carry an Info chunk");
         assert_eq!((cib.footstep_material, cib.footstep_size), (1, 1));
     }

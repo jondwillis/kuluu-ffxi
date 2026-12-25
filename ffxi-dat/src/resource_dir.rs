@@ -114,17 +114,9 @@ impl ResourceDir {
         (out, rejected)
     }
 
-    pub fn first_cib(&self) -> Option<Cib> {
-        let root = self.tree();
-        let mut found = None;
-        collect(&root, ChunkKind::Cib as u8, &mut |node| {
-            if found.is_none() {
-                if let Ok(c) = Cib::parse(node.chunk.name, node.chunk.data) {
-                    found = Some(c);
-                }
-            }
-        });
-        found
+    /// The model's Info, merged over every Info chunk ([`Cib::merged`]).
+    pub fn merged_cib(&self) -> Option<Cib> {
+        merged_cib(&self.tree())
     }
 
     /// The outline list of the first kind 0x5E chunk, when the model carries one.
@@ -158,6 +150,15 @@ impl ResourceDir {
 pub struct RejectedRoutine {
     pub name: [u8; 4],
     pub reason: String,
+}
+
+/// The Info of the model in `tree`, merged over every Info chunk ([`Cib::merged`]).
+pub fn merged_cib(tree: &ChunkNode<'_>) -> Option<Cib> {
+    let mut infos = Vec::new();
+    collect(tree, ChunkKind::Cib as u8, &mut |node| {
+        infos.push((node.chunk.name, node.chunk.data));
+    });
+    Cib::merged(infos)
 }
 
 fn collect<'a>(node: &ChunkNode<'a>, kind: u8, visit: &mut dyn FnMut(&ChunkNode<'a>)) {

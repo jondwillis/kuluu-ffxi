@@ -53,7 +53,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         rejected_routines,
         model_dat: model_dat_label(root, file_id),
         chocobo_race: None,
-        cib: dir.first_cib(),
+        cib: dir.merged_cib(),
         body_waist: None,
         fixed_light: dir.first_fixed_light(),
         outline: dir.first_outline().map(Arc::new),
@@ -292,7 +292,7 @@ fn compose_npc(
     // Only these disjoint roles are qualified. Other shapes need their own composition contract.
     if !appearance.collect_skeletons().is_empty()
         || !appearance.collect_animations().is_empty()
-        || appearance.first_cib().is_some()
+        || appearance.merged_cib().is_some()
         || !base.collect_skel_meshes().is_empty()
     {
         return Err("unsupported overlap between NPC base and appearance roles".into());
@@ -357,7 +357,7 @@ fn compose_npc(
             model_dat_label(root, appearance_file_id)
         ),
         chocobo_race: None,
-        cib: base.first_cib(),
+        cib: base.merged_cib(),
         body_waist: None,
         fixed_light: base
             .first_fixed_light()
