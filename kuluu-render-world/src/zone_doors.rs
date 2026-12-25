@@ -24,7 +24,8 @@ use ffxi_dat::mzb;
 use ffxi_dat::scheduler::{StageKind, MODEL_TRANSFORM_SUBCHUNK_SLOTS};
 use ffxi_dat::zone_interaction::{self, ZoneInteraction};
 use ffxi_dat::DatRoot;
-use ffxi_proto::decode::{animation, DoorId};
+use ffxi_proto::decode::animation::{self, EVENT_DOOR_STATUSES};
+use ffxi_proto::decode::DoorId;
 use kuluu_snapshot::EntityLook;
 
 use crate::target_cursor::TargetCursorAnchor;
@@ -74,10 +75,6 @@ const ARRIVES_OPEN: [u8; 4] = [animation::OPEN_DOOR, 26, 29, 45];
 const OPENS_ON_CHANGE: [u8; 4] = [animation::OPEN_DOOR, 26, 29, 45];
 const CLOSES_ON_CHANGE: [u8; 4] = [animation::CLOSE_DOOR, 27, 30, 46];
 
-// The statuses an event writes to a door: 0x4C/0x4D's pair and 0x8E/0x8F's 45 and 46
-// (docs/reference-citation-events-vm-contracts.json).
-const EVENT_DOOR_STATUSES: [u8; 4] = [animation::OPEN_DOOR, animation::CLOSE_DOOR, 45, 46];
-
 /// A door NPC entity, tagged once its FourCC has been matched to a routine set.
 #[derive(Component, Debug, Clone, Copy)]
 pub struct ZoneDoorNpc {
@@ -87,14 +84,18 @@ pub struct ZoneDoorNpc {
     pub animation: u8,
 
     /// The status whose routine ran last: [`Self::event_animation`] while the event holds
-    /// one, else [`Self::animation`]. The server repeats its byte on every 0x0E, so only a
-    /// change of this status is an event.
+    /// one, else [`Self::kept_status`], else [`Self::animation`]. The server repeats its
+    /// byte on every 0x0E, so only a change of this status is an event.
     pub applied: u8,
 
     /// Last StatusEvent the running event wrote for this door (the 0x4C/0x4D/0x4F
     /// cues, research/XiEvents/OpCodes/0x004C.md, 0x004D.md, 0x004F.md).
     /// It takes priority over the wire byte until the event ends.
     pub event_animation: Option<u8>,
+
+    /// The status of a door that an ended event kept, until [`Self::animation`] changes. The
+    /// session writes it to the entity; this covers the frames before that snapshot arrives.
+    pub kept_status: Option<u8>,
 }
 
 /// The four routine names one kind of door runs.
@@ -601,8 +602,12 @@ pub fn trigger_zone_doors(
             Ok(mut npc) => {
                 if npc.animation != wire.animation {
                     npc.animation = wire.animation;
+                    npc.kept_status = None;
                 }
-                let selected = npc.event_animation.unwrap_or(npc.animation);
+                let selected = npc
+                    .event_animation
+                    .or(npc.kept_status)
+                    .unwrap_or(npc.animation);
                 if selected == npc.applied {
                     continue;
                 }
@@ -615,6 +620,7 @@ pub fn trigger_zone_doors(
                     animation: wire.animation,
                     applied: wire.animation,
                     event_animation: None,
+                    kept_status: None,
                 });
                 (true, wire.animation)
             }
@@ -743,6 +749,7 @@ pub fn run_mog_house_door_routine(
             animation: animation::OPEN_DOOR,
             applied: animation::OPEN_DOOR,
             event_animation: None,
+            kept_status: None,
         });
         swing_door(dir, &SWING_ROUTINES.open, door, door, &mut commands);
     }
@@ -831,7 +838,9 @@ fn swing_door(
 /// [`trigger_zone_doors`] runs the routine of the status it selects. An event end releases
 /// the state, and a door whose wire byte differs then swings back to it (0x1008EB72 to
 /// 0x1008EC56, docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json). A
-/// zone change or a disconnect drops the state and runs nothing.
+/// door that the event kept holds its status instead
+/// (docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json,
+/// `rule_b_door_status`). A zone change or a disconnect drops both and runs nothing.
 pub fn trigger_event_doors(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     scene_state: Res<SceneState>,
@@ -864,10 +873,12 @@ pub fn trigger_event_doors(
             | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
                 for mut npc in &mut q_npc {
                     npc.event_animation = None;
+                    npc.kept_status = None;
                     npc.applied = npc.animation;
                 }
                 for npc in inserted.values_mut() {
                     npc.event_animation = None;
+                    npc.kept_status = None;
                 }
                 continue;
             }
@@ -876,20 +887,18 @@ pub fn trigger_event_doors(
         let kuluu_snapshot::ViewerEvent::Cutscene { cue } = *ev else {
             continue;
         };
-        let kuluu_snapshot::CutsceneCue::Mount {
-            target,
-            status_event,
-            mount_id,
-        } = cue
-        else {
-            continue;
+        let (target, status, kept) = match cue {
+            // A mount id names a mount, not a door state
+            // (research/XiEvents/OpCodes/0x004C.md and its 0x4D/0x4F twins).
+            kuluu_snapshot::CutsceneCue::Mount {
+                target,
+                status_event,
+                mount_id: None,
+            } => (target, status_event, false),
+            kuluu_snapshot::CutsceneCue::DoorStatusKept { actor, status } => (actor, status, true),
+            _ => continue,
         };
-        // A mount id names a mount, not a door state
-        // (research/XiEvents/OpCodes/0x004C.md and its 0x4D/0x4F twins).
-        if mount_id.is_some() {
-            continue;
-        }
-        if !EVENT_DOOR_STATUSES.contains(&status_event) {
+        if !EVENT_DOOR_STATUSES.contains(&status) {
             continue;
         }
         let Some(id) = kuluu_render_effects::scheduler_runtime::cutscene_actor_server_id(
@@ -907,19 +916,22 @@ pub fn trigger_event_doors(
         let Some(&entity) = tracked.by_id.get(&id) else {
             continue;
         };
-        match q_npc.get_mut(entity) {
-            Ok(mut npc) => npc.event_animation = Some(status_event),
-            Err(_) => {
-                inserted
-                    .entry(entity)
-                    .or_insert(ZoneDoorNpc {
-                        four_cc,
-                        animation: wire.animation,
-                        applied: wire.animation,
-                        event_animation: None,
-                    })
-                    .event_animation = Some(status_event);
+        let record = |npc: &mut ZoneDoorNpc| {
+            if kept {
+                npc.kept_status = Some(status);
+            } else {
+                npc.event_animation = Some(status);
             }
+        };
+        match q_npc.get_mut(entity) {
+            Ok(mut npc) => record(&mut npc),
+            Err(_) => record(inserted.entry(entity).or_insert(ZoneDoorNpc {
+                four_cc,
+                animation: wire.animation,
+                applied: wire.animation,
+                event_animation: None,
+                kept_status: None,
+            })),
         }
     }
     for (entity, npc) in inserted {
@@ -1689,6 +1701,63 @@ mod tests {
             app.world().get::<ZoneDoorNpc>(npc).unwrap().event_animation,
             None
         );
+    }
+
+    fn door_kept(status: u8) -> kuluu_snapshot::ViewerEvent {
+        kuluu_snapshot::ViewerEvent::Cutscene {
+            cue: kuluu_snapshot::CutsceneCue::DoorStatusKept {
+                actor: kuluu_snapshot::CutsceneActor::Entity {
+                    server_id: DOOR_ENTITY_ID,
+                },
+                status,
+            },
+        }
+    }
+
+    /// An event opens the door, keeps it and ends. The snapshot still carries the shut byte.
+    fn kept_open_after_the_event() -> (App, Entity) {
+        let (mut app, npc) = event_door_app();
+        log(&mut app, event_status(animation::OPEN_DOOR));
+        log(&mut app, door_kept(animation::OPEN_DOOR));
+        log(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        (app, npc)
+    }
+
+    /// The Mog Garden event 1012 furrow doors stay open after the event
+    /// (docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json,
+    /// `rule_b_door_status`). The event end can reach the viewer before the snapshot does.
+    #[test]
+    fn a_kept_door_stays_open_after_the_event_end() {
+        let (mut app, npc) = kept_open_after_the_event();
+        assert_eq!(routines_run(&app, npc), 1, "only the open routine");
+        wire(&mut app, animation::OPEN_DOOR);
+        assert_eq!(routines_run(&app, npc), 1);
+    }
+
+    #[test]
+    fn a_later_server_status_replaces_the_kept_one() {
+        let (mut app, npc) = kept_open_after_the_event();
+        wire(&mut app, animation::OPEN_DOOR);
+        wire(&mut app, animation::CLOSE_DOOR);
+        assert_eq!(routines_run(&app, npc), 2, "the close routine");
+    }
+
+    #[test]
+    fn a_zone_change_clears_the_kept_status() {
+        let (mut app, npc) = kept_open_after_the_event();
+        log(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::ZoneChanged {
+                from: None,
+                to: 230,
+            },
+        );
+        assert_eq!(
+            app.world().get::<ZoneDoorNpc>(npc).unwrap().kept_status,
+            None
+        );
+        assert_eq!(routines_run(&app, npc), 1);
     }
 
     #[test]

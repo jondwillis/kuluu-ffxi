@@ -20,6 +20,12 @@ pub(crate) fn self_monster(
         rank: profile.rank,
         infamy: profile.infamy,
         name_tokens: monstrosity.name_tokens,
+        party_name: monstrosity
+            .party_name
+            .map(|name| kuluu_snapshot::MonsterPartyName {
+                species: name.species,
+                words: name.words,
+            }),
     })
 }
 

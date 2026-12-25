@@ -315,6 +315,9 @@ impl SessionState {
             AgentEvent::MonstrosityNameReceived { tokens } => {
                 self.monstrosity.apply_name_tokens(*tokens)
             }
+            AgentEvent::MonstrosityPartyNameReceived { name } => {
+                self.monstrosity.apply_party_name(*name)
+            }
             AgentEvent::MonstrosityMiscReceived { misc } => {
                 self.monstrosity.apply_misc((**misc).clone())
             }
@@ -485,6 +488,16 @@ impl SessionState {
                 self.self_conflict.board = board.unwrap_or(before.board);
                 self.self_conflict.gate_breach = gate_breach.unwrap_or(before.gate_breach);
                 before != self.self_conflict
+            }
+            AgentEvent::BallistaGaugesReceived { gauges } => {
+                // A second reply within one zone visit has not been observed; static
+                // research says the reference drops it
+                // (docs/map-markers-0x072-draw-gate-static-research-survey-67d9-w18-20261205.json).
+                if self.ballista_gauges.is_some() {
+                    return false;
+                }
+                self.ballista_gauges = Some(*gauges);
+                true
             }
             AgentEvent::SelfFrozenUpdated { frozen } => {
                 if self.self_frozen == *frozen {
@@ -1181,6 +1194,21 @@ impl SessionState {
                     let before = *flags;
                     flags.assign(*flag, *set);
                     *flags != before
+                }
+                // A later 0x00E that carries an animation replaces this value.
+                CutsceneCue::DoorStatusKept { actor, status } => {
+                    let Some(&index) = self
+                        .event_actor_id(*actor)
+                        .and_then(|id| self.entity_index.get(&id))
+                    else {
+                        return false;
+                    };
+                    let entity = &mut self.entities[index];
+                    if !matches!(entity.look, Some(ffxi_proto::decode::LookData::Door { .. })) {
+                        return false;
+                    }
+                    let state = entity.npc_state.get_or_insert_with(Default::default);
+                    std::mem::replace(&mut state.animation, *status) != *status
                 }
                 _ => false,
             },
