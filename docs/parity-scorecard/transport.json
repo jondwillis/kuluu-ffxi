@@ -659,10 +659,10 @@
    "family": "transport",
    "scenario": "Manaclipper departure cutscene from Sunset Docks",
    "status": "different",
-   "bead": "kuluu-next-yxn4.11.2",
-   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-purgonorgo; artifacts/survey-8409-f/cases/mc/10-depart-1730; artifacts/implement-e757-w54/mc_dep_sheet.png, mc_dep_start.png (Kuluu, 2026-12-20)",
+   "bead": "kuluu-next-yxn4.11.4",
+   "evidence": "docs/manaclipper-departure-camera-paired-implement-084c-w376-20261225.json; artifacts/implement-084c-w376/run1/pair_sheet.jpg",
    "identity": "november",
-   "reason": "Rechecked 2026-12-20 (implement-e757-w54): water is now dark like the reference and the deck and ship-leaving shots play, but the foreground palm-tree shots are missing and the cutscene runs about 34 s to black against about 25 s in the reference. Child Bead tracks it.",
+   "reason": "Palms, cameras and timing match at Kuluu 41821ed12 (black 41.65 s after the first shot against 41.88 s). Two differences remain: the ship leaves the last shot up to 6 s early (kuluu-next-yxn4.11.4), and the own character and its nameplate are drawn in shot 1 (kuluu-next-yxn4.11.5).",
    "reason_class": "needs-fix"
   },
   {
