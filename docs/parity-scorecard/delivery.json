@@ -47,12 +47,11 @@
   {
    "family": "delivery",
    "scenario": "Deliveries: send window item rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.50",
-   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
-   "reason": "Send list does not put equipped items first; item pick keeps the Deliveries title",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ui-check-batch13c-record-implement-084c-w251-20261225.json; artifacts/implement-084c-w251/delivery_pick_pair.png",
+   "reason": "Kuluu d40dabfad against the stored reference half: equipped items first, then bag order; item pick title 'Items / Select an item.'.",
+   "identity": "november"
   },
   {
    "family": "delivery",
@@ -346,6 +345,46 @@
    "reason": "Count box sits below the detail box without +/- arrows; reference draws it over Current Gil with 'No. of Items' title",
    "bead": "kuluu-next-zqlo.31.50",
    "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: send window item list scrollbar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws no scrollbar on an overflowing bag; the reference does.",
+   "bead": "kuluu-next-zqlo.31.62",
+   "evidence": "docs/ui-check-batch13c-record-implement-084c-w251-20261225.json; artifacts/implement-084c-w251/delivery_pick_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: send window highlight while the item list or count prompt is open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the target slot lit; Kuluu lights none and keeps the list row lit in the count prompt.",
+   "bead": "kuluu-next-zqlo.31.63",
+   "evidence": "docs/ui-check-batch13c-record-implement-084c-w251-20261225.json; artifacts/implement-084c-w251/delivery_count_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Deliveries: description name colour of an equipped item",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the equipped item name green; Kuluu does not.",
+   "bead": "kuluu-next-zqlo.31.64",
+   "evidence": "docs/ui-check-batch13c-record-implement-084c-w251-20261225.json; artifacts/implement-084c-w251/delivery_pick_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Check window: slot grid margins and View Wares pill placement",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference centres the grid in the card and the pill under it; Kuluu sits left.",
+   "bead": "kuluu-next-zqlo.31.65",
+   "evidence": "docs/ui-check-batch13c-record-implement-084c-w251-20261225.json; artifacts/implement-084c-w251/check_window_pair.png",
    "identity": "november"
   }
  ]
