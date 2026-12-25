@@ -419,8 +419,11 @@ impl RasterInputs<'_> {
 /// Some models never carry a name; `server_look` is the look an event replaced,
 /// which still decides that class. Outside an event, the server hidden and
 /// name-hide flags withhold it. While an event runs, an actor the event marked
-/// with 0x92 has no name, and an actor the event showed or hid (0x4E) follows
-/// that cue whatever its server flags say
+/// with 0x92 has no name, and a 0x00E actor keeps its name-hide flag through
+/// the event's show
+/// (docs/event-name-hidden-bit-observation-implement-084c-w335-20261224.json).
+/// Otherwise an actor the event showed or hid (0x4E) follows that cue whatever
+/// its server flags say
 /// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). The
 /// reference decides this for each actor block that lists the event. Kuluu has
 /// no participant list, so the event's own cues mark the actors it decides.
@@ -437,7 +440,9 @@ fn other_name_withheld(
     if !event_loaded {
         return server_rule();
     }
-    if event_name_hidden {
+    let npc_name_hidden =
+        record.entity.kind != EntityKind::Pc && record.entity.overhead_name_hidden();
+    if event_name_hidden || npc_name_hidden {
         return true;
     }
     record
@@ -2689,6 +2694,7 @@ mod tests {
 
     /// A running event decides the names of the actors it shows, hides or
     /// marks with 0x92; a bystander keeps the server rule, camera lock or not.
+    /// The server name-hide flag of a 0x00E actor outlasts the event's show.
     #[test]
     fn a_running_event_decides_the_names_of_its_own_actors() {
         let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
@@ -2724,6 +2730,15 @@ mod tests {
             .set_cutscene_shown(1, true);
         check(
             &mut app,
+            Visibility::Hidden,
+            "the server name-hide flag outlasts the event's show",
+        );
+        record.name_vis = Some(0);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&record);
+        check(
+            &mut app,
             Visibility::Visible,
             "an actor the event shows is named",
         );
@@ -2749,10 +2764,6 @@ mod tests {
             Visibility::Hidden,
             "an actor the event hides has no name",
         );
-        record.name_vis = Some(0);
-        app.world_mut()
-            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
-            .upsert(&record);
         app.world_mut()
             .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
             .clear_cutscene_shown();

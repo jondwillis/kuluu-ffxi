@@ -1,0 +1,30 @@
+//! The frame of a lobby question, such as the login and register confirms: the
+//! shared window frame at the reference box's proportion, with the prompt at
+//! its top and the answers at its bottom
+//! (docs/character-creation-pose-and-name-stage-paired-implement-084c-w221-20261224.json,
+//! `confirm_box_size`).
+
+use bevy::prelude::*;
+use kuluu_render::hud::style::{self, space, Length};
+
+/// The least width. A longer prompt widens the box.
+const WIDTH: Length = space::PANEL_WIDTH.times(4.5);
+/// The least height.
+const HEIGHT: Length = space::MARGIN.times(9.0);
+
+pub(crate) fn frame() -> impl Bundle {
+    let (node, fill, edge) = style::window_frame();
+    (
+        Node {
+            min_width: WIDTH.val(),
+            min_height: HEIGHT.val(),
+            max_width: Val::Percent(100.0),
+            justify_content: JustifyContent::SpaceBetween,
+            row_gap: space::MARGIN.val(),
+            padding: UiRect::axes(space::MARGIN.times(2.0).val(), space::MARGIN.val()),
+            ..node
+        },
+        fill,
+        edge,
+    )
+}

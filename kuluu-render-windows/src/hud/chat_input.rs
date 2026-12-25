@@ -1,7 +1,6 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
-use crate::hud::chat_panel::chat_letter_spacing;
 use crate::hud::style::{self, theme};
 use crate::hud::world_commands::{ChatModeDetail, ChatModeDetails, WorldChatMode};
 use kuluu_render_ui::input_mode::InputMode;
@@ -231,7 +230,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
             ChatInputText,
             Text::new("> _"),
             style::text_font(style::text_size::BODY),
-            chat_letter_spacing(),
+            composer_letter_spacing(),
             TextLayout {
                 linebreak: bevy::text::LineBreak::NoWrap,
                 ..default()
@@ -239,6 +238,11 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
             TextColor(theme::TEXT),
         ));
     });
+}
+
+/// The spacing of every chat input text, root and span.
+fn composer_letter_spacing() -> bevy::text::LetterSpacing {
+    bevy::text::LetterSpacing::Px(style::text_size::CHAT_TRACKING_PX)
 }
 
 /// Drawn advance of one character of the composer's tracked monospaced face,
@@ -447,7 +451,7 @@ fn respawn_spans(commands: &mut Commands, text: Entity, spans: &[(String, Color)
                 line.spawn((
                     TextSpan::new(run.clone()),
                     style::text_font(style::text_size::BODY),
-                    chat_letter_spacing(),
+                    composer_letter_spacing(),
                     TextColor(*colour),
                 ));
             }
@@ -880,7 +884,10 @@ mod tests {
         let mut text = app
             .world_mut()
             .query_filtered::<&bevy::text::LetterSpacing, With<ChatInputText>>();
-        assert_eq!(*text.single(app.world()).unwrap(), chat_letter_spacing());
+        assert_eq!(
+            *text.single(app.world()).unwrap(),
+            composer_letter_spacing()
+        );
         assert!(
             (chat_input_advance() - style::text_size::CHAT_CELL_PX).abs() < 0.05,
             "{}",

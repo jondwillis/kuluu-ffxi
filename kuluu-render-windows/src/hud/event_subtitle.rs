@@ -3,11 +3,11 @@
 use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
-use bevy::text::{Font, FontSource};
 
 use crate::hud::dialog::subtitle_frame;
 use crate::hud::event_query::EventDialogPresentationSet;
 use crate::hud::style;
+use crate::hud::typography::ProportionalFace;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::{HudHidden, HudHideExempt};
 use kuluu_snapshot::DialogPlacement;
@@ -36,13 +36,6 @@ const TEXT_PX: f32 = style::text_size::BODY.pt();
 const BOX_WIDTH_PX: f32 = 352.0;
 const BOX_HEIGHT_PX: f32 = 64.0;
 
-/// The reference draws narration in a heavier cut than the body face.
-const SUBTITLE_FONT: &[u8] =
-    include_bytes!("../../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");
-
-#[derive(Resource, Default)]
-struct SubtitleFont(Handle<Font>);
-
 /// Draws message frames as unboxed text while the HUD is hidden. Add it with
 /// the baseline event presentation; without it the centred panel draws them.
 pub struct BaselineEventSubtitlePlugin {
@@ -61,51 +54,16 @@ impl BaselineEventSubtitlePlugin {
 impl Plugin for BaselineEventSubtitlePlugin {
     fn build(&self, app: &mut App) {
         crate::hud::tinted_text::add_tinted_text(app);
-        app.init_resource::<SubtitleFont>()
-            .add_systems(Startup, load_subtitle_font)
-            .add_systems(self.spawn_schedule, spawn_event_subtitle)
+        app.add_systems(self.spawn_schedule, spawn_event_subtitle)
             .add_systems(
                 Update,
                 update_event_subtitle.in_set(EventDialogPresentationSet),
-            )
-            .add_systems(
-                PostUpdate,
-                apply_subtitle_font.before(bevy::ui::UiSystems::Prepare),
             );
     }
 }
 
 #[derive(Component)]
 pub struct EventSubtitle;
-
-/// Skips apps without font assets, such as headless test apps.
-fn load_subtitle_font(fonts: Option<ResMut<Assets<Font>>>, mut face: ResMut<SubtitleFont>) {
-    if let Some(mut fonts) = fonts {
-        face.0 = fonts.add(Font::from_bytes(SUBTITLE_FONT.to_vec()));
-    }
-}
-
-/// Keeps the bold face on the subtitle and its spans after the shared HUD
-/// font reset, which writes the body face into every new `TextFont`.
-fn apply_subtitle_font(
-    face: Res<SubtitleFont>,
-    roots: Query<(Entity, Option<&Children>), With<EventSubtitle>>,
-    mut fonts: Query<&mut TextFont>,
-) {
-    if face.0 == Handle::default() {
-        return;
-    }
-    let source = FontSource::Handle(face.0.clone());
-    for (root, children) in &roots {
-        for entity in std::iter::once(root).chain(children.into_iter().flatten().copied()) {
-            if let Ok(mut font) = fonts.get_mut(entity) {
-                if font.font != source {
-                    font.font = source.clone();
-                }
-            }
-        }
-    }
-}
 
 fn spawn_event_subtitle(mut commands: Commands) {
     commands.spawn((
@@ -121,6 +79,8 @@ fn spawn_event_subtitle(mut commands: Commands) {
         },
         crate::hud::tinted_text::TintedText::default(),
         style::text_font(TEXT_PX),
+        ProportionalFace,
+        bevy::text::LetterSpacing::Px(style::text_size::PROSE_TRACKING_PX),
         bevy::text::LineHeight::Px(LINE_PX),
         TextColor(Color::WHITE),
         style::text_outline(),
@@ -189,6 +149,8 @@ fn placed_axis(position: i16, box_length: f32, inset: f32) -> (Val, Val) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::typography::HudTypographyPlugin;
+    use bevy::text::{Font, FontSource};
     use kuluu_snapshot::DialogState;
 
     fn app_with(dialog: Option<DialogState>, cutscene_hidden: bool) -> App {
@@ -250,12 +212,15 @@ mod tests {
     }
 
     #[test]
-    fn a_subtitle_and_its_spans_draw_in_the_bold_face() {
+    fn a_subtitle_and_its_spans_draw_in_the_proportional_face() {
         let fire = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32).unwrap();
         let mut app = App::new();
         app.init_resource::<Assets<Font>>()
             .init_resource::<kuluu_render_ui::ui_font::UiFont>()
-            .add_plugins(BaselineEventSubtitlePlugin::new(Startup))
+            .add_plugins((
+                BaselineEventSubtitlePlugin::new(Startup),
+                HudTypographyPlugin::default(),
+            ))
             .add_systems(Startup, kuluu_render_ui::ui_font::load_ui_font)
             .add_systems(Update, kuluu_render_ui::ui_font::apply_ui_font);
         let mut state = SceneState::default();
@@ -270,25 +235,26 @@ mod tests {
         for _ in 0..3 {
             app.update();
         }
-        let bold = FontSource::Handle(app.world().resource::<SubtitleFont>().0.clone());
         let body = FontSource::Handle(
             app.world()
                 .resource::<kuluu_render_ui::ui_font::UiFont>()
                 .0
                 .clone(),
         );
-        assert_ne!(bold, body);
         let world = app.world_mut();
         let root = world
             .query_filtered::<Entity, With<EventSubtitle>>()
             .single(world)
             .unwrap();
-        assert_eq!(world.get::<TextFont>(root).unwrap().font, bold);
+        assert!(world.get::<ProportionalFace>(root).is_some());
+        let face = world.get::<TextFont>(root).unwrap().font.clone();
+        assert!(matches!(face, FontSource::Handle(_)));
+        assert_ne!(face, body);
         let spans: Vec<Entity> = world.get::<Children>(root).unwrap().iter().collect();
         assert!(!spans.is_empty());
         for span in spans {
             if let Some(font) = world.get::<TextFont>(span) {
-                assert_eq!(font.font, bold);
+                assert_eq!(font.font, face);
             }
         }
     }

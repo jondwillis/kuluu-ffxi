@@ -366,6 +366,7 @@ mod tests {
     use crate::view_native::key_drive::{KeyMsg, StateQuery};
     use bevy::ecs::system::SystemState;
     use kuluu_render::hud::config_page::ConfigKeyExt;
+    use kuluu_render::skinned_ffxi_material::FfxiSkinnedMaterialCache;
     use kuluu_snapshot::EntityKind;
 
     #[test]
@@ -443,6 +444,7 @@ mod tests {
         world.spawn((OperatorCamera, VisibleEntities::default()));
         let mut registry = FfxiSkinRegistry::default();
         let mut materials = Assets::<FfxiSkinnedMaterial>::default();
+        let mut cache = FfxiSkinnedMaterialCache::default();
         let mut parts = Vec::new();
         for (opacity, tint_alpha, fading) in [(0.25, 1.0, true), (1.0, 0.5, false)] {
             let slot = registry.alloc_instance(FfxiInstance {
@@ -450,12 +452,7 @@ mod tests {
                 tint: Vec4::new(1.0, 1.0, 1.0, tint_alpha),
                 ..default()
             });
-            let material = materials.add(FfxiSkinnedMaterial {
-                base_color_texture: None,
-                fading,
-                depth_only: false,
-                overlay_texture: None,
-            });
+            let material = cache.get_for_phase(None, fading, &mut materials);
             parts.push((FfxiInstanceSlot(slot), MeshMaterial3d(material)));
         }
         world.insert_resource(registry);
