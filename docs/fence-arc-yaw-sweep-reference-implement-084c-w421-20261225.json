@@ -1,0 +1,8678 @@
+{
+ "id": "fence-arc-yaw-sweep-reference-implement-084c-w421-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w421",
+ "beads": [
+  "kuluu-next-ucg3.20.1"
+ ],
+ "kind": "reference observation only; no Kuluu client, no build",
+ "identity": {
+  "host": "MacBook",
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "launcher baseline with --timing (30 FPS), 1280x720; manifest reference-profile.json in frames_dir",
+  "server": "private local slot 4, lazy, --why inject; removed after the run",
+  "characters": "Surveyref (first r6 run), Surveysixr (all other frames), zone 230"
+ },
+ "frames_dir": "artifacts/implement-084c-w421/ (local only, not published)",
+ "inputs": {
+  "packet": "objective-fence-red with 37=1 (blue), 20=159000, 24=158700, 28=6000 or 3000",
+  "camera": "camera_view.py pitch -0.3 then right-button drag for yaw; yaw, eye and target from FFXI_MOTIONLOG",
+  "off_centre": "!pos 162 -2 158.7 with no zone argument; the fence stayed",
+  "camera_pitch": "-0.31 in r6, off6 and the first r3 run; -0.35 in r3b"
+ },
+ "method": "Pillar k*15 is at centre + r(cos, 0, sin) in game x,z. Each pillar's line was projected (project.py of w420, focal 695 px fitted on this run) and tested for bright blue pixels. A predicted pillar not detected is off screen (r6) or behind the character.",
+ "rule": {
+  "set": "8 consecutive pillars of 24",
+  "view_angle": "phi = atan2(look.z - eye.z, look.x - eye.x) in degrees, horizontal camera forward (not eye-to-centre, not character)",
+  "first_pillar_index": "s = floor(phi/15) - 2 when cos(phi) > 0; s = floor(phi/15) - 3 when cos(phi) < 0; pillars s..s+7 mod 24, angle = 15*index",
+  "look_rot": "phi = -look_rot*360/256",
+  "radius": "same at r3 and r6"
+ },
+ "frames_total": 202,
+ "frames_with_detection_outside_rule": [
+  "off6-y000",
+  "r3-y000"
+ ],
+ "contradictions": "Only frames at phi exactly 0.0 (r3-y000, off6-y000), on a step: they show the set for phi just below 0 (first pillar 315).",
+ "discarded": "Frames after a foreign !pos (from another worker on a reused control port) were deleted: r6 yaw 128-224 and r3 of the first run were recaptured.",
+ "unknown": [
+  "phi exactly at +90 and -90 (cos(phi)=0)",
+  "other zones, other radii, other colour, other camera pitch and distance",
+  "a camera whose target is not the character (event cameras)",
+  "why: no code was read"
+ ],
+ "step_table_centre_character": [
+  {
+   "between_yaw": [
+    0.0,
+    0.6
+   ],
+   "first_pillar": [
+    330,
+    315
+   ],
+   "frames": [
+    "r3-y000",
+    "r3-y001"
+   ]
+  },
+  {
+   "between_yaw": [
+    10.56,
+    12.13
+   ],
+   "first_pillar": [
+    315,
+    300
+   ],
+   "frames": [
+    "r3-y011",
+    "r3-y012"
+   ]
+  },
+  {
+   "between_yaw": [
+    20.36,
+    21.38
+   ],
+   "first_pillar": [
+    300,
+    285
+   ],
+   "frames": [
+    "r3-y020",
+    "r3-y021"
+   ]
+  },
+  {
+   "between_yaw": [
+    31.28,
+    32.32
+   ],
+   "first_pillar": [
+    285,
+    270
+   ],
+   "frames": [
+    "r3-y031",
+    "r3-y032"
+   ]
+  },
+  {
+   "between_yaw": [
+    42.58,
+    44.07
+   ],
+   "first_pillar": [
+    270,
+    255
+   ],
+   "frames": [
+    "r3-y043",
+    "r3-y044"
+   ]
+  },
+  {
+   "between_yaw": [
+    51.62,
+    53.38
+   ],
+   "first_pillar": [
+    255,
+    240
+   ],
+   "frames": [
+    "r3-y052",
+    "r3-y053"
+   ]
+  },
+  {
+   "between_yaw": [
+    63.39,
+    64.3
+   ],
+   "first_pillar": [
+    240,
+    210
+   ],
+   "frames": [
+    "r3b-y063",
+    "r3b-y064"
+   ]
+  },
+  {
+   "between_yaw": [
+    73.74,
+    75.77
+   ],
+   "first_pillar": [
+    210,
+    195
+   ],
+   "frames": [
+    "r3b-y074",
+    "r3b-y076"
+   ]
+  },
+  {
+   "between_yaw": [
+    83.82,
+    85.91
+   ],
+   "first_pillar": [
+    195,
+    180
+   ],
+   "frames": [
+    "r3b-y084",
+    "r3b-y086"
+   ]
+  },
+  {
+   "between_yaw": [
+    95.81,
+    97.84
+   ],
+   "first_pillar": [
+    180,
+    165
+   ],
+   "frames": [
+    "r3b-y096",
+    "r3b-y098"
+   ]
+  },
+  {
+   "between_yaw": [
+    105.74,
+    107.68
+   ],
+   "first_pillar": [
+    165,
+    150
+   ],
+   "frames": [
+    "r3b-y106",
+    "r3b-y108"
+   ]
+  },
+  {
+   "between_yaw": [
+    115.77,
+    117.95
+   ],
+   "first_pillar": [
+    150,
+    135
+   ],
+   "frames": [
+    "r3b-y116",
+    "r3b-y118"
+   ]
+  },
+  {
+   "between_yaw": [
+    127.78,
+    128.59
+   ],
+   "first_pillar": [
+    135,
+    120
+   ],
+   "frames": [
+    "r3b-y128",
+    "r3b-y129"
+   ]
+  },
+  {
+   "between_yaw": [
+    138.04,
+    140.42
+   ],
+   "first_pillar": [
+    120,
+    105
+   ],
+   "frames": [
+    "r3b-y138",
+    "r3b-y140"
+   ]
+  },
+  {
+   "between_yaw": [
+    147.63,
+    149.91
+   ],
+   "first_pillar": [
+    105,
+    90
+   ],
+   "frames": [
+    "r3b-y148",
+    "r3b-y150"
+   ]
+  },
+  {
+   "between_yaw": [
+    159.78,
+    161.81
+   ],
+   "first_pillar": [
+    90,
+    75
+   ],
+   "frames": [
+    "r3b-y160",
+    "r3b-y162"
+   ]
+  },
+  {
+   "between_yaw": [
+    169.77,
+    171.8
+   ],
+   "first_pillar": [
+    75,
+    60
+   ],
+   "frames": [
+    "r3b-y170",
+    "r3b-y172"
+   ]
+  },
+  {
+   "between_yaw": [
+    179.83,
+    181.67
+   ],
+   "first_pillar": [
+    60,
+    45
+   ],
+   "frames": [
+    "r3b-y180",
+    "r3b-y182"
+   ]
+  },
+  {
+   "between_yaw": [
+    202.39,
+    204.42
+   ],
+   "first_pillar": [
+    45,
+    30
+   ],
+   "frames": [
+    "r3b-y202",
+    "r3b-y204"
+   ]
+  },
+  {
+   "between_yaw": [
+    211.67,
+    213.69
+   ],
+   "first_pillar": [
+    30,
+    15
+   ],
+   "frames": [
+    "r3b-y212",
+    "r3b-y214"
+   ]
+  },
+  {
+   "between_yaw": [
+    223.72,
+    224.37
+   ],
+   "first_pillar": [
+    15,
+    0
+   ],
+   "frames": [
+    "r3b-y224",
+    "r3-y224"
+   ]
+  },
+  {
+   "between_yaw": [
+    233.69,
+    235.81
+   ],
+   "first_pillar": [
+    0,
+    345
+   ],
+   "frames": [
+    "r3b-y234",
+    "r3b-y236"
+   ]
+  },
+  {
+   "between_yaw": [
+    243.72,
+    245.74
+   ],
+   "first_pillar": [
+    345,
+    330
+   ],
+   "frames": [
+    "r3b-y244",
+    "r3b-y246"
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "frame": "off6-y000",
+   "radius": 6,
+   "yaw_look_rot": 0.0,
+   "view_angle_deg": 0.0,
+   "character_xz": [
+    162.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.0,
+    -4.4235,
+    158.7
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    15,
+    30,
+    45,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    0,
+    60,
+    75
+   ],
+   "detected_not_predicted": [
+    315
+   ]
+  },
+  {
+   "frame": "off6-y032",
+   "radius": 6,
+   "yaw_look_rot": 32.19,
+   "view_angle_deg": -45.26,
+   "character_xz": [
+    162.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.1846,
+    -4.4235,
+    161.5414
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    270
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "off6-y064",
+   "radius": 6,
+   "yaw_look_rot": 63.83,
+   "view_angle_deg": -89.76,
+   "character_xz": [
+    162.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.9834,
+    -4.4235,
+    162.6999
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "off6-y128",
+   "radius": 6,
+   "yaw_look_rot": 127.59,
+   "view_angle_deg": -179.42,
+   "character_xz": [
+    162.0,
+    158.7
+   ],
+   "eye_xyz": [
+    165.9997,
+    -4.4235,
+    158.7404
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y000",
+   "radius": 3,
+   "yaw_look_rot": 0.0,
+   "view_angle_deg": 0.0,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0,
+    -4.2531,
+    158.7
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    75
+   ],
+   "detected_not_predicted": [
+    315
+   ]
+  },
+  {
+   "frame": "r3-y001",
+   "radius": 3,
+   "yaw_look_rot": 0.6,
+   "view_angle_deg": -0.85,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0004,
+    -4.2531,
+    158.7593
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    0
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y002",
+   "radius": 3,
+   "yaw_look_rot": 2.43,
+   "view_angle_deg": -3.41,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.007,
+    -4.2531,
+    158.9381
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y003",
+   "radius": 3,
+   "yaw_look_rot": 3.4,
+   "view_angle_deg": -4.79,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0139,
+    -4.2531,
+    159.0338
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y004",
+   "radius": 3,
+   "yaw_look_rot": 3.56,
+   "view_angle_deg": -5.01,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0152,
+    -4.2531,
+    159.0495
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y005",
+   "radius": 3,
+   "yaw_look_rot": 5.43,
+   "view_angle_deg": -7.64,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0354,
+    -4.2531,
+    159.2316
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y006",
+   "radius": 3,
+   "yaw_look_rot": 5.59,
+   "view_angle_deg": -7.86,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0376,
+    -4.2531,
+    159.2472
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y007",
+   "radius": 3,
+   "yaw_look_rot": 7.39,
+   "view_angle_deg": -10.4,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0656,
+    -4.2531,
+    159.422
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y008",
+   "radius": 3,
+   "yaw_look_rot": 8.43,
+   "view_angle_deg": -11.85,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0851,
+    -4.2531,
+    159.5214
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y009",
+   "radius": 3,
+   "yaw_look_rot": 9.39,
+   "view_angle_deg": -13.2,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.1055,
+    -4.2531,
+    159.6134
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y010",
+   "radius": 3,
+   "yaw_look_rot": 10.4,
+   "view_angle_deg": -14.62,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.1294,
+    -4.2531,
+    159.7099
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y011",
+   "radius": 3,
+   "yaw_look_rot": 10.56,
+   "view_angle_deg": -14.85,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.1334,
+    -4.2531,
+    159.7251
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    345
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y012",
+   "radius": 3,
+   "yaw_look_rot": 12.13,
+   "view_angle_deg": -17.06,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.1759,
+    -4.2531,
+    159.8736
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y013",
+   "radius": 3,
+   "yaw_look_rot": 12.85,
+   "view_angle_deg": -18.07,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.1972,
+    -4.2531,
+    159.941
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y014",
+   "radius": 3,
+   "yaw_look_rot": 14.24,
+   "view_angle_deg": -20.02,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.2416,
+    -4.2531,
+    160.0697
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y015",
+   "radius": 3,
+   "yaw_look_rot": 14.8,
+   "view_angle_deg": -20.81,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.2607,
+    -4.2531,
+    160.1212
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y016",
+   "radius": 3,
+   "yaw_look_rot": 16.22,
+   "view_angle_deg": -22.81,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.3126,
+    -4.2531,
+    160.2509
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y017",
+   "radius": 3,
+   "yaw_look_rot": 17.1,
+   "view_angle_deg": -24.05,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.3469,
+    -4.2531,
+    160.3301
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y018",
+   "radius": 3,
+   "yaw_look_rot": 17.87,
+   "view_angle_deg": -25.14,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.3785,
+    -4.2531,
+    160.3992
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y019",
+   "radius": 3,
+   "yaw_look_rot": 18.61,
+   "view_angle_deg": -26.17,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.4099,
+    -4.2531,
+    160.4645
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y020",
+   "radius": 3,
+   "yaw_look_rot": 20.36,
+   "view_angle_deg": -28.64,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.489,
+    -4.2531,
+    160.6171
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y021",
+   "radius": 3,
+   "yaw_look_rot": 21.38,
+   "view_angle_deg": -30.06,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.5378,
+    -4.2531,
+    160.7038
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    330
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y022",
+   "radius": 3,
+   "yaw_look_rot": 22.39,
+   "view_angle_deg": -31.49,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.5887,
+    -4.2531,
+    160.7893
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y023",
+   "radius": 3,
+   "yaw_look_rot": 22.55,
+   "view_angle_deg": -31.71,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.5969,
+    -4.2531,
+    160.8027
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y024",
+   "radius": 3,
+   "yaw_look_rot": 24.1,
+   "view_angle_deg": -33.89,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.6792,
+    -4.2531,
+    160.9303
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y025",
+   "radius": 3,
+   "yaw_look_rot": 24.82,
+   "view_angle_deg": -34.9,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.7191,
+    -4.2531,
+    160.9886
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y026",
+   "radius": 3,
+   "yaw_look_rot": 26.31,
+   "view_angle_deg": -37.0,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.8051,
+    -4.2531,
+    161.1073
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y027",
+   "radius": 3,
+   "yaw_look_rot": 26.94,
+   "view_angle_deg": -37.89,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.8428,
+    -4.2531,
+    161.1565
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y028",
+   "radius": 3,
+   "yaw_look_rot": 28.39,
+   "view_angle_deg": -39.92,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.9322,
+    -4.2531,
+    161.2671
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y029",
+   "radius": 3,
+   "yaw_look_rot": 28.6,
+   "view_angle_deg": -40.22,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.9456,
+    -4.2531,
+    161.2832
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y030",
+   "radius": 3,
+   "yaw_look_rot": 29.62,
+   "view_angle_deg": -41.66,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.0114,
+    -4.2531,
+    161.3589
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y031",
+   "radius": 3,
+   "yaw_look_rot": 31.28,
+   "view_angle_deg": -43.99,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.1218,
+    -4.2531,
+    161.478
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    315
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y032",
+   "radius": 3,
+   "yaw_look_rot": 32.32,
+   "view_angle_deg": -45.45,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.1936,
+    -4.2531,
+    161.5505
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y033",
+   "radius": 3,
+   "yaw_look_rot": 33.32,
+   "view_angle_deg": -46.86,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.2647,
+    -4.2531,
+    161.6188
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y034",
+   "radius": 3,
+   "yaw_look_rot": 34.4,
+   "view_angle_deg": -48.37,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.3427,
+    -4.2531,
+    161.69
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y035",
+   "radius": 3,
+   "yaw_look_rot": 34.56,
+   "view_angle_deg": -48.6,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.3545,
+    -4.2531,
+    161.7004
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y036",
+   "radius": 3,
+   "yaw_look_rot": 35.49,
+   "view_angle_deg": -49.91,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.4239,
+    -4.2531,
+    161.7603
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y037",
+   "radius": 3,
+   "yaw_look_rot": 37.45,
+   "view_angle_deg": -52.66,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.5737,
+    -4.2531,
+    161.8804
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y038",
+   "radius": 3,
+   "yaw_look_rot": 38.42,
+   "view_angle_deg": -54.02,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.65,
+    -4.2531,
+    161.9372
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y039",
+   "radius": 3,
+   "yaw_look_rot": 38.63,
+   "view_angle_deg": -54.32,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.6669,
+    -4.2531,
+    161.9494
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y040",
+   "radius": 3,
+   "yaw_look_rot": 39.6,
+   "view_angle_deg": -55.69,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.7449,
+    -4.2531,
+    162.004
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y041",
+   "radius": 3,
+   "yaw_look_rot": 41.09,
+   "view_angle_deg": -57.78,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.8674,
+    -4.2531,
+    162.0844
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y042",
+   "radius": 3,
+   "yaw_look_rot": 41.89,
+   "view_angle_deg": -58.91,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.9343,
+    -4.2531,
+    162.1256
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y043",
+   "radius": 3,
+   "yaw_look_rot": 42.58,
+   "view_angle_deg": -59.87,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.9921,
+    -4.2531,
+    162.1599
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y044",
+   "radius": 3,
+   "yaw_look_rot": 44.07,
+   "view_angle_deg": -61.97,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.1203,
+    -4.2531,
+    162.2311
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y045",
+   "radius": 3,
+   "yaw_look_rot": 44.87,
+   "view_angle_deg": -63.1,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.19,
+    -4.2531,
+    162.2673
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y046",
+   "radius": 3,
+   "yaw_look_rot": 46.04,
+   "view_angle_deg": -64.75,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.2934,
+    -4.2531,
+    162.3179
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y047",
+   "radius": 3,
+   "yaw_look_rot": 46.84,
+   "view_angle_deg": -65.87,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.3648,
+    -4.2531,
+    162.3508
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y048",
+   "radius": 3,
+   "yaw_look_rot": 48.23,
+   "view_angle_deg": -67.82,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.4899,
+    -4.2531,
+    162.4043
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y049",
+   "radius": 3,
+   "yaw_look_rot": 48.89,
+   "view_angle_deg": -68.75,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.5499,
+    -4.2531,
+    162.4281
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y050",
+   "radius": 3,
+   "yaw_look_rot": 50.38,
+   "view_angle_deg": -70.85,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.6875,
+    -4.2531,
+    162.4787
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y051",
+   "radius": 3,
+   "yaw_look_rot": 50.95,
+   "view_angle_deg": -71.65,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.7404,
+    -4.2531,
+    162.4967
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y052",
+   "radius": 3,
+   "yaw_look_rot": 51.62,
+   "view_angle_deg": -72.58,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.8027,
+    -4.2531,
+    162.5168
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y053",
+   "radius": 3,
+   "yaw_look_rot": 53.38,
+   "view_angle_deg": -75.07,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.9694,
+    -4.2531,
+    162.5652
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y054",
+   "radius": 3,
+   "yaw_look_rot": 53.59,
+   "view_angle_deg": -75.36,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.9889,
+    -4.2531,
+    162.5703
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y055",
+   "radius": 3,
+   "yaw_look_rot": 55.28,
+   "view_angle_deg": -77.73,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.1501,
+    -4.2531,
+    162.6089
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y056",
+   "radius": 3,
+   "yaw_look_rot": 56.23,
+   "view_angle_deg": -79.07,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.2416,
+    -4.2531,
+    162.6276
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y057",
+   "radius": 3,
+   "yaw_look_rot": 56.9,
+   "view_angle_deg": -80.01,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.306,
+    -4.2531,
+    162.6395
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y058",
+   "radius": 3,
+   "yaw_look_rot": 58.02,
+   "view_angle_deg": -81.58,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.4145,
+    -4.2531,
+    162.6572
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y059",
+   "radius": 3,
+   "yaw_look_rot": 58.9,
+   "view_angle_deg": -82.82,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.5001,
+    -4.2531,
+    162.6689
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y060",
+   "radius": 3,
+   "yaw_look_rot": 59.85,
+   "view_angle_deg": -84.17,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.5937,
+    -4.2531,
+    162.6795
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y061",
+   "radius": 3,
+   "yaw_look_rot": 61.35,
+   "view_angle_deg": -86.27,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.7398,
+    -4.2531,
+    162.6917
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y062",
+   "radius": 3,
+   "yaw_look_rot": 62.35,
+   "view_angle_deg": -87.68,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.8383,
+    -4.2531,
+    162.697
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y063",
+   "radius": 3,
+   "yaw_look_rot": 63.32,
+   "view_angle_deg": -89.05,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.9334,
+    -4.2531,
+    162.6997
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y064",
+   "radius": 3,
+   "yaw_look_rot": 64.36,
+   "view_angle_deg": -90.51,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.0355,
+    -4.2531,
+    162.7001
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y096",
+   "radius": 3,
+   "yaw_look_rot": 95.36,
+   "view_angle_deg": -134.11,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.7841,
+    -4.2531,
+    161.5724
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y128",
+   "radius": 3,
+   "yaw_look_rot": 127.65,
+   "view_angle_deg": -179.51,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    163.0002,
+    -4.2531,
+    158.7345
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y160",
+   "radius": 3,
+   "yaw_look_rot": 159.73,
+   "view_angle_deg": 135.37,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.8471,
+    -4.2531,
+    155.8898
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y192",
+   "radius": 3,
+   "yaw_look_rot": 191.68,
+   "view_angle_deg": 90.45,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.0313,
+    -4.2531,
+    154.6997
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3-y224",
+   "radius": 3,
+   "yaw_look_rot": 224.37,
+   "view_angle_deg": 44.47,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.1454,
+    -4.2531,
+    155.8973
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y063",
+   "radius": 3,
+   "yaw_look_rot": 63.39,
+   "view_angle_deg": -89.15,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.9405,
+    -4.5791,
+    162.6996
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y064",
+   "radius": 3,
+   "yaw_look_rot": 64.3,
+   "view_angle_deg": -90.42,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.0294,
+    -4.5791,
+    162.6999
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y065",
+   "radius": 3,
+   "yaw_look_rot": 65.25,
+   "view_angle_deg": -91.76,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.1228,
+    -4.5791,
+    162.6981
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y066",
+   "radius": 3,
+   "yaw_look_rot": 66.3,
+   "view_angle_deg": -93.23,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.2257,
+    -4.5791,
+    162.6936
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y068",
+   "radius": 3,
+   "yaw_look_rot": 68.24,
+   "view_angle_deg": -95.96,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.4153,
+    -4.5791,
+    162.6783
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y070",
+   "radius": 3,
+   "yaw_look_rot": 69.73,
+   "view_angle_deg": -98.06,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.5608,
+    -4.5791,
+    162.6604
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y072",
+   "radius": 3,
+   "yaw_look_rot": 71.85,
+   "view_angle_deg": -101.03,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.7656,
+    -4.5791,
+    162.626
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y074",
+   "radius": 3,
+   "yaw_look_rot": 73.74,
+   "view_angle_deg": -103.7,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.9471,
+    -4.5791,
+    162.5862
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y076",
+   "radius": 3,
+   "yaw_look_rot": 75.77,
+   "view_angle_deg": -106.55,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.1392,
+    -4.5791,
+    162.5343
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    195,
+    210,
+    225,
+    240,
+    270,
+    285,
+    300
+   ],
+   "predicted": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    255
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y078",
+   "radius": 3,
+   "yaw_look_rot": 77.79,
+   "view_angle_deg": -109.4,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.3284,
+    -4.5791,
+    162.473
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y080",
+   "radius": 3,
+   "yaw_look_rot": 79.77,
+   "view_angle_deg": -112.17,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.5095,
+    -4.5791,
+    162.4042
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y082",
+   "radius": 3,
+   "yaw_look_rot": 81.79,
+   "view_angle_deg": -115.02,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.6918,
+    -4.5791,
+    162.3246
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y084",
+   "radius": 3,
+   "yaw_look_rot": 83.82,
+   "view_angle_deg": -117.87,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.87,
+    -4.5791,
+    162.236
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted": [
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y086",
+   "radius": 3,
+   "yaw_look_rot": 85.91,
+   "view_angle_deg": -120.81,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.0487,
+    -4.5791,
+    162.1355
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y088",
+   "radius": 3,
+   "yaw_look_rot": 87.67,
+   "view_angle_deg": -123.28,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.1951,
+    -4.5791,
+    162.0439
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y090",
+   "radius": 3,
+   "yaw_look_rot": 89.7,
+   "view_angle_deg": -126.13,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.3587,
+    -4.5791,
+    161.9306
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y092",
+   "radius": 3,
+   "yaw_look_rot": 91.67,
+   "view_angle_deg": -128.91,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.5123,
+    -4.5791,
+    161.8126
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y094",
+   "radius": 3,
+   "yaw_look_rot": 93.78,
+   "view_angle_deg": -131.88,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.6704,
+    -4.5791,
+    161.678
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y096",
+   "radius": 3,
+   "yaw_look_rot": 95.81,
+   "view_angle_deg": -134.73,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.8152,
+    -4.5791,
+    161.5416
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y098",
+   "radius": 3,
+   "yaw_look_rot": 97.84,
+   "view_angle_deg": -137.58,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.953,
+    -4.5791,
+    161.3981
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y100",
+   "radius": 3,
+   "yaw_look_rot": 99.77,
+   "view_angle_deg": -140.31,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.0779,
+    -4.5791,
+    161.2546
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y102",
+   "radius": 3,
+   "yaw_look_rot": 101.69,
+   "view_angle_deg": -143.01,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.1948,
+    -4.5791,
+    161.1068
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y104",
+   "radius": 3,
+   "yaw_look_rot": 103.98,
+   "view_angle_deg": -146.22,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.3247,
+    -4.5791,
+    160.924
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y106",
+   "radius": 3,
+   "yaw_look_rot": 105.74,
+   "view_angle_deg": -148.7,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.4176,
+    -4.5791,
+    160.7783
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted": [
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y108",
+   "radius": 3,
+   "yaw_look_rot": 107.68,
+   "view_angle_deg": -151.42,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.5126,
+    -4.5791,
+    160.6134
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y110",
+   "radius": 3,
+   "yaw_look_rot": 109.7,
+   "view_angle_deg": -154.27,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.6034,
+    -4.5791,
+    160.4364
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y112",
+   "radius": 3,
+   "yaw_look_rot": 111.89,
+   "view_angle_deg": -157.35,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.6913,
+    -4.5791,
+    160.2406
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y114",
+   "radius": 3,
+   "yaw_look_rot": 113.74,
+   "view_angle_deg": -159.95,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.7574,
+    -4.5791,
+    160.0716
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y116",
+   "radius": 3,
+   "yaw_look_rot": 115.77,
+   "view_angle_deg": -162.8,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.8209,
+    -4.5791,
+    159.8831
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted": [
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240,
+    255
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y118",
+   "radius": 3,
+   "yaw_look_rot": 117.95,
+   "view_angle_deg": -165.87,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.8789,
+    -4.5791,
+    159.6764
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y120",
+   "radius": 3,
+   "yaw_look_rot": 119.71,
+   "view_angle_deg": -168.35,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9174,
+    -4.5791,
+    159.508
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y122",
+   "radius": 3,
+   "yaw_look_rot": 121.74,
+   "view_angle_deg": -171.2,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9527,
+    -4.5791,
+    159.3122
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y124",
+   "radius": 3,
+   "yaw_look_rot": 123.71,
+   "view_angle_deg": -173.97,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9777,
+    -4.5791,
+    159.1201
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y126",
+   "radius": 3,
+   "yaw_look_rot": 125.83,
+   "view_angle_deg": -176.95,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9942,
+    -4.5791,
+    158.9131
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y127",
+   "radius": 3,
+   "yaw_look_rot": 126.68,
+   "view_angle_deg": -178.15,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9978,
+    -4.5791,
+    158.8294
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y128",
+   "radius": 3,
+   "yaw_look_rot": 127.78,
+   "view_angle_deg": -179.7,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9998,
+    -4.5791,
+    158.7212
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y129",
+   "radius": 3,
+   "yaw_look_rot": 128.59,
+   "view_angle_deg": 179.17,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9995,
+    -4.5791,
+    158.6419
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y130",
+   "radius": 3,
+   "yaw_look_rot": 130.44,
+   "view_angle_deg": 176.57,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9927,
+    -4.5791,
+    158.4605
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y132",
+   "radius": 3,
+   "yaw_look_rot": 131.65,
+   "view_angle_deg": 174.87,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9839,
+    -4.5791,
+    158.3422
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y134",
+   "radius": 3,
+   "yaw_look_rot": 133.67,
+   "view_angle_deg": 172.03,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9613,
+    -4.5791,
+    158.1454
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y136",
+   "radius": 3,
+   "yaw_look_rot": 136.45,
+   "view_angle_deg": 168.12,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9142,
+    -4.5791,
+    157.8764
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y138",
+   "radius": 3,
+   "yaw_look_rot": 138.04,
+   "view_angle_deg": 165.88,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.8791,
+    -4.5791,
+    157.7243
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted": [
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y140",
+   "radius": 3,
+   "yaw_look_rot": 140.42,
+   "view_angle_deg": 162.53,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.8155,
+    -4.5791,
+    157.4993
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y142",
+   "radius": 3,
+   "yaw_look_rot": 142.02,
+   "view_angle_deg": 160.28,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.7654,
+    -4.5791,
+    157.3505
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y144",
+   "radius": 3,
+   "yaw_look_rot": 143.62,
+   "view_angle_deg": 158.03,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.7095,
+    -4.5791,
+    157.2037
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y146",
+   "radius": 3,
+   "yaw_look_rot": 145.69,
+   "view_angle_deg": 155.12,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.6287,
+    -4.5791,
+    157.0172
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y148",
+   "radius": 3,
+   "yaw_look_rot": 147.63,
+   "view_angle_deg": 152.39,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.5446,
+    -4.5791,
+    156.8465
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted": [
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195,
+    210
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y150",
+   "radius": 3,
+   "yaw_look_rot": 149.91,
+   "view_angle_deg": 149.18,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.4352,
+    -4.5791,
+    156.6508
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y152",
+   "radius": 3,
+   "yaw_look_rot": 151.76,
+   "view_angle_deg": 146.58,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.3387,
+    -4.5791,
+    156.4971
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y154",
+   "radius": 3,
+   "yaw_look_rot": 153.7,
+   "view_angle_deg": 143.86,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.2302,
+    -4.5791,
+    156.3409
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y156",
+   "radius": 3,
+   "yaw_look_rot": 155.73,
+   "view_angle_deg": 141.01,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.1089,
+    -4.5791,
+    156.1832
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y158",
+   "radius": 3,
+   "yaw_look_rot": 157.75,
+   "view_angle_deg": 138.16,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.9799,
+    -4.5791,
+    156.0317
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y160",
+   "radius": 3,
+   "yaw_look_rot": 159.78,
+   "view_angle_deg": 135.31,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.8436,
+    -4.5791,
+    155.8869
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y162",
+   "radius": 3,
+   "yaw_look_rot": 161.81,
+   "view_angle_deg": 132.46,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.7002,
+    -4.5791,
+    155.749
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y164",
+   "radius": 3,
+   "yaw_look_rot": 163.78,
+   "view_angle_deg": 129.68,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.5542,
+    -4.5791,
+    155.6217
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y166",
+   "radius": 3,
+   "yaw_look_rot": 165.81,
+   "view_angle_deg": 126.83,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.3979,
+    -4.5791,
+    155.4986
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y168",
+   "radius": 3,
+   "yaw_look_rot": 167.83,
+   "view_angle_deg": 123.98,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.2358,
+    -4.5791,
+    155.3833
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y170",
+   "radius": 3,
+   "yaw_look_rot": 169.77,
+   "view_angle_deg": 121.26,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.0755,
+    -4.5791,
+    155.2808
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted": [
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y172",
+   "radius": 3,
+   "yaw_look_rot": 171.8,
+   "view_angle_deg": 118.41,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.9029,
+    -4.5791,
+    155.1818
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y174",
+   "radius": 3,
+   "yaw_look_rot": 173.77,
+   "view_angle_deg": 115.63,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.7304,
+    -4.5791,
+    155.0938
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y176",
+   "radius": 3,
+   "yaw_look_rot": 175.69,
+   "view_angle_deg": 112.93,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.5586,
+    -4.5791,
+    155.0163
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y178",
+   "radius": 3,
+   "yaw_look_rot": 177.81,
+   "view_angle_deg": 109.96,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.3653,
+    -4.5791,
+    154.9404
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y180",
+   "radius": 3,
+   "yaw_look_rot": 179.83,
+   "view_angle_deg": 107.11,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.1767,
+    -4.5791,
+    154.8772
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted": [
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y182",
+   "radius": 3,
+   "yaw_look_rot": 181.67,
+   "view_angle_deg": 104.53,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    160.0037,
+    -4.5791,
+    154.8282
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y184",
+   "radius": 3,
+   "yaw_look_rot": 183.87,
+   "view_angle_deg": 101.43,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.7929,
+    -4.5791,
+    154.7796
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y186",
+   "radius": 3,
+   "yaw_look_rot": 185.81,
+   "view_angle_deg": 98.71,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.6056,
+    -4.5791,
+    154.7463
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y188",
+   "radius": 3,
+   "yaw_look_rot": 187.64,
+   "view_angle_deg": 96.13,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.4274,
+    -4.5791,
+    154.7231
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y190",
+   "radius": 3,
+   "yaw_look_rot": 189.84,
+   "view_angle_deg": 93.03,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.2117,
+    -4.5791,
+    154.7058
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y191",
+   "radius": 3,
+   "yaw_look_rot": 190.56,
+   "view_angle_deg": 92.02,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.1411,
+    -4.5791,
+    154.7026
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y192",
+   "radius": 3,
+   "yaw_look_rot": 192.41,
+   "view_angle_deg": 89.42,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.9596,
+    -4.5791,
+    154.7003
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y193",
+   "radius": 3,
+   "yaw_look_rot": 192.59,
+   "view_angle_deg": 89.17,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.9422,
+    -4.5791,
+    154.7005
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y194",
+   "radius": 3,
+   "yaw_look_rot": 194.38,
+   "view_angle_deg": 86.65,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.766,
+    -4.5791,
+    154.707
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y196",
+   "radius": 3,
+   "yaw_look_rot": 195.68,
+   "view_angle_deg": 84.83,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.6397,
+    -4.5791,
+    154.7164
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y198",
+   "radius": 3,
+   "yaw_look_rot": 197.61,
+   "view_angle_deg": 82.11,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.4507,
+    -4.5791,
+    154.738
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y200",
+   "radius": 3,
+   "yaw_look_rot": 199.67,
+   "view_angle_deg": 79.21,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.2511,
+    -4.5791,
+    154.7709
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y202",
+   "radius": 3,
+   "yaw_look_rot": 202.39,
+   "view_angle_deg": 75.38,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.9906,
+    -4.5791,
+    154.8297
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y204",
+   "radius": 3,
+   "yaw_look_rot": 204.42,
+   "view_angle_deg": 72.53,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.7995,
+    -4.5791,
+    154.8847
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y206",
+   "radius": 3,
+   "yaw_look_rot": 205.87,
+   "view_angle_deg": 70.5,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.6646,
+    -4.5791,
+    154.9298
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y208",
+   "radius": 3,
+   "yaw_look_rot": 207.63,
+   "view_angle_deg": 68.02,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.5031,
+    -4.5791,
+    154.991
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y210",
+   "radius": 3,
+   "yaw_look_rot": 209.82,
+   "view_angle_deg": 64.95,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.3062,
+    -4.5791,
+    155.0766
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y212",
+   "radius": 3,
+   "yaw_look_rot": 211.67,
+   "view_angle_deg": 62.35,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.1436,
+    -4.5791,
+    155.1572
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted": [
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y214",
+   "radius": 3,
+   "yaw_look_rot": 213.69,
+   "view_angle_deg": 59.5,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.9697,
+    -4.5791,
+    155.2538
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    15,
+    30,
+    45,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    60
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y216",
+   "radius": 3,
+   "yaw_look_rot": 215.72,
+   "view_angle_deg": 56.65,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.8009,
+    -4.5791,
+    155.359
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y218",
+   "radius": 3,
+   "yaw_look_rot": 217.91,
+   "view_angle_deg": 53.57,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.6248,
+    -4.5791,
+    155.4818
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y220",
+   "radius": 3,
+   "yaw_look_rot": 219.75,
+   "view_angle_deg": 50.97,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.4813,
+    -4.5791,
+    155.5929
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y222",
+   "radius": 3,
+   "yaw_look_rot": 221.69,
+   "view_angle_deg": 48.25,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.3364,
+    -4.5791,
+    155.7161
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y224",
+   "radius": 3,
+   "yaw_look_rot": 223.72,
+   "view_angle_deg": 45.4,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.1913,
+    -4.5791,
+    155.8523
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted": [
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105,
+    120
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y226",
+   "radius": 3,
+   "yaw_look_rot": 225.91,
+   "view_angle_deg": 42.32,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.0426,
+    -4.5791,
+    156.007
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y228",
+   "radius": 3,
+   "yaw_look_rot": 227.75,
+   "view_angle_deg": 39.72,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.9235,
+    -4.5791,
+    156.144
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y230",
+   "radius": 3,
+   "yaw_look_rot": 229.69,
+   "view_angle_deg": 37.0,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.8055,
+    -4.5791,
+    156.2931
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y232",
+   "radius": 3,
+   "yaw_look_rot": 231.72,
+   "view_angle_deg": 34.15,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.6898,
+    -4.5791,
+    156.4549
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y234",
+   "radius": 3,
+   "yaw_look_rot": 233.69,
+   "view_angle_deg": 31.37,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.585,
+    -4.5791,
+    156.6178
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y236",
+   "radius": 3,
+   "yaw_look_rot": 235.81,
+   "view_angle_deg": 28.4,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.4815,
+    -4.5791,
+    156.7978
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    345
+   ],
+   "predicted": [
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y238",
+   "radius": 3,
+   "yaw_look_rot": 237.83,
+   "view_angle_deg": 25.55,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.3913,
+    -4.5791,
+    156.9751
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    345
+   ],
+   "predicted": [
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y240",
+   "radius": 3,
+   "yaw_look_rot": 239.77,
+   "view_angle_deg": 22.82,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.3134,
+    -4.5791,
+    157.1487
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    345
+   ],
+   "predicted": [
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y242",
+   "radius": 3,
+   "yaw_look_rot": 241.96,
+   "view_angle_deg": 19.75,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.2355,
+    -4.5791,
+    157.3487
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    345
+   ],
+   "predicted": [
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y244",
+   "radius": 3,
+   "yaw_look_rot": 243.72,
+   "view_angle_deg": 17.27,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.1807,
+    -4.5791,
+    157.5125
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    345
+   ],
+   "predicted": [
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y246",
+   "radius": 3,
+   "yaw_look_rot": 245.74,
+   "view_angle_deg": 14.42,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.1264,
+    -4.5791,
+    157.7038
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y248",
+   "radius": 3,
+   "yaw_look_rot": 247.77,
+   "view_angle_deg": 11.57,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0816,
+    -4.5791,
+    157.8977
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y250",
+   "radius": 3,
+   "yaw_look_rot": 249.74,
+   "view_angle_deg": 8.8,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0475,
+    -4.5791,
+    158.0883
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y252",
+   "radius": 3,
+   "yaw_look_rot": 251.86,
+   "view_angle_deg": 5.82,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.021,
+    -4.5791,
+    158.2943
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y253",
+   "radius": 3,
+   "yaw_look_rot": 252.61,
+   "view_angle_deg": 4.77,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0142,
+    -4.5791,
+    158.3673
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y254",
+   "radius": 3,
+   "yaw_look_rot": 253.67,
+   "view_angle_deg": 3.27,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0069,
+    -4.5791,
+    158.4718
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r3b-y255",
+   "radius": 3,
+   "yaw_look_rot": 254.94,
+   "view_angle_deg": 1.5,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0018,
+    -4.5791,
+    158.5956
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y000",
+   "radius": 6,
+   "yaw_look_rot": 255.63,
+   "view_angle_deg": 0.52,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0,
+    -4.4354,
+    158.6634
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    330,
+    345
+   ],
+   "predicted": [
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60,
+    75
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    75
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y004",
+   "radius": 6,
+   "yaw_look_rot": 3.92,
+   "view_angle_deg": -5.51,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0183,
+    -4.4354,
+    159.0843
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y005",
+   "radius": 6,
+   "yaw_look_rot": 5.04,
+   "view_angle_deg": -7.09,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0304,
+    -4.4354,
+    159.1936
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y008",
+   "radius": 6,
+   "yaw_look_rot": 8.4,
+   "view_angle_deg": -11.81,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.0845,
+    -4.4354,
+    159.5189
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45,
+    60
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    60
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y012",
+   "radius": 6,
+   "yaw_look_rot": 12.01,
+   "view_angle_deg": -16.89,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.1725,
+    -4.4354,
+    159.8622
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    345
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y016",
+   "radius": 6,
+   "yaw_look_rot": 16.37,
+   "view_angle_deg": -23.03,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.3187,
+    -4.4354,
+    160.2646
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    45,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y020",
+   "radius": 6,
+   "yaw_look_rot": 19.56,
+   "view_angle_deg": -27.5,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.452,
+    -4.4354,
+    160.5471
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30,
+    45
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    45
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y024",
+   "radius": 6,
+   "yaw_look_rot": 24.12,
+   "view_angle_deg": -33.93,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.6809,
+    -4.4354,
+    160.9325
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y028",
+   "radius": 6,
+   "yaw_look_rot": 28.29,
+   "view_angle_deg": -39.78,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    155.9258,
+    -4.4354,
+    161.2592
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y032",
+   "radius": 6,
+   "yaw_look_rot": 31.64,
+   "view_angle_deg": -44.5,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.147,
+    -4.4354,
+    161.5037
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    285,
+    300,
+    330,
+    345
+   ],
+   "predicted": [
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15,
+    30
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    30,
+    315
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y036",
+   "radius": 6,
+   "yaw_look_rot": 35.59,
+   "view_angle_deg": -50.05,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.4314,
+    -4.4354,
+    161.7665
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y040",
+   "radius": 6,
+   "yaw_look_rot": 39.88,
+   "view_angle_deg": -56.07,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.7675,
+    -4.4354,
+    162.0191
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0,
+    15
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    15
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y044",
+   "radius": 6,
+   "yaw_look_rot": 44.3,
+   "view_angle_deg": -62.3,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.1405,
+    -4.4354,
+    162.2416
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y048",
+   "radius": 6,
+   "yaw_look_rot": 47.93,
+   "view_angle_deg": -67.4,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.4627,
+    -4.4354,
+    162.3929
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y052",
+   "radius": 6,
+   "yaw_look_rot": 51.55,
+   "view_angle_deg": -72.5,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    157.7971,
+    -4.4354,
+    162.5149
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345,
+    0
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    0
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y056",
+   "radius": 6,
+   "yaw_look_rot": 55.62,
+   "view_angle_deg": -78.21,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.1827,
+    -4.4354,
+    162.6158
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y059",
+   "radius": 6,
+   "yaw_look_rot": 58.63,
+   "view_angle_deg": -82.45,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.4743,
+    -4.4354,
+    162.6654
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y060",
+   "radius": 6,
+   "yaw_look_rot": 60.36,
+   "view_angle_deg": -84.89,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.6434,
+    -4.4354,
+    162.6842
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted": [
+    240,
+    255,
+    270,
+    285,
+    300,
+    315,
+    330,
+    345
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y064",
+   "radius": 6,
+   "yaw_look_rot": 64.2,
+   "view_angle_deg": -90.29,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    159.0199,
+    -4.4354,
+    162.7001
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted": [
+    210,
+    225,
+    240,
+    255,
+    270,
+    285,
+    300,
+    315
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y096",
+   "radius": 6,
+   "yaw_look_rot": 95.56,
+   "view_angle_deg": -134.39,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.798,
+    -4.4354,
+    161.5587
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    180,
+    195,
+    210,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted": [
+    180,
+    195,
+    210,
+    225,
+    240,
+    255,
+    270,
+    285
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    225
+   ],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y128",
+   "radius": 6,
+   "yaw_look_rot": 127.65,
+   "view_angle_deg": -179.51,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    162.9999,
+    -4.4961,
+    158.7345
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted": [
+    135,
+    150,
+    165,
+    180,
+    195,
+    210,
+    225,
+    240
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y160",
+   "radius": 6,
+   "yaw_look_rot": 159.62,
+   "view_angle_deg": 135.53,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    161.8548,
+    -4.4961,
+    155.898
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted": [
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+    195
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y192",
+   "radius": 6,
+   "yaw_look_rot": 192.13,
+   "view_angle_deg": 89.82,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    158.9876,
+    -4.4961,
+    154.6999
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted": [
+    45,
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [],
+   "detected_not_predicted": []
+  },
+  {
+   "frame": "r6-y224",
+   "radius": 6,
+   "yaw_look_rot": 224.21,
+   "view_angle_deg": 44.71,
+   "character_xz": [
+    159.0,
+    158.7
+   ],
+   "eye_xyz": [
+    156.1573,
+    -4.4961,
+    155.8858
+   ],
+   "ring_centre_xz": [
+    159.0,
+    158.7
+   ],
+   "drawn_detected": [
+    0,
+    15,
+    30,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    105
+   ],
+   "predicted_not_detected_offscreen_or_occluded": [
+    45
+   ],
+   "detected_not_predicted": []
+  }
+ ],
+ "scripts": "artifacts/implement-084c-w421/{cap,sweep,detect2,verify,off}.py; verify.py checks the rule against every frame"
+}
