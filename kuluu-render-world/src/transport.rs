@@ -983,4 +983,168 @@ mod tests {
             .filter(|s| !s.voyage_backdrop)
             .all(|s| s.chunk_idx > 220));
     }
+
+    /// The length of the Manaclipper departure sequence, in routine frames.
+    const DEPARTURE_FRAMES: f32 = 2700.0;
+    /// How long ago the test sequence started: past the seek threshold, so the playback offset
+    /// is the only thing that sets its age.
+    const STARTED_SECS_AGO: u32 = 100;
+
+    struct Voyager {
+        app: App,
+        ship: Entity,
+        start: u32,
+        frames: f32,
+    }
+
+    impl Voyager {
+        /// A ship with a 2700-frame sequence on a clock that does not run.
+        fn new() -> Self {
+            let mut clock = VanaClock::default();
+            clock.freeze(kuluu_render_core::vana_time::ClockHoldOrigin::DebugRow);
+            let since_epoch =
+                clock.earth_unix_now() - kuluu_render_core::vana_time::EARTH_EPOCH_UNIX as f64;
+            let start = since_epoch as u32 - STARTED_SECS_AGO;
+            let frames = (since_epoch - f64::from(start)) as f32
+                * kuluu_render_effects::scheduler_runtime::ROUTINE_FPS;
+            let mut leg = stage(0, *b"path", PATH_FORWARD, 0);
+            leg.stage.duration_frames = DEPARTURE_FRAMES as _;
+            let asset = TransportAsset {
+                routines: [*b"seq0", *b"seq1"]
+                    .map(|name| Scheduler {
+                        name,
+                        stages: vec![leg],
+                    })
+                    .into(),
+                paths: HashMap::from([(
+                    *b"path",
+                    Spline::new(vec![[0.0, 0.0, 0.0], [270.0, 0.0, 0.0]]).unwrap(),
+                )]),
+                ..Default::default()
+            };
+            let mut app = App::new();
+            app.insert_resource(clock)
+                .init_resource::<EntityTable>()
+                .add_systems(Update, pose_transports);
+            let ship = app
+                .world_mut()
+                .spawn((
+                    WorldEntity {
+                        id: SIZE4_ID,
+                        act_index: 1,
+                        kind: kuluu_snapshot::EntityKind::Npc,
+                    },
+                    asset,
+                    TransportPlayback::default(),
+                    RenderedTransportPose::default(),
+                    Transform::default(),
+                    Visibility::default(),
+                ))
+                .id();
+            Self {
+                app,
+                ship,
+                start,
+                frames,
+            }
+        }
+
+        /// Sends the entity and poses it with the sequence `age` frames old.
+        fn pose(&mut self, animation: u8, status: u8, age: f32) -> Visibility {
+            let mut entity = size4_entity(animation, status);
+            entity.look = Some(EntityLook::Transport {
+                size: MODEL_SHIP,
+                model_id: Some(0x13B),
+                animation_start: Some(self.start),
+                travel_secs: None,
+            });
+            self.app
+                .world_mut()
+                .resource_mut::<EntityTable>()
+                .upsert(&entity);
+            let mut playback = self
+                .app
+                .world_mut()
+                .get_mut::<TransportPlayback>(self.ship)
+                .unwrap();
+            playback.key = Some((animation, Some(self.start)));
+            playback.offset_frames = self.frames - age;
+            self.app.update();
+            *self.app.world().get::<Visibility>(self.ship).unwrap()
+        }
+
+        fn x(&self) -> f32 {
+            self.app
+                .world()
+                .get::<RenderedTransportPose>(self.ship)
+                .unwrap()
+                .pos
+                .x
+        }
+    }
+
+    #[test]
+    fn a_drawn_ship_stays_until_its_sequence_ends() {
+        let mut ship = Voyager::new();
+        let departing = FIRST_SHIP_ANIMATION + 1;
+        assert_eq!(
+            ship.pose(departing, status_type::NORMAL, 100.0),
+            Visibility::Inherited
+        );
+        assert_eq!(
+            ship.pose(departing, status_type::DISAPPEAR, 2310.0),
+            Visibility::Inherited
+        );
+        let at_2310 = ship.x();
+        assert!((at_2310 - 231.0).abs() < 0.01, "{at_2310}");
+        assert_eq!(
+            ship.pose(departing, status_type::DISAPPEAR, 2699.0),
+            Visibility::Inherited
+        );
+        assert!(ship.x() > at_2310 + 38.0, "still moving");
+        assert_eq!(
+            ship.pose(departing, status_type::DISAPPEAR, DEPARTURE_FRAMES),
+            Visibility::Hidden
+        );
+    }
+
+    #[test]
+    fn only_a_drawn_running_sequence_holds_a_departed_ship() {
+        let departing = FIRST_SHIP_ANIMATION + 1;
+        let drawn = || {
+            let mut ship = Voyager::new();
+            ship.pose(departing, status_type::NORMAL, 100.0);
+            assert_eq!(
+                ship.pose(departing, status_type::DISAPPEAR, 101.0),
+                Visibility::Inherited,
+                "a drawn sequence holds"
+            );
+            ship
+        };
+
+        assert_eq!(
+            Voyager::new().pose(departing, status_type::DISAPPEAR, 100.0),
+            Visibility::Hidden,
+            "first seen departed"
+        );
+        assert_eq!(
+            drawn().pose(departing, status_type::INVISIBLE, 102.0),
+            Visibility::Hidden
+        );
+        assert_eq!(
+            drawn().pose(FIRST_SHIP_ANIMATION, status_type::DISAPPEAR, 102.0),
+            Visibility::Hidden,
+            "a new animation"
+        );
+        let mut ship = drawn();
+        ship.app
+            .world_mut()
+            .resource_mut::<EntityTable>()
+            .set_cutscene_shown(SIZE4_ID, false);
+        assert_eq!(
+            ship.pose(departing, status_type::DISAPPEAR, 102.0),
+            Visibility::Hidden,
+            "an event hide"
+        );
+    }
 }
