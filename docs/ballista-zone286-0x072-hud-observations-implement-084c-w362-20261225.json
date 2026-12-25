@@ -1,0 +1,50 @@
+{
+  "actor": "implement-084c-w362",
+  "date": "2026-12-25",
+  "beads": [
+    "kuluu-next-f6s0.27.2.39"
+  ],
+  "label": "synthetic provider with the zone shim (not LSB-produced behaviour)",
+  "identities": {
+    "host": "laptop (MacBook)",
+    "server": "local lock server slot 4, image xi-survey-shim:73e01519, shim ballista-zone286-0x00a-map104 (286 -> map 104, ZoneSubNo 1000), released",
+    "reference": "build/reference-november pin 4cb22de, baseline profile, 15 FPS, character Surveyref (charid 9)",
+    "kuluu": "kuluu-d7bf330db (build/implement-084c-w322/bin), baseline menu profile, minimal-ui, 15 FPS, character Surveynat (charid 10)",
+    "camera": "pair_drive.py preflight: zone 234, focal 350 and clipping 25 matched"
+  },
+  "method": "!zone 286 on both. Self 0x037 rendered from the reference's captured 0x037 (--set 0x24:u32=<charid> --field 437:8=8, 9 or 0) and injected per side. s2c 0x072 type 0 rendered from map-markers-0x072-type0-two-points (--set 12:u32=, 8:u32=, 16:u32=; u32 = bits0-6 | bits7-16<<7 | bits17-30<<17), one value set per zone-in. ballista-0x0e6-mode2-scoreboard (nation data) injected to hide the scoreboard that covers the top row.",
+  "frames": "artifacts/implement-084c-w362/<name>_{ref,kuluu}.png: b8_zero, b8_A, b8_A_nation, rz1_pre, t1, t2, t3, t3b (45 s after t3), p1, p2, p3, s8, s9, s0",
+  "layout_top_to_bottom": [
+    "weapon icon, blue 'Base' label, percent bar (pink fill), second bar (light green fill)",
+    "weapon icon, one share gauge (blue from the left, red for the rest), creature icon",
+    "creature icon, red 'Base' label, percent bar, second bar",
+    "gold star, 'x NN'"
+  ],
+  "field_map": {
+    "u32 at packet offset 12 (record A)": "blue top row",
+    "u32 at packet offset 8 (record B)": "red bottom row",
+    "bits 0-6": "percent bar fill, percent of full width (50, 75, 100, 25 and 0 observed)",
+    "bits 7-16": "gauge value v; blue share = vA/(vA+vB) (100/300 -> 1/4, 200/200 -> 1/2, 300/100 -> 3/4); both zero -> all red",
+    "bits 17-30": "second bar; fill = (value/30)/720 of the width, from measured fills at 1500, 4500, 9000, 13500 and 15000 (about 1 px resolution; 720 is inferred). The value 16383 (all ones) draws no second bar at all",
+    "flags (offset 16) bits 1-3": "star count, printed 'x %02d' (0, 2, 5, 7 observed)",
+    "bit 31 and flags bit 0": "no visible effect seen (flags bit 0 set and clear)"
+  },
+  "visibility": {
+    "shown": "zone 286 and self allegiance 8 or 9, with or without 0x072 and 0x0E6 data; all zero draws empty bars, an all-red gauge and 'x 00'",
+    "allegiance_9": "same frame as 8 with the same data; no row or colour swap",
+    "allegiance_0": "hidden at once",
+    "zone_in": "after !zone 286 the values are zero again",
+    "zone_104": "hidden (docs/ballista-zone286-allegiance-8-9-paired-observations-20261224.json)",
+    "no_change_over_time": "t3 and t3b 45 s apart show the same bars"
+  },
+  "kuluu": "Draws only the scoreboard (or nothing under nation data) in every frame.",
+  "not_examined": [
+    "percent values above 100",
+    "a second 0x072 reply in the same zone visit (static research says it is dropped)",
+    "the c2s 0x112 request"
+  ],
+  "golden": "None. No state path reads this HUD on either side.",
+  "scored": [
+    "zone 286 allegiance 8/9 row: different needs-fix"
+  ]
+}
