@@ -872,15 +872,11 @@
   {
    "family": "slash-commands",
    "scenario": "/bank2 with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.111",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-1yjl.111"
-   ],
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'That cannot be used right now.'; Kuluu opens Mog Safe 2."
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f",
+   "reason": "Like for like with Mog House 2F locked: the w80 pair compared different fixtures (reference character mhflag 0; Kuluu character with 0x20 set, Mog Safe 2 unlocked). With 0x20 clear, Kuluu 2ddb5046f prints 'That cannot be used right now.' (mode 123) and opens nothing, as the reference. The reference with Mog Safe 2 unlocked outdoors is unobserved (kuluu-next-1yjl.111 follow-up)."
   },
   {
    "family": "slash-commands",
@@ -941,15 +937,11 @@
   {
    "family": "slash-commands",
    "scenario": "/focustarget with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.112",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november",
-   "reason": "Reference prints the command error; Kuluu prints the party-member refusal.",
-   "needs": [
-    "kuluu-next-1yjl.112"
-   ],
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f",
+   "reason": "Kuluu 2ddb5046f prints '>> /focustarget' and the command error standing and resting with no target; a mob target keeps the refusal, as the stored w80 reference half."
   },
   {
    "family": "slash-commands",
@@ -2483,67 +2475,47 @@
   {
    "family": "slash-commands",
    "scenario": "/sit and /sitchair while engaged",
-   "needs": [
-    "kuluu-next-1yjl.108"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference ignores them and stays engaged; Kuluu sits and disengages.",
+   "status": "matched",
+   "reason": "2026-12-25 Kuluu 2ddb5046f against the stored w80 reference half: engaged, both print nothing and status stays 1; standing still sits (47) and uses the chair (63).",
    "bead": "kuluu-next-1yjl.108",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
    "scenario": "/fish while resting",
-   "needs": [
-    "kuluu-next-1yjl.109"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the healing refusal; Kuluu 'You cannot fish here.'",
+   "status": "matched",
+   "reason": "Kuluu 2ddb5046f prints 'You cannot use that command while healing.' (mode 123), as the stored w80 reference half.",
    "bead": "kuluu-next-1yjl.109",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
    "scenario": "/fish while engaged",
-   "needs": [
-    "kuluu-next-1yjl.109"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference is silent; Kuluu prints 'You cannot use that command at this time.'",
+   "status": "matched",
+   "reason": "Kuluu 2ddb5046f prints nothing and stays engaged, as the stored w80 reference half.",
    "bead": "kuluu-next-1yjl.109",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
    "scenario": "/shoot with no argument and a mob targeted",
-   "needs": [
-    "kuluu-next-1yjl.110"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference command error; Kuluu opens the sub-target cursor.",
+   "status": "matched",
+   "reason": "Kuluu 2ddb5046f prints the command error and opens no cursor, not engaged and engaged, as the stored w80 reference half.",
    "bead": "kuluu-next-1yjl.110",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
    "scenario": "/invite and /autogroup with no argument and a mob targeted",
-   "needs": [
-    "kuluu-next-1yjl.110"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference command error; Kuluu silent.",
+   "status": "matched",
+   "reason": "Kuluu 2ddb5046f prints the command error, not engaged and engaged; with no target both stay silent.",
    "bead": "kuluu-next-1yjl.110",
-   "evidence": "docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
+   "identity": "0e8f-w89-2ddb5046f"
   },
   {
    "family": "slash-commands",
