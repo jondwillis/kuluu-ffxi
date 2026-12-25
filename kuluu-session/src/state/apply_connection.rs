@@ -395,6 +395,7 @@ impl SessionState {
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
             | AgentEvent::FollowUpSwings { .. }
+            | AgentEvent::ResultReactions { .. }
             | AgentEvent::AdditionalEffect(_)
             | AgentEvent::CombatPopups { .. }
             | AgentEvent::VanaTimeSynced { .. } => false,

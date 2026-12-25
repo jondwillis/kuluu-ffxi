@@ -4329,11 +4329,11 @@ pub struct PendingHitReaction {
 // ROM/0/0.DAT dam0/daml switch-test field selectors, as carried by CF_FIELD_SELECTOR_OP words.
 pub const HIT_FIELD_RESOLUTION: u32 =
     kuluu_render_actors::routine_timeline::ACTION_FIELD_RESOLUTION;
-// dam0's sb00..sb09 / cnt0 selector. No record establishes its client input, and the swing
-// animation is not it: a left swing reaches dam0 through HIT_FIELD_OFFHAND_CONTEXT. It reads as
-// HIT_FIELD_UNRESOLVED_VALUE so those blocks stay off instead of firing on the random fallback.
-pub const HIT_FIELD_DAM0_BLOCK_SELECTOR: u32 = 0x33;
-pub const HIT_FIELD_UNRESOLVED_VALUE: u32 = 0;
+// The result's add-effect and spikes kinds. atpr's cases are the add-effect kinds, and dam0's
+// sb00..sb09 and cnt0 cases are the spikes kinds 1..=10 and 63
+// (docs/reaction-effect-lookup-implement-084c-w519-20261225.json).
+pub const HIT_FIELD_ADD_EFFECT_KIND: u32 = 0x2F;
+pub const HIT_FIELD_SPIKES_KIND: u32 = 0x33;
 // .agents/skills/retail-observe/references/2026-10-04-melee-recoil-and-result-fields.md Result information and recoil inputs
 pub const HIT_FIELD_INFO: u32 = 0x2B;
 // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Supported rule
@@ -4347,6 +4347,7 @@ pub struct HitContext {
     pub info: u32,
     pub attacker_id: u32,
     pub offhand_context: Option<bool>,
+    pub reaction: kuluu_snapshot::ResultReaction,
 }
 
 impl HitContext {
@@ -4356,13 +4357,15 @@ impl HitContext {
             info: pending.outcome.info as u32,
             attacker_id,
             offhand_context: pending.offhand_context,
+            reaction: pending.reaction,
         }
     }
 
     pub fn field(&self, selector: u32) -> Option<u32> {
         Some(match selector {
             HIT_FIELD_RESOLUTION => self.resolution,
-            HIT_FIELD_DAM0_BLOCK_SELECTOR => HIT_FIELD_UNRESOLVED_VALUE,
+            HIT_FIELD_ADD_EFFECT_KIND => u32::from(self.reaction.add_effect_kind),
+            HIT_FIELD_SPIKES_KIND => u32::from(self.reaction.spikes_kind),
             HIT_FIELD_INFO => self.info,
             HIT_FIELD_OFFHAND_CONTEXT => u32::from(self.offhand_context?),
             // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
@@ -4473,6 +4476,39 @@ fn fourcc(name: [u8; 4]) -> String {
     ffxi_dat::datid::DatId::from_name(&name).as_str()
 }
 
+/// The reaction kinds of each attacker's swings. A `ResultReactions` event parks a round's
+/// kinds until the round's first swing starts, then each swing takes the next one. Owned by
+/// [`dispatch_melee_action_started`].
+#[derive(Default)]
+pub struct MeleeReactions {
+    parked: HashMap<u32, Vec<kuluu_snapshot::ResultReaction>>,
+    rounds: HashMap<u32, std::collections::VecDeque<kuluu_snapshot::ResultReaction>>,
+}
+
+impl MeleeReactions {
+    fn park(&mut self, actor_id: u32, swings: &[kuluu_snapshot::ResultReaction]) {
+        self.parked.insert(actor_id, swings.to_vec());
+    }
+
+    /// The kinds of the swing that starts now for `actor_id`. A swing that is not a follow-up
+    /// starts a round and drops what was left of the last one.
+    fn next_swing(&mut self, actor_id: u32, follow_up: bool) -> kuluu_snapshot::ResultReaction {
+        if !follow_up {
+            let round = self.parked.remove(&actor_id).unwrap_or_default();
+            self.rounds.insert(actor_id, round.into());
+        }
+        self.rounds
+            .get_mut(&actor_id)
+            .and_then(std::collections::VecDeque::pop_front)
+            .unwrap_or_default()
+    }
+
+    fn clear(&mut self) {
+        self.parked.clear();
+        self.rounds.clear();
+    }
+}
+
 // A basic attack's routines live in the attacker's own battle/equipment dirs and the global effect
 // dir, keyed by the swing animation rather than by a DAT file id, which is why the category is
 // dispatched here rather than through `action_dat_file_id`. BATTLE2 cmd_arg does carry a FourCC —
@@ -4495,7 +4531,11 @@ pub fn dispatch_melee_action_started(
     mut commands: Commands,
     mut last_seen: Local<u64>,
     time: Res<Time>,
-    mut follow_ups: ResMut<follow_up_swing::FollowUpSwings>,
+    // One tuple parameter: a system takes at most 16.
+    (mut follow_ups, mut reactions): (
+        ResMut<follow_up_swing::FollowUpSwings>,
+        Local<MeleeReactions>,
+    ),
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -4504,6 +4544,14 @@ pub fn dispatch_melee_action_started(
         return;
     }
     for (event_index, ev) in events.recent_with_index().rev().take(new_count).rev() {
+        match ev {
+            kuluu_snapshot::ViewerEvent::ResultReactions { actor_id, swings } => {
+                reactions.park(*actor_id, swings);
+            }
+            kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => reactions.clear(),
+            _ => {}
+        }
         let kuluu_snapshot::ViewerEvent::ActionStarted {
             actor_id,
             action_kind,
@@ -4525,6 +4573,8 @@ pub fn dispatch_melee_action_started(
         if action_kind != ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
             continue;
         }
+        // Taken before any drop below, so a dropped swing does not shift the round's kinds.
+        let reaction = reactions.next_swing(actor_id, follow_ups.is_follow_up(event_index));
         let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
             tracing::debug!(target: "combat", "COMBAT_DROP actor={} not-tracked", actor_id);
             continue;
@@ -4621,6 +4671,7 @@ pub fn dispatch_melee_action_started(
                     outcome,
                     offhand_context,
                     armed_by,
+                    reaction,
                 });
             }
             None => {
@@ -4753,6 +4804,23 @@ fn fire_hit_reaction(
                 commands,
             );
         }
+    }
+    // `atpr` is a SubRoutine of `dada`, as `crtl` is: it runs under the attacker's context with
+    // target = victim, so the add-effect spark it picks lands on the struck actor.
+    for routine in evaluate_switch(&lookup, b"atpr", ctx, UnknownFieldPolicy::Match) {
+        tracing::debug!(target: "combat", "COMBAT_RX_ADD_EFFECT attacker={} routine={}",
+                attacker.index(), fourcc(routine));
+        run_routine_on(
+            attacker,
+            &routine,
+            Some(victim),
+            q_children,
+            q_render,
+            q_active,
+            pending_inserts,
+            global,
+            commands,
+        );
     }
     // `crtl` is a SubRoutine of `dada`, so retail runs it under the swing's ATTACKER-side
     // context (target = victim): its g14*/g29* spark defs are TargetActor-attached and land
@@ -8511,6 +8579,7 @@ mod tests {
             outcome: ffxi_proto::melee::ResultOutcome::default(),
             offhand_context: Some(false),
             armed_by: *b"atk0",
+            reaction: Default::default(),
         };
         assert_eq!(pending.armed_by, *b"atk0");
         assert_ne!(
@@ -8616,6 +8685,7 @@ mod tests {
         let scheds = vec![make_scheduler(*b"daml", stages)];
         let lookup = RoutineLookup::new().with_dat(&scheds);
         let ctx = |resolution: u32| HitContext {
+            reaction: Default::default(),
             resolution,
             info: 0,
             attacker_id: 0,
@@ -8702,6 +8772,7 @@ mod tests {
                 &lookup,
                 b"dam0",
                 &HitContext {
+                    reaction: Default::default(),
                     resolution: 0,
                     info: 1,
                     attacker_id: 0,
@@ -8716,6 +8787,7 @@ mod tests {
                 &lookup,
                 b"dam0",
                 &HitContext {
+                    reaction: Default::default(),
                     resolution: 0,
                     info: 0,
                     attacker_id: 0,
@@ -8730,6 +8802,7 @@ mod tests {
             &lookup,
             b"dam0",
             &HitContext {
+                reaction: Default::default(),
                 resolution: 1,
                 info: 0,
                 attacker_id: 0,
@@ -8776,6 +8849,7 @@ mod tests {
 
     fn info_ctx(info: u32) -> HitContext {
         HitContext {
+            reaction: Default::default(),
             resolution: 0,
             info,
             attacker_id: 0,
@@ -8847,6 +8921,7 @@ mod tests {
         let scheds = vec![make_scheduler(*b"dam0", stages)];
         let lookup = RoutineLookup::new().with_dat(&scheds);
         let ctx = |offhand_context| HitContext {
+            reaction: Default::default(),
             resolution: 0,
             info: 0,
             attacker_id: 0,
@@ -8878,6 +8953,7 @@ mod tests {
     #[test]
     fn attacker_class_selector_reads_the_server_id_high_byte() {
         let ctx = |attacker_id| HitContext {
+            reaction: Default::default(),
             resolution: 0,
             info: 0,
             attacker_id,
@@ -8893,7 +8969,7 @@ mod tests {
     // No swing - a left swing or kick included - may open dam0's sbNN blocks, under either
     // fallback: the selector has no established input.
     #[test]
-    fn dam0_block_selector_never_opens_an_sb_block() {
+    fn a_spikes_kind_opens_its_sb_block_and_no_kind_opens_none() {
         let blocks: Vec<([u8; 4], u32)> = (1..=3)
             .map(|value| ([b's', b'b', b'0', b'0' + value as u8 - 1], value))
             .collect();
@@ -8902,34 +8978,86 @@ mod tests {
             blocks
                 .iter()
                 .map(|&(name, value)| {
-                    switch_case(
-                        HIT_FIELD_DAM0_BLOCK_SELECTOR,
-                        value,
-                        EQUALITY_TERMINATOR,
-                        name,
-                    )
+                    switch_case(HIT_FIELD_SPIKES_KIND, value, EQUALITY_TERMINATOR, name)
                 })
                 .collect(),
         )];
         let lookup = RoutineLookup::new().with_dat(&scheds);
-        for offhand_context in [Some(true), Some(false), None] {
+        for (spikes_kind, expected) in [(0, Vec::new()), (1, vec![*b"sb00"]), (3, vec![*b"sb02"])] {
+            let mut ctx = info_ctx(0);
+            ctx.reaction.spikes_kind = spikes_kind;
+            assert_eq!(
+                evaluate_switch(&lookup, b"dam0", &ctx, UnknownFieldPolicy::Random),
+                expected,
+                "spikes_kind={spikes_kind}"
+            );
+        }
+    }
+
+    // The reaction kinds of the Enfire, Wind Knife +1 and Blaze Spikes packets
+    // (docs/reaction-effect-lookup-implement-084c-w519-20261225.json) against ROM/0/0.DAT.
+    #[test]
+    fn real_dat_reaction_kinds_select_their_routines() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loc = root.resolve(GLOBAL_EFFECT_DIR_FILE_ID).expect("global DAT");
+        let bytes = std::fs::read(loc.path_under(&root)).expect("global DAT bytes");
+        let (schedulers, _assets, _report, _cameras) = parse_action_bytes_reporting(&bytes);
+        let lookup = RoutineLookup::new().with_dat(&schedulers);
+        let cases: [(u8, u8, &[[u8; 4]], &[[u8; 4]]); 4] = [
+            (0, 0, &[], &[*b"damg"]),
+            (1, 0, &[*b"wapr", *b"hit3"], &[*b"damg"]),
+            (3, 0, &[*b"wapr", *b"hit9"], &[*b"damg"]),
+            (0, 1, &[], &[*b"sb00", *b"damg"]),
+        ];
+        for (add_effect_kind, spikes_kind, atpr, dam0) in cases {
             let ctx = HitContext {
+                reaction: kuluu_snapshot::ResultReaction {
+                    add_effect_kind,
+                    spikes_kind,
+                },
                 resolution: 0,
                 info: 0,
                 attacker_id: 0,
-                offhand_context,
+                offhand_context: Some(false),
             };
             assert_eq!(
-                ctx.field(HIT_FIELD_DAM0_BLOCK_SELECTOR),
-                Some(HIT_FIELD_UNRESOLVED_VALUE)
+                evaluate_switch(&lookup, b"atpr", &ctx, UnknownFieldPolicy::Match),
+                atpr,
+                "atpr add_effect={add_effect_kind} spikes={spikes_kind}"
             );
-            assert!(evaluate_switch(&lookup, b"dam0", &ctx, UnknownFieldPolicy::Match).is_empty());
-            for _ in 0..64 {
-                assert!(
-                    evaluate_switch(&lookup, b"dam0", &ctx, UnknownFieldPolicy::Random).is_empty()
-                );
-            }
+            assert_eq!(
+                evaluate_switch(&lookup, b"dam0", &ctx, UnknownFieldPolicy::Random),
+                dam0,
+                "dam0 add_effect={add_effect_kind} spikes={spikes_kind}"
+            );
         }
+    }
+
+    #[test]
+    fn each_swing_of_a_round_takes_its_own_reaction_kinds() {
+        let fire = kuluu_snapshot::ResultReaction {
+            add_effect_kind: 1,
+            spikes_kind: 0,
+        };
+        let spikes = kuluu_snapshot::ResultReaction {
+            add_effect_kind: 0,
+            spikes_kind: 1,
+        };
+        let none = kuluu_snapshot::ResultReaction::default();
+        let mut reactions = MeleeReactions::default();
+        reactions.park(1, &[fire, spikes]);
+        assert_eq!(reactions.next_swing(1, false), fire);
+        assert_eq!(reactions.next_swing(1, true), spikes);
+        assert_eq!(reactions.next_swing(1, true), none);
+        reactions.park(1, &[spikes]);
+        assert_eq!(reactions.next_swing(1, false), spikes);
+        assert_eq!(
+            reactions.next_swing(1, false),
+            none,
+            "a round with no kinds"
+        );
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -9196,6 +9324,7 @@ mod tests {
         for offhand in [false, true] {
             for info in [0, critical, defeated, critical | defeated] {
                 let ctx = HitContext {
+                    reaction: Default::default(),
                     resolution: 0,
                     info,
                     attacker_id: 0,
@@ -9216,6 +9345,7 @@ mod tests {
                 &lookup,
                 b"dam0",
                 &HitContext {
+                    reaction: Default::default(),
                     resolution: 1,
                     info: 0,
                     attacker_id: 0,
@@ -9230,6 +9360,7 @@ mod tests {
                 &lookup,
                 b"dam0",
                 &HitContext {
+                    reaction: Default::default(),
                     resolution: 2,
                     info: 0,
                     attacker_id: 0,
@@ -9244,6 +9375,7 @@ mod tests {
                 &lookup,
                 b"dam0",
                 &HitContext {
+                    reaction: Default::default(),
                     resolution: 3,
                     info: 0,
                     attacker_id: 0,
@@ -9258,6 +9390,7 @@ mod tests {
                 &lookup,
                 b"dam0",
                 &HitContext {
+                    reaction: Default::default(),
                     resolution: 4,
                     info: 0,
                     attacker_id: 0,
@@ -9277,6 +9410,7 @@ mod tests {
                     &lookup,
                     b"crtl",
                     &HitContext {
+                        reaction: Default::default(),
                         resolution: 0,
                         info: ffxi_proto::melee::INFO_CRITICAL_HIT.into(),
                         attacker_id,
@@ -9382,6 +9516,7 @@ mod tests {
                         &lookup,
                         b"crtl",
                         &HitContext {
+                            reaction: Default::default(),
                             resolution: 0,
                             info,
                             attacker_id,
@@ -11175,6 +11310,7 @@ mod tests {
             (ActionResolution::Parry, *b"pary", "pym"),
         ] {
             let ctx = HitContext {
+                reaction: Default::default(),
                 resolution: resolution.to_wire().into(),
                 info: 0,
                 attacker_id: ffxi_dat::npc_names::compose_id(0, 1),

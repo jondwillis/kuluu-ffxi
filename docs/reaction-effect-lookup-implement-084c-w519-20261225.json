@@ -1,0 +1,35 @@
+{
+ "title": "kuluu-next-ptu4.38: how an action result's add-effect and spikes kinds select their effects",
+ "actor": "implement-084c-w519",
+ "date": "2026-12-25",
+ "observation": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json",
+ "packet_fields": {
+  "layout": "vendor/server/src/map/packets/s2c/0x028_battle2.cpp pack order: after modifier, has_proc(1) proc kind(6) info(4) value(17) message(10), then has_react(1) react kind(6) info(4) value(14) message(10)",
+  "source": "artifacts/implement-084c-w506/{ae229,ae163,spikes44}.tap.json, decoded from the packet bytes",
+  "enfire": {"actor": "player 13", "target": "hare 17186877", "add_effect": {"kind": 1, "info": 0, "value": 25, "message": 229}, "result_animation": 0, "spikes": null},
+  "wind_knife": {"actor": "player 13", "target": "hare 17186877", "add_effect": {"kind": 3, "info": 0, "value": "1 or 2", "message": 163}, "spikes": null},
+  "blaze_spikes": {"actor": "hare 17186877", "target": "player 13", "add_effect": null, "spikes": {"kind": 1, "info": 0, "value": 30, "message": 44}},
+  "kind_names": "server enums src/map/enums/action/proc_kind.h and react_kind.h (build/lsb-server): add-effect 1 FireDamage, 3 WindDamage; spikes 1 BlazeSpikes"
+ },
+ "lookup_rule": {
+  "statement": "Neither kind indexes a file table. The global effect directory ROM/0/0.DAT selects a routine by testing the result's kind. The swing's damage routine dada calls atpr, then crtl, then the damage callback, then dam0. atpr switches on the add-effect kind (condition field 0x2F) and dam0 switches on the spikes kind (condition field 0x33).",
+  "atpr": "runs under the attacker with the victim as target. kind > 0 calls wapr; 1 hit3, 2 hit5, 3 hit9, 4 hit8, 5 hit4, 6 hi10, 7 hit6, 8 hit7, 9 hi15, 10 hi16, 11 hi17, 12 hi18, 13 hi19, 14 hi20, 15 hi22, 16 hi21, 17 hi23, 18 hi24, 19 hi23, 20 rifu, 21 hi26, 22 hi30, 23 hi31",
+  "dam0": "runs on the victim with the attacker as target. spikes kind 1..10 calls sb00..sb09 through on-target links, 63 calls cnt0",
+  "evidence": "native inspection of the installed ROM/0/0.DAT (condition words of atpr, dam0, dada)",
+  "field_number_evidence": "Pinned reference translated code, November tree: the condition-field reader near guest address 0x10062A57 maps selectors 0x28..0x36 to consecutive members of the action result through a jump table at 0x10062D10. In packet order 0x2F is the add-effect kind and 0x33 is the spikes kind."
+ },
+ "skillchain_path_is_separate": "The stage 0x80 handler (guest 0x100A8E30) indexes the skillchain spell table for effect routines that link proc. It is Kuluu's SkillchainEffectPlugin and is unchanged.",
+ "effects": {
+  "enfire_229": {"routine": "atpr -> wapr, hit3", "actor": "over the hit target", "content": "hit3: generators g03s, g030, g031, g032, g033; textures hit7 and hi52; sound 5033"},
+  "wind_knife_163": {"routine": "atpr -> wapr, hit9", "actor": "over the hit target", "content": "hit9: generators g09s, g092, g091, g093; textures hit9, hit7, eisy; sound 5002"},
+  "blaze_spikes_44": {"routine": "dam0 -> sb00", "actor": "over the attacker", "content": "sb00: generators gs00, gs02, sound 5045, then links hit3; textures hi17, hit4"}
+ },
+ "kuluu_change": "The session sends ViewerEvent::ResultReactions before a basic attack's ActionStarted. The melee dispatch gives each swing its own kinds. The hit reaction evaluates atpr on the attacker and dam0 with the spikes kind.",
+ "unverified": [
+  "No frame or unit test has run: this branch was written without a compile.",
+  "Effect colour, placement, start against the hit and duration have no paired check. The generator contents were identified by routine and resource names, not rendered.",
+  "Kuluu starts atpr at the damage callback; dada starts it 4 routine ticks earlier.",
+  "Ranged attacks (ldad calls atpr) and weapon-skill or spell results do not reach this path in Kuluu.",
+  "Spikes kinds 2..10 and 63, and add-effect kinds other than 1 and 3, were read from the DAT and not observed."
+ ]
+}

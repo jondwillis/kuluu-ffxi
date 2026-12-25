@@ -5063,6 +5063,14 @@ pub struct FollowUpSwing {
     pub value: u32,
 }
 
+/// The reaction kinds of one basic-attack result: the add-effect block's kind on the target and
+/// the spikes block's kind that answers the attacker, 0 where the result has no such block.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ResultReaction {
+    pub add_effect_kind: u8,
+    pub spikes_kind: u8,
+}
+
 /// The wire content of an s2c 0x017 kind 0x0C prompt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GmTellPrompt {
@@ -5421,6 +5429,14 @@ pub enum ViewerEvent {
     /// across the zone change that answers it, unless
     /// [`ViewerEvent::ZoneLineRefused`] comes first.
     MogHouseExitRequested,
+
+    /// The reaction kinds of every result on the primary target of one basic-attack 0x028, in
+    /// packet order, sent only when a result has one. It precedes the `ActionStarted` of the
+    /// same 0x028.
+    ResultReactions {
+        actor_id: u32,
+        swings: Vec<ResultReaction>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
