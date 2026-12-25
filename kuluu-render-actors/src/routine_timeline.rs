@@ -8,15 +8,20 @@ use ffxi_dat::scheduler::{BusyHold, Scheduler, StageKind, TimedStage};
 
 use kuluu_render_core::frame_clock::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_core::lcg::lcg_next;
+use kuluu_render_core::vana_time::VanaClock;
 use kuluu_render_gfx::action_assets::{ActionAssets, RoutineTree};
 
 pub mod census;
+mod clock_gate;
+#[cfg(test)]
+mod clock_gate_tests;
 pub mod control_flow;
 #[cfg(test)]
 mod model_condition_tests;
 mod paced_clock;
 pub mod routine_tasks;
 
+use clock_gate::{clock_ticks, HeldPass, RoutineBody};
 use control_flow::{Branches, Guard};
 pub use paced_clock::{
     advance_routine_clock, routine_delta_secs, BaselineRoutineClockPlugin, PacedRoutineClock,
@@ -484,6 +489,10 @@ pub struct ActiveScheduler {
     /// The routines the flatten compiled into `stages`. Empty for a task graph and for a
     /// timeline built from one scheduler without its calls.
     pub calls: Vec<RoutineCall>,
+
+    /// The stages that wait behind the routine's clock gates, which `stages` leaves out. Empty
+    /// for a task graph and for a timeline built from one scheduler without its calls.
+    gates: Vec<HeldPass>,
 }
 
 impl ActiveScheduler {
@@ -542,6 +551,7 @@ impl ActiveScheduler {
             loop_start: None,
             busy: RoutineBusy::None,
             calls: Vec::new(),
+            gates: Vec::new(),
         }
     }
 
@@ -611,23 +621,24 @@ impl ActiveScheduler {
     // name - the value PendingHitReaction arms with.
     pub fn effects_only_merged(lookup: &RoutineLookup, names: &[[u8; 4]]) -> Option<Self> {
         let first = *names.iter().find(|n| lookup.get(n).is_some())?;
-        let mut branches = Branches::default();
+        let mut body = RoutineBody::default();
         let mut compiled = Vec::new();
-        let mut calls = Vec::new();
         for name in names {
             compile_root(
                 lookup,
                 None,
                 name,
                 MotionStages::Suppress,
-                &mut branches,
+                &mut body,
                 &mut compiled,
-                &mut calls,
             );
         }
-        compiled.sort_by_key(|(stage, _)| stage.frame);
-        let (stages, guards) = compiled.into_iter().unzip();
-        branches.stage_guards = guards;
+        let RoutineBody {
+            stages,
+            branches,
+            calls,
+            gates,
+        } = body.with_stages(compiled);
         Some(Self {
             instance: NEXT_ROUTINE_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             stages,
@@ -654,6 +665,7 @@ impl ActiveScheduler {
             loop_start: None,
             busy: RoutineBusy::None,
             calls,
+            gates,
         })
     }
 
@@ -682,9 +694,8 @@ impl ActiveScheduler {
         action_result: ActionResultFields,
     ) -> Option<Self> {
         lookup.get(name)?;
-        let mut branches = Branches::default();
+        let mut body = RoutineBody::default();
         let mut compiled = Vec::new();
-        let mut calls = Vec::new();
         RoutineCompiler {
             lookup,
             caster,
@@ -695,14 +706,18 @@ impl ActiveScheduler {
                 action_result,
             },
             path: Vec::new(),
-            branches: &mut branches,
+            branches: &mut body.branches,
             out: &mut compiled,
-            calls: &mut calls,
+            calls: &mut body.calls,
+            gates: &mut body.gates,
         }
         .inline(name, 0, 0, &[]);
-        compiled.sort_by_key(|(stage, _)| stage.frame);
-        let (stages, guards) = compiled.into_iter().unzip();
-        branches.stage_guards = guards;
+        let RoutineBody {
+            stages,
+            branches,
+            calls,
+            gates,
+        } = body.with_stages(compiled);
         Some(Self {
             instance: NEXT_ROUTINE_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             stages,
@@ -729,6 +744,7 @@ impl ActiveScheduler {
             loop_start: None,
             busy: RoutineBusy::None,
             calls,
+            gates,
         })
     }
 
@@ -927,7 +943,8 @@ impl ActiveScheduler {
     }
 
     pub fn finished(&self) -> bool {
-        self.cursor >= self.stages.len()
+        !self.holds_clock_gate()
+            && self.cursor >= self.stages.len()
             && !self.branches.pending()
             && self.tasks.as_ref().is_none_or(|tasks| tasks.is_empty())
     }
@@ -1508,6 +1525,7 @@ pub struct CutsceneMotionDone {
 pub fn tick_active_schedulers(
     time: Res<Time>,
     routine_clock: Option<Res<RoutineClock>>,
+    vana_clock: Option<Res<VanaClock>>,
     mut q: Query<(Entity, &mut ActiveSchedulers)>,
     mut writer: MessageWriter<SchedulerStageEvent>,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
@@ -1527,6 +1545,7 @@ pub fn tick_active_schedulers(
         #[cfg(target_arch = "wasm32")]
         let mut context = ModelRoutineContext::default();
         context.act_index = q_world.get(entity).ok().map(|w| w.act_index);
+        let mut passes = Vec::new();
         for sched in &mut scheds.routines {
             let dt = dt * sched.speed;
             sched.elapsed += dt;
@@ -1569,6 +1588,12 @@ pub fn tick_active_schedulers(
                     sched.done_reported = true;
                 }
             }
+            if let Some(clock) = vana_clock.as_deref().filter(|_| sched.holds_clock_gate()) {
+                passes.extend(sched.open_clock_gates(clock_ticks(clock)));
+            }
+        }
+        for pass in passes {
+            scheds.push(pass);
         }
 
         scheds.routines.retain(|sched| {
@@ -1791,9 +1816,8 @@ fn compile_root(
     caster: Option<&RoutineLookup>,
     name: &[u8; 4],
     motion: MotionStages,
-    branches: &mut Branches,
+    body: &mut RoutineBody,
     out: &mut Vec<(TimedStage, Vec<Guard>)>,
-    calls: &mut Vec<RoutineCall>,
 ) {
     RoutineCompiler {
         lookup,
@@ -1802,9 +1826,10 @@ fn compile_root(
         inline_switches: false,
         fields: DecidableFields::MODEL,
         path: Vec::new(),
-        branches,
+        branches: &mut body.branches,
         out,
-        calls,
+        calls: &mut body.calls,
+        gates: &mut body.gates,
     }
     .inline(name, 0, 0, &[]);
 }
@@ -1850,9 +1875,31 @@ struct RoutineCompiler<'a, 'd> {
     branches: &'a mut Branches,
     out: &'a mut Vec<(TimedStage, Vec<Guard>)>,
     calls: &'a mut Vec<RoutineCall>,
+    gates: &'a mut Vec<HeldPass>,
 }
 
 impl RoutineCompiler<'_, '_> {
+    /// Compiles `routine` into a timeline of its own, with the settings and call path of this
+    /// one.
+    fn compile_apart(&self, name: &[u8; 4], routine: &Scheduler) -> RoutineBody {
+        let mut body = RoutineBody::default();
+        let mut compiled = Vec::new();
+        RoutineCompiler {
+            lookup: self.lookup,
+            caster: self.caster,
+            motion: self.motion,
+            inline_switches: self.inline_switches,
+            fields: self.fields,
+            path: self.path.clone(),
+            branches: &mut body.branches,
+            out: &mut compiled,
+            calls: &mut body.calls,
+            gates: &mut body.gates,
+        }
+        .inline_routine(name, routine, 0, 0, &[]);
+        body.with_stages(compiled)
+    }
+
     // Inlines `name` at `base_frame` into one timeline. Every stage carries the guards of the
     // branches that must hold for it to run: `outer` from the callers, then the routine's own.
     // A child started by a call has already run `birth_ticks` of its own time in the call frame.
@@ -1871,6 +1918,23 @@ impl RoutineCompiler<'_, '_> {
         outer: &[Guard],
     ) {
         if self.path.len() > MAX_SUBROUTINE_DEPTH || self.path.contains(name) {
+            return;
+        }
+        // A gate under a caller's branch stays an inert stage: the pass would outlive the
+        // decision, and no shipped routine has one.
+        if let Some(gated) = outer
+            .is_empty()
+            .then(|| routine.split_at_clock_gate())
+            .flatten()
+        {
+            let body = self.compile_apart(name, &gated.after);
+            self.gates.push(HeldPass {
+                frame: base_frame + gated.gate_frame.saturating_sub(birth_ticks),
+                window: gated.window,
+                body,
+                next_check: None,
+            });
+            self.inline_routine(name, &gated.before, base_frame, birth_ticks, outer);
             return;
         }
         let parent = self.path.last().copied();

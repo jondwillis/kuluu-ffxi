@@ -474,6 +474,7 @@ mod tests {
         TimedStage {
             frame,
             stage: SchedulerStage {
+                clock_window: None,
                 hand_off_to: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: StageKind::FollowPoints,

@@ -4015,6 +4015,7 @@ mod tests {
         let stage = |kind: StageKind, raw_type: u8, stage_words: u8, frames: i16| TimedStage {
             frame: 0,
             stage: SchedulerStage {
+                clock_window: None,
                 hand_off_to: None,
                 kind,
                 raw_type,

@@ -14642,6 +14642,7 @@ mod tests {
         ffxi_dat::scheduler::TimedStage {
             frame: 0,
             stage: ffxi_dat::scheduler::SchedulerStage {
+                clock_window: None,
                 hand_off_to: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: ffxi_dat::scheduler::StageKind::Particle,
