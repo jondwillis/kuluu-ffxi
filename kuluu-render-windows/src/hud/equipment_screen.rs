@@ -464,7 +464,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                             header,
                                             EquipRole::StorageTitle,
                                             11.0,
-                                            theme::TITLE,
+                                            theme::TEXT,
                                         );
                                     });
                                 for i in 0..STORAGE_ROWS {
@@ -1349,7 +1349,7 @@ fn role_value(
             None => (String::new(), theme::TEXT, false),
         },
         EquipRole::StorageBadge => (String::new(), theme::TEXT, true),
-        EquipRole::StorageTitle => ("Storage Options▸".to_string(), theme::TITLE, true),
+        EquipRole::StorageTitle => ("Storage Options \u{25B6}".to_string(), theme::TEXT, true),
         EquipRole::StorageRow(i) => {
             let list_idx = storage_start + i;
             if storage_rows.is_empty() && i == 0 {
