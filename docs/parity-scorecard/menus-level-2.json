@@ -183,10 +183,10 @@
    "family": "menus-level-2",
    "scenario": "Macros: Edit Equip. Set > Edit slot editor",
    "status": "different",
-   "bead": "kuluu-next-zqlo.31.69",
-   "evidence": "docs/ui-check-batch15b-record-implement-084c-w271-20261225.json; artifacts/implement-084c-w271/list_main_kuluu.png artifacts/implement-084c-w271/so_enter_kuluu.png artifacts/implement-084c-w271/grid_focus_fresh_kuluu.png",
-   "reason": "5f5598ffb: slot lists, opening cursor, empty plates, help line and unfiltered grid list match. Still different: no storage container list, piece list merges other containers and wraps, no Right/Left jump, grid list order (.69).",
-   "identity": "084c-w271-5f5598ffb",
+   "bead": "kuluu-next-zqlo.31.80",
+   "evidence": "artifacts/implement-084c-w321/c02_up.png, c05_down18.png, l04_reenter.png, w01_w2.png, sheet_q.png against artifacts/implement-084c-w302/item3_edit_equip/",
+   "reason": "Kuluu 1c157d340: container list opens, Inventory-only default, list ends and grid order match. Still differs: container list does not wrap, reopens on Inventory, Wardrobe 2 header mark blank, long piece list does not page on Right/Left.",
+   "identity": "084c-w321-1c157d340",
    "reason_class": "needs-fix"
   },
   {
