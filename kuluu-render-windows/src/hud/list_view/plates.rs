@@ -63,6 +63,18 @@ pub(crate) fn compact_count_node() -> Node {
     }
 }
 
+/// The item picture over its whole slot plate, bevel included.
+pub(crate) fn compact_icon_node() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: pt(-1.0),
+        top: pt(-2.0),
+        width: pt(COMPACT_ICON_PX),
+        height: pt(COMPACT_ICON_PX),
+        ..default()
+    }
+}
+
 /// Spawns one compact item row: the cursor bar, the slot plate with the item
 /// icon and its stack count, and the clipped name. Each bundle carries the
 /// owner's marks for the part it updates. The returned row takes further
@@ -80,20 +92,8 @@ pub(crate) fn spawn_compact_item_row<'a>(
     row.with_children(|row| {
         row.spawn((bar, compact_row_bar()));
         row.spawn(compact_slot_plate()).with_children(|plate| {
-            // The icon covers the whole slot, bevel included.
             plate
-                .spawn((
-                    icon,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: pt(-1.0),
-                        top: pt(-2.0),
-                        width: pt(COMPACT_ICON_PX),
-                        height: pt(COMPACT_ICON_PX),
-                        ..default()
-                    },
-                    ImageNode::new(placeholder),
-                ))
+                .spawn((icon, compact_icon_node(), ImageNode::new(placeholder)))
                 .with_children(|icon| {
                     item_grid::spawn_stack_count(
                         icon,

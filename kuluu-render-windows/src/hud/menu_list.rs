@@ -169,8 +169,8 @@ pub(super) enum RowText {
     Menu,
     /// The upright proportional face at the item list size, as Currencies rows draw.
     List,
-    /// The item lists' face and tracking, with a header row as the Equipment list's "Storage
-    /// Options" heading.
+    /// The item lists' face and tracking, each row picture on the item slot plate, and a header
+    /// row as the Equipment list's "Storage Options" heading.
     Item,
 }
 
@@ -357,6 +357,10 @@ const UNDERLINE_COLOR: Color = Color::srgb_u8(204, 40, 28);
 /// (artifacts/survey-c8a2/wa/ref/r04-focus3-crop.png).
 const NOTE_ARROW: &str = "\u{25ba}";
 const NOTE_ARROW_COLOR: Color = Color::srgb_u8(204, 40, 28);
+
+/// The item slot plate under a [`RowText::Item`] row's picture.
+#[derive(Component)]
+struct RowIconPlate;
 
 /// A row slot of a menu list. Slot `n` draws row `n` of its list.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -632,17 +636,7 @@ pub(super) fn spawn_slots_in(
                     menu_cell_art::spawn_list_pointer_anchor(cell);
                     slot_pill::spawn_icon(cell);
                     slot_pill::spawn_leading_dot(cell);
-                    cell.spawn((
-                        RowIcon,
-                        Node {
-                            display: Display::None,
-                            width: ROW_ICON_SIZE.val(),
-                            height: ROW_ICON_SIZE.val(),
-                            flex_shrink: 0.0,
-                            ..default()
-                        },
-                        ImageNode::default(),
-                    ));
+                    spawn_row_icon(cell, role);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
                     spawn_label(cell, role);
@@ -715,6 +709,39 @@ pub(super) fn spawn_slots_in(
     }
 }
 
+/// The hidden picture node of a row slot.
+fn spawn_row_icon(cell: &mut ChildSpawnerCommands, role: RowText) {
+    if role != RowText::Item {
+        cell.spawn((
+            RowIcon,
+            Node {
+                display: Display::None,
+                width: ROW_ICON_SIZE.val(),
+                height: ROW_ICON_SIZE.val(),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            ImageNode::default(),
+        ));
+        return;
+    }
+    let (compact, slot, mut node, face, edge) = list_view::compact_slot_plate();
+    node.display = Display::None;
+    node.align_self = AlignSelf::Center;
+    node.margin = UiRect::right(style::space::GUTTER.val());
+    cell.spawn((RowIconPlate, compact, slot, node, face, edge))
+        .with_children(|plate| {
+            plate.spawn((
+                RowIcon,
+                Node {
+                    display: Display::None,
+                    ..list_view::compact_icon_node()
+                },
+                ImageNode::default(),
+            ));
+        });
+}
+
 fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText) {
     let size = role.label_size();
     let main = (RowPart::Label, LabelRuns::default());
@@ -744,6 +771,7 @@ fn draw_row_icons(
     slots: Query<(&MenuListSlot, &Children)>,
     cells: Query<&Children>,
     mut icons: Query<(&mut Node, &mut ImageNode), With<RowIcon>>,
+    mut plates: Query<(&mut Node, &Children), (With<RowIconPlate>, Without<RowIcon>)>,
 ) {
     for (list, list_children) in &lists {
         for (slot, children) in list_children.iter().filter_map(|row| slots.get(row).ok()) {
@@ -755,23 +783,32 @@ fn draw_row_icons(
             } else {
                 UiRect::ZERO
             };
+            let shown = if handle.is_some() {
+                Display::Flex
+            } else {
+                Display::None
+            };
             for part in children
                 .iter()
                 .filter_map(|cell| cells.get(cell).ok())
                 .flat_map(|parts| parts.iter())
             {
-                let Ok((mut node, mut image)) = icons.get_mut(part) else {
+                // A plated picture is one level down and keeps the plate's place.
+                let (icon, plated) = match plates.get_mut(part) {
+                    Ok((mut plate, under)) => {
+                        set_display(&mut plate, shown);
+                        match under.iter().find(|child| icons.contains(*child)) {
+                            Some(icon) => (icon, true),
+                            None => continue,
+                        }
+                    }
+                    Err(_) => (part, false),
+                };
+                let Ok((mut node, mut image)) = icons.get_mut(icon) else {
                     continue;
                 };
-                set_display(
-                    &mut node,
-                    if handle.is_some() {
-                        Display::Flex
-                    } else {
-                        Display::None
-                    },
-                );
-                if node.margin != margin {
+                set_display(&mut node, shown);
+                if !plated && node.margin != margin {
                     node.margin = margin;
                 }
                 if let Some(handle) = handle {
@@ -1497,6 +1534,10 @@ fn draw_row_counts(
                 .iter()
                 .filter_map(|cell| cells.get(cell).ok())
                 .flat_map(|parts| parts.iter())
+                .flat_map(|part| {
+                    let under = cells.get(part).into_iter().flat_map(|under| under.iter());
+                    std::iter::once(part).chain(under)
+                })
             {
                 let Ok(parts) = icons.get(icon) else {
                     continue;

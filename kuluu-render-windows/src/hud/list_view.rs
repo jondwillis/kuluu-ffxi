@@ -6,10 +6,10 @@ mod grip;
 mod plates;
 pub(crate) use grip::{add_scroll_grip, ScrollGripDrag, ScrollGripKey};
 pub(crate) use plates::{
-    compact_count_node, compact_row_bar, compact_row_node, compact_slot_plate, item_text_style,
-    list_heading_style, list_row_text_style, row_value, set_slot_icon, slanted_value,
-    slanted_value_style, spawn_compact_item_row, storage_heading_label, storage_heading_style,
-    STORAGE_HEADING_SIZE,
+    compact_count_node, compact_icon_node, compact_row_bar, compact_row_node, compact_slot_plate,
+    item_text_style, list_heading_style, list_row_text_style, row_value, set_slot_icon,
+    slanted_value, slanted_value_style, spawn_compact_item_row, storage_heading_label,
+    storage_heading_style, CompactSlot, STORAGE_HEADING_SIZE,
 };
 
 use crate::hud::style::pt;

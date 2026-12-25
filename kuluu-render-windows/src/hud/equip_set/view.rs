@@ -46,10 +46,6 @@ pub const PIECE_ROWS: usize = 9;
 
 const _: () = assert!(PIECE_ROWS + 1 == list_view::LIST_ROWS);
 
-/// Texels on a side of the empty piece box, and in its bevel.
-const BLANK_PIECE_SIDE: u32 = 16;
-const BLANK_PIECE_BEVEL: u32 = 2;
-
 /// Draws the equipment set windows. The client's set owner moves the
 /// cursors and changes the sets; this plugin only reads them.
 pub struct EquipSetViewPlugin {
@@ -104,8 +100,8 @@ struct PieceWindow;
 #[derive(Component)]
 struct StorageWindow;
 
-/// The picture of a piece row with no item: the reference draws an empty box
-/// there, which also keeps the labels in one column.
+/// The picture of a piece row with no item: nothing, so the row's plate shows as the empty box
+/// the reference draws there, which also keeps the labels in one column.
 #[derive(Component)]
 struct BlankPiece(Handle<Image>);
 
@@ -230,6 +226,7 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     // edges of the two windows line up, as in the reference.
     let (list, mut node, fill, border) = menu_list::frame();
     node.min_height = GRID_PANE_HEIGHT.val();
+    let placeholder = transparent_placeholder(&mut images);
     let pieces = commands
         .spawn((
             PieceWindow,
@@ -238,7 +235,7 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             node,
             fill,
             border,
-            BlankPiece(images.add(blank_piece_image())),
+            BlankPiece(placeholder.clone()),
             RowIconCounts::default(),
             RowText::Item,
         ))
@@ -252,7 +249,6 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         })
         .id();
 
-    let placeholder = transparent_placeholder(&mut images);
     let (mut node, fill, border) = crate::hud::chrome::menu_frame();
     node.display = Display::None;
     node.width = style::pt(PANE_WIDTH_PX);
@@ -877,36 +873,6 @@ fn present_piece_detail(
             row.input = badge_input;
         }
     }
-}
-
-/// A sunken grey box, which the reference draws where a row has no item.
-fn blank_piece_image() -> Image {
-    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-    let far = BLANK_PIECE_SIDE - BLANK_PIECE_BEVEL;
-    let texels = (0..BLANK_PIECE_SIDE)
-        .flat_map(|y| (0..BLANK_PIECE_SIDE).map(move |x| (x, y)))
-        .flat_map(|(x, y)| {
-            let color = if x >= far || y >= far {
-                theme::EMPTY_ICON_LIGHT
-            } else if x < BLANK_PIECE_BEVEL || y < BLANK_PIECE_BEVEL {
-                theme::EMPTY_ICON_SHADE
-            } else {
-                theme::EMPTY_ICON_FACE
-            };
-            color.to_srgba().to_u8_array()
-        })
-        .collect();
-    Image::new(
-        Extent3d {
-            width: BLANK_PIECE_SIDE,
-            height: BLANK_PIECE_SIDE,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        texels,
-        TextureFormat::Rgba8UnormSrgb,
-        bevy::asset::RenderAssetUsages::default(),
-    )
 }
 
 fn is_own_question(text: &str) -> bool {

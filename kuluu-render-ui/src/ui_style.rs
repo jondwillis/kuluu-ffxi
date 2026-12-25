@@ -818,12 +818,6 @@ pub mod theme {
     pub const CURSOR: Color = Color::srgb(1.0, 0.84, 0.36);
     /// The red mark of a party row Rearrange picked first.
     pub const PICK_MARK: Color = Color::srgb_u8(222, 48, 36);
-    /// The box a list row draws where it has no item picture: face, shaded top
-    /// and left bevel, lit bottom and right bevel
-    /// (artifacts/implement-084c-w203/equipset_pair_3x.png).
-    pub const EMPTY_ICON_FACE: Color = Color::srgb_u8(112, 110, 113);
-    pub const EMPTY_ICON_SHADE: Color = Color::srgb_u8(62, 60, 62);
-    pub const EMPTY_ICON_LIGHT: Color = Color::srgb_u8(150, 147, 150);
     /// The edge, tint and label of the equipment slot under the cursor, from the
     /// reference Equipment window (artifacts/implement-084c-w87/equipment_ref.png).
     pub const EQUIP_CURSOR: Color = Color::srgb_u8(255, 133, 69);
