@@ -238,6 +238,12 @@
    {"path": "artifacts/implement-084c-w412/04-mogsafe1-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Layout list for Mog Safe: title \"Mog Safe\", count 3/50"},
    {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Layout list for Mog Safe, full: 18 px rows, furnishing card with a pale element orb (Vana'clock)"}
   ],
+  "mog-house/orchestrion-instrument-query": [
+   {"path": "artifacts/implement-d433-w21/q1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json", "note": "Orchestrion and Spinet placed"}
+  ],
+  "mog-house/orchestrion-spinet-list": [
+   {"path": "artifacts/implement-d433-w21/s1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json", "note": "Orchestrion and Spinet placed"}
+  ],
   "party/job-column": [
    {"path": "artifacts/implement-084c-w351/r20_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Job strings left of the party box: [NIN99/WHM49] and a blank sub job"}
   ],

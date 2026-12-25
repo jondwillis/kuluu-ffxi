@@ -1,0 +1,33 @@
+{
+ "schema": "kuluu.orchestrion-spinet-visitor-paired-observations/1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w21",
+ "bead": "kuluu-next-zm81.14",
+ "host": "JonathaMini8044.lan; server xi-trial; a build ran on the host, so no timing is recorded",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, root /Volumes/Kuluu/src/xi-ref-audio, baseline profile, --timing --silent-audio, FFXI_SOUND_LOG=1; Surveyfour (char 15)",
+  "kuluu": "build/implement-d433/kuluu-8c645b35d (main 8c645b35d), baseline menu profile, minimal-ui --timing, --sound --master-volume 0.001; Surveyfoun (char 16)"
+ },
+ "evidence_root": "artifacts/implement-d433-w21/ (frames, ref-sound.log, kuluu-music.log, music-transitions.txt)",
+ "fixture": {
+  "staging": "SQL with both characters offline: Orchestrion (426) and Spinet (3677) inserted in Mog Safe slots 7 and 8 of chars 15 and 16, extra 00 40 (installed) with distinct grid cells. Songs as staged by the server for a GM with visible GM off.",
+  "restore": "gen_restore.py from the before-dump; the after dump is identical (md5 0ef843eb7479b4f9981785f2f9081afc)."
+ },
+ "inputs": "Both owners entered their own house through the residential door (!pos 160 -2 163, hold numpad8). Same key sequence on both at the Symphonic Curator. Visitors: party by /pcmd add and /join, host Open Mog from the Moogle menu, then GM '!exec player:visitMogHouse(<host id>, GetNPCByID(17719323))', the server function that the residential-area event finishes with.",
+ "observed": {
+  "instrument_query": "Both: 'Select an instrument.' None for now. / Orchestrion. / Spinet., instruments in green, cursor on None for now.",
+  "spinet_list": "Both: 'Change music?' Not now. / Track: Selbina. / Track: Fighters of the Crystal., 3 rows with a scroll bar. Rows below the first page were not compared.",
+  "cursor_move": "Both: moving the cursor to Track: Selbina changes no music.",
+  "preview": "Both: Enter on Track: Selbina plays track 112 and opens the confirm prompt with the cursor on No.",
+  "no_at_confirm": "Both: returns to the song list with the cursor on Selbina; 112 keeps playing.",
+  "cancel": "Both: Not now returns to the instrument query; None for now ends the event and track 126 returns.",
+  "visitor_reference_owner_kuluu_visitor": "Kuluu visitor got slot 6 track 126 after entry. Preview of Vana'diel March: no packet, stays 126. Yes: 0x05F slot 6 track 108. Owner then committed Mog House: visitor got 126.",
+  "visitor_kuluu_owner_reference_visitor": "Reference visitor opened music126 on entry. Preview of Vana'diel March: stays 126. Yes: opens music108. Owner then committed Mog House: visitor opened music126.",
+  "restore_selection": "Each owner committed Track: Mog House after the visitor run; owner and visitor both played 126."
+ },
+ "not_run": [
+  "Missing-track fallback: needs an isolated install fixture.",
+  "Spinet without an Orchestrion: the recorded source lead says the server publishes the Curator only with an Orchestrion placed; not staged or checked.",
+  "Spinet commit (Yes) and Spinet visitor playback."
+ ]
+}
