@@ -230,11 +230,10 @@
   {
    "family": "camera",
    "scenario": "Chase camera over a low bench behind the player (Southern San d'Oria !pos 123.4 0 82)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu pulls in to 3.0 yalms with the eye 0.71 high; the reference stays 4.0 back with the eye 2.64 high.",
+   "status": "matched",
+   "reason": "Same-zone placement keeps 4.0 back and 2.64 up at x 123.4, and 4.255 from the pushed body at x 125; a zone-in pulls in to 3.0 on both (eye 0.24 Kuluu, 0.35 reference).",
    "bead": "kuluu-next-f6s0.35.17",
-   "evidence": "docs/npc-names-and-costume-camera-paired-implement-084c-w201-20261224.json; artifacts/implement-084c-w201/pair_bench_nocostume.png; Kuluu 63e11bedc; 2026-12-24",
+   "evidence": "docs/batch11-zone-check-implement-084c-w234-20261224.json; artifacts/implement-084c-w234/bench123_kuluu.png against artifacts/implement-084c-w201/pair_bench_nocostume.png and the w201 motion log; Kuluu 6078dbc7d",
    "identity": "november"
   },
   {

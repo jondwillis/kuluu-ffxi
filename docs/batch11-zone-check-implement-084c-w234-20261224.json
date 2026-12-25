@@ -1,0 +1,53 @@
+{
+ "record": "Batch 11 Kuluu checks against stored reference halves",
+ "actor": "implement-084c-w234",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "kuluu": "commit 6078dbc7d, baseline menu profile, Reference Minimum, 1280x720 (2560x1440 key-drive captures); 15 FPS, or 30 FPS with --timing where stated",
+ "reference": "not launched; stored halves only",
+ "server": "shared xi-trial, character Surveynat; private local slot 0 (--why db) for the Feretory and Maze checks, released",
+ "evidence": "artifacts/implement-084c-w234/",
+ "camera_seat_8mtd7": {
+  "mog_house_zone_in": "3.0, golden camera-seat-room-arrival-w192 matches",
+  "pos_inside_mog_house": "4.0, golden camera-seat-room-reposition-w192 matches",
+  "zone_231_from_mog_house": "4.0, golden camera-seat-game-arrival-w192 matches",
+  "door_menu_exit_area_entered_from": "3.0, new golden camera-seat-mog-door-exit-8mtd7",
+  "golden_format": "the two hand-written goldens ran unchanged"
+ },
+ "low_bench_f6s0_35_17": {
+  "fps": 15,
+  "setPos_123.4": "4.0 back, eye 2.64 up, pitch 0.359; reference 4.0, 2.64, 0.359",
+  "setPos_125": "eye at x 121.0 z 82.0, yaw -1.629, pitch 0.339: the camera looks at the body the box pushed to (125.25, 81.75), 4.255 away; reference 4.255, 0.339",
+  "pos_zone_in_123.4": "3.0 back, eye 0.242 up (under the look point); reference 3.0, 0.351",
+  "note": "world_input camera.chase_distance stays 4.0 on the pulled-in zone-in; read the eye from view_translation",
+  "golden": "camera-low-bench-same-zone-f6s0-35-17"
+ },
+ "held_keys_f6s0_66_31": {
+  "method": "key-drive down, sleep, up on one connection, Commands > Config (depth 2): Enter into Gameplay, then Escape; menu_stack depth read after each; 3 trials for each hold",
+  "holds_s": [0.05, 0.1, 0.2, 0.4],
+  "15_fps": "one level for each of 24 holds",
+  "30_fps": "one level for each of 24 holds",
+  "not_checked": "physical keyboard (key-drive sends no repeat events, so this run does not exercise the repeat drop of 83d59fcdf)"
+ },
+ "macro_palette_zqlo_31_34": {
+  "reference": "artifacts/implement-0e8f-w15/ref_palette_{ctrl,alt}_ref.png",
+  "observed": "held Ctrl and Alt at 1280x720: cell names upright, key legends italic, same ten cells and order (pal_ctrl_kuluu.png, pal_alt_kuluu.png): match"
+ },
+ "maze_filter_zqlo_31_37": {
+  "reference": "artifacts/implement-b978-w39/maze/filt_ref.png",
+  "observed": "eleven pills about 30 x 13 pt at pitch 16, x 1231..1261, y 56..216; reference x 1230..1260, pitch 16; hand pointer at the cursor pill, not clipped (maze_filter_kuluu.png)",
+  "fixture": "private database: char_unlocks vouchers 01 and 02, runes 001 002 003 009 038; !setbag 80; !additem 28672",
+  "not_checked": "the list narrowing after a filter pick",
+  "new_fault": "rune page keeps the voucher list's 18h label beside Maze Rune 001 (maze_runes_kuluu.png): kuluu-next-zqlo.31.55"
+ },
+ "feretory_f6s0_27_23_17": {
+  "setup": "private database: !addallmonstrosity, !pos -358 -3.15 -470 285",
+  "matched": [
+   "species list: Lv99 white, current species green, scroll bar (fer_species_kuluu.png / w162/04, 05)",
+   "Behemoth prompt box left edge x 130 of 1280 (fer_prompt_kuluu.png / w162/06)",
+   "Rabbit Ins. I equipped: AGI +5 green, cost 2/109 (fac_equipped_kuluu.png / w162/20)",
+   "Remove all? prompt box and window scrolled to (Remove All) (fac_removeall_prompt_kuluu.png / w162/35)",
+   "after Yes the list beside the grid keeps that window (fac_after_yes_kuluu.png / w162/38)"
+  ]
+ }
+}

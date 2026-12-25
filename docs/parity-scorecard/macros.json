@@ -288,11 +288,10 @@
   {
    "family": "macros",
    "scenario": "Held macro palette: cell name face",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu ba4aa9e7f draws cell names bold italic; the reference draws them upright regular and italicises only the key legend.",
+   "status": "matched",
+   "reason": "Kuluu 6078dbc7d draws cell names upright and the key legend italic, as the reference does.",
    "bead": "kuluu-next-zqlo.31.34",
-   "evidence": "artifacts/implement-0e8f-w15/palette_pair_ctrl.png, ref_palette_ctrl_ref.png, kuluu_palette_ctrl_kuluu.png",
+   "evidence": "docs/batch11-zone-check-implement-084c-w234-20261224.json; artifacts/implement-084c-w234/pal_ctrl_kuluu.png, pal_alt_kuluu.png against artifacts/implement-0e8f-w15/ref_palette_ctrl_ref.png, ref_palette_alt_ref.png",
    "identity": "november"
   },
   {
