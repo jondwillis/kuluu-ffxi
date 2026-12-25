@@ -8234,18 +8234,17 @@ pub(crate) mod tests {
         assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
     }
 
-    #[test]
-    fn a_yaw_parks_the_turn_check_until_the_renderer_reports_the_turn() {
+    /// Event 758's yaw and turn check on the event entity, run up to the 0x76.
+    fn session_at_a_turn_check(heading: u32) -> DialogSession {
         use crate::test_support::{NPC, ZONE};
         const EVENT: u16 = 758;
-        const HEADING: u32 = 2700;
         let mut program = vec![0x4B];
         program.extend(ActorLookup::EVENT_ENTITY.0.to_le_bytes()); // actor @1
         program.extend(0x8000u16.to_le_bytes()); // heading @5 -> references[0]
         program.push(0x76); // TURNCHECK @7
         program.extend(ActorLookup::EVENT_ENTITY.0.to_le_bytes()); // actor @8
         program.push(0x21); // END @12
-        let block = selected_event(NPC, EVENT, program, vec![HEADING]);
+        let block = selected_event(NPC, EVENT, program, vec![heading]);
         let mut session = DialogSession::new(None, "Test".into());
         session.loaded_event_zone = Some(ZONE);
         session.loaded_string_zone = Some(ZONE);
@@ -8261,6 +8260,14 @@ pub(crate) mod tests {
             session.begin_ready(trigger).unwrap(),
             Begin::Waiting
         ));
+        session
+    }
+
+    #[test]
+    fn a_yaw_parks_the_turn_check_until_the_renderer_reports_the_turn() {
+        use crate::test_support::NPC;
+        const HEADING: u32 = 2700;
+        let mut session = session_at_a_turn_check(HEADING);
         let cues = take_scene_cues(&mut session);
         let [ResolvedCue::Scene(CutsceneCue::ActorTurn { actor, heading })] = cues.as_slice()
         else {
@@ -8275,6 +8282,23 @@ pub(crate) mod tests {
         session.motion_done(*actor, ffxi_event::TURN_HOLD_KEY);
         assert!(matches!(session.tick(0.1), Advance::Waiting));
         assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+    }
+
+    /// A session with no renderer, or a turn the renderer never reports: the hold ages out on its
+    /// deadline, so the event still finishes.
+    #[test]
+    fn a_turn_check_with_no_report_ends_on_the_hold_deadline() {
+        let mut session = session_at_a_turn_check(2700);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        let hold = session.pending_motion_holds.values_mut().next().unwrap();
+        assert_eq!(
+            hold.3,
+            std::time::Duration::from_secs(1) + MOTION_HOLD_RENDER_GRACE
+        );
+        hold.2 -= hold.3 + std::time::Duration::from_millis(1);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+        assert!(session.pending_motion_holds.is_empty());
     }
 
     #[test]
@@ -10985,6 +11009,12 @@ pub(crate) mod tests {
                     continue;
                 };
                 match cue {
+                    crate::state::CutsceneCue::ActorTurn { actor, .. }
+                    | crate::state::CutsceneCue::ActorLookAt {
+                        actor,
+                        heading: Some(_),
+                        ..
+                    } => session.motion_done(actor, ffxi_event::TURN_HOLD_KEY),
                     crate::state::CutsceneCue::Scheduler { actor, tag, .. } => {
                         session.motion_done(actor, tag);
                     }
@@ -11265,6 +11295,12 @@ pub(crate) mod tests {
                     continue;
                 };
                 match cue {
+                    crate::state::CutsceneCue::ActorTurn { actor, .. }
+                    | crate::state::CutsceneCue::ActorLookAt {
+                        actor,
+                        heading: Some(_),
+                        ..
+                    } => session.motion_done(actor, ffxi_event::TURN_HOLD_KEY),
                     crate::state::CutsceneCue::Scheduler { actor, tag, .. } => {
                         session.motion_done(actor, tag);
                     }

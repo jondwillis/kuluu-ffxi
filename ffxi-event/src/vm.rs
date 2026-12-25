@@ -8209,6 +8209,17 @@ mod tests {
     }
 
     #[test]
+    fn a_cancelled_event_ends_a_turn_check() {
+        const ACTOR: u32 = 0x010E_6102;
+        let mut e = vm(turncheck_program(ACTOR), vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([(ACTOR, 0)]));
+        e.hold_action_pending(ActorLookup(ACTOR), TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.force_cancel();
+        assert_eq!(e.step(), StepResult::Cancelled);
+    }
+
+    #[test]
     fn a_turn_hold_is_no_animation_of_the_event_entity() {
         let mut e = vm(vec![OP_ANIM_YIELD, OP_END], vec![]);
         e.hold_action_pending(ActorLookup::EVENT_ENTITY, TURN_HOLD_KEY);

@@ -417,3 +417,18 @@ fn a_yaw_of_an_actor_that_is_not_drawn_reports_at_once() {
     talk.frame();
     assert_eq!(talk.reports(), [TURN_REPORT]);
 }
+
+#[test]
+fn an_actor_that_despawns_in_a_turn_reports() {
+    let mut talk = Talk::new(SIDE);
+    talk.yaw(97 * 16 + 1382);
+    talk.frame();
+    assert_eq!(talk.reports(), []);
+    talk.app
+        .world_mut()
+        .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+        .by_id
+        .remove(&FEMITTE);
+    talk.frame();
+    assert_eq!(talk.reports(), [TURN_REPORT]);
+}
