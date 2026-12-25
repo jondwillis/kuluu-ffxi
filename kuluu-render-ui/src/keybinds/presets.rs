@@ -675,6 +675,24 @@ mod tests {
         }
     }
 
+    /// The reference toggles resting on numpad *, observed at Compact 2
+    /// (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json). It is the heal
+    /// toggle and not the lock-or-heal H.
+    #[test]
+    fn every_preset_toggles_heal_on_numpad_multiply() {
+        for preset in Preset::ALL {
+            let b = preset.bindings();
+            assert!(
+                b.matches_keycode(Action::ChordHeal, KeyCode::NumpadMultiply),
+                "{preset:?}"
+            );
+            let mut keys = bevy::input::ButtonInput::default();
+            keys.press(KeyCode::NumpadMultiply);
+            assert!(b.just_pressed(Action::ChordHeal, &keys), "{preset:?}");
+            assert!(!b.just_pressed(Action::Heal, &keys), "{preset:?}");
+        }
+    }
+
     #[test]
     fn slug_round_trip() {
         for preset in Preset::ALL {
