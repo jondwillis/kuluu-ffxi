@@ -10969,11 +10969,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family mob skill ready pose: cast clip during the wind-up (Fluid Toss, Smite of Rage)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference loops ma00 from the readies packet (cate) until the finish; Kuluu shows the ready particles but stays in the idle pose, 4 of 4 runs. The Motion stage sits in the linked routine cast, which the pose lookup does not follow.",
+   "status": "matched",
+   "reason": "Kuluu loops ma00 from the readies packet until the finish (Fluid Toss 2 of 2, Smite of Rage 2 of 2) and drops it when the skill is stunned, matching the stored reference trace.",
    "bead": "kuluu-next-w7r7.2",
-   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
+   "evidence": "docs/monster-windup-and-blend-check-implement-084c-w236-20261224.json | artifacts/implement-084c-w236/ | ref pin 4cb22de1 (stored half of implement-c399-w67), Kuluu 6078dbc7d, MacBook local slot 1 (synthetic fixtures, not LSB-produced behaviour), implement-084c-w236 2026-12-24",
    "identity": "november"
   },
   {
@@ -10989,11 +10988,10 @@
   {
    "family": "world-render",
    "scenario": "NPC-look mob first displayed already engaged (re-enters view range): no weapon draw-in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference goes straight to the battle clips (4 of 4 re-entries). Kuluu plays ink0, the draw-in, once on every re-entry (4 of 4).",
+   "status": "matched",
+   "reason": "Kuluu starts no ink or inf clip on re-entry (3 of 3) or engaged spawn (5 of 5) and shows the weapon out; engaging a displayed actor still plays the draw-in (3 of 3). The repeated draw-in start is kuluu-next-w7r7.162.",
    "bead": "kuluu-next-w7r7.59",
-   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
+   "evidence": "docs/monster-windup-and-blend-check-implement-084c-w236-20261224.json | artifacts/implement-084c-w236/ | ref pin 4cb22de1 (stored half of implement-c399-w67), Kuluu 6078dbc7d, MacBook local slot 1 (synthetic fixtures, not LSB-produced behaviour), implement-084c-w236 2026-12-24",
    "identity": "november"
   },
   {
