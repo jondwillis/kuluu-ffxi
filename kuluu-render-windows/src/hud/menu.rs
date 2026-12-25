@@ -1075,6 +1075,24 @@ pub struct MainMenuRow {
     pub slot: usize,
 }
 
+/// The general menu pane's rows, where an Options window hangs beside its
+/// list row. Other lists mark their rows [`MainMenuRow`] too and stay spawned
+/// while hidden, so a slot alone does not name the row.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(crate) struct MainPaneRows<'w, 's> {
+    rows: Query<'w, 's, (Entity, &'static MainMenuRow, &'static ChildOf)>,
+    panes: Query<'w, 's, (), With<MainMenuPane>>,
+}
+
+impl MainPaneRows<'_, '_> {
+    pub(crate) fn at(&self, slot: usize) -> Option<Entity> {
+        self.rows
+            .iter()
+            .find(|(_, row, parent)| row.slot == slot && self.panes.contains(parent.parent()))
+            .map(|(entity, ..)| entity)
+    }
+}
+
 #[derive(Message, Debug, Clone, Copy)]
 pub struct MenuRowActivated {
     pub slot: usize,

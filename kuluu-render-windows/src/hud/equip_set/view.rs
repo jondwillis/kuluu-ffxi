@@ -17,7 +17,7 @@ use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
 use crate::hud::list_view;
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
-use crate::hud::menu::{MainMenuRow, ProviderMenuRow};
+use crate::hud::menu::{MainPaneRows, ProviderMenuRow};
 use crate::hud::menu_cell_art::{
     self, spawn_menu_cell, MenuCellArt, MenuCellCursor, MenuCellFocus,
 };
@@ -331,18 +331,14 @@ fn present_options(
     mut commands: Commands,
     mode: Res<InputMode>,
     sets: Res<EquipmentSets>,
-    rows: Query<(Entity, &MainMenuRow)>,
+    rows: MainPaneRows,
     mut window: Query<(Entity, Option<&ChildOf>, &mut Node, &mut MenuList), With<OptionsWindow>>,
 ) {
     let Ok((entity, parent, mut node, mut list)) = window.single_mut() else {
         return;
     };
     let place = options_place(&mode);
-    let anchor = place.and_then(|(row, _, _)| {
-        rows.iter()
-            .find(|(_, r)| r.slot == row)
-            .map(|(entity, _)| entity)
-    });
+    let anchor = place.and_then(|(row, _, _)| rows.at(row));
     if let Some(anchor) = anchor.filter(|a| parent.is_none_or(|p| p.parent() != *a)) {
         commands.entity(entity).insert(ChildOf(anchor));
     }
@@ -645,6 +641,7 @@ fn publish_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu::{MainMenuPane, MainMenuRow};
     use kuluu_render_ui::input_mode::MenuStack;
 
     #[test]
@@ -667,9 +664,18 @@ mod tests {
             .add_systems(Startup, spawn_windows)
             .add_systems(Update, present_options.before(menu_list::MenuListSet));
         menu_list::probe::add_draw(&mut app);
+        // Another list's row at the same slot, spawned first, as a hidden
+        // window leaves one.
+        let other_pane = app.world_mut().spawn(Node::default()).id();
+        app.world_mut().spawn((
+            MainMenuRow { slot: 0 },
+            Node::default(),
+            ChildOf(other_pane),
+        ));
+        let pane = app.world_mut().spawn((MainMenuPane, Node::default())).id();
         let row = app
             .world_mut()
-            .spawn((MainMenuRow { slot: 0 }, Node::default()))
+            .spawn((MainMenuRow { slot: 0 }, Node::default(), ChildOf(pane)))
             .id();
         app.update();
         let mut stack = MenuStack::root();
