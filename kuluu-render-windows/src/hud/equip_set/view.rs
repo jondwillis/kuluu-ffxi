@@ -1,5 +1,5 @@
 //! The Edit Equip. Set windows: Options beside the set list, the slot grid,
-//! the piece list and the Yes/No questions.
+//! the piece list, its container list and the Yes/No questions.
 //!
 //! The reference kept the set list drawn while Options, a question, or the
 //! rename caret was up. The
@@ -12,7 +12,7 @@ use bevy::prelude::*;
 
 use super::{
     confirm_on_top, grid_rows, piece_row_index, piece_rows, EquipmentSets, PieceRow, SetPiece,
-    STORAGE_ROW,
+    STORAGE_CHOICES, STORAGE_ROW,
 };
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::equipment_screen::{EquipmentItemOrder, EQUIP_GRID};
@@ -81,6 +81,7 @@ impl Plugin for EquipSetViewPlugin {
                     present_grid_pieces,
                     present_piece_list,
                     present_piece_detail,
+                    present_storage,
                     publish_question,
                 )
                     .before(menu_list::MenuListSet),
@@ -96,6 +97,10 @@ struct GridWindow;
 
 #[derive(Component)]
 struct PieceWindow;
+
+/// The container list, a command box at the right of the screen.
+#[derive(Component)]
+struct StorageWindow;
 
 /// The picture of a piece row with no item: the reference draws an empty box
 /// there, which also keeps the labels in one column.
@@ -194,6 +199,29 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             node.position_type = PositionType::Absolute;
             node.right = Val::Percent(100.0);
             node.top = Val::ZERO;
+        });
+
+    let (list, mut node, fill, border) = menu_list::frame();
+    node.position_type = PositionType::Absolute;
+    node.right = style::space::PANEL_COLUMN_RIGHT.val();
+    node.top = style::space::BELOW_TOP_ROW.val();
+    commands
+        .spawn((
+            StorageWindow,
+            GlobalZIndex(style::WINDOW_Z + 1),
+            kuluu_render_core::components::InGameEntity,
+            list,
+            node,
+            fill,
+            border,
+        ))
+        .with_children(|pane| {
+            menu_list::spawn_slots(pane, STORAGE_CHOICES.len(), |row, slot| {
+                row.insert(ProviderMenuRow {
+                    slot,
+                    selection: None,
+                });
+            });
         });
 
     // No title: the heading is the list's first row, inside the pane. The top
@@ -410,7 +438,7 @@ fn grid_place(mode: &InputMode) -> Option<(u8, EquipmentIndex, bool)> {
             EquipmentIndex::from_index(top.cursor as u8).unwrap_or(EquipmentIndex::Main),
             true,
         )),
-        MenuKind::EquipSetPiece { set, slot } => Some((
+        MenuKind::EquipSetPiece { set, slot } | MenuKind::EquipSetStorage { set, slot } => Some((
             set,
             EquipmentIndex::from_index(slot).unwrap_or(EquipmentIndex::Main),
             false,
@@ -515,8 +543,38 @@ fn present_grid_pieces(
     }
 }
 
+/// The cursor of the container list while it is on top.
+fn storage_cursor(mode: &InputMode) -> Option<usize> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    let top = stack.current()?;
+    matches!(top.kind, MenuKind::EquipSetStorage { .. }).then_some(top.cursor)
+}
+
+fn present_storage(
+    mode: Res<InputMode>,
+    mut window: Query<(&mut Node, &mut MenuList), With<StorageWindow>>,
+) {
+    let Ok((mut node, mut list)) = window.single_mut() else {
+        return;
+    };
+    let want = storage_cursor(&mode).map(|cursor| MenuList {
+        rows: STORAGE_CHOICES
+            .iter()
+            .filter_map(|&id| ffxi_proto::map::container::name(id))
+            .map(MenuListRow::pill)
+            .collect(),
+        cursor: Some(cursor),
+        focused: true,
+        ..default()
+    });
+    menu_list::present(&mut node, &mut list, want);
+}
+
 fn present_piece_list(
     mode: Res<InputMode>,
+    sets: Res<EquipmentSets>,
     scene: Res<SceneState>,
     order: Res<EquipmentItemOrder>,
     mut source: IconSource,
@@ -537,21 +595,28 @@ fn present_piece_list(
             .unwrap_or_else(|| blank.0.clone()),
         _ => blank.0.clone(),
     };
+    let listed = sets.editor;
     let want = match &*mode {
-        InputMode::Menu(stack) => stack.current().and_then(|top| match top.kind {
-            MenuKind::EquipSetEdit { .. } => Some(piece_list(
+        InputMode::Menu(stack) => stack.current().and_then(|top| {
+            let (rows, cursor) = match top.kind {
+                MenuKind::EquipSetEdit { .. } => (grid_rows(&scene.snapshot, listed, &order), None),
+                MenuKind::EquipSetPiece { slot, .. } => (
+                    piece_rows(&scene.snapshot, slot, listed.container, &order),
+                    Some(top.cursor),
+                ),
+                MenuKind::EquipSetStorage { slot, .. } => (
+                    piece_rows(&scene.snapshot, slot, listed.container, &order),
+                    None,
+                ),
+                _ => return None,
+            };
+            Some(piece_list(
                 &scene.snapshot,
-                grid_rows(&scene.snapshot, &order),
-                None,
+                listed.container,
+                rows,
+                cursor,
                 &mut icon,
-            )),
-            MenuKind::EquipSetPiece { slot, .. } => Some(piece_list(
-                &scene.snapshot,
-                piece_rows(&scene.snapshot, slot, &order),
-                Some(top.cursor),
-                &mut icon,
-            )),
-            _ => None,
+            ))
         }),
         _ => None,
     };
@@ -603,10 +668,13 @@ fn piece_list_row(label: impl Into<String>, picture: Handle<Image>) -> MenuListR
     }
 }
 
-/// One page of the piece list under its Storage Options row. The grid shows it
-/// without a cursor.
+/// One page of the piece list under its Storage Options row. The grid and the
+/// container list show it without a cursor. The reference drew "1" in the
+/// heading's picture for Mog Wardrobe and nothing for Inventory and Mog
+/// Satchel; the other containers are unobserved and draw nothing.
 fn piece_list(
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    container: u8,
     rows: Vec<PieceRow>,
     cursor: Option<usize>,
     icon: &mut impl FnMut(SetPiece) -> Handle<Image>,
@@ -615,7 +683,8 @@ fn piece_list(
         .and_then(piece_row_index)
         .map_or(0, |i| i - i % PIECE_ROWS);
     let page = || rows.iter().skip(start).take(PIECE_ROWS);
-    let counts = std::iter::once(None)
+    let badge = (container == ffxi_proto::map::container::LOC_WARDROBE).then(|| "1".to_string());
+    let counts = std::iter::once(badge)
         .chain(page().map(|row| piece_count(snapshot, row.piece)))
         .collect();
     let heading = MenuListRow {
@@ -669,6 +738,7 @@ fn piece_count(snapshot: &kuluu_snapshot::SceneSnapshot, piece: SetPiece) -> Opt
 /// The item under the piece list's cursor. The grid's cursor names none.
 fn piece_under_cursor(
     mode: &InputMode,
+    container: u8,
     snapshot: &kuluu_snapshot::SceneSnapshot,
     order: &EquipmentItemOrder,
 ) -> Option<(u16, (u8, u8))> {
@@ -680,7 +750,10 @@ fn piece_under_cursor(
         return None;
     };
     let index = piece_row_index(top.cursor)?;
-    match piece_rows(snapshot, slot, order).get(index)?.piece {
+    match piece_rows(snapshot, slot, container, order)
+        .get(index)?
+        .piece
+    {
         SetPiece::Item {
             item_no,
             container,
@@ -706,6 +779,7 @@ type CardTextQuery<'w, 's> = Query<
 /// every item window shows.
 fn present_piece_detail(
     mode: Res<InputMode>,
+    sets: Res<EquipmentSets>,
     scene: Res<SceneState>,
     order: Res<EquipmentItemOrder>,
     mut source: IconSource,
@@ -714,7 +788,7 @@ fn present_piece_detail(
     mut badges: Query<&mut DetailBadges, With<DetailBadgeRow>>,
 ) {
     let snapshot = &scene.snapshot;
-    let focus = piece_under_cursor(&mode, snapshot, &order);
+    let focus = piece_under_cursor(&mode, sets.editor.container, snapshot, &order);
     let item_no = focus.map(|(item_no, _)| item_no);
     let slot = focus.map(|(_, slot)| slot);
     let (name, rows) = match item_no {

@@ -1,5 +1,5 @@
 //! Keys for Macros > Edit Equip. Set: the set list, its Options, the Yes/No
-//! questions, the slot grid and the item list.
+//! questions, the slot grid, the item list and its container list.
 //! Escape and the list and Options cursors stay with the generic menu keys.
 
 use super::*;
@@ -10,8 +10,8 @@ use ffxi_dat::{menu_text::MENU_LABEL_FILE_ID, MenuTextTable};
 use kuluu_session::state::StyleLockMode;
 
 use kuluu_render::hud::equip_set::{
-    apply_plan, default_name, piece_row_index, piece_rows, EquipSet, EquipSetAsk, EquipmentSets,
-    NAME_MAX,
+    apply_plan, default_name, piece_row_index, piece_rows, EditList, EquipSet, EquipSetAsk,
+    EquipmentSets, NAME_MAX, PIECE_ROWS, STORAGE_CHOICES,
 };
 use kuluu_render::hud::equipment_screen::EquipmentItemOrder;
 use kuluu_render::hud::macro_menu::equip_set_option::{
@@ -50,6 +50,7 @@ fn owns_equip_sets(kind: MenuKind) -> bool {
             | MenuKind::EquipSetOptions { .. }
             | MenuKind::EquipSetEdit { .. }
             | MenuKind::EquipSetPiece { .. }
+            | MenuKind::EquipSetStorage { .. }
             | MenuKind::EquipSetConfirm { .. }
     )
 }
@@ -209,13 +210,22 @@ fn lock_style(
     }
 }
 
-/// The clipboard and a name edit last while the set list is open.
+/// The clipboard and a name edit last while the set list is open, and the
+/// listed container and order while its Edit window is.
 fn forget_closed_editor(mode: Res<InputMode>, mut sets: ResMut<EquipmentSets>) {
-    let open = matches!(&*mode, InputMode::Menu(stack)
-        if stack.levels.iter().any(|l| matches!(l.kind, MenuKind::EquipSets { .. })));
-    if !open && (sets.clipboard.is_some() || sets.naming.is_some()) {
+    let (mut list_open, mut edit_open) = (false, false);
+    if let InputMode::Menu(stack) = &*mode {
+        for level in &stack.levels {
+            list_open |= matches!(level.kind, MenuKind::EquipSets { .. });
+            edit_open |= matches!(level.kind, MenuKind::EquipSetEdit { .. });
+        }
+    }
+    if !list_open && (sets.clipboard.is_some() || sets.naming.is_some()) {
         sets.clipboard = None;
         sets.naming = None;
+    }
+    if !edit_open && sets.editor != EditList::default() {
+        sets.editor = EditList::default();
     }
 }
 
@@ -258,18 +268,34 @@ fn equip_set_key(
             }
             Handled::Claimed
         }
-        MenuKind::EquipSetPiece { slot, .. } if dy != 0 => {
+        MenuKind::EquipSetPiece { slot, .. } if dx != 0 || dy != 0 => {
+            let container = sets.editor.container;
             // The pieces and the Storage Options row above them.
-            let rows = piece_rows(&scene_state.snapshot, slot, order).len() + 1;
+            let rows = piece_rows(&scene_state.snapshot, slot, container, order).len() + 1;
+            // Left and Right on a list longer than one page are unobserved.
+            if dx != 0 && rows > PIECE_ROWS + 1 {
+                return Handled::Passed;
+            }
             if let Some(level) = stack.current_mut() {
-                level.cursor =
-                    (level.cursor as i64 + i64::from(dy)).rem_euclid(rows as i64) as usize;
+                level.cursor = match dx {
+                    1 => rows - 1,
+                    -1 => 0,
+                    _ => step_within(level.cursor, dy, rows),
+                };
+            }
+            Handled::Claimed
+        }
+        // Left, Right and wrapping are unobserved in the container list.
+        MenuKind::EquipSetStorage { .. } if dx != 0 || dy != 0 => {
+            if let Some(level) = stack.current_mut() {
+                level.cursor = step_within(level.cursor, dy, STORAGE_CHOICES.len());
             }
             Handled::Claimed
         }
         MenuKind::EquipSetConfirm { .. }
         | MenuKind::EquipSetEdit { .. }
         | MenuKind::EquipSetPiece { .. }
+        | MenuKind::EquipSetStorage { .. }
             if confirm_key =>
         {
             confirm(stack, sets, scene_state, send, order);
@@ -277,6 +303,13 @@ fn equip_set_key(
         }
         _ => Handled::Passed,
     }
+}
+
+/// The row `step` rows from `cursor`, stopping at the ends of `rows` rows.
+fn step_within(cursor: usize, step: i32, rows: usize) -> usize {
+    cursor
+        .saturating_add_signed(step as isize)
+        .min(rows.saturating_sub(1))
 }
 
 fn nav_step(key: &Key, bindings: &Bindings) -> (i32, i32) {
@@ -359,17 +392,29 @@ fn confirm(
         }
         MenuKind::EquipSetEdit { set } => {
             let slot = u8::try_from(cursor).unwrap_or(0);
+            // Each slot list opens on Inventory.
+            sets.editor = EditList {
+                container: 0,
+                sorted: true,
+            };
             stack.push(MenuKind::EquipSetPiece { set, slot });
         }
-        MenuKind::EquipSetPiece { set, slot } => {
-            // What the reference's Storage Options row opens here is
-            // unobserved, so choosing it keeps the list open.
-            if let Some(index) = piece_row_index(cursor) {
-                if let Some(row) = piece_rows(&scene_state.snapshot, slot, order).get(index) {
+        MenuKind::EquipSetPiece { set, slot } => match piece_row_index(cursor) {
+            None => stack.push(MenuKind::EquipSetStorage { set, slot }),
+            Some(index) => {
+                let container = sets.editor.container;
+                let rows = piece_rows(&scene_state.snapshot, slot, container, order);
+                if let Some(row) = rows.get(index) {
                     sets.set_piece(set, usize::from(slot), row.piece);
                 }
                 stack.pop();
             }
+        },
+        MenuKind::EquipSetStorage { .. } => {
+            if let Some(&container) = STORAGE_CHOICES.get(cursor) {
+                sets.editor.container = container;
+            }
+            stack.pop();
         }
         _ => {}
     }
