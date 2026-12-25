@@ -466,12 +466,11 @@
    "needs": [
     "kuluu-next-ucg3.27"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference writes a for the first capture of a process and b after; Kuluu always b.",
+   "status": "matched",
+   "reason": "Kuluu 645060056: the first capture of a process ends in a and the second in b.",
    "bead": "kuluu-next-ucg3.27",
-   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
-   "identity": "november"
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w88/",
+   "identity": "0e8f-w88-645060056"
   }
  ]
 }

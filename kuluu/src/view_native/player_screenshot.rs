@@ -158,7 +158,10 @@ fn configure_album(
     let override_dir = std::env::var_os("KULUU_SCREENSHOT_ALBUM_DIR").map(PathBuf::from);
     let install = root.get().map(|root| root.root().to_path_buf());
     if let Some(dir) = album_dir(override_dir, install.as_deref()) {
-        commands.insert_resource(ScreenshotAlbumWriter::new(dir));
+        commands.insert_resource(match writer {
+            Some(writer) => writer.moved_to(dir),
+            None => ScreenshotAlbumWriter::new(dir),
+        });
     }
 }
 
@@ -282,7 +285,7 @@ mod tests {
 
         // The last save took this name. A directory on it makes the press fail
         // and writes nothing else; once it clears, the same press saves.
-        let occupied = dir.join(ScreenshotAlbumWriter::file_name("Surveyfivn", at));
+        let occupied = dir.join(ScreenshotAlbumWriter::file_name("Surveyfivn", at, false));
         std::fs::remove_file(&occupied).unwrap();
         std::fs::create_dir(&occupied).unwrap();
         let before = written(&dir);

@@ -1065,9 +1065,10 @@ pub fn update_chat_panel(
         Option<Res<super::speaker_panel::SpeakerHolds>>,
     ),
     area: Query<&ChatArea>,
-    (prompt, input_bar): (
+    (prompt, input_bar, mode_details): (
         Option<Res<ChatPromptLine>>,
         Option<Res<crate::hud::event_input_bar::EventInputBarOpen>>,
+        Option<Res<super::world_commands::ChatModeDetails>>,
     ),
 ) {
     let log = log_settings.as_deref().copied().unwrap_or_default();
@@ -1092,6 +1093,8 @@ pub fn update_chat_panel(
     // The event input bar takes the log's place: the log is hidden and gives
     // up its height.
     let input_bar_open = input_bar.is_some_and(|bar| bar.0);
+    let input_line_px = super::chat_input::input_line_height_px(&mode, mode_details.as_deref());
+    let horizontal = area.single().is_ok_and(|area| area.horizontal);
 
     let mut all = refill.then(|| rendered_chat(&state));
 
@@ -1200,13 +1203,18 @@ pub fn update_chat_panel(
             .map(lines_of)
             .sum();
         let (rows_h, drawn_slots) = drawn_extent(&row_px, decay.drawn_lines.min(uncovered as f32));
+        let shared_px = if shares_input_line(panel.kind, graphics.chat_layout, horizontal) {
+            input_line_px
+        } else {
+            0.0
+        };
+        let max_h = shared_max_height_px(compact_height_limit, view.settings.max_lines, shared_px);
         let target_h = if input_bar_open {
             0.0
         } else if chat_expanded {
             PANEL_EXPANDED_HEIGHT_PX.min(height_limit)
         } else {
-            (PANEL_CHROME_PX + rows_h + speaker_px)
-                .min(compact_height_limit + speaker_px - speaker_rows_px)
+            (PANEL_CHROME_PX + rows_h + speaker_px).min(max_h + speaker_px - speaker_rows_px)
         };
         let want_h = pt(target_h);
         if node.height != want_h {
@@ -1311,6 +1319,20 @@ pub fn update_chat_panel(
             }
         }
     }
+}
+
+/// Whether the input line sits directly under the window of `kind`. Windows
+/// side by side both stand on it; of stacked windows only Window 1 does.
+fn shares_input_line(kind: ChatKind, layout: ChatLayout, horizontal: bool) -> bool {
+    horizontal || !is_multi_window(layout) || kind == ChatKind::Battle
+}
+
+/// The height a log window may take. A window on the input line shares its maximum with that line:
+/// a full log keeps its top edge and clips its oldest rows, a shorter one grows upward.
+fn shared_max_height_px(limit_px: f32, max_lines: u16, input_line_px: f32) -> f32 {
+    limit_px
+        .min(panel_max_height_px(max_lines) - input_line_px)
+        .max(0.0)
 }
 
 /// The spacing of every chat log and chat input text, root and span.
@@ -3599,6 +3621,178 @@ mod tests {
             bounds.1 - bounds.0 <= 1.0,
             "fixed focused content must settle: {bounds:?}"
         );
+    }
+
+    /// Multi-window Horizontal at 1280x720 with the mode labels and `lines` new lines in each
+    /// window of at most `rows` lines.
+    fn horizontal_log_app(rows: u16, lines: u32) -> App {
+        use bevy::ecs::schedule::ScheduleLabel;
+        #[derive(ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+        struct Spawn;
+        let mut app = chat_layout_app_with_panels(&[], |app| {
+            app.insert_resource(GraphicsSettings {
+                chat_layout: ChatLayout::SideBySide,
+                ..Default::default()
+            })
+            .insert_resource(UiScale(1.0))
+            .insert_resource(InputMode::World)
+            .init_resource::<ChatLogSettings>()
+            .init_schedule(Spawn)
+            .add_plugins(crate::hud::chat_mode_label::ChatModeLabelPlugin::new(Spawn))
+            .init_resource::<ChatUnread>()
+            .init_resource::<ChatAutoSwitch>()
+            .add_systems(
+                Update,
+                (apply_chat_layout, update_chat_tab_visuals_system).before(update_chat_panel),
+            )
+            // The label follows only a panel with propagated visibility.
+            .init_asset::<bevy::mesh::Mesh>()
+            .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
+            .add_plugins(bevy::camera::visibility::VisibilityPlugin);
+        });
+        {
+            let mut log = app.world_mut().resource_mut::<ChatLogSettings>();
+            for window in &mut log.windows {
+                window.max_lines = rows;
+            }
+        }
+        app.world_mut().run_schedule(Spawn);
+        app.world_mut().spawn((
+            Window {
+                resolution: bevy::window::WindowResolution::new(1280, 720)
+                    .with_scale_factor_override(1.0),
+                ..default()
+            },
+            bevy::window::PrimaryWindow,
+        ));
+        app.world_mut()
+            .commands()
+            .spawn(Node {
+                position_type: PositionType::Absolute,
+                left: pt(16.0),
+                bottom: pt(17.0),
+                width: Val::Percent(50.0),
+                flex_direction: FlexDirection::ColumnReverse,
+                align_items: AlignItems::FlexStart,
+                ..default()
+            })
+            .with_children(spawn_chat_panels_as_children);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .chat
+            .clear();
+        app.update();
+        app.update();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            // The lines arrive now, so the windows open for them. Window 2 lists chat, Window 1
+            // game messages.
+            scene.snapshot.chat = [
+                ChatChannel::Say,
+                ChatChannel::GameMessage { log_mode: None },
+            ]
+            .into_iter()
+            .flat_map(|channel| {
+                (0..lines).map(move |n| ChatLine {
+                    channel,
+                    text: format!("line {n}"),
+                    ..default()
+                })
+            })
+            .collect();
+        }
+        for _ in 0..60 {
+            app.update();
+        }
+        app
+    }
+
+    /// The vertical centre of the Window 1 label and the top of its window.
+    fn window_one_label_and_top(app: &mut App) -> (f32, f32) {
+        let world = app.world_mut();
+        let label = world
+            .query::<(&Text, &UiGlobalTransform)>()
+            .iter(world)
+            .find(|(text, _)| text.0.starts_with("Window1"))
+            .map(|(_, transform)| transform.translation.y)
+            .expect("window 1 label");
+        let top = world
+            .query::<(&ChatPanel, &ComputedNode, &UiGlobalTransform)>()
+            .iter(world)
+            .find(|(panel, ..)| panel.kind == ChatKind::Battle)
+            .map(|(_, node, transform)| transform.translation.y - node.size().y / 2.0)
+            .expect("window 1");
+        (label, top)
+    }
+
+    #[test]
+    fn the_window_one_label_sits_on_its_rule_at_every_row_count() {
+        for rows in [10, 8, 3] {
+            let mut app = horizontal_log_app(rows, 12);
+            let (label, top) = window_one_label_and_top(&mut app);
+            let want = top + 2.0;
+            assert!(
+                (label - want).abs() <= 2.0,
+                "{rows} rows: label centre {label}, window top {top}"
+            );
+        }
+    }
+
+    fn window_heights(app: &mut App) -> Vec<(ChatKind, f32)> {
+        let world = app.world_mut();
+        world
+            .query::<(&ChatPanel, &ComputedNode)>()
+            .iter(world)
+            .filter(|(panel, _)| panel.kind != ChatKind::Debug)
+            .map(|(panel, node)| (panel.kind, node.size().y))
+            .collect()
+    }
+
+    /// The reference keeps a full log's top edge when the input line opens and grows a shorter log
+    /// upward (docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json).
+    #[test]
+    fn the_input_line_shares_the_maximum_height_of_the_window_on_it() {
+        let open_line = || {
+            let mut buffer = kuluu_render_ui::input_mode::ChatBuffer::default();
+            buffer.channel = Some(kuluu_render_ui::input_mode::ChatComposeChannel::Say);
+            InputMode::Chat(buffer)
+        };
+        let line_px = crate::hud::chat_input::input_line_height_px(&open_line(), None);
+        assert_eq!(line_px, 2.0 * FALLBACK_ROW_PX);
+        let full = panel_max_height_px(10);
+        for (lines, open) in [(12, full - line_px), (3, panel_max_height_px(3))] {
+            let mut app = horizontal_log_app(10, lines);
+            for (_, height) in window_heights(&mut app) {
+                assert_eq!(
+                    height,
+                    panel_max_height_px(lines.min(10) as u16),
+                    "{lines} lines closed"
+                );
+            }
+            *app.world_mut().resource_mut::<InputMode>() = open_line();
+            app.update();
+            app.update();
+            for (kind, height) in window_heights(&mut app) {
+                assert_eq!(height, open, "{lines} lines open, {kind:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn of_stacked_windows_only_window_one_stands_on_the_input_line() {
+        for (layout, horizontal, second_window) in [
+            (ChatLayout::Vertical, false, false),
+            (ChatLayout::SideBySide, true, true),
+            (ChatLayout::Unified, false, true),
+        ] {
+            assert_eq!(
+                shares_input_line(ChatKind::Social, layout, horizontal),
+                second_window,
+                "{layout:?}"
+            );
+            assert!(shares_input_line(ChatKind::Battle, layout, horizontal));
+        }
     }
 
     #[test]

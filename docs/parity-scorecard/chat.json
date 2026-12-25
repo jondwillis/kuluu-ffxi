@@ -1555,12 +1555,11 @@
    "needs": [
     "kuluu-next-vxne.86"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At 10 rows the reference keeps the box top and shows 8 rows; Kuluu lifts the log 32 px and keeps 10.",
+   "status": "matched",
+   "reason": "Kuluu 645060056: at 10 rows the box top is 538 closed and open with 8 rows above the input line, Reactive ON with fresh lines, also in Multi-window Vertical; below the maximum the box grows upward. The rule does not depend on Reactive.",
    "bead": "kuluu-next-vxne.86",
-   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
-   "identity": "november"
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w88/",
+   "identity": "0e8f-w88-645060056"
   },
   {
    "family": "chat",

@@ -51,7 +51,9 @@ pub enum AlbumError {
 #[derive(Resource, Clone, Debug)]
 pub struct ScreenshotAlbumWriter {
     dir: PathBuf,
-    commit_lock: Arc<Mutex<()>>,
+    /// Whether this client process has saved a capture. The lock also
+    /// serializes commits.
+    has_saved: Arc<Mutex<bool>>,
 }
 
 impl ScreenshotAlbumWriter {
@@ -59,7 +61,16 @@ impl ScreenshotAlbumWriter {
     pub fn new(dir: PathBuf) -> Self {
         Self {
             dir,
-            commit_lock: Arc::default(),
+            has_saved: Arc::default(),
+        }
+    }
+
+    /// The same writer for another folder. It keeps what the process has
+    /// saved.
+    pub fn moved_to(&self, dir: PathBuf) -> Self {
+        Self {
+            dir,
+            has_saved: Arc::clone(&self.has_saved),
         }
     }
 
@@ -68,10 +79,13 @@ impl ScreenshotAlbumWriter {
     }
 
     /// The file name of a capture: the first three characters of the
-    /// character name, the local time as `yymmddHHMMSS`, and a fixed `b`.
-    pub fn file_name(character: &str, now: NaiveDateTime) -> String {
+    /// character name, the local time as `yymmddHHMMSS`, and `a` for the
+    /// first capture the client process saves or `b` for a later one
+    /// (docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json).
+    pub fn file_name(character: &str, now: NaiveDateTime, first: bool) -> String {
         let prefix: String = character.chars().take(3).collect();
-        format!("{prefix}{}b.jpg", now.format("%y%m%d%H%M%S"))
+        let suffix = if first { 'a' } else { 'b' };
+        format!("{prefix}{}{suffix}.jpg", now.format("%y%m%d%H%M%S"))
     }
 
     /// Entries already in the album; only `.jpg` names count.
@@ -100,8 +114,8 @@ impl ScreenshotAlbumWriter {
         now: NaiveDateTime,
         frame: &DynamicImage,
     ) -> Result<u32, AlbumError> {
-        let _serial = self
-            .commit_lock
+        let mut has_saved = self
+            .has_saved
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let existing = self.entry_count()?;
@@ -109,7 +123,7 @@ impl ScreenshotAlbumWriter {
             return Err(AlbumError::Full);
         }
         let jpeg = encode_album_jpeg(frame)?;
-        let target = self.dir.join(Self::file_name(character, now));
+        let target = self.dir.join(Self::file_name(character, now, !*has_saved));
         let written = fs::File::create(&target)
             .and_then(|mut file| file.write_all(&jpeg).and_then(|()| file.flush()));
         if let Err(error) = written {
@@ -119,6 +133,7 @@ impl ScreenshotAlbumWriter {
             }
             return Err(AlbumError::Io(error));
         }
+        *has_saved = true;
         Ok(existing + 1)
     }
 }
@@ -199,9 +214,41 @@ mod tests {
     #[test]
     fn names_use_three_letters_and_local_time() {
         assert_eq!(
-            ScreenshotAlbumWriter::file_name("Surveyfivn", at(5)),
+            ScreenshotAlbumWriter::file_name("Surveyfivn", at(5), true),
+            "Sur261212090905a.jpg"
+        );
+        assert_eq!(
+            ScreenshotAlbumWriter::file_name("Surveyfivn", at(5), false),
             "Sur261212090905b.jpg"
         );
+    }
+
+    #[test]
+    fn the_first_saved_capture_ends_in_a_and_later_ones_in_b() {
+        let (_root, writer) = album();
+        let saved = |name: &str| writer.dir().join(name).is_file();
+        writer.commit("Sur", at(1), &frame()).unwrap();
+        assert!(saved("Sur261212090901a.jpg"));
+        writer.commit("Sur", at(2), &frame()).unwrap();
+        assert!(saved("Sur261212090902b.jpg"));
+        for entry in fs::read_dir(writer.dir()).unwrap() {
+            fs::remove_file(entry.unwrap().path()).unwrap();
+        }
+        writer.commit("Sur", at(3), &frame()).unwrap();
+        assert!(saved("Sur261212090903b.jpg"), "an empty folder keeps b");
+        let moved = writer.moved_to(writer.dir().to_path_buf());
+        moved.commit("Sur", at(4), &frame()).unwrap();
+        assert!(saved("Sur261212090904b.jpg"), "a new folder keeps b");
+    }
+
+    #[test]
+    fn a_failed_first_write_does_not_use_up_the_a() {
+        let (_root, writer) = album();
+        let blocked = writer.dir().join("Sur261212090901a.jpg");
+        fs::create_dir(&blocked).unwrap();
+        assert!(writer.commit("Sur", at(1), &frame()).is_err());
+        writer.commit("Sur", at(2), &frame()).unwrap();
+        assert!(writer.dir().join("Sur261212090902a.jpg").is_file());
     }
 
     #[test]
@@ -209,7 +256,7 @@ mod tests {
         let (_root, writer) = album();
         assert_eq!(writer.commit("Surveyfivn", at(1), &frame()).unwrap(), 1);
         assert_eq!(writer.commit("Surveyfivn", at(2), &frame()).unwrap(), 2);
-        let bytes = fs::read(writer.dir().join("Sur261212090901b.jpg")).unwrap();
+        let bytes = fs::read(writer.dir().join("Sur261212090901a.jpg")).unwrap();
         let decoded =
             image::load_from_memory_with_format(&bytes, image::ImageFormat::Jpeg).unwrap();
         assert_eq!(
@@ -270,7 +317,7 @@ mod tests {
         writer.commit("Sur", at(1), &frame()).unwrap();
         let blocked = writer
             .dir()
-            .join(ScreenshotAlbumWriter::file_name("Sur", at(2)));
+            .join(ScreenshotAlbumWriter::file_name("Sur", at(2), false));
         fs::create_dir(&blocked).unwrap();
         let before = writer.entry_count().unwrap();
         assert!(matches!(
@@ -285,7 +332,7 @@ mod tests {
     #[test]
     fn a_regular_file_at_the_target_name_is_overwritten_and_still_counts() {
         let (_root, writer) = album();
-        let name = ScreenshotAlbumWriter::file_name("Sur", at(1));
+        let name = ScreenshotAlbumWriter::file_name("Sur", at(1), true);
         fs::write(writer.dir().join(&name), b"old").unwrap();
         fs::write(writer.dir().join("decoy.jpg"), b"old").unwrap();
         assert_eq!(writer.commit("Sur", at(1), &frame()).unwrap(), 3);
