@@ -544,9 +544,9 @@ pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
 /// target (defaults to the current target).
 pub(super) fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
-    // The reference refuses a bare `/shoot` with nothing or a monster selected.
-    // Another kind of target is unobserved.
-    if args.is_empty() && (ctx.current_target.is_none() || mob_targeted(ctx)) {
+    // The reference refuses a bare `/shoot` with nothing, a monster, an NPC or a
+    // player selected.
+    if args.is_empty() {
         return command_error(ctx);
     }
     let ((target_id, target_index), _) = match resolve_command_target(&args, ctx) {

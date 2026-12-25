@@ -36,7 +36,7 @@ use kuluu_snapshot::{
 
 use crate::state::{
     DeliveryBoxNo, DeliveryBoxOp, DeliveryItem, DialogGrid, DialogGridCell, DialogState,
-    JobInfoState, MogHouseExit, MyRoomInfo,
+    JobInfoState, MogHouseExit, MogMenuRow, MyRoomInfo,
 };
 
 /// Synthetic client-local actor ids, kept in a reserved top-of-range block: LSB
@@ -821,6 +821,22 @@ impl LocalMenuSession {
         self.job_info = job_info;
         let menu = self.root_menu();
         self.open_root(menu)
+    }
+
+    /// Takes `row` of the open Mog Menu. `None` when the menu draws it dim or
+    /// does not list it.
+    pub fn take_root_row(&mut self, row: MogMenuRow) -> Option<Advance> {
+        let wanted = match row {
+            MogMenuRow::Layout => LAYOUT_ROW,
+            MogMenuRow::Gardening => GARDENING_ROW,
+        };
+        let choice = self
+            .levels
+            .last()?
+            .rows
+            .iter()
+            .position(|(label, action)| label == wanted && !matches!(action, Action::Inert))?;
+        Some(self.advance(Some(choice as u32)))
     }
 
     /// Takes the newest job data the server sent, so the grid shows a change
@@ -1875,6 +1891,27 @@ mod tests {
             assert!(matches!(
                 pick(&mut s, &root, GARDENING_ROW),
                 Advance::Frame(frame) if frame.choices == [MOG_SAFE_ROW, MOG_SAFE2_ROW]
+            ));
+        }
+    }
+
+    /// `/layout` and `/garden` take the row the menu would take, and a dim
+    /// Layout row opens nothing.
+    #[test]
+    fn a_command_takes_its_mog_menu_row_only_when_the_row_is_enabled() {
+        for home in [false, true] {
+            let mut s = LocalMenuSession::new();
+            s.set_house(home, false);
+            s.open_mog_menu(Some(job_info()));
+            match s.take_root_row(MogMenuRow::Layout) {
+                Some(Advance::LayoutEntered { .. }) if home => {}
+                None if !home => {}
+                other => panic!("Layout home={home}: {other:?}"),
+            }
+            s.open_mog_menu(Some(job_info()));
+            assert!(matches!(
+                s.take_root_row(MogMenuRow::Gardening),
+                Some(Advance::Frame(frame)) if frame.choices == [MOG_SAFE_ROW, MOG_SAFE2_ROW]
             ));
         }
     }

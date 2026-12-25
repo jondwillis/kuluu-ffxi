@@ -4700,6 +4700,14 @@ fn apply_trade_result(trade: &mut kuluu_snapshot::PlayerTrade, id: u32, act_inde
     };
 }
 
+/// The Mog Menu rows that have a command word of their own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MogMenuRow {
+    Layout,
+    Gardening,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "cmd", rename_all = "snake_case")]
 pub enum AgentCommand {
@@ -4774,6 +4782,12 @@ pub enum AgentCommand {
     /// Client-local open of the same menu s2c 0x02E OPENMOGMENU triggers
     /// (vendor/server/src/map/packets/s2c/0x02e_openmogmenu.h).
     OpenMogMenu,
+
+    /// Open the Mog Menu and take one of its rows, as `/layout` and `/garden`
+    /// do. A row the menu draws dim opens nothing.
+    OpenMogMenuRow {
+        row: MogMenuRow,
+    },
 
     /// Cast lots on a treasure-pool slot — c2s 0x041 TROPHY_ENTRY. The server
     /// rolls the value. `inventory_slot` is the main-bag slot the caller chose

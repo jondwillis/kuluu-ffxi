@@ -3845,6 +3845,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::MogHouseExit { .. } => (),
         AgentCommand::ChangeJob { .. } => (),
         AgentCommand::OpenMogMenu { .. } => (),
+        AgentCommand::OpenMogMenuRow { .. } => (),
         AgentCommand::TreasureLot { .. } => (),
         AgentCommand::TreasurePass { .. } => (),
         AgentCommand::MarkKeyItemsSeen { .. } => (),

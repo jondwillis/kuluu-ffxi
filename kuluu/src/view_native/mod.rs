@@ -684,6 +684,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             slash_commands::EmoteCommandsPlugin,
             slash_commands::ConflictCommandsPlugin,
             slash_commands::DeliveryBoxCommandsPlugin,
+            slash_commands::MogHouseCommandsPlugin,
             slash_commands::ChatCommandsPlugin,
             slash_commands::MovementCommandsPlugin,
             slash_commands::CombatCommandsPlugin,
