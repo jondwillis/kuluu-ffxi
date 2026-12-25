@@ -270,7 +270,13 @@ pub fn update_weather_modifier_system(
     transition: Option<Res<WeatherTransition>>,
 ) {
     let new_weather = current.0;
-    let changed = new_weather != active.last_weather;
+    // A change the sky does not take (a weather that reads the set already shown) leaves
+    // the modifier alone too.
+    let sky_takes_it = transition
+        .as_deref()
+        .and_then(WeatherTransition::to)
+        .is_none_or(|sky| sky == crate::weather::weather_type_fourcc(new_weather));
+    let changed = new_weather != active.last_weather && sky_takes_it;
     if changed {
         active.last_weather = new_weather;
         active.from = active.modifier.clone();
