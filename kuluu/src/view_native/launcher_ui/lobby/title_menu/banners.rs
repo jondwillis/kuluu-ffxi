@@ -230,4 +230,39 @@ mod tests {
             .collect();
         assert_eq!(breaks, [LineBreak::NoWrap; 11]);
     }
+
+    /// The reference column spans rows 75 to 542 of 720, centred on column
+    /// 1080 of 1280 (artifacts/implement-084c-w414/02-title.png).
+    #[test]
+    fn the_banner_column_takes_the_reference_place_and_height() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|root| {
+                    spawn_banners(root, &OpenedLobby::default());
+                });
+            })
+            .unwrap();
+        world.flush();
+        let banners: Vec<(f32, Entity)> = world
+            .query_filtered::<(&Node, &ChildOf), With<TitleBanner>>()
+            .iter(&world)
+            .map(|(node, parent)| (node.flex_grow, parent.parent()))
+            .collect();
+        assert!(banners.iter().all(|(grow, _)| *grow == 1.0), "{banners:?}");
+        let column = world.get::<Node>(banners[0].1).unwrap();
+        let (Val::Percent(top), Val::Percent(height), Val::Percent(right)) =
+            (column.top, column.height, column.right)
+        else {
+            panic!("a proportional column, got {column:?}");
+        };
+        let ratios = [
+            top * 7.2 / 75.0,
+            height * 7.2 / 467.0,
+            (1280.0 - right * 12.8 - 120.0) / 1080.0,
+        ];
+        for ratio in ratios {
+            assert!((0.9..=1.1).contains(&ratio), "{ratios:?}");
+        }
+    }
 }
