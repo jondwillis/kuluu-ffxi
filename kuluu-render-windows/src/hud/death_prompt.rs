@@ -194,8 +194,7 @@ fn shape_confirm(node: &mut Node, stacked: bool) {
         node.min_height = style::space::TOP_ROW.times(2.5).val();
         node.align_content = Node::default().align_content;
     } else {
-        menu_list::shape_question_box(node);
-        node.margin.left = style::space::LIST_COLUMN_INDENT.val();
+        menu_list::shape_column_question_box(node);
     }
 }
 

@@ -459,6 +459,13 @@ pub(super) fn shape_question_box(node: &mut Node) {
     node.align_content = AlignContent::SpaceBetween;
 }
 
+/// [`shape_question_box`] for a question that stands at the lower left, past
+/// the status panel, in the list column.
+pub(super) fn shape_column_question_box(node: &mut Node) {
+    shape_question_box(node);
+    node.margin.left = style::space::LIST_COLUMN_INDENT.val();
+}
+
 /// Shows `want` in a list frame, or hides the frame. A hidden list keeps no
 /// cursor, so the shared pointer cannot stay on it.
 ///
