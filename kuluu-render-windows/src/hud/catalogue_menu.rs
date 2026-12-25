@@ -289,6 +289,13 @@ impl Plugin for CataloguePresentationCorePlugin {
         list_view::add_scroll_grip(app);
         app.init_resource::<CatalogueModels>()
             .init_resource::<CatalogueWindow>()
+            .add_message::<CataloguePageStep>()
+            .add_systems(
+                Update,
+                page_window
+                    .after(MenuNavigationSet::Input)
+                    .before(MenuNavigationSet::Presentation),
+            )
             .add_systems(
                 Update,
                 drag_grip
@@ -625,7 +632,7 @@ const COUNTER_PANE_HEIGHT: f32 = 42.0;
 const COUNTER_CELL_GAP: f32 = 6.0;
 const COUNTER_FONT_SIZE: f32 = 11.0;
 /// Rows of a catalogue list in one view; the reference spell lists show 12.
-const LIST_PAGE_ROWS: usize = 12;
+pub const LIST_PAGE_ROWS: usize = 12;
 
 fn counter_font_size(label: &str, value: &str) -> f32 {
     let label_width = kuluu_render_ui::ui_font::text_width_px(label, COUNTER_FONT_SIZE);
@@ -1017,6 +1024,22 @@ fn spawn_counter_panel(
 #[allow(clippy::too_many_arguments)]
 const GRIP: ScrollGripKey = ScrollGripKey("catalogue");
 
+/// A Left or Right page step on a list. The window of rows moves with the cursor,
+/// as it did in the reference (docs/event-menu-paging-observations-20261223.json,
+/// docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CataloguePageStep {
+    pub route: MenuRoute,
+    pub page: MenuPageId,
+    pub forward: bool,
+}
+
+fn page_window(mut steps: MessageReader<CataloguePageStep>, mut window: ResMut<CatalogueWindow>) {
+    for step in steps.read() {
+        window.page(*step);
+    }
+}
+
 /// The first row the open list shows. The window keeps its place while the cursor stays
 /// inside it, as the reference lists do.
 #[derive(Resource, Default)]
@@ -1026,6 +1049,17 @@ struct CatalogueWindow {
 }
 
 impl CatalogueWindow {
+    /// Moves the window one page; [`Self::follow`] then holds it inside the list.
+    fn page(&mut self, step: CataloguePageStep) {
+        if self.list == Some((step.route, step.page)) {
+            self.start = if step.forward {
+                self.start + LIST_PAGE_ROWS
+            } else {
+                self.start.saturating_sub(LIST_PAGE_ROWS)
+            };
+        }
+    }
+
     fn follow(&mut self, route: MenuRoute, page: MenuPageId, cursor: usize, total: usize) -> usize {
         if self.list != Some((route, page)) {
             self.list = Some((route, page));

@@ -187,6 +187,7 @@ pub struct ProviderMenuBridge<'w> {
     actions: Option<ResMut<'w, Messages<ProviderMenuAction>>>,
     sort_requests:
         Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
+    page_steps: Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CataloguePageStep>>>,
     world_right:
         Option<ResMut<'w, Messages<kuluu_render::hud::world_commands::WorldCommandsRight>>>,
     trust_keys: Option<ResMut<'w, Messages<super::trust_ascension::TrustEditorKey>>>,
@@ -213,6 +214,7 @@ enum NavigationInput {
 struct NavigationResult {
     action: Option<ProviderMenuAction>,
     close: bool,
+    page_step: Option<kuluu_render::hud::catalogue_menu::CataloguePageStep>,
 }
 
 fn filter_key(key: &Key, bindings: &Bindings) -> Option<super::monstrosity_filter::FilterKey> {
@@ -412,12 +414,23 @@ fn navigate(
             let side_by_side = projection.vertical == MenuVerticalPolicy::SideBySide;
             let along =
                 side_by_side == matches!(input, NavigationInput::Left | NavigationInput::Right);
-            if let (MenuVerticalPolicy::Paged(rows), false) = (projection.vertical, along) {
-                let rows = usize::from(rows);
-                let next = match input {
-                    NavigationInput::Left => level.cursor.saturating_sub(rows),
-                    _ => (level.cursor + rows).min(count.saturating_sub(1)),
-                };
+            if let (MenuVerticalPolicy::Paged(rows) | MenuVerticalPolicy::WrapPaged(rows), false) =
+                (projection.vertical, along)
+            {
+                let forward = !matches!(input, NavigationInput::Left);
+                let next = kuluu_render::hud::menu::page_cursor(
+                    level.cursor,
+                    count,
+                    usize::from(rows),
+                    forward,
+                );
+                if matches!(projection.vertical, MenuVerticalPolicy::WrapPaged(_)) {
+                    result.page_step = Some(kuluu_render::hud::catalogue_menu::CataloguePageStep {
+                        route,
+                        page,
+                        forward,
+                    });
+                }
                 if let Some(level) = stack.current_mut() {
                     level.cursor = next;
                 }
@@ -920,6 +933,9 @@ impl ProviderMenuBridge<'_> {
         self.restore_catalogue_child(stack, previous);
         self.remember_catalogue(stack);
         self.emit(result.action);
+        if let (Some(steps), Some(step)) = (&mut self.page_steps, result.page_step) {
+            steps.write(step);
+        }
         Some(result.close.then_some(InputMode::World))
     }
 
@@ -1459,6 +1475,44 @@ pub(super) mod tests {
         navigate(&providers, &mut stack, NavigationInput::Left);
         assert_eq!(stack.current().unwrap().kind, kind(first));
         assert_eq!(stack.levels[opener].cursor, 0);
+    }
+
+    #[test]
+    fn a_spell_list_steps_a_window_with_left_and_right_and_wraps_with_up_and_down() {
+        let page = MenuPageId(1);
+        let mut providers = MenuProviders::default();
+        providers.register(ROUTE, OWNER).unwrap();
+        let rows = (0..30)
+            .map(|id| row(id, true, MenuRowAction::ReadOnly))
+            .collect();
+        providers
+            .publish_presented(
+                ROUTE,
+                OWNER,
+                page,
+                kuluu_render::hud::menu_navigation::MenuPageContent {
+                    title: "list".into(),
+                    rows,
+                    vertical: MenuVerticalPolicy::WrapPaged(12),
+                    presentation: default(),
+                },
+            )
+            .unwrap();
+        let (_, mut stack) = fixture();
+        stack.push(MenuKind::Provided { route: ROUTE, page });
+        let mut at = |input| {
+            let step = navigate(&providers, &mut stack, input).page_step;
+            (
+                stack.current().unwrap().cursor,
+                step.map(|step| step.forward),
+            )
+        };
+        assert_eq!(at(NavigationInput::Right), (12, Some(true)));
+        assert_eq!(at(NavigationInput::Right), (24, Some(true)));
+        assert_eq!(at(NavigationInput::Right), (29, Some(true)));
+        assert_eq!(at(NavigationInput::Down), (0, None));
+        assert_eq!(at(NavigationInput::Up), (29, None));
+        assert_eq!(at(NavigationInput::Left), (17, Some(false)));
     }
 
     #[test]

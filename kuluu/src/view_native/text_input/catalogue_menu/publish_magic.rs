@@ -24,25 +24,41 @@ pub(super) fn publish_page_on(
     art_surface: bool,
 ) {
     providers
-        .publish_presented(
-            route,
-            owner,
-            page,
-            MenuPageContent {
-                title: title.into(),
-                rows,
-                vertical: MenuVerticalPolicy::Wrap,
-                presentation: MenuPresentation {
-                    surface: if art_surface {
-                        MenuSurface::FeatureOwned
-                    } else {
-                        MenuSurface::Generic
-                    },
-                    ..default()
-                },
-            },
-        )
+        .publish_presented(route, owner, page, page_content(title, rows, art_surface))
         .expect("one catalogue owner and unique row identities");
+}
+
+/// A page whose Left and Right keys step one list window, as the reference's
+/// Magic list did (docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).
+fn publish_spell_list(
+    providers: &mut MenuProviders,
+    page: MenuPageId,
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+    art_surface: bool,
+) {
+    let mut content = page_content(title, rows, art_surface);
+    content.vertical =
+        MenuVerticalPolicy::WrapPaged(kuluu_render::hud::catalogue_menu::LIST_PAGE_ROWS as u8);
+    providers
+        .publish_presented(MenuRoute::Magic, MAGIC, page, content)
+        .expect("one catalogue owner and unique row identities");
+}
+
+fn page_content(title: &str, rows: Vec<MenuProviderRow>, art_surface: bool) -> MenuPageContent {
+    MenuPageContent {
+        title: title.into(),
+        rows,
+        vertical: MenuVerticalPolicy::Wrap,
+        presentation: MenuPresentation {
+            surface: if art_surface {
+                MenuSurface::FeatureOwned
+            } else {
+                MenuSurface::Generic
+            },
+            ..default()
+        },
+    }
 }
 
 pub(super) fn current_blue_magic_source(
@@ -554,15 +570,7 @@ pub(super) fn publish_magic_pages(
         models.magic.remove(&MenuPageId::ROOT);
     }
     for (page, rows, model, page_art) in pages {
-        publish_page_on(
-            providers,
-            MenuRoute::Magic,
-            MAGIC,
-            page,
-            title,
-            rows,
-            page_art,
-        );
+        publish_spell_list(providers, page, title, rows, page_art);
         if page_art {
             models.magic.insert(page, model);
         } else {
