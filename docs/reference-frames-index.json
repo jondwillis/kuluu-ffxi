@@ -120,6 +120,9 @@
   "items/description": [
    {"path": "artifacts/implement-084c-w115/itemdesc_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Item list with scroll bar and the item description card"}
   ],
+  "items/dim-row-icons": [
+   {"path": "artifacts/implement-084c-w484/ref/items_dup_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Equipped and unequipped Pearlsack and Linkpearl: icons equal, names differ"}
+  ],
   "items/drop-confirm": [
    {"path": "artifacts/implement-084c-w115/dropconfirm_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Drop confirm box"}
   ],
@@ -303,6 +306,12 @@
   "network/arrow-phases": [
    {"path": "artifacts/implement-084c-w489/net/netsheet.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "32 consecutive frames at 100 percent: four phases"}
   ],
+  "objective/area-fence": [
+   {"path": "artifacts/implement-084c-w493/289-r10-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 289 radius 10 noon"},
+   {"path": "artifacts/implement-084c-w493/230-r6-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 230 radius 6 noon, look along -x"},
+   {"path": "artifacts/implement-084c-w493/230-r10-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 230 radius 10 noon"},
+   {"path": "artifacts/implement-084c-w493/230near-r10-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 230 radius 10, camera at half distance to the 225-degree pillar"}
+  ],
   "party/job-column": [
    {"path": "artifacts/implement-084c-w351/r20_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Job strings left of the party box: [NIN99/WHM49] and a blank sub job"}
   ],
@@ -358,14 +367,26 @@
   "search/level": [
    {"path": "artifacts/implement-084c-w103/level_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search Level field"}
   ],
+  "search/level-range": [
+   {"path": "artifacts/implement-084c-w484/ref/m1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Master Level Min-Max window"}
+  ],
   "search/monstrosity": [
    {"path": "artifacts/implement-084c-w302/item7_search/mon_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Monstrosity search pick list"}
   ],
   "search/name": [
    {"path": "artifacts/implement-084c-w103/name_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search Name field with OK and Cancel"}
   ],
+  "search/refine-dim-mute-list": [
+   {"path": "artifacts/implement-084c-w484/ref/ml1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Refine menu under Mute List: Request, Friend, Ballista dim"}
+  ],
+  "search/refine-menu": [
+   {"path": "artifacts/implement-084c-w484/ref/refine_menu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Refine menu after Enter on the results title"}
+  ],
   "search/results": [
    {"path": "artifacts/implement-084c-w351/r21_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Search Results rows"}
+  ],
+  "search/unity-list": [
+   {"path": "artifacts/implement-084c-w484/ref/u2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Refine Unity opens the Unity list"}
   ],
   "shop/buy": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at maximum"},
@@ -391,6 +412,18 @@
   ],
   "status/window": [
    {"path": "artifacts/implement-084c-w87/status_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Status menu and Status window"}
+  ],
+  "storage/full-inventory": [
+   {"path": "artifacts/implement-084c-w484/ref/mogsafe_row5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Mog Safe rows dim at inventory 30/30"}
+  ],
+  "storage/manual-move": [
+   {"path": "artifacts/implement-084c-w484/ref/manual_pick_held_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Manual move mode with an orange pick"}
+  ],
+  "storage/sort-confirm": [
+   {"path": "artifacts/implement-084c-w484/ref/sortyn_safe_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Storage window Sort items? Yes/No"}
+  ],
+  "storage/view-house-outside": [
+   {"path": "artifacts/implement-084c-w484/ref/vh_out_add_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "View-only Mog Safe outside the house"}
   ],
   "synthesis/window": [
    {"path": "artifacts/implement-084c-w109/synthesis-ref-open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Synthesis window, empty cells"}

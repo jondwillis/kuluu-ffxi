@@ -585,12 +585,12 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence objective detail: down arrow after the description",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Page 1 matches. On page 2 the arrow is at x354 against x247: the reference draws it after the last line. Build f037a74a7, not on main.",
+   "reason": "Coordinator decision 2026-12-25 on the w496 check of 9b08a54a8: the page 2 arrow follows the last line with a gap of 11 px against 12. Its absolute x is 11 to 12 px left of the reference because Kuluu's last line is narrower (right edge 225 against 235, 0.96). Same row, order and placement; page 1 unchanged.",
    "bead": "kuluu-next-zqlo.31.136",
-   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/deeds_p2_kuluu720.png",
-   "identity": "084c-w472-f037a74a7"
+   "evidence": "2026-12-25 laptop, Kuluu 9b08a54a8 (stage 8, not on main), docs/stage8-kuluu-check-implement-084c-w496-20261225.json",
+   "identity": "084c-w496-9b08a54a8"
   },
   {
    "family": "quests-roe",
@@ -615,22 +615,22 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence lists: mark size of a completed repeatable record",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu Objective List keeps the large mark; the reference uses the small one. Build f037a74a7.",
+   "reason": "Small tan dot on the Current list and Combat (General); never-completed rows keep the large mark; category rows unchanged.",
    "bead": "kuluu-next-zqlo.31.159",
-   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/genlist_kuluu720.png",
-   "identity": "084c-w472-f037a74a7"
+   "evidence": "2026-12-25 laptop, Kuluu 9b08a54a8 (stage 8, not on main), docs/stage8-kuluu-check-implement-084c-w496-20261225.json",
+   "identity": "084c-w496-9b08a54a8"
   },
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence objective detail: claimable small mark colour",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Mark 201,229,169 against 140,146,94 in the reference. Build f037a74a7.",
+   "reason": "Within tolerance: rendered dot mean 134,140,92 against 140,146,94 (0.96, 0.96, 0.98), same in claimable and completed states.",
    "bead": "kuluu-next-zqlo.31.160",
-   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/cf_claim_kuluu720.png",
-   "identity": "084c-w472-f037a74a7"
+   "evidence": "2026-12-25 laptop, Kuluu 9b08a54a8 (stage 8, not on main), docs/stage8-kuluu-check-implement-084c-w496-20261225.json",
+   "identity": "084c-w496-9b08a54a8"
   }
  ]
 }

@@ -1,0 +1,51 @@
+{
+ "title": "Event 758 and 955: no motion hold ends on its deadline",
+ "bead": "kuluu-next-3tkjn",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w48",
+ "host": "Mac mini, shared xi-trial",
+ "kuluu_commit": "a3c496591",
+ "profile": "baseline, minimal-ui, --timing (30 FPS), 1280x720",
+ "character": "Surveynat (charid 10), account svnat1111",
+ "reference": "not launched",
+ "method": "fresh login in zone 230; !cs sent on the agent socket; Enter on one key-drive connection at a fixed period until 'cutscene session closed'; count of 'motion hold released on its deadline without a renderer finish report'",
+ "runs": [
+  {
+   "event": 758,
+   "enter_period_s": 0.7,
+   "releases": 0,
+   "exit": "ScriptEnded",
+   "session_s": 71.4,
+   "load1": [
+    8.3,
+    11.2
+   ]
+  },
+  {
+   "event": 758,
+   "enter_period_s": 6.0,
+   "releases": 0,
+   "exit": "ScriptEnded",
+   "session_s": 173.0,
+   "load1": [
+    11.2,
+    9.0
+   ]
+  },
+  {
+   "event": 955,
+   "enter_period_s": 0.7,
+   "releases": 0,
+   "exit": "ScriptEnded",
+   "session_s": 62.1,
+   "load1": [
+    10.45,
+    11.8
+   ]
+  }
+ ],
+ "observation": "Not a timing score. w37 on ccfa9ae18 had 16 releases and an 81 s event 758 with fast Enter, and 6 to 7 releases and about 5 to 6 min with 6 s Enter. w33 had 9 releases in 955.",
+ "routine_names_released": [],
+ "result": "pass",
+ "evidence": "artifacts/implement-d433-w48/k758-fast.log, k758-slow.log, k955-fast.log"
+}

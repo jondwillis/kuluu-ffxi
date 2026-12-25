@@ -1,0 +1,51 @@
+{
+ "schema": "kuluu-check",
+ "observer": "implement-084c-w495",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-1yjl.40.1", "kuluu-next-no2u", "kuluu-next-4zobj"],
+ "identity": {
+  "host": "MacBook (laptop), macOS Metal",
+  "kuluu": "9b08a54a8 (stage branch implement-084c-stage8, not on main when checked)",
+  "game": "30261102_0",
+  "profile": "run-client.py baseline menu profile, minimal-ui graphics, 15 FPS",
+  "server": "ephemeral local server slot 1 (--why inject, lazy), released after the run",
+  "clients": "A: Surveythrn (charid 14). B: Surveysixn (charid 21).",
+  "reference_half": "docs/observation-readings-reference-implement-084c-w468-20261225.json (no reference launched)"
+ },
+ "evidence_root": "artifacts/implement-084c-w495",
+ "job_mastery_display": {
+  "readings": [
+   {"state": "login, default (B fresh config directory; A kept directory)", "body_0x11B": "01 00 00 00", "evidence": ["b.log", "a2.log"]},
+   {"state": "zone entry, default", "body_0x11B": "01 00 00 00", "order": "0x118, 0x11B, 0x053 in one datagram (Style Lock on)", "evidence": "a2.log"},
+   {"state": "/jobmasterdisp off (command)", "body_0x11B": "00 00 00 00"},
+   {"state": "zone entry after off", "body_0x11B": "00 00 00 00", "order": "0x118, 0x11B, 0x053", "evidence": "a2.log"},
+   {"state": "login after a client restart, same config directory", "body_0x11B": "00 00 00 00", "evidence": "a3.log"},
+   {"state": "login with a new config directory and new USER folder while the server held chars.job_master=0", "body_0x11B": "01 00 00 00", "server_after": "job_master=1", "evidence": "a4.log"}
+  ],
+  "note": "Kuluu keeps the flag in client-options.json in its config directory, not in the game USER folder. The restart case therefore kept HOME (--graphics-profile saved); --user-dir alone does not keep it.",
+  "result": "matched"
+ },
+ "auto_disconnect": {
+  "setting": "auto_disconnect=0 (10 minutes), seeded with --config-set",
+  "times_local_pdt": {"ko_sent": "13:05:27", "raise_accept_enter": "13:06:47", "last_check_without_warning": "13:18:55", "zone_command": "13:18:56"},
+  "no_warning_after_raise_s": 728,
+  "zone_entry_0x118_sent_utc": "21:18:59.927",
+  "warning_utc": "21:27:59.524",
+  "warning_after_zone_entry_s": 539.6,
+  "reference_s": 540.04,
+  "evidence": ["b.log", "no2u-after12min.png", "no2u-warn.png", "raise-time.txt"],
+  "not_observed": "return to home point, a setting change after a raise",
+  "result": "matched"
+ },
+ "conflict_dig_gate": {
+  "fixture": "West Ronfaure (-400,-19,-214), A on a chocobo (!mount 0), !setallegiance N",
+  "readings": [
+   {"allegiance": 0, "commands": ["Chat", "Dig", "Dismount"], "slash": "one 0x01A action 0x11; 'You don't have any bunches of gysahl greens.'", "row": "one 0x01A action 0x11"},
+   {"allegiance": 3, "commands": ["Chat", "Dig", "Dismount"], "slash": "no 0x01A, no line", "row": "no 0x01A; list stays open on Dig"},
+   {"allegiance": 5, "commands": ["Chat", "Dig", "Dismount"], "slash": "no 0x01A, no line", "row": "no 0x01A; list stays open on Dig"}
+  ],
+  "refused_ground": "(-126,-62,273), allegiance 0: list Chat, Dismount; /dig prints 'You cannot dig here.' and sends no 0x01A",
+  "evidence": ["a4.log", "c3.png", "list0.png", "list3.png", "list5.png", "after3.png", "after5.png", "refused.png"],
+  "result": "matched"
+ }
+}

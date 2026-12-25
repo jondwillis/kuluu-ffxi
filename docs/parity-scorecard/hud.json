@@ -46,11 +46,12 @@
   {
    "family": "hud",
    "scenario": "Weather indicator for rain, snow and thunder",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.39.1",
-   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; re-observed 2026-12-01 survey-485f-w20 in Pashhow Marshlands rain: docs/config-distance-pitch-paired-observations-20261201.json case weather_chip; ref 4cb22de baseline, game 30261102_0, Kuluu main 244b903f saved profile; frames artifacts/survey-485f/w20/ref/z109r.png, kuluu/z109k.png",
-   "reason": "Within tolerance: rain one drop, snow one orb, thunder one bolt, fog none; counts, element classes and hues match the live reference. Flat vector detail differs inside tolerance. Paired live trial 2026-12-14 in West Ronfaure (docs/weather-icon-paired-observations-20261214.json).",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-hnb3t",
+   "evidence": "docs/weather-icon-kuluu-check-implement-d433-w51-20261225.json; artifacts/implement-d433-w51/wind-thunder-crops.png",
+   "reason": "Thunder bolt is 10x14 px, reference 16x16 px (width outside 0.9). Rain drop is within tolerance. Snow not re-checked: no stored reference frame.",
+   "identity": "implement-d433-w51-b64e135eb",
+   "reason_class": "needs-fix"
   },
   {
    "family": "hud",
@@ -490,6 +491,25 @@
    "bead": "kuluu-next-vxne.13",
    "evidence": "docs/chat-row-slide-timing-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w3/slide/",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Rain weather icon: drop size and point",
+   "status": "matched",
+   "reason": "Within tolerance: Kuluu drop 14x15 px with a point, reference 13x16 px. Flat owned art. Kuluu drop centre is 6 px higher above the compass than the reference.",
+   "bead": "kuluu-next-4ozkg",
+   "evidence": "docs/weather-icon-kuluu-check-implement-d433-w51-20261225.json; artifacts/implement-d433-w51/rain-drop-crops.png",
+   "identity": "implement-d433-w51-b64e135eb"
+  },
+  {
+   "family": "hud",
+   "scenario": "Weather indicator for wind: icon shape",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a teal tornado funnel (15x16 px); Kuluu draws a plain disc (14x14 px). Same hue and place.",
+   "bead": "kuluu-next-hnb3t",
+   "evidence": "docs/weather-icon-kuluu-check-implement-d433-w51-20261225.json; artifacts/implement-d433-w51/wind-thunder-crops.png",
+   "identity": "implement-d433-w51-b64e135eb"
   }
  ]
 }

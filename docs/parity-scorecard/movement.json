@@ -968,10 +968,10 @@
    "scenario": "Convex faceted wall (zone 232 booth bay): frame stall and 0.6-1.0 yalm walker step about 1 s after reaching the post",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference runs on the same paths were mostly clean (7 of 10); Kuluu had a walker step over 0.2 yalm in all 95 runs, after a long render frame. implement-c399-w29 2026-12-24; still seen on a quiet host by implement-c399-w61.",
+   "reason": "Still present on 9b08a54a8, which holds the kuluu-next-fxes6 fix: 25 of 25 Kuluu runs had a walker step of 0.42 to 0.70 yalm, host load 8 to 12. Reference runs on these paths were mostly clean (7 of 10).",
    "bead": "kuluu-next-0cy.43",
-   "evidence": "Bead kuluu-next-0cy.43 description and notes",
-   "identity": "november"
+   "evidence": "docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json; Bead kuluu-next-0cy.43 description and notes",
+   "identity": "084c-w497-9b08a54a8"
   },
   {
    "family": "movement",
@@ -1109,6 +1109,25 @@
    "bead": "kuluu-next-0cy.45",
    "evidence": "docs/lift-deck-and-fishing-blob-kuluu-check-implement-084c-w491-20261225.json; reference docs/rid-door-lift-contact-reference-w-res-t-20261213.json S2e",
    "identity": "084c-w491-9b08a54a8"
+  },
+  {
+   "family": "movement",
+   "scenario": "Metalworks lift ride start: first height step and rate",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: deck and rider start from rest at the floor; every step is 0.0498 (8 s ride) or 0.0569 (7 s ride) yalm a frame, no jump. Kuluu 9b08a54a8: first step 0.99 (descent) and 0.75 (ascent), then 1.49 yalm/s.",
+   "bead": "kuluu-next-0cy.46",
+   "evidence": "docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
+   "identity": "084c-w497-9b08a54a8"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): lock-on strafe with forward around the lower corner: slide path",
+   "status": "matched",
+   "reason": "strafe4s, 3 clean runs each: Kuluu path within 0.093 yalm of the reference runs (limit 0.262). End point and facing also inside the reference range.",
+   "bead": "kuluu-next-0cy.13",
+   "evidence": "docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
+   "identity": "084c-w497-9b08a54a8"
   }
  ]
 }

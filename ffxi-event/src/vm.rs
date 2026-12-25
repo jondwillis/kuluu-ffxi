@@ -4088,8 +4088,7 @@ impl EventVm {
                         self.cues
                             .push(EventCue::ActorStopAction { actor, key: None });
                     }
-                    self.exec_pointer += OPCODE_META[op as usize].size as usize;
-                    return StepResult::Waiting;
+                    return self.advance_and_yield(OPCODE_META[op as usize].size as usize);
                 }
                 // 0x6E plays an emote on the named actor. The gathering events
                 // run it on the player and then wait with 0x99; the emote's

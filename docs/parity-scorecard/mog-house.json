@@ -1265,6 +1265,64 @@
    "bead": "kuluu-next-q8f1e.10",
    "evidence": "docs/mog-2f-wall-slot-kuluu-check-implement-084c-w477-20261225.json; docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
    "identity": "084c-w477-9219f51ea"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage window Options: Auto asks Sort items? and sorts the focused pane",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Enter on Auto does nothing in Kuluu.",
+   "bead": "kuluu-next-zdd.132",
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage window Options: Manual move mode in a storage pane",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Enter on Manual does nothing in Kuluu.",
+   "bead": "kuluu-next-zdd.132",
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage window Switch list: Enter on the Inventory row does nothing",
+   "status": "matched",
+   "reason": "Both clients stay on the list.",
+   "bead": "kuluu-next-zdd.82",
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage window Options: the chosen row survives closing the Storage list",
+   "status": "matched",
+   "reason": "Both clients reopen Options on the last row.",
+   "bead": "kuluu-next-zdd.82",
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage window: storage rows dim while the inventory is full",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference dims every storage name at 30/30; Kuluu dims only placed furnishings.",
+   "bead": "kuluu-next-zdd.133",
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "View House outside the Mog House: Mog Safe rows are dim and there is no Options box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "No Options box in both. Reference dims every row but the cursor row; Kuluu draws them bright.",
+   "bead": "kuluu-next-zdd.133",
+   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "identity": "084c-w484-9219f51ea"
   }
  ]
 }

@@ -1,0 +1,142 @@
+{
+ "title": "kuluu-next-ptu4.23: paired observation of the remaining combat popup result types",
+ "actor": "implement-084c-w506",
+ "date": "2026-12-25",
+ "identity": {
+  "host": "MacBook",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --timing, control port 54330",
+  "kuluu": "build of commit 9b08a54a8 (build/implement-084c-stage8/bin/kuluu-9b08a54a8), baseline menu profile, minimal-ui --timing",
+  "server": "local slot 3 (--why inject, --from trial), removed after the run",
+  "characters": "Surveythrr (reference, actor), Surveythrn (Kuluu, observer); West Ronfaure near (-429,-50.4,368); Forest Hare 17186877 held NO_MOVE and unkillable"
+ },
+ "method": "reference_packet_tap s2c 0x028 --payload proves message and target; burst_capture at 30 fps on both windows; times are seconds after the reference tap stamp. Frames and tap JSON under artifacts/implement-084c-w506/<capture>/ and <capture>.tap.json.",
+ "evidence_dir": "artifacts/implement-084c-w506/",
+ "cases": [
+  {
+   "message": "158",
+   "scenario": "Job-ability miss: Miss! popup over the target (message 158)",
+   "status": "different",
+   "fixture": "DNC99 Quickstep, hare EVA 3000, engaged",
+   "reference": "Miss! (light green) over the hare, about 1.9 to 2.5 s after the 0x028 (ja-miss3 is the clean swing-free sample)",
+   "kuluu": "no popup",
+   "capture": "ja-miss3",
+   "follow_up": "kuluu-next-ptu4.36"
+  },
+  {
+   "message": "324",
+   "scenario": "Job-ability miss naming the target: Miss! popup over the target (message 324)",
+   "status": "different",
+   "fixture": "DRG99 Jump, hare EVA 3000, not engaged",
+   "reference": "Miss! over the hare, about 1.35 to 1.95 s after the 0x028",
+   "kuluu": "no popup",
+   "capture": "jump324",
+   "follow_up": "kuluu-next-ptu4.36"
+  },
+  {
+   "message": "110",
+   "scenario": "Job-ability damage: number popup over the target (message 110)",
+   "status": "different",
+   "fixture": "DNC99 Violent Flourish, hare made stun immune",
+   "reference": "near-white number 167 over the hare, about 2.0 to 2.55 s after the 0x028",
+   "kuluu": "no popup",
+   "capture": "flourish110",
+   "follow_up": "kuluu-next-ptu4.36"
+  },
+  {
+   "message": "522",
+   "scenario": "Violent Flourish stun: number popup over the target (message 522)",
+   "status": "different",
+   "fixture": "DNC99 Violent Flourish on a hare",
+   "reference": "near-white number 165 over the hare, about 2.0 to 2.55 s after the 0x028",
+   "kuluu": "no popup",
+   "capture": "flourish522",
+   "follow_up": "kuluu-next-ptu4.36"
+  },
+  {
+   "message": "163",
+   "scenario": "Weapon additional-effect damage: second number popup over the target (message 163)",
+   "status": "different",
+   "fixture": "Wind Knife +1 (20568) melee",
+   "reference": "37 then a second number 1 over the hare, second about 0.3 s after the first",
+   "kuluu": "only 37",
+   "capture": "ae163",
+   "follow_up": "kuluu-next-ptu4.37"
+  },
+  {
+   "message": "229",
+   "scenario": "Enspell additional damage: second number popup over the target (message 229)",
+   "status": "different",
+   "fixture": "player Enfire, melee",
+   "reference": "36 then a second number 25 over the hare, second about 0.4 s after the first",
+   "kuluu": "only 36",
+   "capture": "ae229",
+   "follow_up": "kuluu-next-ptu4.37"
+  },
+  {
+   "message": "44",
+   "scenario": "Spikes damage: number popup over the attacker (message 44)",
+   "status": "different",
+   "fixture": "player Blaze Spikes (power 30), hare melee",
+   "reference": "salmon 1 over the player at 0.5 s, near-white 30 over the hare at about 1.4 to 2.0 s",
+   "kuluu": "no 30 (and no flames, see kuluu-next-ptu4.38)",
+   "capture": "spikes44",
+   "follow_up": "kuluu-next-ptu4.37"
+  },
+  {
+   "message": "353",
+   "scenario": "Ranged critical hit: number popup over the target (message 353)",
+   "status": "matched",
+   "fixture": "thrown Pebble, CRITHITRATE 100, RACC 3000",
+   "reference": "93 over the hare from about 1.1 s",
+   "kuluu": "93 over the hare from about 1.2 s",
+   "capture": "ranged353",
+   "follow_up": null
+  },
+  {
+   "message": "577",
+   "scenario": "Ranged pummeling hit: number popup over the target (message 577)",
+   "status": "matched",
+   "fixture": "thrown Pebble at the sweet spot, CRITHITRATE -100",
+   "reference": "74 over the hare from about 1.1 s (partly behind the thrower)",
+   "kuluu": "74 over the hare from about 0.7 s (one sample, against the reference 0x028 stamp; release timing belongs to kuluu-next-ptu4.21)",
+   "capture": "ranged577",
+   "follow_up": null
+  },
+  {
+   "message": "252",
+   "scenario": "Magic burst damage: number popup over the target (message 252) at 30 fps",
+   "status": "matched",
+   "fixture": "BLM99 Stone with a SKILLCHAIN effect (power 4) on the hare",
+   "reference": "503 over the hare from about 4.7 s (partly behind the caster)",
+   "kuluu": "503 over the hare from about 4.5 s",
+   "capture": "mb252",
+   "follow_up": null
+  },
+  {
+   "message": "pet",
+   "scenario": "Damage on a pet: number popup over the pet",
+   "status": "matched",
+   "fixture": "Call Wyvern; hare enmity set on the wyvern; reference camera pitch 0.12",
+   "reference": "0 over the wyvern at name height from 0.6 to 1.2 s",
+   "kuluu": "0 over the wyvern from 0.6 to 1.2 s",
+   "capture": "pet3",
+   "follow_up": null
+  },
+  {
+   "message": "trust",
+   "scenario": "Damage on a trust: number popup over the trust",
+   "status": "matched",
+   "fixture": "player:spawnTrust(905) Trion; hare enmity set on Trion",
+   "reference": "near-white 0 on Trion from 0.6 to 1.05 s",
+   "kuluu": "near-white 0 under the Trion name from 0.6 to 1.05 s",
+   "capture": "trust",
+   "follow_up": null
+  }
+ ],
+ "other_observations": {
+  "reaction_effects": "The reference draws the Enfire burst, the Wind Knife proc ring and the Blaze Spikes flames; Kuluu draws none (kuluu-next-ptu4.38).",
+  "trust_nameplate": "Trion's name is cyan-white for its owner (reference) and green for the non-party observer (Kuluu); different viewers, not compared."
+ },
+ "golden": "none: no pair_drive state path reports popups",
+ "not_covered": "Observer-side salmon/near-white colour of damage taken by the local player is from kuluu-next-ptu4.3 and was not re-checked."
+}

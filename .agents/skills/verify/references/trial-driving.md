@@ -195,6 +195,8 @@ Rules for `!addtime`:
 - The chat log idle-hides one row per 5.1 s. Older lines can be gone before a capture. A missing line is not a lost message.
 - A Kuluu window capture can be blank. Use `scripts/capture_keydrive.py`.
 - Per-request key-drive screenshots hold the key-drive listener, so key-drive queries fail during them.
+- A `capture_burst` takes at most 3600 frames (120 s at 30 FPS). When the client writes slower than the requested rate, the burst runs longer.
+  `timestamps.json` then has `summary.held_frames` above 0 and larger gaps. A burst that stalls for 10 s ends with the reason in `abandoned`.
 - For a 2 to 4 s cast, use `pair_drive.py cast` (`scripts/cast_capture.py`). It records the reference with ScreenCaptureKit and Kuluu with one `capture_burst` request.
   It then sends the reference `chat_send` line and the Kuluu agent `cast_magic` together and writes stamped frame pairs to `cast_capture.json`. Run `--help` for the fields. Live 2026-12-09 (survey-131d-w544): 20 fps Kuluu and 15 to 24 fps reference frames, both fresh. Pass `--kuluu-pid PID`: it raises the Kuluu window first, because an occluded window gives blank frames. Use `--window 7` for a 2.5 s blue spell. A self cast uses the entity `act_index` (1024 for the first PC), not `id & 0xff`.
 - Focus-sensitive steps hold the `focus:<host>` lease and show the hands-off cue: `--focus` launches, `capture_keydrive.py --burst`, and `pointer_window.py` raise or grab steps.

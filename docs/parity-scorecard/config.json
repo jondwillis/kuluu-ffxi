@@ -1866,7 +1866,7 @@
    "status": "matched",
    "bead": "kuluu-next-no2u",
    "evidence": "artifacts/implement-b978-w55/ko/result.txt",
-   "reason": "Kuluu 98d0d9aa5: with 10 min set, no warning at KO +688 s (reference: none at +640 s); after the raise is accepted the warning prints about 544 s later (full period). Stored reference half in docs/config-autodisconnect-langfilter-w101-20261203.json.",
+   "reason": "Kuluu 98d0d9aa5: with 10 min set, no warning at KO +688 s (reference: none at +640 s). The behavior after an accepted raise has its own row. Stored reference half in docs/config-autodisconnect-langfilter-w101-20261203.json.",
    "family": "config",
    "identity": "november"
   },
@@ -3555,11 +3555,10 @@
   {
    "family": "config",
    "scenario": "Auto-Disconnect: an accepted raise does not arm the idle timer again before the next zone entry",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: K.O. disarms the host idle timer and accepting a raise does not arm it; the next zone entry does. Kuluu counts a full period from the raise and warns 540 s later (implement-084c-w410).",
+   "status": "matched",
+   "reason": "Kuluu 9b08a54a8 (stage 8), 10 min: no warning 728 s after the accepted raise; after the next zone entry the warning came at 539.6 s (reference 540.04 s).",
    "bead": "kuluu-next-no2u",
-   "evidence": "docs/observation-readings-reference-implement-084c-w468-20261225.json",
+   "evidence": "docs/observation-readings-kuluu-check-implement-084c-w495-20261225.json",
    "identity": "november"
   }
  ]

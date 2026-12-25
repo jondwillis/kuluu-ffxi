@@ -3,7 +3,8 @@
 Author: implement-d433-w20, 2026-12-25. File-only. Nothing here was run: no client, server, lease, lock or build.
 Scripts and flags were checked against `--help` and source. Lines marked UNCHECKED were not.
 implement-d433-w40 ran group A on 2026-12-25 with build `9466a341e`; its takes are in
-`docs/reel-takes-20261225.json`. Groups B to D are still unrun.
+`docs/reel-takes-20261225.json`. implement-d433-w43 ran group B the same day; group D is still unrun.
+implement-d433-w45 ran group C the same day.
 Not in this runsheet: `ceizak-event-36`. It stays with the MacBook session (kuluu-next-yo5ip) until its fixes land.
 
 Placeholders: `<A>` actor, `<SOCK>` agent socket, `<KD>` key-drive port, `<RP>` reference control port,
@@ -264,6 +265,11 @@ A slot with no logged-in client for 20 minutes is released. Then Launch.
 
 Clock rule: a running client re-reads the clock only at zone-in. Send `!addtime` once, then zone, then `!pos`.
 `vana_time.py to` prints the `!addtime N` value counted from the real clock.
+A forward jump with a client logged in ends every map session (the server's `cleanupSessions`); GM lines then
+appear as plain Say text. After a forward `!addtime`, stop the clients, run
+`UPDATE char_flags SET disconnecting=0` for both characters, and launch again. The offset survives.
+A backward jump (new `N` below the current one) keeps the sessions.
+Use `--lead-vmin 100` or more: setup takes about 3 real minutes, 75 Vana'diel minutes.
 
 ### B1. weather-and-night refilm (40 s)
 
@@ -276,19 +282,20 @@ python3 scripts/vana_time.py to --at 18:40 --lead-vmin 30
 PD chat --side ref '!addtime <N>'
 PD chat '!zone 230'                      # wait 25 s
 PD chat '!pos -559 -80 680 102'          # wait 25 s
-PD chat --side ref '!setweather 1'       # wait 5 s
-PD face -559 -80 680 -559 780            # view direction UNCHECKED; pick the widest vista on the match still
+PD chat --side kuluu '!exec player:setWeather(1)'   # wait 8 s; read env.weather.weather
+PD face -559 -80 680 -559 580            # south: the wide vista (checked in group B); both cameras match
 ```
 
 Run Match, wait 30 s.
 
 ```sh
-ACTION='sleep 8; python3 scripts/pair_drive.py --ref-port <RP> --side ref chat "!setweather 6"'
-# take with <SECONDS> = 40, --from 0 --to 40
+ACTION="python3 scripts/pair_drive.py --ref-port <RP> --agent <SOCK> --key-drive <KD> --side kuluu chat '!exec player:setWeather(6)'"
+# take with <SECONDS> = 35, --from 2 --to 35
 ```
 
-The `!setweather` line appears in the reference log mid-take. Use `--side kuluu` with `--agent <SOCK>` instead
-if the reference log stays visible; crop or mask it in the edit otherwise. UNCHECKED which side shows less.
+`!exec player:setWeather` prints no chat line on either side (checked). `!exec player:getZone():setWeather` changes
+nothing. `pair_drive` needs `--ref-port` with `--agent`, or it refuses a weather line as an unknown server.
+A 35 s request made a 42 s Kuluu burst (25 fps) with no gap after 2 s.
 
 ### B2. kamihr-ice-cluster (15 s)
 
@@ -301,15 +308,17 @@ PD chat '!zone 230'                      # wait 25 s
 PD chat '!pos 444 62 -276 267'           # wait 25 s
 PD chat --side ref '!setweather 1'       # wait 5 s
 PD face 444 62 -276 444 -284             # wait 6 s
-PD key numpad5                           # first person; key on the Full layout UNCHECKED, confirm on the match still
+PD key numpad5                           # first person (checked in group B); send it again to leave
 ```
 
-Run Match, wait 30 s. No input during the take.
-
-```sh
-ACTION='true'
-# take with <SECONDS> = 19, --from 2 --to 17
-```
+In first person each client draws the other PC's head in front of the camera, so one paired recording fails.
+Film one side at a time. Move the other character 14 yalms behind the camera (`setPos(444,62,-262,64)`), then
+record. Send the move from the side that is not filmed, so no GM line reaches the filmed log:
+`PD chat --side kuluu '!exec player:setPos(444,62,-262,64)'` for the reference take, then
+`PD chat --side ref '!exec GetPlayerByName("<NATNAME>"):setPos(444,62,-276,64)'` and
+`PD chat --side ref '!exec player:setPos(444,62,-262,64)'` for the Kuluu take. Wait 45 s after a move.
+Run `take.py` twice (<SECONDS> = 19) and file `--capture <first>/refcap --kuluu <second>/kuluu --from 2 --to 17`.
+Say in the note that the sides are not simultaneous.
 
 ### B3. al-zahbi-orb (20 s)
 
@@ -323,11 +332,11 @@ Run Match, wait 30 s.
 
 ```sh
 ACTION='python3 scripts/pair_drive.py --ref-port <RP> --agent <SOCK> --key-drive <KD> chat "!cs 9"'
-# take with <SECONDS> = 32
+# take with <SECONDS> = 34, --from 8 --to 28
 ```
 
-The plate shot with the clear sphere was read at about 16.5 to 21 s after `!cs 9` (w48 frames). Read the Kuluu
-frames and set `--from/--to` to a 20 s span around it (start: --from 8 --to 28).
+The plate shot is at about 20 to 25 s of the take, and `--from 8 --to 28` holds the black fade, the door and the
+plate (checked in group B). `!cs 9` leaves no GM line on screen. Press Enter four times afterwards to end the event.
 
 Cleanup: stop both clients, then `BEADS_ACTOR=<A> python3 scripts/synthetic_provider.py local <N> lock release`.
 
@@ -378,8 +387,10 @@ ACTION='sleep 1; python3 scripts/pair_drive.py --agent <SOCK> --side kuluu chat 
 # take with <SECONDS> = 12, --from 0 --to 10
 ```
 
-Reveal 2 needs a new battlefield. The known route: stop both clients, `local <N> lock release`, acquire again and
-repeat this group. Reusing one hold by a second orb trade is UNCHECKED (it may seat area 2 at other coordinates).
+Reveal 2 needs a new battlefield. Stop both clients, `local <N> lock release`, acquire again and repeat this group
+(about 4 minutes). In the same hold, a second orb trade after `player:leaveBattlefield(1)` and `!zone 139` opened
+no entry menu (tried twice, group C). `pair_drive.py` accepts no shell variable for its flags in zsh: put them in
+a small wrapper script.
 Both takes go under `trove-chest-fade`. The mimic attacks Kuluu after the reveal; that is outside the fade.
 
 The Bead note also asks to score kuluu-next-8g2j (onset, half, end within 0.15 s). kuluu-next-8g2j notes already
@@ -487,7 +498,7 @@ Minutes are planning estimates for setup, one take and one retake. They are not 
 | weather-and-night | B | 10 | view direction; GM line in a log mid-take; "to night" not covered |
 | kamihr-ice-cluster | B | 7 | first-person key on Full layout |
 | al-zahbi-orb | B | 7 | span of the plate shot |
-| trove-chest-fade | C | 25 | two holds; Kuluu burst cost (w71: 10 fps on a loaded host) |
+| trove-chest-fade | C | 25 | done: two holds; Kuluu 28.4 and 27.9 fps on a quiet host |
 | jugner-s-event-200 | D | 14 | derived schedule; 110 s bursts are large |
 | feiyin-event-14 | D | 8 | schedule written here; later dialog pages |
 | handheld-fireworks | D | 8 | `/item` form; burst overlap |

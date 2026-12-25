@@ -28,6 +28,26 @@ class Burst(unittest.TestCase):
             self.assertEqual(doc["requested_count"], 30)
             self.assertTrue(doc["complete"])
 
+    def test_request_over_the_client_limit_names_it(self):
+        self.assertEqual(ck.burst_request("/tmp/b", 30, 120)["capture_burst"]["count"], ck.MAX_BURST)
+        with self.assertRaisesRegex(ValueError, str(ck.MAX_BURST)):
+            ck.burst_request("/tmp/b", 30, 121)
+
+    def test_run_burst_waits_while_frames_keep_arriving(self):
+        now = [0.0]
+        with tempfile.TemporaryDirectory() as out:
+            def sleep(_):
+                now[0] += 1.0
+                Path(out, f"f{int(now[0]):06d}.png").touch()
+                if now[0] == 10:
+                    Path(out, "timestamps.json").write_text('{"complete": true}')
+
+            srv = socket.create_server(("127.0.0.1", 0))
+            with srv:
+                doc = ck.run_burst("127.0.0.1", srv.getsockname()[1], out, 30, 1, wait=2,
+                                   clock=lambda: now[0], sleep=sleep)
+            self.assertTrue(doc["complete"])
+
 
 def png(path, pixel):
     import struct, zlib
