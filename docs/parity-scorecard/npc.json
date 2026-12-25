@@ -4822,6 +4822,15 @@
    "bead": "kuluu-next-yxn4.24",
    "evidence": "docs/event-dialogue-pacing-observations.json; artifacts/cspace-c9e1",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event NPC that reads its own heading turns by it: Kopuro-Popuro event 310 ends with her back to the player",
+   "status": "matched",
+   "reason": "Before, during and after frames agree with the reference: side view, faces the player, turns her back, server heading again.",
+   "bead": "kuluu-next-dwfc.3.2",
+   "evidence": "docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json (Kuluu 0675659b8); artifacts/implement-084c-w437/",
+   "identity": "november"
   }
  ]
 }
