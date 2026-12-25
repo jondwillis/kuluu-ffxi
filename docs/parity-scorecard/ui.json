@@ -381,11 +381,10 @@
   {
    "family": "ui",
    "scenario": "Menu windows without input (Items list under its action menu, Equipment slot grid under the item list, equipment item preview under the grid) draw a weaker fill",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference drops the fill of a window that does not have input (Items list (156,60) 112,86,113 focused to 118,131,151 with its action menu open); Kuluu keeps the focused fill.",
+   "status": "matched",
+   "reason": "2026-12-25 implement-084c-w243, Kuluu 701622af1 against stored reference frames: the fill drops in all three cases, within 20 of 255 of the reference opacity; no cursor bar under the action menu.",
    "bead": "kuluu-next-zqlo.31.38",
-   "evidence": "docs/menu-fill-helpdesk-and-login-escape-paired-implement-084c-w229-20261224.json",
+   "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/pair_items.png",
    "identity": "november"
   },
   {
