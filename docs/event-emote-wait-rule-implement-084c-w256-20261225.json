@@ -1,0 +1,23 @@
+{
+ "id": "event-emote-wait-rule-implement-084c-w256-20261225",
+ "actor": "implement-084c-w256",
+ "beads": ["kuluu-next-f6s0.67.95", "kuluu-next-f6s0.67.89", "kuluu-next-f6s0.67.100"],
+ "method": "Static. Stored traces (reference pin 4cb22de1 artifacts/implement-084c-w182/event30, Kuluu 6078dbc7d artifacts/implement-084c-w233), game data 30261102_0 (event script of zone 261, emote files 10056 to 10067), and the generated reference code read as evidence. No client, no build. Times are seconds after !cs 36.",
+ "question": "Under which actor state does opcode 0x99 (wait after an emote) go on at once?",
+ "rule": {
+  "certainty": "proven for an actor that is not a companion of another player",
+  "text": "0x99 waits while the emote that 0x6E gave the actor is loading and starting, and then only while a busy stage of a routine holds the actor (routine stages 0x1F and 0x59 for their own actor, 0x20 for the target). It does not wait for the emote's clip to end, and it does not wait for another routine of the actor.",
+  "not_the_cause": "The held-pose state of stage 0xBA plays no part. 0x99 does not read it, and the blush at 107 s passes at once before any stage 0xBA."
+ },
+ "evidence": [
+  {"case": "event 36 blush, 0x6E emote 24, 0x99, wait of 180 units (3.0 s), then the next clip of 17846781", "busy_stage": "none", "reference_s": {"blush": 107.1, "blush_length": 2.64, "next_clip": 110.4}, "kuluu_s": {"blush": 106.8, "next_clip": 112.7}, "reading": "The reference span is the 3.0 s wait alone. Kuluu adds the blush."},
+  {"case": "event 36 wave, emote 8, wait of 200 units", "busy_stage": "none", "source": "docs/event36-draw-fault-causes-implement-084c-w254-20261225.json q2", "reading": "Span 3.39 s in the reference, 6.10 s in Kuluu."},
+  {"case": "event 36 nod, emote 7, wait of 90 units (1.5 s), a song change with 0x9A (1.27 s, docs/music-read-wait-load-hold-20261214.json), then the walk of 17846780", "busy_stage": "none", "reference_s": {"nod": 162.0, "nod_length": 1.2, "walk": 165.1}, "reading": "1.5 + 1.27 s, and 0.3 s for the emote and walk starts, gives 165.1. With a wait for the nod it is 166.3."},
+  {"case": "gathering events 901, emotes 40 to 42", "busy_stage": "0x1F for 180 frames (3.0 s)", "source": "docs/gathering-event-emote-observations-20261215.json", "reading": "The event stays open 4.0 to 4.4 s in the reference: the busy stage is what holds it."}
+ ],
+ "corrects": "docs/event36-draw-fault-causes-implement-084c-w254-20261225.json q2: rule_likely (the 0xBA state) is wrong, and its control at 0x0D88 is not a wait for the nod. It is the wait of 90 units and the music load.",
+ "found_beside": {
+  "first_song_change": "Kuluu starts a music load only when the event changes a song that it set before, so the first song change of event 36 (0x0D90) has no load. Kuluu 6078dbc7d hid this: its wait for the nod (1.1 s) stood in for the load (1.27 s). After the emote fix the walk of 17846780 near 165 s is about 1.3 s early until the VM knows the song that plays when the event starts.",
+  "opcode_0x9b": "0x9B tests the same emote state for the event's own actor. Kuluu holds it for every routine of that actor. Not changed."
+ }
+}
