@@ -577,16 +577,15 @@ fn spinner_slot_bg(screen: &DeliveryScreenState, role: Role) -> Color {
     }
 }
 
-/// The item count as the shared count control draws it. The delivery keys
-/// step one decimal place at a time, so a place above the ones digit is marked.
+/// The item count as the shared count control draws it.
 fn item_count(spinner: &DigitSpinner) -> StackCount {
     StackCount {
         value: spinner.value,
         max: spinner.cap,
         min: spinner.min,
         gil: false,
-        digitwise: spinner.place > 0,
-        cursor: spinner.place,
+        digitwise: false,
+        cursor: 0,
     }
 }
 
