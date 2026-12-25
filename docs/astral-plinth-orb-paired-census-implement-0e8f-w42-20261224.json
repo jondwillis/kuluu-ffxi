@@ -1,0 +1,1142 @@
+{
+ "title": "Astral Plinth orb: paired particle census at !cs 9",
+ "actor": "implement-0e8f-w42",
+ "date": "2026-12-24",
+ "bead": "kuluu-next-f6s0.67.99",
+ "identities": {
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline, --timing",
+  "kuluu_commit": "ba4aa9e7f (--timing)",
+  "server": "shared"
+ },
+ "pose": "!pos 54.229 0 119.506 48 on both; event !cs 9 sent to both at the same wall time",
+ "capture": {
+  "plate_shot_seconds_after_send": {
+   "reference": [
+    19.75,
+    20.91,
+    22.27
+   ],
+   "kuluu": [
+    16.51,
+    17.8,
+    19.1
+   ]
+  },
+  "note": "The reference loads the event later, so samples are matched by shot and not by wall time."
+ },
+ "result": "Kuluu runs sphere generators that the reference never runs: tms2 and tmd2 (and the floor quad tmbb). They are expiry children of tms1, tmd1 and tmaa. They are continuous and relife on expiry, so each plinth open adds one more copy of each and they never die.",
+ "orb_elements": {
+  "disc": "Kuluu only: stacked tms2 (scale 0.6) and tmd2 (scale 1.0) spheres, untextured, additive, colour about 0.40-0.50 and alpha up to 0.306 per copy. The link from these to the white disc is inferred from the census and mesh; no toggle test was run.",
+  "clear_sphere_and_star": "Both clients run tma0 (untextured sphere, low alpha), tamh (camera-billboard streaks) and the tma1/3/5-8 halos. Which one draws the star is inferred (tamh), not isolated."
+ },
+ "accumulation_in_kuluu": {
+  "tmd2_and_tms2_live_after_each_open": [
+   2,
+   3,
+   5,
+   6,
+   7
+  ],
+  "tmbb": [
+   1,
+   2,
+   4,
+   5,
+   6
+  ],
+  "observed_step": "run6: tama spawns tmaa, tmd1, tms1 (1 each); at their expiry tmd2/tms2 go 6 to 7 and tmbb 5 to 6. Four eved kills between runs did not lower any count."
+ },
+ "reference_absence": {
+  "tmd2": "never cloned: 1 node, 0 clones, not running, in every sample",
+  "tms2": "the same",
+  "tmaa_tmd1_tms1": "never running and no element in 14 samples while routine tama ran from frame 7 to 204, past their 0x02 stages (ref_tama_dense.json)",
+  "tmbb": "one element in one sample (first run, routine ptst running); none later"
+ },
+ "started_by": {
+  "routine_stage": "tama 0x02 stages (tmaa delay 10, tmd1, tms1) and pttm 0x02 stages (tmbb, tmd1, tms1; pttm starts from ptst, which ints calls)",
+  "kill": "routine kill has 0x1E stages on tms2, tmd2 and tmbb, run by eved"
+ },
+ "kuluu_defects": [
+  "A: Kuluu starts tmaa, tmd1 and tms1 from the routine stage and later spawns their expiry children. The reference passes the same tama stages and draws none of them. The reference rule is not known. Unverified lead: only these three of the group have a start scale of about 0.",
+  "B: ParticleSimulator::dampen_generator_before matches origin_routine or auto_owner only. An expiry child has neither (census kind unlabelled), so 0x1E on tms2, tmd2 or tmbb does not reach it."
+ ],
+ "paired_table": {
+  "tms2": {
+   "mesh": "hkt1 (untextured sphere)",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 0
+    },
+    {
+     "live": 0
+    },
+    {
+     "live": 0
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 5,
+     "scale": [
+      0.6,
+      0.6,
+      -0.0
+     ],
+     "rgba_factor": [
+      0.405,
+      0.429,
+      0.442,
+      0.306
+     ],
+     "kind": "unlabelled"
+    },
+    {
+     "live": 5,
+     "scale": [
+      0.6,
+      0.6,
+      -0.0
+     ],
+     "rgba_factor": [
+      0.419,
+      0.44,
+      0.451,
+      0.306
+     ],
+     "kind": "unlabelled"
+    },
+    {
+     "live": 5,
+     "scale": [
+      0.6,
+      0.6,
+      -0.0
+     ],
+     "rgba_factor": [
+      0.493,
+      0.495,
+      0.496,
+      0.306
+     ],
+     "kind": "unlabelled"
+    }
+   ]
+  },
+  "tmd2": {
+   "mesh": "hkt1 (untextured sphere)",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 0
+    },
+    {
+     "live": 0
+    },
+    {
+     "live": 0
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 5,
+     "scale": [
+      1.0,
+      1.0,
+      -0.0
+     ],
+     "rgba_factor": [
+      0.405,
+      0.429,
+      0.442,
+      0.055
+     ],
+     "kind": "unlabelled"
+    },
+    {
+     "live": 5,
+     "scale": [
+      1.0,
+      1.0,
+      -0.0
+     ],
+     "rgba_factor": [
+      0.419,
+      0.44,
+      0.451,
+      0.242
+     ],
+     "kind": "unlabelled"
+    },
+    {
+     "live": 5,
+     "scale": [
+      1.0,
+      1.0,
+      -0.0
+     ],
+     "rgba_factor": [
+      0.493,
+      0.495,
+      0.496,
+      0.306
+     ],
+     "kind": "unlabelled"
+    }
+   ]
+  },
+  "tmbb": {
+   "mesh": "hkt0 (floor quad, texture hkt2)",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 0
+    },
+    {
+     "live": 0
+    },
+    {
+     "live": 0
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 4,
+     "scale": [
+      0.4,
+      1.0,
+      0.4
+     ],
+     "rgba_factor": [
+      0.301,
+      0.5,
+      0.34,
+      0.041
+     ],
+     "kind": "unlabelled"
+    },
+    {
+     "live": 4,
+     "scale": [
+      0.4,
+      1.0,
+      0.4
+     ],
+     "rgba_factor": [
+      0.345,
+      0.485,
+      0.313,
+      0.18
+     ],
+     "kind": "unlabelled"
+    },
+    {
+     "live": 4,
+     "scale": [
+      0.4,
+      1.0,
+      0.4
+     ],
+     "rgba_factor": [
+      0.475,
+      0.402,
+      0.372,
+      0.227
+     ],
+     "kind": "unlabelled"
+    }
+   ]
+  },
+  "tma0": {
+   "mesh": "hkt1 (untextured sphere)",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 1,
+     "scale": [
+      1.256,
+      1.256,
+      0
+     ],
+     "color_argb": "109792a1"
+    },
+    {
+     "live": 2,
+     "scale": [
+      1.404,
+      1.404,
+      0
+     ],
+     "color_argb": "2c9792a1"
+    },
+    {
+     "live": 2,
+     "scale": [
+      1.542,
+      1.542,
+      0
+     ],
+     "color_argb": "059792a1"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      1.435,
+      1.435,
+      0.0
+     ],
+     "rgba_factor": [
+      0.608,
+      0.565,
+      0.514,
+      0.147
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      1.208,
+      1.208,
+      0.0
+     ],
+     "rgba_factor": [
+      0.549,
+      0.604,
+      0.584,
+      0.001
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      1.33,
+      1.33,
+      0.0
+     ],
+     "rgba_factor": [
+      0.549,
+      0.604,
+      0.584,
+      0.198
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "tamh": {
+   "mesh": "hit6",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 16,
+     "scale": [
+      0.206,
+      -0.101,
+      0.216
+     ],
+     "color_argb": "5a4e8080"
+    },
+    {
+     "live": 16,
+     "scale": [
+      0.161,
+      -0.712,
+      0.194
+     ],
+     "color_argb": "014e8080"
+    },
+    {
+     "live": 14,
+     "scale": [
+      0.224,
+      0.138,
+      0.225
+     ],
+     "color_argb": "0a4e8080"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 2,
+     "scale": [
+      0.226,
+      0.17,
+      0.226
+     ],
+     "rgba_factor": [
+      0.306,
+      0.502,
+      0.502,
+      0.0
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 12,
+     "scale": [
+      0.224,
+      0.139,
+      0.225
+     ],
+     "rgba_factor": [
+      0.306,
+      0.502,
+      0.502,
+      0.041
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 14,
+     "scale": [
+      0.22,
+      0.094,
+      0.223
+     ],
+     "rgba_factor": [
+      0.306,
+      0.502,
+      0.502,
+      0.101
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "tma1": {
+   "mesh": "hkt2 (untextured sphere)",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 1,
+     "scale": [
+      3.34,
+      3.34,
+      0
+     ],
+     "color_argb": "0c686a8a"
+    },
+    {
+     "live": 2,
+     "scale": [
+      3.07,
+      3.07,
+      0
+     ],
+     "color_argb": "0a737773"
+    },
+    {
+     "live": 2,
+     "scale": [
+      5.14,
+      5.14,
+      0
+     ],
+     "color_argb": "03737773"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      6.021,
+      6.021,
+      0.0
+     ],
+     "rgba_factor": [
+      0.467,
+      0.369,
+      0.545,
+      0.001
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      2.618,
+      2.618,
+      0.0
+     ],
+     "rgba_factor": [
+      0.435,
+      0.451,
+      0.471,
+      0.008
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      4.451,
+      4.451,
+      0.0
+     ],
+     "rgba_factor": [
+      0.435,
+      0.451,
+      0.471,
+      0.024
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "tma3": {
+   "mesh": "hit2",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 1,
+     "scale": [
+      2.722,
+      2.722,
+      1.5
+     ],
+     "color_argb": "0c1c2680"
+    },
+    {
+     "live": 2,
+     "scale": [
+      2.587,
+      2.587,
+      1.5
+     ],
+     "color_argb": "071c2680"
+    },
+    {
+     "live": 3,
+     "scale": [
+      3.208,
+      3.208,
+      1.5
+     ],
+     "color_argb": "141c2680"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      3.256,
+      3.256,
+      1.5
+     ],
+     "rgba_factor": [
+      0.11,
+      0.149,
+      0.502,
+      0.077
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      2.338,
+      2.338,
+      1.5
+     ],
+     "rgba_factor": [
+      0.11,
+      0.149,
+      0.502,
+      0.004
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      2.539,
+      2.539,
+      1.5
+     ],
+     "rgba_factor": [
+      0.11,
+      0.149,
+      0.502,
+      0.022
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "tma5": {
+   "mesh": "eis1",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 2,
+     "scale": [
+      1.69,
+      1.69,
+      1.7
+     ],
+     "color_argb": "0218267d"
+    },
+    {
+     "live": 3,
+     "scale": [
+      1.69,
+      1.69,
+      1.7
+     ],
+     "color_argb": "041c1b7c"
+    },
+    {
+     "live": 4,
+     "scale": [
+      1.69,
+      1.69,
+      1.7
+     ],
+     "color_argb": "1a1f005f"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      1.69,
+      1.69,
+      1.7
+     ],
+     "rgba_factor": [
+      0.212,
+      0.161,
+      0.4,
+      0.082
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      1.69,
+      1.69,
+      1.7
+     ],
+     "rgba_factor": [
+      0.059,
+      0.149,
+      0.506,
+      0.135
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 3,
+     "scale": [
+      1.69,
+      1.69,
+      1.7
+     ],
+     "rgba_factor": [
+      0.051,
+      0.208,
+      0.475,
+      0.136
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "tma6": {
+   "mesh": "hkhm",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 1,
+     "scale": [
+      2.308,
+      2.308,
+      0
+     ],
+     "color_argb": "4f905170"
+    },
+    {
+     "live": 2,
+     "scale": [
+      2.386,
+      2.386,
+      0
+     ],
+     "color_argb": "1d808785"
+    },
+    {
+     "live": 2,
+     "scale": [
+      1.972,
+      1.972,
+      0
+     ],
+     "color_argb": "4c83a78d"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      1.796,
+      1.796,
+      0.0
+     ],
+     "rgba_factor": [
+      1.0,
+      0.529,
+      0.745,
+      0.069
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 1,
+     "scale": [
+      2.476,
+      2.476,
+      0.0
+     ],
+     "rgba_factor": [
+      0.514,
+      0.49,
+      0.498,
+      0.004
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 1,
+     "scale": [
+      2.11,
+      2.11,
+      0.0
+     ],
+     "rgba_factor": [
+      0.706,
+      0.298,
+      0.463,
+      0.436
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "tma7": {
+   "mesh": "hkhm",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 1,
+     "scale": [
+      3.822,
+      3.822,
+      0
+     ],
+     "color_argb": "7f804068"
+    },
+    {
+     "live": 3,
+     "scale": [
+      3.81,
+      3.81,
+      0
+     ],
+     "color_argb": "7f70409c"
+    },
+    {
+     "live": 3,
+     "scale": [
+      3.934,
+      3.934,
+      0
+     ],
+     "color_argb": "7f98209c"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      3.911,
+      3.911,
+      0.0
+     ],
+     "rgba_factor": [
+      0.824,
+      0.275,
+      0.341,
+      0.5
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      3.707,
+      3.707,
+      0.0
+     ],
+     "rgba_factor": [
+      0.349,
+      0.369,
+      0.604,
+      0.039
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      3.817,
+      3.817,
+      0.0
+     ],
+     "rgba_factor": [
+      0.49,
+      0.239,
+      0.69,
+      0.5
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "tma8": {
+   "mesh": "hkmm",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 2,
+     "scale": [
+      3.224,
+      3.224,
+      1
+     ],
+     "color_argb": "0199756a"
+    },
+    {
+     "live": 3,
+     "scale": [
+      3.52,
+      3.52,
+      1
+     ],
+     "color_argb": "5ec47548"
+    },
+    {
+     "live": 3,
+     "scale": [
+      3.796,
+      3.796,
+      1
+     ],
+     "color_argb": "2fec7528"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      3.669,
+      3.669,
+      1.0
+     ],
+     "rgba_factor": [
+      0.878,
+      0.451,
+      0.255,
+      0.298
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      3.216,
+      3.216,
+      1.0
+     ],
+     "rgba_factor": [
+      0.627,
+      0.443,
+      0.463,
+      0.003
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 2,
+     "scale": [
+      3.46,
+      3.46,
+      1.0
+     ],
+     "rgba_factor": [
+      0.812,
+      0.443,
+      0.373,
+      0.378
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "key3": {
+   "mesh": "hkt1",
+   "blend_in_dat": "additive",
+   "reference_samples": [
+    {
+     "live": 1,
+     "scale": [
+      0.33,
+      0.33,
+      0
+     ],
+     "color_argb": "1c626c80"
+    },
+    {
+     "live": 1,
+     "scale": [
+      0.33,
+      0.33,
+      0
+     ],
+     "color_argb": "1c626c80"
+    },
+    {
+     "live": 1,
+     "scale": [
+      0.33,
+      0.33,
+      0
+     ],
+     "color_argb": "1c626c80"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      0.33,
+      0.33,
+      0.0
+     ],
+     "rgba_factor": [
+      0.384,
+      0.424,
+      0.502,
+      0.11
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 1,
+     "scale": [
+      0.33,
+      0.33,
+      0.0
+     ],
+     "rgba_factor": [
+      0.384,
+      0.424,
+      0.502,
+      0.11
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 1,
+     "scale": [
+      0.33,
+      0.33,
+      0.0
+     ],
+     "rgba_factor": [
+      0.384,
+      0.424,
+      0.502,
+      0.11
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "key1": {
+   "mesh": "arha",
+   "blend_in_dat": "blend",
+   "reference_samples": [
+    {
+     "live": 1,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "color_argb": "80808080"
+    },
+    {
+     "live": 1,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "color_argb": "80808080"
+    },
+    {
+     "live": 1,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "color_argb": "80808080"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rgba_factor": [
+      0.502,
+      0.502,
+      0.502,
+      1.0
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 1,
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rgba_factor": [
+      0.502,
+      0.502,
+      0.502,
+      1.0
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 1,
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rgba_factor": [
+      0.502,
+      0.502,
+      0.502,
+      1.0
+     ],
+     "kind": "routine"
+    }
+   ]
+  },
+  "key2": {
+   "mesh": "arha",
+   "blend_in_dat": "blend",
+   "reference_samples": [
+    {
+     "live": 1,
+     "scale": [
+      1,
+      -1,
+      -1
+     ],
+     "color_argb": "80808080"
+    },
+    {
+     "live": 1,
+     "scale": [
+      1,
+      -1,
+      -1
+     ],
+     "color_argb": "80808080"
+    },
+    {
+     "live": 1,
+     "scale": [
+      1,
+      -1,
+      -1
+     ],
+     "color_argb": "80808080"
+    }
+   ],
+   "kuluu_samples": [
+    {
+     "live": 1,
+     "scale": [
+      1.0,
+      -1.0,
+      -1.0
+     ],
+     "rgba_factor": [
+      0.502,
+      0.502,
+      0.502,
+      1.0
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 1,
+     "scale": [
+      1.0,
+      -1.0,
+      -1.0
+     ],
+     "rgba_factor": [
+      0.502,
+      0.502,
+      0.502,
+      1.0
+     ],
+     "kind": "routine"
+    },
+    {
+     "live": 1,
+     "scale": [
+      1.0,
+      -1.0,
+      -1.0
+     ],
+     "rgba_factor": [
+      0.502,
+      0.502,
+      0.502,
+      1.0
+     ],
+     "kind": "routine"
+    }
+   ]
+  }
+ },
+ "other_leads": [
+  "Reference runs cpa1 to cpa6 and hka1 (lower ring, about y 0.1 to 0.9); Kuluu lists cpa1-cpa6 and hka1 in no sample. Not part of the orb."
+ ],
+ "unit_cases": [
+  "Real DAT 148 _jc1: run stat (through tama) and advance 400 frames past the tama stages: tms2 and tmd2 have no live element.",
+  "Repeat evst, then eved, five times: live elements of tms2, tmd2 and tmbb are 0 after each eved and do not grow.",
+  "A dampen stage on the id of an expiry child, from the owner of its parent, clears that child."
+ ],
+ "evidence": "artifacts/implement-0e8f-w42/ (orb_pair.jpg, run5_cs9/, run6_cs9/, ref_tama_dense.json, rest_ref.json, position-before.tsv, position-after.tsv)"
+}
