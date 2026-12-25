@@ -3680,10 +3680,10 @@
    "status": "different",
    "identity": "november",
    "reason_class": "needs-fix",
-   "evidence": "docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; reference pin 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu at f644c138, local server slot 0 (synthetic provider (not LSB-produced behaviour)); frames host-local; survey-131d-w31 2026-12-05",
+   "evidence": "docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json; reference pin 4cb22de1 baseline game 30261102_0; Kuluu commit 41821ed12; local server slot 2 (synthetic provider (not LSB-produced behaviour)); implement-084c-w383 2026-12-25",
    "scenario": "Sun flare past altitude 0: sea horizon, Selbina 17:09-18:20, look-rot 128",
    "bead": "kuluu-next-fk50.101.1",
-   "reason": "Reference keeps a warm glow behind the pier past 18:00; Kuluu draws none once the sun altitude is 0 or below."
+   "reason": "With open sea due west (!pos 46 1.04 -75), the reference flare fades with the sun box behind the sea and lasts to about -2.2 degrees; Kuluu 41821ed12 cuts it at altitude 0. At the pier pose no difference was measured below 0. Fix b61ecb311 is uncompiled."
   },
   {
    "family": "world-render",

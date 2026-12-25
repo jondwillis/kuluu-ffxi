@@ -9407,8 +9407,8 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "sun flare: sun below the sea line, box fully hidden in both (reference 1.00, Kuluu 1.00) at Selbina dock Vana 18:08 to 18:18, look-rot 120: reference keeps rim glow, Kuluu none",
-   "evidence": "docs/sun-flare-residual5-occluder-fraction-1p0-survey-131d-w409-20261208.json pairs.fraction_1.0_sun_below_horizon",
-   "reason": "Both boxes are fully covered. The reference keeps a warm glow at the ridge rim and behind the pier; Kuluu draws none once the sun altitude is 0 or below. Same altitude gate as the w31 sea-horizon row."
+   "evidence": "docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json; reference pin 4cb22de1 baseline game 30261102_0; Kuluu commit 41821ed12; local server slot 2 (synthetic provider (not LSB-produced behaviour)); implement-084c-w383 2026-12-25",
+   "reason": "Not reproduced on 2026-12-25 at look-rot 120 (!pos 44.5 1.04 -44.5): both clients draw the rim glow, and the box under the sun differs by 0.7 luma levels or less below altitude 0. Kept different until a build with b61ecb311 is checked."
   },
   {
    "family": "world-render",
