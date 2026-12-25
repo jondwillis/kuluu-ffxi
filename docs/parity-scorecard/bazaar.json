@@ -243,11 +243,10 @@
   {
    "family": "bazaar",
    "scenario": "Check window on a player with a bazaar comment and no priced items: View Wares and comment",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired with equal targets (each client checks the other, both with comment 'Survey goods' and no priced items): the reference opens on View Wares with the comment bar; Kuluu c3fc788eb opens on Main with View Wares dimmed and no comment bar. s2c 0x0CA reaches Kuluu.",
+   "status": "matched",
+   "reason": "Kuluu c5413a14b opens on View Wares with the comment bar and Enter opens no wares list, as the reference frame a-check_ref does.",
    "bead": "kuluu-next-1yjl.98",
-   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#check_view_wares",
+   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#check_view_wares; Kuluu c5413a14b frames artifacts/implement-0e8f-w65/frames/a-check_kuluu.png a-enter_kuluu.png",
    "identity": "november",
    "needs": [
     "kuluu-next-1yjl.98"
@@ -259,11 +258,10 @@
    "needs": [
     "kuluu-next-1yjl.98"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference still opens on View Wares and draws the comment bar empty; Enter changes nothing. Kuluu c3fc788eb opens on Main with View Wares dimmed and no bar.",
+   "status": "matched",
+   "reason": "Kuluu c5413a14b opens on View Wares with the comment bar drawn empty and Enter opens no wares list, as the reference frame b-check_ref does.",
    "bead": "kuluu-next-1yjl.98",
-   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#check_view_wares",
+   "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#check_view_wares; Kuluu c5413a14b frames artifacts/implement-0e8f-w65/frames/b-check_kuluu.png b-enter_kuluu.png",
    "identity": "november"
   }
  ]
