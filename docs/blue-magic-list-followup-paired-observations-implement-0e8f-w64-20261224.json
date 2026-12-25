@@ -1,0 +1,97 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-o7lfg", "kuluu-next-cql5o", "kuluu-next-jtfvd"],
+ "date": "2026-12-24",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 15 FPS (no timing evidence), own USER folder",
+  "kuluu_commit": "fb31be66c (build of worktree implement-0e8f-w55)",
+  "kuluu_profile": "baseline, minimal-ui, chat keep visible",
+  "server": "ephemeral local server slot 0 on the Mac mini, --from trial, --why other, zones 100 and 230",
+  "characters": "local copies: reference Shadecheck (7), Kuluu Shadenative (8), BLU5"
+ },
+ "staging": [
+  "SQL: delete char_spells 577 (Foot Kick) for both before login; position zone 230.",
+  "!changejob 16 5, !capskill 43. 156 rows in each root Blue Magic list.",
+  "Learn: !zone 100; per kill !hp 999, !gotoid <mob>, !exec updateClaim and setHP(max-1), !mobskill 257 <mob>, !exec takeDamage(999,player). Reference learned on kill 3, Kuluu on kill 6."
+ ],
+ "checks": {
+  "page_step_and_ends": {
+   "bead": "kuluu-next-o7lfg",
+   "verdict": "same",
+   "reference_readback": "scripts/reference_menu.py list handler (selected, top, total); Kuluu key-drive cursor row",
+   "rows_0_based": {
+    "right_from_0": "12, 24, 36 ... 144, then 155 (last row), stays at 155",
+    "left_at_0": "stays 0",
+    "left_from_155": "143",
+    "left_from_row_5": "0",
+    "right_from_row_1": "13, 25 ... 145, then 155",
+    "left_from_row_25": "13, then 1"
+   },
+   "window_top": "the reference top row follows the page (12, 24 ...; 144 at the last page)"
+  },
+  "enabled_rows": {
+   "bead": "kuluu-next-cql5o",
+   "verdict": "same",
+   "set_spell": "Sandspin (Lv.1) set in slot 01 on both by the Set Spells menu. Cocoon is level 8 and the list was observed at BLU5.",
+   "both": "the root list enables Sandspin only; every other drawn row is dim",
+   "colour_note": "the reference dim colour is a lighter grey than the Kuluu dim colour; inside the presentation tolerance"
+  },
+  "learned_spell_end": {
+   "bead": "kuluu-next-jtfvd",
+   "verdict": "same",
+   "both": "157 rows, Foot Kick last"
+  },
+  "learned_spell_after_relog": {
+   "bead": "kuluu-next-jtfvd",
+   "verdict": "different",
+   "reference": "157 rows, Foot Kick still last",
+   "kuluu": "157 rows, Bloodrake last (Foot Kick back in spell-id order)",
+   "reference_store": "USER/<charid>/mix.dat (2204 bytes): little-endian u16 spell ids in list order. After the learn and logout 577 follows 895, the last used entry. After Auto sort and logout 577 stands between 473 and 551. The client writes the USER/<charid> files at logout."
+  },
+  "auto_sort": {
+   "bead": "kuluu-next-jtfvd",
+   "verdict": "same",
+   "both": "Sort confirm with Yes/No, default No. After Yes, Foot Kick is row 0 and the cursor is row 0. The first page, the page at row 36 and the last page show the same names."
+  }
+ },
+ "other_observation": {
+  "bead": "kuluu-next-f6s0.25.2",
+  "text": "Set Spells list at BLU5: the reference draws Sandspin pure white and higher-level rows light grey; Kuluu draws all rows alike."
+ },
+ "goldens": [
+  "docs/trial-goldens/blue-magic-list-left-at-first-row.json",
+  "docs/trial-goldens/blue-magic-list-page-step.json",
+  "docs/trial-goldens/blue-magic-list-right-past-end.json",
+  "docs/trial-goldens/blue-magic-list-left-from-end.json"
+ ],
+ "uncertainty": [
+  "No golden for the enabled rows: no state path reads a row's enabled state on either side.",
+  "Over-level set spell, Unbridled Learning active and BLU as support job were not observed.",
+  "Order after Auto sort and a relog was not read on screen.",
+  "Whether the reference reads mix.dat for every magic category was not tested."
+ ],
+ "evidence": [
+  "artifacts/implement-0e8f-w64/a_left0_ref.png",
+  "artifacts/implement-0e8f-w64/a_left0_kuluu.png",
+  "artifacts/implement-0e8f-w64/a_end_ref.png",
+  "artifacts/implement-0e8f-w64/a_end_kuluu.png",
+  "artifacts/implement-0e8f-w64/b_set_ref.png",
+  "artifacts/implement-0e8f-w64/b_set_kuluu.png",
+  "artifacts/implement-0e8f-w64/b_setdone_ref.png",
+  "artifacts/implement-0e8f-w64/b_setdone_kuluu.png",
+  "artifacts/implement-0e8f-w64/b_list_ref.png",
+  "artifacts/implement-0e8f-w64/b_list_kuluu.png",
+  "artifacts/implement-0e8f-w64/c_end1_ref.png",
+  "artifacts/implement-0e8f-w64/c_end1_kuluu.png",
+  "artifacts/implement-0e8f-w64/c_relog_ref.png",
+  "artifacts/implement-0e8f-w64/c_relog_kuluu.png",
+  "artifacts/implement-0e8f-w64/c_sorted_ref.png",
+  "artifacts/implement-0e8f-w64/c_sorted_kuluu.png",
+  "artifacts/implement-0e8f-w64/c_sorted_p3_ref.png",
+  "artifacts/implement-0e8f-w64/c_sorted_p3_kuluu.png",
+  "artifacts/implement-0e8f-w64/c_sorted_end_ref.png",
+  "artifacts/implement-0e8f-w64/c_sorted_end_kuluu.png"
+ ]
+}

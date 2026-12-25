@@ -454,28 +454,39 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic list: position of a newly learned spell",
-   "status": "matched",
-   "reason": "After a learn and a zone change both clients list the new spell last (row 157). The order across a relog and what Auto sort does are unobserved; Kuluu returns to id order at a relog.",
+   "status": "different",
+   "reason": "Both list a learned spell last and Auto sort puts it in the same place. After a relog the reference keeps it last (stored in USER/<charid>/mix.dat); Kuluu returns to spell-id order.",
    "bead": "kuluu-next-jtfvd",
-   "evidence": "artifacts/implement-0e8f-w55/end_kuluu.png (same order code, before the Unbridled dim change); reference artifacts/implement-0e8f-w46/end_ref.png",
-   "identity": "0e8f-w55-fb31be66c"
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/c_relog_ref.png, c_relog_kuluu.png",
+   "identity": "0e8f-w55-fb31be66c",
+   "reason_class": "needs-fix"
   },
   {
    "family": "jobs",
    "scenario": "Blue Magic browse list: enabled state of spells that are not set",
    "status": "matched",
-   "reason": "With no spell set both clients dim every row, Unbridled spells included. A set spell, an over-level set spell and Unbridled Learning are unobserved.",
+   "reason": "With no spell set both clients dim every row. With Sandspin set both enable only that row. An over-level set spell and Unbridled Learning are unobserved.",
    "bead": "kuluu-next-cql5o",
-   "evidence": "artifacts/implement-0e8f-w55/b2_top_kuluu.png, artifacts/implement-0e8f-w55/b2_end_kuluu.png; reference artifacts/implement-0e8f-w46/montage.png, end_ref.png",
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/b_list_ref.png, b_list_kuluu.png",
    "identity": "0e8f-w55-fb31be66c"
   },
   {
    "family": "jobs",
    "scenario": "Magic spell list: Left/Right page step",
    "status": "matched",
-   "reason": "Right moves 12 rows and the window with it: rows 12, 24, 36 (Self-Destruct, Sickle Slash, Radiant Breath), as the reference pages; Left returns 12. Both clamp at the ends in Kuluu; the reference end behaviour of this list is unobserved.",
+   "reason": "Both clients page 12 rows with Right and Left, move the window with the cursor and clamp at both ends; Left and Right from a row inside a page keep the offset.",
    "bead": "kuluu-next-o7lfg",
-   "evidence": "artifacts/implement-0e8f-w55/page3_kuluu.png, artifacts/implement-0e8f-w55/left1_kuluu.png, artifacts/implement-0e8f-w55/right13_kuluu.png; reference artifacts/implement-0e8f-w46/montage.png",
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/a_end_ref.png, a_end_kuluu.png",
+   "identity": "0e8f-w55-fb31be66c"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells list: rows the job level does not allow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At BLU5 the reference draws the Lv.1 Sandspin row pure white and higher-level rows light grey; Kuluu draws all rows alike.",
+   "bead": "kuluu-next-f6s0.25.2",
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/b_set_ref.png, b_set_kuluu.png",
    "identity": "0e8f-w55-fb31be66c"
   },
   {
