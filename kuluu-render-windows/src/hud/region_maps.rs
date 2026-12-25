@@ -651,11 +651,10 @@ mod tests {
         for map in RegionMap::ALL {
             assert_eq!(RegionMap::from_page(map.page()), Some(map));
             assert_eq!(open_map(&page(map.page())), Some(map));
-            // The chat log hides under each page.
             assert!(page_open(&page(map.page())));
         }
         assert!(!page_open(&page(MenuPageId::ROOT)));
-        // The Map screen leaves the log to its idle hide.
+        // The Map screen is not a Region Info page.
         let mut map_screen = MenuStack::root();
         map_screen.push(MenuKind::Map);
         assert!(!page_open(&InputMode::Menu(map_screen)));
