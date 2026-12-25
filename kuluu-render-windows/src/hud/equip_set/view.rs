@@ -1206,18 +1206,49 @@ mod tests {
     }
 
     #[test]
-    fn the_first_wardrobe_numbers_its_heading_picture() {
+    fn the_heading_picture_numbers_the_wardrobes_the_reference_showed() {
+        use ffxi_proto::map::container::*;
         let snapshot = kuluu_snapshot::SceneSnapshot::default();
         let order = EquipmentItemOrder::default();
         let mut icon = |_: SetPiece| Handle::<Image>::default();
-        let wardrobe = ffxi_proto::map::container::LOC_WARDROBE;
         let mut heading = |container| {
             let rows = piece_rows(&snapshot, 0, container, &order);
-            piece_list(&snapshot, container, rows, Some(0), &mut icon).counts[0].clone()
+            let view = list_view::ListViewport::default();
+            piece_list(&snapshot, container, rows, Some(0), view, &mut icon).counts[0].clone()
         };
-        assert_eq!(heading(wardrobe), Some("1".to_string()));
-        assert_eq!(heading(0), None);
-        assert_eq!(heading(ffxi_proto::map::container::LOC_MOGSATCHEL), None);
+        assert_eq!(heading(LOC_WARDROBE), Some("1".to_string()));
+        assert_eq!(heading(LOC_WARDROBE2), Some("2".to_string()));
+        for blank in [LOC_INVENTORY, LOC_MOGSAFE, LOC_MOGSATCHEL] {
+            assert_eq!(heading(blank), None);
+        }
+    }
+
+    #[test]
+    fn a_scrolled_piece_list_carries_the_heading_off_the_pane() {
+        let items = (1..=11u8)
+            .map(|index| {
+                serde_json::from_value(serde_json::json!({
+                    "container": 0, "index": index, "item_no": 16448, "quantity": 1
+                }))
+                .unwrap()
+            })
+            .collect();
+        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+        snapshot.containers.push(kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 80,
+            items,
+        });
+        let order = EquipmentItemOrder::default();
+        let mut icon = |_: SetPiece| Handle::<Image>::default();
+        let rows = piece_rows(&snapshot, 0, 0, &order);
+        let view = list_view::ListViewport { start: 4 };
+        let page = piece_list(&snapshot, 0, rows, Some(13), view, &mut icon);
+        assert_eq!((page.start, page.total), (4, 14));
+        assert_eq!(page.list.rows.len(), PIECE_ROWS + 1);
+        assert!(page.list.rows.iter().all(|row| !row.header));
+        assert!(page.list.rows.iter().all(|row| !row.label.is_empty()));
+        assert_eq!(page.list.cursor, Some(PIECE_ROWS));
     }
 
     /// An ammunition stack of 98 and the set piece list open on the ammo slot.
@@ -1242,7 +1273,8 @@ mod tests {
         let ammo = EquipmentIndex::Ammo as u8;
         let mut icon = |_: SetPiece| Handle::<Image>::default();
         let rows = piece_rows(&snapshot, ammo, 0, &order);
-        let page = piece_list(&snapshot, 0, rows, Some(2), &mut icon);
+        let view = list_view::ListViewport::default();
+        let page = piece_list(&snapshot, 0, rows, Some(2), view, &mut icon);
         assert_eq!(page.counts, [None, None, None, Some("98".to_string())]);
 
         let at = |kind, cursor| {
@@ -1264,8 +1296,9 @@ mod tests {
         let mut icon = |_: SetPiece| Handle::<Image>::default();
         let order = EquipmentItemOrder::default();
         let rows = || piece_rows(&snapshot, 0, 0, &order);
-        let page = piece_list(&snapshot, 0, rows(), Some(1), &mut icon);
-        assert_eq!((page.start, page.total), (0, 2));
+        let view = list_view::ListViewport::default();
+        let page = piece_list(&snapshot, 0, rows(), Some(1), view, &mut icon);
+        assert_eq!((page.start, page.total), (0, 3));
         let list = page.list;
         assert!(
             list.rows.iter().all(|row| row.icon.is_some()),
@@ -1293,7 +1326,7 @@ mod tests {
             "the two actions read in pale yellow"
         );
         assert!(
-            !piece_list(&snapshot, 0, rows(), None, &mut icon)
+            !piece_list(&snapshot, 0, rows(), None, view, &mut icon)
                 .list
                 .focused
         );
