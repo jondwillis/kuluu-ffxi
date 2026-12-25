@@ -1228,7 +1228,7 @@ fn pos_finite_contract() {
     const HEADING: u8 = 192;
     const FINITE: [f32; 3] = [33.762, -31.432, -2.558];
 
-    let packet = build_subpacket_pos(0, FINITE[0], FINITE[1], FINITE[2], HEADING, 0)
+    let packet = build_subpacket_pos(0, FINITE[0], FINITE[1], FINITE[2], HEADING, 0, 0)
         .expect("a finite position is sendable");
     assert_eq!(
         [float(&packet, 4), float(&packet, 12), float(&packet, 8)],
@@ -1240,7 +1240,7 @@ fn pos_finite_contract() {
             let mut coords = FINITE;
             coords[axis] = poison;
             assert!(
-                build_subpacket_pos(0, coords[0], coords[1], coords[2], HEADING, 0).is_none(),
+                build_subpacket_pos(0, coords[0], coords[1], coords[2], HEADING, 0, 0).is_none(),
                 "{poison} on axis {axis} must not reach the wire"
             );
         }

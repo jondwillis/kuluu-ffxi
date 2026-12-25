@@ -64,6 +64,14 @@ impl SendCadence {
             .is_none_or(|last| now + TICK_SLACK >= last + self.interval)
     }
 
+    /// When the session loop wakes for the next send, so the send does not wait for the
+    /// 100 ms tick grid. None before the first send, and after a tick at or past the due
+    /// time sent nothing: the next tick retries it.
+    pub(super) fn deadline(&self, last_attempt: Option<Instant>) -> Option<Instant> {
+        let due = self.last_send? + self.interval;
+        last_attempt.is_none_or(|at| at < due).then_some(due)
+    }
+
     /// Takes the items held for the periodic send when it is due. An item
     /// requested between sends waits 0 to one interval for it.
     pub(super) fn take_held<T>(&self, held: &mut Vec<T>, now: Instant) -> Vec<T> {

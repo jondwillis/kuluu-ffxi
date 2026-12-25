@@ -201,6 +201,14 @@ struct Keepalive<'a> {
     server_message_request_pending: bool,
 }
 
+/// Wakes the session loop when the periodic send is due; never without a deadline.
+async fn sleep_until_due(deadline: Option<std::time::Instant>) {
+    match deadline {
+        Some(at) => tokio::time::sleep_until(at.into()).await,
+        None => std::future::pending().await,
+    }
+}
+
 pub(super) async fn keepalive_loop(
     map: &mut MapClient,
     ctx: MapConnectionContext,
@@ -211,10 +219,12 @@ pub(super) async fn keepalive_loop(
 ) -> Result<MapOutcome> {
     let mut ka = Keepalive::start(map, ctx, start, pending_key_items_seen, chat_receipts).await;
     loop {
+        let send_at = ka.send_cadence.deadline(ka.last_tick_at);
         let flow = tokio::select! {
             cmd = cmd_rx.recv() => ka.on_command(cmd).await?,
             _ = ka.event_tick.tick() => ka.on_event_tick().await?,
             _ = ka.tick.tick() => ka.on_tick().await?,
+            _ = sleep_until_due(send_at) => ka.on_tick().await?,
             res = tokio::time::timeout(std::time::Duration::from_millis(50), ka.map.recv_decrypted()) => {
                 ka.on_datagram(res).await?
             }
@@ -1365,6 +1375,10 @@ impl<'a> Keepalive<'a> {
                     self.ctx.self_pos.heading,
                 ),
                 self.cursor_target_index,
+                move_flame(
+                    self.last_move_emission.map(|_| self.last_keepalive_pos),
+                    self.ctx.self_pos.pos,
+                ),
             ) {
                 payload.extend(pos);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

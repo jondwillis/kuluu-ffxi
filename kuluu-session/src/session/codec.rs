@@ -2325,6 +2325,7 @@ pub(crate) fn build_subpacket_pos(
     z: f32,
     heading: u8,
     face_target: u16,
+    move_flame: u16,
 ) -> Option<Vec<u8>> {
     if !(x.is_finite() && y.is_finite() && z.is_finite()) {
         return None;
@@ -2334,6 +2335,7 @@ pub(crate) fn build_subpacket_pos(
     buf[4..8].copy_from_slice(&x.to_le_bytes());
     buf[8..12].copy_from_slice(&z.to_le_bytes());
     buf[12..16].copy_from_slice(&y.to_le_bytes());
+    buf[ffxi_proto::map::c2s::pos::MOVE_FLAME].copy_from_slice(&move_flame.to_le_bytes());
     buf[20] = heading;
     // GP_CLI_COMMAND_POS.facetarget (vendor/server/src/map/packets/c2s/0x015_pos.h): the targid
     // we're looking at, relayed by the server so other clients turn our head. +21
