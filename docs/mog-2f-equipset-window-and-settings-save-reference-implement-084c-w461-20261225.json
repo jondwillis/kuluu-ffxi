@@ -1,0 +1,44 @@
+{
+ "actor": "implement-084c-w461",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-q8f1e.10", "kuluu-next-1yjl.128", "kuluu-next-zqlo.31.148"],
+ "identity": "Reference pin 4cb22de1, game 30261102_0, build/reference-november, launcher baseline profile, 1280x720, 15 FPS (no timing evidence); host laptop; ephemeral local server slot 2 (--why db), character Shadecheck (charid 7, Hume M WHM99). Kuluu was not launched.",
+ "staging": "Local database only (removed at release): mhflag 231 (2F, unlocked), chars.moghouse 7, pos_zone 230, two Vana'clock (3706) in Mog Safe slots 1 and 2, body unequipped with Hume Tunic (12631) in inventory slot 3. Per-launch --user-dir with USER/7/es0.dat (Set001 body = Hume Tunic) and mcr.dat (Ctrl+1 '/wait 8', '/equipset 1', '/echo m3').",
+ "evidence_dir": "artifacts/implement-084c-w461/",
+ "mog_house_2f_wall": {
+  "inputs": "/layout > Layout > Mog Safe > first Vana'clock > Enter. Escape, Mog menu > Layout > Enter > Layout > Mog Safe > Down to the second clock > Enter. Then Enter twice, Down once, Enter. c2s 0x0FA captured with scripts/reference_packet_tap.py.",
+  "free_slot_0": "The wall cursor opens on slot 0 (west wall). Enter sent 0x0FA with x=0, floor flag 1, rotation 3; the server row stored column 0.",
+  "held_slot_0": "The second placement also opens on slot 0, the held one. Two Enters sent no 0x0FA and changed no row. One Down then Enter sent 0x0FA with x=84 (first south-wall slot), rotation 2.",
+  "frames": ["b04.png", "b11.png", "b14.png"],
+  "decision": "Agrees with Kuluu code at f621e355c: mog_layout.rs wall_cursor opens every new placement on slot 0 on either floor (dc0b3400d), and ffxi-dat wall_step(1, 0, 0, -1) is 84. No Kuluu run on 2F."
+ },
+ "equipset_under_windows": {
+  "inputs": "Status screen (numpad minus, Status, Enter) and Items window (numpad minus, Items, Enter). Typed line through control chat_send; macro through Ctrl+1 pressed before the window opened.",
+  "status_typed": [123, "You must close the currently open window to use that command."],
+  "items_typed": [123, "You must close the currently open window to use that command."],
+  "items_macro": [[123, "You must close the currently open window to use that command."], [206, "m3"]],
+  "status_macro": [[123, "You must close the currently open window to use that command."], [206, "m3"]],
+  "effect": "No c2s 0x050 or 0x051 in any of the four cases; the body slot stayed empty. The macro continued to its next line.",
+  "positive_control": "With no window, /equipset 1 printed no line, sent one c2s 0x051 (count 1, inventory index 3, equip slot 5, bag 0) and the body row changed.",
+  "frames": ["c02.png", "c04.png", "c06.png", "c07.png"],
+  "decision": "Differs. Kuluu refuses /equipset only under the Equipment window (text_input/mod.rs refuse_gear_command_with_window_open, from code; not launched). Fix Bead filed."
+ },
+ "settings_save": {
+  "inputs": "Character list, numpad Add, Save, Slot A, Yes. The USER folder was changed between saves in one lobby session.",
+  "viewer_folder": "Local slots are written to <viewer>/pub/home00/open/ContentsData/FinalFantasyXI/FFXI0.DAT, where <viewer> is <install>/../PlayOnlineViewer. The repository game install has no such folder. There a character with a filled USER folder gets 'Unable to save settings file.' (port artifact). The other cases used a private --game folder of symlinks with a PlayOnlineViewer sibling.",
+  "cases": {
+   "no USER/7 folder (never logged in on this USER folder)": "Unable to save settings file. File not found.",
+   "empty USER/7": "Unable to save settings file. File not found.",
+   "USER/7 holds only wr.dat": "Unable to save settings file. File not found.",
+   "USER/7 holds only cnf.dat": "Settings file saved.",
+   "USER/7 as written by one login": "Settings file saved.",
+   "USER/7 as written by one login, install without a PlayOnlineViewer folder": "Unable to save settings file."
+  },
+  "rule": "The result follows the files in USER/<content id hex>, not the server state. With no file of the archived set it fails with 'File not found'. One archived file (cnf.dat) is enough. wr.dat is not of that set, which matches the skip list in docs/lobby-provider.md (static research).",
+  "observed_without_viewer_folder": "The never-logged-in cases (no folder, empty folder) also printed 'File not found' on the plain install.",
+  "frames": ["a05.png", "a10.png", "d01.png", "d02.png", "d03-nofolder.png", "d04-empty.png", "d05-wr-only.png", "d06-cnf-only.png"],
+  "expected_kuluu": "When Kuluu holds no settings data for the character (no store entry and no user file of the backup set), Save shows 'Unable to save settings file. File not found.' and writes no slot file. When it holds any, Save shows 'Settings file saved.'. A character that logged in once must save successfully.",
+  "decision": "needs-fix. Kuluu settings_backup::save_slot writes the slot and succeeds with empty stores and no user files (from code; not launched)."
+ },
+ "not_observed": "Server slot; load and reset of a never-logged-in character; which other single files count; /equipset under windows other than Items, Status and Equipment."
+}

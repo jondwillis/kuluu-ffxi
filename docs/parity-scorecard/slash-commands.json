@@ -2777,6 +2777,16 @@
    "bead": "kuluu-next-1yjl.127",
    "evidence": "docs/command-sweep-followups-kuluu-check-implement-084c-w453-20261225.json",
    "identity": "084c-w453-4ca91164f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset N with the Items window or the Status screen open is refused with the close-window line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses; Kuluu gates /equipset under Equipment only (code, f621e355c).",
+   "bead": "kuluu-next-1yjl.129",
+   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
+   "identity": "084c-w461-ref"
   }
  ]
 }
