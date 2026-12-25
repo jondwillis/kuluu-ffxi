@@ -17,6 +17,10 @@ const ICON_GAP_PX: f32 = 0.0;
 const ICON_OFFSET_LEFT_PX: f32 = 4.0;
 const ICON_OFFSET_TOP_PX: f32 = -17.0;
 const MAX_ICONS: usize = 2;
+/// Side of the drop's square as a fraction of the cell. Turned on its corner it
+/// draws `side` wide and `side * (1 + sqrt 2) / 2` tall, the reference drop's
+/// proportion within the 0.9 tolerance.
+const DROP_SIDE: f32 = 0.8;
 
 const fn rgb(red: f32, green: f32, blue: f32) -> Color {
     Color::Srgba(Srgba {
@@ -166,6 +170,28 @@ pub fn spawn_weather_icon_as_child(p: &mut ChildSpawnerCommands) {
     });
 }
 
+/// A rounded square with one sharp corner, which the glyph's 45 degree turn
+/// points up. Placed so that the point and the round end are centred in the cell.
+fn drop_node() -> Node {
+    let above_center = DROP_SIDE * std::f32::consts::FRAC_1_SQRT_2;
+    let below_center = DROP_SIDE / 2.0;
+    let center = (1.0 - above_center - below_center) / 2.0 + above_center;
+    Node {
+        border_radius: BorderRadius {
+            top_left: pt(0.0).into(),
+            top_right: Val::Percent(50.0).into(),
+            bottom_right: Val::Percent(50.0).into(),
+            bottom_left: Val::Percent(50.0).into(),
+        },
+        ..frac(
+            (1.0 - DROP_SIDE) / 2.0,
+            center - DROP_SIDE / 2.0,
+            DROP_SIDE,
+            DROP_SIDE,
+        )
+    }
+}
+
 /// The parts of every glyph, each placed in fractions of its square cell.
 fn glyph_parts() -> [(WeatherGlyph, Node, f32); 6] {
     [
@@ -177,20 +203,7 @@ fn glyph_parts() -> [(WeatherGlyph, Node, f32); 6] {
             },
             0.0,
         ),
-        // A rounded square turned so its square corner points up.
-        (
-            WeatherGlyph::Drop,
-            Node {
-                border_radius: BorderRadius {
-                    top_left: pt(0.0).into(),
-                    top_right: Val::Percent(50.0).into(),
-                    bottom_right: Val::Percent(50.0).into(),
-                    bottom_left: Val::Percent(50.0).into(),
-                },
-                ..frac(0.22, 0.32, 0.56, 0.56)
-            },
-            45.0,
-        ),
+        (WeatherGlyph::Drop, drop_node(), 45.0),
         // A square turned on its corner.
         (WeatherGlyph::Gem, frac(0.22, 0.22, 0.56, 0.56), 45.0),
         (WeatherGlyph::Bolt, frac(0.46, 0.04, 0.24, 0.52), 28.0),
@@ -307,6 +320,43 @@ mod tests {
         assert_eq!(WeatherElement::Ice.glyph(), WeatherGlyph::Orb);
         assert_eq!(WeatherElement::Lightning.glyph(), WeatherGlyph::Bolt);
         assert_eq!(WeatherElement::Earth.glyph(), WeatherGlyph::Gem);
+    }
+
+    #[test]
+    fn rain_drop_has_a_point_and_the_reference_proportion() {
+        // Reference drop at 1280x720, in fractions of its 16 px cell.
+        const REFERENCE_WIDTH: f32 = 12.5 / 16.0;
+        const REFERENCE_HEIGHT: f32 = 16.0 / 16.0;
+
+        let (_, node, rotate) = glyph_parts()
+            .into_iter()
+            .find(|(glyph, ..)| *glyph == WeatherGlyph::Drop)
+            .unwrap();
+        let (Val::Percent(top), Val::Percent(side)) = (node.top, node.width) else {
+            panic!("the drop is placed in fractions of its cell");
+        };
+        assert_eq!(node.width, node.height);
+
+        let sharp = BorderRadius {
+            top_left: pt(0.0).into(),
+            ..default()
+        }
+        .top_left;
+        let radius = node.border_radius;
+        assert_eq!(radius.top_left, sharp);
+        assert_ne!(radius.top_right, sharp);
+        assert_eq!(radius.top_right, radius.bottom_right);
+        assert_eq!(radius.top_right, radius.bottom_left);
+        assert_eq!(rotate, 45.0, "the sharp corner points up");
+
+        let (top, side) = (top / 100.0, side / 100.0);
+        let point = top + side / 2.0 - side * std::f32::consts::FRAC_1_SQRT_2;
+        let bottom = top + side;
+        assert!(point >= 0.0 && bottom <= 1.0, "{point} {bottom}");
+        for (drawn, reference) in [(side, REFERENCE_WIDTH), (bottom - point, REFERENCE_HEIGHT)] {
+            let ratio = drawn / reference;
+            assert!((0.9..=1.1).contains(&ratio), "{drawn} against {reference}");
+        }
     }
 
     fn app_with_icons() -> App {
