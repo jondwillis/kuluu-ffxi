@@ -350,7 +350,8 @@ pub fn emit_motion_footsteps(
         let Some(terrain) = geometry.terrain_nearest(position.xz(), position.y) else {
             continue;
         };
-        if is_self {
+        let player = entity.kind == kuluu_snapshot::EntityKind::Pc;
+        if crate::footmark::landing_is_drawn(is_self, player, terrain) {
             landings.write(crate::footmark::FootLanded { position, terrain });
         }
         let info = actor_foot_info(

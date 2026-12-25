@@ -58,6 +58,7 @@ use crate::ffxi_actor_render::{
 };
 use crate::routine_colour::{RoutineActorColour, RoutineColourSystems};
 use kuluu_render_core::components::{IsSelf, MorphIn};
+use kuluu_render_core::element_sort::ACTOR_COMPOSITE_SORT_BIAS;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::zone_arrival::ZoneArrivalState;
 use kuluu_render_gfx::graphics::enhanced::{EnhancedGraphicsOwners, EnhancedLever};
@@ -694,7 +695,8 @@ fn extract_whole_actor_fade_sort_keys(
     }
 }
 
-/// Places every draw of one actor at its anchor distance, with its depth draws first.
+/// Places every draw of one actor at its anchor distance in the composite band, with its depth
+/// draws first.
 fn pin_whole_actor_fade_sort(
     keys: Res<WholeActorFadeSortKeys>,
     mut phases: ResMut<ViewSortedRenderPhases<Transparent3d>>,
@@ -714,7 +716,7 @@ fn pin_whole_actor_fade_sort(
 fn sorting_info(anchor: Vec3, depth: bool) -> TransparentSortingInfo3d {
     TransparentSortingInfo3d::Sorted {
         mesh_center: anchor,
-        depth_bias: if depth { DEPTH_FIRST_BIAS } else { 0.0 },
+        depth_bias: ACTOR_COMPOSITE_SORT_BIAS + if depth { DEPTH_FIRST_BIAS } else { 0.0 },
     }
 }
 
@@ -779,7 +781,6 @@ mod tests {
     use bevy::render::view::{ExtractedView, RetainedViewEntity};
 
     use super::*;
-    use crate::actor_visibility::actor_colour_opacity;
     use kuluu_render_core::config_values::ConfigFieldValues;
     use kuluu_render_gfx::outline_pass::{ActorOutlines, BLUR_EFFECT};
     use kuluu_render_gfx::skinned_ffxi_material::FfxiInstance;
@@ -1386,7 +1387,7 @@ mod tests {
         }
         set_routine_alpha(&mut app, wire, 0.0, 128, 13.0, 26);
         for &(part, slot) in &parts {
-            assert_eq!(gain(&mut app, slot), actor_colour_opacity(0.5));
+            assert_eq!(gain(&mut app, slot), 0.86 * 0.5);
             assert!(blended(&app, part));
         }
 
@@ -1438,7 +1439,7 @@ mod tests {
         }
         for &(_, slot) in &parts {
             let alpha = gain(&mut app, slot);
-            assert_eq!(alpha, actor_colour_opacity(2.0 / 128.0));
+            assert_eq!(alpha, 0.86 * (2.0 / 128.0));
         }
 
         set_routine_alpha(&mut app, wire, 128.0, 0, 51.0, 51);
@@ -1786,6 +1787,18 @@ mod tests {
         assert!(order(far, false) < order(near, true));
     }
 
+    #[test]
+    fn a_fading_actor_sorts_before_the_ground_shadow_and_after_the_zone_tiles() {
+        use kuluu_render_core::element_sort::{GROUND_SHADOW_SORT_BIAS, ZONE_TILE_SORT_BIAS};
+        let view = ViewRangefinder3d::from_world_from_view(&Affine3A::IDENTITY);
+        let anchor = Vec3::new(0.0, 0.0, -10.0);
+        let depth = sorting_info(anchor, true).sort_distance(&view);
+        let colour = sorting_info(anchor, false).sort_distance(&view);
+        assert!(depth < colour);
+        assert!(colour < GROUND_SHADOW_SORT_BIAS - 10.0);
+        assert!(depth > ZONE_TILE_SORT_BIAS - 10.0);
+    }
+
     /// Builds a baseline app with a GPU-free render sub-app. The sub-app uses Bevy's render
     /// extraction and `Render` schedule, plus the transparent sort system of the core pipeline.
     fn baseline_render_app() -> App {
@@ -1854,7 +1867,9 @@ mod tests {
             }
         }
         let unrelated = app.world_mut().spawn_empty().id();
-        draws.push((unrelated, Vec3::new(0.0, 0.0, -15.0), Draw::Unrelated));
+        // Between the two actors' composite keys.
+        let between = Vec3::new(0.0, 0.0, -15.0 + ACTOR_COMPOSITE_SORT_BIAS);
+        draws.push((unrelated, between, Draw::Unrelated));
         let camera = app.world_mut().spawn_empty().id();
 
         let render = app.sub_app_mut(RenderApp).world_mut();

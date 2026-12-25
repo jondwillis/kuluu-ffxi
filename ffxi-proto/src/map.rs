@@ -1256,6 +1256,10 @@ pub mod s2c {
     // GP_SERV_COMMAND_BALLISTA, [`crate::decode::BallistaPacket`].
     pub const BALLISTA: u16 = 0x0E6;
 
+    // The Ballista match HUD values, [`crate::decode::BallistaGaugesPacket`]
+    // (docs/ballista-zone286-0x072-hud-observations-implement-084c-w362-20261225.json).
+    pub const BALLISTA_GAUGES: u16 = 0x072;
+
     pub const GROUP_ATTR: u16 = 0x0DF;
 
     // GP_SERV_COMMAND_EQUIP_INSPECT, vendor/server/src/map/enums/packet_s2c.h.

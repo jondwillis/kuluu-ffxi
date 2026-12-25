@@ -11,6 +11,8 @@
 //! - On nibble 9, within 30 yalms of the camera, it starts the generator `i900` once. It finds
 //!   `i900` in the zone DAT's footstep directory, the same `fses` directory that holds the
 //!   step sounds, and attaches it to the actor. The generator then emits on its own.
+//!   `i900` carries the birth-frame flag, so each ring stays where it was born and a runner
+//!   leaves a trail (docs/water-ripple-trail-step-splash-20261224.json).
 //! - On any other nibble it destroys that generator.
 //!
 //! The routine does not test motion, so the ring also runs while the actor moves through
@@ -35,8 +37,9 @@
 //! from the water height of the collision object under the feet, which is an inference: at
 //! the Selbina spot that surface is 0.34 yalm above the floor, where the observed rings sit
 //! around the ankles. The generic reference-point resolver in `particle_sim.rs` still maps
-//! point 53 to the actor root, so this plugin lifts the ring's mesh entity instead. At the
-//! feet the floor and the zone water plane hide part of the ring.
+//! point 53 to the actor root, so this plugin runs the generator in the world and moves its
+//! origin to that point each frame. At the feet the floor and the zone water plane hide part
+//! of the ring. A hidden actor runs no ring.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -47,7 +50,7 @@ use ffxi_dat::mzb::TerrainType;
 use ffxi_dat::ChunkKind;
 
 use crate::ffxi_particle_material::FfxiParticleMaterial;
-use crate::particle_sim::{spawn_actor_local_generator, ActorGenerator, ParticleSimulator};
+use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
 use crate::scheduler_runtime::{ActionAssets, GlobalEffectDir};
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 use kuluu_render_core::view_camera::OperatorCamera;
@@ -106,7 +109,7 @@ impl ZoneRippleAssets {
 }
 
 /// The actor roots whose ring runs, each with its ring's mesh entity, and the zone they
-/// started in.
+/// started in. The mesh is not a child of the actor: its elements are placed in the world.
 #[derive(Resource, Default)]
 pub struct ActiveRipples {
     zone: Option<u32>,
@@ -117,6 +120,11 @@ pub struct ActiveRipples {
 /// object, or at the feet when that object has no water height.
 pub fn ring_lift(feet_y: f32, water_surface: Option<f32>) -> f32 {
     water_surface.map_or(0.0, |surface| surface - feet_y)
+}
+
+/// Where an actor's water effects start: straight above its feet at the water surface.
+pub fn water_point(feet: Vec3, water_surface: Option<f32>) -> Vec3 {
+    feet + Vec3::Y * ring_lift(feet.y, water_surface)
 }
 
 /// The first footstep directory in the zone DAT tree, which is the one the routine reads.
@@ -173,8 +181,7 @@ fn update_water_ripples(
     geometry: Option<Res<MzbCollisionGeometry>>,
     global: Option<Res<GlobalEffectDir>>,
     cam: Query<&GlobalTransform, With<OperatorCamera>>,
-    actors: Query<(Entity, &GlobalTransform), With<FfxiRenderActor>>,
-    mut rings: Query<&mut Transform, Without<FfxiRenderActor>>,
+    actors: Query<(Entity, &GlobalTransform, Option<&InheritedVisibility>), With<FfxiRenderActor>>,
     mut active: ResMut<ActiveRipples>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut mats: ResMut<Assets<FfxiParticleMaterial>>,
@@ -185,13 +192,17 @@ fn update_water_ripples(
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene.snapshot);
     if active.zone != current {
         active.zone = current;
-        for (actor, _) in active.actors.drain() {
-            sim.dampen_generator(actor, RIPPLE_GENERATOR);
+        for (_, mesh) in active.actors.drain() {
+            sim.dampen_generator_drawn_by(mesh);
         }
     }
-    // A despawned actor root takes its ring's mesh entity with it, and the simulator reaps
-    // the generator. Only the bookkeeping remains.
-    active.actors.retain(|actor, _| actors.contains(*actor));
+    active.actors.retain(|actor, mesh| {
+        let alive = actors.contains(*actor);
+        if !alive {
+            sim.dampen_generator_drawn_by(*mesh);
+        }
+        alive
+    });
 
     let (Some(geometry), Some(eye)) = (geometry, cam.iter().next().map(|c| c.translation())) else {
         return;
@@ -201,42 +212,41 @@ fn update_water_ripples(
         Some((assets, dir, *def))
     });
     let effects_on = crate::footmark::footstep_effects_on(values.as_deref());
-    for (actor, xf) in &actors {
+    for (actor, xf, shown) in &actors {
         let feet = xf.translation();
         let terrain = geometry.terrain_nearest(feet.xz(), feet.y);
-        let running = active.actors.contains_key(&actor);
-        match ripple_step(running, effects_on, terrain, feet.distance_squared(eye)) {
+        let running = active.actors.get(&actor).copied();
+        let drawn = effects_on && shown.is_none_or(|shown| shown.get());
+        let point = || water_point(feet, geometry.water_surface_nearest(feet.xz(), feet.y));
+        match ripple_step(
+            running.is_some(),
+            drawn,
+            terrain,
+            feet.distance_squared(eye),
+        ) {
             RippleStep::Keep => {
-                // The ring mesh is spawned through commands, so it is queryable from the
-                // frame after its start.
-                let Some(mut ring_xf) = active
-                    .actors
-                    .get(&actor)
-                    .and_then(|m| rings.get_mut(*m).ok())
-                else {
-                    continue;
-                };
-                let lift = ring_lift(feet.y, geometry.water_surface_nearest(feet.xz(), feet.y));
-                ring_xf.translation = xf.affine().inverse().transform_vector3(Vec3::Y * lift);
+                if let Some(mesh) = running {
+                    sim.set_origin_drawn_by(mesh, point());
+                }
             }
             RippleStep::Stop => {
-                sim.dampen_generator(actor, RIPPLE_GENERATOR);
-                active.actors.remove(&actor);
+                if let Some(mesh) = active.actors.remove(&actor) {
+                    sim.dampen_generator_drawn_by(mesh);
+                }
             }
             RippleStep::Start => {
-                let Some((assets, def_dir, def)) = ring else {
+                let Some((assets, directory, def)) = ring else {
                     continue;
                 };
-                let spawned = spawn_actor_local_generator(
-                    ActorGenerator {
-                        name: RIPPLE_GENERATOR,
-                        def,
-                        def_dir,
-                        assets,
-                        global: global.as_deref().map(|g| &g.assets),
-                        actor_root: actor,
-                        owner: actor,
-                        attach_frame: false,
+                let spawned = spawn_zone_particle_generator(
+                    def,
+                    assets,
+                    global.as_deref().map(|g| &g.assets),
+                    point(),
+                    ZoneGeneratorOptions {
+                        directory,
+                        name: Some(RIPPLE_GENERATOR),
+                        ..default()
                     },
                     &mut meshes,
                     &mut mats,
@@ -405,6 +415,13 @@ mod tests {
             .expect("the surf floor has a water height");
         let lift = ring_lift(feet.y, Some(surface));
         assert!((0.3..0.4).contains(&lift), "lift {lift}");
+    }
+
+    #[test]
+    fn the_emit_point_is_the_water_surface_above_the_feet() {
+        let feet = Vec3::new(4.0, -1.0, 7.0);
+        assert_eq!(water_point(feet, Some(-0.5)), Vec3::new(4.0, -0.5, 7.0));
+        assert_eq!(water_point(feet, None), feet);
     }
 
     #[test]

@@ -12,7 +12,7 @@ mod placed_marker;
 mod route_chart;
 mod self_marker;
 use crate::hud::style::pt;
-pub(crate) use list_name::list_name;
+pub(crate) use list_name::{list_name, party_list_name};
 pub(super) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
 pub use marker_menu::{MapPageArrow, MapSlotMenuRoot};

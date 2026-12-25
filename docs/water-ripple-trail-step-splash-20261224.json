@@ -1,0 +1,26 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-f6s0.20.42", "kuluu-next-f6s0.20.43"],
+ "scope": "A player character running in shallow water (floor terrain nibble 9) with Config Footstep Effects ON.",
+ "identity": {
+  "game": "30261102_0",
+  "reference": "xi-on-anything 4cb22de, run-reference.py baseline profile with --timing",
+  "kuluu": "56bde294f",
+  "server": "shared xi-trial, Mac mini, 2026-12-24"
+ },
+ "inputs": "Selbina shallows, !pos 44.5 1.04 -44.5 248, standing and running.",
+ "reference_observation": {
+  "rings": "Each i900 ring element stays at the world position where it was born, so the rings trail the runner: actor x 71.9, live elements at 70.3, 67.7 and 65.2.",
+  "steps": "The footstep generators fefs/0900 with a901 to a904 run while the actor runs in the water and draw droplets and expanding rings along the path. They stop with the run input.",
+  "others": "Other players get a ring; a Trust standing in water gets none.",
+  "leaving": "A move to dry ground by setPos removes the ring at once."
+ },
+ "kuluu_observation": "Every i900 element is at the runner's current position and no 0900 or a90x generator runs: one ring at the feet, no trail, no droplets.",
+ "dat_reading": {
+  "source": "Selbina zone DAT (file 348), fses/fefs, read 2026-12-25 from the retail install",
+  "i900": "attach reference 53, one element every 30 frames, render state 0x0080 (birth frame), sec2 0x44 child ai90",
+  "0900": "attach reference 53, mesh asi2, one element every 30 frames, element life 20, no birth frame; sec2 0x3C links a902 and a904, sec2 0x44 child a901",
+  "children": "a904 has sec2 0x44 child a903 (10 elements per emission). a901, a902 and a903 carry the birth frame; a904 does not."
+ },
+ "limits": "What starts 0900 is inferred from the footstep routine, which names a step generator from the terrain nibble at each step. The per-step counts of the reference census are in artifacts of the trial host, not in this record. Steps of other players in water were not counted."
+}
