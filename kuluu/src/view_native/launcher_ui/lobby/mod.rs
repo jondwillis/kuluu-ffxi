@@ -11,13 +11,13 @@ mod cues;
 pub(super) mod cursor_row;
 mod expansion_notice;
 mod feature_icons;
-mod help_bar;
+pub(super) mod help_bar;
 mod input;
 mod login_confirm;
 pub(super) mod question_box;
 mod rename;
 mod roster;
-mod text;
+pub(super) mod text;
 mod title_art;
 mod title_config;
 mod title_menu;
@@ -77,7 +77,7 @@ impl bevy::prelude::Plugin for LobbyContractsPlugin {
 
 /// A lobby screen: a full-window column whose last child is the help bar.
 /// The bottom padding keeps the help bar above the launcher footer.
-fn screen_root() -> Node {
+pub(super) fn screen_root() -> Node {
     Node {
         position_type: bevy::prelude::PositionType::Absolute,
         width: bevy::prelude::Val::Percent(100.0),

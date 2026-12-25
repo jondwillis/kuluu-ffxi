@@ -886,6 +886,27 @@ pub fn item_detail_open(mode: &InputMode) -> bool {
 mod tests {
     use super::*;
 
+    /// Card line widths measured in the reference at 1280x720
+    /// (artifacts/implement-084c-w87/items_ref.png,
+    /// artifacts/implement-084c-w115/itemdesc_ref.png).
+    #[test]
+    fn card_lines_lay_out_near_the_reference_width() {
+        use kuluu_render_ui::ui_style::text_size;
+        for (line, reference) in [
+            ("A fishing rod made of willowwood.", 268.0),
+            ("(Fishing Tackle)All Races", 199.0),
+            ("Hume M boots", 108.0),
+            ("Lv.1 All Jobs", 101.0),
+        ] {
+            let width = kuluu_render_ui::ui_font::list_text_width_px(line, text_size::LIST.pt())
+                + text_size::LIST_ROW_TRACKING_PX * line.chars().count() as f32;
+            assert!(
+                (0.9..=1.1).contains(&(width / reference)),
+                "{line}: {width}"
+            );
+        }
+    }
+
     fn slot(index: u8, item_no: u16, quantity: u32) -> kuluu_snapshot::InventoryItem {
         kuluu_snapshot::InventoryItem {
             container: ffxi_proto::map::container::LOC_INVENTORY,

@@ -12,6 +12,7 @@ use crate::hud::chat_log_settings::{
     is_multi_window, row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView,
     DEFAULT_RESIZE_LEVEL, WIDTH_LEVELS,
 };
+use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
 use crate::hud::style::{self, theme};
@@ -1292,6 +1293,9 @@ pub fn update_chat_panel(
                     Some(l) => line_runs(l, paint.palette()),
                     None => Vec::new(),
                 };
+                if let Some(l) = line.filter(|l| state.is_term_replaced(l)) {
+                    insert_replaced_icon(&mut segments, l);
+                }
                 if let (Some(l), Some(marked)) = (line, marked) {
                     if std::ptr::eq(l, marked) {
                         segments.push((PROMPT_MARKER.to_string(), PROMPT_MARKER_COLOR));
@@ -1310,7 +1314,7 @@ pub fn update_chat_panel(
     }
 }
 
-/// The spacing of every chat log text, root and span.
+/// The spacing of every chat log and chat input text, root and span.
 pub(crate) fn chat_letter_spacing() -> LetterSpacing {
     LetterSpacing::Px(style::text_size::PROSE_TRACKING_PX)
 }
@@ -1594,6 +1598,13 @@ pub(crate) fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Str
     std::iter::once((format!("{} ", l.stamp), STAMP_COLOR))
         .chain(runs)
         .collect()
+}
+
+/// Puts the info icon of a Term Filter replaced line in front of its sender,
+/// after any arrival stamp. `segments` are the [`line_runs`] of `line`.
+fn insert_replaced_icon(segments: &mut Vec<(String, Color)>, line: &ChatLine) {
+    let at = usize::from(!line.stamp.is_empty());
+    segments.insert(at, (INFO_SEGMENT.to_string(), Color::WHITE));
 }
 
 /// The channel whose Font Colors row colours a line. The reference draws a
@@ -4282,6 +4293,31 @@ mod tests {
             format_chat_line(ChatChannel::Shout, "Daisy", "hi"),
             "Daisy : hi"
         );
+    }
+
+    #[test]
+    fn the_replaced_icon_goes_after_the_stamp_and_before_the_sender() {
+        let mut line = ChatLine {
+            channel: ChatChannel::Shout,
+            sender: "Daisy".into(),
+            text: "hi".into(),
+            ..Default::default()
+        };
+        let marked = |line: &ChatLine| {
+            let mut segments = segment_line(line);
+            insert_replaced_icon(&mut segments, line);
+            segments
+                .into_iter()
+                .map(|(text, _)| text)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(marked(&line), [INFO_SEGMENT, "Daisy : hi"]);
+        line.stamp = "[04:57]".into();
+        assert_eq!(marked(&line), ["[04:57] ", INFO_SEGMENT, "Daisy : hi"]);
+        assert!(matches!(
+            crate::hud::icon_cell::LineRun::from_segment(INFO_SEGMENT, Color::WHITE),
+            crate::hud::icon_cell::LineRun::Info
+        ));
     }
 
     #[test]

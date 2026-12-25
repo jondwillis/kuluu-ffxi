@@ -95,6 +95,8 @@ pub mod space {
 
     pub const MARGIN: Length = Length::points(16.0);
     pub const GUTTER: Length = Length::points(2.0);
+    /// Extra room above a form section that stands apart from the one before it.
+    pub const SECTION_GAP: Length = MARGIN;
     /// Adjacent detail-badge circles overlap by this much: the reference
     /// draws them one point wider than their pitch.
     pub const BADGE_OVERLAP: Length = Length::points(1.0);
@@ -615,25 +617,23 @@ pub mod text_size {
     /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance
     /// near the reference's narrower proportional lettering.
     pub const NARROW_TRACKING_PX: f32 = -0.6;
-    /// Letter spacing, in logical pixels, of a Config page or colour list row, which the
-    /// proportional list face draws at [`LIST`] size.
+    /// Letter spacing, in logical pixels, of a list row in the proportional list face at [`LIST`]
+    /// size: Config page and colour lists, Currencies, phrase picker and spell or attachment
+    /// lists.
     pub const LIST_ROW_TRACKING_PX: f32 = 0.3;
     /// Letter spacing, in logical pixels, of running text in the proportional list face: log
-    /// lines, the help bar hint and unboxed event messages. Predicted from the face's advances,
+    /// lines, the chat composer, the help bar hint and unboxed event messages. Predicted from the face's advances,
     /// prose lines lay out at 0.95 to 1.04 of the reference; banner lines of `=` and `<` read
     /// 1.08 to 1.09.
     pub const PROSE_TRACKING_PX: f32 = 0.2;
     /// Letter spacing, in logical pixels, of an item row's name and value, which the
     /// proportional list face draws at [`LIST`] size.
-    pub const ITEM_TRACKING_PX: f32 = -0.4;
+    pub const ITEM_TRACKING_PX: f32 = 0.1;
     /// Letter spacing, in logical pixels, of a Config form label in the menu face.
     pub const FORM_TRACKING_PX: f32 = 1.1;
-    /// Letter spacing, in logical pixels, of chat input text ([`BODY`]) in the monospace
-    /// composer.
-    pub const CHAT_TRACKING_PX: f32 = -0.7;
-    /// Width of one cell of composer text. The composer's scroll counts in this cell, and log
-    /// lines indent by two of them, which is the reference's cell.
-    pub const CHAT_CELL_PX: f32 = BODY.pt() * super::MONO_ADVANCE_EM + CHAT_TRACKING_PX;
+    /// The reference chat cell. Log continuation lines indent by two of them, and the phrase
+    /// list starts three of them into the composer.
+    pub const CHAT_CELL_PX: f32 = BODY.pt() * super::MONO_ADVANCE_EM - 0.7;
 }
 
 /// The software keyboard window, measured from the reference frame

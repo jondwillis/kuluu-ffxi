@@ -373,16 +373,14 @@ fn the_spawned_panel_draws_the_shared_count_control() {
     };
     let row: String = [
         StackCountPart::All,
-        StackCountPart::Less,
         StackCountPart::Value,
         StackCountPart::Max,
-        StackCountPart::More,
         StackCountPart::One,
     ]
     .into_iter()
     .map(part)
     .collect();
-    assert_eq!(row, "All\u{25c4}1/ 12\u{25ba}1");
+    assert_eq!(row, "All1/ 121");
 }
 
 /// The value field has one width at the floor and at the maximum, and the
@@ -469,22 +467,24 @@ fn the_count_row_fits_its_box_and_the_value_field_keeps_one_width() {
         };
         let row = world.get::<ChildOf>(all).unwrap().parent();
         let children = world.get::<Children>(row).unwrap();
-        let field_points = space::MARGIN.pt() * 1.75;
+        let field_points = space::MARGIN.pt() * 1.5;
         assert_eq!(field_width, pt(field_points));
         assert!(width_of(value_text) + space::GUTTER.pt() <= field_points);
-        let gap = world.get::<Node>(row).unwrap().column_gap;
-        assert_eq!(gap, space::GUTTER.val());
+        let gap = space::GUTTER.times(1.25);
+        assert_eq!(world.get::<Node>(row).unwrap().column_gap, gap.val());
         let row_width: f32 = children
             .iter()
             .map(|child| {
                 if world.get::<Text>(child).is_some() {
                     width_of(child)
                 } else {
-                    field_points
+                    // The arrow shapes carry their width; the value column takes the field's.
+                    let shape = world.get::<Node>(child).unwrap().width;
+                    style::points_of(shape).unwrap_or(field_points)
                 }
             })
             .sum::<f32>()
-            + space::GUTTER.pt() * (children.len() - 1) as f32;
+            + gap.pt() * (children.len() - 1) as f32;
 
         let lines = world.get::<ChildOf>(row).unwrap().parent();
         let cover = world.get::<ChildOf>(lines).unwrap().parent();
