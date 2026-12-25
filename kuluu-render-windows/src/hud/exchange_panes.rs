@@ -123,27 +123,39 @@ pub(super) fn spawn_under_with(
 }
 
 /// A hidden box over the Current Gil box, for the control that `control`
-/// fills. It is opaque, so no gil line shows through, and `marker` lets the
-/// window show it. Call it from the overlay of [`spawn_under_with`].
+/// fills. It is a menu window over an opaque backing, so no gil line shows
+/// through, and `marker` lets the owner show it. Call it from the Current Gil
+/// box's overlay, such as that of [`spawn_under_with`].
 pub(super) fn spawn_gil_cover(
     panel: &mut ChildSpawnerCommands,
     marker: impl Bundle,
     control: impl FnOnce(&mut ChildSpawnerCommands),
 ) {
-    let (mut node, mut fill, _) = menu_frame();
-    fill.0 = fill.0.with_alpha(1.0);
-    node.position_type = PositionType::Absolute;
-    node.left = Val::ZERO;
-    node.right = Val::ZERO;
-    node.top = Val::ZERO;
-    node.bottom = Val::ZERO;
-    node.display = Display::None;
-    node.align_items = AlignItems::Center;
-    node.justify_content = JustifyContent::Center;
+    let (mut frame, fill, border) = menu_frame();
+    let backing = fill.0.with_alpha(1.0);
+    frame.width = Val::Percent(100.0);
+    frame.height = Val::Percent(100.0);
+    frame.align_items = AlignItems::Center;
+    frame.justify_content = JustifyContent::Center;
     // The control's row takes nearly the whole box.
-    node.padding.left = style::space::GUTTER.val();
-    node.padding.right = style::space::GUTTER.val();
-    panel.spawn((marker, node, fill)).with_children(control);
+    frame.padding.left = style::space::GUTTER.val();
+    frame.padding.right = style::space::GUTTER.val();
+    // The chrome replaces its own node's fill with translucent layers, so the backing is
+    // a node below it.
+    let cover = Node {
+        position_type: PositionType::Absolute,
+        left: Val::ZERO,
+        right: Val::ZERO,
+        top: Val::ZERO,
+        bottom: Val::ZERO,
+        display: Display::None,
+        ..default()
+    };
+    panel
+        .spawn((marker, cover, BackgroundColor(backing)))
+        .with_children(|cover| {
+            cover.spawn((frame, fill, border)).with_children(control);
+        });
 }
 
 /// The item card of a detail strip: the badge row, then the picture that
