@@ -1,0 +1,2818 @@
+{
+ "bead": "kuluu-next-67jg",
+ "actor": "implement-084c-w507",
+ "date": "2026-12-25 (project date)",
+ "label": "local server GM command (not LSB-produced behaviour)",
+ "question": "What alpha does the cloud layer draw over 0-20 s after a weather change between two weathers of the same cloud set?",
+ "identity": {
+  "server": "local slot 2, --why weather, lock baseline",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile, --timing (30 FPS)",
+  "window": "1280x720",
+  "character": "private copy of the trial reference character, Shadecheck"
+ },
+ "pose": "Selbina 248 at (46, 1.04, -47.5), rotation byte 138, camera drag to tilt up (camera_view open loop, sky fills the upper frame). HUD 9:05 at zone-in, runs between about 9:30 and 14:00, no !addtime.",
+ "method": "Control-port read of every weat/<tag> generator node (owner, age, element list, colour alpha byte, factors +0x138/+0x134) and of the weather object list (tag, remaining, D, weight), about 4 Hz. Backbuffer capture about 2 Hz. 0x057 packet tap. Sky box (200,0)-(1100,230) luma mean and standard deviation. Times are seconds after the !setweather send, on one host monotonic clock.",
+ "guest_addresses": "Weather globals at 0x104819a0/0x10480c5c, environment manager pointer 0x1065dcbc; offsets as in scripts/reference_particle_census.py PINS and docs/weather-generator-transition-observations-20261129.json.",
+ "zone_cloud_sets": "Selbina weat tags: suny, clod, fine, mist, dryw, dust. No rain directory, so rain (6) resolves to suny.",
+ "verdict": "replace-restart for a same-set change: no crossfade and no old layer. The suny generators restart (generator age resets to 0, a new element is created, one element per generator throughout), and its alpha is the new weather object weight, linear from 0 to 1 over offset x 2.4 s. A different-set change is a crossfade: outgoing elements stay and scale by 1-w, incoming elements scale by w.",
+ "durations": {
+  "rule": "D = offset x 2.4 s (0x057 offset), weight linear; measured about 2.5 percent longer than nominal",
+  "A1_same_set": "offset 18, 43.2 s nominal, weight fit 44.3 s",
+  "A2_same_set": "offset 18, 43.2 s nominal",
+  "B1_different_set": "offset 12, 28.8 s nominal, fit 29.5 s",
+  "B2_different_set": "offset 7, 16.8 s nominal, fit 17.2 s"
+ },
+ "findings": [
+  "Both same-set runs (A1, A2): generator age 5196 and 7604 frames fell to 10 at the first sample after the packet; the sky box lost all cloud in the first frame after the packet (stddev 25.9 to 6.7, 24.7 to 7.1) and clouds rose linearly until about 44 s.",
+  "The previous weather object stays in the list with weight 1-w but owns no generator, so it draws no cloud.",
+  "The factor read 1.000 in the two samples at about 0.55 and 0.8 s after the send, although the frame at about 0.57 s already shows no cloud. Treat this as a read-order artifact of the factor (reset then multiplied each update); it was also noted on 2026-11-29.",
+  "Cloud texture scroll (element +0x120) does not restart: cld1 u advanced at its usual rate across a 1 to 6 change.",
+  "The sun0 generator (camera sun element in the suny directory) restarted with the cloud generators (same owner and age, factor follows w).",
+  "Rain to sunny (6 to 1) after the fallback: the packet arrived but no weather object was created and nothing changed, because the head object holds the resolved tag suny and the new tag suny equals it.",
+  "A repeat !setweather 6 while the weather is already 6 sent no 0x057 packet, so it could not be observed whether a repeated raw tag restarts again. By the same tag rule, a new 0x057 with a tag that differs from the resolved head tag restarts.",
+  "R2 (clod to sunny) had a late packet (4.8 s after send, four copies, offset 11); it is a reset run and supports only the crossfade shape."
+ ],
+ "fix_rule_for_kuluu": [
+  "Compute the cloud/celestial layer weight per weather object and per generator owner, not as a sum by resolved cloud set. A generator set is scaled by the weight of the newest live weather object that resolves to it; older objects that resolve to the same set add nothing.",
+  "On a change whose raw weather tag differs from the newest object resolved tag, but resolves to the same cloud set, the layer alpha drops to 0 at packet application and rises linearly to full over offset x 2.4 s.",
+  "A change whose tag equals the newest object resolved tag (for example rain fallback back to sunny) does nothing: no new object, no fade.",
+  "Do not reset the cloud texture scroll on the restart.",
+  "Different-set changes keep the current crossfade: outgoing 1-w, incoming w."
+ ],
+ "unverified": [
+  "Re-sending the same weather tag (no packet was sent).",
+  "Changes during a running transition (covered statically in the 2026-11-29 record).",
+  "Lens flare chain and fog were not measured here."
+ ],
+ "cases": {
+  "A1_1to6": {
+   "setweather": 6,
+   "packet_0x057_s": 0.37,
+   "packet_offset": 18,
+   "nominal_duration_s": 43.2,
+   "series": [
+    {
+     "t_s": -0.48,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5162,
+       "element": "0d986ae0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5162,
+       "element": "0d9868a0"
+      }
+     },
+     "frame": {
+      "t_s": -0.45,
+      "sky_luma": 121.4,
+      "sky_stddev": 25.6
+     }
+    },
+    {
+     "t_s": 0.55,
+     "weather_objects": [
+      [
+       "suny",
+       0.004
+      ],
+      [
+       "suny",
+       0.996
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 10,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 10,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 0.58,
+      "sky_luma": 69.7,
+      "sky_stddev": 6.7
+     }
+    },
+    {
+     "t_s": 0.79,
+     "weather_objects": [
+      [
+       "suny",
+       0.009
+      ],
+      [
+       "suny",
+       0.991
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 24,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 24,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 0.58,
+      "sky_luma": 69.7,
+      "sky_stddev": 6.7
+     }
+    },
+    {
+     "t_s": 1.06,
+     "weather_objects": [
+      [
+       "suny",
+       0.015
+      ],
+      [
+       "suny",
+       0.985
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.015,
+       "live": 1,
+       "generator_age_frames": 40,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.015,
+       "live": 1,
+       "generator_age_frames": 40,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 1.09,
+      "sky_luma": 70.0,
+      "sky_stddev": 6.6
+     }
+    },
+    {
+     "t_s": 2.09,
+     "weather_objects": [
+      [
+       "suny",
+       0.039
+      ],
+      [
+       "suny",
+       0.961
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.039,
+       "live": 1,
+       "generator_age_frames": 100,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.039,
+       "live": 1,
+       "generator_age_frames": 100,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 2.11,
+      "sky_luma": 70.9,
+      "sky_stddev": 6.5
+     }
+    },
+    {
+     "t_s": 3.89,
+     "weather_objects": [
+      [
+       "suny",
+       0.079
+      ],
+      [
+       "suny",
+       0.921
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.079,
+       "live": 1,
+       "generator_age_frames": 206,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.079,
+       "live": 1,
+       "generator_age_frames": 206,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 4.16,
+      "sky_luma": 73.4,
+      "sky_stddev": 6.4
+     }
+    },
+    {
+     "t_s": 7.97,
+     "weather_objects": [
+      [
+       "suny",
+       0.171
+      ],
+      [
+       "suny",
+       0.829
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.171,
+       "live": 1,
+       "generator_age_frames": 444,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.171,
+       "live": 1,
+       "generator_age_frames": 444,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 7.75,
+      "sky_luma": 78.4,
+      "sky_stddev": 6.8
+     }
+    },
+    {
+     "t_s": 12.1,
+     "weather_objects": [
+      [
+       "suny",
+       0.265
+      ],
+      [
+       "suny",
+       0.735
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.265,
+       "live": 1,
+       "generator_age_frames": 686,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.265,
+       "live": 1,
+       "generator_age_frames": 686,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 11.86,
+      "sky_luma": 83.6,
+      "sky_stddev": 8.1
+     }
+    },
+    {
+     "t_s": 15.96,
+     "weather_objects": [
+      [
+       "suny",
+       0.352
+      ],
+      [
+       "suny",
+       0.648
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.352,
+       "live": 1,
+       "generator_age_frames": 912,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.352,
+       "live": 1,
+       "generator_age_frames": 912,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 15.99,
+      "sky_luma": 89.6,
+      "sky_stddev": 9.6
+     }
+    },
+    {
+     "t_s": 20.07,
+     "weather_objects": [
+      [
+       "suny",
+       0.444
+      ],
+      [
+       "suny",
+       0.556
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.444,
+       "live": 1,
+       "generator_age_frames": 1152,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.444,
+       "live": 1,
+       "generator_age_frames": 1152,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 20.1,
+      "sky_luma": 94.3,
+      "sky_stddev": 11.2
+     }
+    },
+    {
+     "t_s": 23.88,
+     "weather_objects": [
+      [
+       "suny",
+       0.53
+      ],
+      [
+       "suny",
+       0.47
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.53,
+       "live": 1,
+       "generator_age_frames": 1374,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.53,
+       "live": 1,
+       "generator_age_frames": 1374,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 24.17,
+      "sky_luma": 98.5,
+      "sky_stddev": 13.6
+     }
+    },
+    {
+     "t_s": 28.0,
+     "weather_objects": [
+      [
+       "suny",
+       0.623
+      ],
+      [
+       "suny",
+       0.377
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.623,
+       "live": 1,
+       "generator_age_frames": 1616,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.623,
+       "live": 1,
+       "generator_age_frames": 1616,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 27.76,
+      "sky_luma": 101.7,
+      "sky_stddev": 16.5
+     }
+    },
+    {
+     "t_s": 32.11,
+     "weather_objects": [
+      [
+       "suny",
+       0.716
+      ],
+      [
+       "suny",
+       0.284
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.716,
+       "live": 1,
+       "generator_age_frames": 1856,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.716,
+       "live": 1,
+       "generator_age_frames": 1856,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 31.86,
+      "sky_luma": 103.6,
+      "sky_stddev": 18.4
+     }
+    },
+    {
+     "t_s": 35.97,
+     "weather_objects": [
+      [
+       "suny",
+       0.803
+      ],
+      [
+       "suny",
+       0.197
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.803,
+       "live": 1,
+       "generator_age_frames": 2082,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.803,
+       "live": 1,
+       "generator_age_frames": 2082,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 36.01,
+      "sky_luma": 107.0,
+      "sky_stddev": 20.3
+     }
+    },
+    {
+     "t_s": 40.06,
+     "weather_objects": [
+      [
+       "suny",
+       0.895
+      ],
+      [
+       "suny",
+       0.105
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.895,
+       "live": 1,
+       "generator_age_frames": 2320,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.895,
+       "live": 1,
+       "generator_age_frames": 2320,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 40.08,
+      "sky_luma": 113.1,
+      "sky_stddev": 22.1
+     }
+    },
+    {
+     "t_s": 43.89,
+     "weather_objects": [
+      [
+       "suny",
+       0.981
+      ],
+      [
+       "suny",
+       0.019
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.981,
+       "live": 1,
+       "generator_age_frames": 2544,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.981,
+       "live": 1,
+       "generator_age_frames": 2544,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 44.18,
+      "sky_luma": 119.9,
+      "sky_stddev": 24.1
+     }
+    }
+   ]
+  },
+  "A2_1to6": {
+   "setweather": 6,
+   "packet_0x057_s": 0.36,
+   "packet_offset": 18,
+   "nominal_duration_s": 43.2,
+   "series": [
+    {
+     "t_s": -0.49,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 7570,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 7570,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": -0.46,
+      "sky_luma": 132.2,
+      "sky_stddev": 24.7
+     }
+    },
+    {
+     "t_s": 0.54,
+     "weather_objects": [
+      [
+       "suny",
+       0.004
+      ],
+      [
+       "suny",
+       0.996
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 10,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 10,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 0.57,
+      "sky_luma": 69.1,
+      "sky_stddev": 7.1
+     }
+    },
+    {
+     "t_s": 0.79,
+     "weather_objects": [
+      [
+       "suny",
+       0.009
+      ],
+      [
+       "suny",
+       0.991
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 24,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 24,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 0.57,
+      "sky_luma": 69.1,
+      "sky_stddev": 7.1
+     }
+    },
+    {
+     "t_s": 1.05,
+     "weather_objects": [
+      [
+       "suny",
+       0.015
+      ],
+      [
+       "suny",
+       0.985
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.015,
+       "live": 1,
+       "generator_age_frames": 40,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.015,
+       "live": 1,
+       "generator_age_frames": 40,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 1.08,
+      "sky_luma": 69.7,
+      "sky_stddev": 6.8
+     }
+    },
+    {
+     "t_s": 2.08,
+     "weather_objects": [
+      [
+       "suny",
+       0.039
+      ],
+      [
+       "suny",
+       0.961
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.039,
+       "live": 1,
+       "generator_age_frames": 100,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.039,
+       "live": 1,
+       "generator_age_frames": 100,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 2.1,
+      "sky_luma": 71.0,
+      "sky_stddev": 6.5
+     }
+    },
+    {
+     "t_s": 4.13,
+     "weather_objects": [
+      [
+       "suny",
+       0.085
+      ],
+      [
+       "suny",
+       0.915
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.085,
+       "live": 1,
+       "generator_age_frames": 220,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.085,
+       "live": 1,
+       "generator_age_frames": 220,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 4.16,
+      "sky_luma": 74.2,
+      "sky_stddev": 6.2
+     }
+    },
+    {
+     "t_s": 7.95,
+     "weather_objects": [
+      [
+       "suny",
+       0.171
+      ],
+      [
+       "suny",
+       0.829
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.171,
+       "live": 1,
+       "generator_age_frames": 444,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.171,
+       "live": 1,
+       "generator_age_frames": 444,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 8.22,
+      "sky_luma": 81.3,
+      "sky_stddev": 6.6
+     }
+    },
+    {
+     "t_s": 12.06,
+     "weather_objects": [
+      [
+       "suny",
+       0.264
+      ],
+      [
+       "suny",
+       0.736
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.264,
+       "live": 1,
+       "generator_age_frames": 684,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.264,
+       "live": 1,
+       "generator_age_frames": 684,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 11.85,
+      "sky_luma": 86.9,
+      "sky_stddev": 7.6
+     }
+    },
+    {
+     "t_s": 15.9,
+     "weather_objects": [
+      [
+       "suny",
+       0.35
+      ],
+      [
+       "suny",
+       0.65
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.35,
+       "live": 1,
+       "generator_age_frames": 908,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.35,
+       "live": 1,
+       "generator_age_frames": 908,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 15.92,
+      "sky_luma": 93.4,
+      "sky_stddev": 9.0
+     }
+    },
+    {
+     "t_s": 20.02,
+     "weather_objects": [
+      [
+       "suny",
+       0.443
+      ],
+      [
+       "suny",
+       0.557
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.443,
+       "live": 1,
+       "generator_age_frames": 1148,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.443,
+       "live": 1,
+       "generator_age_frames": 1148,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 20.04,
+      "sky_luma": 100.7,
+      "sky_stddev": 11.1
+     }
+    },
+    {
+     "t_s": 24.12,
+     "weather_objects": [
+      [
+       "suny",
+       0.535
+      ],
+      [
+       "suny",
+       0.465
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.535,
+       "live": 1,
+       "generator_age_frames": 1388,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.535,
+       "live": 1,
+       "generator_age_frames": 1388,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 24.14,
+      "sky_luma": 106.3,
+      "sky_stddev": 13.6
+     }
+    },
+    {
+     "t_s": 27.98,
+     "weather_objects": [
+      [
+       "suny",
+       0.623
+      ],
+      [
+       "suny",
+       0.377
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.623,
+       "live": 1,
+       "generator_age_frames": 1614,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.623,
+       "live": 1,
+       "generator_age_frames": 1614,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 28.25,
+      "sky_luma": 110.6,
+      "sky_stddev": 16.6
+     }
+    },
+    {
+     "t_s": 32.09,
+     "weather_objects": [
+      [
+       "suny",
+       0.715
+      ],
+      [
+       "suny",
+       0.285
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.715,
+       "live": 1,
+       "generator_age_frames": 1854,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.715,
+       "live": 1,
+       "generator_age_frames": 1854,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 31.87,
+      "sky_luma": 114.1,
+      "sky_stddev": 18.3
+     }
+    },
+    {
+     "t_s": 35.93,
+     "weather_objects": [
+      [
+       "suny",
+       0.802
+      ],
+      [
+       "suny",
+       0.198
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.802,
+       "live": 1,
+       "generator_age_frames": 2078,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.802,
+       "live": 1,
+       "generator_age_frames": 2078,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 35.95,
+      "sky_luma": 119.2,
+      "sky_stddev": 20.2
+     }
+    },
+    {
+     "t_s": 40.03,
+     "weather_objects": [
+      [
+       "suny",
+       0.894
+      ],
+      [
+       "suny",
+       0.106
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.894,
+       "live": 1,
+       "generator_age_frames": 2318,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.894,
+       "live": 1,
+       "generator_age_frames": 2318,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 40.06,
+      "sky_luma": 126.3,
+      "sky_stddev": 22.2
+     }
+    },
+    {
+     "t_s": 43.87,
+     "weather_objects": [
+      [
+       "suny",
+       0.981
+      ],
+      [
+       "suny",
+       0.019
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.981,
+       "live": 1,
+       "generator_age_frames": 2542,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.981,
+       "live": 1,
+       "generator_age_frames": 2542,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 44.16,
+      "sky_luma": 135.7,
+      "sky_stddev": 24.9
+     }
+    }
+   ]
+  },
+  "B1_1to2": {
+   "setweather": 2,
+   "packet_0x057_s": 0.52,
+   "packet_offset": 12,
+   "nominal_duration_s": 28.8,
+   "series": [
+    {
+     "t_s": -0.48,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 8720,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 8720,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": -0.45,
+      "sky_luma": 156.6,
+      "sky_stddev": 24.1
+     }
+    },
+    {
+     "t_s": 0.53,
+     "weather_objects": [
+      [
+       "clod",
+       0.0
+      ],
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 8778,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 8778,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 0.54,
+      "sky_luma": 155.4,
+      "sky_stddev": 23.7
+     }
+    },
+    {
+     "t_s": 0.79,
+     "weather_objects": [
+      [
+       "clod",
+       0.009
+      ],
+      [
+       "suny",
+       0.991
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.991,
+       "live": 1,
+       "generator_age_frames": 8794,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.991,
+       "live": 1,
+       "generator_age_frames": 8794,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 16,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 16,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 0.54,
+      "sky_luma": 155.4,
+      "sky_stddev": 23.7
+     }
+    },
+    {
+     "t_s": 1.06,
+     "weather_objects": [
+      [
+       "clod",
+       0.019
+      ],
+      [
+       "suny",
+       0.981
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.981,
+       "live": 1,
+       "generator_age_frames": 8810,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.981,
+       "live": 1,
+       "generator_age_frames": 8810,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.019,
+       "live": 1,
+       "generator_age_frames": 32,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.019,
+       "live": 1,
+       "generator_age_frames": 32,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 1.09,
+      "sky_luma": 154.6,
+      "sky_stddev": 23.0
+     }
+    },
+    {
+     "t_s": 2.09,
+     "weather_objects": [
+      [
+       "clod",
+       0.053
+      ],
+      [
+       "suny",
+       0.947
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.947,
+       "live": 1,
+       "generator_age_frames": 8870,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.947,
+       "live": 1,
+       "generator_age_frames": 8870,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.053,
+       "live": 1,
+       "generator_age_frames": 92,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.053,
+       "live": 1,
+       "generator_age_frames": 92,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 2.12,
+      "sky_luma": 154.1,
+      "sky_stddev": 21.8
+     }
+    },
+    {
+     "t_s": 3.88,
+     "weather_objects": [
+      [
+       "clod",
+       0.113
+      ],
+      [
+       "suny",
+       0.887
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.887,
+       "live": 1,
+       "generator_age_frames": 8974,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.887,
+       "live": 1,
+       "generator_age_frames": 8974,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.113,
+       "live": 1,
+       "generator_age_frames": 196,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.113,
+       "live": 1,
+       "generator_age_frames": 196,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 4.17,
+      "sky_luma": 153.7,
+      "sky_stddev": 19.7
+     }
+    },
+    {
+     "t_s": 8.0,
+     "weather_objects": [
+      [
+       "clod",
+       0.253
+      ],
+      [
+       "suny",
+       0.747
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.747,
+       "live": 1,
+       "generator_age_frames": 9216,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.747,
+       "live": 1,
+       "generator_age_frames": 9216,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.253,
+       "live": 1,
+       "generator_age_frames": 438,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.253,
+       "live": 1,
+       "generator_age_frames": 438,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 7.76,
+      "sky_luma": 153.2,
+      "sky_stddev": 16.9
+     }
+    },
+    {
+     "t_s": 12.12,
+     "weather_objects": [
+      [
+       "clod",
+       0.392
+      ],
+      [
+       "suny",
+       0.608
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.608,
+       "live": 1,
+       "generator_age_frames": 9456,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.608,
+       "live": 1,
+       "generator_age_frames": 9456,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.392,
+       "live": 1,
+       "generator_age_frames": 678,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.392,
+       "live": 1,
+       "generator_age_frames": 678,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 11.9,
+      "sky_luma": 154.0,
+      "sky_stddev": 16.2
+     }
+    },
+    {
+     "t_s": 15.96,
+     "weather_objects": [
+      [
+       "clod",
+       0.522
+      ],
+      [
+       "suny",
+       0.478
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.478,
+       "live": 1,
+       "generator_age_frames": 9680,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.478,
+       "live": 1,
+       "generator_age_frames": 9680,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.522,
+       "live": 1,
+       "generator_age_frames": 902,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.522,
+       "live": 1,
+       "generator_age_frames": 902,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 15.98,
+      "sky_luma": 152.9,
+      "sky_stddev": 15.6
+     }
+    },
+    {
+     "t_s": 20.07,
+     "weather_objects": [
+      [
+       "clod",
+       0.661
+      ],
+      [
+       "suny",
+       0.339
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.339,
+       "live": 1,
+       "generator_age_frames": 9920,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.339,
+       "live": 1,
+       "generator_age_frames": 9920,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.661,
+       "live": 1,
+       "generator_age_frames": 1142,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.661,
+       "live": 1,
+       "generator_age_frames": 1142,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 20.09,
+      "sky_luma": 151.5,
+      "sky_stddev": 14.8
+     }
+    },
+    {
+     "t_s": 23.91,
+     "weather_objects": [
+      [
+       "clod",
+       0.792
+      ],
+      [
+       "suny",
+       0.208
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.208,
+       "live": 1,
+       "generator_age_frames": 10146,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.208,
+       "live": 1,
+       "generator_age_frames": 10146,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.792,
+       "live": 1,
+       "generator_age_frames": 1368,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.792,
+       "live": 1,
+       "generator_age_frames": 1368,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 24.19,
+      "sky_luma": 151.1,
+      "sky_stddev": 16.5
+     }
+    },
+    {
+     "t_s": 27.99,
+     "weather_objects": [
+      [
+       "clod",
+       0.929
+      ],
+      [
+       "suny",
+       0.071
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.071,
+       "live": 1,
+       "generator_age_frames": 10384,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.071,
+       "live": 1,
+       "generator_age_frames": 10384,
+       "element": "0d986ae0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.929,
+       "live": 1,
+       "generator_age_frames": 1606,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.929,
+       "live": 1,
+       "generator_age_frames": 1606,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 27.78,
+      "sky_luma": 148.1,
+      "sky_stddev": 20.2
+     }
+    },
+    {
+     "t_s": 32.1,
+     "weather_objects": [
+      [
+       "clod",
+       1
+      ]
+     ],
+     "cloud": {
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1846,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1846,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 31.86,
+      "sky_luma": 147.4,
+      "sky_stddev": 22.6
+     }
+    },
+    {
+     "t_s": 35.96,
+     "weather_objects": [
+      [
+       "clod",
+       1
+      ]
+     ],
+     "cloud": {
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 2072,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 2072,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 35.99,
+      "sky_luma": 148.4,
+      "sky_stddev": 21.8
+     }
+    },
+    {
+     "t_s": 40.07,
+     "weather_objects": [
+      [
+       "clod",
+       1
+      ]
+     ],
+     "cloud": {
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 2312,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 2312,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 40.09,
+      "sky_luma": 150.7,
+      "sky_stddev": 21.4
+     }
+    },
+    {
+     "t_s": 43.93,
+     "weather_objects": [
+      [
+       "clod",
+       1
+      ]
+     ],
+     "cloud": {
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 2538,
+       "element": "0d988230"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 2538,
+       "element": "0d987ff0"
+      }
+     },
+     "frame": {
+      "t_s": 44.2,
+      "sky_luma": 150.0,
+      "sky_stddev": 20.8
+     }
+    }
+   ]
+  },
+  "B2_1to2": {
+   "setweather": 2,
+   "packet_0x057_s": 0.26,
+   "packet_offset": 7,
+   "nominal_duration_s": 16.8,
+   "series": [
+    {
+     "t_s": -0.48,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1928,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1928,
+       "element": "0d97aca0"
+      }
+     },
+     "frame": {
+      "t_s": -0.45,
+      "sky_luma": 165.7,
+      "sky_stddev": 26.0
+     }
+    },
+    {
+     "t_s": 0.55,
+     "weather_objects": [
+      [
+       "clod",
+       0.016
+      ],
+      [
+       "suny",
+       0.984
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.984,
+       "live": 1,
+       "generator_age_frames": 1988,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.984,
+       "live": 1,
+       "generator_age_frames": 1988,
+       "element": "0d97aca0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.016,
+       "live": 1,
+       "generator_age_frames": 16,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.016,
+       "live": 1,
+       "generator_age_frames": 16,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 0.58,
+      "sky_luma": 164.6,
+      "sky_stddev": 25.4
+     }
+    },
+    {
+     "t_s": 0.79,
+     "weather_objects": [
+      [
+       "clod",
+       0.03
+      ],
+      [
+       "suny",
+       0.97
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.97,
+       "live": 1,
+       "generator_age_frames": 2002,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.97,
+       "live": 1,
+       "generator_age_frames": 2002,
+       "element": "0d97aca0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.03,
+       "live": 1,
+       "generator_age_frames": 30,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.03,
+       "live": 1,
+       "generator_age_frames": 30,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 0.58,
+      "sky_luma": 164.6,
+      "sky_stddev": 25.4
+     }
+    },
+    {
+     "t_s": 1.06,
+     "weather_objects": [
+      [
+       "clod",
+       0.046
+      ],
+      [
+       "suny",
+       0.954
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.954,
+       "live": 1,
+       "generator_age_frames": 2018,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.954,
+       "live": 1,
+       "generator_age_frames": 2018,
+       "element": "0d97aca0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.046,
+       "live": 1,
+       "generator_age_frames": 46,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.046,
+       "live": 1,
+       "generator_age_frames": 46,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 1.09,
+      "sky_luma": 163.9,
+      "sky_stddev": 24.6
+     }
+    },
+    {
+     "t_s": 2.09,
+     "weather_objects": [
+      [
+       "clod",
+       0.105
+      ],
+      [
+       "suny",
+       0.895
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.895,
+       "live": 1,
+       "generator_age_frames": 2078,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.895,
+       "live": 1,
+       "generator_age_frames": 2078,
+       "element": "0d97aca0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.105,
+       "live": 1,
+       "generator_age_frames": 106,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.105,
+       "live": 1,
+       "generator_age_frames": 106,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 2.12,
+      "sky_luma": 163.9,
+      "sky_stddev": 23.0
+     }
+    },
+    {
+     "t_s": 3.9,
+     "weather_objects": [
+      [
+       "clod",
+       0.21
+      ],
+      [
+       "suny",
+       0.79
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.79,
+       "live": 1,
+       "generator_age_frames": 2184,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.79,
+       "live": 1,
+       "generator_age_frames": 2184,
+       "element": "0d97aca0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.21,
+       "live": 1,
+       "generator_age_frames": 212,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.21,
+       "live": 1,
+       "generator_age_frames": 212,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 4.17,
+      "sky_luma": 162.6,
+      "sky_stddev": 20.7
+     }
+    },
+    {
+     "t_s": 7.98,
+     "weather_objects": [
+      [
+       "clod",
+       0.446
+      ],
+      [
+       "suny",
+       0.554
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.554,
+       "live": 1,
+       "generator_age_frames": 2422,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.554,
+       "live": 1,
+       "generator_age_frames": 2422,
+       "element": "0d97aca0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.446,
+       "live": 1,
+       "generator_age_frames": 450,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.446,
+       "live": 1,
+       "generator_age_frames": 450,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 7.76,
+      "sky_luma": 162.9,
+      "sky_stddev": 19.3
+     }
+    },
+    {
+     "t_s": 12.09,
+     "weather_objects": [
+      [
+       "clod",
+       0.685
+      ],
+      [
+       "suny",
+       0.315
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.315,
+       "live": 1,
+       "generator_age_frames": 2662,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.315,
+       "live": 1,
+       "generator_age_frames": 2662,
+       "element": "0d97aca0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.685,
+       "live": 1,
+       "generator_age_frames": 690,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.685,
+       "live": 1,
+       "generator_age_frames": 690,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 11.87,
+      "sky_luma": 158.4,
+      "sky_stddev": 19.6
+     }
+    },
+    {
+     "t_s": 15.95,
+     "weather_objects": [
+      [
+       "clod",
+       0.909
+      ],
+      [
+       "suny",
+       0.091
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 0.091,
+       "live": 1,
+       "generator_age_frames": 2888,
+       "element": "0d97b1c0"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 0.091,
+       "live": 1,
+       "generator_age_frames": 2888,
+       "element": "0d97aca0"
+      },
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 0.909,
+       "live": 1,
+       "generator_age_frames": 916,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 0.909,
+       "live": 1,
+       "generator_age_frames": 916,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 15.98,
+      "sky_luma": 150.1,
+      "sky_stddev": 22.1
+     }
+    },
+    {
+     "t_s": 20.02,
+     "weather_objects": [
+      [
+       "clod",
+       1
+      ]
+     ],
+     "cloud": {
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1154,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1154,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 20.05,
+      "sky_luma": 146.7,
+      "sky_stddev": 22.1
+     }
+    },
+    {
+     "t_s": 24.12,
+     "weather_objects": [
+      [
+       "clod",
+       1
+      ]
+     ],
+     "cloud": {
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1394,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1394,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 24.15,
+      "sky_luma": 147.0,
+      "sky_stddev": 21.0
+     }
+    },
+    {
+     "t_s": 27.95,
+     "weather_objects": [
+      [
+       "clod",
+       1
+      ]
+     ],
+     "cloud": {
+      "clod/cld1": {
+       "alpha_byte": 60,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1618,
+       "element": "0d981360"
+      },
+      "clod/cld2": {
+       "alpha_byte": 78,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 1618,
+       "element": "0d97dd10"
+      }
+     },
+     "frame": {
+      "t_s": 28.25,
+      "sky_luma": 145.9,
+      "sky_stddev": 22.3
+     }
+    }
+   ]
+  },
+  "R1_6to1": {
+   "setweather": 1,
+   "packet_0x057_s": 0.29,
+   "packet_offset": 16,
+   "nominal_duration_s": 38.4,
+   "series": [
+    {
+     "t_s": -0.48,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 3958,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 3958,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": -0.46,
+      "sky_luma": 120.2,
+      "sky_stddev": 24.2
+     }
+    },
+    {
+     "t_s": 0.54,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4018,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4018,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 0.57,
+      "sky_luma": 120.1,
+      "sky_stddev": 23.9
+     }
+    },
+    {
+     "t_s": 0.78,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4032,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4032,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 0.57,
+      "sky_luma": 120.1,
+      "sky_stddev": 23.9
+     }
+    },
+    {
+     "t_s": 1.05,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4048,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4048,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 1.08,
+      "sky_luma": 119.3,
+      "sky_stddev": 23.5
+     }
+    },
+    {
+     "t_s": 2.07,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4108,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4108,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 2.1,
+      "sky_luma": 119.7,
+      "sky_stddev": 23.6
+     }
+    },
+    {
+     "t_s": 3.89,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4214,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4214,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 4.16,
+      "sky_luma": 120.5,
+      "sky_stddev": 24.3
+     }
+    },
+    {
+     "t_s": 7.99,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4454,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4454,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 7.78,
+      "sky_luma": 120.0,
+      "sky_stddev": 25.3
+     }
+    },
+    {
+     "t_s": 12.13,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4696,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4696,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 11.89,
+      "sky_luma": 121.9,
+      "sky_stddev": 26.5
+     }
+    },
+    {
+     "t_s": 15.97,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4920,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 4920,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 15.99,
+      "sky_luma": 124.0,
+      "sky_stddev": 27.1
+     }
+    },
+    {
+     "t_s": 20.08,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5160,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5160,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 20.1,
+      "sky_luma": 128.3,
+      "sky_stddev": 28.2
+     }
+    },
+    {
+     "t_s": 23.91,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5384,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5384,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 24.21,
+      "sky_luma": 131.2,
+      "sky_stddev": 29.1
+     }
+    },
+    {
+     "t_s": 28.02,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5624,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5624,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 27.8,
+      "sky_luma": 132.4,
+      "sky_stddev": 28.9
+     }
+    },
+    {
+     "t_s": 32.12,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5864,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 5864,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 31.87,
+      "sky_luma": 132.6,
+      "sky_stddev": 29.9
+     }
+    },
+    {
+     "t_s": 35.96,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 6088,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 6088,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 35.98,
+      "sky_luma": 132.6,
+      "sky_stddev": 29.3
+     }
+    },
+    {
+     "t_s": 40.1,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 6330,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 6330,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 40.13,
+      "sky_luma": 131.5,
+      "sky_stddev": 27.6
+     }
+    },
+    {
+     "t_s": 43.93,
+     "weather_objects": [
+      [
+       "suny",
+       1
+      ]
+     ],
+     "cloud": {
+      "suny/cld2": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 6554,
+       "element": "0d986d20"
+      },
+      "suny/cld1": {
+       "alpha_byte": 68,
+       "factor": 1,
+       "live": 1,
+       "generator_age_frames": 6554,
+       "element": "0d986ae0"
+      }
+     },
+     "frame": {
+      "t_s": 44.2,
+      "sky_luma": 129.8,
+      "sky_stddev": 26.2
+     }
+    }
+   ]
+  }
+ },
+ "evidence": "artifacts/implement-084c-w507/ (per case series.json, pixels.json and frames every 2 s; run.py, sample.lua, collage.png, reference-profile.json)"
+}
