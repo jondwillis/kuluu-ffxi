@@ -1,0 +1,131 @@
+{
+ "actor": "implement-d433-w3",
+ "date": "2026-12-25",
+ "host": "Mac mini",
+ "build": "build/implement-d433/kuluu-8c645b35d (commit 8c645b35d), --timing (30 FPS), baseline profile",
+ "reference": "pin 4cb22de1, game 30261102_0, --reference-profile baseline --timing",
+ "server": "shared xi-trial; Surveythrr (reference) and Surveythrn (Kuluu), West Ronfaure -126 -62 273",
+ "quiet": "host_capacity quiet hold; no cargo or rustc process; no other client",
+ "beads": [
+  "kuluu-next-vxne.13"
+ ],
+ "load_1min": {
+  "reference_capture": "4.9 to 5.2",
+  "kuluu_capture": "3.6 to 4.2"
+ },
+ "method": "Config at default (Window 1 Reactive ON, Resize Time default). Eight lines about 1.2 s apart, then the idle shrink. Reference: /echo, capture_windows.py at 30 FPS. Kuluu: the reference /say, capture_keydrive.py --burst at 30 FPS. The top border row of the log box is tracked per frame (line.py); a step is a monotonic 16 px move (steps.py). Duration is from the first changed frame to the first frame at rest.",
+ "reference_shrink": {
+  "n": 10,
+  "min": 0.21,
+  "median": 0.232,
+  "max": 0.256,
+  "from_last_rest": [
+   0.256,
+   0.2665,
+   0.305
+  ],
+  "changes": [
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8
+  ]
+ },
+ "reference_grow": {
+  "n": 8,
+  "min": 0.21,
+  "median": 0.2355,
+  "max": 0.255,
+  "from_last_rest": [
+   0.25,
+   0.274,
+   0.293
+  ],
+  "changes": [
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8
+  ]
+ },
+ "kuluu_shrink": {
+  "n": 7,
+  "min": 0.268,
+  "median": 0.285,
+  "max": 0.29,
+  "from_last_rest": [
+   0.299,
+   0.317,
+   0.329
+  ],
+  "changes": [
+   9,
+   9,
+   9,
+   9,
+   9,
+   9,
+   9
+  ]
+ },
+ "kuluu_grow": {
+  "n": 7,
+  "min": 0.0,
+  "median": 0.0,
+  "max": 0.0,
+  "from_last_rest": [
+   0.028,
+   0.035,
+   0.04
+  ],
+  "changes": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "frame_interval_s": {
+  "reference": {
+   "median": 0.0313,
+   "p95": 0.0561,
+   "max": 0.0626
+  },
+  "kuluu": {
+   "median": 0.0351,
+   "p95": 0.0429,
+   "max": 0.881
+  }
+ },
+ "reading": {
+  "reference": "Each 16 px step is 2 px on each of 8 frames, the same for growth and shrink: 8/30 s.",
+  "kuluu": "Shrink takes 9 frames (ROW_STEP_SECS 0.3). Growth is one frame: the whole row appears at once.",
+  "shrink_verdict": "matched: medians 0.232 and 0.285 s differ by 0.053 s, inside 10 percent (0.023 s) plus one frame interval (0.033 s). Marginal.",
+  "grow_verdict": "different, needs-fix: 0.236 s slide against 0."
+ },
+ "harness": {
+  "kuluu_burst": "complete=False, 2112 of 2160 written; request intervals median 35 ms, p99 43 ms, one gap 0.88 s outside every step",
+  "discarded_run": "The first Kuluu take typed /echo through key-drive while the burst held that connection; no line arrived."
+ },
+ "not_observed": [
+  "growth of a hidden log (0 to 1 row)",
+  "two or more rows gained at once",
+  "final hide step"
+ ],
+ "fix": "write-ahead, uncompiled: ROW_STEP_SECS 8/30; a shown log that gains one line slides",
+ "region_order_test": "No unit test asserts CHAT_LOG_Z against the panel layers.",
+ "evidence": "artifacts/implement-d433-w3/slide/"
+}
