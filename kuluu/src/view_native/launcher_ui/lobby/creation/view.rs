@@ -363,7 +363,7 @@ fn spawn_entry(
     if let Some((_, table)) = stage.choices() {
         parent.spawn(rows_panel()).with_children(|list| {
             for &(value, short) in table {
-                spawn_row(list, value, model::row_label(stage, value, short));
+                spawn_pill_row(list, value, model::row_label(stage, value, short));
             }
         });
         return;
@@ -382,9 +382,9 @@ fn spawn_entry(
                 header.spawn(label("World"));
                 header.spawn((WorldHeader, label(&form.world_name)));
             });
-            parent.spawn(rows_panel()).with_children(|rows| {
+            parent.spawn(panel()).with_children(|rows| {
                 for (index, world) in list.iter().enumerate() {
-                    spawn_row(rows, index as u8, world.name.clone());
+                    spawn_world_row(rows, index as u8, world.name.clone());
                 }
             });
         }
@@ -405,38 +405,57 @@ fn spawn_entered(parent: &mut ChildSpawnerCommands, heading: &str, value: &str) 
     });
 }
 
-fn spawn_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
+/// A choice as a pill, its label at the left edge.
+fn spawn_pill_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
     let pill = Node {
-        justify_content: JustifyContent::Center,
-        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+        justify_content: JustifyContent::FlexStart,
+        padding: UiRect::axes(space::GUTTER.times(2.0).val(), space::GUTTER.val()),
         border_radius: BorderRadius::MAX,
         ..default()
     };
-    cursor_row::spawn_sized(list, pill, proportional(text), false)
-        .insert((StageRow(value), Hovered::default()))
-        .observe(
-            move |_: On<PointerClick>,
-                  mut stage: ResMut<CreationStage>,
-                  mut form: ResMut<CharCreateForm>,
-                  worlds: Res<CreationWorlds>,
-                  refusal: Res<CreationRefusal>,
-                  request: Res<LobbyRequest>,
-                  mut next: ResMut<NextState<LauncherState>>| {
-                if refusal.0.is_some() || !request.is_idle() {
-                    return;
-                }
-                if let Some((field, _)) = stage.choices() {
-                    form.set_field(field, value);
-                } else if let Some(world) = worlds
-                    .0
-                    .as_ref()
-                    .and_then(|list| list.get(usize::from(value)))
-                {
-                    form.world_name = world.name.clone();
-                }
-                confirm(&mut stage, &form, &mut next);
-            },
-        );
+    let row = cursor_row::spawn_sized(list, pill, proportional(text), false);
+    choose_on_click(row, value);
+}
+
+/// A world as a plain text row, which the reference does not draw as a pill.
+fn spawn_world_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
+    let mut row = list.spawn((
+        Node {
+            padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+            ..default()
+        },
+        BackgroundColor(Color::NONE),
+    ));
+    row.with_children(|row| {
+        row.spawn((label(text), Pickable::IGNORE));
+    });
+    choose_on_click(row, value);
+}
+
+fn choose_on_click(mut row: EntityCommands, value: u8) {
+    row.insert((StageRow(value), Hovered::default())).observe(
+        move |_: On<PointerClick>,
+              mut stage: ResMut<CreationStage>,
+              mut form: ResMut<CharCreateForm>,
+              worlds: Res<CreationWorlds>,
+              refusal: Res<CreationRefusal>,
+              request: Res<LobbyRequest>,
+              mut next: ResMut<NextState<LauncherState>>| {
+            if refusal.0.is_some() || !request.is_idle() {
+                return;
+            }
+            if let Some((field, _)) = stage.choices() {
+                form.set_field(field, value);
+            } else if let Some(world) = worlds
+                .0
+                .as_ref()
+                .and_then(|list| list.get(usize::from(value)))
+            {
+                form.world_name = world.name.clone();
+            }
+            confirm(&mut stage, &form, &mut next);
+        },
+    );
 }
 
 fn spawn_name_field(parent: &mut ChildSpawnerCommands, name: &str) {
@@ -573,7 +592,7 @@ pub(super) fn redraw(
     dat: Option<Res<DatRootRes>>,
     worlds: Res<CreationWorlds>,
     refusal: Res<CreationRefusal>,
-    mut rows: Query<(&StageRow, &mut BackgroundColor, &Children), With<AnswerRow>>,
+    mut rows: Query<(&StageRow, &mut BackgroundColor, &Children, Has<AnswerRow>)>,
     mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
     mut labels: Query<&mut TextColor, With<AnswerLabel>>,
     mut texts: ParamSet<(
@@ -599,14 +618,17 @@ pub(super) fn redraw(
                 .map(|at| at as u8)
         }),
     };
-    for (row, fill, children) in &mut rows {
-        cursor_row::paint(
-            Some(row.0) == chosen,
-            fill,
-            children,
-            &mut pointers,
-            &mut labels,
-        );
+    for (row, mut fill, children, pill) in &mut rows {
+        let lit = Some(row.0) == chosen;
+        if pill {
+            cursor_row::paint(lit, fill, children, &mut pointers, &mut labels);
+        } else {
+            fill.set_if_neq(BackgroundColor(if lit {
+                theme::CURSOR_BG
+            } else {
+                Color::NONE
+            }));
+        }
     }
     let stats = model::stat_block(form.race, form.job).unwrap_or_default();
     set(

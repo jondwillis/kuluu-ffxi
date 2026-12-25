@@ -515,8 +515,9 @@ fn spawn_slot_window(screen: &mut ChildSpawnerCommands, lit: PickerRow, pickable
             let pill = Node {
                 width: SLOT_PILL_WIDTH.val(),
                 height: SLOT_PILL_HEIGHT.val(),
-                justify_content: JustifyContent::Center,
+                justify_content: JustifyContent::FlexStart,
                 align_items: AlignItems::Center,
+                padding: UiRect::left(space::GUTTER.times(2.0).val()),
                 border_radius: BorderRadius::MAX,
                 ..default()
             };
