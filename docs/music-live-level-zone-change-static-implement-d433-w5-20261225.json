@@ -1,0 +1,67 @@
+{
+ "id": "music-live-level-zone-change-static-implement-d433-w5-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w5",
+ "bead": "kuluu-next-zm81.55",
+ "question": "What does the reference do with the live music level (s2c 0x060) at a zone change?",
+ "evidence_class": "Static reading of pin 4cb22de1 (game 30261102_0, generated/all), plus stored reference sound logs. The level reset after a 0x060 fade is not yet confirmed live. No client ran.",
+ "rule": {
+  "level": "Each zone-in sets the live music level to full in one step (0 ms, no fade): Config Music Volume x 127, with the /mutebgm gain set back to 1. It also replaces a level ramp in flight.",
+  "cause": "Zone-in reloads the character's saved Config values. Music Volume is applied even when its value did not change, and applying it sets the live level. With no saved file, the defaults are applied in the same way.",
+  "order": "Config is loaded one main-loop step before the world update that reads 0x00A and selects the music. So the reset comes before any track change.",
+  "slot_volumes": "All 8 slot volumes return to 127 at the same zone change, before Config is loaded.",
+  "same_track": "The stream continues: no stop, no restart, no fade. After a 0x060 fade to 0, the running stream becomes audible at full level in one step.",
+  "different_track": "The old track is first set to full level, then fades out over 60 frames (1.0 s), about 4 frames of wait, stop. The new track starts at full level with no fade-in."
+ },
+ "locators": {
+  "note": "Function addresses in generated/all; file in brackets.",
+  "zone_change_states": "Main loop 0x10011a00 [funcs_000.c]: state 12 (zone-out, 0x10014a20) -> 7 (0x10013f10, which calls init 0x10093720) -> 10 (0x10014170, substates at 0x100141ac). None of these stops the music stream.",
+  "config_load": "State 10 substate 3, 0x100142b0 -> 0x101acd00 -> 0x10196920 -> 0x10196f70 (reads cnf.dat) -> 0x10197610 for each value; no file: 0x10197830. World update is substate 4 task 0x100106c0 -> 0x10096640.",
+  "forced_apply": "Option 10 is created at 0x101952db with default 100 and flag 1. 0x10197610 skips an unchanged value only when that flag is clear.",
+  "option_to_level": "Callback 0x101abc20 (option 10 branch 0x101abc87) -> 0x100372a0 and 0x100372e0 [funcs_003.c]: sound command 8 with time 0.",
+  "command_8": "0x1024ca70 [funcs_040.c]: time 0 writes the level at once and ends a ramp. Otherwise steps = frames x 50 / 60, one step each 20 ms (0x1024a110).",
+  "same_track_no_restart": "0x10093720 clears the current-track word, so the selector 0x10093e50 asks for the track again. 0x10037350 ignores a request for the track already requested (0x10464af4), and a zone change does not clear that word.",
+  "different_track": "Selector 0x10093e50 requests fade 60, ramp 0; task 0x10037400; start 0x1024c5f0 with time 0 sets the level directly."
+ },
+ "stored_observation_reread": {
+  "record": "docs/music-fade-paired-observations-survey-131d-w45-20261205.json, reference.zone_hop",
+  "result": "The -4351 to -298 fade is most likely the zone ambience loop, not music.",
+  "reasons": [
+   "In artifacts/survey-c8a2/wn/ref-launch2.log and artifacts/implement-0e8f-w62/ref.log every zone-in has a 48 kHz mono loop that rises from -4459 to -298 in 151 values over about 3.0 s. -4351 is one of the first values of that ramp.",
+   "Track 152 plays at -489 at full level (artifacts/zz61/r/launch.log, artifacts/zz48/ref60/launch.log), so it cannot reach -298.",
+   "Bastok Mines and Bastok Markets both use track 152 (docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json), so that hop was a same-track case."
+  ],
+  "support_for_the_reset": "In the same run a later 0x060 0/0 logged a step to -10000. The log prints only changes, so a stream still at -10000 would print nothing. The record does not name the buffer, and its raw log is not on this host.",
+  "explained_numbers": "The music rule does not explain -4351, -298 or the ramp. The ambience ramp explains all three: about 3.0 s."
+ },
+ "stored_live_support": {
+  "same_track_no_restart": "artifacts/implement-0e8f-w62/ref.log: nine '!pos x y z 100' hops inside West Ronfaure. The ambience restarts each time. Track 109 has one play line, no stop and no volume line after 1798171282888.",
+  "different_track": "artifacts/survey-c8a2/wn/ref-launch2.log at 1796106483855, 1796106612906 and 1796106745260: old track fades from -621 over about 1.0 s and stops; the new track plays at -538 about 0.2 s later.",
+  "limit": "In these runs the level was already full, so they do not show the reset itself."
+ },
+ "other_resets": [
+  "Start of a different track, from 0x05F, event opcode 0x5C, or a new audible slot (battle, mount, defeat, Mog House, day or night): the new stream starts at its slot volume.",
+  "Config Music Volume change, or Config defaults restored: full level at the new Config value, at once.",
+  "/mutebgm: sets the level to 0 or back to full, at once.",
+  "Event opcodes 0x5D and 0x5C subs 0xA0/0xA1 set the same live level; 0x5C sub 0xB1 restarts a stopped track at full.",
+  "Logout to title: the stream is stopped (0x100149b0, 0x10246c80) and the title song starts new. The next login also starts new."
+ ],
+ "not_resets": [
+  "Event end: no code writes the level there (docs/event-music-research-20261202.md).",
+  "0x05F or 0x5C with the track already playing: the request is ignored, so the level stays."
+ ],
+ "unobserved": [
+  "The step to full level after a 0x060 fade, live.",
+  "Its exact time after the zone-in starts.",
+  "A zone change while a 0x060 ramp still runs."
+ ],
+ "live_check": {
+  "setup": "Private local server (--why inject). Reference in /Volumes/Kuluu/src/xi-ref-audio, baseline profile, --silent-audio, FFXI_SOUND_LOG=1. Bastok Mines (234), track 152.",
+  "steps": [
+   "Inject 0x060 time 60 volume 0; wait 5 s; the music buffer (44.1 kHz stereo, 786432 bytes) reaches -10000.",
+   "!pos 0 0 0 235 (same track). Expect one volume line -10000 to -489 on that buffer, with no stop or play line, before the end of the zone load.",
+   "Inject 60/0 again, then hop to a zone with another track. Expect a step to full, a 1.0 s fade-out, stop, then the new track at its full level."
+  ],
+  "fails_if": "The music buffer has no volume line after the hop, or it ramps."
+ }
+}
