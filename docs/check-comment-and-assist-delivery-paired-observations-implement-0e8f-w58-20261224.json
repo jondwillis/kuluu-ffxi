@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-1yjl.98",
+  "kuluu-next-1yjl.35"
+ ],
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w58",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "pacing": "15 FPS",
+   "manifest": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-hzo59e2i/runtime/reference-profile.json"
+  },
+  "kuluu": {
+   "commit": "c3fc788eb",
+   "executable": ".claude/worktrees/implement-0e8f-w48/target/debug/kuluu",
+   "profile": "baseline, run-client.py --chat-keep-visible"
+  },
+  "server": "xi-trial"
+ },
+ "fixture": {
+  "reference": "Surveyfour (charid 15, GEO99/BLM49, gmlevel 5)",
+  "kuluu": "Surveyfoun (charid 16, WHM99/WAR49, gmlevel 5)",
+  "saved": "artifacts/implement-0e8f-w58/fixture/before.sql",
+  "restore": "artifacts/implement-0e8f-w58/fixture/restore.sql",
+  "after": "artifacts/implement-0e8f-w58/fixture/after.sql; only chars.playtime, last_logout and lastupdate differ",
+  "database_readback": {
+   "start": "both char_stats.bazaar_message 'Survey goods' (space padded), no char_inventory row with bazaar > 0",
+   "case_b": "both bazaar_message empty, no priced item",
+   "case_c": "both 'Survey goods' and location 0 slot 8 item 4096 (Fire Crystal x12) bazaar 100"
+  },
+  "reload": "each database edit was made with both characters in zone 235, then !pos back to zone 230"
+ },
+ "check_view_wares": {
+  "note": "Each client checked the other character; the two targets held the same bazaar state.",
+  "inputs": [
+   "/target <other>",
+   "/check <t>",
+   "Enter"
+  ],
+  "cases": [
+   {
+    "case": "a",
+    "state": "comment, no priced items",
+    "result": "different",
+    "reference": "Cursor and pointer on View Wares, pill lit; comment bar 'Survey goods' above the chat log; no detail card. Enter changes nothing (no wares list).",
+    "kuluu": "Cursor on Main, View Wares dimmed, empty item detail card, no comment bar. s2c 0x0CA received.",
+    "frames": [
+     "artifacts/implement-0e8f-w58/frames/a-check_ref.png",
+     "artifacts/implement-0e8f-w58/frames/a-check_kuluu.png",
+     "artifacts/implement-0e8f-w58/frames/a-check2_kuluu.png",
+     "artifacts/implement-0e8f-w58/frames/a-enter_ref.png"
+    ]
+   },
+   {
+    "case": "b",
+    "state": "no comment, no priced items",
+    "result": "different",
+    "reference": "Cursor on View Wares, pill lit; comment bar drawn empty. Enter changes nothing.",
+    "kuluu": "Cursor on Main, View Wares dimmed, empty item detail card, no comment bar.",
+    "frames": [
+     "artifacts/implement-0e8f-w58/frames/b-check_ref.png",
+     "artifacts/implement-0e8f-w58/frames/b-check_kuluu.png",
+     "artifacts/implement-0e8f-w58/frames/b-enter_ref.png"
+    ]
+   },
+   {
+    "case": "c",
+    "state": "comment and one priced item",
+    "result": "same",
+    "reference": "Cursor on View Wares; comment bar 'Survey goods'; Enter opens Bazaar 'Purchase merchandise.' with Fire Crystal 100 G and Current Gil.",
+    "kuluu": "Cursor on View Wares; comment bar 'Survey goods'; Enter opens the same list.",
+    "limit": "The c3fc788eb comment text is (139,152,179) against the reference (255,255,255). kuluu-next-zqlo.31.52 (fefdcd987, after this build) already changes that colour.",
+    "frames": [
+     "artifacts/implement-0e8f-w58/frames/c-check_ref.png",
+     "artifacts/implement-0e8f-w58/frames/c-check_kuluu.png",
+     "artifacts/implement-0e8f-w58/frames/c-enter_ref.png",
+     "artifacts/implement-0e8f-w58/frames/c-enter_kuluu.png"
+    ]
+   }
+  ],
+  "rule": "On a PC /check the reference enables View Wares, opens on it and shows the comment bar for every bazaar state observed. The text is the s2c 0x0CA message. LSB always sends 0x0CA with BazaarFlag 1, so this trial does not separate 'enabled by 0x0CA' from 'always enabled for a PC'.",
+  "w57_explanation": "w57's difference stands with equal targets."
+ },
+ "assist": {
+  "capability": "Both characters: !completerecord 1448, then zone-in to Bastok Markets (235). Server set [ASSIST]Eligible 864000 (playtime under 240 h) and both clients printed 'You will be able to use the Assist Channel until <date> (JST).' (mode 121).",
+  "filters": "Config > Chat Filters Assist J and Assist E were ON (the default) on both clients for every delivery below; chars.chatfilters_2 1638400.",
+  "inputs": [
+   "ref /assistj test-j",
+   "ref /assiste test-e",
+   "kuluu /assistj test-j",
+   "kuluu /assiste test-e",
+   "repeated in both directions after a reference re-zone"
+  ],
+  "result": "same",
+  "reference_sender": {
+   "local": [
+    "Surveyfour(J) : test-j (mode 219)",
+    "Surveyfour(E) : test-e (mode 221)"
+   ],
+   "kuluu_receives": [
+    "[GM]Surveyfour(J) : test-j (mode 220)",
+    "[GM]Surveyfour(E) : test-e (mode 222)"
+   ]
+  },
+  "kuluu_sender": {
+   "local": [
+    "Surveyfoun(J) : test-j",
+    "Surveyfoun(E) : test-e"
+   ],
+   "reference_receives": [
+    "[GM]Surveyfoun(J) : test-j (mode 220)",
+    "[GM]Surveyfoun(E) : test-e (mode 222)"
+   ]
+  },
+  "colour_rgb": {
+   "J": {
+    "reference_received": [
+     53,
+     210,
+     255
+    ],
+    "kuluu_received": [
+     50,
+     206,
+     255
+    ],
+    "reference_echo": [
+     44,
+     201,
+     255
+    ],
+    "kuluu_echo": [
+     48,
+     203,
+     255
+    ]
+   },
+   "E": {
+    "reference_received": [
+     64,
+     255,
+     255
+    ],
+    "kuluu_received": [
+     48,
+     254,
+     255
+    ],
+    "reference_echo": [
+     46,
+     255,
+     255
+    ],
+    "kuluu_echo": [
+     47,
+     254,
+     255
+    ]
+   }
+  },
+  "limits": [
+   "The reference chat_log readback of a received [GM] line reads '[GM]urveyfounJ)'; the drawn line is correct.",
+   "The reference log box was not drawn from the first send until its next zone-in; the reference rows come from the frames after that zone-in and from chat_log.",
+   "No channel filter hid a line on either client; this server delivers with the filters ON."
+  ],
+  "frames": [
+   "artifacts/implement-0e8f-w58/frames/e-ref-send2_kuluu.png",
+   "artifacts/implement-0e8f-w58/frames/f-kuluu-send_kuluu.png",
+   "artifacts/implement-0e8f-w58/frames/h_ref.png",
+   "artifacts/implement-0e8f-w58/frames/h2_ref.png",
+   "artifacts/implement-0e8f-w58/frames/cfg_kuluu.png",
+   "artifacts/implement-0e8f-w58/frames/cfg2_ref.png"
+  ],
+  "muted_sender": {
+   "fixture": "char_flags.muted=1 and char var [ASSIST]Muted=1 on both leased characters, then zone-in to 235; both values read back after the zone-in",
+   "inputs": [
+    "ref /assistj muted-ref",
+    "kuluu /assistj muted-kul"
+   ],
+   "result": "same",
+   "observed": "Each sender prints its own '(J)' echo. Neither receiver gets a line. Neither client prints a warning line. 'Delivered' does not happen on this server.",
+   "frames": [
+    "artifacts/implement-0e8f-w58/frames/m_ref.png",
+    "artifacts/implement-0e8f-w58/frames/m_kuluu.png"
+   ]
+  },
+  "not_run": [
+   "mentor warning, Mute List and Thumbs Up notices (owned by other Beads)",
+   "reply 316 (LSB does not send it)"
+  ]
+ }
+}

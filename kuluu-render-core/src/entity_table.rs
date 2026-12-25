@@ -27,6 +27,8 @@ pub struct EntityRecord {
     /// Whether a running event draws its own scene map, which leaves this
     /// spawn out unless the event shows it; see [`EntityTable::set_event_scene`].
     event_scene: bool,
+    /// Set at an event end; see [`EntityRecord::actor_released`].
+    released: bool,
 }
 
 impl EntityRecord {
@@ -37,6 +39,7 @@ impl EntityRecord {
             revealed: entity.status != status_type::CUTSCENE_ONLY,
             cutscene_shown: None,
             event_scene: false,
+            released: false,
         }
     }
 
@@ -85,6 +88,15 @@ impl EntityRecord {
         self.cutscene_shown.unwrap_or(
             !self.event_scene && self.revealed && !self.is_disappeared_npc_or_living_mob(),
         )
+    }
+
+    /// Whether an event end removed this spawn's model. The reference frees the
+    /// actor of each NPC that spawned `CUTSCENE_ONLY` and still has that status
+    /// when the event VM ends
+    /// (docs/event-cleanup-and-preempted-wait-paired-observations-implement-0e8f-w47-20261224.json).
+    /// A later status, a show cue, or the next event start gives it a model again.
+    pub fn actor_released(&self) -> bool {
+        self.released && !self.revealed && self.cutscene_shown.is_none()
     }
 
     /// The last show (`true`) or hide (`false`) cue of the running event for
@@ -185,6 +197,29 @@ impl EntityTable {
         }
     }
 
+    /// Removes the model of every NPC that has carried no status but
+    /// `CUTSCENE_ONLY`, at an event end, zone change or disconnect. Returns their ids.
+    pub fn release_event_actors(&mut self) -> Vec<u32> {
+        let mut released = Vec::new();
+        for (&id, record) in &mut self.records {
+            if record.entity.kind == kuluu_snapshot::EntityKind::Npc && !record.revealed {
+                record.released = true;
+                record.dirty = true;
+                released.push(id);
+            }
+        }
+        released
+    }
+
+    /// Gives every released spawn its model again, at an event start.
+    pub fn restore_event_actors(&mut self) {
+        for record in self.records.values_mut() {
+            if std::mem::take(&mut record.released) {
+                record.dirty = true;
+            }
+        }
+    }
+
     /// Records whether a running event draws its own scene map (opcode 0x34).
     /// While it does, only the local player and the spawns the event shows are
     /// drawn. The reference draws no Port Bastok entity, the Moogle included,
@@ -248,6 +283,7 @@ impl EntityTable {
             if let Some(previous) = self.records.get(&e.id) {
                 record.revealed |= previous.revealed;
                 record.cutscene_shown = previous.cutscene_shown;
+                record.released = previous.released;
             }
             records.insert(e.id, record);
             live.push(e.id);
@@ -611,6 +647,57 @@ mod tests {
         );
         t.clear_cutscene_shown();
         assert!(!t.get(2).unwrap().is_invisible());
+    }
+
+    #[test]
+    fn an_event_end_releases_a_cutscene_only_npc_until_the_next_event() {
+        let spawn = |id, status| Entity {
+            status,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            ..ent(id, 0.0)
+        };
+        let mut t = EntityTable::default();
+        t.upsert(&spawn(1, status_type::CUTSCENE_ONLY));
+        t.upsert(&spawn(2, status_type::CUTSCENE_ONLY));
+        t.upsert(&spawn(2, status_type::NORMAL));
+        t.upsert(&spawn(3, status_type::NORMAL));
+        t.set_cutscene_shown(1, true);
+        t.changed_ids();
+
+        t.clear_cutscene_shown();
+        assert_eq!(t.release_event_actors(), vec![1]);
+        assert!(t.get(1).unwrap().actor_released());
+        assert!(t.get(1).unwrap().is_invisible());
+        assert!(
+            !t.get(2).unwrap().actor_released(),
+            "a changed status keeps it"
+        );
+        assert!(!t.get(3).unwrap().actor_released());
+
+        t.apply_snapshot(&SceneSnapshot {
+            entities: vec![spawn(1, status_type::CUTSCENE_ONLY)],
+            ..Default::default()
+        });
+        assert!(
+            t.get(1).unwrap().actor_released(),
+            "a full snapshot keeps it"
+        );
+
+        t.restore_event_actors();
+        assert!(!t.get(1).unwrap().actor_released());
+
+        t.release_event_actors();
+        t.set_cutscene_shown(1, true);
+        assert!(
+            !t.get(1).unwrap().actor_released(),
+            "a show cue restores it"
+        );
+        t.clear_cutscene_shown();
+        t.upsert(&spawn(1, status_type::NORMAL));
+        assert!(!t.get(1).unwrap().actor_released());
+
+        t.apply_snapshot(&SceneSnapshot::default());
+        assert!(t.get(1).is_none(), "a zone change leaves none");
     }
 
     /// The Ancestry Moogle scene map draws no Port Bastok spawn; the local

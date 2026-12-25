@@ -1302,7 +1302,7 @@ impl ActiveSchedulers {
             .and_then(|r| r.assets.as_deref())
     }
 
-    /// A shared handle to the same assets, for a routine started from one of its stages.
+    /// The model root that routine instance `instance` plays on, when it has one.
     fn model_root_of(&self, instance: u64) -> Option<Entity> {
         self.routines
             .iter()
@@ -1310,6 +1310,7 @@ impl ActiveSchedulers {
             .and_then(|r| r.model_root)
     }
 
+    /// A shared handle to the same assets, for a routine started from one of its stages.
     fn routine_assets_handle(&self, instance: u64) -> Option<std::sync::Arc<ActionAssets>> {
         self.routines
             .iter()

@@ -10,6 +10,8 @@ A unit is the commits of one worker merge, or the commits that name one Bead, or
 The depth of a unit is `none`, `quick` or `deep`, by the rules in REVIEW.md.
 The ledger is read from the `review-ledger` branch (scripts/review_ledger.py) unless --ledger names a file.
 Without --base, the review starts after the newest `head` in the ledger.
+A unit's `doc_splits` lists places where it added or removed code right after a kept `///` doc comment,
+for the reviewer to check that each doc still sits on its own item.
 A unit that has a `quick` or `deep` row in the ledger is already reviewed, and the output leaves it out.
 A day is a Pacific calendar day. A run gets an equal share of what is left of the day: the day
 budget left, divided by the runs left in the day (this run and the later RUN_SLOTS).
@@ -51,6 +53,10 @@ BEAD = re.compile(r"^Bead:\s*(\S+)\s*$", re.M)
 BEAD_IN_TEXT = re.compile(r"\b(kuluu-next-[a-z0-9]+(?:\.[0-9]+)*)\b")
 WORKER_MERGE = re.compile(r"^Merge branch '(worktree-agent-[0-9a-f]+|[A-Za-z][\w.-]*-w\d+)'")
 UNSAFE = re.compile(r"^\+.*\bunsafe\b")
+OUTER_DOC = re.compile(r"^\s*///")
+# A line that is not code: blank, a comment or an attribute.
+NOT_CODE = re.compile(r"^\s*($|//|#!?\[)")
+HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)")
 
 
 def git(*args):
@@ -93,6 +99,38 @@ def numstat(sha):
     return files
 
 
+def doc_splits(diff):
+    """Places where a diff adds or removes code right after a kept `///` doc comment.
+
+    Code added there sits between the doc and the item it documented; code removed there leaves the doc on the item
+    that follows. Either way the doc may now describe the wrong item. Returns "path:line what" strings.
+    """
+    found, path, line = [], None, 0
+    rows = diff.splitlines()
+    for i, row in enumerate(rows):
+        if row.startswith("+++ "):
+            path = row[6:] if row.startswith("+++ b/") else None
+            continue
+        hunk = HUNK.match(row)
+        if hunk:
+            line = int(hunk.group(1))
+            continue
+        if row.startswith(" ") and path and path.endswith(".rs") and OUTER_DOC.match(row[1:]):
+            run = []
+            for after in rows[i + 1:]:
+                if after[:1] not in ("+", "-") or after.startswith(("+++ ", "--- ")):
+                    break
+                run.append(after)
+            kinds = {after[0] for after in run}
+            code = [after[1:].strip() for after in run if not NOT_CODE.match(after[1:])]
+            if len(kinds) == 1 and code:
+                what = "code added" if kinds == {"+"} else "code removed"
+                found.append(f"{path}:{line + 1} {what} after a doc comment: {code[0][:60]}")
+        if row.startswith((" ", "+")) and not row.startswith("+++ "):
+            line += 1
+    return found
+
+
 def classify(files, unsafe_added):
     """Depth and reasons for a unit, from its (path, changed lines) list."""
     code = [(p, n) for p, n in files if not DATA_ONLY.search(p)]
@@ -122,19 +160,22 @@ def units(base, head):
     for sha in commits(base, head):
         message = git("show", "-s", "--format=%B", sha)
         key = owner.get(sha) or bead_of(message) or sha
-        unit = grouped.setdefault(key, {"key": key, "commits": [], "names": [], "files": {}, "unsafe": False})
+        unit = grouped.setdefault(key, {"key": key, "commits": [], "names": [], "files": {}, "unsafe": False,
+                                        "doc_splits": []})
         unit["commits"].append(sha)
         # Every key the commit can have had: its worker, its Bead, or itself.
         unit["names"].append(sorted({n for n in (owner.get(sha), bead_of(message), sha) if n}))
         for path, lines in numstat(sha):
             unit["files"][path] = unit["files"].get(path, 0) + lines
-        unit["unsafe"] = unit["unsafe"] or any(UNSAFE.match(l) for l in git("show", "--format=", sha).splitlines())
+        diff = git("show", "--format=", sha)
+        unit["unsafe"] = unit["unsafe"] or any(UNSAFE.match(l) for l in diff.splitlines())
+        unit["doc_splits"] += doc_splits(diff)
     result = []
     for unit in grouped.values():
         depth, reasons, rust = classify(list(unit["files"].items()), unit["unsafe"])
         result.append({"key": unit["key"], "commits": unit["commits"], "names": unit["names"],
                        "depth": depth, "reasons": reasons, "rust_lines": rust,
-                       "files": len(unit["files"])})
+                       "files": len(unit["files"]), "doc_splits": unit["doc_splits"][:5]})
     return result
 
 
