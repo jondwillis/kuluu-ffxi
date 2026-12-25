@@ -3447,8 +3447,17 @@ impl FfxiRenderActor {
     /// The contract is the original wildcard Motion handler for item routines
     /// (docs/item-use-blocking-observations.json `item_motion_contract`).
     /// A non-positive duration or an unresolved clip keeps natural playback.
+    ///
+    /// A base pick that changes while it plays replaces it: a user the finish stopped mid-run
+    /// takes idle when the animation lock lapses
+    /// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `item_use_move_during_ready_pose`). The replay of an unchanged pick does not.
     pub fn begin_item_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.start_completion_motion(clip_id, motion, MotionTiming::AuthoredDuration);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+            action.holds_through_replay = true;
+        }
     }
 
     /// Plays the `jmp` clips once at their natural length, as s2c 0x11E starts them.
@@ -3582,6 +3591,7 @@ impl FfxiRenderActor {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            holds_through_replay: false,
             turn: false,
         });
     }
@@ -4150,8 +4160,12 @@ struct ActionPlayback {
     elapsed: f32,
 
     /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`],
-    /// [`FfxiRenderActor::begin_swing_motion`]).
+    /// [`FfxiRenderActor::begin_swing_motion`], [`FfxiRenderActor::begin_item_motion`]).
     yields_to_pick: bool,
+
+    /// The unchanged base pick's replay leaves this playback alone; only a changed pick ends it
+    /// ([`FfxiRenderActor::begin_item_motion`]).
+    holds_through_replay: bool,
 
     /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
     turn: bool,
@@ -9920,6 +9934,7 @@ pub fn dispatch_action_overlay(
                     chain,
                     elapsed: 0.0,
                     yields_to_pick: false,
+                    holds_through_replay: false,
                     turn: false,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -16648,6 +16663,7 @@ mod pose_resolution_tests {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            holds_through_replay: false,
             turn: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -16700,6 +16716,7 @@ mod pose_resolution_tests {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            holds_through_replay: false,
             turn: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,

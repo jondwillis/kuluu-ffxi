@@ -846,7 +846,10 @@ pub(super) fn select_motion(
             || (base_replay.is_due()
                 && event_motion.is_none()
                 && !engage_overlay_progress.shared_with_turn());
-        if replayed && !inputs.dead && action.as_ref().is_some_and(|a| a.yields_to_pick) {
+        let yields = action
+            .as_ref()
+            .is_some_and(|a| a.yields_to_pick && (changed || !a.holds_through_replay));
+        if replayed && !inputs.dead && yields {
             *action = None;
             // The base clip plays again even when it is the clip the queue was last asked for.
             baseline_motion.requested = None;

@@ -59,6 +59,8 @@ pub struct MoveEnvParams<'w, 's> {
     pub roots: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderRoot>,
     /// The self actor's engage machine: the weapon draw/sheathe hold gate.
     pub actors: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderActor>,
+    /// The user's running routines, for the movement lock of an item finish.
+    pub schedulers: Query<'w, 's, &'static kuluu_render::routine_timeline::ActiveSchedulers>,
     /// The self actor's knockback: its lock and the shove the walker owes it.
     pub self_knockback: ResMut<'w, kuluu_render::ffxi_actor_render::SelfKnockback>,
     pub cutscene: Res<'w, kuluu_render::cutscene::CutsceneMode>,
@@ -2415,6 +2417,13 @@ pub fn dispatch_movement_system(
     let hold_applies = env.hud_panels.engage_anim_lock;
     #[cfg(not(feature = "enhanced-engage-move-lock-off"))]
     let hold_applies = true;
+    // An item finish's movement lock holds the player as the draw does.
+    let item_lock = state
+        .snapshot
+        .self_char_id
+        .and_then(|id| env.tracked.by_id.get(&id).copied())
+        .and_then(|wire| env.schedulers.get(wire).ok())
+        .is_some_and(|routines| routines.item_movement_locked_now());
     let engage_transition = hold_applies
         && state
             .snapshot
@@ -2423,7 +2432,7 @@ pub fn dispatch_movement_system(
             .and_then(|wire| env.roots.get(wire).ok())
             .and_then(|root| env.actors.get(root.0).ok())
             .is_some_and(|actor| actor.engage_transition_in_progress());
-    if engage_transition {
+    if engage_transition || item_lock {
         forward = 0;
         strafe = 0;
     }
@@ -2443,6 +2452,7 @@ pub fn dispatch_movement_system(
     let shoved = shove != bevy::math::Vec2::ZERO;
     let steer_in_chase = (!first_person && !locked && (pf != 0.0 || ps != 0.0))
         && !engage_transition
+        && !item_lock
         && !knockback.active;
     // Q/E's turn this tick behind the player; the draw hold and a knockback
     // leave it to the camera alone.
@@ -2451,7 +2461,7 @@ pub fn dispatch_movement_system(
     } else {
         qe_sweep(resolved.rotate_dir, chase.orbit_radius(), time.delta_secs())
     };
-    let move_held = engage_transition || knockback.active;
+    let move_held = engage_transition || item_lock || knockback.active;
     if move_held {
         turn_camera_alone(&mut chase, qe);
     }
