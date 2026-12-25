@@ -30,7 +30,8 @@
   "not_checked": "physical keyboard (key-drive sends no repeat events, so this run does not exercise the repeat drop of 83d59fcdf)"
  },
  "macro_palette_zqlo_31_34": {
-  "observed": "held Ctrl and Alt: cell names upright, key legends italic (pal_ctrl_kuluu.png, pal_alt_kuluu.png)"
+  "reference": "artifacts/implement-0e8f-w15/ref_palette_{ctrl,alt}_ref.png",
+  "observed": "held Ctrl and Alt at 1280x720: cell names upright, key legends italic, same ten cells and order (pal_ctrl_kuluu.png, pal_alt_kuluu.png): match"
  },
  "maze_filter_zqlo_31_37": {
   "reference": "artifacts/implement-b978-w39/maze/filt_ref.png",
