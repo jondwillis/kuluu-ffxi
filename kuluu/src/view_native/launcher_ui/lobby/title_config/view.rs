@@ -24,7 +24,10 @@ const WINDOW_WIDTH_PERCENT: f32 = 29.0;
 /// as in the reference.
 const ICON_PAD: Length = space::GUTTER.times(3.0);
 const ICON_GAP: Length = space::GUTTER.times(2.0);
-const CHOICE_PAD: Length = space::MARGIN;
+const CHOICE_PAD: Length = space::GUTTER.times(3.0);
+/// The ring of the pointed choice. It and the choice add no vertical padding,
+/// so that a row of choices is no taller than the reference's.
+const CHOICE_EDGE: Length = space::GUTTER.times(0.5);
 
 /// Opens, redraws and closes the window as the open marker, the cursor and
 /// the values change, and keeps the help bar on the cursor row.
@@ -65,8 +68,11 @@ pub(super) fn sync_title_config_view(
                 top: Val::Percent(14.0),
                 width: Val::Percent(WINDOW_WIDTH_PERCENT),
                 flex_direction: FlexDirection::Column,
-                row_gap: space::MARGIN.val(),
-                padding: UiRect::all(space::MARGIN.val()),
+                row_gap: space::GUTTER.val(),
+                padding: UiRect {
+                    top: space::GUTTER.times(2.0).val(),
+                    ..UiRect::all(space::MARGIN.val())
+                },
                 ..default()
             },
             BackgroundColor(theme::FRAME_BG),
@@ -90,7 +96,6 @@ fn spawn_row(
     window
         .spawn(Node {
             flex_direction: FlexDirection::Column,
-            row_gap: space::GUTTER.val(),
             ..default()
         })
         .with_children(|column| {
@@ -186,8 +191,8 @@ fn spawn_choice(
     controls
         .spawn((
             Node {
-                padding: UiRect::axes(pad_x.val(), space::GUTTER.val()),
-                border: UiRect::all(space::GUTTER.val()),
+                padding: UiRect::horizontal(pad_x.val()),
+                border: UiRect::all(CHOICE_EDGE.val()),
                 border_radius: BorderRadius::MAX,
                 ..default()
             },
@@ -195,11 +200,13 @@ fn spawn_choice(
             BorderColor::all(if pointed { POINTER_COLOR } else { Color::NONE }),
         ))
         .with_children(|choice| {
-            choice.spawn(label(text));
+            choice.spawn((label(text), TextLayout::no_wrap()));
         });
 }
 
 /// A Min to Max track filled to `percent`, with an optional note under it.
+/// The note hangs beside the next row's label, as in the reference, and takes
+/// no height.
 fn spawn_slider(controls: &mut ChildSpawnerCommands, percent: u8, note: Option<&str>) {
     controls
         .spawn(Node {
@@ -241,7 +248,9 @@ fn spawn_slider(controls: &mut ChildSpawnerCommands, percent: u8, note: Option<&
                 column.spawn((
                     label(note),
                     Node {
-                        align_self: AlignSelf::FlexEnd,
+                        position_type: PositionType::Absolute,
+                        top: Val::Percent(100.0),
+                        right: Val::ZERO,
                         ..default()
                     },
                 ));
@@ -291,7 +300,7 @@ mod tests {
             assert!(labels.iter().any(|label| label == icon), "{icon}");
         }
         // Each icon is at most a text size wide inside its padding and border.
-        let icon = text_size::BODY.pt() + 2.0 * (ICON_PAD.pt() + space::GUTTER.pt());
+        let icon = text_size::BODY.pt() + 2.0 * (ICON_PAD.pt() + CHOICE_EDGE.pt());
         let count = MUSIC_CHOICES as f32;
         let row = space::MARGIN.pt() * 2.0 + count * icon + (count - 1.0) * ICON_GAP.pt();
         let inside = BASE_SCREEN_WIDTH * WINDOW_WIDTH_PERCENT / 100.0 - 2.0 * space::MARGIN.pt();
