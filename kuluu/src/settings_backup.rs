@@ -119,14 +119,19 @@ pub fn read_slot(paths: &SettingsPaths, slot: Slot) -> Result<Option<SettingsBac
     Ok(Some(backup))
 }
 
-/// Saves `char_id`'s settings into `slot` under `name`.
+/// Saves `char_id`'s settings into `slot` under `name`. `Ok(false)` when Kuluu
+/// holds none, which writes no slot file. A character has settings when a
+/// store in [`STORE_FILES`] has its entry or its `USER` folder has a
+/// [`SettingsFile`]; other files do not count. The reference likewise refused
+/// a folder with no file of its backup set
+/// (docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json).
 pub fn save_slot(
     paths: &SettingsPaths,
     slot: Slot,
     char_id: u32,
     name: &str,
     saved_at: i64,
-) -> Result<()> {
+) -> Result<bool> {
     let mut stores = BTreeMap::new();
     for file in STORE_FILES {
         if let Some(entry) = read_char_entry(&paths.config_dir.join(file), char_id)? {
@@ -139,6 +144,9 @@ pub fn save_slot(
             macro_files.insert(file, bytes);
         }
     }
+    if stores.is_empty() && macro_files.is_empty() {
+        return Ok(false);
+    }
     let backup = SettingsBackup {
         version: BACKUP_FILE_VERSION,
         name: name.to_owned(),
@@ -147,7 +155,8 @@ pub fn save_slot(
         macro_files,
     };
     let bytes = serde_json::to_vec(&backup).context("serialize settings backup")?;
-    write_atomically(&paths.slot_path(slot), &bytes)
+    write_atomically(&paths.slot_path(slot), &bytes)?;
+    Ok(true)
 }
 
 /// Replaces `char_id`'s settings with the slot's. `Ok(false)` when the slot

@@ -51,6 +51,7 @@ mod entry {
     pub const UNABLE_TO_READ: usize = 222;
     pub const DELETED: usize = 223;
     pub const UNABLE_TO_DELETE: usize = 224;
+    pub const SAVE_NOT_FOUND: usize = 239;
     pub const LOAD_NOT_FOUND: usize = 240;
     pub const LOAD_HELP: usize = 258;
     pub const SAVE_HELP: usize = 259;
@@ -946,6 +947,25 @@ fn confirm_keys_system(
     }
 }
 
+/// The notice for a finished task, as a lobby table entry and its fallback.
+fn result_line(mode: SettingsMode, outcome: &anyhow::Result<bool>) -> (usize, &'static str) {
+    match (mode, outcome) {
+        (SettingsMode::Save, Ok(true)) => (entry::SAVED, "Settings file saved."),
+        (SettingsMode::Save, Ok(false)) => (
+            entry::SAVE_NOT_FOUND,
+            "Unable to save settings file. File not found.",
+        ),
+        (SettingsMode::Save, Err(_)) => (entry::UNABLE_TO_SAVE, "Unable to save settings file."),
+        (SettingsMode::Load, Ok(true)) => (entry::READ, "Settings file read."),
+        (SettingsMode::Load, _) => (entry::UNABLE_TO_READ, "Unable to read settings file."),
+        (SettingsMode::Reset, Ok(true)) => (entry::DELETED, "Settings file deleted."),
+        (SettingsMode::Reset, _) => (
+            entry::UNABLE_TO_DELETE,
+            "Unable to delete settings file. File not found.",
+        ),
+    }
+}
+
 /// Runs the confirmed task, reports it with a notice, and makes the in-game
 /// stores read the character's settings again on its next login.
 fn run_task(
@@ -961,7 +981,7 @@ fn run_task(
     let outcome = settings_paths(dat).and_then(|paths| match (task.mode, task.slot) {
         (SettingsMode::Save, Some(slot)) => {
             let now = chrono::Local::now().timestamp();
-            settings_backup::save_slot(&paths, slot, id, &task.character.name, now).map(|()| true)
+            settings_backup::save_slot(&paths, slot, id, &task.character.name, now)
         }
         (SettingsMode::Load, Some(slot)) => settings_backup::load_slot(&paths, slot, id),
         (SettingsMode::Reset, _) => settings_backup::reset_settings(&paths, id),
@@ -974,17 +994,7 @@ fn run_task(
     if done && task.mode != SettingsMode::Save {
         reload.write(CharacterSettingsReplaced(id));
     }
-    let (index, fallback) = match (task.mode, done) {
-        (SettingsMode::Save, true) => (entry::SAVED, "Settings file saved."),
-        (SettingsMode::Save, false) => (entry::UNABLE_TO_SAVE, "Unable to save settings file."),
-        (SettingsMode::Load, true) => (entry::READ, "Settings file read."),
-        (SettingsMode::Load, false) => (entry::UNABLE_TO_READ, "Unable to read settings file."),
-        (SettingsMode::Reset, true) => (entry::DELETED, "Settings file deleted."),
-        (SettingsMode::Reset, false) => (
-            entry::UNABLE_TO_DELETE,
-            "Unable to delete settings file. File not found.",
-        ),
-    };
+    let (index, fallback) = result_line(task.mode, &outcome);
     let help = chosen_row(&task).map(|row| row_help(dat, task.mode, row));
     notice.0 = Some(plain_notice(lobby_text(dat, index, fallback), help));
     default_name.0 = Some(task.character.name.clone());
