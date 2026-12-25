@@ -1879,6 +1879,27 @@ mod tests {
         }
     }
 
+    /// `/layout` and `/garden` take the row the menu would take, and a dim
+    /// Layout row opens nothing.
+    #[test]
+    fn a_command_takes_its_mog_menu_row_only_when_the_row_is_enabled() {
+        for home in [false, true] {
+            let mut s = LocalMenuSession::new();
+            s.set_house(home, false);
+            s.open_mog_menu(Some(job_info()));
+            match s.take_root_row(MogMenuRow::Layout) {
+                Some(Advance::LayoutEntered { .. }) if home => {}
+                None if !home => {}
+                other => panic!("Layout home={home}: {other:?}"),
+            }
+            s.open_mog_menu(Some(job_info()));
+            assert!(matches!(
+                s.take_root_row(MogMenuRow::Gardening),
+                Some(Advance::Frame(frame)) if frame.choices == [MOG_SAFE_ROW, MOG_SAFE2_ROW]
+            ));
+        }
+    }
+
     #[test]
     fn open_mog_toggles_the_label_and_dims_layout_while_open() {
         let mut s = LocalMenuSession::new();

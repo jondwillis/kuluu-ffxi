@@ -6445,6 +6445,32 @@ pub(crate) mod tests {
         }
     }
 
+    /// The reference opens Layout and the furnishing chooser from these words in
+    /// the own Mog House and refuses them elsewhere
+    /// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+    #[test]
+    fn layout_and_garden_open_their_mog_menu_rows_in_the_own_house_only() {
+        for (line, row) in [
+            ("/layout", MogMenuRow::Layout),
+            ("/garden", MogMenuRow::Gardening),
+        ] {
+            let inside = SlashFacts {
+                own_mog_house: true,
+                ..Default::default()
+            };
+            let got = parse_with_facts(line, &empty_entities(), inside);
+            assert!(
+                matches!(
+                    got,
+                    SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row: taken }) if taken == row
+                ),
+                "{line}: {got:?}"
+            );
+            let got = parse_with_facts(line, &empty_entities(), SlashFacts::default());
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
+        }
+    }
+
     #[test]
     fn sit_no_arg_toggles() {
         match parse_slash_t("/sit", &empty_entities(), origin(), None, None) {
