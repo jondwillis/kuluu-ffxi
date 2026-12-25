@@ -27,7 +27,7 @@ use super::icon_cell::{add_icon_cells, sync_line_runs, IconShadow, LineRun, RunC
 use super::item_grid;
 use super::list_view;
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
-use super::pixel_shape::Span;
+use super::pixel_shape::{self, Span};
 use super::style::{self, theme, Length};
 use super::typography::MenuLabelFace;
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
@@ -73,6 +73,32 @@ const PILL_SQUEEZE_LIMIT_PX: f32 = -1.0;
 pub(super) fn place_titled_pane(node: &mut Node) {
     node.margin = UiRect::top(TITLED_PANE_MARGIN.val());
     node.padding.top = TITLED_PANE_PADDING.val();
+}
+
+/// The page arrows outside both sides of a titled pane, level with its first
+/// row. Spawn them before the rows so that the row pointer draws over them.
+/// The entity holds both arrows, and the owner shows or hides it.
+pub(super) fn spawn_side_page_arrows(pane: &mut ChildSpawnerCommands) -> Entity {
+    let outside = -(Length::points(pixel_shape::PAGE_ARROW_WIDTH).plus(style::space::GUTTER));
+    pane.spawn((
+        Pickable::IGNORE,
+        Node {
+            position_type: PositionType::Absolute,
+            top: TITLED_PANE_PADDING.val(),
+            left: outside.val(),
+            right: outside.val(),
+            height: ROW_HEIGHT.val(),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::SpaceBetween,
+            ..default()
+        },
+    ))
+    .with_children(|line| {
+        for points_left in [true, false] {
+            pixel_shape::spawn_page_arrow(line, Node::default(), points_left);
+        }
+    })
+    .id()
 }
 
 /// The letter spacing that fits a pill row's label inside the command column,

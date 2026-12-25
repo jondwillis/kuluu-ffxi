@@ -1081,6 +1081,10 @@ pub struct MainMenuTitle;
 #[derive(Component)]
 pub struct MainMenuTitleRow;
 
+/// The page arrows beside the general menu pane, shown for the two-page Root.
+#[derive(Component)]
+pub(super) struct MainMenuPageArrows;
+
 #[derive(Component)]
 pub struct MainMenuRow {
     pub slot: usize,
@@ -1250,6 +1254,10 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
                 style::spawn_title(row, MainMenuTitle, "");
             });
             pane.commands().entity(title_row).insert(MainMenuTitleRow);
+            let arrows = menu_list::spawn_side_page_arrows(pane);
+            pane.commands()
+                .entity(arrows)
+                .insert((MainMenuPageArrows, Visibility::Hidden));
             menu_list::spawn_slots(pane, MAX_ENTRY_COUNT, |row, slot| {
                 row.insert((
                     MainMenuRow { slot },
@@ -2308,21 +2316,7 @@ pub(super) fn update_main_menu(
             (**text).clone_from(&want_title);
         }
     }
-    // A pane with no title draws the full-width top rule instead of the sides.
-    let full_rule = if want_title.is_empty() {
-        Visibility::Inherited
-    } else {
-        Visibility::Hidden
-    };
-    for children in &title_rules.title_rows {
-        for child in children.iter() {
-            if let Ok(mut visibility) = title_rules.full_rules.get_mut(child) {
-                if *visibility != full_rule {
-                    *visibility = full_rule;
-                }
-            }
-        }
-    }
+    title_rules.show(view.kind, want_title.is_empty());
 
     // A retained parent list keeps its cursor colour and gives the pointer
     // to the page drawn over it.
@@ -2505,11 +2499,61 @@ pub(super) struct MenuRowSources<'w> {
     images: Option<ResMut<'w, Assets<Image>>>,
 }
 
-/// The menu pane's title row and the full-width rule it shows when untitled.
+/// The menu pane's title row, the full-width rule it shows when untitled, and
+/// its page arrows.
 #[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct TitleRuleVisibility<'w, 's> {
     title_rows: Query<'w, 's, &'static Children, With<MainMenuTitleRow>>,
-    full_rules: Query<'w, 's, &'static mut Visibility, With<crate::hud::chrome::TitleRuleFull>>,
+    full_rules: Query<
+        'w,
+        's,
+        &'static mut Visibility,
+        (
+            With<crate::hud::chrome::TitleRuleFull>,
+            Without<MainMenuPageArrows>,
+        ),
+    >,
+    page_arrows: Query<
+        'w,
+        's,
+        &'static mut Visibility,
+        (
+            With<MainMenuPageArrows>,
+            Without<crate::hud::chrome::TitleRuleFull>,
+        ),
+    >,
+}
+
+impl TitleRuleVisibility<'_, '_> {
+    /// Shows the parts of the pane frame that `kind` draws.
+    fn show(&mut self, kind: MenuKind, untitled: bool) {
+        // A pane with no title draws the full-width top rule instead of the
+        // sides.
+        let full_rule = if untitled {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        for children in &self.title_rows {
+            for child in children.iter() {
+                if let Ok(mut visibility) = self.full_rules.get_mut(child) {
+                    visibility.set_if_neq(full_rule);
+                }
+            }
+        }
+        // The reference draws the page arrows on both Root pages, also while a
+        // window is drawn over the list
+        // (docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json,
+        // `commands_menu_page_arrows`).
+        let arrows = if kind == MenuKind::Root {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        for mut visibility in &mut self.page_arrows {
+            visibility.set_if_neq(arrows);
+        }
+    }
 }
 
 /// The pane title, with a `1/2` page marker appended for the Root Command
@@ -3601,6 +3645,41 @@ mod tests {
         assert_eq!(rows.len(), ROOT_ENTRIES.len() - ROOT_PAGE_1_LEN);
         assert!(rows.iter().any(|(_, t)| t.contains("Config")));
         assert!(!rows.iter().any(|(_, t)| t.contains("Status")));
+    }
+
+    #[test]
+    fn the_root_menu_shows_page_arrows_on_both_pages_and_its_submenus_do_not() {
+        fn shown(app: &mut App) -> (Visibility, Vec<bool>) {
+            let world = app.world_mut();
+            let visibility = *world
+                .query_filtered::<&Visibility, With<MainMenuPageArrows>>()
+                .single(world)
+                .expect("the pane has one arrow line");
+            let mut sides: Vec<bool> = world
+                .query::<&crate::hud::pixel_shape::PageArrow>()
+                .iter(world)
+                .map(|arrow| arrow.points_left)
+                .collect();
+            sides.sort_unstable();
+            (visibility, sides)
+        }
+
+        let config = ROOT_ENTRIES.iter().position(|e| *e == "Config").unwrap();
+        for cursor in [0, config] {
+            let mut app = root_menu_app(cursor);
+            assert_eq!(
+                shown(&mut app),
+                (Visibility::Inherited, vec![false, true]),
+                "page of row {cursor}"
+            );
+        }
+
+        let mut app = root_menu_app(0);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(shown(&mut app).0, Visibility::Hidden);
     }
 
     #[test]

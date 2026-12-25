@@ -54,7 +54,7 @@ pub(super) fn side_triangle(width: f32, rows: u8, points_left: bool) -> Vec<Span
         .collect()
 }
 
-const PAGE_ARROW_WIDTH: f32 = 14.0;
+pub(super) const PAGE_ARROW_WIDTH: f32 = 14.0;
 const PAGE_ARROW_ROWS: u8 = 9;
 
 /// A window's page arrow, pointing out from the side it stands on.

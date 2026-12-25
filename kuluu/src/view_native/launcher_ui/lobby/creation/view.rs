@@ -2,12 +2,13 @@
 //! block at the left, the race title at the top right and the help bar. The
 //! nation stage has its text in the middle and a crest at the top right.
 
+use bevy::ecs::system::EntityCommands;
 use bevy::feathers::theme::ThemedText;
 use bevy::picking::events::PointerClick;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::ValueChange;
-use kuluu_render::hud::style::{space, theme};
+use kuluu_render::hud::style::{space, theme, Length};
 
 use super::super::help_bar;
 use super::super::text::{label, lobby_entry};
@@ -16,7 +17,7 @@ use super::input::confirm;
 use super::model::{self, CreationStage};
 use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest, PASS_DIGITS};
 use super::CreationFlow;
-use crate::view_native::launcher_ui::char_create::name_entry;
+use crate::view_native::launcher_ui::char_create::{name_entry, NAME_MAX_LETTERS};
 use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
 use crate::view_native::launcher_ui::common::DefaultFocusTarget;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
@@ -276,18 +277,69 @@ fn middle_column(stage: CreationStage) -> Node {
     }
 }
 
-pub(in super::super) fn panel() -> impl Bundle {
+const PANEL_WIDTH: Length = space::PANEL_WIDTH.times(1.5);
+
+fn panel() -> impl Bundle {
+    panel_with(Node {
+        width: PANEL_WIDTH.val(),
+        ..default()
+    })
+}
+
+/// The panel of the name field: at least as wide as [`panel`], and wider when
+/// the longest name needs it.
+pub(in super::super) fn name_panel() -> impl Bundle {
+    panel_with(Node {
+        min_width: PANEL_WIDTH.val(),
+        ..default()
+    })
+}
+
+fn panel_with(width: Node) -> impl Bundle {
     (
         Node {
-            width: space::PANEL_WIDTH.times(1.5).val(),
             flex_direction: FlexDirection::Column,
             padding: UiRect::all(space::GUTTER.val()),
             border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
-            ..default()
+            ..width
         },
         BackgroundColor(theme::FRAME_BG),
         BorderColor::all(theme::FRAME_EDGE),
     )
+}
+
+/// The character cells of the name field: the longest name and the caret.
+const NAME_FIELD_CELLS: usize = NAME_MAX_LETTERS + 1;
+
+/// The unseen text that holds a name field at [`NAME_FIELD_CELLS`].
+#[derive(Component)]
+struct NameSizer;
+
+/// Puts the typed name in the lobby text style and holds the field open for
+/// the longest one. The unseen run of wide letters is measured by layout, so
+/// the width follows the face in use.
+pub(in super::super) fn size_name_field(field: &mut EntityCommands) {
+    field.insert(name_font()).with_children(|field| {
+        field.spawn((
+            NameSizer,
+            Node {
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Text::new("W".repeat(NAME_FIELD_CELLS)),
+            name_font(),
+            TextLayout::no_wrap(),
+            Visibility::Hidden,
+            Pickable::IGNORE,
+        ));
+    });
+}
+
+fn name_font() -> TextFont {
+    TextFont {
+        font_size: kuluu_render::hud::style::text_size::BODY.into(),
+        ..default()
+    }
 }
 
 /// The rows or the text field of `stage`.
@@ -382,15 +434,17 @@ fn spawn_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
 }
 
 fn spawn_name_field(parent: &mut ChildSpawnerCommands, name: &str) {
-    parent.spawn(panel()).with_children(|list| {
+    parent.spawn(name_panel()).with_children(|list| {
         list.spawn(label("Name"));
-        list.spawn(text_field(TextFieldProps {
+        let mut field = list.spawn(text_field(TextFieldProps {
             initial: name.to_owned(),
             ..default()
-        }))
-        .insert(DefaultFocusTarget)
-        .with_children(spawn_field_display)
-        .observe(
+        }));
+        field
+            .insert(DefaultFocusTarget)
+            .with_children(spawn_field_display);
+        size_name_field(&mut field);
+        field.observe(
             |ev: On<ValueChange<String>>,
              mut form: ResMut<CharCreateForm>,
              mut fields: Query<&mut TextField>| {
@@ -651,6 +705,36 @@ mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
     use bevy::text::LineBreak;
+
+    #[test]
+    fn the_name_field_is_wide_enough_for_the_longest_name() {
+        let mut world = World::new();
+        world
+            .commands()
+            .spawn(Node::default())
+            .with_children(|parent| spawn_name_field(parent, ""));
+        world.flush();
+
+        let (text, sizer_font, sizer, field) = world
+            .query_filtered::<(&Text, &TextFont, &Node, &ChildOf), With<NameSizer>>()
+            .single(&world)
+            .map(|(text, font, node, parent)| {
+                (text.0.clone(), font.clone(), node.clone(), parent.parent())
+            })
+            .expect("the name field holds its sizer");
+        let longest = name_entry(&"W".repeat(NAME_MAX_LETTERS + 1));
+        assert_eq!(longest.len(), 15);
+        assert!(text.len() > longest.len(), "room for the caret too");
+        assert_eq!(sizer.flex_shrink, 0.0);
+        let field_font = world.get::<TextFont>(field).expect("a text style");
+        assert_eq!(field_font.font_size, sizer_font.font_size);
+        assert_eq!(field_font.font_size, name_font().font_size);
+
+        let panel = world.get::<ChildOf>(field).expect("a panel").parent();
+        let panel = world.get::<Node>(panel).unwrap();
+        assert_eq!(panel.width, Val::Auto, "the content can widen the panel");
+        assert_eq!(panel.min_width, PANEL_WIDTH.val());
+    }
 
     /// The table lines themselves come from the install, so this holds the two
     /// layout facts that keep each of them on one line.
