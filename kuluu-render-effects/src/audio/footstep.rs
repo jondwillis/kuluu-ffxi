@@ -48,6 +48,7 @@ use super::{
 use crate::scheduler_runtime::SchedulerStageEvent;
 use ffxi_actor::actor_state::EngageAnimationState;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
+use kuluu_render_actors::look_resolver;
 use kuluu_render_core::components::LookComp;
 
 /// Foot standard joints whose landing the routine tests. The first [`BIPED_FEET`] serve
@@ -165,15 +166,16 @@ pub fn load_zone_footstep_tables(
 }
 
 /// The feet Info of one actor: an equipped look names its feet slot model, any other actor
-/// its own model DAT.
-fn actor_foot_info(
+/// its own model DAT. An equipped look that draws a monster model is such another actor.
+pub(crate) fn actor_foot_info(
     look: Option<&LookComp>,
     actor: Option<&FfxiRenderActor>,
     dll: Option<&ffxi_dat::main_dll::MainDll>,
     root: Option<&ffxi_dat::archive::DatRoot>,
     equipped: &mut EquippedFootInfo,
 ) -> Option<FootInfo> {
-    let Some(LookComp(kuluu_snapshot::EntityLook::Equipped { race, feet, .. })) = look else {
+    let person = look.filter(|look| look_resolver::monster_model_look(look.0).is_none());
+    let Some(LookComp(kuluu_snapshot::EntityLook::Equipped { race, feet, .. })) = person else {
         return actor
             .and_then(FfxiRenderActor::primary_footstep)
             .map(|(material, size)| FootInfo { material, size });
@@ -193,7 +195,7 @@ fn equipped_foot_info(
     race: u8,
     feet: u16,
 ) -> Option<FootInfo> {
-    kuluu_render_actors::look_resolver::equipment_dat_id(dll, FEET_SLOT, feet, race)
+    look_resolver::equipment_dat_id(dll, FEET_SLOT, feet, look_resolver::drawn_look_race(race))
         .and_then(|file_id| root.resolve(file_id).ok())
         .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
         .and_then(|bytes| ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes).merged_cib())

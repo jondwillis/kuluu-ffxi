@@ -41,7 +41,7 @@ const CHILD_EQUIPMENT_ROW_OFFSET: u8 = 20;
 /// The race an equipped look draws as. The reference draws a look with race byte 0 (Lower Jeuno Yatniel,
 /// docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json) and its race-indexed tables open with the
 /// Hume male entry twice (docs/fishing-rod-observations.json), so race 0 draws as race 1.
-pub(crate) fn drawn_look_race(race: u8) -> u8 {
+pub fn drawn_look_race(race: u8) -> u8 {
     if race == 0 {
         1
     } else {
@@ -298,7 +298,7 @@ pub(crate) fn equipped_subject(
 /// monster model: synmob model 2671 reads race 10 and face 111, and the reference draws the armoured Morimar
 /// figure (docs/synmob-retrial-implement-e757-w93-20261220.json). A race with an equipment row, a child
 /// race, a chocobo race or race 0 stays a person. A look that carries gear stays a person.
-pub(crate) fn monster_model_look(look: EntityLook) -> Option<EntityLook> {
+pub fn monster_model_look(look: EntityLook) -> Option<EntityLook> {
     let EntityLook::Equipped {
         face,
         race,

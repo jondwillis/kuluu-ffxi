@@ -27,10 +27,17 @@
 //! Config > Misc. 2 Footstep Effects gates the ring: with it OFF the reference starts no `i900`
 //! (census of the Selbina pier, OFF then ON). The ring is the same standing or running.
 //!
+//! The model decides which actor gets a ring; its kind (player, Trust, pet, monster, NPC) does
+//! not. A flying model gets none, and neither does a model that names no footstep material, such
+//! as Trust Shantotto. An equipped look takes the material of its feet model
+//! (docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json; only
+//! the player and Shantotto rows of that record are observed). Kuluu reads no Info for a chocobo
+//! and keeps its ring.
+//!
 //! Not reproduced: the wet `fser` directory that the routine selects in rain, squall and
-//! thunder; and two actor-state gates of the routine whose meaning is unread. Whether the destroyed
-//! generator's live rings vanish at once or play out is unobserved; Kuluu removes them at
-//! once.
+//! thunder; and the server animations other than 0, 1, 4, 5, 28, 31 and 85, in which the routine
+//! does not run, so a ring neither starts nor stops. Whether the destroyed generator's live rings
+//! vanish at once or play out is unobserved; Kuluu removes them at once.
 //!
 //! `i900` attaches to reference point 53, the actor's water-surface point. The routine
 //! stores that height on the actor from a zone query whose source is unread. Kuluu takes it
@@ -45,14 +52,20 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use bevy::prelude::*;
+use ffxi_dat::archive::DatRoot;
 use ffxi_dat::chunk::ChunkNode;
+use ffxi_dat::cib::MovementType;
+use ffxi_dat::main_dll::MainDll;
 use ffxi_dat::mzb::TerrainType;
 use ffxi_dat::ChunkKind;
 
+use crate::audio::footstep::{actor_foot_info, EquippedFootInfo};
 use crate::ffxi_particle_material::FfxiParticleMaterial;
 use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
-use crate::scheduler_runtime::{ActionAssets, GlobalEffectDir};
+use crate::scheduler_runtime::{ActionAssets, ActionMainDll, GlobalEffectDir};
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
+use kuluu_render_core::components::LookComp;
+use kuluu_render_core::dat_root::SharedDatRoot;
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
 
@@ -70,6 +83,29 @@ const FOOTSTEP_EFFECT_DIR: [u8; 4] = *b"fefs";
 /// distances.
 const START_RANGE_SQ: f32 = 30.0 * 30.0;
 
+/// The footstep material bytes that name a material.
+const FOOTSTEP_MATERIALS: std::ops::RangeInclusive<u8> = 1..=0x7F;
+
+/// Whether an actor with this movement byte and footstep material can start a ring.
+pub fn admits_ring(movement: MovementType, material: Option<u8>) -> bool {
+    movement != MovementType::Flying && material.is_some_and(|m| FOOTSTEP_MATERIALS.contains(&m))
+}
+
+/// [`admits_ring`] of a drawn actor. A chocobo passes, because Kuluu reads no Info for it.
+fn actor_admits_ring(
+    actor: &FfxiRenderActor,
+    look: Option<&LookComp>,
+    dll: Option<&MainDll>,
+    root: Option<&DatRoot>,
+    equipped: &mut EquippedFootInfo,
+) -> bool {
+    actor.is_chocobo()
+        || admits_ring(
+            actor.movement_type(),
+            actor_foot_info(look, Some(actor), dll, root, equipped).map(|foot| foot.material),
+        )
+}
+
 /// What to do with one actor's ring this frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RippleStep {
@@ -78,17 +114,19 @@ pub enum RippleStep {
     Keep,
 }
 
-/// Decides the ring of one actor from its current state, the terrain under its feet, and its
-/// squared distance to the camera. An actor out of start range keeps a running ring.
+/// Decides the ring of one actor from its current state, its model ([`admits_ring`]), the terrain
+/// under its feet, and its squared distance to the camera. The model and the distance gate only
+/// the start: a running ring stays.
 pub fn ripple_step(
     active: bool,
     effects_on: bool,
+    admitted: bool,
     terrain: Option<TerrainType>,
     camera_dist_sq: f32,
 ) -> RippleStep {
     match (effects_on && terrain == Some(RIPPLE_TERRAIN), active) {
         (false, true) => RippleStep::Stop,
-        (true, false) if camera_dist_sq < START_RANGE_SQ => RippleStep::Start,
+        (true, false) if admitted && camera_dist_sq < START_RANGE_SQ => RippleStep::Start,
         _ => RippleStep::Keep,
     }
 }
@@ -181,7 +219,19 @@ fn update_water_ripples(
     geometry: Option<Res<MzbCollisionGeometry>>,
     global: Option<Res<GlobalEffectDir>>,
     cam: Query<&GlobalTransform, With<OperatorCamera>>,
-    actors: Query<(Entity, &GlobalTransform, Option<&InheritedVisibility>), With<FfxiRenderActor>>,
+    actors: Query<(
+        Entity,
+        &GlobalTransform,
+        Option<&InheritedVisibility>,
+        &FfxiRenderActor,
+        Option<&ChildOf>,
+    )>,
+    looks: Query<&LookComp>,
+    (mut equipped, dll, dat_root): (
+        ResMut<EquippedFootInfo>,
+        Option<Res<ActionMainDll>>,
+        Res<SharedDatRoot>,
+    ),
     mut active: ResMut<ActiveRipples>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut mats: ResMut<Assets<FfxiParticleMaterial>>,
@@ -212,15 +262,23 @@ fn update_water_ripples(
         Some((assets, dir, *def))
     });
     let effects_on = crate::footmark::footstep_effects_on(values.as_deref());
-    for (actor, xf, shown) in &actors {
+    let dll = dll.as_ref().and_then(|dll| dll.0.as_deref());
+    let root: Option<&DatRoot> = dat_root.get().map(AsRef::as_ref);
+    for (actor, xf, shown, render, parent) in &actors {
         let feet = xf.translation();
         let terrain = geometry.terrain_nearest(feet.xz(), feet.y);
         let running = active.actors.get(&actor).copied();
         let drawn = effects_on && shown.is_none_or(|shown| shown.get());
         let point = || water_point(feet, geometry.water_surface_nearest(feet.xz(), feet.y));
+        // An equipped look can read its feet DAT, so ask only where a ring could start.
+        let admitted = running.is_none() && drawn && terrain == Some(RIPPLE_TERRAIN) && {
+            let look = parent.and_then(|parent| looks.get(parent.parent()).ok());
+            actor_admits_ring(render, look, dll, root, &mut equipped)
+        };
         match ripple_step(
             running.is_some(),
             drawn,
+            admitted,
             terrain,
             feet.distance_squared(eye),
         ) {
@@ -269,6 +327,7 @@ impl Plugin for WaterRipplePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneRippleAssets>()
             .init_resource::<ActiveRipples>()
+            .init_resource::<EquippedFootInfo>()
             .add_systems(
                 Update,
                 (load_zone_ripple_assets, update_water_ripples)

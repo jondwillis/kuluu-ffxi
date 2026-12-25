@@ -2782,6 +2782,11 @@ impl FfxiRenderActor {
         self.primary_footstep
     }
 
+    /// Whether this is a chocobo of a mount race config ([`load_mount_race`]), which carries no Info.
+    pub fn is_chocobo(&self) -> bool {
+        self.chocobo_race.is_some()
+    }
+
     /// The Cib Info movement byte this model was loaded with (Unset when the DAT carries no
     /// CIB); gates the wire stride scale on locomotion clip playback.
     pub fn movement_type(&self) -> MovementType {
