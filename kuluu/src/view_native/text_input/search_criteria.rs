@@ -5,7 +5,7 @@
 //! The Search shell reports a confirmed criterion row; this owner opens the
 //! matching window or list and takes its keys, or sends the Request and
 //! Linkshell searches at once. Everything submits through the player-search
-//! path. A list row whose request was not captured does nothing. A refine
+//! path. A refine
 //! confirmation reuses the criteria windows. A zone change, disconnect or
 //! character change drops the open windows and their retained values
 //! (docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json).
@@ -44,6 +44,7 @@ pub struct SearchCriteriaMemory {
     master_min: u8,
     master_max: u8,
     master_field: RangeField,
+    comment_cursor: usize,
 }
 
 impl SearchCriteriaMemory {
@@ -69,6 +70,23 @@ impl SearchCriteriaMemory {
                 self.master_field = nav.range_field;
             }
         }
+    }
+
+    /// The comment list reopens on the last category picked.
+    fn remember_pick(&mut self, nav: &SearchPickNav) {
+        if nav.kind == SearchPickKind::Comment {
+            self.comment_cursor = nav.focus.cursor;
+        }
+    }
+
+    fn open_pick(&self, kind: SearchPickKind) -> SearchPickNav {
+        let mut nav = SearchPickNav::new(kind);
+        if kind == SearchPickKind::Comment {
+            for _ in 0..self.comment_cursor {
+                nav.step(true);
+            }
+        }
+        nav
     }
 
     fn open(&mut self, kind: CriteriaKind, main_level: u8) -> SearchCriteriaNav {
@@ -266,28 +284,38 @@ fn row_start(label: &str, shell: Option<u32>) -> RowStart {
     }
 }
 
-/// The search a picked list row sends, and whether the list stays open.
+/// The search a picked list row sends, how far it asks, and whether the list
+/// stays open.
 /// `own_unity` is the player's Unity leader id, zero for none.
 fn pick_confirm(
     kind: SearchPickKind,
     cursor: usize,
     own_unity: Option<u8>,
-) -> Option<(SearchCriterion, bool)> {
+) -> Option<(SearchCriterion, PlayerSearchScope, bool)> {
     match kind {
         SearchPickKind::Unity => {
             let leader = match cursor {
                 0 => own_unity.filter(|id| *id != 0)?,
                 row => u8::try_from(row).ok().filter(|_| row < UNITY_PICK_ROWS)?,
             };
-            Some((SearchCriterion::Unity(leader), false))
+            Some((
+                SearchCriterion::Unity(leader),
+                PlayerSearchScope::CurrentArea,
+                false,
+            ))
         }
-        // Current Area only.
         SearchPickKind::Monstrosity => {
-            (cursor == 0).then_some((SearchCriterion::Monstrosity, true))
+            let scope = match cursor {
+                0 => PlayerSearchScope::CurrentArea,
+                1 => PlayerSearchScope::Region,
+                2 => PlayerSearchScope::AllAreas,
+                _ => return None,
+            };
+            Some((SearchCriterion::Monstrosity, scope, true))
         }
         SearchPickKind::Comment => {
             let criterion = SearchCriterion::Comment(Genre::from_index(cursor)?);
-            criterion.is_observed().then_some((criterion, false))
+            Some((criterion, PlayerSearchScope::CurrentArea, false))
         }
     }
 }
@@ -370,7 +398,7 @@ fn search_criteria_input_system(
             }
             RowStart::List(kind) => {
                 if stack.search_pick.is_none() {
-                    stack.search_pick = Some(SearchPickNav::new(kind));
+                    stack.search_pick = Some(memory.open_pick(kind));
                 }
             }
             RowStart::Send(criterion) => {
@@ -399,11 +427,13 @@ fn search_criteria_input_system(
             } else if matches_action(bindings, Action::NavUp, &key) {
                 nav.step(false);
             } else if matches_action(bindings, Action::NavConfirm, &key) {
-                if let Some((criterion, stays)) =
+                if let Some((criterion, scope, stays)) =
                     pick_confirm(nav.kind, nav.focus.cursor, own_unity)
                 {
+                    memory.remember_pick(&nav);
                     submits.write(PlayerSearchSubmit {
                         origin,
+                        scope,
                         ..criterion_submit(criterion)
                     });
                     open = stays;

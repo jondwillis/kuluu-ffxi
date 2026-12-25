@@ -5691,6 +5691,15 @@ pub enum AgentCommand {
         criterion: ffxi_proto::search::SearchCriterion,
     },
 
+    /// Monstrosity's Current Region (`zones` are the region's) or All Areas
+    /// (`zones` is empty). `revision` is as in `PlayerSearch`; the answer
+    /// comes back under `scope`.
+    PlayerMonstrositySearch {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        zones: Vec<u16>,
+    },
+
     /// Send the edited Maze tabula in inventory slot `slot` (c2s 0x0D8).
     MazeTabulaCommit {
         item_no: u16,

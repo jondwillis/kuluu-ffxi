@@ -564,27 +564,7 @@ fn submit_player_search(
             _ => submit.zone.into_iter().collect(),
         };
         let revision = queries.last_revision + 1;
-        let command = match submit.list {
-            SearchList::Requests(rows) => AgentCommand::PartyRequestSearch {
-                revision,
-                names: request_names(&scene.snapshot, rows),
-            },
-            SearchList::Mute => AgentCommand::MuteListSearch { revision },
-            SearchList::Seekers => AgentCommand::PartySeekerSearch { revision, zones },
-            SearchList::Criterion(criterion) => AgentCommand::PlayerCriterionSearch {
-                revision,
-                criterion,
-            },
-            SearchList::Query => AgentCommand::PlayerSearch {
-                revision,
-                scope: submit.scope,
-                job: submit.filter.job,
-                levels: submit.filter.levels,
-                zones,
-                name: submit.name.clone(),
-                name_word: submit.filter.name.clone(),
-            },
-        };
+        let command = search_command(submit, revision, zones, &scene.snapshot);
         if !cmd_tx
             .as_ref()
             .is_some_and(|tx| tx.0.try_send(command).is_ok())
@@ -608,6 +588,44 @@ fn submit_player_search(
             requests: matches!(submit.list, SearchList::Requests(_)),
             seekers: submit.list == SearchList::Seekers,
         });
+    }
+}
+
+fn search_command(
+    submit: &PlayerSearchSubmit,
+    revision: u64,
+    zones: Vec<u16>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> AgentCommand {
+    match submit.list {
+        SearchList::Requests(rows) => AgentCommand::PartyRequestSearch {
+            revision,
+            names: request_names(snapshot, rows),
+        },
+        SearchList::Mute => AgentCommand::MuteListSearch { revision },
+        SearchList::Seekers => AgentCommand::PartySeekerSearch { revision, zones },
+        SearchList::Criterion(SearchCriterion::Monstrosity)
+            if submit.scope != PlayerSearchScope::CurrentArea =>
+        {
+            AgentCommand::PlayerMonstrositySearch {
+                revision,
+                scope: submit.scope,
+                zones,
+            }
+        }
+        SearchList::Criterion(criterion) => AgentCommand::PlayerCriterionSearch {
+            revision,
+            criterion,
+        },
+        SearchList::Query => AgentCommand::PlayerSearch {
+            revision,
+            scope: submit.scope,
+            job: submit.filter.job,
+            levels: submit.filter.levels,
+            zones,
+            name: submit.name.clone(),
+            name_word: submit.filter.name.clone(),
+        },
     }
 }
 

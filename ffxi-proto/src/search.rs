@@ -919,26 +919,12 @@ pub enum SearchCriterion {
     Unity(u8),
     /// The id of the equipped linkshell.
     Linkshell(u32),
-    /// Monstrosity's Current Area. The Current Region and All Areas requests
-    /// were not captured.
+    /// Monstrosity's Current Area. Its other two rows are
+    /// [`PlayerSearchRequest::MonstrosityRegion`] and
+    /// [`PlayerSearchRequest::MonstrosityAllAreas`].
     Monstrosity,
-    /// A comment category. Only the first three categories were captured;
-    /// [`PlayerSearchRequest::criterion`] refuses the others.
+    /// A comment category.
     Comment(crate::map::search_comment::Genre),
-}
-
-impl SearchCriterion {
-    /// Whether the request of this criterion was captured.
-    pub fn is_observed(self) -> bool {
-        use crate::map::search_comment::Genre;
-        match self {
-            Self::Comment(genre) => matches!(
-                genre,
-                Genre::ExpParty | Genre::BattleContent | Genre::MissionsAndQuests
-            ),
-            _ => true,
-        }
-    }
 }
 
 /// The player searches whose conditions the reference was observed to send.
@@ -964,6 +950,13 @@ pub enum PlayerSearchRequest {
     /// Players in every known area as the Search area list's All Areas row
     /// asks: the query header with no end tag.
     WorldMenu,
+    /// Monstrosity's Current Region: the region's zones, then the Monstrosity
+    /// condition
+    /// (docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json).
+    MonstrosityRegion(Vec<u16>),
+    /// Monstrosity's All Areas: the Monstrosity condition with no area and no
+    /// end tag, from the same record.
+    MonstrosityAllAreas,
     /// The players called `name` in every known area, as the Link menu's
     /// Search row asks. The query is its own request type with one name
     /// condition and no end tag (`testdata/search/player_search_link_name.hex`).
@@ -1001,10 +994,9 @@ impl PlayerSearchRequest {
     }
 
     /// The request for `criterion` in `zone`, or `None` for a zone id the
-    /// field cannot hold or a criterion that was not captured.
+    /// field cannot hold.
     pub fn criterion(zone: u16, criterion: SearchCriterion) -> Option<Self> {
-        (zone < ZONE_FIELD_LIMIT && criterion.is_observed())
-            .then_some(Self::Criterion { zone, criterion })
+        (zone < ZONE_FIELD_LIMIT).then_some(Self::Criterion { zone, criterion })
     }
 
     /// True when the query fits the fixed 76-byte frame every capture used.
@@ -1048,6 +1040,20 @@ impl PlayerSearchRequest {
                 (TCP_SEARCH, ConditionBits::criterion(*zone, *criterion))
             }
             Self::WorldMenu => (TCP_SEARCH_ALL, ConditionBits::new().into_header()),
+            Self::MonstrosityRegion(zones) => {
+                let mut bits = ConditionBits::new();
+                for zone in zones {
+                    bits.entry(condition_tag::AREA, 10, u32::from(*zone));
+                }
+                bits.push(condition_tag::END, 7);
+                bits.flags2(0, MONSTROSITY_SEARCH_FLAG);
+                (TCP_SEARCH_ALL, bits.into_header())
+            }
+            Self::MonstrosityAllAreas => {
+                let mut bits = ConditionBits::new();
+                bits.flags2(0, MONSTROSITY_SEARCH_FLAG);
+                (TCP_SEARCH_ALL, bits.into_header())
+            }
             Self::MuteList => {
                 let mut bits = ConditionBits::new();
                 bits.flags2(0, MUTED_SEARCH_FLAG);
