@@ -1,0 +1,24 @@
+{
+  "id": "fishing-pointer-confirm-reference-observations-implement-0e8f-w43-20261224",
+  "beads": ["kuluu-next-dwfc.2.17"],
+  "kind": "reference observation attempt; not observed",
+  "question": "Does a pointer button act as fishing Confirm in the bite wait and the fight?",
+  "identity": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline, --timing (30 FPS)",
+    "server": "local slot 0, fixture c2s-packet-log-settings, zone 248 only",
+    "character": "Shadecheck (charid 7), Selbina (44.5, 1.04142, -44.5)"
+  },
+  "result": "No click was sent. The control port has no pointer input, so the reference was not observed for either button, in the wait or in the fight.",
+  "checks": {
+    "control_port_commands": "Sending 'pointer', 'mouse' or 'click' returns: no command. The command table in host/addons/lua/control.lua holds state, chat_send, chat_log, chat_input, keys, key, release_keys, capture, entities, target, wait and lua.",
+    "lua_input": "xi.input in the running client holds bind, code, inject, key_down and unbind. xi.input.inject takes a DirectInput keyboard code; xi.input.code has no name for a mouse button (mouse1, lbutton, mouseleft return nothing)."
+  },
+  "standing_evidence": "Static reading only (docs/fishing-release-send-static-trace-implement-0e8f-w23-20261224.json): two pointer-button inputs set the same latch as Enter in the bite wait. The fight was not traced for pointer buttons.",
+  "consequence": "Undecided. Kuluu's buttons stay unmapped and the static trace stays uncorrected until a click is observed.",
+  "routes_not_taken": [
+    "A host patch that lets the control port set the mouse device's button state (runtime/portable/input.c, input_mouse).",
+    "A real desktop click on a focused reference window, under the focus lease."
+  ]
+}
