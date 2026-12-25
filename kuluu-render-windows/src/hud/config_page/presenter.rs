@@ -924,6 +924,35 @@ mod tests {
         world.get::<Node>(parent).unwrap().clone()
     }
 
+    /// The reference sets "Sound Effects Volume" 8 px under its group title "Sound", so the two
+    /// read as group and label (artifacts/implement-084c-w87/configpage_ref.png).
+    #[test]
+    fn a_label_beside_a_heading_sits_below_it() {
+        use crate::hud::style::{points_of, space};
+        let mut app = app();
+        let world = app.world_mut();
+        let mut texts = world.query::<(&Text, &Node, &ChildOf)>();
+        let mut find = |want: &str| {
+            texts
+                .iter(world)
+                .find(|(text, ..)| text.0 == want)
+                .map(|(_, node, child)| (node.margin.top, child.parent()))
+                .unwrap_or_else(|| panic!("{want} is drawn"))
+        };
+        let (title_top, title_row) = find("Sound");
+        let (label_top, row) = find("Sound Effects Volume");
+        assert_eq!(title_top, Val::ZERO);
+        assert_eq!(label_top, space::MARGIN.times(0.5).val());
+        let ratio = points_of(label_top).unwrap() / 8.0;
+        assert!((0.9..=1.1).contains(&ratio), "label drop: {ratio}");
+        assert_ne!(title_row, row);
+        assert_eq!(world.get::<ChildOf>(title_row).unwrap().parent(), row);
+        assert_eq!(
+            world.get::<Node>(row).unwrap().align_items,
+            AlignItems::FlexStart
+        );
+    }
+
     /// Indents and the gap above the second section follow the reference Global page
     /// (artifacts/implement-084c-w115/config_global_ref.png): from the window's edge, headings
     /// start about one margin and a bullet in, their labels three margins and the options five.
