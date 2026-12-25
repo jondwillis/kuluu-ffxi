@@ -499,10 +499,10 @@ pub struct LoadedActor {
     /// The race config of a model built by [`load_mount_race`]; `None` for every other model.
     chocobo_race: Option<u8>,
 
-    /// The model's Cib Info chunk when its primary DAT carries one (vekien/xi-model-viewer
-    /// ui/js/dat/inspect.js parseInspectInfo). Mounts are None on purpose: their Info layout is
-    /// the `mount` variant, whose +0x0A byte is a pose type, not a scale (research/xim
-    /// resource/InfoSection.kt readMountDefinition).
+    /// The model's Info, merged over every Info chunk of its primary DAT
+    /// ([`ResourceDir::merged_cib`]); `None` when the DAT carries none. Mounts are None on
+    /// purpose: their Info layout is the `mount` variant, whose +0x0A byte is a pose type, not a
+    /// scale (research/xim resource/InfoSection.kt readMountDefinition).
     cib: Option<Cib>,
 
     /// The waist byte of the body slot's CIB for an equipped look, before the motion-DAT floor.
@@ -517,6 +517,11 @@ pub struct LoadedActor {
 
     /// The outline list of the same chunk, drawn by [`crate::actor_outline`].
     outline: Option<Arc<ModelOutline>>,
+
+    /// Whether the model carries a kind 0x5E chunk, also one that parses as neither of the two
+    /// above. Such a model can take the large near-camera fade range
+    /// ([`Self::near_camera_fade_range`]). No player or chocobo part DAT of game 30261102_0 has one.
+    blur_chunk: bool,
 
     /// Each equipped weapon's handle joint and the hand bone it re-parents onto while that hand holds it; see
     /// [`weapon_handle_overrides`] and [`WeaponHolds`].
@@ -986,7 +991,7 @@ fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
 pub fn pc_size_scale(root: &DatRoot, race: u8, size: u8) -> f32 {
     skeleton_file_id_for_race(main_dll_for_root(root.root()).as_deref(), race)
         .and_then(|file_id| read_dat(root, file_id))
-        .and_then(|bytes| ResourceDir::from_bytes(bytes).first_cib())
+        .and_then(|bytes| ResourceDir::from_bytes(bytes).merged_cib())
         .map_or(1.0, |cib| cib.scale_factor(size))
 }
 
@@ -1143,7 +1148,7 @@ fn add_part_meshes(parts: &PreparedParts, meshes: &mut Assets<Mesh>) -> Vec<Hand
 fn ranged_info_byte(root: &DatRoot, file_id: u32) -> Option<u8> {
     read_dat(root, file_id)
         .map(ResourceDir::from_bytes)
-        .and_then(|d| d.first_cib())
+        .and_then(|d| d.merged_cib())
         .map(|c| c.range_type.to_u8())
 }
 
@@ -1324,6 +1329,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         body_waist: None,
         fixed_light: None,
         outline: None,
+        blur_chunk: false,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -1660,7 +1666,7 @@ pub fn load_pc_with_sub_model(
         let dir = ResourceDir::from_bytes(skel_bytes.clone());
         skel_meshes.extend(dir.collect_skel_meshes());
         collect_textures(&walk_tree(&skel_bytes), &mut textures);
-        race_cib = dir.first_cib();
+        race_cib = dir.merged_cib();
     }
 
     // Retail loads three motion DATs around the race base, not one. Upper body is
@@ -1683,7 +1689,7 @@ pub fn load_pc_with_sub_model(
         file_id
             .and_then(|f| read_dat(root, f))
             .map(ResourceDir::from_bytes)
-            .and_then(|d| d.first_cib())
+            .and_then(|d| d.merged_cib())
             .map(|c| pick(&c))
             .unwrap_or(0)
     };
@@ -1771,7 +1777,7 @@ pub fn load_pc_with_sub_model(
     let weapon_cib = |file: Option<u32>| {
         file.and_then(|f| read_dat(root, f))
             .map(ResourceDir::from_bytes)
-            .and_then(|d| d.first_cib())
+            .and_then(|d| d.merged_cib())
     };
     let main_weapon_cib = weapon_cib(main_weapon);
     let sub_weapon_cib = weapon_cib(sub_weapon);
@@ -1904,6 +1910,7 @@ pub fn load_pc_with_sub_model(
         body_waist: Some(body_waist),
         fixed_light: None,
         outline: None,
+        blur_chunk: false,
         weapon_handles,
         engage_routines,
         weapon_effects,
@@ -1953,7 +1960,7 @@ pub fn load_pc_with_motion_family(
     let waist = body
         .and_then(|file| read_dat(root, file))
         .map(ResourceDir::from_bytes)
-        .and_then(|dir| dir.first_cib())
+        .and_then(|dir| dir.merged_cib())
         .map_or(1, |info| (info.body_armour_waist as i8).max(1));
     let index = u32::from(race - 1);
     let mut dirs = Vec::new();
@@ -2773,6 +2780,11 @@ impl FfxiRenderActor {
     /// The footstep material and size bytes of the primary model DAT, if it carries an Info.
     pub fn primary_footstep(&self) -> Option<(u8, u8)> {
         self.primary_footstep
+    }
+
+    /// Whether this is a chocobo of a mount race config ([`load_mount_race`]), which carries no Info.
+    pub fn is_chocobo(&self) -> bool {
+        self.chocobo_race.is_some()
     }
 
     /// The Cib Info movement byte this model was loaded with (Unset when the DAT carries no
@@ -4234,10 +4246,21 @@ impl LoadedActor {
         MotionAdmission::from_resources(&self.skeleton, &self.skel_meshes)
     }
 
-    /// The model's Cib Info chunk when its primary DAT carries one (None for mounts and
+    /// The model's Info, merged over every Info chunk of its primary DAT (None for mounts and
     /// any DAT without an Info section).
     pub fn cib(&self) -> Option<&Cib> {
         self.cib.as_ref()
+    }
+
+    /// The near-camera fade range of this model drawn at `scale`.
+    pub fn near_camera_fade_range(
+        &self,
+        scale: f32,
+    ) -> crate::near_camera_fade::NearCameraFadeRange {
+        crate::near_camera_fade::NearCameraFadeRange::for_model(
+            self.blur_chunk,
+            crate::scene::ContactSizeLocator::from_skeleton(&self.skeleton, scale),
+        )
     }
 
     fn all_animations(&self) -> Arc<Vec<SkeletonAnimation>> {
@@ -4702,6 +4725,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         body_waist: None,
         fixed_light: None,
         outline: None,
+        blur_chunk: false,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -4819,6 +4843,7 @@ pub fn spawn_live_actor(
         ),
         crate::scene::StandingCameraLocator::from_skeleton(&prepared.loaded.skeleton, scale),
         crate::scene::ContactSizeLocator::from_skeleton(&prepared.loaded.skeleton, scale),
+        prepared.loaded.near_camera_fade_range(scale),
         crate::scene::ShadowCaster::from_skeleton(&prepared.loaded.skeleton, scale)
             .with_triangles(prepared.parts.triangle_count()),
     ));
@@ -10396,6 +10421,7 @@ mod actor_texture_tests {
             body_waist: None,
             fixed_light: None,
             outline: None,
+            blur_chunk: false,
             weapon_handles: Vec::new(),
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
@@ -11065,6 +11091,7 @@ mod mesh_dedup_tests {
             body_waist: None,
             fixed_light: None,
             outline: None,
+            blur_chunk: false,
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,
@@ -12498,7 +12525,7 @@ mod pose_resolution_tests {
             };
             let info = read_dat(&root, dagger)
                 .map(ResourceDir::from_bytes)
-                .and_then(|dir| dir.first_cib());
+                .and_then(|dir| dir.merged_cib());
             let loaded = load_pc(&root, race, false, &[dagger], None, Some(dagger), None)
                 .expect("load a PC holding the dagger");
             assert_eq!(
@@ -14565,7 +14592,7 @@ mod pose_resolution_tests {
             }
             swept += 1;
             let handle = dir
-                .first_cib()
+                .merged_cib()
                 .and_then(|c| c.standard_joint)
                 .and_then(|slot| sk.reference_at(usize::from(slot)))
                 .map(|r| r.index);
@@ -14663,7 +14690,7 @@ mod pose_resolution_tests {
                 }
                 swept_total += 1;
                 let Some(handle) = dir
-                    .first_cib()
+                    .merged_cib()
                     .and_then(|c| c.standard_joint)
                     .and_then(|slot| sk.reference_at(usize::from(slot)))
                     .map(|r| r.index)
@@ -20590,6 +20617,10 @@ mod waiting_routine_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/fixed_light_tests.rs"]
 mod fixed_light_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/near_camera_range_tests.rs"]
+mod near_camera_range_tests;
 
 #[cfg(test)]
 mod entity_death_tests {

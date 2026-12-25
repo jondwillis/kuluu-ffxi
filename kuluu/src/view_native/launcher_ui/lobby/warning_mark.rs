@@ -21,8 +21,8 @@ const STROKE: Length = space::GUTTER.times(1.5);
 #[derive(Component)]
 pub(crate) struct WarningMark;
 
-/// A question's first line: the mark at the left, then the prompt a little
-/// below the mark's top.
+/// A question's first line: the mark at the left, then the prompt centred in
+/// the rest of the line, a little below the mark's top.
 pub(crate) fn spawn_prompt_line(parent: &mut ChildSpawnerCommands, prompt: impl Bundle) {
     parent
         .spawn((
@@ -38,6 +38,8 @@ pub(crate) fn spawn_prompt_line(parent: &mut ChildSpawnerCommands, prompt: impl 
             spawn_mark(line);
             line.spawn((
                 Node {
+                    flex_grow: 1.0,
+                    justify_content: JustifyContent::Center,
                     margin: UiRect::top(space::MARGIN.val()),
                     ..default()
                 },

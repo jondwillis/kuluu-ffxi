@@ -121,6 +121,11 @@ fn set_label(set: u8) -> String {
 /// (docs/equip-set-and-macro-list-observation-implement-084c-w260-20261225.json).
 const SELECT_STORAGE: &str = "Select a form of storage.";
 
+/// The help-bar title of the set editor: the grid, the piece list and the
+/// container list. The reference scrolls it in the title box
+/// (artifacts/implement-084c-w260/17_so_enter.png).
+const EQUIP_SETS_EDITOR_TITLE: &str = "Equipment Sets";
+
 /// Settled reference help-bar (title, text) for the macro kinds. `library`
 /// supplies the book names; without it the rows show "BookNN".
 pub fn macro_help(
@@ -187,16 +192,17 @@ pub fn macro_help(
         ),
         // The grid help names the selected slot, as the reference's Edit
         // frame showed. A question keeps its Options row help (unobserved).
-        MenuKind::EquipSetEdit { set } => titled(
-            &set_label(set),
+        MenuKind::EquipSetEdit { .. } => titled(
+            EQUIP_SETS_EDITOR_TITLE,
             kuluu_render_core::equip_slot::EquipmentIndex::from_index(cursor as u8)
                 .map_or("", super::equipment_screen::slot_help),
         ),
         // artifacts/implement-084c-w222/s00_main_ref.png.
-        MenuKind::EquipSetPiece { set, .. } => {
-            titled(&set_label(set), kuluu_snapshot::prompt_text::SELECT_AN_ITEM)
-        }
-        MenuKind::EquipSetStorage { set, .. } => titled(&set_label(set), SELECT_STORAGE),
+        MenuKind::EquipSetPiece { .. } => titled(
+            EQUIP_SETS_EDITOR_TITLE,
+            kuluu_snapshot::prompt_text::SELECT_AN_ITEM,
+        ),
+        MenuKind::EquipSetStorage { .. } => titled(EQUIP_SETS_EDITOR_TITLE, SELECT_STORAGE),
         MenuKind::EquipSetConfirm { set, ask } => {
             use super::equip_set::EquipSetAsk;
             let row = match ask {
@@ -368,6 +374,19 @@ mod tests {
                 kuluu_render_core::equip_slot::EquipmentIndex::Main
             )
         );
+    }
+
+    #[test]
+    fn the_set_editor_levels_are_titled_equipment_sets_and_options_keeps_the_set() {
+        let title = |kind| macro_help(kind, 0, None).unwrap().0;
+        for kind in [
+            MenuKind::EquipSetEdit { set: 0 },
+            MenuKind::EquipSetPiece { set: 0, slot: 0 },
+            MenuKind::EquipSetStorage { set: 0, slot: 0 },
+        ] {
+            assert_eq!(title(kind), "Equipment Sets", "{kind:?}");
+        }
+        assert_eq!(title(MenuKind::EquipSetOptions { set: 0 }), "Set001");
     }
 
     fn app() -> App {

@@ -287,8 +287,19 @@ impl Keepalive<'_> {
         }
     }
 
-    fn note_action_sent(&self, target_id: u32, target_index: u16, kind: &crate::state::ActionKind) {
+    fn note_action_sent(
+        &mut self,
+        target_id: u32,
+        target_index: u16,
+        kind: &crate::state::ActionKind,
+    ) {
         log_action_sent(target_id, target_index, kind);
+        self.cursor_target_index = face_target_after_action(
+            self.cursor_target_index,
+            kind,
+            target_index,
+            self.ctx.self_act_index,
+        );
         if matches!(kind, crate::state::ActionKind::Talk) {
             let _ = self.event_tx.send(AgentEvent::TalkSent { target_id });
         }

@@ -150,6 +150,21 @@ pub fn monster_short_name(words: &[String], picks: [u8; 2], species: &str) -> St
     name
 }
 
+/// The party box form of [`monster_name`]: each word as its initial, then a
+/// space and the species.
+pub fn monster_party_name(words: &[String], picks: [u8; 2], species: &str) -> String {
+    let mut name = String::new();
+    for word in picks.into_iter().filter_map(|pick| name_word(words, pick)) {
+        name.extend(word.chars().next());
+        name.push('.');
+    }
+    if !name.is_empty() {
+        name.push(' ');
+    }
+    name.push_str(species);
+    name
+}
+
 /// One monster skill of a species.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MonsterSkill {
@@ -277,6 +292,13 @@ mod tests {
         assert_eq!(monster_name(&words, [0, 1], "Rabbit"), "Abashed Rabbit");
         assert_eq!(monster_short_name(&words, [248, 1], "Rabbit"), "Z.A.Rabbit");
         assert_eq!(monster_short_name(&words, [0, 0], "Rabbit"), "Rabbit");
+    }
+
+    #[test]
+    fn a_party_box_name_is_initials_a_space_and_the_species() {
+        let words = ["", "Abashed", "Marquess"].map(String::from);
+        assert_eq!(monster_party_name(&words, [1, 2], "Rabbit"), "A.M. Rabbit");
+        assert_eq!(monster_party_name(&words, [0, 0], "Rabbit"), "Rabbit");
     }
 
     #[test]

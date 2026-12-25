@@ -40,6 +40,8 @@ Add `--scroll` for each element's scroll offset `uv` and the camera view matrix.
 Add `--routines` to list the effect routines and option 0x92 when a hit-phase generator shows no instances.
 Both are read-only. Compare `live_particles` per id, and expect the reference to count each duplicated DAT copy.
 Checked live in both clients 2026-12-05 (survey-67d9-p4). For per-age pairing send `{"query":"particle_census","id":"wta4","elements":true}` on key-drive and run the reference script with `--elements`.
+For routine start and end times, send `{"query":"routine_census","id":"d1s1"}` on key-drive.
+It pairs with `python3 scripts/reference_scheduler_names.py --port PORT`; see the agent socket reference.
 `!pos` takes `x y z zone` only; a fifth argument is read as a player name.
 
 For per-actor motion playback (clip, frame, completed loops, loop limit, clip mode), use `scripts/motion_trace.py`.

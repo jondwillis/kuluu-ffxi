@@ -12,6 +12,7 @@ use crate::hud::chat_log_settings::{
     is_multi_window, row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView,
     DEFAULT_RESIZE_LEVEL, WIDTH_LEVELS,
 };
+use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
 use crate::hud::style::{self, theme};
@@ -1088,7 +1089,6 @@ pub fn update_chat_panel(
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
     let event_open = event_frame_holds_log(&state.snapshot);
-    let region_map_covers_log = crate::hud::region_maps::page_open(&mode);
     // The event input bar takes the log's place: the log is hidden and gives
     // up its height.
     let input_bar_open = input_bar.is_some_and(|bar| bar.0);
@@ -1212,10 +1212,10 @@ pub fn update_chat_panel(
         if node.height != want_h {
             node.height = want_h;
         }
-        // The reference draws no chat log over a Region Info expansion map
-        // (kuluu-next-zdd.23.8). Over the Map window the log keeps its usual
-        // idle hide: a new line shows it and it idles out again.
-        let want_visibility = if region_map_covers_log || input_bar_open {
+        // Over the Map window and the Region Info maps the reference keeps the
+        // log's usual idle hide: a new line shows it and it idles out again
+        // (kuluu-next-zdd.23.22).
+        let want_visibility = if input_bar_open {
             Visibility::Hidden
         } else if chat_expanded || decay.drawn_lines > 0.0 || speaker_px > 0.0 {
             Visibility::Inherited
@@ -1292,6 +1292,9 @@ pub fn update_chat_panel(
                     Some(l) => line_runs(l, paint.palette()),
                     None => Vec::new(),
                 };
+                if let Some(l) = line.filter(|l| state.is_term_replaced(l)) {
+                    insert_replaced_icon(&mut segments, l);
+                }
                 if let (Some(l), Some(marked)) = (line, marked) {
                     if std::ptr::eq(l, marked) {
                         segments.push((PROMPT_MARKER.to_string(), PROMPT_MARKER_COLOR));
@@ -1310,7 +1313,7 @@ pub fn update_chat_panel(
     }
 }
 
-/// The spacing of every chat log text, root and span.
+/// The spacing of every chat log and chat input text, root and span.
 pub(crate) fn chat_letter_spacing() -> LetterSpacing {
     LetterSpacing::Px(style::text_size::PROSE_TRACKING_PX)
 }
@@ -1594,6 +1597,13 @@ pub(crate) fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Str
     std::iter::once((format!("{} ", l.stamp), STAMP_COLOR))
         .chain(runs)
         .collect()
+}
+
+/// Puts the info icon of a Term Filter replaced line in front of its sender,
+/// after any arrival stamp. `segments` are the [`line_runs`] of `line`.
+fn insert_replaced_icon(segments: &mut Vec<(String, Color)>, line: &ChatLine) {
+    let at = usize::from(!line.stamp.is_empty());
+    segments.insert(at, (INFO_SEGMENT.to_string(), Color::WHITE));
 }
 
 /// The channel whose Font Colors row colours a line. The reference draws a
@@ -3725,6 +3735,41 @@ mod tests {
     }
 
     #[test]
+    fn the_log_stays_over_every_region_info_map_page() {
+        use crate::hud::conquest_map::CONQUEST_PAGE;
+        use crate::hud::menu_navigation::MenuRoute;
+        use crate::hud::region_maps::RegionMap;
+        use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
+
+        for page in RegionMap::ALL
+            .map(RegionMap::page)
+            .into_iter()
+            .chain([CONQUEST_PAGE])
+        {
+            let mut app = chat_layout_app();
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+                channel: ChatChannel::System,
+                text: "A line".into(),
+                ..default()
+            }];
+            settle_chat(&mut app);
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                    route: MenuRoute::RegionInfo,
+                    page,
+                }));
+            app.update();
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+            assert_ne!(
+                *panels.single(world).unwrap(),
+                Visibility::Hidden,
+                "{page:?}"
+            );
+        }
+    }
+
+    #[test]
     fn oversized_newest_chat_row_stays_visible_within_existing_compact_bounds() {
         let mut app = chat_layout_app();
         app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
@@ -4282,6 +4327,31 @@ mod tests {
             format_chat_line(ChatChannel::Shout, "Daisy", "hi"),
             "Daisy : hi"
         );
+    }
+
+    #[test]
+    fn the_replaced_icon_goes_after_the_stamp_and_before_the_sender() {
+        let mut line = ChatLine {
+            channel: ChatChannel::Shout,
+            sender: "Daisy".into(),
+            text: "hi".into(),
+            ..Default::default()
+        };
+        let marked = |line: &ChatLine| {
+            let mut segments = segment_line(line);
+            insert_replaced_icon(&mut segments, line);
+            segments
+                .into_iter()
+                .map(|(text, _)| text)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(marked(&line), [INFO_SEGMENT, "Daisy : hi"]);
+        line.stamp = "[04:57]".into();
+        assert_eq!(marked(&line), ["[04:57] ", INFO_SEGMENT, "Daisy : hi"]);
+        assert!(matches!(
+            crate::hud::icon_cell::LineRun::from_segment(INFO_SEGMENT, Color::WHITE),
+            crate::hud::icon_cell::LineRun::Info
+        ));
     }
 
     #[test]

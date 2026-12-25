@@ -64,6 +64,14 @@ impl SendCadence {
             .is_none_or(|last| now + TICK_SLACK >= last + self.interval)
     }
 
+    /// When the session loop wakes for the next send, so the send does not wait for the
+    /// 100 ms tick grid. None before the first send, and after a tick at or past the due
+    /// time sent nothing: the next tick retries it.
+    pub(super) fn deadline(&self, last_attempt: Option<Instant>) -> Option<Instant> {
+        let due = self.last_send? + self.interval;
+        last_attempt.is_none_or(|at| at < due).then_some(due)
+    }
+
     /// Takes the items held for the periodic send when it is due. An item
     /// requested between sends waits 0 to one interval for it.
     pub(super) fn take_held<T>(&self, held: &mut Vec<T>, now: Instant) -> Vec<T> {
@@ -100,6 +108,67 @@ mod tests {
     fn send_cadence_base_is_twelve_event_ticks() {
         assert_eq!(SEND_BASE_INTERVAL, crate::session::EVENT_TICK_PERIOD * 12);
         assert_eq!(SEND_BASE_INTERVAL, ms(408));
+    }
+
+    /// Gaps between periodic sends when the session loop wakes on its 100 ms tick, on each
+    /// viewer command frame and at the send deadline. The send is stamped after the socket
+    /// call, a few ms behind the wake.
+    fn periodic_send_gaps(frame: Duration) -> Vec<Duration> {
+        let start = Instant::now();
+        let mut cadence = SendCadence::default();
+        let mut clock = start;
+        let mut next_tick = start;
+        let mut next_frame = start + ms(7);
+        let mut last_attempt = None;
+        let mut sends: Vec<Instant> = Vec::new();
+        while sends.len() < 40 {
+            let deadline = cadence.deadline(last_attempt);
+            let wake = deadline
+                .into_iter()
+                .chain([next_tick, next_frame])
+                .min()
+                .unwrap_or(next_tick);
+            clock = clock.max(wake);
+            if clock >= next_frame {
+                next_frame += frame;
+            }
+            let ticked = clock >= next_tick;
+            if ticked {
+                next_tick += ms(100);
+            }
+            if ticked || deadline.is_some_and(|d| clock >= d) {
+                last_attempt = Some(clock);
+                if cadence.due(clock) {
+                    let stamped = clock + ms(3);
+                    cadence.sent(stamped, 1);
+                    sends.push(stamped);
+                }
+            }
+        }
+        sends.windows(2).map(|w| w[1] - w[0]).collect()
+    }
+
+    /// The reference sends a standing caster's position every 0.41 s
+    /// (docs/remote-caster-mw00-control-implement-084c-w332-20261224.json).
+    #[test]
+    fn periodic_sends_stay_within_a_tenth_of_410_ms_at_30_and_60_fps() {
+        for frame in [Duration::from_micros(33_333), Duration::from_micros(16_667)] {
+            for gap in periodic_send_gaps(frame) {
+                assert!((ms(369)..=ms(451)).contains(&gap), "{frame:?}: {gap:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_send_deadline_is_spent_once_a_tick_has_seen_it() {
+        let start = Instant::now();
+        let mut cadence = SendCadence::default();
+        assert_eq!(cadence.deadline(None), None);
+        cadence.sent(start, 1);
+        let due = start + SEND_BASE_INTERVAL;
+        assert_eq!(cadence.deadline(None), Some(due));
+        assert_eq!(cadence.deadline(Some(start + ms(300))), Some(due));
+        assert_eq!(cadence.deadline(Some(due)), None);
     }
 
     #[test]

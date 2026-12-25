@@ -16,6 +16,7 @@ use bevy::text::{FontSize, LetterSpacing};
 
 use crate::hud::bazaar_view::group_digits;
 use crate::hud::item_ui::{text_font, theme};
+use crate::hud::pixel_shape::{self, Span};
 use crate::hud::style::{self, space, text_size};
 use crate::hud::typography::MenuLabelFace;
 
@@ -148,8 +149,6 @@ impl StackCount {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StackCountPart {
     All,
-    Less,
-    Plus,
     Value,
     /// The digit under a price's cursor, tinted.
     Cursor,
@@ -157,30 +156,95 @@ pub enum StackCountPart {
     Tail,
     /// The "G" after a price's value field.
     Unit,
-    Minus,
     Max,
-    More,
     One,
 }
 
 const LABEL_TEXT_PX: f32 = 10.0;
 const VALUE_TEXT_PX: f32 = 13.0;
-const ARROW_TEXT_PX: f32 = 9.0;
 const ARROW: Color = Color::srgb(0.93, 0.42, 0.55);
 /// Orange of the price control's cursor digit, sampled from the reference
 /// frame (docs/bazaar-observations.md).
 const CURSOR_DIGIT: Color = Color::srgb_u8(231, 160, 114);
 const VALUE_BG: Color = theme::FIELD_ACTIVE_BG;
+/// The side arrows' width and row count, and the up and down arrows' width and row count.
+/// The reference draws them about 9.4 by 10.25 and 10.6 by 9.75 at 1280x720
+/// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png).
+const SIDE_ARROW: (f32, u8) = (9.5, 11);
+const STEP_ARROW: (f32, u8) = (11.0, 10);
+/// Width and height of the plus and minus marks right of the step arrows.
+const PLUS_SIZE: (f32, f32) = (6.0, 8.0);
+const MINUS_SIZE: (f32, f32) = (6.0, 2.5);
+/// Thickness of the plus mark's bars.
+const PLUS_BAR: f32 = 2.0;
 /// Width of the price value field: three quarters of a panel-width unit,
 /// 84 pt at scale 1 (docs/bazaar-observations.md).
 const PRICE_FIELD_WIDTH: f32 = space::PANEL_WIDTH.pt() * 0.75;
 /// Width of the count value field. It holds three digits, so it does not move
 /// with the value, and the row still fits the box over Current Gil.
-const COUNT_FIELD_WIDTH: f32 = space::MARGIN.pt() * 1.75;
+const COUNT_FIELD_WIDTH: f32 = space::MARGIN.pt() * 1.5;
+/// Height of the count value field.
+const COUNT_FIELD_HEIGHT: f32 = space::MARGIN.pt();
+
+fn spawn_side_arrow(parent: &mut ChildSpawnerCommands, points_left: bool) {
+    let (width, rows) = SIDE_ARROW;
+    pixel_shape::spawn_shape(
+        parent,
+        width,
+        f32::from(rows),
+        &pixel_shape::side_triangle(width, rows, points_left),
+        ARROW,
+    );
+}
+
+/// The up or down arrow with its plus or minus mark. The mark hangs off the arrow's right
+/// side, so the arrow stays centred on the number.
+fn spawn_step_arrow(parent: &mut ChildSpawnerCommands, up: bool) {
+    let (width, rows) = STEP_ARROW;
+    let height = f32::from(rows);
+    let ((mark_width, mark_height), mark_top, spans): (_, _, Vec<Span>) = if up {
+        let (w, h) = PLUS_SIZE;
+        let bars = vec![
+            [(w - PLUS_BAR) / 2.0, 0.0, PLUS_BAR, h],
+            [0.0, (h - PLUS_BAR) / 2.0, w, PLUS_BAR],
+        ];
+        (PLUS_SIZE, -space::GUTTER.pt(), bars)
+    } else {
+        let (w, h) = MINUS_SIZE;
+        (MINUS_SIZE, height - h, vec![[0.0, 0.0, w, h]])
+    };
+    parent
+        .spawn(Node {
+            width: style::pt(width),
+            height: style::pt(height),
+            flex_shrink: 0.0,
+            ..default()
+        })
+        .with_children(|arrow| {
+            pixel_shape::spawn_shape(
+                arrow,
+                width,
+                height,
+                &pixel_shape::apex_triangle(width, rows, up),
+                ARROW,
+            );
+            arrow
+                .spawn(Node {
+                    position_type: PositionType::Absolute,
+                    left: style::pt(width),
+                    top: style::pt(mark_top),
+                    ..default()
+                })
+                .with_children(|mark| {
+                    pixel_shape::spawn_shape(mark, mark_width, mark_height, &spans, theme::TEXT);
+                });
+        });
+}
 
 /// Spawn the control as flex children of `parent`. The plus and minus arrows
 /// share a column with the number, so they stay over and under it at any
-/// scale. Every node is empty until [`part_style`] fills it.
+/// scale. Each text node is empty until [`part_style`] fills it. The arrows are
+/// drawn shapes, so the owner hides its box while there is no count.
 pub fn spawn<M: Component>(parent: &mut ChildSpawnerCommands, mark: impl Fn(StackCountPart) -> M) {
     spawn_with(parent, mark, false);
 }
@@ -220,10 +284,11 @@ fn spawn_with<M: Component>(
         row.spawn(Node {
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
+            row_gap: space::GUTTER.val(),
             ..default()
         })
         .with_children(|column| {
-            column.spawn(text(StackCountPart::Plus, ARROW_TEXT_PX.into()));
+            spawn_step_arrow(column, true);
             column
                 .spawn(Node {
                     flex_direction: FlexDirection::Row,
@@ -231,15 +296,16 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|number| {
-                    let width = if cap_below {
-                        PRICE_FIELD_WIDTH
+                    let (width, height) = if cap_below {
+                        (PRICE_FIELD_WIDTH, Val::Auto)
                     } else {
-                        COUNT_FIELD_WIDTH
+                        (COUNT_FIELD_WIDTH, style::pt(COUNT_FIELD_HEIGHT))
                     };
                     number
                         .spawn((
                             Node {
                                 width: style::pt(width),
+                                min_height: height,
                                 flex_shrink: 0.0,
                                 flex_direction: FlexDirection::Row,
                                 align_items: AlignItems::Center,
@@ -272,7 +338,7 @@ fn spawn_with<M: Component>(
                         ));
                     }
                 });
-            column.spawn(text(StackCountPart::Minus, ARROW_TEXT_PX.into()));
+            spawn_step_arrow(column, false);
         });
     };
     if cap_below {
@@ -297,30 +363,29 @@ fn spawn_with<M: Component>(
                     align_self: AlignSelf::Center,
                     ..default()
                 })
-                .with_children(|arrow| {
-                    arrow.spawn(text(StackCountPart::Less, ARROW_TEXT_PX.into()));
-                });
+                .with_children(|arrow| spawn_side_arrow(arrow, true));
                 value_column(row, true);
                 row.spawn(Node {
                     flex_direction: FlexDirection::Column,
+                    row_gap: space::GUTTER.val(),
                     ..default()
                 })
                 .with_children(|right| {
-                    // An unseen arrow line puts the arrows level with the number.
-                    right.spawn((
-                        Text::new(" "),
-                        text_font(ARROW_TEXT_PX),
-                        TextColor(Color::NONE),
-                    ));
+                    // An unseen arrow's height puts the right arrow level with the number.
+                    right.spawn(Node {
+                        height: style::pt(f32::from(STEP_ARROW.1)),
+                        ..default()
+                    });
                     right
                         .spawn(Node {
                             flex_direction: FlexDirection::Row,
                             align_items: AlignItems::Center,
                             column_gap: space::GUTTER.times(3.0).val(),
+                            min_height: style::pt(COUNT_FIELD_HEIGHT),
                             ..default()
                         })
                         .with_children(|line| {
-                            line.spawn(text(StackCountPart::More, ARROW_TEXT_PX.into()));
+                            spawn_side_arrow(line, false);
                             line.spawn(text(StackCountPart::One, LABEL_TEXT_PX.into()));
                         });
                     right.spawn(text(StackCountPart::Max, LABEL_TEXT_PX.into()));
@@ -340,7 +405,7 @@ fn spawn_with<M: Component>(
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::Center,
-                    column_gap: space::GUTTER.val(),
+                    column_gap: space::GUTTER.times(1.25).val(),
                     ..default()
                 })
                 .with_children(|row| {
@@ -349,25 +414,22 @@ fn spawn_with<M: Component>(
                         text_size::RULE_TITLE,
                         text_size::RULE_TITLE_TRACKING_PX,
                     ));
-                    row.spawn(text(StackCountPart::Less, ARROW_TEXT_PX.into()));
+                    spawn_side_arrow(row, true);
                     value_column(row, false);
                     row.spawn(caption(StackCountPart::Max, text_size::TITLE, 0.0));
-                    row.spawn(text(StackCountPart::More, ARROW_TEXT_PX.into()));
+                    spawn_side_arrow(row, false);
                     row.spawn(caption(StackCountPart::One, text_size::TITLE, 0.0));
                 });
         });
 }
 
-/// Text, tint and background of one node. Without a count every node is
-/// empty, so the control takes no room.
+/// Text, tint and background of one text node. Without a count every one is empty.
 pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, Color, Color) {
     let Some(count) = count else {
         return (String::new(), theme::TEXT, Color::NONE);
     };
     match part {
         StackCountPart::All => ("All".into(), theme::TEXT, Color::NONE),
-        StackCountPart::Less => ("\u{25c4}".into(), ARROW, Color::NONE),
-        StackCountPart::Plus => ("\u{25b2}+".into(), ARROW, Color::NONE),
         StackCountPart::Value if count.digitwise => {
             (count.digit_parts().0, Color::WHITE, Color::NONE)
         }
@@ -387,7 +449,6 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
             Color::NONE,
         ),
         StackCountPart::Value => (count.value.to_string(), Color::WHITE, Color::NONE),
-        StackCountPart::Minus => ("\u{25bc}-".into(), ARROW, Color::NONE),
         StackCountPart::Max if count.gil => (
             format!("/{} G", group_digits(count.max)),
             theme::TEXT,
@@ -395,7 +456,6 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
         ),
         // The reference leaves room between the slash and the maximum.
         StackCountPart::Max => (format!("/ {}", count.max), theme::TEXT, Color::NONE),
-        StackCountPart::More => ("\u{25ba}".into(), ARROW, Color::NONE),
         StackCountPart::One => (count.min.to_string(), theme::TEXT, Color::NONE),
     }
 }
@@ -514,6 +574,57 @@ mod tests {
             .is_empty());
     }
 
+    /// Sizes are the reference triangles and marks at 1280x720
+    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png), each within 0.9
+    /// to 1.1: side arrows 9.4 by 10.25, up and down 10.6 by 9.75, plus 5.6 by 7.9, minus
+    /// 6 by 2.5.
+    #[test]
+    fn the_arrows_and_step_marks_are_drawn_shapes_at_the_reference_sizes() {
+        use bevy::ecs::system::RunSystemOnce;
+        use std::collections::BTreeSet;
+        #[derive(Component)]
+        struct Part;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|parent| spawn(parent, |_| Part));
+            })
+            .unwrap();
+        let spans: Vec<(Entity, Color)> = world
+            .query::<(&ChildOf, &BackgroundColor)>()
+            .iter(&world)
+            .map(|(child, fill)| (child.parent(), fill.0))
+            .collect();
+        let shapes = |color: Color| {
+            let owners: BTreeSet<Entity> = spans
+                .iter()
+                .filter(|(_, fill)| *fill == color)
+                .map(|(owner, _)| *owner)
+                .collect();
+            owners
+                .into_iter()
+                .map(|owner| {
+                    let node = world.get::<Node>(owner).unwrap();
+                    (node.width, node.height)
+                })
+                .collect::<Vec<_>>()
+        };
+        let arrows = shapes(ARROW);
+        assert_eq!(arrows.len(), 4);
+        for size in [(9.5, 11.0), (11.0, 10.0)] {
+            let size = (style::pt(size.0), style::pt(size.1));
+            assert_eq!(arrows.iter().filter(|&&arrow| arrow == size).count(), 2);
+        }
+        let marks = shapes(theme::TEXT);
+        assert_eq!(marks.len(), 2);
+        for size in [(6.0, 8.0), (6.0, 2.5)] {
+            assert!(marks.contains(&(style::pt(size.0), style::pt(size.1))));
+        }
+    }
+
     #[test]
     fn the_count_captions_take_the_slanted_menu_face() {
         use bevy::ecs::system::RunSystemOnce;
@@ -548,7 +659,6 @@ mod tests {
         ] {
             assert_eq!(of(part), (true, text_size::TITLE.into()), "{part:?}");
         }
-        assert!(!of(StackCountPart::Less).0, "the arrows are not captions");
     }
 
     #[test]
@@ -557,16 +667,14 @@ mod tests {
         count.up();
         let row: String = [
             StackCountPart::All,
-            StackCountPart::Less,
             StackCountPart::Value,
             StackCountPart::Max,
-            StackCountPart::More,
             StackCountPart::One,
         ]
         .into_iter()
         .map(|part| part_style(Some(&count), part).0)
         .collect();
-        assert_eq!(row, "All\u{25c4}2/ 12\u{25ba}1");
+        assert_eq!(row, "All2/ 121");
         assert!(part_style(None, StackCountPart::Value).0.is_empty());
     }
 }

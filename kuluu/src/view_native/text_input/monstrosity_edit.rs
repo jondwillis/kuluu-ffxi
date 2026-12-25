@@ -288,11 +288,7 @@ pub(super) fn apply_choices(
                 pops = 1;
             }
             FACULTIES_PAGE if action.action == TYPE_FILTER_ACTION => {
-                let owned = data
-                    .records
-                    .iter()
-                    .filter(|record| roster.owns_instinct(record.value));
-                filter.open_type(owned, &data.families);
+                filter.open_type(&data.records, &data.families);
             }
             FACULTIES_PAGE if action.action == COST_FILTER_ACTION => filter.open_cost(),
             FACULTIES_PAGE => {
@@ -501,6 +497,7 @@ mod tests {
             rank: 0,
             infamy: 0,
             name_tokens: [248, 1],
+            party_name: None,
         });
         for (slot, mask, tokens) in [(0, 0x08, [2, 1]), (1, 0x10, [248, 2])] {
             let request = name_request(&snapshot, slot, 2).expect("request");

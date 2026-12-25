@@ -127,3 +127,41 @@ fn real_dat_cure_bubbles_ring_the_body_axis_in_five_directions() {
     azimuths.dedup();
     assert!(azimuths.len() <= 6, "azimuth spread {azimuths:?}");
 }
+
+#[test]
+fn moving_a_generator_by_its_mesh_leaves_born_elements_where_they_were() {
+    let shift = Vec3::new(3.0, 0.0, -2.0);
+    for birth_frame in [true, false] {
+        let mut g = framed(ParticleGeneratorDef {
+            birth_frame,
+            ..Default::default()
+        });
+        let mesh = g.entity;
+        g.origin = Vec3::new(10.0, 0.0, 0.0);
+        emit(&mut g, 90.0);
+        let born = track_position(&g, &g.particles[0], 0.0);
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        sim.set_origin_drawn_by(mesh, Vec3::new(10.0, 0.0, 0.0) + shift);
+        let g = &sim.generators[0];
+        assert_eq!(g.origin, Vec3::new(10.0, 0.0, 0.0) + shift);
+        let now = track_position(g, &g.particles[0], 0.0);
+        let want = if birth_frame { born } else { born + shift };
+        assert!(
+            now.distance(want) < 1e-4,
+            "birth_frame {birth_frame}: {now}"
+        );
+    }
+}
+
+#[test]
+fn dampening_a_generator_by_its_mesh_ends_it_and_its_elements() {
+    let mut g = framed(ParticleGeneratorDef::default());
+    let mesh = g.entity;
+    emit(&mut g, 90.0);
+    let mut sim = ParticleSimulator::default();
+    sim.generators.push(g);
+    sim.dampen_generator_drawn_by(mesh);
+    assert!(sim.generators[0].stopped);
+    assert!(sim.generators[0].particles.is_empty());
+}

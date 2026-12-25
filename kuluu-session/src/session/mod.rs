@@ -3945,6 +3945,33 @@ fn face_target_for(target_index: u16, self_act_index: Option<u16>) -> u16 {
     }
 }
 
+// The face target after an action. A self cast with nothing else selected faces the caster
+// (docs/remote-caster-mw00-control-implement-084c-w332-20261224.json). A self cast with
+// another target selected was not recorded, so that target stays.
+fn face_target_after_action(
+    current: u16,
+    kind: &crate::state::ActionKind,
+    target_index: u16,
+    self_act_index: Option<u16>,
+) -> u16 {
+    let self_cast = matches!(kind, crate::state::ActionKind::CastMagic { .. })
+        && self_act_index == Some(target_index);
+    if self_cast && current == 0 {
+        target_index
+    } else {
+        current
+    }
+}
+
+// Standing means the position of the previous position update is unchanged.
+fn move_flame(last_sent: Option<Vec3>, now: Vec3) -> u16 {
+    if last_sent == Some(now) {
+        ffxi_proto::map::c2s::pos::MOVE_FLAME_STANDING
+    } else {
+        0
+    }
+}
+
 pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
 /// Period of the event VM clock. A timed wait ends on a tick: at the session

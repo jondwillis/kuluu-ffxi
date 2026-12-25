@@ -1,9 +1,17 @@
 use kuluu_render_core::name_claim::{in_team_block, PC_COLOR_SIDES};
-use kuluu_snapshot::SelfConflict;
+use kuluu_snapshot::{BallistaBase, BallistaGauges, SelfConflict};
 
 /// The zone where allegiance 8 and 9 show the scoreboard
 /// (docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json).
 const ALLEGIANCE_8_9_ZONE: u16 = 286;
+
+/// The second bar of a Base row: the wire value that hides it, the wire units
+/// of one drawn step and the steps of a full bar. The full width is inferred
+/// from measured fills
+/// (docs/ballista-zone286-0x072-hud-observations-implement-084c-w362-20261225.json).
+const SECOND_HIDDEN: u16 = 0x3FFF;
+const SECOND_UNITS_PER_STEP: u16 = 30;
+const SECOND_FULL_STEPS: f32 = 720.0;
 
 /// Burner bits of a Brenner match: one burner for each set bit of these in the
 /// Flammes word, at most five.
@@ -60,6 +68,77 @@ pub struct ConflictView {
     pub flammes: Option<Flammes>,
     pub petra_count: i32,
     pub gate_breach: bool,
+}
+
+/// What the Conflict HUD draws: the scoreboard and, in zone 286, the Base rows
+/// under it. Either shows without the other; nation match data leaves
+/// allegiance 8 and 9 the Base rows alone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConflictHud {
+    pub scoreboard: Option<ConflictView>,
+    pub ballista: Option<BallistaView>,
+}
+
+impl ConflictHud {
+    /// `None` when neither part shows.
+    pub fn new(
+        allegiance: u8,
+        zone: Option<u16>,
+        conflict: &SelfConflict,
+        gauges: Option<&BallistaGauges>,
+    ) -> Option<Self> {
+        let scoreboard = ConflictView::new(allegiance, zone, conflict);
+        let ballista = BallistaView::new(allegiance, zone, gauges);
+        (scoreboard.is_some() || ballista.is_some()).then_some(Self {
+            scoreboard,
+            ballista,
+        })
+    }
+}
+
+/// The two Base rows, the share gauge between them and the star count.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BallistaView {
+    pub gauges: BallistaGauges,
+}
+
+impl BallistaView {
+    /// `None` outside the two sides of zone 286. Without data every value is
+    /// zero (docs/ballista-zone286-0x072-hud-observations-implement-084c-w362-20261225.json).
+    pub fn new(allegiance: u8, zone: Option<u16>, gauges: Option<&BallistaGauges>) -> Option<Self> {
+        (PC_COLOR_SIDES.contains(&allegiance) && zone == Some(ALLEGIANCE_8_9_ZONE)).then(|| Self {
+            gauges: gauges.copied().unwrap_or_default(),
+        })
+    }
+
+    /// The part of the share gauge that is blue, from the left. The rest is
+    /// red, and all of it when neither side has a share.
+    pub fn blue_share(&self) -> f32 {
+        let blue = f32::from(self.gauges.blue.share);
+        let total = blue + f32::from(self.gauges.red.share);
+        if total > 0.0 {
+            blue / total
+        } else {
+            0.0
+        }
+    }
+
+    /// The text beside the star.
+    pub fn star_line(&self) -> String {
+        format!("x {:02}", self.gauges.stars)
+    }
+}
+
+/// The filled part of the first bar. Values above 100 percent have not been
+/// observed and fill the bar.
+pub fn percent_fill(base: BallistaBase) -> f32 {
+    f32::from(base.percent.min(100)) / 100.0
+}
+
+/// The filled part of the second bar, or `None` for no bar at all.
+pub fn second_fill(base: BallistaBase) -> Option<f32> {
+    (base.second != SECOND_HIDDEN)
+        .then(|| (f32::from(base.second / SECOND_UNITS_PER_STEP) / SECOND_FULL_STEPS).min(1.0))
 }
 
 /// Whether the allegiance shows the scoreboard: the team block, and allegiance 8 and 9 in

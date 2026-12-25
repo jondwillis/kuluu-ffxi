@@ -2325,6 +2325,7 @@ pub(crate) fn build_subpacket_pos(
     z: f32,
     heading: u8,
     face_target: u16,
+    move_flame: u16,
 ) -> Option<Vec<u8>> {
     if !(x.is_finite() && y.is_finite() && z.is_finite()) {
         return None;
@@ -2334,6 +2335,7 @@ pub(crate) fn build_subpacket_pos(
     buf[4..8].copy_from_slice(&x.to_le_bytes());
     buf[8..12].copy_from_slice(&z.to_le_bytes());
     buf[12..16].copy_from_slice(&y.to_le_bytes());
+    buf[ffxi_proto::map::c2s::pos::MOVE_FLAME].copy_from_slice(&move_flame.to_le_bytes());
     buf[20] = heading;
     // GP_CLI_COMMAND_POS.facetarget (vendor/server/src/map/packets/c2s/0x015_pos.h): the targid
     // we're looking at, relayed by the server so other clients turn our head. +21
@@ -2349,6 +2351,18 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// The 0x015 a standing caster sends after a self Cure, TimeNow aside
+    /// (docs/remote-caster-mw00-control-implement-084c-w332-20261224.json).
+    #[test]
+    fn a_standing_position_update_matches_the_reference_bytes() {
+        let packet = super::build_subpacket_pos(0x013c, 60.0, 262.0, -62.0, 192, 1024, 2)
+            .expect("finite coordinates");
+        assert_eq!(packet[..4], [0x15, 0x10, 0x3c, 0x01]);
+        let body: String = packet[4..24].iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(body, "00007042000078c20000834300000200c0000004");
+        assert_eq!(packet[28..], [0; 4]);
+    }
 
     /// c2s 0x03B as the server reads it: kind, the mannequin's container, slot
     /// and equipment slot, then Storage and the item's slot

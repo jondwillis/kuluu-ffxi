@@ -77,6 +77,26 @@ fn net_stats_clear_on_a_new_map_connection_zone_change_and_disconnect() {
 }
 
 #[test]
+fn ballista_gauges_keep_the_first_reply_until_the_zone_changes() {
+    let mut s = SessionState::default();
+    let gauges = |stars| kuluu_snapshot::BallistaGauges {
+        stars,
+        ..Default::default()
+    };
+    assert!(s.apply_event(&AgentEvent::BallistaGaugesReceived { gauges: gauges(2) }));
+    assert!(!s.apply_event(&AgentEvent::BallistaGaugesReceived { gauges: gauges(5) }));
+    assert_eq!(s.ballista_gauges, Some(gauges(2)));
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(286),
+        to: 104,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.ballista_gauges, None);
+    assert!(s.apply_event(&AgentEvent::BallistaGaugesReceived { gauges: gauges(5) }));
+}
+
+#[test]
 fn weather_fold_sets_and_zone_change_clears() {
     let mut s = SessionState::default();
     assert_eq!(s.current_weather, None);
@@ -436,6 +456,67 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
     assert!(s.monstrosity.main().is_some());
     s.apply_event(&AgentEvent::JobInfoUpdated { info: info(1) });
     assert_eq!(s.monstrosity, Default::default());
+}
+
+/// The own character gets no 0x00D General block, so its marker and party box
+/// name come from the monster state.
+#[test]
+fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
+    use ffxi_proto::monstrosity::{MonstrosityMisc, PartyMonsterName};
+    const SELF_ID: u32 = 7;
+    let mut s = SessionState {
+        char_id: Some(SELF_ID),
+        ..Default::default()
+    };
+    let info = |mjob_no| AgentEvent::JobInfoUpdated {
+        info: JobInfoState {
+            mjob_no,
+            sjob_no: 0,
+            unlocked: 0,
+            sub_job_unlocked: false,
+            job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+            equip_lock_slots: 0,
+            mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
+        },
+    };
+    let marked = |s: &SessionState, id| {
+        let entity = make_test_entity(id, Some("Tester"), EntityKind::Pc);
+        crate::wire_translate::entity_to_wire_in(s, &entity).monstrosity
+    };
+    s.apply_event(&info(23));
+    assert!(!marked(&s, SELF_ID));
+    let mut misc = [0u8; 216];
+    misc[0] = 3;
+    misc[4] = 1;
+    let misc = MonstrosityMisc::decode(&misc).unwrap().unwrap();
+    s.apply_event(&AgentEvent::MonstrosityMiscReceived {
+        misc: Box::new(misc),
+    });
+    let name = PartyMonsterName {
+        species: 1,
+        words: [1, 128],
+    };
+    assert!(s.apply_event(&AgentEvent::MonstrosityPartyNameReceived { name: Some(name) }));
+    assert!(marked(&s, SELF_ID));
+    assert!(!marked(&s, SELF_ID + 1));
+    let shown = |s: &SessionState| {
+        crate::wire_translate::state_to_snapshot(s)
+            .self_monster
+            .and_then(|monster| monster.party_name)
+    };
+    assert_eq!(
+        shown(&s),
+        Some(kuluu_snapshot::MonsterPartyName {
+            species: 1,
+            words: [1, 128],
+        })
+    );
+    s.apply_event(&AgentEvent::MonstrosityPartyNameReceived { name: None });
+    assert_eq!(shown(&s), None);
+    s.apply_event(&info(1));
+    assert!(!marked(&s, SELF_ID));
 }
 
 #[test]
@@ -4014,6 +4095,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MonstrosityRecordReceived { .. } => (),
         AgentEvent::MonstrosityMiscReceived { .. } => (),
         AgentEvent::MonstrosityNameReceived { .. } => (),
+        AgentEvent::MonstrosityPartyNameReceived { .. } => (),
         AgentEvent::UnityEvaluationReceived { .. } => (),
         AgentEvent::UnityRankingReceived { .. } => (),
         AgentEvent::MeritBalancesReceived { .. } => (),
@@ -4179,6 +4261,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         | AgentEvent::EventActorPlaced { .. }
         | AgentEvent::EventActorModel { .. }
         | AgentEvent::SelfConflictUpdated { .. }
+        | AgentEvent::BallistaGaugesReceived { .. }
         | AgentEvent::ActorLevelSyncUpdated { .. } => (),
     }
 }
@@ -8128,6 +8211,9 @@ fn objective_utility_applies_each_packet_by_its_flags() {
     let fence = state.objective.fence.unwrap();
     assert_eq!((fence.radius, fence.blue), (8.0, false));
     assert_eq!(state.objective.gate_id, Some(13));
+    apply_objective_case(&mut state, "fence-blue");
+    let fence = state.objective.fence.unwrap();
+    assert_eq!((fence.radius, fence.blue), (3.0, true));
     apply_objective_case(&mut state, "fence-removed-by-countdown");
     assert_eq!(state.objective.fence, None);
     assert_eq!(state.objective.gate_id, Some(13));
@@ -8570,4 +8656,96 @@ fn an_event_end_releases_the_lock_unless_the_event_kept_it() {
         s.apply_event(&AgentEvent::ControlReleased);
         assert!(!s.control_lock.locked);
     }
+}
+
+const FURROW_DOOR: u32 = 7;
+
+fn furrow_door(animation: u8) -> AgentEvent {
+    let mut door = make_test_entity(FURROW_DOOR, None, EntityKind::Npc);
+    door.look = Some(ffxi_proto::decode::LookData::Door {
+        size: 2,
+        door_id: None,
+    });
+    door.npc_state = Some(ffxi_proto::decode::NpcState {
+        animation,
+        ..Default::default()
+    });
+    AgentEvent::EntityUpserted {
+        entity: door,
+        pos_present: true,
+    }
+}
+
+/// An event opens a shut door and ends. `keep` is the event's 0xAC keep flag on that door.
+fn end_an_event_that_opens_a_door(keep: bool) -> SessionState {
+    use crate::event_dialog::{CutsceneScope, EventSessionExit, ResolvedCue};
+    use ffxi_proto::decode::animation::{CLOSE_DOOR, OPEN_DOOR};
+
+    let mut s = SessionState::default();
+    s.apply_event(&furrow_door(CLOSE_DOOR));
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+    let mut scope = CutsceneScope::default();
+    scope.start(1012, &tx);
+    let actor = CutsceneActor::Entity {
+        server_id: FURROW_DOOR,
+    };
+    scope.push(
+        ResolvedCue::Scene(CutsceneCue::Mount {
+            target: actor,
+            status_event: OPEN_DOOR,
+            mount_id: None,
+        }),
+        &tx,
+    );
+    if keep {
+        scope.push(
+            ResolvedCue::ActorRetention {
+                actor,
+                change: ffxi_event::cue::ActorRetention::Keep,
+            },
+            &tx,
+        );
+    }
+    scope.end(EventSessionExit::ScriptEnded, &tx);
+    while let Ok(event) = rx.try_recv() {
+        s.apply_event(&event);
+    }
+    s
+}
+
+fn door_animation(s: &SessionState) -> u8 {
+    s.entities[s.entity_index[&FURROW_DOOR]]
+        .npc_state
+        .expect("the door has a state")
+        .animation
+}
+
+/// The reference stores the event status of a kept entity as its server status at the event end
+/// (docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json, `rule_b_door_status`).
+#[test]
+fn a_kept_door_keeps_the_event_status_after_the_event_end() {
+    use ffxi_proto::decode::animation::{CLOSE_DOOR, OPEN_DOOR};
+    let mut s = end_an_event_that_opens_a_door(true);
+    assert_eq!(door_animation(&s), OPEN_DOOR);
+
+    let AgentEvent::EntityUpserted { mut entity, .. } = furrow_door(CLOSE_DOOR) else {
+        unreachable!()
+    };
+    entity.npc_state = None;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity,
+        pos_present: true,
+    });
+    assert_eq!(door_animation(&s), OPEN_DOOR, "no animation in that update");
+
+    s.apply_event(&furrow_door(CLOSE_DOOR));
+    assert_eq!(door_animation(&s), CLOSE_DOOR);
+}
+
+#[test]
+fn an_unkept_door_keeps_its_server_status_after_the_event_end() {
+    assert_eq!(
+        door_animation(&end_an_event_that_opens_a_door(false)),
+        ffxi_proto::decode::animation::CLOSE_DOOR
+    );
 }

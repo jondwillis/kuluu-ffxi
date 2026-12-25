@@ -4,7 +4,7 @@
 //! colour to the stage's RGBA over the stage's frames; 0 frames means at once. The task
 //! outlives the routine that started it. A later stage on the same actor replaces it, and the
 //! new task starts from the colour the old one had reached. The alpha byte scales the body
-//! opacity with the reference gain ([`RoutineActorColour::drawn_opacity`]), and
+//! opacity on the reference curve ([`RoutineActorColour::drawn_opacity`]), and
 //! [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
 //! The RGB bytes scale only the ambient lighting term of the body ([`RoutineActorColour::ambient_multiplier`]).
 //!
@@ -25,7 +25,6 @@ use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
 use kuluu_snapshot::EntityKind;
 
-use crate::actor_visibility::actor_colour_opacity;
 use crate::defeat_latch::DeadFromAction;
 use crate::ffxi_actor_render::{ActorLookPublished, FfxiRenderRoot};
 use crate::routine_timeline::SchedulerStageEvent;
@@ -41,6 +40,26 @@ const NEUTRAL_CHANNEL: f32 = 128.0;
 /// The colour an actor has before any stage ran: the reference builds a model with all four
 /// bytes at 0x80.
 const INITIAL_COLOUR: [f32; 4] = [NEUTRAL_CHANNEL; 4];
+
+/// The colour alpha, over the neutral byte, from which a routine colour draws the body opaque.
+const OPAQUE_FROM_ALPHA: f32 = 0.8;
+
+/// The drawn opacity per unit of colour alpha below [`OPAQUE_FROM_ALPHA`]. The reference drew an
+/// opaque chest down to 0.8, stepped to about 0.64 and then fell linearly, in three reveals
+/// (docs/trove-chest-fade-same-session-implement-084c-w360-20261225.json). The cause of the step
+/// is not known. The near-camera and own-invisible colours use their own gain
+/// ([`crate::actor_visibility`]), which their paired records fit.
+const FADING_GAIN: f32 = 0.86;
+
+/// The opacity the reference draws for a routine colour alpha of `alpha`, where 1 is the neutral
+/// byte 0x80.
+fn routine_colour_opacity(alpha: f32) -> f32 {
+    if alpha >= OPAQUE_FROM_ALPHA {
+        1.0
+    } else {
+        FADING_GAIN * alpha
+    }
+}
 
 /// Orders the colour systems: stage consumption, then the colour update.
 /// The actor fade composition runs after this set in the same frame.
@@ -106,7 +125,7 @@ impl RoutineActorColour {
     /// The opacity the reference draws for this colour: 0 is invisible, 1 is the model's own.
     /// It is the composite gain as it stands, in both blends.
     pub fn drawn_opacity(&self) -> f32 {
-        actor_colour_opacity(self.alpha())
+        routine_colour_opacity(self.alpha())
     }
 
     /// The composite gain of this colour. It takes no linear-light exponent: a fading chest
@@ -270,16 +289,19 @@ mod tests {
         }
     }
 
+    /// The reference curve for a linear fade: opaque down to 0.8 of the neutral byte, then 0.86
+    /// of it (docs/trove-chest-fade-same-session-implement-084c-w360-20261225.json). The bytes
+    /// truncate, so frames 19 and 72 sit just under the values for an unrounded alpha.
     #[test]
-    fn a_fade_to_zero_from_the_initial_colour_is_opaque_until_the_gain_is_used_up() {
+    fn a_fade_to_zero_from_the_initial_colour_steps_down_below_four_fifths_alpha() {
         assert_eq!(INITIAL_COLOUR[3], 128.0);
         let mut task = RoutineActorColour::starting(INITIAL_COLOUR, [128, 128, 128, 0], 90, false);
         for (frame, drawn) in [
             (0.0, 1.0),
             (17.0, 1.0),
-            (18.0, 0.996),
-            (45.0, 0.625),
-            (72.0, 0.244),
+            (19.0, 0.672),
+            (45.0, 0.43),
+            (72.0, 0.168),
             (90.0, 0.0),
         ] {
             task.elapsed_frames = frame;

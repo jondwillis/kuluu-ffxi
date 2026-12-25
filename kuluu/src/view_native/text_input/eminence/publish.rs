@@ -139,6 +139,8 @@ fn prompt_content(owned: bool) -> MenuPageContent {
         vertical: MenuVerticalPolicy::SideBySide,
         presentation: MenuPresentation {
             surface: surface(owned),
+            // The reference keeps Commands drawn behind the question.
+            retain_root_backdrop: owned,
             ..default()
         },
     }
@@ -219,6 +221,7 @@ pub(super) fn publish_pages(
             .map(|(page, list)| {
                 let content = QuestsListPage {
                     heading: list.heading.clone(),
+                    count: list.count.clone(),
                     rows: list.rows.iter().map(|row| row.view.clone()).collect(),
                     empty: list.empty.clone(),
                 };

@@ -1411,7 +1411,7 @@ pub fn update_menu_help_bar(
                 .or_else(|| Some((String::new(), sources.event_map_zone_name()?)))
                 .map(|(title, hint)| BarContent {
                     title,
-                    counter: None,
+                    counter: sources.mog_house.as_ref().and_then(|help| help.1),
                     hint,
                 }),
             false,
@@ -1736,6 +1736,8 @@ fn equipment_storage_phrase(cursor: usize) -> String {
     }
 }
 
+#[cfg(test)]
+mod mog_house_tests;
 #[cfg(test)]
 mod tests {
     #[test]
@@ -2889,7 +2891,7 @@ mod tests {
         assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
     }
 
-    fn ordinary_help_fixture() -> App {
+    pub(super) fn ordinary_help_fixture() -> App {
         let mut app = App::new();
         super::super::catalogue_menu::tests::synthetic_art(&mut app);
         app.add_plugins(super::super::catalogue_menu::CatalogueOrdinaryTypographyPlugin)
@@ -2945,7 +2947,7 @@ mod tests {
             }),
         ));
     }
-    fn help_texts(world: &mut World) -> Vec<String> {
+    pub(super) fn help_texts(world: &mut World) -> Vec<String> {
         world
             .query_filtered::<&Text, Or<(With<MenuHelpTitle>, With<MenuHelpHint>)>>()
             .iter(world)
