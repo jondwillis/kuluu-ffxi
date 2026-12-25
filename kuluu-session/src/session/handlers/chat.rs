@@ -20,6 +20,34 @@ pub(super) const OPCODES: &[u16] = &[
     ffxi_proto::linkshell_concierge::S2C_LIST,
 ];
 
+/// The chat lines of an s2c 0x009 system message. The installed system-table
+/// entry of the same number gives the text and the log mode that colours it:
+/// the reference drew the party refusals 21 and 23 in mode 123 and the decline
+/// line 11 in mode 121. Without the install, the party messages keep their
+/// plain text.
+pub(in crate::session) fn std_message_lines(
+    data: &[u8],
+    sysmes: &mut treasure::SysMesResolver,
+    self_name: &str,
+) -> Vec<ChatLine> {
+    let installed = std_message_number(data).and_then(|message_id| {
+        let params = std_message_text_params(data);
+        let [para, para2, para3, para4] = params.numbers;
+        let message = decode::SystemMessage {
+            para,
+            para2,
+            message_id,
+        };
+        sysmes.system_message_with_strings(&message, self_name, &params.strings, [para3, para4])
+    });
+    installed.unwrap_or_else(|| {
+        std_message_party_text(data)
+            .map(|text| ChatLine::plain(ChatChannel::System, "<server>", text))
+            .into_iter()
+            .collect()
+    })
+}
+
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
     sub: &framing::SubPacket<'_>,
@@ -70,36 +98,15 @@ pub(super) fn handle(
         s2c::MESSAGE => {
             if let Some(line) = decode_std_message_examine(sub.data, name_cache) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
-            } else if let Some(text) = std_message_party_text(sub.data) {
-                let _ = event_tx.send(AgentEvent::ChatLine {
-                    line: ChatLine {
-                        spans: Vec::new(),
-                        channel: ChatChannel::System,
-                        sender: "<server>".into(),
-                        text: text.into(),
-                        server_ts: 0,
-                        relation: None,
-                        result: None,
-                        battle: None,
-                    },
-                });
-            } else if let Some(lines) = std_message_number(sub.data).and_then(|message_id| {
-                // The reference printed messages 260 and 261 as the installed
-                // system-table entries of the same number.
-                let params = std_message_text_params(sub.data);
-                let [para, para2, para3, para4] = params.numbers;
-                let message = decode::SystemMessage {
-                    para,
-                    para2,
-                    message_id,
-                };
-                sysmes.system_message_with_strings(
-                    &message,
-                    self_char_name,
-                    &params.strings,
-                    [para3, para4],
-                )
-            }) {
+                return true;
+            }
+            let lines = std_message_lines(sub.data, sysmes, self_char_name);
+            if lines.is_empty() {
+                tracing::debug!(
+                    message = ?std_message_number(sub.data),
+                    "s2c 0x009 message without an installed entry"
+                );
+            } else {
                 tracing::debug!(
                     target: "kuluu_session::battle_message",
                     message = ?std_message_number(sub.data),
@@ -112,11 +119,6 @@ pub(super) fn handle(
                 for line in lines {
                     let _ = event_tx.send(AgentEvent::ChatLine { line });
                 }
-            } else {
-                tracing::debug!(
-                    message = ?std_message_number(sub.data),
-                    "s2c 0x009 message without an installed entry"
-                );
             }
         }
         ffxi_proto::translate::S2C_REPLY => {
@@ -261,4 +263,50 @@ fn lockstyle_refusal(
     sysmes
         .system_message(&message, player_name)
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An s2c 0x009 body for message `number`: MesNo u16 @6.
+    fn body(number: u8) -> [u8; 9] {
+        [5, 0, 0, 0, 0x00, 0x04, number, 0x00, 0]
+    }
+
+    #[test]
+    fn party_messages_keep_their_text_without_the_install() {
+        let mut sysmes = treasure::SysMesResolver::new(None);
+        let lines = std_message_lines(&body(21), &mut sysmes, "Shadenative");
+        assert_eq!(lines.len(), 1);
+        assert_eq!(lines[0].channel, ChatChannel::System);
+        assert_eq!(lines[0].text, "You are not the party leader.");
+    }
+
+    /// The reference drew 21 and 23 in mode 123 and 11 in mode 121
+    /// (docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json,
+    /// docs/two-client-social-paired-observations-20261201.json).
+    #[test]
+    fn party_messages_take_the_installed_log_mode() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut sysmes = treasure::SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        for (number, mode) in [(11, 121), (21, 123), (23, 123)] {
+            let lines = std_message_lines(&body(number), &mut sysmes, "Shadenative");
+            assert_eq!(lines.len(), 1, "{number}");
+            assert_eq!(
+                lines[0].channel,
+                ChatChannel::GameMessage {
+                    log_mode: Some(mode)
+                },
+                "{number}"
+            );
+            assert_eq!(
+                Some(lines[0].text.as_str()),
+                std_message_party_text(&body(number)),
+                "{number}"
+            );
+        }
+    }
 }
