@@ -754,6 +754,7 @@ async fn run_map_session(
     } = args;
     // The resend task owns every later copy of the login, as in the reference.
     map.send_bootstrap(bootstrap).await?;
+    tracing::info!(iteration, "map login sent");
     map.start_login_retry(bootstrap, LOGIN_RETRY_PERIOD, LOGIN_RESENDS)?;
 
     if iteration == 1 {
