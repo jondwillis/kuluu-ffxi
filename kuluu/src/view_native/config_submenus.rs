@@ -9,7 +9,7 @@
 //!
 //! | Rows | Owner |
 //! | --- | --- |
-//! | Log Window 1 and 2 switches | [`ConfigStore`](crate::config_store::ConfigStore), applied to the routes of [`ChatLogSettings`] |
+//! | Log Window 1 and 2 switches | [`ConfigStore`](crate::config_store::ConfigStore), applied to the routes of [`ChatLogSettings`] when the player leaves the list page |
 //! | Windows > Window 1 and Window 2 fields | `ConfigStore`, applied to the windows of [`ChatLogSettings`] |
 //! | Font Colors levels | `ConfigStore`, applied to [`ChatPalette`] for the channels each row lists: chat channels, and game messages by log mode. Battle lines have no message class yet, so most For Self and For Others colours are stored only |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
@@ -30,8 +30,8 @@ use kuluu_render::hud::config_page::{
 };
 use kuluu_render::hud::config_submenu::RowGroupExt;
 use kuluu_render::hud::config_submenu::{
-    all_rows, open_list, unclamped_level_color, ConfigListCursors, ConfigSubmenuPresenterPlugin,
-    ListOutcome, LogWindow, RowGroup, LOG_WINDOW_KEYS,
+    all_rows, open_list, unclamped_level_color, ConfigListCursors, ConfigListId,
+    ConfigSubmenuPresenterPlugin, ListOutcome, LogWindow, RowGroup, LOG_WINDOW_KEYS,
 };
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::ChatTimestamp;
@@ -139,11 +139,27 @@ pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
 }
 
 /// Applies the Windows and Log fields to the chat log, also while Config is
-/// open.
-fn sync_chat_log(values: Res<ConfigFieldValues>, mut log: ResMut<ChatLogSettings>) {
-    if values.is_changed() {
-        log.set_if_neq(chat_log_settings(&values));
+/// open. An open Log list holds its route switches until the player leaves
+/// that page: the reference redrew the changed window on Left, Right or
+/// Escape, not at the toggle
+/// (docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json).
+fn sync_chat_log(
+    values: Res<ConfigFieldValues>,
+    mode: Res<InputMode>,
+    mut log_page: Local<Option<ConfigListId>>,
+    mut log: ResMut<ChatLogSettings>,
+) {
+    let open = open_list(&mode).filter(|list| matches!(list, ConfigListId::Log(..)));
+    let turned = *log_page != open;
+    if !turned && !values.is_changed() {
+        return;
     }
+    *log_page = open;
+    let mut want = chat_log_settings(&values);
+    if open.is_some() && !turned {
+        want.routes = log.routes;
+    }
+    log.set_if_neq(want);
 }
 
 /// Owns every key while a list is open. Held keys repeat at the system rate.

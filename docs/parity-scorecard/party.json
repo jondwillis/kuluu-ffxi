@@ -664,12 +664,12 @@
    "needs": [
     "kuluu-next-1yjl.102"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Same text; reference pink (mode 123), Kuluu yellow with no mode.",
+   "reason": "Kuluu 8b5af1cf7 draws both lines in mode 123 in the reference's pink.",
    "bead": "kuluu-next-1yjl.102",
-   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
-   "identity": "0e8f-w76-c5413a14b"
+   "evidence": "artifacts/implement-0e8f-w79/p21_kuluu.png, artifacts/implement-0e8f-w79/p23_kuluu.png, artifacts/implement-0e8f-w76/B-mem-add-col2_ref.png; reference half docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w79-8b5af1cf7"
   }
  ]
 }
