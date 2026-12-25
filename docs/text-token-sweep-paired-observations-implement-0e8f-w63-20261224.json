@@ -1,0 +1,1005 @@
+{
+ "bead": "kuluu-next-1yjl.15",
+ "leg": "text placeholder tokens",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w63",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS (no timing claim)",
+  "kuluu": "commit 12eac7e02 build (worktree implement-0e8f-w54 target/debug/kuluu), baseline profile",
+  "server": "shared xi-trial",
+  "host": "Mac mini",
+  "input": "/echo x<token>x through pair_drive (reference control port send, Kuluu typed line); <st> typed-key input not tried"
+ },
+ "fixture": {
+  "characters": {
+   "reference": "Surveysixr (20)",
+   "kuluu": "Surveysixn (21)"
+  },
+  "jobs": "SMN99/WHM49 both (!changejob, !changesjob)",
+  "zone": "West Ronfaure (100); Valkurm Dunes (103) for states A and B start at login, then moved",
+  "pets": "Carbuncle from /ma",
+  "battle": "Forest Hare 17186911 held with pair_drive hold-mob (NO_MOVE, unkillable); despawned after",
+  "restore": "full rows of both characters restored by UPDATE and compared equal (artifacts/implement-0e8f-w63/fixture-before.sql, fixture-after.sql); zone:100 lease held for the mob"
+ },
+ "normalisation": "SELF is the sender own name, OTHER the other character",
+ "states": {
+  "A solo, no target, no pet (fresh login)": {
+   "<t>": {
+    "reference": "x<t>x",
+    "kuluu": "x<t>x",
+    "result": "same"
+   },
+   "<me>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "xSurveysixnx",
+    "result": "same"
+   },
+   "<pos>": {
+    "reference": "x(K-7)x",
+    "kuluu": "x(K-7)x",
+    "result": "same"
+   },
+   "<lastst>": {
+    "reference": "x<lastst>x",
+    "kuluu": "x<lastst>x",
+    "result": "same"
+   },
+   "<bt>": {
+    "reference": "x<bt>x",
+    "kuluu": "x<bt>x",
+    "result": "same"
+   },
+   "<ht>": {
+    "reference": "x<ht>x",
+    "kuluu": "x<ht>x",
+    "result": "same"
+   },
+   "<r>": {
+    "reference": "x<r>x",
+    "kuluu": "x<r>x",
+    "result": "same"
+   },
+   "<scan>": {
+    "reference": "x<scan>x",
+    "kuluu": "x<scan>x",
+    "result": "same"
+   },
+   "<p0>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "x<p0>x",
+    "result": "different"
+   },
+   "<p1>": {
+    "reference": "x<p1>x",
+    "kuluu": "x<p1>x",
+    "result": "same"
+   },
+   "<p2>": {
+    "reference": "x<p2>x",
+    "kuluu": "x<p2>x",
+    "result": "same"
+   },
+   "<p3>": {
+    "reference": "x<p3>x",
+    "kuluu": "x<p3>x",
+    "result": "same"
+   },
+   "<p4>": {
+    "reference": "x<p4>x",
+    "kuluu": "x<p4>x",
+    "result": "same"
+   },
+   "<p5>": {
+    "reference": "x<p5>x",
+    "kuluu": "x<p5>x",
+    "result": "same"
+   },
+   "<a10>": {
+    "reference": "x<a10>x",
+    "kuluu": "x<a10>x",
+    "result": "same"
+   },
+   "<a11>": {
+    "reference": "x<a11>x",
+    "kuluu": "x<a11>x",
+    "result": "same"
+   },
+   "<a20>": {
+    "reference": "x<a20>x",
+    "kuluu": "x<a20>x",
+    "result": "same"
+   },
+   "<pet>": {
+    "reference": "x<pet>x",
+    "kuluu": "x<pet>x",
+    "result": "same"
+   },
+   "<pethpp>": {
+    "reference": "x<pethpp>x",
+    "kuluu": "x<pethpp>x",
+    "result": "same"
+   },
+   "<petmpp>": {
+    "reference": "x<petmpp>x",
+    "kuluu": "x<petmpp>x",
+    "result": "same"
+   },
+   "<pettp>": {
+    "reference": "x0x",
+    "kuluu": "x0x",
+    "result": "same"
+   },
+   "<hp>": {
+    "reference": "x1219/1219x",
+    "kuluu": "x1219/1219x",
+    "result": "same"
+   },
+   "<hpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<mp>": {
+    "reference": "x1223/1223x",
+    "kuluu": "x1223/1223x",
+    "result": "same"
+   },
+   "<mpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<tp>": {
+    "reference": "x0x",
+    "kuluu": "x0x",
+    "result": "same"
+   },
+   "<job>": {
+    "reference": "xSMN99/WHM49x",
+    "kuluu": "xSMN99/WHM49x",
+    "result": "same"
+   },
+   "<mjob>": {
+    "reference": "xSMN99x",
+    "kuluu": "xSMN99x",
+    "result": "same"
+   },
+   "<sjob>": {
+    "reference": "xWHM49x",
+    "kuluu": "xWHM49x",
+    "result": "same"
+   },
+   "<ft>": {
+    "reference": "x<ft>x",
+    "kuluu": "x<ft>x",
+    "result": "same"
+   },
+   "<fthpp>": {
+    "reference": "x<fthpp>x",
+    "kuluu": "x<fthpp>x",
+    "result": "same"
+   },
+   "<focust>": {
+    "reference": "x<focust>x",
+    "kuluu": "x<focust>x",
+    "result": "same"
+   },
+   "<petra>": {
+    "reference": "x<petra>x",
+    "kuluu": "x<petra>x",
+    "result": "same"
+   },
+   "<gatebreach>": {
+    "reference": "x<gatebreach>x",
+    "kuluu": "x<gatebreach>x",
+    "result": "same"
+   }
+  },
+  "B solo, other PC targeted, no pet": {
+   "<t>": {
+    "reference": "xSurveysixnx",
+    "kuluu": "xSurveysixrx",
+    "result": "same"
+   },
+   "<me>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "xSurveysixnx",
+    "result": "same"
+   },
+   "<pos>": {
+    "reference": "x(K-7)x",
+    "kuluu": "x(K-7)x",
+    "result": "same"
+   },
+   "<lastst>": {
+    "reference": "x<lastst>x",
+    "kuluu": "x<lastst>x",
+    "result": "same"
+   },
+   "<bt>": {
+    "reference": "x<bt>x",
+    "kuluu": "x<bt>x",
+    "result": "same"
+   },
+   "<ht>": {
+    "reference": "x<ht>x",
+    "kuluu": "x<ht>x",
+    "result": "same"
+   },
+   "<r>": {
+    "reference": "x<r>x",
+    "kuluu": "x<r>x",
+    "result": "same"
+   },
+   "<scan>": {
+    "reference": "x<scan>x",
+    "kuluu": "x<scan>x",
+    "result": "same"
+   },
+   "<p0>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "x<p0>x",
+    "result": "different"
+   },
+   "<p1>": {
+    "reference": "x<p1>x",
+    "kuluu": "x<p1>x",
+    "result": "same"
+   },
+   "<p2>": {
+    "reference": "x<p2>x",
+    "kuluu": "x<p2>x",
+    "result": "same"
+   },
+   "<p3>": {
+    "reference": "x<p3>x",
+    "kuluu": "x<p3>x",
+    "result": "same"
+   },
+   "<p4>": {
+    "reference": "x<p4>x",
+    "kuluu": "x<p4>x",
+    "result": "same"
+   },
+   "<p5>": {
+    "reference": "x<p5>x",
+    "kuluu": "x<p5>x",
+    "result": "same"
+   },
+   "<a10>": {
+    "reference": "x<a10>x",
+    "kuluu": "x<a10>x",
+    "result": "same"
+   },
+   "<a11>": {
+    "reference": "x<a11>x",
+    "kuluu": "x<a11>x",
+    "result": "same"
+   },
+   "<a20>": {
+    "reference": "x<a20>x",
+    "kuluu": "x<a20>x",
+    "result": "same"
+   },
+   "<pet>": {
+    "reference": "x<pet>x",
+    "kuluu": "x<pet>x",
+    "result": "same"
+   },
+   "<pethpp>": {
+    "reference": "x<pethpp>x",
+    "kuluu": "x<pethpp>x",
+    "result": "same"
+   },
+   "<petmpp>": {
+    "reference": "x<petmpp>x",
+    "kuluu": "x<petmpp>x",
+    "result": "same"
+   },
+   "<pettp>": {
+    "reference": "x0x",
+    "kuluu": "x0x",
+    "result": "same"
+   },
+   "<hp>": {
+    "reference": "x1219/1219x",
+    "kuluu": "x1219/1219x",
+    "result": "same"
+   },
+   "<hpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<mp>": {
+    "reference": "x1223/1223x",
+    "kuluu": "x1223/1223x",
+    "result": "same"
+   },
+   "<mpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<tp>": {
+    "reference": "x0x",
+    "kuluu": "x0x",
+    "result": "same"
+   },
+   "<job>": {
+    "reference": "xSMN99/WHM49x",
+    "kuluu": "xSMN99/WHM49x",
+    "result": "same"
+   },
+   "<mjob>": {
+    "reference": "xSMN99x",
+    "kuluu": "xSMN99x",
+    "result": "same"
+   },
+   "<sjob>": {
+    "reference": "xWHM49x",
+    "kuluu": "xWHM49x",
+    "result": "same"
+   },
+   "<ft>": {
+    "reference": "x<ft>x",
+    "kuluu": "x<ft>x",
+    "result": "same"
+   },
+   "<fthpp>": {
+    "reference": "x<fthpp>x",
+    "kuluu": "x<fthpp>x",
+    "result": "same"
+   },
+   "<focust>": {
+    "reference": "x<focust>x",
+    "kuluu": "x<focust>x",
+    "result": "same"
+   },
+   "<petra>": {
+    "reference": "x<petra>x",
+    "kuluu": "x<petra>x",
+    "result": "same"
+   },
+   "<gatebreach>": {
+    "reference": "x<gatebreach>x",
+    "kuluu": "x<gatebreach>x",
+    "result": "same"
+   },
+   "<st>": {
+    "reference": "x<st>x",
+    "kuluu": "x<st>x",
+    "result": "same"
+   },
+   "<stpc>": {
+    "reference": "x<stpc>x",
+    "kuluu": "x<stpc>x",
+    "result": "same"
+   },
+   "<stnpc>": {
+    "reference": "x<stnpc>x",
+    "kuluu": "x<stnpc>x",
+    "result": "same"
+   },
+   "<stpt>": {
+    "reference": "x<stpt>x",
+    "kuluu": "x<stpt>x",
+    "result": "same"
+   },
+   "<stal>": {
+    "reference": "x<stal>x",
+    "kuluu": "x<stal>x",
+    "result": "same"
+   }
+  },
+  "C party of two, no target, pet": {
+   "<t>": {
+    "reference": "x<t>x",
+    "kuluu": "x<t>x",
+    "result": "same"
+   },
+   "<me>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "xSurveysixnx",
+    "result": "same"
+   },
+   "<pos>": {
+    "reference": "x(K-7)x",
+    "kuluu": "x(K-7)x",
+    "result": "same"
+   },
+   "<lastst>": {
+    "reference": "x<lastst>x",
+    "kuluu": "x<lastst>x",
+    "result": "same"
+   },
+   "<bt>": {
+    "reference": "x<bt>x",
+    "kuluu": "x<bt>x",
+    "result": "same"
+   },
+   "<ht>": {
+    "reference": "x<ht>x",
+    "kuluu": "x<ht>x",
+    "result": "same"
+   },
+   "<r>": {
+    "reference": "x<r>x",
+    "kuluu": "x<r>x",
+    "result": "same"
+   },
+   "<scan>": {
+    "reference": "x<scan>x",
+    "kuluu": "x<scan>x",
+    "result": "same"
+   },
+   "<p0>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "xSurveysixnx",
+    "result": "same"
+   },
+   "<p1>": {
+    "reference": "xSurveysixnx",
+    "kuluu": "xSurveysixrx",
+    "result": "same"
+   },
+   "<p2>": {
+    "reference": "x<p2>x",
+    "kuluu": "x<p2>x",
+    "result": "same"
+   },
+   "<p3>": {
+    "reference": "x<p3>x",
+    "kuluu": "x<p3>x",
+    "result": "same"
+   },
+   "<p4>": {
+    "reference": "x<p4>x",
+    "kuluu": "x<p4>x",
+    "result": "same"
+   },
+   "<p5>": {
+    "reference": "x<p5>x",
+    "kuluu": "x<p5>x",
+    "result": "same"
+   },
+   "<a10>": {
+    "reference": "x<a10>x",
+    "kuluu": "x<a10>x",
+    "result": "same"
+   },
+   "<a11>": {
+    "reference": "x<a11>x",
+    "kuluu": "x<a11>x",
+    "result": "same"
+   },
+   "<a20>": {
+    "reference": "x<a20>x",
+    "kuluu": "x<a20>x",
+    "result": "same"
+   },
+   "<pet>": {
+    "reference": "xCarbunclex",
+    "kuluu": "xCarbunclex",
+    "result": "same"
+   },
+   "<pethpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<petmpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<pettp>": {
+    "reference": "x0x",
+    "kuluu": "x0x",
+    "result": "same"
+   },
+   "<hp>": {
+    "reference": "x1219/1219x",
+    "kuluu": "x1219/1219x",
+    "result": "same"
+   },
+   "<hpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<mp>": {
+    "reference": "x948/1223x",
+    "kuluu": "x948/1223x",
+    "result": "same"
+   },
+   "<mpp>": {
+    "reference": "x76%x",
+    "kuluu": "x76%x",
+    "result": "same"
+   },
+   "<tp>": {
+    "reference": "x0x",
+    "kuluu": "x0x",
+    "result": "same"
+   },
+   "<job>": {
+    "reference": "xSMN99/WHM49x",
+    "kuluu": "xSMN99/WHM49x",
+    "result": "same"
+   },
+   "<mjob>": {
+    "reference": "xSMN99x",
+    "kuluu": "xSMN99x",
+    "result": "same"
+   },
+   "<sjob>": {
+    "reference": "xWHM49x",
+    "kuluu": "xWHM49x",
+    "result": "same"
+   },
+   "<ft>": {
+    "reference": "x<ft>x",
+    "kuluu": "x<ft>x",
+    "result": "same"
+   },
+   "<fthpp>": {
+    "reference": "x<fthpp>x",
+    "kuluu": "x<fthpp>x",
+    "result": "same"
+   },
+   "<focust>": {
+    "reference": "x<focust>x",
+    "kuluu": "x<focust>x",
+    "result": "same"
+   },
+   "<petra>": {
+    "reference": "x<petra>x",
+    "kuluu": "x<petra>x",
+    "result": "same"
+   },
+   "<gatebreach>": {
+    "reference": "x<gatebreach>x",
+    "kuluu": "x<gatebreach>x",
+    "result": "same"
+   }
+  },
+  "D party of two, other PC targeted, pet": {
+   "<t>": {
+    "reference": "xSurveysixnx",
+    "kuluu": "xSurveysixrx",
+    "result": "same"
+   },
+   "<me>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "xSurveysixnx",
+    "result": "same"
+   },
+   "<pos>": {
+    "reference": "x(K-7)x",
+    "kuluu": "x(K-7)x",
+    "result": "same"
+   },
+   "<lastst>": {
+    "reference": "x<lastst>x",
+    "kuluu": "x<lastst>x",
+    "result": "same"
+   },
+   "<bt>": {
+    "reference": "x<bt>x",
+    "kuluu": "x<bt>x",
+    "result": "same"
+   },
+   "<ht>": {
+    "reference": "x<ht>x",
+    "kuluu": "x<ht>x",
+    "result": "same"
+   },
+   "<r>": {
+    "reference": "x<r>x",
+    "kuluu": "x<r>x",
+    "result": "same"
+   },
+   "<scan>": {
+    "reference": "x<scan>x",
+    "kuluu": "x<scan>x",
+    "result": "same"
+   },
+   "<p0>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "xSurveysixnx",
+    "result": "same"
+   },
+   "<p1>": {
+    "reference": "xSurveysixnx",
+    "kuluu": "xSurveysixrx",
+    "result": "same"
+   },
+   "<p2>": {
+    "reference": "x<p2>x",
+    "kuluu": "x<p2>x",
+    "result": "same"
+   },
+   "<p3>": {
+    "reference": "x<p3>x",
+    "kuluu": "x<p3>x",
+    "result": "same"
+   },
+   "<p4>": {
+    "reference": "x<p4>x",
+    "kuluu": "x<p4>x",
+    "result": "same"
+   },
+   "<p5>": {
+    "reference": "x<p5>x",
+    "kuluu": "x<p5>x",
+    "result": "same"
+   },
+   "<a10>": {
+    "reference": "x<a10>x",
+    "kuluu": "x<a10>x",
+    "result": "same"
+   },
+   "<a11>": {
+    "reference": "x<a11>x",
+    "kuluu": "x<a11>x",
+    "result": "same"
+   },
+   "<a20>": {
+    "reference": "x<a20>x",
+    "kuluu": "x<a20>x",
+    "result": "same"
+   },
+   "<pet>": {
+    "reference": "xCarbunclex",
+    "kuluu": "xCarbunclex",
+    "result": "same"
+   },
+   "<pethpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<petmpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<pettp>": {
+    "reference": "x0x",
+    "kuluu": "x0x",
+    "result": "same"
+   },
+   "<hp>": {
+    "reference": "x1219/1219x",
+    "kuluu": "x1219/1219x",
+    "result": "same"
+   },
+   "<hpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<mp>": {
+    "reference": "x597/1223x",
+    "kuluu": "x597/1223x",
+    "result": "same"
+   },
+   "<mpp>": {
+    "reference": "x48%x",
+    "kuluu": "x48%x",
+    "result": "same"
+   },
+   "<tp>": {
+    "reference": "x0x",
+    "kuluu": "x0x",
+    "result": "same"
+   },
+   "<job>": {
+    "reference": "xSMN99/WHM49x",
+    "kuluu": "xSMN99/WHM49x",
+    "result": "same"
+   },
+   "<mjob>": {
+    "reference": "xSMN99x",
+    "kuluu": "xSMN99x",
+    "result": "same"
+   },
+   "<sjob>": {
+    "reference": "xWHM49x",
+    "kuluu": "xWHM49x",
+    "result": "same"
+   },
+   "<ft>": {
+    "reference": "x<ft>x",
+    "kuluu": "x<ft>x",
+    "result": "same"
+   },
+   "<fthpp>": {
+    "reference": "x<fthpp>x",
+    "kuluu": "x<fthpp>x",
+    "result": "same"
+   },
+   "<focust>": {
+    "reference": "x<focust>x",
+    "kuluu": "x<focust>x",
+    "result": "same"
+   },
+   "<petra>": {
+    "reference": "x<petra>x",
+    "kuluu": "x<petra>x",
+    "result": "same"
+   },
+   "<gatebreach>": {
+    "reference": "x<gatebreach>x",
+    "kuluu": "x<gatebreach>x",
+    "result": "same"
+   }
+  },
+  "E party of two, both engaged; tokens up to <a20> with the pet released by the warp, tokens from <pet> on after a resummon": {
+   "<t>": {
+    "reference": "xForest Harex",
+    "kuluu": "xForest Harex",
+    "result": "same"
+   },
+   "<me>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "xSurveysixnx",
+    "result": "same"
+   },
+   "<pos>": {
+    "reference": "x(G-7)x",
+    "kuluu": "x(G-7)x",
+    "result": "same"
+   },
+   "<lastst>": {
+    "reference": "x<lastst>x",
+    "kuluu": "x<lastst>x",
+    "result": "same"
+   },
+   "<bt>": {
+    "reference": "xForest Harex",
+    "kuluu": "xForest Harex",
+    "result": "same"
+   },
+   "<ht>": {
+    "reference": "x<ht>x",
+    "kuluu": "x<ht>x",
+    "result": "same"
+   },
+   "<r>": {
+    "reference": "x<r>x",
+    "kuluu": "x<r>x",
+    "result": "same"
+   },
+   "<scan>": {
+    "reference": "x<scan>x",
+    "kuluu": "x<scan>x",
+    "result": "same"
+   },
+   "<p0>": {
+    "reference": "xSurveysixrx",
+    "kuluu": "xSurveysixnx",
+    "result": "same"
+   },
+   "<p1>": {
+    "reference": "xSurveysixnx",
+    "kuluu": "xSurveysixrx",
+    "result": "same"
+   },
+   "<p2>": {
+    "reference": "x<p2>x",
+    "kuluu": "x<p2>x",
+    "result": "same"
+   },
+   "<p3>": {
+    "reference": "x<p3>x",
+    "kuluu": "x<p3>x",
+    "result": "same"
+   },
+   "<p4>": {
+    "reference": "x<p4>x",
+    "kuluu": "x<p4>x",
+    "result": "same"
+   },
+   "<p5>": {
+    "reference": "x<p5>x",
+    "kuluu": "x<p5>x",
+    "result": "same"
+   },
+   "<a10>": {
+    "reference": "x<a10>x",
+    "kuluu": "x<a10>x",
+    "result": "same"
+   },
+   "<a11>": {
+    "reference": "x<a11>x",
+    "kuluu": null,
+    "result": "not read (Kuluu line lost to battle spam in the 50-line chat read)"
+   },
+   "<a20>": {
+    "reference": "x<a20>x",
+    "kuluu": null,
+    "result": "not read (Kuluu line lost to battle spam in the 50-line chat read)"
+   },
+   "<pet>": {
+    "reference": "xCarbunclex",
+    "kuluu": "xCarbunclex",
+    "result": "same"
+   },
+   "<pethpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<petmpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<pettp>": {
+    "reference": "x1500x",
+    "kuluu": "x1975x",
+    "result": "same form; values differ because the Kuluu pet was still swinging"
+   },
+   "<hp>": {
+    "reference": "x1219/1219x",
+    "kuluu": "x1219/1219x",
+    "result": "same"
+   },
+   "<hpp>": {
+    "reference": "x100%x",
+    "kuluu": "x100%x",
+    "result": "same"
+   },
+   "<mp>": {
+    "reference": "x133/1223x",
+    "kuluu": "x135/1223x",
+    "result": "same form; live values differ by perpetuation ticks"
+   },
+   "<mpp>": {
+    "reference": "x9%x",
+    "kuluu": "x9%x",
+    "result": "same"
+   },
+   "<tp>": {
+    "reference": "x3000x",
+    "kuluu": "x3000x",
+    "result": "same"
+   },
+   "<job>": {
+    "reference": "xSMN99/WHM49x",
+    "kuluu": "xSMN99/WHM49x",
+    "result": "same"
+   },
+   "<mjob>": {
+    "reference": "xSMN99x",
+    "kuluu": "xSMN99x",
+    "result": "same"
+   },
+   "<sjob>": {
+    "reference": "xWHM49x",
+    "kuluu": "xWHM49x",
+    "result": "same"
+   },
+   "<ft>": {
+    "reference": "x<ft>x",
+    "kuluu": "x<ft>x",
+    "result": "same"
+   },
+   "<fthpp>": {
+    "reference": "x<fthpp>x",
+    "kuluu": "x<fthpp>x",
+    "result": "same"
+   },
+   "<focust>": {
+    "reference": "x<focust>x",
+    "kuluu": "x<focust>x",
+    "result": "same"
+   },
+   "<petra>": {
+    "reference": "x<petra>x",
+    "kuluu": "x<petra>x",
+    "result": "same"
+   },
+   "<gatebreach>": {
+    "reference": "x<gatebreach>x",
+    "kuluu": "x<gatebreach>x",
+    "result": "same"
+   }
+  }
+ },
+ "extra": [
+  {
+   "state": "engaged, pet released by 0 MP",
+   "line": "/echo x<pet>x<pettp>x<petmpp>x",
+   "reference": "x<pet>x0x<petmpp>x",
+   "kuluu": "x<pet>x0x<petmpp>x",
+   "result": "same"
+  },
+  {
+   "state": "engaged, !pettp 1500, pet present",
+   "line": "/echo <pet> <pettp> <petmpp>",
+   "reference": "xCarbunclex1500x100%x",
+   "kuluu": "xCarbunclex1975x100%x",
+   "result": "same form (bare integer)"
+  },
+  {
+   "state": "both idle, pet of the party still fighting the claimed hare (after /attack off)",
+   "line": "/echo z<bt>z",
+   "reference": "zForest Harez",
+   "kuluu": "z<bt>z",
+   "result": "different"
+  },
+  {
+   "state": "pets released, both idle, hare still hostile",
+   "line": "/echo z<bt>z<t>z",
+   "reference": "zForest HarezSurveysixrz",
+   "kuluu": "z<bt>z<t>z",
+   "result": "<bt> different; <t> not comparable (targets differed)"
+  },
+  {
+   "state": "reference engaged only",
+   "line": "/echo z<bt>z<t>z",
+   "reference (engaged)": "zForest HarezForest Harez",
+   "kuluu (idle)": "z<bt>zForest Harez",
+   "result": "different, roles not mirrored"
+  },
+  {
+   "state": "Kuluu engaged only, second engagement of the session",
+   "line": "/echo y<bt>y",
+   "reference (idle)": "yForest Harey",
+   "kuluu (engaged, status 1)": "y<bt>y",
+   "result": "different"
+  },
+  {
+   "state": "after leaving the party, later login state",
+   "line": "/echo u<p0>u<p1>u",
+   "reference": "uSurveysixru<p1>u",
+   "kuluu": "uSurveysixnu<p1>u",
+   "result": "same"
+  },
+  {
+   "state": "fresh Kuluu login, never in a party",
+   "line": "/echo s<p0>s<p1>s<hp>s",
+   "reference": "sSurveysixrs<p1>s1219/1219s",
+   "kuluu": "s<p0>s<p1>s1219/1219s",
+   "result": "different (<p0>)"
+  },
+  {
+   "state": "party, /party sent by the reference, read on Kuluu",
+   "line": "/party x<t>x <hpp> <p1> <pet>",
+   "reader line": "(Surveysixr) xSurveysixnx 100% Surveysixn Carbuncle",
+   "result": "sender expands before sending"
+  },
+  {
+   "state": "party, /party sent by Kuluu, read on the reference",
+   "line": "/party x<t>x <hpp> <p1> <pet>",
+   "reader line": "(Surveysixn) xSurveysixrx 100% Surveysixr Carbuncle",
+   "result": "sender expands before sending; same form"
+  },
+  {
+   "state": "party, /party x<stpc>x from both",
+   "reference": "x<stpc>x, no sub-target cursor",
+   "kuluu": "x<stpc>x, no sub-target cursor",
+   "result": "same",
+   "frames": "artifacts/implement-0e8f-w63/party-stpc_{ref,kuluu}.png"
+  },
+  {
+   "state": "state B, /echo x<st>x",
+   "reference": "x<st>x, no sub-target cursor",
+   "kuluu": "x<st>x, no sub-target cursor",
+   "result": "same",
+   "frames": "artifacts/implement-0e8f-w63/st-echo_{ref,kuluu}.png"
+  }
+ ],
+ "not_run": [
+  "<a10>..<a25> with an alliance (needs four characters; see artifacts of kuluu-next-1yjl.57)",
+  "<lastst> after a sub-target pick (kuluu-next-1yjl.50)",
+  "focus target on for <focust> <ft> <fthpp>",
+  "<petra> <gatebreach> inside Ballista",
+  "sub-target tokens in typed-key input and in macro lines",
+  "out-of-party state with a pet"
+ ],
+ "fix_bead": "kuluu-next-1yjl.99"
+}

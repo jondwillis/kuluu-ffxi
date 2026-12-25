@@ -1484,6 +1484,32 @@
    "bead": "kuluu-next-1yjl.35",
    "evidence": "docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json#assist",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "<p0> in chat text expands to the player's own name after a fresh solo login",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-24, reference 4cb22de1 game 30261102_0, Kuluu 12eac7e02: reference prints the own name; a freshly logged in solo Kuluu prints <p0> literal while <hp> expands. In a party, and after leaving one, both expand.",
+   "bead": "kuluu-next-1yjl.99",
+   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (states A, B; extra: fresh login)",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Sub-target tokens <st> <stpc> <stnpc> <stpt> <stal> in typed /echo and /party text stay literal and open no cursor",
+   "status": "matched",
+   "reason": "Paired 2026-12-24, reference 4cb22de1, Kuluu 12eac7e02: both print the token literally with no sub-target cursor. Typed-key input and macro lines not tried.",
+   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json; artifacts/implement-0e8f-w63/st-echo_ref.png, st-echo_kuluu.png, party-stpc_ref.png, party-stpc_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat placeholders in a /party line expand at the sender and read the same on the other client",
+   "status": "matched",
+   "reason": "Paired 2026-12-24, reference 4cb22de1, Kuluu 12eac7e02: <t> <hpp> <p1> <pet> arrive expanded in both directions, in the same form.",
+   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (extra: /party); artifacts/implement-0e8f-w63/party-line_ref.png",
+   "identity": "november"
   }
  ]
 }
