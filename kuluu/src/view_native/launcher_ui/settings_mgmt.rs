@@ -11,20 +11,29 @@
 //! host; a load fails the same way, which the reference was not seen doing.
 //! Shift+Alt+Ctrl+D on a character asks to reset its settings.
 
-use bevy::feathers::controls::{ButtonVariant, FeathersButton};
+use bevy::feathers::controls::FeathersButton;
 use bevy::feathers::font_styles::InheritableFont;
 use bevy::feathers::theme::ThemedText;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::ButtonState;
+use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
+use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::ui_widgets::Activate;
+use bevy::ui_widgets::{Activate, Button};
+use kuluu_render::hud::style::{self, space, Length};
+use kuluu_render::hud::typography::MenuLabelFace;
 use kuluu_session::lobby_client::CharSlot;
 
 use super::char_list::CharCursor;
-use super::common::{hint, row, screen_root, spawn_panel, title, DefaultFocusTarget};
-use super::lobby::{LobbyInputSet, LobbyPromptOpen};
-use super::lobby_dialog::{lobby_text, DialogChoice, LobbyNotice, PendingLobbyNotice};
+use super::common::{hint, row, DefaultFocusTarget};
+use super::lobby::cursor_row::{self, AnswerRow};
+use super::lobby::help_bar::{self, LobbyHelpText};
+use super::lobby::{screen_root, LobbyInputSet, LobbyPromptOpen};
+use super::lobby_dialog::{
+    dialog_text, light_focused_answer, lobby_text, spawn_answer, spawn_box_screen, DialogChoice,
+    LobbyNotice, PendingLobbyNotice,
+};
 use super::{CharListData, DefaultCharName, LauncherState};
 use crate::settings_backup::{self, SettingsPaths, Slot};
 use crate::view_native::DatRootRes;
@@ -47,6 +56,13 @@ mod entry {
     pub const LOAD_ROW_HELP: usize = 260;
     pub const SAVE_ROW_HELP: usize = 265;
 }
+
+/// The File Slot list's pills, sized from the reference frame
+/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+const SLOT_PILL_WIDTH: Length = Length::points(88.0);
+const SLOT_PILL_HEIGHT: Length = Length::points(15.0);
+/// The box of a question, the same as the other lobby confirms.
+const CONFIRM_HEIGHT: Length = space::MARGIN.times(9.0);
 
 /// The reset prompt as the reference showed it; the lobby table does not
 /// hold it.
@@ -151,9 +167,6 @@ pub(super) struct ListButton(SettingsMode);
 #[derive(Component)]
 struct SettingsRoot;
 
-#[derive(Component)]
-struct PickerHelp;
-
 pub(crate) struct SettingsManagementPlugin;
 
 impl Plugin for SettingsManagementPlugin {
@@ -164,12 +177,15 @@ impl Plugin for SettingsManagementPlugin {
             .add_systems(OnExit(LauncherState::SettingsConfirm), despawn_root)
             .add_systems(
                 Update,
-                (picker_keys_system, picker_help_system)
+                (picker_keys_system, light_focused_answer, picker_help_system)
+                    .chain()
                     .run_if(in_state(LauncherState::SettingsSlots)),
             )
             .add_systems(
                 Update,
-                confirm_keys_system.run_if(in_state(LauncherState::SettingsConfirm)),
+                (confirm_keys_system, light_focused_answer)
+                    .chain()
+                    .run_if(in_state(LauncherState::SettingsConfirm)),
             )
             .add_systems(
                 Update,
@@ -405,6 +421,62 @@ fn settings_paths(dat: Option<&DatRootRes>) -> anyhow::Result<SettingsPaths> {
     SettingsPaths::default_for(install)
 }
 
+/// The "Options / File Slot" window at the top right. With `pickable`, its
+/// rows take focus and pick a slot; without, it only shows the chosen one.
+fn spawn_slot_window(screen: &mut ChildSpawnerCommands, lit: PickerRow, pickable: bool) {
+    let (mut node, fill, chrome) = kuluu_render::hud::chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.right = space::MARGIN.times(2.0).val();
+    node.top = space::MARGIN.times(5.0).val();
+    node.width = space::PANEL_WIDTH.val();
+    node.align_items = AlignItems::Center;
+    node.padding = UiRect::all(space::GUTTER.times(2.0).val());
+    node.row_gap = space::PANEL_COLUMN_GAP.val();
+    screen.spawn((node, fill, chrome)).with_children(|window| {
+        kuluu_render::hud::chrome::spawn_title_row(window, |row| {
+            style::spawn_title(row, (), "Options");
+        });
+        window.spawn(slot_lettering("File Slot"));
+        for row_kind in PickerRow::ALL {
+            let pill = Node {
+                width: SLOT_PILL_WIDTH.val(),
+                height: SLOT_PILL_HEIGHT.val(),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                border_radius: BorderRadius::MAX,
+                ..default()
+            };
+            let mut row = cursor_row::spawn_sized(
+                window,
+                pill,
+                slot_lettering(row_kind.label()),
+                row_kind == lit,
+            );
+            if !pickable {
+                // Focus on an answer must not clear the chosen slot's bar.
+                row.remove::<AnswerRow>();
+                continue;
+            }
+            row.insert((row_kind, Button, TabIndex(0), Hovered::default()))
+                .insert_if(DefaultFocusTarget, || row_kind == lit)
+                .observe(move |_ev: On<Activate>, mut commands: Commands| {
+                    commands.run_system_cached_with(pick_row, row_kind);
+                });
+        }
+    });
+}
+
+/// The bold oblique menu lettering of the File Slot window.
+fn slot_lettering(text: impl Into<String>) -> impl Bundle {
+    (
+        Text::new(text.into()),
+        style::text_font(style::text_size::TITLE),
+        MenuLabelFace,
+        TextColor(style::theme::TEXT),
+        style::text_outline(),
+    )
+}
+
 pub(super) fn spawn_picker(
     mut commands: Commands,
     task: Res<SettingsTask>,
@@ -414,31 +486,13 @@ pub(super) fn spawn_picker(
     let help = row_help(dat.as_deref(), task.mode, first);
     commands
         .spawn((SettingsRoot, screen_root()))
-        .with_children(|root| {
-            spawn_panel(root, 420.0, |panel| {
-                panel.spawn(title("File Slot"));
-                for row_kind in PickerRow::ALL {
-                    panel.spawn(row()).with_children(|r| {
-                        r.spawn_empty()
-                            .apply_scene(bsn! {
-                                @FeathersButton {
-                                    @caption: bsn! {
-                                        Text::new({row_kind.label()})
-                                        ThemedText
-                                    },
-                                }
-                                Node { flex_grow: 1.0 }
-                                InheritableFont { font: {Handle::<Font>::default()} }
-                            })
-                            .insert(row_kind)
-                            .insert_if(DefaultFocusTarget, || row_kind == first)
-                            .observe(move |_ev: On<Activate>, mut commands: Commands| {
-                                commands.run_system_cached_with(pick_row, row_kind);
-                            });
-                    });
-                }
-                panel.spawn((PickerHelp, hint(help)));
+        .with_children(|screen| {
+            screen.spawn(Node {
+                flex_grow: 1.0,
+                ..default()
             });
+            spawn_slot_window(screen, first, true);
+            help_bar::spawn(screen, &help);
         });
 }
 
@@ -489,6 +543,7 @@ fn plain_notice(text: String) -> LobbyNotice {
         text,
         enter: None,
         retry_name: false,
+        help: None,
     }
 }
 
@@ -538,7 +593,7 @@ fn picker_help_system(
     focus: Res<InputFocus>,
     task: Res<SettingsTask>,
     rows: Query<&PickerRow>,
-    mut help: Query<&mut Text, With<PickerHelp>>,
+    mut help: Query<&mut Text, With<LobbyHelpText>>,
     dat: Option<Res<DatRootRes>>,
 ) {
     if !focus.is_changed() {
@@ -547,12 +602,7 @@ fn picker_help_system(
     let Some(row_kind) = focus.get().and_then(|e| rows.get(e).ok()) else {
         return;
     };
-    let line = row_help(dat.as_deref(), task.mode, *row_kind);
-    for mut text in &mut help {
-        if **text != line {
-            **text = line.clone();
-        }
-    }
+    help_bar::show(&mut help, &row_help(dat.as_deref(), task.mode, *row_kind));
 }
 
 /// `Slot A (Lobbyrone: 2026, Nov. 28 10:36:57)`, or dashes for an empty
@@ -625,7 +675,7 @@ fn confirm_text(dat: Option<&DatRootRes>, task: &SettingsTask) -> String {
         slot,
         saved.as_ref().map(|s| (s.name.as_str(), s.saved_at)),
     );
-    format!("{line1}\n{line2}\n{line3}")
+    format!("{line1}\n{line2}\n\n{line3}")
 }
 
 pub(super) fn spawn_confirm(
@@ -634,57 +684,55 @@ pub(super) fn spawn_confirm(
     dat: Option<Res<DatRootRes>>,
 ) {
     let text = confirm_text(dat.as_deref(), &task);
-    commands
-        .spawn((SettingsRoot, screen_root()))
-        .with_children(|root| {
-            spawn_panel(root, 560.0, |panel| {
+    let chosen = task
+        .slot
+        .filter(|_| task.mode != SettingsMode::Reset)
+        .map(PickerRow::Local);
+    let help = chosen.map(|row| row_help(dat.as_deref(), task.mode, row));
+    let screen = spawn_box_screen(
+        &mut commands,
+        SettingsRoot,
+        CONFIRM_HEIGHT,
+        help.as_deref(),
+        |panel| {
+            // The slot line stands apart from the question, indented.
+            let (question, slot_line) = match text.split_once("\n\n") {
+                Some((question, slot_line)) => (question.to_owned(), Some(slot_line.to_owned())),
+                None => (text.clone(), None),
+            };
+            panel.spawn(dialog_text(question));
+            if let Some(line) = slot_line {
                 panel.spawn((
-                    Text::new(text),
-                    TextFont {
-                        font_size: 15.0.into(),
+                    Node {
+                        margin: UiRect::left(space::MARGIN.times(2.0).val()),
                         ..default()
                     },
-                    ThemedText,
+                    children![dialog_text(line)],
                 ));
-                panel.spawn(row()).with_children(|r| {
-                    r.spawn_empty()
-                        .apply_scene(bsn! {
-                            @FeathersButton {
-                                @caption: bsn! {
-                                    Text::new("Yes")
-                                    ThemedText
-                                },
-                            }
-                            Node { flex_grow: 1.0 }
-                            InheritableFont { font: {Handle::<Font>::default()} }
-                        })
-                        .insert(DialogChoice(0))
-                        .observe(|_ev: On<Activate>, mut commands: Commands| {
-                            commands.run_system_cached(run_task);
-                        });
-                    r.spawn_empty()
-                        .apply_scene(bsn! {
-                            @FeathersButton {
-                                @variant: ButtonVariant::Normal,
-                                @caption: bsn! {
-                                    Text::new("No")
-                                    ThemedText
-                                },
-                            }
-                            Node { flex_grow: 1.0 }
-                            InheritableFont { font: {Handle::<Font>::default()} }
-                        })
-                        .insert((DialogChoice(1), DefaultFocusTarget))
-                        .observe(
-                            |_ev: On<Activate>,
-                             task: Res<SettingsTask>,
-                             mut next: ResMut<NextState<LauncherState>>| {
-                                next.set(after_no(task.mode));
-                            },
-                        );
-                });
+            }
+            panel.spawn(cursor_row::answers()).with_children(|answers| {
+                spawn_answer(answers, "Yes", 0, false).observe(
+                    |_ev: On<Activate>, mut commands: Commands| {
+                        commands.run_system_cached(run_task);
+                    },
+                );
+                spawn_answer(answers, "No", 1, true)
+                    .insert(DefaultFocusTarget)
+                    .observe(
+                        |_ev: On<Activate>,
+                         task: Res<SettingsTask>,
+                         mut next: ResMut<NextState<LauncherState>>| {
+                            next.set(after_no(task.mode));
+                        },
+                    );
             });
-        });
+        },
+    );
+    if let Some(chosen) = chosen {
+        commands
+            .entity(screen)
+            .with_children(|screen| spawn_slot_window(screen, chosen, false));
+    }
 }
 
 /// No returns to the picker, or to the list from the reset prompt.

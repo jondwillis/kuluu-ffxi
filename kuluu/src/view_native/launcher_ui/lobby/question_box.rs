@@ -13,11 +13,16 @@ const WIDTH: Length = space::PANEL_WIDTH.times(4.5);
 const HEIGHT: Length = space::MARGIN.times(9.0);
 
 pub(crate) fn frame() -> impl Bundle {
+    frame_at_least(HEIGHT)
+}
+
+/// [`frame`] with its own least height, such as the taller OK notice.
+pub(crate) fn frame_at_least(height: Length) -> impl Bundle {
     let (node, fill, edge) = style::window_frame();
     (
         Node {
             min_width: WIDTH.val(),
-            min_height: HEIGHT.val(),
+            min_height: height.val(),
             max_width: Val::Percent(100.0),
             justify_content: JustifyContent::SpaceBetween,
             row_gap: space::MARGIN.val(),

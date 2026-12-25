@@ -2,9 +2,12 @@
 //! names the roster info block reads from the install.
 
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 use ffxi_dat::menu_text::{MenuTextTable, JOB_NAME_FILE_ID};
 use ffxi_dat::xistring::XiStringTable;
 use ffxi_dat::zone_short_names::{read_area_short_names, ZONE_SHORT_NAMES_FILE_ID};
+use kuluu_render::hud::style::text_size;
+use kuluu_render::hud::typography::ProportionalFace;
 
 use crate::view_native::DatRootRes;
 
@@ -162,11 +165,22 @@ pub(super) fn label(text: impl Into<String>) -> impl Bundle {
     (
         Text::new(text.into()),
         TextFont {
-            font_size: kuluu_render::hud::style::text_size::BODY.into(),
+            font_size: text_size::BODY.into(),
             ..default()
         },
         TextColor(Color::WHITE),
         TextShadow::default(),
+    )
+}
+
+/// [`label`] in the proportional list face, for the box prompts, answers and
+/// help line the reference draws proportional
+/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+pub(in crate::view_native::launcher_ui) fn proportional(text: impl Into<String>) -> impl Bundle {
+    (
+        label(text),
+        ProportionalFace,
+        LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
     )
 }
 
