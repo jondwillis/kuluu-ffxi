@@ -854,6 +854,15 @@
    "bead": "kuluu-next-f6s0.24.15.1",
    "evidence": "docs/mog-garden-furrow-event-1012-actors-implement-084c-w360-20261225.json; artifacts/implement-084c-w360/furrow/",
    "identity": "084c-w360-d7bf330db"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden furrow event 1012 end: the furrow doors stay open and the trees and posts stay hidden until a zone reload",
+   "status": "matched",
+   "reason": "After event 1012 ends, both clients keep the furrow doors open and draw no trees or posts; a zone reload brings them back in both. The baskets and ordinary NPCs are a separate row under kuluu-next-f6s0.18.11.8.12.2 (the reference's 50-actor limit). Synthetic provider, not LSB-produced behaviour.",
+   "bead": "kuluu-next-f6s0.18.11.8.12.1",
+   "evidence": "2026-12-25 MacBookPro, Kuluu e00492145 on private local slot 1: docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json (artifacts/implement-084c-w400/garden/); reference half: docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json (artifacts/implement-084c-w370/garden/)",
+   "identity": "084c-w400-e00492145"
   }
  ]
 }
