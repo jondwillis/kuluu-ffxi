@@ -129,7 +129,13 @@ pub(super) fn handle(
                             log_mode: Some(121),
                         },
                         "",
-                        reply.line(),
+                        reply.line(
+                            ffxi_proto::autotranslate::NameResolver::item_name(
+                                autotranslate_names,
+                                reply.item_no,
+                            )
+                            .as_deref(),
+                        ),
                     ),
                 });
             }

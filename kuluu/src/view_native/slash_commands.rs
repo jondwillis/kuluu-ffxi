@@ -5928,11 +5928,27 @@ pub(crate) mod tests {
             "/translate",
             "/translate cure en ja",
             "/translate cure japanese english",
-            "/translate cure e",
         ] {
             assert!(
                 is_command_error(&parse_slash_t(line, &[], origin(), None, None), line),
                 "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn translate_takes_a_quoted_name_or_the_first_word() {
+        use ffxi_proto::translate::TermLanguage;
+        for (line, want) in [
+            ("/translate \"Onion Sword\"", "Onion Sword"),
+            ("/translate \"ONION SWORD\"", "ONION SWORD"),
+            ("/translate onion sword", "onion"),
+        ] {
+            let outcome = parse_slash_t(line, &[], origin(), None, None);
+            assert!(
+                matches!(&outcome, SlashOutcome::Command(AgentCommand::Translate { term, from })
+                    if term == want && *from == TermLanguage::English),
+                "{line}: {outcome:?}"
             );
         }
     }
