@@ -824,6 +824,64 @@ mod tests {
         );
     }
 
+    /// The reference Status column draws the Status window's face, with each
+    /// attribute value mid-column and the vitals at the right edge
+    /// (artifacts/cf72-w28/ref/s3.png).
+    #[test]
+    fn the_status_column_takes_the_status_window_face_with_values_mid_column() {
+        let automaton = SelfAutomaton {
+            sub: false,
+            opaque_prefix: [0; 2],
+            set: [0; 14],
+            unlocked_heads: 0,
+            unlocked_frames: 0,
+            unlocked_attachments: [0; 8],
+            name: "Mk.IV".into(),
+            hp: [2205, 2205],
+            mp: [344, 344],
+            skills: [[388, 388]; 3],
+            attributes: [98, 93, 95, 92, 89, 92, 96],
+        };
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|column| status_column(column, Some(&automaton)));
+        });
+        app.update();
+        let mut texts = app
+            .world_mut()
+            .query_filtered::<(&Text, Has<crate::hud::typography::MenuLabelFace>), (
+                Without<crate::hud::style::PanelTitle>,
+                Without<crate::hud::style::OutlineStroke>,
+            )>();
+        for (text, slanted) in texts.iter(app.world()) {
+            assert!(slanted, "{}", text.0);
+        }
+        let mut rows = app.world_mut().query::<(&Text, &ChildOf)>();
+        for (label, value, width) in [
+            ("HP", "2205/2205", Val::Auto),
+            ("Melee", "388/388", Val::Auto),
+            ("STR", "98", crate::hud::style::pt(68.0)),
+            ("CHR", "96", crate::hud::style::pt(68.0)),
+        ] {
+            let row = rows
+                .iter(app.world())
+                .find(|(text, _)| text.0 == label)
+                .unwrap_or_else(|| panic!("{label} is a text of its own"))
+                .1
+                .parent();
+            assert_eq!(
+                app.world().get::<Node>(row).unwrap().width,
+                width,
+                "{label}"
+            );
+            assert!(rows
+                .iter(app.world())
+                .any(|(text, of)| of.parent() == row && text.0 == value));
+        }
+    }
+
     fn marked<M: Component>(app: &mut App) -> Vec<(bool, bool)> {
         let mut query = app.world_mut().query_filtered::<&MenuField, With<M>>();
         query

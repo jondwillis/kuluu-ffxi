@@ -929,6 +929,79 @@ mod tests {
         assert_eq!(colour_of("Lv37 Black Mage"), Some(theme::TEXT));
     }
 
+    /// The reference draws this box as the Status window draws its own: slanted
+    /// text, attribute values mid-column and no rule beside the points title
+    /// (artifacts/implement-084c-w302/setup/setsp.png).
+    #[test]
+    fn the_status_box_takes_the_status_window_rows_and_the_points_title_no_rule() {
+        let mut status = status_sidebar_model(&Default::default(), &Default::default());
+        status.name = "Surveyfour".to_owned();
+        status.job = "Lv99 Blue Mage".to_owned();
+        status.lines = vec![("HP", "9999/9999".to_owned()), ("STR", "79".to_owned())];
+        let mut view = data(Cursor::default());
+        view.status = Some(status);
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut texts =
+            app.world_mut()
+                .query::<(&Text, &ChildOf, Has<crate::hud::typography::MenuLabelFace>)>();
+        for line in [
+            "Surveyfour",
+            "Lv99 Blue Mage",
+            "HP",
+            "9999/9999",
+            "STR",
+            "79",
+            "0/55",
+        ] {
+            assert!(
+                texts
+                    .iter(app.world())
+                    .any(|(text, _, slanted)| text.0 == line && slanted),
+                "{line}"
+            );
+        }
+        for (label, width) in [("HP", Val::Auto), ("STR", crate::hud::style::pt(68.0))] {
+            let row = texts
+                .iter(app.world())
+                .find(|(text, ..)| text.0 == label)
+                .map(|(_, of, _)| of.parent())
+                .expect(label);
+            assert_eq!(
+                app.world().get::<Node>(row).unwrap().width,
+                width,
+                "{label}"
+            );
+        }
+        let mut titles = app
+            .world_mut()
+            .query_filtered::<(&Text, &ChildOf), With<crate::hud::style::PanelTitle>>();
+        let holder = titles
+            .iter(app.world())
+            .find(|(text, _)| text.0 == "Total Points/Max")
+            .map(|(_, of)| of.parent())
+            .expect("points title");
+        let row = app.world().get::<ChildOf>(holder).unwrap().parent();
+        let sides: Vec<Display> = app
+            .world()
+            .get::<Children>(row)
+            .unwrap()
+            .iter()
+            .filter(|child| {
+                app.world()
+                    .get::<crate::hud::chrome::TitleRule>(*child)
+                    .is_some()
+            })
+            .map(|child| app.world().get::<Node>(child).unwrap().display)
+            .collect();
+        assert!(sides.iter().all(|display| *display == Display::None));
+    }
+
     #[test]
     fn the_type_window_is_the_shared_pill_list_in_family_order() {
         let mut app = App::new();
