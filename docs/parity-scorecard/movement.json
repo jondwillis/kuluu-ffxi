@@ -900,14 +900,10 @@
   {
    "family": "movement",
    "scenario": "Held movement input from a Talk send until the event starts or the server releases",
-   "needs": [
-    "kuluu-next-dwfc.7.12"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference stops one frame after the Talk; Kuluu walks until the event cue, and never stops for a Talk answered with 0x052 mode 0",
+   "status": "matched",
+   "reason": "Kuluu stops within one frame of the Talk send, holds to the event start, and for 0x052 mode 0 resumes about 0.2 s (two frames at 11 fps) after the release without a new press",
    "bead": "kuluu-next-dwfc.7.12",
-   "evidence": "docs/event-movement-gate-paired-observations-implement-0e8f-w26-20261224.json",
+   "evidence": "artifacts/implement-0e8f-w41/result.json; docs/event-movement-gate-paired-observations-implement-0e8f-w26-20261224.json",
    "identity": "november"
   }
  ]
