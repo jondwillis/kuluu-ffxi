@@ -3,8 +3,8 @@
 //! The Quests owner describes the open objective in [`VanaboutDetailView`].
 //! This plugin draws it while the owner's detail page or the Vana'Bout list is
 //! the top menu level:
-//! the objective title, the description, `Number Required count/required`,
-//! the reward heading with the repeatable flag, and the rewards. The last
+//! the objective title after a round mark, the indented description,
+//! `Number Required : count/required`, the reward heading with the repeatable flag, and the rewards. The last
 //! three stay at the window's foot while the description clips above them. The
 //! question stands in a second box under it, with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
@@ -28,7 +28,7 @@ use super::menu_list::{self, MenuList, MenuListRow, WrappedQuestion};
 use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
-use super::vanabout_list::{rgb8, TEXT_DONE, VANABOUT_PAGE};
+use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, TEXT_DONE, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -61,7 +61,21 @@ const GAUGE_WIDTH: Length = Length::points(120.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_TRACK: Color = theme::CELL_EDGE;
 const DONE_COUNT: Color = rgb8(97, 224, 255);
-const SECTION_GAP: Length = space::GUTTER.times(3.0);
+/// The pane's insets give the reference's indents and line rows at 1280x720:
+/// footer lines 20 and title mark 32 from the frame, description 38, title text
+/// 48, and footer lines 20 apart
+/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+const FOOTER_INSET: Length = space::GUTTER.times(10.0);
+const END_INSET: Length = space::GUTTER.times(5.0);
+const TOP_INSET: Length = space::MARGIN.plus(space::GUTTER.times(2.0));
+const BOTTOM_INSET: Length = space::GUTTER.times(5.0);
+const LINE_GAP: Length = space::GUTTER.times(2.0);
+/// Room between the title line and the description.
+const TITLE_GAP: Length = space::MARGIN;
+/// These three are measured from [`FOOTER_INSET`].
+const MARK_LEFT: Length = space::GUTTER.times(6.0);
+const TITLE_INDENT: Length = space::GUTTER.times(14.0);
+const DESCRIPTION_INDENT: Length = space::MARGIN.plus(space::GUTTER);
 
 /// The question over the Yes | No row.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -107,7 +121,7 @@ impl VanaboutDetail {
     }
 
     pub fn required_line(&self) -> String {
-        format!("{REQUIRED_LABEL}  {}", self.count_text())
+        format!("{REQUIRED_LABEL} :  {}", self.count_text())
     }
 }
 
@@ -271,18 +285,24 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
     node.width = Val::Percent(100.0);
     node.height = space::LIST_PANE_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
-    node.row_gap = SECTION_GAP.val();
+    node.row_gap = LINE_GAP.val();
+    node.padding = UiRect {
+        left: FOOTER_INSET.val(),
+        right: END_INSET.val(),
+        top: TOP_INSET.val(),
+        bottom: BOTTOM_INSET.val(),
+    };
     surface
         .spawn((node, background, border))
         .with_children(|pane| {
-            let title = if detail.done { TEXT_DONE } else { theme::TITLE };
-            pane.spawn(line(detail.title.clone(), title));
+            spawn_title(pane, detail);
             pane.spawn((
                 DescriptionViewport,
                 Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
                     min_height: Val::ZERO,
+                    padding: UiRect::left(DESCRIPTION_INDENT.val()),
                     overflow: Overflow::clip_y(),
                     ..default()
                 },
@@ -293,7 +313,7 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
                 }
             });
             if detail.done {
-                pane.spawn(line(format!("{REQUIRED_LABEL}  "), theme::TEXT))
+                pane.spawn(line(format!("{REQUIRED_LABEL} :  "), theme::TEXT))
                     .with_child((
                         TextSpan::new(detail.count_text()),
                         style::text_font(text_size::BODY),
@@ -316,6 +336,31 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
             });
             pane.spawn(line(detail.rewards.clone(), theme::TEXT));
         });
+}
+
+/// The title line: the round objective mark, then the title.
+fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
+    let (colour, class) = if detail.done {
+        (TEXT_DONE, VanaboutRowClass::Done)
+    } else {
+        (theme::TITLE, VanaboutRowClass::InLog)
+    };
+    let look = class.look();
+    pane.spawn(Node {
+        flex_shrink: 0.0,
+        margin: UiRect::bottom(TITLE_GAP.plus(LINE_GAP.times(-1.0)).val()),
+        padding: UiRect::left(TITLE_INDENT.val()),
+        ..default()
+    })
+    .with_children(|row| {
+        row.spawn(row_mark(
+            MARK_LEFT,
+            Length::points(LINE_PITCH),
+            look.orb_size,
+            look.orb,
+        ));
+        row.spawn(line(detail.title.clone(), colour));
+    });
 }
 
 /// The question box: the shared list window with its question over pill
