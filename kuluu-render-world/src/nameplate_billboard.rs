@@ -419,8 +419,11 @@ impl RasterInputs<'_> {
 /// Some models never carry a name; `server_look` is the look an event replaced,
 /// which still decides that class. Outside an event, the server hidden and
 /// name-hide flags withhold it. While an event runs, an actor the event marked
-/// with 0x92 has no name, and an actor the event showed or hid (0x4E) follows
-/// that cue whatever its server flags say
+/// with 0x92 has no name, and a 0x00E actor keeps its name-hide flag through
+/// the event's show
+/// (docs/event-name-hidden-bit-observation-implement-084c-w335-20261224.json).
+/// Otherwise an actor the event showed or hid (0x4E) follows that cue whatever
+/// its server flags say
 /// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). The
 /// reference decides this for each actor block that lists the event. Kuluu has
 /// no participant list, so the event's own cues mark the actors it decides.
@@ -437,7 +440,9 @@ fn other_name_withheld(
     if !event_loaded {
         return server_rule();
     }
-    if event_name_hidden {
+    let npc_name_hidden =
+        record.entity.kind != EntityKind::Pc && record.entity.overhead_name_hidden();
+    if event_name_hidden || npc_name_hidden {
         return true;
     }
     record
