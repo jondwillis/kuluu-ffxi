@@ -1,0 +1,31 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w27",
+ "beads": ["kuluu-next-fk50.197"],
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline 1280x720, 15 FPS, Surveyfour (charid 15)",
+  "kuluu": "78326630d (build/implement-d433-w13/kuluu-78326630d, without the fk50.197 fix 54435b049), baseline menu, minimal-ui, 15 FPS, Surveyfoun (charid 16)",
+  "server": "shared xi-trial"
+ },
+ "evidence_root": "artifacts/implement-d433-w27/ (new_on_target_*.png, new_off_*.png, z_off.png, z_th.png, fer*.png, before.sql, restored.sql)",
+ "steps": [
+  "Both entered Monstrosity through Port Bastok passage 17744183, Take me now!.",
+  "Both: !zone 100 (the LSB SpawnPCs function returns early in the Feretory, so the server does not spawn players there), Kuluu !exec player:setPos(-141.6,-61.4,260.5,227), reference at (-136.6,-61.5,264.4); both !exec player:delStatusEffectSilent(xi.effect.GESTATION).",
+  "Each targets the other with /target NAME. Capture with the new-adventurer flag on, then !exec player:setNewPlayer(false) on both, capture again."
+ ],
+ "observed": {
+  "new_adventurer_on": {
+   "reference_draws_other": "plate red '?' and 'Surveyfoun' (character name); Target header '?' and Surveyfoun",
+   "kuluu_draws_other": "plate Monstrosity icon and 'Surveyfour'; Target header Monstrosity icon and Surveyfour"
+  },
+  "new_adventurer_off": {
+   "reference_draws_other": "plate linkshell pearl and 'Surveyfoun' (both characters wear a linkshell); Target header name only, no icon",
+   "kuluu_draws_other": "plate Monstrosity icon and 'Surveyfour'; Target header Monstrosity icon and Surveyfour"
+  },
+  "own_plate_in_monstrosity": "Both clients: Monstrosity icon and 'Rabbit' in both flag states."
+ },
+ "conclusion": "In the observed states the reference never draws the Monstrosity icon for another monipulator. It draws the normal player marker ('?', else linkshell) with the character name. The fix on 54435b049 covers only the new-adventurer case.",
+ "not_observed": "A non-new-adventurer remote monipulator inside the Feretory (the server does not spawn players there), Belligerency (conflict) state, a monipulator without a linkshell.",
+ "restore": "All charid rows of 15 and 16 dumped before (before.sql), restored after logout; restored.sql is identical (md5 402c066ae73d322b4a19276df06e19fd)."
+}
