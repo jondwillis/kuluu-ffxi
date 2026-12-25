@@ -4,6 +4,7 @@ pub const POINT_LIST_KIND: u8 = 0x3E;
 pub const VOYAGE_ROUTE_KIND: u8 = 6;
 
 const SHIP_DIRECTORY: [u8; 4] = *b"ship";
+const HULL_MODEL_DIRECTORY: [u8; 4] = *b"mode";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct VoyageLayout {
@@ -33,6 +34,29 @@ pub fn voyage_layout(bytes: &[u8]) -> Option<VoyageLayout> {
         scenery_mzb: scenery_mzb?,
         ship_mzb: ship_mzb?,
     })
+}
+
+/// The chunk indices of the models that draw as the hull of a ship model
+/// file: its `ship/mode` MMB chunks. The MMB chunks of the other directories,
+/// such as `ship/effe`, are the particle models of the file's generators.
+pub fn hull_mesh_chunks(bytes: &[u8]) -> Vec<usize> {
+    let mut directories = Vec::new();
+    let mut hull = Vec::new();
+    for (index, chunk) in walk(bytes).filter_map(Result::ok).enumerate() {
+        match ChunkKind::from_u8(chunk.kind) {
+            Some(ChunkKind::Rmp) => directories.push(chunk.name),
+            Some(ChunkKind::Terminate) => {
+                directories.pop();
+            }
+            Some(ChunkKind::Mmb)
+                if directories.ends_with(&[SHIP_DIRECTORY, HULL_MODEL_DIRECTORY]) =>
+            {
+                hull.push(index)
+            }
+            _ => {}
+        }
+    }
+    hull
 }
 
 pub fn collision_mzb_index(bytes: &[u8]) -> Option<usize> {
@@ -465,5 +489,35 @@ mod tests {
         );
         assert_eq!(collision_mzb_index(&dat), Some(5));
         assert_eq!(collision_mzb_index(&[]), None);
+    }
+
+    #[test]
+    fn only_the_models_of_the_hull_directory_draw_as_the_hull() {
+        let mut dat = Vec::new();
+        chunk(&mut dat, *b"ship", ChunkKind::Rmp);
+        chunk(&mut dat, *b"mode", ChunkKind::Rmp);
+        chunk(&mut dat, *b"fune", ChunkKind::Mmb);
+        chunk(&mut dat, *b"end\0", ChunkKind::Terminate);
+        for directory in [*b"effe", *b"main"] {
+            chunk(&mut dat, directory, ChunkKind::Rmp);
+            chunk(&mut dat, *b"yuka", ChunkKind::Mmb);
+            chunk(&mut dat, *b"end\0", ChunkKind::Terminate);
+        }
+        chunk(&mut dat, *b"end\0", ChunkKind::Terminate);
+        assert_eq!(hull_mesh_chunks(&dat), [2]);
+        assert!(hull_mesh_chunks(&[]).is_empty());
+    }
+
+    #[test]
+    fn every_installed_ship_file_has_one_hull_model() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        for selector in 0..=21 {
+            let file_id = transport_file_id(selector).unwrap();
+            let location = root.resolve(file_id).unwrap();
+            let bytes = std::fs::read(location.path_under(&root)).unwrap();
+            assert_eq!(hull_mesh_chunks(&bytes).len(), 1, "selector {selector}");
+        }
     }
 }

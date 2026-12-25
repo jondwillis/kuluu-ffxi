@@ -5,6 +5,8 @@
 //! docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json). Offsets count
 //! from the byte after the 4-byte packet header.
 
+use crate::autotranslate::{PHRASE_CLOSE, PHRASE_OPEN};
+
 /// c2s 0x02B, the dictionary request.
 pub const C2S_REQUEST: u16 = 0x02B;
 /// s2c 0x047, the answer to one request.
@@ -78,24 +80,23 @@ impl TranslateReply {
     }
 
     /// The chat-log line the reference prints for the reply (log mode 121).
-    /// The found form is observed for an English term, the missing form for
-    /// a Japanese one; the missing form of an English term has the direction
-    /// `(E)=>(J)` by symmetry and was not observed.
-    pub fn line(&self) -> String {
+    /// A found term prints by `item_name`, the installed name of `item_no`,
+    /// between the Auto-Translate phrase marks; without a name the typed term
+    /// prints with each word capitalised. An unknown term prints as typed, and
+    /// its arrow runs from the request language to English
+    /// (docs/network-tints-translate-paired-implement-084c-w445-20261225.json).
+    pub fn line(&self, item_name: Option<&str>) -> String {
         if self.item_no != 0 {
+            let name = item_name.map_or_else(|| capitalise_words(&self.term), str::to_owned);
             return format!(
-                "{{{}}} has been added to your Auto-Translate dictionary.",
-                capitalise_words(&self.term)
+                "{PHRASE_OPEN}{name}{PHRASE_CLOSE} has been added to your Auto-Translate dictionary."
             );
         }
-        let (from, to) = match self.from {
-            TermLanguage::Japanese => ('J', 'E'),
-            TermLanguage::English => ('E', 'J'),
+        let from = match self.from {
+            TermLanguage::Japanese => 'J',
+            TermLanguage::English => 'E',
         };
-        format!(
-            "The item {} does not exist. ({from})\u{21d2}({to})",
-            self.term
-        )
+        format!("The item {} does not exist. ({from})\u{21d2}(E)", self.term)
     }
 }
 
@@ -125,27 +126,48 @@ mod tests {
         assert_eq!(&ja[..4], &[0, 1, 0, 0]);
     }
 
-    #[test]
-    fn reply_lines_match_the_reference() {
+    fn reply(item_no: u16, from: u8, term: &str) -> TranslateReply {
         let mut body = vec![0u8; 4 + TERM_LEN * 2];
-        body[0] = 0x34;
-        body[1] = 0x12;
-        body[2] = 1;
+        body[..2].copy_from_slice(&item_no.to_le_bytes());
+        body[2] = from;
         body[3] = 1;
-        body[4..8].copy_from_slice(b"cure");
-        let found = TranslateReply::decode(&body).unwrap();
+        body[4..4 + term.len()].copy_from_slice(term.as_bytes());
+        TranslateReply::decode(&body).unwrap()
+    }
+
+    #[test]
+    fn a_found_term_prints_the_item_name_as_a_phrase() {
+        let line = reply(0x1234, 1, "POTION").line(Some("Potion"));
         assert_eq!(
-            found.line(),
-            "{Cure} has been added to your Auto-Translate dictionary."
+            line,
+            format!(
+                "{PHRASE_OPEN}Potion{PHRASE_CLOSE} has been added to your Auto-Translate dictionary."
+            )
         );
-        body[0] = 0;
-        body[1] = 0;
-        body[2] = 0;
-        let missing = TranslateReply::decode(&body).unwrap();
         assert_eq!(
-            missing.line(),
-            "The item cure does not exist. (J)\u{21d2}(E)"
+            crate::autotranslate::readable(&line),
+            "{Potion} has been added to your Auto-Translate dictionary."
         );
-        assert!(TranslateReply::decode(&body[..10]).is_none());
+    }
+
+    #[test]
+    fn a_found_term_without_an_installed_name_is_capitalised() {
+        assert_eq!(
+            crate::autotranslate::readable(&reply(0x1234, 1, "onion sword").line(None)),
+            "{Onion Sword} has been added to your Auto-Translate dictionary."
+        );
+    }
+
+    #[test]
+    fn an_unknown_term_prints_as_typed_with_an_arrow_to_english() {
+        for (from, arrow) in [(1, "(E)\u{21d2}(E)"), (0, "(J)\u{21d2}(E)")] {
+            assert_eq!(
+                reply(0, from, "Zzqqx").line(None),
+                format!("The item Zzqqx does not exist. {arrow}")
+            );
+        }
+        let mut short = [0u8; 10];
+        short[2] = 1;
+        assert!(TranslateReply::decode(&short).is_none());
     }
 }

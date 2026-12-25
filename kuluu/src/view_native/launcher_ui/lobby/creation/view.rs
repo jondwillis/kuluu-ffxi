@@ -12,6 +12,7 @@ use kuluu_render::hud::style::{space, theme, Length};
 
 use super::super::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::super::help_bar;
+use super::super::question_box;
 use super::super::text::{label, lobby_entry, proportional};
 use super::crest;
 use super::input::confirm;
@@ -21,6 +22,7 @@ use super::CreationFlow;
 use crate::view_native::launcher_ui::char_create::{name_entry, NAME_MAX_LETTERS};
 use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
 use crate::view_native::launcher_ui::common::DefaultFocusTarget;
+use crate::view_native::launcher_ui::lobby_dialog::dialog_text;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldDisplay, TextFieldProps};
@@ -287,13 +289,27 @@ fn panel() -> impl Bundle {
     })
 }
 
-/// [`panel`] for a stage's choices, its pills set apart.
+/// The panel of a stage's choices, the reference's narrow one. Its pills stand
+/// at the right, which leaves room for the pointer at the left.
 fn rows_panel() -> impl Bundle {
-    panel_with(Node {
-        width: PANEL_WIDTH.val(),
-        row_gap: space::GUTTER.val(),
-        ..default()
-    })
+    (
+        Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexEnd,
+            width: space::PANEL_WIDTH.val(),
+            row_gap: space::PANEL_COLUMN_GAP.val(),
+            padding: UiRect {
+                left: space::GUTTER.val(),
+                right: space::GUTTER.times(3.0).val(),
+                top: space::GUTTER.times(2.0).val(),
+                bottom: space::GUTTER.times(2.0).val(),
+            },
+            border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
+            ..default()
+        },
+        BackgroundColor(theme::FRAME_BG),
+        BorderColor::all(theme::FRAME_EDGE),
+    )
 }
 
 /// The panel of the name field: at least as wide as [`panel`], and wider when
@@ -407,13 +423,7 @@ fn spawn_entered(parent: &mut ChildSpawnerCommands, heading: &str, value: &str) 
 
 /// A choice as a pill, its label at the left edge.
 fn spawn_pill_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
-    let pill = Node {
-        justify_content: JustifyContent::FlexStart,
-        padding: UiRect::axes(space::GUTTER.times(2.0).val(), space::GUTTER.val()),
-        border_radius: BorderRadius::MAX,
-        ..default()
-    };
-    let row = cursor_row::spawn_sized(list, pill, proportional(text), false);
+    let row = cursor_row::spawn_sized(list, cursor_row::small_pill(), proportional(text), false);
     choose_on_click(row, value);
 }
 
@@ -694,24 +704,31 @@ pub(super) fn redraw_box(
             },
         ))
         .with_children(|screen| {
-            screen.spawn(panel()).with_children(|body| {
-                body.spawn(label(text));
-                if ok {
-                    body.spawn(cursor_row::answers()).with_children(|answers| {
-                        cursor_row::spawn_ok(answers, "OK", true)
-                            .insert(Hovered::default())
-                            .observe(
-                                |_: On<PointerClick>,
-                                 mut stage: ResMut<CreationStage>,
-                                 mut refusal: ResMut<CreationRefusal>| {
-                                    if let Some(back_to) = refusal.dismiss() {
-                                        *stage = back_to;
-                                    }
-                                },
-                            );
-                    });
-                }
-            });
+            if !ok {
+                screen.spawn(panel()).with_children(|body| {
+                    body.spawn(label(text));
+                });
+                return;
+            }
+            screen
+                .spawn(question_box::notice_frame())
+                .with_children(|body| {
+                    body.spawn(question_box::notice_body(dialog_text(text)));
+                    body.spawn(question_box::notice_answers())
+                        .with_children(|answers| {
+                            cursor_row::spawn_ok(answers, "OK", true)
+                                .insert(Hovered::default())
+                                .observe(
+                                    |_: On<PointerClick>,
+                                     mut stage: ResMut<CreationStage>,
+                                     mut refusal: ResMut<CreationRefusal>| {
+                                        if let Some(back_to) = refusal.dismiss() {
+                                            *stage = back_to;
+                                        }
+                                    },
+                                );
+                        });
+                });
         });
     });
 }
@@ -881,6 +898,36 @@ mod tests {
         );
     }
 
+    /// The reference's creation pills are 88 points wide at a 16 point pitch
+    /// in a panel 112 wide at 1280x720
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_stage_pills_are_the_small_pills_at_the_reference_pitch() {
+        use super::super::super::cursor_row::{AnswerRow, SMALL_PILL_HEIGHT, SMALL_PILL_WIDTH};
+        let mut world = World::new();
+        world.insert_resource(CreationStage::Job);
+        world.insert_resource(model::initial_form());
+        world.init_resource::<CreationWorlds>();
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        redrawn(&mut world);
+
+        let rows: Vec<(Node, Entity)> = world
+            .query_filtered::<(&Node, &ChildOf), With<AnswerRow>>()
+            .iter(&world)
+            .map(|(node, parent)| (node.clone(), parent.parent()))
+            .collect();
+        for (node, _) in &rows {
+            assert_eq!(
+                (node.width, node.height),
+                (SMALL_PILL_WIDTH.val(), SMALL_PILL_HEIGHT.val())
+            );
+        }
+        let panel = world.get::<Node>(rows[0].1).unwrap();
+        assert_eq!(panel.width, space::PANEL_WIDTH.val());
+        assert_eq!(panel.row_gap, space::PANEL_COLUMN_GAP.val());
+    }
+
     /// The reference lists the worlds as plain text rows, not pills
     /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
     #[test]
@@ -931,5 +978,19 @@ mod tests {
         world.run_system_once(redraw_box).unwrap();
         world.flush();
         assert_eq!(pill_fills(&mut world), [theme::PILL_CURSOR_FILL]);
+    }
+
+    #[test]
+    fn a_refusal_stands_in_the_shared_notice_box() {
+        use super::super::super::question_box::{notice_sizes, reference_notice_size};
+        let mut world = World::new();
+        let mut form = model::initial_form();
+        let refusal = super::super::requests::refusal_box(None, 0, &mut form);
+        world.insert_resource(CreationRefusal(Some(refusal)));
+        world.init_resource::<LobbyRequest>();
+        world.spawn(CreationRoot);
+        world.run_system_once(redraw_box).unwrap();
+        world.flush();
+        assert_eq!(notice_sizes(&mut world), [reference_notice_size()]);
     }
 }

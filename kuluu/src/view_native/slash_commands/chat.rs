@@ -208,26 +208,23 @@ fn parse_volunteer(c: &SlashCtx) -> SlashOutcome {
     SlashOutcome::Command(AgentCommand::Volunteer { text })
 }
 
-/// `/translate <term> [language]`. One extra word names the language of the
-/// term, `en` or `english` (the default) or `ja` or `japanese`. No term and
-/// two or more extra words get the command error
-/// (docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json).
-/// A different language word was not observed and gets the command error too.
+/// `/translate <term> [language]`. A quoted term keeps its spaces. A second
+/// word names the language of the term: `ja` or `japanese` for Japanese, and
+/// English for any other word, so an unquoted two-word name sends its first
+/// word. No term and three or more arguments get the command error
+/// (docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json,
+/// docs/network-tints-translate-paired-implement-084c-w445-20261225.json).
 pub(super) fn parse_translate(c: &SlashCtx) -> SlashOutcome {
     use ffxi_proto::translate::TermLanguage;
-    let mut words = c.rest.split_whitespace();
+    let mut words = split_command_args(c.rest).into_iter();
     let (Some(term), language, None) = (words.next(), words.next(), words.next()) else {
         return command_error(c);
     };
-    let from = match language.map(str::to_ascii_lowercase).as_deref() {
-        None | Some("en" | "english") => TermLanguage::English,
+    let from = match language.map(|word| word.to_ascii_lowercase()).as_deref() {
         Some("ja" | "japanese") => TermLanguage::Japanese,
-        Some(_) => return command_error(c),
+        _ => TermLanguage::English,
     };
-    SlashOutcome::Command(AgentCommand::Translate {
-        term: term.to_owned(),
-        from,
-    })
+    SlashOutcome::Command(AgentCommand::Translate { term, from })
 }
 
 /// The reference refuses `/tell` without a name and without text.

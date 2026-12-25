@@ -9,7 +9,6 @@ use bevy::prelude::*;
 use super::chrome;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::CoversCompassClock;
-use super::item_ui::theme as list_theme;
 use super::list_view::{self, ScrollGripKey};
 use super::style::{self, space, text_size, theme, Length};
 
@@ -274,7 +273,7 @@ fn spawn_list_scrollbar(pane: &mut ChildSpawnerCommands, view: &TrustAscensionPa
                     align_self: AlignSelf::Stretch,
                     ..default()
                 },
-                (list_theme::CELL_BG, list_theme::FRAME_EDGE),
+                list_view::list_bar_colors(),
                 LIST_GRIP,
                 view.list_top,
                 view.list_total,

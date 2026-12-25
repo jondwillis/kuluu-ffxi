@@ -4,14 +4,16 @@ use crate::hud::style::pt;
 use bevy::ecs::schedule::InternedScheduleLabel;
 use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
 use bevy::prelude::*;
-use bevy::text::LineHeight;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
 use super::chrome::menu_frame;
 use super::detail_badges::DetailBadges;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
-use super::item_ui::{self, text_font, theme};
+use super::item_screen::{
+    detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_FONT_PX, DETAIL_ICON_GAP_PX,
+};
+use super::item_ui::{self, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
@@ -26,7 +28,6 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 const LIST_WIDTH: f32 = 182.0;
-const DETAIL_WIDTH: f32 = 366.0;
 /// The count control's box, which the detail card yields room to.
 const QUANTITY_WIDTH: f32 = 112.0;
 const CONTAINER_ROWS: usize = 15;
@@ -494,12 +495,12 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             Pickable::IGNORE,
         ))
         .with_children(|boxed| stack_count::spawn(boxed, StorageCount));
-    let (_, bg, border) = menu_frame();
-    let mut detail = frame_at(Some(16.0), None, 240.0, DETAIL_WIDTH);
-    detail.min_height = pt(56.0);
-    detail.padding = UiRect::axes(pt(7.0), pt(3.0));
+    let (mut detail, bg, border) = detail_card_frame();
+    detail.position_type = PositionType::Absolute;
+    detail.left = pt(16.0);
+    detail.top = pt(240.0);
     detail.flex_direction = FlexDirection::Row;
-    detail.column_gap = pt(11.0);
+    detail.column_gap = pt(DETAIL_ICON_GAP_PX);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -515,25 +516,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         ))
         .with_children(|card| {
             card.spawn((ViewHouseBadges, DetailBadges::node()));
-            let (plate, mut node, fill, border) = list_view::slot_plate();
-            node.width = pt(32.0);
-            node.height = pt(32.0);
-            node.margin = UiRect::top(pt(8.0));
-            card.spawn((plate, node, fill, border))
-                .with_children(|plate| {
-                    plate.spawn((
-                        DetailIcon,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: pt(-1.0),
-                            top: pt(-2.0),
-                            width: pt(32.0),
-                            height: pt(32.0),
-                            ..default()
-                        },
-                        ImageNode::new(placeholder),
-                    ));
-                });
+            spawn_detail_icon(card, (DetailIcon, ImageNode::new(placeholder)));
             card.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.0,
@@ -544,12 +527,9 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             .with_children(|text| {
                 for line in 0..DETAIL_LINES {
                     text.spawn((
-                        DetailText(line),
+                        detail_card_text(DetailText(line)),
                         TintedText::default(),
-                        text_font(13.0),
-                        LineHeight::Px(16.0),
                         TextLayout::default(),
-                        TextColor(theme::TEXT),
                         Node {
                             width: Val::Percent(100.0),
                             min_width: pt(0.0),
@@ -1002,8 +982,14 @@ fn update_detail(
         if tag.0 == 0 {
             want.width = pt(title_width);
             want.overflow = Overflow::clip();
-            let size =
-                kuluu_render_ui::ui_font::fit_mono_font_size(&name, 13.0, 10.0, title_width).into();
+            let size = style::Length::points(kuluu_render_ui::ui_font::fit_list_font_size(
+                &name,
+                DETAIL_FONT_PX,
+                10.0,
+                title_width,
+                style::text_size::LIST_ROW_TRACKING_PX,
+            ))
+            .into();
             if font.font_size != size {
                 font.font_size = size;
             }
@@ -1788,6 +1774,49 @@ mod tests {
         assert_eq!(lines.iter(world).count(), DETAIL_LINES);
         assert!(lines.iter(world).all(|tinted| tinted));
         assert!(app.is_plugin_added::<crate::hud::tinted_text::TintedTextPlugin>());
+    }
+
+    /// The Storage window describes its item on the shared item card: the plate, the card
+    /// insets and the proportional list face, which the HUD typography keeps.
+    #[test]
+    fn the_storage_card_is_the_item_description_card() {
+        use crate::hud::item_screen::card_checks;
+        use crate::hud::typography::{HudTypographyPlugin, ProportionalFace};
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<Assets<bevy::text::Font>>()
+            .init_resource::<Time>()
+            .add_plugins((
+                HudTypographyPlugin::default(),
+                ViewHousePresentationPlugin::new(Startup),
+            ));
+        let probe = app
+            .world_mut()
+            .spawn((ProportionalFace, Text::new("Say"), TextFont::default()))
+            .id();
+        app.update();
+        let world = app.world_mut();
+        let list = world.get::<TextFont>(probe).unwrap().font.clone();
+        let texts: Vec<Entity> = world
+            .query_filtered::<Entity, With<DetailText>>()
+            .iter(world)
+            .collect();
+        assert_eq!(texts.len(), DETAIL_LINES);
+        for text in texts {
+            card_checks::assert_card_text(world, text);
+            assert_eq!(world.get::<TextFont>(text).unwrap().font, list);
+        }
+        let icon = world
+            .query_filtered::<Entity, With<DetailIcon>>()
+            .single(world)
+            .unwrap();
+        card_checks::assert_card_plate(world, icon);
+        let frame = world
+            .query_filtered::<&ChildOf, With<ViewHouseBadges>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        card_checks::assert_card_insets(world, frame);
     }
 
     #[test]

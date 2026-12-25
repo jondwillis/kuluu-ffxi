@@ -612,6 +612,11 @@ pub mod text_size {
     pub const BODY: Length = Length::points(15.0);
     /// Names and values of item list rows.
     pub const LIST: Length = Length::points(15.0);
+    /// The lettering of the lobby's small pills: a notice's OK, the "Options"
+    /// window rows and the title Config choices. Sized from the reference's
+    /// File Slot and OK pills
+    /// (docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json).
+    pub const PILL: Length = Length::points(13.0);
     /// The help bar's name and hint.
     pub const HELP: Length = Length::points(15.0);
     /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance
@@ -737,12 +742,21 @@ pub mod theme {
     /// Opaque FRAME_BG for any panel that must hide the rows it overlaps.
     pub const OPAQUE_FRAME_BG: Color = MAP_BACKING;
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
+    /// The unfilled track and the thumb of a list scroll bar, sampled from the
+    /// reference's RoE, item, equipment set and Config lists
+    /// (docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json,
+    /// kuluu-next-zqlo.31.135).
+    pub const SCROLL_TRACK: Color = Color::srgb_u8(118, 114, 166);
+    pub const SCROLL_THUMB: Color = Color::srgb_u8(255, 222, 228);
     /// The lobby's pill buttons, sampled from the reference: a blue-violet
     /// pill, an orange one with gold lettering on the cursor
     /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
     pub const PILL_FILL: Color = Color::srgb_u8(112, 112, 164);
     pub const PILL_CURSOR_FILL: Color = Color::srgb_u8(134, 84, 52);
     pub const PILL_CURSOR_TEXT: Color = Color::srgb_u8(255, 204, 100);
+    /// The line under the chosen title Config pill, sampled from the reference
+    /// (artifacts/implement-084c-w414/03-title-config-open.png).
+    pub const CHOSEN_MARK: Color = Color::srgb_u8(238, 28, 64);
     /// Channel tabs of the full-screen log, sampled from the reference: light
     /// cells with dark labels, and an orange selected cell.
     pub const LOG_TAB_FILL: Color = Color::srgb_u8(148, 149, 161);
@@ -774,6 +788,11 @@ pub mod theme {
     pub const SEARCH_AUTO_PARTY_MARK: Color = Color::srgb_u8(196, 92, 40);
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
+    /// An objective detail title, outside the Records of Eminence log and in
+    /// it, from the reference detail frames
+    /// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
+    pub const DETAIL_TITLE: Color = Color::WHITE;
+    pub const DETAIL_TITLE_IN_LOG: Color = Color::srgb_u8(208, 255, 212);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
     /// The name of a placed furnishing in the Layout list
     /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
@@ -854,6 +873,13 @@ pub mod theme {
     pub const HEALTH_HIGH: Color = Color::srgb(0.30, 0.85, 0.30);
     pub const HEALTH_MID: Color = Color::srgb(0.95, 0.75, 0.20);
     pub const HEALTH_LOW: Color = Color::srgb(0.95, 0.20, 0.20);
+    /// The network arrows by health band, as the reference draws them at
+    /// 60-100, 30-59, 1-29 and 0 percent
+    /// (docs/network-tints-translate-paired-implement-084c-w445-20261225.json).
+    pub const NETWORK_GOOD: Color = Color::srgb_u8(115, 152, 94);
+    pub const NETWORK_FAIR: Color = Color::srgb_u8(163, 157, 99);
+    pub const NETWORK_POOR: Color = Color::srgb_u8(139, 89, 82);
+    pub const NETWORK_DOWN: Color = Color::srgb_u8(135, 88, 80);
     /// Fill behind the active numeric field (stack count, digit spinner).
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.

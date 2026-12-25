@@ -8,14 +8,13 @@ use bevy::picking::events::PointerClick;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use ffxi_dat::xistring::lobby_text as entry;
-use kuluu_render::hud::style::{space, theme};
+use kuluu_render::hud::style::theme;
 
-use super::cursor_row;
-use super::text::label;
 use super::title_art::{spawn_title_art, TitleLogo};
+use super::{cursor_row, question_box};
 use super::{input, LobbyInputSet, LobbyPromptOpen};
 use crate::view_native::gamepad_input::LauncherNav;
-use crate::view_native::launcher_ui::lobby_dialog::lobby_text;
+use crate::view_native::launcher_ui::lobby_dialog::{dialog_text, lobby_text};
 use crate::view_native::launcher_ui::{LauncherState, OpenedLobby};
 use crate::view_native::DatRootRes;
 
@@ -103,35 +102,30 @@ fn spawn_box(commands: &mut Commands, text: &str, logo: Option<Handle<Image>>) {
         ))
         .with_children(|root| {
             spawn_title_art(root, logo);
-            root.spawn((
-                Node {
-                    flex_direction: FlexDirection::Column,
-                    row_gap: space::MARGIN.times(2.0).val(),
-                    padding: UiRect::all(space::MARGIN.times(2.0).val()),
-                    border: UiRect::vertical(space::PANEL_COLUMN_GAP.val()),
-                    ..default()
-                },
-                BackgroundColor(theme::FRAME_BG),
-                BorderColor::all(theme::FRAME_EDGE),
-            ))
-            .with_children(|frame| {
-                frame.spawn((label(text), Pickable::IGNORE));
-                frame.spawn(cursor_row::answers()).with_children(|answers| {
-                    cursor_row::spawn_ok(answers, "OK", true)
-                        .insert(Hovered::default())
-                        .observe(
-                            |_: On<PointerClick>,
-                             mut commands: Commands,
-                             mut prompt: ResMut<LobbyPromptOpen>,
-                             roots: Query<Entity, With<ExpansionNoticeRoot>>| {
-                                prompt.0 = false;
-                                for root in &roots {
-                                    commands.entity(root).despawn();
-                                }
-                            },
-                        );
+            root.spawn(question_box::notice_frame())
+                .with_children(|frame| {
+                    frame.spawn((
+                        question_box::notice_body(dialog_text(text.to_owned())),
+                        Pickable::IGNORE,
+                    ));
+                    frame
+                        .spawn(question_box::notice_answers())
+                        .with_children(|answers| {
+                            cursor_row::spawn_ok(answers, "OK", true)
+                                .insert(Hovered::default())
+                                .observe(
+                                    |_: On<PointerClick>,
+                                     mut commands: Commands,
+                                     mut prompt: ResMut<LobbyPromptOpen>,
+                                     roots: Query<Entity, With<ExpansionNoticeRoot>>| {
+                                        prompt.0 = false;
+                                        for root in &roots {
+                                            commands.entity(root).despawn();
+                                        }
+                                    },
+                                );
+                        });
                 });
-            });
         });
 }
 
@@ -235,6 +229,17 @@ mod tests {
         app.update();
         assert_eq!(boxes(&mut app), 0);
         assert!(!app.world().resource::<NoticeChecked>().0);
+    }
+
+    #[test]
+    fn the_notice_stands_in_the_shared_notice_box() {
+        use super::super::question_box::{notice_sizes, reference_notice_size};
+        let mut app = app();
+        app.add_systems(Startup, |mut commands: Commands| {
+            spawn_box(&mut commands, FALLBACK_TEXT, None);
+        });
+        app.update();
+        assert_eq!(notice_sizes(app.world_mut()), [reference_notice_size()]);
     }
 
     #[test]

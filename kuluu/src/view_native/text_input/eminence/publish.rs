@@ -245,12 +245,17 @@ pub(super) fn publish_detail(
         let status = ObjectiveStatus::of(snapshot, objective);
         let detail = VanaboutDetail {
             title: objective.name.clone(),
-            description: objective.description.clone(),
+            description: if target.second_page && !objective.next_page.is_empty() {
+                objective.next_page.clone()
+            } else {
+                objective.description.clone()
+            },
             count: status.count(objective.required),
             required: objective.required,
             rewards: rewards_text(objective),
             repeatable: objective.repeatable,
             state: status.detail_state(objective.required),
+            completed: snapshot.roe.is_completed(target.id),
             has_next_page: !objective.next_page.is_empty(),
             prompt: target.prompt.is_some(),
             question: target.prompt.unwrap_or(DetailQuestion::Set),

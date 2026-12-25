@@ -17,7 +17,9 @@ use super::key_item_detail::KeyItemDescriptions;
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
 use super::menu::{self, DynamicMenu, MenuRowActivated, DROP_CONFIRM_ENTRIES, KEY_ITEMS_EMPTY};
-use super::menu_list::{self, AnswerLayout, MenuList, MenuListRow, MenuListSet, FRAME_PADDING};
+use super::menu_list::{
+    self, AnswerLayout, CursorRow, MenuList, MenuListRow, MenuListSet, RowText, FRAME_PADDING,
+};
 use super::menu_navigation::MenuNavigationSet;
 use super::style;
 use kuluu_render_core::snapshot::SceneState;
@@ -41,6 +43,9 @@ const QUESTION_INDENT: style::Length = style::Length::points(22.0);
 const EXAMINE_TOP: style::Length = style::space::MARGIN.times(1.5);
 const EXAMINE_ROW_HEIGHT: style::Length = style::space::MARGIN.times(2.5);
 const EXAMINE_ANSWER_GAP: style::Length = style::space::MARGIN;
+/// Room that sets the examine answers right of their question. The reference
+/// answers stand twice as far from the frame as the question does.
+const EXAMINE_ANSWER_INDENT: style::Length = style::space::MARGIN.times(1.5);
 /// Orb mark of a not yet examined item: diameter, and room left of it in its
 /// row. The reference orb is yellow (sampled 213, 213, 98 from
 /// artifacts/parity-survey-61fc/g5/pairs/k2c.png).
@@ -271,6 +276,8 @@ fn spawn_key_item_window(mut commands: Commands) {
                     KeyItemWindowList,
                     MenuList::default(),
                     AnswerLayout::Stacked,
+                    RowText::Menu,
+                    CursorRow::Bar,
                     Node {
                         flex_direction: FlexDirection::Column,
                         flex_grow: 1.0,
@@ -337,11 +344,11 @@ fn update_key_item_window(
     texts: Option<Res<KeyItemDescriptions>>,
     mut viewport: ResMut<KeyItemViewport>,
     mut window_q: Query<&mut Node, WindowNode>,
-    mut list_q: Query<(&mut MenuList, &mut Node), ListNode>,
+    mut list_q: Query<(&mut MenuList, &mut Node, &mut RowText, &mut CursorRow), ListNode>,
     mut track_q: Query<&mut Node, TrackNode>,
     mut thumb_q: Query<&mut Node, ThumbNode>,
 ) {
-    let (Ok(mut window), Ok((mut list, mut list_node))) =
+    let (Ok(mut window), Ok((mut list, mut list_node, mut text_role, mut cursor_mark))) =
         (window_q.single_mut(), list_q.single_mut())
     else {
         return;
@@ -378,6 +385,17 @@ fn update_key_item_window(
     } else {
         Val::ZERO
     };
+    // The examine answers read as list text, the selected one pink with no bar.
+    let (role, mark) = if examining {
+        (
+            RowText::List,
+            CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT),
+        )
+    } else {
+        (RowText::Menu, CursorRow::Bar)
+    };
+    text_role.set_if_neq(role);
+    cursor_mark.set_if_neq(mark);
     if list_node.padding.top != top {
         list_node.padding.top = top;
     }
@@ -467,7 +485,7 @@ fn update_key_item_window(
 }
 
 /// Row pitch and marks that follow the drawn list: the detail text uses the
-/// plain menu pitch, the examine answers sit in the bullet column, and orb
+/// plain menu pitch, the examine answers stand right of their question, and orb
 /// rows show their mark.
 fn style_key_item_rows(
     mode: Res<InputMode>,
@@ -484,9 +502,7 @@ fn style_key_item_rows(
     };
     let (height, margin) = match kind {
         Some(MenuKind::KeyItemDetail { .. }) => (menu_list::ROW_HEIGHT, style::Length::points(0.0)),
-        Some(MenuKind::KeyItemExamine { .. }) => {
-            (EXAMINE_ROW_HEIGHT, LIST_INDENT.plus(-QUESTION_INDENT))
-        }
+        Some(MenuKind::KeyItemExamine { .. }) => (EXAMINE_ROW_HEIGHT, EXAMINE_ANSWER_INDENT),
         _ => (KEY_ITEM_ROW_HEIGHT, style::Length::points(0.0)),
     };
     let examining = matches!(kind, Some(MenuKind::KeyItemExamine { .. }));

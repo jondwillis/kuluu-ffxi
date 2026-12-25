@@ -897,6 +897,15 @@
    "bead": "kuluu-next-zdd.75",
    "evidence": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json ; artifacts/implement-084c-w469/ref/plus1_ref.png ; artifacts/implement-084c-w469/k_plus1.png",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items window outdoors with bags held: Numpad+ toggles the list and Options",
+   "status": "unverified",
+   "reason": "Reference toggles only. Kuluu cycled the bag panes first (from source); the toggle fix is uncompiled and unchecked.",
+   "bead": "kuluu-next-zdd.75",
+   "evidence": "docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json",
+   "identity": "084c-w477-ref"
   }
  ]
 }

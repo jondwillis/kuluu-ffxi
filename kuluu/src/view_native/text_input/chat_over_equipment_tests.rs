@@ -1,16 +1,18 @@
 //! The chat line with the Equipment window open, and the gear commands that
 //! an open window refuses (kuluu-next-1yjl.106, kuluu-next-1yjl.107,
-//! kuluu-next-1yjl.117).
+//! kuluu-next-1yjl.117, kuluu-next-1yjl.129).
 
 use super::macros::MacroRun;
 use super::*;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use bevy::input::keyboard::KeyCode;
+use kuluu_render::hud::equip_set::{EquipSet, EquipmentSets, SetPiece};
 use kuluu_snapshot::EquippedRef;
 
 const BODY: u8 = 5;
 const REMOVE_BODY: &str = "/equip body";
+const WEAR_SET: &str = "/equipset 1";
 
 fn app(stack: MenuStack) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
     let (tx, rx) = tokio::sync::mpsc::channel(8);
@@ -58,15 +60,31 @@ fn open_slash(app: &mut App) {
     press(app, KeyCode::Slash, Key::Character("/".into()));
 }
 
-fn submit_remove_body(app: &mut App) {
+fn submit_line(app: &mut App, line: &str) {
     open_slash(app);
-    for c in REMOVE_BODY.chars().skip(1) {
+    type_after_slash(app, line);
+}
+
+/// Types the rest of `line` on an open slash line and sends it.
+fn type_after_slash(app: &mut App, line: &str) {
+    for c in line.chars().skip(1) {
         match c {
             ' ' => press(app, KeyCode::Space, Key::Space),
             c => press(app, KeyCode::KeyA, Key::Character(c.to_string().into())),
         }
     }
     press(app, KeyCode::Enter, Key::Enter);
+}
+
+/// Sends `line` from a slash line that lies over `window`. The reference reading sent
+/// its line through the control port, so the key that opens a line over the Items window
+/// or the Status screen is not recorded. The test places the line itself.
+fn submit_line_over(app: &mut App, window: MenuStack, line: &str) {
+    let mut buffer = ChatBuffer::with_prefix("/");
+    buffer.origin = kuluu_render::input_mode::ChatOrigin::World;
+    buffer.under_menu = Some(Box::new(InputMode::Menu(window)));
+    app.insert_resource(InputMode::Chat(buffer));
+    type_after_slash(app, line);
 }
 
 fn feedback(app: &mut App) -> Vec<CommandFeedback> {
@@ -79,6 +97,33 @@ fn feedback(app: &mut App) -> Vec<CommandFeedback> {
 
 fn close_window_line() -> CommandFeedback {
     CommandFeedback::game_message(MessageResource::Errors, error_message::CLOSE_OPEN_WINDOW)
+}
+
+/// Stores a first set that empties the worn body slot.
+fn store_body_removal_set(app: &mut App) {
+    let mut set = EquipSet::blank(0);
+    set.pieces[usize::from(BODY)] = SetPiece::Remove;
+    let mut sets = EquipmentSets::default();
+    sets.store(0, set);
+    sets.stored_pages.insert(0);
+    app.insert_resource(sets);
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .equipped[usize::from(BODY)] = Some(1);
+}
+
+fn window(kind: MenuKind) -> MenuStack {
+    let mut stack = MenuStack::root();
+    stack.push(kind);
+    stack
+}
+
+fn assert_window_stays(app: &App, kind: MenuKind) {
+    let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+        panic!("{kind:?}: the window stays up after the line");
+    };
+    assert_eq!(stack.current().map(|l| l.kind), Some(kind));
 }
 
 fn sent_equip(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> bool {
@@ -114,7 +159,7 @@ fn escape_closes_only_the_line_over_the_equipment_window() {
 #[test]
 fn a_typed_equip_over_the_equipment_window_is_refused() {
     let (mut app, mut rx) = app(equipment());
-    submit_remove_body(&mut app);
+    submit_line(&mut app, REMOVE_BODY);
     assert_eq!(feedback(&mut app), [close_window_line()]);
     assert!(!sent_equip(&mut rx));
     assert!(
@@ -188,4 +233,41 @@ fn a_macro_equip_over_the_items_window_or_the_status_screen_is_refused() {
         };
         assert_eq!(stack.current().map(|l| l.kind), Some(kind));
     }
+}
+
+#[test]
+fn a_typed_equipset_over_the_items_window_or_the_status_screen_is_refused() {
+    for kind in [MenuKind::Items, MenuKind::Status] {
+        let (mut app, mut rx) = app(window(kind));
+        store_body_removal_set(&mut app);
+        submit_line_over(&mut app, window(kind), WEAR_SET);
+        assert_eq!(feedback(&mut app), [close_window_line()], "{kind:?}");
+        assert!(!sent_equip(&mut rx), "{kind:?}");
+        assert_window_stays(&app, kind);
+    }
+}
+
+#[test]
+fn a_macro_equipset_refused_by_a_window_runs_the_next_line() {
+    for kind in [MenuKind::Items, MenuKind::Status] {
+        let (mut app, mut rx) = app(window(kind));
+        store_body_removal_set(&mut app);
+        app.world_mut()
+            .resource_mut::<MacroRun>()
+            .start(&[WEAR_SET.to_string(), "/echo a".to_string()]);
+        app.update();
+        let lines = feedback(&mut app);
+        assert_eq!(lines.first(), Some(&close_window_line()), "{kind:?}");
+        assert_eq!(lines.len(), 2, "{kind:?}: the macro runs on");
+        assert!(!sent_equip(&mut rx), "{kind:?}");
+        assert_window_stays(&app, kind);
+    }
+}
+
+#[test]
+fn equipset_with_no_gear_window_open_wears_the_set_without_a_line() {
+    let (mut app, mut rx) = app(MenuStack::root());
+    store_body_removal_set(&mut app);
+    assert!(run_macro_line(&mut app, WEAR_SET).is_empty());
+    assert!(sent_equip(&mut rx));
 }

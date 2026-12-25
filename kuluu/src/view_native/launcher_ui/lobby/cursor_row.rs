@@ -3,15 +3,32 @@
 //! lettering on the one the cursor is on.
 
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, text_outline, theme, Length};
+use kuluu_render::hud::style::{space, text_outline, text_size, theme, Length};
 
 use super::question_box::{ANSWER_WIDTH, OK_WIDTH};
-use super::text::proportional;
+use super::text::{proportional, proportional_at};
 
 /// The height of the small lobby pills: a notice's OK and the rows of the
 /// "Options" windows. The reference draws their bodies 15 of its 720 rows,
 /// lower than its Yes, No and title pills.
 pub(crate) const SMALL_PILL_HEIGHT: Length = Length::points(15.0);
+/// The width of an "Options" window pill and of a creation stage pill: 88 of
+/// the reference's 1280 columns.
+pub(crate) const SMALL_PILL_WIDTH: Length = Length::points(88.0);
+
+/// A small pill with its label at the left, as in the "Options" windows and
+/// the creation stage rows.
+pub(crate) fn small_pill() -> Node {
+    Node {
+        width: SMALL_PILL_WIDTH.val(),
+        height: SMALL_PILL_HEIGHT.val(),
+        justify_content: JustifyContent::FlexStart,
+        align_items: AlignItems::Center,
+        padding: UiRect::left(space::GUTTER.times(2.0).val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    }
+}
 
 const ANSWER_FILL: Color = theme::PILL_FILL;
 const ANSWER_CURSOR_FILL: Color = theme::PILL_CURSOR_FILL;
@@ -56,7 +73,7 @@ fn label_color(lit: bool) -> Color {
 
 /// The dark shadow under pill lettering, about 2 points as on the reference
 /// pills (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
-fn pill_shadow() -> TextShadow {
+pub(super) fn pill_shadow() -> TextShadow {
     TextShadow {
         offset: Vec2::splat(2.0),
         ..text_outline()
@@ -102,7 +119,8 @@ pub(crate) fn spawn_ok<'a>(
         border_radius: BorderRadius::MAX,
         ..default()
     };
-    spawn_sized(answers, pill, proportional(text), lit)
+    let lettering = proportional_at(text, text_size::PILL, text_size::LIST_ROW_TRACKING_PX);
+    spawn_sized(answers, pill, lettering, lit)
 }
 
 /// [`spawn`] with the pill's own size and lettering.
@@ -187,6 +205,7 @@ pub(super) fn pill_fills(world: &mut World) -> Vec<Color> {
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render::hud::typography::ProportionalFace;
 
     fn pill(world: &World, row: Entity) -> (Color, Color) {
         let fill = world.get::<BackgroundColor>(row).unwrap().0;
@@ -267,5 +286,27 @@ mod tests {
             .map(|node| node.height)
             .collect();
         assert_eq!(heights, [Length::points(15.0).val()]);
+    }
+
+    /// The reference "OK" capitals are 9 of its 720 rows. The pill lettering
+    /// size draws them about 9.5 high, and keeps the notice face
+    /// (docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json).
+    #[test]
+    fn a_lone_ok_takes_the_pill_lettering_size() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(answers()).with_children(|row| {
+                    spawn_ok(row, "OK", true);
+                });
+            })
+            .unwrap();
+        world.flush();
+        let lettering: Vec<(bevy::text::FontSize, bool)> = world
+            .query_filtered::<(&TextFont, Has<ProportionalFace>), With<AnswerLabel>>()
+            .iter(&world)
+            .map(|(font, proportional)| (font.font_size, proportional))
+            .collect();
+        assert_eq!(lettering, [(Length::points(13.0).into(), true)]);
     }
 }

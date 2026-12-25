@@ -22,7 +22,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::text::LetterSpacing;
 use bevy::ui_widgets::{Activate, Button};
-use kuluu_render::hud::style::{self, space, Length};
+use kuluu_render::hud::style::{self, space, text_size, Length};
 use kuluu_render::hud::typography::MenuLabelFace;
 use kuluu_session::lobby_client::CharSlot;
 
@@ -30,6 +30,7 @@ use super::char_list::CharCursor;
 use super::common::{hint, row, DefaultFocusTarget};
 use super::lobby::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::lobby::help_bar::{self, LobbyHelpText};
+use super::lobby::question_box;
 use super::lobby::{screen_root, LobbyInputSet, LobbyPromptOpen};
 use super::lobby_dialog::{
     dialog_text, light_focused_answer, lobby_text, spawn_answer, spawn_box_screen,
@@ -50,6 +51,7 @@ mod entry {
     pub const UNABLE_TO_READ: usize = 222;
     pub const DELETED: usize = 223;
     pub const UNABLE_TO_DELETE: usize = 224;
+    pub const SAVE_NOT_FOUND: usize = 239;
     pub const LOAD_NOT_FOUND: usize = 240;
     pub const LOAD_HELP: usize = 258;
     pub const SAVE_HELP: usize = 259;
@@ -58,12 +60,6 @@ mod entry {
     pub const SAVE_ROW_HELP: usize = 265;
 }
 
-/// The pills of the File Slot list and of the list's Load and Save, sized from the reference frame
-/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
-const SLOT_PILL_WIDTH: Length = Length::points(88.0);
-/// The slot names' size. From the face's advances they lay out at 0.93 to
-/// 0.96 of the reference width, unverified on screen.
-const SLOT_TEXT_SIZE: Length = Length::points(13.0);
 /// The box of a question, the same as the other lobby confirms.
 const CONFIRM_HEIGHT: Length = space::MARGIN.times(9.0);
 /// The mark of an empty slot's line, whose hyphens the face draws narrow.
@@ -258,19 +254,6 @@ pub(super) fn spawn_list_buttons(panel: &mut ChildSpawnerCommands) {
     panel.spawn((ListHelp, hint(String::new())));
 }
 
-/// A pill of an "Options" window, with its label at the left.
-fn option_pill() -> Node {
-    Node {
-        width: SLOT_PILL_WIDTH.val(),
-        height: cursor_row::SMALL_PILL_HEIGHT.val(),
-        justify_content: JustifyContent::FlexStart,
-        align_items: AlignItems::Center,
-        padding: UiRect::left(space::GUTTER.times(2.0).val()),
-        border_radius: BorderRadius::MAX,
-        ..default()
-    }
-}
-
 /// The reference roster's Load over Save, as the File Slot window's pills.
 pub(super) fn spawn_list_button_pills(panel: &mut ChildSpawnerCommands) {
     panel
@@ -282,11 +265,16 @@ pub(super) fn spawn_list_button_pills(panel: &mut ChildSpawnerCommands) {
         })
         .with_children(|column| {
             for (mode, label) in [(SettingsMode::Load, "Load"), (SettingsMode::Save, "Save")] {
-                cursor_row::spawn_sized(column, option_pill(), slot_lettering(label), false)
-                    .insert((ListButton(mode), Button, TabIndex(0), Hovered::default()))
-                    .observe(move |_ev: On<Activate>, mut commands: Commands| {
-                        commands.run_system_cached_with(start, mode);
-                    });
+                cursor_row::spawn_sized(
+                    column,
+                    cursor_row::small_pill(),
+                    slot_lettering(label),
+                    false,
+                )
+                .insert((ListButton(mode), Button, TabIndex(0), Hovered::default()))
+                .observe(move |_ev: On<Activate>, mut commands: Commands| {
+                    commands.run_system_cached_with(start, mode);
+                });
             }
         });
 }
@@ -568,7 +556,7 @@ fn spawn_slot_window(screen: &mut ChildSpawnerCommands, lit: PickerRow, pickable
         for row_kind in PickerRow::ALL {
             let mut row = cursor_row::spawn_sized(
                 window,
-                option_pill(),
+                cursor_row::small_pill(),
                 slot_lettering(row_kind.label()),
                 row_kind == lit,
             );
@@ -590,7 +578,7 @@ fn spawn_slot_window(screen: &mut ChildSpawnerCommands, lit: PickerRow, pickable
 fn slot_lettering(text: impl Into<String>) -> impl Bundle {
     (
         Text::new(text.into()),
-        style::text_font(SLOT_TEXT_SIZE),
+        style::text_font(text_size::PILL),
         MenuLabelFace,
         TextColor(style::theme::TEXT),
         style::text_outline(),
@@ -848,7 +836,7 @@ pub(super) fn spawn_confirm(
     let screen = spawn_box_screen(
         &mut commands,
         (SettingsRoot, GlobalZIndex(SETTINGS_LAYER)),
-        CONFIRM_HEIGHT,
+        question_box::frame_at_least(CONFIRM_HEIGHT),
         help.as_deref(),
         |panel| {
             // The slot line stands apart from the question, indented.
@@ -959,6 +947,25 @@ fn confirm_keys_system(
     }
 }
 
+/// The notice for a finished task, as a lobby table entry and its fallback.
+fn result_line(mode: SettingsMode, outcome: &anyhow::Result<bool>) -> (usize, &'static str) {
+    match (mode, outcome) {
+        (SettingsMode::Save, Ok(true)) => (entry::SAVED, "Settings file saved."),
+        (SettingsMode::Save, Ok(false)) => (
+            entry::SAVE_NOT_FOUND,
+            "Unable to save settings file. File not found.",
+        ),
+        (SettingsMode::Save, Err(_)) => (entry::UNABLE_TO_SAVE, "Unable to save settings file."),
+        (SettingsMode::Load, Ok(true)) => (entry::READ, "Settings file read."),
+        (SettingsMode::Load, _) => (entry::UNABLE_TO_READ, "Unable to read settings file."),
+        (SettingsMode::Reset, Ok(true)) => (entry::DELETED, "Settings file deleted."),
+        (SettingsMode::Reset, _) => (
+            entry::UNABLE_TO_DELETE,
+            "Unable to delete settings file. File not found.",
+        ),
+    }
+}
+
 /// Runs the confirmed task, reports it with a notice, and makes the in-game
 /// stores read the character's settings again on its next login.
 fn run_task(
@@ -974,7 +981,7 @@ fn run_task(
     let outcome = settings_paths(dat).and_then(|paths| match (task.mode, task.slot) {
         (SettingsMode::Save, Some(slot)) => {
             let now = chrono::Local::now().timestamp();
-            settings_backup::save_slot(&paths, slot, id, &task.character.name, now).map(|()| true)
+            settings_backup::save_slot(&paths, slot, id, &task.character.name, now)
         }
         (SettingsMode::Load, Some(slot)) => settings_backup::load_slot(&paths, slot, id),
         (SettingsMode::Reset, _) => settings_backup::reset_settings(&paths, id),
@@ -987,17 +994,7 @@ fn run_task(
     if done && task.mode != SettingsMode::Save {
         reload.write(CharacterSettingsReplaced(id));
     }
-    let (index, fallback) = match (task.mode, done) {
-        (SettingsMode::Save, true) => (entry::SAVED, "Settings file saved."),
-        (SettingsMode::Save, false) => (entry::UNABLE_TO_SAVE, "Unable to save settings file."),
-        (SettingsMode::Load, true) => (entry::READ, "Settings file read."),
-        (SettingsMode::Load, false) => (entry::UNABLE_TO_READ, "Unable to read settings file."),
-        (SettingsMode::Reset, true) => (entry::DELETED, "Settings file deleted."),
-        (SettingsMode::Reset, false) => (
-            entry::UNABLE_TO_DELETE,
-            "Unable to delete settings file. File not found.",
-        ),
-    };
+    let (index, fallback) = result_line(task.mode, &outcome);
     let help = chosen_row(&task).map(|row| row_help(dat, task.mode, row));
     notice.0 = Some(plain_notice(lobby_text(dat, index, fallback), help));
     default_name.0 = Some(task.character.name.clone());
@@ -1042,6 +1039,14 @@ mod tests {
             let focused = app.world().resource::<InputFocus>().get();
             assert_eq!(focused, (!prompt_open).then_some(load));
         }
+    }
+
+    #[test]
+    fn a_save_with_no_settings_reports_file_not_found() {
+        let line = |outcome| result_line(SettingsMode::Save, &outcome).0;
+        assert_eq!(line(Ok(true)), entry::SAVED);
+        assert_eq!(line(Ok(false)), entry::SAVE_NOT_FOUND);
+        assert_eq!(line(Err(anyhow::anyhow!("disk"))), entry::UNABLE_TO_SAVE);
     }
 
     #[test]

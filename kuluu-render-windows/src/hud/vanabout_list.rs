@@ -25,6 +25,8 @@
 //! layout (docs/roe-observations.json). Such a page sets its own heading and
 //! an optional text for an empty list. A row with a name and no progress,
 //! such as a category, draws the small row mark and its name.
+//!
+//! An open objective detail takes the list's place, so no row shows under it.
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
@@ -40,7 +42,9 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::list_row_face;
-use super::vanabout_detail::VanaboutDetailView;
+use super::vanabout_detail::{
+    QuestsDetailOverlay, VanaboutDetailPresentationAvailable, VanaboutDetailView,
+};
 use super::{chrome, item_screen::CoversCompassClock, pixel_shape};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -341,6 +345,8 @@ fn update_surface(
     view: Res<VanaboutListView>,
     pages: Option<Res<QuestsListPages>>,
     detail: Option<Res<VanaboutDetailView>>,
+    overlay: Option<Res<QuestsDetailOverlay>>,
+    overlay_drawn: Option<Res<VanaboutDetailPresentationAvailable>>,
     surfaces: Query<(Entity, &Surface)>,
     mut first: ResMut<VanaboutWindow>,
 ) {
@@ -356,6 +362,19 @@ fn update_surface(
         }
         return;
     };
+    // A detail held over another Quests list takes its place too. The window
+    // keeps its scroll for when the detail closes.
+    let covered = overlay_drawn.is_some()
+        && overlay
+            .as_deref()
+            .and_then(|overlay| overlay.0.as_ref())
+            .is_some_and(|view| view.list_page == page);
+    if covered {
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
     let (heading, count, empty, rows) = match pages.as_deref().and_then(|pages| pages.get(page)) {
         Some(content) if page != VANABOUT_PAGE => (
             content.heading.clone(),
@@ -709,6 +728,9 @@ mod tests {
         MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
         MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
     };
+    use crate::hud::vanabout_detail::{
+        DetailQuestion, DetailState, QuestsDetailOverlayView, VanaboutDetail,
+    };
     use kuluu_render_ui::input_mode::MenuStack;
 
     fn view_row(
@@ -792,6 +814,50 @@ mod tests {
             .iter(app.world())
             .map(|text| text.0.clone())
             .collect()
+    }
+
+    /// The reference detail takes the list's place: no row and no row pointer
+    /// shows while it is open, after its prompt closes too.
+    #[test]
+    fn a_detail_held_over_a_list_page_hides_the_list() {
+        let page = MenuPageId(100);
+        let rows: Vec<_> = (43..46)
+            .map(|slot| view_row(slot, Some("Row"), 0, Some(1)))
+            .collect();
+        let mut app = app(rows, 1);
+        app.insert_resource(VanaboutDetailPresentationAvailable);
+        let detail = VanaboutDetail {
+            title: "Row".into(),
+            description: String::new(),
+            count: 0,
+            required: 1,
+            rewards: String::new(),
+            repeatable: false,
+            state: DetailState::InLog,
+            completed: false,
+            has_next_page: false,
+            prompt: false,
+            question: DetailQuestion::Set,
+            hold: 0.0,
+        };
+        let held = |list_page| {
+            QuestsDetailOverlay(Some(QuestsDetailOverlayView {
+                detail: detail.clone(),
+                prompt_page: page,
+                list_page,
+            }))
+        };
+        let shown = |app: &mut App| app.world_mut().query::<&Row>().iter(app.world()).count();
+        app.insert_resource(held(page));
+        app.update();
+        assert_eq!(shown(&mut app), 3, "a detail held over another page");
+        app.insert_resource(held(VANABOUT_PAGE));
+        app.update();
+        assert_eq!(shown(&mut app), 0);
+        assert!(texts(&mut app).is_empty(), "the heading goes with the rows");
+        app.insert_resource(QuestsDetailOverlay::default());
+        app.update();
+        assert_eq!(shown(&mut app), 3);
     }
 
     #[test]
@@ -1112,6 +1178,7 @@ mod tests {
             required: 80,
             rewards: String::new(),
             state: DetailState::Plain,
+            completed: false,
             repeatable: false,
             has_next_page: false,
             prompt: false,
