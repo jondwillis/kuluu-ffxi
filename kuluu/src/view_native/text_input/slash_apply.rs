@@ -419,11 +419,11 @@ fn apply_core_outcome(
         // An empty /echo is unobserved in the reference; it prints nothing.
         SlashOutcome::Echo(text) if text.is_empty() => {}
         SlashOutcome::Echo(text) => {
-            scene_state.push_local_toast(kuluu_snapshot::ChatLine {
-                channel: kuluu_snapshot::ChatChannel::Echo,
-                text: ffxi_proto::text::as_sent(&text),
-                ..Default::default()
-            });
+            slash_writers
+                .feedback
+                .write(CommandFeedbackEmitted(CommandFeedback::Echo(
+                    ffxi_proto::text::as_sent(&text),
+                )));
         }
         SlashOutcome::SetWeatherClient(w) => {
             scene_state.snapshot.weather = Some(w);

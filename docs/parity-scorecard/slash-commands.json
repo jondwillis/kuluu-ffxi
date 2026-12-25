@@ -2414,15 +2414,10 @@
   {
    "family": "slash-commands",
    "scenario": "/nin and /song with no target argument: command error",
-   "needs": [
-    "kuluu-next-1yjl.103"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints '>> line' and the command error and sends nothing; Kuluu opens the typed-spell cursor, or casts a self-only spell.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.103",
-   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
-   "identity": "november"
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json; artifacts/implement-0e8f-w83/k103-cure_kuluu.png, artifacts/implement-0e8f-w83/k103-minuet_kuluu.png, artifacts/implement-0e8f-w83/kuluu-chat.txt",
+   "identity": "0e8f-w83-71c1c10aa"
   },
   {
    "family": "slash-commands",
@@ -2436,28 +2431,18 @@
   {
    "family": "slash-commands",
    "scenario": "Macro /equip of an item the race cannot wear: refusal line",
-   "needs": [
-    "kuluu-next-1yjl.104"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'You were unable to change your equipped items.' and sends nothing; Kuluu prints 'Equipment changed.' and the slot stays empty.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.104",
-   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
-   "identity": "november"
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json; artifacts/implement-0e8f-w83/kuluu-chat.txt, artifacts/implement-0e8f-w83/k104-eq_kuluu.png",
+   "identity": "0e8f-w83-71c1c10aa"
   },
   {
    "family": "slash-commands",
    "scenario": "Macro command feedback order against a following /echo line",
-   "needs": [
-    "kuluu-next-1yjl.105"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the echo before the feedback of the line above it.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.105",
-   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
-   "identity": "november"
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json; artifacts/implement-0e8f-w83/kuluu-chat.txt, artifacts/implement-0e8f-w83/k105-bad_kuluu.png",
+   "identity": "0e8f-w83-71c1c10aa"
   },
   {
    "family": "slash-commands",

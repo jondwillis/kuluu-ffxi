@@ -238,17 +238,6 @@
    "host": "Mac mini",
    "date": "2026-12-24"
   },
-  "084c-w360-d7bf330db": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, --timing, 1280x720",
-   "kuluu_commit": "d7bf330db",
-   "kuluu_profile": "run-client.py baseline menu profile, --timing",
-   "server": "private local slot 1 from trove-chests, synthetic provider",
-   "host": "laptop",
-   "date": "2026-12-25"
-  },
   "084c-w296-324cc2919": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -376,6 +365,28 @@
    "kuluu_profile": "run-client.py minimal-ui",
    "server": "shared xi-trial",
    "host": "mac mini",
+   "date": "2026-12-25"
+  },
+  "0e8f-w83-71c1c10aa": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored half: baseline, 15 FPS, 1280x720 (w78 record)",
+   "kuluu_commit": "71c1c10aa",
+   "kuluu_profile": "run-client.py minimal-ui, per-launch USER folder",
+   "server": "shared xi-trial",
+   "host": "mac mini",
+   "date": "2026-12-25"
+  },
+  "084c-w360-d7bf330db": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, 1280x720",
+   "kuluu_commit": "d7bf330db",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing",
+   "server": "private local slot 1 from trove-chests, synthetic provider",
+   "host": "laptop",
    "date": "2026-12-25"
   },
   "084c-w343-d7bf330db": {

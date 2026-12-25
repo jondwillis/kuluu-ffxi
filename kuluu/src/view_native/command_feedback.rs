@@ -316,6 +316,11 @@ pub fn chat_lines(
             .into_iter()
             .map(|text| mode_line(Some(log_mode), text))
             .collect(),
+        CommandFeedback::Echo(text) => vec![ChatLine {
+            channel: ChatChannel::Echo,
+            text,
+            ..Default::default()
+        }],
         CommandFeedback::ExtensionText(text) => text
             .split('\n')
             .map(|line| kuluu_render::snapshot::system_chat_line(line.to_owned()))

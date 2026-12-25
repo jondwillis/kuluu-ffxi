@@ -1144,6 +1144,38 @@ mod tests {
         assert_eq!(buffer.text, line);
     }
 
+    /// Consecutive macro lines run in one frame. The reference printed a
+    /// command's lines before a following `/echo`
+    /// (docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json).
+    #[test]
+    fn a_macro_echo_prints_after_the_lines_of_the_command_before_it() {
+        use super::super::ChatInputPlugin;
+        use crate::view_native::AppPhase;
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::World)
+            .add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .add_plugins((ChatInputPlugin, MacroPlugins));
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+
+        app.world_mut()
+            .resource_mut::<MacroRun>()
+            .start(&["/equip nose \"x\"".to_string(), "/echo a".to_string()]);
+        app.update();
+
+        let scene = app.world().resource::<SceneState>();
+        let printed: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(
+            printed,
+            [">> /equip nose \"x\"", "...A command error occurred.", "a"]
+        );
+    }
+
     /// A macro line with a stored phrase sends the same tag bytes as the chat
     /// line with that phrase picked.
     #[test]

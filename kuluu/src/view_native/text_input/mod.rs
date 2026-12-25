@@ -1616,24 +1616,10 @@ fn apply_chat_action_in(
                     (Some(icons), Some(root)) => icons.table(root),
                     _ => None,
                 };
-                let item_names = |item_no: u16| {
-                    let names: Vec<String> = item_table
-                        .as_ref()
-                        .and_then(|t| t.lookup(item_no))
-                        .map(|item| [item.name, item.log_name])
-                        .into_iter()
-                        .flatten()
-                        .filter(|name| !name.is_empty())
-                        .collect();
-                    if names.is_empty() {
-                        ffxi_vocab::item_names::lookup(item_no)
-                            .map(str::to_owned)
-                            .into_iter()
-                            .collect()
-                    } else {
-                        names
-                    }
-                };
+                let item_record =
+                    |item_no: u16| item_table.as_ref().and_then(|t| t.lookup(item_no));
+                let item_names = |item_no: u16| typed_item_names(item_record(item_no), item_no);
+                let item_races = |item_no: u16| item_record(item_no).map(|item| item.races_mask);
                 let (main_job, main_level) = self_main_job(&scene_state.snapshot);
                 let job_refuses_spell = |id: u16| {
                     spell_refused_for_job(
@@ -1673,6 +1659,7 @@ fn apply_chat_action_in(
                             main_level,
                             traits: scene_state.snapshot.job_traits_known.as_deref(),
                             item_names: &item_names,
+                            item_races: &item_races,
                         }),
                         sub_target_pick: slash_writers
                             .text_tokens
@@ -1815,6 +1802,24 @@ fn apply_chat_action_in(
             }
         }
     }
+}
+
+/// The names a typed `/equip` or `/item` word may match: the item record's
+/// list and log names, else the built-in name.
+fn typed_item_names(item: Option<ffxi_dat::item_dat::ItemStatic>, item_no: u16) -> Vec<String> {
+    let names: Vec<String> = item
+        .map(|item| [item.name, item.log_name])
+        .into_iter()
+        .flatten()
+        .filter(|name| !name.is_empty())
+        .collect();
+    if !names.is_empty() {
+        return names;
+    }
+    ffxi_vocab::item_names::lookup(item_no)
+        .map(str::to_owned)
+        .into_iter()
+        .collect()
 }
 
 /// The mode a closed chat line returns to. A line opened over an event frame

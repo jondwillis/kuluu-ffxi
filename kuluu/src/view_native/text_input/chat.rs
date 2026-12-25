@@ -893,7 +893,7 @@ mod plugin_tests {
                 sub_map: 0,
             });
         }
-        for line in ["/magic \"Cure\" <me>", "/magic \"Cure\""] {
+        for line in ["/magic \"Cure\" <me>", "/magic \"Cure\" <st>"] {
             submit_line(&mut app, line);
             assert_eq!(
                 emitted_feedback(&mut app),
