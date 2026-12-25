@@ -390,21 +390,21 @@
   {
    "family": "ui",
    "scenario": "Config form pages (Gameplay, Global, Misc.): window title face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference titles are italic bold; Kuluu titles are upright and thin.",
+   "reason": "d40dabfad: titles italic bold as the stored reference frames",
    "bead": "kuluu-next-zqlo.31.46",
-   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/global_kuluu.png",
+   "evidence": "docs/ui-check-batch13b-record-implement-084c-w250-20261225.json",
    "identity": "084c-w228-ff6675e15"
   },
   {
    "family": "ui",
    "scenario": "Config > Chat Filters: scroll bar stays inside the pane at the end of the list",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "At the last row the bar stands 4 to 10 px outside the pane.",
+   "reason": "d40dabfad: bar inside the pane at top, middle and end on Chat Filters and Effects",
    "bead": "kuluu-next-zqlo.31.47",
-   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/filters_scrollbar.png",
+   "evidence": "docs/ui-check-batch13b-record-implement-084c-w250-20261225.json",
    "identity": "084c-w228-ff6675e15"
   },
   {
@@ -423,6 +423,16 @@
    "status": "matched",
    "bead": "kuluu-next-zqlo.31.13",
    "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config > Log Settings window panel: title face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the panel title upright regular; reference log_w1_chat_ref.png draws it italic bold",
+   "bead": "kuluu-next-zqlo.31.46",
+   "evidence": "docs/ui-check-batch13b-record-implement-084c-w250-20261225.json",
    "identity": "november"
   }
  ]
