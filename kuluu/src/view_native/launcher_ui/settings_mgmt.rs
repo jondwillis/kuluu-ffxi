@@ -234,6 +234,10 @@ impl Plugin for SettingsManagementPlugin {
                 .after(super::common::focus_default_target_system)
                 .run_if(in_state(LauncherState::CharList)),
         )
+        .add_systems(
+            Update,
+            gate_list_buttons.before(super::common::reconcile_focus_system),
+        )
         .add_message::<CharacterSettingsReplaced>()
         .add_systems(Update, forget_replaced_settings_system);
     }
@@ -315,16 +319,54 @@ fn list_help_system(
     }
 }
 
+/// Whether the character list's own controls may act. A screen or box drawn
+/// over it leaves the Load and Save buttons on screen.
+fn list_has_the_input(state: &LauncherState, prompt: Option<&LobbyPromptOpen>) -> bool {
+    *state == LauncherState::CharList && !prompt.is_some_and(|prompt| prompt.0)
+}
+
+/// Keeps the Load and Save buttons in the focus order only while the list has
+/// the input. The pad ring and focus activation reach nothing without a
+/// `TabIndex`, and [`super::common::reconcile_focus_system`] drops focus from
+/// a button that loses it.
+fn gate_list_buttons(
+    state: Option<Res<State<LauncherState>>>,
+    prompt: Option<Res<LobbyPromptOpen>>,
+    buttons: Query<(Entity, Has<TabIndex>), With<ListButton>>,
+    mut commands: Commands,
+) {
+    let Some(state) = state else {
+        return;
+    };
+    let open = list_has_the_input(state.get(), prompt.as_deref());
+    for (button, focusable) in &buttons {
+        if open == focusable {
+            continue;
+        }
+        if open {
+            commands.entity(button).insert(TabIndex(0));
+        } else {
+            commands.entity(button).remove::<TabIndex>();
+        }
+    }
+}
+
 /// Starts `mode` for the highlighted character. The New character row has
-/// no character, so nothing happens there.
+/// no character, so nothing happens there, and neither does a click on a
+/// button under a prompt.
 fn start(
     In(mode): In<SettingsMode>,
     mut commands: Commands,
+    state: Res<State<LauncherState>>,
+    prompt: Option<Res<LobbyPromptOpen>>,
     chars: Res<CharListData>,
     cursor: Option<Res<CharCursor>>,
     mut default_name: ResMut<DefaultCharName>,
     mut next: ResMut<NextState<LauncherState>>,
 ) {
+    if !list_has_the_input(state.get(), prompt.as_deref()) {
+        return;
+    }
     let Some(character) = cursor.and_then(|c| chars.0.get(c.0).cloned()) else {
         return;
     };
