@@ -1498,12 +1498,11 @@
   {
    "family": "chat",
    "scenario": "Chat log box and full-screen log: log lines use a proportional face",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the monospace body face",
+   "status": "matched",
+   "reason": "Proportional face; widths 0.96 to 1.07, cap 11 against 12 px, 16 px pitch.",
    "bead": "kuluu-next-zqlo.31.78",
-   "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/off_full_pair.png",
-   "identity": "november"
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/a0_zonein_kuluu.png; artifacts/implement-084c-w364/a1_fulllog_kuluu.png",
+   "identity": "084c-w364-41821ed12"
   },
   {
    "family": "chat",
@@ -1530,6 +1529,16 @@
    "reason": "Paired 2026-12-24, reference 4cb22de1, Kuluu 12eac7e02: <t> <hpp> <p1> <pet> arrive expanded in both directions, in the same form.",
    "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (extra: /party); artifacts/implement-0e8f-w63/party-line_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Log, list and help text: stroke weight",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Log stroke coverage is 0.69 to 0.73 of the reference.",
+   "bead": "kuluu-next-zqlo.31.98",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/log_zoom_ref_top_kuluu_bottom.png",
+   "identity": "084c-w364-41821ed12"
   }
  ]
 }
