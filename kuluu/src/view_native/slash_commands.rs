@@ -332,7 +332,7 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "targeted party invite (no-argument form only)",
-        handler: bare_party_word,
+        handler: parse_invite_command,
     },
     Command {
         names: &["alliancecmd", "acmd"],
@@ -393,6 +393,17 @@ fn bare_party_word(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
+/// The reference answered `/invite <name>` with the command error and sent
+/// nothing (docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json).
+/// More than one word is unobserved.
+fn parse_invite_command(c: &SlashCtx) -> SlashOutcome {
+    if c.rest.split_whitespace().count() == 1 {
+        command_error(c)
+    } else {
+        bare_party_word(c)
+    }
+}
+
 /// `/acmd add <name>` sends the alliance invite (c2s 0x06E, kind 5). The
 /// bare form is silent. Other operations are unobserved: they stay
 /// unsupported and send nothing (kuluu-next-1yjl.12).
@@ -429,15 +440,15 @@ fn parse_party_request_command(c: &SlashCtx) -> SlashOutcome {
 }
 
 /// `/vote` sends one request with the choice (0 when bare); the server
-/// answers. A literal `?` is a local command error on the reference.
+/// answers. A literal `?` or a number outside 1 to 8 is a local command
+/// error on the reference, which sends nothing.
 fn parse_vote_command(c: &SlashCtx) -> SlashOutcome {
     match c.rest.trim() {
         "" => SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 }),
-        "?" => SlashOutcome::Feedback(CommandFeedback::CommandError {
-            echo: c.line.to_owned(),
-        }),
+        "?" => command_error(c),
         word => match word.parse::<u8>() {
             Ok(choice @ 1..=8) => SlashOutcome::Command(AgentCommand::PartyPollVote { choice }),
+            _ if word.bytes().all(|b| b.is_ascii_digit()) => command_error(c),
             _ => unsupported(c),
         },
     }
@@ -5050,6 +5061,26 @@ pub(crate) mod tests {
                 SlashOutcome::Feedback(CommandFeedback::Silent)
             ));
         }
+    }
+
+    #[test]
+    fn invite_with_a_name_is_a_command_error() {
+        for line in ["/invite Readability", "/inv Readability"] {
+            let got = parse_slash_t(line, &[], origin(), None, None);
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
+        }
+    }
+
+    #[test]
+    fn vote_outside_one_to_eight_is_a_command_error() {
+        for line in ["/vote 9", "/vote 0", "/vote 300"] {
+            let got = parse_slash_t(line, &[], origin(), None, None);
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
+        }
+        assert!(matches!(
+            parse_slash_t("/vote 8", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 8 })
+        ));
     }
 
     #[test]
