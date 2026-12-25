@@ -194,7 +194,7 @@ mod tests {
             .run_system_once(|mut commands: Commands| {
                 commands.spawn(Node::default()).with_children(|column| {
                     for (index, row) in TitleRow::ALL.into_iter().enumerate() {
-                        spawn_row(column, index, row);
+                        spawn_row(column, index, row, false);
                     }
                 });
             })
@@ -217,5 +217,43 @@ mod tests {
             .map(|node| node.width)
             .collect();
         assert_eq!(widths, [ROW_WIDTH.val(); 5]);
+    }
+
+    /// The reference draws a pill behind every entry and the cursor entry in
+    /// orange (artifacts/survey-568a-lobby-title/title-start-ref.png).
+    #[test]
+    fn every_title_entry_is_a_pill_and_the_cursor_entry_is_lit() {
+        use super::super::super::cursor_row::AnswerRow;
+        use kuluu_render::hud::style::theme;
+
+        let mut app = App::new();
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|column| {
+                    for (index, row) in TitleRow::ALL.into_iter().enumerate() {
+                        spawn_row(column, index, row, index == 1);
+                    }
+                });
+            })
+            .unwrap();
+        app.world_mut().flush();
+        let world = app.world_mut();
+        let mut fills: Vec<(usize, Color)> = world
+            .query_filtered::<(&TitleRowNode, &BackgroundColor), With<AnswerRow>>()
+            .iter(world)
+            .map(|(row, fill)| (row.0, fill.0))
+            .collect();
+        fills.sort_by_key(|(index, _)| *index);
+        let expected: Vec<(usize, Color)> = (0..TitleRow::ALL.len())
+            .map(|index| {
+                let fill = if index == 1 {
+                    theme::PILL_CURSOR_FILL
+                } else {
+                    theme::PILL_FILL
+                };
+                (index, fill)
+            })
+            .collect();
+        assert_eq!(fills, expected);
     }
 }

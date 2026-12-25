@@ -421,7 +421,7 @@ mod tests {
 
         let lit = |world: &World, row: Entity| {
             let bar = world.get::<BackgroundColor>(row).unwrap().0
-                == kuluu_render::hud::style::theme::CURSOR_BG;
+                == kuluu_render::hud::style::theme::PILL_CURSOR_FILL;
             let pointer = world.get::<Children>(row).unwrap().iter().any(|child| {
                 world.get::<AnswerPointer>(child).is_some()
                     && world.get::<Visibility>(child) == Some(&Visibility::Inherited)
@@ -524,6 +524,12 @@ mod tests {
             .single(world)
             .expect("one pill OK with the starting focus");
         assert_eq!(world.get::<DialogChoice>(ok).map(|c| c.0), Some(0));
+        // The reference OK pill is 88 of the box's 512, narrower than Yes
+        // and No (artifacts/implement-084c-w336/registered_ref.png).
+        assert_eq!(
+            world.get::<Node>(ok).unwrap().min_width,
+            space::PANEL_WIDTH.times(4.5).times(88.0 / 512.0).val()
+        );
         let answers = world.get::<ChildOf>(ok).unwrap().parent();
         let frame = world.get::<ChildOf>(answers).unwrap().parent();
         assert_eq!(

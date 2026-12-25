@@ -947,6 +947,39 @@ mod tests {
         );
     }
 
+    /// The face's hyphens are narrow: an empty slot's dashes are spaced out to
+    /// the reference width
+    /// (artifacts/implement-084c-w336/settings_confirm_ref.png).
+    #[test]
+    fn the_dashed_slot_line_is_spaced_out_to_the_reference_width() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::LetterSpacing;
+        use kuluu_render::hud::style::text_size;
+        use kuluu_render::ui_font::list_text_width_px;
+
+        let line = slot_line(None, Slot::A, None);
+        let mut world = World::new();
+        let spawned = line.clone();
+        world
+            .run_system_once(move |mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|panel| {
+                    spawn_slot_line(panel, spawned.clone());
+                });
+            })
+            .unwrap();
+        world.flush();
+        let LetterSpacing::Px(tracking) = *world
+            .query::<&LetterSpacing>()
+            .single(&world)
+            .expect("one line")
+        else {
+            panic!("pixel tracking");
+        };
+        let width = list_text_width_px(&line, text_size::BODY.pt())
+            + tracking * line.chars().count() as f32;
+        assert!((0.9..=1.1).contains(&(width / 263.0)), "{width}");
+    }
+
     #[test]
     fn the_confirm_asks_in_the_framed_box_with_the_slot_list_behind() {
         use super::super::lobby::cursor_row::AnswerRow;

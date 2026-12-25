@@ -106,3 +106,69 @@ pub(crate) fn light(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+
+    fn pill(world: &World, row: Entity) -> (Color, Color) {
+        let fill = world.get::<BackgroundColor>(row).unwrap().0;
+        let label = world
+            .get::<Children>(row)
+            .unwrap()
+            .iter()
+            .find(|child| world.get::<AnswerLabel>(*child).is_some())
+            .expect("the answer's label");
+        (fill, world.get::<TextColor>(label).unwrap().0)
+    }
+
+    /// The reference fills every pill and turns the cursor one orange with
+    /// gold lettering
+    /// (artifacts/implement-084c-w336/settings_confirm_ref.png).
+    #[test]
+    fn every_pill_is_filled_and_the_cursor_one_takes_the_orange() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(answers()).with_children(|row| {
+                    spawn(row, "Yes", false);
+                    spawn(row, "No", true);
+                });
+            })
+            .unwrap();
+        world.flush();
+        let mut rows: Vec<Entity> = world
+            .query_filtered::<Entity, With<AnswerRow>>()
+            .iter(&world)
+            .collect();
+        rows.sort_by_key(|row| pill(&world, *row).0 != theme::PILL_FILL);
+        let [plain, lit] = rows[..] else {
+            panic!("two pills, got {rows:?}");
+        };
+        assert_eq!(pill(&world, plain), (theme::PILL_FILL, theme::TEXT));
+        assert_eq!(
+            pill(&world, lit),
+            (theme::PILL_CURSOR_FILL, theme::PILL_CURSOR_TEXT)
+        );
+        assert_ne!(theme::PILL_FILL, theme::PILL_CURSOR_FILL);
+
+        world
+            .run_system_once(
+                move |mut rows: Query<
+                    (Entity, &mut BackgroundColor, &Children),
+                    With<AnswerRow>,
+                >,
+                      mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
+                      mut labels: Query<&mut TextColor, With<AnswerLabel>>| {
+                    light(plain, &mut rows, &mut pointers, &mut labels);
+                },
+            )
+            .unwrap();
+        assert_eq!(pill(&world, lit), (theme::PILL_FILL, theme::TEXT));
+        assert_eq!(
+            pill(&world, plain),
+            (theme::PILL_CURSOR_FILL, theme::PILL_CURSOR_TEXT)
+        );
+    }
+}
