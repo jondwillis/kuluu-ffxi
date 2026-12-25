@@ -338,9 +338,11 @@ fn final_wrap_pending(
 
 /// Whether an event gesture keeps the pose past its countdown: until its body clip has shown its
 /// last frame, until the next Motion stage of its routine starts, or without limit when the
-/// routine holds its end.
+/// routine holds its end or the actor drives the event camera
+/// ([`FfxiRenderActor::set_drives_event_camera`]).
 fn holds_event_end(
     event: Option<EventMotion>,
+    drives_camera: bool,
     act: &ActionPlayback,
     queue: Option<&ffxi_actor::motion_queue::MotionQueue>,
 ) -> bool {
@@ -353,7 +355,8 @@ fn holds_event_end(
                     node.clip.parameterized_match(&act.clip_id) && node.remaining_loops >= 0
                 })
         };
-        event.holds_end
+        drives_camera
+            || event.holds_end
             || (act.remaining > -event.end_hold_frames()
                 && (event.precedes_motion || still_plays()))
     })
@@ -405,6 +408,7 @@ fn step_selection_state(
         engage_overlay_progress,
         rejected_routines,
         model_dat,
+        drives_camera,
         ..
     } = actor;
     let animations: &[SkeletonAnimation] = animations;
@@ -485,7 +489,7 @@ fn step_selection_state(
             // (num_loops = 1), so this is what holds a buried/emerged pose until the lock lapses.
             let queue = prepared_motion.as_ref().map(|state| &state.queue);
             let end_pending = final_wrap_pending(coordinator, queue, act)
-                || holds_event_end(event_motion, act, queue);
+                || holds_event_end(event_motion, *drives_camera, act, queue);
             if act.remaining <= 0.0 && !animation_locked && !end_pending {
                 match act.settle {
                     Some(settled) => {
@@ -788,6 +792,7 @@ pub(super) fn select_motion(
         rejected_clips,
         model_dat,
         motion_slot,
+        drives_camera,
         ..
     } = actor;
     // The draw is the later Motion stage, so it replaces the turn's clip instead of waiting for it.
@@ -809,7 +814,8 @@ pub(super) fn select_motion(
     // whatever holds the layers. A routine's Motion stage leaves that id unchanged
     // (docs/turn-routine-base-pick-20261221.json). No base pick is played while the actor is
     // animation-locked, so the last played id stays and the change is seen when the lock lapses
-    // (docs/race-standing-swing-release-implement-1462-w65-20261222.json).
+    // (docs/race-standing-swing-release-implement-1462-w65-20261222.json). An actor that drives the
+    // event camera makes no base pick either ([`FfxiRenderActor::set_drives_event_camera`]).
     let stance_sets = ClipSets {
         animations,
         battle_clips,
@@ -831,7 +837,7 @@ pub(super) fn select_motion(
             .iter()
             .any(|a| is_usable_clip(a))
     });
-    if let Some(pick) = pick.filter(|_| !animation_locked) {
+    if let Some(pick) = pick.filter(|_| !animation_locked && !*drives_camera) {
         let changed = base_pick.replace(pick).is_some_and(|last| last != pick);
         // A dying actor keeps its swing: the death that waits for it decides what follows.
         // An event motion yields to a changed pick only: its own end is the action's countdown.
@@ -937,6 +943,11 @@ pub(super) fn select_motion(
         })
         .or_else(|| {
             let s = locomotion;
+            // The base clip of a camera actor goes on, whatever the actor's movement asks for.
+            let kept = base_pick.filter(|&last| *drives_camera && last != s.id);
+            if let Some(last) = kept {
+                return try_tier(last, !is_gait_clip(last), PoseTier::Locomotion);
+            }
             s.idle
                 .then_some(*event_idle)
                 .flatten()
