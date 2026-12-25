@@ -185,6 +185,10 @@ fn bind_chords(bindings: &mut Bindings) {
     for (action, key) in ADDED_CHORDS {
         bindings.add_chords(action, key);
     }
+    // Numpad * toggles resting without the lock-on that H also carries. Only Compact 2 was
+    // observed, and not with a target
+    // (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json).
+    bindings.add_key(Action::ChordHeal, KeyCode::NumpadMultiply);
 }
 
 fn compact_alternates(bindings: &mut Bindings) {
