@@ -44,6 +44,7 @@ mod key_items;
 pub(crate) mod level_up_hold;
 mod party_names;
 mod party_poll;
+mod rest_send_gate;
 mod send_cadence;
 mod spell_recasts;
 mod synthesis;

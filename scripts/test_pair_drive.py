@@ -198,6 +198,11 @@ class KeyNamesTest(unittest.TestCase):
         with self.assertRaises(pd.DriveError):
             pd.parse_key("hyper+a")
 
+    def test_numpad_multiply_is_a_key_on_both_sides(self):
+        for name in ("numpad*", "multiply", "numpadmultiply"):
+            info = pd.normalise(name)
+            self.assertEqual((info["kuluu"], info["ref"]), ("NumpadMultiply", "numpad*"), name)
+
     def test_norm_reports_both_sides(self):
         info = pd.normalise("numpad.")
         self.assertEqual(info["ref"], "numpad.")

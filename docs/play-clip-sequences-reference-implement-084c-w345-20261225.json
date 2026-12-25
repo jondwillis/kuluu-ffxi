@@ -1,0 +1,63 @@
+{
+ "bead": "kuluu-next-f6s0.67.116",
+ "actor": "implement-084c-w345",
+ "date": "2026-12-25",
+ "host": "MacBook",
+ "side": "reference only; no scorecard row",
+ "build": "reference baseline pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, launched with --timing (30 FPS)",
+ "setup": "Shared xi-trial. Surveyfivr (charid 17, Hume M, no GodMode), Port Jeuno (246). Own character only (motion_trace.py ids 0). c2s 0x0E8/0x0EA payloads and s2c 0x037 status by reference_packet_tap.py, on one t_mono clock. Host load average 5 to 14.",
+ "keybind_preset": "Fresh USER folder. Keyboard Size Compact 2 (option 0x42 = 2, read by reference_readback.py). H heals with no target; with a target it locks on.",
+ "throttle": {
+  "finding": "One send queue refuses a packet id that was accepted 1000 ms ago or less. It applies to 0x0E8 and 0x0EA, so to the Heal key, typed /heal and /sit, and movement stand-up requests alike.",
+  "evidence": "Read of the recomp queue function f_100fc510 (interval per id, millisecond clock) used as evidence; live memory read gave 1000 for 0x0E8 and 0x0EA. Behaviour below was measured."
+ },
+ "heal_key_twice": {
+  "repeats": "3 per gap; 3 more at 0.9, 1.1 and 1.3",
+  "one_packet": {"gap_0.5": "3/3", "gap_0.7": "3/3", "gap_0.9": "6/6"},
+  "two_packets": {"gap_1.1": "6/6", "gap_1.3": "5/6", "gap_1.5": "3/3"},
+  "cut_off": "between 0.9 and 1.1 s; the code value is 1000 ms",
+  "server_answer": "No effect. In rep2 gap 0.7 the status 33 arrived at 0.44 s, before the second press, and the press still sent nothing.",
+  "outlier": "rep2 gap 1.3 sent one packet (status 33 at 0.26 s, second press at 1.31 s). Cause not known."
+ },
+ "sit_key": {
+  "finding": "The reference has no Sit key. The Key Assignment lists have no Sit row at any keyboard size (docs/key-assignment-observations-20261124.json).",
+  "probe": "Compact 2: every DIK key bare (1 to 0x58 and navigation keys; not Enter, modifiers, Caps Lock, system keys), and Ctrl and Alt with the main block. No key sent 0x0EA.",
+  "typed_sit": "c2s 0x0EA mode 0 to sit and to stand",
+  "typed_sit_twice_0.3_s": "3/3 one 0x0EA mode 0; si00, si10 once; stays sitting",
+  "typed_sit_twice_1.5_s": "3/3 two 0x0EA mode 0; sits, then stands (si20 about 3.4 to 3.5 s after the first /sit)",
+  "not_observed": "Fixed keys under Keyboard Size Full were not probed live."
+ },
+ "movement_key_3_s_during_sit": {
+  "repeats": 3,
+  "c2s": "0x0EA mode 2, 0.14 to 0.46 s after the key. rep2: status 47 still stood at 1.2 s, and a second mode 2 left 1.41 s after the first. reps 1 and 3: status 0 came within 0.8 s, one packet.",
+  "si20": "starts 0.00 to 0.02 s after s2c status 0; idl0 or run0 about 2.09 s later",
+  "movement": "No turn or displacement before si20 ends. reps 1 and 3: first change 2.14 to 2.15 s after si20 start, run0 at 2.09 s, key still held. rep2: the key was released before si20 ended; no movement."
+ },
+ "heal_key_during_sit": {
+  "repeats": 3,
+  "result": "No packet. Line 'You cannot perform that action while sitting.' Stays at status 47. Typed /heal does the same."
+ },
+ "sit_during_heal_rest": {
+  "repeats": 3,
+  "result": "No Sit key exists. Typed /sit sends no packet and prints 'You cannot use that command while healing.' Stays at status 33."
+ },
+ "heal_within_1_s_of_a_movement_stand": {
+  "repeats": 3,
+  "input": "heal rest, numpad2 tap, H about 0.3 to 0.8 s later",
+  "result": "0x0E8 mode 2 only; the H press sent nothing"
+ },
+ "numpad_multiply": {
+  "repeats": 3,
+  "result": "Sends 0x0E8 mode 0 at Compact 2 and toggles rest, like H."
+ },
+ "parked_fix_w342": {
+  "matches": "Heal key mode 0; 1 s drop by time for a repeated Heal key; mode 2 resend in a heal rest; Sit stand-up mode 2; typed /sit refused in a heal rest; typed /heal refused while sitting",
+  "change": [
+   "Make the 1 s drop per packet id (0x0E8, 0x0EA) for every sender: keys, typed commands, movement stand-up. A quick double sit then sends one packet.",
+   "Resend the movement stand-up each 1 s during a sit too.",
+   "H and Ctrl+H while sitting: send nothing and print the WHILE_SITTING line.",
+   "The bindable Sit key has no reference counterpart. In a heal rest, treat it as /sit: refuse with WHILE_HEALING, do not send Heal Off."
+  ]
+ },
+ "evidence": "artifacts/implement-084c-w345/ (rep<N>-<input>.json.gz with marks, c2s, s2c and chat; -motion and -poll files; run.py, sum.py, probe.py, logs; reference-profile.json)"
+}

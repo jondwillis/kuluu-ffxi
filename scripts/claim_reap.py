@@ -317,14 +317,24 @@ def archive_ignored(row, root):
     return moved
 
 
+def running_executables(lines):
+    """The path of each running program that was started by an absolute path.
+
+    A client launched from a worktree's build runs with another cwd, so the cwd test alone misses it.
+    """
+    firsts = (line.split(None, 1)[0] for line in lines if line.strip())
+    return {os.path.realpath(first) for first in firsts if first.startswith("/")}
+
+
 def busy_directories():
-    """The cwd of each process, or None when `lsof` gives no answer. None keeps every worktree."""
+    """The cwd and the program path of each process, or None when `lsof` gives no answer. None keeps every worktree."""
     try:
         output = lsof_deadline.lsof("-a", "-d", "cwd", "-Fn", wait=60.0).stdout
     except lsof_deadline.NoAnswer as error:
         print(f"claim_reap: {error}; every worktree counts as busy", file=sys.stderr)
         return None
-    return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
+    return ({os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
+            | running_executables(process_lines()))
 
 
 def last_activity(path, clock=time.time, reflog=True):

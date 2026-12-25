@@ -1,0 +1,14 @@
+{
+ "name": "concierge-pick-confirm-alpha-d69im",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Linkshell Concierge confirm line after picking AlphaShell (flag 1). Text read by hand from the reference frames in artifacts/implement-084c-w294/ (reference 4cb22de, game 30261102_0), not recorded by pair_drive; kuluu-next-d69im",
+ "recorded_at": 1798185600,
+ "ref": {
+  "chat[-1].text": "Linkshell Concierge : AlphaShell, correct?"
+ },
+ "ref_missing": []
+}

@@ -701,6 +701,13 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::Heal { mode } => {
+                if !self
+                    .rest_send_gate
+                    .admit(codec::CAMP, std::time::Instant::now())
+                {
+                    tracing::debug!(?mode, "heal request refused: sent under 1 s ago");
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_camp(self.sub_seq, mode);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
@@ -726,6 +733,13 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::Sit { mode } => {
+                if !self
+                    .rest_send_gate
+                    .admit(codec::SIT, std::time::Instant::now())
+                {
+                    tracing::debug!(?mode, "sit request refused: sent under 1 s ago");
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_sit(self.sub_seq, mode);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self

@@ -1,0 +1,235 @@
+{
+ "beads": [
+  "kuluu-next-vxne.84",
+  "kuluu-next-1yjl.15"
+ ],
+ "date": "2026-12-24/25",
+ "actor": "implement-0e8f-w76",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 1280x720, 15 FPS (no timing claim)",
+  "kuluu": "commit c5413a14b (worktree implement-0e8f-w65 head a94e3c823) debug build, run-client.py default baseline profile 15 FPS; the worktree was removed while the clients ran, so no executable hash was taken",
+  "server": "shared xi-trial",
+  "host": "Mac mini, loaded by builds"
+ },
+ "fixture": {
+  "reference": "Shadecheck (7) WHM99",
+  "kuluu": "Shadenative (8) WAR99/WHM49",
+  "third": "Readability (6), headless Kuluu partner of the same build",
+  "zone": "Ru'Lude Gardens (243), all at one spot",
+  "restore": "UPDATE-only: chars position of 6, zones bitmask of 6, MP of 7 and 8; before/after dumps in artifacts/implement-0e8f-w76/fixture-*.sql differ only in playtime, last_logout and lastupdate. Trialck (45) was moved by UPDATE, never logged in, and moved back. accounts_sessions and accounts_parties empty.",
+  "options": "Saved state Multi-window OFF and default Log routes on both; set and read back (o2 frames)."
+ },
+ "log_reroute": {
+  "inputs": [
+   "Config > Windows > Shared > Multi-window Vertical",
+   "/ma \"Cure\" <me> on the reference, then on Kuluu (each sees the other's line as For Others)",
+   "Config > Log > Window 1 > For Others > 'HP/MP others recover' OFF; Right; Window 2 ON",
+   "close menus",
+   "toggle row 2 in the Window 2 list with idle-hidden logs; Left; Escape",
+   "Config > Log > Default > Yes",
+   "Multi-window OFF"
+  ],
+  "cases": {
+   "earlier line moves on route change": {
+    "reference": "After menus close, Window 2 holds the other character's earlier 'casts Cure / recovers 0 HP'; Window 1 does not. 'starts casting' stays in Window 1.",
+    "kuluu": "Same.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/s1_ref.png",
+     "artifacts/implement-0e8f-w76/s1_kuluu.png",
+     "artifacts/implement-0e8f-w76/l6_ref.png",
+     "artifacts/implement-0e8f-w76/l6_kuluu.png"
+    ]
+   },
+   "Default > Yes": {
+    "reference": "Routes return, the lines move back to Window 1, both windows redraw at full rows, Vertical stays; For Others lists read W1 ON, W2 OFF.",
+    "kuluu": "Same.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/d2_ref.png",
+     "artifacts/implement-0e8f-w76/d2_kuluu.png",
+     "artifacts/implement-0e8f-w76/d4_ref.png",
+     "artifacts/implement-0e8f-w76/d4_kuluu.png",
+     "artifacts/implement-0e8f-w76/d5_ref.png",
+     "artifacts/implement-0e8f-w76/d5_kuluu.png"
+    ]
+   },
+   "when a toggle redraws the window": {
+    "reference": "A list toggle draws nothing while the list stays open (r2, t1). The changed window redraws on leaving the page: Left/Right (r3) or Escape (t2).",
+    "kuluu": "Redraws at the toggle (r2, t1); leaving the page changes nothing.",
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w76/r0_ref.png",
+     "artifacts/implement-0e8f-w76/r0_kuluu.png",
+     "artifacts/implement-0e8f-w76/r2_ref.png",
+     "artifacts/implement-0e8f-w76/r2_kuluu.png",
+     "artifacts/implement-0e8f-w76/r3_ref.png",
+     "artifacts/implement-0e8f-w76/r3_kuluu.png",
+     "artifacts/implement-0e8f-w76/t1_ref.png",
+     "artifacts/implement-0e8f-w76/t1_kuluu.png",
+     "artifacts/implement-0e8f-w76/t2_ref.png",
+     "artifacts/implement-0e8f-w76/t2_kuluu.png"
+    ]
+   }
+  }
+ },
+ "party": {
+  "method": "pair_drive.py chat (reference control send, Kuluu typed line); new chat lines from state --scene; party rows from accounts_parties; reference c2s from reference_packet_tap.py (0x06E,0x071,0x077 first; 0x06F,0x070,0x074,0x076 added for setups B-D). Kuluu has no outgoing packet log: its sends are inferred only from server replies and DB rows. Setups: A reference leader/Kuluu member, B Kuluu leader/reference member, C reference leader, D Kuluu leader.",
+  "cases": {
+   "member /pcmd add <outsider>": {
+    "reference": "Sends 0x06E; prints 'You are not the party leader.' pink (mode 123).",
+    "kuluu": "Same text, yellow, no log mode.",
+    "result": "different (colour)",
+    "frames": [
+     "artifacts/implement-0e8f-w76/B-mem-add-col2_ref.png",
+     "artifacts/implement-0e8f-w76/C-mem-add-col_kuluu.png"
+    ]
+   },
+   "member /pcmd kick <leader>": {
+    "reference": "Sends 0x071; no line; party unchanged.",
+    "kuluu": "No line; party unchanged.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-mem-kick_ref.png",
+     "artifacts/implement-0e8f-w76/A-mem-kick_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-mem-kick_ref.png",
+     "artifacts/implement-0e8f-w76/B-mem-kick_kuluu.png"
+    ]
+   },
+   "member /pcmd leader <leader>": {
+    "reference": "Sends 0x077; no line; unchanged.",
+    "kuluu": "No line; unchanged.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-mem-leader_ref.png",
+     "artifacts/implement-0e8f-w76/A-mem-leader_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-mem-leader_ref.png",
+     "artifacts/implement-0e8f-w76/B-mem-leader_kuluu.png"
+    ]
+   },
+   "member /pcmd breakup": {
+    "reference": "Sends nothing (0x070 tapped); no line; unchanged.",
+    "kuluu": "No line; unchanged.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-mem-breakup_ref.png",
+     "artifacts/implement-0e8f-w76/A-mem-breakup_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-mem-breakup_ref.png",
+     "artifacts/implement-0e8f-w76/B-mem-breakup_kuluu.png"
+    ]
+   },
+   "leader /pcmd add <member>": {
+    "reference": "'You cannot invite that person at this time.' pink (mode 123); sends 0x06E.",
+    "kuluu": "Same text, yellow.",
+    "result": "different (colour)",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-lead-add-member_ref.png",
+     "artifacts/implement-0e8f-w76/A-lead-add-member_kuluu.png",
+     "artifacts/implement-0e8f-w76/k-ref1_kuluu.png"
+    ]
+   },
+   "leader /pcmd add <outsider>": {
+    "reference": "Outsider gets the invitation; no sender line captured.",
+    "kuluu": "Same; a second add while pending prints the cannot-invite line.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-lead-add-third_ref.png",
+     "artifacts/implement-0e8f-w76/A-lead-add-third_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-lead-add-third_ref.png",
+     "artifacts/implement-0e8f-w76/B-lead-add-third_kuluu.png"
+    ]
+   },
+   "leader /pcmd kick <self>": {
+    "reference": "Sends 0x071; no line; the leader leaves, the other becomes leader of a one-member party.",
+    "kuluu": "Same DB result, no line.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-lead-kick-self_ref.png",
+     "artifacts/implement-0e8f-w76/A-lead-kick-self_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-lead-kick-self_ref.png",
+     "artifacts/implement-0e8f-w76/B-lead-kick-self_kuluu.png"
+    ]
+   },
+   "leader /pcmd leader <self>": {
+    "reference": "Sends 0x077; no line; unchanged.",
+    "kuluu": "No line; unchanged.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-lead-leader-self2_ref.png",
+     "artifacts/implement-0e8f-w76/A-lead-leader-self2_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-lead-leader-self_ref.png",
+     "artifacts/implement-0e8f-w76/B-lead-leader-self_kuluu.png"
+    ]
+   },
+   "leader /pcmd kick <unknown>": {
+    "reference": "Sends 0x071; no line.",
+    "kuluu": "No line.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-lead-kick-nobody2_ref.png",
+     "artifacts/implement-0e8f-w76/A-lead-kick-nobody2_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-lead-kick-nobody_ref.png",
+     "artifacts/implement-0e8f-w76/B-lead-kick-nobody_kuluu.png"
+    ]
+   },
+   "leader /pcmd leader <unknown>": {
+    "reference": "Sends 0x077; no line.",
+    "kuluu": "No line.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-lead-leader-nobody2_ref.png",
+     "artifacts/implement-0e8f-w76/A-lead-leader-nobody2_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-lead-leader-nobody_ref.png",
+     "artifacts/implement-0e8f-w76/B-lead-leader-nobody_kuluu.png"
+    ]
+   },
+   "/pcmd add <unknown> (leader and member)": {
+    "reference": "Sends nothing; no line.",
+    "kuluu": "No line.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/C-lead-add-nobody_ref.png",
+     "artifacts/implement-0e8f-w76/C-lead-add-nobody_kuluu.png",
+     "artifacts/implement-0e8f-w76/C-mem-add-nobody_ref.png",
+     "artifacts/implement-0e8f-w76/C-mem-add-nobody_kuluu.png",
+     "artifacts/implement-0e8f-w76/B-lead-add-nobody_ref.png",
+     "artifacts/implement-0e8f-w76/B-lead-add-nobody_kuluu.png"
+    ]
+   },
+   "leader /pcmd leave": {
+    "reference": "Leaver shows Solo; the other keeps a one-member Party.",
+    "kuluu": "Same in the mirrored run; no line either way.",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w76/A-lead-leave_ref.png",
+     "artifacts/implement-0e8f-w76/A-lead-leave_kuluu.png",
+     "artifacts/implement-0e8f-w76/D-lead-leave_ref.png",
+     "artifacts/implement-0e8f-w76/D-lead-leave_kuluu.png"
+    ]
+   },
+   "/invite <name> (reference leader, Kuluu member)": {
+    "reference": "'>> /invite Readability' / '...A command error occurred.' (mode 157); sends nothing.",
+    "kuluu": "Nothing printed; no invite.",
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w76/C-lead-invite-alias_ref.png",
+     "artifacts/implement-0e8f-w76/C-invite-alias-kuluu_kuluu.png"
+    ]
+   },
+   "poll: /vote 9 (reference member; Kuluu member and proposer)": {
+    "reference": "'>> /vote 9' / '...A command error occurred.' (mode 157).",
+    "kuluu": "Nothing printed.",
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w76/C-mem-vote9_ref.png",
+     "artifacts/implement-0e8f-w76/C-mem-vote9_kuluu.png",
+     "artifacts/implement-0e8f-w76/D-mem-vote9_ref.png",
+     "artifacts/implement-0e8f-w76/D-mem-vote9_kuluu.png",
+     "artifacts/implement-0e8f-w76/D-lead-vote9_ref.png",
+     "artifacts/implement-0e8f-w76/D-lead-vote9_kuluu.png"
+    ]
+   }
+  },
+  "not_re_run": "Already matched rows: invite+join, pending icon, decline, leader kicks member, leader passes leadership, leader breakup, member leave, polls in both roles, alliance commands."
+ }
+}

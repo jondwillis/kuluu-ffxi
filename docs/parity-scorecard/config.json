@@ -3491,6 +3491,28 @@
    "bead": "kuluu-next-vxne.83",
    "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
    "identity": "0e8f-w68-62c6934ff"
+  },
+  {
+   "family": "config",
+   "scenario": "Log Multi-window Vertical: routing For Others 'HP/MP others recover' to Window 2 only moves the earlier recover line, and Log > Default > Yes moves it back and keeps Vertical",
+   "status": "matched",
+   "reason": "Both clients re-filter the retained lines on the route change and on Default.",
+   "bead": "kuluu-next-vxne.84",
+   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w76-c5413a14b"
+  },
+  {
+   "family": "config",
+   "scenario": "Log list row toggle: when the changed log window redraws",
+   "needs": [
+    "kuluu-next-vxne.85"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference redraws on leaving the window's list page; Kuluu redraws at the toggle.",
+   "bead": "kuluu-next-vxne.85",
+   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w76-c5413a14b"
   }
  ]
 }
