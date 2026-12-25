@@ -241,7 +241,7 @@ impl MagicPublishMemo {
 }
 
 #[derive(Resource, Default, Clone, PartialEq)]
-pub(super) struct MagicState {
+pub(in super::super) struct MagicState {
     pub(super) context: Option<CatalogueContext>,
     pub(super) order: Vec<u16>,
     /// The character whose spells `order` holds.
@@ -250,6 +250,11 @@ pub(super) struct MagicState {
     pub(super) blue_magic_source: Option<(u64, u64)>,
 }
 impl MagicState {
+    /// The character's Magic list order, shared with the Set Spells editor.
+    pub(in super::super) fn retained_order(&self) -> &[u16] {
+        &self.order
+    }
+
     /// Drops the publication state. The spell order stays with its character:
     /// the reference still listed a learned spell last after a zone change
     /// (docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).

@@ -301,6 +301,15 @@
    "kuluu_commit": "d7f02e092",
    "kuluu_profile": "baseline menu profile, Reference Minimum graphics, 15 FPS"
   },
+  "0e8f-w81-4dcc96f77": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference pages of 0e8f-w77, baseline, 15 FPS",
+   "kuluu_commit": "4dcc96f77",
+   "kuluu_profile": "baseline, minimal-ui, keyboard Standard, 15 FPS",
+   "server": "local server slot 0 on the Mac mini from trial"
+  },
   "0e8f-w69-ba3471e5d": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
