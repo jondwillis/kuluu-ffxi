@@ -42,8 +42,11 @@ const CONTROL_INDENT: Length = space::MARGIN.times(5.0);
 const SPACED_SECTIONS: &[(ConfigPageId, &str)] = &[(ConfigPageId::Global, "Auto-Disconnect")];
 /// How far a label beside a section heading sits below it.
 const BESIDE_LABEL_DROP: Length = space::MARGIN.times(0.5);
-/// Extra room between the title strip and the first row of every page.
+/// Extra room between the title strip and the first row of a page.
 const TITLE_GAP: Length = space::MARGIN.times(0.5);
+/// Pages the reference starts close under the title strip, without [`TITLE_GAP`]
+/// (artifacts/implement-084c-w87/configpage_ref.png).
+const CLOSE_TITLE_PAGES: &[ConfigPageId] = &[ConfigPageId::Gameplay];
 /// Room the page rows keep clear of the window's right edge.
 const PAGE_RIGHT_PADDING: Length = MARK_GAP.times(2.0);
 const BULLET_SIZE: Length = Length::points(7.0);
@@ -277,11 +280,7 @@ fn spawn_config_page(mut commands: Commands) {
                 Node {
                     flex_direction: FlexDirection::Column,
                     row_gap: ROW_GAP.val(),
-                    padding: UiRect {
-                        right: PAGE_RIGHT_PADDING.val(),
-                        top: TITLE_GAP.val(),
-                        ..UiRect::ZERO
-                    },
+                    padding: UiRect::right(PAGE_RIGHT_PADDING.val()),
                     ..default()
                 },
             ));
@@ -667,7 +666,7 @@ fn rebuild_config_page(
     mode: Res<InputMode>,
     key_assign: Res<super::KeyAssignView>,
     mut window: Query<&mut Node, With<ConfigPageWindow>>,
-    mut body: Query<(Entity, &mut ConfigPageBody)>,
+    mut body: Query<(Entity, &mut ConfigPageBody, &mut Node), Without<ConfigPageWindow>>,
     mut title: Query<&mut Text, With<ConfigPageTitle>>,
 ) {
     let open = open_field_page(&mode);
@@ -685,13 +684,18 @@ fn rebuild_config_page(
     let Some(page) = open else {
         return;
     };
-    let Ok((entity, mut built)) = body.single_mut() else {
+    let Ok((entity, mut built, mut body_node)) = body.single_mut() else {
         return;
     };
     if built.0 == Some(page) {
         return;
     }
     built.0 = Some(page);
+    body_node.padding.top = if CLOSE_TITLE_PAGES.contains(&page) {
+        Val::ZERO
+    } else {
+        TITLE_GAP.val()
+    };
     commands.entity(entity).despawn_children();
     commands
         .entity(entity)
