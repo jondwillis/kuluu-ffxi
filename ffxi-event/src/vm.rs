@@ -3884,11 +3884,13 @@ impl EventVm {
                 // {0,1,6}); a refused load arms nothing. An accepted load holds
                 // at the op until the host loader reports its motion resident,
                 // and the cue leaves when the op advances (see `motion_load`).
-                // A ready or refused load still ends the frame after the op:
-                // event 821 stopped one frame after each 0x5B and 0x66
+                // For 0x5B and 0x66 a ready or refused load still ends the frame after the
+                // op: event 821 stopped one frame after each
                 // (docs/event-start-pass-model-wait-20261215.json).
                 // 0x5F cases 3 and 4 are 0x5B and 0x66 with the case byte before the operands
                 // (docs/event36-end-scene-and-opcode-ac-static-implement-084c-w196-20261224.json).
+                // A ready or refused 0x5F load runs on to the next op in the same update
+                // (docs/event36-clip-start-drift-analysis-implement-084c-w300-20261225.json).
                 OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 | OP_SUBSCHED
                     if op != OP_SUBSCHED
                         || matches!(
@@ -3931,15 +3933,16 @@ impl EventVm {
                             key,
                         });
                     }
-                    self.exec_pointer += if op == OP_SUBSCHED {
-                        crate::opcode_meta::sub_size(OP_SUBSCHED, self.byte_at(1))
-                            .expect("0x5F cases 3 and 4 have a width")
-                            as usize
+                    if op == OP_SUBSCHED {
+                        self.exec_pointer +=
+                            crate::opcode_meta::sub_size(OP_SUBSCHED, self.byte_at(1))
+                                .expect("0x5F cases 3 and 4 have a width")
+                                as usize;
                     } else {
-                        OPCODE_META[op as usize].size as usize
-                    };
-                    self.update_yielded = true;
-                    return StepResult::Waiting;
+                        self.exec_pointer += OPCODE_META[op as usize].size as usize;
+                        self.update_yielded = true;
+                        return StepResult::Waiting;
+                    }
                 }
                 // XiEvent WAITSCHEDULOR (research/XiEvents/OpCodes/0x0053.md):
                 // hold while IsMovingAction(key, actor1, actor2) is true on
@@ -9664,13 +9667,7 @@ mod tests {
         let mut e = vm(data, references);
         e.set_actor_types(types);
         let mut result = e.step();
-        let loads_motion = matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2)
-            || (op == OP_SUBSCHED
-                && matches!(
-                    operands.first(),
-                    Some(&(SUBSCHED_EXT_SCHEDULER | SUBSCHED_EXT_SCHEDULER2))
-                ));
-        if loads_motion {
+        if matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2) {
             assert_eq!(result, StepResult::Waiting, "op 0x{op:02X} ends the frame");
             result = e.step();
         }
