@@ -1,8 +1,9 @@
-//! What Rearrange and Focus add to the own party's rows while they pick: each
-//! member's jobs left of the list, and the mark of Rearrange's first pick.
+//! What Rearrange adds to the own party's rows while it picks: each member's
+//! jobs left of the list, and the mark of its first pick. Focus adds neither.
 
 use bevy::prelude::*;
 use kuluu_render_ui::input_mode::InputMode;
+use kuluu_render_ui::menu_nav::PartyPickAction;
 use kuluu_snapshot::PartyMember;
 
 use super::{owned_art, ROW_POINTER_AT, ROW_POINTER_SIZE};
@@ -79,7 +80,7 @@ pub(super) fn update_party_pick_columns_system(
         Some(InputMode::Menu(stack)) => stack
             .party_pick
             .as_ref()
-            .filter(|pick| pick.action.closes_menus()),
+            .filter(|pick| pick.action == PartyPickAction::Rearrange),
         _ => None,
     };
     let want = |shown: bool| {
@@ -116,7 +117,7 @@ mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
     use kuluu_render_ui::input_mode::MenuStack;
-    use kuluu_render_ui::menu_nav::{PartyMemberPick, PartyPickAction};
+    use kuluu_render_ui::menu_nav::PartyMemberPick;
     use kuluu_snapshot::SceneSnapshot;
 
     fn job_member() -> PartyMember {
