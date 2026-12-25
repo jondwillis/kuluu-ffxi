@@ -225,6 +225,19 @@
    "bead": "kuluu-next-zqlo.31.70",
    "evidence": "artifacts/implement-084c-w321/g01_equip.png against artifacts/implement-084c-w271/slot_labels_ref_equip_eqset_mannequin.png",
    "identity": "084c-w321-1c157d340"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment slot list: an item the race cannot wear is dimmed and selecting it does nothing",
+   "needs": [
+    "kuluu-next-1yjl.118"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the item as wearable and Enter closes the list.",
+   "bead": "kuluu-next-1yjl.118",
+   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
+   "identity": "0e8f-w90-6b7cc771f"
   }
  ]
 }
