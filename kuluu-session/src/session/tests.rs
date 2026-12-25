@@ -8017,8 +8017,11 @@ async fn enterzone_in_gameok_reply() {
                 .decode_datagram(bytes[..size].to_vec(), client)
                 .unwrap();
             for sub in framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..]).flatten() {
+                // For 0x053 the second field is its mode byte.
                 let action = if sub.opcode == c2s::ACTION {
                     u16::from_le_bytes(sub.data[ACTION_ID].try_into().unwrap())
+                } else if sub.opcode == c2s::LOCK_STYLE {
+                    u16::from(sub.data[1])
                 } else {
                     0
                 };
@@ -8046,6 +8049,7 @@ async fn enterzone_in_gameok_reply() {
         .await
         .unwrap();
     let cfg = fixture_config();
+    cfg.style_lock.set(FIXTURE_PLAYER_PINNED, true);
     let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
@@ -8102,6 +8106,28 @@ async fn enterzone_in_gameok_reply() {
     assert!(
         gameok < transitions[0] && transitions[0] < res_rdy,
         "GAMEOK, then ZONE_TRANSITION, then SendResRdy: {sent:?}"
+    );
+    let style_locks: Vec<(usize, u16)> = sent
+        .iter()
+        .enumerate()
+        .filter(|(_, &(opcode, _))| opcode == c2s::LOCK_STYLE)
+        .map(|(index, &(_, mode))| (index, mode))
+        .collect();
+    let unity = sent
+        .iter()
+        .position(|&(opcode, _)| opcode == c2s::UNITY_CHAT_SETTING)
+        .expect("0x118");
+    assert_eq!(
+        style_locks
+            .iter()
+            .map(|&(_, mode)| mode)
+            .collect::<Vec<_>>(),
+        [u16::from(ffxi_proto::map::style_lock::ON_SILENT)],
+        "one 0x053 with the saved lock on: {sent:?}"
+    );
+    assert!(
+        unity < style_locks[0].0 && style_locks[0].0 < res_rdy,
+        "0x053 goes after 0x118 and before 0x01A: {sent:?}"
     );
 }
 
@@ -8205,6 +8231,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
         .await
         .unwrap();
     let cfg = fixture_config();
+    cfg.style_lock.set(FIXTURE_PLAYER_PINNED, false);
     let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
@@ -8259,6 +8286,11 @@ async fn slow_zone_load(delay: std::time::Duration) {
         .filter(|&&(opcode, _)| opcode == c2s::ZONE_TRANSITION)
         .count();
     assert_eq!(transitions, 1, "{delay:?}: {sent:?}");
+    let style_locks = sent
+        .iter()
+        .filter(|&&(opcode, _)| opcode == c2s::LOCK_STYLE)
+        .count();
+    assert_eq!(style_locks, 1, "{delay:?}: {sent:?}");
     let mut in_zone = 0;
     while let Ok(event) = event_rx.try_recv() {
         if matches!(
