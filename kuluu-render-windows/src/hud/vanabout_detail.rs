@@ -752,6 +752,62 @@ mod tests {
         }
     }
 
+    /// The reference draws the triangle just after the last line's text, on
+    /// the short last line of a second page too
+    /// (docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json).
+    #[test]
+    fn the_down_arrow_follows_the_last_description_line() {
+        for (description, head, last) in [
+            (
+                "Locations:\nBastok Markets\nWindurst Woods",
+                Some("Locations:\nBastok Markets"),
+                "Windurst Woods",
+            ),
+            ("One line.\n", None, "One line."),
+        ] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+            let mut detail = sample(false);
+            detail.description = description.into();
+            detail.has_next_page = true;
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+            app.update();
+            let world = app.world_mut();
+            let arrow = world
+                .query_filtered::<Entity, With<NextPageArrow>>()
+                .single(world)
+                .unwrap();
+            let node = world.get::<Node>(arrow).unwrap();
+            assert_eq!(
+                node.position_type,
+                PositionType::Relative,
+                "in the flex line"
+            );
+            assert_eq!(node.flex_shrink, 0.0);
+            let line = world.get::<ChildOf>(arrow).unwrap().parent();
+            let row = world.get::<Node>(line).unwrap();
+            assert_eq!(row.flex_direction, FlexDirection::Row);
+            assert_eq!(
+                row.justify_content,
+                JustifyContent::Default,
+                "packed at the left"
+            );
+            assert_eq!(row.column_gap, NEXT_ARROW_GAP.val());
+            let parts = world.get::<Children>(line).unwrap();
+            assert_eq!((parts.len(), parts[1]), (2, arrow));
+            assert_eq!(world.get::<Text>(parts[0]).unwrap().0, last);
+            assert_eq!(world.get::<Node>(parts[0]).unwrap().flex_grow, 0.0);
+
+            let block = world.get::<ChildOf>(line).unwrap().parent();
+            let lines = world.get::<Children>(block).unwrap();
+            assert_eq!(lines[lines.len() - 1], line);
+            let above: Vec<&str> = lines[..lines.len() - 1]
+                .iter()
+                .map(|text| world.get::<Text>(*text).unwrap().0.as_str())
+                .collect();
+            assert_eq!(above, head.into_iter().collect::<Vec<_>>());
+        }
+    }
+
     #[test]
     fn a_promptless_detail_draws_no_question_or_answers() {
         let mut app = app(VANABOUT_DETAIL_PAGE, 0);
