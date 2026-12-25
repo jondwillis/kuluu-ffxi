@@ -9906,6 +9906,14 @@ pub(crate) mod tests {
                 "/assiste hello assist e",
                 |c| matches!(c, AgentCommand::Chat { kind: 0x23, text } if text == "hello assist e"),
             ),
+            (
+                "/aj hello assist",
+                |c| matches!(c, AgentCommand::Chat { kind: 0x22, text } if text == "hello assist"),
+            ),
+            (
+                "/ae hello assist e",
+                |c| matches!(c, AgentCommand::Chat { kind: 0x23, text } if text == "hello assist e"),
+            ),
             ("/tell Bob hi", |c| matches!(c, AgentCommand::Tell { .. })),
             ("\u{002F}\u{002F}zonechange 42", |c| {
                 matches!(c, AgentCommand::RequestZoneChange { line_id: 42 })

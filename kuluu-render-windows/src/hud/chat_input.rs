@@ -871,6 +871,17 @@ mod tests {
     }
 
     #[test]
+    fn each_assist_prefix_and_alias_names_its_assist_channel() {
+        for text in ["/assistj ", "/aj hello", "/AJ "] {
+            assert_eq!(prefix_mode(text), Some(("Assist J", None)), "{text}");
+        }
+        for text in ["/assiste ", "/ae hello", "/AE "] {
+            assert_eq!(prefix_mode(text), Some(("Assist E", None)), "{text}");
+        }
+        assert_eq!(prefix_mode("/aj"), None);
+    }
+
+    #[test]
     fn moving_only_the_caret_updates_the_visible_input() {
         let mut app = App::new();
         app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("abcd")))
