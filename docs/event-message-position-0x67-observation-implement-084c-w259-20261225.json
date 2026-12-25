@@ -1,0 +1,57 @@
+{
+ "id": "event-message-position-0x67-observation-implement-084c-w259-20261225",
+ "bead": "kuluu-next-f6s0.67.101",
+ "actor": "implement-084c-w259",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, baseline profile, 15 FPS",
+  "game": "30261102_0",
+  "window": "1280x720, menus 1280x720, UI scale 1x",
+  "server": "shared xi-trial, leased character Surveythrr (account sv3ref1114), GM !zone and !cs",
+  "event36_frames": "stored: artifacts/implement-084c-w240/run2/frames/r-440.0.png to r-448.0.png (not rerun)"
+ },
+ "answer": {
+  "origin": "top-left corner of the UI (the window)",
+  "unit_non_negative": "UI pixels (menu resolution; the window size at baseline)",
+  "unit_negative": "percent of the UI width or height, taken at the centre of a fixed 352 by 64 message box",
+  "box_left": "x >= 0: x. x < 0: width * -x / 100 - 176",
+  "box_top": "y >= 0: y. y < 0: height * -y / 100 - 32",
+  "text": "Left aligned, 16 px line step, first glyph column about 5 px right of box_left, first capital top about 4 to 5 px below box_top. A line wider than the box runs past it; it is not centred.",
+  "same_rule_for": "0x67 operands and the message codes 0x02 (x) and 0x03 (y)",
+  "precedence": "A message that carries 0x02/0x03 replaces the position that 0x67 set.",
+  "evidence_split": "The measured boxes are observations. The half sizes 176 and 32 and the sign rule come from reading the reference's position setter, and the boxes agree with them.",
+  "not_observed": "Negative x was observed at one value only (-50, two events). No non-negative 0x67 operand was seen apart from a message code that overrides it. A negative x other than -50 would test the x percent rule by observation: 0x67 (-54,-54) in zone 256 event 5200 or zone 257 event 5217."
+ },
+ "events": [
+  {
+   "name": "Ceizak Battlegrounds (zone 261) event 36",
+   "opcode_0x67": [-50, -85],
+   "message_codes": "none on lines 8414 to 8420",
+   "readings": [
+    {"frames": "w240 r-440, r-442", "left": 469, "cap_top": 585, "right": 1095, "baseline": 596},
+    {"frames": "w240 r-444 to r-448", "left": 469, "cap_top": 585, "right": 1160, "baseline": 596}
+   ],
+   "predicted_box": [464, 580]
+  },
+  {
+   "name": "La Theine Plateau (zone 102) event 16",
+   "opcode_0x67": [-50, -50],
+   "message_codes": "none on line 12474",
+   "readings": [{"frame": "siren-neg50.png", "left": 469, "cap_top": 332, "right": 1089, "baseline": 344}],
+   "predicted_box": [464, 328]
+  },
+  {
+   "name": "Windurst Woods (zone 241) event 367",
+   "opcode_0x67": "(80,80) (80,340) (90,340) (120,340) (90,340) (100,340) (110,340) (130,340) (90,180) (110,180), all replaced by the message codes below",
+   "readings": [
+    {"frame": "fed.png", "line": 6827, "message_codes": [86, 80], "left": 91, "cap_top": 85, "right": 426, "first_baseline": 95},
+    {"frame": "eon.png", "line": 6830, "message_codes": [92, 340], "left": 98, "cap_top": 345, "right": 412, "first_baseline": 356},
+    {"frame": "recent.png", "line": 6832, "message_codes": [97, 340], "left": 102, "cap_top": 345, "right": 417, "first_baseline": 355},
+    {"frame": "wish.png", "line": 6833, "message_codes": [87, 340], "left": 92, "cap_top": 345, "right": 425, "first_baseline": 356},
+    {"frame": "star.png", "line": 6834, "message_codes": [135, 180], "left": 140, "cap_top": 185, "right": 376, "first_baseline": 195}
+   ]
+  }
+ ],
+ "zero_reading": "Not taken. It is not needed: the two negative events and the message-code lines fix the rule.",
+ "kuluu_state_read": "Kuluu already places message-code lines (TextPlacement, event_subtitle.rs) with a text inset of 5 and 2 px. It drops the 0x67 operands, its position type is unsigned, and it has no percent form.",
+ "evidence": "artifacts/implement-084c-w259/"
+}
