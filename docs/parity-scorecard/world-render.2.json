@@ -10182,12 +10182,11 @@
   {
    "family": "world-render",
    "scenario": "s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.43",
-   "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w543/kuluu-bin), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; survey-131d-w550 2026-12-09",
-   "reason_class": "needs-fix",
-   "reason": "Reference d1s1 lives 0.2 to 0.3 s and starts routine d1kl about 0.2 s after its own start (d1kl lives 0.10 s, 2 runs). Kuluu reads the 0x03 stage delay -195 as u16 65341 frames, so d1kl never starts within any practical time. Kuluu side inferred from the parse, not observed (no routine listing). d1kl shows no generator in either census, so the visible impact is unknown until its content is decoded. Fix is the signed parse in dwfc.5.8. Re-trial implement-3471-w1 2026-12-20 (main 3309eece3, Kuluu-only, stored reference half): signed delay fix holds (pah5 no longer lives to window end), but up11/up21 match (~1.65 s); d1kl hand-off unobservable without a Kuluu routine listing. Follow-up kuluu-next-dwfc.5.43.",
-   "identity": "november"
+   "evidence": "docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json | docs/negative-delay-d1s1-survey-131d-w550-20261209.json",
+   "reason": "Kuluu e00492145 (not final), 3 runs, routine_census: d1kl starts 0.236 s after d1s1 (reference about 0.2); d1s1 lives 0.236 s (reference 0.2 to 0.3); d1kl has no authored length, so span 0 (reference 0.10 s). up11/up21 1.59 to 1.62 s. Synthetic provider.",
+   "identity": "084c-w400-e00492145"
   },
   {
    "family": "world-render",

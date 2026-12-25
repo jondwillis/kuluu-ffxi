@@ -928,10 +928,10 @@
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
    "status": "different",
    "bead": "kuluu-next-ucg3.20.1",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 12, 13, 15, 16 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "evidence": "docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json | artifacts/survey-d4e1/w3/ref/",
    "reason_class": "needs-fix",
-   "identity": "november",
-   "reason": "Reference draws a ring of red or blue light pillars from the fence fields of every packet, whatever the flags; radius 0 removes it. Near-arc visibility and FenceRender/GateId effects not isolated. Kuluu drops s2c 0x075, so nothing is drawn."
+   "identity": "084c-w400-e00492145",
+   "reason": "Kuluu e00492145 (not final) draws 24 pillars at the sent radius and colour; radius 0 and zone change clear them. Differs: Kuluu draws the near side of the ring (reference draws only the far arc; in the radius 3 scene near pillars cover the character) and the halo is a wide hard-edged slab (reference: thin line with soft glow). Blue turns white over bright ground. Synthetic provider."
   },
   {
    "family": "status",
