@@ -751,11 +751,10 @@
    "family": "ui",
    "scenario": "Equipment Storage Options header colour and arrow",
    "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Equipment header: white text, arrow 8 px against 8, width 0.96. The Edit Equip. Set row has its own entry.",
+   "reason": "Both screens: white text, arrow 7 px against 8, width 0.96.",
    "bead": "kuluu-next-zqlo.31.119",
-   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
-   "identity": "084c-w426-0675659b8"
+   "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
+   "identity": "084c-w457-9219f51ea"
   },
   {
    "family": "ui",
@@ -807,12 +806,11 @@
   {
    "family": "ui",
    "scenario": "Edit Equip. Set piece list: Storage Options row arrow, gap and placement",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Label left x 223 against 239 (not centred); arrow 7 px against 8, gap 6 against 5, white text, width 0.96.",
+   "status": "matched",
+   "reason": "Label left x 237 against 239, width 105 against 110, arrow 7 against 8, gap about 6 against 5, white, one line.",
    "bead": "kuluu-next-zqlo.31.119",
-   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
-   "identity": "084c-w449-a8490daa9"
+   "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
+   "identity": "084c-w457-9219f51ea"
   },
   {
    "family": "ui",
@@ -896,12 +894,11 @@
   {
    "family": "ui",
    "scenario": "Equipment Storage Options header: centred label",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Label left-aligned at x 318 against 353; centred in the 0675659b8 frame. Regression from the NoWrap shared style.",
+   "status": "matched",
+   "reason": "Label centred: left x 346 against 353, one line.",
    "bead": "kuluu-next-zqlo.31.119",
-   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
-   "identity": "084c-w449-a8490daa9"
+   "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
+   "identity": "084c-w457-9219f51ea"
   },
   {
    "family": "ui",
