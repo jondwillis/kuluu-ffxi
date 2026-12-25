@@ -819,6 +819,15 @@
    "bead": "kuluu-next-w7r7.114",
    "evidence": "artifacts/implement-c399-w60/m1, artifacts/implement-c399-w60/m2, artifacts/implement-c399-w60/m3",
    "identity": "c399-w60-453615431"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Two player nameplates that overlap on screen: placement and draw order",
+   "status": "matched",
+   "reason": "Neither client moves a plate: each keeps its own actor's projection, nearer drawn on top; plate tops within 1 px of the reference over view-axis separations -1 to 3 yalm and lateral offsets. Residual inside tolerance: at exactly equal depth the reference draws the own name on top, Kuluu the other PC's.",
+   "bead": "kuluu-next-ql85m",
+   "evidence": "docs/nameplate-overlap-and-event-10098-status-observation-implement-084c-w278-20261225.json; artifacts/implement-084c-w278/ql85m/ (reference 4cb22de1, Kuluu 5f5598ffb, zone 230, same camera)",
+   "identity": "084c-w278-5f5598ffb"
   }
  ]
 }
