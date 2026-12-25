@@ -1082,9 +1082,10 @@ const EVENT_WALK_STILL_SECS: f32 = 0.5;
 const EVENT_WALK_STEP_MAX_YALMS: f32 = 2.5;
 const EVENT_WALK_BLOCKED_YALMS: f32 = 0.02;
 const EVENT_WALK_HEIGHT_YALMS: f32 = 0.1;
-/// A sample below this share of the walk's pace slows the pace only when the next sample agrees,
-/// so the short last step of a walk does not change its gait.
-const SLOWER_STEP_SHARE: f32 = 0.75;
+/// A sample off the walk's pace by more than this share changes the pace only when the next sample
+/// is off the same way. The short last step of a walk then keeps its gait, and so does the long
+/// sample that joins the steps of a slow frame.
+const STEADY_STEP_SHARE: f32 = 0.75;
 
 #[derive(Clone, Copy)]
 struct DialogWalk {
@@ -1094,7 +1095,8 @@ struct DialogWalk {
     /// Ground speed of the walk in yalms per second, from the length of its samples. It picks the
     /// gait; one tick's displacement does not.
     pace: f32,
-    slower_seen: bool,
+    /// How the last sample compared with the pace.
+    last_sample: std::cmp::Ordering,
     /// Seconds since the walk last moved the player.
     since_step: f32,
 }
@@ -1106,7 +1108,7 @@ impl DialogWalk {
             target: position,
             elapsed: 0.0,
             pace: 0.0,
-            slower_seen: false,
+            last_sample: std::cmp::Ordering::Equal,
             since_step: f32::INFINITY,
         }
     }
@@ -1119,11 +1121,17 @@ impl DialogWalk {
         }
         let pace = length / period;
         if pace > kuluu_render::combat_stance::EntityMotion::MOVE_EXIT {
-            let slower = pace < self.pace * SLOWER_STEP_SHARE;
-            if !slower || self.slower_seen {
+            let sample = if pace < self.pace * STEADY_STEP_SHARE {
+                std::cmp::Ordering::Less
+            } else if self.pace > 0.0 && pace * STEADY_STEP_SHARE > self.pace {
+                std::cmp::Ordering::Greater
+            } else {
+                std::cmp::Ordering::Equal
+            };
+            if sample == std::cmp::Ordering::Equal || sample == self.last_sample {
                 self.pace = pace;
             }
-            self.slower_seen = slower;
+            self.last_sample = sample;
         }
     }
 
@@ -1161,7 +1169,7 @@ impl DialogWalk {
         }
         if self.since_step >= kuluu_render::combat_stance::EVENT_WALK_TAIL_SECS {
             self.pace = 0.0;
-            self.slower_seen = false;
+            self.last_sample = std::cmp::Ordering::Equal;
             return (position, 0.0);
         }
         (position, self.pace)
@@ -5573,6 +5581,34 @@ mod tests {
             TICK,
         );
         assert!(speed > 0.5, "a scripted step still walks, speed {speed}");
+    }
+
+    // Zone 261 event 36 at 300 s: a 0.26 s frame joined three steps of a walk into one sample, and
+    // run0 showed for 0.2 s. A walk that does speed up takes its new gait on the second sample.
+    #[test]
+    fn a_slow_frame_does_not_turn_an_event_walk_into_a_run() {
+        const TICK: f32 = 1.0 / 60.0;
+        const PACE: f32 = 1.3;
+        const SAMPLE_TICKS: usize = 6;
+        let step = Vec3::new(PACE * 0.1, 0.0, 0.0);
+        let mut walk = DialogWalk::new(Vec3::ZERO);
+        let mut current = Vec3::ZERO;
+        let mut target = Vec3::ZERO;
+        let mut play = |steps: f32| {
+            target += step * steps;
+            let mut speed = 0.0;
+            for _ in 0..SAMPLE_TICKS {
+                (current, speed) = walk.advance(current, target, EventSpots::default(), TICK);
+            }
+            kuluu_render::combat_stance::infers_walk_gait(speed)
+        };
+        for (sample, steps) in [1.0, 1.0, 3.0, 1.0, 1.0, 4.0].into_iter().enumerate() {
+            assert!(
+                play(steps),
+                "sample {sample} of {steps} steps keeps the walk"
+            );
+        }
+        assert!(!play(4.0), "a second long sample is a run");
     }
 
     // Zone 261 event 36 at 402 s places the player 1.3 yalms away with 0xBA and starts pfd0. The
