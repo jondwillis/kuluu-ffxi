@@ -1,0 +1,273 @@
+{
+ "schema": "paired-observation",
+ "id": "lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w497",
+ "beads": [
+  "kuluu-next-0cy.46",
+  "kuluu-next-0cy.13"
+ ],
+ "identity": {
+  "host": "MacBook (laptop); load 7 to 14 from other sessions",
+  "reference": "pin 4cb22de, game 30261102_0, run-reference.py --timing (30 FPS), live",
+  "kuluu": "commit 9b08a54a8 (stage 8), build/implement-084c-stage8/bin/kuluu-9b08a54a8, run-client.py --menu-profile baseline --timing",
+  "server": "ephemeral local server slot 4 (--why transport), released; characters Surveyfour (reference), Surveyfoun (Kuluu)",
+  "quiet": "host_capacity.py quiet held by the actor during the Kuluu captures; no hold during the reference lift rides"
+ },
+ "evidence_root": "artifacts/implement-084c-w497",
+ "lift_ride_start": {
+  "method": "Metalworks west lift. Reference Lua frame observer (obs.lua, ride.py, ride2.py): player position and lift entity status each frame; player boarded and standing still. Deck height read from guest address 0x0e89d5ec, found by scan3.py as the triple (-56.000, height, -12.000) that moves 11.945 between the two floors. It is taken to be the deck transform; no frame confirms it. Lift entity 67 LocalPosition does not move (-13.1 throughout).",
+  "reference": {
+   "rides": {
+    "descent": [
+     "ref_descent1 (first 3 s)",
+     "ref_descent2",
+     "ref_descent3"
+    ],
+    "ascent": [
+     "ref_ascent1",
+     "ref_ascent3"
+    ]
+   },
+   "player_first_change_frames_after_status_swap": 2,
+   "deck_first_change_frames_after_status_swap": 1,
+   "deck_vs_player": "player[frame i+1] equals deck[frame i] to 0.0000 over ref_descent3 and ref_ascent3",
+   "first_five_steps_yalm": {
+    "ref_descent1": [
+     0.0498,
+     0.0497,
+     0.0498,
+     0.0498,
+     0.0498
+    ],
+    "ref_descent2": [
+     0.0569,
+     0.0569,
+     0.0568,
+     0.0569,
+     0.0569
+    ],
+    "ref_ascent1": [
+     0.0569,
+     0.0569,
+     0.0568,
+     0.0569,
+     0.0569
+    ],
+    "ref_descent3": [
+     0.0498,
+     0.0497,
+     0.0498,
+     0.0498,
+     0.0498
+    ],
+    "ref_ascent3": [
+     0.0569,
+     0.0569,
+     0.0568,
+     0.0569,
+     0.0569
+    ]
+   },
+   "first_step_equals_later_steps": true,
+   "ride_rate": "constant per ride: 0.0498 a frame (240 frames, 1.49 yalm/s) or 0.0569 (210 to 212 frames, 1.71 yalm/s), 11.945 yalm either way"
+  },
+  "kuluu_stored": {
+   "record": "docs/lift-deck-and-fishing-blob-kuluu-check-implement-084c-w491-20261225.json (same commit)",
+   "first_step_yalm": {
+    "descent": 0.99,
+    "ascent": 0.746
+   },
+   "later_mean_step": 0.069,
+   "rate_yalm_s": 1.49
+  },
+  "inference": "The two reference rates fit a leg that starts at the old floor and covers it in the time left (8 s, or 7 s when 1 s has passed). The server leg time was not read. Kuluu places the deck at elapsed/travel, which gives its first-step jump.",
+  "kuluu_should": "Start each leg from the floor it leaves and move the deck and rider at a constant rate over the time left in the leg, with no first step larger than the later ones.",
+  "verdict": "different"
+ },
+ "booth_bay": {
+  "bead": "kuluu-next-0cy.13",
+  "method": "convex/drive.py and analyze.py (copy of artifacts/implement-c399-w29 with this run's ports and names); pass rule convex/passrule.txt, written 2026-12-24. Reference half: the w29 traces of 2026-12-24 (Mac mini), not re-run. Kuluu half: live.",
+  "strafe4s": {
+   "case": "strafe4s",
+   "runs": {
+    "ref": [
+     1,
+     2,
+     3
+    ],
+    "kul": [
+     4,
+     5,
+     6
+    ]
+   },
+   "rejected": {
+    "ref": 0,
+    "kul": 0
+   },
+   "path": {
+    "ref_leave_one_out": [
+     0.092,
+     0.038,
+     0.09
+    ],
+    "limit": 0.262,
+    "kul": [
+     0.049,
+     0.049,
+     0.093
+    ],
+    "ok": true
+   },
+   "rest_pos": {
+    "ref": [
+     [
+      -12.884,
+      18.393
+     ],
+     [
+      -12.868,
+      18.573
+     ],
+     [
+      -12.912,
+      18.401
+     ]
+    ],
+    "kul": [
+     [
+      -12.908,
+      18.543
+     ],
+     [
+      -12.992,
+      18.416
+     ],
+     [
+      -12.992,
+      18.416
+     ]
+    ],
+    "ref_spread": 0.181,
+    "kul_nearest": [
+     0.05,
+     0.081,
+     0.081
+    ],
+    "ok": true
+   },
+   "facing": {
+    "release": {
+     "ref": [
+      -1.441,
+      -1.446,
+      -1.438
+     ],
+     "kul": [
+      -1.387,
+      -1.387,
+      -1.382
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    },
+    "rest": {
+     "ref": [
+      -1.441,
+      -1.446,
+      -1.438
+     ],
+     "kul": [
+      -1.374,
+      -1.374,
+      -1.374
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    },
+    "max": {
+     "ref": [
+      -1.419,
+      -1.42,
+      -1.42
+     ],
+     "kul": [
+      -1.377,
+      -1.377,
+      -1.375
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    },
+    "min": {
+     "ref": [
+      -1.914,
+      -1.914,
+      -1.914
+     ],
+     "kul": [
+      -1.914,
+      -1.914,
+      -1.914
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "reversals": {
+    "ref": [
+     0,
+     0,
+     0
+    ],
+    "kul": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "plain_and_turn6": {
+   "not_scored": "no clean Kuluu run (kuluu-next-0cy.43)",
+   "runs": {
+    "plain": {
+     "kuluu_runs": 16,
+     "with_step_over_0.2": 16,
+     "max_request_yalm": [
+      0.427,
+      0.5429
+     ],
+     "host_load": [
+      8.6,
+      12.3
+     ]
+    },
+    "turn6": {
+     "kuluu_runs": 9,
+     "with_step_over_0.2": 9,
+     "max_request_yalm": [
+      0.4249,
+      0.7029
+     ],
+     "host_load": [
+      8.1,
+      10.1
+     ]
+    }
+   }
+  }
+ }
+}
