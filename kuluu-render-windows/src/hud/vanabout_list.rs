@@ -68,7 +68,6 @@ const HEADER_ARROW_INSET: Length = space::GUTTER.times(5.0);
 /// The width of a heading that has a count, so that the count starts at the
 /// middle of the window.
 const COUNTED_HEADING_WIDTH: Length = WINDOW_WIDTH.times(0.5).plus(NAME_INSET.times(-1.0));
-const SCROLLBAR_INSET: Length = Length::points(6.0);
 const GAUGE_WIDTH: Length = Length::points(72.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_RIGHT: Length = Length::points(14.0);
@@ -94,8 +93,6 @@ pub(super) const ORB_IN_LOG: Color = rgb8(255, 255, 179);
 const GAUGE_FILL: Color = rgb8(255, 175, 215);
 /// The grey-blue track stays visible when the fill is a sliver (6/1000).
 const GAUGE_TRACK: Color = rgb8(112, 124, 168);
-const SCROLLBAR_TRACK: Color = Color::Srgba(Srgba::new(0.30, 0.33, 0.45, 0.6));
-const SCROLLBAR_THUMB: Color = list_view::list_bar_colors().1;
 
 /// Present while this plugin draws the page. The Quests owner publishes the
 /// page as feature-owned only then.
@@ -456,22 +453,8 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                         spawn_row(rows, index, selection, &row, index == cursor);
                     }
                 });
-            list_view::spawn_page_scrollbar(
-                panel,
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: SCROLLBAR_INSET.val(),
-                    top: TOP_PADDING.plus(HEADING_HEIGHT).val(),
-                    width: space::SCROLL_BAR_WIDTH.val(),
-                    height: ROW_HEIGHT.times(VISIBLE_ROWS as f32).val(),
-                    ..default()
-                },
-                (SCROLLBAR_TRACK, SCROLLBAR_THUMB),
-                GRIP,
-                first,
-                total,
-                VISIBLE_ROWS,
-            );
+            // The reference track runs the whole window, beside the heading too.
+            list_view::spawn_docked_page_scrollbar(panel, GRIP, first, total, VISIBLE_ROWS);
         });
 }
 
