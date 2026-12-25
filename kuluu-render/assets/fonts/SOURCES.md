@@ -1,6 +1,6 @@
 # Font sources
 
-All four files are patched: `scripts/add_bracket_glyphs.py` adds Kuluu-owned outlines for
+All five files are patched: `scripts/add_bracket_glyphs.py` adds Kuluu-owned outlines for
 U+3010 and U+3011. No other glyph differs from the original files.
 Each entry gives the hash of the original file and the hash of the patched file in this directory.
 
@@ -20,6 +20,14 @@ Each entry gives the hash of the original file and the hash of the patched file 
 - Patched SHA-256: `b0c3d0dfaffda02054fb84a4ad99b69c41d461f90fadaa0800249ed8183e51d5`
 - Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
 - Use: menu list labels.
+
+`DejaVuSans.ttf` is patched from the same release archive.
+
+- Archive path: `dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf`
+- Original SHA-256: `7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954`
+- Patched SHA-256: `3e4b8ac4f09c7c9870d88062ce3aaf9880f95b706b8aabda0259a836d29e8270`
+- Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
+- Use: Config page and colour list rows.
 
 `DejaVuSansMono-Bold.ttf` is patched from the same release archive.
 

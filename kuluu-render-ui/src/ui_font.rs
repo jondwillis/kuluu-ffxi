@@ -14,6 +14,10 @@ pub const DEJAVU_SANS_MONO: &[u8] =
 pub const MENU_FONT: &[u8] =
     include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansCondensed-BoldOblique.ttf");
 
+/// The proportional upright face of Config page and colour list rows. The reference draws those
+/// rows proportional, and this face keeps their widths within 0.9 to 1.1 of its frames.
+pub const LIST_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSans.ttf");
+
 const BOLD_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");
 
 /// The face of HUD body text. At the [`crate::ui_style::text_size`] roles, bold stems are heavier
@@ -540,9 +544,22 @@ pub fn menu_text_width_px(text: &str, font_size: f32) -> f32 {
     let face = FACE.get_or_init(|| {
         FontArc::try_from_slice(MENU_FONT).expect("bundled menu face must parse for ab_glyph")
     });
+    proportional_width_px(face, text, font_size)
+}
+
+/// [`menu_text_width_px`] for [`LIST_FONT`].
+pub fn list_text_width_px(text: &str, font_size: f32) -> f32 {
+    static FACE: OnceLock<FontArc> = OnceLock::new();
+    let face = FACE.get_or_init(|| {
+        FontArc::try_from_slice(LIST_FONT).expect("bundled list face must parse for ab_glyph")
+    });
+    proportional_width_px(face, text, font_size)
+}
+
+fn proportional_width_px(face: &FontArc, text: &str, font_size: f32) -> f32 {
     let upem = face
         .units_per_em()
-        .expect("bundled menu face must declare units_per_em");
+        .expect("bundled proportional faces must declare units_per_em");
     let units: f32 = text
         .chars()
         .map(|ch| face.h_advance_unscaled(face.glyph_id(ch)))
@@ -686,7 +703,7 @@ mod tests {
     #[test]
     fn every_row_one_punctuation_character_draws_in_every_face() {
         // The oblique face draws no game text and lacks the stars.
-        let faces = [DEJAVU_SANS_MONO, MENU_FONT, BOLD_FONT];
+        let faces = [DEJAVU_SANS_MONO, MENU_FONT, BOLD_FONT, LIST_FONT];
         let text: String = (0x40..=0xFCu8)
             .filter_map(|trail| {
                 let pair = [0x81, trail];
