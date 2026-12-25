@@ -682,4 +682,37 @@ mod tests {
         assert!(feet.x.abs() < 1e-6);
         assert!((feet.y + 0.08266667).abs() < 0.00001);
     }
+
+    #[test]
+    fn a_carried_actor_walks_a_full_step_each_frame_and_keeps_its_height() {
+        let mut motion = ReferenceMotion::default();
+        let mut feet = Vec3::ZERO;
+        let mut steps = Vec::new();
+        for _ in 0..60 {
+            motion.set_carried(true);
+            let before = feet;
+            feet = motion
+                .advance(&Empty, feet, Vec3::X * (5.0 / 60.0), 1.0 / 60.0)
+                .0;
+            if motion.advanced {
+                steps.push(feet.x - before.x);
+            }
+        }
+        assert_eq!(steps.len(), 30);
+        assert!(
+            steps.iter().all(|step| (step - 5.0 / 30.0).abs() < 1e-5),
+            "{steps:?}"
+        );
+        assert_eq!(feet.y, 0.0);
+    }
+
+    #[test]
+    fn a_released_actor_queries_the_floor_again() {
+        let mut motion = ReferenceMotion::default();
+        motion.set_carried(true);
+        motion.advance(&Empty, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
+        motion.set_carried(false);
+        let (feet, _, _) = motion.advance(&Empty, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
+        assert!(feet.y < 0.0, "{feet:?}");
+    }
 }
