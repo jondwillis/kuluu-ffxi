@@ -253,6 +253,14 @@ fn an_off_centre_eye_does_not_change_the_drawn_pillars() {
     }
 }
 
+/// At exactly +90 and -90 degrees the reference is unobserved. Both take the
+/// `cos(phi) <= 0` branch, the plain reading of the record's `rule`.
+#[test]
+fn a_forward_along_game_z_takes_the_earlier_start() {
+    assert_eq!(first_drawn_pillar(Vec2::new(0.0, 1.0)), 3);
+    assert_eq!(first_drawn_pillar(Vec2::new(0.0, -1.0)), 15);
+}
+
 #[test]
 fn a_faint_curtain_hangs_only_between_drawn_neighbours() {
     let mut app = app();
