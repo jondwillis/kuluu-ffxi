@@ -27,4 +27,11 @@ mod tests {
         assert_eq!(list_name("Arva"), "Arva");
         assert_eq!(list_name("ItemDepos"), "ItemDepos");
     }
+
+    #[test]
+    fn a_ten_letter_member_name_is_cut_on_a_party_page() {
+        assert_eq!(party_list_name("Surveythrr"), "Surveyth...");
+        assert_eq!(party_list_name("Shantotto"), "Shantotto");
+        assert_eq!(party_list_name("Arva"), "Arva");
+    }
 }
