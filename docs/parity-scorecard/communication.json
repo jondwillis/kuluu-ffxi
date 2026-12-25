@@ -1719,6 +1719,28 @@
    "bead": "kuluu-next-zdd.6.13",
    "evidence": "artifacts/implement-084c-w372/timing/; artifacts/implement-084c-w320/party/r1_pick_kuluu.png, r10_esc1_kuluu.png; docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json",
    "identity": "084c-w372-1c157d340"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search result Options: a player comment line wider than the reference limit",
+   "needs": [
+    "kuluu-next-zdd.7.14"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-25: the reference cuts long comment lines and ends them with '...'; Kuluu prints them whole.",
+   "bead": "kuluu-next-zdd.7.14",
+   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
+   "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search result Options on a player with an empty comment prints no line",
+   "status": "matched",
+   "reason": "Paired 2026-12-25 after all three lines were cleared: neither client prints a mode 204 line.",
+   "bead": "kuluu-next-zdd.7.4",
+   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
+   "identity": "0e8f-w89-2ddb5046f"
   }
  ]
 }

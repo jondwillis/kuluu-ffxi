@@ -876,6 +876,15 @@
    "bead": "kuluu-next-vxne.82",
    "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w74/kuluu-96b186d-checks.txt",
    "identity": "0e8f-w74-96b186dcb"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget with self, a non-member or a party member targeted",
+   "status": "matched",
+   "reason": "Paired 2026-12-25: self and non-member print the mode 123 refusal, a party member enables focus with the indicator and a second command disables it, as the reference.",
+   "bead": "kuluu-next-f6s0.100",
+   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
+   "identity": "0e8f-w89-2ddb5046f"
   }
  ]
 }

@@ -2561,6 +2561,41 @@
    "bead": "kuluu-next-1yjl.113",
    "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bank2 outdoors with Mog Safe 2 unlocked",
+   "status": "matched",
+   "reason": "Paired 2026-12-25 with mhflag bit 0x20 on both: no line, both open 'Safe 2 0/50'.",
+   "bead": "kuluu-next-1yjl.116",
+   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
+   "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Escape closes the /bank or /bank2 window and keeps the target",
+   "needs": [
+    "kuluu-next-1yjl.125"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-25: the reference keeps the self target after one Escape; Kuluu clears it.",
+   "bead": "kuluu-next-1yjl.125",
+   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
+   "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/bank outdoors: colour of installed furniture names in the Mog Safe list",
+   "needs": [
+    "kuluu-next-1yjl.126"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-25: the reference draws installed Simple Bed and Brass Flowerpot white; Kuluu draws them grey.",
+   "bead": "kuluu-next-1yjl.126",
+   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
+   "identity": "0e8f-w89-2ddb5046f"
   }
  ]
 }
