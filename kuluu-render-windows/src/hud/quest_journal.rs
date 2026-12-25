@@ -25,7 +25,7 @@ use super::menu_navigation::{
     MenuRoute, MenuRowSelection,
 };
 use super::style::{self, space, text_size, theme, Length};
-use super::vanabout_list::{CURSOR_ROW, ORB_IN_LOG};
+use super::vanabout_list::{spawn_header, CURSOR_ROW, ORB_IN_LOG};
 use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -216,8 +216,6 @@ const HEADING_INSET: Length = Length::points(20.0);
 const NAME_INSET: Length = Length::points(56.0);
 const ORB_LEFT: Length = Length::points(40.0);
 const ORB: Length = Length::points(8.0);
-const ARROW: Length = Length::points(7.0);
-const ARROW_STROKE: Length = Length::points(2.0);
 const NO_INDENT: Length = Length::points(0.0);
 const INDENT_STEP: Length = Length::points(12.0);
 
@@ -513,24 +511,6 @@ fn spawn_root(
     }
 }
 
-/// A chevron that points along `angle` (0 is right), drawn from two borders.
-fn chevron(angle: f32, colour: Color) -> impl Bundle {
-    (
-        Node {
-            width: ARROW.val(),
-            height: ARROW.val(),
-            border: UiRect {
-                top: ARROW_STROKE.val(),
-                right: ARROW_STROKE.val(),
-                ..default()
-            },
-            ..default()
-        },
-        BorderColor::all(colour),
-        UiTransform::from_rotation(Rot2::radians(angle + std::f32::consts::FRAC_PI_4)),
-    )
-}
-
 fn spawn_list(
     panel: &mut ChildSpawnerCommands,
     title: &str,
@@ -539,7 +519,7 @@ fn spawn_list(
     cursor: usize,
     first: usize,
 ) {
-    spawn_title(panel, title);
+    spawn_header(panel, title.to_owned());
     if rows.is_empty() {
         panel.spawn((
             line(empty, theme::TEXT),
@@ -553,24 +533,6 @@ fn spawn_list(
     for row in rows.iter().skip(first).take(VISIBLE_ROWS) {
         spawn_row(panel, row, cursor, ROW_HEIGHT, None, Some(NO_INDENT));
     }
-}
-
-/// The page title between its two arrows.
-fn spawn_title(panel: &mut ChildSpawnerCommands, title: &str) {
-    panel
-        .spawn(Node {
-            flex_direction: FlexDirection::Row,
-            justify_content: JustifyContent::SpaceBetween,
-            align_items: AlignItems::Center,
-            min_height: ROW_HEIGHT.val(),
-            padding: UiRect::horizontal(space::GUTTER.val()),
-            ..default()
-        })
-        .with_children(|header| {
-            header.spawn(chevron(std::f32::consts::PI, theme::DANGER));
-            header.spawn(line(title, theme::TEXT));
-            header.spawn(chevron(0.0, theme::DANGER));
-        });
 }
 
 /// A plain line at the inset of a section heading.
@@ -604,7 +566,7 @@ fn spawn_missions(
     cursor: usize,
     first: usize,
 ) {
-    spawn_title(panel, title);
+    spawn_header(panel, title.to_owned());
     let total = mission_lines(page.rows.len());
     panel
         .spawn(Node {
@@ -967,13 +929,16 @@ mod tests {
         app.update();
         let world = app.world_mut();
         for title in ["Bastok: Current Quests", "Rise of the Zilart"] {
-            let (grow, line) = world
-                .query::<(&Text, &Node, &ChildOf)>()
+            let (grow, linebreak, line) = world
+                .query::<(&Text, &TextLayout, &Node, &ChildOf)>()
                 .iter(world)
                 .find(|(text, ..)| text.0 == title)
-                .map(|(_, node, parent)| (node.flex_grow, parent.parent()))
+                .map(|(_, layout, node, parent)| {
+                    (node.flex_grow, layout.linebreak, parent.parent())
+                })
                 .expect("the title is drawn");
             assert_eq!(grow, 1.0, "{title} fills the line from the left");
+            assert_eq!(linebreak, LineBreak::NoWrap, "{title}");
             let sides: Vec<bool> = world
                 .get::<Children>(line)
                 .expect("the title line")
