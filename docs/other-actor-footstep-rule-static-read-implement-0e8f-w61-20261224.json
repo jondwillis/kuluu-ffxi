@@ -1,0 +1,124 @@
+{
+ "bead": "kuluu-next-f6s0.110",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w61",
+ "kind": "static read of the pinned reference, plus offline analysis of the stored w56 log. No client was launched for this record.",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "source": "generated/all (evidence only); constants from generated/FFXiMain.unpacked.dll",
+  "stored_log": "artifacts/implement-0e8f-w56/ (ref_sound.log, ents_A/B/D.jsonl, spans.txt)",
+  "offline_scripts": "artifacts/implement-0e8f-w61/fit.py, fit2.py"
+ },
+ "status": "Every constant below is a static read, unconfirmed, unless a line cites the stored log.",
+ "trigger": {
+  "answer": "A foot landing in the evaluated pose. It is not a clip event tag, a step timer or a distance counter. The local player and other actors use the same routine; it has no self test.",
+  "rule": [
+   "Each actor update samples the foot standard joints 9 and 8. Movement type 2 (Large) also samples 11 and 10.",
+   "A foot lands when its height was below 0.0 in the previous sample and is 0.0 or above now (y-down). One or more landings in one update request one sound.",
+   "The sound plays at the actor position, not at the foot that landed."
+  ],
+  "idle_gate": {
+   "rule": "A landing is dropped while the current motion id equals the idle motion id. Four conditions bypass that test: movement type 3 (Flying); a routine-held counter on the actor; bit 1 of the game object flags at +0x128; a one-shot flag set by an update bit of the game object.",
+   "effect": "A Flying actor makes its sound at each wing beat while it stands still.",
+   "log_support": "Stored log, positions within 0.05 yalm for +/-3 s: Mouse Bat 66 of 113 se127001 while still (median gap 823 ms); Forest Hare 0 of 41; Orcish Fodder 0 of 52.",
+   "not_checked": "The Mouse Bat CIB movement byte was not read. The meanings of the +0x128 bits and of the update bit are not established."
+  },
+  "evidence": "f_100d4bc0 (funcs_013.c), one call site 0x100c7671 in the skeletal actor update f_100c63d0. Joints 0x100d4c56..0x100d4c8d; crossing tests 0x100d4ea7..0x100d4fda against 0x1032a5d8 = 0.0; idle gate 0x100d4e61..0x100d4ea1 (+0x7d8 against +0x7c8, initial idle id 0x3f6c6469 'idl?'); +0x878/+0x879/+0x87a are CIB bytes 0/1/2 (movement type, feet material, feet size), written by f_100cf210.",
+  "confidence": "high for the landing test, the shared path and the Flying bypass; medium for the meaning of the other bypass flags"
+ },
+ "gate": {
+  "distance": {
+   "value_yalms": 30.0,
+   "form": "Squared 3D distance below 900.0, vertical not weighted, from the camera eye to the actor position. The joints are not sampled outside it.",
+   "evidence": "f_100d4bc0 0x100d4bee..0x100d4c2d and 0x100d4d08; 0x1032b3d8 = 900.0; eye = [[0x10457aac]+0x50]+0x44",
+   "confidence": "high"
+  },
+  "effective_range": "The volume law is stricter than this gate: it weights the vertical by 3 and gives no sound beyond 30 weighted yalms. The gate alone does not set the audible range.",
+  "actor_kind": "No PC, NPC or mob test in the routine. The skeletal actor classes share the update.",
+  "status": "The caller runs the routine only for game object status 0, 1, 4, 5, 0x1c, 0x1f and 0x55, and only with a valid resource pointer at +0xb4 (0x100c7618..0x100c7671).",
+  "no_sound_data": "Terrain 0, or feet material 0 or 0xFF (signed test, greater than 0), is silent.",
+  "object_flags": "Silent when bit 0 of the game object flags +0x128 is clear, when bit 0 of actor +0x8ac is set, or when bit 8 of +0x128 is set (this one drops only the sound). Meanings not established.",
+  "hidden": "A non-zero hidden word (+0xb2) in range blocks landings, then for about 2 more updates. The camera cull sets bit 0 of that word later in the same update and the update clears it at its start, so a cull alone does not appear to block a step. Medium confidence; test it.",
+  "option": "The sound request does not test the effects flag 0x10457c20. That flag gates only the ground effects after the request. Whether this flag is the Footstep Effects option was not traced.",
+  "flying": "No flying exclusion. Flying is the opposite: it skips the idle gate. It does skip the ground effects."
+ },
+ "volume": {
+  "answer": "The generic positional law (docs/se-mixer-reference-observations-20261201.md, kuluu se_mixer.rs), with zero near, far and pan arguments, which select the defaults. Only the base is specific to footsteps.",
+  "base": {
+   "run": 127.0,
+   "walk": 101.6,
+   "after_truncation": [
+    127,
+    101
+   ],
+   "select": "walk when the actor's smoothed motion blend (+0x824) is below 0.5, else run",
+   "evidence": "0x1032b34c = 127.0, 0x1033239c = 101.6, 0x1032aa08 = 0.5; request f_10036fa0 at 0x100d519a",
+   "confidence": "high for the values, medium for the walk and run names"
+  },
+  "near_yalms": 3.0,
+  "far_yalms": 30.0,
+  "falloff": "index = trunc(base x (1 - (d - 3) / 27)); full at 3 or less, none beyond 30",
+  "distance": "camera listener point to actor position with the vertical difference x 3",
+  "behind_camera_factor": 0.65,
+  "pan": "generic pan, divisor 512",
+  "far_equals_gate": "Same number, 30, but separate constants and a different metric (vertical x 3 in the law, x 1 in the gate).",
+  "listener": "camera object +0x60. The camera reset copies it from the eye +0x44; its per-frame update was not traced.",
+  "evidence": "f_10036c70; defaults 0x103526ec = 3.0, 0x103526e8 = 30.0, 0x103526f0 = 512.0, 0x103526e4 = 0.65; vertical 0x1032ad38 = 3.0",
+  "limits": "At most 20 distinct sounds in one frame queue (f_10036460) and the busy-voice cap (f_10038330) can drop a request.",
+  "confidence": "high"
+ },
+ "offline_check": {
+  "supports": [
+   "One or more of the hare and orc steps in span B exceeds index 101 (hare maximum 106), so base 101.6 cannot be the only base.",
+   "No se124006 with the nearest hare at 39.9 yalms or more, and no se115006 with the orc at 26.3 yalms or more from the player (span D)."
+  ],
+  "inconclusive": "A fit of one fixed camera eye to the 92 usable span B volumes leaves a mean error of about 6 to 7 index steps. It does not separate far 25, 30 and 40 or vertical weight 1 and 3, because the eye was not logged and positions are about 1 Hz server positions. It does not confirm the constants."
+ },
+ "open_contradiction": {
+  "observation": "Span A logged no se127001 while the Mouse Bat was 16.3 to 33.4 yalms from the player.",
+  "finding": "The distance rules do not explain it. For each of 144 assumed eyes 4 to 7 yalms from the player and 3 yalms above it, the bat was inside 30 weighted yalms for part of the span. The Flying rule makes it louder, not silent.",
+  "candidates": "object flag bit 0, actor +0x8ac bit 0, the hidden word, the resource pointer at +0xb4 (model not ready), or a pose that is not evaluated off screen. None is established."
+ },
+ "confirmation_steps": {
+  "setup": [
+   "Reference: /Volumes/Kuluu/src/xi-ref-audio with FFXI_SOUND_LOG=1 --silent-audio, launched with --timing. Zone 100, dry weather, Sound Effects Volume 100. Record the setting.",
+   "Sample at 10 Hz or more with xi.memory: camera = [[0x10457AAC]+0x50]; eye +0x44 and listener +0x60 (3 floats each); the actor render position, blend +0x824, motion ids +0x7c8 and +0x7d8, type +0x878, hidden word +0xb2, flag +0x8ac, and game object flags [actor+0x70]+0x128.",
+   "Convert each logged vol to an index with level_hundredths in se_mixer.rs. Compute d with the vertical x 3 from the listener."
+  ],
+  "steps": [
+   "1 Law and base. Hare on level ground, in front of the camera, at 10, 20, 25, 29 and 31 yalms of d. Expect the indices in expected_index. Use the +0x824 sample to select the column.",
+   "2 Gate and vertical weight. Put a moving hare about 8 yalms above or below the eye and 20 yalms horizontal: 3D distance 21.5, d 31.2. Expect no sound. A sound means the weight is not 3.",
+   "3 Behind. Turn the camera so the same hare is behind it at d 10. Expect trunc(index x 0.65): 61 for run, 48 for walk. No sound means that an off-screen gate exists.",
+   "4 Flying. Stand 5 yalms from a Mouse Bat that does not move for 20 s. Expect se127001 about every 0.8 s. Stand near a still hare for 20 s: expect none. Read +0x878: expect 3 and 0.",
+   "5 Span A. Repeat !pos -244.4 -29.5 0.45 with a bat at 16 to 30 yalms. Record the flags above on screen, then off screen. The flag that differs between silent and heard spans is the missing gate."
+  ],
+  "cheapest_first": "Steps 1, 3 and 5 share one launch and one spot. A step 5 result is needed before the fix can claim the bat case.",
+  "expected_index": {
+   "3": {
+    "run": 127,
+    "walk": 101
+   },
+   "10": {
+    "run": 94,
+    "walk": 74
+   },
+   "20": {
+    "run": 47,
+    "walk": 37
+   },
+   "25": {
+    "run": 23,
+    "walk": 18
+   },
+   "29": {
+    "run": 4,
+    "walk": 3
+   },
+   "31": {
+    "run": 0,
+    "walk": 0
+   }
+  }
+ }
+}
