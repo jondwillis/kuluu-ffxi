@@ -891,21 +891,20 @@
   {
    "family": "items",
    "scenario": "Items window in the own Mog House: Numpad+ toggles the list and Options",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference alternates the Inventory list and Options. Kuluu 9219f51ea steps through 14 other bag panes before Options and blanks the list behind Options.",
+   "status": "matched",
+   "reason": "Numpad+ only toggles the list and Options; the page stays drawn.",
    "bead": "kuluu-next-zdd.75",
-   "evidence": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json ; artifacts/implement-084c-w469/ref/plus1_ref.png ; artifacts/implement-084c-w469/k_plus1.png",
-   "identity": "november"
+   "evidence": "docs/windows-stage7-kuluu-check-implement-084c-w487-20261225.json; docs/menu-checks-mog-house-implement-084c-w469-20261225.json",
+   "identity": "084c-w487-43c251d9f"
   },
   {
    "family": "items",
    "scenario": "Items window outdoors with bags held: Numpad+ toggles the list and Options",
-   "status": "unverified",
-   "reason": "Reference toggles only. Kuluu cycled the bag panes first (from source); the toggle fix is uncompiled and unchecked.",
+   "status": "matched",
+   "reason": "Numpad+ only toggles the list and Options with Satchel, Sack and Case held.",
    "bead": "kuluu-next-zdd.75",
-   "evidence": "docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json",
-   "identity": "084c-w477-ref"
+   "evidence": "docs/windows-stage7-kuluu-check-implement-084c-w487-20261225.json; docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json",
+   "identity": "084c-w487-43c251d9f"
   }
  ]
 }
