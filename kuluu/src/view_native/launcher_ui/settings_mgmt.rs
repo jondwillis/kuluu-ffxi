@@ -1062,6 +1062,25 @@ mod tests {
         );
     }
 
+    /// The reference starts every File Slot label at the same left edge
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_file_slot_pill_labels_start_at_the_left() {
+        use super::super::lobby::cursor_row::AnswerRow;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = screen(|world| {
+            world.run_system_once(spawn_picker).unwrap();
+        });
+        let world = app.world_mut();
+        let starts: Vec<JustifyContent> = world
+            .query_filtered::<&Node, With<AnswerRow>>()
+            .iter(world)
+            .map(|node| node.justify_content)
+            .collect();
+        assert_eq!(starts, [JustifyContent::FlexStart; 5]);
+    }
+
     /// The face's hyphens are narrow: an empty slot's dashes are spaced out to
     /// the reference width
     /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).

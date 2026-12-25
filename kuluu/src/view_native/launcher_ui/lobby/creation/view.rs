@@ -832,6 +832,71 @@ mod tests {
         assert_eq!(pill_fills(&mut world), want, "one lit pill after a move");
     }
 
+    /// The reference starts every pill label at the same left edge
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_stage_pill_labels_start_at_the_left() {
+        use super::super::super::cursor_row::AnswerRow;
+        let mut world = World::new();
+        world.insert_resource(CreationStage::Job);
+        world.insert_resource(model::initial_form());
+        world.init_resource::<CreationWorlds>();
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        redrawn(&mut world);
+
+        let starts: Vec<JustifyContent> = world
+            .query_filtered::<&Node, With<AnswerRow>>()
+            .iter(&world)
+            .map(|node| node.justify_content)
+            .collect();
+        assert_eq!(starts.len(), CreationStage::Job.choices().unwrap().1.len());
+        assert!(
+            starts
+                .iter()
+                .all(|start| *start == JustifyContent::FlexStart),
+            "{starts:?}"
+        );
+    }
+
+    /// The reference lists the worlds as plain text rows, not pills
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_world_rows_are_plain_rows_with_the_chosen_one_filled() {
+        use super::super::super::cursor_row::pill_fills;
+        let worlds = ["Kuluuone", "Kuluutwo"];
+        let mut world = World::new();
+        world.insert_resource(CreationStage::World);
+        let mut form = model::initial_form();
+        form.world_name = worlds[1].to_owned();
+        world.insert_resource(form);
+        world.insert_resource(CreationWorlds(Some(
+            worlds
+                .iter()
+                .enumerate()
+                .map(|(id, name)| kuluu_session::lobby_client::LobbyWorld {
+                    id: id as u32,
+                    name: (*name).to_owned(),
+                })
+                .collect(),
+        )));
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        redrawn(&mut world);
+
+        assert!(
+            pill_fills(&mut world).is_empty(),
+            "no pill on the world stage"
+        );
+        let mut fills: Vec<(u8, Color)> = world
+            .query::<(&StageRow, &BackgroundColor)>()
+            .iter(&world)
+            .map(|(row, fill)| (row.0, fill.0))
+            .collect();
+        fills.sort_by_key(|(at, _)| *at);
+        assert_eq!(fills, [(0, Color::NONE), (1, theme::CURSOR_BG)]);
+    }
+
     #[test]
     fn a_refusal_box_answers_with_the_lobby_ok_pill() {
         use super::super::super::cursor_row::pill_fills;
