@@ -213,6 +213,18 @@ const WINDOW_HEIGHT: Length = ROW_HEIGHT
 const ROW_HEIGHT: Length = Length::points(25.0);
 const ROOT_ROW_HEIGHT: Length = Length::points(30.0);
 const COUNTER_HEIGHT: Length = Length::points(20.0);
+// The root's two columns and top gap, read from the reference at 1280x720
+// (docs/quest-journal-paired-observations-20261221.json and the root frame of
+// kuluu-next-zqlo.31.114).
+/// The name column of a root row that has a second column, which then starts
+/// just past the middle of the window.
+const ROOT_NAME_COLUMN: Length = WINDOW_WIDTH.times(0.5).plus(space::GUTTER.times(-2.0));
+/// The second column of a counter line.
+const COUNTER_COLUMN: Length = WINDOW_WIDTH.times(0.5);
+const COUNTER_GAP: Length = space::GUTTER.times(4.0);
+/// Room right of the root's second column.
+const ROOT_END_INSET: Length = space::GUTTER.times(7.0);
+const ROOT_TOP_PADDING: Length = space::GUTTER.times(3.0);
 const HEADING_INSET: Length = Length::points(20.0);
 const NAME_INSET: Length = Length::points(56.0);
 const ORB_LEFT: Length = Length::points(40.0);
@@ -399,7 +411,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     node.width = WINDOW_WIDTH.val();
     node.min_height = WINDOW_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
-    node.padding = UiRect::vertical(space::GUTTER.val());
+    node.padding = window_padding(&content);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -436,16 +448,40 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
         });
 }
 
-/// A counter's label at the left of its column and its value at the right.
-fn spawn_counter(columns: &mut ChildSpawnerCommands, counter: Option<&(String, String)>) {
+/// The frame's padding. The root stands a little below the top rule.
+fn window_padding(content: &Drawn) -> UiRect {
+    let top = match content {
+        Drawn::Root(_) => ROOT_TOP_PADDING,
+        Drawn::Page(_) => space::GUTTER,
+    };
+    UiRect {
+        top: top.val(),
+        bottom: space::GUTTER.val(),
+        ..UiRect::ZERO
+    }
+}
+
+/// A counter's label at the left of its column and its value at the right. A
+/// column without a `width` takes the room that is left.
+fn spawn_counter(
+    columns: &mut ChildSpawnerCommands,
+    counter: Option<&(String, String)>,
+    width: Option<Length>,
+) {
+    let (width, grow, shrink) = match width {
+        Some(width) => (width.val(), 0.0, 0.0),
+        None => (Val::Auto, 1.0, 1.0),
+    };
     columns
         .spawn(Node {
             flex_direction: FlexDirection::Row,
             justify_content: JustifyContent::SpaceBetween,
             align_items: AlignItems::Center,
             column_gap: space::GUTTER.val(),
-            flex_basis: Val::Percent(50.0),
-            flex_grow: 1.0,
+            flex_basis: width,
+            width,
+            flex_grow: grow,
+            flex_shrink: shrink,
             ..default()
         })
         .with_children(|column| {
@@ -460,10 +496,10 @@ fn counter_line() -> Node {
     Node {
         flex_direction: FlexDirection::Row,
         height: COUNTER_HEIGHT.val(),
-        column_gap: space::GUTTER.times(2.0).val(),
+        column_gap: COUNTER_GAP.val(),
         padding: UiRect {
             left: HEADING_INSET.val(),
-            right: space::GUTTER.val(),
+            right: ROOT_END_INSET.val(),
             ..default()
         },
         ..default()
@@ -481,15 +517,16 @@ fn spawn_root(
     for row in rows.iter().take(ROOT_QUEST_ROWS) {
         spawn_row(panel, row, cursor, ROOT_ROW_HEIGHT, None, Some(NO_INDENT));
     }
-    panel.spawn((
-        line(root.heading.clone(), theme::TEXT),
-        Node {
-            min_height: ROOT_ROW_HEIGHT.val(),
-            margin: UiRect::left(HEADING_INSET.val()),
-            align_self: AlignSelf::FlexStart,
+    panel
+        .spawn(Node {
+            align_items: AlignItems::Center,
+            height: ROOT_ROW_HEIGHT.val(),
+            padding: UiRect::left(HEADING_INSET.val()),
             ..default()
-        },
-    ));
+        })
+        .with_children(|slot| {
+            slot.spawn(unbroken_line(root.heading.clone(), theme::TEXT));
+        });
     let block: Vec<_> = rows.iter().skip(ROOT_QUEST_ROWS).collect();
     for (position, row) in block.iter().enumerate() {
         let beside = (position + 1 == block.len())
@@ -507,8 +544,8 @@ fn spawn_root(
     }
     for pair in root.counters.get(1..).unwrap_or_default().chunks(2) {
         panel.spawn(counter_line()).with_children(|columns| {
-            spawn_counter(columns, pair.first());
-            spawn_counter(columns, pair.get(1));
+            spawn_counter(columns, pair.first(), None);
+            spawn_counter(columns, pair.get(1), Some(COUNTER_COLUMN));
         });
     }
 }
@@ -666,13 +703,18 @@ fn spawn_row(
     } else {
         theme::MUTED
     };
+    let end = if side.is_some() {
+        ROOT_END_INSET
+    } else {
+        space::GUTTER
+    };
     panel
         .spawn((
             Node {
                 flex_direction: FlexDirection::Row,
                 column_gap: space::GUTTER.val(),
                 height: height.val(),
-                padding: UiRect::right(space::GUTTER.val()),
+                padding: UiRect::right(end.val()),
                 ..default()
             },
             Row {
@@ -710,24 +752,37 @@ fn spawn_row(
                     .entry::<Node>()
                     .and_modify(move |mut node| node.left = ORB_LEFT.plus(indent).val());
             }
-            entry
-                .spawn(Node {
-                    flex_direction: FlexDirection::Row,
-                    justify_content: JustifyContent::SpaceBetween,
-                    align_items: AlignItems::Center,
-                    flex_basis: Val::Percent(50.0),
-                    flex_grow: 1.0,
-                    padding: UiRect::left(NAME_INSET.plus(orb_indent.unwrap_or(NO_INDENT)).val()),
-                    ..default()
-                })
-                .with_children(|name| {
-                    name.spawn(unbroken_line(label.clone(), colour));
-                    if let Some(value) = side.as_ref().and_then(|side| side.value) {
-                        name.spawn(line(value.to_owned(), colour));
-                    }
-                });
-            if let Some(side) = side {
-                spawn_counter(entry, side.beside);
+            let mut name_column = Node {
+                align_items: AlignItems::Center,
+                flex_grow: 1.0,
+                padding: UiRect::left(NAME_INSET.plus(orb_indent.unwrap_or(NO_INDENT)).val()),
+                ..default()
+            };
+            if side.is_some() {
+                name_column.width = ROOT_NAME_COLUMN.val();
+                name_column.flex_grow = 0.0;
+                name_column.flex_shrink = 0.0;
+            }
+            entry.spawn(name_column).with_children(|name| {
+                name.spawn(unbroken_line(label.clone(), colour));
+            });
+            match side {
+                Some(RowSide {
+                    value: Some(value), ..
+                }) => {
+                    entry
+                        .spawn(Node {
+                            justify_content: JustifyContent::FlexStart,
+                            align_items: AlignItems::Center,
+                            flex_grow: 1.0,
+                            ..default()
+                        })
+                        .with_children(|column| {
+                            column.spawn(unbroken_line(value.to_owned(), colour));
+                        });
+                }
+                Some(side) => spawn_counter(entry, side.beside, None),
+                None => {}
             }
         });
 }
@@ -859,6 +914,98 @@ mod tests {
                 "{label}"
             );
         }
+    }
+
+    fn root_app() -> App {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            let projection = MenuProjectionKey {
+                route: MenuRoute::Quests,
+                page: MenuPageId::ROOT,
+                generation: MenuProjectionGeneration::new(1),
+            };
+            let selection = MenuRowSelection {
+                projection,
+                row: MenuRowId(0),
+            };
+            let rows: Vec<_> = ["Current", "Completed", "Current", "Vana'Bout"]
+                .into_iter()
+                .enumerate()
+                .map(|(at, label)| (at, selection, label.to_owned(), true))
+                .collect();
+            let root = QuestsRootView {
+                heading: "Records of Eminence".into(),
+                current_count: "1/30".into(),
+                counters: ["Plaudits", "Sparks", "Unity Accolades"]
+                    .map(|label| (label.to_owned(), "0".to_owned()))
+                    .to_vec(),
+            };
+            commands
+                .spawn(Node::default())
+                .with_children(|panel| spawn_root(panel, &root, &rows, 0));
+        });
+        app.update();
+        app
+    }
+
+    fn parent_of(world: &mut World, label: &str) -> Entity {
+        world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .find(|(text, _)| text.0 == label)
+            .map(|(_, child_of)| child_of.parent())
+            .expect("the text is drawn")
+    }
+
+    #[test]
+    fn the_root_count_and_counters_start_their_second_column() {
+        let mut app = root_app();
+        let world = app.world_mut();
+        let count_column = parent_of(world, "1/30");
+        let row = world.get::<ChildOf>(count_column).unwrap().parent();
+        assert!(world.get::<Row>(row).is_some(), "a column of the row");
+        let columns: Vec<Entity> = world.get::<Children>(row).unwrap().iter().collect();
+        assert_eq!(columns.last(), Some(&count_column));
+        let name_column = columns[columns.len() - 2];
+        let name = world.get::<Node>(name_column).unwrap();
+        assert_eq!(name.width, ROOT_NAME_COLUMN.val());
+        assert_eq!(name.flex_shrink, 0.0);
+        assert_eq!(
+            world.get::<Node>(count_column).unwrap().justify_content,
+            JustifyContent::FlexStart
+        );
+        assert_eq!(
+            world.get::<Node>(row).unwrap().padding.right,
+            ROOT_END_INSET.val()
+        );
+
+        let column = parent_of(world, "Unity Accolades :");
+        let node = world.get::<Node>(column).unwrap();
+        assert_eq!(node.width, COUNTER_COLUMN.val());
+        assert_eq!(node.flex_shrink, 0.0);
+        let line = world.get::<ChildOf>(column).unwrap().parent();
+        let line = world.get::<Node>(line).unwrap();
+        assert_eq!(line.padding.right, ROOT_END_INSET.val());
+        assert_eq!(line.column_gap, COUNTER_GAP.val());
+    }
+
+    #[test]
+    fn the_records_heading_is_centred_in_a_row_and_the_root_has_a_top_gap() {
+        let mut app = root_app();
+        let world = app.world_mut();
+        let slot = parent_of(world, "Records of Eminence");
+        let slot = world.get::<Node>(slot).unwrap();
+        assert_eq!(slot.height, ROOT_ROW_HEIGHT.val());
+        assert_eq!(slot.align_items, AlignItems::Center);
+        assert_eq!(
+            window_padding(&Drawn::Root(QuestsRootView::default())).top,
+            ROOT_TOP_PADDING.val()
+        );
+        let list = Drawn::Page(QuestJournalPage::Card {
+            name: String::new(),
+            lines: Vec::new(),
+        });
+        assert_eq!(window_padding(&list).top, space::GUTTER.val());
     }
 
     #[test]
