@@ -59,6 +59,8 @@ mod routine_light;
 #[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
 #[cfg(all(test, not(target_arch = "wasm32")))]
+mod cast_finish_tests;
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod caster_link_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod equipment_motion_tests;

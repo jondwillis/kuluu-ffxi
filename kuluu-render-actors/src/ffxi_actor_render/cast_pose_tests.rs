@@ -12,6 +12,11 @@ const ID: u32 = 7;
 const START_CURE: u32 = u32::from_le_bytes(*b"cawh");
 const INTERRUPT: u32 = u32::from_le_bytes(*b"spwh");
 
+/// The spell id a finish carries.
+const CURE: u32 = 1;
+/// An id past the wire's spell range, which names no effect file.
+const NO_SUCH_SPELL: u32 = u32::MAX;
+
 /// A player that ships `mw0?` as its white magic cast clip, seen idle by the live pose system.
 struct Caster {
     app: App,
@@ -204,4 +209,60 @@ fn a_step_ends_the_own_cast_clip_before_the_interrupt() {
     caster.set_moving(false);
     caster.run(5);
     assert!(!caster.actor().cast_posing(), "stopping does not resume it");
+}
+
+/// The finish routine's clip starts after the pose pass that reads the finish event.
+#[test]
+fn the_cast_clip_hands_over_to_the_finish_clip_without_idle() {
+    for is_self in [false, true] {
+        let mut caster = Caster::new(is_self);
+        caster.receive(MAGIC_START_CATEGORY, START_CURE, None);
+        caster.run(20);
+        caster.receive(ffxi_proto::melee::CATEGORY_MAGIC_FINISH, CURE, Some(0));
+        assert_eq!(caster.base_clip(), "mw00", "is_self={is_self}");
+        caster.run(3);
+        assert_eq!(caster.base_clip(), "mw00", "is_self={is_self}");
+
+        let entity = caster.actor;
+        caster
+            .app
+            .world_mut()
+            .get_mut::<FfxiRenderActor>(entity)
+            .unwrap()
+            .begin_completion_motion(
+                DatId::from_str("mw1?"),
+                CompletionMotion {
+                    local_clips: &[],
+                    duration_frames: 0.0,
+                    max_loops: 1,
+                    transition_in: HalfFrames::ZERO,
+                    transition_out: HalfFrames::ZERO,
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                },
+            );
+        caster.run(1);
+        assert_eq!(caster.base_clip(), "mw10", "is_self={is_self}");
+    }
+}
+
+#[test]
+fn a_finish_without_an_effect_file_ends_the_cast_clip_at_once() {
+    let mut caster = Caster::new(false);
+    caster.receive(MAGIC_START_CATEGORY, START_CURE, None);
+    caster.receive(
+        ffxi_proto::melee::CATEGORY_MAGIC_FINISH,
+        NO_SUCH_SPELL,
+        None,
+    );
+    assert!(!caster.actor().cast_posing());
+}
+
+#[test]
+fn a_finish_clip_that_never_starts_does_not_hold_the_cast_clip() {
+    let mut caster = Caster::new(false);
+    caster.receive(MAGIC_START_CATEGORY, START_CURE, None);
+    caster.receive(ffxi_proto::melee::CATEGORY_MAGIC_FINISH, CURE, Some(0));
+    caster.run(150);
+    assert!(!caster.actor().cast_posing());
+    assert_eq!(caster.base_clip(), "idl0");
 }
