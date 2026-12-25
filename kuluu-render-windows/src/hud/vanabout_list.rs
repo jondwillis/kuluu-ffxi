@@ -709,6 +709,9 @@ mod tests {
         MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
         MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
     };
+    use crate::hud::vanabout_detail::{
+        DetailQuestion, DetailState, QuestsDetailOverlayView, VanaboutDetail,
+    };
     use kuluu_render_ui::input_mode::MenuStack;
 
     fn view_row(
@@ -792,6 +795,59 @@ mod tests {
             .iter(app.world())
             .map(|text| text.0.clone())
             .collect()
+    }
+
+    /// The reference detail takes the list's place: no row and no row pointer
+    /// shows while it is open, after its prompt closes too.
+    #[test]
+    fn a_detail_held_over_a_list_page_hides_the_list() {
+        let page = MenuPageId(100);
+        let rows: Vec<_> = (43..46)
+            .map(|slot| view_row(slot, Some("Row"), 0, Some(1)))
+            .collect();
+        let mut app = app(rows.clone(), 1);
+        app.insert_resource(VanaboutDetailPresentationAvailable)
+            .insert_resource(QuestsListPages(vec![(
+                VANABOUT_PAGE,
+                QuestsListPage {
+                    heading: HEADING.into(),
+                    count: None,
+                    rows,
+                    empty: None,
+                },
+            )]));
+        let detail = VanaboutDetail {
+            title: "Row".into(),
+            description: String::new(),
+            count: 0,
+            required: 1,
+            rewards: String::new(),
+            repeatable: false,
+            state: DetailState::InLog,
+            completed: false,
+            has_next_page: false,
+            prompt: false,
+            question: DetailQuestion::Set,
+            hold: 0.0,
+        };
+        let held = |list_page| {
+            QuestsDetailOverlay(Some(QuestsDetailOverlayView {
+                detail: detail.clone(),
+                prompt_page: page,
+                list_page,
+            }))
+        };
+        let shown = |app: &mut App| app.world_mut().query::<&Row>().iter(app.world()).count();
+        app.insert_resource(held(page));
+        app.update();
+        assert_eq!(shown(&mut app), 3, "a detail held over another page");
+        app.insert_resource(held(VANABOUT_PAGE));
+        app.update();
+        assert_eq!(shown(&mut app), 0);
+        assert!(texts(&mut app).is_empty(), "the heading goes with the rows");
+        app.insert_resource(QuestsDetailOverlay::default());
+        app.update();
+        assert_eq!(shown(&mut app), 3);
     }
 
     #[test]
