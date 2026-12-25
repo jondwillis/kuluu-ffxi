@@ -471,6 +471,7 @@ mod tests {
             LauncherState::CharDeleteConfirm,
             LauncherState::SettingsSlots,
             LauncherState::SettingsConfirm,
+            LauncherState::SettingsNotice,
         ] {
             app.add_systems(OnExit(state), despawn_roster_after_prompt);
         }
@@ -515,6 +516,7 @@ mod tests {
             LauncherState::SettingsSlots,
             LauncherState::SettingsConfirm,
             LauncherState::SettingsSlots,
+            LauncherState::SettingsNotice,
             LauncherState::CharList,
         ] {
             goto(&mut app, state.clone());

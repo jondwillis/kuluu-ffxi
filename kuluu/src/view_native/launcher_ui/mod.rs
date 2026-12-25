@@ -141,6 +141,8 @@ pub(crate) enum LauncherState {
     SettingsSlots,
     /// Yes or No before a settings save, load or reset.
     SettingsConfirm,
+    /// The OK notice of a Settings Management result, over the character list.
+    SettingsNotice,
     LoginError,
 
     Done,
@@ -1062,6 +1064,10 @@ pub(crate) fn register(
             char_preview::despawn_preview_after_prompt,
         )
         .add_systems(
+            OnExit(LauncherState::SettingsNotice),
+            char_preview::despawn_preview_after_prompt,
+        )
+        .add_systems(
             Update,
             direct_mode_charlist_autoselect.run_if(in_state(LauncherState::CharList)),
         );
@@ -1633,6 +1639,12 @@ mod tests {
                     settings_mgmt::SettingsMode::Save,
                 ));
                 run(w, settings_mgmt::spawn_picker)
+            }),
+            (LauncherState::SettingsNotice, "reporting", |w| {
+                w.insert_resource(settings_mgmt::SettingsTask::sample(
+                    settings_mgmt::SettingsMode::Save,
+                ));
+                run(w, settings_mgmt::spawn_result_notice)
             }),
             (LauncherState::SettingsConfirm, "resetting", |w| {
                 w.insert_resource(settings_mgmt::SettingsTask::sample(

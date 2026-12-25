@@ -32,8 +32,8 @@ use super::lobby::cursor_row::{self, AnswerRow};
 use super::lobby::help_bar::{self, LobbyHelpText};
 use super::lobby::{screen_root, LobbyInputSet, LobbyPromptOpen};
 use super::lobby_dialog::{
-    dialog_text, light_focused_answer, lobby_text, spawn_answer, spawn_box_screen, DialogChoice,
-    LobbyNotice, PendingLobbyNotice,
+    dialog_text, light_focused_answer, lobby_text, spawn_answer, spawn_box_screen,
+    spawn_notice_screen, DialogChoice, LobbyNotice, PendingLobbyNotice,
 };
 use super::{CharListData, DefaultCharName, LauncherState};
 use crate::settings_backup::{self, SettingsPaths, Slot};
@@ -204,6 +204,14 @@ impl Plugin for SettingsManagementPlugin {
             (despawn_root, show_roster_options),
         )
         .add_systems(
+            OnEnter(LauncherState::SettingsNotice),
+            (spawn_result_notice, hide_roster_options),
+        )
+        .add_systems(
+            OnExit(LauncherState::SettingsNotice),
+            (despawn_root, show_roster_options),
+        )
+        .add_systems(
             Update,
             (picker_keys_system, light_focused_answer, picker_help_system)
                 .chain()
@@ -233,6 +241,10 @@ impl Plugin for SettingsManagementPlugin {
             return_to_options_system
                 .after(super::common::focus_default_target_system)
                 .run_if(in_state(LauncherState::CharList)),
+        )
+        .add_systems(
+            Update,
+            gate_list_buttons.before(super::common::reconcile_focus_system),
         )
         .add_message::<CharacterSettingsReplaced>()
         .add_systems(Update, forget_replaced_settings_system);
@@ -315,16 +327,54 @@ fn list_help_system(
     }
 }
 
+/// Whether the character list's own controls may act. A screen or box drawn
+/// over it leaves the Load and Save buttons on screen.
+fn list_has_the_input(state: &LauncherState, prompt: Option<&LobbyPromptOpen>) -> bool {
+    *state == LauncherState::CharList && !prompt.is_some_and(|prompt| prompt.0)
+}
+
+/// Keeps the Load and Save buttons in the focus order only while the list has
+/// the input. The pad ring and focus activation reach nothing without a
+/// `TabIndex`, and [`super::common::reconcile_focus_system`] drops focus from
+/// a button that loses it.
+fn gate_list_buttons(
+    state: Option<Res<State<LauncherState>>>,
+    prompt: Option<Res<LobbyPromptOpen>>,
+    buttons: Query<(Entity, Has<TabIndex>), With<ListButton>>,
+    mut commands: Commands,
+) {
+    let Some(state) = state else {
+        return;
+    };
+    let open = list_has_the_input(state.get(), prompt.as_deref());
+    for (button, focusable) in &buttons {
+        if open == focusable {
+            continue;
+        }
+        if open {
+            commands.entity(button).insert(TabIndex(0));
+        } else {
+            commands.entity(button).remove::<TabIndex>();
+        }
+    }
+}
+
 /// Starts `mode` for the highlighted character. The New character row has
-/// no character, so nothing happens there.
+/// no character, so nothing happens there, and neither does a click on a
+/// button under a prompt.
 fn start(
     In(mode): In<SettingsMode>,
     mut commands: Commands,
+    state: Res<State<LauncherState>>,
+    prompt: Option<Res<LobbyPromptOpen>>,
     chars: Res<CharListData>,
     cursor: Option<Res<CharCursor>>,
     mut default_name: ResMut<DefaultCharName>,
     mut next: ResMut<NextState<LauncherState>>,
 ) {
+    if !list_has_the_input(state.get(), prompt.as_deref()) {
+        return;
+    }
     let Some(character) = cursor.and_then(|c| chars.0.get(c.0).cloned()) else {
         return;
     };
@@ -473,8 +523,9 @@ fn spawn_slot_window(screen: &mut ChildSpawnerCommands, lit: PickerRow, pickable
             let pill = Node {
                 width: SLOT_PILL_WIDTH.val(),
                 height: SLOT_PILL_HEIGHT.val(),
-                justify_content: JustifyContent::Center,
+                justify_content: JustifyContent::FlexStart,
                 align_items: AlignItems::Center,
+                padding: UiRect::left(space::GUTTER.times(2.0).val()),
                 border_radius: BorderRadius::MAX,
                 ..default()
             };
@@ -545,8 +596,9 @@ fn pick_row(
                 SettingsMode::Save => (entry::UNABLE_TO_SAVE, "Unable to save settings file."),
                 _ => (entry::UNABLE_TO_READ, "Unable to read settings file."),
             };
-            notice.0 = Some(plain_notice(lobby_text(dat, index, fallback)));
-            next.set(LauncherState::LobbyNotice);
+            let help = row_help(dat, task.mode, row_kind);
+            notice.0 = Some(plain_notice(lobby_text(dat, index, fallback), Some(help)));
+            next.set(LauncherState::SettingsNotice);
             return;
         }
         PickerRow::Local(slot) => slot,
@@ -558,24 +610,26 @@ fn pick_row(
             .map(|saved| saved.is_none())
             .unwrap_or(false);
         if empty {
-            notice.0 = Some(plain_notice(lobby_text(
+            let text = lobby_text(
                 dat,
                 entry::LOAD_NOT_FOUND,
                 "Unable to load settings file. File not found.",
-            )));
-            next.set(LauncherState::LobbyNotice);
+            );
+            let help = row_help(dat, task.mode, row_kind);
+            notice.0 = Some(plain_notice(text, Some(help)));
+            next.set(LauncherState::SettingsNotice);
             return;
         }
     }
     next.set(LauncherState::SettingsConfirm);
 }
 
-fn plain_notice(text: String) -> LobbyNotice {
+fn plain_notice(text: String, help: Option<String>) -> LobbyNotice {
     LobbyNotice {
         text,
         enter: None,
         retry_name: false,
-        help: None,
+        help,
     }
 }
 
@@ -752,10 +806,7 @@ pub(super) fn spawn_confirm(
     dat: Option<Res<DatRootRes>>,
 ) {
     let text = confirm_text(dat.as_deref(), &task);
-    let chosen = task
-        .slot
-        .filter(|_| task.mode != SettingsMode::Reset)
-        .map(PickerRow::Local);
+    let chosen = chosen_row(&task);
     let help = chosen.map(|row| row_help(dat.as_deref(), task.mode, row));
     let screen = spawn_box_screen(
         &mut commands,
@@ -795,6 +846,34 @@ pub(super) fn spawn_confirm(
             .entity(screen)
             .with_children(|screen| spawn_slot_window(screen, chosen, false));
     }
+}
+
+/// The local slot the task reads or writes. The reset prompt has none.
+fn chosen_row(task: &SettingsTask) -> Option<PickerRow> {
+    task.slot
+        .filter(|_| task.mode != SettingsMode::Reset)
+        .map(PickerRow::Local)
+}
+
+/// The result of a task, with the File Slot window still behind its box. The
+/// reset prompt opens no window.
+pub(super) fn spawn_result_notice(
+    mut commands: Commands,
+    task: Res<SettingsTask>,
+    notice: Res<PendingLobbyNotice>,
+) {
+    let screen = spawn_notice_screen(
+        &mut commands,
+        (SettingsRoot, GlobalZIndex(SETTINGS_LAYER)),
+        &notice,
+    );
+    if task.mode == SettingsMode::Reset {
+        return;
+    }
+    let lit = PickerRow::ALL[task.row.min(PickerRow::ALL.len() - 1)];
+    commands
+        .entity(screen)
+        .with_children(|screen| spawn_slot_window(screen, lit, false));
 }
 
 /// No returns to the picker, or to the list from the reset prompt.
@@ -882,9 +961,10 @@ fn run_task(
             "Unable to delete settings file. File not found.",
         ),
     };
-    notice.0 = Some(plain_notice(lobby_text(dat, index, fallback)));
+    let help = chosen_row(&task).map(|row| row_help(dat, task.mode, row));
+    notice.0 = Some(plain_notice(lobby_text(dat, index, fallback), help));
     default_name.0 = Some(task.character.name.clone());
-    next.set(LauncherState::LobbyNotice);
+    next.set(LauncherState::SettingsNotice);
 }
 
 /// A character's stored settings changed outside the game, so in-game
@@ -1020,6 +1100,25 @@ mod tests {
         );
     }
 
+    /// The reference starts every File Slot label at the same left edge
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_file_slot_pill_labels_start_at_the_left() {
+        use super::super::lobby::cursor_row::AnswerRow;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = screen(|world| {
+            world.run_system_once(spawn_picker).unwrap();
+        });
+        let world = app.world_mut();
+        let starts: Vec<JustifyContent> = world
+            .query_filtered::<&Node, With<AnswerRow>>()
+            .iter(world)
+            .map(|node| node.justify_content)
+            .collect();
+        assert_eq!(starts, [JustifyContent::FlexStart; 5]);
+    }
+
     /// The face's hyphens are narrow: an empty slot's dashes are spaced out to
     /// the reference width
     /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
@@ -1118,5 +1217,113 @@ mod tests {
             texts::<With<LobbyHelpText>>(world),
             ["Save settings file to the PlayOnline HDD storage slot A."]
         );
+    }
+
+    /// The reference keeps the character list and the File Slot window behind
+    /// the result notice, with the slot's help line
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_result_notice_stands_over_the_list_and_the_slot_window() {
+        use super::super::char_preview::over_roster;
+        use super::super::lobby::help_bar::LobbyHelpText;
+        use super::super::lobby_dialog::LobbyDialogPlugin;
+
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::state::app::StatesPlugin))
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<DefaultCharName>()
+            .init_resource::<CharListData>()
+            .insert_resource(SettingsTask::sample(SettingsMode::Save))
+            .add_plugins((SettingsManagementPlugin, LobbyDialogPlugin));
+        let options = app
+            .world_mut()
+            .spawn((RosterOptions, Visibility::Inherited))
+            .id();
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::SettingsSlots);
+        app.update();
+
+        app.world_mut()
+            .run_system_cached_with(pick_row, PickerRow::Server)
+            .unwrap();
+        app.update();
+
+        let state = app.world().resource::<State<LauncherState>>().get();
+        assert!(over_roster(state), "{state:?}");
+        assert_eq!(
+            app.world().get::<Visibility>(options),
+            Some(&Visibility::Hidden)
+        );
+        let world = app.world_mut();
+        assert!(texts::<()>(world).contains(&"File Slot".to_owned()));
+        assert_eq!(
+            texts::<With<LobbyHelpText>>(world),
+            ["Save settings file to the PlayOnline server."]
+        );
+    }
+
+    #[test]
+    fn a_failed_task_reports_over_the_character_list() {
+        use super::super::char_preview::over_roster;
+
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<CharacterSettingsReplaced>()
+            .init_resource::<PendingLobbyNotice>()
+            .init_resource::<DefaultCharName>()
+            // With no slot the task fails before it touches a file.
+            .insert_resource(SettingsTask::new(SettingsMode::Save, CharSlot::default()));
+        app.world_mut().run_system_cached(run_task).unwrap();
+
+        let NextState::Pending(state) = app.world().resource::<NextState<LauncherState>>() else {
+            panic!("the task reports");
+        };
+        assert!(over_roster(state), "{state:?}");
+    }
+
+    /// The rename box leaves the roster drawn, so its Load and Save buttons
+    /// stay on screen; neither a click nor the pad ring may use them.
+    #[test]
+    fn load_and_save_are_out_of_reach_under_a_prompt_over_the_roster() {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<DefaultCharName>()
+            .insert_resource(CharListData(vec![CharSlot::default()]))
+            .insert_resource(CharCursor(0))
+            .init_resource::<LobbyPromptOpen>()
+            .add_plugins(SettingsManagementPlugin);
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::CharList);
+        let load = app
+            .world_mut()
+            .spawn((ListButton(SettingsMode::Load), TabIndex(0)))
+            .id();
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_some());
+
+        app.world_mut().resource_mut::<LobbyPromptOpen>().0 = true;
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_none());
+        app.world_mut()
+            .run_system_cached_with(start, SettingsMode::Load)
+            .unwrap();
+        app.world_mut().flush();
+        assert!(!app.world().contains_resource::<SettingsTask>());
+
+        app.world_mut().resource_mut::<LobbyPromptOpen>().0 = false;
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_some());
     }
 }
