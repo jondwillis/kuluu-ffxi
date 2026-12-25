@@ -360,6 +360,21 @@ pub enum MotionStages {
 // which is what lets a LockLookAt task tell its own stage from another routine's identical one.
 static NEXT_ROUTINE_INSTANCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
+/// One routine a flatten compiled into a timeline: the routine itself (`parent` is `None`) or a
+/// child it calls. A child gets no running entry of its own, so [`census`] reads its span here.
+#[derive(Debug, Clone)]
+pub struct RoutineCall {
+    pub name: [u8; 4],
+    /// The routine that called this one.
+    pub parent: Option<[u8; 4]>,
+    pub start_frame: u32,
+    /// The authored end of the routine's own stages, including the calls it makes but not what
+    /// those children run.
+    pub end_frame: u32,
+    /// The branches that must hold for the call to run.
+    pub guards: Vec<Guard>,
+}
+
 // One running routine. Not a component on its own anymore: an entity can run several routines at
 // once - retail runs a hit reaction alongside the swing that caused it (ActionTimer1 counted 2 and
 // 3) - so the runtime keeps them in `ActiveSchedulers`, one entry per routine with its own
@@ -465,6 +480,10 @@ pub struct ActiveScheduler {
     /// How this routine holds its caster and target busy, which holds the player's battle status
     /// ([`crate::self_battle_status`]).
     busy: RoutineBusy,
+
+    /// The routines the flatten compiled into `stages`. Empty for a task graph and for a
+    /// timeline built from one scheduler without its calls.
+    pub calls: Vec<RoutineCall>,
 }
 
 impl ActiveScheduler {
@@ -522,6 +541,7 @@ impl ActiveScheduler {
             model_root: None,
             loop_start: None,
             busy: RoutineBusy::None,
+            calls: Vec::new(),
         }
     }
 
@@ -593,6 +613,7 @@ impl ActiveScheduler {
         let first = *names.iter().find(|n| lookup.get(n).is_some())?;
         let mut branches = Branches::default();
         let mut compiled = Vec::new();
+        let mut calls = Vec::new();
         for name in names {
             compile_root(
                 lookup,
@@ -601,6 +622,7 @@ impl ActiveScheduler {
                 MotionStages::Suppress,
                 &mut branches,
                 &mut compiled,
+                &mut calls,
             );
         }
         compiled.sort_by_key(|(stage, _)| stage.frame);
@@ -631,6 +653,7 @@ impl ActiveScheduler {
             model_root: None,
             loop_start: None,
             busy: RoutineBusy::None,
+            calls,
         })
     }
 
@@ -661,6 +684,7 @@ impl ActiveScheduler {
         lookup.get(name)?;
         let mut branches = Branches::default();
         let mut compiled = Vec::new();
+        let mut calls = Vec::new();
         RoutineCompiler {
             lookup,
             caster,
@@ -673,6 +697,7 @@ impl ActiveScheduler {
             path: Vec::new(),
             branches: &mut branches,
             out: &mut compiled,
+            calls: &mut calls,
         }
         .inline(name, 0, 0, &[]);
         compiled.sort_by_key(|(stage, _)| stage.frame);
@@ -703,6 +728,7 @@ impl ActiveScheduler {
             model_root: None,
             loop_start: None,
             busy: RoutineBusy::None,
+            calls,
         })
     }
 
@@ -1755,6 +1781,7 @@ fn compile_root(
     motion: MotionStages,
     branches: &mut Branches,
     out: &mut Vec<(TimedStage, Vec<Guard>)>,
+    calls: &mut Vec<RoutineCall>,
 ) {
     RoutineCompiler {
         lookup,
@@ -1765,6 +1792,7 @@ fn compile_root(
         path: Vec::new(),
         branches,
         out,
+        calls,
     }
     .inline(name, 0, 0, &[]);
 }
@@ -1809,6 +1837,7 @@ struct RoutineCompiler<'a, 'd> {
     path: Vec<[u8; 4]>,
     branches: &'a mut Branches,
     out: &'a mut Vec<(TimedStage, Vec<Guard>)>,
+    calls: &'a mut Vec<RoutineCall>,
 }
 
 impl RoutineCompiler<'_, '_> {
@@ -1832,7 +1861,9 @@ impl RoutineCompiler<'_, '_> {
         if self.path.len() > MAX_SUBROUTINE_DEPTH || self.path.contains(name) {
             return;
         }
+        let parent = self.path.last().copied();
         self.path.push(*name);
+        let mut end_frame = base_frame;
         let stages = selected_stages(routine).map(|t| TimedStage {
             frame: base_frame + t.frame.saturating_sub(birth_ticks),
             stage: t.stage,
@@ -1846,6 +1877,7 @@ impl RoutineCompiler<'_, '_> {
         let mut hold = 0;
         for (mut timed, guards) in items {
             timed.frame += hold;
+            end_frame = end_frame.max(timed.frame + timed.stage.duration_u32());
             if let Some(caster) = self.caster.filter(|_| {
                 timed.stage.kind == StageKind::BlockingSubRoutine
                     && timed.stage.raw_type == CASTER_BLOCKING_LINK_OPCODE
@@ -1899,6 +1931,13 @@ impl RoutineCompiler<'_, '_> {
                 _ => self.out.push((timed, guards)),
             }
         }
+        self.calls.push(RoutineCall {
+            name: *name,
+            parent,
+            start_frame: base_frame,
+            end_frame,
+            guards: outer.to_vec(),
+        });
         self.path.pop();
     }
 }

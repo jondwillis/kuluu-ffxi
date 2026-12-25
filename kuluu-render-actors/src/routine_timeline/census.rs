@@ -1,3 +1,154 @@
+//! Read-only start and end times of the routines that run on actors, so a trial can pair them
+//! with the reference's routine task list (`scripts/reference_scheduler_names.py`).
+//!
+//! A routine that [`ActiveScheduler`](super::ActiveScheduler) flattened into its caller has no
+//! entry of its own, so its span comes from the caller's [`RoutineCall`](super::RoutineCall)
+//! list. A spell or item task graph records no calls; only its own entry is listed.
+
+use std::collections::{HashMap, HashSet, VecDeque};
+
+use bevy::prelude::*;
+use kuluu_render_core::components::WorldEntity;
+use kuluu_render_core::frame_clock::ROUTINE_FPS;
+
+use super::ActiveSchedulers;
+
+/// The most spans kept after their routine has left its actor.
+pub const PAST_SPAN_CAPACITY: usize = 4096;
+
+/// One routine's run. Times are app-clock seconds of the update that first saw the state.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RoutineSpan {
+    pub name: [u8; 4],
+    /// The calling routine, for a routine flattened into its caller.
+    pub parent: Option<[u8; 4]>,
+    /// The running entry this span belongs to; a called routine shares its caller's.
+    pub instance: u64,
+    pub owner: Entity,
+    /// The owner's server id, when it is a world entity.
+    pub owner_id: Option<u32>,
+    pub started_secs: f64,
+    /// `None` while the routine is live. A routine of no authored length ends as it starts.
+    pub ended_secs: Option<f64>,
+}
+
+/// `call` indexes the entry's call list; `None` is the entry itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+struct SpanKey {
+    instance: u64,
+    call: Option<usize>,
+}
+
+#[derive(Resource, Debug, Default)]
+pub struct RoutineCensus {
+    /// Spans whose entry is still on its actor, ended or not.
+    tracked: HashMap<SpanKey, RoutineSpan>,
+    past: VecDeque<RoutineSpan>,
+}
+
+impl RoutineCensus {
+    /// Every kept span, oldest start first.
+    pub fn spans(&self) -> Vec<RoutineSpan> {
+        let mut spans: Vec<_> = self
+            .past
+            .iter()
+            .chain(self.tracked.values())
+            .cloned()
+            .collect();
+        spans.sort_by(|a, b| {
+            a.started_secs
+                .total_cmp(&b.started_secs)
+                .then(a.instance.cmp(&b.instance))
+                .then(a.name.cmp(&b.name))
+        });
+        spans
+    }
+
+    fn see(&mut self, key: SpanKey, live: bool, now: f64, start: impl FnOnce() -> RoutineSpan) {
+        let span = self.tracked.entry(key).or_insert_with(start);
+        if !live && span.ended_secs.is_none() {
+            span.ended_secs = Some(now);
+        }
+    }
+
+    /// Ends and files the spans of every entry that is no longer running.
+    fn retire_all_but(&mut self, running: &HashSet<u64>, now: f64) {
+        let past = &mut self.past;
+        self.tracked.retain(|key, span| {
+            if running.contains(&key.instance) {
+                return true;
+            }
+            let mut span = span.clone();
+            span.ended_secs.get_or_insert(now);
+            past.push_back(span);
+            false
+        });
+        while self.past.len() > PAST_SPAN_CAPACITY {
+            self.past.pop_front();
+        }
+    }
+}
+
+/// Runs after the routine tick and the routine control stages of the same update.
+pub fn record_routine_census(
+    time: Res<Time>,
+    mut census: ResMut<RoutineCensus>,
+    q: Query<(Entity, &ActiveSchedulers)>,
+    q_world: Query<&WorldEntity>,
+) {
+    let now = time.elapsed_secs_f64();
+    let mut running = HashSet::new();
+    for (owner, scheds) in &q {
+        let owner_id = q_world.get(owner).ok().map(|world| world.id);
+        for sched in &scheds.routines {
+            running.insert(sched.instance);
+            let frame = sched.current_frame();
+            let span = |name, parent| RoutineSpan {
+                name,
+                parent,
+                instance: sched.instance,
+                owner,
+                owner_id,
+                started_secs: now,
+                ended_secs: None,
+            };
+            let own_end = sched
+                .calls
+                .iter()
+                .filter(|call| call.parent.is_none())
+                .map(|call| call.end_frame)
+                .max();
+            let live = match own_end {
+                Some(end) => frame < end,
+                None => {
+                    !(sched.finished() && sched.elapsed * ROUTINE_FPS >= sched.end_frame() as f32)
+                }
+            };
+            let key = SpanKey {
+                instance: sched.instance,
+                call: None,
+            };
+            census.see(key, live, now, || span(sched.name, None));
+            for (index, call) in sched.calls.iter().enumerate() {
+                if call.parent.is_none()
+                    || frame < call.start_frame
+                    || sched.branches.admitted(&call.guards) != Some(true)
+                {
+                    continue;
+                }
+                let key = SpanKey {
+                    instance: sched.instance,
+                    call: Some(index),
+                };
+                census.see(key, frame < call.end_frame, now, || {
+                    span(call.name, call.parent)
+                });
+            }
+        }
+    }
+    census.retire_all_but(&running, now);
+}
+
 #[cfg(test)]
 mod tests {
     use std::time::Duration;
