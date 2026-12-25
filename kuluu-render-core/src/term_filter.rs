@@ -2,22 +2,30 @@
 //!
 //! Observed in docs/term-filter-paired-observations-20261203.json and
 //! docs/chat-spam-filter-survey-8d0c-w39-20261208.json: with the option On a
-//! shout, yell or assist line whose text holds a `prohibited.txt` entry is
-//! dropped; with Display Name Only it prints as the sender and
-//! `***This message has been deleted.***`. An `allowed.txt` entry inside the
-//! line keeps it. Say, tell and every other channel are never filtered.
+//! shout, yell or assist line whose text holds a `prohibited.txt` entry, or
+//! whose sender is one, is dropped; with Display Name Only it prints as the
+//! sender and `***This message has been deleted.***`. An `allowed.txt` entry
+//! inside the line keeps it. Say, tell and every other channel are never
+//! filtered.
 //!
 //! [`TermFilterRules`] is the contract. The host fills it from the two lists
 //! and [`SceneState`](crate::snapshot::SceneState) asks it once for each
 //! session line as the line arrives. With no resource, or mode Off, every
 //! line is admitted.
 //!
-//! Entry matching is a case-insensitive substring test. The reference showed
-//! an `(i)` entry matching both cases and an `(n)` entry matching lower case;
-//! the meaning of those tags beyond that is not observed, so both are
-//! stripped and treated as plain entries.
+//! Entry matching against the text is a case-insensitive substring test. The
+//! reference showed an `(i)` entry matching both cases and an `(n)` entry
+//! matching lower case; both tags are stripped for the text test.
+//!
+//! A `prohibited.txt` entry without `(n)` also names a sender: the reference
+//! filters that character's neutral shout
+//! (docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json).
+//! The record does not decide the case rule, partial names, `(i)` entries, or
+//! `allowed.txt` against a name. The name test is therefore the whole name in
+//! the entry's case, and `allowed.txt` still reads only the text.
 
 use bevy::prelude::*;
+use ffxi_proto::assist_channel::speaker_name;
 use kuluu_snapshot::{ChatChannel, ChatLine};
 
 /// The text the reference prints in place of a filtered line under Display
@@ -43,6 +51,7 @@ pub enum TermVerdict {
 pub struct TermFilterRules {
     pub mode: TermFilterMode,
     prohibited: Vec<String>,
+    prohibited_senders: Vec<String>,
     allowed: Vec<String>,
 }
 
@@ -61,11 +70,25 @@ pub fn parse_term_list(bytes: &[u8]) -> Vec<String> {
         .collect()
 }
 
+/// The sender names of one list file: every entry without `(n)`, in its own
+/// case.
+fn parse_sender_names(bytes: &[u8]) -> Vec<String> {
+    String::from_utf8_lossy(bytes)
+        .lines()
+        .map(|line| line.trim_end_matches('\r'))
+        .filter(|line| !line.starts_with("(n)"))
+        .map(|line| line.strip_prefix("(i)").unwrap_or(line))
+        .filter(|entry| !entry.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
 impl TermFilterRules {
     pub fn new(mode: TermFilterMode, prohibited: &[u8], allowed: &[u8]) -> Self {
         Self {
             mode,
             prohibited: parse_term_list(prohibited),
+            prohibited_senders: parse_sender_names(prohibited),
             allowed: parse_term_list(allowed),
         }
     }
@@ -84,7 +107,10 @@ impl TermFilterRules {
         }
         let text = line.text.to_lowercase();
         let holds = |list: &[String]| list.iter().any(|entry| text.contains(entry.as_str()));
-        if !holds(&self.prohibited) || holds(&self.allowed) {
+        let sender = speaker_name(&line.sender);
+        let listed =
+            holds(&self.prohibited) || self.prohibited_senders.iter().any(|name| name == sender);
+        if !listed || holds(&self.allowed) {
             return TermVerdict::Keep;
         }
         match self.mode {
