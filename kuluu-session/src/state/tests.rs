@@ -77,6 +77,26 @@ fn net_stats_clear_on_a_new_map_connection_zone_change_and_disconnect() {
 }
 
 #[test]
+fn ballista_gauges_keep_the_first_reply_until_the_zone_changes() {
+    let mut s = SessionState::default();
+    let gauges = |stars| kuluu_snapshot::BallistaGauges {
+        stars,
+        ..Default::default()
+    };
+    assert!(s.apply_event(&AgentEvent::BallistaGaugesReceived { gauges: gauges(2) }));
+    assert!(!s.apply_event(&AgentEvent::BallistaGaugesReceived { gauges: gauges(5) }));
+    assert_eq!(s.ballista_gauges, Some(gauges(2)));
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(286),
+        to: 104,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.ballista_gauges, None);
+    assert!(s.apply_event(&AgentEvent::BallistaGaugesReceived { gauges: gauges(5) }));
+}
+
+#[test]
 fn weather_fold_sets_and_zone_change_clears() {
     let mut s = SessionState::default();
     assert_eq!(s.current_weather, None);

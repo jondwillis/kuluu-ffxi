@@ -252,4 +252,39 @@ mod tests {
         };
         assert_eq!(s.compass_index((-594.0, -442.0)), 4);
     }
+
+    #[test]
+    fn decodes_the_type_zero_gauges() {
+        let mut body = [0u8; 16];
+        body[4..8].copy_from_slice(&(25u32 | 300 << 7 | 16_383 << 17).to_le_bytes());
+        body[8..12].copy_from_slice(&78_656_100u32.to_le_bytes());
+        body[12..16].copy_from_slice(&10u32.to_le_bytes());
+        let gauges = BallistaGaugesPacket::decode(&body).unwrap().unwrap();
+        assert_eq!(
+            gauges.blue,
+            BallistaGaugeRecord {
+                percent: 100,
+                share: 100,
+                second: 600,
+            }
+        );
+        assert_eq!(
+            gauges.red,
+            BallistaGaugeRecord {
+                percent: 25,
+                share: 300,
+                second: 16_383,
+            }
+        );
+        assert_eq!(gauges.stars, 5);
+    }
+
+    #[test]
+    fn gauges_skip_other_types_and_reject_short_bodies() {
+        let mut body = [0u8; 16];
+        body[0] = 1;
+        assert_eq!(BallistaGaugesPacket::decode(&body).unwrap(), None);
+        assert!(BallistaGaugesPacket::decode(&[0; 15]).is_err());
+        assert!(BallistaGaugesPacket::decode(&[]).is_err());
+    }
 }
