@@ -288,9 +288,10 @@
    "family": "combat",
    "scenario": "First person: an actor standing at the camera is drawn see-through",
    "status": "matched",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w460-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w460 2026-12-08 local slot 1 (October evidence superseded)",
+   "evidence": "docs/near-camera-fade-check-implement-084c-w283-20261225.json; artifacts/implement-084c-w283/; stored reference readings docs/near-camera-fade-paired-observation-implement-084c-w216-20261224.json; Kuluu 998e017cf; docs/combat-world-nov-retrial-survey-131d-w460-20261208.json (same-spot pose)",
    "identity": "november",
-   "note": "At the same-spot pose (other player at the camera) both clients draw the head solid. See-through fade is scored in camera.json near-camera rows; kuluu-next-uz2z stays open for the closer-range case."
+   "note": "At the same-spot pose (other player at the camera) both clients draw the head solid. See-through fade is scored in camera.json near-camera rows; kuluu-next-uz2z stays open for the closer-range case.",
+   "reason": "MSAA off: drawn alpha 0.85/0.64/0.43/0.26 at h 0.41/0.36/0.31/0.26 against reference 0.83/0.62/0.42/0.21. Transparent at h 0.21, opaque from h 0.46. Same-spot pose: solid head in both (2026-12-08). MSAA views are not covered; kuluu-next-uz2z stays open for them."
   },
   {
    "family": "combat",
