@@ -3519,12 +3519,12 @@
    "needs": [
     "kuluu-next-1yjl.115"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Emotes ON (chatfilters_1 = 8 on both): the reference adds no line for another player's /wave or /bow or for its own /wave; Kuluu draws every one.",
+   "reason": "Kuluu check of a0b7ec90a against the stored reference half: with Emotes ON (chatfilters_1 = 8) the partner's /wave with and without a target and the own /wave draw no line and the /say lines between them draw; with Emotes OFF the same emotes draw. Unit test pins the bit.",
    "bead": "kuluu-next-1yjl.115",
-   "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w92/emote-on-log_kuluu.png, emote-off_kuluu.png, emote-on-chatlog_kuluu.txt; docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
+   "identity": "0e8f-w92-a0b7ec90a"
   }
  ]
 }
