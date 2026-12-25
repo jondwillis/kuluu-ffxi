@@ -1566,7 +1566,9 @@ pub(super) mod probe {
                             .map(|run| match run {
                                 LineRun::Text(text, _) => text.clone(),
                                 LineRun::Icon(icon) => icon.cell(),
-                                LineRun::Lit(..) | LineRun::Rank(_) => String::new(),
+                                LineRun::Lit(..) | LineRun::Rank(_) | LineRun::Info => {
+                                    String::new()
+                                }
                             })
                             .collect(),
                         _ => world.get::<Text>(label)?.0.clone(),

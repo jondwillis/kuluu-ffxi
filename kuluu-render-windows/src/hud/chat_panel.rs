@@ -12,6 +12,7 @@ use crate::hud::chat_log_settings::{
     is_multi_window, row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView,
     DEFAULT_RESIZE_LEVEL, WIDTH_LEVELS,
 };
+use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
 use crate::hud::style::{self, theme};
@@ -1295,6 +1296,9 @@ pub fn update_chat_panel(
                     Some(l) => line_runs(l, paint.palette()),
                     None => Vec::new(),
                 };
+                if let Some(l) = line.filter(|l| state.is_term_replaced(l)) {
+                    insert_replaced_icon(&mut segments, l);
+                }
                 if let (Some(l), Some(marked)) = (line, marked) {
                     if std::ptr::eq(l, marked) {
                         segments.push((PROMPT_MARKER.to_string(), PROMPT_MARKER_COLOR));
@@ -1597,6 +1601,13 @@ pub(crate) fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Str
     std::iter::once((format!("{} ", l.stamp), STAMP_COLOR))
         .chain(runs)
         .collect()
+}
+
+/// Puts the info icon of a Term Filter replaced line in front of its sender,
+/// after any arrival stamp. `segments` are the [`line_runs`] of `line`.
+fn insert_replaced_icon(segments: &mut Vec<(String, Color)>, line: &ChatLine) {
+    let at = usize::from(!line.stamp.is_empty());
+    segments.insert(at, (INFO_SEGMENT.to_string(), Color::WHITE));
 }
 
 /// The channel whose Font Colors row colours a line. The reference draws a

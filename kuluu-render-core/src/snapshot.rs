@@ -425,6 +425,17 @@ impl SceneState {
         self.chat_admitted = total;
     }
 
+    /// Whether `line`, borrowed from this snapshot's session history, is one
+    /// the Term Filter replaced. The log draws its info icon from this, so
+    /// the stored text holds no icon character.
+    pub fn is_term_replaced(&self, line: &ChatLine) -> bool {
+        let base = self.snapshot.chat_base_seq;
+        let total = base + self.snapshot.chat.len() as u64;
+        self.chat_term_replaced
+            .range(base..total)
+            .any(|&seq| std::ptr::eq(&self.snapshot.chat[(seq - base) as usize], line))
+    }
+
     fn observe_server_chat(&mut self) {
         let base = self.snapshot.chat_base_seq;
         let total = base + self.snapshot.chat.len() as u64;
