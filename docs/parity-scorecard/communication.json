@@ -1671,6 +1671,16 @@
    "evidence": "docs/linkshell-concierge-pick-kuluu-check-implement-084c-w344-20261225.json; artifacts/implement-084c-w344/c1_pick_gamma_kuluu.png; artifacts/implement-084c-w294/",
    "identity": "november",
    "intent": "reference-defect"
+  },
+  {
+   "family": "communication",
+   "scenario": "Party list, job column and Search results: a Monstrosity job (23) slot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a job 23 slot blank and omits the race text. Kuluu d7bf330db draws J23 with the level and keeps the race.",
+   "bead": "kuluu-next-zdd.6.14",
+   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
+   "identity": "november"
   }
  ]
 }

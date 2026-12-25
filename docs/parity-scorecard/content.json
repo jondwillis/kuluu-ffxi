@@ -158,9 +158,9 @@
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
    "status": "different",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
+   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
    "reason_class": "needs-fix",
-   "reason": "Model 268, species nameplate and camera seat (3.0/+1.0 in 285, both clients, 63e11bedc) match. Not rechecked: own nameplate icon is a red '?', party box shows the character name instead of 'A.M. Ra...'.",
+   "reason": "Model 268, species nameplate and camera seat match (63e11bedc). Kuluu d7bf330db still differs: own nameplate icon is a red '?' (reference Monstrosity icon); party box shows the character name (reference 'A.M. Ra...').",
    "identity": "november"
   },
   {
@@ -882,10 +882,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Faculties Type and Refine by cost filters",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.27.23.15",
-   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) faculties step",
-   "reason": "Kuluu has no Faculties UI; the reference filters are recorded.",
+   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
+   "reason": "Kuluu d7bf330db: both filter windows, lists with all instincts owned, Cancel, Unsort and persistence match. Differs: Type rows grey by owned instincts (reference greys by family data), and Other lists racial instincts all I then all II (reference I, II per race).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
