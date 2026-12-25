@@ -1099,7 +1099,7 @@ mod tests {
         let page = piece_list(&snapshot, 0, rows, Some(0), view, &mut icon);
         let heading = &page.list.rows[0];
         assert!(heading.header);
-        assert_eq!(heading.label, list_view::header_label(STORAGE_ROW));
+        assert_eq!(heading.label, list_view::storage_heading_label(STORAGE_ROW));
         assert_eq!(page.list.cursor, Some(0));
         assert_eq!(page.total, 4, "the heading counts as an entry");
     }
@@ -1338,7 +1338,7 @@ mod tests {
         assert_eq!(
             labels[..3],
             [
-                "Storage Options\u{25b8}",
+                "Storage Options \u{25B6}",
                 "Remove piece.",
                 "Keep same piece."
             ]

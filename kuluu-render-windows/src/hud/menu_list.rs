@@ -1690,6 +1690,65 @@ mod tests {
         );
     }
 
+    /// The Edit Equip. Set "Storage Options" row is centred in the room after its plate, in the
+    /// style of the Equipment header (artifacts/implement-084c-w115/equipset_edit_ref.png).
+    #[test]
+    fn an_item_list_header_row_draws_the_shared_storage_heading() {
+        let mut app = App::new();
+        probe::add_draw(&mut app);
+        let heading = list_view::storage_heading_label("Storage Options");
+        let list = MenuList {
+            rows: vec![MenuListRow {
+                header: true,
+                ..MenuListRow::new(heading.clone())
+            }],
+            ..default()
+        };
+        let entity = app
+            .world_mut()
+            .commands()
+            .spawn((Node::default(), RowText::Item, list))
+            .with_children(|list| spawn_slots_in(list, RowText::Item, 1, |_, _| {}))
+            .id();
+        app.update();
+
+        assert_eq!(shown(app.world(), entity)[0].label, "");
+        let world = app.world_mut();
+        let shown_heading: Vec<_> = world
+            .query::<(
+                &RowPart,
+                &Node,
+                &Text,
+                &TextColor,
+                &TextLayout,
+                &LetterSpacing,
+            )>()
+            .iter(world)
+            .filter(|(part, ..)| matches!(part, RowPart::Heading))
+            .map(|(_, node, text, color, layout, spacing)| {
+                (
+                    node.display,
+                    node.flex_grow,
+                    text.0.clone(),
+                    color.0,
+                    layout.justify,
+                    *spacing,
+                )
+            })
+            .collect();
+        assert_eq!(
+            shown_heading,
+            [(
+                Display::Flex,
+                1.0,
+                heading,
+                theme::TEXT,
+                Justify::Center,
+                LetterSpacing::Px(style::text_size::FORM_TRACKING_PX),
+            )]
+        );
+    }
+
     #[test]
     fn a_long_pill_label_condenses_into_the_command_column() {
         let spacing = |label: &str| pill_label_spacing(&MenuListRow::pill(label));
