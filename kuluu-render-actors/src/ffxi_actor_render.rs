@@ -16883,6 +16883,95 @@ mod pose_resolution_tests {
         );
     }
 
+    /// Feeds item-use action events for actor 7 through the overlay.
+    fn dispatch_item_action(world: &mut World, action_kind: u8, action_id: u32, anim: Option<u16>) {
+        use bevy::ecs::system::RunSystemOnce;
+        world
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id: 7,
+                action_id,
+                action_kind,
+                target_id: None,
+                result: None,
+                animation: anim,
+                outcome: None,
+                first_value: None,
+                first_resolution: None,
+            });
+        world.run_system_once(dispatch_action_overlay).unwrap();
+    }
+
+    // Retail-DAT guard (skips without an install). A finished use plays its finish motion and
+    // then holds nothing: the reference returns to idle
+    // (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    // `item_use_move_during_ready_pose`).
+    #[test]
+    fn an_item_start_then_finish_leaves_no_held_pose() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let actor = make_render_actor(&loaded, 0, Vec::new(), 7, 0.0, 1.0);
+        let (mut world, ent) = ranged_overlay_world(actor);
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_START,
+            4_112,
+            None,
+        );
+        assert!(world.get::<FfxiRenderActor>(ent).unwrap().has_action());
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_FINISH,
+            4_112,
+            Some(30),
+        );
+
+        let mut actor = world.get_mut::<FfxiRenderActor>(ent).unwrap();
+        actor.begin_item_motion(
+            DatId::from_str("mi3?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 80.0,
+                max_loops: 1,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        for _ in 0..240 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert!(!actor.has_action(), "no pose stays held after the finish");
+    }
+
+    // Retail-DAT guard (skips without an install). The server's `spit` ends the preparation
+    // pose, and the reference plays no finish clip
+    // (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    // `item_use_move_during_ready_pose`).
+    #[test]
+    fn an_item_start_then_interrupt_leaves_no_held_pose() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let actor = make_render_actor(&loaded, 0, Vec::new(), 7, 0.0, 1.0);
+        let (mut world, ent) = ranged_overlay_world(actor);
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_START,
+            4_112,
+            None,
+        );
+        assert!(world.get::<FfxiRenderActor>(ent).unwrap().has_action());
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_START,
+            u32::from_le_bytes(*b"spit"),
+            None,
+        );
+        assert!(!world.get::<FfxiRenderActor>(ent).unwrap().has_action());
+    }
+
     pub(super) fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
         let mut world = World::new();
         world.init_resource::<kuluu_render_core::snapshot::EventLog>();
