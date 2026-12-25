@@ -1,0 +1,26 @@
+{
+ "beads": ["kuluu-next-fk50.195", "kuluu-next-fk50.138"],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w499",
+ "host": "MacBook",
+ "label": "local slot 1 synthetic provider (--why weather); not LSB-produced behaviour",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing; one draw log from the xi-ref-fog clone at 7dc1469",
+  "kuluu": "build/implement-084c-stage8/bin/kuluu-9b08a54a8 (9b08a54a8), baseline menu profile, --timing"
+ },
+ "evidence_root": "artifacts/implement-084c-w499/",
+ "yahse_260": {
+  "pose": "!pos 361 4 -211 260, weather 0, look-rot 0, pitch 0.26",
+  "frames": ["yah_n2_pair.png", "yah_d1_pair.png", "yah_d3_pair.png"],
+  "element": "Far wave-crest sheets 1enq, 2enq, 3enq (/f_ya/effe/umi0/umi1..3, MMB nm1a, Blend 0x44, fog true, colour 6c6c76), about 1.7 yalms tall at 100 to 200 yalms. Identification is by size, position and the wavy top edge; it was not isolated by hiding the generator.",
+  "reference_draw": "draw.txt draws 344 to 347 and 352 to 353: texture 128x128, blend SRCALPHA/INVSRCALPHA, stage0 MODULATE(TEXTURE,TFACTOR) with alpha MODULATE2X, stage1 MODULATE4X(CURRENT,DIFFUSE), TFACTOR alpha 0x02 to 0x2b, z test without write, linear fog 0 to 302.",
+  "measured": "yah_d3 columns 200-320 at 1280x720: green of the band minus the sky above is about -19 in Kuluu and -6 in the reference. One sample each, element ages not matched.",
+  "next_question": "At equal 1enq element age and TFACTOR alpha, is the Kuluu band contrast larger than the reference contrast, and is the Kuluu draw fogged with the reference fog colour?"
+ },
+ "zhayolm_61": {
+  "pose": "!pos 682 -24 363 61, weather 1, look-rot 128, pitch 0.31, Vana 18:30",
+  "frames": ["zh_r128_pair.png"],
+  "bks1": "Directory krav, scale 160x80x110 at (297,-132,443). Reference census: 0 instances of bks1, mkz and wkg; routines krav tim1 and tim3 are at step 2, opcode 0x52, wait 989940 and 3581940 with elapsed counting up. Kuluu routine_census starts tim1, tim3 and their children again every 20 to 40 s, and bks1 instances rose 6, 8, 10 over one minute.",
+  "kaz1_hne1": "weat/<type>/kaza generators at (297,-150,443). Reference: 1 running instance, 0 live particles at about 390, 170 and 40 yalms. Kuluu: live, fade 400 to 500. Why the reference emits nothing is not known."
+ }
+}
