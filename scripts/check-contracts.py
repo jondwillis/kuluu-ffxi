@@ -32,10 +32,6 @@ CONTRACTS = [
 
 
 def main():
-    # Reject every argument, so `--help` or a typed flag cannot start the compile.
-    argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-    ).parse_args()
     # Validate every group before executing contracts. Exact names prevent a
     # renamed or removed test from silently turning a Cargo filter into success.
     groups = []
@@ -64,4 +60,8 @@ def main():
 
 
 if __name__ == "__main__":
+    # Reject every argument, so `--help` or a typed flag cannot start the compile.
+    argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+    ).parse_args()
     main()
