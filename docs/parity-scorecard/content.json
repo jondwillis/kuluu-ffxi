@@ -158,8 +158,8 @@
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
    "status": "matched",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
-   "reason": "Rabbit model, nameplate, Monstrosity icon and A.M. Ra... party name match the reference frame.",
+   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/; docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json",
+   "reason": "Rabbit model, nameplate, Monstrosity icon and A.M. Ra... party name match. Passage 17944591 exit returns human model and name on both clients.",
    "identity": "november"
   },
   {
@@ -3271,6 +3271,35 @@
    "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-8d0c-w89 2026-12-08: about 5 s after !instance 7704 Kuluu logs that event 51 stalled at 0x43 and cancels it; the reference prints nothing. Needs a paired trial on a current build.",
    "bead": "kuluu-next-nq8z",
    "evidence": "docs/nyzul-coffer-survey-8d0c-w89-20261208.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: own model and party name after a job change out of MON without zoning",
+   "status": "matched",
+   "reason": "Model 268 stays on both clients; party box returns to the character name on both.",
+   "bead": "kuluu-next-fk50.4",
+   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: own nameplate icon and name outside MON",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the Monstrosity icon outside MON; after an in-place job change the name is blank.",
+   "bead": "kuluu-next-fk50.196",
+   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: another player's monipulator nameplate in the Feretory",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows '?' and the character name; Kuluu shows the Monstrosity icon and the name.",
+   "bead": "kuluu-next-fk50.197",
+   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/",
    "identity": "november"
   }
  ]
