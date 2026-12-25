@@ -833,11 +833,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Macros: Edit Equip. Set editor title",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 41821ed12 reads Set001; the reference reads Equipment Sets.",
+   "status": "matched",
+   "reason": "Kuluu e00492145 scrolls 'Equipment Sets' on grid, piece list and storage list; Options reads Set001",
    "bead": "kuluu-next-zqlo.31.103",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/eq_mainlist_kuluu.png",
+   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/equipset_grid_kuluu.png",
    "identity": "november"
   }
  ]

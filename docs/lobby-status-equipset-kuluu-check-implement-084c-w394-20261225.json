@@ -1,0 +1,182 @@
+{
+ "record": "lobby-status-equipset-kuluu-check",
+ "actor": "implement-084c-w394",
+ "date": "2026-12-25",
+ "host": "MacBook",
+ "build": {
+  "commit": "e00492145",
+  "branch": "implement-084c-w389-b (not on main)",
+  "executable": "build/implement-084c-w389/bin/kuluu-e00492145",
+  "sha256": "28a6fdb0940b6466ee72414af6303bbccfead5bc4d4b68f2d20b1753d4fbd39b",
+  "unit_tests": "still running at check time; not verified here"
+ },
+ "setup": "1280x720 logical (2560x1440 box-halved), baseline profile, 15 FPS, shared xi-trial, account svnat1111 (Surveynat). No reference launch: every reference frame was present on this host.",
+ "method": "Ink extents above half coverage between the box median and the 98.5th percentile; box edges and pill extents read from the frames, +/-1 px. Stroke weight is not judged (kuluu-next-zqlo.31.98).",
+ "surfaces": [
+  {
+   "surface": "notice box",
+   "bead": "kuluu-next-zqlo.31.94",
+   "verdict": "different",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w394/notice_kuluu.png",
+    "reference": "artifacts/implement-084c-w336/registered_ref.png"
+   },
+   "measured": {
+    "box_kuluu": "x388..892 y239..446 (504x207)",
+    "box_reference": "x384..896 y256..464 (512x208)",
+    "ratio": "w 0.98, h 1.00; y -17 px",
+    "ok_pill_width": "116 vs 88 (1.32)",
+    "help_bar": "absent on this settings-result notice; the reference frame is the registration notice"
+   },
+   "limit": "'Player data registered.' was not produced: it needs a character creation. The box shown is 'Unable to save settings file.' (Server slot). The string ratio and the nation help line stay unchecked live."
+  },
+  {
+   "surface": "settings save confirm",
+   "bead": "kuluu-next-zqlo.31.94",
+   "verdict": "different",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w394/settings_confirm_kuluu.png",
+    "reference": "artifacts/implement-084c-w336/settings_confirm_ref.png"
+   },
+   "measured": {
+    "box": "388..892 x 257..400 vs 384..896 x 265..408 (w 0.98, h 1.00, y -8)",
+    "line1_width": "410 vs 422 (0.97)",
+    "line2_width": "382 vs 388 (0.98)",
+    "slot_A_dash_line_width": "206 vs 263 (0.78)",
+    "help_width": "431 vs 444 (0.97)",
+    "line_pitch": "16 vs 16",
+    "yes_no_pill_width": "116 vs 117",
+    "default": "No in both"
+   }
+  },
+  {
+   "surface": "File Slot picker",
+   "bead": "kuluu-next-zqlo.31.94",
+   "verdict": "different",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w394/file_slot_picker_kuluu.png",
+    "reference": "artifacts/implement-084c-w336/settings_picker_ref.png"
+   },
+   "measured": {
+    "window": "x1136..1248 y79..186 vs x1136..1248 y84..193",
+    "row_pitch": "16 vs 16",
+    "rows": "Server, Slot A-D, same order",
+    "unselected_pills": "barely visible",
+    "backdrop": "roster screen gone (kuluu-next-zqlo.31.110)"
+   }
+  },
+  {
+   "surface": "title menu",
+   "bead": "kuluu-next-zqlo.31.96",
+   "verdict": "different",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w394/title_kuluu.png",
+    "reference": "artifacts/survey-568a-lobby-title/title-start-ref.png"
+   },
+   "measured": {
+    "wrapped_entries": 0,
+    "width_ratio": {
+     "Select Character": 1.02,
+     "Create Character": 1.03,
+     "Delete Character": 1.02,
+     "Config": 0.71,
+     "Back": 0.74
+    },
+    "pitch": "26 vs 26.6 (0.98)",
+    "shadow_offset_px": "about 1 vs about 2",
+    "menu_position": "centre x 640, first row y 325 vs x 531, y 421",
+    "unselected_pills": "absent"
+   }
+  },
+  {
+   "surface": "login and register confirm boxes",
+   "bead": "kuluu-next-7m8.27.1.7",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w394/login_confirm_kuluu.png",
+     "artifacts/implement-084c-w394/register_confirm_kuluu.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w213/cl-confirm.png",
+     "artifacts/implement-084c-w221/ref/confirm.png"
+    ]
+   },
+   "measured": {
+    "prompt_centre_x": "login 662 vs 664; register 662 vs 663",
+    "second_line_width": "'and begin play?' 123 vs 123",
+    "yes_no_width": "116, 116 vs 117-119, 117",
+    "box_top": "login 288 vs 265 (+23); register 271 vs 265 (+6)",
+    "register_default": "No; answered No, no character created"
+   }
+  },
+  {
+   "surface": "Status window",
+   "bead": "kuluu-next-zqlo.31.93",
+   "verdict": "different",
+   "frames": {
+    "kuluu": "artifacts/implement-084c-w394/status_kuluu.png",
+    "reference": "artifacts/implement-084c-w87/status_ref.png",
+    "side_by_side": "artifacts/implement-084c-w394/status_ref_vs_kuluu_4x.png"
+   },
+   "measured": {
+    "face": "proportional italic",
+    "label_width_ratio": {
+     "STR": 0.88,
+     "DEX": 0.92,
+     "MND": 1.04,
+     "CHR": 0.88,
+     "VIT": 0.78,
+     "AGI": 0.83,
+     "INT": 0.83
+    },
+    "stat_value_right_edge_px": "87 vs 87-88",
+    "window_x": "16..127 in both",
+    "row_pitch": "13 in both",
+    "name_width_ratio": "0.95 (different names)",
+    "job_rows_width_ratio": [
+     0.79,
+     0.82
+    ],
+    "hp_value_width_ratio": 0.83,
+    "next_level_width_ratio": 0.91,
+    "exp_values_right_edge_px": "116 vs 105",
+    "ilv_value_start_x": "about 81 vs 58"
+   }
+  },
+  {
+   "surface": "Edit Equip. Set title",
+   "bead": "kuluu-next-zqlo.31.103",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w394/equipset_grid_kuluu.png",
+     "artifacts/implement-084c-w394/equipset_pieces_kuluu.png",
+     "artifacts/implement-084c-w394/equipset_storage_kuluu.png",
+     "artifacts/implement-084c-w394/equipset_options_kuluu.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w260/06_edit_fresh.png",
+     "artifacts/implement-084c-w260/17_so_enter.png",
+     "artifacts/implement-084c-w260/05_options.png"
+    ]
+   },
+   "measured": {
+    "title": "scrolls 'Equipment Sets' on grid, piece list and storage list; Options level reads 'Set001' in both",
+    "title_box": "x16..128 vs 17..127"
+   }
+  }
+ ],
+ "writer_choices": {
+  "pill_width_also_on_notice_ok_and_settings_confirm": "Confirm Yes/No agrees (116 vs 117). Notice OK disagrees (116 vs 88).",
+  "login_prompt_proportional": "agrees",
+  "box_vertical_position_unchanged": "register agrees (+6 px); login disagrees (+23 px)"
+ },
+ "new_beads": [
+  "kuluu-next-zqlo.31.108",
+  "kuluu-next-zqlo.31.109",
+  "kuluu-next-zqlo.31.110",
+  "kuluu-next-zqlo.31.111"
+ ],
+ "also_observed": "The first sign-in of the session, about 70 s after launch, failed with FFXI-3101; the server logged 'Session requested without valid sessionHash'. A relaunch signed in."
+}

@@ -580,9 +580,9 @@
    "scenario": "Status window: stat label face and value column",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Fixed pitch; stat labels 0.72-0.80 of the reference width; values at the window edge (Kuluu 1c157d340)",
+   "reason": "Kuluu e00492145: proportional italic, value column matches; STR and CHR labels 0.88, job rows 0.79-0.82, HP value 0.83 of the reference width",
    "bead": "kuluu-next-zqlo.31.93",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/status_kuluu.png",
+   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/status_kuluu.png",
    "identity": "november"
   },
   {
@@ -590,10 +590,14 @@
    "scenario": "Lobby notice, settings save confirm and File Slot picker: framed box, pill buttons and text face",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Dark panel, flat buttons; text widths 1.12-1.16, line pitch 1.12 (Kuluu 1c157d340)",
+   "reason": "Framed boxes, proportional text (0.97-0.98) and pill order match (Kuluu e00492145). Differs: notice OK pill 1.32, dashed Slot A line 0.78, unselected pills barely visible, roster hidden behind the picker; 'Player data registered.' not checked live",
    "bead": "kuluu-next-zqlo.31.94",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/settings_confirm_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/settings_confirm_kuluu.png",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-zqlo.31.108",
+    "kuluu-next-zqlo.31.110"
+   ]
   },
   {
    "family": "ui",
@@ -723,6 +727,16 @@
    "bead": "kuluu-next-zqlo.31.107",
    "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/pair_currencies.png",
    "identity": "084c-w393-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Lobby login refusal box chrome: framed box and pill OK",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu e00492145 draws a dark rounded panel with a full-width flat OK",
+   "bead": "kuluu-next-zqlo.31.111",
+   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/login_refusal_kuluu.png",
+   "identity": "november"
   }
  ]
 }
