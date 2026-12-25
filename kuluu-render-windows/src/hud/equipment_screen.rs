@@ -1309,7 +1309,7 @@ fn role_value(
             let color = if slot == selected_slot {
                 theme::EQUIP_CURSOR
             } else {
-                theme::MUTED
+                theme::TEXT
             };
             (slot.abbr().to_string(), color, !has_item)
         }

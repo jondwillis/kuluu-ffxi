@@ -17,6 +17,7 @@ use crate::hud::exchange_panes::{
     cell_node, detail_strip, spawn_item_card, CELL_PX, PANE_WIDTH_PX,
 };
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_grid::slot_name_style;
 use crate::hud::item_screen::stack_count_label;
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
 use crate::hud::list_view;
@@ -28,7 +29,6 @@ use crate::hud::menu_cell_art::{
 use crate::hud::menu_list::{self, MenuList, MenuListRow, RowIconCounts, ICON_ROW_HEIGHT};
 use crate::hud::style;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use crate::hud::typography::CatalogueItalic;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::equip_slot::EquipmentIndex;
 use kuluu_render_core::snapshot::SceneState;
@@ -327,12 +327,9 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: H
         };
         cell.spawn((
             SetCellLabel,
-            // The reference draws the slot names bright and italic.
-            CatalogueItalic,
             Text::new(slot.abbr()),
             item_ui::text_font(style::text_size::SMALL.pt()),
-            TextColor(theme::TEXT),
-            style::text_outline(),
+            slot_name_style(),
             placement(),
         ));
         cell.spawn((
@@ -832,6 +829,7 @@ fn publish_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) {
 mod tests {
     use super::*;
     use crate::hud::menu::{MainMenuPane, MainMenuRow};
+    use crate::hud::typography::MenuLabelFace;
     use kuluu_render_ui::input_mode::MenuStack;
 
     #[test]
@@ -947,18 +945,19 @@ mod tests {
     }
 
     #[test]
-    fn the_slot_names_draw_bright_and_italic() {
+    fn the_slot_names_take_the_shared_slot_name_style() {
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
             .add_systems(Startup, spawn_windows);
         app.update();
         let world = app.world_mut();
-        let colors: Vec<Color> = world
-            .query_filtered::<&TextColor, (With<SetCellLabel>, With<CatalogueItalic>)>()
+        let styles: Vec<(Color, TextShadow)> = world
+            .query_filtered::<(&TextColor, &TextShadow), (With<SetCellLabel>, With<MenuLabelFace>)>(
+            )
             .iter(world)
-            .map(|color| color.0)
+            .map(|(color, edge)| (color.0, *edge))
             .collect();
-        assert_eq!(colors, [theme::TEXT; 16]);
+        assert_eq!(styles, [(theme::TEXT, style::text_outline()); 16]);
     }
 
     #[test]

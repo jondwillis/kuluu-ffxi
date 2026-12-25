@@ -10,8 +10,9 @@ mod count_art;
 pub(crate) use count_art::CompactStackCount;
 pub use count_art::{StackCountArtPlugin, StackCountArtSet};
 
-use crate::hud::style::text_font;
 use crate::hud::style::theme;
+use crate::hud::style::{text_font, text_outline};
+use crate::hud::typography::MenuLabelFace;
 
 pub(crate) const CELL_PX: f32 = 36.0;
 pub(crate) const ICON_PX: f32 = 30.0;
@@ -97,6 +98,13 @@ pub(crate) fn sync_count_outlines(
     }
 }
 
+/// The look of the slot name on an empty equipment tile, shared by the Equipment, Edit Equip. Set
+/// and mannequin grids: bold oblique, bright, with the dark edge. It is the brightest mark there
+/// (artifacts/implement-084c-w243/equip_labels_pair.png).
+pub(crate) fn slot_name_style() -> (MenuLabelFace, TextColor, TextShadow) {
+    (MenuLabelFace, TextColor(theme::TEXT), text_outline())
+}
+
 /// What a cell draws over its art.
 pub(crate) enum CellOverlay<'a> {
     /// The slot's name, which the art covers once something is in the slot.
@@ -177,7 +185,7 @@ pub(crate) fn spawn_item_cell_sized(
                     label_marker,
                     Text::new(text),
                     text_font(NAME_FONT_PX * cell_px / CELL_PX),
-                    TextColor(theme::MUTED),
+                    slot_name_style(),
                     placement,
                 ));
                 spawn_cell_icon(c, icon_marker, placeholder, size.icon);
@@ -280,6 +288,15 @@ mod tests {
             "the count is spawned last, so it draws over the icon"
         );
         assert!(app.world().get::<Overlay>(kids[1]).is_some());
+    }
+
+    #[test]
+    fn a_slot_name_is_bold_oblique_bright_and_edged() {
+        let (kids, app) = cell(true);
+        let label = app.world().entity(kids[0]);
+        assert!(label.contains::<MenuLabelFace>());
+        assert_eq!(label.get::<TextColor>().unwrap().0, theme::TEXT);
+        assert_eq!(label.get::<TextShadow>(), Some(&text_outline()));
     }
 
     #[test]
