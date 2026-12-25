@@ -849,6 +849,7 @@ pub(crate) fn register(
                 common::reconcile_focus_system,
                 common::focus_default_target_system,
                 common::launcher_focus_nav_system,
+                common::armed_delete_cue_system,
                 steam_keyboard::osk_system,
                 common::launcher_page_scroll_system,
                 common::scroll_focus_into_view_system,
