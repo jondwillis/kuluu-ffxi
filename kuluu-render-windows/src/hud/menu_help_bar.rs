@@ -1744,6 +1744,8 @@ fn equipment_storage_phrase(cursor: usize) -> String {
 #[cfg(test)]
 mod mog_house_tests;
 #[cfg(test)]
+mod pick_fade_tests;
+#[cfg(test)]
 mod search_tests;
 #[cfg(test)]
 mod tests {
