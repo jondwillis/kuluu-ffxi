@@ -34,16 +34,20 @@ const DETAIL_WIDTH: f32 = 366.0;
 /// Lines the detail card can show under the item name.
 const DETAIL_LINES: usize = 8;
 
-/// The help title of the list: the safe's name, then the count of listed
-/// furnishings and the safe's capacity. The reference showed "Mog Safe 3/50"
-/// for three furnishings and a stack of Herb Seeds
+/// The count beside the list's help title: the listed furnishings and the
+/// safe's capacity, which the bar stacks as it does a bag's fill. The
+/// reference showed "3/50" for three furnishings and a stack of Herb Seeds
 /// (docs/mog-layout-reference-observations-20261216.json).
-pub fn list_title(container: u8, listed: usize, snapshot: &SceneSnapshot) -> String {
-    let name = safe_name(container);
-    let Some(view) = snapshot.containers.iter().find(|view| view.id == container) else {
-        return name.to_string();
-    };
-    format!("{name} {listed}/{}", view.capacity)
+pub fn list_counter(
+    container: u8,
+    listed: usize,
+    snapshot: &SceneSnapshot,
+) -> Option<(usize, usize)> {
+    let view = snapshot
+        .containers
+        .iter()
+        .find(|view| view.id == container)?;
+    Some((listed, usize::from(view.capacity)))
 }
 
 /// The name of the Mog Safe that `container` is, as list titles show it.

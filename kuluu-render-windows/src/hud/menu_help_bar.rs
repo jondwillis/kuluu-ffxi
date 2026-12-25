@@ -1411,7 +1411,7 @@ pub fn update_menu_help_bar(
                 .or_else(|| Some((String::new(), sources.event_map_zone_name()?)))
                 .map(|(title, hint)| BarContent {
                     title,
-                    counter: None,
+                    counter: sources.mog_house.as_ref().and_then(|help| help.1),
                     hint,
                 }),
             false,

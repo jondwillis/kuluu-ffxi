@@ -172,9 +172,10 @@ const REMODEL_ROWS: [&str; 5] = [
 ];
 const PATIO_ROW: usize = 4;
 
-/// Help bar content for the focused Mog House menu row: title and line.
+/// Help bar content for the focused Mog House menu row: title and line, then
+/// the used and capacity count the bar stacks beside the title.
 #[derive(Resource, Debug, Default, PartialEq)]
-pub struct MogHouseMenuHelp(pub Option<(String, String)>);
+pub struct MogHouseMenuHelp(pub Option<(String, String)>, pub Option<(usize, usize)>);
 
 /// Systems that present the Mog House root menu. Hosts order this set after
 /// the system that reconciles `InputMode::Dialog` with the snapshot frame.
@@ -769,16 +770,8 @@ fn update_mog_house_menu(
                 snap.mog_house_in_home_nation(),
                 dialog
                     .layout_list_container()
-                    .map(|container| {
-                        let listed = dialog.item_rows.iter().flatten().count();
-                        crate::hud::mog_layout_list::list_title(container, listed, snap)
-                    })
-                    .or_else(|| {
-                        // The Gardening lists name the safe with no count.
-                        dialog.gardening_list().map(|list| {
-                            crate::hud::mog_layout_list::safe_name(list.container).to_string()
-                        })
-                    }),
+                    .or_else(|| dialog.gardening_list().map(|list| list.container))
+                    .map(|container| crate::hud::mog_layout_list::safe_name(container).to_string()),
                 delivery_help,
                 |entry| {
                     status_text
@@ -813,9 +806,13 @@ fn update_mog_house_menu(
         let want = grid.as_ref().map(|columns| columns[*column].clone());
         menu_list::present(&mut node, &mut list, want);
     }
-    if help.0 != want_help {
-        help.0 = want_help;
-    }
+    // The Gardening lists name the safe with no count.
+    let want_count = frame.and_then(|dialog| {
+        let container = dialog.layout_list_container()?;
+        let listed = dialog.item_rows.iter().flatten().count();
+        crate::hud::mog_layout_list::list_counter(container, listed, snap)
+    });
+    help.set_if_neq(MogHouseMenuHelp(want_help, want_count));
 }
 
 #[cfg(test)]
@@ -1075,8 +1072,8 @@ mod tests {
     }
 
     /// The count goes to the help bar's stacked counter, so the title stays
-    /// the safe's name (artifacts/implement-084c-w315/l-full.png showed
-    /// "Mog Safe" with a small stacked 9/50).
+    /// the safe's name. With the count inside the title, the name box was too
+    /// narrow and the title scrolled.
     #[test]
     fn the_layout_list_titles_the_bar_with_the_name_and_a_separate_count() {
         use kuluu_render_ui::input_mode::DialogCursor;
