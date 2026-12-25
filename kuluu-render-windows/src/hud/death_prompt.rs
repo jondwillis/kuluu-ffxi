@@ -1,5 +1,7 @@
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::menu_list::{self, AnswerLayout, MenuList, MenuListRow, MenuListSet};
+use crate::hud::menu_list::{
+    self, AnswerLayout, MenuList, MenuListRow, MenuListSet, WrappedQuestion,
+};
 use crate::hud::style::{self, theme};
 use bevy::prelude::*;
 pub use kuluu_render_core::snapshot::is_dead;
@@ -164,9 +166,7 @@ fn spawn_death_prompt(mut commands: Commands) {
                 .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
         });
     let (list, mut node, bg, chrome) = menu_list::frame();
-    node.margin.left = style::space::PANEL_WIDTH.val();
-    node.width = style::space::PANEL_WIDTH.times(2.0).val();
-    node.min_height = style::space::TOP_ROW.times(3.0).val();
+    shape_confirm(&mut node, false);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -174,6 +174,7 @@ fn spawn_death_prompt(mut commands: Commands) {
             // The reference stands both questions on the chat log.
             HudPlace::at(HudRegion::AboveChat),
             AnswerLayout::Horizontal,
+            WrappedQuestion,
             list,
             node,
             bg,
@@ -181,6 +182,21 @@ fn spawn_death_prompt(mut commands: Commands) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|list| menu_list::spawn_slots(list, 2, |_, _| {}));
+}
+
+/// The confirm box: the in-game question box, past the status panel, for the
+/// side-by-side questions. The Raise box stacks its answers in a narrow box of
+/// its own.
+fn shape_confirm(node: &mut Node, stacked: bool) {
+    if stacked {
+        node.width = style::space::PANEL_WIDTH.plus(style::space::MARGIN).val();
+        node.margin.left = Val::ZERO;
+        node.min_height = style::space::TOP_ROW.times(2.5).val();
+        node.align_content = Node::default().align_content;
+    } else {
+        menu_list::shape_question_box(node);
+        node.margin.left = style::space::LIST_COLUMN_INDENT.val();
+    }
 }
 
 #[derive(Default)]
@@ -267,32 +283,27 @@ fn update_death_prompt_system(
         let width = if stacked {
             style::space::PANEL_WIDTH.plus(style::space::MARGIN).val()
         } else {
-            style::space::PANEL_WIDTH.times(2.0).val()
+            menu_list::QUESTION_BOX_WIDTH.val()
+        };
+        let answer: fn(&'static str) -> MenuListRow = if stacked {
+            MenuListRow::new
+        } else {
+            MenuListRow::pill
         };
         menu_list::present_with_min_width(
             &mut node,
             &mut list,
             boxed.then(|| MenuList {
                 question: Some(confirm_question(offer).into()),
-                rows: vec![MenuListRow::new("Yes"), MenuListRow::new("No")],
+                rows: vec![answer("Yes"), answer("No")],
                 cursor: Some(usize::from(!accept)),
                 focused: true,
             }),
             width,
         );
-        let (left, height) = if stacked {
-            (Val::ZERO, style::space::TOP_ROW.times(2.5).val())
-        } else {
-            (
-                style::space::PANEL_WIDTH.val(),
-                style::space::TOP_ROW.times(3.0).val(),
-            )
-        };
-        if (node.width, node.margin.left, node.min_height) != (width, left, height) {
-            node.width = width;
-            node.margin.left = left;
-            node.min_height = height;
-        }
+        let mut shaped = node.clone();
+        shape_confirm(&mut shaped, stacked);
+        node.set_if_neq(shaped);
     }
     let want_help = match (dead, boxed, offer) {
         (false, _, _) => DeathPromptHelp::Inactive,
