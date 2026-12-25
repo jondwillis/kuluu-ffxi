@@ -664,6 +664,14 @@ fn self_attachments(
     }
 }
 
+/// Whether `id` is the chair of a character other than the player. The reference lays no shadow
+/// for one under Shadows Normal
+/// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json). `High` draws as
+/// `Normal` here, so it takes this rule too.
+fn another_players_chair(id: u32, self_id: Option<u32>) -> bool {
+    kuluu_render_actors::chair_seat::chair_sitter(id).is_some_and(|sitter| Some(sitter) != self_id)
+}
+
 /// Puts the meshes of the player's own actor, ridden mount and fishing rod on the silhouette
 /// layer as well as the world layer, and takes every other actor's meshes off it.
 fn tag_silhouette_meshes(
@@ -892,6 +900,7 @@ fn update_character_shadows(
         bounds.remove(&rod);
     }
 
+    let self_id = self_worlds.single().ok().map(|world| world.id);
     let mut blob = ShadowMeshData::default();
     let mut quad = ShadowMeshData::default();
     let mut silhouette = ShadowMeshData::default();
@@ -939,6 +948,7 @@ fn update_character_shadows(
             .is_some_and(|(scene, actor)| shadow_switched_off(&scene.snapshot, actor.id));
         if !shown.get()
             || switched_off
+            || world_entity.is_some_and(|actor| another_players_chair(actor.id, self_id))
             || caster.is_some_and(|caster| caster.casts_nothing)
             || body.is_some_and(FfxiRenderActor::body_without_motion)
         {
