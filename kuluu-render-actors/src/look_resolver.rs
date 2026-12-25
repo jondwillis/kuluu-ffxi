@@ -512,6 +512,7 @@ pub fn dispatch_look_driven_models(
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
     global_dir: Option<Res<kuluu_render_gfx::action_assets::GlobalEffectDir>>,
+    table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
 ) {
     let Some(zone_id) = state.snapshot.zone_id else {
         return;
@@ -566,7 +567,16 @@ pub fn dispatch_look_driven_models(
         .iter()
         .map(|scale| (scale.id, scale.percent))
         .collect();
+    let released = |id| {
+        table
+            .as_deref()
+            .and_then(|table| table.get(id))
+            .is_some_and(|record| record.actor_released())
+    };
     for (we, look, current_model, render_root) in q_changed.iter() {
+        if released(we.id) {
+            continue;
+        }
         if render_root.is_none() && awaits_spawn_look(we.id, &look.0) {
             continue;
         }

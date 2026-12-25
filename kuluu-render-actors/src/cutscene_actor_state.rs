@@ -200,25 +200,63 @@ pub fn release_cutscene_actors(
     mut q_scheds: Query<(Entity, &mut ActiveSchedulers), With<WorldEntity>>,
     q_children: Query<&Children>,
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+    q_models: Query<&crate::ffxi_actor_render::FfxiRenderRoot>,
+    mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
     mut commands: Commands,
 ) {
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
     let mut ended = false;
     let mut reset = false;
+    // The later of an event start and an event end, zone change or disconnect.
+    let mut release_models = None;
     for g in (*cursor).max(first_global)..total {
         match &events.recent[(g - first_global) as usize] {
-            kuluu_snapshot::ViewerEvent::CutsceneEnded => ended = true,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { .. } => release_models = Some(false),
+            kuluu_snapshot::ViewerEvent::CutsceneEnded => {
+                ended = true;
+                release_models = Some(true);
+            }
             kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
-            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => reset = true,
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
+                reset = true;
+                release_models = Some(true);
+            }
             _ => {}
         }
     }
     *cursor = total;
+    if release_models == Some(false) {
+        table.restore_event_actors();
+    }
     if !ended && !reset {
         return;
     }
     table.clear_cutscene_shown();
+    if release_models == Some(true) {
+        let released = table.release_event_actors();
+        if !released.is_empty() {
+            tracing::info!(?released, "removing event-spawned actor models");
+        }
+        for id in released {
+            let Some(&entity) = tracked.by_id.get(&id) else {
+                continue;
+            };
+            if let Some(in_flight) = in_flight.as_mut() {
+                in_flight.cancel(id);
+            }
+            if let Ok(model) = q_models.get(entity) {
+                commands.entity(model.0).try_despawn();
+            }
+            commands.entity(entity).try_remove::<(
+                crate::ffxi_actor_render::FfxiRenderRoot,
+                crate::ffxi_actor_render::LookChangeGap,
+                crate::ffxi_actor_render::LookChangeAbsent,
+                crate::look_resolver::RedirectedModel,
+                kuluu_render_core::components::EntityModel,
+            )>();
+        }
+    }
     // A cutscene cast's Motion stage owns the caster's pose (the gate guard's
     // Signet arm-raise, research/XiEvents/OpCodes/0x0073.md, unverified). When
     // the event ends with its routine finished, the held action goes and the
@@ -361,5 +399,87 @@ mod tests {
         state.clear();
         assert_eq!(state.animation_speed(7), None);
         assert!(state.is_empty());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_event_end_despawns_the_model_of_a_cutscene_only_npc() {
+        use crate::ffxi_actor_render::FfxiRenderRoot;
+        use kuluu_render_core::entity_table::EntityTable;
+        use kuluu_render_core::snapshot::{EventLog, SceneState};
+        use kuluu_snapshot::{status_type, Entity as WireEntity, EntityKind, Vec3, ViewerEvent};
+
+        let npc = |id, status| WireEntity {
+            id,
+            act_index: 1,
+            kind: EntityKind::Npc,
+            name: None,
+            pos: Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status,
+            char_flags: Default::default(),
+            monstrosity: false,
+            costume: None,
+            name_vis: None,
+        };
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<CutsceneActorState>()
+            .init_resource::<EntityTable>()
+            .add_systems(Update, release_cutscene_actors);
+        let spawn = |app: &mut App, id: u32, status: u8| {
+            app.world_mut()
+                .resource_mut::<EntityTable>()
+                .upsert(&npc(id, status));
+            let root = app.world_mut().spawn_empty().id();
+            let wire = app.world_mut().spawn(FfxiRenderRoot(root)).id();
+            app.world_mut()
+                .resource_mut::<crate::scene::TrackedEntities>()
+                .by_id
+                .insert(id, wire);
+            (wire, root)
+        };
+        let (gone, gone_root) = spawn(&mut app, 1, status_type::CUTSCENE_ONLY);
+        let (kept, kept_root) = spawn(&mut app, 2, status_type::CUTSCENE_ONLY);
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&npc(2, status_type::NORMAL));
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::CutsceneEnded);
+        app.update();
+
+        assert!(app.world().get_entity(gone_root).is_err());
+        assert!(app.world().get::<FfxiRenderRoot>(gone).is_none());
+        assert!(app.world().get_entity(kept_root).is_ok());
+        assert!(app.world().get::<FfxiRenderRoot>(kept).is_some());
+
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::CutsceneStarted { event_id: 200 });
+        app.update();
+        assert!(!app
+            .world()
+            .resource::<EntityTable>()
+            .get(1)
+            .unwrap()
+            .actor_released());
     }
 }
