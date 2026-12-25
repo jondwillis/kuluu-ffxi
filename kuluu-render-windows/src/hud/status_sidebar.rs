@@ -1426,4 +1426,13 @@ mod tests {
             "a Celestite editor takes the sidebar's place"
         );
     }
+
+    #[test]
+    fn the_status_panel_stays_drawn_under_a_chat_line() {
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(MenuKind::Status);
+        let mut line = kuluu_render_ui::input_mode::ChatBuffer::from_world();
+        line.under_menu = Some(Box::new(InputMode::Menu(stack)));
+        assert!(status_list_is_current(&InputMode::Chat(line)));
+    }
 }

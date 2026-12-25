@@ -2060,6 +2060,20 @@ fn reset_list_cursor(mode: &mut InputMode) {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn the_items_window_stays_drawn_under_a_chat_line() {
+        use super::{item_screen_mode, ItemScreenMode};
+        use kuluu_render_ui::input_mode::{ChatBuffer, InputMode, MenuKind, MenuStack};
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        let mut line = ChatBuffer::from_world();
+        line.under_menu = Some(Box::new(InputMode::Menu(stack)));
+        let mode = InputMode::Chat(line);
+        assert_eq!(item_screen_mode(&mode), Some(ItemScreenMode::Inventory));
+        assert!(crate::hud::item_detail::item_detail_open(&mode));
+    }
+
+    #[test]
     fn the_refused_locker_lists_no_placeholder_row() {
         let locker = ffxi_proto::map::container::LOC_MOGLOCKER;
         let mut snap = kuluu_snapshot::SceneSnapshot {
