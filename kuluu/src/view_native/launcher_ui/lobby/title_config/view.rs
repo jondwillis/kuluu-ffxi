@@ -405,21 +405,89 @@ mod tests {
             .collect();
         assert_eq!(choices.len(), 2);
         // The row's indent and the gap between the two choices.
-        let mut width = space::MARGIN.times(3.0).pt();
+        let mut width = space::MARGIN.times(3.5).pt();
         for (text, linebreak, pill) in choices {
             assert_eq!(linebreak, LineBreak::NoWrap, "{text}");
             let node = world.get::<Node>(pill).unwrap();
-            let edges = [
-                node.padding.left,
-                node.padding.right,
-                node.border.left,
-                node.border.right,
-            ];
-            // The launcher face advances about 0.6 of its size.
-            width += text.len() as f32 * text_size::BODY.pt() * 0.6
-                + edges.into_iter().filter_map(declared_px).sum::<f32>();
+            width += declared_px(node.width).expect("a fixed pill");
         }
         let inside = BASE_SCREEN_WIDTH * WINDOW_WIDTH_PERCENT / 100.0 - 2.0 * space::MARGIN.pt();
         assert!(width <= inside, "{width} > {inside}");
+    }
+
+    /// The reference draws both Logout Destination choices, Gamepad and Display
+    /// as small pills, each label inside its pill, and marks the chosen
+    /// destination with a line under it
+    /// (artifacts/implement-084c-w414/03-title-config-open.png).
+    #[test]
+    fn the_choices_and_the_setting_buttons_are_pills() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::FontSize;
+        use kuluu_render::hud::typography::MenuLabelFace;
+        use kuluu_render::ui_font::menu_text_width_px;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|window| {
+                    for row in [
+                        ConfigRow::LogoutDestination,
+                        ConfigRow::Gamepad,
+                        ConfigRow::Display,
+                    ] {
+                        spawn_row(
+                            window,
+                            row,
+                            false,
+                            ConfigCursor::default(),
+                            &TitleConfig::default(),
+                        );
+                    }
+                });
+            })
+            .unwrap();
+        world.flush();
+
+        let pills: Vec<(Entity, Val, Val, Color)> = world
+            .query_filtered::<(Entity, &Node, &BackgroundColor), With<ChoicePill>>()
+            .iter(&world)
+            .map(|(pill, node, fill)| (pill, node.width, node.height, fill.0))
+            .collect();
+        let mut labels = Vec::new();
+        let mut chosen = Vec::new();
+        for (pill, width, height, fill) in pills {
+            assert_eq!(width, Length::points(88.0).val());
+            assert_eq!(height, Length::points(15.0).val());
+            assert_eq!(fill, theme::PILL_FILL);
+            let children: Vec<Entity> = world.get::<Children>(pill).unwrap().iter().collect();
+            let (text, font) = children
+                .iter()
+                .find_map(|&child| {
+                    world
+                        .get::<MenuLabelFace>(child)
+                        .and(world.get::<Text>(child))
+                        .zip(world.get::<TextFont>(child))
+                })
+                .expect("the pill's label");
+            let FontSize::Rem(rem) = font.font_size else {
+                panic!("a scalable size");
+            };
+            let ink = menu_text_width_px(&text.0, rem * bevy::text::DEFAULT_REM_SIZE_PX);
+            // The pill less its label inset at each side.
+            assert!(ink <= 88.0 - 8.0 + 0.01, "{}: {ink}", text.0);
+            if children
+                .iter()
+                .any(|&child| world.get::<ChosenMark>(child).is_some())
+            {
+                chosen.push(text.0.clone());
+            }
+            labels.push(text.0.clone());
+        }
+        labels.sort();
+        assert_eq!(
+            labels,
+            ["Display", "Gamepad", "Select Character", "Title Screen"]
+        );
+        assert_eq!(chosen, ["Title Screen"]);
     }
 }
