@@ -481,6 +481,68 @@ mod tests {
         assert_eq!(seen, DETAIL_LINES + 1);
     }
 
+    /// The reference card draws the item's badges at its top right, a green Ex on the
+    /// Vana'clock (artifacts/implement-084c-w315/l-full.png).
+    #[test]
+    fn the_card_carries_the_shared_badge_row() {
+        use crate::hud::detail_badges::DetailBadges;
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .add_systems(Startup, spawn_layout_list);
+        app.update();
+        let world = app.world_mut();
+        let cards: Vec<bool> = world
+            .query_filtered::<&ChildOf, With<DetailBadges>>()
+            .iter(world)
+            .map(|of| world.get::<MogLayoutDetailCard>(of.parent()).is_some())
+            .collect();
+        assert_eq!(cards, [true]);
+    }
+
+    /// Skips without a retail install, which holds the Vana'clock's flags.
+    #[test]
+    fn the_focused_furnishing_fills_the_badge_row() {
+        use crate::hud::detail_badges::{badge_row, Badge, DetailBadges};
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        const VANA_CLOCK: u16 = 3706;
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
+            return;
+        };
+        let level = MogHouseMenuLevel::LayoutList;
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![1, 1],
+                item_rows: vec![Some(VANA_CLOCK)],
+                ..Default::default()
+            }),
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<Badge> = world
+            .query::<&DetailBadges>()
+            .iter(world)
+            .flat_map(|row| badge_row(&row.input).badges().collect::<Vec<_>>())
+            .collect();
+        assert_eq!(drawn, [Badge::Ex]);
+    }
+
     /// The reference draws the storage mark as the furnishing's element icon,
     /// a water drop on the Simple Bed
     /// (artifacts/implement-084c-w315/l-bed1.png). Skips without a retail
