@@ -1132,11 +1132,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House 2F unlock event: Moogle arm pose in the first shot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference holds both paws out; Kuluu 6cb48d56d's Moogle hangs its arms.",
+   "status": "matched",
+   "reason": "Kuluu c8aab94ae: the Moogle holds both paws out at shoulder height as the reference (hap0 on slot 0).",
    "bead": "kuluu-next-f6s0.24.39",
-   "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/mh-moogle-pair.png; artifacts/implement-084c-w83/e-montage.png",
+   "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; artifacts/implement-084c-w388/mh-moogle-pair-ref-left.png; artifacts/implement-084c-w388/mh-moogle-kuluu-montage.png; artifacts/implement-084c-w83/e-montage.png",
    "identity": "november"
   },
   {
