@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.25.1",
+ "date": "2026-12-24",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, --timing (30 FPS)",
+  "kuluu_commit": "ba4aa9e7f (coordinator main build target/debug/kuluu)",
+  "kuluu_profile": "baseline, minimal-ui, --timing, chat keep visible",
+  "server": "ephemeral local server slot 0 on the Mac mini, --from trial, --why other",
+  "host": "Mac mini"
+ },
+ "server_rule": {
+  "source": "build/lsb-server/src/map/utils/blueutils.cpp TryLearningSpells, mob_entity.cpp DistributeRewards",
+  "rule": "monster used the learnable skill in this fight; learner BLU main, alive, within 100 yalms; BlueMagic skill >= spell level cap - 31; 33% chance per kill; one attempt per kill"
+ },
+ "staging": [
+  "Characters: reference Surveysixr, Kuluu Surveysixn (local copies of sv6 pair, GM 5).",
+  "SQL before login: delete char_spells 577 (Foot Kick) for both.",
+  "!changejob 16 5 (BLU5), !capskill 43, !zone 100 (West Ronfaure).",
+  "Target: Forest Hare 171868xx, level 2-3, mob skill 257 Foot Kick (spell 577, BLU level 1).",
+  "Natural /attack kills: reference 2 (no learn). Then server-assisted kill per character: !hp 999; !gotoid <hare>; !exec updateClaim(player) and setHP(max-1); !mobskill 257 <hare>; !exec takeDamage(999,player). Server still emits defeat, learn and EXP messages.",
+  "Kills to learn: reference 4 (2 natural, 2 assisted), Kuluu 5."
+ ],
+ "chat_lines": {
+  "reference": [
+   {
+    "mode": 100,
+    "text": "The Forest Hare readies Foot Kick.",
+    "colour": "yellow (frame fight/learn)"
+   },
+   {
+    "mode": 28,
+    "text": "The Forest Hare uses Foot Kick. / Surveysixr takes 5 points of damage."
+   },
+   {
+    "mode": 36,
+    "text": "Surveysixr defeats the Forest Hare.",
+    "colour": "yellow"
+   },
+   {
+    "mode": 129,
+    "text": "Surveysixr learns Foot Kick!",
+    "colour": "white"
+   },
+   {
+    "mode": 131,
+    "text": "Surveysixr gains 140 experience points.",
+    "colour": "white"
+   },
+   {
+    "mode": 121,
+    "text": "You find a rabbit hide on the Forest Hare."
+   }
+  ],
+  "kuluu": [
+   {
+    "mode": 100,
+    "text": "The Forest Hare readies Foot Kick."
+   },
+   {
+    "mode": 28,
+    "text": "The Forest Hare uses Foot Kick. / Surveysixn takes 5 points of damage."
+   },
+   {
+    "mode": 36,
+    "text": "Surveysixn defeats the Forest Hare.",
+    "colour": "yellow"
+   },
+   {
+    "mode": null,
+    "text": "Surveysixn learns Foot Kick!",
+    "colour": "yellow"
+   },
+   {
+    "mode": 131,
+    "text": "Surveysixn gains 130 experience points.",
+    "colour": "white"
+   }
+  ]
+ },
+ "blue_magic_list": {
+  "before": {
+   "reference": "ids in order around the gap: ... Jettatura, Yawn, Wild Carrot, Voracious Trunk; no Foot Kick",
+   "kuluu": "same order; 156 rows"
+  },
+  "after": {
+   "reference": "157 rows; Foot Kick is the last row, after Bloodrake (not between Yawn and Wild Carrot), after a zone change and reopen",
+   "kuluu": "157 rows; Foot Kick between Yawn and Wild Carrot"
+  },
+  "enablement": "reference dims every row (no set spells); Kuluu draws most rows white",
+  "paging": "reference Right moves the cursor 12 rows; Kuluu right/left/numpad6/numpad4/pagedown do not move it"
+ },
+ "ordered_inputs": [
+  "menu (numpad minus) > Magic > Blue Magic, page to the Foot Kick ids, capture",
+  "close menu, run the staging above",
+  "read the chat log on both sides; capture at the learn line",
+  "!zone 230, reopen Magic > Blue Magic, capture"
+ ],
+ "uncertainty": [
+  "Learn-line mode of another party member's learn not observed.",
+  "Whether the reference keeps the appended order across a relog, and what Auto sort does, not observed.",
+  "Level-up line appeared once with an EXP gain on the reference natural kill (defeats, EXP, attains level 6).",
+  "Kuluu learn line observed once; no golden recorded (the order is chat text, and the reference and Kuluu modes differ)."
+ ],
+ "evidence": [
+  "artifacts/implement-0e8f-w46/learn_ref.png",
+  "artifacts/implement-0e8f-w46/learn_kuluu.png",
+  "artifacts/implement-0e8f-w46/bluelist_before_ref.png",
+  "artifacts/implement-0e8f-w46/bluelist_before_kuluu.png",
+  "artifacts/implement-0e8f-w46/bluelist_before_p4_ref.png",
+  "artifacts/implement-0e8f-w46/bluelist_before_fk_kuluu.png",
+  "artifacts/implement-0e8f-w46/end_ref.png",
+  "artifacts/implement-0e8f-w46/after_kuluu.png",
+  "artifacts/implement-0e8f-w46/after2_ref.png",
+  "artifacts/implement-0e8f-w46/montage.png",
+  "artifacts/implement-0e8f-w46/loopref.log",
+  "artifacts/implement-0e8f-w46/loopkul.log"
+ ]
+}
