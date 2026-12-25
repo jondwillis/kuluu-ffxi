@@ -14,7 +14,9 @@ const RECORD_LEN: usize = 16;
 /// The words of one list, without its empty records.
 pub fn parse(bytes: &[u8]) -> Vec<String> {
     bytes
-        .chunks_exact(RECORD_LEN)
+        .as_chunks::<RECORD_LEN>()
+        .0
+        .iter()
         .filter_map(|record| {
             let word = record.split(|&b| b == 0).next()?;
             (!word.is_empty() && word.iter().all(u8::is_ascii_alphabetic))
