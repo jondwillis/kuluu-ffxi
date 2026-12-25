@@ -1,0 +1,336 @@
+{
+ "beads": [
+  "kuluu-next-zdd.20.2",
+  "kuluu-next-zdd.20.3"
+ ],
+ "actor": "implement-084c-w231",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "server": "shared xi-trial",
+ "reference": {
+  "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "pacing": "15 FPS (no timing evidence taken)",
+  "user_dir": "private persistent --user-dir, empty at first launch",
+  "character": "Shadecheck (charid 7), account jwref1102"
+ },
+ "kuluu": {
+  "commit": "ff6675e15",
+  "executable": "build/implement-084c-w211/bin/kuluu-ff6675e15",
+  "character": "Shadenative (charid 8), account jwnat1102",
+  "profile": "minimal-ui, baseline menus"
+ },
+ "evidence_dir": "artifacts/implement-084c-w231/",
+ "style_lock": {
+  "reference": {
+   "scenario": "Macros > Edit Equip. Set > Set001 (filled with Use Current: main and ammo) > Options > Style Lock; run twice, /lockstyle off between",
+   "menu_after": "Options closes, the set list stays open on Set001",
+   "chat": [
+    {
+     "mode": 202,
+     "text": "Appearance locked to equipment set 1."
+    },
+    {
+     "mode": 121,
+     "text": "Style lock mode enabled."
+    }
+   ],
+   "c2s_0x053_run1": "5344c8000903010011000000af4900000001000000000000000200000000000015030000a6430000000400000000000000050000000000000006000000000000000700000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "c2s_0x053_run2": "534403010903010011000000af4900000001000000000000000200000000000015030000a6430000000400000000000000050000000000000006000000000000000700000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "c2s_0x053_lockstyleset_1": "5344cf010903000011000000af4900000001000000000000000200000000000015030000a6430000000400000000000000050000000000000006000000000000000700000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "difference_from_lockstyleset": "Body byte 2 (LSB field Flags, packet offset 6) is 1 from the menu and 0 from /lockstyleset 1. /lockstyleset 1 printed only the server line. All other bytes except the header sequence match.",
+   "chat_line_source": "ROM/165/77.DAT (menu label table, file id 55653), entry 456: \"Appearance locked to equipment set %d.\"",
+   "frames": [
+    "reference/r7.png",
+    "reference/r8.png"
+   ]
+  },
+  "kuluu": {
+   "scenario": "same path, set filled with Use Current (main Onion Sword, ammo Wooden Arrow); run twice",
+   "menu_after": "Options closes, the set list stays open on Set001",
+   "chat": [],
+   "c2s_0x053": null,
+   "trace": "RUST_LOG=info,map_packet=trace with KULUU_TRACE_OUT_IDS=0x053: no 0x053 subpacket and no LOCK_STYLE log line in either run; kuluu/kuluu-run1.log",
+   "second_difference": "The Set001 Options window is open in menu_stack (row 7, Style Lock) but is not drawn: kuluu/k5-options.png, against reference/r7.png"
+  },
+  "status": "different",
+  "reason_class": "needs-fix",
+  "not_observed": [
+   "a repeated Style Lock inside the repeat wait",
+   "a set with refused items",
+   "an empty set (not rerun in this trial)",
+   "the chat line for sets other than set 1"
+  ]
+ },
+ "active_set": {
+  "reference": {
+   "steps": [
+    {
+     "step": "closed-equipset-menu",
+     "at": "15:10:31",
+     "files_with_changed_content": [
+      "7/es0.dat"
+     ],
+     "files_rewritten_same_content": [],
+     "mcr_sys": null
+    },
+    {
+     "step": "edit-macro-book-list",
+     "at": "15:11:34",
+     "files_with_changed_content": [],
+     "files_rewritten_same_content": [],
+     "mcr_sys": null
+    },
+    {
+     "step": "after-confirm-Book02",
+     "at": "15:11:38",
+     "files_with_changed_content": [],
+     "files_rewritten_same_content": [],
+     "mcr_sys": null
+    },
+    {
+     "step": "after-choose-Book02",
+     "at": "15:11:47",
+     "files_with_changed_content": [
+      "7/mcr.dat",
+      "7/mcr10.dat"
+     ],
+     "files_rewritten_same_content": [],
+     "mcr_sys": null
+    },
+    {
+     "step": "closed-macro-editor-first",
+     "at": "15:12:08",
+     "files_with_changed_content": [],
+     "files_rewritten_same_content": [],
+     "mcr_sys": null
+    },
+    {
+     "step": "closed-macro-menus",
+     "at": "15:12:11",
+     "files_with_changed_content": [
+      "7/mcr.ttl",
+      "7/mcr_2.ttl"
+     ],
+     "files_rewritten_same_content": [],
+     "mcr_sys": null
+    },
+    {
+     "step": "after-macro-set-3-command",
+     "at": "15:12:26",
+     "files_with_changed_content": [
+      "7/mcr10.dat",
+      "7/mcr12.dat"
+     ],
+     "files_rewritten_same_content": [],
+     "mcr_sys": null
+    },
+    {
+     "step": "after-zone-change-to-231",
+     "at": "15:13:06",
+     "files_with_changed_content": [
+      "7/acq.dat",
+      "7/aix.dat",
+      "7/cnf.dat",
+      "7/eix.dat",
+      "7/gst",
+      "7/mcr.sys",
+      "7/mix.dat",
+      "7/moix.dat",
+      "7/pec.dat",
+      "7/timestamp.dat"
+     ],
+     "files_rewritten_same_content": [
+      "7/mcr.ttl",
+      "7/mcr12.dat",
+      "7/mcr_2.ttl"
+     ],
+     "mcr_sys": {
+      "len": 28,
+      "sha256_16": "e656ec7b40f7f18a",
+      "word0": 1,
+      "word_at_24": 24
+     }
+    },
+    {
+     "step": "after-zone-back-to-230",
+     "at": "15:13:37",
+     "files_with_changed_content": [
+      "7/acq.dat",
+      "7/aix.dat",
+      "7/eix.dat",
+      "7/gst",
+      "7/mcr.sys",
+      "7/mcr.ttl",
+      "7/mcr12.dat",
+      "7/mcr_2.ttl",
+      "7/mix.dat",
+      "7/moix.dat",
+      "7/pec.dat",
+      "7/timestamp.dat"
+     ],
+     "files_rewritten_same_content": [
+      "7/cnf.dat"
+     ],
+     "mcr_sys": {
+      "len": 28,
+      "sha256_16": "95e511227d93cca5",
+      "word0": 1,
+      "word_at_24": 24
+     }
+    },
+    {
+     "step": "after-macro-book5-set7",
+     "at": "15:14:18",
+     "files_with_changed_content": [
+      "7/mcr12.dat",
+      "7/mcr42.dat",
+      "7/mcr46.dat"
+     ],
+     "files_rewritten_same_content": [],
+     "mcr_sys": {
+      "len": 28,
+      "sha256_16": "95e511227d93cca5",
+      "word0": 1,
+      "word_at_24": 24
+     }
+    },
+    {
+     "step": "after-logout",
+     "at": "15:15:03",
+     "files_with_changed_content": [
+      "7/acq.dat",
+      "7/aix.dat",
+      "7/b2.dat",
+      "7/bs.dat",
+      "7/ca.dat",
+      "7/cl.dat",
+      "7/eix.dat",
+      "7/is.dat",
+      "7/is_2.dat",
+      "7/mb.dat",
+      "7/mcr.sys",
+      "7/mcr.ttl",
+      "7/mcr_2.ttl",
+      "7/mix.dat",
+      "7/moix.dat",
+      "7/pec.dat",
+      "7/sb.dat",
+      "7/sk.dat",
+      "7/ti.dat",
+      "7/timestamp.dat",
+      "7/wr.dat",
+      "7/wr_2.dat",
+      "7/wr_3.dat",
+      "7/wr_4.dat",
+      "7/wr_5.dat",
+      "7/wr_6.dat",
+      "7/wr_7.dat",
+      "7/wr_8.dat"
+     ],
+     "files_rewritten_same_content": [
+      "7/cnf.dat",
+      "7/gst",
+      "7/mcr46.dat"
+     ],
+     "mcr_sys": {
+      "len": 28,
+      "sha256_16": "151e88b4661fcbb4",
+      "word0": 1,
+      "word_at_24": 92
+     }
+    },
+    {
+     "step": "relogin-edit-macro-list",
+     "at": "15:27:48",
+     "files_with_changed_content": [],
+     "files_rewritten_same_content": [
+      "7/ffxiusr.msg",
+      "tig.dat"
+     ],
+     "mcr_sys": {
+      "len": 28,
+      "sha256_16": "151e88b4661fcbb4",
+      "word0": 1,
+      "word_at_24": 92
+     }
+    },
+    {
+     "step": "after-relog-shutdown",
+     "at": "15:29:14",
+     "files_with_changed_content": [
+      "7/is.dat",
+      "7/timestamp.dat"
+     ],
+     "files_rewritten_same_content": [
+      "7/acq.dat",
+      "7/aix.dat",
+      "7/b2.dat",
+      "7/bs.dat",
+      "7/ca.dat",
+      "7/cl.dat",
+      "7/cnf.dat",
+      "7/eix.dat",
+      "7/gst",
+      "7/is_2.dat",
+      "7/mb.dat",
+      "7/mcr.sys",
+      "7/mcr.ttl",
+      "7/mcr46.dat",
+      "7/mcr_2.ttl",
+      "7/mix.dat",
+      "7/moix.dat",
+      "7/pec.dat",
+      "7/sb.dat",
+      "7/sk.dat",
+      "7/ti.dat",
+      "7/wr.dat",
+      "7/wr_2.dat",
+      "7/wr_3.dat",
+      "7/wr_4.dat",
+      "7/wr_5.dat",
+      "7/wr_6.dat",
+      "7/wr_7.dat",
+      "7/wr_8.dat"
+     ],
+     "mcr_sys": {
+      "len": 28,
+      "sha256_16": "151e88b4661fcbb4",
+      "word0": 1,
+      "word_at_24": 92
+     }
+    }
+   ],
+   "write_times": "mcr.sys was first created at a zone change. It was rewritten at the next zone change, at /logout and at /shutdown. Choosing a book, choosing a set, closing the macro editor and closing the macro menus did not write it.",
+   "other_files": "Choosing a book or set writes the set file left and the set file entered. Closing the macro menus writes mcr.ttl and mcr_2.ttl.",
+   "file": "mcr.sys, 28 bytes: u32 1; 4 bytes that differed between files; 16-byte MD5 of the last 4 bytes; u32 value = 2 * (book * 10 + set), book and set zero-based",
+   "points": [
+    {
+     "selection": "Book02 Set3",
+     "value": 24
+    },
+    {
+     "selection": "Book05 Set7",
+     "value": 92
+    }
+   ],
+   "relog": "Book05 Set7 chosen with /macro book 5 and /macro set 7, then /logout; a new launch with the same user folder showed Book05 marked current and the editor title Macro Set Book05 (#7) (reference/r22.png, reference/r23.png)",
+   "deviation_from_brief": "The relog used Book05 Set7, not Book02 Set3: it separated the logout write from the earlier zone-change write and gave a second value point"
+  },
+  "kuluu": {
+   "scenario": "/macro book 2, /macro set 3, /shutdown, relaunch with the same profile and install",
+   "writes": "mcr.dat and mcr10.dat; mcr.sys unchanged (Dec 20 time and SHA-1 kept)",
+   "after_relaunch": "Book01 Set1 (kuluu/k9.png)",
+   "from_source_not_observed": "kuluu/src/macro_store.rs read_active_index reads the value as book * 10 + set, so a reference-written file would select the wrong set"
+  },
+  "status": "different",
+  "reason_class": "needs-fix"
+ },
+ "restoration": {
+  "lock_style": "off on both characters; chars.isstylelocked 0 read back",
+  "equipment": "Shadenative unequipped again (no char_equip rows, as before); Shadecheck equipment unchanged (2 rows)",
+  "position": "Shadecheck back to 123.4 0 80 zone 230, read back",
+  "install_user_folder": "USER/8 restored from a copy and compared with diff -r; the new es0.dat was moved out"
+ }
+}
