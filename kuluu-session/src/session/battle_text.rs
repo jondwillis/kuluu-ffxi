@@ -818,6 +818,52 @@ pub(super) fn decode_battle2_follow_up_swings(
     (!swings.is_empty()).then_some((actor_id, target_id, swings))
 }
 
+/// The add-effect and spikes kinds of each result on the primary target of a basic-attack 0x028,
+/// in packet order (vendor/server/src/map/packets/s2c/0x028_battle2.cpp
+/// GP_SERV_COMMAND_BATTLE2::pack). `None` for another category, or when no result has either.
+pub(super) fn decode_battle2_result_reactions(
+    data: &[u8],
+) -> Option<(u32, Vec<kuluu_snapshot::ResultReaction>)> {
+    let mut br = BattleBitReader::new(data, 8);
+    let actor_id = br.read(32)? as u32;
+    let trg_sum = br.read(6)?;
+    let _res_sum = br.read(4)?;
+    let cmd_no = br.read(4)? as u8;
+    let _cmd_arg = br.read(32)?;
+    let _info = br.read(32)?;
+    if trg_sum == 0 || cmd_no != ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
+        return None;
+    }
+    let _target_id = br.read(32)?;
+    let result_sum = br.read(4)? as usize;
+    let mut swings = Vec::new();
+    for _ in 0..result_sum.min(8) {
+        // resolution(3), kind(2), animation(12), info(5), hitDistortion(2), knockback(3),
+        // value(17), message(10), modifier(31).
+        for bits in [3, 2, 12, 5, 2, 3, 17, 10, 31] {
+            br.read(bits)?;
+        }
+        let mut reaction = kuluu_snapshot::ResultReaction::default();
+        if br.read(1)? != 0 {
+            reaction.add_effect_kind = br.read(6)? as u8;
+            for bits in [4, 17, 10] {
+                br.read(bits)?;
+            }
+        }
+        if br.read(1)? != 0 {
+            reaction.spikes_kind = br.read(6)? as u8;
+            for bits in [4, 14, 10] {
+                br.read(bits)?;
+            }
+        }
+        swings.push(reaction);
+    }
+    swings
+        .iter()
+        .any(|r| *r != kuluu_snapshot::ResultReaction::default())
+        .then_some((actor_id, swings))
+}
+
 /// The add-effect kind of the first target's first result of a 0x028 (the same bit layout
 /// `decode_battle2_action` reads), the only result the client's additional-effect stage reads.
 /// `None` when that result carries no add-effect block or its kind is zero, so the caller sends

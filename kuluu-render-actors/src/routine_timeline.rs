@@ -80,8 +80,10 @@ pub const ACTION_FIELD_PARAM: u32 = 0x2d;
 /// The target result's resolution: 0 hit, 1 miss, 2 guard, 3 parry, 4 block. A mob skill DAT's
 /// `dami` switch picks its hit burst (`tgt0`) or a target reaction with it.
 pub const ACTION_FIELD_RESOLUTION: u32 = 0x28;
-/// The selector `dami` and `dam0` test before the resolution. No record establishes its client
-/// input, so it reads as [`ACTION_UNRESOLVED_FIELD_VALUE`] and its counter blocks stay off.
+/// The selector `dami` and `dam0` test before the resolution: the result's spikes kind
+/// (docs/reaction-effect-lookup-implement-084c-w519-20261225.json). An action routine's result
+/// fields do not carry it, so here it reads as [`ACTION_UNRESOLVED_FIELD_VALUE`] and its counter
+/// blocks stay off.
 pub const ACTION_FIELD_UNIDENTIFIED: u32 = 0x33;
 pub const ACTION_UNRESOLVED_FIELD_VALUE: u32 = 0;
 
