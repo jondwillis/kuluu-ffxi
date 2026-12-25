@@ -623,13 +623,19 @@ fn piece_list(
         header: true,
         ..piece_list_row(list_view::header_label(STORAGE_ROW), icon(SetPiece::Keep))
     };
+    let mut drawn: Vec<MenuListRow> = std::iter::once(heading)
+        .chain(page().map(|row| MenuListRow {
+            label_tint: piece_tint(row.piece, row.worn),
+            ..piece_list_row(row.label.clone(), icon(row.piece))
+        }))
+        .collect();
+    // The pane keeps its empty plates down to its last row. The cursor never
+    // reaches them.
+    drawn.resize_with(PIECE_ROWS + 1, || {
+        piece_list_row(String::new(), icon(SetPiece::Keep))
+    });
     let list = MenuList {
-        rows: std::iter::once(heading)
-            .chain(page().map(|row| MenuListRow {
-                label_tint: piece_tint(row.piece, row.worn),
-                ..piece_list_row(row.label.clone(), icon(row.piece))
-            }))
-            .collect(),
+        rows: drawn,
         // Cursor 0 is the heading, and the page starts at 0 under it.
         cursor: cursor.map(|c| c - start),
         focused: cursor.is_some(),
@@ -1136,16 +1142,21 @@ mod tests {
         );
         let labels: Vec<_> = list.rows.iter().map(|r| r.label.as_str()).collect();
         assert_eq!(
-            labels,
+            labels[..3],
             [
                 "Storage Options\u{25b8}",
                 "Remove piece.",
                 "Keep same piece."
             ]
         );
+        assert_eq!(
+            labels[3..],
+            [""; PIECE_ROWS - 2],
+            "empty plates fill the pane"
+        );
         assert_eq!(list.cursor, Some(1));
         assert!(
-            list.rows[1..]
+            list.rows[1..3]
                 .iter()
                 .all(|row| row.label_tint == Some(item_ui::USABLE)),
             "the two actions read in pale yellow"
