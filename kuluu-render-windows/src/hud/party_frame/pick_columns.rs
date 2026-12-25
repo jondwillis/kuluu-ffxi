@@ -99,7 +99,7 @@ pub(super) fn update_party_pick_columns_system(
                     Node::default(),
                     (),
                     &column.text,
-                    style::text_size::NAME.pt(),
+                    style::text_size::VALUE,
                     theme::TEXT,
                 );
             });

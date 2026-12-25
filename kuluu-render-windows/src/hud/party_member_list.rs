@@ -15,6 +15,7 @@ use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState, PartyMemberListVi
 
 use super::layout::{HudPlace, HudRegion};
 use super::menu_list::{self, FRAME_PADDING, ROW_END, ROW_HEIGHT};
+use super::player_search::{DETAIL_WIDTH, MARK_SIZE, ROW_TEXT_SIZE};
 use super::style::{self, space, theme, Length};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -29,9 +30,6 @@ const WINDOW_WIDTH_PANELS: f32 = 3.25;
 /// after nine letters; no longer name was observed.
 const NAME_GLYPHS: usize = 9;
 const ELLIPSIS: char = '\u{2026}';
-const DETAIL_WIDTH: Length = Length::points(116.0);
-const MARK_SIZE: Length = Length::points(14.0);
-const LABEL_SIZE: Length = Length::points(12.0);
 /// Name colour of the observed rows, a pale yellow.
 pub(super) const NAME_TINT: Color = Color::srgb_u8(255, 245, 158);
 
@@ -269,7 +267,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
             Part::Details,
             Text::new(""),
             TextLayout::no_wrap(),
-            style::text_font(LABEL_SIZE),
+            style::text_font(ROW_TEXT_SIZE),
             TextColor(theme::TEXT),
             style::text_outline(),
         ));
@@ -290,7 +288,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
                 Part::Name,
                 Text::new(""),
                 TextLayout::no_wrap(),
-                style::text_font(LABEL_SIZE),
+                style::text_font(ROW_TEXT_SIZE),
                 TextColor(NAME_TINT),
                 style::text_outline(),
             ));

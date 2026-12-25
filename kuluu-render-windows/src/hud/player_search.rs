@@ -63,9 +63,14 @@ const BLANK_JOB: &str = "     ";
 /// this tall; how it pages a longer answer through `more…` is unobserved.
 pub const MAX_ROWS: usize = 14;
 const WINDOW_WIDTH_PANELS: f32 = 3.25;
-const DETAIL_WIDTH: Length = Length::points(116.0);
+/// The text of a player row, here and in the Member List.
+pub(super) const ROW_TEXT_SIZE: Length = style::text_size::TITLE;
+/// Characters of a shown row's widest details, such as "[NIN99/WHM49]Tar".
+const DETAIL_GLYPHS: f32 = 16.0;
+/// The details column, as wide as its text in the monospaced face.
+pub(super) const DETAIL_WIDTH: Length = ROW_TEXT_SIZE.times(style::MONO_ADVANCE_EM * DETAIL_GLYPHS);
 const NAME_WIDTH: Length = Length::points(96.0);
-const MARK_SIZE: Length = Length::points(14.0);
+pub(super) const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 /// The mark a result row draws in its first column.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -299,7 +304,8 @@ pub(super) fn comment_color(comment: Option<u32>) -> Option<Color> {
 
 const COMMENT_MARK_SIZE: Length = Length::points(5.0);
 
-/// The round comment mark. It keeps its column on every row.
+/// The round comment mark. It sits in the gap before the name and takes no width of its own,
+/// so a row's name starts where the reference draws it.
 pub(super) fn comment_mark<M: Component>(mark: M) -> impl Bundle {
     (
         mark,
@@ -308,7 +314,12 @@ pub(super) fn comment_mark<M: Component>(mark: M) -> impl Bundle {
             height: COMMENT_MARK_SIZE.val(),
             flex_shrink: 0.0,
             align_self: AlignSelf::FlexStart,
-            margin: UiRect::top(COMMENT_MARK_SIZE.times(0.5).val()),
+            margin: UiRect {
+                left: ROW_END.times(-1.0).val(),
+                right: COMMENT_MARK_SIZE.times(-1.0).val(),
+                top: COMMENT_MARK_SIZE.times(0.5).val(),
+                ..UiRect::ZERO
+            },
             border_radius: BorderRadius::MAX,
             ..default()
         },
@@ -803,7 +814,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
         ..default()
     })
     .with_children(|cell| {
-        cell.spawn(text_part(Part::Details, LABEL_SIZE, theme::TEXT));
+        cell.spawn(text_part(Part::Details, ROW_TEXT_SIZE, theme::TEXT));
     });
     row.spawn(mark_node(Mark::Emblem, theme::DANGER))
         .with_children(|mark| {
@@ -821,7 +832,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
         ..default()
     })
     .with_children(|cell| {
-        cell.spawn(text_part(Part::Name, LABEL_SIZE, theme::TEXT));
+        cell.spawn(text_part(Part::Name, ROW_TEXT_SIZE, theme::TEXT));
     });
     row.spawn(Node {
         flex_shrink: 0.0,
@@ -840,7 +851,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
                 });
         }
     });
-    row.spawn(text_part(Part::Zone, LABEL_SIZE, theme::TEXT));
+    row.spawn(text_part(Part::Zone, ROW_TEXT_SIZE, theme::TEXT));
 }
 
 fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
