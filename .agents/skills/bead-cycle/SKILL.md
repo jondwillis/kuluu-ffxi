@@ -175,6 +175,13 @@ Merge worker branches as a batch. Each worker already ran its filtered test, so 
    Run one full `cargo.py test --workspace` at wrap-up only.
 3. On a failure, test the merged branches one by one to find the cause. Then run `hub_push.py` once.
 
+Write-ahead is for a host whose build lanes are all busy. Prefer a compiling worker when a lane is free.
+A write-ahead worker writes its change and unit tests without a compile, commits with `(uncompiled)` in the subject, and parks.
+One build worker merges the parked branches, compiles them as one stage, and keeps one binary for the checks.
+Keep each stage small. Start its build at 12 parked branches, or when the oldest branch has waited 90 minutes.
+Do not add a branch to a stage after its build starts. Put it in the next stage.
+A 45-Bead stage on 2026-12-25 left 30 Beads undecided, and its push ran 78 minutes before it met a conflict.
+
 ## Re-trial pass
 
 Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
