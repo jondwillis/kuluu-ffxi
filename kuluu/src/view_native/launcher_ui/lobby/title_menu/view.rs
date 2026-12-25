@@ -168,3 +168,47 @@ pub(super) fn despawn_title_menu(
         commands.entity(root).despawn();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render::hud::style::text_outline;
+    use kuluu_render::hud::typography::ProportionalFace;
+
+    /// An entry stays on one line in a pill-wide row, with the thin dark
+    /// shadow of the reference's title pills
+    /// (artifacts/survey-568a-lobby-title/title-start-ref.png, recorded in
+    /// docs/lobby-roster-observations-20261122.json).
+    #[test]
+    fn each_title_entry_stays_on_one_line_with_a_thin_shadow() {
+        let mut app = App::new();
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|column| {
+                    for (index, row) in TitleRow::ALL.into_iter().enumerate() {
+                        spawn_row(column, index, row);
+                    }
+                });
+            })
+            .unwrap();
+        app.world_mut().flush();
+        let world = app.world_mut();
+        let entries: Vec<(TextLayout, TextShadow)> = world
+            .query_filtered::<(&TextLayout, &TextShadow), With<ProportionalFace>>()
+            .iter(world)
+            .map(|(layout, shadow)| (*layout, *shadow))
+            .collect();
+        assert_eq!(entries.len(), TitleRow::ALL.len());
+        for (layout, shadow) in entries {
+            assert_eq!(layout.linebreak, bevy::text::LineBreak::NoWrap);
+            assert_eq!(shadow.offset, text_outline().offset);
+        }
+        let widths: Vec<Val> = world
+            .query_filtered::<&Node, With<TitleRowNode>>()
+            .iter(world)
+            .map(|node| node.width)
+            .collect();
+        assert_eq!(widths, [ROW_WIDTH.val(); 5]);
+    }
+}
