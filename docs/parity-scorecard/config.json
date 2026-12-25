@@ -331,9 +331,9 @@
    "scenario": "Config > Mouse/Cam.: Camera View Normal/Chase Cam choice",
    "status": "different",
    "bead": "kuluu-next-vxne.18",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png); re-trial 2026-11-23 Kuluu main edc83050, Surveynat, West Ronfaure, 1280x720, saved 30 FPS profile (client 12-15 FPS): artifacts/vxne.7-c7a1/{a2-normal-t1,b-normal-t1,c-normal-t2,d-chase}/compare-*.json vs docs/mouse-cam-view-and-mouse-control-observations.json",
+   "evidence": "docs/mouse-cam-timing-paired-observations-implement-084c-w354-20261225.json; artifacts/implement-084c-w354/cam/; artifacts/vxne.7-ref-c7a1",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23: Normal has no swing in both; Chase Cam final angle 0.141 vs reference 0.139-0.141 and standing offset held. On straight-back movement the sampled Kuluu build turned the body immediately with no recorded swing; the reference capture showed a swing. The Kuluu trial ran at 12–15 FPS, so the observed 5–6-frame end difference cannot be used as a matched-cadence timing target.",
+   "reason": "Paired 2026-12-25 at 28 to 29.5 FPS. The reference body eases to the walk direction (remaining angle x0.79 per frame); Kuluu turns at once. So the Chase Cam ends elsewhere: straight back 0.56 to 0.78 rad against 0.29, offset walk 0.65 to 0.70 against 0.81 with the swing ending 12 frames early. Forward walk and walk-turn agree.",
    "identity": "november"
   },
   {
@@ -412,11 +412,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 drag starts",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.18",
-   "evidence": "artifacts/vxne.7-c7a1/c-normal-t2/compare-*.json and docs/mouse-cam-view-and-mouse-control-observations.json",
+   "evidence": "docs/mouse-cam-timing-paired-observations-implement-084c-w354-20261225.json; artifacts/implement-084c-w354/cam/; artifacts/vxne.7-ref-c7a1",
    "reason_class": "needs-fix",
-   "reason": "Type 2 movement directions agree. Two of six Kuluu drags start four to five frames late in the 12–15 FPS re-trial. Repeat at matched frame cadence. Type 1 was within the observed directional and start thresholds. The vxne.7 drags ran at Keyboard Size Full, where the left button walks; Compact 2 walks with the middle button.",
+   "reason": "Paired 2026-12-25 at a measured 28 to 29.5 FPS: all six drags start within 3 frames of the reference (two horizontal drags 3 late, four within 1.2), directions within 0.05 rad.",
    "identity": "november"
   },
   {
@@ -3485,12 +3485,11 @@
   {
    "family": "config",
    "scenario": "Font Colors defaults: tint of HP/MP recover lines for self and another player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Mean bright RGB other: reference 212,227,243, Kuluu 211,216,219; self: reference 211,247,253, Kuluu 167,221,223.",
+   "status": "matched",
+   "reason": "Kuluu d8c87e268 against the stored reference half, mean bright RGB: own 209,228,246 (reference 211,247,253), other player 227,235,246 (212,227,243); within 20 per channel.",
    "bead": "kuluu-next-vxne.83",
-   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
-   "identity": "0e8f-w68-62c6934ff"
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w75/cure_own_and_other_default.jpg",
+   "identity": "0e8f-w75-d8c87e268"
   },
   {
    "family": "config",
@@ -3507,12 +3506,12 @@
    "needs": [
     "kuluu-next-vxne.85"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference redraws on leaving the window's list page; Kuluu redraws at the toggle.",
+   "reason": "Kuluu 8b5af1cf7: a toggle draws nothing with the list open; Right redraws Window 1 and Escape redraws Window 2; Default > Yes applies at once.",
    "bead": "kuluu-next-vxne.85",
-   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
-   "identity": "0e8f-w76-c5413a14b"
+   "evidence": "artifacts/implement-0e8f-w79/a1_kuluu.png, artifacts/implement-0e8f-w79/a2_kuluu.png, artifacts/implement-0e8f-w79/a4_kuluu.png, artifacts/implement-0e8f-w79/a5_kuluu.png, artifacts/implement-0e8f-w79/d1_kuluu.png; reference half docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w79-8b5af1cf7"
   }
  ]
 }

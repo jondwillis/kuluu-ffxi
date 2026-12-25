@@ -1,0 +1,123 @@
+{
+ "id": "trove-chest-fade-same-session-implement-084c-w360-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w360",
+ "beads": [
+  "kuluu-next-8g2j"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "commit d7bf330db (build/implement-084c-w322/bin/kuluu-d7bf330db), --menu-profile baseline, --timing",
+  "server": "private local lock copy xi-local slot 1 from snapshot trove-chests (--full). Synthetic provider, not LSB-produced behaviour",
+  "host": "MacBook (Laptop.local)",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu)"
+ },
+ "method": {
+  "fixture": "Both clients at (-396, 93.8, -52) rotation 64 in one Mars battlefield, area 1, default cameras; one GM onChestTrigger reveal feeds both. Mimic 17347044 excluded from the crops.",
+  "recorder": "capture_windows.py (ScreenCaptureKit), 30 fps requested, 35.7-36.2 achieved, max gap 32 ms, scale 0.5, one helper for both windows, Kuluu window raised under the focus lease. Each side is timed from its own first s2c 0x038 receipt (receipts differ by 0.02-0.04 s in the two scored reveals).",
+  "reference_readback": "per-frame read of the chest actor colour alpha with a 0x038 listener on the same clock (30 fps)",
+  "frame_pace": "Kuluu 5 s summaries 27.4 to 29.5 fps (28.5 over the reveal 4 window); reference 30 fps",
+  "opacity": "projection of each crop on (mean before receipt - mean 1.9 to 2.5 s after); onset first below 0.93, half below 0.5, end below 0.04; four chests per reveal",
+  "reveals": "reference 3, Kuluu 2 (both clients in 2)"
+ },
+ "result": {
+  "reference_median_s": {
+   "onset": 0.323,
+   "half": 0.634,
+   "end": 1.518
+  },
+  "reference_range_s": {
+   "onset": [
+    0.321,
+    0.325
+   ],
+   "half": [
+    0.589,
+    0.839
+   ],
+   "end": [
+    1.428,
+    1.927
+   ]
+  },
+  "kuluu_median_s": {
+   "onset": 0.426,
+   "half": 0.923,
+   "end": 1.563
+  },
+  "kuluu_range_s": {
+   "onset": [
+    0.402,
+    0.454
+   ],
+   "half": [
+    0.871,
+    1.025
+   ],
+   "end": [
+    1.488,
+    2.071
+   ]
+  },
+  "reference_opacity_at_s": {
+   "0.2": 1.001,
+   "0.35": 0.644,
+   "0.5": 0.569,
+   "0.65": 0.498,
+   "0.75": 0.436,
+   "0.9": 0.36,
+   "1.05": 0.284,
+   "1.2": 0.205,
+   "1.35": 0.121,
+   "1.5": 0.053
+  },
+  "kuluu_opacity_at_s": {
+   "0.2": 1.002,
+   "0.35": 0.987,
+   "0.5": 0.853,
+   "0.65": 0.732,
+   "0.75": 0.643,
+   "0.9": 0.526,
+   "1.05": 0.431,
+   "1.2": 0.308,
+   "1.35": 0.202,
+   "1.5": 0.087
+  },
+  "reference_actor_alpha_over_128_at_s": {
+   "0.2": 0.848,
+   "0.35": 0.747,
+   "0.5": 0.652,
+   "0.65": 0.557,
+   "0.75": 0.489,
+   "0.9": 0.394,
+   "1.05": 0.292,
+   "1.2": 0.196,
+   "1.35": 0.102,
+   "1.5": 0.005
+  },
+  "verdict": "onset differs by 0.10 s and end by 0.05 s (inside 0.15 s); half differs by 0.29 s (outside). Row stays different."
+ },
+ "finding": "The reference actor alpha falls linearly from 128 to 0 in 1.51 s from the receipt frame. The drawn chest is opaque until alpha/128 is about 0.8 (0.30 s), steps to about 0.64, then falls linearly to 0. After the step, drawn opacity is 0.86 to 0.97 of alpha/128. Kuluu draws min(1, 1.25*alpha/128) with no step.",
+ "fix_specification": {
+  "owner": "routine colour gain composed by WholeActorFade::composed_gain (kuluu-render-actors: actor_arrival.rs, routine_colour.rs); baseline profile",
+  "rule": "with a = alpha/128: opacity 1 when a >= 0.8, else 0.86*a",
+  "unit_test": {
+   "clock": "90 frames at 60 per second, a = 1 - frame/90",
+   "values": {
+    "0": 1.0,
+    "17": 1.0,
+    "19": 0.678,
+    "45": 0.43,
+    "72": 0.172,
+    "90": 0.0
+   }
+  },
+  "expected_s": {
+   "onset": 0.3,
+   "half": 0.63,
+   "end": 1.5
+  },
+  "also_check": "the gain applies to every routine colour fade: re-check the synmob 2804 death fade against the stored frames (reference 0.52 at 0.57 s, 0.03 at 1.45 s)"
+ },
+ "evidence": "artifacts/implement-084c-w360/trove/"
+}

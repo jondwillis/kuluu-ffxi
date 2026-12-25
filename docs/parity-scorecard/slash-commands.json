@@ -2373,12 +2373,12 @@
    "needs": [
     "kuluu-next-1yjl.101"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the two command error lines; Kuluu prints nothing.",
+   "reason": "Kuluu 8b5af1cf7 prints the reference's two lines in mode 157.",
    "bead": "kuluu-next-1yjl.101",
-   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
-   "identity": "0e8f-w76-c5413a14b"
+   "evidence": "artifacts/implement-0e8f-w79/k101_kuluu.png; reference half docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w79-8b5af1cf7"
   },
   {
    "family": "slash-commands",
@@ -2386,12 +2386,113 @@
    "needs": [
     "kuluu-next-1yjl.101"
    ],
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 8b5af1cf7 prints the reference's two lines in mode 157.",
+   "bead": "kuluu-next-1yjl.101",
+   "evidence": "artifacts/implement-0e8f-w79/k101_kuluu.png, artifacts/implement-0e8f-w76/D-mem-vote9_ref.png; reference half docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w79-8b5af1cf7"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nin and /song with a valid target: casting, effect and recast lines",
+   "status": "matched",
+   "reason": "Utsusemi on self, Katon on an enemy, Valor Minuet on self, Foe Requiem on an enemy and a cast inside the recast print the same lines.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nin and /song at a target the spell cannot take: refusal line",
+   "status": "matched",
+   "reason": "Self spell at an enemy or party member, enemy spell at self or party member: 'You cannot attack that target.' in both.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nin and /song with no target argument: command error",
+   "needs": [
+    "kuluu-next-1yjl.103"
+   ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the two command error lines; Kuluu prints nothing.",
-   "bead": "kuluu-next-1yjl.101",
-   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
-   "identity": "0e8f-w76-c5413a14b"
+   "reason": "Reference prints '>> line' and the command error and sends nothing; Kuluu opens the typed-spell cursor, or casts a self-only spell.",
+   "bead": "kuluu-next-1yjl.103",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Macro /equip: equip, remove, worn item, unknown item and unknown slot lines",
+   "status": "matched",
+   "reason": "Weapon, range and ammo equip and removal, silent worn, unknown and wrong-slot items, and the command error for an unknown slot agree. Line order is a separate row.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Macro /equip of an item the race cannot wear: refusal line",
+   "needs": [
+    "kuluu-next-1yjl.104"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You were unable to change your equipped items.' and sends nothing; Kuluu prints 'Equipment changed.' and the slot stays empty.",
+   "bead": "kuluu-next-1yjl.104",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Macro command feedback order against a following /echo line",
+   "needs": [
+    "kuluu-next-1yjl.105"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the echo before the feedback of the line above it.",
+   "bead": "kuluu-next-1yjl.105",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Macro /equip: the Equipment window slot, detail box and stats after the equip line and after the remove line",
+   "status": "matched",
+   "reason": "Kuluu 96b186dcb: 'Equipment changed.' and 'Equipment removed.', slot icon, detail box, Defense and model agree when the window is opened after each line. Two lines with no /wait print only 'Equipment changed.' in both clients.",
+   "bead": "kuluu-next-1yjl.37",
+   "evidence": "docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip with the Equipment window open is refused with the close-window line",
+   "needs": [
+    "kuluu-next-1yjl.106"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You must close the currently open window to use that command.' and keeps the slot, for a running macro line and a typed line; Kuluu runs the macro line and removes the item.",
+   "bead": "kuluu-next-1yjl.106",
+   "evidence": "docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Chat line opens with / while the Equipment window is open",
+   "needs": [
+    "kuluu-next-1yjl.107"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the Say chat line over the window; Kuluu 96b186dcb opens nothing.",
+   "bead": "kuluu-next-1yjl.107",
+   "evidence": "docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json",
+   "identity": "november"
   }
  ]
 }

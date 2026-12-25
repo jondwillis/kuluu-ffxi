@@ -1,0 +1,49 @@
+{
+ "record": "ui-check-batch19",
+ "actor": "implement-084c-w366",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "41821ed12 (build/implement-084c-w347/bin/kuluu-41821ed12, debug native-window)",
+ "server": "local slot 2, private database (--why db), synthetic account xssvnat1111 (Surveynat, charid 10), baseline profile, 1280x720 logical, 15 FPS",
+ "fixture": "Private database only: BLU99/BLM49, zone 230 (-110,0,-55), inventory size 80, ten Little Worm stacks plus Wooden Arrow, Bone Arrow and Bronze Bullet in bag, Hume Slacks in Wardrobe, Hume Tunic in Wardrobe 2. The slot and database were removed at release.",
+ "reference": "Stored frames only; no reference client launched.",
+ "evidence": "artifacts/implement-084c-w366/",
+ "goldens": "None. pair_drive records a golden only with the reference attached.",
+ "checks": {
+  "kuluu-next-zqlo.31.80": {
+   "result": "holds",
+   "container_list": "Up on Inventory goes to Mog Wardrobe 8 and Down returns to Inventory. Left and Right leave the row (row 0 and row 3).",
+   "reopen": "Opens on Wardrobe 2 after that pick, also after Down and Escape; opens on Mog Safe after a Mog Safe pick.",
+   "heading": "'1' for Mog Wardrobe, '2' for Wardrobe 2, blank for Mog Safe. Kuluu has no yellow plate (shared row count text).",
+   "paging": "16-row Ammo list: Right from row 2 goes to the last view keeping the view row (row 8), Right goes to row 15, Right stays. Left goes to row 9, Left to row 0, Left stays. Storage Options scrolls away.",
+   "frames": ["so_up_at_first_kuluu.png", "so_down_at_last_kuluu.png", "w2_picked_kuluu.png", "so_escape_reenter_w2_kuluu.png", "heading_cells.png", "ammo_list_kuluu.png", "page_right_a_kuluu.png", "page_left_b_kuluu.png"]
+  },
+  "kuluu-next-zqlo.31.77": {
+   "result": "holds",
+   "items_1_to_3": "Empty pane under both columns (bottom y 280; reference 294, points box 298), blue job line, 18 pill Type rows in reference order with the pointer on Aquans.",
+   "title": "The Type list title scrolls 'Refine by Type' with a two space gap (type_title_strip.png).",
+   "frames": ["blu_set_open_kuluu.png", "type_0_kuluu.png", "type_title_strip.png"]
+  },
+  "kuluu-next-zqlo.31.81": {
+   "result": "holds",
+   "text": "Current, Objective List and Tutorial keep the Commands column with Quests highlighted and its page arrows.",
+   "frames": ["roe_current_kuluu.png", "roe_objlist_kuluu.png", "roe_tutorial_kuluu.png"]
+  },
+  "kuluu-next-zqlo.31.82": {
+   "result": "holds",
+   "text": "Red page arrows at x 27..41 and 357..371 (reference 26..42 and 357..373). Heading starts at x 74 (reference 77), its centre 7 px higher than the reference. On 'Coalition: Completed Assignments' the right arrow moves to x 362..376, clear of the text (ends 360.5) and inside the window (edge about 382). Missions pages use the same header.",
+   "frames": ["q_current_kuluu.png", "q_coalition_completed_kuluu.png", "m_zilart_kuluu.png"]
+  },
+  "kuluu-next-7m8.27.1.6": {
+   "result": "holds",
+   "text": "Login box x 388..892 y 288..431; register box x 388..892 y 271..414; reference 384..896 y 265..408. Both have a visible border, the mark top left and answers lower right. Register was answered No; no character was created.",
+   "frames": ["login_confirm_kuluu.png", "register_confirm_kuluu.png"]
+  }
+ },
+ "new_differences": {
+  "kuluu-next-zqlo.31.102": "Quests, Missions and RoE list windows draw a monospace face (heading width ratio 1.13).",
+  "kuluu-next-7m8.27.1.7": "Lobby confirm text is left aligned and Yes and No are narrow.",
+  "kuluu-next-zqlo.31.103": "Set editor title reads Set001; reference reads Equipment Sets.",
+  "kuluu-next-zqlo.31.104": "RoE category rows lack the round mark."
+ }
+}

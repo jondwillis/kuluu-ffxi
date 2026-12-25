@@ -851,32 +851,31 @@
   {
    "family": "targeting",
    "scenario": "Target Expressions ON pulse strength on a sub-targeted monster and NPC (Cure <stnpc>, night)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference crop brightness max/min 2.23 (sheep) and 1.9 (Survival Guide); Kuluu 1.14 and 1.11. OFF is flat in both.",
+   "status": "matched",
+   "reason": "Kuluu 7e37b86d8 against the stored reference half, night: crop red max/min sheep 2.10 (reference 2.23), Survival Guide 1.83 (1.9); OFF sheep 1.02, Guide 1.15 (reference 1.03, 1.17).",
    "bead": "kuluu-next-vxne.80",
-   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
-   "identity": "0e8f-w68-62c6934ff"
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w75/seq/",
+   "identity": "0e8f-w75-7e37b86d8"
   },
   {
    "family": "targeting",
    "scenario": "In-range sub-target arrow colour (Cure <stnpc> on a monster or NPC)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference blue-violet, Kuluu cyan.",
+   "reason": "Kuluu 96b186dcb: blue-violet, mean hue 249 deg against reference 245 to 248 deg; out-of-range red and main-target tan unchanged.",
    "bead": "kuluu-next-vxne.81",
-   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
-   "identity": "0e8f-w68-62c6934ff"
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w74/ring1_kuluu.png; artifacts/implement-0e8f-w74/kuluu-96b186d-checks.txt",
+   "identity": "0e8f-w74-96b186dcb"
   },
   {
    "family": "targeting",
    "scenario": "<stnpc> Tab ring lists only targetable named entities (West Ronfaure camp with a model-only prop)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu also offers a nameless model-only entity that the reference skips.",
+   "reason": "Kuluu 96b186dcb: the ring offers Field Manual, Wild Sheep and Survival Guide plus roaming mobs, never the nameless untargetable prop.",
    "bead": "kuluu-next-vxne.82",
-   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
-   "identity": "0e8f-w68-62c6934ff"
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w74/kuluu-96b186d-checks.txt",
+   "identity": "0e8f-w74-96b186dcb"
   }
  ]
 }

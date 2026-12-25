@@ -1,0 +1,57 @@
+{
+  "schema": "kuluu.reference-observation.v1",
+  "date": "2026-12-25",
+  "actor": "implement-084c-w351",
+  "beads": ["kuluu-next-f6s0.27.23.15", "kuluu-next-zdd.6.14", "kuluu-next-fk50.4"],
+  "identities": {
+    "host": "Laptop.local (MacBook)",
+    "kuluu": "d7bf330db (build/implement-084c-w322/bin/kuluu-d7bf330db), baseline profile, 1280x720 logical (2560x1440 frames), 15 FPS",
+    "reference": "4cb22de1, build/reference-november, game 30261102_0, baseline 1280x720, 15 FPS, control port 54361",
+    "server": "shared xi-trial",
+    "characters": "Trialfk (charid 51, Kuluu), Trialfr (charid 50, reference), Tarutaru F",
+    "stored_reference": "docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json and artifacts/implement-084c-w77/"
+  },
+  "frames": "artifacts/implement-084c-w351/ (kNN = Kuluu, rNN = reference)",
+  "staging": ["!addallmonstrosity (Kuluu filter run only)", "!pos -358 -3.15 -470 285", "!changesjob 23 1 / !changesjob 3 49 for the sub job case"],
+  "faculties_filters": {
+    "inputs": "Kuluu: subtract > down, enter (Customization) > down, enter (Faculties) > enter (list) > Type or Refine by cost row, enter.",
+    "matched": [
+      "Type submenu: 20 rows, order, greyed set with all instincts owned, Enter on a greyed row does nothing, wrap, Escape keeps the filter and the cursor row (k03, k04, k10).",
+      "Type Aquans: green row, the 21 rows Crab to Toad in three pages; Unsort and close clear it (k05 to k07).",
+      "Cost window: title, Min ~ Max, OK, Cancel, Unsort, default 1 and 50, edit up +1 and left +10, live list, Min above Max raises Max, 30..30 lists Toad Ins. III only (k17 to k25).",
+      "Cost 5..10 list equals the record. Cancel restores, OK keeps, Unsort resets. Aquans with Min 11 lists Uragnite III, Ruszor III, Toad III (k28 to k34).",
+      "Faculties reopen clears Type and keeps cost; closing all menus clears cost (k36, k40, k41)."
+    ],
+    "points_open_in_the_bead_now_observed_on_the_reference": {
+      "greying_basis": "Trialfr owns only the five starting racial instincts. The reference enables Aquans, Amorphs, Vermin, Birds, Beasts, Plantoids, Lizards and Other, the same set as with all owned (r28). Enter on Aquans gives an empty list (r29). Kuluu 'Lv 1' with the same five instincts enables only Other (k45, k46).",
+      "cost_range_and_greying": "With a cost range that empties every family the same rows stay enabled (r35).",
+      "escape_cost_window": "During a field edit Escape ends the edit and keeps the value (r32). Outside an edit it is Cancel: the range and the title colour go back (r33, r34). Kuluu does the same (k47 to k49)."
+    },
+    "different": [
+      "Type submenu greying: the reference greys by instinct family data, not by owned instincts.",
+      "Racial instinct order (Type Other): reference Hume's I, Hume's II, Elvaan's I, Elvaan's II, Taru. I, II, Mithra's I, II, Galka's I, II (w77 139, 140). Kuluu lists all five I then all five II (k11, k12)."
+    ],
+    "not_checked": ["0x102 wire bytes while filtering", "filters across a zone or species change", "Left or Right outside a field edit on the reference", "pair_drive golden: no key-drive query reads the filter or list rows"]
+  },
+  "job_23": {
+    "reference": {
+      "search_result_main_job_23": "Bracket field drawn blank, '[        /        ]', no race text; flag, name and zone 'Feretory' follow (r01).",
+      "search_result_sub_job_23": "'[NIN99/      ]' with no race text (r21). The same member after !changesjob 3 49 reads '[NIN99/WHM49]Tar' (r22).",
+      "party_member_list_sub_job_23": "'[NIN99/      ]' with no race text; the other row reads '[NIN99/WHM49]Tar' (r19).",
+      "party_job_column_sub_job_23": "'[NIN99/      ]' (r20)."
+    },
+    "kuluu": {
+      "search_result_main_job_23": "'[J2399/J2399]Tar' (k42)",
+      "search_result_sub_job_23": "'[NIN99/J2301]Tar' (k43)"
+    },
+    "not_observable": "A party member whose MAIN job is 23: the server removes a character from its party on entry and refuses invites (monstrosity::CanParty).",
+    "wire": "The search server sends race for a Monstrosity character, so the missing race text is client behaviour."
+  },
+  "feretory_presentation": {
+    "standoff": "Not remeasured. kuluu-next-fk50.4.1 and docs/chase-camera-room-seat-rule-implement-084c-w172-20261224.json show the seat follows the zone-in login state, not the model or race.",
+    "marker_icon": "Reference: the Monstrosity icon (dark cat face in a grey oval) left of 'Rabbit' (r25). Kuluu: red '?' (k00).",
+    "party_name": "Reference: 'A.M. Ra...' in the Solo box (r25), also for a character that never chose a name word. Kuluu: the character name (k00).",
+    "wire_0x0DF": "Body offset 0x18 MonstrosityFlag u16 (0x8000 | display species), 0x1A MonstrosityNameId u16. w77 sample: 01 80 01 80."
+  },
+  "restore": "All tables with a charid column restored for 50 and 51 to the dump taken before the first launch; the second dump has no difference. Clients stopped by port."
+}

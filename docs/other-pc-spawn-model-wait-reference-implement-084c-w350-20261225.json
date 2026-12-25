@@ -1,0 +1,629 @@
+{
+ "schema_version": 1,
+ "id": "other-pc-spawn-model-wait-reference-implement-084c-w350-20261225",
+ "actor": "implement-084c-w350",
+ "date": "2026-12-25 (UTC)",
+ "beads": [
+  "kuluu-next-9go4a"
+ ],
+ "question": "What does the reference wait for between the spawn 0x00D of another PC and the first drawn frame?",
+ "answer": "Model load time only. The actor exists in the frame of the packet. It waits until all nine look slots (face, head, body, hands, legs, feet, main, sub, ranged) have a resident, built model, then fades in over 16 frames at 30 FPS. The wait is a fixed number of client updates per missing model, not disk time: 0 when another live PC (or the observer) wears the same models, 22 updates more when any mesh is missing. No timer, later packet or fade delay is involved.",
+ "setup": {
+  "server": "shared xi-trial, zone 230",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing (30 FPS), observer Surveysixr at (0,2,-20), naked except legs model 8 and ranged model 10",
+  "partner": "Surveyfoun, headless Kuluu d7bf330db, Hume, moved with '!pos x 2 z 230'",
+  "second_pc": "Surveysixn, headless Kuluu, same race and face, at (10,2,-23) in series B2, C and D, otherwise in zone 231",
+  "equipment": "server-side addItem and equipItem through !exec",
+  "probe": "read-only listener on every client frame: actor present, ready bits of the nine look slots, files not resident, actor opacity; incoming 0x00D with payload on the same clock",
+  "host": "MacBook Pro; quiet hold for the timed series; a frame took 34 ms"
+ },
+ "series": [
+  {
+   "series": "A_same_naked",
+   "what": "Same look each time (all slots model 0). No other PC of that look in view; the observer itself wears the same face, head, body, hands, feet, main and sub, but other legs and ranged.",
+   "events": 6,
+   "removal_to_spawn_s": [
+    0.62,
+    5.67
+   ],
+   "updates_after_actor_creation": {
+    "slot_files_ready": {
+     "face": 1,
+     "head": 1,
+     "body": 1,
+     "hands": 1,
+     "legs": 24,
+     "feet": 1,
+     "main": 1,
+     "sub": 1,
+     "ranged": 7
+    },
+    "first_drawn_frame": [
+     24,
+     24
+    ],
+    "first_opaque_frame": [
+     39,
+     39
+    ]
+   },
+   "spawn_packet_to_first_drawn_s": [
+    0.824,
+    0.83
+   ],
+   "spawn_packet_to_opaque_s": [
+    1.337,
+    1.346
+   ],
+   "look_words": [
+    "100",
+    "1000",
+    "2000",
+    "3000",
+    "4000",
+    "5000",
+    "6015",
+    "7000",
+    "8000"
+   ],
+   "later_0x00D_before_opaque": [
+    [
+     [
+      0.07,
+      "1f"
+     ],
+     [
+      0.1,
+      "1f"
+     ],
+     [
+      0.14,
+      "1f"
+     ],
+     [
+      0.17,
+      "1f"
+     ]
+    ],
+    [
+     [
+      0.03,
+      "1f"
+     ]
+    ],
+    [],
+    [
+     [
+      0.03,
+      "1f"
+     ],
+     [
+      0.07,
+      "1f"
+     ]
+    ],
+    [],
+    []
+   ]
+  },
+  {
+   "series": "B_new_equipment",
+   "what": "The partner leaves the zone and comes back. Entries 1 to 5 each wear head, body, hands, legs and feet models that were new to the session where the look words show a change; entry 6 repeats entry 5.",
+   "events": 6,
+   "removal_to_spawn_s": [
+    18.45,
+    21.43
+   ],
+   "updates_after_actor_creation": {
+    "slot_files_ready": [
+     {
+      "face": 1,
+      "head": 24,
+      "body": 1,
+      "hands": 24,
+      "legs": 24,
+      "feet": 1,
+      "main": 1,
+      "sub": 1,
+      "ranged": 7
+     },
+     {
+      "face": 1,
+      "head": 24,
+      "body": 24,
+      "hands": 24,
+      "legs": 24,
+      "feet": 24,
+      "main": 1,
+      "sub": 1,
+      "ranged": 7
+     },
+     {
+      "face": 1,
+      "head": 24,
+      "body": 24,
+      "hands": 24,
+      "legs": 24,
+      "feet": 24,
+      "main": 1,
+      "sub": 1,
+      "ranged": 7
+     },
+     {
+      "face": 1,
+      "head": 24,
+      "body": 24,
+      "hands": 24,
+      "legs": 24,
+      "feet": 24,
+      "main": 1,
+      "sub": 1,
+      "ranged": 7
+     },
+     {
+      "face": 1,
+      "head": 24,
+      "body": 24,
+      "hands": 24,
+      "legs": 22,
+      "feet": 24,
+      "main": 1,
+      "sub": 1,
+      "ranged": 7
+     },
+     {
+      "face": 1,
+      "head": 24,
+      "body": 24,
+      "hands": 24,
+      "legs": 22,
+      "feet": 24,
+      "main": 1,
+      "sub": 1,
+      "ranged": 7
+     }
+    ],
+    "first_drawn_frame": [
+     24,
+     24
+    ],
+    "first_opaque_frame": [
+     39,
+     39
+    ]
+   },
+   "spawn_packet_to_first_drawn_s": [
+    0.825,
+    0.831
+   ],
+   "spawn_packet_to_opaque_s": [
+    1.336,
+    1.343
+   ],
+   "look_words": [
+    [
+     "100",
+     "1181",
+     "2000",
+     "3159",
+     "4137",
+     "5000",
+     "6015",
+     "7000",
+     "8000"
+    ],
+    [
+     "100",
+     "1181",
+     "2197",
+     "3197",
+     "4197",
+     "5197",
+     "6015",
+     "7000",
+     "8000"
+    ],
+    [
+     "100",
+     "1166",
+     "2137",
+     "3197",
+     "4000",
+     "5241",
+     "6015",
+     "7000",
+     "8000"
+    ],
+    [
+     "100",
+     "1172",
+     "2241",
+     "3069",
+     "4241",
+     "5069",
+     "6015",
+     "7000",
+     "8000"
+    ],
+    [
+     "100",
+     "109b",
+     "216e",
+     "3069",
+     "416e",
+     "5069",
+     "6015",
+     "7000",
+     "8000"
+    ],
+    [
+     "100",
+     "109b",
+     "216e",
+     "3069",
+     "416e",
+     "5069",
+     "6015",
+     "7000",
+     "8000"
+    ]
+   ],
+   "later_0x00D_before_opaque": [
+    [
+     [
+      0.82,
+      "14"
+     ]
+    ],
+    [
+     [
+      0.82,
+      "04"
+     ]
+    ],
+    [
+     [
+      0.38,
+      "14"
+     ]
+    ],
+    [
+     [
+      0.41,
+      "14"
+     ]
+    ],
+    [
+     [
+      0.82,
+      "04"
+     ]
+    ],
+    [
+     [
+      0.41,
+      "14"
+     ],
+     [
+      0.89,
+      "04"
+     ]
+    ]
+   ]
+  },
+  {
+   "series": "B2_same_equipment_twin_naked",
+   "what": "In-zone rezones in the entry 6 equipment. A second PC stands in view in another look.",
+   "events": 5,
+   "removal_to_spawn_s": [
+    1.98,
+    2.44
+   ],
+   "updates_after_actor_creation": {
+    "slot_files_ready": {
+     "face": 1,
+     "head": 24,
+     "body": 24,
+     "hands": 24,
+     "legs": 22,
+     "feet": 24,
+     "main": 1,
+     "sub": 1,
+     "ranged": 7
+    },
+    "first_drawn_frame": [
+     24,
+     24
+    ],
+    "first_opaque_frame": [
+     39,
+     39
+    ]
+   },
+   "spawn_packet_to_first_drawn_s": [
+    0.825,
+    0.83
+   ],
+   "spawn_packet_to_opaque_s": [
+    1.333,
+    1.342
+   ],
+   "look_words": [
+    "100",
+    "109b",
+    "216e",
+    "3069",
+    "416e",
+    "5069",
+    "6015",
+    "7000",
+    "8000"
+   ],
+   "later_0x00D_before_opaque": [
+    [
+     [
+      0.82,
+      "04"
+     ]
+    ],
+    [
+     [
+      0.48,
+      "14"
+     ]
+    ],
+    [],
+    [],
+    [
+     [
+      0.82,
+      "04"
+     ]
+    ]
+   ]
+  },
+  {
+   "series": "C_twin_in_view",
+   "what": "As series A, and a second PC of the same race and look stands in view the whole time. Only its ranged model differs.",
+   "events": 6,
+   "removal_to_spawn_s": [
+    2.39,
+    4.31
+   ],
+   "updates_after_actor_creation": {
+    "slot_files_ready": {
+     "face": 1,
+     "head": 1,
+     "body": 1,
+     "hands": 1,
+     "legs": 1,
+     "feet": 1,
+     "main": 1,
+     "sub": 1,
+     "ranged": 7
+    },
+    "first_drawn_frame": [
+     7,
+     7
+    ],
+    "first_opaque_frame": [
+     22,
+     22
+    ]
+   },
+   "spawn_packet_to_first_drawn_s": [
+    0.245,
+    0.248
+   ],
+   "spawn_packet_to_opaque_s": [
+    0.758,
+    0.764
+   ],
+   "look_words": [
+    "100",
+    "1000",
+    "2000",
+    "3000",
+    "4000",
+    "5000",
+    "6015",
+    "7000",
+    "8000"
+   ],
+   "later_0x00D_before_opaque": [
+    [
+     [
+      0.41,
+      "04"
+     ]
+    ],
+    [],
+    [
+     [
+      0.03,
+      "1f"
+     ],
+     [
+      0.07,
+      "1f"
+     ],
+     [
+      0.1,
+      "1f"
+     ],
+     [
+      0.58,
+      "04"
+     ]
+    ],
+    [
+     [
+      0.04,
+      "1f"
+     ],
+     [
+      0.48,
+      "04"
+     ]
+    ],
+    [
+     [
+      0.38,
+      "04"
+     ]
+    ],
+    [
+     [
+      0.41,
+      "04"
+     ]
+    ]
+   ]
+  },
+  {
+   "series": "D_all_resident",
+   "what": "As series C, after the second PC took its ranged item off: every model of the partner is worn by a PC in view.",
+   "events": 5,
+   "removal_to_spawn_s": [
+    2.46,
+    5.61
+   ],
+   "updates_after_actor_creation": {
+    "slot_files_ready": {
+     "face": 1,
+     "head": 1,
+     "body": 1,
+     "hands": 1,
+     "legs": 1,
+     "feet": 1,
+     "main": 1,
+     "sub": 1,
+     "ranged": 1
+    },
+    "first_drawn_frame": [
+     2,
+     2
+    ],
+    "first_opaque_frame": [
+     17,
+     17
+    ]
+   },
+   "spawn_packet_to_first_drawn_s": [
+    0.074,
+    0.075
+   ],
+   "spawn_packet_to_opaque_s": [
+    0.584,
+    0.591
+   ],
+   "look_words": [
+    "100",
+    "1000",
+    "2000",
+    "3000",
+    "4000",
+    "5000",
+    "6015",
+    "7000",
+    "8000"
+   ],
+   "later_0x00D_before_opaque": [
+    [],
+    [
+     [
+      0.03,
+      "1f"
+     ]
+    ],
+    [
+     [
+      0.03,
+      "1f"
+     ]
+    ],
+    [],
+    [
+     [
+      0.03,
+      "1f"
+     ]
+    ]
+   ]
+  }
+ ],
+ "rule": {
+  "start": "The actor is created 0.005 s after the packet, in the same frame. Counts below are updates (frames at 30 FPS) after that.",
+  "slots": "In update 1 the client requests the model file of each slot. A slot whose file is resident is ready at once.",
+  "missing_file": "A missing file is readable 3 updates after the request, whatever the number of files (6 requested together resolved together).",
+  "mesh_build": "Each mesh of a new file then goes through a staged build, one step an update: 17 updates, or 19 for a mesh with one header flag set. All meshes of the actor step side by side (up to 16 at once by the code). An empty model has no build.",
+  "slot_ready": {
+   "resident": 1,
+   "empty model, not resident": 7,
+   "mesh without the flag, not resident": 22,
+   "mesh with the flag, not resident": 24
+  },
+  "draw": "The first drawn frame is the update in which the last slot is ready, or update 2 when all are resident.",
+  "fade": "Opacity rises 1/16 a frame at 30 FPS (1/32 a 60 Hz tick) and is 1 on the 16th frame, 0.51 s after the first drawn frame. Same in every series.",
+  "release": "The models go when their last wearer goes. A same-look respawn 0.6 s after the removal loaded them again.",
+  "in_event": "By the code, the mesh build runs in one step while the local player is in an event. Not observed.",
+  "not_the_cause": [
+   "Number of files: one missing mesh and five missing meshes both take 24 updates.",
+   "Old or new equipment: series A, B and B2 are equal, because the respawn drops the models each time.",
+   "Later packets: the 0x00D that follows (repeat 0x1F, or 0x04 or 0x14) came at any time from 0.03 to 0.89 s, or not at all, with no change of the draw frame."
+  ]
+ },
+ "stored_events": {
+  "source": "docs/other-pc-teleport-update-delay-paired-implement-084c-w292-20261225.json",
+  "sort": "All 23 reference events have the same look (all slots 0), so they cannot separate the readings. No draw follows a later packet. The event at line_to_respawn 0.78 s is not a respawn: it is a repeated 0x1F with no despawn before it, 3.4 s after the spawn, and it holds the 1.75 s maximum.",
+  "without_it": {
+   "events": 22,
+   "first_change_s": [
+    0.98,
+    1.16
+   ],
+   "pixel_threshold_s": [
+    1.07,
+    1.35
+   ]
+  },
+  "agreement": "The 1.07 to 1.35 s are the time at which 60% of the changed pixels passed a threshold in 10 FPS captures, inside the 0.83 to 1.34 s fade of series A."
+ },
+ "kuluu_d7bf330db": {
+  "source": "artifacts/implement-084c-w338/teleport-samples.json, ten rezones",
+  "first_drawn_s": [
+   0.1,
+   0.16
+  ],
+  "opaque_s": [
+   0.62,
+   0.68
+  ],
+  "correction": "The w338 record gives the same time for first visible and full. It read the reveal value. The composite gain in the same samples shows the 15-step baseline fade, so Kuluu is opaque after about 0.65 s, not 0.16 s.",
+  "against_reference": "Equal to series D (0.07 s, 0.59 s) within 0.1 s. Against a load of missing models (0.83 s, 1.34 s) Kuluu starts and ends about 0.7 s early."
+ },
+ "other_rows": "The matched equipment-change row records no model for 7 frames (unequip) to about 24 frames (tunic load). These are the empty-model and mesh counts above, so the same rule covers it.",
+ "fix_specification_if_wanted": {
+  "owner": "kuluu-render-actors: ffxi_actor_render.rs poll_load_actor_tasks (publication), with the dispatch in look_resolver.rs dispatch_look_driven_models",
+  "condition": "Track which (race, slot, model) keys the live PC actors hold, the local player included. At dispatch, set the earliest publication: 0 updates when every slot key is held, 5 when each missing key is an empty model, 22 when any missing key has a mesh. Count updates at 30 Hz. Kuluu's own load time runs inside the wait, it does not add to it. Drop a key when its last holder goes.",
+  "simplification": "The 20-update case (only unflagged meshes missing) is 0.07 s from 22 and needs no separate path.",
+  "unchanged": "BaselineActorFadePlugin already draws the fade.",
+  "unit_tests": [
+   "Two PCs with one look: the second publishes with no wait.",
+   "Remove the only holder, spawn the same look: publication comes 22 updates after dispatch and not before.",
+   "Only an empty ranged model missing: 5 updates.",
+   "A load slower than the wait publishes when it completes."
+  ],
+  "paired_check": "Partner rezone x5 with no other wearer in view: first drawn 0.83 s, opaque 1.34 s after the 0x00D. Then x5 with a same-look PC in view: 0.07 s and 0.59 s. Tolerance 0.1 s.",
+  "precedents": "kuluu-session EventMotionLoader already reproduces the reference's 3-update file wait for event motions. The equipment-change row was scored matched with the gap named load latency."
+ },
+ "unknown": [
+  "Counts at another frame rate. The build advances one step a frame in the 30 FPS trace, so 60 FPS should halve the time.",
+  "The build during an event (code reading only).",
+  "More than 16 meshes at once, for example several PCs that arrive together (code reading only: the rest wait for a place).",
+  "NPC and mob arrivals were not measured."
+ ],
+ "evidence": "artifacts/implement-084c-w350/ (one folder a series: probe.json, tap.json, steps.json; P_pending, P2_roots and P3_stages: file requests, pending counts and build steps per frame; scripts/; before.tsv, after.tsv)",
+ "rows_changed": "none",
+ "cleanup": "Characters 16, 20 and 21 restored by UPDATE and INSERT; after.tsv equals before.tsv. Clients ended."
+}

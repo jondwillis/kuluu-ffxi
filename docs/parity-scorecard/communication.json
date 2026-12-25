@@ -1615,11 +1615,10 @@
   {
    "family": "communication",
    "scenario": "Search: Unity, Monstrosity and Comment rows open a choice list that sends the search",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Unity, Current Area and three Comment rows match bytes; Monstrosity Region/All and four Comment categories send nothing.",
+   "status": "matched",
+   "reason": "Kuluu 41821ed12 sends the reference type and condition bytes for Monstrosity Region and All Areas and Comment Item, Linkshell, Friends and Others; the other picks matched in w320. Monstrosity list stays open, Escape returns to Search; a Comment send opens results and the list reopens on the last category.",
    "bead": "kuluu-next-zdd.7.11",
-   "evidence": "docs/kuluu-check-party-pick-search-criteria-implement-084c-w320-20261225.json",
+   "evidence": "docs/kuluu-check-focus-search-tints-implement-084c-w369-20261225.json",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -1671,6 +1670,35 @@
    "evidence": "docs/linkshell-concierge-pick-kuluu-check-implement-084c-w344-20261225.json; artifacts/implement-084c-w344/c1_pick_gamma_kuluu.png; artifacts/implement-084c-w294/",
    "identity": "november",
    "intent": "reference-defect"
+  },
+  {
+   "family": "communication",
+   "scenario": "Party list, job column and Search results: a Monstrosity job (23) slot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a job 23 slot blank and omits the race text. Kuluu d7bf330db draws J23 with the level and keeps the race.",
+   "bead": "kuluu-next-zdd.6.14",
+   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search choice lists: title and help text of the Monstrosity and Comment lists",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference help reads 'Search current region.' / 'Search all areas.' on those rows and the title scrolls; Kuluu 41821ed12 keeps 'Select area to search.' and a static 'Search'.",
+   "bead": "kuluu-next-zdd.7.13",
+   "evidence": "docs/kuluu-check-focus-search-tints-implement-084c-w369-20261225.json",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search menu: Monstrosity row red tint and Edit Comment row olive tint",
+   "status": "matched",
+   "reason": "Kuluu 41821ed12 tints both plates as the w261 reference frame s1 does; under the cursor both take the shared focus pill.",
+   "bead": "kuluu-next-zdd.7.12",
+   "evidence": "docs/kuluu-check-focus-search-tints-implement-084c-w369-20261225.json",
+   "identity": "november-virtual-gamepad"
   }
  ]
 }

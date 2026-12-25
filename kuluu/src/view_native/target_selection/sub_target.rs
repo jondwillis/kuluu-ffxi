@@ -12,7 +12,9 @@ use crate::view_native::input::heading_to_forward;
 use crate::view_native::text_input::push_system_chat_line;
 
 /// Per-frame snapshot of targetable entities for sub-target candidate
-/// selection (kuluu-render::sub_target owns the pure logic).
+/// selection (kuluu-render::sub_target owns the pure logic). Entities the main
+/// Tab cycle cannot take are left out, such as a nameless untargetable prop;
+/// the caster and corpses stay for the actions that reach them.
 pub(crate) fn gather_sub_target_entities(
     scene_state: &SceneState,
 ) -> Vec<kuluu_render::sub_target::SubTargetEntity> {
@@ -45,6 +47,7 @@ pub(crate) fn gather_sub_target_entities(
     let eye_y = self_pos.y - cam_fy * scene_state.camera_standoff;
     snap.entities
         .iter()
+        .filter(|e| Some(e.id) == self_id || e.is_targetable() || e.is_dead())
         .map(|e| {
             let dx = e.pos.x - self_pos.x;
             let dy = e.pos.y - self_pos.y;

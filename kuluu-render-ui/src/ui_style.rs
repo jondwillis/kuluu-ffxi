@@ -767,6 +767,9 @@ pub mod theme {
     pub const TIMER: Color = Color::srgb_u8(166, 255, 255);
     /// The Wide Scan tracking arrow on the compass rim.
     pub const TRACK_ARROW: Color = Color::Srgba(css::DEEP_SKY_BLUE);
+    /// The in-range sub-target arrow: the reference's blue-violet, hue about 247 degrees
+    /// (docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json).
+    pub const SUB_TARGET_ARROW: Color = Color::srgb_u8(110, 98, 200);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);
     /// Neutral grey of the reference status EXP and NEXT Level lines, about (111, 111, 115).
     pub const NEUTRAL_GREY: Color = Color::srgb_u8(111, 111, 115);

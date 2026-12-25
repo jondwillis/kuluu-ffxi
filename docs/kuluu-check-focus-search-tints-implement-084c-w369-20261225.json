@@ -1,0 +1,25 @@
+{
+ "actor": "implement-084c-w369",
+ "date": "2026-12-25",
+ "host": "Laptop.local (MacBook)",
+ "kuluu": "build/implement-084c-w347/bin/kuluu-41821ed12 (commit 41821ed12), baseline profile, 1280x720, shared xi-trial, 15 FPS. Reference not launched.",
+ "fixture": "Surveysixn (leader, Kuluu) with Surveysixr as a headless partner, Southern San d'Oria; both restored to their saved positions.",
+ "reference_records": [
+  "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+  "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json"
+ ],
+ "frames": "artifacts/implement-084c-w369/",
+ "kuluu-next-zdd.6.12": "Focus pick draws no job column (f1, f2, f4). Rearrange draws it (r2; cells empty '[ / ]' for these anonymous characters). Enter on the member prints mode 121 'Focus targeting is enabled. (Surveysixr)', returns to Party rows on Focus and draws <Surveysixr> by the compass (f3); a second pick prints 'Focus targeting is disabled.' (f5). Party disbanded.",
+ "kuluu-next-zdd.7.11": {
+  "capture": "artifacts/implement-084c-w320/search_proxy.py on port 58369; decrypted by artifacts/implement-084c-w261/search/searchdec.py into search_requests_kuluu.txt; all hashes matched.",
+  "bytes": "6 of 6 equal the reference: Region type 0x00 0014e90a740539c29cc10c80005800c00000; All Areas 0x00 00640002c006000000; Item, Linkshell, Looking for Friends, Others 0x03 0014e6091000000400..700.",
+  "behavior": "Monstrosity list stays open with 'in this region' / 'in all known areas' lines; Escape returns to Search on Monstrosity. Comment send opens Search Results; Escape returns to Search on Comment; the list reopens on the last category.",
+  "not_checked": "Monstrosity Current Region for a region of more than 12 zones (reference unobserved)."
+ },
+ "kuluu-next-zdd.7.12": "Monstrosity plate red and Edit Comment plate olive (s1_kuluu.png, search_menu_ref_vs_kuluu.png). Median Monstrosity plate RGB reference 109,49,55 and Kuluu 153,67,75; plain Name plate 86,89,131 and 99,101,155. Edit Comment judged by eye.",
+ "new_differences": {
+  "kuluu-next-zdd.7.13": "choice-list title and help text",
+  "unfiled": "Dim rows (Friend, Linkshell 2, Ballista) have blue-violet text in the reference and grey text in Kuluu (search_menu_ref_vs_kuluu.png)."
+ },
+ "golden": "none: pair_drive.py golden records only with the reference attached."
+}

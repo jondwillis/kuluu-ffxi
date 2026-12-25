@@ -1,0 +1,52 @@
+{
+ "beads": ["kuluu-next-uz2z"],
+ "actor": "implement-084c-w283",
+ "date": "2026-12-25",
+ "title": "Kuluu-only check of the byte-space actor fade against stored reference readings",
+ "identity": {
+  "kuluu": "commit 998e017cf (batch 16 stage B, not on main), kuluu-998e017cf, baseline menu profile, --timing (30 FPS)",
+  "reference": "stored readings only: xi-on-anything 4cb22de, game 30261102_0",
+  "server": "shared xi-trial",
+  "characters": "Trialak (window client, observer), Trialbk (headless, same binary), both Hume M",
+  "host": "laptop"
+ },
+ "shader": "pass: no wgsl, wesl, shader, pipeline, naga or validation error and no 'byte-space particles skipped', MSAA off and MSAA 4x launches",
+ "paired_scenario": {
+  "scenario": "First person: an actor standing at the camera is drawn see-through",
+  "deviation": "Observer at (159,-2,154.7), not z 158.7: other workers' characters stood on the z 158.7 spot. Same x, heading and focal 280; alpha is measured against each run's own no-actor frame.",
+  "method": "alpha_method of docs/near-camera-fade-paired-observation-implement-084c-w216-20261224.json; the script reproduces that record's reference values",
+  "rows": [
+   {"x": 158.9, "wanted": 0.83, "reference_measured": 0.828, "kuluu_measured": 0.851, "draw_alpha_opacity": 0.833},
+   {"x": 158.85, "wanted": 0.62, "reference_measured": 0.621, "kuluu_measured": 0.638, "draw_alpha_opacity": 0.625},
+   {"x": 158.8, "wanted": 0.42, "reference_measured": 0.42, "kuluu_measured": 0.426, "draw_alpha_opacity": 0.417},
+   {"x": 158.75, "wanted": 0.21, "reference_measured": 0.208, "kuluu_measured": 0.258, "draw_alpha_opacity": 0.208},
+   {"x": 158.7, "wanted": 0.0, "kuluu_measured": 0.0},
+   {"x": 158.95, "wanted": 1.0, "kuluu_measured": 1.0}
+  ],
+  "result": "within 0.1 on every row with MSAA off"
+ },
+ "side_effects": {
+  "arrival": "composite_gain 0.06, 0.25, 0.44, 0.63, 0.82 at 0.1 s steps, then opaque; frames show a translucent then solid body with no dark or bright fringe and no pop",
+  "own_invisible_body": "composite_gain 0.381 (stored reference 0.38); translucent body with a full ground shadow (by eye, alpha not measured from pixels)",
+  "particles": "spell particles and the wall lamp draw with an actor at factor 0.333 in front of the camera",
+  "event_opacity": "Stored reference reading: docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json, display alpha player 0.449, ghost 0.422. The new value 0.469 is 0.02 and 0.047 above them. Not observed in a real event in this check.",
+  "chest_msaa_off": {
+   "source": "shared server, Port Jeuno Shami's Coffer 17784990 (model 969), !exec GetNPCByID(17784990):entityAnimationPacket('kesu')",
+   "composite_gain_then_pixel": [[0.938, 0.702], [0.635, 0.4], [0.342, 0.091]],
+   "reading": "Pixels trail the queried gain by about 0.29 s at every sample, so the drawn alpha equals the gain. Before batch 16 this path blended the gain in linear light (about 0.23 to 0.31 display at gain 0.24 to 0.34, computed on these frames), so the difference from main is small on this dark backdrop."
+  },
+  "chest_msaa4": {
+   "composite_gain_then_pixel": [[0.928, 0.718], [0.605, 0.479], [0.283, 0.165]],
+   "computed_display_alpha_at_gain_0.24": {"main_linear_gain": 0.233, "batch16_linear_gain_pow_0.57": 0.391, "stored_byte": 0.24, "stored_reference_at_1.21_s": 0.21},
+   "computed_display_alpha_at_gain_0.5": {"main_linear_gain": 0.437, "batch16_linear_gain_pow_0.57": 0.584},
+   "reading": "regression, needs-fix: with MSAA the routine fade draws about 0.15 more opaque than main in mid and late fade. The values are computed from the run's before and after frames and the shader; the sampled frames agree in direction, but their timing is too coarse to measure it alone.",
+   "stored_reference": "reference_m2b in docs/trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224.json; its frames are not on this host"
+  }
+ },
+ "remaining": [
+  "MSAA 4x view, routine-colour fade at gain 0.24: computed display alpha 0.39, wanted 0.21 to 0.24 (shader def FFXI_LINEAR_LIGHT_FADE applies the 0.57 exponent).",
+  "MSAA view, near-camera fade: unchanged from before batch 16 by construction (linear (1.25a)^0.57), so the Bead's 0.92/0.81/0.65/0.63 readings remain there. Not measured here. The default preset (Low) has MSAA off."
+ ],
+ "not_checked": ["bright backdrop (factors 0.63, 0.71, 0.83)", "OIT view", "a real 0x6C event", "live reference"],
+ "evidence": "artifacts/implement-084c-w283"
+}

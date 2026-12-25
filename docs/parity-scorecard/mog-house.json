@@ -1147,6 +1147,24 @@
    "bead": "kuluu-next-f6s0.24.9",
    "evidence": "docs/mog-remodel-reentry-and-equipment-viewport-paired-observations-implement-0e8f-w29-20261224.json; artifacts/implement-0e8f-w29/remodel/g0_2f_reentry_ref.png, g0_2f_reentry_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: furnishing list marks placed furnishings apart from unplaced ones",
+   "status": "matched",
+   "reason": "Placed names are pale green and unplaced names white in both clients; under the cursor a placed name stays paler green. The same rows are marked.",
+   "bead": "kuluu-next-q8f1e.5",
+   "evidence": "artifacts/implement-084c-w343/layout/reference-vs-kuluu.jpg; artifacts/implement-084c-w315/l-full.png; docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
+   "identity": "084c-w343-d7bf330db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: wall cursor slot outlines on a partly filled and a full 1F wall",
+   "status": "matched",
+   "reason": "Red double outline on the cursor slot and blue double outlines on the other nearby wall slots, free or held; none visible beside an east slot. Enter on a held slot places nothing.",
+   "bead": "kuluu-next-q8f1e.6",
+   "evidence": "artifacts/implement-084c-w343/layout/reference-vs-kuluu.jpg; artifacts/implement-084c-w315/c1-cursor.png, full-w1.png, w-w2.png; docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
+   "identity": "084c-w343-d7bf330db"
   }
  ]
 }

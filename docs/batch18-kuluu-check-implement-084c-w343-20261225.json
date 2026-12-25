@@ -1,0 +1,51 @@
+{
+ "actor": "implement-084c-w343",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-qe7jy", "kuluu-next-q8f1e.5", "kuluu-next-q8f1e.6", "kuluu-next-f6s0.18.11.8.12"],
+ "identity": "Kuluu d7bf330db (build/implement-084c-w322/bin/kuluu-d7bf330db), baseline, 15 FPS, host Laptop.local, game 30261102_0. No reference client launched: stored reference halves from implement-084c-w311 (job stat block), implement-084c-w315 (Layout list and wall cursor) and implement-084c-w296 (event 2044), pin 4cb22de.",
+ "evidence": "artifacts/implement-084c-w343/",
+ "qe7jy": {
+  "server": "shared xi-trial, account svnat1111; creation left with Escape at the name stage, no character created",
+  "stat_order": "STR DEX VIT AGI INT MND CHR",
+  "job_stage_by_cursor_row": {
+   "hume_male": {"warrior": [8,7,6,7,5,5,6], "monk": [7,7,8,5,5,6,6], "white_mage": [6,5,6,6,6,8,7], "black_mage": [5,7,5,7,8,6,6], "red_mage": [6,6,6,6,7,7,6], "thief": [6,8,6,7,7,5,5]},
+   "tarutaru_male": {"warrior": [7,7,6,8,7,5,6], "monk": [6,7,8,6,7,6,6], "white_mage": [5,5,6,7,8,8,7], "black_mage": [4,7,5,8,10,6,6], "red_mage": [5,6,6,7,9,7,6], "thief": [5,8,6,8,9,5,5]},
+   "galka_male": {"warrior": [9,7,8,7,5,5,5], "monk": [8,7,10,5,5,6,5], "white_mage": [7,5,8,6,6,8,6], "black_mage": [6,7,7,7,8,6,5], "red_mage": [7,6,8,6,7,7,5], "thief": [7,8,8,7,7,5,4]}
+  },
+  "comparison": "All 12 Hume and Tarutaru rows equal the reference frames. All 6 Galka rows equal the game table of docs/copied-game-tables-static-read-implement-084c-w310-20261225.json (no reference frame for Galka). Enter on Thief keeps the Thief row on the name stage; Escape back keeps it on the job and race stages; a race change shows the new race's Thief row.",
+  "frames": "qe7jy/hume-job-sheet.png, qe7jy/tar-job-sheet.png, qe7jy/galka-job-sheet.png, qe7jy/later.png"
+ },
+ "q8f1e": {
+  "server": "private local server (--why db, --from trial), character Surveysixn (copy); rows written by SQL between runs; server removed after the check",
+  "staging": "chars 21: pos_zone 230, moghouse 21; Mog Safe: Simple Bed (placed), Maple Table (unplaced), Brass Flowerpot (placed), six Vana'clock. Partial wall: clocks in slots 2 and 3. Full wall: clocks in slots 2, 3, 4, 0, 1; the sixth unplaced.",
+  "list_colours_rgb": {
+   "method": "Glyph pixels with green over 150 per row, mean; core is the mean of the greener half",
+   "kuluu_placed": {"mean": [163,224,190], "core": [176,242,205]},
+   "kuluu_unplaced": {"mean": [215,218,225], "core": [232,235,242]},
+   "kuluu_cursor_on_placed": {"mean": [200,217,201], "core": [214,234,214]},
+   "kuluu_cursor_on_unplaced": {"mean": [215,217,225], "core": [232,235,242]},
+   "reference_from_w315": {"placed": [163,242,194], "unplaced": [239,238,249], "cursor_on_placed": [212,228,216], "cursor_on_unplaced": [247,239,248]},
+   "note": "Means include antialiasing and shadow. The same rows are marked in both clients."
+  },
+  "wall_cursor": {
+   "partial": "Cursor opened on slot 0 (east, free): red outline, no blue. Left to slot 4 (free): red, blue on held slot 3 below. Down to slot 3 (held): red, blue on slot 4 above and slot 2 below. Enter on the held slot placed nothing; rows unchanged.",
+   "full": "Cursor opened on slot 0 (east, held): red, no blue, as in reference c1-cursor. Left to slot 4 (held): red, blue on held slot 3, as in reference full-w1.",
+   "comparison": "Same slot outlines as the reference frames c1-cursor, full-w1 and w-w2."
+  },
+  "frames": "layout/reference-vs-kuluu.jpg and the other layout/*.jpg"
+ },
+ "f6s0.18.11.8.12": {
+  "server": "shared xi-trial, account svnat1111, zone:280 lease; Susuroon set to status 0 for the run and back to 2; Surveynat returned to zone 230 (-108,0,-55)",
+  "before": "Green Thumb Moogle (17924125) and furrow plants drawn",
+  "after_event_2044_end": "Kuluu still draws the Green Thumb Moogle and the furrow plants. The reference draws neither (w296). Commit 12eac7e02 is in the build and logged no removed actor.",
+  "golden": "docs/trial-goldens/event-keep-mog-garden-susuroon.json: match (entity table position)",
+  "cause": "Not established. 12eac7e02 releases only NPCs that carried no status but the event one (record.revealed false); the Moogle is shown before the event, so it is not released. Static reading of kuluu-render-core/src/entity_table.rs release_event_actors.",
+  "frames": "garden/pre.jpg, garden/after-end.jpg, garden/after-end-furrows.jpg, garden/kuluu-event-lines.log"
+ },
+ "other_observations": [
+  "Kuluu's Layout list title 'Mog Safe 9/50' does not fit its box and scrolls, so the count is cut off at times; the reference shows the whole title with a stacked 9/50.",
+  "Static reading: Kuluu opens a new wall placement on the first free slot; w315 recorded that the reference opens on slot 0 also when it is held. Not run in Kuluu with slot 0 held.",
+  "Kuluu GUI keys sent while a menu was opening were lost or applied late; waits of 4 s or more between keys were reliable."
+ ],
+ "goldens_not_recorded": "pair_drive state exposes neither the creation stat block nor the Layout list's placed marks, and a new golden needs the reference attached."
+}

@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 use kuluu_render_actors::scene::Target;
-use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinRegistry;
+use kuluu_render_gfx::skinned_ffxi_material::{FfxiInstance, FfxiSkinRegistry};
 use kuluu_render_ui::input_mode::InputMode;
 
 const STROBE_DURATION: f32 = 2.1;
@@ -17,11 +17,14 @@ const STROBE_PEAK: f32 = 0.6;
 /// (docs/config-targeting-paired-observations-20261202.json case A).
 const SUB_TARGET_PERIOD: f32 = 0.72;
 
-/// Linear highlight at the bottom and top of the sub-target cycle. The reference brightens a
-/// self actor by nothing at the bottom and by about half its own level at the top
-/// (same record, and artifacts/implement-b978-w45/strobe).
+/// Amount added to the actor's lit colour at the bottom and top of the sub-target cycle.
+/// An addition before the texture stage multiplies a dim actor far more than a bright
+/// one, as the reference does (docs/config-targeting-paired-observations-20261202.json
+/// case A in daylight,
+/// docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json
+/// at night).
 const SUB_TARGET_TROUGH: f32 = 0.0;
-const SUB_TARGET_PEAK: f32 = 0.03;
+const SUB_TARGET_PEAK: f32 = 0.5;
 
 /// Applied Target Expressions switch. `ClientOptions` reads and writes it through its consumer slot.
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,14 +49,13 @@ impl Plugin for TargetHighlightPlugin {
 
 /// Pulses the sub-target candidate for as long as an action asks for one while
 /// [`TargetExpressions`] is on, as the reference does. It reads [`InputMode`] and
-/// submits no command. It runs after [`target_strobe_system`], so it wins on an actor
-/// both mark.
+/// submits no command.
 pub struct SubTargetPulsePlugin;
 
 impl Plugin for SubTargetPulsePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<TargetExpressions>()
-            .add_systems(Update, sub_target_pulse_system.after(target_strobe_system));
+            .add_systems(Update, sub_target_pulse_system);
     }
 }
 
@@ -76,7 +78,8 @@ pub struct SubTargetPulse {
     elapsed: f32,
 }
 
-pub fn sub_target_intensity(elapsed: f32) -> f32 {
+/// The lit-colour addition at `elapsed` seconds into a sub-target cycle.
+pub fn sub_target_lift(elapsed: f32) -> f32 {
     let phase = (elapsed / SUB_TARGET_PERIOD).fract();
     let triangle = 1.0 - (2.0 * phase - 1.0).abs();
     SUB_TARGET_TROUGH + (SUB_TARGET_PEAK - SUB_TARGET_TROUGH) * triangle
@@ -100,7 +103,7 @@ pub(crate) fn sub_target_pulse_system(
     let cur = pulsed_actor(mode.as_deref(), enabled.0);
     if pulse.id != cur {
         if let Some(old) = pulse.id {
-            set_actor_highlight(old, 0.0, &q_actors, &mut registry);
+            set_actor_lift(old, 0.0, &q_actors, &mut registry);
         }
         pulse.id = cur;
         pulse.elapsed = 0.0;
@@ -108,12 +111,7 @@ pub(crate) fn sub_target_pulse_system(
         pulse.elapsed += time.delta_secs();
     }
     if let Some(id) = pulse.id {
-        set_actor_highlight(
-            id,
-            sub_target_intensity(pulse.elapsed),
-            &q_actors,
-            &mut registry,
-        );
+        set_actor_lift(id, sub_target_lift(pulse.elapsed), &q_actors, &mut registry);
     }
 }
 
@@ -159,12 +157,34 @@ fn set_actor_highlight(
     q_actors: &Query<&FfxiRenderActor>,
     registry: &mut FfxiSkinRegistry,
 ) {
+    for_each_actor_instance(world_id, q_actors, registry, |instance| {
+        instance.flags.w = value;
+    });
+}
+
+fn set_actor_lift(
+    world_id: u32,
+    value: f32,
+    q_actors: &Query<&FfxiRenderActor>,
+    registry: &mut FfxiSkinRegistry,
+) {
+    for_each_actor_instance(world_id, q_actors, registry, |instance| {
+        instance.select_lift = value;
+    });
+}
+
+fn for_each_actor_instance(
+    world_id: u32,
+    q_actors: &Query<&FfxiRenderActor>,
+    registry: &mut FfxiSkinRegistry,
+    mut apply: impl FnMut(&mut FfxiInstance),
+) {
     for actor in q_actors {
         if actor.world_id != world_id {
             continue;
         }
         for &slot in actor.instance_slots() {
-            registry.instance_mut(slot).flags.w = value;
+            apply(registry.instance_mut(slot));
         }
         break;
     }
@@ -175,12 +195,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_sub_target_pulse_is_a_triangle_with_the_measured_period() {
-        assert!((sub_target_intensity(0.0) - SUB_TARGET_TROUGH).abs() < 1e-6);
-        assert!((sub_target_intensity(SUB_TARGET_PERIOD / 2.0) - SUB_TARGET_PEAK).abs() < 1e-6);
-        let quarter = sub_target_intensity(SUB_TARGET_PERIOD / 4.0);
+    fn the_sub_target_lift_is_a_triangle_with_the_measured_period() {
+        assert!((sub_target_lift(0.0) - SUB_TARGET_TROUGH).abs() < 1e-6);
+        assert!((sub_target_lift(SUB_TARGET_PERIOD / 2.0) - SUB_TARGET_PEAK).abs() < 1e-6);
+        let quarter = sub_target_lift(SUB_TARGET_PERIOD / 4.0);
         assert!((quarter - (SUB_TARGET_TROUGH + SUB_TARGET_PEAK) / 2.0).abs() < 1e-6);
-        assert!((sub_target_intensity(3.0 * SUB_TARGET_PERIOD) - SUB_TARGET_TROUGH).abs() < 1e-4);
+        assert!((sub_target_lift(3.0 * SUB_TARGET_PERIOD) - SUB_TARGET_TROUGH).abs() < 1e-4);
+    }
+
+    #[test]
+    fn the_peak_lift_multiplies_a_dim_actor_more_than_a_bright_one() {
+        let gain = |lit: f32| (lit + SUB_TARGET_PEAK).min(1.0) / lit;
+        assert!(
+            (2.0..2.4).contains(&gain(0.42)),
+            "night monster: {}",
+            gain(0.42)
+        );
+        assert!(
+            (1.4..1.55).contains(&gain(0.68)),
+            "day actor: {}",
+            gain(0.68)
+        );
+        assert_eq!(
+            (0.42 + SUB_TARGET_TROUGH) / 0.42,
+            1.0,
+            "trough leaves it as lit"
+        );
     }
 
     #[test]

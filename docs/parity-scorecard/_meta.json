@@ -238,6 +238,17 @@
    "host": "Mac mini",
    "date": "2026-12-24"
   },
+  "084c-w360-d7bf330db": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, 1280x720",
+   "kuluu_commit": "d7bf330db",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing",
+   "server": "private local slot 1 from trove-chests, synthetic provider",
+   "host": "laptop",
+   "date": "2026-12-25"
+  },
   "084c-w296-324cc2919": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -322,6 +333,72 @@
    "server": "shared xi-trial",
    "host": "Mac mini",
    "date": "2026-12-24"
+  },
+  "0e8f-w79-8b5af1cf7": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames of 0e8f-w76, baseline",
+   "kuluu_commit": "8b5af1cf7",
+   "kuluu_profile": "run-client.py default baseline, 15 FPS",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-25"
+  },
+  "0e8f-w74-96b186dcb": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames of 0e8f-w68 and implement-0013-w32, baseline",
+   "kuluu_commit": "96b186dcb",
+   "kuluu_profile": "baseline menu profile, Reference Minimum graphics, 15 FPS, 1280x720",
+   "server": "shared xi-trial",
+   "host": "mac mini",
+   "date": "2026-12-24"
+  },
+  "0e8f-w75-7e37b86d8": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS, 1280x720",
+   "kuluu_commit": "7e37b86d8",
+   "kuluu_profile": "run-client.py minimal-ui",
+   "server": "local lazy slot (--why zone-busy), West Ronfaure",
+   "host": "mac mini",
+   "date": "2026-12-25"
+  },
+  "0e8f-w75-d8c87e268": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS, 1280x720",
+   "kuluu_commit": "d8c87e268",
+   "kuluu_profile": "run-client.py minimal-ui",
+   "server": "shared xi-trial",
+   "host": "mac mini",
+   "date": "2026-12-25"
+  },
+  "084c-w343-d7bf330db": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames of 084c-w311, w315 and w296, baseline, 1280x720",
+   "kuluu_commit": "d7bf330db",
+   "kuluu_profile": "run-client.py baseline, 15 FPS",
+   "server": "shared xi-trial; local slot (private database) for the Layout list and wall cursor",
+   "host": "laptop",
+   "date": "2026-12-25"
+  },
+  "084c-w364-41821ed12": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames of earlier workers, baseline, 1280x720",
+   "kuluu_commit": "41821ed12",
+   "kuluu_profile": "run-client.py defaults, 1280x720, 15 FPS",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-25"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

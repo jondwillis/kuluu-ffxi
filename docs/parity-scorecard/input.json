@@ -201,12 +201,12 @@
   {
    "family": "input",
    "scenario": "Config > Effects Screen shaking filter also stops controller vibration",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "artifacts/implement-b978-w39/vibration/stone_filtered.jsonl, stone.jsonl; docs/controller-vibration-research-20261202.md section 3A; Kuluu f01b831d6 plus the vibration change (this commit), reference pin 4cb22de1, game 30261102_0, local slot 3 synmob (not LSB-produced behaviour), Bastok Mines, --timing; 2026-12-22 (implement-b978-w39)",
+   "evidence": "docs/controller-vibration-paired-observations-implement-084c-w354-20261225.json; artifacts/implement-084c-w354/vib/",
    "reason_class": "needs-fix",
-   "reason": "Kuluu half verified: with effect_screen_shaking=1 a Stone cast armed its source and sent no motor value; without it the same cast rumbles. The reference rule is static (option 0x92 bit 17 skips the 0x5F element); a live reference vibration with the row ON is not recorded, so the pair is open.",
-   "identity": "november"
+   "reason": "Paired 2026-12-25: with the row OFF a Stone cast peaks at 15312 in both clients; with the row ON the same cast sends 163 zero motor values on the reference and no rumble request on Kuluu.",
+   "identity": "november-virtual-gamepad"
   },
   {
    "family": "input",
@@ -814,11 +814,11 @@
   {
    "family": "input",
    "scenario": "a critical melee hit vibrates the controller",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "artifacts/implement-b978-w39/vibration/crit.jsonl; docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json; Kuluu f01b831d6 plus the vibration change (this commit), reference pin 4cb22de1, game 30261102_0, local slot 3 synmob (not LSB-produced behaviour), Bastok Mines, --timing; 2026-12-22 (implement-b978-w39)",
+   "evidence": "docs/controller-vibration-paired-observations-implement-084c-w354-20261225.json; artifacts/implement-084c-w354/vib/",
    "reason_class": "needs-fix",
-   "reason": "Source, shape and length match (about 1.0 s). Peak 23436 to 25936 against the recorded 31248. The crit generator (near 2, far 10, sample 0.502) attenuates with camera-to-origin distance, 5.0 to 5.3 yalms in Kuluu; the recorded reference run did not record that distance (31248 is 3.75 yalms under the same law). Needs one reference crit with the camera distance read.",
+   "reason": "Paired 2026-12-25 at one camera distance (eye 5.3 yalms from the held mob): reference peaks 24060 to 26248 over 15 crits, Kuluu 24372 to 24684 over 14; same 0.9 to 1.0 s stepped decay. The older 31248 reference reading had a closer, unrecorded camera.",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -949,6 +949,15 @@
    "bead": "kuluu-next-rmo.2",
    "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
    "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment Commands under Full: assigned Ranged Attack and Call For Help with a mob targeted, screenshot chords with windows hidden and shown, numpad minus",
+   "status": "matched",
+   "reason": "Both: Ctrl/Alt+G send 0x01A ranged attack at the target and Ctrl/Alt+D send call for help, with the same lines; bare G and D do nothing; numpad minus opens the menu; Ctrl/Alt+[ with windows hidden writes one album JPEG and prints 'Screenshot saved. (n/200)', and writes nothing with windows shown or unmodified. Reference 4cb22de1, Kuluu 96b186dcb. File name suffix question: kuluu-next-6hgf7.",
+   "bead": "kuluu-next-vxne.77",
+   "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w77/",
+   "identity": "november"
   }
  ]
 }
