@@ -1566,6 +1566,16 @@ pub struct EntityMaster {
     pub master_act_index: u16,
 }
 
+/// The lock a Talk request or event opcode 0x20 takes on the player, and event end or s2c
+/// 0x052 mode 0 releases
+/// (docs/event-movement-gate-static-trace-implement-0e8f-w16-20261224.json).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ControlLock {
+    pub locked: bool,
+    /// The target of a Talk that no event has answered yet. Losing it releases the lock.
+    pub pending_talk: Option<u32>,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct SceneSnapshot {
     pub stage: Stage,
@@ -1825,6 +1835,10 @@ pub struct SceneSnapshot {
     /// 0x037 `Flags1.FreezeFlag`: the server holds the player in place.
     #[serde(default)]
     pub self_frozen: bool,
+
+    /// The client's own movement lock, separate from a running event.
+    #[serde(default)]
+    pub control_lock: ControlLock,
 
     /// The mount the player is riding, or `None` on foot. Self never appears in
     /// the CHAR_PC stream that carries `Entity::mount` for other players, so this
@@ -6062,6 +6076,7 @@ mod tests {
             self_fishing: None,
             self_server_status: 0,
             self_frozen: false,
+            control_lock: ControlLock::default(),
             self_mount: None,
             self_casting: None,
             myroom: Some(MyRoom {
@@ -6913,6 +6928,7 @@ mod tests {
             "self_fishing",
             "self_server_status",
             "self_frozen",
+            "control_lock",
             "self_mount",
             "self_casting",
             "myroom",
@@ -7138,7 +7154,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

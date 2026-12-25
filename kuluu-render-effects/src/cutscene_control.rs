@@ -12,7 +12,7 @@ use kuluu_snapshot::{CutsceneActor, CutsceneCue, ViewerEvent};
 
 use crate::scheduler_runtime::ROUTINE_FPS;
 use kuluu_render_core::cutscene_mode::CutsceneMode;
-use kuluu_render_core::snapshot::EventLog;
+use kuluu_render_core::snapshot::{EventLog, SceneState};
 
 /// The screen colour that leaves the scene alone, in
 /// [`ffxi_dat::scheduler::ScreenColor::tint`] units.
@@ -610,7 +610,7 @@ pub fn tick_screen_fade(time: Res<Time>, mut fade: ResMut<ScreenFade>, mut add: 
 pub fn drain_cutscene_events(
     events: Res<EventLog>,
     mut cursor: Local<u64>,
-    mut mode: ResMut<CutsceneMode>,
+    (mut mode, state): (ResMut<CutsceneMode>, Option<Res<SceneState>>),
     (programs, mut fade): (Res<FadePrograms>, ResMut<ScreenFade>),
     (mut add, mut log, real): (
         ResMut<ScreenAdd>,
@@ -640,7 +640,7 @@ pub fn drain_cutscene_events(
                 }
             }
             ViewerEvent::CutsceneEnded => {
-                mode.end_event();
+                mode.end();
                 fade.release(programs.fade_in());
                 clear_screen_add(&mut add, &mut log, now, "cutscene_ended");
                 names.clear();
@@ -657,6 +657,11 @@ pub fn drain_cutscene_events(
         }
     }
     *cursor = total;
+    if let Some(state) = state {
+        if mode.control_lock != state.snapshot.control_lock {
+            mode.control_lock = state.snapshot.control_lock;
+        }
+    }
 }
 
 /// Drives [`ScreenAdd`] from each stage 0x72 the scheduler runtime fired. Runs after
@@ -800,14 +805,7 @@ fn apply_cue(
 ) {
     match *cue {
         CutsceneCue::CameraLock { lock } => mode.camera_locked = lock,
-        CutsceneCue::PlayerControl { locked } => {
-            mode.player_released = !locked;
-            mode.script_locked = locked;
-        }
-        CutsceneCue::PresentationKeep => {
-            fade.keep_after_end();
-            mode.keep_control = true;
-        }
+        CutsceneCue::PresentationKeep => fade.keep_after_end(),
         CutsceneCue::HudHide { hide } => mode.hud_event = Some(hide),
         CutsceneCue::Scheduler {
             dat_id,

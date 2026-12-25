@@ -1371,15 +1371,22 @@ mod tests {
     fn an_event_that_holds_the_player_takes_the_target_keys() {
         use kuluu_render::keybinds::Preset;
         const SELF_ID: u32 = 0xE111_0001;
-        for (released, expected) in [(false, None), (true, Some(SELF_ID))] {
+        // A Talk still waiting for its answer holds movement only.
+        let talk_pending = kuluu_render::cutscene::CutsceneMode {
+            control_lock: kuluu_snapshot::ControlLock {
+                locked: true,
+                pending_talk: Some(SELF_ID + 1),
+            },
+            ..Default::default()
+        };
+        let event = kuluu_render::cutscene::CutsceneMode::active_locked();
+        for (cutscene, expected) in [(event, None), (talk_pending, Some(SELF_ID))] {
             let queue = Arc::new(Mutex::new(vec![KeyMsg::Press("F1".to_owned())]));
             let mut app = control_handler_app(queue, Preset::Standard.bindings());
             app.world_mut()
                 .resource_mut::<kuluu_render::SceneState>()
                 .snapshot
                 .self_char_id = Some(SELF_ID);
-            let mut cutscene = kuluu_render::cutscene::CutsceneMode::active_locked();
-            cutscene.player_released = released;
             app.insert_resource(cutscene);
             app.update();
             assert_eq!(app.world().resource::<kuluu_render::Target>().id, expected);

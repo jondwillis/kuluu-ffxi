@@ -1979,7 +1979,8 @@ impl DialogSession {
     }
 
     /// Incoming 0x052 case 0. A server event in progress carries the block flag.
-    pub fn release_cancel(&mut self) {
+    /// Returns true when no server event runs, so the control lock releases too.
+    pub fn release_cancel(&mut self) -> bool {
         let event_flags = if self.active.is_some() {
             ffxi_event::RELEASE_BLOCK_FLAG
         } else {
@@ -1987,6 +1988,7 @@ impl DialogSession {
         };
         self.cancel_enable
             .release(event_flags, self.secondary_flags);
+        self.active.is_none()
     }
 
     pub fn clear(&mut self) {

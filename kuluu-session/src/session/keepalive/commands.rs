@@ -288,6 +288,13 @@ impl Keepalive<'_> {
         }
     }
 
+    fn note_action_sent(&self, target_id: u32, target_index: u16, kind: &crate::state::ActionKind) {
+        log_action_sent(target_id, target_index, kind);
+        if matches!(kind, crate::state::ActionKind::Talk) {
+            let _ = self.event_tx.send(AgentEvent::TalkSent { target_id });
+        }
+    }
+
     pub(super) async fn action_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
             AgentCommand::Action {
@@ -428,7 +435,7 @@ impl Keepalive<'_> {
                         message: format!("action send: {e}"),
                     });
                 } else {
-                    log_action_sent(target_id, target_index, &kind);
+                    self.note_action_sent(target_id, target_index, &kind);
                     if matches!(
                         kind,
                         crate::state::ActionKind::RaiseMenu { .. }

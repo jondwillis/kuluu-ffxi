@@ -1604,13 +1604,15 @@ impl<'a> Keepalive<'a> {
         {
             let _ = self.event_tx.send(AgentEvent::EventStatusReleased);
         }
-        event_transport::receive(
+        if event_transport::receive(
             &mut self.dialog_session,
             &mut self.ctx.cutscene,
             &sub,
             self.self_char_id,
             self.ctx.self_pos,
-        );
+        ) {
+            let _ = self.event_tx.send(AgentEvent::ControlReleased);
+        }
 
         if event_transport::server_ack_matches(&mut self.dialog_session, &sub) {
             let Some(_) = self.dialog_session.active_end() else {

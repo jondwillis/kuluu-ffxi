@@ -4863,9 +4863,9 @@ mod cs_input_lock_tests {
     }
 
     /// Between the frames of a running event the world keys do nothing. The keys
-    /// return when the event releases the player.
+    /// return when the event ends.
     #[test]
-    fn an_event_wait_holds_the_world_keys_until_the_player_is_released() {
+    fn an_event_wait_holds_the_world_keys_until_the_event_ends() {
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut app = gate_app(cmd_tx);
         app.insert_resource(InputMode::World);
@@ -4880,7 +4880,7 @@ mod cs_input_lock_tests {
 
         app.world_mut()
             .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
-            .player_released = true;
+            .end();
         press(&mut app, Key::Space);
         app.update();
         assert!(matches!(
