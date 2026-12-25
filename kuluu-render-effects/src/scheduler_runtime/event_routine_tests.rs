@@ -516,3 +516,64 @@ fn the_actor_camera_stage_switches_the_camera_actor_of_an_event() {
         }
     }
 }
+
+/// Zone 261 event 36 at 399 s: `cmof` gives up the camera of 17846796, and the next cue stops every
+/// routine of that actor. The first use of motion DAT 3430 loads it, so `cmof` starts in the update
+/// that applies the stop. The camera goes free all the same.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn a_stop_cue_keeps_the_camera_release_of_a_routine_that_just_started() {
+    let none = ffxi_dat::scheduler::NO_STAGE_ID;
+    let release = stage(
+        0,
+        StageKind::ActorCameraRelease,
+        ffxi_dat::scheduler::ACTOR_CAMERA_OPCODE,
+        none,
+    );
+    for event in [true, false] {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CutsceneCameraTasks>()
+            .init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+            .init_resource::<kuluu_render_core::entity_table::EntityTable>()
+            .init_resource::<CutsceneActorState>()
+            .add_systems(
+                Update,
+                (
+                    apply_cutscene_actor_cues,
+                    tick_active_schedulers,
+                    dispatch_actor_camera_stages,
+                )
+                    .chain(),
+            );
+        let (device, _) = spawn_device(
+            &mut app,
+            vec![routine(*b"cmof", vec![marker(0), release], event)],
+        );
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(DEVICE_ID, device);
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .take_actor_camera(device);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: CutsceneCue::ActorStopAction {
+                    actor: DEVICE,
+                    key: None,
+                },
+            });
+        app.update();
+        assert!(routine_names(&app, device).is_empty(), "the stop ran");
+        assert_eq!(
+            app.world().resource::<CutsceneCameraTasks>().actor_camera(),
+            (!event).then_some(device),
+            "only an event routine moves the camera"
+        );
+    }
+}
