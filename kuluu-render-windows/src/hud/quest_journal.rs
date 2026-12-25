@@ -871,6 +871,36 @@ mod tests {
     }
 
     #[test]
+    fn the_journal_text_takes_the_proportional_list_face() {
+        use crate::hud::typography::ProportionalFace;
+        use bevy::text::LetterSpacing;
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|panel| {
+                spawn_list(panel, "Bastok: Current Quests", "No quests.", &[], 0, 0);
+            });
+            commands.spawn(Node::default()).with_children(|panel| {
+                spawn_card(panel, "Father and Son", &["Client: Leaute".to_owned()]);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<_> = world
+            .query::<(&Text, Has<ProportionalFace>, Option<&LetterSpacing>)>()
+            .iter(world)
+            .collect();
+        assert_eq!(drawn.len(), 4, "title, empty line, name and card line");
+        for (text, proportional, spacing) in drawn {
+            assert!(proportional, "{}", text.0);
+            assert!(
+                matches!(spacing, Some(LetterSpacing::Px(px)) if *px == text_size::LIST_ROW_TRACKING_PX),
+                "{}",
+                text.0
+            );
+        }
+    }
+
+    #[test]
     fn the_cursor_row_takes_the_shared_side_pointer() {
         let mut app = App::new();
         app.add_systems(Startup, |mut commands: Commands| {

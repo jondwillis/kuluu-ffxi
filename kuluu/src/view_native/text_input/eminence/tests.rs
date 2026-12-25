@@ -314,7 +314,8 @@ fn an_empty_current_list_reads_no_current_objectives_and_0_of_30() {
     assert!(page.rows.is_empty());
     let lists = app.world().resource::<QuestsListPages>();
     let current = lists.get(CURRENT_PAGE).unwrap();
-    assert_eq!(current.heading, "Current 0/30");
+    assert_eq!(current.heading, "Current");
+    assert_eq!(current.count.as_deref(), Some("0/30"));
     assert_eq!(current.empty.as_deref(), Some(NO_CURRENT));
 }
 
@@ -327,8 +328,10 @@ fn the_current_list_counts_and_orders_slots_63_42_then_0_to_29() {
     );
     let lists = app.world().resource::<QuestsListPages>();
     let current = lists.get(CURRENT_PAGE).unwrap();
+    assert_eq!(current.heading, "Current");
     assert_eq!(
-        current.heading, "Current 2/30",
+        current.count.as_deref(),
+        Some("2/30"),
         "every listed slot counts, as the Quests root does"
     );
     let rows: Vec<_> = current
@@ -441,9 +444,9 @@ fn set_opens_on_yes_and_yes_sends_one_request_and_keeps_the_detail() {
         .resource::<QuestsListPages>()
         .get(CURRENT_PAGE)
         .unwrap()
-        .heading
+        .count
         .clone();
-    assert_eq!(current, "Current 1/30");
+    assert_eq!(current.as_deref(), Some("1/30"));
 }
 
 #[test]
@@ -485,7 +488,7 @@ fn remove_opens_on_no_and_no_sends_nothing_and_keeps_the_selection() {
         .cloned()
         .unwrap();
     assert!(current.rows.is_empty());
-    assert_eq!(current.heading, "Current 0/30");
+    assert_eq!(current.count.as_deref(), Some("0/30"));
 }
 
 #[test]

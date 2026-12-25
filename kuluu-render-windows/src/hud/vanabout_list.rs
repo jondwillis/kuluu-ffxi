@@ -920,6 +920,7 @@ mod tests {
             page,
             QuestsListPage {
                 heading: "Current 0/30".into(),
+                count: None,
                 rows: Vec::new(),
                 empty: Some("No current objectives.".into()),
             },
@@ -938,6 +939,7 @@ mod tests {
             page,
             QuestsListPage {
                 heading: "Objective List".into(),
+                count: None,
                 rows: vec![view_row(0, Some("Tutorial"), 0, None)],
                 empty: None,
             },
@@ -946,6 +948,95 @@ mod tests {
         let drawn = texts(&mut app);
         assert!(drawn.contains(&"Tutorial".to_owned()));
         assert!(drawn.iter().all(|text| !text.contains('/')), "{drawn:?}");
+    }
+
+    #[test]
+    fn the_list_window_text_takes_the_proportional_list_face() {
+        use crate::hud::typography::ProportionalFace;
+        use bevy::text::LetterSpacing;
+        let mut app = app(
+            vec![view_row(43, Some("Lizard Skins (VBD)"), 0, Some(1))],
+            0,
+        );
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<_> = world
+            .query::<(&Text, Has<ProportionalFace>, Option<&LetterSpacing>)>()
+            .iter(world)
+            .collect();
+        assert_eq!(drawn.len(), 3, "heading, name and count");
+        for (text, proportional, spacing) in drawn {
+            assert!(proportional, "{}", text.0);
+            assert!(
+                matches!(spacing, Some(LetterSpacing::Px(px)) if *px == style::text_size::LIST_ROW_TRACKING_PX),
+                "{}",
+                text.0
+            );
+        }
+    }
+
+    #[test]
+    fn a_heading_count_starts_at_the_middle_of_the_window() {
+        let page = MenuPageId(6);
+        let mut app = app(Vec::new(), 0);
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("roe-count-test");
+        providers.register(MenuRoute::Quests, owner).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::Quests,
+                owner,
+                page,
+                MenuPageContent {
+                    title: "RoE".into(),
+                    rows: Vec::new(),
+                    vertical: MenuVerticalPolicy::Wrap,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        ..default()
+                    },
+                },
+            )
+            .unwrap();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Quests,
+            page,
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.insert_resource(DynamicMenu {
+            provider: providers.projection(MenuRoute::Quests, page).cloned(),
+            ..default()
+        });
+        app.insert_resource(QuestsListPages(vec![(
+            page,
+            QuestsListPage {
+                heading: "Current".into(),
+                count: Some("0/30".into()),
+                rows: Vec::new(),
+                empty: None,
+            },
+        )]));
+        app.update();
+        let world = app.world_mut();
+        let cells: Vec<(String, Node, Entity)> = world
+            .query::<(&Text, &Node, &ChildOf)>()
+            .iter(world)
+            .map(|(text, node, parent)| (text.0.clone(), node.clone(), parent.parent()))
+            .collect();
+        let find = |label: &str| {
+            cells
+                .iter()
+                .find(|(text, ..)| text == label)
+                .expect("the header text is drawn")
+        };
+        let (_, heading, line) = find("Current");
+        assert_eq!(find("0/30").2, *line, "one line");
+        assert_eq!(
+            heading.width,
+            WINDOW_WIDTH.times(0.5).plus(NAME_INSET.times(-1.0)).val()
+        );
+        assert_eq!(heading.flex_shrink, 0.0);
     }
 
     #[test]
