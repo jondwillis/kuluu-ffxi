@@ -251,6 +251,8 @@ pub use kuluu_render_world::nameplate;
 pub use kuluu_render_world::nameplate_billboard;
 pub use kuluu_render_world::nameplate_final_pass;
 pub use kuluu_render_world::nameplate_icons;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_world::objective_fence;
 pub use kuluu_render_world::picking;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::rumble;
@@ -1277,6 +1279,7 @@ mod world_presentation_tests {
         #[cfg(not(target_arch = "wasm32"))]
         {
             assert!(group.enabled::<zone_clouds::ZoneCloudsPlugin>());
+            assert!(group.enabled::<objective_fence::ObjectiveFencePlugin>());
             let without = ViewerFeaturePlugins
                 .build()
                 .disable::<weather_particles::WeatherParticlesPlugin>();

@@ -144,6 +144,7 @@
   "nameplate_locator": "core",
   "nameplate_marker": "ui",
   "nameplate_overlay": "core",
+  "objective_fence": "world",
   "near_camera_fade": "actors",
   "npc_arrival_timing": "actors",
   "npc_presentation_adapter": "actors",
