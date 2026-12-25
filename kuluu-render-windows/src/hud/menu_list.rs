@@ -19,7 +19,7 @@ mod slot_pill;
 use bevy::ecs::system::EntityCommands;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::text::LetterSpacing;
+use bevy::text::{LetterSpacing, LineHeight};
 use bevy::ui_widgets::Button;
 
 use super::chrome::{menu_frame, spawn_title_row, PanelChrome};
@@ -58,6 +58,15 @@ const QUESTION_GAP: Length = Length::points(24.0);
 /// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
 pub(super) const QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH.times(2.25);
 pub(super) const QUESTION_BOX_HEIGHT: Length = Length::points(88.0);
+/// The reference Raise box, 112 by 64 at 1280x720: two question lines 14 apart
+/// over two stacked pills (artifacts/implement-084c-w443/h02-raise-box.png).
+pub(super) const STACKED_QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH;
+const STACKED_QUESTION_BOX_HEIGHT: Length = ROW_HEIGHT.times(4.0);
+const STACKED_QUESTION_PITCH: Length = Length::points(14.0);
+/// The line height of a list face text left to Bevy's default.
+const DEFAULT_LINE_HEIGHT: f32 = 1.2;
+/// Room left of a stacked question's pill, which leaves it 88 wide.
+const STACKED_ANSWER_INDENT: Length = PILL_ROW_INDENT.plus(style::space::GUTTER.times(2.0));
 /// Room between a list frame's rules and its first and last rows, for windows that size
 /// their own frame.
 pub(super) const FRAME_PADDING: Length = Length::points(4.0);
@@ -425,17 +434,51 @@ impl Plugin for MenuListPlugin {
     }
 }
 
+/// The parts of a list's question line that its answer layout sets.
+type QuestionLine = (
+    &'static RowPart,
+    &'static mut TextLayout,
+    &'static mut LetterSpacing,
+    &'static mut LineHeight,
+    &'static mut Node,
+);
+
+/// Wraps a question, and condenses a stacked one into its narrow box.
 fn wrap_questions(
-    lists: Query<&Children, With<WrappedQuestion>>,
-    mut parts: Query<(&RowPart, &mut TextLayout)>,
+    lists: Query<(&Children, Option<&AnswerLayout>), With<WrappedQuestion>>,
+    mut parts: Query<QuestionLine, Without<WrappedQuestion>>,
 ) {
-    for children in &lists {
+    for (children, answer_layout) in &lists {
+        let stacked = answer_layout == Some(&AnswerLayout::Stacked);
+        let (tracking, line_height, side) = if stacked {
+            (
+                style::text_size::NARROW_TRACKING_PX,
+                STACKED_QUESTION_PITCH.pt() / style::text_size::LIST.pt(),
+                style::space::GUTTER,
+            )
+        } else {
+            (
+                style::text_size::LIST_ROW_TRACKING_PX,
+                DEFAULT_LINE_HEIGHT,
+                ROW_END,
+            )
+        };
+        let tracking = LetterSpacing::Px(tracking);
+        let line_height = LineHeight::RelativeToFont(line_height);
+        let margin = UiRect::horizontal(side.val());
         for child in children.iter() {
-            let Ok((RowPart::Question, mut layout)) = parts.get_mut(child) else {
+            let Ok((RowPart::Question, mut layout, mut spacing, mut height, mut node)) =
+                parts.get_mut(child)
+            else {
                 continue;
             };
             if layout.linebreak != bevy::text::LineBreak::WordBoundary {
                 layout.linebreak = bevy::text::LineBreak::WordBoundary;
+            }
+            spacing.set_if_neq(tracking);
+            height.set_if_neq(line_height);
+            if node.margin != margin {
+                node.margin = margin;
             }
         }
     }
@@ -464,6 +507,16 @@ pub(super) fn shape_question_box(node: &mut Node) {
 pub(super) fn shape_column_question_box(node: &mut Node) {
     shape_question_box(node);
     node.margin.left = style::space::LIST_COLUMN_INDENT.val();
+}
+
+/// Gives a question list the shape of the box whose answers stack under the
+/// question, as the Raise offer's.
+pub(super) fn shape_stacked_question_box(node: &mut Node) {
+    node.width = STACKED_QUESTION_BOX_WIDTH.val();
+    node.min_width = STACKED_QUESTION_BOX_WIDTH.val();
+    node.min_height = STACKED_QUESTION_BOX_HEIGHT.val();
+    node.align_content = Node::default().align_content;
+    node.margin.left = Val::ZERO;
 }
 
 /// Shows `want` in a list frame, or hides the frame. A hidden list keeps no
@@ -617,6 +670,7 @@ pub(super) fn spawn_slots_in(
         style::text_font(style::text_size::LIST),
         ProportionalFace,
         LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX),
+        LineHeight::default(),
         TextColor(theme::TEXT),
         TextLayout::no_wrap(),
         style::text_outline(),
@@ -1105,11 +1159,15 @@ fn draw_menu_lists(
                 continue;
             };
             let slot = slot.0;
-            let answers = list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked);
+            let stacked = answer_layout == Some(&AnswerLayout::Stacked);
+            let answers = list.question.is_some() && !stacked;
             place_answer(&mut node, answers, slot + 1 == list.rows.len());
             let row = list.rows.get(slot);
-            let pill_bar = row.is_some_and(|row| row.pill) && list.question.is_none();
-            let (indent, end) = if pill_bar && row.is_some_and(|row| row.centered) {
+            let pill = row.is_some_and(|row| row.pill);
+            let pill_bar = pill && list.question.is_none();
+            let (indent, end) = if pill && stacked && list.question.is_some() {
+                (STACKED_ANSWER_INDENT, PILL_ROW_END)
+            } else if pill_bar && row.is_some_and(|row| row.centered) {
                 (PILL_ROW_INDENT, PILL_ROW_INDENT)
             } else if pill_bar {
                 (PILL_ROW_INDENT, PILL_ROW_END)

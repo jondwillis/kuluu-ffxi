@@ -189,10 +189,7 @@ fn spawn_death_prompt(mut commands: Commands) {
 /// its own.
 fn shape_confirm(node: &mut Node, stacked: bool) {
     if stacked {
-        node.width = style::space::PANEL_WIDTH.plus(style::space::MARGIN).val();
-        node.margin.left = Val::ZERO;
-        node.min_height = style::space::TOP_ROW.times(2.5).val();
-        node.align_content = Node::default().align_content;
+        menu_list::shape_stacked_question_box(node);
     } else {
         menu_list::shape_column_question_box(node);
     }
@@ -280,21 +277,16 @@ fn update_death_prompt_system(
         }
         let stacked = *layout == AnswerLayout::Stacked;
         let width = if stacked {
-            style::space::PANEL_WIDTH.plus(style::space::MARGIN).val()
+            menu_list::STACKED_QUESTION_BOX_WIDTH.val()
         } else {
             menu_list::QUESTION_BOX_WIDTH.val()
-        };
-        let answer: fn(&'static str) -> MenuListRow = if stacked {
-            MenuListRow::new
-        } else {
-            MenuListRow::pill
         };
         menu_list::present_with_min_width(
             &mut node,
             &mut list,
             boxed.then(|| MenuList {
                 question: Some(confirm_question(offer).into()),
-                rows: vec![answer("Yes"), answer("No")],
+                rows: vec![MenuListRow::pill("Yes"), MenuListRow::pill("No")],
                 cursor: Some(usize::from(!accept)),
                 focused: true,
             }),
