@@ -184,10 +184,22 @@ pub(super) fn summary(form: &CharCreateForm) -> String {
 
 const STAT_NAMES: [&str; 7] = ["STR", "DEX", "VIT", "AGI", "INT", "MND", "CHR"];
 
-/// The base-stat block of a lobby race, STR to CHR, as the reference's race
-/// stage shows it on game 30261102_0.
-pub(super) fn stat_block(race: u8) -> Option<String> {
-    let values: [u8; 7] = match race {
+/// What each starting job adds to a race's Warrior stats, Warrior to Thief,
+/// the same for every race. Recorded in
+/// docs/copied-game-tables-static-read-implement-084c-w310-20261225.json.
+const JOB_STAT_OFFSETS: [[i8; 7]; 6] = [
+    [0, 0, 0, 0, 0, 0, 0],
+    [-1, 0, 2, -2, 0, 1, 0],
+    [-2, -2, 0, -1, 1, 3, 1],
+    [-3, 0, -1, 0, 3, 1, 0],
+    [-2, -1, 0, -1, 2, 2, 0],
+    [-2, 1, 0, 0, 2, 0, -1],
+];
+
+/// The base-stat block of a lobby race and starting job, STR to CHR, as the
+/// reference's creation stages show it on game 30261102_0.
+pub(super) fn stat_block(race: u8, job: u8) -> Option<String> {
+    let warrior: [u8; 7] = match race {
         1 | 2 => [8, 7, 6, 7, 5, 5, 6],
         3 | 4 => [9, 7, 7, 6, 4, 6, 6],
         5 | 6 => [7, 7, 6, 8, 7, 5, 6],
@@ -195,10 +207,11 @@ pub(super) fn stat_block(race: u8) -> Option<String> {
         8 => [9, 7, 8, 7, 5, 5, 5],
         _ => return None,
     };
+    let offsets = JOB_STAT_OFFSETS.get(usize::from(job).checked_sub(1)?)?;
     let lines: Vec<String> = STAT_NAMES
         .iter()
-        .zip(values)
-        .map(|(name, value)| format!("{name}: {value}"))
+        .zip(warrior.iter().zip(offsets))
+        .map(|(name, (base, offset))| format!("{name}: {}", base.saturating_add_signed(*offset)))
         .collect();
     Some(lines.join("\n"))
 }

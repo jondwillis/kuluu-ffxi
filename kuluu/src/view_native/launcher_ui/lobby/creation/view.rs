@@ -544,7 +544,7 @@ pub(super) fn redraw(
             Color::NONE
         }));
     }
-    let stats = model::stat_block(form.race).unwrap_or_default();
+    let stats = model::stat_block(form.race, form.job).unwrap_or_default();
     set(
         &mut texts.p0(),
         format!("{}\n\n{stats}", model::stat_heading(form.race)),
