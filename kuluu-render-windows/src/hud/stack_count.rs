@@ -380,6 +380,8 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::style::text_size;
+    use crate::hud::typography::MenuLabelFace;
 
     #[test]
     fn the_four_keys_set_one_number_inside_its_range() {
@@ -490,6 +492,43 @@ mod tests {
     }
 
     #[test]
+    fn the_count_captions_take_the_slanted_menu_face() {
+        use bevy::ecs::system::RunSystemOnce;
+        #[derive(Component)]
+        struct Part(StackCountPart);
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|parent| spawn(parent, Part));
+            })
+            .unwrap();
+        let drawn: Vec<(StackCountPart, bool, FontSize)> = world
+            .query::<(&Part, Has<MenuLabelFace>, &TextFont)>()
+            .iter(&world)
+            .map(|(part, menu, font)| (part.0, menu, font.font_size))
+            .collect();
+        let of = |want: StackCountPart| {
+            let (_, menu, size) = drawn.iter().find(|(part, ..)| *part == want).unwrap();
+            (*menu, *size)
+        };
+        assert_eq!(
+            of(StackCountPart::All),
+            (true, text_size::RULE_TITLE.into())
+        );
+        for part in [
+            StackCountPart::Value,
+            StackCountPart::Max,
+            StackCountPart::One,
+        ] {
+            assert_eq!(of(part), (true, text_size::TITLE.into()), "{part:?}");
+        }
+        assert!(!of(StackCountPart::Less).0, "the arrows are not captions");
+    }
+
+    #[test]
     fn the_drawn_row_reads_as_the_reference_control() {
         let mut count = StackCount::new(12);
         count.up();
@@ -504,7 +543,7 @@ mod tests {
         .into_iter()
         .map(|part| part_style(Some(&count), part).0)
         .collect();
-        assert_eq!(row, "All\u{25c4}2/12\u{25ba}1");
+        assert_eq!(row, "All\u{25c4}2/ 12\u{25ba}1");
         assert!(part_style(None, StackCountPart::Value).0.is_empty());
     }
 }
