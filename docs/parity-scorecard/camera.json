@@ -126,12 +126,12 @@
   {
    "family": "camera",
    "scenario": "Near-camera actor fade: large-model actor uses far = model radius and near = radius - 0.4",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.31",
-   "evidence": "docs/fenrir-fade-survey-131d-w132-20261206.json (survey-131d-w132, 2026-12-05; reference pin 4cb22de baseline; Kuluu w125 build with the default rule only; local server slot 0)",
-   "reason": "Paired in Mhaura with GM dynamic NPCs at eye h 0.5 to 2.7 (eye 16,10 on both). Reference: Fenrir (look 792, +0x85C non-zero) reads 0.0 at h 1.0, 0.134 at 2.0, 0.884 at 2.3, 1.0 at 2.5; Titan (794) reads 0.02 at 0.76 and 0.37 at 0.9; look 404 (+0x85C zero) reads 1.0 at h 1.0 and 0.5 at 0.35. Kuluu reads 1.0 for every Fenrir and Titan (no large rule) and 0.5 for the 404 control. The reference ramp is 0.4 wide with near 1.946 (Fenrir) and 0.752 (Titan), not the static 2.096 and 0.56, so the dwfc.5.31 radius source needs these values.",
+   "evidence": "docs/fade-and-shadow-kuluu-check-implement-084c-w398-20261225.json; artifacts/implement-084c-w398/fenrir/; reference half docs/fenrir-fade-survey-131d-w132-20261206.json",
+   "reason": "Eight readings (looks 792, 794, 404) equal the reference values within 0.001.",
    "reason_class": "needs-fix",
-   "identity": "november"
+   "identity": "084c-w398-e00492145"
   },
   {
    "family": "camera",
