@@ -1291,6 +1291,16 @@
    "bead": "kuluu-next-xgt2",
    "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json; artifacts/implement-084c-w504/burst1_sheet.png; artifacts/implement-084c-w489/net/netsheet.png",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Objective area fence: the outer glow of the light pillars pulses",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference outer glow pulses about plus or minus 12 percent with a 1.06 s period (w493, 22.5 to 28.5 px on one pillar). Kuluu e9d545869 does not pulse: widths are constant over 10 frames.",
+   "bead": "kuluu-next-hogax",
+   "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | artifacts/implement-084c-w502/stage10/",
+   "identity": "084c-w502-e9d545869"
   }
  ]
 }
