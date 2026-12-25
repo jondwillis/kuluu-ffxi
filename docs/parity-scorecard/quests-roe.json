@@ -273,12 +273,11 @@
   {
    "family": "quests-roe",
    "scenario": "Status page 2 > Quests with Vana'Bout 0x110/0x111 injects: Quests window with Current, Completed and the Records of Eminence block (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.4",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/v1_q_ref.png v1_k_kul.png v1_inj_ref.png",
+   "evidence": "docs/quests-vanabout-0x110-0x111-retrial-implement-084c-w362-20261225.json ; artifacts/implement-084c-w362/ (q0, q1, q1_vb pairs); Kuluu d7bf330db, synthetic provider, implement-084c-w362 2026-12-25",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens quest00 with Current/Completed and a Records of Eminence block (Current 0/30, Objective List, Vana'Bout row dim before the inject, Plaudits, Sparks, Unity Accolades, Deeds, Number Completed). Kuluu's Quests row shows 'This command is not available yet.' and opens no window."
+   "reason": "Paired 2026-12-25: both show the same rows, order and values before and after the injects; Vana'Bout lights and takes the cursor."
   },
   {
    "family": "quests-roe",
