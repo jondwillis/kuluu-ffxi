@@ -1,0 +1,79 @@
+{
+ "schema": "reference-observations",
+ "observer": "implement-084c-w392",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-ctw2.3.1", "kuluu-next-ctw2.3.1.2", "kuluu-next-ctw2.3.1.3", "kuluu-next-ctw2.3.1.4", "kuluu-next-ctw2.3.1.5"],
+ "static_record": "docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_build": "build/reference-november, baseline profile, 1280x720, 15 FPS (divisor 4), macOS Metal",
+  "server": "local server slot 3 (baseline database), character Surveythrr; headless Kuluu partner Surveythrn (main checkout target/debug/kuluu of 2026-12-25 03:56, used only to hold a second character)"
+ },
+ "method": "Zone 270, native mobs despawned, !godmode, !addtime 1512 (day). Setting through /localsettings shadows normal|high|off; value read back with reference_readback.py --option 0x3a (0 Normal, 1 Off, 2 High). Ratio = luminance of a frame divided by the Off frame (or the frame after the body is gone) of the same pose and camera, on the same pixels.",
+ "evidence_root": "artifacts/implement-084c-w392",
+ "readings": [
+  {
+   "reading": "blob during a mob death",
+   "bead": "kuluu-next-ctw2.3.1.3",
+   "setting": 0,
+   "fixture": "player (-223,30.25,111) rot 0, camera pitched down, one !synmob hold 2340, killed with !exec GetMobByID(17885184):setHP(0); 198 frames, one each 0.2 s",
+   "measured": {
+    "body_opacity_frames_85_to_92": [0.96, 0.87, 0.71, 0.56, 0.38, 0.24, 0.08, 0.02],
+    "blob_ratio_frames_0_to_91": "constant; 0.149 at (950,237), 0.521 in box (964,232,978,240); the two row profiles at frames 80 and 91 are identical",
+    "blob_ratio_from_frame_92": 1.0,
+    "body_opacity_definition": "mean over 5743 body pixels of (frame - empty) / (frame80 - empty)",
+    "static_blob_centre_ratio": 0.29
+   },
+   "frames": ["death/f0080.png", "death/f0086.png", "death/f0088.png", "death/f0090.png", "death/f0091.png", "death/f0092.png", "death/f0197.png", "death/meta.json"],
+   "verdict": "confirms: the blob does not thin with the body; it is at full strength until the body is gone",
+   "note": "In the death frames the pixels next to the blob centre read 0.12 to 0.21, below the computed 0.265. The mob had moved from its static place. Cause not established."
+  },
+  {
+   "reading": "attached models of another player, Normal",
+   "bead": "kuluu-next-ctw2.3.1.2",
+   "setting": 0,
+   "fixture": "player (-223,30.25,111), partner (-219,30.25,108), 5.0 yalms",
+   "measured": {
+    "standing": "one blob under the partner",
+    "sitchair": "one blob, same place and width as standing; no second patch",
+    "rod": "not taken",
+    "mounted": "not taken"
+   },
+   "frames": ["sheet_r2_stand.png", "sheet_r2_chair.png", "r2_stand_normal.png", "r2_stand_off.png", "r2_chair_normal.png", "r2_chair_off.png"],
+   "verdict": "chair confirms; rod and rider not read",
+   "note": "After !mount 1 Surveythrn the reference drew no body and no shadow for the partner, and it stayed undrawn after a dismount, a rezone and a partner relaunch. r2_mount_*, r2_rod_*, r2_stand2_* show no partner and are not evidence."
+  },
+  {
+   "reading": "High distance limit",
+   "bead": "kuluu-next-ctw2.3.1.4",
+   "setting": "0, 2, 1",
+   "fixture": "player (-241,30.2,126) rot 0, !synmob hold 2340 at (-196.7,30,119.6), 44.7 yalms",
+   "measured": {
+    "high": "thin lattice silhouette at the far mob's feet; 66 pixels below 0.8, quantiles 10/50/90 = 0.26/0.29/0.54",
+    "normal": "no visible patch at the far mob (2 pixels below 0.75)",
+    "off": "reference frame"
+   },
+   "frames": ["far2_normal.png", "far2_high.png", "far2_off.png", "sheet_far2.png", "far2_ratio_far2_high.png"],
+   "verdict": "confirms: High casts a silhouette at 44.7 yalms",
+   "note": "The covered ratio does not separate silhouette from quad here; the lattice shape does. The table gives a flat quad under Normal at 20 yalms or more. None was visible at 44.7 yalms; terrain may hide it. Cause not established."
+  },
+  {
+   "reading": "High against Normal for the player",
+   "bead": "kuluu-next-ctw2.3.1.4",
+   "setting": "0, 2, 1",
+   "fixture": "player (-223,30.25,111) rot 0, frames 2 s apart",
+   "measured": {"normal_median_and_mean": [0.509, 0.509], "high_median_and_mean": [0.509, 0.509], "pixels_below_0.7": [3611, 3496], "mean_abs_luminance_difference": 0.79},
+   "frames": ["p_normal.png", "p_high.png", "p_off.png", "sheet_player_n_h_off.png"],
+   "verdict": "confirms: High and Normal are the same draw for the player"
+  }
+ ],
+ "extra_observation": {
+  "player_silhouette_ratio_depends_on_the_spot": "0.509 at (-223,30.25,111); 0.24 (quantiles 0.23/0.24/0.27) at (-223,30.25,107), equal under Normal (far_normal.png) and High (far_high.png) against far_off.png",
+  "against": "table: silhouette keep 0.498 at the feet",
+  "note": "A second draw over overlapping ground triangles would give 0.25. Not verified."
+ },
+ "not_taken": ["rod and mounted rider of another player", "cut-out texture under High", "own chocobo rider under Normal", "Mog House at the three values", "character selection under Off"],
+ "scorecard": "unchanged"
+}
