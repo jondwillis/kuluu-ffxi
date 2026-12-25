@@ -9069,18 +9069,23 @@ mod tests {
         assert!(e.list_window_open());
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.exec_pointer(), 4);
-        e.submit_list_selection(Some(ListSelection { group_id: 101 }));
+        e.submit_list_selection(Some(ListSelection {
+            slot: 1,
+            group_id: 101,
+            attributes: 0x0005_00C5,
+        }));
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.step(), StepResult::Done);
         let local = e.actor_state.lock().unwrap().work_local;
-        assert_eq!([local[1], local[2], local[3]], [7, 101, 0]);
+        assert_eq!([local[1], local[2], local[3]], [1, 101, 0x0005_00C5]);
 
         let mut e = vm(data, vec![7]);
+        e.actor_state.lock().unwrap().work_local[1..=3].fill(9);
         assert_eq!(e.step(), StepResult::Waiting);
         e.submit_list_selection(None);
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[1..=3], [0, 0, 0]);
     }
 
     /// Case 0x10 opens the window without a yield; case 0x11 holds at its own

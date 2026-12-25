@@ -1226,6 +1226,33 @@ mod tests {
         assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
     }
 
+    /// The Times Active rows of the concierge detail are wider than the window.
+    /// The reference draws them in full, past the right border
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    #[test]
+    fn a_row_wider_than_the_window_is_not_cut() {
+        let mut app = app(true);
+        let row = "Times Active (Weekdays): 6:00 p.m. to 11:00 p.m.";
+        show(
+            &mut app,
+            Some(selection("Information for AlphaShell:", &[row])),
+            0,
+        );
+        let world = app.world_mut();
+        let overflows: Vec<Overflow> = world
+            .query_filtered::<&Node, Or<(With<EventQueryRow>, With<EventQueryWindow>)>>()
+            .iter(world)
+            .map(|node| node.overflow)
+            .collect();
+        assert_eq!(overflows, vec![Overflow::visible(); QUERY_SLOTS + 1]);
+        let labels: Vec<bevy::text::LineBreak> = world
+            .query_filtered::<&TextLayout, With<EventQueryRowText>>()
+            .iter(world)
+            .map(|layout| layout.linebreak)
+            .collect();
+        assert_eq!(labels, vec![bevy::text::LineBreak::NoWrap; QUERY_SLOTS]);
+    }
+
     /// A Magian trial row names its item through a label tag: the name draws
     /// green in log form, and no item card opens. An item-aware query row
     /// still opens its card.

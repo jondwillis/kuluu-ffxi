@@ -638,7 +638,7 @@ fn release_dialog_input(mut mode: ResMut<InputMode>, mut cursors: ResMut<DialogC
 mod plugin_tests {
     use super::*;
     use crate::view_native::AppPhase;
-    use kuluu_snapshot::DialogState;
+    use kuluu_snapshot::{ConciergeListingRow, DialogState};
 
     fn app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
         let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
@@ -1236,6 +1236,73 @@ mod plugin_tests {
         assert_eq!(sent(&mut rx), []);
         press(&mut app, Key::Escape);
         assert_eq!(sent(&mut rx), [AgentCommand::EndEventBack]);
+    }
+
+    fn concierge_list(rows: &[(u8, u32)]) -> (DialogState, Vec<ConciergeListingRow>) {
+        let dialog = DialogState {
+            npc_id: 17,
+            concierge_list: true,
+            ..Default::default()
+        };
+        let listing = rows
+            .iter()
+            .map(|&(slot, group_id)| ConciergeListingRow {
+                slot,
+                group_id,
+                name: format!("Shell{slot}"),
+                color: 0,
+                language: None,
+                members_left: 1,
+            })
+            .collect();
+        (dialog, listing)
+    }
+
+    /// The pick answers with the row's list slot, which the script stores.
+    #[test]
+    fn a_list_window_pick_answers_with_the_list_slot() {
+        let (mut app, mut rx) = app(true);
+        let (dialog, listing) = concierge_list(&[(1, 101), (4, 102)]);
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.dialog = Some(dialog);
+        scene.snapshot.concierge_listing = listing;
+        app.update();
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [], "the header row is no pick");
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [answer(4)]);
+    }
+
+    /// Reference observation: the list opens on its header row each time, also
+    /// after a pick and Back
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    #[test]
+    fn the_list_window_opens_on_its_header_after_a_pick() {
+        let (mut app, _rx) = app(true);
+        let (list, listing) = concierge_list(&[(1, 101), (4, 102)]);
+        let confirm = DialogState {
+            npc_id: 17,
+            prompt: Some("AlphaShell, correct?".into()),
+            ..Default::default()
+        };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .concierge_listing = listing;
+        let mut show = |dialog: DialogState, keys: &[Key]| {
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(dialog);
+            app.update();
+            let opened = mode(&app).dialog_cursor().map(|cursor| cursor.cursor);
+            for key in keys {
+                press(&mut app, key.clone());
+            }
+            opened
+        };
+        assert_eq!(show(list.clone(), &[Key::ArrowDown]), Some(0));
+        show(confirm, &[]);
+        assert_eq!(show(list, &[]), Some(0));
     }
 
     /// The 0x71 window limit caps the typed line.

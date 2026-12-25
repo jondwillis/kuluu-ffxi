@@ -1013,6 +1013,34 @@ mod tests {
         );
     }
 
+    /// The dialog session keeps the s2c 0x048 records for the pick, and drops
+    /// them on the next list header and at an event reset.
+    #[test]
+    fn concierge_packets_feed_the_records_a_pick_reads() {
+        use ffxi_proto::linkshell_concierge::S2C_LIST;
+        let mut records = vec![0; 124];
+        records[..4].copy_from_slice(&[0xFF, 1, 0xFF, 0xFF]);
+        records[36..40].copy_from_slice(&101u32.to_le_bytes());
+        records[112..116].copy_from_slice(&0x0005_40C5u32.to_le_bytes());
+        let mut header = vec![0; 124];
+        header[..4].fill(0xFE);
+
+        let mut session = crate::event_dialog::DialogSession::new(None, "test".into());
+        let picked = |session: &crate::event_dialog::DialogSession| {
+            session
+                .concierge_entry(1)
+                .map(|entry| (entry.group_id, entry.attributes))
+        };
+        receive_group(&mut session, S2C_LIST, &records);
+        assert_eq!(picked(&session), Some((101, 0x0005_40C5)));
+        assert!(session.concierge_entry(0).is_none());
+        receive_group(&mut session, S2C_LIST, &header);
+        assert_eq!(picked(&session), None);
+        receive_group(&mut session, S2C_LIST, &records);
+        session.clear();
+        assert_eq!(picked(&session), None);
+    }
+
     #[test]
     fn group_packets_feed_member_numbers_and_party_bits_to_the_roster() {
         let mate = 0x0001_0002;

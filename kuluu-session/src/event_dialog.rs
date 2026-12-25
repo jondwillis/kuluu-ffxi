@@ -6454,6 +6454,211 @@ pub(crate) mod tests {
         assert!(!session.readiness_pending());
     }
 
+    /// The concierge records of the paired pick trial
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    fn concierge_records() -> ffxi_proto::linkshell_concierge::ConciergePacket {
+        use ffxi_proto::linkshell_concierge::{ConciergeEntry, ConciergeLanguage, ConciergePacket};
+        let entry =
+            |slot, group_id, name: &str, attributes, language, members_left| ConciergeEntry {
+                slot,
+                group_id,
+                name: name.to_string(),
+                color: 0xF0F0,
+                language: Some(language),
+                members_left,
+                attributes,
+            };
+        ConciergePacket::Records(vec![
+            entry(
+                1,
+                101,
+                "AlphaShell",
+                0x0005_40C5,
+                ConciergeLanguage::English,
+                3,
+            ),
+            entry(
+                4,
+                102,
+                "BetaShell",
+                0x0005_8203,
+                ConciergeLanguage::Japanese,
+                8,
+            ),
+        ])
+    }
+
+    /// Update the session until its next frame, and acknowledge each request
+    /// the script sends on the way with the s2c 0x05C numbers `reply`.
+    fn next_event_frame(
+        session: &mut DialogSession,
+        mut advance: Advance,
+        reply: Option<&[i32; 8]>,
+    ) -> DialogState {
+        for _ in 0..300 {
+            advance = match advance {
+                Advance::Frame(dialog) => return *dialog,
+                Advance::Waiting if session.has_pending_tag() => {
+                    if let Some(num) = reply {
+                        session.apply_pending_num(num);
+                    }
+                    session.ack_server()
+                }
+                Advance::Waiting => session.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32()),
+                Advance::Ended { error, .. } => panic!("the event ended: {error:?}"),
+            };
+        }
+        panic!("the event shows no frame");
+    }
+
+    /// A pick hands the script the slot, group id and attribute word of the
+    /// listed record, and `7F 81` prints the linkshell in that slot, in a
+    /// message, a question and its rows. A slot with no record is no answer.
+    #[test]
+    fn a_concierge_pick_names_the_record_in_its_slot() {
+        // 71 40, 71 41 into message parameters 1 to 3, the line, the question.
+        let program = vec![
+            0x71, 0x40, 0x00, 0x80, 0x71, 0x41, 0x03, 0x10, 0x04, 0x10, 0x05, 0x10, 0x1D, 0x00,
+            0x80, 0x23, 0x24, 0x01, 0x80, 0x00, 0x80, 0x00, 0x80, 0x25, 0x21,
+        ];
+        let entries: [&[u8]; 2] = [
+            b"\x7f\x81\x01, correct? \x0a\x01 \x0a\x02 \x0a\x03\x7f\x31\x00",
+            b"Information for \x7f\x81\x01:\x07\x0bJoin \x7f\x81\x01.\x07Back.\x7f\x31\x00",
+        ];
+        for (slot, name, words) in [
+            (1, "AlphaShell", "1 101 344261"),
+            (4, "BetaShell", "4 102 360963"),
+        ] {
+            let (mut session, trigger) = position_update_session();
+            session.event_dat = Some(Arc::new(EventDat {
+                blocks: vec![selected_event(
+                    NPC,
+                    trigger.event_id,
+                    program.clone(),
+                    vec![0, 1],
+                )],
+            }));
+            session.strings = Some(StringDat::parse(&synth_dat(&entries)).unwrap());
+            let Begin::Frame(list) = session.begin_ready(trigger).unwrap() else {
+                panic!("the list window opens");
+            };
+            assert!(list.concierge_list);
+            session.note_concierge_packet(&concierge_records());
+            assert!(matches!(session.advance(Some(9)), Advance::Waiting));
+
+            let picked = session.advance(Some(slot));
+            let line = next_event_frame(&mut session, picked, None);
+            assert_eq!(
+                line.prompt.as_deref(),
+                Some(format!("{name}, correct? {words}").as_str())
+            );
+            let confirmed = session.advance(Some(0));
+            let detail = next_event_frame(&mut session, confirmed, None);
+            assert_eq!(
+                detail.prompt.as_deref(),
+                Some(format!("Information for {name}:").as_str())
+            );
+            assert_eq!(detail.choices, [format!("Join {name}."), "Back.".into()]);
+        }
+    }
+
+    /// Event 6100 of the installed zone 231 prints the reference's confirm line
+    /// and detail rows for both linkshells
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    #[test]
+    #[ignore = "needs the game install (FFXI_DAT_PATH)"]
+    fn the_installed_concierge_event_prints_the_reference_detail() {
+        const NORTHERN_SAN_DORIA: u16 = 231;
+        const CONCIERGE: u32 = 17_723_854;
+        const LIST_ROW: &str = "Show me recruiting linkshells.";
+        const POSTED: i32 = 787_924_800;
+        // Parameter 0 is time zone | days << 2 | hours << 10.
+        const HOURS: i32 = 798_483 << 10;
+        let cases = [
+            (
+                1,
+                "AlphaShell",
+                1 | (21 << 2) | HOURS,
+                ["EN", "3", "7-18", "JST", "MWF"],
+            ),
+            (
+                4,
+                "BetaShell",
+                3 | (64 << 2) | HOURS,
+                ["JP", "8", "19+", "GMT", "Su"],
+            ),
+        ];
+        for (slot, name, schedule, [language, wanted, active, zone, days]) in cases {
+            let root = ffxi_dat::archive::open_test_install().expect("game install");
+            let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+            session.set_player_position(Default::default());
+            let begin = session
+                .begin_ready(EventTrigger {
+                    mode: 0,
+                    event_zone: NORTHERN_SAN_DORIA,
+                    table_id: NORTHERN_SAN_DORIA,
+                    unique_no: CONCIERGE,
+                    act_index: 462,
+                    event_id: 6100,
+                    params: vec![0, 1000, 0, 0, 0, 2, 2, 0],
+                    npc_name: Some("Linkshell Concierge".into()),
+                })
+                .unwrap();
+            let mut frame = match begin {
+                Begin::Frame(dialog) => *dialog,
+                Begin::Waiting => next_event_frame(&mut session, Advance::Waiting, None),
+                _ => panic!("the event starts"),
+            };
+            while !frame.concierge_list {
+                let row = frame.choices.iter().position(|row| row == LIST_ROW);
+                assert_eq!(row.is_none(), frame.choices.is_empty(), "{frame:?}");
+                let answered = session.advance(Some(row.unwrap_or(0) as u32));
+                frame = next_event_frame(&mut session, answered, None);
+            }
+            session.note_concierge_packet(&concierge_records());
+            let picked = session.advance(Some(slot));
+            let line = next_event_frame(&mut session, picked, None);
+            assert_eq!(
+                line.prompt.as_deref(),
+                Some(format!("{name}, correct?").as_str())
+            );
+
+            let reply = [schedule, POSTED, 0, 0, 0, 2, 0, 0];
+            let confirmed = session.advance(Some(0));
+            let detail = next_event_frame(&mut session, confirmed, Some(&reply));
+            assert_eq!(
+                detail.prompt.as_deref(),
+                Some(format!("Information for {name}:").as_str())
+            );
+            let mut rows = detail.choices.clone();
+            // The date follows the time zone of the machine that runs the test.
+            assert!(rows.remove(8).starts_with("Date posted: "));
+            assert_eq!(
+                rows,
+                [
+                    format!("Language: {language}."),
+                    format!("Number of New Members Wanted: {wanted}."),
+                    format!("Active Members: {active}."),
+                    format!("Time Zone: {zone}."),
+                    format!("Days Active: {days}."),
+                    "Times Active (Weekdays): 6:00 p.m. to 11:00 p.m.".to_string(),
+                    "Times Active (Weekend): 10:00 a.m. to 11:00 p.m.".to_string(),
+                    "Linkshell characteristics.".to_string(),
+                    "Receive linkpearl.".to_string(),
+                    "Back.".to_string(),
+                ]
+            );
+            assert_eq!(detail.choice_item_tags[9], Some(515));
+
+            let opened = session.advance(Some(7));
+            let characteristics = next_event_frame(&mut session, opened, None);
+            assert_eq!(
+                characteristics.choices,
+                ["New players welcome.", "Adults only.", "Back"]
+            );
+        }
+    }
+
     /// Event 503's master block runs 0x42 as its second opcode (the VM's cancel
     /// disarm). The first dialog frame must carry cancel_armed=false so the
     /// client's ESC gate holds; a program without it stays cancellable.
@@ -9280,6 +9485,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             false,
         );
         assert_eq!(dialog.log_mode, std::num::NonZeroU8::new(123));
@@ -9321,6 +9527,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             true,
         );
         assert_eq!(dialog.default_choice, Some(1), "the script's opening row");
@@ -9369,6 +9576,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             false,
         );
         let prompt = dialog.prompt.as_deref().expect("prompt");
@@ -9418,6 +9626,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             true,
         );
         assert_eq!(dialog.item_card, Some(10022));
@@ -9461,6 +9670,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             true,
         );
         assert_eq!(dialog.item_rows, vec![None, Some(4112)]);
@@ -9480,6 +9690,17 @@ pub(crate) mod tests {
         ];
         let rows = tagged_item_rows(&choices, &[19333, 19334, 0]);
         assert_eq!(rows, vec![Some(19334), None, Some(19333), None]);
+    }
+
+    /// "Receive linkpearl." of the concierge detail names item 515 in its tag,
+    /// not through a parameter. The reference draws that name green
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    #[test]
+    fn a_literal_item_tag_row_names_its_item() {
+        let entry: &[u8] = b"Which?\x07\x0bReceive \x01\x05 \x82\x83\x84\x80.\x07Back.";
+        let strings = StringDat::parse(&synth_dat(&[entry])).unwrap();
+        let (_, choices) = strings.menu(0).expect("a menu");
+        assert_eq!(tagged_item_rows(&choices, &[]), [Some(515), None]);
     }
 
     /// A tagged row's item stays out of `item_rows`, which opens the item
@@ -9524,6 +9745,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             true,
         );
         assert!(dialog.item_rows.is_empty(), "no item-aware query");
@@ -9577,6 +9799,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Zeid"),
             &ItemWording::default(),
+            &[],
             false,
         );
         assert_eq!(dialog.prompt.as_deref(), Some("Choose a word.(???)"));
@@ -9779,6 +10002,7 @@ pub(crate) mod tests {
             license,
             &DialogPlayer::named("Zeid"),
             &wording,
+            &[],
             false,
         );
         assert_eq!(
@@ -9793,6 +10017,7 @@ pub(crate) mod tests {
             header,
             &DialogPlayer::named("Zeid"),
             &wording,
+            &[],
             false,
         );
         assert_eq!(dialog.prompt.as_deref(), Some("Debug menu for :"));
@@ -9847,6 +10072,7 @@ pub(crate) mod tests {
             frame,
             &DialogPlayer::named("Surveynat"),
             &wording,
+            &[],
             false,
         );
         assert_eq!(
