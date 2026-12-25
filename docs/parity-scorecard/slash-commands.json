@@ -2657,12 +2657,12 @@
    "family": "slash-commands",
    "scenario": "/shoot with no argument and an NPC or another player targeted",
    "needs": [
-    "kuluu-next-1yjl.110"
+    "kuluu-next-1yjl.124"
    ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference prints the command error; Kuluu prints 'Unable to see any qualified targets.'.",
-   "bead": "kuluu-next-1yjl.110",
+   "bead": "kuluu-next-1yjl.124",
    "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
    "identity": "november"
   },
