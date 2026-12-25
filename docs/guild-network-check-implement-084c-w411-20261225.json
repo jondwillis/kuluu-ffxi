@@ -1,0 +1,32 @@
+{
+  "title": "Landed checks: guild sale cases, network health tints, zone flash chrome, event interior",
+  "actor": "implement-084c-w411",
+  "date": "2026-12-25",
+  "identity": {
+    "host": "MacBook",
+    "build": "build/implement-084c-w389/bin/kuluu-b74c69bff (commit b74c69bff, on main as bdb5cd409)",
+    "server": "ephemeral local server slot 0 (synthetic_provider.py local, --why inject), character Surveynat",
+    "profile": "run-client.py defaults: baseline, minimal-ui, 15 FPS, 1280x720, hidden window (zone flash: --menu-profile enhanced)",
+    "reference": "not observed. One launch (pin 4cb22de1) stalled before its window in a macOS TCC launch-disclosure prompt; stopped untouched"
+  },
+  "guild": {
+    "inputs": "Chaupire (zone 231), 12 Elm Logs, stock set by !exec before each sale; Kueh Igunahmori Wolf Hide stock 119",
+    "cancel": "stock 254, offer 2, Cancel: no chat line, 12 logs and 8309 gil unchanged",
+    "partial_2": "stock 254, offer 2: two red full-stock lines then 'You sell an elm log to the guild.'; 12 to 11, +512",
+    "full_2": "stock 100, offer 2: 'You sell 2 elm logs to the guild.'; 11 to 9, +1024",
+    "partial_3": "stock 253, offer 3: two red lines then 'You sell an elm log to the guild.'; 9 to 7, +1024",
+    "zero": "stock 255, offer 1: 'You were unable to carry out that transaction.'; unchanged",
+    "zone_pending": "Sell/Cancel prompt open, player:setPos to zone 230: shop closed, no sale line, unchanged",
+    "disconnect_pending": "Sell/Cancel prompt open, map paused: FFXI-4001 notice at 60 s; after relaunch 7 logs and 10869 gil unchanged, no shop or line",
+    "golden": "guild-kueh-partial-sale-feedback: exit 6 only on menu_stack.open (ref true, Kuluu false). Both lines match and the frame shows the list open; Kuluu menu_stack does not report the shop"
+  },
+  "network": {
+    "method": "docker pause of the slot 0 map container; one capture about every 6 s",
+    "kuluu_arrow_tint_by_percent": {"100": "green", "94": "green", "82": "yellow-green", "70": "yellow-green", "58": "yellow", "46": "amber", "34": "orange", "22": "darker orange"},
+    "reference_static": "docs/network-indicator-research-20261202.md 1.3: one netmeter element family per band (60-100, 30-59, 1-29, static at 0)",
+    "verdict": "different; kuluu-render-windows/src/hud/network_status.rs health_color still ramps"
+  },
+  "zone_flash": "enhanced menu profile: one mid-fade frame shows the banner 'Southern San d'Oria' with the shared chrome fading with the label. Hold phase not captured. Baseline zone changes showed no banner. cast_bar, logout_countdown, entity_hover_card and treasure_pool are not compiled into this binary",
+  "event_interior": "!cs 826 and !cs 823 with no chocobo fixture ran without opening sub-area 328; acceptance not exercised. Opcode 0x13 not exercised",
+  "evidence_dir": "artifacts/implement-084c-w411"
+}
