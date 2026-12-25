@@ -12,6 +12,7 @@ use kuluu_render::hud::style::{space, theme, Length};
 
 use super::super::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::super::help_bar;
+use super::super::question_box;
 use super::super::text::{label, lobby_entry, proportional};
 use super::crest;
 use super::input::confirm;
@@ -21,6 +22,7 @@ use super::CreationFlow;
 use crate::view_native::launcher_ui::char_create::{name_entry, NAME_MAX_LETTERS};
 use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
 use crate::view_native::launcher_ui::common::DefaultFocusTarget;
+use crate::view_native::launcher_ui::lobby_dialog::dialog_text;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldDisplay, TextFieldProps};
@@ -702,24 +704,31 @@ pub(super) fn redraw_box(
             },
         ))
         .with_children(|screen| {
-            screen.spawn(panel()).with_children(|body| {
-                body.spawn(label(text));
-                if ok {
-                    body.spawn(cursor_row::answers()).with_children(|answers| {
-                        cursor_row::spawn_ok(answers, "OK", true)
-                            .insert(Hovered::default())
-                            .observe(
-                                |_: On<PointerClick>,
-                                 mut stage: ResMut<CreationStage>,
-                                 mut refusal: ResMut<CreationRefusal>| {
-                                    if let Some(back_to) = refusal.dismiss() {
-                                        *stage = back_to;
-                                    }
-                                },
-                            );
-                    });
-                }
-            });
+            if !ok {
+                screen.spawn(panel()).with_children(|body| {
+                    body.spawn(label(text));
+                });
+                return;
+            }
+            screen
+                .spawn(question_box::notice_frame())
+                .with_children(|body| {
+                    body.spawn(question_box::notice_body(dialog_text(text)));
+                    body.spawn(question_box::notice_answers())
+                        .with_children(|answers| {
+                            cursor_row::spawn_ok(answers, "OK", true)
+                                .insert(Hovered::default())
+                                .observe(
+                                    |_: On<PointerClick>,
+                                     mut stage: ResMut<CreationStage>,
+                                     mut refusal: ResMut<CreationRefusal>| {
+                                        if let Some(back_to) = refusal.dismiss() {
+                                            *stage = back_to;
+                                        }
+                                    },
+                                );
+                        });
+                });
         });
     });
 }

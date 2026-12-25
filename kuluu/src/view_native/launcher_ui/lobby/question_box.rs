@@ -2,7 +2,8 @@
 //! shared window frame at the reference box's proportion, with the prompt at
 //! its top and the answers at its bottom
 //! (docs/character-creation-pose-and-name-stage-paired-implement-084c-w221-20261224.json,
-//! `confirm_box_size`).
+//! `confirm_box_size`). The OK notices are the taller fixed box of
+//! [`notice_frame`].
 
 use bevy::prelude::*;
 use kuluu_render::hud::style::{self, space, Length};
@@ -15,10 +16,61 @@ pub(crate) const ANSWER_WIDTH: Length = WIDTH.times(118.0 / 512.0);
 /// The least width of a lone OK, which the reference draws narrower: 88 of
 /// its 512-wide box.
 pub(crate) const OK_WIDTH: Length = WIDTH.times(88.0 / 512.0);
-/// The widest a box's running text runs before it wraps, inside the padding.
-pub(crate) const TEXT_WIDTH: Length = WIDTH.times(0.85);
 /// The least height.
 const HEIGHT: Length = space::MARGIN.times(9.0);
+
+/// The height of the OK notice. With [`WIDTH`] it is the reference's 512x208
+/// box, which every notice takes whatever its text
+/// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+const NOTICE_HEIGHT: Length = space::MARGIN.times(13.0);
+/// The inset of a notice's OK from the right edge, past the frame's padding.
+const NOTICE_OK_INSET: Length = space::MARGIN;
+
+/// An OK notice box.
+#[derive(Component)]
+pub(crate) struct NoticeBox;
+
+/// The frame of an OK notice. Its width is fixed, so a long text wraps. The
+/// narrow side padding keeps the reference's widest notice line on one line.
+pub(crate) fn notice_frame() -> impl Bundle {
+    let (node, fill, edge) = style::window_frame();
+    (
+        NoticeBox,
+        Node {
+            width: WIDTH.val(),
+            min_width: WIDTH.val(),
+            min_height: NOTICE_HEIGHT.val(),
+            max_width: Val::Percent(100.0),
+            justify_content: JustifyContent::SpaceBetween,
+            row_gap: space::MARGIN.val(),
+            padding: UiRect::axes(space::MARGIN.times(0.5).val(), space::MARGIN.val()),
+            ..node
+        },
+        fill,
+        edge,
+    )
+}
+
+/// A notice's text, centred in the room over its OK.
+pub(crate) fn notice_body(text: impl Bundle) -> impl Bundle {
+    (
+        Node {
+            flex_grow: 1.0,
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+        children![text],
+    )
+}
+
+/// The line of a notice's OK, at the lower right.
+pub(crate) fn notice_answers() -> Node {
+    Node {
+        padding: UiRect::right(NOTICE_OK_INSET.val()),
+        ..super::cursor_row::answers()
+    }
+}
 
 pub(crate) fn frame() -> impl Bundle {
     frame_at_least(HEIGHT)

@@ -30,6 +30,7 @@ use super::char_list::CharCursor;
 use super::common::{hint, row, DefaultFocusTarget};
 use super::lobby::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::lobby::help_bar::{self, LobbyHelpText};
+use super::lobby::question_box;
 use super::lobby::{screen_root, LobbyInputSet, LobbyPromptOpen};
 use super::lobby_dialog::{
     dialog_text, light_focused_answer, lobby_text, spawn_answer, spawn_box_screen,
@@ -839,7 +840,7 @@ pub(super) fn spawn_confirm(
     let screen = spawn_box_screen(
         &mut commands,
         (SettingsRoot, GlobalZIndex(SETTINGS_LAYER)),
-        CONFIRM_HEIGHT,
+        question_box::frame_at_least(CONFIRM_HEIGHT),
         help.as_deref(),
         |panel| {
             // The slot line stands apart from the question, indented.

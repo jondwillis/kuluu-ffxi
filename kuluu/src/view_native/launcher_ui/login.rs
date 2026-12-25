@@ -19,8 +19,8 @@ use super::common::{
     spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar,
     ChipDelete, Crumb, DefaultFocusTarget, PadDeleteStop,
 };
-use super::lobby::{cursor_row, question_box, TitleCursor};
-use super::lobby_dialog::{dialog_text, spawn_box_screen, spawn_ok_answer, NOTICE_HEIGHT};
+use super::lobby::{question_box, TitleCursor};
+use super::lobby_dialog::{dialog_text, spawn_box_screen, spawn_ok_answer};
 use super::server_edit::ver_lock_label;
 use super::server_version_check::{ServerVersionStatus, VersionViolation};
 use super::{
@@ -946,43 +946,31 @@ pub(super) fn spawn_error_ui(
         Some(body) => format!("{heading}\n{body}"),
         None => heading,
     };
-    spawn_box_screen(&mut commands, ErrorUiRoot, NOTICE_HEIGHT, None, |panel| {
+    let frame = question_box::notice_frame();
+    spawn_box_screen(&mut commands, ErrorUiRoot, frame, None, |panel| {
+        panel.spawn(question_box::notice_body(dialog_text(text)));
         panel
-            .spawn(Node {
-                flex_grow: 1.0,
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                ..default()
-            })
-            .with_children(|middle| {
-                middle.spawn((
-                    Node {
-                        max_width: question_box::TEXT_WIDTH.val(),
-                        ..default()
+            .spawn(question_box::notice_answers())
+            .with_children(|answers| {
+                spawn_ok_answer(answers, back_label).observe(
+                    |_ev: On<Activate>,
+                     ret: Res<LoginErrorReturn>,
+                     mut err: ResMut<LoginErrorMsg>,
+                     mut form: ResMut<LoginForm>,
+                     mut creds: ResMut<Credentials>,
+                     mut cursor: Option<ResMut<TitleCursor>>,
+                     mut next: ResMut<NextState<LauncherState>>| {
+                        back_from_error(
+                            *ret,
+                            &mut err,
+                            &mut form,
+                            &mut creds,
+                            cursor.as_deref_mut(),
+                            &mut next,
+                        );
                     },
-                    children![dialog_text(text)],
-                ));
+                );
             });
-        panel.spawn(cursor_row::answers()).with_children(|answers| {
-            spawn_ok_answer(answers, back_label).observe(
-                |_ev: On<Activate>,
-                 ret: Res<LoginErrorReturn>,
-                 mut err: ResMut<LoginErrorMsg>,
-                 mut form: ResMut<LoginForm>,
-                 mut creds: ResMut<Credentials>,
-                 mut cursor: Option<ResMut<TitleCursor>>,
-                 mut next: ResMut<NextState<LauncherState>>| {
-                    back_from_error(
-                        *ret,
-                        &mut err,
-                        &mut form,
-                        &mut creds,
-                        cursor.as_deref_mut(),
-                        &mut next,
-                    );
-                },
-            );
-        });
     });
 }
 
