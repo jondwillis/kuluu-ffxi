@@ -76,12 +76,12 @@ pub const CONFIG_CATEGORY_ENTRIES: &[&str] = &[
 
 pub const CONFIG_ADVANCED: &str = "Advanced";
 
-/// Whether an item is equipped in the first linkshell slot.
-fn linkshell_equipped(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+/// Whether an item is equipped in a zero-based linkshell slot.
+pub(super) fn linkshell_equipped(snapshot: &kuluu_snapshot::SceneSnapshot, slot: usize) -> bool {
     snapshot
         .self_chat_sources
         .as_ref()
-        .is_some_and(|sources| sources.linkshell_name(0).is_some())
+        .is_some_and(|sources| sources.linkshell_name(slot).is_some())
 }
 
 /// The pill colour of the Search rows the reference sets apart.
@@ -98,6 +98,22 @@ fn search_row_tint(kind: MenuKind, label: &str) -> Option<Color> {
 /// friends or linkshells; the cursor still lands on them.
 pub fn search_entry_dimmed(label: &str) -> bool {
     matches!(label, "Friend" | "Linkshell" | "Linkshell 2" | "Ballista")
+}
+
+/// The linkshell slot a row searches, zero-based.
+pub(super) fn linkshell_row_slot(label: &str) -> Option<usize> {
+    match label {
+        "Linkshell" => Some(0),
+        "Linkshell 2" => Some(1),
+        _ => None,
+    }
+}
+
+/// [`search_entry_dimmed`] for this character: a linkshell row is enabled by
+/// an item in its slot.
+fn search_row_dimmed(label: &str, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    search_entry_dimmed(label)
+        && !linkshell_row_slot(label).is_some_and(|slot| linkshell_equipped(snapshot, slot))
 }
 
 pub const DROP_CONFIRM_YES: &str = "Yes";
@@ -2413,8 +2429,7 @@ pub(super) fn update_main_menu(
                 && dynamic.root_entry_disabled_at(list_idx))
                 || provided.is_some_and(|row| !row.enabled)
                 || (view.kind == MenuKind::Search
-                    && search_entry_dimmed(&label_owned)
-                    && !(label_owned == "Linkshell" && linkshell_equipped(&scene.snapshot)))
+                    && search_row_dimmed(&label_owned, &scene.snapshot))
                 || matches!(view.kind, MenuKind::Party(role)
                 if role.row(list_idx).is_some_and(|row| {
                     !row.enabled
@@ -2869,6 +2884,57 @@ pub fn debug_panel_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn snapshot_with_shells(slots: [bool; 2]) -> kuluu_snapshot::SceneSnapshot {
+        use kuluu_snapshot::{
+            ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource,
+            ChatSourceValue, SelfChatSources,
+        };
+        let source = |equipped: bool| ChatLinkshellSource {
+            reference: ChatSourceValue::received(ChatLinkshellReference {
+                container: 0,
+                index: u8::from(equipped),
+            }),
+            item: ChatSourceValue::received(ChatLinkshellItem {
+                item_number: if equipped { 515 } else { 0 },
+                name: equipped.then(|| "Surveyshell".to_string()),
+                metadata: ChatItemMetadata::Received([1; 24]),
+            }),
+        };
+        kuluu_snapshot::SceneSnapshot {
+            self_chat_sources: Some(SelfChatSources {
+                self_id: 1,
+                zone_generation: 0,
+                epoch: 1,
+                revision: 1,
+                linkshells: slots.map(source),
+                linkshell_bypass: ChatSourceValue::initialized(0),
+                unity_affiliation: ChatSourceValue::initialized(0),
+                unity_ready: ChatSourceValue::initialized(false),
+                unity_chat_preference: ChatSourceValue::initialized(0),
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn each_linkshell_row_is_enabled_by_an_item_in_its_own_slot() {
+        for slots in [[false, false], [true, false], [false, true], [true, true]] {
+            let snapshot = snapshot_with_shells(slots);
+            assert_eq!(
+                search_row_dimmed("Linkshell", &snapshot),
+                !slots[0],
+                "{slots:?}"
+            );
+            assert_eq!(
+                search_row_dimmed("Linkshell 2", &snapshot),
+                !slots[1],
+                "{slots:?}"
+            );
+            assert!(search_row_dimmed("Friend", &snapshot));
+            assert!(!search_row_dimmed("Area", &snapshot));
+        }
+    }
 
     #[test]
     fn the_search_menu_tints_monstrosity_and_edit_comment() {

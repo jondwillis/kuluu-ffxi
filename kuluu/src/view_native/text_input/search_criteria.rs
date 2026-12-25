@@ -281,17 +281,18 @@ enum RowStart {
     Inert,
 }
 
-/// `shell` is the id of the linkshell in the first slot.
-fn row_start(label: &str, shell: Option<u32>) -> RowStart {
+/// `shells` are the ids of the linkshells in the two slots.
+fn row_start(label: &str, shells: [Option<u32>; 2]) -> RowStart {
     if let Some(kind) = CriteriaKind::from_search_label(label) {
         return RowStart::Window(kind);
     }
     if let Some(kind) = SearchPickKind::from_search_label(label) {
         return RowStart::List(kind);
     }
-    match (label, shell) {
+    match (label, shells) {
         ("Request", _) => RowStart::Send(SearchCriterion::Request),
-        ("Linkshell", Some(shell)) => RowStart::Send(SearchCriterion::Linkshell(shell)),
+        ("Linkshell", [Some(shell), _]) => RowStart::Send(SearchCriterion::Linkshell(shell)),
+        ("Linkshell 2", [_, Some(shell)]) => RowStart::Send(SearchCriterion::Linkshell2(shell)),
         _ => RowStart::Inert,
     }
 }
@@ -364,10 +365,10 @@ fn search_criteria_input_system(
         .filter(|ev| ev.state == ButtonState::Pressed)
         .map(|ev| ev.logical_key.clone())
         .collect();
-    let shell = super::linkshell::equipped_shell_id(&scene.snapshot, 0);
+    let shells = [0, 1].map(|slot| super::linkshell::equipped_shell_id(&scene.snapshot, slot));
     let opened: Option<RowStart> = confirmed
         .read()
-        .map(|row| row_start(&row.label, shell))
+        .map(|row| row_start(&row.label, shells))
         .find(|start| *start != RowStart::Inert);
     let current_owner = owner_of(&scene.snapshot);
 
@@ -670,23 +671,36 @@ mod tests {
     #[test]
     fn request_and_linkshell_send_at_once_and_the_pick_rows_open_a_list() {
         assert_eq!(
-            row_start("Request", None),
+            row_start("Request", [None, None]),
             RowStart::Send(SearchCriterion::Request)
         );
         assert_eq!(
-            row_start("Linkshell", Some(5)),
+            row_start("Linkshell", [Some(5), None]),
             RowStart::Send(SearchCriterion::Linkshell(5))
         );
-        assert_eq!(row_start("Linkshell", None), RowStart::Inert);
+        assert_eq!(
+            row_start("Linkshell 2", [None, Some(7)]),
+            RowStart::Send(SearchCriterion::Linkshell2(7))
+        );
+        assert_eq!(row_start("Linkshell", [None, Some(7)]), RowStart::Inert);
+        assert_eq!(row_start("Linkshell 2", [Some(5), None]), RowStart::Inert);
         for (label, kind) in [
             ("Unity", SearchPickKind::Unity),
             ("Monstrosity", SearchPickKind::Monstrosity),
             ("Comment", SearchPickKind::Comment),
         ] {
-            assert_eq!(row_start(label, Some(5)), RowStart::List(kind), "{label}");
+            assert_eq!(
+                row_start(label, [Some(5), None]),
+                RowStart::List(kind),
+                "{label}"
+            );
         }
-        for inert in ["Area", "Friend", "Linkshell 2", "Ballista", "Edit Comment"] {
-            assert_eq!(row_start(inert, Some(5)), RowStart::Inert, "{inert}");
+        for inert in ["Area", "Friend", "Ballista", "Edit Comment"] {
+            assert_eq!(
+                row_start(inert, [Some(5), None]),
+                RowStart::Inert,
+                "{inert}"
+            );
         }
     }
 

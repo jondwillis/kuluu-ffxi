@@ -922,8 +922,10 @@ pub enum SearchCriterion {
     Request,
     /// The Unity leader id, 1 through 11.
     Unity(u8),
-    /// The id of the equipped linkshell.
+    /// The id of the linkshell equipped in the first slot.
     Linkshell(u32),
+    /// The id of the linkshell equipped in the second slot.
+    Linkshell2(u32),
     /// Monstrosity's Current Area. Its other two rows are
     /// [`PlayerSearchRequest::MonstrosityRegion`] and
     /// [`PlayerSearchRequest::MonstrosityAllAreas`].
@@ -1148,6 +1150,8 @@ mod condition_tag {
     pub const RANK: u32 = 65;
     /// A 32-bit linkshell id. Its tag is five bits wide.
     pub const LINKSHELL: u32 = 11;
+    /// The second slot's 32-bit linkshell id. Its tag is five bits wide.
+    pub const LINKSHELL_2: u32 = 19;
     /// A 32-bit comment category. Its tag is five bits wide.
     pub const COMMENT: u32 = 17;
 }
@@ -1249,6 +1253,10 @@ impl ConditionBits {
             SearchCriterion::Monstrosity => bits.flags2(0, MONSTROSITY_SEARCH_FLAG),
             SearchCriterion::Linkshell(shell_id) => {
                 bits.push(condition_tag::LINKSHELL, 5);
+                bits.push(shell_id, 32);
+            }
+            SearchCriterion::Linkshell2(shell_id) => {
+                bits.push(condition_tag::LINKSHELL_2, 5);
                 bits.push(shell_id, 32);
             }
             SearchCriterion::Comment(genre) => {
@@ -2514,6 +2522,11 @@ mod tests {
     #[test]
     fn linkshell_row() {
         assert_recorded_conditions(SearchCriterion::Linkshell(5), "0014e608b000000050");
+    }
+
+    #[test]
+    fn linkshell_2_row() {
+        assert_recorded_conditions(SearchCriterion::Linkshell2(7), "0014e6093000000070");
     }
 
     #[test]
