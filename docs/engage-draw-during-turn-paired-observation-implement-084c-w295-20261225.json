@@ -44,5 +44,11 @@
   "reference_rule": "The player does not turn on engage. A monster that engages at an angle turns about 55 percent of the way at once, holds its drawn yaw for the length of the draw clip (1.2 s), then finishes the turn by 1.64 to 1.71 s. So the turn waits for the draw: the two overlap only in the first 0.1 s of the turn. The turn routine still takes slot 0 from the draw clip (frame 9 of 18). Slot 1 completes the draw or drops it; the spread is 4 of 9 against 5 of 9 and its condition is not known.",
   "result": "different",
   "not_covered": "sheathe during a turn; non-race models; why slot 1 differs between reference runs; per-frame pictures of Kuluu (the camera did not see the mob)",
-  "artifacts": "artifacts/implement-084c-w295/"
+  "artifacts": "artifacts/implement-084c-w295/",
+  "trace_reading_implement_084c_w301": {
+    "source": "the same traces, read again frame by frame",
+    "reference_yaw_per_frame": "the drawn yaw closes 0.235 of the remaining angle in each frame of about 1/30 s, a time constant of 0.125 s, in the three frames before the hold and in every frame after it (6 of 6 unarmed runs). 90 degrees: 0, 21.1, 37.2, 49.6 held to 1.23 s, then 59.1, 66.3, 71.9. The first eased frame is 1.26 s after the draw starts",
+    "reference_slot1": "the 5 of 9 runs that drop the slot 1 draw are the 5 in which the outgoing idl1 of slot 1, a clip with loop limit 1, reaches its end on the frame the turn starts idl0 on slot 0. In the other 4 the outgoing idl1 is not near its end. Inference: a request that covers slot 0 empties a slot it leaves out when any clip there has played out. The finite idl1 is the last clip of the turn that placed the mob for the trial",
+    "kuluu_yaw_per_frame": "0.28 of the remaining angle, a time constant of 0.10 s"
+  }
 }

@@ -12,7 +12,9 @@ mod race_data;
 mod ranking;
 pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
+mod model_load;
 mod motion_load;
+pub use model_load::{ModelRequest, ModelResidency};
 pub use motion_load::MotionResidency;
 mod event_timer;
 mod event_work;
@@ -131,12 +133,18 @@ pub struct AreaPicker {
     pub belligerency: bool,
 }
 
-/// The pick in a 0x71 0x40 list window: what 0x71 0x41 stores for the script.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// The pick in a 0x71 0x40 list window: the three words 0x71 0x41 stores for
+/// the script. A window closed without a pick stores the zero default.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ListSelection {
+    /// The chosen entry's list slot. The text code `7F 81` names the linkshell
+    /// through it.
+    pub slot: u8,
     /// The chosen entry's linkshell group id; the script branches on it being
     /// non-zero.
     pub group_id: u32,
+    /// The chosen entry's attribute word, which the script splits.
+    pub attributes: u32,
 }
 
 /// An open event text-input window (0x71). The host shows an input bar and
@@ -586,11 +594,10 @@ const OP_PLAYANIM: u8 = 0x63;
 const OP_BITTEST: u8 = 0x3E;
 const OP_QUERYWAIT2: u8 = 0x7F;
 
-// Advances the load/turn/transpar opcodes take when their entity does not
-// resolve — retail's own `!GetActorIndex` / `!entity` early exit, which is the
-// only path this actor-less VM can be on (research/XiEvents/OpCodes/0x0080.md,
-// 0x0076.md, 0x006C.md).
+// The widths of 0x80, 0x76 and 0x6C. Each op also advances by its width when its
+// entity does not resolve (docs/reference-citation-events-vm-contracts.json).
 const LOADWAIT_SIZE: usize = 5;
+const LOADWAIT_ACTOR_OFS: usize = 1;
 const TRANSPAR_SIZE: usize = 9;
 const TRANSPAR_ACTOR_OFS: usize = 1;
 const TRANSPAR_ALPHA_OFS: usize = 5;
@@ -969,11 +976,12 @@ const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
 /// 0x71 case 0x40 opens a list window over the concierge records and case 0x41
 /// polls its pick (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).
+/// The open case's operand belongs to the language filter window, and the poll
+/// does not return it
+/// (docs/linkshell-concierge-pick-exchange-static-read-implement-084c-w291-20261225.json).
 const LIST_WINDOW_OPEN: u8 = 0x40;
 const LIST_WINDOW_POLL: u8 = 0x41;
-/// The operand the open case passes to the window.
-const LIST_WINDOW_ARGUMENT_OFS: usize = 2;
-/// The three destinations of the poll.
+/// The poll's destinations for the slot, the group id and the attribute word.
 const LIST_WINDOW_RESULT_OFS: [usize; 3] = [2, 4, 6];
 /// 0x71 case 0x20 shows a Maze tabula view only; case 0x21 closes it
 /// (docs/maze-monger-research-20261202.md, F3).
@@ -1426,6 +1434,10 @@ struct EventSignals {
     motion_residency: MotionResidency,
     /// Motion resources a 0x5B or 0x66 found not resident, for the host loader.
     motion_requests: Vec<ExtSchedulerMotion>,
+    /// The host loader's model residency for this update.
+    model_residency: ModelResidency,
+    /// Model loads the event's tasks started, for the host loader.
+    model_requests: Vec<ModelRequest>,
     message_open: u8,
     send_tag_pending: bool,
     /// One enable state for all actor tasks. Kuluu completes setup when the VM starts.
@@ -1445,11 +1457,10 @@ struct EventSignals {
     /// A 0x71 string window waits for the server. Case 0x02 holds on this
     /// flag; s2c 0x052 case 3 (CancelInput) clears it.
     text_server_wait: bool,
-    /// The 0x71 0x40 list window is open: the operand passed to it, which case
-    /// 0x41 writes back beside the pick.
-    list_window: Option<i32>,
-    /// The pick 0x71 0x41 stores once the window closes.
-    list_pick: Option<(i32, Option<ListSelection>)>,
+    /// The 0x71 0x40 list window is open.
+    list_window: bool,
+    /// The pick 0x71 0x41 stores once the window closes. Zero after a cancel.
+    list_pick: ListSelection,
     /// The open 0xCC 0x10 zone window.
     area_picker: Option<AreaPicker>,
     /// The closed zone window's result, which case 0x11 stores. 0 is a cancel.
@@ -1517,6 +1528,8 @@ impl Default for EventSignals {
             delivery_readiness: DeliveryReadiness::default(),
             motion_residency: MotionResidency::default(),
             motion_requests: Vec::new(),
+            model_residency: ModelResidency::default(),
+            model_requests: Vec::new(),
             message_open: 0,
             send_tag_pending: false,
             cancel_enable: CancelEnable::started(),
@@ -1526,8 +1539,8 @@ impl Default for EventSignals {
             text_reply: [0; TEXT_INPUT_LEN],
             text_input_pending: false,
             text_server_wait: false,
-            list_window: None,
-            list_pick: None,
+            list_window: false,
+            list_pick: ListSelection::default(),
             area_picker: None,
             area_pick: 0,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
@@ -2007,15 +2020,15 @@ impl EventVm {
     /// Whether 0x71 0x40 has a list window open that the player has not
     /// answered.
     pub fn list_window_open(&self) -> bool {
-        self.event_signals.lock().unwrap().list_window.is_some()
+        self.event_signals.lock().unwrap().list_window
     }
 
     /// Close the open list window. `None` is the cancel path, which leaves the
     /// three destinations zero.
     pub fn submit_list_selection(&mut self, pick: Option<ListSelection>) {
         let mut signals = self.event_signals.lock().unwrap();
-        if let Some(argument) = signals.list_window.take() {
-            signals.list_pick = Some((argument, pick));
+        if std::mem::take(&mut signals.list_window) {
+            signals.list_pick = pick.unwrap_or_default();
         }
     }
 
@@ -3931,11 +3944,13 @@ impl EventVm {
                 // {0,1,6}); a refused load arms nothing. An accepted load holds
                 // at the op until the host loader reports its motion resident,
                 // and the cue leaves when the op advances (see `motion_load`).
-                // A ready or refused load still ends the frame after the op:
-                // event 821 stopped one frame after each 0x5B and 0x66
+                // For 0x5B and 0x66 a ready or refused load still ends the frame after the
+                // op: event 821 stopped one frame after each
                 // (docs/event-start-pass-model-wait-20261215.json).
                 // 0x5F cases 3 and 4 are 0x5B and 0x66 with the case byte before the operands
                 // (docs/event36-end-scene-and-opcode-ac-static-implement-084c-w196-20261224.json).
+                // A ready or refused 0x5F load runs on to the next op in the same update
+                // (docs/event36-clip-start-drift-analysis-implement-084c-w300-20261225.json).
                 OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 | OP_SUBSCHED
                     if op != OP_SUBSCHED
                         || matches!(
@@ -3978,15 +3993,16 @@ impl EventVm {
                             key,
                         });
                     }
-                    self.exec_pointer += if op == OP_SUBSCHED {
-                        crate::opcode_meta::sub_size(OP_SUBSCHED, self.byte_at(1))
-                            .expect("0x5F cases 3 and 4 have a width")
-                            as usize
+                    if op == OP_SUBSCHED {
+                        self.exec_pointer +=
+                            crate::opcode_meta::sub_size(OP_SUBSCHED, self.byte_at(1))
+                                .expect("0x5F cases 3 and 4 have a width")
+                                as usize;
                     } else {
-                        OPCODE_META[op as usize].size as usize
-                    };
-                    self.update_yielded = true;
-                    return StepResult::Waiting;
+                        self.exec_pointer += OPCODE_META[op as usize].size as usize;
+                        self.update_yielded = true;
+                        return StepResult::Waiting;
+                    }
                 }
                 // XiEvent WAITSCHEDULOR (research/XiEvents/OpCodes/0x0053.md):
                 // hold while IsMovingAction(key, actor1, actor2) is true on
@@ -4909,11 +4925,20 @@ impl EventVm {
                         return StepResult::Unimplemented(op);
                     }
                 }
-                // The load/turn waits: retail yields only once the named entity
-                // resolves and reports mid-load/mid-turn, and this VM resolves no
-                // actors, so each takes its own "no such entity" advance
-                // (research/XiEvents/OpCodes/0x0080.md, 0x0076.md).
-                OP_LOADWAIT | OP_TURNCHECK => self.exec_pointer += LOADWAIT_SIZE,
+                // Holds in place while the named actor's model loads. A resident model
+                // costs no update (see `model_load`).
+                OP_LOADWAIT => {
+                    let actor = ActorLookup(self.eventgetcode2(LOADWAIT_ACTOR_OFS));
+                    if self.actor_model_loading(actor) {
+                        self.update_yielded = true;
+                        return StepResult::Waiting;
+                    }
+                    self.exec_pointer += LOADWAIT_SIZE;
+                }
+                // The turn wait yields only while the named entity turns. This VM does not
+                // read that state, so it takes the advance for an entity that does not
+                // resolve (docs/reference-citation-events-vm-contracts.json).
+                OP_TURNCHECK => self.exec_pointer += LOADWAIT_SIZE,
                 OP_TRANSPAR => {
                     self.cues.push(EventCue::Transpar {
                         actor: ActorLookup(self.eventgetcode2(TRANSPAR_ACTOR_OFS)),
@@ -5020,6 +5045,7 @@ impl EventVm {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 model: self.getworkofs(2, 0) as u16,
                             });
+                            self.request_look_model();
                         }
                         // Race, face word and the look words, one work operand
                         // each from +2. Case 0x0B carries no ranged word.
@@ -5088,40 +5114,32 @@ impl EventVm {
                             }
                         }
                         (OP_MENU, LIST_WINDOW_OPEN) => {
-                            let argument = self.getworkofs(LIST_WINDOW_ARGUMENT_OFS, 0);
                             {
                                 let mut signals = self.event_signals.lock().unwrap();
-                                signals.list_window = Some(argument);
-                                signals.list_pick = None;
+                                signals.list_window = true;
+                                signals.list_pick = ListSelection::default();
                             }
                             self.exec_pointer += width as usize;
                             self.update_yielded = true;
                             return StepResult::Waiting;
                         }
                         // Holds until the window closes, then writes the
-                        // argument, the picked group id and a third record
-                        // word to the three destinations; a cancel writes zero.
+                        // picked slot, group id and attribute word to the
+                        // three destinations; a cancel writes zeros.
                         (OP_MENU, LIST_WINDOW_POLL) => {
                             let pick = {
                                 let mut signals = self.event_signals.lock().unwrap();
-                                if signals.list_window.is_some() {
-                                    None
-                                } else {
-                                    Some(signals.list_pick.take())
-                                }
+                                (!signals.list_window)
+                                    .then(|| std::mem::take(&mut signals.list_pick))
                             };
                             let Some(pick) = pick else {
                                 self.update_yielded = true;
                                 return StepResult::Waiting;
                             };
-                            let (argument, group_id) = match pick {
-                                Some((argument, Some(pick))) => (argument, pick.group_id as i32),
-                                _ => (0, 0),
-                            };
-                            let [argument_ofs, group_ofs, record_ofs] = LIST_WINDOW_RESULT_OFS;
-                            self.setworkofs(argument_ofs, argument, 0);
-                            self.setworkofs(group_ofs, group_id, 0);
-                            self.setworkofs(record_ofs, 0, 0);
+                            let [slot_ofs, group_ofs, attributes_ofs] = LIST_WINDOW_RESULT_OFS;
+                            self.setworkofs(slot_ofs, i32::from(pick.slot), 0);
+                            self.setworkofs(group_ofs, pick.group_id as i32, 0);
+                            self.setworkofs(attributes_ofs, pick.attributes as i32, 0);
                             self.exec_pointer += width as usize;
                             self.update_yielded = true;
                             return StepResult::Waiting;
@@ -7133,6 +7151,139 @@ mod tests {
         );
     }
 
+    /// One `5f 03` load of motion `references[0]`, with `actor` as both actors.
+    fn subsched_load(actor: u32, key: FourCc) -> Vec<u8> {
+        let mut data = vec![OP_SUBSCHED, SUBSCHED_EXT_SCHEDULER];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&actor.to_le_bytes());
+        data.extend_from_slice(&actor.to_le_bytes());
+        data.extend_from_slice(&key);
+        data
+    }
+
+    /// The Type table that lets the `5f 03` gate accept each of `actors`.
+    fn subsched_types(actors: &[u32]) -> std::collections::HashMap<u32, u8> {
+        actors
+            .iter()
+            .map(|&actor| {
+                let index = ActorLookup::member(actor).target_index().unwrap();
+                (u32::from(index), 2u8)
+            })
+            .collect()
+    }
+
+    /// Zone 261 event 36 from 0x1BB9: a `5f 03` whose motion is resident, or whose load is
+    /// refused, runs the next opcode in the same update
+    /// (docs/event36-clip-start-drift-analysis-implement-084c-w300-20261225.json).
+    #[test]
+    fn subsched_load_with_a_ready_motion_does_not_end_the_update() {
+        const FRAME: f32 = 0.034;
+        const FILE: u32 = 3437;
+        const WAIT_UNITS: u32 = 40;
+        const FIRST: u32 = 17_846_787;
+        const SECOND: u32 = 17_846_796;
+        let mut data = subsched_load(FIRST, *b"tou0");
+        data.extend(subsched_load(SECOND, *b"tou0"));
+        data.push(OP_WAIT);
+        data.extend_from_slice(&REF1);
+        data.extend(subsched_load(FIRST, *b"kak0"));
+        data.push(OP_END);
+        let mut e = vm(data, vec![FILE, WAIT_UNITS]);
+        e.set_actor_types(&subsched_types(&[FIRST, SECOND]));
+        let mut cues = Vec::new();
+        let mut done = None;
+        for update in 1..=40 {
+            e.tick(FRAME);
+            let result = e.step();
+            for cue in e.take_cues() {
+                if let EventCue::ExtScheduler { actor1, key, .. } = cue {
+                    cues.push((update, actor1, key));
+                }
+            }
+            if result == StepResult::Done {
+                done = Some(update);
+                break;
+            }
+        }
+        assert_eq!(
+            cues,
+            [
+                (1, ActorLookup::member(FIRST), *b"tou0"),
+                (1, ActorLookup::member(SECOND), *b"tou0"),
+                (22, ActorLookup::member(FIRST), *b"kak0"),
+            ]
+        );
+        assert_eq!(done, Some(22));
+
+        let mut data = subsched_load(FIRST, *b"tou0");
+        data.push(OP_END);
+
+        let mut refused = vm(data.clone(), vec![FILE]);
+        assert_eq!(refused.step(), StepResult::Done);
+        assert!(refused.take_cues().is_empty());
+
+        let motion = ExtSchedulerMotion::Event(event_motion_dat_id(FILE as i32));
+        let mut late = vm(data, vec![FILE]);
+        late.set_actor_types(&subsched_types(&[FIRST]));
+        late.set_motion_residency(MotionResidency::Resident(Default::default()));
+        for _ in 0..3 {
+            assert_eq!(late.step(), StepResult::Waiting);
+        }
+        late.set_motion_residency(MotionResidency::Resident([motion].into()));
+        assert_eq!(late.step(), StepResult::Done);
+        assert!(matches!(
+            late.take_cues()[..],
+            [EventCue::ExtScheduler { .. }]
+        ));
+    }
+
+    /// 0x5B and 0x66 end the update after a ready load, and a `5f 03` whose motion is not
+    /// resident holds at the op.
+    #[test]
+    fn subsched_load_change_keeps_the_other_loads_yield_and_the_motion_hold() {
+        const FILE: u32 = 3437;
+        const ACTOR: u32 = 17_846_787;
+        for (op, actor) in [
+            (OP_LOADEXTSCHEDULER, ACTOR),
+            (OP_LOADEXTSCHEDULER2, ActorLookup::LOCAL_PLAYER.0),
+        ] {
+            let mut data = vec![op];
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&actor.to_le_bytes());
+            data.extend_from_slice(&actor.to_le_bytes());
+            data.extend_from_slice(b"tou0");
+            data.push(OP_END);
+            let mut e = vm(data, vec![FILE]);
+            e.set_actor_types(&subsched_types(&[ACTOR]));
+            assert_eq!(e.step(), StepResult::Waiting, "op 0x{op:02X}");
+            assert_eq!(e.park(), Park::Yield, "op 0x{op:02X}");
+            assert!(
+                matches!(e.take_cues()[..], [EventCue::ExtScheduler { .. }]),
+                "op 0x{op:02X}"
+            );
+            assert_eq!(e.step(), StepResult::Done, "op 0x{op:02X}");
+        }
+
+        let motion = ExtSchedulerMotion::Event(event_motion_dat_id(FILE as i32));
+        let mut data = subsched_load(ACTOR, *b"tou0");
+        let width = data.len();
+        data.push(OP_END);
+        let mut e = vm(data, vec![FILE]);
+        e.set_actor_types(&subsched_types(&[ACTOR]));
+        e.set_motion_residency(MotionResidency::Resident(Default::default()));
+        for _ in 0..2 {
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), 0, "the load holds at the op");
+            assert_eq!(e.park(), Park::Yield);
+            assert_eq!(e.take_motion_requests(), [motion]);
+            assert!(e.take_cues().is_empty());
+        }
+        e.set_motion_residency(MotionResidency::Resident([motion].into()));
+        e.step();
+        assert_eq!(e.exec_pointer(), width);
+        assert!(matches!(e.take_cues()[..], [EventCue::ExtScheduler { .. }]));
+    }
+
     /// Actor 17846786 of zone 261 runs `ac 01` with value 1 at 0x00DD and with value 0 at
     /// 0x00E2. Its reference pose is `btl0` between the two.
     #[test]
@@ -8782,9 +8933,8 @@ mod tests {
         }
     }
 
-    /// The actor-driven waits all reduce to retail's own "no such entity"
-    /// advance here, and the width is load-bearing: each carries an actor
-    /// lookup the VM steps over blind.
+    /// With no host loader and no actors, each op takes its plain advance. The width
+    /// is load-bearing: a wrong one lands the VM inside the next instruction.
     #[test]
     fn actor_early_exit_opcodes_skip_by_size_and_continue() {
         for (op, size) in [
@@ -9138,18 +9288,23 @@ mod tests {
         assert!(e.list_window_open());
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.exec_pointer(), 4);
-        e.submit_list_selection(Some(ListSelection { group_id: 101 }));
+        e.submit_list_selection(Some(ListSelection {
+            slot: 1,
+            group_id: 101,
+            attributes: 0x0005_00C5,
+        }));
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.step(), StepResult::Done);
         let local = e.actor_state.lock().unwrap().work_local;
-        assert_eq!([local[1], local[2], local[3]], [7, 101, 0]);
+        assert_eq!([local[1], local[2], local[3]], [1, 101, 0x0005_00C5]);
 
         let mut e = vm(data, vec![7]);
+        e.actor_state.lock().unwrap().work_local[1..=3].fill(9);
         assert_eq!(e.step(), StepResult::Waiting);
         e.submit_list_selection(None);
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[1..=3], [0, 0, 0]);
     }
 
     /// Case 0x10 opens the window without a yield; case 0x11 holds at its own
@@ -9603,13 +9758,7 @@ mod tests {
         let mut e = vm(data, references);
         e.set_actor_types(types);
         let mut result = e.step();
-        let loads_motion = matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2)
-            || (op == OP_SUBSCHED
-                && matches!(
-                    operands.first(),
-                    Some(&(SUBSCHED_EXT_SCHEDULER | SUBSCHED_EXT_SCHEDULER2))
-                ));
-        if loads_motion {
+        if matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2) {
             assert_eq!(result, StepResult::Waiting, "op 0x{op:02X} ends the frame");
             result = e.step();
         }

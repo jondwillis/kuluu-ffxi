@@ -46,18 +46,28 @@ fn a_text_input_request_resumes_with_the_reply() {
 /// `71 40` opens the list window; ticks stay quiet until the pick, which
 /// lands the group id in the poll's second operand. Cancel stores zero.
 #[test]
-fn a_list_window_resumes_with_the_picked_group_id() {
+fn a_list_window_resumes_with_the_picked_record() {
     let strings = empty_strings();
     let data = vec![
         0x71, 0x40, 0x00, 0x80, 0x71, 0x41, 0x00, 0x10, 0x01, 0x10, 0x02, 0x10, 0x21,
     ];
     let block = one_event_block(data, vec![0]);
-    for (pick, end_para) in [(Some(101), 101), (None, 0)] {
+    let record = crate::ListSelection {
+        slot: 1,
+        group_id: 101,
+        attributes: 0x0005_40C5,
+    };
+    for (pick, end_para) in [(Some(record), 101), (None, 0)] {
         let mut runner = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+        assert_eq!(
+            runner.answer_list(pick, &strings),
+            DialogStep::Waiting,
+            "no window is open yet"
+        );
         assert_eq!(runner.advance(None, &strings), DialogStep::ListSelect);
         assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
         let step = match pick {
-            Some(id) => runner.answer(Some(id), &strings),
+            Some(_) => runner.answer_list(pick, &strings),
             None => runner.cancel(&strings),
         };
         assert_eq!(step, DialogStep::Waiting);
