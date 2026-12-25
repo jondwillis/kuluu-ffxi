@@ -568,6 +568,17 @@
    "host": "mini",
    "date": "2026-12-25"
   },
+  "084c-w463-9219f51ea": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference halves only; no launch",
+   "kuluu_commit": "9219f51ea",
+   "kuluu_profile": "baseline, --timing",
+   "server": "shared xi-trial",
+   "host": "MacBook",
+   "date": "2026-12-25"
+  },
   "084c-w422-b74c69bff": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
