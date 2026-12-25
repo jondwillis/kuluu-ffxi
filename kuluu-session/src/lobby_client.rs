@@ -35,9 +35,10 @@ const CAP_WORD_OFFSET: usize = 6;
 const KULUU_CAP_KEY: u32 = 867309;
 pub const CAP_SKIP_INTRO_CS: u32 = 1 << 0;
 
-// research/XiPackets/lobby/C2S_0x0026_RequestLobbyLogin.md: retail's first
-// lobby packet; vendor/server/src/login/view_session.cpp view_session::read_func
-// case 0x26 reads only versionCode from it. The header's identifer is
+// Unverified lead (research/XiPackets/lobby/C2S_0x0026_RequestLobbyLogin.md):
+// is this the reference's first lobby packet? Server contract:
+// vendor/server/src/login/view_session.cpp view_session::read_func case 0x26
+// reads only versionCode from it. The header's identifer is
 // whatever the session's LobbyWire seals in.
 const VIEW_CMD_LOBBY_LOGIN: u32 = 0x26;
 const LOBBY_LOGIN_PACKET_SIZE: usize = 0x98;
@@ -309,12 +310,13 @@ fn choose_excode_client(probed: Option<u16>) -> u16 {
 }
 
 /// The excode_client bitmask the 0x26 advertises
-/// (research/XiPackets/lobby/C2S_0x0026_RequestLobbyLogin.md excode_client):
-/// the expansions the install `ffxi_dat::install::resolve` names actually
-/// ships, else every expansion LSB knows. The fallback cannot cost a login
-/// here, since vendor/server/src/login/view_session.cpp view_session::read_func
-/// reads only versionCode out of the 0x26, but a retail lobby judges the
-/// client by it.
+/// (unverified lead: research/XiPackets/lobby/C2S_0x0026_RequestLobbyLogin.md
+/// excode_client): the expansions the install `ffxi_dat::install::resolve`
+/// names actually ships, else every expansion LSB knows. Server contract: the
+/// fallback cannot cost a login here, since
+/// vendor/server/src/login/view_session.cpp view_session::read_func reads only
+/// versionCode out of the 0x26. Unverified lead: does the retail service judge
+/// the client by it?
 pub fn client_excode_client() -> u16 {
     let root = ffxi_dat::install::resolve().ok().map(|r| r.path);
     let probed = root.as_deref().and_then(ffxi_dat::excode_client_at);

@@ -1373,7 +1373,7 @@ fn same_zone_camera_respawn_discards_old_resolver_state() {
 
 /// A manual yaw request must move the camera by the requested amount under every
 /// `camera_spring` setting and then hold: a spring setting gates boom-distance easing,
-/// not the bearing (`.agents/skills/retail-observe/references/2026-10-07-camera-orbit-channels.md`).
+/// not the bearing (unverified lead, untracked note 2026-10-07-camera-orbit-channels.md).
 #[test]
 fn manual_orbit_preserves_direction_with_each_spring_setting() {
     const YAW_STEP: f32 = 0.1;
