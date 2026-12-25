@@ -1,0 +1,83 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-vxne.77", "kuluu-next-f6s0.25.3"],
+ "date": "2026-12-25",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 15 FPS (no timing evidence), private USER folder",
+  "kuluu_build": "96b186dcb code (branch implement-0e8f-w70 head ba9672c88, clean worktree; target/debug/kuluu built 23:06, after the last code commit)",
+  "kuluu_profile": "baseline, minimal-ui, --keybinds {preset Standard (Full), commands ranged_attack=KeyG, call_for_help=KeyD}",
+  "server": "ephemeral local server slot 0 on the Mac mini, --from trial, --why other, zones 100 and 230",
+  "characters": "local copies: reference Shadecheck (7), Kuluu Shadenative (8)"
+ },
+ "frames": "artifacts/implement-0e8f-w77/",
+ "key_assignment_full": {
+  "fixture": "West Ronfaure (100), !gotoname Wild_Rabbit 3, a Wild Rabbit targeted on each client. Reference: default Keyboard Size was Compact 2, set to Full; Ranged Attack = G and Call For Help = D in Config > Misc. 2 > Key Assignment > Commands. No ranged weapon on either character.",
+  "cases": {
+   "ranged_attack_ctrl_g_and_alt_g": {
+    "verdict": "same",
+    "reference": "c2s 0x01A action 0x10 with the rabbit as target; chat 'You do not have an appropriate ranged weapon equipped.' (mode 122)",
+    "kuluu": "c2s 0x01A action 0x10 with the rabbit as target; same chat line"
+   },
+   "call_for_help_ctrl_d_and_alt_d": {
+    "verdict": "same",
+    "reference": "c2s 0x01A action 0x05 with the player as target (index 0x400), not the rabbit; chat 'You cannot call for help at this time.'",
+    "kuluu": "the same packet shape and chat line"
+   },
+   "bare_g_and_d": {"verdict": "same", "both": "no packet, no chat line"},
+   "numpad_minus": {"verdict": "same", "both": "the main menu opens", "note": "The reference also opened it under its default Compact 2."},
+   "screenshot_windows_hidden": {
+    "verdict": "same",
+    "reference": "Ctrl+[ and Alt+[ each write one JPEG, 512x382, and print 'Screenshot saved. (n/200)' (mode 121). No packet.",
+    "kuluu": "Ctrl+[ and Alt+[ each write one JPEG and print the same line",
+    "reference_folder": "<install parent>/PlayOnlineViewer/pub/home00/open/ScreenShots/FinalFantasyXI/ (beside the game install, not inside it)",
+    "reference_folder_missing": "The trial host has no such folder; without it the first Ctrl+[ printed 'Cannot save screenshot.' (mode 123). The folder was created for the trial and removed afterwards."
+   },
+   "bare_bracket_and_windows_shown": {"verdict": "same", "both": "bare [ with windows hidden, and Ctrl+[ or Alt+[ with windows shown, write nothing and print nothing"}
+  },
+  "file_name_uncertainty": "The reference wrote ...a.jpg for the failed first attempt and the first saved file, then ...b.jpg for five saves; Kuluu writes ...b.jpg. The rule is not known (kuluu-next-6hgf7).",
+  "restore": "Reference: Default then Yes, Commands rows Ranged Attack and Call For Help read back empty; Keyboard Size read back Compact 2. Kuluu: the isolated profile is discarded with the launch; no saved file changed."
+ },
+ "set_spells_order": {
+  "fixture": "BLU5 by !changejob 16 5. Spell 577 (Foot Kick) deleted by SQL before login and added by !addspell 577 (not the mob-skill learn path). On the reference the Blue Magic list must have been built once before the add: a first add before any list was opened left id order, so it was deleted by !delspell 577 and added again.",
+  "ordered_inputs": ["Magic > Blue Magic, go to the last row", "Numpad+ > Set Spells, Enter, Down, then Right once per page", "Escape, Numpad+ > Auto > Yes, then the same editor walk"],
+  "state_learned_last": {
+   "magic_list": "157 rows in both, Foot Kick last",
+   "reference_editor": "The retained Magic list order: ... Wind Breath, Barbed Crescent, Foot Kick. Thunderbolt, Harden Shell, Absolute Terror, Gates of Hades, Tourbillion, Pyric Bulwark, Bilgestorm and Bloodrake are not listed.",
+   "kuluu_editor": "Spell id order: Foot Kick between Yawn and Wild Carrot; ends ... Barbed Crescent, Thunderbolt, ... Bloodrake (all eight listed)",
+   "verdict": "different"
+  },
+  "state_auto_sorted": {
+   "magic_list": "Foot Kick row 0 in both",
+   "reference_editor": "(Remove All), Foot Kick, Power Attack, Sprout Smack, Wild Oats ... ends ... Mortal Ray, Dark Orb (the Magic list continues with Tourbillion, Bilgestorm, Bloodrake)",
+   "kuluu_editor": "(Remove All), Venom Shell, Maelstrom, Metallic Body ... (spell id order)",
+   "verdict": "different"
+  },
+  "paging": {
+   "verdict": "different",
+   "reference": "The Type header scrolls with the list. Right moves the window a page and the cursor keeps its screen row (page 2 starts at Bludgeon).",
+   "kuluu": "The Type header stays. Right moves the cursor a page and the window only far enough to show it on the bottom row (page 2 starts at Maelstrom)."
+  },
+  "fix_bead": "kuluu-next-f6s0.25.4",
+  "restore": "The local server and its database were removed."
+ },
+ "evidence": [
+  "artifacts/implement-0e8f-w77/r_ctrlg_ref.png",
+  "artifacts/implement-0e8f-w77/r_full_npm_ref.png",
+  "artifacts/implement-0e8f-w77/r_hidden_ref.png",
+  "artifacts/implement-0e8f-w77/ref_album/",
+  "artifacts/implement-0e8f-w77/k_msg_kuluu.png",
+  "artifacts/implement-0e8f-w77/k_npm_kuluu.png",
+  "artifacts/implement-0e8f-w77/kuluu_album/",
+  "artifacts/implement-0e8f-w77/kuluu_c2s_01a.log",
+  "artifacts/implement-0e8f-w77/r_s1_magic_last_ref.png",
+  "artifacts/implement-0e8f-w77/r_s1_set_montage.png",
+  "artifacts/implement-0e8f-w77/r_s2_magic_p1_ref.png",
+  "artifacts/implement-0e8f-w77/r_s2_set_montage.png",
+  "artifacts/implement-0e8f-w77/k_s1_magic_last_kuluu.png",
+  "artifacts/implement-0e8f-w77/k_s1_set_montage.png",
+  "artifacts/implement-0e8f-w77/k_s2_magic_kuluu.png",
+  "artifacts/implement-0e8f-w77/k_s2_set_kuluu.png"
+ ]
+}
