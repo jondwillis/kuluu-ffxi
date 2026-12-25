@@ -888,6 +888,16 @@
    "bead": "kuluu-next-f6s0.38.12",
    "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
    "identity": "084c-w422-b74c69bff"
+  },
+  {
+   "family": "items",
+   "scenario": "Items window in the own Mog House: Numpad+ toggles the list and Options",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference alternates the Inventory list and Options. Kuluu 9219f51ea steps through 14 other bag panes before Options and blanks the list behind Options.",
+   "bead": "kuluu-next-zdd.75",
+   "evidence": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json ; artifacts/implement-084c-w469/ref/plus1_ref.png ; artifacts/implement-084c-w469/k_plus1.png",
+   "identity": "november"
   }
  ]
 }
