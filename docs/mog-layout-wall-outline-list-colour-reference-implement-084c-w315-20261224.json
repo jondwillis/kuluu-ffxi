@@ -1,0 +1,26 @@
+{
+  "actor": "implement-084c-w315",
+  "beads": ["kuluu-next-q8f1e.5", "kuluu-next-q8f1e.6"],
+  "identity": "Reference pin 4cb22de1, game 30261102_0, baseline 1280x720, 15 FPS (no timing evidence); host Laptop.local; private local server (--why db); character Surveysixn",
+  "staging": "chars 21: pos_zone 230, moghouse 21; six Vana'clock (3706) inserted in Mog Safe slots 10-15 beside the placed Simple Bed and Brass Flowerpot and the unplaced Maple Table",
+  "frames": "artifacts/implement-084c-w315/",
+  "slot_order": "Stored wall slots as in GROUND_WALL_SLOTS: 0 and 1 east, 2, 3 and 4 west (south, middle, north). Clocks went to 2, 3, 4, 0, 1.",
+  "wall_cursor": {
+    "outlines": "The cursor slot has the red double outline, whether it is free or held. The other west slots near it have a blue double outline, whether free or held. Seen with 0, 1, 2 and 5 wall slots filled.",
+    "moving": "The red outline moves with the cursor. The outline of the slot it leaves turns blue. Nothing else changes between a free and a held cursor slot.",
+    "enter_on_held": "Enter on a held slot places nothing; the server rows stay unchanged.",
+    "east_wall": "No blue outline was on screen with the cursor on an east slot, also with no clock placed. The other east slot is 9.35 units away, so it is likely out of the view.",
+    "start": "Each new placement opened the cursor on slot 0, also when slot 0 was held.",
+    "frames": "a1.png (free cursor, held neighbour), a3.png (held cursor), w-w1.png, w-w2.png, w-w3.png, full-w1.png, full-w2.png, full-w3.png, full0.png, outlines-partial.png, outlines-full.png (blue and red line masks)"
+  },
+  "list_colours_rgb": {
+    "method": "Mean of the glyph pixels with green over 150 in each row",
+    "placed": [163, 242, 194],
+    "unplaced": [239, 238, 249],
+    "cursor_on_placed": [212, 228, 216],
+    "cursor_on_unplaced": [247, 239, 248],
+    "summary": "A placed name is pale green. Under the cursor it stays green-tinted but much paler. An unplaced name is white, also under the cursor. The colour did not pulse over four captures.",
+    "frames": "r13.png, l-table.png, l-pot.png, l-clock.png, l-bed1.png, p3.png, l2b.png, l-placedclock-cursor.png, l-freeclock-cursor.png, l-full.png"
+  },
+  "scorecard": "No row changed. The mog-house row's 'blue free-slot outlines' is narrower than the observation: blue outlines are on held wall slots too. The floor grid of Rearrange was not re-read."
+}
