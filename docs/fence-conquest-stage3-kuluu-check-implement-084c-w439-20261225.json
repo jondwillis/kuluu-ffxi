@@ -1,0 +1,151 @@
+{
+ "schema": "kuluu.kuluu-check/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w439",
+ "beads": [
+  "kuluu-next-ucg3.20.1",
+  "kuluu-next-zdd.23.9",
+  "kuluu-next-zdd.23.25"
+ ],
+ "identity": {
+  "host": "MacBook",
+  "kuluu_commit": "23eb07231 (stage branch implement-084c-stage3, not on main)",
+  "executable": "build/implement-084c-stage3/bin/kuluu-23eb07231",
+  "profile": "run-client.py baseline menus, --timing (30 FPS), window 2560x1440 compared at 1280x720",
+  "server": "private ephemeral local slot 3, lazy, --why inject (also used for conquest_system edits); removed",
+  "character": "Shadenative",
+  "unit_tests": "not run at check time",
+  "reference": "stored frames only, pin 4cb22de1, game 30261102_0; no reference launch"
+ },
+ "fence": {
+  "reference": [
+   "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json",
+   "artifacts/implement-084c-w412/14-fence-bright-r10-yaw0.png"
+  ],
+  "inputs": "!pos 159 -2 158.7 230; objective-fence-red with 20=159000, 24=158700, 28=6000 or 3000, 37=1; camera_view.py pitch -0.33 distance 4; off-centre !pos 162 -2 158.7",
+  "pillar_first_angle_by_look_rot": {
+   "16": 300,
+   "58": 240,
+   "69": 210,
+   "188": 45,
+   "196": 45,
+   "251": 330
+  },
+  "result": "pass: every on-screen pillar of the expected 8 consecutive drawn and no other, r6 and r3 at the six yaws; off-centre r3/r6 at 58, 69, 251 same set (undetected ones project off screen)",
+  "clear": "di-fence-clear removes the fence (zone 230 and 289); zone change removes it",
+  "di_fixture": "di-fence-blue-naga at !pos 0 -43.775 -238 289: at its radius 25 nothing is in view from that spot; radius 6 and 10 overrides draw blue pillars",
+  "core_width_px": {
+   "reference_r6_median": 2,
+   "kuluu_r6_median": 9,
+   "reference_r3": 3,
+   "kuluu_r3": 12
+  },
+  "half_brightness_width_px": {
+   "reference_r6": 11,
+   "kuluu_r6": 26,
+   "reference_r3": 16,
+   "kuluu_r3": 37
+  },
+  "height_ratio_kuluu_to_reference": {
+   "r6": 0.94,
+   "r10": [
+    0.88,
+    0.9
+   ]
+  },
+  "core_rgb_kuluu": {
+   "dark_ground": [
+    180,
+    237,
+    255
+   ],
+   "white_ground": [
+    202,
+    252,
+    255
+   ],
+   "reference_record": [
+    [
+     173,
+     235,
+     255
+    ],
+    [
+     180,
+     238,
+     255
+    ]
+   ]
+  },
+  "curtain": "visible dark panel with a hard top edge in Kuluu; none visible in the reference frames",
+  "boundary": "look_rot 0: Kuluu draws 330..75, reference 315..60; look_rot 1 and 255 follow the rule",
+  "verdict": "geometry and clear pass; thickness, curtain and tips differ",
+  "frames": "artifacts/implement-084c-w439/fence/"
+ },
+ "conquest": {
+  "reference": "docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json; artifacts/implement-084c-w410/conquest/",
+  "inputs": "conquest_system UPDATEs on the private database, 160 s wait, /regionmap in West Ronfaure (zone 100), numpad holds",
+  "states": {
+   "A": {
+    "ronfaure_600_300_100_fill": [
+     0.6,
+     0.3,
+     0.1,
+     0
+    ],
+    "reference_fill": [
+     0.58,
+     0.29,
+     0.09,
+     0
+    ],
+    "zulkheim_700_270_30": "Dominant, Minor, Minimal",
+    "norvallen_250_400_350": "Minor x3, panel left"
+   },
+   "B": {
+    "ronfaure_100_100_800_fill": [
+     0.1,
+     0.1,
+     0.8,
+     0
+    ],
+    "reference_fill": [
+     0.09,
+     0.09,
+     0.78,
+     0
+    ],
+    "zulkheim_100_520_380": "Minimal, Major, Minor",
+    "norvallen_beastmen": "The beastmen are dominant., panel left"
+   },
+   "C_kuluu_only": {
+    "ronfaure": "600/300/100, player_homepoints 100, mob_kills 990",
+    "fill": [
+     0.3,
+     0.15,
+     0.05,
+     0.5
+    ],
+    "note": "beastmen share nonzero; reference choice unobserved"
+   }
+  },
+  "panel_side": "cursor on Ronfaure or Zulkheim: right; on Norvallen: left under the title, as the reference",
+  "size_px_1280": {
+   "reference_panel_width": 112,
+   "kuluu_panel_width": 125,
+   "kuluu_beastmen_sentence_panel_width": 180
+  },
+  "differs": [
+   "no highlight of the largest-share row; other fills not muted",
+   "tier arrows about 0.6 of reference height",
+   "beastmen sentence widens the panel instead of wrapping"
+  ],
+  "unobserved": "Balance of Power panel with the cursor in the right half (Kuluu moves it left too)",
+  "verdict": "bar fill, tier rows and panel side pass; three presentation differences filed",
+  "frames": "artifacts/implement-084c-w439/conquest/"
+ },
+ "follow_ups": {
+  "fence": "kuluu-next-hogax",
+  "conquest": "kuluu-next-vzq4m"
+ }
+}
