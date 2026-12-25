@@ -1,0 +1,50 @@
+{
+ "record": "Kuluu check of five landed UI Beads on the batch 13 binary",
+ "actor": "implement-084c-w249",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "commit d40dabfad (build/implement-084c-w245/bin/kuluu-d40dabfad)",
+ "setup": "private local slot (--why db, zone 103), Surveythrn (Hume male, private DB copy), baseline menu, --chat-keep-visible, 1280x720 compared from 2560x1440 key-drive captures; stored reference frames only, no reference launch",
+ "fixture": "Inventory of Surveythrn replaced by SQL with the 27 equippable items of the w222 record (ammo 98, 96, 9; Willow Fish. Rod and Little Worm equipped). Later ten !additem 16448 for the overflow and Options checks.",
+ "interruption": "The OrbStack VM exited with signal 11 at 17:06:58 local during the first run. All first-run readings are discarded; every result here is from a new slot and client.",
+ "evidence_dir": "artifacts/implement-084c-w249/",
+ "beads": {
+  "kuluu-next-zqlo.31.24": {
+   "inputs": "Set001 > Edit > Main > Up (last row); grid and list frames; numpad+, Enter for the full-screen log",
+   "kuluu": "17-row Main list: the scroll thumb starts at the track top on the first page and ends inside the pane bottom on the last row. Full-screen log tabs: same order, widths, orange selected tab, italic clipped labels, angled edge. A picked piece draws its icon in the Main cell. Slider letter tints not relaunched (matched by implement-084c-w179).",
+   "reference": "artifacts/implement-084c-w228/eqpiece_bottom_kuluu.png (the fault), artifacts/implement-084c-w136/fulllog_ref.png, artifacts/implement-084c-w222/fill_pick_ref.png",
+   "frames": "scroll_thumb.png scroll_end_kuluu.png fulllog_kuluu.png tabs_pair.png filled_slot_kuluu.png",
+   "verdict": "passes; new small difference in the tab strip position (kuluu-next-zqlo.31.61)"
+  },
+  "kuluu-next-zqlo.31.45": {
+   "inputs": "Emote List, Edit Macro, then Edit Equip. Set > Enter on Set001 and Set003; repeated after ten !additem",
+   "kuluu": "The Options box drew beside the set row on every open (Set001 and Set003, before and after !additem).",
+   "reference": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json (fault frames eqaction_kuluu.png)",
+   "frames": "options_set001_kuluu.png options_set003_kuluu.png options_after_additem.png",
+   "verdict": "passes"
+  },
+  "kuluu-next-zqlo.31.49": {
+   "inputs": "Enter on each of the 16 grid cells in turn, list focus",
+   "kuluu": "All 16 slot lists match reference_lists_in_order of the w222 record: items, short labels without level, order, equipped items green, Ear and Ring pairs, three copies of Brass Dagger.",
+   "reference": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json, w.png, abc.png",
+   "frames": "pieces_slots_1.png pieces_slots_2.png",
+   "verdict": "passes; differences outside the slot lists are kuluu-next-zqlo.31.57, .58, .59, .60"
+  },
+  "kuluu-next-zqlo.31.54": {
+   "inputs": "Down to an item row in the Main, Sub, Range, Ammo and Body lists; grid focus",
+   "kuluu": "The box under the grid shows icon, name and description of the item under the cursor (Brass dagger text is line for line the reference card); it is empty with grid focus and on Remove piece. Ammo icons carry 98, 96 and 9, at the upper left of the icon where the reference centres them over it (judged inside tolerance).",
+   "reference": "artifacts/implement-084c-w222/f.png and w.png",
+   "frames": "card_pair.png card_kuluu.png ammo_pair.png",
+   "verdict": "passes"
+  },
+  "kuluu-next-zqlo.31.17": {
+   "inputs": "Edit Equip. Set frames above",
+   "kuluu": "Slot cells, piece list beside the grid, detail strip, rows with item icons, filled cell and scroll bar agree with the reference frames. Items list and linkshell naming form not relaunched (matched by implement-084c-w186 and implement-084c-w228).",
+   "reference": "artifacts/implement-084c-w222/s00_main_ref.png, fill_pick_ref.png",
+   "frames": "list_entry_kuluu.png filled_slot_kuluu.png grid_focus_kuluu.png",
+   "verdict": "passes; acceptance 3 no longer waits on kuluu-next-zqlo.31.24"
+  }
+ },
+ "state_restored": "Local slot released (private DB removed). USER/e of the shared install restored: the es0.dat written by this run removed, diff against the pre-run copy empty. Client stopped, leases and reservation released.",
+ "golden": "none: menu_stack reports the Options level also when no box is drawn, and piece rows have no labels in state"
+}
