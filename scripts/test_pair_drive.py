@@ -1481,6 +1481,8 @@ class ReplayKeysTest(unittest.TestCase):
     def test_the_stored_event_36_schedule_parses(self):
         schedule = pd.load_schedule(pd.GOLDEN_DIR / "event-36-ceizak-keys.json")
         self.assertEqual((schedule["event"]["zone"], schedule["event"]["id"]), (261, 36))
+        # The first message opens between 20.3 and 20.7 s, so an earlier key closes it only in some runs.
+        self.assertGreater(schedule["keys"][0][0], 23.5)
 
 
 def pair_state_sections(paths):

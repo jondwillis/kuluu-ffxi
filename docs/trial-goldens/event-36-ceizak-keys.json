@@ -4,7 +4,7 @@
   "id": 36,
   "name": "Ceizak Battlegrounds event 36"
  },
- "source": "Key times of the implement-084c-w182 paired run (artifacts/implement-084c-w182/event30/poll.jsonl). That run logged each key after its 0.17 s Kuluu send, so t is the logged time less 0.17 s. Record: docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json. The event runs to about 540 s.",
+ "source": "Key times of the implement-084c-w182 paired run (artifacts/implement-084c-w182/event30/poll.jsonl). That run logged each key after its 0.17 s Kuluu send, so t is the logged time less 0.17 s. Record: docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json. The run's keys at 19.075 s and 20.476 s are not here: they came before the message at script 0x025D in some runs and closed it in others (docs/event36-loadwait-hold-reference-implement-084c-w306-20261225.json). The event ends at about 504 s; the later keys do nothing.",
  "setup": [
   {
    "do": "chat",
@@ -36,8 +36,6 @@
  ],
  "start": "!cs 36",
  "keys": [
-  {"t": 19.075, "key": "enter"},
-  {"t": 20.476, "key": "enter"},
   {"t": 23.541, "key": "enter"},
   {"t": 28.474, "key": "enter"},
   {"t": 34.106, "key": "enter"},
