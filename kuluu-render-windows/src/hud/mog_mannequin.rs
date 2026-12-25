@@ -16,6 +16,7 @@ use kuluu_snapshot::{
 use super::chrome::{equip_plate_colors, menu_frame, unusable_equip_plate_colors};
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_grid::slot_name_style;
 use super::item_screen::CoversCompassClock;
 use super::item_ui::{self, text_font, theme};
 use super::layout::{HudPlace, HudRegion};
@@ -24,7 +25,6 @@ use super::menu_cell_art::{self, MenuCellCursor};
 use super::menu_list::{self, MenuList};
 use super::mog_layout_list::page_top;
 use super::style::{self, pt};
-use super::typography::CatalogueItalic;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
 use kuluu_render_ui::input_mode::InputMode;
@@ -178,11 +178,9 @@ fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<
         menu_cell_art::spawn_pointer_anchor(plate);
         plate.spawn((
             CellLabel(cell),
-            // The reference draws the slot names in italics.
-            CatalogueItalic,
             Text::new(MANNEQUIN_CELLS[cell].0),
             text_font(10.0),
-            TextColor(theme::TEXT),
+            slot_name_style(),
         ));
         plate.spawn((
             CellIcon(cell),
@@ -493,6 +491,7 @@ pub(super) fn update_mannequin_window(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::typography::MenuLabelFace;
 
     /// Bevy refuses a system whose queries could reach one component twice.
     #[test]
@@ -539,11 +538,12 @@ mod tests {
             assert_eq!((fill, border), want, "cell {cell}");
         }
         assert_ne!(equip_plate_colors(false), unusable_equip_plate_colors());
-        let italic = world
-            .query_filtered::<(), (With<CellLabel>, With<CatalogueItalic>)>()
+        let named = world
+            .query_filtered::<&TextShadow, (With<CellLabel>, With<MenuLabelFace>)>()
             .iter(world)
+            .filter(|edge| **edge == style::text_outline())
             .count();
-        assert_eq!(italic, MANNEQUIN_CELLS.len());
+        assert_eq!(named, MANNEQUIN_CELLS.len());
         let button = world
             .query_filtered::<&MenuList, With<UnequipAll>>()
             .single(world)

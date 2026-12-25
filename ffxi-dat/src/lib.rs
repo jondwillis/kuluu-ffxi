@@ -51,6 +51,7 @@ pub mod menu_text;
 pub mod mmb;
 pub mod monipulator;
 pub mod mzb;
+pub mod name_words;
 pub mod npc_names;
 pub mod particle_gen;
 pub mod phrase_dictionary;

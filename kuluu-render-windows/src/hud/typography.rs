@@ -20,7 +20,7 @@ pub enum HudFace {
 #[derive(Component)]
 pub struct CatalogueItalic;
 
-pub use kuluu_render_ui::ui_font::MENU_FONT;
+pub use kuluu_render_ui::ui_font::{LIST_FONT, MENU_FONT};
 
 /// Menu list labels use [`MENU_FONT`]. The reference menus draw proportional
 /// bold oblique labels, and a narrow face keeps the longest command inside
@@ -28,11 +28,19 @@ pub use kuluu_render_ui::ui_font::MENU_FONT;
 #[derive(Component)]
 pub struct MenuLabelFace;
 
+/// Text the reference draws proportional and upright takes [`LIST_FONT`]: Config page and colour
+/// list rows, and the help bar title.
+#[derive(Component)]
+pub struct ProportionalFace;
+
 #[derive(Resource, Default)]
 struct HudFont(Handle<Font>);
 
 #[derive(Resource, Default)]
 struct MenuFont(Handle<Font>);
+
+#[derive(Resource, Default)]
+struct ListFont(Handle<Font>);
 
 /// Finalize scoped font sources before UI text measurement and layout.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
@@ -52,13 +60,16 @@ impl Plugin for HudTypographyPlugin {
         };
         app.init_resource::<HudFont>()
             .init_resource::<MenuFont>()
+            .init_resource::<ListFont>()
             .add_systems(
                 Startup,
                 move |mut fonts: ResMut<Assets<Font>>,
                       mut face: ResMut<HudFont>,
-                      mut menu: ResMut<MenuFont>| {
+                      mut menu: ResMut<MenuFont>,
+                      mut list: ResMut<ListFont>| {
                     face.0 = fonts.add(Font::from_bytes(bytes.to_vec()));
                     menu.0 = fonts.add(Font::from_bytes(MENU_FONT.to_vec()));
+                    list.0 = fonts.add(Font::from_bytes(LIST_FONT.to_vec()));
                 },
             )
             .add_systems(
@@ -90,8 +101,11 @@ type ItalicLabels = Or<(
 #[allow(clippy::too_many_arguments)]
 fn apply_role_fonts(
     face: Res<HudFont>,
-    menu: Res<MenuFont>,
-    menu_labels: Query<Entity, Or<(With<MenuLabelFace>, With<super::style::PanelTitle>)>>,
+    (menu, list): (Res<MenuFont>, Res<ListFont>),
+    (menu_labels, list_rows): (
+        Query<Entity, Or<(With<MenuLabelFace>, With<super::style::PanelTitle>)>>,
+        Query<Entity, With<ProportionalFace>>,
+    ),
     entity_face: Option<Res<EntityNameFont>>,
     ui_face: Option<Res<UiFont>>,
     owned_faces: (
@@ -161,6 +175,10 @@ fn apply_role_fonts(
     for entity in &menu_labels {
         select(entity, &menu_face, false);
     }
+    let list_face = FontSource::Handle(list.0.clone());
+    for entity in &list_rows {
+        select(entity, &list_face, false);
+    }
     for (entity, role) in &rows {
         use party_frame::RefRowText;
         let source = match role {
@@ -179,8 +197,8 @@ fn apply_role_fonts(
             | EquipRole::StatusILvl
             | EquipRole::StatusAttr(_)
             | EquipRole::StatusCombat
-            | EquipRole::Resistance(_)
-            | EquipRole::CellLabel(_) => &italic,
+            | EquipRole::Resistance(_) => &italic,
+            EquipRole::CellLabel(_) => &menu_face,
             _ => &regular,
         };
         select(entity, source, false);
@@ -337,7 +355,7 @@ mod tests {
     }
 
     #[test]
-    fn equipment_slot_labels_take_the_italic_face() {
+    fn equipment_slot_labels_take_the_bold_oblique_face() {
         use crate::hud::equipment_screen::{EquipRole, EquipText};
         use kuluu_render_core::equip_slot::EquipmentIndex;
         let mut app = app(Some(HudFace::Oblique), None);
@@ -350,9 +368,26 @@ mod tests {
             ))
             .id();
         app.update();
-        let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
-        assert_eq!(font(&app, label), italic);
+        let bold = FontSource::Handle(app.world().resource::<MenuFont>().0.clone());
+        assert_eq!(font(&app, label), bold);
         assert_ne!(font(&app, label), regular(&app));
+    }
+
+    #[test]
+    fn list_rows_take_the_proportional_list_face() {
+        let mut app = app(Some(HudFace::Oblique), None);
+        let row = app
+            .world_mut()
+            .spawn((
+                ProportionalFace,
+                Text::new("Say"),
+                TextFont::from_font_size(15.0),
+            ))
+            .id();
+        app.update();
+        let list = FontSource::Handle(app.world().resource::<ListFont>().0.clone());
+        assert_eq!(font(&app, row), list);
+        assert_ne!(font(&app, row), regular(&app));
     }
 
     #[test]
