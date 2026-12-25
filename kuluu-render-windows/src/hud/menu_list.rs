@@ -912,6 +912,27 @@ fn draw_trailing(trailing: Option<&str>, node: &mut Mut<Node>, text: &mut Mut<Te
     }
 }
 
+/// Sizes a slot as an answer of a question, or as a list row. The last answer
+/// stands clear of the frame by the pointer room.
+fn place_answer(node: &mut Mut<Node>, answers: bool, last: bool) {
+    let width = if answers {
+        ANSWER_ROW_WIDTH.val()
+    } else {
+        Val::ZERO
+    };
+    if node.min_width != width {
+        node.min_width = width;
+    }
+    let clear = if answers && last {
+        POINTER_ROOM.val()
+    } else {
+        Val::ZERO
+    };
+    if node.margin.right != clear {
+        node.margin.right = clear;
+    }
+}
+
 #[allow(clippy::type_complexity)]
 fn draw_menu_lists(
     mut lists: Query<
@@ -1023,23 +1044,7 @@ fn draw_menu_lists(
             };
             let slot = slot.0;
             let answers = list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked);
-            let row_width = if answers {
-                ANSWER_ROW_WIDTH.val()
-            } else {
-                Val::ZERO
-            };
-            if node.min_width != row_width {
-                node.min_width = row_width;
-            }
-            // The last answer stands clear of the frame by the pointer room.
-            let clear = if answers && slot + 1 == list.rows.len() {
-                POINTER_ROOM.val()
-            } else {
-                Val::ZERO
-            };
-            if node.margin.right != clear {
-                node.margin.right = clear;
-            }
+            place_answer(&mut node, answers, slot + 1 == list.rows.len());
             let row = list.rows.get(slot);
             let pill_bar = row.is_some_and(|row| row.pill) && list.question.is_none();
             let (indent, end) = if pill_bar && row.is_some_and(|row| row.centered) {
