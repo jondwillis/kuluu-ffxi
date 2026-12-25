@@ -139,6 +139,8 @@ fn prompt_content(owned: bool) -> MenuPageContent {
         vertical: MenuVerticalPolicy::SideBySide,
         presentation: MenuPresentation {
             surface: surface(owned),
+            // The reference keeps Commands drawn behind the question.
+            retain_root_backdrop: owned,
             ..default()
         },
     }

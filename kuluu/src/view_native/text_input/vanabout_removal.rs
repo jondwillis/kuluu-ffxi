@@ -409,6 +409,8 @@ fn detail_page(owned: bool) -> MenuPageContent {
             } else {
                 MenuSurface::Generic
             },
+            // The reference keeps Commands drawn behind the question.
+            retain_root_backdrop: owned,
             ..default()
         },
     }
@@ -597,6 +599,12 @@ mod tests {
             .resource_mut::<ButtonInput<KeyCode>>()
             .release(KeyCode::Enter);
         app.update();
+    }
+
+    #[test]
+    fn the_question_page_keeps_the_commands_column_drawn() {
+        assert!(detail_page(true).presentation.retain_root_backdrop);
+        assert!(!detail_page(false).presentation.retain_root_backdrop);
     }
 
     #[test]

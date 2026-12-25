@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use kuluu_render::hud::style::{space, theme};
 
-use super::text::label;
+use super::text::proportional;
 
 const ANSWER_FILL: Color = theme::CELL_BG;
 const ANSWER_CURSOR_FILL: Color = theme::CURSOR_BG;
@@ -49,17 +49,24 @@ pub(crate) fn spawn<'a>(
     text: &str,
     lit: bool,
 ) -> EntityCommands<'a> {
-    let mut row = answers.spawn((
-        AnswerRow,
-        Node {
-            min_width: space::PANEL_WIDTH.times(0.6).val(),
-            justify_content: JustifyContent::Center,
-            padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
-            border_radius: BorderRadius::MAX,
-            ..default()
-        },
-        BackgroundColor(fill(lit)),
-    ));
+    let pill = Node {
+        min_width: space::PANEL_WIDTH.times(0.6).val(),
+        justify_content: JustifyContent::Center,
+        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    };
+    spawn_sized(answers, pill, proportional(text), lit)
+}
+
+/// [`spawn`] with the pill's own size and lettering.
+pub(crate) fn spawn_sized<'a>(
+    answers: &'a mut ChildSpawnerCommands,
+    pill: Node,
+    lettering: impl Bundle,
+    lit: bool,
+) -> EntityCommands<'a> {
+    let mut row = answers.spawn((AnswerRow, pill, BackgroundColor(fill(lit))));
     row.with_children(|answer| {
         // The pointer at the answer's left edge, as on the title rows.
         answer.spawn((
@@ -77,7 +84,7 @@ pub(crate) fn spawn<'a>(
             shown(lit),
             Pickable::IGNORE,
         ));
-        answer.spawn((label(text), Pickable::IGNORE));
+        answer.spawn((lettering, Pickable::IGNORE));
     });
     row
 }
