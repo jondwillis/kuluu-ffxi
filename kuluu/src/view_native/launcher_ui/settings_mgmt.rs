@@ -61,7 +61,6 @@ mod entry {
 /// The pills of the File Slot list and of the list's Load and Save, sized from the reference frame
 /// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
 const SLOT_PILL_WIDTH: Length = Length::points(88.0);
-const SLOT_PILL_HEIGHT: Length = Length::points(15.0);
 /// The slot names' size. From the face's advances they lay out at 0.93 to
 /// 0.96 of the reference width, unverified on screen.
 const SLOT_TEXT_SIZE: Length = Length::points(13.0);
@@ -263,7 +262,7 @@ pub(super) fn spawn_list_buttons(panel: &mut ChildSpawnerCommands) {
 fn option_pill() -> Node {
     Node {
         width: SLOT_PILL_WIDTH.val(),
-        height: SLOT_PILL_HEIGHT.val(),
+        height: cursor_row::SMALL_PILL_HEIGHT.val(),
         justify_content: JustifyContent::FlexStart,
         align_items: AlignItems::Center,
         padding: UiRect::left(space::GUTTER.times(2.0).val()),

@@ -937,7 +937,7 @@ pub(super) fn spawn_error_ui(
         // The account is still signed in and the character list is intact -
         // a lobby-select / map-handoff failure only needs another pick.
         (None, LoginErrorReturn::CharList) => ("Couldn't enter world".into(), "Back to characters"),
-        (None, LoginErrorReturn::Login) => ("Login failed".into(), "Back to login"),
+        (None, LoginErrorReturn::Login) => ("Login failed".into(), "OK"),
         (None, LoginErrorReturn::TitleMenu) => ("Couldn't enter world".into(), "OK"),
     };
     // A refusal with no table sentence repeats its code line as the body.
