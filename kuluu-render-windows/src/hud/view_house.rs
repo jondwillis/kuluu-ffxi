@@ -20,6 +20,7 @@ use super::menu_navigation::{
     MenuRowSelection, MenuSurface,
 };
 use super::stack_count::{self, StackCount, StackCountPart};
+use super::tinted_text::{add_tinted_text, TintedText};
 use super::{item_meta, list_view, style};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -215,6 +216,7 @@ impl Plugin for ViewHousePresentationPlugin {
         if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
             app.add_plugins(CatalogueLayoutPlugin);
         }
+        add_tinted_text(app);
         app.insert_resource(ViewHousePresentationAvailable)
             .init_resource::<ViewHouseScreen>()
             .init_resource::<ItemDatRoot>()
@@ -543,7 +545,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                 for line in 0..DETAIL_LINES {
                     text.spawn((
                         DetailText(line),
-                        Text::new(""),
+                        TintedText::default(),
                         text_font(13.0),
                         LineHeight::Px(16.0),
                         TextLayout::default(),
@@ -927,7 +929,7 @@ fn update_detail(
     mut images: ResMut<Assets<Image>>,
     mut texts: Query<(
         &DetailText,
-        &mut Text,
+        &mut TintedText,
         &mut Node,
         &mut TextFont,
         &mut TextLayout,
@@ -977,9 +979,7 @@ fn update_detail(
         } else {
             lines.get(tag.0 - 1).map(String::as_str)
         };
-        if text.as_str() != value.unwrap_or_default() {
-            **text = value.unwrap_or_default().to_string();
-        }
+        text.set_if_neq(TintedText(value.unwrap_or_default().to_string()));
         let justify = if tag.0 > 0 && footer == Some(tag.0 - 1) {
             Justify::Right
         } else {
@@ -1757,6 +1757,23 @@ mod tests {
             1,
             "only the Moogle list follows the chat log"
         );
+    }
+
+    /// A furnishing's storage line holds an element icon, which only a tinted
+    /// line draws.
+    #[test]
+    fn every_detail_line_draws_game_icons() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<Time>()
+            .add_plugins(ViewHousePresentationPlugin::new(Startup));
+        app.update();
+        let world = app.world_mut();
+        let mut lines =
+            world.query_filtered::<Has<crate::hud::tinted_text::TintedText>, With<DetailText>>();
+        assert_eq!(lines.iter(world).count(), DETAIL_LINES);
+        assert!(lines.iter(world).all(|tinted| tinted));
+        assert!(app.is_plugin_added::<crate::hud::tinted_text::TintedTextPlugin>());
     }
 
     #[test]

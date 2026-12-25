@@ -10,8 +10,9 @@ use bevy::prelude::*;
 use bevy::ui_widgets::ValueChange;
 use kuluu_render::hud::style::{space, theme, Length};
 
+use super::super::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::super::help_bar;
-use super::super::text::{label, lobby_entry};
+use super::super::text::{label, lobby_entry, proportional};
 use super::crest;
 use super::input::confirm;
 use super::model::{self, CreationStage};
@@ -286,6 +287,15 @@ fn panel() -> impl Bundle {
     })
 }
 
+/// [`panel`] for a stage's choices, its pills set apart.
+fn rows_panel() -> impl Bundle {
+    panel_with(Node {
+        width: PANEL_WIDTH.val(),
+        row_gap: space::GUTTER.val(),
+        ..default()
+    })
+}
+
 /// The panel of the name field: at least as wide as [`panel`], and wider when
 /// the longest name needs it.
 pub(in super::super) fn name_panel() -> impl Bundle {
@@ -351,7 +361,7 @@ fn spawn_entry(
     dat: Option<&DatRootRes>,
 ) {
     if let Some((_, table)) = stage.choices() {
-        parent.spawn(panel()).with_children(|list| {
+        parent.spawn(rows_panel()).with_children(|list| {
             for &(value, short) in table {
                 spawn_row(list, value, model::row_label(stage, value, short));
             }
@@ -372,7 +382,7 @@ fn spawn_entry(
                 header.spawn(label("World"));
                 header.spawn((WorldHeader, label(&form.world_name)));
             });
-            parent.spawn(panel()).with_children(|rows| {
+            parent.spawn(rows_panel()).with_children(|rows| {
                 for (index, world) in list.iter().enumerate() {
                     spawn_row(rows, index as u8, world.name.clone());
                 }
@@ -396,41 +406,37 @@ fn spawn_entered(parent: &mut ChildSpawnerCommands, heading: &str, value: &str) 
 }
 
 fn spawn_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
-    list.spawn((
-        StageRow(value),
-        Hovered::default(),
-        Node {
-            padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
-            ..default()
-        },
-        BackgroundColor(Color::NONE),
-    ))
-    .with_children(|row| {
-        row.spawn((label(text), Pickable::IGNORE));
-    })
-    .observe(
-        move |_: On<PointerClick>,
-              mut stage: ResMut<CreationStage>,
-              mut form: ResMut<CharCreateForm>,
-              worlds: Res<CreationWorlds>,
-              refusal: Res<CreationRefusal>,
-              request: Res<LobbyRequest>,
-              mut next: ResMut<NextState<LauncherState>>| {
-            if refusal.0.is_some() || !request.is_idle() {
-                return;
-            }
-            if let Some((field, _)) = stage.choices() {
-                form.set_field(field, value);
-            } else if let Some(world) = worlds
-                .0
-                .as_ref()
-                .and_then(|list| list.get(usize::from(value)))
-            {
-                form.world_name = world.name.clone();
-            }
-            confirm(&mut stage, &form, &mut next);
-        },
-    );
+    let pill = Node {
+        justify_content: JustifyContent::Center,
+        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    };
+    cursor_row::spawn_sized(list, pill, proportional(text), false)
+        .insert((StageRow(value), Hovered::default()))
+        .observe(
+            move |_: On<PointerClick>,
+                  mut stage: ResMut<CreationStage>,
+                  mut form: ResMut<CharCreateForm>,
+                  worlds: Res<CreationWorlds>,
+                  refusal: Res<CreationRefusal>,
+                  request: Res<LobbyRequest>,
+                  mut next: ResMut<NextState<LauncherState>>| {
+                if refusal.0.is_some() || !request.is_idle() {
+                    return;
+                }
+                if let Some((field, _)) = stage.choices() {
+                    form.set_field(field, value);
+                } else if let Some(world) = worlds
+                    .0
+                    .as_ref()
+                    .and_then(|list| list.get(usize::from(value)))
+                {
+                    form.world_name = world.name.clone();
+                }
+                confirm(&mut stage, &form, &mut next);
+            },
+        );
 }
 
 fn spawn_name_field(parent: &mut ChildSpawnerCommands, name: &str) {
@@ -567,7 +573,9 @@ pub(super) fn redraw(
     dat: Option<Res<DatRootRes>>,
     worlds: Res<CreationWorlds>,
     refusal: Res<CreationRefusal>,
-    mut rows: Query<(&StageRow, &mut BackgroundColor)>,
+    mut rows: Query<(&StageRow, &mut BackgroundColor, &Children), With<AnswerRow>>,
+    mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
+    mut labels: Query<&mut TextColor, With<AnswerLabel>>,
     mut texts: ParamSet<(
         Query<&mut Text, With<StatText>>,
         Query<&mut Text, With<SummaryText>>,
@@ -576,7 +584,7 @@ pub(super) fn redraw(
         Query<&mut Text, With<WorldHeader>>,
         Query<&mut Text, With<NationHeading>>,
     )>,
-    mut hints: Query<&mut Visibility, With<PassHint>>,
+    mut hints: Query<&mut Visibility, (With<PassHint>, Without<AnswerPointer>)>,
     preview: Option<ResMut<PreviewStyle>>,
     added: Query<(), Added<StageContent>>,
 ) {
@@ -591,12 +599,14 @@ pub(super) fn redraw(
                 .map(|at| at as u8)
         }),
     };
-    for (row, mut fill) in &mut rows {
-        fill.set_if_neq(BackgroundColor(if Some(row.0) == chosen {
-            theme::CURSOR_BG
-        } else {
-            Color::NONE
-        }));
+    for (row, fill, children) in &mut rows {
+        cursor_row::paint(
+            Some(row.0) == chosen,
+            fill,
+            children,
+            &mut pointers,
+            &mut labels,
+        );
     }
     let stats = model::stat_block(form.race, form.job).unwrap_or_default();
     set(
@@ -665,27 +675,19 @@ pub(super) fn redraw_box(
             screen.spawn(panel()).with_children(|body| {
                 body.spawn(label(text));
                 if ok {
-                    body.spawn((
-                        Hovered::default(),
-                        Node {
-                            align_self: AlignSelf::Center,
-                            padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
-                            ..default()
-                        },
-                        BackgroundColor(theme::CURSOR_BG),
-                    ))
-                    .with_children(|button| {
-                        button.spawn((label("OK"), Pickable::IGNORE));
-                    })
-                    .observe(
-                        |_: On<PointerClick>,
-                         mut stage: ResMut<CreationStage>,
-                         mut refusal: ResMut<CreationRefusal>| {
-                            if let Some(back_to) = refusal.dismiss() {
-                                *stage = back_to;
-                            }
-                        },
-                    );
+                    body.spawn(cursor_row::answers()).with_children(|answers| {
+                        cursor_row::spawn_ok(answers, "OK", true)
+                            .insert(Hovered::default())
+                            .observe(
+                                |_: On<PointerClick>,
+                                 mut stage: ResMut<CreationStage>,
+                                 mut refusal: ResMut<CreationRefusal>| {
+                                    if let Some(back_to) = refusal.dismiss() {
+                                        *stage = back_to;
+                                    }
+                                },
+                            );
+                    });
                 }
             });
         });
@@ -797,5 +799,50 @@ mod tests {
         assert_eq!(drawn_stats(&mut world), monk);
         *world.resource_mut::<CreationStage>() = CreationStage::Name;
         assert_eq!(drawn_stats(&mut world), monk);
+    }
+
+    fn redrawn(world: &mut World) {
+        world.run_system_once(rebuild_stage).unwrap();
+        world.flush();
+        world.run_system_once(redraw).unwrap();
+    }
+
+    #[test]
+    fn the_stage_rows_are_the_lobby_pills_and_the_chosen_one_is_lit() {
+        use super::super::super::cursor_row::pill_fills;
+        let mut world = World::new();
+        world.insert_resource(CreationStage::Job);
+        world.insert_resource(model::initial_form());
+        world.init_resource::<CreationWorlds>();
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        redrawn(&mut world);
+
+        let rows = CreationStage::Job.choices().unwrap().1.len();
+        let mut want = vec![theme::PILL_FILL; rows - 1];
+        want.push(theme::PILL_CURSOR_FILL);
+        assert_eq!(pill_fills(&mut world), want);
+
+        model::cycle(
+            &mut world.resource_mut::<CharCreateForm>(),
+            CreationStage::Job,
+            1,
+        );
+        world.run_system_once(redraw).unwrap();
+        assert_eq!(pill_fills(&mut world), want, "one lit pill after a move");
+    }
+
+    #[test]
+    fn a_refusal_box_answers_with_the_lobby_ok_pill() {
+        use super::super::super::cursor_row::pill_fills;
+        let mut world = World::new();
+        let mut form = model::initial_form();
+        let refusal = super::super::requests::refusal_box(None, 0, &mut form);
+        world.insert_resource(CreationRefusal(Some(refusal)));
+        world.init_resource::<LobbyRequest>();
+        world.spawn(CreationRoot);
+        world.run_system_once(redraw_box).unwrap();
+        world.flush();
+        assert_eq!(pill_fills(&mut world), [theme::PILL_CURSOR_FILL]);
     }
 }

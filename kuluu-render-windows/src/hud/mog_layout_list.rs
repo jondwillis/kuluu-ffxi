@@ -24,6 +24,7 @@ use super::item_ui::{self, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
 use super::style::{self, pt};
+use super::tinted_text::TintedText;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
 use kuluu_render_ui::input_mode::InputMode;
@@ -151,7 +152,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                 for line in 0..=DETAIL_LINES {
                     text.spawn((
                         CardLine(line),
-                        Text::new(""),
+                        TintedText::default(),
                         detail_text_style(),
                         TextLayout::default(),
                         TextColor(theme::TEXT),
@@ -243,7 +244,7 @@ pub(super) struct CardParts<'w, 's> {
         's,
         (
             &'static CardLine,
-            &'static mut Text,
+            &'static mut TintedText,
             &'static mut Node,
             &'static mut TextLayout,
         ),
@@ -405,7 +406,7 @@ pub(super) fn update_layout_list(
         } else {
             lines.get(line - 1).map(String::as_str)
         };
-        text.set_if_neq(Text(value.unwrap_or_default().to_string()));
+        text.set_if_neq(TintedText(value.unwrap_or_default().to_string()));
         let justify = if *line > 0 && footer == Some(line - 1) {
             Justify::Right
         } else {
@@ -476,6 +477,55 @@ mod tests {
             seen += 1;
         }
         assert_eq!(seen, DETAIL_LINES + 1);
+    }
+
+    /// The reference draws the storage mark as the furnishing's element icon,
+    /// a water drop on the Simple Bed
+    /// (artifacts/implement-084c-w315/l-bed1.png). Skips without a retail
+    /// install, which holds the furnishing's element.
+    #[test]
+    fn the_storage_line_draws_the_element_icon() {
+        use crate::hud::icon_cell::IconCell;
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_render_ui::ui_font::ElementIcon;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
+            return;
+        };
+        let level = MogHouseMenuLevel::LayoutList;
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![1, 1],
+                item_rows: vec![Some(2)],
+                ..Default::default()
+            }),
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        crate::hud::tinted_text::add_tinted_text(&mut app);
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut icons = world.query::<(&IconCell, &ChildOf)>();
+        let drawn: Vec<ElementIcon> = icons
+            .iter(world)
+            .filter(|(_, parent)| world.get::<CardLine>(parent.parent()).is_some())
+            .map(|(icon, _)| icon.0)
+            .collect();
+        assert_eq!(drawn, [ElementIcon::Water]);
     }
 
     #[test]

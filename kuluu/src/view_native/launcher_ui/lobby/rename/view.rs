@@ -10,6 +10,7 @@ use super::super::creation::{
     filtered_entry, name_help, name_panel, size_name_field, spawn_field_display,
     spawn_random_name_callout,
 };
+use super::super::cursor_row;
 use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry};
 use super::model::{RenameState, Stage};
@@ -175,20 +176,8 @@ fn spawn_name_field(parent: &mut ChildSpawnerCommands) {
 
 /// OK answers a click as Enter does.
 fn spawn_ok(panel: &mut ChildSpawnerCommands) {
-    panel
-        .spawn((
-            Node {
-                align_self: AlignSelf::Center,
-                padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
-                border_radius: BorderRadius::MAX,
-                ..default()
-            },
-            BackgroundColor(theme::CURSOR_BG),
-        ))
-        .with_children(|button| {
-            button.spawn((label("OK"), Pickable::IGNORE));
-        })
-        .observe(
+    panel.spawn(cursor_row::answers()).with_children(|answers| {
+        cursor_row::spawn_ok(answers, "OK", true).observe(
             |_: On<PointerClick>,
              mut state: ResMut<RenameState>,
              mut prompt: ResMut<super::super::LobbyPromptOpen>| {
@@ -203,6 +192,7 @@ fn spawn_ok(panel: &mut ChildSpawnerCommands) {
                 }
             },
         );
+    });
 }
 
 #[cfg(test)]
@@ -233,5 +223,19 @@ mod tests {
         world.resource_mut::<RenameState>().0 = None;
         world.run_system_once(sync_rename_view).unwrap();
         assert!(roots(&mut world).is_empty());
+    }
+
+    #[test]
+    fn the_notice_and_the_refusal_answer_with_the_lobby_ok_pill() {
+        use super::super::super::cursor_row::pill_fills;
+        for stage in [Stage::Notice, Stage::Refused("Refused.".into())] {
+            let mut world = World::new();
+            let mut rename = Rename::new(CharSlot::default());
+            rename.stage = stage;
+            world.insert_resource(RenameState(Some(rename)));
+            world.run_system_once(sync_rename_view).unwrap();
+            world.flush();
+            assert_eq!(pill_fills(&mut world), [theme::PILL_CURSOR_FILL]);
+        }
     }
 }

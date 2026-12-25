@@ -202,6 +202,8 @@ impl Plugin for MogHouseMenuPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        // The Layout list's card draws element icons.
+        crate::hud::tinted_text::add_tinted_text(app);
         app.init_resource::<MogHouseMenuOwned>()
             .init_resource::<MogHouseMenuHelp>()
             .init_resource::<crate::hud::item_dat_root::ItemDatRoot>()

@@ -165,6 +165,19 @@ pub(crate) fn paint(
     }
 }
 
+/// The fill of every [`AnswerRow`] on a built tree, sorted so that the plain
+/// pills come first.
+#[cfg(test)]
+pub(super) fn pill_fills(world: &mut World) -> Vec<Color> {
+    let mut fills: Vec<Color> = world
+        .query_filtered::<&BackgroundColor, With<AnswerRow>>()
+        .iter(world)
+        .map(|fill| fill.0)
+        .collect();
+    fills.sort_by_key(|fill| *fill != theme::PILL_FILL);
+    fills
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
