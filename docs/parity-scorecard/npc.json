@@ -4602,7 +4602,7 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6078dbc7d: 780 holds abf0 at 173-226 s where the reference plays idl0. 786 runs its second walk past the reference's end point and starts the third 3.2 s late. btl0 on 786 ends 0.33 s early. No wlk0/run0 alternation.",
+   "reason": "Kuluu 6078dbc7d: 786 runs its second walk past the reference's end point and starts the third 3.2 s late, because Kuluu holds opcode 0x99 for the wave. btl0 on 786 ends 0.33 s early. No wlk0/run0 alternation. 780 holds abf0 at 173-226 s where the reference plays idl0, but the script hides 780 from 171 s, so this is not visible.",
    "bead": "kuluu-next-f6s0.67.89",
    "evidence": "docs/event36-paired-schedule-run-implement-084c-w240-20261225.json; artifacts/implement-084c-w240/, Kuluu 6078dbc7d, paired same schedule",
    "identity": "november"
