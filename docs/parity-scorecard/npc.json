@@ -4652,6 +4652,35 @@
    "bead": "kuluu-next-f6s0.18.11.8.10",
    "evidence": "docs/event-cleanup-and-preempted-wait-paired-observations-implement-0e8f-w47-20261224.json case_2_paired; artifacts/implement-0e8f-w52/",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event end returns an unkept walked NPC to its server position and heading (Bastok Mines event 1, Hani)",
+   "status": "matched",
+   "reason": "Both runs: both clients hold Hani at (-26.116,-88.075) heading 277 deg 2 s after the end and draw no model; no 0x00E or 0x016 for the NPC.",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1.3",
+   "evidence": "docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json case_control",
+   "identity": "084c-w296-324cc2919"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event keep flag (0xAC case 2): the walked NPC keeps its pose at event end (Mog Garden event 2044, Susuroon)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Entity position matches (-1.695,-2.106) in both, but Kuluu's NPC root Transform returns to the server pose (10.779,0.274) with heading 289.7 deg (reference 263.4). Neither client draws the NPC, so no frame shows it.",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1.3",
+   "evidence": "docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json case_kept",
+   "identity": "084c-w296-324cc2919"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog Garden event 2044 end: which NPC models remain drawn (Green Thumb Moogle, furrows)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After the end the reference draws no Green Thumb Moogle and no furrow plants; Kuluu draws them. Both runs.",
+   "bead": "kuluu-next-f6s0.18.11.8.12",
+   "evidence": "docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json other_differences",
+   "identity": "084c-w296-324cc2919"
   }
  ]
 }

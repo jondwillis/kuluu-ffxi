@@ -1,0 +1,18 @@
+{
+ "name": "event-keep-control-bastok-hani",
+ "specs": [
+  "entities[id=17735682].pos"
+ ],
+ "loose": false,
+ "tol": 0.1,
+ "note": "",
+ "recorded_at": 1798172359,
+ "ref": {
+  "entities[id=17735682].pos": {
+   "x": -26.116,
+   "y": -88.075,
+   "z": 7.45058e-08
+  }
+ },
+ "ref_missing": []
+}
