@@ -886,6 +886,21 @@ pub mod theme {
     pub const NETWORK_DOWN: Color = Color::srgb_u8(157, 83, 80);
     /// The breaks between the dashes the reference draws at 0 percent.
     pub const NETWORK_DOWN_GAP: Color = Color::srgb_u8(87, 43, 44);
+    /// The crimson the reference draws over the poor band in the two phases
+    /// with its notch at 2-3 and at 0-1 and 8-9 px from the tail. Each pair is
+    /// the top and bottom of a vertical gradient
+    /// (docs/network-arrow-bands-paired-implement-084c-w526-20261225.json).
+    pub const NETWORK_CRIMSON_SHAFT: [Color; 2] =
+        [Color::srgb_u8(166, 73, 84), Color::srgb_u8(166, 16, 84)];
+    /// The crimson head on a bright tone phase.
+    pub const NETWORK_CRIMSON_HEAD_BRIGHT: [Color; 2] =
+        [Color::srgb_u8(190, 67, 96), Color::srgb_u8(157, 29, 80)];
+    /// The crimson head on a dim tone phase.
+    pub const NETWORK_CRIMSON_HEAD_DIM: [Color; 2] =
+        [Color::srgb_u8(133, 48, 67), Color::srgb_u8(133, 33, 67)];
+    /// The crimson notch.
+    pub const NETWORK_CRIMSON_NOTCH: [Color; 2] =
+        [Color::srgb_u8(95, 43, 48), Color::srgb_u8(78, 17, 40)];
     /// Fill behind the active numeric field (stack count, digit spinner).
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.
