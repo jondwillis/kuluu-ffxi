@@ -97,10 +97,16 @@ pub(crate) enum DisconnectKind {
     Forced,
 }
 
+/// Margin by which an unconfirmed `/shutdown` outlasts the session's no-packet timeout.
+const UNCONFIRMED_SHUTDOWN_MARGIN_SECS: f64 = 30.0;
+
 /// How long a `/shutdown` with no countdown yet stays pending. A server that removes the
-/// character at once sends no countdown, and the link then ends by the session's 60 s
-/// no-packet timeout. A request the server rejects also sends none.
-const UNCONFIRMED_SHUTDOWN_SECS: f64 = 90.0;
+/// character at once sends no countdown, and the link then ends by the session's
+/// no-packet timeout, so the request must stay pending past that timeout. A request the
+/// server rejects also sends none.
+fn unconfirmed_shutdown_secs() -> f64 {
+    kuluu_session::net_health::MAP_SILENCE_TIMEOUT.as_secs_f64() + UNCONFIRMED_SHUTDOWN_MARGIN_SECS
+}
 
 /// The player's `/shutdown`, from its request until the server cancels it or the session
 /// ends. The disconnect watcher closes the client on any disconnect while it is pending.
@@ -144,7 +150,7 @@ fn track_pending_shutdown(
     match scene.snapshot.logout_countdown {
         Some(countdown) if countdown.shutdown => pending.countdown_seen = true,
         _ if pending.countdown_seen => *pending = PendingShutdown::default(),
-        _ if now - requested_at > UNCONFIRMED_SHUTDOWN_SECS => {
+        _ if now - requested_at > unconfirmed_shutdown_secs() => {
             *pending = PendingShutdown::default();
         }
         _ => {}
@@ -248,7 +254,7 @@ mod tests {
     #[test]
     fn silence_classified_timeout() {
         assert_eq!(
-            classify_disconnect_reason("no server packets for 60s"),
+            classify_disconnect_reason("no server packets for 90s"),
             DisconnectKind::Timeout
         );
         assert_eq!(
@@ -371,7 +377,7 @@ mod tests {
 
         #[test]
         fn timeout_holds_the_scene_for_the_notice() {
-            let mut app = watcher_app("no server packets for 60s");
+            let mut app = watcher_app("no server packets for 90s");
             app.world_mut()
                 .run_system_once(return_to_launcher_on_disconnect)
                 .unwrap();
@@ -468,7 +474,7 @@ mod tests {
             app.world_mut()
                 .write_message(LogoutRequested { shutdown: true });
             app.update();
-            disconnect(&mut app, "no server packets for 60s");
+            disconnect(&mut app, "no server packets for 90s");
             assert_eq!(exits(&app), 1, "the player asked to quit");
             assert!(
                 app.world().resource::<LoginErrorMsg>().0.is_empty(),
@@ -498,7 +504,7 @@ mod tests {
             app.world_mut()
                 .write_message(LogoutRequested { shutdown: false });
             app.update();
-            disconnect(&mut app, "no server packets for 60s");
+            disconnect(&mut app, "no server packets for 90s");
             assert_eq!(exits(&app), 0);
         }
 
@@ -510,10 +516,27 @@ mod tests {
             app.update();
             app.world_mut()
                 .resource_mut::<Time<Real>>()
-                .update_with_duration(std::time::Duration::from_secs(91));
+                .update_with_duration(std::time::Duration::from_secs(121));
             app.update();
-            disconnect(&mut app, "no server packets for 60s");
+            disconnect(&mut app, "no server packets for 90s");
             assert_eq!(exits(&app), 0);
+        }
+
+        /// A server that removes the character at once sends no countdown; the link
+        /// then ends at the session's no-packet timeout, and the client still exits.
+        #[test]
+        fn an_unconfirmed_shutdown_outlasts_the_silence_timeout() {
+            let mut app = flow_app();
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: true });
+            app.update();
+            let silence = kuluu_session::net_health::MAP_SILENCE_TIMEOUT;
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .update_with_duration(silence + std::time::Duration::from_secs(1));
+            app.update();
+            disconnect(&mut app, "no server packets for 90s");
+            assert_eq!(exits(&app), 1);
         }
 
         #[test]
@@ -525,7 +548,7 @@ mod tests {
             set_countdown(&mut app, Some(30));
             app.world_mut()
                 .resource_mut::<Time<Real>>()
-                .update_with_duration(std::time::Duration::from_secs(91));
+                .update_with_duration(std::time::Duration::from_secs(121));
             set_countdown(&mut app, Some(5));
             disconnect(&mut app, "connection reset");
             assert_eq!(exits(&app), 1);
