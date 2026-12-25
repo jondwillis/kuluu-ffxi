@@ -79,6 +79,22 @@ mod tests {
     }
 
     #[test]
+    fn decodes_the_current_region_influence_shares() {
+        for (nations, beastmen) in [([60, 30, 10], 0), ([10, 10, 80], 0), ([20, 30, 10], 40)] {
+            let mut body = [0; 176];
+            body[130..133].copy_from_slice(&nations);
+            // The shares over the three nations alone, which the panel does not draw.
+            body[133..136].copy_from_slice(&[1, 2, 3]);
+            body[144] = beastmen;
+            let decoded = ConquestResponse::decode(&body).unwrap();
+            assert_eq!(
+                decoded.current_shares,
+                [nations[0], nations[1], nations[2], beastmen]
+            );
+        }
+    }
+
+    #[test]
     fn preserves_unrecognized_inputs_and_rejects_short_bodies() {
         let mut body = [0; 176];
         body[25] = 4;

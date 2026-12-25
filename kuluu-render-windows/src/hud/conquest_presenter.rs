@@ -1008,6 +1008,7 @@ mod tests {
         let mut influence = [0; 19];
         influence[0] = INFLUENCE_BEASTMEN_DOMINANT;
         influence[8] = 0x15;
+        influence[9] = 0x41;
         ConquestWorld {
             besieged: None,
             ranks: [2, 1, 2],
@@ -1102,7 +1103,8 @@ mod tests {
     #[test]
     fn a_region_panel_shows_only_the_observed_influence_forms() {
         use PanelLine::{Bar, Days, Heading, Value};
-        let world = world();
+        let mut world = world();
+        world.current_shares = [60, 30, 10, 0];
         let lines = |region, inside| {
             panel_lines(Some(ConquestMarker::Region(region)), Some(&world), inside)
         };
@@ -1118,22 +1120,110 @@ mod tests {
             ]
         );
         assert_eq!(lines(2, false).len(), 11);
-        assert_eq!(lines(2, false)[6], Value("Minimal ▼".into()));
-        // An influence byte outside the two observed values shows no rows.
         assert_eq!(
-            lines(8, false).last(),
+            lines(2, false)[5..7],
+            [Value("San d'Oria".into()), PanelLine::Tier(0)]
+        );
+        // A byte above the three packed tiers, other than 0x40, shows no rows.
+        assert_eq!(
+            lines(9, false).last(),
             Some(&Heading("Regional Influence".into()))
         );
         assert_eq!(
             lines(0, true)[5..],
             [
-                Bar("San d'Oria".into()),
-                Bar("Bastok".into()),
-                Bar("Windurst".into()),
-                Bar("Beastmen".into()),
+                Bar("San d'Oria".into(), 60),
+                Bar("Bastok".into(), 30),
+                Bar("Windurst".into(), 10),
+                Bar("Beastmen".into(), 0),
             ]
         );
         assert!(panel_lines(Some(ConquestMarker::City(0)), Some(&world), false).is_empty());
+    }
+
+    /// The entities under the context panel of region 8, in tree order.
+    fn region_panel(world: ConquestWorld, inside: bool) -> (World, Vec<Entity>) {
+        use bevy::ecs::system::RunSystemOnce;
+        let selected = Some(ConquestMarker::Region(8));
+        let key = SurfaceKey {
+            world: Some(world),
+            points: None,
+            image: Handle::default(),
+            selected,
+            current: selected.filter(|_| inside),
+            current_locality: inside,
+            intro: false,
+        };
+        let mut ecs = World::new();
+        ecs.run_system_once(move |mut commands: Commands| spawn_panel(&mut commands, &key))
+            .unwrap();
+        let root = ecs
+            .query_filtered::<Entity, With<Surface>>()
+            .single(&ecs)
+            .expect("one panel");
+        let mut tree = vec![root];
+        let mut next = 0;
+        while next < tree.len() {
+            let children: Vec<Entity> = ecs
+                .get::<Children>(tree[next])
+                .map(|children| children.iter().collect())
+                .unwrap_or_default();
+            tree.splice(next + 1..next + 1, children);
+            next += 1;
+        }
+        (ecs, tree)
+    }
+
+    fn texts_after_influence(world: ConquestWorld) -> Vec<String> {
+        let (ecs, tree) = region_panel(world, false);
+        tree.iter()
+            .filter_map(|entity| ecs.get::<Text>(*entity).map(|text| text.0.clone()))
+            .skip_while(|text| text != "Regional Influence")
+            .skip(1)
+            .collect()
+    }
+
+    #[test]
+    fn the_influence_byte_packs_one_tier_for_each_nation() {
+        const ARROWS: [(&str, &str); 4] = [
+            ("\u{2193}", "Minimal"),
+            ("\u{2198}", "Minor"),
+            ("\u{2197}", "Major"),
+            ("\u{2191}", "Dominant"),
+        ];
+        let rows = |tiers: [usize; 3]| -> Vec<String> {
+            NATIONS
+                .iter()
+                .zip(tiers)
+                .flat_map(|((name, _), tier)| [*name, ARROWS[tier].0, ARROWS[tier].1])
+                .map(str::to_string)
+                .collect()
+        };
+        for byte in 0..64_u8 {
+            let mut world = world();
+            world.influence[8] = byte;
+            let tiers = [byte % 4, byte / 4 % 4, byte / 16].map(usize::from);
+            assert_eq!(texts_after_influence(world), rows(tiers), "byte {byte}");
+        }
+        let mut world = world();
+        world.influence[8] = INFLUENCE_BEASTMEN_DOMINANT;
+        assert_eq!(texts_after_influence(world), ["The beastmen are dominant."]);
+    }
+
+    #[test]
+    fn the_own_region_bars_fill_by_each_share() {
+        for shares in [[60, 30, 10, 0], [10, 10, 80, 0]] {
+            let mut world = world();
+            world.current_shares = shares;
+            let (ecs, tree) = region_panel(world, true);
+            let fills: Vec<Val> = tree
+                .iter()
+                .filter_map(|entity| ecs.get::<Node>(*entity))
+                .map(|node| node.width)
+                .filter(|width| matches!(width, Val::Percent(_)))
+                .collect();
+            assert_eq!(fills, shares.map(|share| Val::Percent(f32::from(share))));
+        }
     }
 
     #[test]
