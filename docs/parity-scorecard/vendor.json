@@ -762,6 +762,16 @@
    "identity": "november",
    "evidence": "2026-12-21 Kueh paired observation implement-846d-w14: reference pin 4cb22de, game 30261102_0, baseline (Shadecheck) vs Kuluu c82e8458 (Shadenative); artifacts/implement-846d-w14/ref/r01-open.png, r02-selllist.png; artifacts/implement-846d-w14/kuluu/k01-open.png; artifacts/implement-846d-w14/packets/kuluu-agent-events-guild.json",
    "reason": "Kueh Igunahmori 2026-12-21: both print 'Kueh Igunahmori : Good day! We have lots in stock today.' in log mode 142 on talk; the reference chat log carries a trailing control character that is not visible in its frame."
+  },
+  {
+   "family": "vendor",
+   "scenario": "NPC shop Buy list window: width and price text style",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "List window 382 px wide against 274; prices upright and larger.",
+   "bead": "kuluu-next-zqlo.31.115",
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/shop_count_max_kuluu720.png",
+   "identity": "084c-w395-e00492145"
   }
  ]
 }

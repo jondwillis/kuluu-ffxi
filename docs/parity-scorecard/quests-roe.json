@@ -508,22 +508,50 @@
   {
    "family": "quests-roe",
    "scenario": "Quests, Missions and RoE list windows: list face width and RoE count position",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 41821ed12 draws a monospace face; heading width ratio 1.13 and the RoE Current count at x 156 against 203.",
+   "status": "matched",
+   "reason": "Heading width 1.00 and row 0.98 of the reference; RoE count at x 201 against 204.",
    "bead": "kuluu-next-zqlo.31.102",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/q_current_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/q_current_kuluu720.png; artifacts/implement-084c-w395/roe_current_kuluu720.png",
+   "identity": "084c-w395-e00492145"
   },
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence category rows: round mark",
+   "status": "matched",
+   "reason": "Mark centre x 61 against 62 and row pitch 25 against 25.",
+   "bead": "kuluu-next-zqlo.31.104",
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_objlist_kuluu720.png",
+   "identity": "084c-w395-e00492145"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests root: count and value columns and Records of Eminence section gap",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 41821ed12 draws no mark before category rows; the reference draws one.",
-   "bead": "kuluu-next-zqlo.31.104",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/roe_objlist_kuluu.png",
-   "identity": "november"
+   "reason": "RoE count at x 162 against 197; section gap 26 px against 32.",
+   "bead": "kuluu-next-zqlo.31.114",
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/quests_root_kuluu720.png",
+   "identity": "084c-w395-e00492145"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence Objective List: scroll bar track extent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Track starts at y 84 against 50; length 0.82 of the reference.",
+   "bead": "kuluu-next-zqlo.31.116",
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_objlist_kuluu720.png",
+   "identity": "084c-w395-e00492145"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests root: Unity Accolades value",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu reads 0 while the server holds 300; no decoded source.",
+   "bead": "kuluu-next-f6s0.21.5",
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/quests_root_kuluu720.png",
+   "identity": "084c-w395-e00492145"
   }
  ]
 }
