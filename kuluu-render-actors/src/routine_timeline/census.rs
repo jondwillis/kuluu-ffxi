@@ -1,0 +1,171 @@
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::*;
+    use crate::routine_timeline::{ActiveScheduler, RoutineLookup};
+    use ffxi_dat::scheduler::{Scheduler, SchedulerStage, StageKind, TimedStage};
+    use kuluu_render_core::components::WorldEntity;
+
+    const PARENT: [u8; 4] = *b"d1s1";
+    const CHILD: [u8; 4] = *b"d1kl";
+    const OWNER_ID: u32 = 17;
+    // The parent calls the child on its own last frame, as zone 133 `d1s1` does. The child's
+    // stage sits 6 frames past the 4 birth ticks a called routine has already run.
+    const CALL_FRAME: u32 = 15;
+    const CHILD_STAGE_FRAME: u32 = 10;
+    const CHILD_END_FRAME: u32 = 21;
+
+    fn stage(kind: StageKind, raw_type: u8, id: [u8; 4], frame: u32) -> TimedStage {
+        TimedStage {
+            frame,
+            stage: SchedulerStage {
+                hand_off_to: None,
+                kind,
+                raw_type,
+                stage_words: 4,
+                delay_frames: 0,
+                duration_frames: 0,
+                id,
+                max_loops: 0,
+                transition_in: 0,
+                transition_out: 0,
+                model_transform: None,
+                follow_points: None,
+                screen_color: None,
+                afterimage: None,
+                actor_fade: None,
+                idle_transition_time: None,
+                flinch_duration: None,
+                knockback: None,
+                defend_pose: None,
+                model_visibility: None,
+                look: None,
+                death_motion_file_scope: None,
+                actor_rotation: None,
+                turn_toward_step_degrees: None,
+                overlay: None,
+                animation_mode: None,
+                hand: None,
+                spell_effect: None,
+                light_multiplier: None,
+                sound_range: None,
+                control_flow: None,
+                random_group: None,
+                local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
+            },
+        }
+    }
+
+    fn parent_with_call() -> ActiveScheduler {
+        let schedulers = [
+            Scheduler {
+                name: PARENT,
+                stages: vec![
+                    stage(StageKind::Particle, 0x02, *b"up11", 0),
+                    stage(StageKind::SubRoutine, 0x03, CHILD, CALL_FRAME),
+                ],
+            },
+            Scheduler {
+                name: CHILD,
+                stages: vec![stage(
+                    StageKind::Particle,
+                    0x02,
+                    *b"up20",
+                    CHILD_STAGE_FRAME,
+                )],
+            },
+        ];
+        ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&schedulers), &PARENT)
+            .expect("parent")
+    }
+
+    fn census_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<RoutineCensus>()
+            .add_systems(Update, record_routine_census);
+        app
+    }
+
+    fn step(app: &mut App, actor: Entity, host_secs: f32, routine_frame: u32) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(host_secs));
+        if let Some(mut scheds) = app.world_mut().get_mut::<ActiveSchedulers>(actor) {
+            // Half a frame past the boundary, so the float clock reads this frame.
+            scheds.routines[0].elapsed = (routine_frame as f32 + 0.5) / ROUTINE_FPS;
+        }
+        app.update();
+    }
+
+    fn row(app: &App, name: [u8; 4]) -> Option<RoutineSpan> {
+        app.world()
+            .resource::<RoutineCensus>()
+            .spans()
+            .into_iter()
+            .find(|span| span.name == name)
+    }
+
+    #[test]
+    fn a_running_routine_is_live_and_an_ended_one_carries_its_span() {
+        let mut app = census_app();
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: OWNER_ID,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+                ActiveSchedulers::one(parent_with_call()),
+            ))
+            .id();
+
+        step(&mut app, actor, 1.0, 0);
+        let parent = row(&app, PARENT).expect("started routine is listed");
+        assert_eq!(parent.owner, actor);
+        assert_eq!(parent.owner_id, Some(OWNER_ID));
+        assert_eq!(parent.parent, None);
+        assert_eq!(parent.started_secs, 1.0);
+        assert_eq!(parent.ended_secs, None);
+        assert!(row(&app, CHILD).is_none(), "the call has not run yet");
+
+        step(&mut app, actor, 0.25, CALL_FRAME);
+        let child = row(&app, CHILD).expect("called routine is listed");
+        assert_eq!(child.parent, Some(PARENT));
+        assert_eq!(child.started_secs, 1.25);
+        assert_eq!(child.ended_secs, None);
+        assert_eq!(row(&app, PARENT).unwrap().ended_secs, Some(1.25));
+
+        step(&mut app, actor, 0.25, CHILD_END_FRAME);
+        assert_eq!(row(&app, CHILD).unwrap().ended_secs, Some(1.5));
+
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<ActiveSchedulers>();
+        step(&mut app, actor, 0.25, 0);
+        assert_eq!(row(&app, PARENT).unwrap().ended_secs, Some(1.25));
+        assert_eq!(row(&app, CHILD).unwrap().started_secs, 1.25);
+        assert_eq!(app.world().resource::<RoutineCensus>().spans().len(), 2);
+    }
+
+    #[test]
+    fn a_stopped_routine_ends_when_it_leaves_its_actor() {
+        let mut app = census_app();
+        let actor = app
+            .world_mut()
+            .spawn(ActiveSchedulers::one(parent_with_call()))
+            .id();
+        step(&mut app, actor, 1.0, 0);
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<ActiveSchedulers>();
+        step(&mut app, actor, 0.5, 0);
+        let parent = row(&app, PARENT).unwrap();
+        assert_eq!(parent.owner_id, None);
+        assert_eq!(parent.ended_secs, Some(1.5));
+    }
+}

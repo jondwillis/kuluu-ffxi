@@ -10,6 +10,7 @@ use kuluu_render_core::frame_clock::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_core::lcg::lcg_next;
 use kuluu_render_gfx::action_assets::{ActionAssets, RoutineTree};
 
+pub mod census;
 pub mod control_flow;
 #[cfg(test)]
 mod model_condition_tests;
