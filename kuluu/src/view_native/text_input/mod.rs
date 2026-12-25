@@ -1205,50 +1205,29 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
-/// The open windows that refuse a gear command.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-struct GearWindows {
-    equipment: bool,
-    /// The Items window or the Status screen.
-    items_or_status: bool,
-}
-
-impl GearWindows {
-    /// The windows open in `mode`, alone or under a chat line.
-    fn open(mode: &InputMode) -> Self {
-        let items_or_status = matches!(mode.menu_presentation(), InputMode::Menu(stack)
+/// Whether a window that refuses a gear command is open in `mode`, alone or
+/// under a chat line: Equipment, Items or the Status screen.
+fn gear_window_open(mode: &InputMode) -> bool {
+    mode.equipment_window_open()
+        || matches!(mode.menu_presentation(), InputMode::Menu(stack)
             if stack
                 .levels
                 .iter()
-                .any(|level| matches!(level.kind, MenuKind::Items | MenuKind::Status)));
-        Self {
-            equipment: mode.equipment_window_open(),
-            items_or_status,
-        }
-    }
-
-    fn any(self) -> bool {
-        self.equipment || self.items_or_status
-    }
+                .any(|level| matches!(level.kind, MenuKind::Items | MenuKind::Status)))
 }
 
-/// With the Equipment window open the reference answers `/equip` and
-/// `/equipset`, typed or from a macro line, with the close-window line and
-/// changes nothing. With the Items window or the Status screen open it answers
-/// `/equip` the same way; `/equipset` was not observed there
-/// (docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json).
+/// With the Equipment window, the Items window or the Status screen open the
+/// reference answers `/equip` and `/equipset`, typed or from a macro line, with
+/// the close-window line and changes nothing
+/// (docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json,
+/// docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json).
 fn refuse_gear_command_with_window_open(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
-    windows: GearWindows,
+    window_open: bool,
 ) {
     use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
-    let refused = match word {
-        Some("equip") => windows.any(),
-        Some("equipset") => windows.equipment,
-        _ => false,
-    };
-    if refused {
+    if window_open && matches!(word, Some("equip" | "equipset")) {
         *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
             MessageResource::Errors,
             error_message::CLOSE_OPEN_WINDOW,
@@ -1778,7 +1757,7 @@ fn apply_chat_action_in(
                 refuse_gear_command_with_window_open(
                     &mut outcome,
                     word.as_deref(),
-                    GearWindows::open(mode),
+                    gear_window_open(mode),
                 );
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
