@@ -221,3 +221,92 @@ fn a_draw_with_two_stages_blends_each_over_its_own_times() {
     assert_eq!(play.until_start(0, "inb0").units, 10.0);
     assert_eq!(play.newest(0).unwrap().outgoing_duration, 12.0);
 }
+
+/// The rest and sit routines of Hume M, file 7072.
+fn rest_routines() -> Vec<(DatId, Scheduler)> {
+    let enter = |name: &[u8; 4], clip, duration, blend, held, pass| {
+        routine(
+            name,
+            &[
+                Authored {
+                    at: 0,
+                    clip,
+                    duration,
+                    blend,
+                    loops: 1,
+                },
+                Authored {
+                    at: duration as u32,
+                    clip: held,
+                    duration: pass,
+                    blend: (0, 0),
+                    loops: 0,
+                },
+            ],
+        )
+    };
+    vec![
+        enter(b"res0", b"rx0?", 52, (10, 0), b"rx1?", 93),
+        once(b"res2", b"rx2?", 56, (10, 20)),
+        enter(b"sit0", b"si0?", 120, (10, 10), b"si1?", 150),
+        once(b"sit2", b"si2?", 120, (10, 10)),
+    ]
+}
+
+/// The clips those routines play. `rx21` is one key shorter than `rx20`.
+fn rest_clips() -> Vec<SkeletonAnimation> {
+    let mut clips = [
+        both_slots("idl", 15, 0.25),
+        both_slots("rx0", 14, 0.5),
+        both_slots("rx1", 15, 0.25),
+        both_slots("si0", 31, 0.5),
+        both_slots("si1", 16, 0.2),
+        both_slots("si2", 31, 0.5),
+    ]
+    .concat();
+    clips.push(paced_clip("rx20", 15, 0.5));
+    clips.push(paced_clip("rx21", 14, 0.5));
+    clips
+}
+
+#[test]
+fn rest_clips_blend_over_the_times_their_stages_author() {
+    for (pose, clips) in [
+        (
+            PoseState::Heal,
+            [
+                ("rx00", 10.0, 0.0),
+                ("rx10", CUT, 0.0),
+                ("rx20", 10.0, 20.0),
+            ],
+        ),
+        (
+            PoseState::Sit,
+            [
+                ("si00", 10.0, 10.0),
+                ("si10", CUT, 0.0),
+                ("si20", 10.0, 10.0),
+            ],
+        ),
+    ] {
+        let mut play = Play::new(rest_clips(), Vec::new(), rest_routines());
+        for (clip, units, out) in clips {
+            play.pose = if clip.as_bytes()[2] == b'2' {
+                PoseState::Idle
+            } else {
+                pose
+            };
+            let start = play.until_start(0, clip);
+            assert_eq!(start.units, units, "{clip} in");
+            assert_eq!(play.newest(0).unwrap().outgoing_duration, out, "{clip} out");
+        }
+    }
+}
+
+#[test]
+fn a_model_without_rest_routines_still_rests() {
+    let mut play = Play::new(rest_clips(), Vec::new(), Vec::new());
+    play.pose = PoseState::Heal;
+    assert_eq!(play.until_start(0, "rx00").units, CUT);
+    assert_eq!(play.until_start(0, "rx10").units, CUT);
+}
