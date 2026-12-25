@@ -355,6 +355,22 @@ mod tests {
         }
     }
 
+    /// The reference scrolled "Refine by Type" in the name box while the Blue Magic Type list was
+    /// open (docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json).
+    #[test]
+    fn the_blue_magic_type_title_scrolls_as_the_reference_reads_it() {
+        use kuluu_render_ui::ui_font::list_text_width_px;
+        let title = crate::hud::blue_spell_editor::title(true);
+        assert_eq!(title, "Refine by Type");
+        let inner = super::super::TITLE_BOX_W - 2.0 * (1.0 + super::super::TITLE_PAD_X);
+        let width = list_text_width_px(title, style::text_size::HELP.pt());
+        assert!(
+            Marquee::default()
+                .advance(title, width, inner, 8.0, 0.0, true)
+                .1
+        );
+    }
+
     #[test]
     fn each_lane_scrolls_and_repeats_its_own_text() {
         let mut app = App::new();
