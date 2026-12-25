@@ -92,6 +92,7 @@ Trials:
 
 Hand-back:
 - Commit only your own files, on your branch. End the message with the co-author line in your brief.
+  End it with one `Bead: <id>` line for each Bead, then the co-author line, with no blank line between them.
 - Do not merge, push, run `hub_push.py`, or close Beads. Your commits exist only on your branch until the coordinator merges and pushes them.
 - Keep your build and run the Kuluu check in the same launch when the stored reference half covers the scenario. Score each row from the paired comparison.
 - Leave a row to the re-trial pass only when it needs a live reference or no client slot was free. Record which on the Bead.

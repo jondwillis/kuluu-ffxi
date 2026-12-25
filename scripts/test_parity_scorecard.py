@@ -117,19 +117,29 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual([item['id'] for item in queue], ['kuluu-next-before', 'kuluu-next-other'])
 
     def test_a_commit_that_only_scores_rows_does_not_land_its_beads(self):
-        log = ('\x01abc1234 Fix the row (kuluu-next-work)\n\nkuluu/src/a.rs\ndocs/parity-scorecard.json\n'
-               '\x01def5678 Score the row (kuluu-next-scored)\n\ndocs/parity-scorecard.json\n')
+        log = ('\x01abc1234 Fix the row (kuluu-next-work)\x02\x02\nkuluu/src/a.rs\ndocs/parity-scorecard.json\n'
+               '\x01def5678 Score the row (kuluu-next-scored)\x02\x02\ndocs/parity-scorecard.json\n')
         self.assertEqual(SCORECARD['implementation_subjects'](log), ['abc1234 Fix the row (kuluu-next-work)'])
 
     def test_a_docs_only_commit_does_not_land_its_beads(self):
-        log = ('\x01abc1234 Research (kuluu-next-doc)\n\ndocs/research.md\ndocs/obs.json\n'
-               '\x01def5678 Fix (kuluu-next-src)\n\nkuluu/src/a.rs\ndocs/obs.json\n')
+        log = ('\x01abc1234 Research (kuluu-next-doc)\x02\x02\ndocs/research.md\ndocs/obs.json\n'
+               '\x01def5678 Fix (kuluu-next-src)\x02\x02\nkuluu/src/a.rs\ndocs/obs.json\n')
         self.assertEqual(SCORECARD['implementation_subjects'](log), ['def5678 Fix (kuluu-next-src)'])
+    def test_a_bead_line_lands_its_bead_with_or_without_a_blank_line_before_the_next_trailer(self):
+        log = ('\x01a1 Fix one\x02Why.\n\nBead: kuluu-next-one\nCo-Authored-By: A <a@b.c>\n\x02\nkuluu/src/a.rs\n'
+               '\x01b2 Fix two\x02Bead: kuluu-next-two.3\nBead: kuluu-next-three\n\nCo-Authored-By: A <a@b.c>\n\x02\n'
+               'kuluu/src/b.rs\n'
+               '\x01c3 Fix four\x02After kuluu-next-prose lands.\n\x02\nkuluu/src/c.rs\n')
+        subjects = SCORECARD['implementation_subjects'](log)
+        self.assertEqual(subjects, ['a1 Fix one kuluu-next-one', 'b2 Fix two kuluu-next-two.3 kuluu-next-three', 'c3 Fix four'])
+        self.assertEqual(SCORECARD['cited_in'](subjects),
+                         {'kuluu-next-one': 'a1', 'kuluu-next-two.3': 'b2', 'kuluu-next-three': 'b2'})
+
     def test_only_client_source_paths_land_beads(self):
-        log = ('\x01a1 Tooling (kuluu-next-t)\n\nscripts/x.py\n.agents/skills/a.py\n.github/w.yml\n'
-               '\x01b2 Shader (kuluu-next-s)\n\nkuluu-render/assets/a.wesl\n'
-               '\x01c3 Vendor (kuluu-next-v)\n\nvendor/bevy_ui/x.rs\n'
-               '\x01d4 Crate test (kuluu-next-x)\n\nkuluu/tests/a.rs\n')
+        log = ('\x01a1 Tooling (kuluu-next-t)\x02\x02\nscripts/x.py\n.agents/skills/a.py\n.github/w.yml\n'
+               '\x01b2 Shader (kuluu-next-s)\x02\x02\nkuluu-render/assets/a.wesl\n'
+               '\x01c3 Vendor (kuluu-next-v)\x02\x02\nvendor/bevy_ui/x.rs\n'
+               '\x01d4 Crate test (kuluu-next-x)\x02\x02\nkuluu/tests/a.rs\n')
         self.assertEqual(SCORECARD['implementation_subjects'](log),
                          ['b2 Shader (kuluu-next-s)', 'c3 Vendor (kuluu-next-v)'])
 
@@ -210,11 +220,11 @@ class RankedTests(unittest.TestCase):
 
 
 class StaleTrialTests(unittest.TestCase):
-    LOG = ('\x01ccc3333 Fix lines\x02\x02\nkuluu-session/src/a.rs\n'
+    LOG = ('\x01ccc3333 Fix lines\x02See kuluu-next-ab for the cause.\n\x02\nkuluu-session/src/a.rs\n'
            '\x01bbb2222 Notes for kuluu-next-ab\x02\x02\ndocs/x.md\n'
-           '\x01aaa1111 First pass\x02kuluu-next-ab\x02\nkuluu-render/src/b.rs\n')
+           '\x01aaa1111 First pass\x02Why.\n\nBead: kuluu-next-ab\n\nCo-Authored-By: A <a@b.c>\n\x02\nkuluu-render/src/b.rs\n')
 
-    def test_newest_code_commit_reads_trailers_and_skips_docs_only_commits(self):
+    def test_newest_code_commit_reads_bead_lines_and_skips_prose_and_docs_only_commits(self):
         self.assertEqual(SCORECARD['newest_code_commits'](self.LOG), {'kuluu-next-ab': 'aaa1111'})
 
     def test_a_matched_row_on_a_build_without_the_code_commit_is_stale(self):

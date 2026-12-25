@@ -163,7 +163,8 @@
     {"date": "2026-12-25", "change": "The hourly worktree prune keeps a merged worktree while a program started from its build is running. It removed a build under two no-build workers' clients on 2026-12-24, because a client runs with another cwd."},
     {"date": "2026-12-25", "change": "hub_push.py tries the hub fetch again after 5 s and 20 s when the network did not answer. Two pushes in one night stopped on an SSH timeout and waited for a hand retry."},
     {"date": "2026-12-25", "change": "Worker definitions say to run scorecard_store.py from the worktree. A check worker ran it from the main checkout, which edited main's shards and held up a hub merge."},
-    {"date": "2026-12-25", "change": "Pre-merge worker: while the one build lane is busy, a no-build worker merges the parked written branches into integration branches and resolves text conflicts, so the build worker only compiles. First use: implement-084c-w378 with twelve branches."}
+    {"date": "2026-12-25", "change": "Pre-merge worker: while the one build lane is busy, a no-build worker merges the parked written branches into integration branches and resolves text conflicts, so the build worker only compiles. First use: implement-084c-w378 with twelve branches."},
+    {"date": "2026-12-25", "change": "next_batch.py and parity_scorecard.py read `Bead:` lines of commit bodies. The landed list read commit subjects only, and the stale-trial and held checks read Git trailers, which miss a `Bead:` line that a blank line parts from `Co-Authored-By:`. The landed list showed 0 Beads; after the change it shows 53. AGENTS.md and the worker definitions now ask for one trailer block."}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",

@@ -38,6 +38,9 @@ REASON_CLASSES = {'needs-fix', 'intentional', 'undecided'}
 INTENTS = {'remaster-presentation', 'port-addition', 'reference-defect'}
 SCORECARD_PATH = scorecard_store.SHARD_DIR
 BEAD_ID = re.compile(r'\bkuluu-next-[a-z0-9]+(?:\.[0-9]+)*')
+# A `Bead:` line of a commit body. Git's `%(trailers)` misses the line when a blank line parts it from
+# `Co-Authored-By:`, so the readers below match the line itself.
+BEAD_LINE = re.compile(r'^Bead:[ \t]*(\S+)[ \t]*$', re.MULTILINE)
 
 
 def settled(row):
@@ -104,29 +107,37 @@ def bead_states():
 
 
 def cited_beads(days=30):
-    """Return the Bead ids in commit subjects of the last `days` days, each with its newest commit.
+    """Return the Bead ids that commits of the last `days` days cite, each with its newest commit.
 
-    `bd orphans` reports one Bead per commit. A subject can cite several, so this reads Git itself.
+    A commit cites a Bead in its subject or on a `Bead:` line of its body.
+    `bd orphans` reports one Bead per commit. A commit can cite several, so this reads Git itself.
     """
-    result = subprocess.run(['git', 'log', f'--since={days} days ago', '--pretty=%x01%h %s', '--name-only'],
+    result = subprocess.run(['git', 'log', f'--since={days} days ago', '--pretty=%x01%h %s%x02%b%x02', '--name-only'],
                             capture_output=True, text=True)
     if result.returncode:
         sys.exit(f'git log failed: {result.stderr.strip()}')
     return cited_in(implementation_subjects(result.stdout))
 
 
-def implementation_subjects(log):
-    """Return the `<hash> <subject>` lines of commits that change client source.
+def commit_entries(log):
+    """Yield `(head, cited, files)` for each commit of a `git log --name-only` listing.
 
-    `log` is `git log --pretty=%x01%h %s --name-only` output. A commit that touches only the scorecard, docs, scripts,
-    Beads or agent files changes no client behavior, so it does not make the Beads it cites landed.
+    The format is `%x01<head>%x02%b%x02`, where `head` is the hash and the subject. `cited` holds the ids on the
+    body's `Bead:` lines, so prose that names another Bead cites nothing.
     """
-    subjects = []
     for entry in log.split('\x01')[1:]:
-        subject, *files = [line for line in entry.splitlines() if line]
-        if any(is_client_path(name) for name in files):
-            subjects.append(subject)
-    return subjects
+        head, body, names = entry.split('\x02')
+        yield head.strip(), ' '.join(BEAD_LINE.findall(body)), [line for line in names.splitlines() if line]
+
+
+def implementation_subjects(log):
+    """Return a `<hash> <subject> <cited ids>` line for each commit that changes client source.
+
+    `log` is `git log --pretty=%x01%h %s%x02%b%x02 --name-only` output. A commit that touches only the scorecard,
+    docs, scripts, Beads or agent files changes no client behavior, so it does not make the Beads it cites landed.
+    """
+    return [f'{head} {cited}'.rstrip() for head, cited, files in commit_entries(log)
+            if any(is_client_path(name) for name in files)]
 
 
 CRATE_SOURCE = re.compile(r'^[\w.-]+/src/')
@@ -418,16 +429,15 @@ HEX_TOKEN = re.compile(r'(?<![0-9a-fA-F])[0-9a-f]{7,40}(?![0-9a-fA-F])')
 def newest_code_commits(log):
     """Map each Bead id to the newest commit that cites it and changes client source.
 
-    `log` is `git log --no-merges --format=%x01%H %s%x02%(trailers:key=Bead,valueonly,separator=%x20)%x02 --name-only`
-    output, newest first. A Bead is cited by its subject or by a `Bead:` trailer.
+    `log` is `git log --no-merges --format=%x01%H %s%x02%b%x02 --name-only` output, newest first.
+    A Bead is cited by the subject or by a `Bead:` line of the body.
     """
     newest = {}
-    for entry in log.split('\x01')[1:]:
-        head, trailers, files = entry.split('\x02')
-        if not any(is_client_path(name) for name in files.split()):
+    for head, cited, files in commit_entries(log):
+        if not any(is_client_path(name) for name in files):
             continue
         commit, _, subject = head.partition(' ')
-        for name in BEAD_ID.findall(f'{subject} {trailers}'):
+        for name in BEAD_ID.findall(f'{subject} {cited}'):
             newest.setdefault(name, commit)
     return newest
 
@@ -483,7 +493,7 @@ def git_newly_stale(stale, since):
 def git_stale_trials(rows):
     """Run `stale_trials` against this repository's history."""
     log = subprocess.run(['git', 'log', '--no-merges', '--name-only',
-                          '--format=%x01%H %s%x02%(trailers:key=Bead,valueonly,separator=%x20)%x02'],
+                          '--format=%x01%H %s%x02%b%x02'],
                          capture_output=True, text=True)
     if log.returncode:
         sys.exit(f'git log failed: {log.stderr.strip()}')
