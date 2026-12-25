@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-f6s0.67.107",
+ "actor": "implement-084c-w316",
+ "date": "2026-12-24",
+ "identity": "november",
+ "build": "Kuluu 324cc2919 (build/implement-084c-w269/bin); reference baseline pin 4cb22de1, game 30261102_0",
+ "setup": "Shared xi-trial, East Ronfaure (101), zone lease. Surveyfivr (charid 17, reference) and Surveyfivn (18, Kuluu), both Hume M, WHM75/WAR37, Maple Wand. Both clients act on the same steps through pair_drive.py (run.py beside the traces); motion_trace.py samples both characters and both mobs in each client, so each character is seen as own and as remote. Wild Rabbits 17190918/17190919 pinned with setBaseSpeed(0) and setUnkillable 3 yalms in front of each character (NO_MOVE did not stop region roaming). Three repeats of the whole sequence, then three engage windows with the reference watching the Kuluu character from behind (front*). Launched with --timing (30 FPS) because motion_trace.py refuses a slower client; a build held the host, so wall times are not from a quiet host. Walk toggle: reference bare Z, Kuluu Ctrl+Z (Kuluu's Full keyboard seed ignores bare Z).",
+ "discarded": "A first set of three repeats (artifacts godmode/) had GodMode=1 on charid 18 (fixture state from an earlier trial): fast always-critical swings and no cast time. It is not used for any verdict.",
+ "clip_names": "Slot 0 (lower) clips; slot 1 plays the same names ending in 1. Times are offsets between starts.",
+ "actions": {
+  "stand": {"reference": "idl0 loop, eye3 blinks", "kuluu": "same", "verdict": "matched"},
+  "walk_and_stop": {"reference": "wlk0, idl0 about 2.05 s later, 3 of 3", "kuluu": "wlk0, idl0 2.05 to 2.10 s later, 3 of 3", "verdict": "matched"},
+  "run_and_stop": {"reference": "run0, idl0 about 2.05 s later, 3 of 3", "kuluu": "run0, idl0 2.04 to 2.05 s later, 3 of 3", "verdict": "matched"},
+  "turn_left_right": {"reference": "run0 then idl0 0.65 s later (reps 1 and 3); mvl0 / mvr0 in rep 2", "kuluu": "run0 then idl0 0.65 to 0.70 s later, 3 of 3", "verdict": "inside the reference spread"},
+  "engage": {"reference": "ind0 (18 frames, one loop), btl0 about 1.25 s later, then one at00/at10/at20 per server swing with btl0 between", "kuluu": "same order and lengths, own and remote; the at clip number is random in both", "verdict": "matched"},
+  "swings": {"reference": "one at clip per swing, about 1.6 s each, then btl0", "kuluu": "same; with the reference camera behind the Kuluu character the swing times of the two views agree in 3 of 3 windows (in window 3 the reference view got the draw about 6 s late and missed the first swing); the at00/at10/at20 choice differs per client", "verdict": "matched"},
+  "disengage": {"reference": "a running at clip finishes, btl0, otd0, idl0 about 1.25 s later; btl0 to otd0 can be as short as 0.00 s", "kuluu": "same order; no at clip was cut by the sheathe", "verdict": "matched", "suspicion": "Not reproduced: no trace shows Kuluu replacing at10 or btl0 with a sheathe where the reference does not. A btl0 replaced by otd0 within 0.3 s occurs in both clients."},
+  "engage_then_disengage_at_once": {"reference": "ind0, btl0, otd0, idl0 (rep 2; reps 1 and 3 were not accepted by the server)", "kuluu": "ind0, btl0, otd0, idl0 (rep 2)", "verdict": "matched on one observation"},
+  "cast_self_and_on_mob_own_character": {"reference": "mw00 (loop) from cast start, mw10, mw20, idl0", "kuluu": "Cure: no mw00 in 3 of 3 (idle until mw10). Dia: mw00 in 1 of 3, cut by idl0 0.28 s before mw10", "verdict": "different", "bead": "kuluu-next-f6s0.67.111"},
+  "cast_remote_player": {"reference": "mw00 to mw10 directly, 0 of 5 with an idle between", "kuluu": "idl0 starts 0.03 s before mw10 in 5 of 5 casts of the reference character", "verdict": "different", "bead": "kuluu-next-f6s0.67.112"},
+  "job_ability_warcry": {"reference": "cm00 once, then idl0", "kuluu": "cm00 once, then idl0", "verdict": "matched on one repeat in this set and one in the discarded set (the other two /ja sends played nothing in either client)"},
+  "rest_and_stand_up_own_character": {"reference": "rx00, rx10 0.85 s later; stand up: rx20, idl0. Starts at the server update, with no early pose", "kuluu": "rx00, rx10 at the key press, rx20 and idl0 about 1 s later, then rx00, rx10 again at the server update; stand up: rx20, idl0, rx00, rx10, rx20. 3 of 3", "verdict": "different", "bead": "kuluu-next-f6s0.67.110"},
+  "rest_remote_player": {"reference": "one rx00, rx10, rx20", "kuluu": "one rx00, rx10, rx20 at the same time", "verdict": "matched"}
+ },
+ "not_differences": "In the main repeats the reference played only btl0 and the upper-layer amb1 for the Kuluu character standing 10 yalms to the side; with that character in front of the camera it played the full at clips. Kuluu animates it in both placements. Not checked: whether the reference rule is off-screen or distance.",
+ "evidence": "artifacts/implement-084c-w316/"
+}

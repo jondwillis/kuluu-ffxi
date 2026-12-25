@@ -915,6 +915,35 @@
    "bead": "kuluu-next-4c0gv",
    "evidence": "docs/other-pc-teleport-update-delay-paired-implement-084c-w292-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk, run, stop and turn in place: player character clip sequence (paired motion trace, Hume M)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.107",
+   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Rest and stand up: remote player rx00, rx10 and rx20 clip sequence (paired motion trace)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.107",
+   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Rest and stand up: own character rx00, rx10 and rx20 clip sequence (paired motion trace)",
+   "needs": [
+    "kuluu-next-f6s0.67.110"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu sits at the key press, stands when the stale server status arrives, then sits again; stand up repeats the same way. The reference plays each once.",
+   "bead": "kuluu-next-f6s0.67.110",
+   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "identity": "november"
   }
  ]
 }
