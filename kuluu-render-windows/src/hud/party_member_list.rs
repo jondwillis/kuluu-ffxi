@@ -126,7 +126,7 @@ pub fn project_row(row: &PartyMemberListRow) -> RowView {
             "[{}/{}]{}",
             super::player_search::job_field(main, main_level),
             super::player_search::job_field(sub, sub_level),
-            race_abbrev(row.race),
+            race_tag(main, sub, row.race),
         ),
         // Hidden details leave the brackets empty.
         _ => "[   /   ]".to_string(),
@@ -142,6 +142,16 @@ pub fn project_row(row: &PartyMemberListRow) -> RowView {
         name: clip_name(&row.name),
         leader: row.leader,
         comment: super::player_search::comment_color(row.comment),
+    }
+}
+
+/// The race tag of a shown row. A Monstrosity main or support job omits it,
+/// although the server sends the race.
+pub(super) fn race_tag(main: u8, sub: u8, race: Option<u8>) -> &'static str {
+    if [main, sub].contains(&kuluu_snapshot::MONSTROSITY_JOB) {
+        ""
+    } else {
+        race_abbrev(race)
     }
 }
 
@@ -483,6 +493,22 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(row.details, "[WHM05/     ]Hum");
+    }
+
+    /// A Monstrosity job slot is blank and the row has no race tag.
+    #[test]
+    fn a_monstrosity_job_is_blank_and_omits_the_race() {
+        let details = |jobs, levels| {
+            project_row(&PartyMemberListRow {
+                jobs: Some(jobs),
+                levels: Some(levels),
+                race: Some(5),
+                ..Default::default()
+            })
+            .details
+        };
+        assert_eq!(details((23, 23), (99, 99)), "[     /     ]");
+        assert_eq!(details((13, 23), (99, 1)), "[NIN99/     ]");
     }
 
     #[test]

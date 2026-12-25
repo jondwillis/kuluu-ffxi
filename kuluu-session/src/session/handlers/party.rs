@@ -15,6 +15,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::GROUP_CHECKID,
     s2c::LINKSHELL_MESSAGE,
     s2c::BALLISTA,
+    s2c::BALLISTA_GAUGES,
     s2c::GROUP_LIST,
     s2c::GROUP_ATTR,
     s2c::PARTY_REQUEST_RECEIVED,
@@ -185,6 +186,24 @@ pub(super) fn handle(
             Ok(None) => {}
             Err(e) => warn_decode_err(sub.opcode, &e),
         },
+        s2c::BALLISTA_GAUGES => match decode::BallistaGaugesPacket::decode(sub.data) {
+            Ok(Some(packet)) => {
+                let base = |record: decode::BallistaGaugeRecord| kuluu_snapshot::BallistaBase {
+                    percent: record.percent,
+                    share: record.share,
+                    second: record.second,
+                };
+                let _ = event_tx.send(AgentEvent::BallistaGaugesReceived {
+                    gauges: kuluu_snapshot::BallistaGauges {
+                        blue: base(packet.blue),
+                        red: base(packet.red),
+                        stars: packet.stars,
+                    },
+                });
+            }
+            Ok(None) => {}
+            Err(e) => warn_decode_err(sub.opcode, &e),
+        },
         s2c::GROUP_LIST => {
             if let Ok((attrs, extra)) = decode::PartyAttrs::decode_group_list(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -228,6 +247,11 @@ pub(super) fn handle(
                     "0x0DF GROUP_ATTR",
                 );
                 chat_receipts.party_mut().insert(attrs.unique_no);
+                if attrs.unique_no == self_char_id {
+                    let _ = event_tx.send(AgentEvent::MonstrosityPartyNameReceived {
+                        name: attrs.monster_name,
+                    });
+                }
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, None),
                 });

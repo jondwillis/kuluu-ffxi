@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use ffxi_event::{cue::ActorRetention, vm::scene::EventPosition};
+use ffxi_proto::decode::animation::EVENT_DOOR_STATUSES;
 
 use crate::{
     event_bus::EventSender,
@@ -17,6 +18,8 @@ pub(crate) struct EventActors {
     committed: BTreeMap<u32, EventPosition>,
     flags: HashMap<u32, Retention>,
     poses: BTreeMap<u32, EventPosition>,
+    /// The last door status that the running event wrote for each actor.
+    door_statuses: BTreeMap<u32, u8>,
 }
 
 #[derive(Debug, Default)]
@@ -70,6 +73,7 @@ impl EventActors {
         self.server.remove(&id);
         self.committed.remove(&id);
         self.poses.remove(&id);
+        self.door_statuses.remove(&id);
     }
 
     pub(crate) fn entity_update<'a>(
@@ -105,7 +109,8 @@ impl EventActors {
         }
         if (self.server.contains_key(&id)
             || self.flags.contains_key(&id)
-            || self.poses.contains_key(&id))
+            || self.poses.contains_key(&id)
+            || self.door_statuses.contains_key(&id))
             && slots.get(&index) != Some(&id)
         {
             self.forget(id);
@@ -115,6 +120,14 @@ impl EventActors {
     pub(super) fn observe(&mut self, cue: &CutsceneCue) {
         match *cue {
             CutsceneCue::LocalMode { mode } => self.local_restore = mode & 0x8000 != 0,
+            // A mount id names a mount, not a door state.
+            CutsceneCue::Mount {
+                target: CutsceneActor::Entity { server_id },
+                status_event,
+                mount_id: None,
+            } if EVENT_DOOR_STATUSES.contains(&status_event) => {
+                self.door_statuses.insert(server_id, status_event);
+            }
             CutsceneCue::ActorPlace {
                 actor: CutsceneActor::Entity { server_id },
                 x,
@@ -177,6 +190,19 @@ impl EventActors {
             if self.keeps(id) {
                 self.committed.insert(id, pose);
                 changed.insert(id, pose);
+            }
+        }
+        // The reference stores a kept entity's event status as its own status
+        // (docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json,
+        // `rule_b_door_status`).
+        for (id, status) in std::mem::take(&mut self.door_statuses) {
+            if self.keeps(id) {
+                let _ = events.send(AgentEvent::CutsceneCue {
+                    cue: CutsceneCue::DoorStatusKept {
+                        actor: CutsceneActor::Entity { server_id: id },
+                        status,
+                    },
+                });
             }
         }
         self.running = false;

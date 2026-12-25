@@ -38,6 +38,22 @@ impl Instinct {
     }
 }
 
+/// The first racial instinct value: tier I of the five races, then tier II.
+const RACIAL_BASE: u16 = 0x300;
+const RACES: u16 = 5;
+const RACIAL_TIERS: u16 = 2;
+
+/// Where an instinct sorts in the list: value order, except that each race's
+/// two racial instincts are together.
+pub fn instinct_list_key(value: u16) -> u16 {
+    match value.checked_sub(RACIAL_BASE) {
+        Some(racial) if racial < RACES * RACIAL_TIERS => {
+            RACIAL_BASE + (racial % RACES) * RACIAL_TIERS + racial / RACES
+        }
+        _ => value,
+    }
+}
+
 /// The real records of the instinct DAT, in value order.
 pub fn parse_instincts(dat: &[u8]) -> Vec<Instinct> {
     (0..INSTINCT_VALUES)

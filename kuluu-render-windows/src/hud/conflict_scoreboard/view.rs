@@ -5,8 +5,11 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_snapshot::BallistaBase;
 
-use super::model::{ConflictView, Crest, Side};
+use super::model::{
+    percent_fill, second_fill, BallistaView, ConflictHud, ConflictView, Crest, Side,
+};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, space, text_size, theme, Length};
 
@@ -23,14 +26,18 @@ const STAR_POINTS: usize = 5;
 const STAR_INNER_RATIO: f32 = 0.382;
 /// The coverage samples along each axis of one texel.
 const STAR_SAMPLES: usize = 4;
+const BASE_BAR_WIDTH: Length = Length::points(60.0);
+const BASE_BAR_HEIGHT: Length = Length::points(4.0);
+const BASE_ICON: Length = Length::points(12.0);
+const BASE_ICON_STROKE: Length = Length::points(2.0);
 const COLUMN_GAP: Length = Length::points(4.0);
 const ROW_GAP: Length = Length::points(2.0);
 /// The indent of the set and Petra rows from the start of the score row.
 const INDENT: Length = Length::points(14.0);
 
-/// Marks the scoreboard root and holds the view it draws.
+/// Marks the scoreboard root and holds what it draws.
 #[derive(Component)]
-pub struct ConflictScoreboard(pub ConflictView);
+pub struct ConflictScoreboard(pub ConflictHud);
 
 fn team_color(crest: Crest) -> Color {
     let index = match crest {
@@ -44,15 +51,16 @@ fn team_color(crest: Crest) -> Color {
     theme::CONFLICT_CRESTS[index]
 }
 
-/// The player's scoreboard, or `None` while the allegiance shows none.
-fn wanted(state: &SceneState) -> Option<ConflictView> {
+/// The player's Conflict HUD, or `None` while the allegiance shows none.
+fn wanted(state: &SceneState) -> Option<ConflictHud> {
     let snapshot = &state.snapshot;
     let id = snapshot.self_char_id?;
     let me = snapshot.entities.iter().find(|entity| entity.id == id)?;
-    ConflictView::new(
+    ConflictHud::new(
         me.char_flags.allegiance,
         snapshot.zone_id,
         &snapshot.self_conflict,
+        snapshot.ballista_gauges.as_ref(),
     )
 }
 
@@ -112,11 +120,11 @@ fn text(parent: &mut ChildSpawnerCommands, value: &str) {
     );
 }
 
-fn spawn_scoreboard(commands: &mut Commands, view: ConflictView, star: Option<Handle<Image>>) {
+fn spawn_scoreboard(commands: &mut Commands, hud: ConflictHud, star: Option<Handle<Image>>) {
     commands
         .spawn((
             InGameEntity,
-            ConflictScoreboard(view.clone()),
+            ConflictScoreboard(hud.clone()),
             HudPlace::at(HudRegion::StatusIcons).order(HudRegion::CONFLICT_ORDER),
             Node {
                 flex_direction: FlexDirection::Column,
@@ -128,53 +136,227 @@ fn spawn_scoreboard(commands: &mut Commands, view: ConflictView, star: Option<Ha
             Pickable::IGNORE,
         ))
         .with_children(|board| {
-            if let Some(set) = view.set {
-                board.spawn(indented_row(COLUMN_GAP)).with_children(|line| {
-                    text(line, &format!("Set {set}"));
+            if let Some(view) = &hud.scoreboard {
+                scoreboard_rows(board, view, star.clone());
+            }
+            if let Some(ballista) = hud.ballista {
+                base_rows(board, ballista, star);
+            }
+        });
+}
+
+/// The set number, the score line with its burners and the Petra row.
+fn scoreboard_rows(
+    board: &mut ChildSpawnerCommands,
+    view: &ConflictView,
+    star: Option<Handle<Image>>,
+) {
+    if let Some(set) = view.set {
+        board.spawn(indented_row(COLUMN_GAP)).with_children(|line| {
+            text(line, &format!("Set {set}"));
+        });
+    }
+    board
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Stretch,
+                row_gap: ROW_GAP.val(),
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .with_children(|block| {
+            block.spawn(row(COLUMN_GAP)).with_children(|line| {
+                marks(line, view.own);
+                crest(line, view.own.crest);
+                text(line, &view.score_line());
+                crest(line, view.other.crest);
+                marks(line, view.other);
+            });
+            if let Some(flammes) = &view.flammes {
+                let (mut node, pickable) = row(COLUMN_GAP);
+                node.justify_content = JustifyContent::SpaceBetween;
+                block.spawn((node, pickable)).with_children(|line| {
+                    burners(line, &flammes.own);
+                    burners(line, &flammes.other);
                 });
             }
-            board
-                .spawn((
-                    Node {
-                        flex_direction: FlexDirection::Column,
-                        align_items: AlignItems::Stretch,
-                        row_gap: ROW_GAP.val(),
-                        ..default()
-                    },
-                    Pickable::IGNORE,
-                ))
-                .with_children(|block| {
-                    block.spawn(row(COLUMN_GAP)).with_children(|line| {
-                        marks(line, view.own);
-                        crest(line, view.own.crest);
-                        text(line, &view.score_line());
-                        crest(line, view.other.crest);
-                        marks(line, view.other);
-                    });
-                    if let Some(flammes) = &view.flammes {
-                        let (mut node, pickable) = row(COLUMN_GAP);
-                        node.justify_content = JustifyContent::SpaceBetween;
-                        block.spawn((node, pickable)).with_children(|line| {
-                            burners(line, &flammes.own);
-                            burners(line, &flammes.other);
-                        });
-                    }
-                });
-            board.spawn(indented_row(COLUMN_GAP)).with_children(|line| {
-                shape(
+        });
+    board.spawn(indented_row(COLUMN_GAP)).with_children(|line| {
+        shape(
+            line,
+            PETRA,
+            PETRA,
+            theme::CONFLICT_PETRA,
+            BorderRadius::MAX,
+            0.0,
+        );
+        text(line, &format!("x {}", view.petra_count));
+        if let Some(star) = star.filter(|_| view.gate_breach) {
+            gate_breach(line, star);
+        }
+    });
+}
+
+/// The blue Base row, the share gauge, the red Base row and the star count.
+fn base_rows(board: &mut ChildSpawnerCommands, view: BallistaView, star: Option<Handle<Image>>) {
+    board
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexStart,
+                row_gap: ROW_GAP.val(),
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .with_children(|rows| {
+            rows.spawn(row(COLUMN_GAP)).with_children(|line| {
+                weapon_icon(line);
+                base_bars(line, view.gauges.blue, theme::BALLISTA_BLUE_LABEL);
+            });
+            rows.spawn(row(COLUMN_GAP)).with_children(|line| {
+                weapon_icon(line);
+                bar(
                     line,
-                    PETRA,
-                    PETRA,
-                    theme::CONFLICT_PETRA,
-                    BorderRadius::MAX,
-                    0.0,
+                    theme::BALLISTA_SHARE_RED,
+                    view.blue_share(),
+                    theme::BALLISTA_SHARE_BLUE,
                 );
-                text(line, &format!("x {}", view.petra_count));
-                if let Some(star) = star.filter(|_| view.gate_breach) {
+                creature_icon(line);
+            });
+            rows.spawn(row(COLUMN_GAP)).with_children(|line| {
+                creature_icon(line);
+                base_bars(line, view.gauges.red, theme::BALLISTA_RED_LABEL);
+            });
+            rows.spawn(row(COLUMN_GAP)).with_children(|line| {
+                if let Some(star) = star {
                     gate_breach(line, star);
                 }
+                text(line, &view.star_line());
             });
         });
+}
+
+/// The team label over its two bars.
+fn base_bars(line: &mut ChildSpawnerCommands, base: BallistaBase, label: Color) {
+    line.spawn((
+        Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexStart,
+            row_gap: ROW_GAP.val(),
+            ..default()
+        },
+        Pickable::IGNORE,
+    ))
+    .with_children(|column| {
+        style::spawn_outlined(column, Node::default(), (), "Base", text_size::SMALL, label);
+        bar(
+            column,
+            theme::BALLISTA_TRACK,
+            percent_fill(base),
+            theme::BALLISTA_PERCENT_FILL,
+        );
+        if let Some(fill) = second_fill(base) {
+            bar(
+                column,
+                theme::BALLISTA_TRACK,
+                fill,
+                theme::BALLISTA_SECOND_FILL,
+            );
+        }
+    });
+}
+
+/// A track with its left `filled` part, from 0 to 1, in the fill colour.
+fn bar(parent: &mut ChildSpawnerCommands, track: Color, filled: f32, fill: Color) {
+    parent
+        .spawn((
+            Node {
+                width: BASE_BAR_WIDTH.val(),
+                height: BASE_BAR_HEIGHT.val(),
+                border_radius: BorderRadius::MAX,
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            BackgroundColor(track),
+            Pickable::IGNORE,
+        ))
+        .with_children(|body| {
+            body.spawn((
+                Node {
+                    width: Val::Percent(filled * 100.0),
+                    height: Val::Percent(100.0),
+                    ..default()
+                },
+                BackgroundColor(fill),
+                Pickable::IGNORE,
+            ));
+        });
+}
+
+fn icon(parent: &mut ChildSpawnerCommands, draw: impl FnOnce(&mut ChildSpawnerCommands)) {
+    parent
+        .spawn((
+            Node {
+                width: BASE_ICON.val(),
+                height: BASE_ICON.val(),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .with_children(draw);
+}
+
+/// A blade on the diagonal.
+fn weapon_icon(line: &mut ChildSpawnerCommands) {
+    icon(line, |body| {
+        shape(
+            body,
+            BASE_ICON,
+            BASE_ICON_STROKE,
+            theme::BALLISTA_ICON,
+            BorderRadius::MAX,
+            -45.0,
+        );
+    });
+}
+
+/// A horned head: a ring with two points above it.
+fn creature_icon(line: &mut ChildSpawnerCommands) {
+    icon(line, |body| {
+        let horn = BASE_ICON_STROKE.times(2.0);
+        shape(
+            body,
+            BASE_ICON_STROKE,
+            horn,
+            theme::BALLISTA_ICON,
+            BorderRadius::MAX,
+            -30.0,
+        );
+        body.spawn((
+            Node {
+                width: BASE_ICON_STROKE.times(4.0).val(),
+                height: BASE_ICON_STROKE.times(4.0).val(),
+                border: UiRect::all(BASE_ICON_STROKE.val()),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BorderColor::all(theme::BALLISTA_ICON),
+            Pickable::IGNORE,
+        ));
+        shape(
+            body,
+            BASE_ICON_STROKE,
+            horn,
+            theme::BALLISTA_ICON,
+            BorderRadius::MAX,
+            30.0,
+        );
+    });
 }
 
 /// One filled box, rotated about its centre.

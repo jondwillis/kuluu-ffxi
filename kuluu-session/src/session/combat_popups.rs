@@ -2,9 +2,10 @@
 //!
 //! Observed on the pinned reference (game 30261102_0, baseline profile): a melee hit, a
 //! critical hit, weapon-skill damage, spell damage, a ranged hit and Jump's damage show their
-//! number, including zero; a melee or ranged miss shows "Miss!"; a closed skillchain shows its
-//! damage as a second number. A Cure that restores HP shows its amount as a blue-white number
-//! over the one healed (survey-67d9-p13: the player and another character outside the party).
+//! number, including zero; a melee or ranged miss, and a monster skill that misses a player,
+//! show "Miss!"; a closed skillchain shows its damage as a second number. A Cure that restores
+//! HP shows its amount as a blue-white number over the one healed (survey-67d9-p13: the player
+//! and another character outside the party).
 //! HP or MP a drain takes shows as a blue-white number over the one drained: the monster for
 //! Drain and Aspir, the player for a monster's Blood Saber.
 //! Magic-burst damage shows a number in the earlier survey captures. docs/combat-popup-observations.md lists the trials.
@@ -28,6 +29,8 @@ const MSG_RECOVER_HP: u16 = 24;
 const MSG_MAGIC_RECOVERS_HP: u16 = 7;
 const MSG_HIT_CRIT: u16 = 67;
 const MSG_DAMAGE: u16 = 185;
+/// "<user> uses <skill>, but misses <target>."
+const MSG_SKILL_MISS: u16 = 188;
 /// "<user> uses <skill>. <n> HP drained from <target>."
 const MSG_SKILL_DRAIN_HP: u16 = 187;
 /// "<caster> casts <spell>. <n> HP drained from <target>."
@@ -65,7 +68,7 @@ fn main_text(message: u16, value: u32) -> Option<CombatPopupText> {
         | MSG_SKILL_DRAIN_HP
         | MSG_MAGIC_DRAIN_HP
         | MSG_MAGIC_DRAIN_MP => Some(CombatPopupText::Recovery(value)),
-        MSG_HIT_MISS | MSG_RANGED_MISS => Some(CombatPopupText::Miss),
+        MSG_HIT_MISS | MSG_SKILL_MISS | MSG_RANGED_MISS => Some(CombatPopupText::Miss),
         _ => None,
     }
 }
@@ -312,6 +315,20 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn a_missed_monster_skill_shows_miss_over_the_target() {
+        let mut w = Bits::header(HARE, 1, 11);
+        w.put(PC, 32);
+        w.put(1, 4);
+        w.result(0, 188, None);
+        let (actor, kind, results) = decode_battle2_popups(&w.bytes).expect("miss popup");
+        assert_eq!((actor, kind), (HARE as u32, 11));
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].target_id, PC as u32);
+        assert_eq!(results[0].text, CombatPopupText::Miss);
+        assert_eq!(results[0].battle.message_id, 188);
     }
 
     #[test]
