@@ -202,10 +202,79 @@
     }
    },
    "note": "Local --why time server. Dusk into night with a live sunshine-to-rain change; excerpt 2-35 s (the Kuluu burst had 129 ms gaps at 1.6 s)."
+  },
+  {
+   "shot": "trove-chest-fade",
+   "take": "20261225-01",
+   "result": "pass",
+   "load_1min": "4.3-4.8",
+   "sync_offset_s": {
+    "reference": 0.0,
+    "kuluu": 0.078
+   },
+   "sides": {
+    "reference": {
+     "seconds": 9.99,
+     "fps": 28.92,
+     "content_fps": 28.92,
+     "max_gap_s": 0.0624,
+     "excerpt_s": [
+      0.0,
+      10.0
+     ],
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 9.99,
+     "fps": 28.42,
+     "content_fps": 28.42,
+     "max_gap_s": 0.0723,
+     "excerpt_s": [
+      0.0,
+      10.0
+     ],
+     "use": "video"
+    }
+   },
+   "note": "Take of record, first reveal. Local --why overlay server, trove-chests snapshot (synthetic provider)."
+  },
+  {
+   "shot": "trove-chest-fade",
+   "take": "20261225-02",
+   "result": "pass",
+   "load_1min": "5.4-5.6",
+   "sync_offset_s": {
+    "reference": 0.0,
+    "kuluu": 0.078
+   },
+   "sides": {
+    "reference": {
+     "seconds": 9.99,
+     "fps": 28.82,
+     "content_fps": 28.82,
+     "max_gap_s": 0.0665,
+     "excerpt_s": [
+      0.0,
+      10.0
+     ],
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 9.99,
+     "fps": 27.92,
+     "content_fps": 27.92,
+     "max_gap_s": 0.0822,
+     "excerpt_s": [
+      0.0,
+      10.0
+     ],
+     "use": "video"
+    }
+   },
+   "note": "Second reveal in a new battlefield at Vana dusk. Kuluu 27.9 fps: passes the 24 fps bar, under the 28 fps aim; take 01 is the take of record."
   }
  ],
  "left": [
-  "trove-chest-fade",
   "jugner-s-event-200",
   "feiyin-event-14",
   "handheld-fireworks"

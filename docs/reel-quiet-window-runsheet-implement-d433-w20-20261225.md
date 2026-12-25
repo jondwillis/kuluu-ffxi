@@ -3,7 +3,8 @@
 Author: implement-d433-w20, 2026-12-25. File-only. Nothing here was run: no client, server, lease, lock or build.
 Scripts and flags were checked against `--help` and source. Lines marked UNCHECKED were not.
 implement-d433-w40 ran group A on 2026-12-25 with build `9466a341e`; its takes are in
-`docs/reel-takes-20261225.json`. implement-d433-w43 ran group B the same day; groups C and D are still unrun.
+`docs/reel-takes-20261225.json`. implement-d433-w43 ran group B the same day; group D is still unrun.
+implement-d433-w45 ran group C the same day.
 Not in this runsheet: `ceizak-event-36`. It stays with the MacBook session (kuluu-next-yo5ip) until its fixes land.
 
 Placeholders: `<A>` actor, `<SOCK>` agent socket, `<KD>` key-drive port, `<RP>` reference control port,
@@ -386,8 +387,10 @@ ACTION='sleep 1; python3 scripts/pair_drive.py --agent <SOCK> --side kuluu chat 
 # take with <SECONDS> = 12, --from 0 --to 10
 ```
 
-Reveal 2 needs a new battlefield. The known route: stop both clients, `local <N> lock release`, acquire again and
-repeat this group. Reusing one hold by a second orb trade is UNCHECKED (it may seat area 2 at other coordinates).
+Reveal 2 needs a new battlefield. Stop both clients, `local <N> lock release`, acquire again and repeat this group
+(about 4 minutes). In the same hold, a second orb trade after `player:leaveBattlefield(1)` and `!zone 139` opened
+no entry menu (tried twice, group C). `pair_drive.py` accepts no shell variable for its flags in zsh: put them in
+a small wrapper script.
 Both takes go under `trove-chest-fade`. The mimic attacks Kuluu after the reveal; that is outside the fade.
 
 The Bead note also asks to score kuluu-next-8g2j (onset, half, end within 0.15 s). kuluu-next-8g2j notes already
@@ -495,7 +498,7 @@ Minutes are planning estimates for setup, one take and one retake. They are not 
 | weather-and-night | B | 10 | view direction; GM line in a log mid-take; "to night" not covered |
 | kamihr-ice-cluster | B | 7 | first-person key on Full layout |
 | al-zahbi-orb | B | 7 | span of the plate shot |
-| trove-chest-fade | C | 25 | two holds; Kuluu burst cost (w71: 10 fps on a loaded host) |
+| trove-chest-fade | C | 25 | done: two holds; Kuluu 28.4 and 27.9 fps on a quiet host |
 | jugner-s-event-200 | D | 14 | derived schedule; 110 s bursts are large |
 | feiyin-event-14 | D | 8 | schedule written here; later dialog pages |
 | handheld-fireworks | D | 8 | `/item` form; burst overlap |
