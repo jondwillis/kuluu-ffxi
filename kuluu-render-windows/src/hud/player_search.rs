@@ -38,6 +38,9 @@ pub use kuluu_render_ui::menu_nav::{
 
 /// The help line while the area list is open.
 pub const AREA_HELP: &str = "Select area to search.";
+/// Help-bar title over an area choice: the map's area picker, and the
+/// Monstrosity list after a search.
+pub const SEARCH_BY_AREA_TITLE: &str = "Search by Area";
 /// The help line while the results window is open.
 pub const RESULTS_HELP: &str = "Add condition to search.";
 pub const MUTE_LIST_TITLE: &str = "Mute List";
