@@ -12,10 +12,12 @@
 //! Down add or subtract that digit's place value.
 
 use bevy::prelude::*;
+use bevy::text::{FontSize, LetterSpacing};
 
 use crate::hud::bazaar_view::group_digits;
 use crate::hud::item_ui::{text_font, theme};
-use crate::hud::style::{self, space};
+use crate::hud::style::{self, space, text_size};
+use crate::hud::typography::MenuLabelFace;
 
 /// The count a player sets before a purchase or a sale of a stack, or the
 /// unit price of a bazaar item.
@@ -197,13 +199,21 @@ fn spawn_with<M: Component>(
     mark: impl Fn(StackCountPart) -> M,
     cap_below: bool,
 ) {
-    let text = |part: StackCountPart, px: f32| {
+    let text = |part: StackCountPart, size: FontSize| {
         (
             mark(part),
             Text::new(""),
-            text_font(px),
+            text_font(size),
             TextColor(theme::TEXT),
             BackgroundColor(Color::NONE),
+        )
+    };
+    // The count's captions: the reference draws them in the slanted menu face.
+    let caption = |part: StackCountPart, size: style::Length, tracking: f32| {
+        (
+            text(part, size.into()),
+            MenuLabelFace,
+            LetterSpacing::Px(tracking),
         )
     };
     let value_column = |row: &mut ChildSpawnerCommands, cap_below: bool| {
@@ -213,7 +223,7 @@ fn spawn_with<M: Component>(
             ..default()
         })
         .with_children(|column| {
-            column.spawn(text(StackCountPart::Plus, ARROW_TEXT_PX));
+            column.spawn(text(StackCountPart::Plus, ARROW_TEXT_PX.into()));
             column
                 .spawn(Node {
                     flex_direction: FlexDirection::Row,
@@ -240,13 +250,21 @@ fn spawn_with<M: Component>(
                             BackgroundColor(VALUE_BG),
                         ))
                         .with_children(|field| {
-                            field.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
-                            field.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
-                            field.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
+                            for part in [
+                                StackCountPart::Value,
+                                StackCountPart::Cursor,
+                                StackCountPart::Tail,
+                            ] {
+                                if cap_below {
+                                    field.spawn(text(part, VALUE_TEXT_PX.into()));
+                                } else {
+                                    field.spawn(caption(part, text_size::TITLE, 0.0));
+                                }
+                            }
                         });
                     if cap_below {
                         number.spawn((
-                            text(StackCountPart::Unit, VALUE_TEXT_PX),
+                            text(StackCountPart::Unit, VALUE_TEXT_PX.into()),
                             Node {
                                 margin: UiRect::left(space::GUTTER.val()),
                                 ..default()
@@ -254,7 +272,7 @@ fn spawn_with<M: Component>(
                         ));
                     }
                 });
-            column.spawn(text(StackCountPart::Minus, ARROW_TEXT_PX));
+            column.spawn(text(StackCountPart::Minus, ARROW_TEXT_PX.into()));
         });
     };
     if cap_below {
@@ -273,14 +291,14 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|label| {
-                    label.spawn(text(StackCountPart::All, LABEL_TEXT_PX));
+                    label.spawn(text(StackCountPart::All, LABEL_TEXT_PX.into()));
                 });
                 row.spawn(Node {
                     align_self: AlignSelf::Center,
                     ..default()
                 })
                 .with_children(|arrow| {
-                    arrow.spawn(text(StackCountPart::Less, ARROW_TEXT_PX));
+                    arrow.spawn(text(StackCountPart::Less, ARROW_TEXT_PX.into()));
                 });
                 value_column(row, true);
                 row.spawn(Node {
@@ -302,10 +320,10 @@ fn spawn_with<M: Component>(
                             ..default()
                         })
                         .with_children(|line| {
-                            line.spawn(text(StackCountPart::More, ARROW_TEXT_PX));
-                            line.spawn(text(StackCountPart::One, LABEL_TEXT_PX));
+                            line.spawn(text(StackCountPart::More, ARROW_TEXT_PX.into()));
+                            line.spawn(text(StackCountPart::One, LABEL_TEXT_PX.into()));
                         });
-                    right.spawn(text(StackCountPart::Max, LABEL_TEXT_PX));
+                    right.spawn(text(StackCountPart::Max, LABEL_TEXT_PX.into()));
                 });
             });
         return;
@@ -326,12 +344,16 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|row| {
-                    row.spawn(text(StackCountPart::All, LABEL_TEXT_PX));
-                    row.spawn(text(StackCountPart::Less, ARROW_TEXT_PX));
+                    row.spawn(caption(
+                        StackCountPart::All,
+                        text_size::RULE_TITLE,
+                        text_size::RULE_TITLE_TRACKING_PX,
+                    ));
+                    row.spawn(text(StackCountPart::Less, ARROW_TEXT_PX.into()));
                     value_column(row, false);
-                    row.spawn(text(StackCountPart::Max, VALUE_TEXT_PX));
-                    row.spawn(text(StackCountPart::More, ARROW_TEXT_PX));
-                    row.spawn(text(StackCountPart::One, LABEL_TEXT_PX));
+                    row.spawn(caption(StackCountPart::Max, text_size::TITLE, 0.0));
+                    row.spawn(text(StackCountPart::More, ARROW_TEXT_PX.into()));
+                    row.spawn(caption(StackCountPart::One, text_size::TITLE, 0.0));
                 });
         });
 }
@@ -371,7 +393,8 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
             theme::TEXT,
             Color::NONE,
         ),
-        StackCountPart::Max => (format!("/{}", count.max), theme::TEXT, Color::NONE),
+        // The reference leaves room between the slash and the maximum.
+        StackCountPart::Max => (format!("/ {}", count.max), theme::TEXT, Color::NONE),
         StackCountPart::More => ("\u{25ba}".into(), ARROW, Color::NONE),
         StackCountPart::One => (count.min.to_string(), theme::TEXT, Color::NONE),
     }
@@ -380,6 +403,8 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::style::text_size;
+    use crate::hud::typography::MenuLabelFace;
 
     #[test]
     fn the_four_keys_set_one_number_inside_its_range() {
@@ -490,6 +515,43 @@ mod tests {
     }
 
     #[test]
+    fn the_count_captions_take_the_slanted_menu_face() {
+        use bevy::ecs::system::RunSystemOnce;
+        #[derive(Component)]
+        struct Part(StackCountPart);
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|parent| spawn(parent, Part));
+            })
+            .unwrap();
+        let drawn: Vec<(StackCountPart, bool, FontSize)> = world
+            .query::<(&Part, Has<MenuLabelFace>, &TextFont)>()
+            .iter(&world)
+            .map(|(part, menu, font)| (part.0, menu, font.font_size))
+            .collect();
+        let of = |want: StackCountPart| {
+            let (_, menu, size) = drawn.iter().find(|(part, ..)| *part == want).unwrap();
+            (*menu, *size)
+        };
+        assert_eq!(
+            of(StackCountPart::All),
+            (true, text_size::RULE_TITLE.into())
+        );
+        for part in [
+            StackCountPart::Value,
+            StackCountPart::Max,
+            StackCountPart::One,
+        ] {
+            assert_eq!(of(part), (true, text_size::TITLE.into()), "{part:?}");
+        }
+        assert!(!of(StackCountPart::Less).0, "the arrows are not captions");
+    }
+
+    #[test]
     fn the_drawn_row_reads_as_the_reference_control() {
         let mut count = StackCount::new(12);
         count.up();
@@ -504,7 +566,7 @@ mod tests {
         .into_iter()
         .map(|part| part_style(Some(&count), part).0)
         .collect();
-        assert_eq!(row, "All\u{25c4}2/12\u{25ba}1");
+        assert_eq!(row, "All\u{25c4}2/ 12\u{25ba}1");
         assert!(part_style(None, StackCountPart::Value).0.is_empty());
     }
 }

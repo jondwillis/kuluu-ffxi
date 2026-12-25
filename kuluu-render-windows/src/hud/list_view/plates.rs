@@ -8,6 +8,7 @@ use bevy::ui_widgets::Button;
 use crate::hud::item_grid;
 use crate::hud::item_ui::{text_font, theme};
 use crate::hud::style::text_size;
+use crate::hud::typography::ProportionalFace;
 use bevy::text::LetterSpacing;
 
 use kuluu_render_ui::ui_element_atlas::{UiAlphaMaterial, UiElementAtlas, UiElementDatRoot};
@@ -105,8 +106,7 @@ pub(crate) fn spawn_compact_item_row<'a>(
             clip.spawn((
                 name,
                 Text::new(""),
-                text_font(text_size::LIST),
-                LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+                item_text_style(),
                 TextColor(theme::TEXT),
                 super::row_label_layout(),
             ));
@@ -115,13 +115,21 @@ pub(crate) fn spawn_compact_item_row<'a>(
     row
 }
 
+/// The face, size and spacing of an item row's name and value.
+pub(crate) fn item_text_style() -> impl Bundle {
+    (
+        text_font(text_size::LIST),
+        ProportionalFace,
+        LetterSpacing::Px(text_size::ITEM_TRACKING_PX),
+    )
+}
+
 /// A value at the right edge of a compact item row, such as a price.
 pub(crate) fn row_value(mark: impl Bundle) -> impl Bundle {
     (
         mark,
         Text::new(""),
-        text_font(text_size::LIST),
-        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        item_text_style(),
         TextColor(theme::TEXT),
         TextLayout {
             justify: Justify::Right,
@@ -221,6 +229,21 @@ pub(super) fn remove_dat_plates(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn item_row_names_and_values_take_the_proportional_list_face() {
+        let mut world = World::new();
+        for entity in [
+            world.spawn(item_text_style()).id(),
+            world.spawn(row_value(())).id(),
+        ] {
+            assert!(world.get::<ProportionalFace>(entity).is_some());
+            assert_eq!(
+                world.get::<LetterSpacing>(entity),
+                Some(&LetterSpacing::Px(text_size::ITEM_TRACKING_PX))
+            );
+        }
+    }
 
     #[test]
     fn compact_geometry_preserves_row_hits_and_legacy_trade_dimensions() {

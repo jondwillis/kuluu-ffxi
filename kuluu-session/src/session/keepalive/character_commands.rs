@@ -497,6 +497,11 @@ impl Keepalive<'_> {
                     }
                 }
             }
+            AgentCommand::PlayerMonstrositySearch {
+                revision,
+                scope,
+                zones,
+            } => self.spawn_monstrosity_search(revision, scope, zones),
             AgentCommand::SetUnityChat { active } => {
                 let payload = build_subpacket_unity_chat_setting(self.sub_seq, active);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
@@ -1350,6 +1355,31 @@ impl Keepalive<'_> {
             return;
         };
         self.spawn_search_request(revision, scope, request);
+    }
+
+    fn spawn_monstrosity_search(
+        &self,
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        zones: Vec<u16>,
+    ) {
+        use ffxi_proto::search::PlayerSearchRequest;
+        let _ = self
+            .event_tx
+            .send(AgentEvent::PlayerSearchRequested { revision, scope });
+        let request = if scope == kuluu_snapshot::PlayerSearchScope::Region {
+            PlayerSearchRequest::MonstrosityRegion(zones)
+        } else {
+            PlayerSearchRequest::MonstrosityAllAreas
+        };
+        if request.fits_frame() {
+            self.spawn_search_request(revision, scope, request);
+        } else {
+            tracing::warn!("monstrosity search: more zones than the observed frame holds");
+            let _ = self
+                .event_tx
+                .send(AgentEvent::PlayerSearchUnavailable { revision, scope });
+        }
     }
 
     fn spawn_player_comment(&self, revision: u64, id: u32) {
