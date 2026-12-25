@@ -261,10 +261,10 @@
    "scenario": "Character list: Settings Management Load / Save affordances",
    "status": "matched",
    "bead": "kuluu-next-zqlo.31.129",
-   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
-   "identity": "084c-w447-a8490daa9",
+   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "identity": "084c-w474-f037a74a7",
    "reason_class": "needs-fix",
-   "reason": "Load and Save are 88x15 pills, cursor orange with pointer. The Options box itself is wider (kuluu-next-zqlo.31.146)."
+   "reason": "Load and Save are 88x15 pills in a 112x55 Options box."
   },
   {
    "family": "lobby",
@@ -312,10 +312,10 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
    "reason_class": "needs-fix",
-   "reason": "Window is 0.96 of the reference height, covers no title pill and keeps Logout Destination on one line. Differ: aspect ratio has no consumer; Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5) and are plain text, not pills (kuluu-next-zqlo.31.147).",
-   "identity": "084c-w447-a8490daa9",
+   "reason": "Window is 0.95 of the reference height; the four entries are pills and the chosen destination is underlined. Differ: aspect ratio has no consumer; Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5).",
+   "identity": "084c-w474-f037a74a7",
    "needs": [
     "kuluu-next-f6s0.32.1.5",
     "kuluu-next-f6s0.32.1.8",
@@ -551,11 +551,11 @@
   {
    "family": "lobby",
    "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
-   "status": "different",
-   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
-   "reason": "Prompt, order and OK pill match. Differs: the notice box is 404x100 against 512x208.",
+   "status": "matched",
+   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "reason": "Prompt box 503x207 against 512x208, OK pill, name entry and Escape match.",
    "reason_class": "needs-fix",
-   "identity": "084c-w447-a8490daa9",
+   "identity": "084c-w474-f037a74a7",
    "bead": "kuluu-next-zqlo.31.144"
   },
   {
@@ -1228,22 +1228,22 @@
   {
    "family": "lobby",
    "scenario": "Sign-in expansion notice: framed box with one OK pill",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Text and 86x15 OK pill match. Box 606x148 against 512x208.",
+   "reason": "Box 503x207 against 512x208, two text lines, 87x15 OK pill.",
    "bead": "kuluu-next-zqlo.31.144",
-   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
-   "identity": "084c-w447-a8490daa9"
+   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "identity": "084c-w474-f037a74a7"
   },
   {
    "family": "lobby",
    "scenario": "Create Character: stage rows are left-aligned pills (size and pitch)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Pill states and left alignment match; world rows are plain. Differs: pills 162x22-24 at pitch 24 against 88x14 at 16.",
+   "reason": "Pills 88x15 at pitch 16 in a 112 panel; states match. Differs: White Mage and Black Mage wrap and overlap; lettering cap 1.33 and width 1.18 of the reference.",
    "bead": "kuluu-next-zqlo.31.117",
-   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
-   "identity": "084c-w447-a8490daa9"
+   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "identity": "084c-w474-f037a74a7"
   },
   {
    "family": "lobby",
