@@ -9,14 +9,17 @@
 //! The RGB bytes scale only the ambient lighting term of the body ([`RoutineActorColour::ambient_multiplier`]).
 //!
 //! The component sits on the wire entity, which survives a look publication that replaces
-//! the render root. A revival, the entity's removal and a zone teardown end it. Mount
-//! departures keep their own presentation and are not given a colour.
+//! the render root. A publication of another NPC model file ends it, because the reference
+//! keeps the colour on the model object and a new model starts neutral
+//! (docs/event36-actor-draw-causes-implement-084c-w297-20261225.json). A revival, the entity's
+//! removal and a zone teardown also end it. Mount departures keep their own presentation and are
+//! not given a colour.
 //! Rule sources: `docs/synmob-dead-routine-fade-research-20261211.md` and
 //! `docs/actor-colour-tint-reference-observations-20261221.md`,
 //! `docs/trove-chest-kesu-fade-static-trace-implement-0e8f-w30-20261224.json` and
 //! `docs/actor-colour-start-alpha-reference-observations-implement-0e8f-w36-20261224.json`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
@@ -24,7 +27,7 @@ use kuluu_snapshot::EntityKind;
 
 use crate::actor_visibility::actor_colour_opacity;
 use crate::defeat_latch::DeadFromAction;
-use crate::ffxi_actor_render::FfxiRenderRoot;
+use crate::ffxi_actor_render::{ActorLookPublished, FfxiRenderRoot};
 use crate::routine_timeline::SchedulerStageEvent;
 use crate::scene::mount_actor_rider;
 use kuluu_render_core::components::WorldEntity;
@@ -131,7 +134,8 @@ impl RoutineActorColour {
     }
 }
 
-/// Starts or replaces the colour task of each actor a routine stage names.
+/// Starts or replaces the colour task of each actor a routine stage names. First ends the task
+/// of each actor whose NPC model changed, so a stage of the same update starts from neutral.
 pub fn dispatch_routine_colour_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     mut commands: Commands,
@@ -139,7 +143,17 @@ pub fn dispatch_routine_colour_stages(
     worlds: Query<(&WorldEntity, Option<&FfxiRenderRoot>)>,
     current: Query<&RoutineActorColour>,
     latched: Query<(), With<DeadFromAction>>,
+    published: Option<MessageReader<ActorLookPublished>>,
 ) {
+    let mut replaced: HashSet<Entity> = HashSet::new();
+    if let Some(mut published) = published {
+        for look in published.read().filter(|look| look.npc_model_changed) {
+            commands
+                .entity(look.wire_entity)
+                .try_remove::<RoutineActorColour>();
+            replaced.insert(look.wire_entity);
+        }
+    }
     let mut started: HashMap<Entity, RoutineActorColour> = HashMap::new();
     for ev in events.read() {
         let stage = &ev.stage.stage;
@@ -160,7 +174,11 @@ pub fn dispatch_routine_colour_stages(
         let from = started
             .get(&owner)
             .copied()
-            .or_else(|| current.get(owner).ok().copied())
+            .or_else(|| {
+                (!replaced.contains(&owner))
+                    .then(|| current.get(owner).ok().copied())
+                    .flatten()
+            })
             .map_or(INITIAL_COLOUR, |task| task.current());
         let dead = is_dead(table.as_deref(), world, root, &latched);
         started.insert(

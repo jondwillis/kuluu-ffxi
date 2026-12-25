@@ -43,6 +43,24 @@ fn locked_step(actor: &mut FfxiRenderActor, sequence: u64, locked: bool) {
     super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, locked);
 }
 
+/// One drawn frame at 30 frames per second: two queue units, one skeleton frame.
+pub(super) fn frame(actor: &mut FfxiRenderActor, sequence: &mut u64) {
+    *sequence += 1;
+    actor.prepared_publication = Some(MotionPublication {
+        sequence: *sequence,
+        frame: MotionClockFrame {
+            delta: OriginalMotionDelta::new(2.0).unwrap(),
+            stored_delta: 2.0,
+            raw_delta: 2.0,
+            mean: 2.0,
+            whole_budget: 2,
+            fractional_carry: 0.0,
+            frame_counter: *sequence as u32,
+        },
+    });
+    super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, false);
+}
+
 fn body(actor: &FfxiRenderActor) -> Vec<MotionNodeState> {
     actor.prepared_motions().unwrap().nodes(role(0)).collect()
 }
@@ -247,6 +265,7 @@ fn an_attack_plays_once_and_completes_through_retirement() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
     step(&mut actor, 2);
@@ -326,6 +345,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         one_shot_rest: false,
         fishing: None,
         holds_gait: false,
+        turn_over_draw: false,
     };
     let action = ActionPlayback {
         clip_id: DatId::from_str("atk0"),
@@ -341,6 +361,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     };
     let request = baseline_motion::selection_request(&selection, Some(&action), 1.0);
@@ -451,6 +472,7 @@ fn playback_samples_report_the_prepared_queue_nodes() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
     step(&mut actor, 2);
@@ -544,6 +566,7 @@ fn cast_action(clip: &str) -> ActionPlayback {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     }
 }
@@ -631,6 +654,7 @@ fn the_stance_gate_applies_to_routine_motion_and_not_to_idle() {
         one_shot_rest: false,
         fishing: None,
         holds_gait: false,
+        turn_over_draw: false,
     };
     let action = cast_action("mw1?");
     let gated = |tier, action: Option<&_>, stance_gates, sub| {
@@ -810,24 +834,6 @@ mod event_gestures {
         }
         actor.animations = Arc::new(own);
         actor
-    }
-
-    /// One drawn frame: two queue units, one skeleton frame.
-    fn frame(actor: &mut FfxiRenderActor, sequence: &mut u64) {
-        *sequence += 1;
-        actor.prepared_publication = Some(MotionPublication {
-            sequence: *sequence,
-            frame: MotionClockFrame {
-                delta: OriginalMotionDelta::new(2.0).unwrap(),
-                stored_delta: 2.0,
-                raw_delta: 2.0,
-                mean: 2.0,
-                whole_budget: 2,
-                fractional_carry: 0.0,
-                frame_counter: *sequence as u32,
-            },
-        });
-        super::super::test_support::advance_actor_pose_standalone_locked(actor, 1.0, false);
     }
 
     fn gesture(loops: u16, transition_out: u16) -> CompletionMotion<'static> {
