@@ -631,9 +631,12 @@ pub mod text_size {
     pub const ITEM_TRACKING_PX: f32 = 0.1;
     /// Letter spacing, in logical pixels, of a Config form label in the menu face.
     pub const FORM_TRACKING_PX: f32 = 1.1;
+    /// Letter spacing, in logical pixels, of the old monospace composer's [`BODY`] text, whose
+    /// cell matched the reference chat cell.
+    const CHAT_CELL_TRACKING_PX: f32 = -0.7;
     /// The reference chat cell. Log continuation lines indent by two of them, and the phrase
     /// list starts three of them into the composer.
-    pub const CHAT_CELL_PX: f32 = BODY.pt() * super::MONO_ADVANCE_EM - 0.7;
+    pub const CHAT_CELL_PX: f32 = BODY.pt() * super::MONO_ADVANCE_EM + CHAT_CELL_TRACKING_PX;
 }
 
 /// The software keyboard window, measured from the reference frame
