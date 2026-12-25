@@ -2,12 +2,21 @@
 """Check the bounded client stop with a fake process and one real child process."""
 
 import contextlib
+import functools
 import io
+import os
+from pathlib import Path
+import runpy
 import signal
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
+from unittest import mock
+import warnings
 
+import client_pacing
 import stop_client
 
 
@@ -130,6 +139,114 @@ class StopClient(unittest.TestCase):
         finally:
             stop_client.kuluu_by_port, stop_client.stop, stop_client.alive = real
         self.assertEqual((code, calls), (0, [42]))
+
+
+def hung_lsof(port, wait):
+    raise stop_client.LookupSlow(port)
+
+
+class LaunchRecord(unittest.TestCase):
+    """`lsof` never answers; the process table is `self.table`, PID -> (start time, kind, executable)."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.table = {}
+        for patch in (mock.patch.object(client_pacing, "ROOT", Path(temp.name)),
+                      mock.patch.object(client_pacing, "started", lambda pid: self.table.get(pid, ("",))[0])):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def clients(self):
+        return {pid: row[1] for pid, row in self.table.items() if row[1]}
+
+    def launch(self, launcher, port, pid, kind, exe="/x/kuluu"):
+        """Record a client through the launcher's own function."""
+        self.table[pid] = (f"start of {pid}", kind, exe)
+        record = runpy.run_path(str(Path(__file__).with_name(launcher)))["record_client_process"]
+        with mock.patch.object(client_pacing, "port_free", lambda port: True):
+            record(port, pid)
+
+    def stop(self, *argv):
+        exe = lambda pid: self.table.get(pid, ("", None, ""))[2]
+        record = functools.partial(stop_client.recorded_client, clients=self.clients, started=client_pacing.started,
+                                   name_of=exe)
+        listener = functools.partial(stop_client.listener, lsof=hung_lsof, record=record)
+        stopped = []
+        with mock.patch.object(stop_client, "alive", lambda pid: True), \
+                mock.patch.object(stop_client, "stop", lambda pid, send, **kw: stopped.append(pid) or "terminated"), \
+                mock.patch.object(stop_client, "kuluu_by_port",
+                                  functools.partial(stop_client.kuluu_by_port, executable=exe)), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = stop_client.main(list(argv), clients=self.clients, listener=listener)
+        return code, stopped
+
+    def test_a_recorded_client_of_either_launcher_is_stopped(self):
+        self.launch("run-client.py", 9538, 41, "kuluu")
+        self.launch("run-reference.py", 54300, 42, "reference")
+        self.launch("run-client.py", 9539, 43, None, "/x/build/kuluu_post")
+        self.assertEqual(self.stop("--key-drive", "9538"), (0, [41]))
+        self.assertEqual(self.stop("--reference-port", "54300"), (0, [42]))
+        self.assertEqual(self.stop("--key-drive", "9539"), (0, [43]))
+
+    def test_a_stale_record_is_refused(self):
+        self.assertEqual(self.stop("--key-drive", "9538"), (3, []))  # no record
+        self.launch("run-client.py", 9538, 41, "kuluu")
+        for row in (None,  # dead PID
+                    ("start of 41", None, "/usr/bin/python3"),  # other command
+                    ("start of 41", "reference", "/x/Final Fantasy XI"),  # the other client kind
+                    ("a later start", "kuluu", "/x/kuluu")):  # reused PID
+            self.table.pop(41, None)
+            if row:
+                self.table[41] = row
+            self.assertEqual(self.stop("--key-drive", "9538"), (3, []), row)
+
+    def test_a_launch_on_a_busy_port_keeps_the_record_of_its_listener(self):
+        self.launch("run-client.py", 9538, 41, "kuluu")
+        record = runpy.run_path(str(Path(__file__).with_name("run-client.py")))["record_client_process"]
+        with mock.patch.object(client_pacing, "port_free", lambda port: False):
+            record(9538, 99)
+        self.assertEqual(client_pacing.recorded_process(9538)["pid"], 41)
+
+    def test_an_answering_lsof_wins_over_the_record(self):
+        self.assertIsNone(stop_client.listener(9538, lsof=lambda port, wait: None, record=lambda port: 41))
+        waits = []
+        lsof = lambda port, wait: waits.append(wait) or 7
+        self.assertEqual(stop_client.listener(9538, lsof=lsof, record=lambda port: 41), 7)
+        stop_client.listener(9538, lsof=lsof, record=lambda port: None)
+        self.assertEqual(waits, [stop_client.RECORD_LOOKUP_WAIT, stop_client.LOOKUP_WAIT])
+
+
+class LsofLookup(unittest.TestCase):
+    def test_an_lsof_that_cannot_be_killed_is_abandoned(self):
+        process = mock.Mock()
+        process.communicate.side_effect = subprocess.TimeoutExpired("lsof", 1)
+        process.wait.side_effect = AssertionError("waiting on a stuck lsof hangs the tool")
+        with mock.patch("subprocess.Popen", return_value=process):
+            with self.assertRaises(stop_client.LookupSlow):
+                stop_client.lsof_listener(9538, 1)
+        process.kill.assert_called_once()
+
+    def test_a_stub_lsof_that_never_answers_is_bounded(self):
+        with tempfile.TemporaryDirectory() as temp:
+            stub = Path(temp) / "lsof"
+            stub.write_text("#!/bin/sh\nexec sleep 30\n")
+            stub.chmod(0o700)
+            began = time.monotonic()
+            with mock.patch.dict(os.environ, {"PATH": f"{temp}:{os.environ['PATH']}"}), warnings.catch_warnings():
+                warnings.simplefilter("ignore", ResourceWarning)  # the abandoned process is never reaped by design
+                with self.assertRaises(stop_client.LookupSlow):
+                    stop_client.lsof_listener(9538, 0.2)
+        self.assertLess(time.monotonic() - began, 10)
+
+
+class StartTime(unittest.TestCase):
+    def test_the_record_matches_this_process_and_not_a_free_pid(self):
+        child = subprocess.Popen([sys.executable, "-c", "pass"])
+        child.wait()
+        self.assertTrue(client_pacing.started(os.getpid()))
+        self.assertEqual(client_pacing.started(os.getpid()), client_pacing.started(os.getpid()))
+        self.assertEqual(client_pacing.started(child.pid), "")
 
 
 if __name__ == "__main__":

@@ -7,13 +7,14 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import json
 
 REFERENCE = runpy.run_path(str(Path(__file__).with_name('run-reference.py')))
 # Launches under test stay out of the real flow logs.
 REFERENCE['main'].__globals__['log_launch'] = lambda *a, **k: None
 REFERENCE['main'].__globals__['record_pacing'] = lambda *a, **k: None
+REFERENCE['main'].__globals__['record_client_process'] = lambda *a, **k: None
 
 
 class ReferenceProfileTests(unittest.TestCase):
@@ -50,10 +51,13 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, game, credentials = self.launcher_fixture(root)
             data = ref / 'build/milestone-evidence'
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None}), \
+            recorded = []
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None,
+                                              'record_client_process': lambda port, pid: recorded.append((port, pid))}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                     patch('os.chdir') as change_directory, patch('os.execv') as execute:
                 main()
+            self.assertEqual(recorded, [(int(os.environ['FFXI_CONTROL']), os.getpid())])
             arguments = execute.call_args.args[1]
             pairs = dict(zip(arguments[1::2], arguments[2::2]))
             runtime = Path(pairs['--data-dir'])
@@ -304,16 +308,21 @@ class ReferenceProfileTests(unittest.TestCase):
             executable.write_bytes(REFERENCE['USER_DIR_MARKER'] + b'compiled null audio sink: null audio sink (FFXI_NULL_AUDIO=1)')
             launch = {}
 
-            def supervise(command, manifest_path):
+            def supervise(command, manifest_path, on_start):
                 launch.update(command=command, manifest_path=manifest_path)
+                on_start(4242)
                 return 0
+
+            recorded = []
 
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None,
-                    'supervise_silent_audio': supervise}), \
+                    'supervise_silent_audio': supervise,
+                    'record_client_process': lambda port, pid: recorded.append(pid)}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
                     patch('os.chdir'):
                 self.assertEqual(REFERENCE['main'](), 0)
+            self.assertEqual(recorded, [4242])
             self.assertEqual(os.environ['FFXI_AUDIO'], '0')
             self.assertEqual(os.environ['FFXI_NULL_AUDIO'], '1')
             self.assertEqual(os.environ['SDL_AUDIODRIVER'], 'dummy')
@@ -341,8 +350,12 @@ class ReferenceProfileTests(unittest.TestCase):
             executable.chmod(0o700)
             manifest = root / 'reference-profile.json'
             manifest.write_text(json.dumps({'audio': {'mode': 'silent-working-sink', 'live_verified': False}}))
-            status = REFERENCE['supervise_silent_audio']([str(executable)], manifest, startup_seconds=1)
+            spawned = []
+            status = REFERENCE['supervise_silent_audio']([str(executable)], manifest, startup_seconds=1,
+                                                         on_start=spawned.append)
             self.assertEqual(status, 0)
+            self.assertEqual(len(spawned), 1)
+            self.assertNotEqual(spawned[0], os.getpid())
             saved = json.loads(manifest.read_text())
             self.assertTrue(saved['audio']['live_verified'])
             self.assertEqual(saved['audio']['sink_ready_marker'], 'null audio sink (FFXI_NULL_AUDIO=1)')
@@ -370,12 +383,18 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             main = REFERENCE['main']
+            recorded = []
+            launcher_subprocess = MagicMock()
+            child = launcher_subprocess.Popen.return_value.__enter__.return_value
+            child.pid, child.wait.return_value = 4242, 0
             with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None,
-                                              'hold': lambda note: contextlib.nullcontext()}), \
+                                              'hold': lambda note: contextlib.nullcontext(), 'subprocess': launcher_subprocess,
+                                              'record_client_process': lambda port, pid: recorded.append(pid)}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--focus']), \
-                    patch('os.chdir'), patch('subprocess.call', return_value=0) as launched, patch('os.execv') as execed:
-                main()
-            launched.assert_called_once()
+                    patch('os.chdir'), patch('os.execv') as execed:
+                self.assertEqual(main(), 0)
+            launcher_subprocess.Popen.assert_called_once()
+            self.assertEqual(recorded, [4242])
             execed.assert_not_called()
             self.assertFalse([key for key in os.environ if key.startswith('SDL_WINDOW_ACTIVATE') or key == 'SDL_MAC_BACKGROUND_APP'])
 

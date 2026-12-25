@@ -848,22 +848,9 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             );
 
             let quantity_box = |panel: &mut ChildSpawnerCommands| {
-                let (mut node, mut fill, _) = crate::hud::chrome::menu_frame();
-                // The control replaces the Current Gil box, so nothing shows through.
-                fill.0 = fill.0.with_alpha(1.0);
-                node.position_type = PositionType::Absolute;
-                node.left = Val::ZERO;
-                node.right = Val::ZERO;
-                node.top = Val::ZERO;
-                node.bottom = Val::ZERO;
-                node.display = Display::None;
-                node.align_items = AlignItems::Center;
-                node.justify_content = JustifyContent::Center;
-                panel
-                    .spawn((TradeQuantityBox, node, fill))
-                    .with_children(|b| {
-                        stack_count::spawn(b, |part| TradeText(TradeRole::Count(part)));
-                    });
+                exchange_panes::spawn_gil_cover(panel, TradeQuantityBox, |b| {
+                    stack_count::spawn(b, |part| TradeText(TradeRole::Count(part)));
+                });
             };
             exchange_panes::spawn_under_with(root, quantity_box, |d| {
                 d.spawn((TradeDetailBadges, DetailBadges::node()));
@@ -877,23 +864,11 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 ))
                 .with_children(|card| {
                     // The reference draws the plate with or without an item.
-                    let (slot, mut node, face, edge) = list_view::slot_plate();
-                    node.width = pt(CELL_PX);
-                    node.height = pt(CELL_PX);
-                    card.spawn((slot, node, face, edge)).with_children(|plate| {
-                        plate.spawn((
-                            TradeDetailIcon,
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: pt(-1.0),
-                                top: pt(-2.0),
-                                width: pt(CELL_PX),
-                                height: pt(CELL_PX),
-                                ..default()
-                            },
-                            ImageNode::new(placeholder.clone()),
-                        ));
-                    });
+                    list_view::spawn_item_plate(
+                        card,
+                        pt(CELL_PX),
+                        (TradeDetailIcon, ImageNode::new(placeholder.clone())),
+                    );
                     card.spawn(Node {
                         flex_direction: FlexDirection::Column,
                         ..default()

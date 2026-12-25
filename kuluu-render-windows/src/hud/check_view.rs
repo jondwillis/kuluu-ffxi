@@ -311,8 +311,8 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                 });
                 p.spawn((
                     CheckWaresButton,
-                    menu_list::pill_button("View Wares", false),
-                    Node::default(),
+                    view_wares_button(false),
+                    menu_list::fitted_pill_node(),
                 ))
                 .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
                 p.spawn(Node {
@@ -398,6 +398,11 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
         .with_children(|p| {
             spawn_text(p, CheckRole::Message, 13.0, theme::TEXT);
         });
+}
+
+/// The View Wares pill. Its label keeps the same room at both ends.
+fn view_wares_button(focused: bool) -> menu_list::MenuList {
+    menu_list::centered_pill_button("View Wares", focused)
 }
 
 /// One equipment slot: the slot's name under its item's icon.
@@ -739,7 +744,7 @@ fn update_check_view(
     }
 
     if let Ok(mut wares) = wares_q.single_mut() {
-        let mut want = menu_list::pill_button("View Wares", target.on_wares);
+        let mut want = view_wares_button(target.on_wares);
         want.rows[0].enabled = m.wares_enabled;
         wares.set_if_neq(want);
     }
@@ -763,8 +768,8 @@ fn role_value(
             None => (String::new(), theme::TEXT, false),
         },
         CheckRole::Message => match m.message {
-            Some(msg) => (msg.to_string(), theme::MUTED, true),
-            None => (String::new(), theme::MUTED, false),
+            Some(msg) => (msg.to_string(), theme::TEXT, true),
+            None => (String::new(), theme::TEXT, false),
         },
         CheckRole::CellLabel(slot) => {
             let filled = m
@@ -842,6 +847,38 @@ mod tests {
         let world = app.world_mut();
         let mut shared = world.query_filtered::<&CheckCellFrame, With<BareCell>>();
         assert_eq!(shared.iter(world).count(), 16);
+    }
+
+    #[test]
+    fn view_wares_is_sized_from_its_label() {
+        assert!(view_wares_button(false).rows[0].centered);
+        assert_eq!(
+            menu_list::fitted_pill_node().align_self,
+            AlignSelf::FlexStart
+        );
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_check_view);
+        app.update();
+        let world = app.world_mut();
+        let mut wares = world.query_filtered::<&Node, With<CheckWaresButton>>();
+        assert_eq!(
+            wares.single(world).unwrap().align_self,
+            AlignSelf::FlexStart
+        );
+    }
+
+    #[test]
+    fn the_bazaar_comment_is_drawn_white() {
+        let m = CheckModel {
+            check: None,
+            chevrons: None,
+            message: Some("Survey goods"),
+            wares_enabled: true,
+        };
+        let (_, color, shown) =
+            role_value(CheckRole::Message, &m, EquipmentIndex::Main, true, "", &[]);
+        assert_eq!((color, shown), (theme::TEXT, true));
     }
 
     #[test]
