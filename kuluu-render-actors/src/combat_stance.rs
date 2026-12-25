@@ -3354,6 +3354,35 @@ mod tests {
         );
     }
 
+    // Zone 261 event 36 at 296 s: the script places 17846781 at the end of its 1.3 yalm/s walk. The
+    // reference ends wlk0 on the placement frame, and a walk that starts later plays it again.
+    #[test]
+    fn an_event_placement_ends_the_walk_without_a_tail() {
+        const FRAME_SECS: f32 = 1.0 / 30.0;
+        const STEP: f32 = 1.3 * FRAME_SECS;
+        const PLACED: f32 = 5.0;
+        let (mut app, actor) = cutscene_sampler_app();
+        step_cutscene_actor(&mut app, actor, FRAME_SECS, 0.0);
+        let walks = (1..=30)
+            .all(|frame| step_cutscene_actor(&mut app, actor, FRAME_SECS, frame as f32 * STEP));
+        assert!(walks, "the walk must read as moving");
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .record_placement(9);
+        for frame in 0..15 {
+            assert!(
+                !step_cutscene_actor(&mut app, actor, FRAME_SECS, PLACED),
+                "frame {frame} after the placement"
+            );
+        }
+        assert!(step_cutscene_actor(
+            &mut app,
+            actor,
+            FRAME_SECS,
+            PLACED + STEP
+        ));
+    }
+
     // cs 955: the reference starts Amaura's wlk0 0.04 s after her first event step at 1.06
     // yalm/s and holds it 0.41 s past the last step.
     #[test]
