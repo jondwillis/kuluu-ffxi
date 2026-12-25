@@ -1,0 +1,113 @@
+{
+ "actor": "implement-084c-w291",
+ "date": "2026-12-25",
+ "bead": "kuluu-next-d69im",
+ "host": "laptop",
+ "method": "Static reading only. Reference translated code read as evidence, event 6100 bytecode and dialog text read from the DATs, LSB source read for what the trial server sends. No client was launched, so the conclusions below are not yet confirmed by a frame.",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, build/reference-november/generated, game 30261102_0 (2026-11-02 image)",
+  "event_dat": "ROM/21/40.DAT (zone 231), sha256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5; event 6100 is in the block of actor 17723853",
+  "dialog_dat": "ROM/25/40.DAT (zone 231), sha256 dda11dcc09f75c4ec9b5ed6f8a5db53a3324796bcad1873d11e9c57780ad9820",
+  "server": "build/lsb-server at 73e015192696e3208d0e3af46215db8fc79fb49c",
+  "kuluu": "ad8ebdf9a"
+ },
+ "answer": "After the pick the client waits for nothing from the server. It copies the list slot, the linkshell group id and the record's attribute word into the script, and the script prints the confirm line. That line names the linkshell by list slot. The name lookup fails when the record's linkshell type byte (exdata byte 8, LSB 'Flag') is 0, and the message task then retries every frame without end. Both earlier fixtures left the concierge row's flag column at its default 0, so the confirm line could never open.",
+ "exchange": [
+  {
+   "step": 1,
+   "what": "c2s 0x05B with op 0 opens the listing; s2c 0x048 header and four record packets fill a 16-slot table. Each slot keeps the item word, the 24-byte linkshell exdata and the 32-bit attribute word.",
+   "source": "build/reference-november/generated/all/funcs_011.c f_100a0180"
+  },
+  {
+   "step": 2,
+   "what": "0x71 0x40 clears the pick, marks it pending and opens the list window. The operand is handed to the language filter window; it is not returned by the poll.",
+   "source": "build/reference-november/generated/all/funcs_012.c f_100b7e10, f_100b8430; funcs_034.c f_101e5a40"
+  },
+  {
+   "step": 3,
+   "what": "Enter on a row stores three words, ends the pending state and closes the window. No packet. Word 1 is the list slot 0..15, word 2 the group id, word 3 the slot's attribute word from s2c 0x048. A cancel leaves all three 0.",
+   "source": "build/reference-november/generated/all/funcs_034.c f_101e5c60; funcs_012.c f_100b8460"
+  },
+  {
+   "step": 4,
+   "what": "0x71 0x41 (event data offset 292) writes the three words to its three operands and advances. Group id 0 returns to the menu.",
+   "source": "build/reference-november/generated/all/funcs_012.c f_100b7e10; event 6100 offsets 292..347"
+  },
+  {
+   "step": 5,
+   "what": "The script copies the list slot to message parameter 1 and prints dialog 19323: text code 7F 81 with operand 1, then ', correct?'. 7F 81 n prints the linkshell name of the list slot in message parameter n.",
+   "source": "event 6100 offsets 347..355; build/reference-november/generated/all/funcs_013.c f_100c1650, f_100bda90"
+  },
+  {
+   "step": 6,
+   "what": "The name lookup requires the slot's linkshell type byte to be non-zero. If it is 0 the expander reports 'not ready', the message task stays in its first state and is retried each frame, no window opens, and 0x23 holds the event.",
+   "source": "build/reference-november/generated/all/funcs_032.c f_101cd090; funcs_013.c f_100c33d0, f_100c3480; funcs_012.c f_100b2dd0"
+  },
+  {
+   "step": 7,
+   "what": "After the player confirms the line: c2s 0x05B op 5 with the low 16 bits of the group id, op 6 with the high 16 bits, then op 15. Option layout: op in bits 0..7, value from bit 8. Each one waits for s2c 0x052 kind 1.",
+   "source": "event 6100 offsets 356..430; build/reference-november/generated/all/funcs_011.c f_100a0510, f_100a2050; funcs_012.c f_100b63a0"
+  },
+  {
+   "step": 8,
+   "what": "The op 15 answer is s2c 0x05C with eight parameters. Parameter 0: bits 0..1 time zone, bits 2..9 days, bits 10..29 four 5-bit hours. Parameter 1: post date. Parameter 7 non-zero: message 19303 and back to the menu. The other parameters are not read on this path.",
+   "source": "event 6100 offsets 431..559"
+  },
+  {
+   "step": 9,
+   "what": "The script splits word 3 and opens the detail query, dialog 19352, which names the linkshell with the same 7F 81 code.",
+   "source": "event 6100 offsets 448..952; the query queues its text to the same message task, build/reference-november/generated/all/funcs_012.c f_100b25f0, f_100ad750"
+  }
+ ],
+ "value_sources": {
+  "name": "s2c 0x048 record exdata of the picked slot, through text code 7F 81. Not an event parameter and not a DAT string.",
+  "language": "word 3 of the pick: bit 1 Japanese, bit 2 English, bit 5 Other (message parameter 32). The language in the 0x05C answer is not read.",
+  "new_members_wanted": "word 3 bits 6..9 (message parameter 33)",
+  "active_members": "word 3 bits 14..15 (message parameter 34)",
+  "characteristics": "word 3 bits 16..31",
+  "time_zone_days_hours_and_date": "s2c 0x05C parameters 0 and 1"
+ },
+ "server": {
+  "missing_reply": "None. scripts/globals/linkshell_concierge.lua answers op 0, 5, 6 and 15, and every c2s 0x05B gets s2c 0x052 from src/map/packets/c2s/0x05b*.cpp.",
+  "cause": "The hang is earlier: s2c 0x048 carries the linkshell_concierge.flag column as the type byte (LoadLinkshellConciergeSlots in src/map/lua/luautils.cpp, 0x048_link_concierge_record.cpp). The column defaults to 0. A registration made at the NPC copies the type from the equipped linkshell item, which is 1 to 3.",
+  "fixture_evidence": "docs/linkshell-concierge-listing-paired-observations-20261206-w275.json, packets_s2c_0x048: byte 8 of every filled record is 00. The w261 fixture description sets group_key but no flag. The list window draws names without this check, so the list looked correct."
+ },
+ "kuluu_today": {
+  "reads": [
+   "ffxi-proto/src/linkshell_concierge.rs: slot, group id, name, colour, language, members wanted (list window only)",
+   "0x05C parameters 0, 1 and 7 through the event VM"
+  ],
+  "drops_or_never_fills": [
+   "ffxi-proto ConciergeEntry drops the type byte, active tier and characteristics; the raw attribute word is not kept",
+   "ffxi-event/src/vm.rs LIST_WINDOW_POLL: word 1 gets the 0x40 operand instead of the list slot",
+   "ffxi-event/src/vm.rs LIST_WINDOW_POLL: word 3 is always 0, so language, members wanted, active members and characteristics are blank or default",
+   "ffxi-dat/src/dmsg.rs: 7F 81 decodes as an unnamed Auto code and prints nothing, so the name is blank in the confirm line and the detail",
+   "kuluu/src/view_native/text_input/mod.rs handle_list_window answers with the group id only"
+  ]
+ },
+ "scenario": {
+  "server": "local slot, --why db",
+  "sql": [
+   "INSERT INTO linkshells (linkshellid,name,color) VALUES (101,'AlphaShell',61680),(102,'BetaShell',4095)",
+   "REPLACE INTO linkshell_concierge (zone_id,slot_index,linkshellid,owner_char_id,group_key,flag,lang,members_goal,active_tier,characteristics,tz,days,times,posted_date) VALUES (231,1,101,0,4661,1,2,3,1,5,1,21,798483,787924800),(231,4,102,0,4664,1,1,8,2,5,3,64,798483,787924800)"
+  ],
+  "note": "The server reads the table at each talk and update, so no map restart is needed. flag=1 is the only change that matters; the other values are non-default so that each field can be told apart.",
+  "inputs": [
+   "!pos 78.5 0 9.7 231",
+   "talk id 17723854 index 462",
+   "Enter, Enter",
+   "Down, Enter, Enter ('Show me recruiting linkshells.')",
+   "Down (AlphaShell)",
+   "Enter: capture the confirm line",
+   "Enter: capture the detail query",
+   "Escape, then repeat with Down, Down for BetaShell"
+  ],
+  "tap": "scripts/reference_packet_tap.py: s2c 0x048, 0x052, 0x05C and c2s 0x05B. Check that byte 8 of each filled 0x048 record is 01 before the pick.",
+  "expected_from_static_read": {
+   "AlphaShell": "'AlphaShell, correct?'; 'Information for AlphaShell:'; Language EN; Number of New Members Wanted 3; Active Members 7-18; Time Zone JST; Days Active M, W, F; weekdays 6:00 p.m. to 11:00 p.m.; weekend 10:00 a.m. to 11:00 p.m.; date posted 12/20/2026",
+   "BetaShell": "'BetaShell, correct?'; Language JP; wanted 8; Active Members 19+; Time Zone GMT; Days Active Su",
+   "packets": "no c2s at the pick; after the confirm line three c2s 0x05B with option 25861 (op 5, low 16 bits 101), 6 (op 6, high 16 bits 0) and op 15"
+  },
+  "control": "Set flag=0 on slot 4 only. AlphaShell must work and BetaShell must hang. That pair confirms the cause."
+ }
+}
