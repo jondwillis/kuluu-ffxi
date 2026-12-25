@@ -900,9 +900,13 @@ fn update_edit_window(
         }
         return;
     };
+    // The phrase list and the Options window each take input from the lines: the edited line stays lit and loses
+    // its pointer (artifacts/implement-084c-w82/r2_ref.png).
+    let fields_have_input =
+        focus.line.is_none() && picker.as_ref().is_none_or(|view| view.position.is_none());
     for (field, mut state) in &mut field_q {
         let lit = field.0 == cursor;
-        MenuField::set(&mut state, lit, lit && focus.line.is_none());
+        MenuField::set(&mut state, lit, lit && fields_have_input);
     }
     let picker_changed = picker.as_ref().is_some_and(|view| view.is_changed());
     if !mode.is_changed() && !draft.is_changed() && !picker_changed {
@@ -1340,6 +1344,20 @@ mod tests {
         });
         stack.current_mut().unwrap().cursor = FIELD_LINE1;
         *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert_eq!(pointed(&mut app), [FIELD_LINE1]);
+        app.world_mut().insert_resource(PhrasePickerView {
+            position: Some((1, 20)),
+            ..Default::default()
+        });
+        app.update();
+        assert!(pointed(&mut app).is_empty(), "the phrase list has input");
+        assert!(app
+            .world_mut()
+            .query::<(&EditField, &MenuField)>()
+            .iter(app.world())
+            .any(|(field, state)| field.0 == FIELD_LINE1 && state.lit));
+        app.world_mut().insert_resource(PhrasePickerView::default());
         app.update();
         assert_eq!(pointed(&mut app), [FIELD_LINE1]);
         app.world_mut().resource_mut::<MacroOptionsFocus>().line = Some(OPTION_COPY);
