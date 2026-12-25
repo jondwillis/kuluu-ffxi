@@ -8,9 +8,12 @@
 use bevy::prelude::*;
 use kuluu_snapshot::ChatChannel;
 
+use crate::hud::chat_log_settings::{is_multi_window, ChatLogSettings};
+use crate::hud::chat_panel::ChatKind;
 use crate::hud::pixel_shape;
 use crate::hud::style::{self, theme};
 use crate::hud::typography::MenuLabelFace;
+use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
 /// Title of the bar while the Log Window mode is active.
@@ -18,11 +21,15 @@ pub const LOG_WINDOW_TITLE: &str = "Log Window";
 /// Help line of the Log Window mode, pointing at the full-screen log.
 pub const LOG_WINDOW_HELP: &str = "Press the confirm button to display full-screen log window.";
 
-/// Channel tabs of the full-screen log, in the order the reference shows them.
-/// The first entry is Window 1; the key that advances the tab wraps after the
-/// last. Say is the only tab whose filtering the reference showed (kuluu-next-0v2r.1).
+const WINDOW_ONE_TAB: &str = "Window 1";
+const WINDOW_TWO_TAB: &str = "Window 2";
+
+/// Tabs of the full-screen log with one log window, in the order the reference
+/// shows them. The first entry is Window 1; the key that advances the tab wraps
+/// after the last. Say is the only tab whose filtering the reference showed
+/// (kuluu-next-0v2r.1).
 pub const FULL_LOG_TABS: [&str; 10] = [
-    "Window 1",
+    WINDOW_ONE_TAB,
     "Say",
     "Tell",
     "Party",
@@ -33,6 +40,44 @@ pub const FULL_LOG_TABS: [&str; 10] = [
     "Unity",
     "Shout",
 ];
+
+/// Tabs with Multi-window on: the reference adds Window 2 after Window 1
+/// (artifacts/implement-084c-w270/refhoriz_full_ref.png).
+pub const FULL_LOG_TABS_TWO_WINDOWS: [&str; 11] = [
+    WINDOW_ONE_TAB,
+    WINDOW_TWO_TAB,
+    "Say",
+    "Tell",
+    "Party",
+    "Linkshell",
+    "Linkshell 2",
+    "Assist E",
+    "Assist J",
+    "Unity",
+    "Shout",
+];
+
+/// The tabs of the full-screen log in `layout`. A tab index counts in this list.
+pub fn full_log_tabs(layout: ChatLayout) -> &'static [&'static str] {
+    if is_multi_window(layout) {
+        &FULL_LOG_TABS_TWO_WINDOWS
+    } else {
+        &FULL_LOG_TABS
+    }
+}
+
+/// The one panel that the full-screen log draws under `tab`. With two windows
+/// the Window 2 tab takes its panel and every other tab takes Window 1's. The
+/// Debug log keeps its own panel while it is active.
+pub fn full_log_kind(tab: usize, layout: ChatLayout, active: ChatKind) -> ChatKind {
+    match layout {
+        ChatLayout::Unified => ChatKind::Social,
+        ChatLayout::Tabbed => active,
+        _ if active == ChatKind::Debug => active,
+        _ if full_log_tabs(layout).get(tab) == Some(&WINDOW_TWO_TAB) => ChatKind::Social,
+        _ => ChatKind::Battle,
+    }
+}
 
 /// Which view of the chat log is active.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -63,37 +108,71 @@ impl LogViewMode {
 }
 
 /// The tab after `tab` in the full-screen log, wrapping after the last.
-pub fn next_full_log_tab(tab: usize) -> usize {
-    (tab + 1) % FULL_LOG_TABS.len()
+pub fn next_full_log_tab(tab: usize, layout: ChatLayout) -> usize {
+    (tab + 1) % full_log_tabs(layout).len()
 }
 
-/// Whether the full-screen log tab `tab` lists a line of `channel`.
+/// Whether the tab labelled `label` lists a line of `channel`.
 ///
 /// The reference showed only Say lines under Say and the Yell lines under
 /// Shout (docs/chat-yell-shout-tab-retrial-20261205.json). The other tabs map
 /// by name: each Linkshell tab takes its own linkshell channel, and the
-/// Assist tabs take the Assist E and Assist J channels. Window 1 lists all.
-pub fn full_log_tab_shows(tab: usize, channel: ChatChannel) -> bool {
-    match FULL_LOG_TABS.get(tab).copied() {
-        Some("Say") => channel == ChatChannel::Say,
-        Some("Tell") => channel == ChatChannel::Tell,
-        Some("Party") => channel == ChatChannel::Party,
-        Some("Linkshell") => channel == ChatChannel::Linkshell,
-        Some("Linkshell 2") => channel == ChatChannel::Linkshell2,
-        Some("Assist J") => channel == ChatChannel::AssistJ,
-        Some("Assist E") => channel == ChatChannel::AssistE,
-        Some("Unity") => channel == ChatChannel::Unity,
-        Some("Shout") => matches!(channel, ChatChannel::Shout | ChatChannel::Yell),
+/// Assist tabs take the Assist E and Assist J channels. A window tab lists all.
+fn tab_lists(label: &str, channel: ChatChannel) -> bool {
+    match label {
+        "Say" => channel == ChatChannel::Say,
+        "Tell" => channel == ChatChannel::Tell,
+        "Party" => channel == ChatChannel::Party,
+        "Linkshell" => channel == ChatChannel::Linkshell,
+        "Linkshell 2" => channel == ChatChannel::Linkshell2,
+        "Assist J" => channel == ChatChannel::AssistJ,
+        "Assist E" => channel == ChatChannel::AssistE,
+        "Unity" => channel == ChatChannel::Unity,
+        "Shout" => matches!(channel, ChatChannel::Shout | ChatChannel::Yell),
         _ => true,
     }
+}
+
+/// Whether the full-screen log lists a line of `channel` under `tab`. A window
+/// tab lists what that window's Log Settings route shows. With two windows a
+/// channel tab lists its channel from either window.
+pub fn full_log_accepts(
+    log: &ChatLogSettings,
+    active: ChatKind,
+    tab: usize,
+    layout: ChatLayout,
+    channel: ChatChannel,
+) -> bool {
+    let label = full_log_tabs(layout)
+        .get(tab)
+        .copied()
+        .unwrap_or(WINDOW_ONE_TAB);
+    let kind = full_log_kind(tab, layout, active);
+    let channel_tab = label != WINDOW_ONE_TAB && label != WINDOW_TWO_TAB;
+    let routed = if channel_tab && is_multi_window(layout) && kind != ChatKind::Debug {
+        [ChatKind::Battle, ChatKind::Social]
+            .into_iter()
+            .any(|window| log.panel_accepts(window, channel, layout))
+    } else {
+        log.panel_accepts(kind, channel, layout)
+    };
+    routed && tab_lists(label, channel)
 }
 
 /// The tab strip of the full-screen log.
 #[derive(Component)]
 pub struct FullLogTabStrip;
 
+/// A tab of the strip, by its index in [`FULL_LOG_TABS_TWO_WINDOWS`].
 #[derive(Component)]
 struct FullLogTabCell(usize);
+
+/// The index of strip cell `cell` among the tabs of `layout`, or `None` for a
+/// tab that the layout does not have.
+fn cell_tab(cell: usize, layout: ChatLayout) -> Option<usize> {
+    let label = FULL_LOG_TABS_TWO_WINDOWS.get(cell)?;
+    full_log_tabs(layout).iter().position(|tab| tab == label)
+}
 
 /// The fill and label colour of a channel tab.
 fn tab_colors(selected: bool) -> (Color, Color) {
@@ -107,18 +186,19 @@ fn tab_colors(selected: bool) -> (Color, Color) {
 /// Points that a tab's angled edge cuts from its top left corner, each way.
 const TAB_NOTCH_PT: u8 = 3;
 
-/// Visible width of tab `i` while tab `selected` is open. The selected tab and
-/// the last tab show their full width; the next tab overlaps each other one.
-fn tab_width(i: usize, selected: usize) -> style::Length {
-    if i == selected || i + 1 == FULL_LOG_TABS.len() {
+/// Visible width of tab `i` of `count` while tab `selected` is open. The
+/// selected tab and the last tab show their full width; the next tab overlaps
+/// each other one.
+fn tab_width(i: usize, selected: usize, count: usize) -> style::Length {
+    if i == selected || i + 1 == count {
         style::space::LOG_TAB_WIDTH
     } else {
         style::space::LOG_TAB_STEP
     }
 }
 
-fn tab_radius(i: usize, selected: usize) -> BorderRadius {
-    let top_right = if tab_width(i, selected) == style::space::LOG_TAB_WIDTH {
+fn tab_radius(i: usize, selected: usize, count: usize) -> BorderRadius {
+    let top_right = if tab_width(i, selected, count) == style::space::LOG_TAB_WIDTH {
         style::space::LOG_TAB_RADIUS.val()
     } else {
         Val::ZERO
@@ -131,7 +211,7 @@ fn tab_radius(i: usize, selected: usize) -> BorderRadius {
 
 const STRIP_HEIGHT_PX: f32 = 12.0;
 
-/// Height that the strip takes from a full-screen log.
+/// Height of the strip above the full-screen panel's top rule.
 pub const FULL_LOG_STRIP_PX: f32 = STRIP_HEIGHT_PX;
 
 /// Publishes [`LogViewMode`] for the frame. Readers order after it.
@@ -173,16 +253,28 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
         },
     ))
     .with_children(|strip| {
-        for (i, label) in FULL_LOG_TABS.iter().enumerate() {
+        for (i, label) in FULL_LOG_TABS_TWO_WINDOWS.iter().enumerate() {
+            let tab = cell_tab(i, ChatLayout::Unified);
+            let (width, radius) = tab.map_or((Val::Auto, BorderRadius::ZERO), |tab| {
+                (
+                    tab_width(tab, 0, FULL_LOG_TABS.len()).val(),
+                    tab_radius(tab, 0, FULL_LOG_TABS.len()),
+                )
+            });
             strip
                 .spawn((
                     FullLogTabCell(i),
                     Node {
                         flex_shrink: 0.0,
-                        width: tab_width(i, 0).val(),
+                        width,
+                        display: if tab.is_some() {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        },
                         align_items: AlignItems::Center,
                         padding: UiRect::left(style::space::LOG_TAB_INSET.val()),
-                        border_radius: tab_radius(i, 0),
+                        border_radius: radius,
                         overflow: Overflow::clip_x(),
                         ..default()
                     },
@@ -245,6 +337,7 @@ fn spawn_tab_edge(cell: &mut ChildSpawnerCommands) {
 fn update_tab_strip(
     mode: Res<InputMode>,
     view: Res<LogViewMode>,
+    graphics: Option<Res<GraphicsSettings>>,
     mut strips: Query<(&mut Node, &Children), With<FullLogTabStrip>>,
     mut cells: Query<
         (&FullLogTabCell, &mut Node, &mut BackgroundColor, &Children),
@@ -256,6 +349,8 @@ fn update_tab_strip(
         InputMode::PassiveCursor(s) => s.full_log_tab,
         _ => 0,
     };
+    let layout = graphics.map(|g| g.chat_layout).unwrap_or_default();
+    let count = full_log_tabs(layout).len();
     let want = if *view == LogViewMode::FullScreen {
         Display::Flex
     } else {
@@ -267,12 +362,25 @@ fn update_tab_strip(
         }
         for cell in cell_children.iter() {
             if let Ok((FullLogTabCell(i), mut cell_node, mut bg, children)) = cells.get_mut(cell) {
-                let width = tab_width(*i, selected).val();
-                if cell_node.width != width {
-                    cell_node.width = width;
-                    cell_node.border_radius = tab_radius(*i, selected);
+                let tab = cell_tab(*i, layout);
+                let display = if tab.is_some() {
+                    Display::Flex
+                } else {
+                    Display::None
+                };
+                if cell_node.display != display {
+                    cell_node.display = display;
                 }
-                let (fill, label) = tab_colors(*i == selected);
+                let Some(tab) = tab else {
+                    continue;
+                };
+                let width = tab_width(tab, selected, count).val();
+                let radius = tab_radius(tab, selected, count);
+                if cell_node.width != width || cell_node.border_radius != radius {
+                    cell_node.width = width;
+                    cell_node.border_radius = radius;
+                }
+                let (fill, label) = tab_colors(tab == selected);
                 if bg.0 != fill {
                     bg.0 = fill;
                 }
@@ -307,6 +415,10 @@ mod tests {
         assert_eq!(LogViewMode::of(&status), LogViewMode::Normal);
     }
 
+    fn full_log_tab_shows(tab: usize, channel: ChatChannel) -> bool {
+        tab_lists(FULL_LOG_TABS[tab], channel)
+    }
+
     #[test]
     fn each_tab_lists_its_own_channel() {
         let say = ChatChannel::Say;
@@ -334,12 +446,12 @@ mod tests {
     fn the_tab_advance_wraps_after_ten_presses() {
         let mut tab = 0;
         for expected in [1, 2, 3] {
-            tab = next_full_log_tab(tab);
+            tab = next_full_log_tab(tab, ChatLayout::Unified);
             assert_eq!(tab, expected);
         }
         let mut tab = 0;
         for _ in 0..FULL_LOG_TABS.len() {
-            tab = next_full_log_tab(tab);
+            tab = next_full_log_tab(tab, ChatLayout::Unified);
         }
         assert_eq!(tab, 0);
     }
@@ -372,8 +484,12 @@ mod tests {
             .iter(world)
             .map(|(c, node, children)| (c.0, node.clone(), children.to_vec()))
             .collect();
-        assert_eq!(cells.len(), FULL_LOG_TABS.len());
-        for (i, node, children) in cells {
+        assert_eq!(cells.len(), FULL_LOG_TABS_TWO_WINDOWS.len());
+        for (cell, node, children) in cells {
+            let Some(i) = cell_tab(cell, ChatLayout::Unified) else {
+                assert_eq!(node.display, Display::None, "cell {cell}");
+                continue;
+            };
             assert_eq!(node.overflow, Overflow::clip_x(), "tab {i}");
             let full = i == 2 || i + 1 == FULL_LOG_TABS.len();
             let width = if full {
@@ -414,6 +530,66 @@ mod tests {
     }
 
     #[test]
+    fn multi_window_adds_the_window_two_tab_after_window_one() {
+        for layout in [ChatLayout::Vertical, ChatLayout::SideBySide] {
+            let tabs = full_log_tabs(layout);
+            assert_eq!(&tabs[..3], ["Window 1", "Window 2", "Say"]);
+            assert_eq!(&tabs[2..], &FULL_LOG_TABS[1..]);
+            assert_eq!(next_full_log_tab(tabs.len() - 1, layout), 0);
+            assert_eq!(full_log_kind(0, layout, ChatKind::Social), ChatKind::Battle);
+            assert_eq!(full_log_kind(1, layout, ChatKind::Battle), ChatKind::Social);
+            assert_eq!(full_log_kind(2, layout, ChatKind::Social), ChatKind::Battle);
+        }
+        assert_eq!(full_log_tabs(ChatLayout::Unified), FULL_LOG_TABS);
+
+        let mut app = App::new();
+        app.insert_resource(InputMode::PassiveCursor(PassiveCursorState {
+            chat_expanded: true,
+            full_log_tab: 1,
+            ..PassiveCursorState::fresh_chat()
+        }))
+        .insert_resource(GraphicsSettings {
+            chat_layout: ChatLayout::SideBySide,
+            ..Default::default()
+        })
+        .add_plugins(LogViewPlugin);
+        app.world_mut()
+            .commands()
+            .spawn(Node::default())
+            .with_children(spawn_tab_strip);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        for (cell, node, bg) in world
+            .query::<(&FullLogTabCell, &Node, &BackgroundColor)>()
+            .iter(world)
+        {
+            assert_eq!(node.display, Display::Flex, "cell {}", cell.0);
+            assert_eq!(bg.0, tab_colors(cell.0 == 1).0, "cell {}", cell.0);
+        }
+    }
+
+    #[test]
+    fn a_window_tab_lists_its_route_and_a_channel_tab_both_windows() {
+        use crate::hud::chat_log_settings::LogRoute;
+        let layout = ChatLayout::SideBySide;
+        let say = ChatChannel::Say;
+        let tell = ChatChannel::Tell;
+        let log = ChatLogSettings {
+            routes: [
+                LogRoute::new(|c| c == ChatChannel::Say, false),
+                LogRoute::new(|c| c == ChatChannel::Tell, false),
+            ],
+            ..Default::default()
+        };
+        let lists = |tab, channel| full_log_accepts(&log, ChatKind::Social, tab, layout, channel);
+        assert!(lists(0, say) && !lists(0, tell));
+        assert!(lists(1, tell) && !lists(1, say));
+        assert!(lists(2, say) && !lists(2, tell));
+        assert!(lists(3, tell) && !lists(3, say));
+    }
+
+    #[test]
     fn the_strip_shows_in_full_screen_with_the_selected_tab_marked() {
         let mut app = App::new();
         app.insert_resource(InputMode::PassiveCursor(PassiveCursorState {
@@ -439,7 +615,7 @@ mod tests {
             .query::<(&FullLogTabCell, &BackgroundColor)>()
             .iter(world)
             .filter(|(_, bg)| bg.0 == theme::LOG_TAB_SELECTED_FILL)
-            .map(|(c, _)| c.0)
+            .filter_map(|(c, _)| cell_tab(c.0, ChatLayout::Unified))
             .collect();
         assert_eq!(marked, [2]);
         let mut cells = world.query::<(&FullLogTabCell, &BackgroundColor, &Children)>();
@@ -447,8 +623,11 @@ mod tests {
             .iter(world)
             .map(|(c, bg, children)| (c.0, bg.0, children[0]))
             .collect();
-        assert_eq!(cells.len(), FULL_LOG_TABS.len());
-        for (i, fill, label) in cells {
+        assert_eq!(cells.len(), FULL_LOG_TABS_TWO_WINDOWS.len());
+        for (cell, fill, label) in cells {
+            let Some(i) = cell_tab(cell, ChatLayout::Unified) else {
+                continue;
+            };
             let text = world.get::<TextColor>(label).unwrap().0;
             assert_eq!((fill, text), tab_colors(i == 2), "tab {i}");
         }

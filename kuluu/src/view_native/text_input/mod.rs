@@ -3348,7 +3348,8 @@ fn handle_passive_cursor_key(
         && state.chat_expanded
         && matches!(key, Key::Character(c) if c.as_str() == "+")
     {
-        state.full_log_tab = kuluu_render::hud::log_view::next_full_log_tab(state.full_log_tab);
+        state.full_log_tab =
+            kuluu_render::hud::log_view::next_full_log_tab(state.full_log_tab, layout);
         state.full_log_cursor = 0;
         *scroll_rows = 0;
         return None;
@@ -3375,13 +3376,25 @@ fn handle_passive_cursor_key(
 
     match state.focus {
         PassiveCursorFocus::Chat => {
-            let max_back = kuluu_render::snapshot::rendered_chat(scene_state)
-                .iter()
-                .filter(|line| {
-                    chat_log.panel_accepts(active_chat_tab.0, line.channel, layout)
-                        && kuluu_render::snapshot::chat_line_visible(line.channel, debug_chat)
-                })
-                .count();
+            let max_back = if state.chat_expanded {
+                kuluu_render::hud::link_menu::full_log_lines(
+                    scene_state,
+                    chat_log,
+                    active_chat_tab.0,
+                    layout,
+                    debug_chat,
+                    state.full_log_tab,
+                )
+                .len()
+            } else {
+                kuluu_render::snapshot::rendered_chat(scene_state)
+                    .iter()
+                    .filter(|line| {
+                        chat_log.panel_accepts(active_chat_tab.0, line.channel, layout)
+                            && kuluu_render::snapshot::chat_line_visible(line.channel, debug_chat)
+                    })
+                    .count()
+            };
             // The full-screen log keeps its view fixed: Up and Down move a
             // line cursor, Left and Right jump it to the oldest and newest
             // line, and the page keys do nothing.
