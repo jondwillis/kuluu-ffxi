@@ -3,9 +3,9 @@
 
 use bevy::picking::events::PointerClick;
 use bevy::prelude::*;
-use kuluu_render::hud::style::space;
 
 use super::super::cursor_row;
+use super::super::question_box;
 use super::super::text::label;
 use super::super::warning_mark;
 use super::input::Submit;
@@ -13,9 +13,6 @@ use super::model::{Choice, LoginConfirm, LoginConfirmState};
 
 #[derive(Component)]
 pub(super) struct LoginConfirmRoot;
-
-const BOX_FILL: Color = kuluu_render::hud::style::theme::FRAME_BG;
-const BOX_EDGE: Color = kuluu_render::hud::style::theme::FRAME_EDGE;
 
 /// Rebuilds the box whenever the prompt opens, closes or moves its cursor.
 pub(super) fn sync_login_confirm_view(
@@ -50,28 +47,14 @@ fn spawn_box(commands: &mut Commands, confirm: &LoginConfirm) {
             Pickable::IGNORE,
         ))
         .with_children(|screen| {
-            screen
-                .spawn((
-                    Node {
-                        flex_direction: FlexDirection::Column,
-                        row_gap: space::MARGIN.val(),
-                        padding: UiRect::all(space::MARGIN.val()),
-                        min_width: space::PANEL_WIDTH.times(3.0).val(),
-                        border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
-                        border_radius: BorderRadius::all(space::GUTTER.times(3.0).val()),
-                        ..default()
-                    },
-                    BackgroundColor(BOX_FILL),
-                    BorderColor::all(BOX_EDGE),
-                ))
-                .with_children(|panel| {
-                    warning_mark::spawn_prompt_line(panel, label(confirm.prompt.text.clone()));
-                    panel.spawn(cursor_row::answers()).with_children(|answers| {
-                        for choice in confirm.prompt.choices {
-                            spawn_answer(answers, choice, choice == confirm.cursor);
-                        }
-                    });
+            screen.spawn(question_box::frame()).with_children(|panel| {
+                warning_mark::spawn_prompt_line(panel, label(confirm.prompt.text.clone()));
+                panel.spawn(cursor_row::answers()).with_children(|answers| {
+                    for choice in confirm.prompt.choices {
+                        spawn_answer(answers, choice, choice == confirm.cursor);
+                    }
                 });
+            });
         });
 }
 

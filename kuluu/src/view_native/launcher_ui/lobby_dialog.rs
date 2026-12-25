@@ -8,7 +8,7 @@ use bevy::feathers::font_styles::InheritableFont;
 use bevy::feathers::theme::ThemedText;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::ButtonState;
-use bevy::input_focus::tab_navigation::TabIndex;
+use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -19,7 +19,7 @@ use ffxi_dat::xistring::{
 
 use super::common::{row, screen_root, spawn_panel, DefaultFocusTarget};
 use super::lobby::cursor_row::{self, AnswerPointer, AnswerRow};
-use super::lobby::warning_mark;
+use super::lobby::{question_box, warning_mark};
 use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
 use crate::view_native::DatRootRes;
 
@@ -194,7 +194,8 @@ pub(super) fn spawn_register_prompt(
     commands
         .spawn((LobbyDialogRoot, screen_root()))
         .with_children(|root| {
-            spawn_panel(root, 420.0, |panel| {
+            let frame = (question_box::frame(), TabGroup::default());
+            root.spawn(frame).with_children(|panel| {
                 warning_mark::spawn_prompt_line(panel, dialog_text(prompt));
                 panel.spawn(cursor_row::answers()).with_children(|answers| {
                     spawn_answer(answers, "Yes", 0).observe(
