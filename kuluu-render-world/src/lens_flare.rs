@@ -1070,4 +1070,78 @@ mod tests {
             "the track resolves in weat/fine"
         );
     }
+
+    // The bodies `lens_flare_system` flares with the sun `altitude_deg` above the horizon, in a
+    // zone whose set ships a chain for each body.
+    fn flaring_bodies(altitude_deg: f32) -> Vec<(CelestialBody, Vec3)> {
+        let altitude = altitude_deg.to_radians();
+        let chain = FlareChain {
+            elements: vec![FlareElement {
+                offset: 0.0,
+                centre: Vec2::ZERO,
+                half: Vec2::ONE,
+                frame_uv: Vec4::ONE,
+                color: Vec4::ONE,
+            }],
+            ..default()
+        };
+        let mut app = App::new();
+        app.insert_resource(VanaSky {
+            sun_altitude: altitude,
+            sun_direction: Vec3::new(-altitude.cos(), altitude.sin(), 0.0),
+            ..default()
+        })
+        .insert_resource(LensFlareSheet {
+            sets: vec![FlareSet {
+                weather: ffxi_dat::weather::WEATHER_TYPE_FALLBACK,
+                sun: chain.clone(),
+                moon: chain,
+            }],
+        })
+        .init_resource::<kuluu_render_core::vana_time::VanaClock>()
+        .init_resource::<WeatherTransition>()
+        .init_resource::<kuluu_render_gfx::weather::ZoneWeather>()
+        .init_resource::<LensFlareFrame>()
+        .add_systems(Update, lens_flare_system);
+        app.update();
+        app.world()
+            .resource::<LensFlareFrame>()
+            .0
+            .iter()
+            .map(|f| (f.body, f.direction))
+            .collect()
+    }
+
+    // The reference has no altitude test on the flare: what hides it is its visibility box
+    // (docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json).
+    #[test]
+    fn the_flare_does_not_depend_on_the_sun_altitude() {
+        for altitude in [2.0, 0.0, -2.0, -10.0] {
+            let bodies = flaring_bodies(altitude);
+            let sun = bodies.iter().find(|f| f.0 == CelestialBody::Sun);
+            let moon = bodies.iter().find(|f| f.0 == CelestialBody::Moon);
+            let (Some(sun), Some(moon)) = (sun, moon) else {
+                panic!("sun at {altitude} degrees: {bodies:?}");
+            };
+            assert_eq!(moon.1, -sun.1, "each chain is drawn toward its own body");
+        }
+    }
+
+    // Selbina's sea horizon at 1280x720, with the sea line at row 120: the sun's screen row at
+    // altitudes -0.37, -1.54, -1.87 and -2.27 degrees, and the share of its box above the sea.
+    // The reference flare faded over these and was gone at the last one
+    // (docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json).
+    #[test]
+    fn the_sun_box_above_the_sea_follows_the_measured_fade() {
+        const SEA_ROW: f32 = 120.0;
+        for (sun_row, visible) in [(118.7, 0.53), (133.9, 0.19), (138.1, 0.10), (143.2, 0.0)] {
+            let taps = sun_box_taps(Vec2::new(640.0, sun_row), VIEWPORT_720P);
+            let above = taps.iter().flatten().filter(|p| p.y < SEA_ROW).count();
+            let share = above as f32 / taps.len() as f32;
+            assert!(
+                (share - visible).abs() <= 0.5 / SUN_BOX_ROWS as f32,
+                "sun row {sun_row}: {share} against {visible}"
+            );
+        }
+    }
 }
