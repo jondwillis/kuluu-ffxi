@@ -265,6 +265,22 @@ impl InputMode {
         matches!(self.menu_presentation(), InputMode::Menu(stack)
             if stack.levels.iter().any(|level| level.kind == MenuKind::Equipment))
     }
+
+    /// Whether a chat line is up over the Items window or the Status screen.
+    /// The reference then blanks the top bar and draws no cursor on them
+    /// (docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json,
+    /// artifacts/implement-084c-w489/chatkey/). The Equipment window under a
+    /// line is unobserved.
+    pub fn items_or_status_under_chat(&self) -> bool {
+        let Self::Chat(buffer) = self else {
+            return false;
+        };
+        matches!(buffer.under_menu.as_deref(), Some(Self::Menu(stack))
+        if matches!(
+            stack.current().map(|level| level.kind),
+            Some(MenuKind::Items | MenuKind::Status)
+        ))
+    }
 }
 
 impl SubTargetState {
@@ -1529,6 +1545,20 @@ pub struct WorldCommandsEntry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_chat_line_over_items_or_status_reads_as_over_them() {
+        let over = |kind| {
+            let mut line = ChatBuffer::from_world();
+            line.under_menu = Some(Box::new(InputMode::Menu(MenuStack::direct(kind))));
+            InputMode::Chat(line)
+        };
+        assert!(over(MenuKind::Items).items_or_status_under_chat());
+        assert!(over(MenuKind::Status).items_or_status_under_chat());
+        assert!(!over(MenuKind::Equipment).items_or_status_under_chat());
+        assert!(!InputMode::Chat(ChatBuffer::from_world()).items_or_status_under_chat());
+        assert!(!InputMode::Menu(MenuStack::direct(MenuKind::Items)).items_or_status_under_chat());
+    }
 
     #[test]
     fn leaving_the_search_menu_forgets_that_a_search_was_sent() {
