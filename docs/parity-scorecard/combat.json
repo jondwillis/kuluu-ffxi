@@ -2441,6 +2441,15 @@
    "bead": "kuluu-next-w7r7.165",
    "evidence": "docs/motion-stage-kuluu-check-implement-084c-w387-20261225.json; artifacts/implement-084c-w387/; stored reference artifacts/implement-084c-w316/, -w329/, -w346/",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster engage while turning: turn step into weapon draw and draw into battle stance hand-overs (paired motion trace)",
+   "status": "matched",
+   "reason": "wlk0 shares 4 frames with ink0 in Kuluu and 5 in the reference (one 30 FPS frame), 6 of 6. btl0 starts on its first key and takes 0.48 s as the reference, except the slot 1 drop runs (kuluu-next-w7r7.166).",
+   "bead": "kuluu-next-w7r7.165",
+   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
+   "identity": "084c-w422-b74c69bff"
   }
  ]
 }

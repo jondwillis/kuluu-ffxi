@@ -869,6 +869,25 @@
    "bead": "kuluu-next-zdd.81",
    "evidence": "artifacts/zdd.72-c7a1/ref1/02-items.png; artifacts/zdd.74-c7a1/r1/05-open00.png; artifacts/zdd.77-c7a1/pair-items.png, pair-mog-safe-crop.png",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Move during an item ready pose: the run replaces the pose and the use fails",
+   "status": "matched",
+   "reason": "Hatchling Shield 5 of 5 and Potion interrupted runs: run0 replaces mi10, no finish clip plays, and both clients print 'fails to activate'.",
+   "bead": "kuluu-next-f6s0.38.1",
+   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
+   "identity": "084c-w422-b74c69bff"
+  },
+  {
+   "family": "items",
+   "scenario": "Item use that completes while the character moves: movement and finish motion",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Potion: the reference stops the character at mi20 and starts idl0 1.03 s after mi20 (5 of 5). Kuluu plays mi30 out, idl0 at 2.10 to 2.13 s (5 of 5), and kept running in the one traced run.",
+   "bead": "kuluu-next-f6s0.38.12",
+   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
+   "identity": "084c-w422-b74c69bff"
   }
  ]
 }
