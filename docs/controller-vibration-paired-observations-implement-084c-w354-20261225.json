@@ -1,0 +1,91 @@
+{
+ "actor": "implement-084c-w354",
+ "date": "2026-12-25",
+ "host": "MacBook (Laptop.local)",
+ "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "game": "30261102_0",
+ "kuluu_executable": "build/implement-084c-w322/bin/kuluu-d7bf330db (batch 18)",
+ "bead": "kuluu-next-6fme.1",
+ "reference_app": {
+  "root": "copy of /Volumes/Kuluu/src/xi-ref-vpad (app, runtime.json, meta/builds.json)",
+  "executable_sha256": "2f2139e713ed0a6a6505b73d5ba7e6249cc852a46d23e1110572fe659413abe2",
+  "options": "baseline profile, --virtual-gamepad --controller-trial-seed --rumble-log --timing, FFXI_MOTIONLOG; pad attached on one control connection"
+ },
+ "server": "local slot 2 (lazy), synmob-dynamic-mob fixture, West Ronfaure model 408; not LSB-produced mob behaviour",
+ "geometry": {
+  "player": [
+   -426,
+   -50.14,
+   375
+  ],
+  "mob_held": [
+   -424,
+   -50.14,
+   375
+  ],
+  "note": "!pos is x, height, z; pair_drive hold-mob pins the mob unkillable",
+  "camera_eye_reference": [
+   -428.84,
+   -52.42,
+   375
+  ],
+  "camera_eye_kuluu_game_coords": [
+   -428.86,
+   -52.29,
+   375
+  ],
+  "eye_to_mob_ground_yalms": 5.3
+ },
+ "frame_pace": {
+  "reference_fps": 29.2,
+  "kuluu_fps": 29.5,
+  "quiet_hold": true
+ },
+ "critical_hit": {
+  "method": "!exec player:addMod(xi.mod.CRITHITRATE,100), bare hands, BLM99 (Kuluu sub job set to BLM so no Double Attack)",
+  "reference_peaks": [
+   24372,
+   26248,
+   25000,
+   24060,
+   24060,
+   26248,
+   25624,
+   25936,
+   25000,
+   24060,
+   24060,
+   25936,
+   24060,
+   25624,
+   25936
+  ],
+  "kuluu_peaks": [
+   24684,
+   24684,
+   24684,
+   24684,
+   24684,
+   24372,
+   24684,
+   24684,
+   24684,
+   24684,
+   24684,
+   24684,
+   24372,
+   24684
+  ],
+  "shape": "both: three samples at the peak, then a stepped decay, 0.9 to 1.0 s",
+  "result": "matched"
+ },
+ "screen_shaking": {
+  "reference_off": "Stone: 25 nonzero samples at 100 ms, peak 15312, 2.57 s span",
+  "reference_on": "Stone cast and landed; 163 logged motor samples, all 0",
+  "kuluu_off": "Stone: 25 samples, peak 15312, 2.47 s",
+  "kuluu_on": "Stone cast and landed; no rumble event (effect_screen_shaking=1)",
+  "result": "matched"
+ },
+ "correction": "The 31248 reference crit of survey-131d-w330 had an unrecorded, closer camera. At a 5.3 yalm eye distance the reference gives 24060 to 26248.",
+ "evidence": "artifacts/implement-084c-w354/vib/"
+}

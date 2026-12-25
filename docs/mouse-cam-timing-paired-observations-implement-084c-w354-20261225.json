@@ -1,0 +1,172 @@
+{
+ "actor": "implement-084c-w354",
+ "date": "2026-12-25",
+ "host": "MacBook (Laptop.local)",
+ "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "game": "30261102_0",
+ "kuluu_executable": "build/implement-084c-w322/bin/kuluu-d7bf330db (batch 18)",
+ "bead": "kuluu-next-vxne.18",
+ "server": "shared xi-trial, Surveyfoun (leased), West Ronfaure !pos -426 -50 375 100; reference half: stored traces artifacts/vxne.7-ref-c7a1 (no new reference launch)",
+ "method": "Key-drive replay of each stored reference schedule; world_input sampled about once per frame; 1280x720, --timing, Keyboard Full, third-person axes Inverted, edge panning off",
+ "frame_pace": "Every retained trace 28.0 to 29.5 samples/s (artifacts pace.py); particle_census frame counter 29.0 to 29.4 fps. Runs under 28 were rerun.",
+ "latency_note": "Kuluu samples lag a key event by about 0.8 frame relative to the reference on the same schedule (chase-walk first move 12.8 against 12).",
+ "chase_cam": {
+  "result": "different",
+  "body_turn": "The reference body heading eases to the movement direction: remaining angle times 0.78 to 0.80 each 30 Hz frame (chase-back frames 12-22, chase-offwalk 42-52). Movement itself is in the input direction from the first frame. Kuluu sets the heading to the input direction on the first frame.",
+  "camera_final_yaw_rad": {
+   "chase-back": {
+    "reference": 0.286,
+    "kuluu": [
+     0.556,
+     0.777
+    ]
+   },
+   "chase-offwalk": {
+    "reference": 0.807,
+    "kuluu": [
+     0.698,
+     0.65
+    ]
+   },
+   "chase-walkcam": {
+    "reference": 0.708,
+    "kuluu": [
+     0.618,
+     0.585
+    ]
+   },
+   "chase-walkturn": {
+    "reference": 1.144,
+    "kuluu": [
+     1.196,
+     1.195
+    ]
+   },
+   "chase-sidestep": {
+    "reference": -2.794,
+    "kuluu": [
+     -2.821,
+     -2.909
+    ]
+   },
+   "chase-diagback": {
+    "reference": -1.312,
+    "kuluu": [
+     -1.252,
+     -1.247
+    ]
+   }
+  },
+  "chase_offwalk_swing_end_frame_after_first_move": {
+   "reference": 36,
+   "kuluu": [
+    24.5,
+    23.8
+   ]
+  },
+  "body_relative_to_camera_at_end_rad": {
+   "chase-sidestep": {
+    "reference": -0.14,
+    "kuluu": -0.53
+   },
+   "chase-diagback": {
+    "reference": -0.139,
+    "kuluu": -0.54
+   }
+  },
+  "chase_walk_forward": "matched: no swing in either",
+  "fix_specification": "Owner: locomotion body facing (kuluu/src/view_native/input.rs, camera_relative_motion_heading gives the target). Keep the movement direction on the target. Ease the published and drawn self heading: heading += 0.22 * wrap(target - heading) per 30 Hz frame (about 0.117 per 60 Hz tick), shortest way; a 180 degree reversal turns toward increasing heading in the recorded back walk. Then re-run the seven chase schedules before changing any camera law."
+ },
+ "type2_drag_starts": {
+  "result": "matched",
+  "tolerance": "3 frames, as the Bead states",
+  "first_move_frame": {
+   "ldrag": {
+    "reference": 15,
+    "kuluu": [
+     18.0,
+     18.0,
+     17.9,
+     17.6
+    ]
+   },
+   "lright": {
+    "reference": 15,
+    "kuluu": [
+     18.0,
+     17.9,
+     18.0,
+     17.9
+    ]
+   },
+   "lup": {
+    "reference": 14,
+    "kuluu": [
+     15.0,
+     14.7
+    ]
+   },
+   "lbelow": {
+    "reference": 11,
+    "kuluu": [
+     12.0,
+     12.1
+    ]
+   },
+   "loff": {
+    "reference": 11,
+    "kuluu": [
+     11.8,
+     12.2
+    ]
+   },
+   "lleftfar": {
+    "reference": 12,
+    "kuluu": [
+     11.9,
+     12.2
+    ]
+   }
+  },
+  "note": "The two horizontal drags from the centre start 3 frames late (about 2 after the harness latency), at the edge of tolerance; ldrag walks 2.8 to 2.96 yalms against 3.35."
+ },
+ "right_drag": {
+  "yaw_final_rad": {
+   "type1": {
+    "reference": 0.48,
+    "kuluu": [
+     0.466,
+     0.472
+    ]
+   },
+   "type2": {
+    "reference": 0.498,
+    "kuluu": [
+     0.465,
+     0.474
+    ]
+   }
+  },
+  "last_turn_frame_release_32": {
+   "reference": 33,
+   "kuluu": "34.9 to 35.3"
+  },
+  "release": "Kuluu now keeps turning after release; the 0.9 tolerance holds",
+  "vertical_pitch_type1": {
+   "reference": [
+    -0.359,
+    0.377
+   ],
+   "kuluu_final": [
+    0.379,
+    0.335
+   ]
+  },
+  "vertical_pitch_type2": {
+   "reference_final": 0.3,
+   "kuluu_final": 0.378,
+   "note": "Type 2 right-drag coupling stays outside the Bead (undecided): horizontal drag also pitches the reference by -0.114 and Kuluu by 0"
+  }
+ },
+ "evidence": "artifacts/implement-084c-w354/cam/"
+}
