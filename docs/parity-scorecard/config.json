@@ -3551,6 +3551,16 @@
    "bead": "kuluu-next-1yjl.40",
    "evidence": "docs/style-lock-zone-in-and-dig-gates-kuluu-check-implement-084c-w455-20261225.json; docs/slash-command-november-retrial-observations.json",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Auto-Disconnect: an accepted raise does not arm the idle timer again before the next zone entry",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: K.O. disarms the host idle timer and accepting a raise does not arm it; the next zone entry does. Kuluu counts a full period from the raise and warns 540 s later (implement-084c-w410).",
+   "bead": "kuluu-next-no2u",
+   "evidence": "docs/observation-readings-reference-implement-084c-w468-20261225.json",
+   "identity": "november"
   }
  ]
 }

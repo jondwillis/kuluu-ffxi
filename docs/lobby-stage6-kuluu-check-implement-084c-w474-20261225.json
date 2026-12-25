@@ -1,0 +1,206 @@
+{
+ "record": "lobby-stage6-kuluu-check",
+ "actor": "implement-084c-w474",
+ "date": "2026-12-25",
+ "host": "MacBook",
+ "beads": [
+  "kuluu-next-zqlo.31.117",
+  "kuluu-next-zqlo.31.144",
+  "kuluu-next-zqlo.31.145",
+  "kuluu-next-zqlo.31.146",
+  "kuluu-next-zqlo.31.147"
+ ],
+ "build": {
+  "commit": "f037a74a7",
+  "executable": "build/implement-084c-stage6/bin/kuluu-f037a74a7",
+  "on_main": false,
+  "branch": "implement-084c-stage6"
+ },
+ "setup": "run-client.py baseline, 1280x720 logical (2560x1440 halved with sips), 15 FPS; shared xi-trial behind scripts/lobby_provider.py with the w447 fx.json; account lease svnat1111. Three launches: main pass, nation stage, sign-in refusal (provider --login-error 3305). Stored reference frames only. No character registered, renamed or deleted on the server.",
+ "evidence_storage": "local only (not published)",
+ "surfaces": [
+  {
+   "surface": "creation race, face, hair, size, job and nation pills",
+   "beads": [
+    "kuluu-next-zqlo.31.117"
+   ],
+   "verdict": "size, pitch, panel and states matched; job labels do not fit",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w474/35-create_720.png",
+     "artifacts/implement-084c-w474/35b-tarutaru_720.png",
+     "artifacts/implement-084c-w474/36-face_720.png",
+     "artifacts/implement-084c-w474/37-hair_720.png",
+     "artifacts/implement-084c-w474/38-size_720.png",
+     "artifacts/implement-084c-w474/39-job_720.png",
+     "artifacts/implement-084c-w474/39b-black_720.png",
+     "artifacts/implement-084c-w474/48-nation_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-b978-w39/ref/race1_ref.png",
+     "artifacts/implement-b978-w39/ref/s-face_ref.png",
+     "artifacts/implement-b978-w39/ref/s-size_ref.png",
+     "artifacts/implement-b978-w39/ref/s-job_ref.png"
+    ]
+   },
+   "measured": {
+    "pill": "88x15 vs about 88x14",
+    "pitch": "16 vs 16",
+    "panel_width": "112 vs 112",
+    "panel_origin": "16,16 vs 32,33",
+    "states": "unselected blue-violet, one selected orange with gold text and pointer",
+    "labels": "'White Mage' and 'Black Mage' wrap to two lines and overlap the next pills; all race, face, hair, size and nation labels fit",
+    "lettering": "Red Mage ink width 1.18, cap 1.33, stem 0.76 (ink_metrics.py); Warrior width 1.08, cap 1.20 (crops touch the edge)"
+   }
+  },
+  {
+   "surface": "expansion notice at sign-in",
+   "beads": [
+    "kuluu-next-zqlo.31.144"
+   ],
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w474/01-notice_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/01-signin-expansion-notice.png"
+    ]
+   },
+   "measured": {
+    "box": "503x207 at 388,256 vs 512x208 at 384,257",
+    "text": "two lines",
+    "ok_pill": "87x15 vs 88x15, right inset 24 vs 26",
+    "ok_lettering": "width 0.94, cap 1.00, stem 0.94"
+   }
+  },
+  {
+   "surface": "rename notice, name entry and Escape",
+   "beads": [
+    "kuluu-next-zqlo.31.144"
+   ],
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w474/24-rename-notice_720.png",
+     "artifacts/implement-084c-w474/30-rename-entry_720.png",
+     "artifacts/implement-084c-w474/31-rename-escape_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/07-rename-first.png",
+     "artifacts/implement-084c-w414/08-rename-entry.png"
+    ]
+   },
+   "measured": {
+    "box": "503x207 at 388,256 vs 512x208 at 384,257",
+    "checking_box": "not captured; the rename frame is the same code as before (spawn_progress), creation still uses panel()"
+   }
+  },
+  {
+   "surface": "creation name refusal (FFXI-3110)",
+   "beads": [
+    "kuluu-next-zqlo.31.144"
+   ],
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w474/45b_720.png",
+     "artifacts/implement-084c-w474/45-next_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-b978-w39/ref/a-check_ref.png"
+    ]
+   },
+   "measured": {
+    "box": "503x207 at 388,256 vs 512x208 at 384,257"
+   }
+  },
+  {
+   "surface": "settings result and sign-in refusal OK lettering",
+   "beads": [
+    "kuluu-next-zqlo.31.145"
+   ],
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w474/22-server-notice_720.png",
+     "artifacts/implement-084c-w474/51-refusal_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/14-save-result.png"
+    ]
+   },
+   "measured": {
+    "ok_lettering": "width 0.94, cap 1.00, stem 0.94 on both",
+    "result_box": "503x207 at y225 vs 512x208 at y257 (kuluu-next-zqlo.31.158)",
+    "refusal_box": "503x207 at y239; no reference frame of its position"
+   }
+  },
+  {
+   "surface": "character list Options box",
+   "beads": [
+    "kuluu-next-zqlo.31.146"
+   ],
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w474/06-roster_720.png",
+     "artifacts/implement-084c-w474/07-load-focus_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/06-roster.png",
+     "artifacts/implement-084c-w414/10-slot-picker.png"
+    ]
+   },
+   "measured": {
+    "box": "112x55 at 1136,79 vs 112x54 at 1136,84",
+    "title": "on the top rule; clear of the hint",
+    "hint": "ink width 0.98, cap 0.78, stem 1.15; upright, the reference condenses the line"
+   }
+  },
+  {
+   "surface": "title Config window",
+   "beads": [
+    "kuluu-next-zqlo.31.147"
+   ],
+   "verdict": "four pills and underline matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w474/03-title-config_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/03-title-config-open.png"
+    ]
+   },
+   "measured": {
+    "pills": "Title Screen, Select Character, Gamepad, Display; Select Character fits its 88 pill",
+    "chosen": "red line under Title Screen",
+    "window": "370x270 vs 366x285 (height 0.95)",
+    "other": "the chosen Title Music icon has a ring and fill where the reference underlines it"
+   }
+  },
+  {
+   "surface": "regression: File Slot picker, Load/Save pills, OK pill height, banner column",
+   "beads": [],
+   "verdict": "no regression",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w474/08-picker_720.png",
+     "artifacts/implement-084c-w474/07-load-focus_720.png",
+     "artifacts/implement-084c-w474/02-title_720.png",
+     "artifacts/implement-084c-w474/01-notice_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/11-slot-a-confirm.png",
+     "artifacts/implement-084c-w414/10-slot-picker.png",
+     "artifacts/implement-084c-w414/02-title.png"
+    ]
+   },
+   "measured": {
+    "picker": "over the roster; left-aligned Server and Slot A-D",
+    "ok_pill_height": "15",
+    "banner_column": "x960..1199 y75..543 vs x960..1200 y75..542"
+   }
+  }
+ ]
+}

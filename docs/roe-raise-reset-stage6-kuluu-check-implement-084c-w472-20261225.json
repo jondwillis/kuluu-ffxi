@@ -1,0 +1,67 @@
+{
+  "record": "roe-raise-reset-stage6-kuluu-check",
+  "actor": "implement-084c-w472",
+  "date": "2026-12-25",
+  "host": "laptop",
+  "build": "f037a74a7 (build/implement-084c-stage6/bin/kuluu-f037a74a7; stage branch implement-084c-stage6, not on main)",
+  "server": "shared xi-trial; Trialxk (charid 87, account tp24nat1212); run-client.py defaults, baseline menu profile, Standard (Full) keys, 1280x720 logical, 15 FPS; frames box-halved to *_kuluu720.png",
+  "reference": "Stored frames and recorded readings only; no reference client launched. artifacts/vxne.8.1-c7a1 was not readable (Kuluu volume not mounted), so the reset question used docs/key-assignment-observations-20261124.json and the readings recorded on kuluu-next-zqlo.31.113.",
+  "evidence": "artifacts/implement-084c-w472/ (local only; not published)",
+  "inputs": "!exec player:setHP(0), sendRaise(1) (No, then Yes); Back to Home Point (No); !exec setEminenceCompleted(1) and (12), setEminenceProgress(932,1,1); RoE Tutorial > Basics and Combat (Wide Area) > Combat (General) details; numpad minus; Config > Chat Filters; Config > Misc. 2 > Key Assignment Default (closed with Escape); Equipment list",
+  "fixture_restore": "Before-dump of charid 87, then UPDATE of chars, char_exp, char_history and char_stats after logout (restore.sql). Readback differs only in char_recast times.",
+  "surfaces": {
+    "kuluu-next-zqlo.31.154": {
+      "verdict": "matched",
+      "frames": ["raise_kuluu720.png", "raise_cmp.png"],
+      "box": {"kuluu": "x16..128 y633..697", "ref": "x16..128 y632..696"},
+      "question_width_ratio": [1.03, 1.01],
+      "pills": {"kuluu": "stacked x38..125, Yes y664..677, No y680..693", "ref": "stacked x38..125, Yes y662..675, No y679..693"},
+      "cursor": "Yes"
+    },
+    "kuluu-next-zqlo.31.132": {
+      "verdict": "unchanged",
+      "frames": ["hp_kuluu720.png"],
+      "note": "Box x130..381, pills side by side, cursor No. Box y609..696 with the log faded; the w443 reference reading has y617..703 in that state."
+    },
+    "kuluu-next-zqlo.31.113": {
+      "verdict": "matched",
+      "frames": ["keyreset_kuluu720.png"],
+      "box": {"kuluu": "x130..381 y609..696", "ref": "x130..380 y617..703"},
+      "pills": {"kuluu": "Yes from x191, No x286..371; the pointer covers the right end of Yes", "ref": "Yes x189..275, No x284..371"},
+      "question": "two lines as the reference; line 1 234 px against 234",
+      "cursor": "No",
+      "help_bar": "empty as recorded"
+    },
+    "kuluu-next-zqlo.31.134": {
+      "verdict": "matched (title colour and mark size, six states)",
+      "frames": ["deeds_unset_kuluu720.png", "cf_after_kuluu720.png", "cf_claim_kuluu720.png", "first_done_kuluu720.png", "rep_after_set_kuluu720.png", "rep_notinlog_kuluu720.png", "title_marks_kuluu.png"],
+      "states": {"never_done_not_in_log": "white, large", "in_log": "green, large", "claimable": "yellow, small", "completed_not_repeatable": "grey, small", "completed_repeatable_in_log": "green, small", "completed_repeatable_not_in_log": "white, small"},
+      "mark_px": {"large": {"kuluu": 12, "ref": 14}, "small": {"kuluu": "8x8", "ref": "8x7"}},
+      "outside": {"claimable_mark_colour": "kuluu-next-zqlo.31.160", "list_mark": "kuluu-next-zqlo.31.159", "cursor_and_list_through_pane": "kuluu-next-zqlo.31.157"}
+    },
+    "kuluu-next-zqlo.31.136": {
+      "verdict": "paging matched; page 2 arrow position differs",
+      "frames": ["deeds_unset_kuluu720.png", "deeds_p2_kuluu720.png", "deeds_p1b_kuluu720.png", "deeds_nobox_kuluu720.png", "deeds_nobox_p2_kuluu720.png", "deeds_nobox_p1_kuluu720.png", "single_minus_kuluu720.png", "single_nobox_kuluu720.png"],
+      "paging": "numpad minus shows page 2 and a second press returns, with and without the question box; the main menu does not open; down arrow on both pages, no up arrow",
+      "one_page_detail": "Vanquish One Enemy: numpad minus changes nothing, with and without the question box",
+      "page_2_arrow_x": {"kuluu": [354, 366], "ref": [247, 259]},
+      "page_1_arrow_x": {"kuluu": [354, 366], "ref": [353, 365]},
+      "cause": "hud/vanabout_detail.rs places NextPageArrow absolutely at the right edge; the reference draws it after the last line."
+    },
+    "kuluu-next-zqlo.31.150": {
+      "verdict": "matched",
+      "frames": ["deeds_unset_kuluu720.png", "cf_after_kuluu720.png", "cf_claim_kuluu720.png"],
+      "ink_method": "title crop x62..240 y69..85, mean RGB of pixels above 0.85 of median-to-peak luma",
+      "kuluu_vs_w336": {"white": [[244, 244, 244], [254, 254, 255]], "mint": [[199, 244, 203], [199, 255, 204]], "yellow": [[244, 244, 187], [253, 253, 171]]},
+      "ratio_range": [0.96, 1.09],
+      "note": "At a 0.7 threshold the claimable blue channel reads 1.12; the claimable ink is the unchanged list ink."
+    },
+    "kuluu-next-zqlo.31.135": {
+      "verdict": "matched",
+      "frames": ["objlist_kuluu720.png", "chatfilters_kuluu720.png", "equiplist_kuluu720.png"],
+      "thumb": {"kuluu": [255, 222, 228], "ref": [[255, 226, 228], [255, 223, 228]]},
+      "track": {"kuluu": [118, 114, 166], "ref": [[122, 126, 177], [121, 122, 165], [129, 130, 173]]},
+      "ref_frames": ["artifacts/implement-084c-w302/item4_eminence/objective_page_next.png", "artifacts/implement-084c-w115/config_chatfilters_ref.png", "artifacts/implement-084c-w115/items_ref.png"]
+    }
+  }
+}

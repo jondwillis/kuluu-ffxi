@@ -106,9 +106,9 @@
    "scenario": "Use an equipped dispenser item: finish motion and return to idle",
    "status": "matched",
    "bead": "kuluu-next-f6s0.38.1",
-   "evidence": "reference artifacts/implement-b978-w68/shield-ref.json, potion-ref.json; Kuluu artifacts/implement-c399-w33/shield-kuluu.json, shield-kuluu-2.json, potion-kuluu.json, potion-kuluu-2.json",
-   "reason": "Phase starts match and the idle return follows the dispenser stage 0x28: shield idle 1.34-1.35 s after mi20 (reference 1.38), potion 2.02-2.07 s (2.02), no idle between mi10 and mi20. Kuluu e314751e4, local server slot 0, 2026-12-24; two runs at about 20 FPS on a loaded host that agree.",
-   "identity": "november"
+   "evidence": "docs/motion-standup-item-use-kuluu-check-implement-084c-w463-20261225.json; artifacts/implement-084c-w463/shield1-kuluu.json, shield2-kuluu.json, potion-kuluu.json; reference times recorded on kuluu-next-f6s0.38.1",
+   "reason": "Kuluu 9219f51ea: mi00, mi10, mi20, mi30, idl0; shield idle 1.31 s after mi20 (reference 1.37), potion 2.12 to 2.13 s (2.02), no idle between mi10 and mi20. Reference times are the recorded b978-w68 values.",
+   "identity": "084c-w463-9219f51ea"
   },
   {
    "family": "items",
@@ -882,12 +882,21 @@
   {
    "family": "items",
    "scenario": "Item use that completes while the character moves: movement and finish motion",
+   "status": "matched",
+   "reason": "Potion, Kuluu 9219f51ea: 8 of 8 completed uses stop at mi20 and start idl0 0.99 to 1.02 s after it (stored w422 reference: 1.02 to 1.03 s). Residual: Kuluu stops within 0.05 s of mi20, the reference 0.17 to 0.21 s after.",
+   "bead": "kuluu-next-f6s0.38.12",
+   "evidence": "docs/motion-standup-item-use-kuluu-check-implement-084c-w463-20261225.json; artifacts/implement-084c-w463/; reference artifacts/implement-084c-w422/potionmove*-ref.json",
+   "identity": "084c-w463-9219f51ea"
+  },
+  {
+   "family": "items",
+   "scenario": "Items window in the own Mog House: Numpad+ toggles the list and Options",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Potion: the reference stops the character at mi20 and starts idl0 1.03 s after mi20 (5 of 5). Kuluu plays mi30 out, idl0 at 2.10 to 2.13 s (5 of 5), and kept running in the one traced run.",
-   "bead": "kuluu-next-f6s0.38.12",
-   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
-   "identity": "084c-w422-b74c69bff"
+   "reason": "The reference alternates the Inventory list and Options. Kuluu 9219f51ea steps through 14 other bag panes before Options and blanks the list behind Options.",
+   "bead": "kuluu-next-zdd.75",
+   "evidence": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json ; artifacts/implement-084c-w469/ref/plus1_ref.png ; artifacts/implement-084c-w469/k_plus1.png",
+   "identity": "november"
   }
  ]
 }

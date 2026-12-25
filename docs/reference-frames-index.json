@@ -3,9 +3,16 @@
   "blue-magic/type-title": [
    {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
   ],
+  "character/ground-shadow": [
+   {"path": "artifacts/implement-084c-w468/ctw2/bare56b_normal.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Shadows Normal: partner blob 49x12 under status 56 with no rod equipped, 29x7 standing"}
+  ],
   "check/window": [
    {"path": "artifacts/implement-084c-w302/item6_check/check_a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "/check of a PC: slot labels drawn under equipped items"},
    {"path": "artifacts/implement-084c-w109/check-self-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Check window of self: 4x4 cells with slot names"}
+  ],
+  "commands/equipset-window-refusal": [
+   {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
+   {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
   ],
   "config/chatfilters": [
    {"path": "artifacts/implement-084c-w115/config_chatfilters_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Chat Filters"}
@@ -115,6 +122,10 @@
   "items/sort-menu": [
    {"path": "artifacts/implement-084c-w87/sortmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Sort menu"}
   ],
+  "items/window-moghouse": [
+   {"path": "artifacts/implement-084c-w469/ref/items_open_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Items window in the own Mog House, Inventory"},
+   {"path": "artifacts/implement-084c-w469/ref/plus1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Numpad+ in Mog House Items: focus on Options, Auto-sort, Inventory page stays"}
+  ],
   "key-item/examine-question": [
    {"path": "artifacts/implement-084c-w412/06-keyitem-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Key item examine question: stacked plain Yes/No inside the key item window, cursor Yes"}
   ],
@@ -187,7 +198,10 @@
   ],
   "lobby/save-notice": [
    {"path": "artifacts/implement-084c-w414/14-save-result.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "\"Unable to save settings file. File not found.\" notice, one OK; list and File Slot window behind"},
-   {"path": "artifacts/implement-084c-w414/15-after-failure-ok.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list after OK on the save failure notice"}
+   {"path": "artifacts/implement-084c-w414/15-after-failure-ok.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list after OK on the save failure notice"},
+   {"path": "artifacts/implement-084c-w461/d02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'Settings file saved.' for a character with a filled USER folder"},
+   {"path": "artifacts/implement-084c-w461/d05-wr-only.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'File not found' failure: the USER folder holds only wr.dat"},
+   {"path": "artifacts/implement-084c-w461/d01.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'Unable to save settings file.' with no PlayOnlineViewer folder beside the install (port artifact)"}
   ],
   "lobby/settings-options": [
    {"path": "artifacts/implement-084c-w414/10-slot-picker.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Load and Save Options box, cursor on Load; no File Slot window yet (the file name and record say picker)"},
@@ -236,6 +250,10 @@
   "menu/main": [
    {"path": "artifacts/implement-084c-w87/mainmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Main menu and network bar"}
   ],
+  "menu/mounted-commands": [
+   {"path": "artifacts/implement-084c-w468/dig/c3b.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Conflict match: Dig row listed and selected, nothing sent"},
+   {"path": "artifacts/implement-084c-w468/dig/r1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Refused ground: Chat and Dismount only"}
+  ],
   "mog-house/furnishing-card": [
    {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the light element icon (Vana'clock)"},
    {"path": "artifacts/implement-084c-w315/l-bed1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the blue water drop (Simple Bed) and storage number"}
@@ -254,11 +272,19 @@
   "mog-house/layout-refusal": [
    {"path": "artifacts/implement-084c-w443/m02-layout-12.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Layout mode command refusals in the log"}
   ],
+  "mog-house/layout-wall-cursor-2f": [
+   {"path": "artifacts/implement-084c-w461/b11.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F, slot 0 held by a Vana'clock: the second placement's red cursor is on it"},
+   {"path": "artifacts/implement-084c-w461/b14.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F: one Down from slot 0 puts the cursor on the first south-wall slot"},
+   {"path": "artifacts/implement-084c-w461/b04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F, slot 0 free: the first placement's red cursor is on it"}
+  ],
   "mog-house/orchestrion-instrument-query": [
    {"path": "artifacts/implement-d433-w21/q1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json", "note": "Orchestrion and Spinet placed"}
   ],
   "mog-house/orchestrion-spinet-list": [
    {"path": "artifacts/implement-d433-w21/s1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json", "note": "Orchestrion and Spinet placed"}
+  ],
+  "nameplate/moghouse-moogle": [
+   {"path": "artifacts/implement-084c-w469/ref/mh_f8_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "1F Mog House at zone-in rest, F8: player and Moogle plates"}
   ],
   "party/job-column": [
    {"path": "artifacts/implement-084c-w351/r20_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Job strings left of the party box: [NIN99/WHM49] and a blank sub job"}
@@ -351,6 +377,9 @@
   ],
   "synthesis/window": [
    {"path": "artifacts/implement-084c-w109/synthesis-ref-open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Synthesis window, empty cells"}
+  ],
+  "system/auto-disconnect": [
+   {"path": "artifacts/implement-084c-w468/no2u/warn.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Warning line 540 s after a zone entry re-armed the timer"}
   ],
   "trade/item-list": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at maximum"},

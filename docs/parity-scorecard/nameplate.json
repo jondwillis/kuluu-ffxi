@@ -445,10 +445,10 @@
   {
    "family": "nameplate",
    "scenario": "Mog House entry: Moogle name placement against the local player name",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the green 'Moogle' name clearly below the player name. Kuluu draws it at the same position, ghosted under the player's name. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 9219f51ea, fresh pair at focal 350: the Moogle plate is 30 px below the player plate at 720p in both clients, with no overlap.",
    "bead": "kuluu-next-zdd.80",
-   "evidence": "artifacts/zdd.79-c7a1/pair-mogmenu.png",
+   "evidence": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json ; artifacts/implement-084c-w469/mh_f8.png ; artifacts/implement-084c-w469/ref/mh_f8_ref.png",
    "identity": "november"
   }
  ]
