@@ -5479,6 +5479,39 @@ pub(crate) mod tests {
             })
         ));
     }
+    const RIDING_ON_STONE: crate::view_native::dig_gate::DigFacts =
+        crate::view_native::dig_gate::DigFacts {
+            on_chocobo: true,
+            chocobo_index: 0,
+            ground_refused: true,
+            s_zone: false,
+        };
+
+    #[test]
+    fn a_silent_dig_gate_sends_and_prints_nothing() {
+        let entities = vec![ent(42, "Me", EntityKind::Pc, 0.0, 0.0)];
+        for facts in [
+            SlashFacts {
+                in_mog_house: true,
+                dig: Some(RIDING_ON_STONE),
+                ..Default::default()
+            },
+            SlashFacts {
+                dig: Some(crate::view_native::dig_gate::DigFacts {
+                    on_chocobo: false,
+                    ..RIDING_ON_STONE
+                }),
+                ..Default::default()
+            },
+        ] {
+            let outcome = parse_with_facts("/dig", &entities, facts);
+            assert!(
+                matches!(outcome, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{outcome:?}"
+            );
+        }
+    }
+
     /// The reference prints "You cannot dig here." in mode 123 and sends no action when the
     /// ground refuses (kuluu-next-yqoc).
     #[test]
@@ -5488,7 +5521,7 @@ pub(crate) mod tests {
             "/dig",
             &entities,
             SlashFacts {
-                dig_refused: true,
+                dig: Some(RIDING_ON_STONE),
                 ..Default::default()
             },
         );

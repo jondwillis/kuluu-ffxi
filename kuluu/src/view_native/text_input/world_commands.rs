@@ -1627,6 +1627,31 @@ mod tests {
     }
 
     #[test]
+    fn the_open_list_follows_the_dig_gate() {
+        let (mut app, _rx) = commands_app();
+        app.insert_resource(kuluu_render::fishing_spot::DigSpot { refused: true });
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_mount = Some(kuluu_snapshot::Mount::Chocobo {
+            colour: Default::default(),
+        });
+        open_on(&mut app, Some(SELF));
+        assert_eq!(listed(&app), [C::Chat, C::Dismount]);
+        app.world_mut()
+            .resource_mut::<kuluu_render::fishing_spot::DigSpot>()
+            .refused = false;
+        app.update();
+        assert_eq!(listed(&app), [C::Chat, C::Dig, C::Dismount]);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(80);
+        app.update();
+        assert_eq!(listed(&app), [C::Chat, C::Dismount]);
+    }
+
+    #[test]
     fn a_mount_change_refreshes_the_open_list() {
         let (mut app, _rx) = commands_app();
         let mount = |app: &mut App, mount| {

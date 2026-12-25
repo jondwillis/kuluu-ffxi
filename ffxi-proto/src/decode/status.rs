@@ -919,6 +919,20 @@ mod char_status_tests {
     }
 
     #[test]
+    fn char_status_reads_the_chocobo_index_from_flags0() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        for index in 0..8u32 {
+            // The neighbouring GraphSize and hpp bits are set and must not leak in.
+            let flags0 = (0b11 << 11) | (index << 13) | (100 << 16);
+            body[CharStatus::FLAGS0_OFFSET..CharStatus::FLAGS0_OFFSET + 4]
+                .copy_from_slice(&flags0.to_le_bytes());
+            let status = CharStatus::decode(&body).unwrap();
+            assert_eq!(u32::from(status.chocobo_index), index);
+            assert_eq!(status.hpp, 100);
+        }
+    }
+
+    #[test]
     fn char_status_homepoint_seconds_boundaries() {
         let secs = |dc1: u32| {
             CharStatus {

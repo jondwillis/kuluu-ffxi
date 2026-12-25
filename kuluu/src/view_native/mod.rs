@@ -27,6 +27,7 @@ pub mod debug_heights;
 pub mod dev_diagnostics;
 mod dev_event_release;
 pub mod diagnostics_plugins;
+pub mod dig_gate;
 pub mod dpad_target;
 pub mod engage;
 pub mod entity_list_hud;

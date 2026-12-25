@@ -734,6 +734,20 @@ mod tests {
     }
 
     #[test]
+    fn a_refused_dig_is_not_listed() {
+        use CommandsTargetKind as Kind;
+        use WorldCommand as C;
+        let refused = |kind| CommandsContext {
+            mounted: true,
+            chocobo: true,
+            dig_refused: true,
+            ..context(kind)
+        };
+        assert_eq!(commands_of(&refused(Kind::SelfPc)), [C::Chat, C::Dismount]);
+        assert_eq!(commands_of(&refused(Kind::Mob)), [C::Attack, C::Check]);
+    }
+
+    #[test]
     fn a_rider_has_short_lists_for_self_and_for_an_enemy() {
         use CommandsTargetKind as Kind;
         use WorldCommand as C;
