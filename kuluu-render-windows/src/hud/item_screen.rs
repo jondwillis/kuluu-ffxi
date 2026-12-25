@@ -230,9 +230,9 @@ pub fn accessible_containers(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
 /// Whether the Items window offers `id` as a pane. Outside the Mog House the
 /// reference shows no Mog Case, Wardrobe or Temporary pane even when the
 /// server grants them. Mog House
-/// panes keep the server rule; the reference window key shows none of them
-/// there, so they are reachable from this window only by the optional tab strip
-/// and key cycle. The Recycle Bin shows once
+/// panes keep the server rule. The reference window key shows no bag pane here
+/// in either place, so this window reaches them only through the optional tab
+/// strip and key cycle. The Recycle Bin shows once
 /// the Options box opened it; it is no flip target, so it has no place in
 /// [`BAG_DISPLAY_ORDER`].
 pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool {

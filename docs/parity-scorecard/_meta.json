@@ -666,6 +666,17 @@
    "host": "MacBook",
    "date": "2026-12-25"
   },
+  "084c-w477-ref": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "live, baseline, 1280x720, 15 FPS",
+   "kuluu_commit": "a0565b79e",
+   "kuluu_profile": "not launched; Kuluu behaviour read from source",
+   "server": "private local slot 1, lazy, --why db",
+   "host": "MacBook",
+   "date": "2026-12-25"
+  },
   "d433-w9-8c645b35d": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
