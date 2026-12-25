@@ -494,9 +494,9 @@
    "scenario": "Blue Magic set window: empty detail pane, job line colour, Type family rows and title",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Rows and order match (the reference has the Type > row). Kuluu 5f5598ffb draws no detail pane with nothing highlighted, a white Blue Mage job line and plain Type rows; the Type title differs.",
+   "reason": "Kuluu 1c157d340, stored reference half. Empty pane under both columns (ends about 14 px above the points box), blue job line and 18 pill Type rows agree. Only the title differs: Kuluu 'Type Refine', reference 'Refine by Type' scrolling.",
    "bead": "kuluu-next-zqlo.31.77",
-   "evidence": "docs/menu-observations-page-arrows-search-bytes-blue-magic-implement-084c-w287-20261225.json; artifacts/implement-084c-w287/pair_set_open.png, pair_type_lists.png",
+   "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/set_compare.png; artifacts/implement-084c-w323/k_type_list.png",
    "identity": "november"
   }
  ]
