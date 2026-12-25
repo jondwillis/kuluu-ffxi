@@ -495,7 +495,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                                 TextColor(theme::TEXT),
                                 style::text_outline(),
                                 super::typography::MenuLabelFace,
-                                TextLayout::new_with_no_wrap(),
+                                TextLayout::no_wrap(),
                             ))
                             .with_child((
                                 ValueRaise(index),
