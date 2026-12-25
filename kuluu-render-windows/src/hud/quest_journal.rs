@@ -26,7 +26,7 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::list_row_face;
-use super::vanabout_list::{spawn_header, CURSOR_ROW, ORB_IN_LOG};
+use super::vanabout_list::{row_mark, spawn_header, CURSOR_ROW, ORB_IN_LOG};
 use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -615,18 +615,7 @@ fn spawn_missions(
 
 /// The round bullet before a row or a card's name.
 fn orb(row_height: Length) -> impl Bundle {
-    (
-        Node {
-            position_type: PositionType::Absolute,
-            left: ORB_LEFT.val(),
-            top: row_height.plus(ORB.times(-1.0)).times(0.5).val(),
-            width: ORB.val(),
-            height: ORB.val(),
-            border_radius: BorderRadius::all(Val::Percent(50.0)),
-            ..default()
-        },
-        BackgroundColor(ORB_IN_LOG),
-    )
+    row_mark(ORB_LEFT, row_height, ORB, ORB_IN_LOG)
 }
 
 fn spawn_card(panel: &mut ChildSpawnerCommands, name: &str, lines: &[String]) {

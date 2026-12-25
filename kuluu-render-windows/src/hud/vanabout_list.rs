@@ -543,6 +543,34 @@ fn header_text(text: String) -> impl Bundle {
     )
 }
 
+/// The round mark at the start of a list row or card name. `left` is the
+/// edge of a mark `size` wide, centred on a row `row_height` high.
+pub(super) fn row_mark(
+    left: Length,
+    row_height: Length,
+    size: Length,
+    colour: Color,
+) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: left.val(),
+            top: row_height.plus(size.times(-1.0)).times(0.5).val(),
+            width: size.val(),
+            height: size.val(),
+            border_radius: BorderRadius::all(Val::Percent(50.0)),
+            ..default()
+        },
+        BackgroundColor(colour),
+    )
+}
+
+/// The mark of an objective row, centred in the column of the largest mark.
+fn objective_mark(size: Length, colour: Color) -> impl Bundle {
+    let inset = ORB_LARGE.plus(size.times(-1.0)).times(0.5);
+    row_mark(ORB_LEFT.plus(inset), ROW_HEIGHT, size, colour)
+}
+
 /// The shared hand pointer beside the cursor row's orb.
 fn spawn_cursor_pointer(line: &mut ChildSpawnerCommands) {
     line.spawn((
@@ -597,22 +625,15 @@ fn spawn_row(
             }
             let Some(progress) = row.progress_text() else {
                 if let Some(name) = &row.name {
+                    // The reference marks a category row with the quest list's
+                    // small mark (artifacts/implement-084c-w302/item4_eminence).
+                    line.spawn(objective_mark(ORB_SMALL, ORB_IN_LOG));
                     line.spawn(row_name(name, row.class.text_colour(selected)));
                 }
                 return;
             };
             let look = row.class.look();
-            line.spawn(Node {
-                position_type: PositionType::Absolute,
-                left: ORB_LEFT.val(),
-                top: ROW_HEIGHT.plus(ORB_LARGE.times(-1.0)).times(0.5).val(),
-                width: look.orb_size.val(),
-                height: look.orb_size.val(),
-                margin: UiRect::all(ORB_LARGE.plus(look.orb_size.times(-1.0)).times(0.5).val()),
-                border_radius: BorderRadius::all(Val::Percent(50.0)),
-                ..default()
-            })
-            .insert(BackgroundColor(look.orb));
+            line.spawn(objective_mark(look.orb_size, look.orb));
             line.spawn(row_name(
                 &row.name.clone().unwrap_or_default(),
                 row.class.text_colour(selected),
