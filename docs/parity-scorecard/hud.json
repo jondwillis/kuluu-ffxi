@@ -490,6 +490,16 @@
    "bead": "kuluu-next-vxne.13",
    "evidence": "docs/chat-row-slide-timing-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w3/slide/",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Rain weather icon: drop size and point",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference drop about 12x16 px with a clear point; Kuluu about 9x10 px, round with a very short tip. Same hue and place.",
+   "bead": "kuluu-next-4ozkg",
+   "evidence": "artifacts/implement-d433-w43/b1after3_ref.png and b1after3_kuluu.png, La Theine weather 6, 2026-12-25; reference 4cb22de1 game 30261102_0, Kuluu 9466a341e",
+   "identity": "november"
   }
  ]
 }
