@@ -6,8 +6,8 @@ mod grip;
 mod plates;
 pub(crate) use grip::{add_scroll_grip, ScrollGripDrag, ScrollGripKey};
 pub(crate) use plates::{
-    compact_count_node, compact_row_bar, compact_row_node, compact_slot_plate, row_value,
-    set_slot_icon, spawn_compact_item_row,
+    compact_count_node, compact_row_bar, compact_row_node, compact_slot_plate, item_text_style,
+    row_value, set_slot_icon, spawn_compact_item_row,
 };
 
 use crate::hud::style::pt;
