@@ -11,7 +11,7 @@ use kuluu_session::state::StyleLockMode;
 
 use kuluu_render::hud::equip_set::{
     apply_plan, default_name, piece_row_index, piece_rows, EditList, EquipSet, EquipSetAsk,
-    EquipmentSets, NAME_MAX, PIECE_ROWS, STORAGE_CHOICES,
+    EquipmentSets, NAME_MAX, STORAGE_CHOICES,
 };
 use kuluu_render::hud::equipment_screen::EquipmentItemOrder;
 use kuluu_render::hud::macro_menu::equip_set_option::{
@@ -271,24 +271,23 @@ fn equip_set_key(
         MenuKind::EquipSetPiece { slot, .. } if dx != 0 || dy != 0 => {
             let container = sets.editor.container;
             // The pieces and the Storage Options row above them.
-            let rows = piece_rows(&scene_state.snapshot, slot, container, order).len() + 1;
-            // Left and Right on a list longer than one page are unobserved.
-            if dx != 0 && rows > PIECE_ROWS + 1 {
-                return Handled::Passed;
-            }
+            let total = piece_rows(&scene_state.snapshot, slot, container, order).len() + 1;
             if let Some(level) = stack.current_mut() {
-                level.cursor = match dx {
-                    1 => rows - 1,
-                    -1 => 0,
-                    _ => step_within(level.cursor, dy, rows),
+                level.cursor = if dx == 0 {
+                    step_within(level.cursor, dy, total)
+                } else {
+                    sets.piece_view
+                        .page_keeping_row(level.cursor, total, dx > 0)
                 };
+                sets.piece_view.follow(level.cursor, total);
             }
             Handled::Claimed
         }
-        // Left, Right and wrapping are unobserved in the container list.
+        // Up and Down wrap; Left and Right leave the cursor.
         MenuKind::EquipSetStorage { .. } if dx != 0 || dy != 0 => {
             if let Some(level) = stack.current_mut() {
-                level.cursor = step_within(level.cursor, dy, STORAGE_CHOICES.len());
+                let rows = STORAGE_CHOICES.len();
+                level.cursor = (level.cursor + rows).saturating_add_signed(dy as isize) % rows;
             }
             Handled::Claimed
         }
@@ -393,6 +392,7 @@ fn confirm(
         MenuKind::EquipSetEdit { set } => {
             let slot = u8::try_from(cursor).unwrap_or(0);
             // Each slot list opens on Inventory.
+            sets.piece_view = Default::default();
             sets.editor = EditList {
                 container: 0,
                 sorted: true,
@@ -400,7 +400,15 @@ fn confirm(
             stack.push(MenuKind::EquipSetPiece { set, slot });
         }
         MenuKind::EquipSetPiece { set, slot } => match piece_row_index(cursor) {
-            None => stack.push(MenuKind::EquipSetStorage { set, slot }),
+            None => {
+                stack.push(MenuKind::EquipSetStorage { set, slot });
+                let listed = STORAGE_CHOICES
+                    .iter()
+                    .position(|&container| container == sets.editor.container);
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = listed.unwrap_or(0);
+                }
+            }
             Some(index) => {
                 let container = sets.editor.container;
                 let rows = piece_rows(&scene_state.snapshot, slot, container, order);
@@ -413,6 +421,7 @@ fn confirm(
         MenuKind::EquipSetStorage { .. } => {
             if let Some(&container) = STORAGE_CHOICES.get(cursor) {
                 sets.editor.container = container;
+                sets.piece_view = Default::default();
             }
             stack.pop();
         }

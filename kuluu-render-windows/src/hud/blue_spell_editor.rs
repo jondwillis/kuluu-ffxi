@@ -76,7 +76,7 @@ pub struct ViewData {
 #[derive(Resource, Default, Clone, Debug, PartialEq)]
 pub struct BlueSpellView(pub Option<ViewData>);
 
-/// The help-bar title: "Type Refine" while the Type window is open, else "Blue Magic".
+/// The help-bar title: "Refine by Type" while the Type window is open, else "Blue Magic".
 pub fn title_text(view: &BlueSpellView) -> &'static str {
     title(
         view.0

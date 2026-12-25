@@ -40,9 +40,11 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 /// Height of the grid window, as tall as the reference's grid pane.
 const GRID_PANE_HEIGHT: style::Length = style::Length::points(189.0);
 
-/// Piece rows drawn at once under the Storage Options row; the list pages by
-/// this count. The reference pane beside the grid shows nine rows.
+/// Piece rows the pane holds under the Storage Options row while the list is at
+/// its top. Once scrolled, the heading leaves and a tenth piece takes its place.
 pub const PIECE_ROWS: usize = 9;
+
+const _: () = assert!(PIECE_ROWS + 1 == list_view::LIST_ROWS);
 
 /// Texels on a side of the empty piece box, and in its bevel.
 const BLANK_PIECE_SIDE: u32 = 16;
@@ -615,6 +617,7 @@ fn present_piece_list(
                 listed.container,
                 rows,
                 cursor,
+                sets.piece_view,
                 &mut icon,
             ))
         }),
@@ -623,7 +626,13 @@ fn present_piece_list(
     if let (Some(page), Ok(mut track), Ok(mut thumb)) =
         (want.as_ref(), track.single_mut(), thumb.single_mut())
     {
-        list_view::apply_scrollbar_page(&mut track, &mut thumb, page.start, page.total, PIECE_ROWS);
+        list_view::apply_scrollbar_page(
+            &mut track,
+            &mut thumb,
+            page.start,
+            page.total,
+            PIECE_ROWS + 1,
+        );
     }
     counts.set_if_neq(RowIconCounts(
         want.as_ref()
@@ -668,35 +677,56 @@ fn piece_list_row(label: impl Into<String>, picture: Handle<Image>) -> MenuListR
     }
 }
 
-/// One page of the piece list under its Storage Options row. The grid and the
-/// container list show it without a cursor. The reference drew "1" in the
-/// heading's picture for Mog Wardrobe and nothing for Inventory and Mog
-/// Satchel; the other containers are unobserved and draw nothing.
+/// The number in the heading's picture. The reference drew one for the first two
+/// Mog Wardrobes and none for Inventory, Mog Safe or Mog Satchel; the other
+/// containers are unobserved and draw nothing
+/// (docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json).
+fn storage_mark(container: u8) -> Option<&'static str> {
+    use ffxi_proto::map::container::{LOC_WARDROBE, LOC_WARDROBE2};
+    match container {
+        LOC_WARDROBE => Some("1"),
+        LOC_WARDROBE2 => Some("2"),
+        _ => None,
+    }
+}
+
+/// The piece list's page at `view`; the Storage Options row is its first entry
+/// and scrolls away with the rest. The grid and the container list show it from
+/// the top without a cursor.
 fn piece_list(
     snapshot: &kuluu_snapshot::SceneSnapshot,
     container: u8,
     rows: Vec<PieceRow>,
     cursor: Option<usize>,
+    mut view: list_view::ListViewport,
     icon: &mut impl FnMut(SetPiece) -> Handle<Image>,
 ) -> PiecePage {
-    let start = cursor
-        .and_then(piece_row_index)
-        .map_or(0, |i| i - i % PIECE_ROWS);
-    let page = || rows.iter().skip(start).take(PIECE_ROWS);
-    let badge = (container == ffxi_proto::map::container::LOC_WARDROBE).then(|| "1".to_string());
-    let counts = std::iter::once(badge)
-        .chain(page().map(|row| piece_count(snapshot, row.piece)))
-        .collect();
-    let heading = MenuListRow {
-        header: true,
-        ..piece_list_row(list_view::header_label(STORAGE_ROW), icon(SetPiece::Keep))
-    };
-    let mut drawn: Vec<MenuListRow> = std::iter::once(heading)
-        .chain(page().map(|row| MenuListRow {
+    let total = rows.len() + 1;
+    match cursor {
+        Some(cursor) => view.follow(cursor, total),
+        None => view = list_view::ListViewport::default(),
+    }
+    let start = view.start;
+    let mut counts = Vec::new();
+    let mut drawn = Vec::new();
+    if start == 0 {
+        counts.push(storage_mark(container).map(str::to_owned));
+        drawn.push(MenuListRow {
+            header: true,
+            ..piece_list_row(list_view::header_label(STORAGE_ROW), icon(SetPiece::Keep))
+        });
+    }
+    for row in rows
+        .iter()
+        .skip(start.saturating_sub(1))
+        .take(PIECE_ROWS + 1 - drawn.len())
+    {
+        counts.push(piece_count(snapshot, row.piece));
+        drawn.push(MenuListRow {
             label_tint: piece_tint(row.piece, row.worn),
             ..piece_list_row(row.label.clone(), icon(row.piece))
-        }))
-        .collect();
+        });
+    }
     // The pane keeps its empty plates down to its last row. The cursor never
     // reaches them.
     drawn.resize_with(PIECE_ROWS + 1, || {
@@ -704,7 +734,6 @@ fn piece_list(
     });
     let list = MenuList {
         rows: drawn,
-        // Cursor 0 is the heading, and the page starts at 0 under it.
         cursor: cursor.map(|c| c - start),
         focused: cursor.is_some(),
         ..default()
@@ -713,7 +742,7 @@ fn piece_list(
         list,
         counts,
         start,
-        total: rows.len(),
+        total,
     }
 }
 
