@@ -244,7 +244,11 @@ pub fn results_title(mode: &InputMode) -> &'static str {
 /// (docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json
 /// `find_member`).
 pub fn hides_search_rows(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
-    let criteria = stack.search_criteria.is_some() || stack.search_refine.is_some();
+    let criteria = stack.search_criteria.is_some()
+        || stack.search_refine.is_some()
+        || stack
+            .search_pick
+            .is_some_and(|pick| pick.kind == kuluu_render_ui::search_nav::SearchPickKind::Comment);
     stack.current().is_some_and(|level| match level.kind {
         MenuKind::Search => {
             stack.search_mentor

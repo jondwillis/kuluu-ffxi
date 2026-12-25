@@ -1041,6 +1041,9 @@ pub struct MenuStack {
     pub search_criteria: Option<Box<crate::search_nav::SearchCriteriaNav>>,
     /// The refine menu cursor while the results window has refined the Search rows.
     pub search_refine: Option<usize>,
+    /// The Unity, Monstrosity or Comment list while it is open on the Search
+    /// level.
+    pub search_pick: Option<crate::search_nav::SearchPickNav>,
     /// The Search level opened from the Help Desk Mentor Search row. The
     /// results window opens alone and Escape returns to the Help Desk.
     pub search_mentor: bool,
@@ -1101,6 +1104,7 @@ impl MenuStack {
             search_comment: None,
             search_criteria: None,
             search_refine: None,
+            search_pick: None,
             search_mentor: false,
         }
     }
@@ -1112,6 +1116,7 @@ impl MenuStack {
             || self.search_comment.is_some()
             || self.search_criteria.is_some()
             || self.search_refine.is_some()
+            || self.search_pick.is_some()
     }
 
     /// Consume the one-shot open-`-` absorb flag; returns true the first time
@@ -1276,6 +1281,7 @@ impl MenuStack {
                         self.search_comment = None;
                         self.search_criteria = None;
                         self.search_refine = None;
+                        self.search_pick = None;
                         self.search_mentor = false;
                     }
                     _ => {}
