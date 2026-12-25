@@ -1,0 +1,166 @@
+{
+ "id": "ground-shadow-stage3-kuluu-check-implement-084c-w440-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w440",
+ "beads": [
+  "kuluu-next-ctw2.3.1.2",
+  "kuluu-next-ctw2.3.1.3"
+ ],
+ "identity": {
+  "host": "MacBook (laptop), macOS Metal",
+  "kuluu": "commit 23eb07231, stage branch implement-084c-stage3, not on main; build/implement-084c-stage3/bin/kuluu-23eb07231 sha256 cf80bda97f314d86b4154e67b99affe9ae07697e747a537eab8220d622ada402; its unit tests had not run at check time",
+  "reference": "stored readings only (pin 4cb22de1, game 30261102_0, baseline); no reference client was launched",
+  "server": "ephemeral local server slot 4 (--why time, --zones 270,102), baseline database, released after the run; 'mobs: 2340' is a synthetic synmob, not LSB-produced behaviour",
+  "clients": "run-client.py baseline: observer Surveythrn (--timing), partner Surveyfivn (15 FPS), both stopped"
+ },
+ "method": "Setting through /localsettings shadows normal|off|high. Ratio = luminance of a frame divided by the Off frame of the same pose and camera. Patches are connected pixels with ratio below 0.75.",
+ "inputs": [
+  "zone 270: player (-223,30.25,111), partner (-219,30.25,108), camera Arrow Down 450 ms, !godmode, mobs removed, !addtime 1512",
+  "zone 102: player (383,41.72,272), partner (387,40.7,275), !addkeyitem 3072, /mount \"Chocobo\", camera Arrow Down 700 ms for the own mount; Vana 7:41 to 8:20 (low sun), not the reference 18:00",
+  "rod: !additem 17391 and !exec player:setAnimation(56); /equip failed, the client still drew the rod",
+  "death: !synmob hold 2340 at 4 yalms, !exec GetMobByID(17885184):setHP(0), capture_burst 10 FPS"
+ ],
+ "evidence_root": "artifacts/implement-084c-w440 (local only, not published)",
+ "attached_normal": [
+  {
+   "case": "standing control",
+   "kuluu": {
+    "own_silhouette_q50": 0.48,
+    "partner_blob_q50": 0.54
+   },
+   "reference": {
+    "own": 0.5,
+    "partner": 0.54
+   },
+   "frames": [
+    "stand_normal_kuluu.png",
+    "stand_off_kuluu.png",
+    "r_stand_normal.png"
+   ],
+   "verdict": "match"
+  },
+  {
+   "case": "own /sitchair",
+   "kuluu": {
+    "single_q50": 0.48,
+    "overlap_q10": 0.23,
+    "normal_equals_high": true
+   },
+   "reference": {
+    "single": 0.5,
+    "overlap": 0.25
+   },
+   "frames": [
+    "ownchair_normal_kuluu.png",
+    "ownchair_high_kuluu.png",
+    "ownchair_off_kuluu.png",
+    "r_ownchair_normal.png"
+   ],
+   "verdict": "match"
+  },
+  {
+   "case": "partner /sitchair",
+   "kuluu": {
+    "patches": 1,
+    "kind": "blob",
+    "q50": 0.46
+   },
+   "reference": {
+    "q50": 0.47
+   },
+   "frames": [
+    "partnerchair_normal_kuluu.png",
+    "partnerchair_off_kuluu.png",
+    "r_partnerchair_normal.png"
+   ],
+   "verdict": "match"
+  },
+  {
+   "case": "partner rod",
+   "kuluu": {
+    "patches_on_ground": 1,
+    "kind": "blob",
+    "q50": 0.54,
+    "blob_px_2560": "51x30, same as standing"
+   },
+   "reference": {
+    "q50": 0.55,
+    "blob_px": "50x12 rod against 29x7 standing"
+   },
+   "frames": [
+    "partnerrod_normal_kuluu.png",
+    "partnerrod_off_kuluu.png",
+    "r_partnerrod_normal.png"
+   ],
+   "verdict": "rod casts nothing (match); the reference blob widens with the rod, Kuluu's does not"
+  },
+  {
+   "case": "own chocobo",
+   "kuluu": {
+    "patches": 1,
+    "kind": "silhouette, chocobo only",
+    "q10_q50_q90": [
+     0.48,
+     0.49,
+     0.51
+    ],
+    "overlap": "none",
+    "first_frames": "silhouette present 1 s and 5 s after /mount"
+   },
+   "reference": {
+    "q50": 0.5
+   },
+   "frames": [
+    "ownmount_normal_kuluu.png",
+    "ownmount_off_kuluu.png",
+    "mfirst1_kuluu.png",
+    "mfirst2_kuluu.png",
+    "sheet_ownmount.png"
+   ],
+   "verdict": "match"
+  },
+  {
+   "case": "partner mounted",
+   "kuluu": {
+    "patches": 1,
+    "kind": "small blob under the mount, nothing for the rider",
+    "q50": 0.61
+   },
+   "reference": {
+    "q50": 0.64
+   },
+   "frames": [
+    "partnermount_normal_kuluu.png",
+    "partnermount_off_kuluu.png",
+    "r_partnermount_normal.png"
+   ],
+   "verdict": "match"
+  }
+ ],
+ "unread_in_reference_kuluu_only": {
+  "own_rod_normal": "rod shadow is part of the player silhouette (ownrod_normal_kuluu.png, r_ownrod_normal.png); the rod was put away before the High and Off frames, so High is not read",
+  "partner_chair_high": "one blob (partnerchair_high_kuluu.png)",
+  "partner_rod_high": "one blob, no rod shadow (partnerrod_high_kuluu.png)",
+  "own_chocobo_high": "one union silhouette with rider parts, ratio 0.51, no 0.25 overlap (the reference has two silhouettes; ctw2.3.1.4)",
+  "partner_mounted_high": "two overlapping blobs, q10 0.25 (reference two silhouettes; ctw2.3.1.4)",
+  "rented_chocobo": "not taken"
+ },
+ "death_fade": {
+  "frames": [
+   "death/f000010.png",
+   "death/f000225.png",
+   "death/f000235.png",
+   "death/f000236.png",
+   "death/f000319.png",
+   "death/timestamps.json",
+   "death_series.json",
+   "r_death233.png",
+   "sheet_blob.png"
+  ],
+  "fade": "body opacity over frames 225 to 235, gone at 236, about 1.1 s at 10 FPS (reference about 1.4 s, frames 85 to 92 at 0.2 s)",
+  "blob_ratio": "fixed visible point (1525-1550, 475-510): median 0.600 to 0.603 on every frame 0 to 235, 1.0 from 236",
+  "blob_darkest": "0.314 at frame 10, 0.262 at frame 235 when the body no longer covers the centre (reference static centre 0.29)",
+  "verdict": "match: the blob does not thin with the body",
+  "other": "frames 229 to 233: the fading model cuts the blob with a hard edge (r_death233.png); the reference half for this is not compared"
+ }
+}

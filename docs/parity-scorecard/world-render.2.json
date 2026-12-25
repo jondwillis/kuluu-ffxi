@@ -11221,11 +11221,11 @@
   {
    "family": "world-render",
    "scenario": "Mounted player ground shadow below High shadow setting: chocobo silhouette",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: User report 2026-11: the reference shows the chocobo's shadow; Kuluu below High shows a rider-only shadow, with the mount shadow only at High. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Under Normal Kuluu 23eb07231 (not on main) lays one chocobo silhouette and no rider silhouette, as the reference reading does.",
    "bead": "kuluu-next-u7y1",
-   "evidence": "artifacts/world-visual-20261108/mounted-shadow.png",
-   "identity": "october"
+   "evidence": "docs/ground-shadow-stage3-kuluu-check-implement-084c-w440-20261225.json; artifacts/implement-084c-w440/ (local only); reference docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json",
+   "identity": "084c-w440-23eb07231"
   },
   {
    "family": "world-render",
@@ -11272,6 +11272,52 @@
    "bead": "kuluu-next-dwfc.5.60",
    "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows Normal: your own chair casts a silhouette of its own that darkens where it overlaps yours",
+   "status": "matched",
+   "reason": "Own /sitchair: silhouettes 0.48 each, overlap 0.23 (reference 0.50 and 0.25); High looks the same. Kuluu 23eb07231, not on main.",
+   "bead": "kuluu-next-ctw2.3.1.2",
+   "evidence": "docs/ground-shadow-stage3-kuluu-check-implement-084c-w440-20261225.json; artifacts/implement-084c-w440/ (local only); reference docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json",
+   "identity": "084c-w440-23eb07231"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows Normal: your own mounted chocobo casts one silhouette and the rider casts none",
+   "status": "matched",
+   "reason": "One chocobo silhouette at 0.49 (reference 0.50), no overlap region, no rider parts; present in the first frames after /mount. Low sun at Vana 8, not the reference 18:00. Kuluu 23eb07231, not on main.",
+   "bead": "kuluu-next-ctw2.3.1.2",
+   "evidence": "docs/ground-shadow-stage3-kuluu-check-implement-084c-w440-20261225.json; artifacts/implement-084c-w440/ (local only); reference docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json",
+   "identity": "084c-w440-23eb07231"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows Normal: another player's chair, rod and mounted rider cast nothing; one blob stays under the sitter, angler or mount",
+   "status": "matched",
+   "reason": "One blob each: chair 0.46 (reference 0.47), rod 0.54 (0.55), mounted 0.61 (0.64); no second patch. Blob width under the rod is its own row. Kuluu 23eb07231, not on main.",
+   "bead": "kuluu-next-ctw2.3.1.2",
+   "evidence": "docs/ground-shadow-stage3-kuluu-check-implement-084c-w440-20261225.json; artifacts/implement-084c-w440/ (local only); reference docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json",
+   "identity": "084c-w440-23eb07231"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows Normal: the ground blob under another player widens while a fishing rod is drawn",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference blob 50x12 px with a rod against 29x7 standing; Kuluu 23eb07231 keeps the standing size. The cause of the reference width is not established.",
+   "bead": "kuluu-next-ctw2.3.1.6",
+   "evidence": "docs/ground-shadow-stage3-kuluu-check-implement-084c-w440-20261225.json; artifacts/implement-084c-w440/ (local only); reference docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json",
+   "identity": "084c-w440-23eb07231"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ground blob of a monster stays full until the dying body is gone",
+   "status": "matched",
+   "reason": "Synmob 2340 death in zone 270: blob ratio constant 0.600 to 0.603 at a fixed point while the body shows, 1.0 once gone; centre 0.26 with the body gone from view (reference 0.29). Kuluu 23eb07231, not on main.",
+   "bead": "kuluu-next-ctw2.3.1.3",
+   "evidence": "docs/ground-shadow-stage3-kuluu-check-implement-084c-w440-20261225.json; artifacts/implement-084c-w440/death/ (local only); reference docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json",
+   "identity": "084c-w440-23eb07231"
   }
  ]
 }
