@@ -17955,6 +17955,53 @@ mod pose_resolution_tests {
             < 1e-5
     }
 
+    /// A draw's motion starts once: a turn clip that takes the pose from it does not hand it back to be started over
+    /// (docs/monster-windup-and-blend-check-implement-084c-w236-20261224.json, `weapon_draw`).
+    #[test]
+    fn a_turn_clip_during_the_draw_does_not_restart_the_draw_motion() {
+        let routines = synth_routines(&[(b"in 0", b"ind?")]);
+        let clips = vec![
+            keyed_test_anim(b"ind0", 1, 60),
+            keyed_test_anim(b"wlk0", 1, 8),
+            keyed_test_anim(b"btl0", 1, 8),
+        ];
+        let mut actor = two_weapon_test_actor(routines, clips, EngageRoutines::default());
+        let layer = |actor: &FfxiRenderActor| {
+            actor.coordinator.animations[0]
+                .as_ref()
+                .and_then(|animator| animator.current_animation.as_ref())
+                .map(|ctx| (ctx.animation.id, ctx.current_frame))
+        };
+        let draw = DatId::from_name(b"ind0");
+        let mut starts = 0;
+        let mut last = None;
+        drive_engage(&mut actor, false);
+        for frame in 0..30 {
+            if frame == 1 {
+                actor.begin_turn_motion(
+                    DatId::from_str("wlk?"),
+                    CompletionMotion {
+                        local_clips: &[],
+                        duration_frames: 16.0,
+                        max_loops: 1,
+                        transition_in: HalfFrames::ZERO,
+                        transition_out: HalfFrames::ZERO,
+                        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                    },
+                );
+            }
+            drive_engage(&mut actor, true);
+            let now = layer(&actor);
+            if let Some((id, at)) = now {
+                if id == draw && !matches!(last, Some((was, then)) if was == draw && then <= at) {
+                    starts += 1;
+                }
+            }
+            last = now;
+        }
+        assert_eq!(starts, 1, "the draw motion was started over");
+    }
+
     /// With no hold or busy stage in its routines, a hand takes its weapon as the draw starts and keeps it through the
     /// stance, and lets it go as the sheathe starts (`FFXiMain.dll retail-2026-09` RVA 0x8B789..0x8B794 raises the
     /// engaged flag the update after the draw routine starts; RVA 0x8B98C..0x8B9A6 drops it as the sheathe routine
