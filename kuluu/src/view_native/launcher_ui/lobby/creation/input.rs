@@ -15,6 +15,7 @@ use super::CreationFlow;
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 use crate::view_native::widgets::TextField;
+use crate::view_native::DatRootRes;
 
 pub(super) fn keys_system(
     mut keys: MessageReader<KeyboardInput>,
@@ -74,6 +75,7 @@ pub(super) fn random_name_key(
     mut fields: Query<&mut TextField>,
     request: Res<LobbyRequest>,
     refusal: Res<CreationRefusal>,
+    dat: Option<Res<DatRootRes>>,
 ) {
     let pressed = keys
         .read()
@@ -84,7 +86,8 @@ pub(super) fn random_name_key(
     let seed = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos() as u64);
-    let name = names::random_name(seed);
+    let root = dat.as_deref().and_then(DatRootRes::get).map(|root| &**root);
+    let name = names::random_name(form.race, root, seed);
     for mut field in &mut fields {
         field.cursor = name.len();
         field.value.clone_from(&name);

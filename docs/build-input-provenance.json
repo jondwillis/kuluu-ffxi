@@ -418,6 +418,13 @@
   "embedded_fonts": [
     {
       "asset": {
+        "path": "kuluu-render/assets/fonts/DejaVuSans.ttf",
+        "sha256": "3e4b8ac4f09c7c9870d88062ce3aaf9880f95b706b8aabda0259a836d29e8270"
+      },
+      "notice": "kuluu-render/assets/fonts/DejaVu-LICENSE.txt"
+    },
+    {
+      "asset": {
         "path": "kuluu-render/assets/fonts/DejaVuSansMono-Oblique.ttf",
         "sha256": "6a2ce3795e19f0c023c7db8f74f878ae7f48be946eed7fd4eed639af84805548"
       },
