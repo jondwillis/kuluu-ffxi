@@ -238,6 +238,9 @@ pub struct GearFacts<'a> {
     /// Fish. Rod", and the log name, such as "willow fishing rod". The
     /// reference equipped the rod from its log name (survey ref-sh5).
     pub item_names: &'a dyn Fn(u16) -> Vec<String>,
+    /// The item record's race mask, one bit per race id, or `None` without the
+    /// item record. A zero mask restricts nobody.
+    pub item_races: &'a dyn Fn(u16) -> Option<u16>,
 }
 
 pub(crate) struct Command {
@@ -3862,12 +3865,30 @@ pub(crate) mod tests {
             main_level,
             traits: None,
             item_names: &item_names,
+            item_races: &|item_no| Some(if item_no == 12631 { 0x0006 } else { 0x01FE }),
         };
         parse_equipping_with(line, gear)
     }
 
     fn parse_equipping_with(line: &str, gear: GearFacts) -> SlashOutcome {
-        let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
+        parse_equipping_for(line, gear, None)
+    }
+
+    fn parse_equipping_for(line: &str, gear: GearFacts, race: Option<u8>) -> SlashOutcome {
+        let mut me = ent(1, "Self", EntityKind::Pc, 0.0, 0.0);
+        me.look = race.map(|race| kuluu_snapshot::EntityLook::Equipped {
+            face: 0,
+            race,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        });
+        let entities = vec![me];
         parse_slash_with(
             line,
             &all_plugin_commands(),
@@ -3906,8 +3927,45 @@ pub(crate) mod tests {
                 main_level: 99,
                 traits,
                 item_names: &|_| vec!["Bronze Knife".to_owned()],
+                item_races: &|_| None,
             },
         )
+    }
+
+    /// The reference refused a Hume Tunic on a Mithra and sent nothing
+    /// (docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json).
+    #[test]
+    fn equip_refuses_an_item_the_race_cannot_wear() {
+        const HUME_FEMALE: u8 = 2;
+        const MITHRA: u8 = 7;
+        let inventory = [held(3, 12631)];
+        let gear = GearFacts {
+            inventory: &inventory,
+            equipped: &[],
+            main_job: 3,
+            main_level: 99,
+            traits: None,
+            item_names: &|_| vec!["Hume Tunic".to_owned()],
+            item_races: &|_| Some(0x0006),
+        };
+        let line = "/equip body \"Hume Tunic\"";
+        match parse_equipping_for(line, gear, Some(MITHRA)) {
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                resource: MessageResource::Errors,
+                index: ERROR_EQUIPMENT_UNCHANGED,
+                ..
+            }) => {}
+            other => panic!("expected the refusal, got {other:?}"),
+        }
+        for race in [Some(HUME_FEMALE), None] {
+            assert!(matches!(
+                parse_equipping_for(line, gear, race),
+                SlashOutcome::CommandWithFeedback {
+                    command: AgentCommand::Equip { equip_slot: 5, .. },
+                    ..
+                }
+            ));
+        }
     }
 
     #[test]
@@ -8128,6 +8186,7 @@ pub(crate) mod tests {
                         main_level: 99,
                         traits: None,
                         item_names: &|_| vec!["Soultrapper".to_owned()],
+                        item_races: &|_| None,
                     }),
                     ..Default::default()
                 },
@@ -8247,6 +8306,7 @@ pub(crate) mod tests {
                         main_level: 99,
                         traits: None,
                         item_names: &|_| vec!["Pickaxe".to_owned()],
+                        item_races: &|_| None,
                     }),
                     ..Default::default()
                 },

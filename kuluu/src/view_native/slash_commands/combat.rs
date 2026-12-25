@@ -624,8 +624,8 @@ pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
 /// (docs/equip-command-observations.json). An unknown slot word, or any
 /// count of words other than two, is a command error. An item that is not
 /// held, that is in the slot already, or that belongs to another slot prints
-/// nothing. An item that no slot takes, or that the job cannot wear, prints
-/// the refusal. A weapon in Sub without the Dual Wield trait prints the
+/// nothing. An item that no slot takes, or that the job or race cannot wear,
+/// prints the refusal. A weapon in Sub without the Dual Wield trait prints the
 /// sub-weapon refusal. Nothing but an accepted change sends a packet.
 ///
 /// A slot word alone removes what is worn there and prints "Equipment
@@ -725,6 +725,9 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
     {
         return refused;
     }
+    if race_refuses(ctx, (gear.item_races)(item.item_no)) {
+        return refused;
+    }
     // Without the Dual Wield trait the reference refused a Bronze Knife in
     // Sub with two error lines from its own table (m04 of the observations
     // above). Kuluu treats any item the Main slot also takes as a weapon;
@@ -752,6 +755,26 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
         },
         feedback: CommandFeedback::game_message(MessageResource::Notices, NOTICE_EQUIPMENT_CHANGED),
     }
+}
+
+/// Whether the item's race mask leaves out the player's race. The refusal is
+/// the reference's answer to a Mithra equipping a Hume-only item
+/// (docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json).
+/// Without the record or the player's look, the server judges the item.
+fn race_refuses(ctx: &SlashCtx, races_mask: Option<u16>) -> bool {
+    let race = ctx
+        .self_char_id
+        .and_then(|id| ctx.entities.iter().find(|e| e.id == id))
+        .and_then(|e| match e.look {
+            Some(kuluu_snapshot::EntityLook::Equipped { race, .. }) if race != 0 => Some(race),
+            _ => None,
+        });
+    race.zip(races_mask).is_some_and(|(race, mask)| {
+        mask != 0
+            && 1u16
+                .checked_shl(u32::from(race))
+                .is_some_and(|bit| mask & bit == 0)
+    })
 }
 
 /// Unlike the other commands, the reference echoes a failed `/equip` line
