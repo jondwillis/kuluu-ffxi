@@ -459,6 +459,52 @@ mod tests {
     }
 
     #[test]
+    fn a_registration_notice_is_a_framed_box_with_a_pill_ok_and_the_help_bar() {
+        use super::super::lobby::help_bar::LobbyHelpText;
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render::hud::style::{space, theme};
+        use kuluu_render::hud::typography::ProportionalFace;
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(PendingLobbyNotice(Some(PendingLobbyNotice::registered(
+                None,
+                "Kuluunew".into(),
+            ))));
+        let world = app.world_mut();
+        world.run_system_once(spawn_notice).unwrap();
+        world.flush();
+
+        let ok = world
+            .query_filtered::<Entity, (With<AnswerRow>, With<DefaultFocusTarget>)>()
+            .single(world)
+            .expect("one pill OK with the starting focus");
+        assert_eq!(world.get::<DialogChoice>(ok).map(|c| c.0), Some(0));
+        let answers = world.get::<ChildOf>(ok).unwrap().parent();
+        let frame = world.get::<ChildOf>(answers).unwrap().parent();
+        assert_eq!(
+            world.get::<BorderColor>(frame),
+            Some(&BorderColor::all(theme::FRAME_EDGE))
+        );
+        assert_eq!(
+            world.get::<Node>(frame).unwrap().min_height,
+            space::MARGIN.times(13.0).val()
+        );
+
+        let help: Vec<String> = world
+            .query_filtered::<&Text, With<LobbyHelpText>>()
+            .iter(world)
+            .map(|text| text.0.clone())
+            .collect();
+        assert_eq!(help, ["Select a country to start in."]);
+        let body = world
+            .query_filtered::<&Text, With<ProportionalFace>>()
+            .iter(world)
+            .any(|text| text.0 == "Player data registered.");
+        assert!(body, "the notice text takes the proportional face");
+    }
+
+    #[test]
     fn a_pending_notice_comes_before_the_list() {
         let none = PendingLobbyNotice(None);
         let some = PendingLobbyNotice(Some(PendingLobbyNotice::unused_content_ids(None)));

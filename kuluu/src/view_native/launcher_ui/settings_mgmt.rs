@@ -849,4 +849,86 @@ mod tests {
             "Load settings file from the PlayOnline server."
         );
     }
+
+    fn screen(spawn: impl FnOnce(&mut World)) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(SettingsTask::sample(SettingsMode::Save));
+        spawn(app.world_mut());
+        app.world_mut().flush();
+        app
+    }
+
+    fn texts<F: bevy::ecs::query::QueryFilter>(world: &mut World) -> Vec<String> {
+        world
+            .query_filtered::<&Text, F>()
+            .iter(world)
+            .map(|text| text.0.clone())
+            .collect()
+    }
+
+    #[test]
+    fn the_picker_is_a_pill_list_in_a_small_window_over_the_help_bar() {
+        use super::super::lobby::cursor_row::AnswerRow;
+        use super::super::lobby::help_bar::LobbyHelpText;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = screen(|world| {
+            world.run_system_once(spawn_picker).unwrap();
+        });
+        let world = app.world_mut();
+        let mut rows: Vec<(usize, bool)> = world
+            .query_filtered::<(&PickerRow, Has<DefaultFocusTarget>), With<AnswerRow>>()
+            .iter(world)
+            .map(|(row, focus)| (row.index(), focus))
+            .collect();
+        rows.sort();
+        assert_eq!(
+            rows,
+            [(0, true), (1, false), (2, false), (3, false), (4, false)]
+        );
+        let all = texts::<()>(world);
+        assert!(all.contains(&"Options".to_owned()));
+        assert!(all.contains(&"File Slot".to_owned()));
+        assert_eq!(
+            texts::<With<LobbyHelpText>>(world),
+            ["Save settings file to the PlayOnline server."]
+        );
+    }
+
+    #[test]
+    fn the_confirm_asks_in_the_framed_box_with_the_slot_list_behind() {
+        use super::super::lobby::cursor_row::AnswerRow;
+        use super::super::lobby::help_bar::LobbyHelpText;
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render::hud::style::theme;
+
+        let mut app = screen(|world| {
+            world.run_system_once(spawn_confirm).unwrap();
+        });
+        let world = app.world_mut();
+        let mut answers: Vec<(u8, bool)> = world
+            .query_filtered::<(&DialogChoice, Has<DefaultFocusTarget>), With<AnswerRow>>()
+            .iter(world)
+            .map(|(choice, focus)| (choice.0, focus))
+            .collect();
+        answers.sort();
+        assert_eq!(answers, [(0, false), (1, true)], "Yes, then No on focus");
+
+        let frames = world
+            .query::<&BorderColor>()
+            .iter(world)
+            .filter(|edge| **edge == BorderColor::all(theme::FRAME_EDGE))
+            .count();
+        assert!(frames >= 1, "the question stands in the framed box");
+
+        let all = texts::<()>(world);
+        assert!(all.iter().any(|t| t.ends_with("storage slot A?")));
+        assert!(all.iter().any(|t| t.starts_with("Slot A (")));
+        assert!(all.contains(&"File Slot".to_owned()), "the slot list stays");
+        assert_eq!(
+            texts::<With<LobbyHelpText>>(world),
+            ["Save settings file to the PlayOnline HDD storage slot A."]
+        );
+    }
 }
