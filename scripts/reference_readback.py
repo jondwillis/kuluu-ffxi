@@ -290,6 +290,55 @@ PINS = {
                 (0x102478EC, 0x853C718B),  # ... testing the word at +0x3C of each slot
             ),
         },
+        "event_tasks": {
+            # Event script tasks and the model state that opcode 0x80 tests, from a static reading of
+            # the pinned image: the VM step (0x100BCCD0), the 0x80 handler (0x100B8E90) and the model
+            # test it calls (0x100D12D0).
+            "table": 0x10481CA0,  # array of entity record pointers, 4 bytes per slot index
+            "slots": 0x900,
+            "server_id": 0x78,  # u32 on the record
+            "flags": 0x120,  # record: bit 7 marks an event actor, bit 9 a complete spawn
+            "task": 0xD4,  # record: pointer to the event task, 0 when none
+            "task_code": 0x20,  # task: pointer to the script of the block
+            "task_pc": 0x256,  # u16 script offset of the selected thread
+            "task_thread": 0x258,  # u16 index of the selected thread
+            "actor": 0xA0,  # record: pointer to the actor object
+            "kind": 0xEE,  # record: i8 actor kind; 3, 4 and 5 never hold
+            "request": 0x8A4,  # actor: u8 look request that has not started its file loads
+            "ready_mask": 0x8B0,  # actor: the low 9 bits must be set before a request starts
+            "files": 0x7E4,  # actor: head of the list of requested files
+            "file_next": 4,
+            "file_id": 0x14,
+            "file_handle": 0x1C,
+            "skeleton": 0xB4,  # actor: resource handle of the skeleton
+            "motion": 0x864,  # actor: resource handle of the motion file, 0 when none
+            "loader": 0x1047E2D8,  # the resident test reads a handle through this resource table
+            "node_parent": 0x28,  # resource node: handle of the parent; a file root names itself
+            "node_state": 0x1C,  # file root: 0 when the file is resident
+            "signature": (
+                (0x100B8EC2, 0x10481CA0),  # opcode 0x80: entity table
+                (0x100B8ECC, 0x00000120),  # ... flag word
+                (0x100B8EF0, 0x000000A0),  # ... actor object
+                (0x100B8EFB, 0x000000EE),  # ... actor kind
+                (0x100B8F19, 0x0000025A),  # ... the hold sets the yield flag
+                (0x100B8F26, 0x00000256),  # ... the release moves the script offset
+                (0x100BCCDA, 0x8520468B),  # VM step: script pointer at task +0x20
+                (0x100BCCE6, 0x00000256),  # ... script offset
+                (0x1008CDF4, 0x000000D4),  # record update: event task
+                (0x1008E9A8, 0x8578468B),  # ... server id
+                (0x100D1099, 0x000008B0),  # look request update: ready mask
+                (0x100D12D9, 0x000008A4),  # model test: look request
+                (0x100D12EB, 0x000007E4),  # ... file list
+                (0x100D12FA, 0x851C468B),  # ... file handle at +0x1C
+                (0x1002C7C6, 0x8504488B),  # ... list link at +4
+                (0x10082206, 0x000000B4),  # ... skeleton handle
+                (0x100A47F6, 0x00000864),  # ... motion handle
+                (0x10071065, 0x1047E2D8),  # resident test: resource table
+                (0x10072242, 0x8528488B),  # ... parent handle at +0x28
+                (0x10071F85, 0x8B04C083),  # ... state at +4 ...
+                (0x10071F88, 0xC318408B),  # ... + 0x18
+            ),
+        },
         "event_ae": {
             # Per-actor fields that event opcode 0xAE subs 1 to 8 write, from a static reading of the
             # 0xAE handler (0x100BB620) in the pinned November tree. Static-read-only: unchecked live.
