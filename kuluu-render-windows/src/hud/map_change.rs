@@ -25,7 +25,7 @@ pub const CURRENT_AREA_LABEL: &str = "Current Area";
 /// Text shown beside [`CURRENT_AREA_LABEL`].
 pub const CURRENT_AREA_DETAIL: &str = "(Area)";
 /// Title the reference gives the whole picker.
-pub const SEARCH_BY_AREA_TITLE: &str = "Search by Area";
+pub use super::player_search::SEARCH_BY_AREA_TITLE;
 
 /// Region names the client table does not hold. Name ids 34 to 41 are the
 /// "Front" regions of the Wars of the Grand Dukes. Ids 34, 35 and 39 are

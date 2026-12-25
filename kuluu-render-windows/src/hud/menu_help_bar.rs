@@ -838,11 +838,16 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
-        // The Search title stays while a pick list owns the keys, with the
-        // list's own line.
+        // A pick list keeps the Search title until a search is sent, then
+        // takes its own; its line follows the cursor.
         mode if crate::hud::search_criteria::pick_open(mode).is_some() => (
             crate::hud::search_criteria::pick_open(mode).map(|pick| BarContent {
-                title: crate::hud::player_search::results_title(mode).to_string(),
+                title: crate::hud::search_criteria::pick_title(
+                    pick,
+                    matches!(mode, InputMode::Menu(stack) if stack.search_sent),
+                )
+                .unwrap_or_else(|| crate::hud::player_search::results_title(mode))
+                .to_string(),
                 counter: None,
                 hint: crate::hud::search_criteria::pick_help(
                     pick,

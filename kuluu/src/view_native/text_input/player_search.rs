@@ -550,6 +550,7 @@ fn submit_player_search(
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
     cmd_tx: Option<Res<CommandTx>>,
+    mut mode: ResMut<InputMode>,
 ) {
     let table = table.as_deref().and_then(|table| table.0.as_ref());
     for submit in submits.read() {
@@ -577,6 +578,11 @@ fn submit_player_search(
         } else {
             submit.scope
         };
+        if submit.origin == SearchOrigin::Menu {
+            if let InputMode::Menu(stack) = &mut *mode {
+                stack.search_sent = true;
+            }
+        }
         queries.last_revision = revision;
         queries.pending = Some(PendingSearch {
             revision,

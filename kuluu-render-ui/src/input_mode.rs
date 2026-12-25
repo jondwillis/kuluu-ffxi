@@ -1044,6 +1044,9 @@ pub struct MenuStack {
     /// The Unity, Monstrosity or Comment list while it is open on the Search
     /// level.
     pub search_pick: Option<crate::search_nav::SearchPickNav>,
+    /// A search was sent since the Search level opened. The pick lists then
+    /// title the help bar with their own names.
+    pub search_sent: bool,
     /// The Search level opened from the Help Desk Mentor Search row. The
     /// results window opens alone and Escape returns to the Help Desk.
     pub search_mentor: bool,
@@ -1105,6 +1108,7 @@ impl MenuStack {
             search_criteria: None,
             search_refine: None,
             search_pick: None,
+            search_sent: false,
             search_mentor: false,
         }
     }
@@ -1282,6 +1286,7 @@ impl MenuStack {
                         self.search_criteria = None;
                         self.search_refine = None;
                         self.search_pick = None;
+                        self.search_sent = false;
                         self.search_mentor = false;
                     }
                     _ => {}
