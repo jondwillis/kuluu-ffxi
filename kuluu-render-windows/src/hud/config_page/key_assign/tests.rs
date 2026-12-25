@@ -236,6 +236,31 @@ fn the_movement_window_replaces_the_page_and_shows_keys_and_actions() {
 }
 
 #[test]
+fn a_long_window_title_is_tracked_to_fit_the_panel() {
+    let mut app = app();
+    app.world_mut()
+        .resource_mut::<KeyAssignView>()
+        .open(MOVEMENT_BUTTON);
+    app.update();
+    let title = AssignList::Movement.title();
+    let mut texts = app
+        .world_mut()
+        .query_filtered::<(&Text, &TextFont, &bevy::text::LetterSpacing), With<KeyAssignTitle>>();
+    let (text, font, spacing) = texts.single(app.world()).unwrap();
+    assert_eq!(text.0, title);
+    let bevy::text::LetterSpacing::Px(spacing) = *spacing else {
+        panic!("title tracking is in pixels");
+    };
+    assert_eq!(font.font_size, menu_list::LABEL_SIZE.into());
+    let width = kuluu_render_ui::ui_font::menu_text_width_px(title, menu_list::LABEL_SIZE.pt())
+        + spacing * title.chars().count() as f32;
+    assert!(
+        width < crate::hud::style::space::LIST_PANE_WIDTH.pt(),
+        "{width}"
+    );
+}
+
+#[test]
 fn the_list_window_takes_the_shared_list_width() {
     let mut app = app();
     app.update();

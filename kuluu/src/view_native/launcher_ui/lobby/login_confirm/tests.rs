@@ -43,9 +43,29 @@ fn enter_on_yes_logs_in_and_right_then_enter_cancels() {
 }
 
 #[test]
-fn escape_cancels() {
+fn escape_leaves_the_answer_and_the_cursor_alone() {
     let mut confirm = LoginConfirm::open(shadecheck());
-    assert_eq!(confirm.apply(LobbyKey::Cancel), Some(Outcome::Cancel));
+    confirm.apply(LobbyKey::Right);
+    let before = confirm.clone();
+    assert_eq!(confirm.apply(LobbyKey::Cancel), None);
+    assert_eq!(confirm, before);
+}
+
+#[test]
+fn escape_presses_keep_the_prompt_open_without_a_cue() {
+    let mut app = confirm_app();
+    cues::capture(&mut app);
+    app.world_mut().write_message(LoginRequested(shadecheck()));
+    app.update();
+    for _ in 0..3 {
+        press(&mut app, KeyCode::Escape);
+        app.update();
+        assert_eq!(cues::played(&mut app), Vec::<u32>::new());
+    }
+    assert!(app.world().resource::<LobbyPromptOpen>().0);
+    let open = app.world().resource::<LoginConfirmState>();
+    assert_eq!(open.0.as_ref().map(|c| c.cursor), Some(Choice::Yes));
+    assert!(app.world().resource::<SelectedChar>().0.is_none());
 }
 
 fn confirm_app() -> App {
@@ -123,7 +143,7 @@ fn no_closes_the_prompt_without_logging_in() {
     assert!(app.world().resource::<SelectedChar>().0.is_none());
 }
 
-/// Escape is silent here, as it was in the reference.
+/// Escape is silent and leaves the prompt open, as in the reference.
 #[test]
 fn the_prompt_cues_cursor_and_confirm_and_keeps_escape_silent() {
     let mut app = confirm_app();
@@ -141,8 +161,6 @@ fn the_prompt_cues_cursor_and_confirm_and_keeps_escape_silent() {
         app.update();
         assert_eq!(cues::played(&mut app), expected, "{key:?}");
     }
-    app.world_mut().write_message(LoginRequested(shadecheck()));
-    app.update();
     press(&mut app, KeyCode::Enter);
     app.update();
     assert_eq!(cues::played(&mut app), [2]);

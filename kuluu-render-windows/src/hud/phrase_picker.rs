@@ -131,7 +131,10 @@ fn update_window(
             .map(|i| MenuListRow::new(view.rows.get(i).map_or(" ", String::as_str)))
             .collect(),
         cursor: Some((row - 1) % PHRASE_PAGE_ROWS),
-        focused: true,
+        // The list takes input, but the reference marks its cursor row with
+        // the bar only and draws no pointer
+        // (artifacts/implement-084c-w82/r2_ref.png).
+        focused: false,
     });
     for (mut list, mut node) in &mut lists {
         menu_list::present(&mut node, &mut list, want.clone());
@@ -148,6 +151,7 @@ fn update_window(
 mod tests {
     use super::*;
     use crate::hud::macro_editor::FIELD_LINE1;
+    use crate::hud::menu_cell_art::MenuCellCursor;
     use kuluu_render_ui::input_mode::{ChatBuffer, MenuKind, MenuStack};
 
     fn placed(app: &mut App) -> (Entity, Val, Val, Val) {
@@ -189,6 +193,35 @@ mod tests {
             assert_eq!(spacing, text_size::NARROW_TRACKING_PX);
             assert!(!menu_face);
         }
+    }
+
+    #[test]
+    fn the_cursor_row_keeps_its_bar_and_draws_no_pointer() {
+        let mut app = App::new();
+        app.insert_resource(PhrasePickerView {
+            position: Some((2, 2)),
+            rows: vec!["Hide".into(), "Hi".into()],
+            ..default()
+        })
+        .add_systems(
+            Update,
+            (spawn_window, update_window.before(menu_list::MenuListSet)).chain(),
+        );
+        menu_list::probe::add_draw(&mut app);
+        let stack = app.world_mut().spawn_empty().id();
+        app.world_mut().spawn((ChatInputBar, ChildOf(stack)));
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let list = world
+            .query_filtered::<&MenuList, With<PhrasePickerList>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(list.cursor, Some(1));
+        assert!(world
+            .query::<&MenuCellCursor>()
+            .iter(world)
+            .all(|cursor| *cursor == MenuCellCursor::Hidden));
     }
 
     #[test]

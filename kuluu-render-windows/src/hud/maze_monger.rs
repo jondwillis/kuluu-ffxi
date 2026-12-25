@@ -333,10 +333,17 @@ fn build_list(parent: &mut ChildSpawnerCommands, window: &Window, icons: &[Optio
             .with_children(|list| {
                 for (slot, row) in window.rows.iter().enumerate() {
                     let cursor = window.cursor == Some(slot);
+                    // The filter window takes the pointer while it is open.
+                    let pointer = if cursor && window.filter.is_none() {
+                        MenuCellCursor::Side
+                    } else {
+                        MenuCellCursor::Hidden
+                    };
                     let mut entry = list.spawn((
                         RowButton(slot),
                         Button,
                         Hovered::default(),
+                        pointer,
                         Node {
                             height: ROW_HEIGHT.val(),
                             align_items: AlignItems::Center,
@@ -345,6 +352,7 @@ fn build_list(parent: &mut ChildSpawnerCommands, window: &Window, icons: &[Optio
                         },
                     ));
                     entry.with_children(|line| {
+                        menu_cell_art::spawn_list_pointer_anchor(line);
                         spawn_cursor_bar(line, row, cursor);
                         match row {
                             ListRow::Filter => {
@@ -667,6 +675,30 @@ mod tests {
     #[test]
     fn the_cursor_row_takes_the_shared_bar() {
         assert_eq!(shown_bars(&mut list(2)), 1);
+    }
+
+    #[test]
+    fn only_the_cursor_row_asks_for_the_side_pointer() {
+        let mut app = list(2);
+        let world = app.world_mut();
+        let mut rows = world.query::<(&RowButton, &MenuCellCursor, &Children)>();
+        for (row, pointer, children) in rows.iter(world) {
+            let want = if row.0 == 2 {
+                MenuCellCursor::Side
+            } else {
+                MenuCellCursor::Hidden
+            };
+            assert_eq!(*pointer, want);
+            assert_eq!(
+                children
+                    .iter()
+                    .filter(|&child| world
+                        .get::<menu_cell_art::ListMenuPointerAnchor>(child)
+                        .is_some())
+                    .count(),
+                1
+            );
+        }
     }
 
     #[test]

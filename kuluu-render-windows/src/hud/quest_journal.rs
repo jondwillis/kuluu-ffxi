@@ -19,13 +19,14 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
 use super::menu::{DynamicMenu, MenuRowActivated};
+use super::menu_cell_art::{self, MenuCellCursor};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
     MenuRoute, MenuRowSelection,
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::vanabout_list::{CURSOR_ROW, ORB_IN_LOG};
-use super::{chrome, item_screen::CoversCompassClock, list_view};
+use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 /// The areas the region arrows step through, in the order of the s2c 0x056
@@ -215,7 +216,6 @@ const HEADING_INSET: Length = Length::points(20.0);
 const NAME_INSET: Length = Length::points(56.0);
 const ORB_LEFT: Length = Length::points(40.0);
 const ORB: Length = Length::points(8.0);
-const CURSOR_ARROW_LEFT: Length = Length::points(14.0);
 const ARROW: Length = Length::points(7.0);
 const ARROW_STROKE: Length = Length::points(2.0);
 const NO_INDENT: Length = Length::points(0.0);
@@ -731,16 +731,25 @@ fn spawn_row(
         ))
         .with_children(|entry| {
             if selected {
+                // The hand stands beside the row's bullet, inside the panel.
+                let left = ORB_LEFT
+                    .plus(orb_indent.unwrap_or(NO_INDENT))
+                    .plus(space::GUTTER.times(-1.0));
                 entry
-                    .spawn(Node {
-                        position_type: PositionType::Absolute,
-                        left: CURSOR_ARROW_LEFT.val(),
-                        top: height.plus(ARROW.times(-1.0)).times(0.5).val(),
-                        ..default()
-                    })
-                    .with_children(|slot| {
-                        slot.spawn(chevron(0.0, CURSOR_ROW));
-                    });
+                    .spawn((
+                        MenuCellCursor::Side,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: left.val(),
+                            top: height
+                                .plus(menu_list::FOCUS_BAR_HEIGHT.times(-1.0))
+                                .times(0.5)
+                                .val(),
+                            height: menu_list::FOCUS_BAR_HEIGHT.val(),
+                            ..default()
+                        },
+                    ))
+                    .with_children(menu_cell_art::spawn_list_pointer_anchor);
             }
             if let Some(indent) = orb_indent {
                 entry
@@ -896,6 +905,45 @@ mod tests {
                 "{label}"
             );
         }
+    }
+
+    #[test]
+    fn the_cursor_row_takes_the_shared_side_pointer() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            let projection = MenuProjectionKey {
+                route: MenuRoute::Quests,
+                page: MenuPageId::ROOT,
+                generation: MenuProjectionGeneration::new(1),
+            };
+            let rows: Vec<_> = (0..3)
+                .map(|id| {
+                    let row = MenuRowId(id);
+                    let selection = MenuRowSelection { projection, row };
+                    (id as usize, selection, format!("Quest {id}"), true)
+                })
+                .collect();
+            commands.spawn(Node::default()).with_children(|panel| {
+                spawn_list(panel, "Bastok", "", &rows, 1, 0);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let cells: Vec<(MenuCellCursor, Entity)> = world
+            .query::<(&MenuCellCursor, &ChildOf)>()
+            .iter(world)
+            .map(|(cursor, parent)| (*cursor, parent.parent()))
+            .collect();
+        assert_eq!(cells.len(), 1);
+        assert_eq!(cells[0].0, MenuCellCursor::Side);
+        assert_eq!(world.get::<Row>(cells[0].1).unwrap().index, 1);
+        assert_eq!(
+            world
+                .query_filtered::<(), With<menu_cell_art::ListMenuPointerAnchor>>()
+                .iter(world)
+                .count(),
+            1
+        );
     }
 
     #[test]

@@ -143,6 +143,7 @@ impl Plugin for ItemsWindowPlugin {
                         update_item_screen_layout,
                         dock_item_detail_card,
                         update_retrieve_count,
+                        update_item_list_input,
                     )
                         .in_set(ItemsWindowSet::Layout),
                     (reconcile_item_list_cursor, drag_item_list_grip)
@@ -964,6 +965,10 @@ fn spawn_companion_box(pair: &mut ChildSpawnerCommands, placeholder: Handle<Imag
         });
 }
 
+/// The frame of the item list window.
+#[derive(Component)]
+struct ItemListBox;
+
 /// Counts overlay the compact icons without contributing to row layout.
 fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut n, bg, bd) = menu_frame();
@@ -977,7 +982,7 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     };
     n.flex_direction = FlexDirection::Row;
     n.column_gap = pt(4.0);
-    col.spawn((n, bg, bd)).with_children(|p| {
+    col.spawn((ItemListBox, n, bg, bd)).with_children(|p| {
         p.spawn(Node {
             flex_direction: FlexDirection::Column,
             flex_grow: 1.0,
@@ -1145,6 +1150,22 @@ pub(crate) fn update_item_screen_layout(
     if !options_visible && *focus != ItemMenuFocus::List {
         focus.exit_sort();
     }
+}
+
+/// The list loses input to the menus that open on one of its rows.
+fn update_item_list_input(
+    mode: Res<InputMode>,
+    mut lists: Query<&mut chrome::PanelChrome, With<ItemListBox>>,
+) {
+    for mut chrome in &mut lists {
+        chrome::set_menu_input(&mut chrome, !submenu_open(&mode));
+    }
+}
+
+/// The reference draws no list cursor bar while a child menu has input, or
+/// while the Options box does.
+fn list_bar_shown(focus: ItemMenuFocus, mode: &InputMode) -> bool {
+    matches!(focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. }) && !submenu_open(mode)
 }
 
 /// The augment description lines for the focused instance, from the
@@ -1377,10 +1398,9 @@ pub(crate) fn update_item_screen(
     );
 
     // The reference marks the row an amount is being set for by its orange
-    // name, with no cursor bar.
+    // name.
     let amount_row = retrieve_count(&mode).map(|_| cursor);
-    let list_focused =
-        matches!(*focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. }) && amount_row.is_none();
+    let list_focused = list_bar_shown(*focus, &mode);
     for (bar, mut visibility) in presentation.bars.iter_mut() {
         let want = if list_focused && start + bar.0 == cursor && cursor < total {
             Visibility::Inherited
@@ -2320,6 +2340,46 @@ mod tests {
                 .collect(),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn the_item_list_weakens_and_drops_its_bar_under_the_action_menu() {
+        let mut app = App::new();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        app.insert_resource(InputMode::Menu(stack.clone()))
+            .add_systems(Startup, |mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|col| {
+                    spawn_list_box(col, Handle::default());
+                });
+            })
+            .add_systems(Update, update_item_list_input);
+        let state = |app: &mut App| {
+            let world = app.world_mut();
+            let weak = world
+                .query_filtered::<&chrome::PanelChrome, With<ItemListBox>>()
+                .single(world)
+                .expect("the list frame")
+                .lacks_input();
+            let bar = list_bar_shown(ItemMenuFocus::List, world.resource::<InputMode>());
+            (weak, bar)
+        };
+        app.update();
+        assert_eq!(state(&mut app), (false, true));
+
+        stack.push(MenuKind::ItemAction {
+            container: 0,
+            index: 0,
+            item_no: 4096,
+        });
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        app.update();
+        assert_eq!(state(&mut app), (true, false));
+
+        stack.pop();
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(state(&mut app), (false, true));
     }
 
     #[test]

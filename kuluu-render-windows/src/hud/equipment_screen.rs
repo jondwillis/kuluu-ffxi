@@ -148,6 +148,9 @@ pub(crate) struct EquipScreenRoot;
 pub(crate) struct EquipStorageBox;
 
 #[derive(Component)]
+struct EquipGridBox;
+
+#[derive(Component)]
 enum EquipStorageFocus {
     Header,
     Row(usize),
@@ -203,6 +206,7 @@ impl Plugin for EquipmentUiPlugin {
                         .in_set(EquipmentListSet)
                         .after(super::menu::refresh_dynamic_menu_rows),
                     update_equipment_screen.after(EquipmentListSet),
+                    update_equipment_box_input,
                     load_resist_icons,
                     (
                         cell_plates::retire,
@@ -354,7 +358,10 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                     })
                     .with_children(|upper| {
                         upper
-                            .spawn(equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT)))
+                            .spawn((
+                                EquipGridBox,
+                                equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT)),
+                            ))
                             .with_children(|middle| {
                                 middle
                                     .spawn(Node {
@@ -894,6 +901,31 @@ fn prepare_equipment_list(
 }
 
 #[allow(clippy::too_many_arguments)]
+/// The grid and the item list take input in turn, and the list is weak while
+/// it only previews the grid's slot. The storage selector takes it from both.
+fn update_equipment_box_input(
+    mode: Res<InputMode>,
+    mut boxes: Query<
+        (&mut super::chrome::PanelChrome, Has<EquipStorageBox>),
+        Or<(With<EquipGridBox>, With<EquipStorageBox>)>,
+    >,
+) {
+    let list_open = match screen_state(&mode) {
+        ScreenState::Closed => return,
+        ScreenState::SlotPicker { .. } => false,
+        ScreenState::StoragePicker { .. } => true,
+    };
+    let selector_open = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == MenuKind::EquipmentStorage));
+    for (mut chrome, is_list) in &mut boxes {
+        let has_input = if is_list {
+            list_open && !selector_open
+        } else {
+            !list_open
+        };
+        super::chrome::set_menu_input(&mut chrome, has_input);
+    }
+}
+
 fn update_equipment_screen(
     mode: Res<InputMode>,
     state: Res<SceneState>,
@@ -1758,6 +1790,48 @@ mod tests {
                 assert_eq!(material.color.green, material.color.red);
             }
         }
+    }
+
+    #[test]
+    fn only_the_equipment_box_with_input_keeps_the_full_fill() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<InputMode>()
+            .add_systems(Startup, spawn_equipment_screen)
+            .add_systems(Update, update_equipment_box_input);
+        // Whether the grid and the item list are drawn weak.
+        let weak = |app: &mut App, kinds: &[MenuKind]| {
+            let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+            for &kind in kinds {
+                stack.push(kind);
+            }
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+            let world = app.world_mut();
+            let grid = world
+                .query_filtered::<&super::super::chrome::PanelChrome, With<EquipGridBox>>()
+                .single(world)
+                .expect("the grid box")
+                .lacks_input();
+            let list = world
+                .query_filtered::<&super::super::chrome::PanelChrome, With<EquipStorageBox>>()
+                .single(world)
+                .expect("the list box")
+                .lacks_input();
+            (grid, list)
+        };
+        let grid = [MenuKind::Equipment];
+        let list = [MenuKind::Equipment, MenuKind::EquipSlot(0)];
+        let selector = [
+            MenuKind::Equipment,
+            MenuKind::EquipSlot(0),
+            MenuKind::EquipmentStorage,
+        ];
+        assert_eq!(weak(&mut app, &grid), (false, true));
+        assert_eq!(weak(&mut app, &list), (true, false));
+        assert_eq!(weak(&mut app, &selector), (true, true));
+        assert_eq!(weak(&mut app, &grid), (false, true));
     }
 
     #[test]
