@@ -46,6 +46,7 @@ The Deck belongs to a person. Ask first when `status` shows a running client or 
   Kuluu then reads the old slot's successor, and a second `pad` call moves nothing. `stop` and `launch` again.
 - A saved account can be on the Deck's launcher. Do not press `a` there unless the trial has its own credentials.
 
+## Shared services
 
 The mini serves these on its Tailscale address `100.83.177.9`. They are not reachable from the LAN.
 
