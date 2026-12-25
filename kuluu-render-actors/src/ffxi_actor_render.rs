@@ -3675,8 +3675,8 @@ impl Default for EngageRoutines {
 /// [`kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR`].
 #[derive(Clone, Debug, Default, PartialEq)]
 struct EngageTimeline {
-    /// The motion clips it plays, by start time. One starting later takes the slots it shares with an earlier one.
-    motions: Vec<(f32, DatId)>,
+    /// The Motion stages it runs, by start time. One starting later takes the slots it shares with an earlier one.
+    motions: Vec<(f32, StageMotion)>,
     /// The hold changes its stages make, by time: (frame, hand, holds).
     holds: Vec<(f32, WeaponHand, bool)>,
     /// The busy stages it runs ([`StageKind::BusyFor`]), by start: (start, end).
@@ -3734,9 +3734,9 @@ fn engage_timeline(
             }
             let at = start + t.frame;
             match (t.stage.kind, t.stage.hand) {
-                (StageKind::Motion, _) => out
-                    .motions
-                    .push((frames(at), DatId::from_name(&t.stage.id))),
+                (StageKind::Motion, _) => {
+                    out.motions.push((frames(at), StageMotion::new(&t.stage)))
+                }
                 (StageKind::WeaponHoldFor, Some(hand)) => {
                     out.holds.push((frames(at), hand.hand, true));
                     let end = at + t.stage.duration_u32();
@@ -3797,13 +3797,13 @@ fn engage_window(
     timeline
         .motions
         .iter()
-        .map(|&(start, clip)| {
-            let battle = rest_clip_len_frames(battle_clips, clip);
+        .map(|&(start, motion)| {
+            let battle = rest_clip_len_frames(battle_clips, motion.clip);
             start
                 + if battle > 0.0 {
                     battle
                 } else {
-                    rest_clip_len_frames(animations, clip)
+                    rest_clip_len_frames(animations, motion.clip)
                 }
         })
         .fold(0.0, f32::max)
@@ -4040,6 +4040,11 @@ impl HalfFrames {
     /// Whole-frame count this value plays as.
     pub const fn whole_frames(self) -> f32 {
         self.0 as f32 * 0.5
+    }
+
+    /// The value in routine units of 1/60 s, which the prepared motion queue counts in.
+    pub const fn routine_units(self) -> f32 {
+        self.0 as f32
     }
 }
 
@@ -17924,13 +17929,17 @@ mod pose_resolution_tests {
             ..EngageRoutines::for_motion_option(2)
         };
         let timeline = engage_timeline(pair.sheathe, &routines, pair);
+        let motion = |clip: &[u8; 4]| StageMotion {
+            clip: DatId::from_name(clip),
+            blend: stage_motion::StageBlend {
+                incoming: HalfFrames::ZERO,
+                outgoing: HalfFrames::ZERO,
+            },
+        };
         assert_eq!(
             timeline,
             EngageTimeline {
-                motions: vec![
-                    (0.0, DatId::from_str("om1?")),
-                    (2.0, DatId::from_str("os2?"))
-                ],
+                motions: vec![(0.0, motion(b"om1?")), (2.0, motion(b"os2?"))],
                 holds: vec![
                     (1.0, WeaponHand::Main, true),
                     (2.0, WeaponHand::Sub, true),
@@ -20546,6 +20555,9 @@ mod cast_pose_tests;
 
 #[path = "ffxi_actor_render/motion_playback.rs"]
 mod motion_playback;
+#[path = "ffxi_actor_render/stage_motion.rs"]
+mod stage_motion;
+use stage_motion::StageMotion;
 #[path = "ffxi_actor_render/motion_selection.rs"]
 mod motion_selection;
 use motion_selection::{select_motion, step_weapon_holds, ClipSets, MotionSelection};

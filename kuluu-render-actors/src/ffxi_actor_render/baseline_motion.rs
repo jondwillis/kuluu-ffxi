@@ -113,10 +113,12 @@ fn base_pick_blend(queue: &MotionQueue) -> f32 {
         .map_or(BASE_PICK_BLEND, |node| node.outgoing_duration)
 }
 
-/// The named request for one selection. An action's routine supplies its own transition
-/// durations and clip rate. The caller sets the blend of a base pick ([`base_pick_blend`]);
-/// every other selection keeps the request defaults, because the original application's
-/// durations for them are not observed yet. One-shot selections play a
+/// The named request for one selection. A pose that a routine's Motion stage asks for blends in
+/// and out over the times that stage authors
+/// (docs/clip-handover-blend-static-implement-084c-w346-20261224.json `rule.stage_in`), and an
+/// action's stage also sets its clip rate. The caller sets the blend of a base pick
+/// ([`base_pick_blend`]); every other selection keeps the request defaults, because the original
+/// application's durations for them are not observed yet. One-shot selections play a
 /// single finite pass and hold on completion; loops request zero, the queue's endless count.
 pub(super) fn selection_request(
     selection: &MotionSelection,
@@ -137,6 +139,9 @@ pub(super) fn selection_request(
         if let Some(rate) = action.authored_rate {
             request.speed = rate;
         }
+    } else if let Some(stage) = selection.stage {
+        request.incoming_duration = stage.blend.incoming.routine_units();
+        request.outgoing_duration = stage.blend.outgoing.routine_units();
     }
     request
 }

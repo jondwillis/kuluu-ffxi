@@ -19,7 +19,10 @@ pub(super) struct MotionSelection {
     pub(super) travel: actor_state::Direction,
     pub(super) special_clip_id: Option<DatId>,
     /// Every motion the draw or sheathe has started by now, in start order.
-    pub(super) engage_overlay: Vec<DatId>,
+    pub(super) engage_overlay: Vec<StageMotion>,
+    /// The routine stage that asks for this pose, when the selection itself follows a routine. An
+    /// action carries its own stage values.
+    pub(super) stage: Option<StageMotion>,
     pub(super) one_shot_rest: bool,
     pub(super) fishing: Option<actor_state::FishingClip>,
     /// Whether a standing actor keeps a gait clip that no tier asked for this frame. Its rate
@@ -48,7 +51,11 @@ pub(super) struct EngageOverlayProgress {
 
 impl EngageOverlayProgress {
     /// The motions of `started` that are still the draw's or sheathe's to play.
-    fn remaining(&mut self, engage: EngageMachine, mut started: Vec<DatId>) -> Vec<DatId> {
+    fn remaining(
+        &mut self,
+        engage: EngageMachine,
+        mut started: Vec<StageMotion>,
+    ) -> Vec<StageMotion> {
         let sheathing = match engage {
             EngageMachine::Drawing { .. } => false,
             EngageMachine::Sheathing { .. } => true,
@@ -142,8 +149,8 @@ impl MotionSelection {
                     .expect("admitted clip")
             };
             let mut layers: Vec<&SkeletonAnimation> = Vec::new();
-            for &id in &self.engage_overlay {
-                for clip in resolve(id) {
+            for motion in &self.engage_overlay {
+                for clip in resolve(motion.clip) {
                     layers.retain(|held| slot_of(held) != slot_of(clip));
                     layers.push(clip);
                 }
@@ -208,7 +215,7 @@ fn engage_overlay_motions(
     battle_clips: &[SkeletonAnimation],
     animations: &[SkeletonAnimation],
     (world_id, name, model_dat): (u32, Option<&str>, &str),
-) -> Vec<DatId> {
+) -> Vec<StageMotion> {
     match engage {
         EngageMachine::Drawing { remaining } | EngageMachine::Sheathing { remaining } => {
             let routine = if matches!(engage, EngageMachine::Drawing { .. }) {
@@ -231,7 +238,7 @@ fn engage_overlay_motions(
                     .motions
                     .iter()
                     .filter(|&&(start, _)| start <= elapsed)
-                    .map(|&(_, clip)| clip)
+                    .map(|&(_, motion)| motion)
                     .collect()
             }
         }
@@ -342,7 +349,7 @@ fn holds_event_end(
 struct SteppedSelection {
     action_id: Option<DatId>,
     action_just_ended: bool,
-    engage_overlay: Vec<DatId>,
+    engage_overlay: Vec<StageMotion>,
     fishing: Option<actor_state::FishingClip>,
     special_clip_id: Option<DatId>,
     dead: bool,
@@ -871,7 +878,7 @@ pub(super) fn select_motion(
             engage_overlay
                 .iter()
                 .rev()
-                .find_map(|&id| try_tier(id, false, PoseTier::EngageOverlay))
+                .find_map(|motion| try_tier(motion.clip, false, PoseTier::EngageOverlay))
         })
         .or_else(|| fishing.and_then(|fc| try_tier(fc.id, fc.looping, PoseTier::Fishing)))
         .or_else(|| special_clip_id.and_then(|id| try_tier(id, false, PoseTier::Special)))
@@ -950,6 +957,11 @@ pub(super) fn select_motion(
         && matches!(*engage, EngageMachine::Drawing { .. })
         && action.as_ref().is_some_and(|a| a.turn);
     engage_overlay_progress.settle(tier, turn_over_draw);
+    let stage = match tier {
+        PoseTier::EngageOverlay => engage_overlay.iter().rfind(|motion| motion.clip == id),
+        _ => None,
+    }
+    .copied();
     MotionSelection {
         id,
         is_idle,
@@ -959,6 +971,7 @@ pub(super) fn select_motion(
         travel,
         special_clip_id,
         engage_overlay,
+        stage,
         one_shot_rest,
         fishing,
         holds_gait: held_gait.is_some() && !inputs.moving && !inputs.dead,
