@@ -184,4 +184,81 @@ mod tests {
         assert_eq!(rules(TermFilterMode::Off).verdict(&line), TermVerdict::Keep);
         assert_eq!(TermFilterRules::default().verdict(&line), TermVerdict::Keep);
     }
+
+    fn from_sender(channel: ChatChannel, sender: &str) -> ChatLine {
+        ChatLine {
+            sender: sender.into(),
+            ..say(channel, "test plainword test")
+        }
+    }
+
+    fn name_rules(mode: TermFilterMode, prohibited: &[u8]) -> TermFilterRules {
+        TermFilterRules::new(mode, prohibited, b"")
+    }
+
+    #[test]
+    fn a_listed_sender_name_filters_neutral_text() {
+        let line = from_sender(ChatChannel::Shout, "Shadenative");
+        assert_eq!(
+            name_rules(TermFilterMode::On, b"Shadenative\r\n").verdict(&line),
+            TermVerdict::Drop
+        );
+        assert_eq!(
+            name_rules(TermFilterMode::DisplayNameOnly, b"Shadenative\n").verdict(&line),
+            TermVerdict::Replace
+        );
+    }
+
+    #[test]
+    fn an_n_tagged_entry_does_not_test_the_sender_but_still_tests_the_text() {
+        let on = name_rules(TermFilterMode::On, b"(n)Shadenative\n");
+        assert_eq!(
+            on.verdict(&from_sender(ChatChannel::Shout, "Shadenative")),
+            TermVerdict::Keep
+        );
+        assert_eq!(
+            on.verdict(&say(ChatChannel::Shout, "test Shadenative test")),
+            TermVerdict::Drop
+        );
+    }
+
+    #[test]
+    fn say_party_and_tell_from_a_listed_sender_are_kept() {
+        for mode in [TermFilterMode::On, TermFilterMode::DisplayNameOnly] {
+            for channel in [ChatChannel::Say, ChatChannel::Party, ChatChannel::Tell] {
+                assert_eq!(
+                    name_rules(mode, b"Shadenative\n")
+                        .verdict(&from_sender(channel, "Shadenative")),
+                    TermVerdict::Keep
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn yell_and_assist_senders_are_matched_without_their_decorations() {
+        let on = name_rules(TermFilterMode::On, b"Shadenative\n");
+        let marker = ffxi_proto::assist_channel::RankIcon::new(1, 1).marker();
+        for (channel, sender) in [
+            (ChatChannel::Yell, "Shadenative[SSandOria]".to_string()),
+            (ChatChannel::AssistJ, format!("{marker}Shadenative")),
+            (ChatChannel::AssistE, format!("{marker}Shadenative")),
+        ] {
+            assert_eq!(
+                on.verdict(&from_sender(channel, &sender)),
+                TermVerdict::Drop
+            );
+        }
+    }
+
+    #[test]
+    fn a_sender_matches_only_the_whole_name_in_the_same_case() {
+        let on = name_rules(TermFilterMode::On, b"Shadenative\n");
+        for sender in ["Shadenativex", "Shade", "shadenative"] {
+            assert_eq!(
+                on.verdict(&from_sender(ChatChannel::Shout, sender)),
+                TermVerdict::Keep
+            );
+        }
+    }
 }
