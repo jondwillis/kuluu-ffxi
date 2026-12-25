@@ -10,7 +10,10 @@ use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::ecs::system::{EntityCommands, SystemParam};
 use bevy::prelude::*;
 
-use super::{confirm_on_top, piece_row_index, piece_rows, EquipmentSets, SetPiece, STORAGE_ROW};
+use super::{
+    confirm_on_top, grid_rows, piece_row_index, piece_rows, EquipmentSets, PieceRow, SetPiece,
+    STORAGE_ROW,
+};
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::equipment_screen::{EquipmentItemOrder, EQUIP_GRID};
 use crate::hud::exchange_panes::{
@@ -538,15 +541,13 @@ fn present_piece_list(
         InputMode::Menu(stack) => stack.current().and_then(|top| match top.kind {
             MenuKind::EquipSetEdit { .. } => Some(piece_list(
                 &scene.snapshot,
-                &order,
-                top.cursor as u8,
+                grid_rows(&scene.snapshot, &order),
                 None,
                 &mut icon,
             )),
             MenuKind::EquipSetPiece { slot, .. } => Some(piece_list(
                 &scene.snapshot,
-                &order,
-                slot,
+                piece_rows(&scene.snapshot, slot, &order),
                 Some(top.cursor),
                 &mut icon,
             )),
@@ -606,12 +607,10 @@ fn piece_list_row(label: impl Into<String>, picture: Handle<Image>) -> MenuListR
 /// without a cursor.
 fn piece_list(
     snapshot: &kuluu_snapshot::SceneSnapshot,
-    order: &EquipmentItemOrder,
-    slot: u8,
+    rows: Vec<PieceRow>,
     cursor: Option<usize>,
     icon: &mut impl FnMut(SetPiece) -> Handle<Image>,
 ) -> PiecePage {
-    let rows = piece_rows(snapshot, slot, order);
     let start = cursor
         .and_then(piece_row_index)
         .map_or(0, |i| i - i % PIECE_ROWS);
@@ -992,7 +991,8 @@ mod tests {
         let order = EquipmentItemOrder::default();
         let mut icon = |_: SetPiece| Handle::<Image>::default();
         let ammo = EquipmentIndex::Ammo as u8;
-        let page = piece_list(&snapshot, &order, ammo, Some(0), &mut icon);
+        let rows = piece_rows(&snapshot, ammo, &order);
+        let page = piece_list(&snapshot, rows, Some(0), &mut icon);
         let heading = &page.list.rows[0];
         assert!(heading.header);
         assert_eq!(heading.label, list_view::header_label(STORAGE_ROW));
@@ -1112,7 +1112,8 @@ mod tests {
         let order = EquipmentItemOrder::default();
         let ammo = EquipmentIndex::Ammo as u8;
         let mut icon = |_: SetPiece| Handle::<Image>::default();
-        let page = piece_list(&snapshot, &order, ammo, Some(2), &mut icon);
+        let rows = piece_rows(&snapshot, ammo, &order);
+        let page = piece_list(&snapshot, rows, Some(2), &mut icon);
         assert_eq!(page.counts, [None, None, None, Some("98".to_string())]);
 
         let at = |kind, cursor| {
@@ -1133,7 +1134,8 @@ mod tests {
         let snapshot = kuluu_snapshot::SceneSnapshot::default();
         let mut icon = |_: SetPiece| Handle::<Image>::default();
         let order = EquipmentItemOrder::default();
-        let page = piece_list(&snapshot, &order, 0, Some(1), &mut icon);
+        let rows = || piece_rows(&snapshot, 0, &order);
+        let page = piece_list(&snapshot, rows(), Some(1), &mut icon);
         assert_eq!((page.start, page.total), (0, 2));
         let list = page.list;
         assert!(
@@ -1161,10 +1163,6 @@ mod tests {
                 .all(|row| row.label_tint == Some(item_ui::USABLE)),
             "the two actions read in pale yellow"
         );
-        assert!(
-            !piece_list(&snapshot, &order, 0, None, &mut icon)
-                .list
-                .focused
-        );
+        assert!(!piece_list(&snapshot, rows(), None, &mut icon).list.focused);
     }
 }
