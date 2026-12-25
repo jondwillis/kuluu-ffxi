@@ -1,0 +1,120 @@
+{
+  "bead": "kuluu-next-f6s0.22.21",
+  "actor": "implement-0e8f-w72",
+  "date": "2026-12-24",
+  "host": "Mac mini",
+  "method": "Static read only. No client launched, nothing built. The generated tree was read as evidence; this file describes behavior and copies no code.",
+  "identity": {
+    "reference_pin": "4cb22de1",
+    "game": "30261102_0",
+    "tree": "reference/xi-on-anything/generated",
+    "ability_table": "ROM/118/114.DAT comm section",
+    "server_source": "build/lsb-server 73e015192696 (on disk now; the revision used on 12-12 was not checked)"
+  },
+  "verdict": "A",
+  "rule": [
+    "The Pet Command window draws the retained per-character ability list (USER/<charid hex>/aix.dat), filtered to command kind 2, in list order. It uses the same builder as Job Abil. and Weapon Skl. There is no sort key and no fixed table.",
+    "Opening the window first reconciles the list with the whole known set, in one ascending pass: remove unknown ordinals, append new ones at the end. This happens even when no pet is out.",
+    "The pet check comes after the reconcile and only empties the rows. It does not remove pet commands from the retained list.",
+    "So a pet command that is known before the pet appears is retained first. Commands that become known with the pet append after it, in ascending ordinal order."
+  ],
+  "why_spur_and_run_wild_were_first": {
+    "known_without_a_pet": "The LSB ability table gives Spur (281) and Run Wild (282) add type 0, so a BST99 knows them with no pet. Fight, Heel, Leave, Stay and Snarl have add type 192 (jug or charmed pet), and Sic has 128 (charmed pet). The server rebuilds the ability set and sends s2c 0x0AC when a charm succeeds.",
+    "sequence": "Set BST99, open an Abilities list with no pet (retains 793, 794), charm, open Pet Command (appends 581 to 585, then 737).",
+    "simulation_of_the_rule": {
+      "no_pet_consult": [
+        793,
+        794
+      ],
+      "after_charm": [
+        793,
+        794,
+        581,
+        582,
+        583,
+        584,
+        585,
+        737
+      ],
+      "after_charm_names": [
+        "Spur",
+        "Run Wild",
+        "Fight",
+        "Heel",
+        "Leave",
+        "Sic",
+        "Stay",
+        "Snarl"
+      ],
+      "list_first_consulted_after_charm": [
+        581,
+        582,
+        583,
+        584,
+        585,
+        737,
+        793,
+        794
+      ],
+      "list_first_consulted_after_charm_names": [
+        "Fight",
+        "Heel",
+        "Leave",
+        "Sic",
+        "Stay",
+        "Snarl",
+        "Spur",
+        "Run Wild"
+      ]
+    }
+  },
+  "pet_abilities_and_groups": {
+    "pet_own_abilities": "Every nonzero record at ordinals 0x400 to 0x5FF has kind 6 (Blood Pact: Rage members), 10 (Blood Pact: Ward members) or 18 (Ready members). None has kind 2, so none is a top-level Pet Command row.",
+    "group_windows": "Blood Pact: Rage (603), Blood Pact: Ward (684) and Ready (763) are kind 2 rows with member kind 6, 10 and 18. Enter opens the same builder with the member kind, so members also draw in list order.",
+    "group_row_visibility": "The row builder does not test whether a group has members. A group row shows when its own ordinal is known and a pet is out. LSB gives Ready add type 64 (jug pet only), which accounts for its absence with a charmed pet."
+  },
+  "manual_sort": {
+    "answer": "No. Manual cannot change the relative order of Pet Command rows.",
+    "pet_window": "The Abilities menu opens Pet Command with the sort option off, and its group windows inherit that. It opens Job Abil. and Weapon Skl. with the option on.",
+    "job_abil_move": "A Manual move takes one entry of the open category to another entry's position in the shared list. Entries between them shift by one place, so other categories can change absolute position but keep their relative order."
+  },
+  "functions_read": {
+    "0x102254d0": "row builder: reconcile, filter by kind in list order, then empty kind 2 when no pet",
+    "0x102252a0": "reconcile entry for the ability list",
+    "0x1021fb60": "ascending reconcile pass",
+    "0x100e6160": "known set, available after both sources arrived",
+    "0x100e6260": "copies the 0xE0-byte known bitfield from s2c 0x0AC",
+    "0x101cdae0": "own pet actor lookup",
+    "0x102256c0": "row refill after a move",
+    "0x10225930": "Manual move",
+    "0x10225a70": "window input, including the move",
+    "0x10225c50": "per-frame reconcile and rebuild; closes a pet window when the pet is gone",
+    "0x102257b0": "Enter on a row; opens a group by member kind",
+    "0x102241a0": "opens a window for one kind with the sort flag",
+    "0x10140e70": "Abilities menu choices; Pet Command passes sort off",
+    "0x10387220": "3-byte records per kind: pet-required flag, parent kind, counter style. Kinds 2, 6, 10 and 18 have the pet-required flag; 6, 10 and 18 have parent 2"
+  },
+  "confirmed": [
+    "The rule reproduces all eight rows of the 12-12 frame order, given one no-pet consult before the charm.",
+    "docs/mount-petcommand-observation-implement-0013-w32-20261212.json records that the reference drew Pet Command without a pet as 'No abilities available.', which matches the pet check.",
+    "Same record: no Option/Sort panel on Pet Command.",
+    "SMN: USER/d/aix.dat (written 2026-12-24) holds 600, 601, 602, 603, 684, 762 in that order: Assault, Retreat, Release, Blood Pact: Rage, Blood Pact: Ward, Avatar's Favor. That is the reference row order recorded on kuluu-next-f6s0.22.3. All six need an avatar in LSB, so they append together. Members 1088 to 1094 follow, ascending.",
+    "docs/ability-group-records-20261201.txt lists the group member kinds (91: 6, 172: 10, 251: 18), equal to the records decoded here. It is an id-ordered table, not a frame order."
+  ],
+  "inferred": [
+    "That an Abilities list was opened on BST99 before the charm on 12-12. The record holds a no-pet Pet Command frame (p2_ref) and Mount-list frames, but gives no timestamps, and the frames are no longer in build/. That run's aix.dat is not available.",
+    "That the 12-12 server used the same add types as the source on disk now.",
+    "DRG, PUP and GEO orders follow the same builder; no frame was checked here."
+  ],
+  "kuluu_gap": {
+    "reason_class": "needs-fix",
+    "observed_in_source": "pet_command_ordinals returns no ids without a pet, and ordered_ids reconciles that empty set. Kuluu therefore forgets Spur and Run Wild whenever no pet is out, and draws them last after a charm.",
+    "specification": "Reconcile the Pet page order from the known kind 2 job abilities whether or not a pet is out. Apply the pet check only when drawing rows. Do not sort by PET_COMMAND_ORDER.",
+    "tests": [
+      "Order empty, first consult with the pet out: Fight, Heel, Leave, Sic, Stay, Snarl, Spur, Run Wild. The existing test's [Fight, Stay, Spur] result is correct for this start.",
+      "Consult with 281 and 282 known and no pet: no rows. Then all eight known with a pet: Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl.",
+      "Lose the pet, consult, charm again: same order as the previous case."
+    ]
+  },
+  "next_check": "Not needed to choose A. To confirm live in one reference launch: BST99, delete or note USER/<charid hex>/aix.dat first, open Pet Command with no pet, charm a Forest Hare, read the Pet Command rows, then log out and read the u16 entries at file offset 0x178 (count u32 at 0x1778). Expect 793, 794 before 581 to 585, 737. A second character that opens no Abilities list before the charm should give 581 to 585, 737, 793, 794."
+}
