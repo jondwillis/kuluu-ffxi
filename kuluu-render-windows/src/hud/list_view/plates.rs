@@ -56,8 +56,8 @@ pub(crate) fn compact_slot_plate() -> (
 pub(crate) fn compact_count_node() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: pt(0.0),
-        top: pt(-2.0),
+        right: pt(1.0),
+        bottom: pt(0.0),
         display: Display::None,
         ..default()
     }

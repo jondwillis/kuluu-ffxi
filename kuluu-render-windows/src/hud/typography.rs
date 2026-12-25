@@ -14,8 +14,8 @@ pub enum HudFace {
     Oblique,
 }
 
-/// Catalogue counter cells, small section headings, compass cardinals and the "Downloading data"
-/// label use the selected HUD face, as do the text nodes of the enhanced boxes (cast bar, zone
+/// Catalogue counter cells, item stack counts, small section headings, compass cardinals and the
+/// "Downloading data" label use the selected HUD face, as do the text nodes of the enhanced boxes (cast bar, zone
 /// flash, logout countdown, hover card and treasure pool).
 #[derive(Component)]
 pub struct CatalogueItalic;
@@ -206,7 +206,9 @@ fn apply_role_fonts(
             | EquipRole::StatusILvl
             | EquipRole::StatusAttr(_)
             | EquipRole::StatusCombat
-            | EquipRole::Resistance(_) => &italic,
+            | EquipRole::Resistance(_)
+            | EquipRole::CellCount(_)
+            | EquipRole::StorageCount(_) => &italic,
             EquipRole::CellLabel(_) => &menu_face,
             EquipRole::StorageRow(_) => &list_face,
             _ => &regular,
