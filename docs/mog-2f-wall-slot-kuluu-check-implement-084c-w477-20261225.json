@@ -1,0 +1,20 @@
+{
+  "beads": ["kuluu-next-q8f1e.10"],
+  "actor": "implement-084c-w477",
+  "date": "2026-12-25",
+  "identity": {
+    "host": "laptop, private local server slot 1 (--why db)",
+    "kuluu": "build kuluu-9219f51ea (implement-084c-stage5), baseline menu profile, 15 FPS, 2560x1440 captures of a 1280x720 window, Surveynat (charid 10)",
+    "reference": "not launched; reading in docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json"
+  },
+  "fixture": "Local database only: char_stats.mhflag 231 (2F), chars.moghouse 10, pos_zone 230, pos 0,0,0 rot 192, two Vana'clock (3706) in Mog Safe slots 1 and 2. Rows restored and the server removed afterwards.",
+  "inputs": "/layout, Enter (Layout), Enter (Mog Safe), Enter (first clock), Enter. Escape back to the Mog menu, Layout, Enter on the placed clock, Layout, Enter (Mog Safe), Down, Enter (second clock). Enter twice, Down, Enter.",
+  "observed": {
+    "free_slot_0": "The wall cursor opens on slot 0 (west wall). Enter stores column 0, floor flag 1, rotation 3 in the server row (extra 0041...03).",
+    "held_slot_0": "The second placement opens on slot 0, the held one. Two Enters keep the wall cursor and change no row. One Down then Enter stores column 84, rotation 2."
+  },
+  "frames": "artifacts/implement-084c-w477/kuluu/{slot_free,held_open,held_refused,held_down,held_placed}.png",
+  "result": "Same opening slot, refusal and Down target as the reference.",
+  "not_scored": "The stills differ in the preview: Kuluu shows an amber glow on the model and the reference stills b11 and b14 show none, with the red cell outline drawn over the model. Stills at unmatched phases; no paired burst.",
+  "golden": "none: the deciding state is the server row, and no pair_drive path reads the wall slot."
+}
