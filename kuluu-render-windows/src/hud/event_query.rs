@@ -80,7 +80,8 @@ const ROW_LEFT_PX: f32 = 28.0;
 /// Top of each row slot's line box. The reference rows sit 20, 41 and 61 px
 /// below the title: a 20.5 px pitch on whole pixels.
 const ROW_TOPS_PX: [f32; QUERY_SLOTS] = [27.0, 48.0, 68.0, 89.0];
-/// Labels stop short of the scrollbar column.
+/// The row's pointer target stops short of the scrollbar column. A longer label
+/// draws in full, past the window's right border.
 const ROW_WIDTH_PX: f32 = 326.0;
 /// The hand's node from the focused row's top-left. The hand's quads hang
 /// left of the node, over the window edge.
@@ -431,7 +432,6 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
                         Node {
                             width: pt(ROW_WIDTH_PX),
                             height: pt(LINE_PX),
-                            overflow: Overflow::clip(),
                             ..at(Vec2::new(ROW_LEFT_PX, top) - BORDER_PX)
                         },
                         ZIndex(1),
@@ -1224,6 +1224,33 @@ mod tests {
             Some(Display::Flex)
         );
         assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
+    }
+
+    /// The Times Active rows of the concierge detail are wider than the window.
+    /// The reference draws them in full, past the right border
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    #[test]
+    fn a_row_wider_than_the_window_is_not_cut() {
+        let mut app = app(true);
+        let row = "Times Active (Weekdays): 6:00 p.m. to 11:00 p.m.";
+        show(
+            &mut app,
+            Some(selection("Information for AlphaShell:", &[row])),
+            0,
+        );
+        let world = app.world_mut();
+        let overflows: Vec<Overflow> = world
+            .query_filtered::<&Node, Or<(With<EventQueryRow>, With<EventQueryWindow>)>>()
+            .iter(world)
+            .map(|node| node.overflow)
+            .collect();
+        assert_eq!(overflows, vec![Overflow::visible(); QUERY_SLOTS + 1]);
+        let labels: Vec<bevy::text::LineBreak> = world
+            .query_filtered::<&TextLayout, With<EventQueryRowText>>()
+            .iter(world)
+            .map(|layout| layout.linebreak)
+            .collect();
+        assert_eq!(labels, vec![bevy::text::LineBreak::NoWrap; QUERY_SLOTS]);
     }
 
     /// A Magian trial row names its item through a label tag: the name draws

@@ -871,6 +871,7 @@ mod tests {
             wire_entity,
             actor_root,
             seat_change_only: false,
+            npc_model_changed: false,
         });
         app.update();
     }
@@ -1202,6 +1203,7 @@ mod tests {
                         wire_entity: wire,
                         actor_root: root,
                         seat_change_only: false,
+                        npc_model_changed: false,
                     });
                     while frame < 90 {
                         step(&mut app, frame);
@@ -1583,6 +1585,7 @@ mod tests {
             wire_entity,
             actor_root,
             seat_change_only: true,
+            npc_model_changed: false,
         });
         app.update();
     }

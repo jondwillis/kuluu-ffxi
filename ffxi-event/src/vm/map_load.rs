@@ -21,11 +21,13 @@
 //! one cue for this work, and the cue consumers own the state. Neither changes
 //! the pass count or timing (`docs/mapload-fault-path-observations-20261216.json`
 //! case 2, `docs/mapload-actor-attachment-map-20261216.json`).
+//! Pass 3 also tells the host's model loader to load the actors' models again, which holds a
+//! later 0x80 (see `model_load`).
 //!
 //! A scene resource that does not resolve still takes the same three passes and
 //! advance (case 1). What the scene shows then is a render-side decision.
 
-use super::{EventVm, StepResult, OP_MAPLOAD};
+use super::{EventVm, ModelRequest, StepResult, OP_MAPLOAD};
 use crate::cue::EventCue;
 
 /// Bytes a MAPLOAD occupies: the opcode and one operand word.
@@ -99,6 +101,7 @@ impl EventVm {
                 "event scene start"
             );
             self.cues.push(EventCue::SceneMapLoad { map });
+            self.request_model(ModelRequest::MapLoadRebuild);
             self.exec_pointer += MAPLOAD_SIZE;
         }
         self.update_yielded = true;

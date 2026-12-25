@@ -66,6 +66,9 @@ const AUTO_PADDED_NUM: u8 = 0x94;
 /// see [`apply_case_mode`]. The reference stores the mode and clears it after
 /// the next substituted string.
 const AUTO_CAPITALIZE: u8 = 0x80;
+/// `0x7F 0x81 <n>`: the linkshell name of a concierge record; see
+/// [`MARKER_CONCIERGE_NAME`].
+const AUTO_CONCIERGE_NAME: u8 = 0x81;
 /// `0x7F 0x95 <n>`: event parameter `n` printed as `$` plus hexadecimal.
 const AUTO_HEX_E: u8 = 0x95;
 /// `0x7F 0x96 <n>`: event parameter `n` printed as `%` plus binary.
@@ -306,6 +309,10 @@ pub const MARKER_NAMING_WORD: &str = "NamingWord";
 pub const MARKER_EVENT_NAME: &str = "EventName";
 /// `{SlotName:N}`: the name in the event name slot that parameter `N` numbers.
 pub const MARKER_SLOT_NAME: &str = "SlotName";
+/// `{ConciergeName:N}`: the name of the linkshell in the concierge list slot
+/// that parameter `N` numbers
+/// (docs/linkshell-concierge-pick-exchange-static-read-implement-084c-w291-20261225.json).
+pub const MARKER_CONCIERGE_NAME: &str = "ConciergeName";
 /// `{SlotChoice:N}` directly before a `[a/b]` alternative: the number in the
 /// event name slot that parameter `N` numbers picks the alternative.
 pub const MARKER_SLOT_CHOICE: &str = "SlotChoice";
@@ -589,7 +596,8 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 33] = [
+const NUM_PARAM_MARKERS: [&str; 34] = [
+    MARKER_CONCIERGE_NAME,
     MARKER_SLOT_NAME,
     MARKER_SLOT_CHOICE,
     MARKER_HEX_E,
@@ -1105,7 +1113,7 @@ impl StringDat {
 fn auto_code_has_operand(kind: u8) -> bool {
     matches!(
         kind,
-        AUTO_CAPITALIZE | AUTO_PADDED_NUM | AUTO_PLURAL | AUTO_GIL
+        AUTO_CAPITALIZE | AUTO_CONCIERGE_NAME | AUTO_PADDED_NUM | AUTO_PLURAL | AUTO_GIL
     ) || AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind)
 }
 
@@ -1222,6 +1230,10 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
                         4 => push_plain(&mut out, MARKER_CASE_ALTERNATING),
                         _ => {}
                     }
+                    i += 2;
+                }
+                Some(&AUTO_CONCIERGE_NAME) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_CONCIERGE_NAME}:{}}}", bytes[i + 2]));
                     i += 2;
                 }
                 Some(&AUTO_HEX_E) if i + 2 < bytes.len() => {

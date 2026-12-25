@@ -4,7 +4,9 @@ use ffxi_dat::scheduler::SchedulerStage;
 use kuluu_render_actors::actor_arrival::{
     BaselineActorFadePlugin, WholeActorFade, WholeActorFadeKind, CORPSE_FADE_SECS,
 };
-use kuluu_render_actors::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderRoot};
+use kuluu_render_actors::ffxi_actor_render::{
+    ActorLookPublished, FfxiActorMeshChild, FfxiRenderRoot,
+};
 use kuluu_render_gfx::skinned_ffxi_material::{
     FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
 };
@@ -173,6 +175,39 @@ impl Rig {
             .world()
             .get::<RoutineActorColour>(self.wire)
             .copied()
+    }
+
+    /// Replaces the render root and its part, and announces the new look.
+    fn publish_new_look(&mut self, npc_model_changed: bool) {
+        let world = self.app.world_mut();
+        let opaque = world.resource_scope(|world, mut cache: Mut<FfxiSkinnedMaterialCache>| {
+            cache.get_or_create(
+                None,
+                &mut world.resource_mut::<Assets<FfxiSkinnedMaterial>>(),
+            )
+        });
+        world.despawn(self.root);
+        self.root = world.spawn((Transform::default(), ChildOf(self.wire))).id();
+        self.slot = world
+            .resource_mut::<FfxiSkinRegistry>()
+            .alloc_instance(FfxiInstance::default());
+        world.spawn((
+            Mesh3d(Handle::default()),
+            MeshMaterial3d(opaque),
+            MeshTag::new(self.slot),
+            FfxiInstanceSlot(self.slot),
+            FfxiActorMeshChild,
+            ChildOf(self.root),
+        ));
+        world
+            .entity_mut(self.wire)
+            .insert(FfxiRenderRoot(self.root));
+        world.write_message(ActorLookPublished {
+            wire_entity: self.wire,
+            actor_root: self.root,
+            seat_change_only: false,
+            npc_model_changed,
+        });
     }
 
     fn mark_dead(&mut self) {
@@ -394,4 +429,35 @@ fn mount_actors_get_no_colour() {
     rig.run(*b"coff", &[routine(*b"coff", vec![caster(0, GONE, 10)])]);
     rig.frames(5);
     assert!(rig.colour().is_none());
+}
+
+/// Longer than the arrival fade of a new look.
+const AFTER_ARRIVAL_FADE_FRAMES: u32 = 40;
+
+/// A rig whose caster colour has hidden the body and whose routine has run out. The stage is
+/// the one of zone 261 event 36 on actor 17846786: frame 58, alpha 0 over 40 frames.
+fn hidden_by_routine_colour() -> Rig {
+    let mut rig = Rig::new(EntityKind::Npc);
+    rig.run(*b"main", &[routine(*b"main", vec![caster(58, GONE, 40)])]);
+    rig.frames(220);
+    assert_eq!(rig.gain(), INVISIBLE_GAIN);
+    rig
+}
+
+#[test]
+fn an_npc_model_change_ends_the_routine_colour() {
+    let mut rig = hidden_by_routine_colour();
+    rig.publish_new_look(true);
+    rig.frames(AFTER_ARRIVAL_FADE_FRAMES);
+    assert!(rig.colour().is_none());
+    assert_eq!(rig.gain(), 0.0, "the new model is drawn");
+}
+
+#[test]
+fn a_look_change_that_keeps_the_npc_model_keeps_the_routine_colour() {
+    let mut rig = hidden_by_routine_colour();
+    rig.publish_new_look(false);
+    rig.frames(AFTER_ARRIVAL_FADE_FRAMES);
+    assert!(rig.colour().is_some());
+    assert_eq!(rig.gain(), INVISIBLE_GAIN);
 }
