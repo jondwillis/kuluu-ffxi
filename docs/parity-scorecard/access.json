@@ -56,12 +56,11 @@
   {
    "family": "access",
    "scenario": "Connection lost: timeout notice and return to title",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.39",
-   "evidence": "docs/ui-check-batch11a-record-implement-084c-w227-20261224.json; artifacts/implement-084c-w227/lost_kuluu.png; artifacts/implement-084c-w191/ref_o-reconnect.png",
-   "reason": "2026-12-24 implement-084c-w227, Kuluu ff6675e15 against stored reference frames: 512 px wide, left-aligned, pointer at OK, Enter works; box height 109 px against about 208.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/lost_kuluu.png; artifacts/implement-084c-w191/ref_o-reconnect.png",
+   "reason": "2026-12-25 implement-084c-w243, Kuluu 701622af1 against stored reference frames: box 512x210 against 512x208, text centred above OK.",
+   "identity": "november"
   }
  ]
 }

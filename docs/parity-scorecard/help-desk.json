@@ -186,11 +186,10 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk root page: compass and clock hidden while the window is open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws no compass or clock under the Help Desk root window; Kuluu draws both.",
+   "status": "matched",
+   "reason": "2026-12-25 implement-084c-w243, Kuluu 701622af1: no compass or clock under the root page; both return on close.",
    "bead": "kuluu-next-1gsb.1",
-   "evidence": "docs/menu-fill-helpdesk-and-login-escape-paired-implement-084c-w229-20261224.json",
+   "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/helpdesk_kuluu.png",
    "identity": "november"
   }
  ]

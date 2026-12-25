@@ -3426,6 +3426,14 @@
    "bead": "kuluu-next-p8cd",
    "evidence": "artifacts/implement-b978/window2/ref-config-pages-compass.png; artifacts/implement-b978/window2/config-page-hides-compass-ref-kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Key Assignment (Movement/Camera/Cursor) window title ends inside the panel",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.40",
+   "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/keyassign_title_2x.png",
+   "identity": "november"
   }
  ]
 }

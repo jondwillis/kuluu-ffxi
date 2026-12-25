@@ -1,0 +1,14 @@
+{
+ "name": "camera-seat-mog-door-exit-8mtd7",
+ "specs": [
+  "camera.chase_distance"
+ ],
+ "loose": false,
+ "tol": 0.1,
+ "note": "Own Mog House, door 'Back to Town', 'Area you entered from'. Reference stands 3.0 after the exit (docs/mog-house-camera-exit-paired-implement-b978-w38-20261223.json).",
+ "recorded_at": 1798156000,
+ "ref": {
+  "camera.chase_distance": 3.0
+ },
+ "ref_missing": []
+}

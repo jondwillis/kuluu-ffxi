@@ -1,0 +1,49 @@
+{
+ "id": "monster-windup-and-blend-check-implement-084c-w236-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w236",
+ "beads": ["kuluu-next-w7r7.2", "kuluu-next-w7r7.59", "kuluu-next-f6s0.67.86"],
+ "identity": {
+  "kuluu": "commit 6078dbc7d (build/implement-084c-w211/bin/kuluu-6078dbc7d), --timing, MacBook, local slot 1 (lazy, baseline DB), Surveythrn 14",
+  "reference": "not launched; stored half docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json (pin 4cb22de1). Synthetic fixtures are not LSB-produced behaviour.",
+  "capture": "motion_trace.py kuluu per frame; key-drive screenshots at 3 to 6 fps (some requests write no file). capture_burst frames were blank white on the unfocused window."
+ },
+ "mob_skill_windup": {
+  "times": "seconds after the useMobAbility chat send",
+  "ooze_432": {
+   "mob": "17396051 (same model; 17396050 despawned at the Vana day change)",
+   "run1": "ma00 1.00 to 2.64 (one loop wrap), wz00 2.67",
+   "run2": "ma00 1.08 to 2.40 (one loop wrap), wz00 2.37",
+   "stunned": "addStatusEffect STUN at 0.82: ma00 1.07 to 2.63, then btl0; no wz00 and no 'uses Fluid Toss' line",
+   "reference": "ma00 loop from about 0.9, wz00 from about 2.1"
+  },
+  "evil_weapon_513": {
+   "mob": "17207635",
+   "run1": "ma00 0.77 to 4.20 (3 loop wraps), wz10 4.22",
+   "run2": "ma00 1.13 to 4.50 (3 loop wraps), wz00 4.50, wz10 4.52",
+   "stunned": "STUN at about 0.8: ma00 1.25 to 4.00, then btl0; no wz00 or wz10",
+   "reference": "ma00 loop about 1.0 to 4.6, then wz00, wz10"
+  },
+  "unmeasured": "In 3 of 4 runs btl0 starts blending in about 0.28 s before the finish clip (ooze1 2.39, smite1 3.93, smite2 4.23). The stored reference half does not record that transition.",
+  "result": "matched"
+ },
+ "weapon_draw": {
+  "mob": "17884152, Cirdas Caverns 270, !synmob r1 with scythe 0x60C3",
+  "spawned_engaged": "5 of 5 (A1 to A5): no ink or inf; first clips btl0 to btl2; scythe out in draw/A1.png",
+  "reentry_engaged": "3 of 3 (C1 to C3, !pos 106 yalms away for 14 s, mob absent from model_draws, NO_MOVE): no ink or inf; first clips btl0; scythe out in draw/C3.png",
+  "engage_on_displayed": "3 of 3 (B1 to B3, updateEnmity on a displayed idle actor): inf0 draw-in plays, then btl0",
+  "double_start": "inf0 starts again inside one draw-in: B1 at 0.82 and 1.26; B2 at 1.11, 1.18 and 1.39 (two inf0 layers, frame back to 0.5); B3 at 1.23 and 1.67. Reference: one start. Tracked on kuluu-next-w7r7.162.",
+  "result": "matched"
+ },
+ "blend_outside_events": {
+  "actor": "own character (Surveythrn, RDM, sword 16535)",
+  "walk": "West arrival point of zone 270: idl0 to run0 at 1.17, run0 to idl0 at 3.32 (blend about 0.05 s)",
+  "engage_and_swing": "Batallia Downs: inb0 2.04, btl0 3.19, then swings at00, at10, at20 from 5.39 to 12.99, each blending about 0.03 s",
+  "disengage": "otb0 then idl0. In one run at10 and btl0 start at 3.62 and otb0 replaces them at 3.64",
+  "cast_cure": "idl0 to mw10 2.34, mw20 3.33, idl0 5.56",
+  "trace_checks": "no frame held two slot-0 layers of one clip; frame drops in idl0, run0 and btl0 are loop wraps",
+  "picture": "walk_sheet.png, swing_sheet.png, cast_sheet.png: no doubled, overlapping or snapping pose seen. The frames are 0.15 s or more apart, so a fault of one or two frames can be missed.",
+  "not_covered": "event 36 (another worker), reference comparison, per-frame pictures"
+ },
+ "artifacts": "artifacts/implement-084c-w236/"
+}

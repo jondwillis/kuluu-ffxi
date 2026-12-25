@@ -1,0 +1,210 @@
+{
+  "beads": [
+    "kuluu-next-zqlo.31.39",
+    "kuluu-next-zqlo.31.40",
+    "kuluu-next-zqlo.31.42",
+    "kuluu-next-zqlo.31.38",
+    "kuluu-next-1gsb.1"
+  ],
+  "date": "2026-12-25",
+  "actor": "implement-084c-w243",
+  "identity": "Kuluu 701622af1 (batch 12, merged as a697b75bb), baseline profile, 15 FPS, 1280x720 window captured at 2560x1440 by key-drive and halved, game 30261102_0, private local server slot 3 from the trial baseline, Lobbykone, Southern San d'Oria (-110,0,-55), laptop. No reference launched; stored reference frames. Protect and Shell added by !addeffect.",
+  "evidence": "artifacts/implement-084c-w243/",
+  "points": [
+    {
+      "bead": "kuluu-next-zqlo.31.39",
+      "result": "matched",
+      "observed": "Connection lost (map container paused 80 s): box x384..896 y255..465, 512x210 (reference 512x208, ratio 1.01), text y317..378 (reference 316..380), OK below. Auto-disconnect (auto_disconnect=0, idle about 10 min): box x384..896 y256..464, 512x208 (reference 512x207), text y323..370 as the reference.",
+      "frames": [
+        "artifacts/implement-084c-w243/lost_kuluu.png",
+        "artifacts/implement-084c-w191/ref_o-reconnect.png",
+        "artifacts/implement-084c-w243/autodisc_kuluu.png",
+        "artifacts/implement-084c-w191/ref_autodisc_t631.png"
+      ]
+    },
+    {
+      "bead": "kuluu-next-zqlo.31.40",
+      "result": "matched",
+      "observed": "'Key Assignment (Movement/Camera/Cursor, etc.)' ends near x364; panel edge x382. 'Key Assignment (Shortcut Commands)' and 'Chat Filters' titles also fit.",
+      "frames": [
+        "artifacts/implement-084c-w243/keyassign_title_2x.png",
+        "artifacts/implement-084c-w243/keyassign2_title_2x.png",
+        "artifacts/implement-084c-w227/keyassign_title_2x.png"
+      ]
+    },
+    {
+      "bead": "kuluu-next-zqlo.31.42",
+      "result": "italic matched; weight differs",
+      "observed": "All drawn slot labels are italic. Weight: the reference labels are visibly heavier (bold glyphs with a dark edge) and brighter, near white-lavender; Kuluu labels are a thin regular weight in muted grey-blue. Sub and Range held items on this fixture, so their labels were not drawn.",
+      "frames": [
+        "artifacts/implement-084c-w243/equip_labels_pair.png",
+        "artifacts/implement-084c-w229/equip_ref.png"
+      ]
+    },
+    {
+      "bead": "kuluu-next-zqlo.31.38",
+      "result": "matched (Items, Equipment)",
+      "observed": {
+        "items_156_60": {
+          "kuluu_bg": [
+            94,
+            134,
+            173
+          ],
+          "kuluu_focused": [
+            36,
+            46,
+            78
+          ],
+          "kuluu_action_menu": [
+            55,
+            75,
+            107
+          ],
+          "reference_bg": [
+            188,
+            211,
+            230
+          ],
+          "reference_focused": [
+            52,
+            56,
+            83
+          ],
+          "reference_action_menu": [
+            118,
+            131,
+            151
+          ]
+        },
+        "items_188_90": {
+          "kuluu_bg": [
+            69,
+            55,
+            50
+          ],
+          "kuluu_focused": [
+            29,
+            26,
+            57
+          ],
+          "kuluu_action_menu": [
+            48,
+            40,
+            51
+          ],
+          "reference_bg": [
+            35,
+            30,
+            35
+          ],
+          "reference_focused": [
+            17,
+            13,
+            45
+          ],
+          "reference_action_menu": [
+            28,
+            22,
+            41
+          ]
+        },
+        "equipment_148_56": {
+          "kuluu_bg": [
+            175,
+            208,
+            246
+          ],
+          "kuluu_grid_focused": [
+            66,
+            77,
+            103
+          ],
+          "kuluu_list_focused": [
+            102,
+            120,
+            149
+          ],
+          "reference_bg": [
+            221,
+            242,
+            248
+          ],
+          "reference_grid_focused": [
+            61,
+            65,
+            89
+          ],
+          "reference_list_focused": [
+            140,
+            152,
+            164
+          ]
+        },
+        "equipment_470_140": {
+          "kuluu_bg": [
+            55,
+            47,
+            42
+          ],
+          "kuluu_list_preview": [
+            31,
+            24,
+            57
+          ],
+          "kuluu_list_focused": [
+            23,
+            16,
+            61
+          ],
+          "reference_bg": [
+            31,
+            39,
+            31
+          ],
+          "reference_list_preview": [
+            35,
+            37,
+            58
+          ],
+          "reference_list_focused": [
+            28,
+            27,
+            68
+          ]
+        },
+        "method": "The backgrounds differ, so the reference opacity and fill colour were solved from the reference frames and applied to the Kuluu background. Predicted against Kuluu differs by at most 20 of 255 (under 0.08) at every state and point of 156,60, 188,90 and 148,56.",
+        "cursor_bar": "Absent while the action menu is open (itemmenu2_kuluu.png). The full fill returns when the menu closes (items3_kuluu.png, equip2_kuluu.png).",
+        "storage_selector_unobserved": "With the storage selector open over the equipment list, both Equipment windows stay weak, and the list shows only the empty icon squares under 'Storage Options'. No reference observation (storage_kuluu.png).",
+        "not_covered": "Member List (no observation)."
+      },
+      "frames": [
+        "artifacts/implement-084c-w243/bg_kuluu.png",
+        "artifacts/implement-084c-w243/items2_kuluu.png",
+        "artifacts/implement-084c-w243/itemmenu2_kuluu.png",
+        "artifacts/implement-084c-w243/items3_kuluu.png",
+        "artifacts/implement-084c-w243/pair_items.png",
+        "artifacts/implement-084c-w243/equip_kuluu.png",
+        "artifacts/implement-084c-w243/equipsub_kuluu.png",
+        "artifacts/implement-084c-w243/equip2_kuluu.png",
+        "artifacts/implement-084c-w243/storage_kuluu.png",
+        "artifacts/implement-084c-w229/bg_ref.png",
+        "artifacts/implement-084c-w229/items2_ref.png",
+        "artifacts/implement-084c-w229/itemmenu2_ref.png",
+        "artifacts/implement-084c-w229/equip_ref.png",
+        "artifacts/implement-084c-w229/equipsub_ref.png"
+      ]
+    },
+    {
+      "bead": "kuluu-next-1gsb.1",
+      "result": "matched",
+      "observed": "Help Desk root page: no compass and no clock, same rows and order as the reference. Both return after Escape.",
+      "frames": [
+        "artifacts/implement-084c-w243/helpdesk_kuluu.png",
+        "artifacts/implement-084c-w243/helpclosed_kuluu.png",
+        "artifacts/implement-084c-w229/helpdesk_ref.png"
+      ]
+    }
+  ],
+  "harness": "stop_client.py --key-drive: client 1 (pid 42001) printed 'lsof gave no answer for port 49765; using the launch record (pid 42001)', terminated, exit 0 after 43 s. Client 2 (pid 61690): lsof answered, exit 0."
+}

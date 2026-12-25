@@ -956,11 +956,10 @@
    "family": "content",
    "scenario": "Maze picker type filter sub-list narrows the rune list",
    "status": "matched",
-   "bead": "kuluu-next-zqlo.31.29",
-   "evidence": "docs/ui-check-batch11a-record-implement-084c-w227-20261224.json; artifacts/implement-084c-w227/filt_kuluu.png; artifacts/implement-b978-w39/maze/filt_ref.png",
+   "bead": "kuluu-next-zqlo.31.37",
+   "evidence": "docs/batch11-zone-check-implement-084c-w234-20261224.json; artifacts/implement-084c-w234/maze_filter_kuluu.png against artifacts/implement-b978-w39/maze/filt_ref.png",
    "identity": "november",
-   "reason": "2026-12-24 implement-084c-w227, Kuluu ff6675e15 against stored reference frames: filter rows, brown cursor pill and pointer match; narrowing was not re-run. Pill size is scored on the UI style row (kuluu-next-zqlo.31.37).",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu 6078dbc7d: eleven pills, size, pitch 16, brown cursor pill and hand pointer match filt_ref. The narrowing after a pick was not re-run."
   },
   {
    "family": "content",

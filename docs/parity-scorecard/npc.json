@@ -4602,9 +4602,9 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6078dbc7d holds the 0xBA gestures and runs the three walks. 780 holds abf0 where the reference shows idl0 at 173 s. From 405 s the walk of 786 and the scene change are 1-3 s late (kuluu-next-f6s0.67.100).",
+   "reason": "Kuluu 6078dbc7d: 780 holds abf0 at 173-226 s where the reference plays idl0. 786 runs its second walk past the reference's end point and starts the third 3.2 s late. btl0 on 786 ends 0.33 s early. No wlk0/run0 alternation.",
    "bead": "kuluu-next-f6s0.67.89",
-   "evidence": "docs/event36-batch11-check-implement-084c-w233-20261224.json; artifacts/implement-084c-w233/, Kuluu 6078dbc7d; reference artifacts/implement-084c-w182/event30",
+   "evidence": "docs/event36-paired-schedule-run-implement-084c-w240-20261225.json; artifacts/implement-084c-w240/, Kuluu 6078dbc7d, paired same schedule",
    "identity": "november"
   },
   {
@@ -4615,6 +4615,26 @@
    "reason": "Kuluu d919d79e9, 2026-12-24: c2s 0x015 stays at the start point through the walk and after c2s 0x05C; after the s2c 0x065 mode 1 reply it is 60.226 / -10.605 / 24.008 and the 0x05B end (EndPara 0) follows, as the stored reference half (implement-c399-w27). On this server the reply precedes the 0x052 release in one datagram. A release that arrives before the reply was not observed; EventVm::ack_server still releases on the release alone (source reading).",
    "bead": "kuluu-next-f6s0.18.11.8.9",
    "evidence": "artifacts/implement-0e8f-w25/q148-order.txt; docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ceizak event 36 beast shots at 394 to 420 s: actor draws and camera",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 6078dbc7d does not draw 17846786 where the reference does (396, 405-406, 408-413 s and their lag pairs), misses the focal 565 shot at 399-401 s, and runs the tracking shot 3 s late.",
+   "bead": "kuluu-next-f6s0.67.95",
+   "evidence": "docs/event36-paired-schedule-run-implement-084c-w240-20261225.json; artifacts/implement-084c-w240/, Kuluu 6078dbc7d, paired same schedule",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ceizak event 36 end scene: book, cave map and tiger (440 to 500 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 6078dbc7d: book, cave map, camera and tiger path match. The plant on the tiger's back is not drawn, the tiger run starts 1.4 s late, and the narration line is drawn over the book instead of below it.",
+   "bead": "kuluu-next-f6s0.67.90",
+   "evidence": "docs/event36-paired-schedule-run-implement-084c-w240-20261225.json; artifacts/implement-084c-w240/, Kuluu 6078dbc7d, paired same schedule",
    "identity": "november"
   }
  ]
