@@ -11138,9 +11138,9 @@
    "scenario": "Mount Zhayolm ridge: smoke plume over the ridge at look-rot 0 and 128",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired frames 2026-12-19 (zone 61, !pos 682 -24 363, weather 1): Kuluu draws a dark band or grey smoke column over the ridge; the reference draws neither at the same time and view. Owning generator not identified.",
+   "reason": "Paired 2026-12-25, Kuluu 9b08a54a8, local server: Kuluu still draws a smoke and fire column over the ridge (look-rot 128, pitch 0.31, Vana 18:30, weather 1); the reference does not. Candidate elements: krav bks1 smoke sheets, started by Kuluu while the reference tim1/tim3 routines are still in their 0x52 wait, and kaz1/hne1, which the reference runs with 0 live particles.",
    "bead": "kuluu-next-fk50.138",
-   "evidence": "Bead kuluu-next-fk50.138 description and notes",
+   "evidence": "artifacts/implement-084c-w499/zh_r128_pair.png, rpc_61.txt, kuluu_particle_census_61.json; docs/zhayolm-yahse-cause-probe-implement-084c-w499-20261225.json",
    "identity": "november"
   },
   {
@@ -11176,9 +11176,9 @@
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "implement-084c-w309 2026-12-24: the reference shows plain sea; Kuluu 324cc2919 draws a pale band with a wavy top edge just below the horizon, by day (8:10) and night (20:10), weather 0.",
+   "reason": "Paired 2026-12-25, Kuluu 9b08a54a8, local server: the band remains by day and night. It is most likely Kuluu's far wave-crest sheets 1enq/2enq/3enq (MMB nm1a), which the reference draws much fainter. The cause of the strength difference is not yet known.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "artifacts/implement-084c-w309/item5/yah_sun1_pair.png, yah_moon1_pair.png",
+   "evidence": "artifacts/implement-084c-w499/yah_n2_pair.png, yah_d1_pair.png, yah_d3_pair.png, draw.txt; docs/zhayolm-yahse-cause-probe-implement-084c-w499-20261225.json",
    "identity": "november"
   },
   {
