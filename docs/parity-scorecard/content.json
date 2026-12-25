@@ -3346,6 +3346,15 @@
    "bead": "kuluu-next-f6s0.27.23.19",
    "evidence": "docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json | artifacts/implement-084c-w485/pane_pair.png | artifacts/implement-084c-w437/n5_ref.png",
    "identity": "084c-w485-43c251d9f"
+  },
+  {
+   "family": "content",
+   "scenario": "Besieged Region Info map: Empire of Aht Urhgan marker emblem",
+   "status": "matched",
+   "reason": "Both draw a black square with an orange rim and a grey emblem; Kuluu vector art, Kuluu a3c496591 against the stored w39 reference frame.",
+   "bead": "kuluu-next-s141u",
+   "evidence": "docs/region-besieged-empire-emblem-kuluu-check-implement-d433-w48-20261225.json; artifacts/implement-d433-w48/",
+   "identity": "november"
   }
  ]
 }
