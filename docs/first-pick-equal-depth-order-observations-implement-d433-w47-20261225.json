@@ -1,0 +1,108 @@
+{
+ "bead": "kuluu-next-q48qy",
+ "actor": "implement-d433-w47",
+ "date": "2026-12-25",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "build": "FFXiMain 2026-11-02, unpacked sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "profile": "baseline, 15 FPS, 1280x720",
+  "host": "JonathaMini8044, macOS Metal"
+ },
+ "kuluu": "main 9466a341e, baseline profile",
+ "fixture": "Local server slot 0 (--why empty-zone, discarded), Southern San d'Oria (230). Both observers GM-hidden (!hide) at (150,162) heading 0, so each sees only the server NPCs. The two NPCs of a case at (154,164) and (154,160): equal distance sqrt(20), equal view depth at camera yaw 0 (reference depth 9.166788, raw float 0x4112ab2a for both). Spawn control: !exec GetNPCByID(id):setStatus(DISAPPEAR or NORMAL).",
+ "entity_index": {
+  "Fulchia": 27,
+  "Varchet": 96,
+  "Rumoie": 309,
+  "A.M.A.N. Liaison": 722
+ },
+ "method": "Escape until the target is empty, Tab, 1 s, read the target. Reference actor list order and depth read from memory as evidence only (static addresses of the w36 record).",
+ "rule": [
+  "At exactly equal distance the smaller view depth wins.",
+  "At equal view depth too, the actor that was earlier in the client's actor list wins. The list is kept in view-depth order, and equal depths keep their previous relative order.",
+  "A newly appearing actor goes ahead of the actors already present at its depth.",
+  "Actors that appear in the same client update are ordered by entity index: the lower index is first. The order of the server commands and the screen side do not change this.",
+  "So after a camera turn that separates the depths, turning back to equal depth keeps the order the turn produced."
+ ],
+ "cases": [
+  {
+   "name": "a-then-b",
+   "case": "Fulchia spawned, then Rumoie in a later update (2 of 2)",
+   "reference_tab": 17719605,
+   "kuluu_tab": 17719605,
+   "match": true
+  },
+  {
+   "name": "b-then-a",
+   "case": "Rumoie spawned, then Fulchia in a later update (2 of 2)",
+   "reference_tab": 17719323,
+   "kuluu_tab": 17719323,
+   "match": true
+  },
+  {
+   "name": "respawn-fulchia",
+   "case": "Both present, Fulchia despawned and respawned (2 of 2)",
+   "reference_tab": 17719323,
+   "kuluu_tab": 17719323,
+   "match": true
+  },
+  {
+   "name": "respawn-rumoie",
+   "case": "Then Rumoie despawned and respawned (2 of 2)",
+   "reference_tab": 17719605,
+   "kuluu_tab": 17719605,
+   "match": true
+  },
+  {
+   "name": "same-update",
+   "case": "Both sent by one GM line, Fulchia first then Rumoie, or the reverse (4 of 4 reference; Kuluu took Rumoie 3 of 4, Fulchia once)",
+   "reference_tab": 17719323,
+   "kuluu_tab": 17719605,
+   "match": false
+  },
+  {
+   "name": "walk-in",
+   "case": "Player left past 50 yalms and returned (2 of 2)",
+   "reference_tab": 17719323,
+   "kuluu_tab": 17719605,
+   "match": false
+  },
+  {
+   "name": "turn-back-fulchia",
+   "case": "Rumoie newest; camera turned 38.4 deg so Fulchia is nearer, turned back to equal depth (2 of 2)",
+   "reference_tab": 17719323,
+   "kuluu_tab": 17719605,
+   "match": false
+  },
+  {
+   "name": "turn-back-rumoie",
+   "case": "Fulchia newest; camera turned -38.4 deg so Rumoie is nearer, turned back to equal depth (2 of 2)",
+   "reference_tab": 17719605,
+   "kuluu_tab": 17719323,
+   "match": false
+  },
+  {
+   "name": "index-varchet-rumoie",
+   "case": "Same update, Varchet (index 96) and Rumoie (309): both command orders and walk-in (3 of 3)",
+   "reference_tab": 17719392,
+   "kuluu_tab": 17719605,
+   "match": false
+  },
+  {
+   "name": "index-rumoie-liaison",
+   "case": "Same update, Rumoie (309) and A.M.A.N. Liaison (722), both position layouts, both orders and walk-in (6 of 6)",
+   "reference_tab": 17719605,
+   "kuluu_tab": 17720018,
+   "match": false
+  }
+ ],
+ "kuluu_rule_observed": "Equal depth: newest arrival wins; within one update the higher entity index (later in the snapshot roster) wins. The order from an earlier camera pose is not kept. Camera-turned poses (depths differ) match the reference: the nearer actor, 6 of 6 each way.",
+ "reason_class": "needs-fix",
+ "unobserved": [
+  "players or mobs in the tie",
+  "an actor that leaves the drawn test and returns while it stays loaded",
+  "whether F8 and /targetnpc differ (w36: they share the tie)"
+ ],
+ "evidence": "artifacts/implement-d433-w47/ (trial.jsonl, trial.py, s0-s4.py, s3.log, s4.log). trial.jsonl also holds a first camera run (s2) whose Kuluu yaw had the wrong sign; s3.log replaces its Kuluu values."
+}

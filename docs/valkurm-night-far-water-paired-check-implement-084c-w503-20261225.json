@@ -1,0 +1,431 @@
+{
+ "id": "valkurm-night-far-water-paired-check-implement-084c-w503-20261225",
+ "bead": "kuluu-next-fk50.194",
+ "actor": "implement-084c-w503",
+ "date": "2026-12-25",
+ "host": "laptop (MacBook)",
+ "identity": {
+  "kuluu": "9b08a54a8 (on hub in ff8795c22), --timing, baseline menu profile, minimal-ui, 2560x1440 window",
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --timing, 1280x720",
+  "server": "ephemeral local slot 3, --why weather; not shared-server behaviour"
+ },
+ "pose": {
+  "zone": 103,
+  "weather": 1,
+  "set": "Kuluu setPos(-752,-6,216,138) stands at height 11.646; reference setPos(-752,-11.646,216,138)",
+  "focal": 350,
+  "reference_camera": "camera_view.py reference --pitch -0.45 --look-rot 94 (achieved -0.43 to -0.48 by jump, rot 2.3259 rad)",
+  "kuluu_camera": "key-drive pitch equal to the reference achieved pitch, yaw -3.8967",
+  "eye_night": {
+   "reference": [
+    -749.2585,
+    -14.63,
+    218.913
+   ],
+   "kuluu": [
+    -749.2585,
+    14.62,
+    -218.913
+   ]
+  },
+  "landmark_offsets_px_1280x720_night": {
+   "tree_line": [
+    0,
+    0
+   ],
+   "cliff_top": [
+    0,
+    0
+   ],
+   "rock_edge": [
+    0,
+    -1
+   ]
+  },
+  "horizon": "night contrast is too low to locate the horizon (sky 42, water 41); at noon it sits about 2 px lower in Kuluu (pitch readback 0.0037 rad under the reference)"
+ },
+ "method": "Frames resized to 640x360. Mean luma and RGB of each box in both clients; ratio is Kuluu over reference. Script artifacts/implement-084c-w503/measure.py; offsets.py.",
+ "far_box": [
+  300,
+  30,
+  520,
+  60
+ ],
+ "night_far": {
+  "columns": [
+   "ref_luma",
+   "kuluu_luma",
+   "ratio"
+  ],
+  "vana_hour": {
+   "n0": [
+    23.496,
+    23.524
+   ],
+   "n1": [
+    23.527,
+    23.551
+   ],
+   "n2": [
+    23.558,
+    23.58
+   ],
+   "n3": [
+    23.589,
+    23.612
+   ],
+   "n4": [
+    23.621,
+    23.643
+   ],
+   "n5": [
+    23.652,
+    23.672
+   ],
+   "n6": [
+    23.683,
+    23.703
+   ],
+   "n7": [
+    23.715,
+    23.736
+   ],
+   "n8": [
+    23.746,
+    23.769
+   ],
+   "n9": [
+    23.777,
+    23.799
+   ]
+  },
+  "frames": {
+   "n0": [
+    28.1,
+    28.85,
+    1.027
+   ],
+   "n1": [
+    28.16,
+    28.51,
+    1.012
+   ],
+   "n2": [
+    28.04,
+    28.81,
+    1.027
+   ],
+   "n3": [
+    27.74,
+    27.64,
+    0.996
+   ],
+   "n4": [
+    27.7,
+    27.78,
+    1.003
+   ],
+   "n5": [
+    27.04,
+    27.54,
+    1.018
+   ],
+   "n6": [
+    26.76,
+    27.13,
+    1.014
+   ],
+   "n7": [
+    26.39,
+    26.7,
+    1.012
+   ],
+   "n8": [
+    26.01,
+    26.75,
+    1.028
+   ],
+   "n9": [
+    25.63,
+    26.5,
+    1.034
+   ]
+  }
+ },
+ "noon_far_control": {
+  "columns": [
+   "ref_luma",
+   "kuluu_luma",
+   "ratio"
+  ],
+  "vana": "about 12.3",
+  "frames": {
+   "d0": [
+    86.35,
+    89.01,
+    1.031
+   ],
+   "d1": [
+    83.91,
+    88.58,
+    1.056
+   ],
+   "d2": [
+    83.74,
+    86.59,
+    1.034
+   ]
+  }
+ },
+ "night_boxes": {
+  "far": {
+   "ref_luma": 27.16,
+   "kuluu_luma": 27.62,
+   "ratio_mean": 1.017,
+   "ratio_min": 0.996,
+   "ratio_max": 1.034,
+   "ref_rgb": [
+    21.0,
+    28.5,
+    36.1
+   ],
+   "kuluu_rgb": [
+    21.8,
+    28.7,
+    36.7
+   ]
+  },
+  "horizon_water": {
+   "ref_luma": 38.8,
+   "kuluu_luma": 39.75,
+   "ratio_mean": 1.024,
+   "ratio_min": 1.011,
+   "ratio_max": 1.031,
+   "ref_rgb": [
+    36.1,
+    37.1,
+    53.5
+   ],
+   "kuluu_rgb": [
+    37.1,
+    38.0,
+    54.3
+   ]
+  },
+  "sky": {
+   "ref_luma": 37.83,
+   "kuluu_luma": 38.46,
+   "ratio_mean": 1.017,
+   "ratio_min": 1.005,
+   "ratio_max": 1.029,
+   "ref_rgb": [
+    35.6,
+    36.4,
+    51.4
+   ],
+   "kuluu_rgb": [
+    36.4,
+    37.0,
+    51.7
+   ]
+  },
+  "mid_water": {
+   "ref_luma": 36.09,
+   "kuluu_luma": 38.49,
+   "ratio_mean": 1.067,
+   "ratio_min": 1.031,
+   "ratio_max": 1.14,
+   "ref_rgb": [
+    21.2,
+    41.8,
+    45.5
+   ],
+   "kuluu_rgb": [
+    25.3,
+    43.4,
+    47.4
+   ]
+  },
+  "near_water": {
+   "ref_luma": 61.13,
+   "kuluu_luma": 61.61,
+   "ratio_mean": 1.007,
+   "ratio_min": 0.967,
+   "ratio_max": 1.133,
+   "ref_rgb": [
+    46.0,
+    65.6,
+    78.0
+   ],
+   "kuluu_rgb": [
+    50.1,
+    64.5,
+    77.2
+   ]
+  },
+  "sand": {
+   "ref_luma": 169.56,
+   "kuluu_luma": 167.4,
+   "ratio_mean": 0.987,
+   "ratio_min": 0.98,
+   "ratio_max": 0.996,
+   "ref_rgb": [
+    153.8,
+    163.4,
+    242.5
+   ],
+   "kuluu_rgb": [
+    152.1,
+    161.1,
+    240.1
+   ]
+  },
+  "cliff": {
+   "ref_luma": 70.36,
+   "kuluu_luma": 62.7,
+   "ratio_mean": 0.891,
+   "ratio_min": 0.89,
+   "ratio_max": 0.893,
+   "ref_rgb": [
+    63.6,
+    67.5,
+    102.8
+   ],
+   "kuluu_rgb": [
+    56.9,
+    60.1,
+    91.3
+   ]
+  }
+ },
+ "noon_boxes": {
+  "far": {
+   "ref_luma": 84.67,
+   "kuluu_luma": 88.06,
+   "ratio_mean": 1.04,
+   "ratio_min": 1.031,
+   "ratio_max": 1.056,
+   "ref_rgb": [
+    52.3,
+    100.1,
+    89.9
+   ],
+   "kuluu_rgb": [
+    59.3,
+    101.4,
+    94.7
+   ]
+  },
+  "horizon_water": {
+   "ref_luma": 152.83,
+   "kuluu_luma": 176.42,
+   "ratio_mean": 1.154,
+   "ratio_min": 1.147,
+   "ratio_max": 1.161,
+   "ref_rgb": [
+    136.6,
+    156.7,
+    175.8
+   ],
+   "kuluu_rgb": [
+    160.0,
+    180.2,
+    200.6
+   ]
+  },
+  "sky": {
+   "ref_luma": 184.97,
+   "kuluu_luma": 192.35,
+   "ratio_mean": 1.04,
+   "ratio_min": 1.033,
+   "ratio_max": 1.047,
+   "ref_rgb": [
+    165.9,
+    188.8,
+    215.1
+   ],
+   "kuluu_rgb": [
+    175.4,
+    195.7,
+    219.0
+   ]
+  },
+  "mid_water": {
+   "ref_luma": 112.76,
+   "kuluu_luma": 98.47,
+   "ratio_mean": 0.873,
+   "ratio_min": 0.835,
+   "ratio_max": 0.902,
+   "ref_rgb": [
+    76.0,
+    131.1,
+    114.3
+   ],
+   "kuluu_rgb": [
+    70.3,
+    112.5,
+    100.6
+   ]
+  },
+  "near_water": {
+   "ref_luma": 148.58,
+   "kuluu_luma": 116.06,
+   "ratio_mean": 0.78,
+   "ratio_min": 0.705,
+   "ratio_max": 0.855,
+   "ref_rgb": [
+    115.8,
+    165.0,
+    149.5
+   ],
+   "kuluu_rgb": [
+    96.6,
+    125.8,
+    117.0
+   ]
+  },
+  "sand": {
+   "ref_luma": 247.58,
+   "kuluu_luma": 245.76,
+   "ratio_mean": 0.993,
+   "ratio_min": 0.989,
+   "ratio_max": 0.998,
+   "ref_rgb": [
+    247.1,
+    247.6,
+    248.1
+   ],
+   "kuluu_rgb": [
+    245.0,
+    245.8,
+    246.4
+   ]
+  },
+  "cliff": {
+   "ref_luma": 141.06,
+   "kuluu_luma": 134.15,
+   "ratio_mean": 0.951,
+   "ratio_min": 0.95,
+   "ratio_max": 0.953,
+   "ref_rgb": [
+    140.9,
+    140.5,
+    144.1
+   ],
+   "kuluu_rgb": [
+    133.0,
+    134.0,
+    138.3
+   ]
+  }
+ },
+ "result": "Matched. Night far box mean ratio 1.017, range 0.996 to 1.034, 10 pairs.",
+ "earlier_readings": "The e3b2e5762 reading of 38.7 used chase pitch 0.51 at focal 242. Its box (300,30,520,60) covers sky above the horizon (p1 box 40.2, water below 36.4), and was compared with a reference water series. It is not a like-for-like pair.",
+ "uncertain": [
+  "The w23 series read Kuluu far luma 41.0 against 26.9 to 34.6 on an older build. Build change and pose difference are not separated.",
+  "The night cliff box reads 0.89 (RGB 0.89 each channel) and is not part of this row.",
+  "Noon near_water reads 0.71 to 0.86 over 3 pairs; the surf phases are not aligned, and the night series of 10 reads 1.007."
+ ],
+ "side_observation": "After the same setPos(-752,-6,216,138), Kuluu moves the player up to height 11.646; the reference stays at height 6, inside the cliff.",
+ "frames": "artifacts/implement-084c-w503 (n0..n9 night, d0..d2 noon, p3 box overlay boxes_ref.png and boxes_kuluu.png)"
+}

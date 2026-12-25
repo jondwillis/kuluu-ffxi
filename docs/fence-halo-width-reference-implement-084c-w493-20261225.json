@@ -1,0 +1,131 @@
+{
+ "schema": "kuluu.reference-observation/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w493",
+ "beads": [
+  "kuluu-next-hogax"
+ ],
+ "kind": "reference observation only; no Kuluu client, no build",
+ "question": "In the reference, which factor widens the area-fence halo, and is the profile world-space or screen-space?",
+ "identity": {
+  "host": "laptop",
+  "reference": "build/reference-november, pin 4cb22de1, game 30261102_0",
+  "profile": "launcher baseline, --timing (30 FPS), 1280x720",
+  "server": "private local slot 3, lazy, --why inject; removed after the run",
+  "character": "Surveysixr (account sv6ref1114, gmlevel 5), godmode on in zone 289"
+ },
+ "inputs": {
+  "packets": "objective-fence-red rendered with 37=1 (blue), 20/24/28 patched, injected with !inject synthetic/fz<zone>r<radius>.bin; fence-clear between cases. The same fixture was used in both zones; its bytes equal di-fence-blue-naga apart from centre and radius",
+  "zone289": "centre and character at 0,-238; camera pitch 0, look-rot about 1.4 (frame 14 pose); 289 standoff alternates 2.4/2.9 per frame (camera collision), depth fitted from pillar columns with focal 695 px",
+  "zone230": "centre and character at 159,158.7; camera pitch 0, look-rot about 129.7 (the view along -x is the one with no wall before r10); standoff 4",
+  "half_distance": "230 r10 with the character at 153.47,155.17, so the camera is at 157.47,155.17, halfway to the 225-degree pillar",
+  "time_weather": "!addtime to Vana 12:00 before each zone-in (captures 12:00-13:40), !setweather 0; night repeat at 02:10-02:50"
+ },
+ "method": "Per pillar, rows 230..400 step 4: excess = (B-R) of the fence frame minus the no-fence frame at the same camera state. core: contiguous g>=190 pixels; half_brightness: contiguous b>=160; half_blueness and glow20: pixels within +-40 at or above 50% and 20% of peak excess. Median over rows, then over frames. world = px*depth/695 (yalms). Scripts: artifacts/implement-084c-w493/ (meas.py, table.py, table2.py, series.py).",
+ "frames_dir": "artifacts/implement-084c-w493/ (local only, not published); stray/ holds frames of a failed zone change and is not evidence",
+ "table_noon": {
+  "columns": [
+   "core_px",
+   "half_brightness_px",
+   "half_blueness_px",
+   "glow20_px",
+   "median_depth_yalm",
+   "half_blueness_yalm",
+   "glow20_yalm"
+  ],
+  "289 r10 (control, pillars 45,30,330,315)": [
+   1.0,
+   13,
+   13,
+   26.5,
+   10.7,
+   0.2,
+   0.41
+  ],
+  "230 r10 (pillars 225,210)": [
+   1.5,
+   11,
+   11.5,
+   25.5,
+   11.6,
+   0.19,
+   0.42
+  ],
+  "289 r6 (pillars 45,30,330,315)": [
+   1.8,
+   16.8,
+   16.2,
+   32,
+   7.5,
+   0.18,
+   0.35
+  ],
+  "230 r6 (7 pillars)": [
+   2.5,
+   13,
+   14,
+   29.5,
+   9.1,
+   0.18,
+   0.39
+  ]
+ },
+ "table_night_glow20_yalm": {
+  "289 r10": 0.4,
+  "289 r6": 0.39,
+  "230 r10": 0.39,
+  "230 r6": 0.37
+ },
+ "half_distance": {
+  "pillar": "230 r10, 225 degrees",
+  "depth_yalm": [
+   10.77,
+   4.8
+  ],
+  "core_px": [
+   2,
+   4
+  ],
+  "half_brightness_px": [
+   13,
+   29
+  ],
+  "half_blueness_px": [
+   13,
+   31
+  ],
+  "glow20_px": [
+   29,
+   66
+  ],
+  "result": "widths scale by 2.2-2.4 for a depth ratio of 2.24: world-space"
+ },
+ "pulse": {
+  "frames": "series-r6-00..59, 0.17 s apart, one 230 r6 pillar at depth 9.86",
+  "glow20_px": [
+   22.5,
+   28.5
+  ],
+  "half_brightness_px": [
+   11,
+   12
+  ],
+  "period_s": 1.06,
+  "stored_w421_frames": "24 frames of artifacts/implement-084c-w421/r6-y*.png give glow20 0.29..0.40 yalm (median 0.35); r6-y059, the w485 radius-6 reference frame, is at the low end (0.29)"
+ },
+ "answer": "The halo width follows neither radius nor zone: it is world-space (constant in yalms, so pixels scale with 1/depth), not screen-space, and its faint outer part pulses with a period of about 1.06 s.",
+ "why_w485_saw_r10_wider": [
+  "Its radius-6 reference frame (w421 r6-y059) is at the narrow phase of the pulse; frame 14 (radius 10) is near the wide phase",
+  "The radius-10 pillars are 9.8-11.6 yalms deep (60-71 px/yalm), not 87 px/yalm",
+  "b>=160 is an absolute threshold, so it reads wider on the bright zone 289 ground than on the dark zone 230 wall",
+  "Each radius used a different background rule (w2.py and r10h.py)"
+ ],
+ "fix_consequence": "objective_fence.rs: keep one world-space profile with no radius or zone term. Widen it to the reference mean: glow20 about 0.37 yalm (pulse 0.32-0.40) and half blueness about 0.18 yalm. Kuluu in the w485 radius-10 frame reads 0.27 and 0.14. Core unchanged. A pulse of about +-12% in the outer width, period 1.06 s, follows the reference; the half-brightness width barely moves.",
+ "uncertainty": [
+  "The pulse was timed in one zone at one radius",
+  "Far pillars (depth 13-16) read 0.33 yalm glow20, about 15% low; they are few pixels wide",
+  "Fog and ambient values were not read, because width does not follow zone",
+  "The radial alpha profile at a fixed pulse phase was not extracted; the stops still need a fit",
+  "Kuluu's 0.27 and 0.14 yalm are the w485 radius-10 pixel widths converted at the frame-14 pillar depths, not a new Kuluu capture"
+ ]
+}

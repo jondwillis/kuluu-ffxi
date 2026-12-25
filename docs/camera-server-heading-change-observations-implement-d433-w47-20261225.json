@@ -1,0 +1,206 @@
+{
+ "bead": "kuluu-next-hb65t",
+ "actor": "implement-d433-w47",
+ "date": "2026-12-25",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "build": "FFXiMain 2026-11-02, unpacked sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "profile": "baseline, 15 FPS, 1280x720",
+  "host": "JonathaMini8044, macOS Metal"
+ },
+ "kuluu": "main 9466a341e, baseline profile",
+ "method": "Each client sends the same GM line '!exec player:setPos(x,y,z,rot)' for its own character. Camera yaw read before and 6 s after: reference FFXI_MOTIONLOG, Kuluu world_input camera.chase_yaw. Some steps first turn both cameras 38.4 degrees off the heading.",
+ "result": "Both cameras snap behind the new heading in every step: headings 64, 128, 192 from an aligned camera and from a turned camera, the same heading sent again with a turned camera, and three position plus heading changes. In the reference convention yaw = heading*360/256; in Kuluu chase_yaw = 270 - heading*360/256 (mod 360). The two agree at every step.",
+ "samples": [
+  {
+   "label": "camera behind, same position",
+   "xyz": "150,-2,162",
+   "rot": 64,
+   "before": {
+    "ref_cam_deg": -0.0,
+    "ref_heading_deg": 0.0,
+    "nat_chase_yaw_deg": 270.0,
+    "nat_heading": 0
+   },
+   "after": {
+    "ref_cam_deg": 90.0,
+    "ref_heading_deg": 90.0,
+    "nat_chase_yaw_deg": 180.0,
+    "nat_heading": 64
+   }
+  },
+  {
+   "label": "camera behind, same position",
+   "xyz": "150,-2,162",
+   "rot": 128,
+   "before": {
+    "ref_cam_deg": 90.0,
+    "ref_heading_deg": 90.0,
+    "nat_chase_yaw_deg": 180.0,
+    "nat_heading": 64
+   },
+   "after": {
+    "ref_cam_deg": -179.9888,
+    "ref_heading_deg": -179.99,
+    "nat_chase_yaw_deg": 90.0,
+    "nat_heading": 128
+   }
+  },
+  {
+   "label": "camera behind, same position",
+   "xyz": "150,-2,162",
+   "rot": 192,
+   "before": {
+    "ref_cam_deg": -179.9888,
+    "ref_heading_deg": -179.99,
+    "nat_chase_yaw_deg": 90.0,
+    "nat_heading": 128
+   },
+   "after": {
+    "ref_cam_deg": -89.9888,
+    "ref_heading_deg": -89.99,
+    "nat_chase_yaw_deg": 0.0,
+    "nat_heading": 192
+   }
+  },
+  {
+   "label": "back to 0",
+   "xyz": "150,-2,162",
+   "rot": 0,
+   "before": {
+    "ref_cam_deg": -89.9888,
+    "ref_heading_deg": -89.99,
+    "nat_chase_yaw_deg": 0.0,
+    "nat_heading": 192
+   },
+   "after": {
+    "ref_cam_deg": -0.0,
+    "ref_heading_deg": 0.0,
+    "nat_chase_yaw_deg": 270.0,
+    "nat_heading": 0
+   }
+  },
+  {
+   "label": "camera turned off heading, same position",
+   "xyz": "150,-2,162",
+   "rot": 64,
+   "before": {
+    "ref_cam_deg": 38.3987,
+    "ref_heading_deg": 0.0,
+    "nat_chase_yaw_deg": 231.6,
+    "nat_heading": 0
+   },
+   "after": {
+    "ref_cam_deg": 90.0,
+    "ref_heading_deg": 90.0,
+    "nat_chase_yaw_deg": 180.0,
+    "nat_heading": 64
+   }
+  },
+  {
+   "label": "camera turned off heading, same position",
+   "xyz": "150,-2,162",
+   "rot": 128,
+   "before": {
+    "ref_cam_deg": 128.4,
+    "ref_heading_deg": 90.0,
+    "nat_chase_yaw_deg": 141.6,
+    "nat_heading": 64
+   },
+   "after": {
+    "ref_cam_deg": -179.9888,
+    "ref_heading_deg": -179.99,
+    "nat_chase_yaw_deg": 90.0,
+    "nat_heading": 128
+   }
+  },
+  {
+   "label": "camera turned off heading, same position",
+   "xyz": "150,-2,162",
+   "rot": 192,
+   "before": {
+    "ref_cam_deg": -141.5707,
+    "ref_heading_deg": -179.99,
+    "nat_chase_yaw_deg": 51.6,
+    "nat_heading": 128
+   },
+   "after": {
+    "ref_cam_deg": -89.9888,
+    "ref_heading_deg": -89.99,
+    "nat_chase_yaw_deg": 0.0,
+    "nat_heading": 192
+   }
+  },
+  {
+   "label": "same heading again, camera turned",
+   "xyz": "150,-2,162",
+   "rot": 192,
+   "before": {
+    "ref_cam_deg": -51.5913,
+    "ref_heading_deg": -89.99,
+    "nat_chase_yaw_deg": 321.6,
+    "nat_heading": 192
+   },
+   "after": {
+    "ref_cam_deg": -89.9888,
+    "ref_heading_deg": -89.99,
+    "nat_chase_yaw_deg": 0.0,
+    "nat_heading": 192
+   }
+  },
+  {
+   "label": "position and heading change",
+   "xyz": "150,-2,150",
+   "rot": 0,
+   "before": {
+    "ref_cam_deg": -51.5913,
+    "ref_heading_deg": -89.99,
+    "nat_chase_yaw_deg": 321.6,
+    "nat_heading": 192
+   },
+   "after": {
+    "ref_cam_deg": -0.0,
+    "ref_heading_deg": 0.0,
+    "nat_chase_yaw_deg": 270.0,
+    "nat_heading": 0
+   }
+  },
+  {
+   "label": "position and heading change",
+   "xyz": "150,-2,162",
+   "rot": 64,
+   "before": {
+    "ref_cam_deg": 38.3976,
+    "ref_heading_deg": 0.0,
+    "nat_chase_yaw_deg": 231.6,
+    "nat_heading": 0
+   },
+   "after": {
+    "ref_cam_deg": 90.0,
+    "ref_heading_deg": 90.0,
+    "nat_chase_yaw_deg": 180.0,
+    "nat_heading": 64
+   }
+  },
+  {
+   "label": "position and heading change",
+   "xyz": "150,-2,150",
+   "rot": 160,
+   "before": {
+    "ref_cam_deg": 128.3987,
+    "ref_heading_deg": 90.0,
+    "nat_chase_yaw_deg": 141.6,
+    "nat_heading": 64
+   },
+   "after": {
+    "ref_cam_deg": -134.9899,
+    "ref_heading_deg": -134.99,
+    "nat_chase_yaw_deg": 45.0,
+    "nat_heading": 160
+   }
+  }
+ ],
+ "conclusion": "No client difference. The earlier difference (implement-d433-w40) came from the two drivers setting the heading by different routes: a Kuluu key-drive face is local and sends no server heading change.",
+ "evidence": "artifacts/implement-d433-w47/ (heading.jsonl, h.py, h.log, motion.log)"
+}

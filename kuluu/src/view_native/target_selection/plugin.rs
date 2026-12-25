@@ -6,6 +6,7 @@ use crate::view_native::input;
 use crate::view_native::text_input;
 use crate::view_native::AppPhase;
 
+use super::actor_order::{self, ActorOrder};
 use super::model::TargetRequest;
 use super::{ground_target, input as selection_input, sub_target};
 
@@ -21,7 +22,8 @@ pub struct TargetSelectionSet;
 pub struct SubTargetStartSet;
 
 /// Owns the baseline target selection systems: Tab/Shift-Tab cycle, F8 and
-/// other nearest keys, Enter with no target, and the sub-target start step.
+/// other nearest keys, Enter with no target, the sub-target start step, and the
+/// [`ActorOrder`] that breaks a first pick's tie.
 ///
 /// An enhanced selector replaces this plugin as the single selection owner;
 /// omitting it leaves chat, menus, camera, and the rest of world input working.
@@ -29,7 +31,8 @@ pub struct TargetSelectionPlugin;
 
 impl Plugin for TargetSelectionPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<TargetRequest>()
+        app.init_resource::<ActorOrder>()
+            .add_message::<TargetRequest>()
             .add_message::<kuluu_render::hud::chat_panel::DismissLogRow>()
             .configure_sets(
                 Update,
@@ -44,6 +47,7 @@ impl Plugin for TargetSelectionPlugin {
             .add_systems(
                 Update,
                 (
+                    actor_order::update_actor_order_system,
                     selection_input::map_target_input_system,
                     selection_input::apply_target_request_system,
                 )
