@@ -370,6 +370,19 @@ mod tests {
         );
     }
 
+    #[test]
+    fn the_set_editor_levels_are_titled_equipment_sets_and_options_keeps_the_set() {
+        let title = |kind| macro_help(kind, 0, None).unwrap().0;
+        for kind in [
+            MenuKind::EquipSetEdit { set: 0 },
+            MenuKind::EquipSetPiece { set: 0, slot: 0 },
+            MenuKind::EquipSetStorage { set: 0, slot: 0 },
+        ] {
+            assert_eq!(title(kind), "Equipment Sets", "{kind:?}");
+        }
+        assert_eq!(title(MenuKind::EquipSetOptions { set: 0 }), "Set001");
+    }
+
     fn app() -> App {
         let mut app = App::new();
         app.insert_resource(InputMode::World)
