@@ -7420,13 +7420,41 @@ mod tests {
                 param: 0,
             }]
         );
-        e.hold_action_pending(player, *b"em00");
+        e.hold_action_pending(player, EMOTE_ANIMATION_KEY);
         assert_eq!(e.step(), StepResult::Waiting, "the host's hold parks 0x99");
-        e.release_action_hold(player, *b"em00");
+        e.release_action_hold(player, EMOTE_ANIMATION_KEY);
         assert_eq!(
             e.step(),
             StepResult::Done,
             "the routine's end releases 0x99"
+        );
+    }
+
+    /// Zone 261 event 36 at 404 s: the player's file routine slo1 still runs when 0x6E plays the
+    /// wave. The wait at 0x99 is for the emote alone
+    /// (docs/event-emote-wait-rule-implement-084c-w256-20261225.json).
+    #[test]
+    fn animwait_ignores_another_routine_of_the_actor() {
+        const WAVE: u32 = 8;
+        const FILE_ROUTINE: FourCc = *b"slo1";
+        let player = ActorLookup(0x7FFF_FFF0);
+        let mut data = vec![OP_EMOT];
+        data.extend_from_slice(&player.0.to_le_bytes());
+        data.extend_from_slice(&REF0);
+        data.push(OP_ANIMWAIT);
+        data.extend_from_slice(&player.0.to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![WAVE]);
+        e.hold_action_pending(player, FILE_ROUTINE);
+        assert_eq!(e.step(), StepResult::Waiting, "the emote has yet to start");
+        e.take_cues();
+        e.hold_action_pending(player, EMOTE_ANIMATION_KEY);
+        assert_eq!(e.step(), StepResult::Waiting, "the emote holds 0x99");
+        e.release_action_hold(player, EMOTE_ANIMATION_KEY);
+        assert_eq!(
+            e.step(),
+            StepResult::Done,
+            "the file routine still runs, and 0x99 does not wait for it"
         );
     }
 

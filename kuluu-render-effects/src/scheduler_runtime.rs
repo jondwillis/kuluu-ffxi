@@ -7420,6 +7420,66 @@ mod tests {
         );
     }
 
+    /// Steps an event emote made of `stages` in 1 s frames and returns the time of its finish
+    /// report.
+    fn event_emote_report_secs(stages: Vec<TimedStage>) -> Option<u32> {
+        const LIMIT_SECS: u32 = 5;
+        const WAVE_ROUTINE: [u8; 4] = *b"em02";
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedMotionDone>()
+            .add_systems(
+                Update,
+                (tick_active_schedulers, capture_motion_done).chain(),
+            );
+        let mut sched = ActiveScheduler::from_scheduler(&make_scheduler(WAVE_ROUTINE, stages));
+        sched.cutscene_motion_actor = Some(kuluu_snapshot::CutsceneActor::LocalPlayer);
+        sched.cutscene_motion_key = Some(WAVE_ROUTINE);
+        app.world_mut().spawn(ActiveSchedulers::one(sched));
+        (1..=LIMIT_SECS).find(|_| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs(1));
+            app.update();
+            !app.world().resource::<CapturedMotionDone>().0.is_empty()
+        })
+    }
+
+    /// The event wait after an emote (0x99) ends when the emote has started, unless a busy stage
+    /// of its routine holds the actor. In zone 261 event 36 the wave, the nod and the blush have
+    /// none and the script goes on at once; a gathering emote has 0x1F for 180 frames and its
+    /// event stays open that long
+    /// (docs/event-emote-wait-rule-implement-084c-w256-20261225.json).
+    #[test]
+    fn an_event_emote_holds_its_event_only_for_its_busy_stages() {
+        const BUSY_FOR: u8 = 0x1F;
+        const BUSY_FRAMES: i16 = 180;
+        const WAVE_FRAMES: u32 = 148;
+        let motion = |end: u32| {
+            vec![
+                stage(0, StageKind::Motion, 0x05, *b"wav?"),
+                stage(end, StageKind::SoundOnCaster, 0x53, *b"snd1"),
+            ]
+        };
+        assert_eq!(
+            event_emote_report_secs(motion(WAVE_FRAMES)),
+            Some(1),
+            "the wave still plays, and the event goes on"
+        );
+
+        let mut busy = stage(0, StageKind::BusyFor, BUSY_FOR, [0; 4]);
+        busy.stage.duration_frames = BUSY_FRAMES;
+        let mut gathering = motion(0);
+        gathering.push(busy);
+        assert_eq!(
+            event_emote_report_secs(gathering),
+            Some(3),
+            "every stage has run, and the busy stage still holds the event"
+        );
+    }
+
     #[test]
     fn unmarked_routines_never_report_done() {
         let mut app = App::new();
