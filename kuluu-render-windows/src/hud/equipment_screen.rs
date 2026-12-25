@@ -464,7 +464,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                             header,
                                             EquipRole::StorageTitle,
                                             11.0,
-                                            theme::TITLE,
+                                            theme::TEXT,
                                         );
                                     });
                                 for i in 0..STORAGE_ROWS {
@@ -1349,7 +1349,7 @@ fn role_value(
             None => (String::new(), theme::TEXT, false),
         },
         EquipRole::StorageBadge => (String::new(), theme::TEXT, true),
-        EquipRole::StorageTitle => ("Storage Options▸".to_string(), theme::TITLE, true),
+        EquipRole::StorageTitle => ("Storage Options \u{25B6}".to_string(), theme::TEXT, true),
         EquipRole::StorageRow(i) => {
             let list_idx = storage_start + i;
             if storage_rows.is_empty() && i == 0 {
@@ -1470,6 +1470,43 @@ mod tests {
             spacing,
             Some(&LetterSpacing::Px(style::text_size::FORM_TRACKING_PX))
         );
+    }
+
+    /// The header is white, and its arrow is the full-size triangle
+    /// (artifacts/implement-084c-w115/equipment_ref.png).
+    #[test]
+    fn the_storage_header_is_white_with_a_full_size_arrow() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_equipment_screen);
+        app.update();
+        let world = app.world_mut();
+        let spawned = world
+            .query::<(&EquipText, &TextColor)>()
+            .iter(world)
+            .find(|(text, _)| text.0 == EquipRole::StorageTitle)
+            .map(|(_, color)| color.0);
+        assert_eq!(spawned, Some(theme::TEXT));
+
+        let summary = super::super::character_summary::character_summary(
+            &kuluu_snapshot::SceneSnapshot::default(),
+            &super::super::status_text::StatusText::default(),
+        );
+        let (text, color, _) = role_value(
+            EquipRole::StorageTitle,
+            &summary,
+            &kuluu_snapshot::SceneSnapshot::default(),
+            None,
+            EquipmentIndex::Main,
+            false,
+            "",
+            &[],
+            &[],
+            0,
+        );
+        assert_eq!(text, "Storage Options \u{25B6}");
+        assert_eq!(color, theme::TEXT);
     }
 
     #[test]

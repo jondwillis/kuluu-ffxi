@@ -1,4 +1,4 @@
-//! Other player characters while the local player is in an event.
+//! Player characters, and non-participants, while the local player is in an event.
 //!
 //! The reference draws no other player character, and no name over one, while
 //! its own player is in zone 53 Halshaob event 300. A client whose player is
@@ -14,9 +14,16 @@
 //! one second in the survey. That delay is load latency, not a timer, so the
 //! hide here ends with the event ("reference_rule" in the same document).
 //!
-//! When the session keeps one span open across chained events, a word set by
-//! one event holds until the span ends, while the reference clears it at each
-//! event start. The server's own mode word does not reach the render yet.
+//! The server sends a second mode word with the event
+//! ([`CutsceneCue::ServerMode`]), and the two combine. When the session keeps one
+//! span open across chained events, an opcode 0x38 word set by one event holds
+//! until the span ends, while the reference clears it at each event start.
+//!
+//! The own character is withheld by the server's own hide flag, not by bit 0x02
+//! (docs/event-own-character-hide-reference-implement-084c-w384-20261225.json).
+//! That record also shows the reference removing it for a moment on bit 0x02, and
+//! leaving it out of the first camera shot with neither input set. Kuluu does
+//! neither.
 //!
 //! Bit 0x10 of the same word withholds every NPC, mob and pet that does not take
 //! part in the event. Zone 53 event 300 hides a stock NPC and both pets, and
@@ -35,7 +42,7 @@ use kuluu_snapshot::{CutsceneCue, EntityKind, ViewerEvent};
 use kuluu_render_core::components::WorldEntity;
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::schedule_sets::CutsceneSet;
-use kuluu_render_core::snapshot::EventLog;
+use kuluu_render_core::snapshot::{EventLog, SceneState};
 
 /// The mode-word bit that withholds other player characters.
 pub const MODE_HIDES_OTHER_PCS: u16 = 0x02;
@@ -55,6 +62,10 @@ pub struct EventOtherPcHide {
     /// The latest 0x38 mode word of the running event. Zero outside an event
     /// and at the start of each event.
     mode: u16,
+    /// The server's mode word for the running event.
+    server_mode: u16,
+    /// Whether the server's hide flag is on the own character during the event.
+    own_hidden: bool,
     /// Server ids of the actors that take part in the running event.
     participants: BTreeSet<u32>,
 }
@@ -67,6 +78,7 @@ impl EventOtherPcHide {
             in_event: true,
             mode,
             participants: BTreeSet::new(),
+            ..Self::default()
         }
     }
 
@@ -77,9 +89,13 @@ impl EventOtherPcHide {
         self
     }
 
-    /// True while the running event's mode word withholds any actor.
+    /// True while the running event withholds any actor.
     pub fn active(&self) -> bool {
-        self.mode & (MODE_HIDES_OTHER_PCS | MODE_HIDES_NON_PARTICIPANTS) != 0
+        self.own_hidden || self.word() & (MODE_HIDES_OTHER_PCS | MODE_HIDES_NON_PARTICIPANTS) != 0
+    }
+
+    fn word(&self) -> u16 {
+        self.mode | self.server_mode
     }
 
     /// Whether the running event lists the server id as a participant.
@@ -105,19 +121,22 @@ impl EventOtherPcHide {
 
     /// Whether this hide withholds the wire entity `id` of `kind`. Bit 0x02
     /// withholds another player character, and a mount goes with its rider.
-    /// The local player and its mount stay drawn. Bit 0x10 withholds an NPC,
+    /// The server's hide flag withholds the local player and its mount. Bit 0x10 withholds an NPC,
     /// mob or pet that does not take part in the event.
     pub fn withholds(&self, table: &EntityTable, id: u32, kind: EntityKind) -> bool {
         match kind {
             EntityKind::Pc => {
-                if self.mode & MODE_HIDES_OTHER_PCS == 0 {
-                    return false;
-                }
                 let rider = crate::scene::mount_actor_rider(id).unwrap_or(id);
-                table.self_id().is_some_and(|self_id| self_id != rider)
+                table.self_id().is_some_and(|self_id| {
+                    if self_id == rider {
+                        self.own_hidden
+                    } else {
+                        self.word() & MODE_HIDES_OTHER_PCS != 0
+                    }
+                })
             }
             EntityKind::Npc | EntityKind::Mob | EntityKind::Pet => {
-                self.mode & MODE_HIDES_NON_PARTICIPANTS != 0 && !self.participants.contains(&id)
+                self.word() & MODE_HIDES_NON_PARTICIPANTS != 0 && !self.participants.contains(&id)
             }
             EntityKind::Other => false,
         }
@@ -152,6 +171,7 @@ impl Plugin for EventOtherPcPlugin {
 /// span, and each span starts from a zero word.
 fn track_event_other_pcs(
     events: Res<EventLog>,
+    scene: Option<Res<SceneState>>,
     mut cursor: Local<u64>,
     mut hide: ResMut<EventOtherPcHide>,
 ) {
@@ -170,6 +190,9 @@ fn track_event_other_pcs(
                 cue: CutsceneCue::LocalMode { mode },
             } if next.in_event => next.mode = *mode,
             ViewerEvent::Cutscene {
+                cue: CutsceneCue::ServerMode { mode },
+            } if next.in_event => next.server_mode = *mode,
+            ViewerEvent::Cutscene {
                 cue: CutsceneCue::EventParticipant { server_id },
             } if next.in_event => {
                 next.participants.insert(*server_id);
@@ -181,12 +204,14 @@ fn track_event_other_pcs(
         }
     }
     *cursor = total;
+    next.own_hidden = next.in_event && scene.is_some_and(|scene| scene.snapshot.self_hide_flag);
     hide.set_if_neq(next);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_core::snapshot::SceneState;
 
     const SELF_ID: u32 = 7;
     const OTHER_ID: u32 = 8;
@@ -198,6 +223,7 @@ mod tests {
     fn app() -> App {
         let mut app = App::new();
         app.init_resource::<Time>()
+            .init_resource::<SceneState>()
             .init_resource::<EventLog>()
             .init_resource::<EntityTable>()
             .configure_sets(
@@ -425,5 +451,80 @@ mod tests {
                 "{exit:?} closed the span"
             );
         }
+    }
+
+    /// Zone 4 event 14, the Manaclipper departure: the server's mode word.
+    const DEPARTURE_MODE: u16 = 0x010B;
+
+    fn server_mode(app: &mut App, mode: u16) {
+        push(app, ViewerEvent::CutsceneStarted { event_id: 14 });
+        push(
+            app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::ServerMode { mode },
+            },
+        );
+        app.update();
+    }
+
+    fn set_hide_flag(app: &mut App, hide: bool) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_hide_flag = hide;
+        app.update();
+    }
+
+    #[test]
+    fn the_server_mode_word_withholds_other_pcs_without_a_mode_cue() {
+        let mut app = app();
+        server_mode(&mut app, DEPARTURE_MODE);
+        assert!(hides(&app, OTHER_ID, EntityKind::Pc));
+        assert!(!hides(&app, OTHER_ID, EntityKind::Npc), "bit 0x10 clear");
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "no own hide flag");
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::LocalMode { mode: 0x2010 },
+            },
+        );
+        app.update();
+        assert!(hides(&app, OTHER_ID, EntityKind::Pc), "the words combine");
+        assert!(hides(&app, OTHER_ID, EntityKind::Npc));
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "event end");
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 15 });
+        app.update();
+        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "a new event");
+    }
+
+    #[test]
+    fn the_own_hide_flag_withholds_the_own_player_during_an_event() {
+        let mut app = app();
+        set_hide_flag(&mut app, true);
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "no event");
+        server_mode(&mut app, 0x0109);
+        assert!(hides(&app, SELF_ID, EntityKind::Pc));
+        assert!(hides(
+            &app,
+            crate::scene::mount_actor_id(SELF_ID),
+            EntityKind::Pc
+        ));
+        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "bit 0x02 clear");
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::EventParticipant { server_id: SELF_ID },
+            },
+        );
+        app.update();
+        assert!(hides(&app, SELF_ID, EntityKind::Pc), "admitted");
+        set_hide_flag(&mut app, false);
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "flag cleared");
+        set_hide_flag(&mut app, true);
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "event end");
     }
 }

@@ -137,6 +137,29 @@ fn the_login_box_centres_its_prompt_and_sizes_yes_and_no_to_the_box() {
     );
 }
 
+/// The reference draws every question box at the same height, so the login box
+/// centres in the area above the footer as the register box does.
+#[test]
+fn the_login_box_centres_above_the_footer_as_the_other_boxes_do() {
+    use bevy::ecs::system::RunSystemOnce;
+
+    let mut world = World::new();
+    world.insert_resource(LoginConfirmState(Some(LoginConfirm::open(shadecheck()))));
+    world.run_system_once(sync_login_confirm_view).unwrap();
+    world.flush();
+
+    let root = world
+        .query_filtered::<&Node, With<super::view::LoginConfirmRoot>>()
+        .single(&world)
+        .expect("one box screen");
+    assert_eq!(
+        root.padding,
+        crate::view_native::launcher_ui::lobby::screen_root().padding
+    );
+    assert_eq!(root.justify_content, JustifyContent::Center);
+    assert_eq!(root.align_items, AlignItems::Center);
+}
+
 fn confirm_app() -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, StatesPlugin))

@@ -49,6 +49,7 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
         },
         Cue::CameraLock { lock } => wire::CutsceneCue::CameraLock { lock },
         Cue::LocalMode { mode } => wire::CutsceneCue::LocalMode { mode },
+        Cue::ServerMode { mode } => wire::CutsceneCue::ServerMode { mode },
         Cue::EventParticipant { server_id } => wire::CutsceneCue::EventParticipant { server_id },
         Cue::PlayerControl { locked } => wire::CutsceneCue::PlayerControl { locked },
         Cue::PresentationKeep => wire::CutsceneCue::PresentationKeep,

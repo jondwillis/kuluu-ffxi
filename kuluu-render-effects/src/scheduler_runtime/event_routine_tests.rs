@@ -504,8 +504,15 @@ fn the_actor_camera_stage_switches_the_camera_actor_of_an_event() {
         let mut app = App::new();
         app.add_message::<SchedulerStageEvent>()
             .init_resource::<CutsceneCameraTasks>()
-            .add_systems(Update, dispatch_actor_camera_stages);
-        let (device, _) = spawn_device(
+            .add_systems(
+                Update,
+                (
+                    dispatch_actor_camera_stages,
+                    crate::cutscene_camera::mark_actor_camera_driver,
+                )
+                    .chain(),
+            );
+        let (device, child) = spawn_device(
             &mut app,
             vec![
                 routine(*b"cmon", vec![marker(0), on], event),
@@ -529,6 +536,11 @@ fn the_actor_camera_stage_switches_the_camera_actor_of_an_event() {
                 app.world().resource::<CutsceneCameraTasks>().actor_camera(),
                 driver
             );
+            let actor = app
+                .world()
+                .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+                .unwrap();
+            assert_eq!(actor.drives_event_camera(), driver.is_some());
         }
     }
 }

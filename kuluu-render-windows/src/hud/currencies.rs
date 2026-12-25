@@ -618,7 +618,7 @@ mod tests {
         );
     }
 
-    /// The reference draws the rows upright and proportional.
+    /// The reference draws the row names upright and proportional.
     #[test]
     fn rows_draw_in_the_upright_list_text_role() {
         let mut app = App::new();
@@ -646,16 +646,40 @@ mod tests {
             assert!(!menu_face);
             assert!(proportional);
         }
-        let mut values = app
-            .world_mut()
-            .query::<(&Text, Has<crate::hud::typography::ProportionalFace>)>();
-        let values: Vec<bool> = values
+    }
+
+    /// The reference draws the value column slanted and smaller than the names
+    /// (artifacts/implement-084c-w113/currencies_ref.png).
+    #[test]
+    fn values_draw_slanted_at_the_value_size() {
+        let mut app = App::new();
+        app.init_resource::<CurrencyViewport>()
+            .init_resource::<SceneState>()
+            .init_resource::<CurrencyText>()
+            .insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Currencies {
+                page: 1,
+            })))
+            .add_systems(Startup, spawn_currency_panel)
+            .add_systems(Update, update_currency_panel.before(MenuListSet));
+        menu_list::probe::add_draw(&mut app);
+        app.update();
+        let mut values = app.world_mut().query::<(
+            &Text,
+            &TextFont,
+            Has<crate::hud::typography::CatalogueItalic>,
+            Has<crate::hud::typography::ProportionalFace>,
+        )>();
+        let values: Vec<_> = values
             .iter(app.world())
-            .filter(|(text, _)| text.0 == "0")
-            .map(|(_, proportional)| proportional)
+            .filter(|(text, ..)| text.0 == "0")
             .collect();
         assert!(!values.is_empty());
-        assert!(values.into_iter().all(|proportional| proportional));
+        let size = style::text_font(style::text_size::VALUE).font_size;
+        for (_, font, slanted, proportional) in values {
+            assert_eq!(font.font_size, size);
+            assert!(slanted);
+            assert!(!proportional);
+        }
     }
 
     #[test]
