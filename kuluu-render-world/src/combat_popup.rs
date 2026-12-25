@@ -9,7 +9,7 @@
 //!   character outside the party, for about 0.6 s; it takes the damage numbers' size and motion
 //!   and rests about a tenth of a yalm lower.
 //! - While a damage or recovery number moves, a coloured echo trails it: blue behind a recovery,
-//!   dim red behind damage
+//!   dim red behind damage, added to what is behind it
 //!   (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
 //! - Config > Misc. > Damage Display Log draws no popups (`kuluu_render_core::damage_display`).
 //! - Damage on another actor is near white over pink; damage on the local player is salmon
@@ -122,24 +122,25 @@ struct EchoLook {
     strength: f32,
 }
 
-/// Read from one lossless reference frame of a recovery number
-/// (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
+/// The echo is added to what is behind it. This colour, added in linear light, lands on the
+/// reference pixels of a recovery number over grass and over hair (kuluu-next-t448a,
+/// artifacts/implement-084c-w61/cure/s3z.png).
 const RECOVERY_ECHO: EchoLook = EchoLook {
-    color: Color::srgb_u8(20, 60, 220),
+    color: Color::srgb_u8(56, 121, 243),
     strength: 1.0,
 };
-/// The colour is that of the reference's damage echo element. The strength is chosen by eye: no
-/// frame isolates it (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
+/// Fitted to what the reference adds under a dealt number over dark ground (kuluu-next-t448a,
+/// artifacts/implement-084c-w61/damage/dmg2.png).
 const DAMAGE_ECHO: EchoLook = EchoLook {
-    color: Color::srgb_u8(150, 38, 38),
-    strength: 0.4,
+    color: Color::srgb_u8(165, 64, 56),
+    strength: 1.0,
 };
 /// Game frames by which the echo's position lags the number. The reference trail is 3 to 5 px of
 /// a 720-line frame, one to two frames of the bounce.
 const ECHO_LAG_FRAMES: f32 = 1.0;
 /// Rise differences below this, in yalms, count as holding still.
 const ECHO_STILL_YALMS: f32 = 1e-4;
-/// How far an echo sorts behind its own number, in yalms, so the fill blends over it.
+/// How far an echo sorts behind its own number, in yalms, so the fill covers it.
 const ECHO_SORT_STEP: f32 = 0.01;
 
 /// World-space drop below the nameplate anchor of the popup's first opaque frame. With the
@@ -638,6 +639,7 @@ fn spawn_popup(
                 texture: images.add(raster.image),
                 alpha: 0.0,
                 sort_behind: SORT_BEHIND_NAME,
+                additive: false,
             },
             Transform::from_translation(Vec3::new(0.0, -1_000_000.0, 0.0)),
             Visibility::Hidden,
@@ -660,6 +662,7 @@ fn spawn_popup(
             texture: images.add(echo.image),
             alpha: 0.0,
             sort_behind: SORT_BEHIND_NAME + ECHO_SORT_STEP,
+            additive: true,
         },
         Transform::from_translation(Vec3::new(0.0, -1_000_000.0, 0.0)),
         Visibility::Hidden,
