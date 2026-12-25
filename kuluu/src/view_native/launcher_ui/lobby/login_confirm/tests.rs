@@ -6,8 +6,10 @@ use kuluu_session::lobby_client::CharSlot;
 
 use super::super::cues;
 use super::super::input::LobbyKey;
+use super::super::warning_mark;
 use super::super::{LobbyContractsPlugin, LobbyPromptOpen, LoginRequested};
 use super::model::{Choice, ConfirmPrompt, LoginConfirm, LoginConfirmState, Outcome};
+use super::view::sync_login_confirm_view;
 use super::LoginConfirmPlugin;
 use crate::view_native::launcher_ui::{LauncherState, SelectedChar};
 use crate::view_native::AppPhase;
@@ -66,6 +68,31 @@ fn escape_presses_keep_the_prompt_open_without_a_cue() {
     let open = app.world().resource::<LoginConfirmState>();
     assert_eq!(open.0.as_ref().map(|c| c.cursor), Some(Choice::Yes));
     assert!(app.world().resource::<SelectedChar>().0.is_none());
+}
+
+#[test]
+fn the_login_prompt_stands_in_the_framed_question_box() {
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render::hud::style::{space, theme};
+
+    let mut world = World::new();
+    world.insert_resource(LoginConfirmState(Some(LoginConfirm::open(shadecheck()))));
+    world.run_system_once(sync_login_confirm_view).unwrap();
+    world.flush();
+
+    let mark = world
+        .query_filtered::<Entity, With<warning_mark::WarningMark>>()
+        .single(&world)
+        .expect("one warning mark");
+    let line = world.get::<ChildOf>(mark).expect("its line").parent();
+    let frame = world.get::<ChildOf>(line).expect("its box").parent();
+    assert_eq!(
+        world.get::<BorderColor>(frame),
+        Some(&BorderColor::all(theme::FRAME_EDGE))
+    );
+    let node = world.get::<Node>(frame).unwrap();
+    assert_eq!(node.min_width, space::PANEL_WIDTH.times(4.5).val());
+    assert_eq!(node.min_height, space::MARGIN.times(9.0).val());
 }
 
 fn confirm_app() -> App {

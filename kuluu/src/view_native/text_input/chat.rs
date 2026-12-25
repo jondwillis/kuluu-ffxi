@@ -941,6 +941,50 @@ mod plugin_tests {
         assert_eq!(app.world().resource::<RestStance>().kind, RestKind::Heal);
     }
 
+    /// The reference poses at the server status and never at the send
+    /// (docs/play-clip-sequences-paired-implement-084c-w316-20261224.json).
+    #[test]
+    fn a_typed_rest_poses_once_when_the_late_server_status_arrives() {
+        use ffxi_proto::decode::animation;
+        use kuluu_render::combat_stance::{
+            reconcile_self_rest_stance_system, RestKind, RestStance,
+        };
+        const FRAME: std::time::Duration = std::time::Duration::from_millis(33);
+        const IN_FLIGHT_FRAMES: usize = 90;
+
+        for (line, status, rest) in [
+            ("/heal", animation::HEALING, RestKind::Heal),
+            ("/sit", animation::SIT, RestKind::Sit),
+        ] {
+            let (mut app, mut rx) = app(true);
+            app.init_resource::<Time>()
+                .add_systems(Update, reconcile_self_rest_stance_system);
+            app.world_mut().resource_mut::<SceneState>().snapshot.stage =
+                kuluu_snapshot::Stage::InZone;
+
+            let mut poses = vec![RestKind::None];
+            for (before, after) in [(animation::NONE, status), (status, animation::NONE)] {
+                submit_line(&mut app, line);
+                for answer in [before, after] {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .self_server_status = answer;
+                    for _ in 0..IN_FLIGHT_FRAMES {
+                        app.world_mut().resource_mut::<Time>().advance_by(FRAME);
+                        app.update();
+                        let pose = app.world().resource::<RestStance>().kind;
+                        if poses.last() != Some(&pose) {
+                            poses.push(pose);
+                        }
+                    }
+                }
+            }
+            assert_eq!(poses, [RestKind::None, rest, RestKind::None], "{line}");
+            assert_eq!(sent(&mut rx).len(), 2, "{line}: one request for each line");
+        }
+    }
+
     /// The reference sent mode 0 for `/sit`, 1 for `/sit on` and 2 for
     /// `/sit off`, and sent it again when the pose did not change.
     #[test]

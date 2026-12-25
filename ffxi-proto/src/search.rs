@@ -919,26 +919,12 @@ pub enum SearchCriterion {
     Unity(u8),
     /// The id of the equipped linkshell.
     Linkshell(u32),
-    /// Monstrosity's Current Area. The Current Region and All Areas requests
-    /// were not captured.
+    /// Monstrosity's Current Area. Its other two rows are
+    /// [`PlayerSearchRequest::MonstrosityRegion`] and
+    /// [`PlayerSearchRequest::MonstrosityAllAreas`].
     Monstrosity,
-    /// A comment category. Only the first three categories were captured;
-    /// [`PlayerSearchRequest::criterion`] refuses the others.
+    /// A comment category.
     Comment(crate::map::search_comment::Genre),
-}
-
-impl SearchCriterion {
-    /// Whether the request of this criterion was captured.
-    pub fn is_observed(self) -> bool {
-        use crate::map::search_comment::Genre;
-        match self {
-            Self::Comment(genre) => matches!(
-                genre,
-                Genre::ExpParty | Genre::BattleContent | Genre::MissionsAndQuests
-            ),
-            _ => true,
-        }
-    }
 }
 
 /// The player searches whose conditions the reference was observed to send.
@@ -964,6 +950,13 @@ pub enum PlayerSearchRequest {
     /// Players in every known area as the Search area list's All Areas row
     /// asks: the query header with no end tag.
     WorldMenu,
+    /// Monstrosity's Current Region: the region's zones, then the Monstrosity
+    /// condition
+    /// (docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json).
+    MonstrosityRegion(Vec<u16>),
+    /// Monstrosity's All Areas: the Monstrosity condition with no area and no
+    /// end tag, from the same record.
+    MonstrosityAllAreas,
     /// The players called `name` in every known area, as the Link menu's
     /// Search row asks. The query is its own request type with one name
     /// condition and no end tag (`testdata/search/player_search_link_name.hex`).
@@ -1001,10 +994,9 @@ impl PlayerSearchRequest {
     }
 
     /// The request for `criterion` in `zone`, or `None` for a zone id the
-    /// field cannot hold or a criterion that was not captured.
+    /// field cannot hold.
     pub fn criterion(zone: u16, criterion: SearchCriterion) -> Option<Self> {
-        (zone < ZONE_FIELD_LIMIT && criterion.is_observed())
-            .then_some(Self::Criterion { zone, criterion })
+        (zone < ZONE_FIELD_LIMIT).then_some(Self::Criterion { zone, criterion })
     }
 
     /// True when the query fits the fixed 76-byte frame every capture used.
@@ -1048,6 +1040,20 @@ impl PlayerSearchRequest {
                 (TCP_SEARCH, ConditionBits::criterion(*zone, *criterion))
             }
             Self::WorldMenu => (TCP_SEARCH_ALL, ConditionBits::new().into_header()),
+            Self::MonstrosityRegion(zones) => {
+                let mut bits = ConditionBits::new();
+                for zone in zones {
+                    bits.entry(condition_tag::AREA, 10, u32::from(*zone));
+                }
+                bits.push(condition_tag::END, 7);
+                bits.flags2(0, MONSTROSITY_SEARCH_FLAG);
+                (TCP_SEARCH_ALL, bits.into_header())
+            }
+            Self::MonstrosityAllAreas => {
+                let mut bits = ConditionBits::new();
+                bits.flags2(0, MONSTROSITY_SEARCH_FLAG);
+                (TCP_SEARCH_ALL, bits.into_header())
+            }
             Self::MuteList => {
                 let mut bits = ConditionBits::new();
                 bits.flags2(0, MUTED_SEARCH_FLAG);
@@ -2505,16 +2511,61 @@ mod tests {
     }
 
     #[test]
-    fn unobserved_comment_categories_have_no_request() {
+    fn comment_item_row() {
         use crate::map::search_comment::Genre;
-        for genre in [
-            Genre::Item,
-            Genre::Linkshell,
-            Genre::LookingForFriends,
-            Genre::Others,
-        ] {
-            let criterion = SearchCriterion::Comment(genre);
-            assert_eq!(PlayerSearchRequest::criterion(230, criterion), None);
-        }
+        assert_recorded_conditions(SearchCriterion::Comment(Genre::Item), "0014e6091000000400");
+    }
+
+    #[test]
+    fn comment_linkshell_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::Linkshell),
+            "0014e6091000000500",
+        );
+    }
+
+    #[test]
+    fn comment_looking_for_friends_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::LookingForFriends),
+            "0014e6091000000600",
+        );
+    }
+
+    #[test]
+    fn comment_others_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::Others),
+            "0014e6091000000700",
+        );
+    }
+
+    /// The Monstrosity region and All Areas picks, recorded from zone 230
+    /// (docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json).
+    fn assert_recorded_all_type(request: PlayerSearchRequest, recorded: &str) {
+        assert!(request.fits_frame());
+        let (request_type, conditions) = request.wire();
+        assert_eq!(request_type, TCP_SEARCH_ALL);
+        let hex: String = conditions.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(hex, recorded);
+    }
+
+    #[test]
+    fn monstrosity_current_region_row() {
+        assert_recorded_all_type(
+            PlayerSearchRequest::MonstrosityRegion(vec![233, 232, 231, 230]),
+            "0014e90a740539c29cc10c80005800c00000",
+        );
+    }
+
+    #[test]
+    fn monstrosity_all_areas_row() {
+        assert_recorded_all_type(
+            PlayerSearchRequest::MonstrosityAllAreas,
+            "00640002c006000000",
+        );
     }
 }
