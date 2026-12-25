@@ -920,12 +920,12 @@
   {
    "family": "ui",
    "scenario": "Config > Misc. 2 Key Assignment Default: reset question box position and Yes/No pills",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Question wraps as the reference, but the box is at x16..267 against 130..381 and the answers have no 85 px pills.",
+   "reason": "Box x130..381, side-by-side pills, two-line question and cursor No as the reference. Build f037a74a7, not on main.",
    "bead": "kuluu-next-zqlo.31.113",
-   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/keyreset_kuluu720.png",
-   "identity": "084c-w448-a8490daa9"
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/keyreset_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
   },
   {
    "family": "ui",
@@ -940,12 +940,12 @@
   {
    "family": "ui",
    "scenario": "Records of Eminence objective detail: title colour tint",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Not-in-log title 201,223,251 against white; in-log 190,250,238 against 208,255,212.",
+   "reason": "White, mint and yellow title ink within 0.96 to 1.09 of the stored frames. Build f037a74a7, not on main.",
    "bead": "kuluu-next-zqlo.31.150",
-   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/deeds_set_kuluu720.png",
-   "identity": "084c-w448-a8490daa9"
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/cf_after_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
   },
   {
    "family": "ui",

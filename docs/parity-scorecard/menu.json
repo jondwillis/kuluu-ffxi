@@ -71,12 +71,12 @@
   {
    "family": "menu",
    "scenario": "List scroll bar: track and thumb colours",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 0675659b8 drew track (27,33,65) and a blue thumb; the stored reference draws a violet track (118,114,166) and a pink-white thumb. Fix 482fe12bd is uncompiled and unchecked.",
+   "reason": "Thumb 255,222,228 and track 118,114,166 on the RoE, Chat Filters and item lists against about 255,224,228 and 124,126,172. Build f037a74a7, not on main.",
    "bead": "kuluu-next-zqlo.31.135",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
-   "identity": "084c-w427-0675659b8"
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/objlist_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
   }
  ]
 }
