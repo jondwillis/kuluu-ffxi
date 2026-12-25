@@ -928,6 +928,32 @@ mod tests {
         assert_eq!(panel.row_gap, space::PANEL_COLUMN_GAP.val());
     }
 
+    /// The reference draws each creation label on one line in the small
+    /// pill lettering, the two-word job names included
+    /// (docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json).
+    #[test]
+    fn the_stage_pill_labels_stay_on_one_line_in_the_pill_size() {
+        use super::super::super::cursor_row::AnswerLabel;
+        let mut world = World::new();
+        world.insert_resource(CreationStage::Job);
+        world.insert_resource(model::initial_form());
+        world.init_resource::<CreationWorlds>();
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        redrawn(&mut world);
+
+        let labels: Vec<(String, TextFont, LineBreak)> = world
+            .query_filtered::<(&Text, &TextFont, &TextLayout), With<AnswerLabel>>()
+            .iter(&world)
+            .map(|(text, font, layout)| (text.0.clone(), font.clone(), layout.linebreak))
+            .collect();
+        assert_eq!(labels.len(), CreationStage::Job.choices().unwrap().1.len());
+        for (text, font, linebreak) in labels {
+            assert_eq!(font.font_size, text_size::PILL.into(), "{text}");
+            assert_eq!(linebreak, LineBreak::NoWrap, "{text}");
+        }
+    }
+
     /// The reference lists the worlds as plain text rows, not pills
     /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
     #[test]
