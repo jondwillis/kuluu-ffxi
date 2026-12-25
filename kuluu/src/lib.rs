@@ -34,6 +34,8 @@ pub mod padbinds_store;
 #[cfg(feature = "native-window")]
 pub mod settings_backup;
 #[cfg(feature = "native-window")]
+pub mod spell_order_store;
+#[cfg(feature = "native-window")]
 pub mod style_lock_store;
 #[cfg(feature = "native-window")]
 pub mod view_zoom_store;

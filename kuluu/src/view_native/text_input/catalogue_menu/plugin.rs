@@ -34,6 +34,7 @@ impl Plugin for MagicMenuPlugin {
         app.init_resource::<MenuProviders>()
             .init_resource::<CatalogueModels>()
             .init_resource::<MagicState>()
+            .init_resource::<crate::spell_order_store::SpellOrderStoreRes>()
             .init_resource::<MagicPublishMemo>()
             .init_resource::<CatalogueCategoryMemory>()
             .add_message::<ProviderMenuAction>()
