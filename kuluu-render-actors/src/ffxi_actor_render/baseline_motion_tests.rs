@@ -265,6 +265,7 @@ fn an_attack_plays_once_and_completes_through_retirement() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
     step(&mut actor, 2);
@@ -344,6 +345,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         one_shot_rest: false,
         fishing: None,
         holds_gait: false,
+        turn_over_draw: false,
     };
     let action = ActionPlayback {
         clip_id: DatId::from_str("atk0"),
@@ -359,6 +361,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     };
     let request = baseline_motion::selection_request(&selection, Some(&action), 1.0);
@@ -469,6 +472,7 @@ fn playback_samples_report_the_prepared_queue_nodes() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
     step(&mut actor, 2);
@@ -562,6 +566,7 @@ fn cast_action(clip: &str) -> ActionPlayback {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     }
 }
@@ -649,6 +654,7 @@ fn the_stance_gate_applies_to_routine_motion_and_not_to_idle() {
         one_shot_rest: false,
         fishing: None,
         holds_gait: false,
+        turn_over_draw: false,
     };
     let action = cast_action("mw1?");
     let gated = |tier, action: Option<&_>, stance_gates, sub| {
