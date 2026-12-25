@@ -1,25 +1,38 @@
 //! Harness-only burst capture for effects trials: one `capture_burst` key-drive request
-//! reads the primary window back every frame at a target rate and encodes the PNGs off
-//! the render thread. The client stamps each frame itself, so no host polling is needed.
+//! reads the primary window back every frame at a target rate and encodes the PNGs on the
+//! burst's own threads. The client stamps each frame itself, so no host polling is needed.
+//!
+//! Bevy maps every screenshot readback on the async compute pool, so encoding there delays
+//! the readbacks behind it, and asset loads with them. Frames that are requested but not yet
+//! written are capped at [`MAX_IN_FLIGHT`]; past the cap, requests wait and the burst runs
+//! longer instead of losing frames.
 //!
 //! Only the primary-window route is used. An occluded window has no swapchain texture;
 //! keep it visible, or use the per-request `screenshot` route.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use bevy::diagnostic::FrameCount;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
-use bevy::tasks::AsyncComputeTaskPool;
 use bevy::window::PrimaryWindow;
+
+use crate::view_native::qos::{classify_current_thread, ThreadClass};
 
 pub(crate) const MAX_FPS: f32 = 240.0;
 pub(crate) const MAX_COUNT: u32 = 3600;
-/// A readback still missing this long after the last request is abandoned.
-const READBACK_TIMEOUT: Duration = Duration::from_secs(10);
+/// A burst with frames outstanding is abandoned when none is requested or written for this long.
+/// It measures progress, so a long queue of frames still being written does not trip it.
+const STALL_TIMEOUT: Duration = Duration::from_secs(10);
+/// Frames requested but not yet written. Each holds a whole RGBA image (3.7 MB at 1280x720),
+/// and 120 frames are 4 s of a 30 FPS grid.
+const MAX_IN_FLIGHT: u32 = 120;
+/// Upper and lower bounds on the PNG writer threads, taken from half the host's threads.
+const WRITER_THREADS: (usize, usize) = (2, 4);
 
 /// A validated `{"capture_burst":{"dir":d,"fps":N,"count":M}}` request.
 #[derive(Message, Debug, Clone, PartialEq)]
@@ -49,6 +62,13 @@ impl BurstRequest {
             && fps.is_finite()
             && fps > 0.0
             && (1..=MAX_COUNT).contains(&count);
+        if count > MAX_COUNT {
+            tracing::error!(
+                count,
+                limit = MAX_COUNT,
+                "capture burst over the frame limit"
+            );
+        }
         valid.then_some(Self {
             dir,
             fps: fps.min(MAX_FPS),
@@ -79,6 +99,9 @@ struct Sink {
     started_unix_s: f64,
     frames: Mutex<Vec<FrameStamp>>,
     finished_frames: AtomicU32,
+    /// Client frames on which a due request waited for the in-flight cap.
+    held_frames: AtomicU32,
+    abandoned: OnceLock<String>,
     written: AtomicBool,
 }
 
@@ -92,14 +115,25 @@ impl Sink {
             started_unix_s: unix_seconds(),
             frames: Mutex::new(Vec::new()),
             finished_frames: AtomicU32::new(0),
+            held_frames: AtomicU32::new(0),
+            abandoned: OnceLock::new(),
             written: AtomicBool::new(false),
         }
     }
 
-    fn record(&self, stamp: FrameStamp) {
+    /// Record one frame, written or failed, and close the burst after the last one.
+    fn frame_done(&self, stamp: FrameStamp) {
         if let Ok(mut frames) = self.frames.lock() {
             frames.push(stamp);
         }
+        let done = self.finished_frames.fetch_add(1, Ordering::AcqRel) + 1;
+        if done >= self.count {
+            self.finish();
+        }
+    }
+
+    fn closed(&self) -> bool {
+        self.written.load(Ordering::Acquire)
     }
 
     /// Write `timestamps.json` once, whether the burst completed or was abandoned.
@@ -135,10 +169,12 @@ fn timestamps_document(sink: &Sink, frames: &[FrameStamp]) -> serde_json::Value 
         "target_fps": sink.fps,
         "requested_count": sink.count,
         "complete": written.len() == sink.count as usize,
+        "abandoned": sink.abandoned.get(),
         "started_unix_s": sink.started_unix_s,
         "clock": "request_s, readback_s, written_s are seconds since the burst began on the client monotonic clock; client_elapsed_s is Bevy Time<Real>",
         "summary": {
             "written": written.len(),
+            "held_frames": sink.held_frames.load(Ordering::Acquire),
             "achieved_fps": if span > 0.0 { (written.len() - 1) as f64 / span } else { 0.0 },
             "max_gap_s": gaps.iter().cloned().fold(0.0, f64::max),
         },
@@ -154,9 +190,84 @@ pub(crate) struct BurstCapture {
 
 struct Active {
     sink: Arc<Sink>,
+    /// Hands read-back images to the writer threads, which exit when every sender is dropped.
+    encode: Sender<Job>,
     requested: u32,
     step: f64,
-    last_request: Instant,
+    finished_seen: u32,
+    last_progress: Instant,
+}
+
+type Job = (FrameStamp, Image);
+
+#[derive(Debug, PartialEq, Eq)]
+enum Step {
+    Request,
+    /// A request is due, but [`MAX_IN_FLIGHT`] frames are still outstanding.
+    Hold,
+    Wait,
+    Done,
+    Abandon,
+}
+
+/// `due` says the next grid point has passed and the window exists; `idle` is the time since
+/// a frame was last requested or written.
+fn next_step(requested: u32, finished: u32, count: u32, due: bool, idle: Duration) -> Step {
+    if finished >= count {
+        return Step::Done;
+    }
+    let outstanding = requested.saturating_sub(finished);
+    if outstanding > 0 && idle >= STALL_TIMEOUT {
+        return Step::Abandon;
+    }
+    if requested >= count || !due {
+        Step::Wait
+    } else if outstanding >= MAX_IN_FLIGHT {
+        Step::Hold
+    } else {
+        Step::Request
+    }
+}
+
+fn spawn_writers(sink: &Arc<Sink>) -> Sender<Job> {
+    let (encode, jobs) = mpsc::channel::<Job>();
+    let jobs = Arc::new(Mutex::new(jobs));
+    let (low, high) = WRITER_THREADS;
+    let threads = std::thread::available_parallelism()
+        .map_or(low, |n| n.get() / 2)
+        .clamp(low, high);
+    for _ in 0..threads {
+        let (sink, jobs) = (sink.clone(), jobs.clone());
+        let spawned = std::thread::Builder::new()
+            .name("capture burst writer".into())
+            .spawn(move || write_frames(&sink, &jobs));
+        if let Err(error) = spawned {
+            tracing::error!(%error, "capture burst writer failed to start");
+        }
+    }
+    encode
+}
+
+fn next_job(jobs: &Mutex<Receiver<Job>>) -> Option<Job> {
+    jobs.lock().ok()?.recv().ok()
+}
+
+fn write_frames(sink: &Sink, jobs: &Mutex<Receiver<Job>>) {
+    classify_current_thread(ThreadClass::AsyncCompute);
+    while let Some((mut stamp, image)) = next_job(jobs) {
+        // A closed burst has its record on disk; a later file would not be listed in it.
+        if sink.closed() {
+            continue;
+        }
+        let path = sink.dir.join(&stamp.file);
+        match write_png(&path, image) {
+            Ok(()) => stamp.written_s = Some(sink.started.elapsed().as_secs_f64()),
+            Err(error) => {
+                tracing::error!(%error, path = %path.display(), "capture burst frame failed")
+            }
+        }
+        sink.frame_done(stamp);
+    }
 }
 
 fn unix_seconds() -> f64 {
@@ -178,10 +289,12 @@ pub(crate) fn start_burst(
             tracing::error!(%error, dir = %request.dir.display(), "capture burst directory failed");
             continue;
         }
-        let sink = Sink::new(request);
+        let sink = Arc::new(Sink::new(request));
         burst.active = Some(Active {
-            last_request: sink.started,
-            sink: Arc::new(sink),
+            encode: spawn_writers(&sink),
+            last_progress: sink.started,
+            finished_seen: 0,
+            sink,
             requested: 0,
             step: 1.0 / f64::from(request.fps),
         });
@@ -202,63 +315,68 @@ pub(crate) fn step_burst(
     };
     let sink = active.sink.clone();
     let elapsed = sink.started.elapsed().as_secs_f64();
-    if active.requested < sink.count {
-        if windows.is_empty() || elapsed < f64::from(active.requested) * active.step {
-            return;
-        }
-        let index = active.requested;
-        active.requested += 1;
-        active.last_request = Instant::now();
-        let stamp = FrameStamp {
-            index,
-            file: format!("f{index:06}.png"),
-            frame: frame.0,
-            client_elapsed_s: real.elapsed_secs_f64(),
-            request_s: elapsed,
-            readback_s: 0.0,
-            written_s: None,
-        };
-        commands
-            .spawn(Screenshot::primary_window())
-            .observe(encode_off_thread(sink, stamp));
-        return;
+    let finished = sink.finished_frames.load(Ordering::Acquire);
+    if finished != active.finished_seen {
+        active.finished_seen = finished;
+        active.last_progress = Instant::now();
     }
-    let all_done = sink.finished_frames.load(Ordering::Acquire) >= sink.count;
-    if all_done || active.last_request.elapsed() >= READBACK_TIMEOUT {
-        if !all_done {
-            tracing::warn!("capture burst abandoned: readbacks missing");
-            sink.finish();
+    let due = !windows.is_empty() && elapsed >= f64::from(active.requested) * active.step;
+    let idle = active.last_progress.elapsed();
+    match next_step(active.requested, finished, sink.count, due, idle) {
+        Step::Request => {
+            let index = active.requested;
+            active.requested += 1;
+            active.last_progress = Instant::now();
+            let stamp = FrameStamp {
+                index,
+                file: format!("f{index:06}.png"),
+                frame: frame.0,
+                client_elapsed_s: real.elapsed_secs_f64(),
+                request_s: elapsed,
+                readback_s: 0.0,
+                written_s: None,
+            };
+            commands
+                .spawn(Screenshot::primary_window())
+                .observe(queue_for_writing(sink, active.encode.clone(), stamp));
         }
-        burst.active = None;
+        Step::Hold => {
+            if sink.held_frames.fetch_add(1, Ordering::AcqRel) == 0 {
+                tracing::warn!(
+                    limit = MAX_IN_FLIGHT,
+                    "capture burst slowed: frames are written slower than requested"
+                );
+            }
+        }
+        Step::Wait => {}
+        Step::Done => burst.active = None,
+        Step::Abandon => {
+            let reason = format!(
+                "no frame requested or written for {} s with {} outstanding; {finished} of {} done",
+                STALL_TIMEOUT.as_secs(),
+                active.requested.saturating_sub(finished),
+                sink.count,
+            );
+            tracing::error!(%reason, "capture burst abandoned");
+            // Only this system sets the reason, and it drops the burst here.
+            let _ = sink.abandoned.set(reason);
+            sink.finish();
+            burst.active = None;
+        }
     }
 }
 
-fn encode_off_thread(
+fn queue_for_writing(
     sink: Arc<Sink>,
+    encode: Sender<Job>,
     stamp: FrameStamp,
 ) -> impl FnMut(On<ScreenshotCaptured>) + Send + Sync + 'static {
     move |captured| {
         let mut stamp = stamp.clone();
         stamp.readback_s = sink.started.elapsed().as_secs_f64();
-        let image = captured.image.clone();
-        let sink = sink.clone();
-        // PNG encoding is CPU work; keep it off the render and simulation threads.
-        AsyncComputeTaskPool::get()
-            .spawn(async move {
-                let path = sink.dir.join(&stamp.file);
-                match write_png(&path, image) {
-                    Ok(()) => stamp.written_s = Some(sink.started.elapsed().as_secs_f64()),
-                    Err(error) => {
-                        tracing::error!(%error, path = %path.display(), "capture burst frame failed")
-                    }
-                }
-                sink.record(stamp);
-                let done = sink.finished_frames.fetch_add(1, Ordering::AcqRel) + 1;
-                if done >= sink.count {
-                    sink.finish();
-                }
-            })
-            .detach();
+        if encode.send((stamp, captured.image.clone())).is_err() {
+            tracing::error!("capture burst frame dropped: no writer thread is running");
+        }
     }
 }
 
@@ -347,5 +465,95 @@ mod tests {
         assert_eq!(summary["written"], 3);
         assert!((summary["achieved_fps"].as_f64().unwrap() - 20.0).abs() < 1e-9);
         assert!((summary["max_gap_s"].as_f64().unwrap() - 0.07).abs() < 1e-9);
+    }
+
+    /// Run `next_step` against a 30 FPS client and grid with writers slower than the grid.
+    #[test]
+    fn long_burst_completes_when_writers_lag() {
+        const COUNT: u32 = MAX_COUNT;
+        const FPS: u32 = 30;
+        // One frame written per this many client frames: 5 FPS, so the queue left after the
+        // last request takes longer than the stall timeout to drain.
+        const WRITE_EVERY: u32 = 6;
+        let tick_time = Duration::from_secs(1) / FPS;
+        let (mut requested, mut finished, mut held, mut peak) = (0, 0, 0, 0);
+        let mut idle = Duration::ZERO;
+        let mut last_request_tick = 0;
+        for tick in 0..COUNT * WRITE_EVERY * 2 {
+            if tick % WRITE_EVERY == 0 && finished < requested {
+                finished += 1;
+                idle = Duration::ZERO;
+            }
+            match next_step(requested, finished, COUNT, requested <= tick, idle) {
+                Step::Request => {
+                    requested += 1;
+                    last_request_tick = tick;
+                    idle = Duration::ZERO;
+                }
+                Step::Hold => held += 1,
+                Step::Wait => {}
+                Step::Done => {
+                    assert_eq!((requested, finished), (COUNT, COUNT));
+                    assert_eq!(peak, MAX_IN_FLIGHT);
+                    assert!(held > 0);
+                    assert!(tick_time * (tick - last_request_tick) > STALL_TIMEOUT);
+                    return;
+                }
+                Step::Abandon => panic!("abandoned at {requested} requested, {finished} done"),
+            }
+            peak = peak.max(requested - finished);
+            idle += tick_time;
+        }
+        panic!("never finished: {requested} requested, {finished} done");
+    }
+
+    #[test]
+    fn stalled_burst_is_abandoned() {
+        let just_short = STALL_TIMEOUT - Duration::from_millis(1);
+        assert_eq!(next_step(5, 3, 5, false, just_short), Step::Wait);
+        assert_eq!(next_step(5, 3, 5, false, STALL_TIMEOUT), Step::Abandon);
+        assert_eq!(
+            next_step(MAX_IN_FLIGHT, 0, MAX_COUNT, true, STALL_TIMEOUT),
+            Step::Abandon
+        );
+        // Nothing outstanding: a slow grid or a missing window is not a stall.
+        assert_eq!(next_step(3, 3, 5, false, STALL_TIMEOUT), Step::Wait);
+    }
+
+    #[test]
+    fn writer_threads_close_the_burst_with_every_frame_listed() {
+        let dir = std::env::temp_dir().join(format!("kuluu-burst-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sink = Arc::new(Sink::new(&BurstRequest {
+            dir: dir.clone(),
+            fps: 30.0,
+            count: 8,
+        }));
+        let encode = spawn_writers(&sink);
+        for index in 0..8 {
+            let stamp = FrameStamp {
+                index,
+                file: format!("f{index:06}.png"),
+                frame: index,
+                client_elapsed_s: 0.0,
+                request_s: 0.0,
+                readback_s: 0.0,
+                written_s: None,
+            };
+            encode.send((stamp, Image::default())).unwrap();
+        }
+        let deadline = Instant::now() + STALL_TIMEOUT;
+        let path = dir.join("timestamps.json");
+        let doc: serde_json::Value = loop {
+            let read = std::fs::read(&path).ok();
+            if let Some(doc) = read.and_then(|b| serde_json::from_slice(&b).ok()) {
+                break doc;
+            }
+            assert!(Instant::now() < deadline, "no timestamps.json");
+            std::thread::sleep(Duration::from_millis(10));
+        };
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(doc["complete"], true);
+        assert_eq!(doc["frames"].as_array().map(Vec::len), Some(8));
     }
 }
