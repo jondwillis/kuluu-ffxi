@@ -349,6 +349,26 @@ impl ParticleSimulator {
         }
     }
 
+    /// Moves the origin of the generator whose mesh entity is `entity`. Elements that captured
+    /// a birth frame stay where they were born; the others follow.
+    pub fn set_origin_drawn_by(&mut self, entity: Entity, origin: Vec3) {
+        for g in &mut self.generators {
+            if g.entity == entity {
+                g.origin = origin;
+            }
+        }
+    }
+
+    /// Ends the generator whose mesh entity is `entity` and clears its live particles.
+    pub fn dampen_generator_drawn_by(&mut self, entity: Entity) {
+        for g in &mut self.generators {
+            if g.entity == entity {
+                g.stopped = true;
+                g.particles.clear();
+            }
+        }
+    }
+
     /// Stops every auto-run generator `owner` runs and clears its live particles, as the
     /// reference does when it suspends a gated actor.
     pub fn suspend_auto_run(&mut self, owner: Entity) {
