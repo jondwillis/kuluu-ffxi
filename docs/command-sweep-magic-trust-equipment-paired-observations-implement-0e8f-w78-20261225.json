@@ -1,0 +1,860 @@
+{
+ "bead": "kuluu-next-1yjl.15",
+ "leg": "learned Ninjutsu and Song casts by command, and /equip inside a macro",
+ "date": "2026-12-25",
+ "actor": "implement-0e8f-w78",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 1280x720, 15 FPS (no timing claim)",
+  "kuluu": "commit 96b186dcb debug build (sha256 f4ad0533d2f2d12e; implement-0e8f-w70/build/implement-0e8f-w74/kuluu-96b186d, byte-identical to the target/debug binary used for n1-n4), run-client.py default baseline profile",
+  "server": "shared xi-trial",
+  "host": "Mac mini, loaded by builds"
+ },
+ "fixture": {
+  "reference": "Shadecheck (7), Mithra, WHM99/WAR49 before",
+  "kuluu": "Shadenative (8), Mithra, WAR99/WHM49 before",
+  "changes": "!changejob 13 99 then 10 99 on both; !additem 1179 40 and 1161 40; spells 320, 338, 368, 394 were already learned",
+  "zone": "West Ronfaure (100), zone:100 lease; Forest Hare 17186911 held (NO_MOVE, unkillable), despawned after; two-member party (reference leader) from n1b on",
+  "macros": "mcr.dat and mcr1.dat written into each client per-launch --user-dir in the Kuluu encode_set layout; both clients showed the slot names. The install USER folder was not touched.",
+  "restore": "rows of both characters restored from the before dump (chars by UPDATE, child tables replaced) and a second dump equals the first: artifacts/implement-0e8f-w78/fixture-before.sql, fixture-after.sql"
+ },
+ "method": "pair_drive.py chat (reference control chat_send, Kuluu typed line); typed reference input checked for /nin with no target; new chat lines from state --scene; reference c2s from reference_packet_tap.py (records repeat). Kuluu has no outgoing packet log: its sends are inferred from server replies and database rows. Reference mode 141 text reads with a garbled first character in chat state; frames show the correct text.",
+ "skipped_matched": [
+  "job cannot cast the spell (slash-commands row /nin, /so and /ma ...)",
+  "summoned Trust release (commands and trust rows)",
+  "/equipset with a stored set, none stored and a missing item",
+  "WAR99 ready and cooling recast (combat use line row and jobs recast refusal row)"
+ ],
+ "cases": {
+  "ninjutsu enemy spell <t> enemy, solo": {
+   "input": "/nin \"Katon: Ichi\" <t>",
+   "reference": [
+    [
+     50,
+     "Shadecheck starts casting Katon: Ichi on the Forest Hare.1"
+    ],
+    [
+     52,
+     "Shadenative starts casting Katon: Ichi on the Forest Hare.1"
+    ],
+    [
+     129,
+     "Shadecheck's ninjutsu skill rises 0.2 points.1"
+    ],
+    [
+     122,
+     "Shadenative's casting is interrupted.1"
+    ],
+    [
+     20,
+     "Shadecheck casts Katon: Ichi.\nThe Forest Hare takes 33 points of damage.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     52,
+     "Shadecheck starts casting Katon: Ichi on the Forest Hare."
+    ],
+    [
+     50,
+     "Shadenative starts casting Katon: Ichi on the Forest Hare."
+    ],
+    [
+     null,
+     "Shadenative's casting is interrupted."
+    ],
+    [
+     null,
+     "Cannot attack."
+    ],
+    [
+     null,
+     "Your target is already claimed."
+    ],
+    [
+     40,
+     "Shadecheck casts Katon: Ichi.\nThe Forest Hare takes 33 points of damage."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0e13015f4006015f0003004001000000000000"
+   ],
+   "result": "contaminated",
+   "note": "both cast at once unpartied; Kuluu lost the claim; re-run as n1b",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n1-katon-t_ref.png",
+    "artifacts/implement-0e8f-w78/n1-katon-t_kuluu.png"
+   ]
+  },
+  "ninjutsu enemy spell <t> enemy, party": {
+   "input": "/nin \"Katon: Ichi\" <t>",
+   "reference": [
+    [
+     50,
+     "Shadecheck starts casting Katon: Ichi on the Forest Hare.1"
+    ],
+    [
+     51,
+     "Shadenative starts casting Katon: Ichi on the Forest Hare.1"
+    ],
+    [
+     129,
+     "Shadecheck's ninjutsu skill rises 0.1 points.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     51,
+     "Shadecheck starts casting Katon: Ichi on the Forest Hare."
+    ],
+    [
+     50,
+     "Shadenative starts casting Katon: Ichi on the Forest Hare."
+    ],
+    [
+     25,
+     "Shadecheck casts Katon: Ichi.\nThe Forest Hare takes 66 points of damage."
+    ],
+    [
+     20,
+     "Shadenative casts Katon: Ichi.\nThe Forest Hare takes 66 points of damage."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0e56045f4006015f0003004001000000000000",
+    "1a0e56045f4006015f0003004001000000000000"
+   ],
+   "result": "same",
+   "note": "both cast and deal damage; reference result lines arrived after the read window",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n1b-katon-t-party_ref.png",
+    "artifacts/implement-0e8f-w78/n1b-katon-t-party_kuluu.png"
+   ]
+  },
+  "ninjutsu self spell <me>": {
+   "input": "/nin \"Utsusemi: Ichi\" <me>",
+   "reference": [
+    [
+     52,
+     "Shadecheck starts casting Utsusemi: Ichi on Shadecheck.1"
+    ],
+    [
+     52,
+     "Shadenative starts casting Utsusemi: Ichi on Shadenative.1"
+    ],
+    [
+     129,
+     "Shadecheck's ninjutsu skill rises 0.2 points.1"
+    ],
+    [
+     56,
+     "Shadecheck casts Utsusemi: Ichi.\nShadecheck gains the effect of Copy Image.1"
+    ],
+    [
+     64,
+     "Shadenative casts Utsusemi: Ichi.\nShadenative gains the effect of Copy Image.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     52,
+     "Shadecheck starts casting Utsusemi: Ichi on Shadecheck."
+    ],
+    [
+     52,
+     "Shadenative starts casting Utsusemi: Ichi on Shadenative."
+    ],
+    [
+     64,
+     "Shadecheck casts Utsusemi: Ichi.\nShadecheck gains the effect of Copy Image."
+    ],
+    [
+     56,
+     "Shadenative casts Utsusemi: Ichi."
+    ],
+    [
+     56,
+     "Shadenative gains the effect of Copy Image."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0eab0107000000010403005201000000000000"
+   ],
+   "result": "same",
+   "note": "Copy Image in both",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n4-utsu-me_ref.png",
+    "artifacts/implement-0e8f-w78/n4-utsu-me_kuluu.png"
+   ]
+  },
+  "ninjutsu self spell <t> enemy": {
+   "input": "/nin \"Utsusemi: Ichi\" <t>",
+   "reference": [
+    [
+     141,
+     "\u676dou cannot attack that target.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     null,
+     "You cannot attack that target."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0e45015f4006015f0003005201000000000000"
+   ],
+   "result": "same",
+   "note": "refusal yellow",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n2-utsu-t_ref.png",
+    "artifacts/implement-0e8f-w78/n2-utsu-t_kuluu.png"
+   ]
+  },
+  "ninjutsu enemy spell <me>": {
+   "input": "/nin \"Katon: Ichi\" <me>",
+   "reference": [
+    [
+     141,
+     "\u676dou cannot attack that target.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     null,
+     "You cannot attack that target."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0e740107000000010403004001000000000000"
+   ],
+   "result": "same",
+   "note": "refusal yellow",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n3-katon-me_ref.png",
+    "artifacts/implement-0e8f-w78/n3-katon-me_kuluu.png"
+   ]
+  },
+  "ninjutsu enemy spell <p1>": {
+   "input": "/nin \"Katon: Ichi\" <p1>",
+   "reference": [
+    [
+     141,
+     "\u676dou cannot attack that target.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     null,
+     "You cannot attack that target."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0ed30408000000000403004001000000000000",
+    "1a0ed30408000000000403004001000000000000",
+    "1a0ed30408000000000403004001000000000000"
+   ],
+   "result": "same",
+   "note": "refusal yellow",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n8-katon-p1_ref.png",
+    "artifacts/implement-0e8f-w78/n8-katon-p1_kuluu.png"
+   ]
+  },
+  "ninjutsu self spell <p1>": {
+   "input": "/nin \"Utsusemi: Ichi\" <p1>",
+   "reference": [
+    [
+     141,
+     "\u676dou cannot attack that target.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     null,
+     "You cannot attack that target."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0ef10408000000000403005201000000000000"
+   ],
+   "result": "same",
+   "note": "refusal yellow",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n9-utsu-p1_ref.png",
+    "artifacts/implement-0e8f-w78/n9-utsu-p1_kuluu.png"
+   ]
+  },
+  "ninjutsu inside the recast": {
+   "input": "/nin \"Katon: Ichi\" <t>",
+   "reference": [
+    [
+     122,
+     "Unable to cast spells at this time.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     null,
+     "Unable to cast spells at this time."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0e88045f4006015f0003004001000000000000",
+    "1a0e88045f4006015f0003004001000000000000",
+    "1a0e88045f4006015f0003004001000000000000"
+   ],
+   "result": "same",
+   "note": "recast refusal",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n6-katon-pc_ref.png",
+    "artifacts/implement-0e8f-w78/n6-katon-pc_kuluu.png"
+   ]
+  },
+  "song self <me>": {
+   "input": "/song \"Valor Minuet\" <me>",
+   "reference": [
+    [
+     52,
+     "Shadecheck starts casting Valor Minuet on Shadecheck.1"
+    ],
+    [
+     51,
+     "Shadenative starts casting Valor Minuet on Shadenative.1"
+    ],
+    [
+     129,
+     "Shadecheck's singing skill rises 0.3 points.1"
+    ],
+    [
+     56,
+     "Shadecheck casts Valor Minuet.\nShadecheck gains the effect of Minuet.1"
+    ],
+    [
+     64,
+     "Shadenative gains the effect of Minuet.1"
+    ],
+    [
+     64,
+     "Shadenative casts Valor Minuet.\nShadenative gains the effect of Minuet.1"
+    ],
+    [
+     56,
+     "Shadecheck gains the effect of Minuet.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     51,
+     "Shadecheck starts casting Valor Minuet on Shadecheck."
+    ],
+    [
+     52,
+     "Shadenative starts casting Valor Minuet on Shadenative."
+    ],
+    [
+     129,
+     "Shadenative's singing skill rises 0.3 points."
+    ],
+    [
+     64,
+     "Shadecheck casts Valor Minuet.\nShadecheck gains the effect of Minuet."
+    ],
+    [
+     56,
+     "Shadenative casts Valor Minuet."
+    ],
+    [
+     56,
+     "Shadenative gains the effect of Minuet."
+    ],
+    [
+     56,
+     "Shadenative gains the effect of Minuet."
+    ],
+    [
+     64,
+     "Shadecheck gains the effect of Minuet."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0e710607000000010403008a01000000000000",
+    "1a0e710607000000010403008a01000000000000"
+   ],
+   "result": "same",
+   "note": "Minuet gained on both party members",
+   "frames": [
+    "artifacts/implement-0e8f-w78/s1-minuet-me_ref.png",
+    "artifacts/implement-0e8f-w78/s1-minuet-me_kuluu.png"
+   ]
+  },
+  "song enemy <t> (/so)": {
+   "input": "/so \"Foe Requiem\" <t>",
+   "reference": [
+    [
+     191,
+     "Shadecheck's Minuet effect wears off.1"
+    ],
+    [
+     50,
+     "Shadecheck starts casting Foe Requiem on the Forest Hare.1"
+    ],
+    [
+     51,
+     "Shadenative starts casting Foe Requiem on the Forest Hare.1"
+    ],
+    [
+     129,
+     "Shadecheck's singing skill rises 0.2 points.1"
+    ],
+    [
+     65,
+     "Shadecheck casts Foe Requiem.\nThe Forest Hare receives the effect of Requiem.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     191,
+     "Shadenative's Minuet effect wears off."
+    ],
+    [
+     51,
+     "Shadecheck starts casting Foe Requiem on the Forest Hare."
+    ],
+    [
+     50,
+     "Shadenative starts casting Foe Requiem on the Forest Hare."
+    ],
+    [
+     65,
+     "Shadecheck casts Foe Requiem.\nThe Forest Hare receives the effect of Requiem."
+    ],
+    [
+     null,
+     "Shadenative's Foe Requiem has no effect on the Forest Hare."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0e50075f4006015f0003007001000000000000",
+    "1a0e50075f4006015f0003007001000000000000"
+   ],
+   "result": "same",
+   "note": "Requiem effect line",
+   "frames": [
+    "artifacts/implement-0e8f-w78/s2-requiem-t_ref.png",
+    "artifacts/implement-0e8f-w78/s2-requiem-t_kuluu.png"
+   ]
+  },
+  "song enemy <me>": {
+   "input": "/song \"Foe Requiem\" <me>",
+   "reference": [
+    [
+     141,
+     "\u676dou cannot attack that target.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     null,
+     "You cannot attack that target."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0eb40607000000010403007001000000000000",
+    "1a0eb40607000000010403007001000000000000"
+   ],
+   "result": "same",
+   "note": "refusal",
+   "frames": [
+    "artifacts/implement-0e8f-w78/s3-requiem-me_ref.png",
+    "artifacts/implement-0e8f-w78/s3-requiem-me_kuluu.png"
+   ]
+  },
+  "song self <t> enemy": {
+   "input": "/song \"Valor Minuet\" <t>",
+   "reference": [
+    [
+     141,
+     "\u676dou cannot attack that target.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     null,
+     "You cannot attack that target."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0eec065f4006015f0003008a01000000000000"
+   ],
+   "result": "same",
+   "note": "refusal",
+   "frames": [
+    "artifacts/implement-0e8f-w78/s4-minuet-t_ref.png",
+    "artifacts/implement-0e8f-w78/s4-minuet-t_kuluu.png"
+   ]
+  },
+  "song self <p1>": {
+   "input": "/song \"Valor Minuet\" <p1>",
+   "reference": [
+    [
+     141,
+     "\u676dou cannot attack that target.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     null,
+     "You cannot attack that target."
+    ]
+   ],
+   "reference_c2s": [
+    "1a0e740708000000000403008a01000000000000"
+   ],
+   "result": "same",
+   "note": "refusal",
+   "frames": [
+    "artifacts/implement-0e8f-w78/s5-minuet-p1_ref.png",
+    "artifacts/implement-0e8f-w78/s5-minuet-p1_kuluu.png"
+   ]
+  },
+  "no target argument, enemy ninjutsu (chat_send)": {
+   "input": "/ninjutsu \"Katon: Ichi\"",
+   "reference": [
+    [
+     157,
+     ">> /ninjutsu \"Katon: Ichi\""
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "kuluu": [],
+   "reference_c2s": [],
+   "result": "different",
+   "note": "Kuluu opens the typed-spell cursor, no line",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n5-katon-noarg_ref.png",
+    "artifacts/implement-0e8f-w78/n5-katon-noarg_kuluu.png"
+   ]
+  },
+  "no target argument, enemy ninjutsu (typed)": {
+   "input": "/nin \"Katon: Ichi\"",
+   "reference": [
+    [
+     157,
+     ">> /nin \"Katon: Ichi\""
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "kuluu": "typed-spell cursor opens (sub_target, typed_spell true)",
+   "reference_c2s": [],
+   "result": "different",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n10-typed-noarg_ref.png",
+    "artifacts/implement-0e8f-w78/n10-typed-noarg_kuluu.png",
+    "artifacts/implement-0e8f-w78/typed2_ref.png"
+   ]
+  },
+  "no target argument, self ninjutsu": {
+   "input": "/nin \"Utsusemi: Ichi\"",
+   "reference": [
+    [
+     157,
+     ">> /nin \"Utsusemi: Ichi\""
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ],
+    [
+     51,
+     "Shadenative starts casting Utsusemi: Ichi on Shadenative.1"
+    ],
+    [
+     64,
+     "Shadenative casts Utsusemi: Ichi.\nShadenative gains the effect of Copy Image.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     52,
+     "Shadenative starts casting Utsusemi: Ichi on Shadenative."
+    ],
+    [
+     56,
+     "Shadenative casts Utsusemi: Ichi."
+    ],
+    [
+     56,
+     "Shadenative gains the effect of Copy Image."
+    ]
+   ],
+   "reference_c2s": [],
+   "result": "different",
+   "note": "Kuluu casts on the player; the reference view shows only the Kuluu character casting",
+   "frames": [
+    "artifacts/implement-0e8f-w78/n11-utsu-noarg_ref.png",
+    "artifacts/implement-0e8f-w78/n11-utsu-noarg_kuluu.png"
+   ]
+  },
+  "no target argument, self song": {
+   "input": "/song \"Valor Minuet\"",
+   "reference": [
+    [
+     157,
+     ">> /song \"Valor Minuet\""
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ],
+    [
+     51,
+     "Shadenative starts casting Valor Minuet on Shadenative.1"
+    ]
+   ],
+   "kuluu": [
+    [
+     52,
+     "Shadenative starts casting Valor Minuet on Shadenative."
+    ]
+   ],
+   "reference_c2s": [],
+   "result": "different",
+   "note": "same as n11",
+   "frames": [
+    "artifacts/implement-0e8f-w78/s6-minuet-noarg_ref.png",
+    "artifacts/implement-0e8f-w78/s6-minuet-noarg_kuluu.png"
+   ]
+  },
+  "macro /equip race-restricted items": {
+   "input": [
+    "/equip body \"Hume Tunic\"",
+    "/equip legs \"Hume Slacks\"",
+    "/wait 2",
+    "/equip hands \"Hume M. Gloves\"",
+    "/equip feet \"Hume M. Boots\"",
+    "/echo done1"
+   ],
+   "reference": [
+    [
+     123,
+     "You were unable to change your equipped items."
+    ],
+    [
+     123,
+     "You were unable to change your equipped items."
+    ],
+    [
+     206,
+     "done1"
+    ]
+   ],
+   "kuluu": [
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     206,
+     "done1"
+    ]
+   ],
+   "note": "no 0x050 from the reference; char_equip unchanged for both. The hands and feet names matched no item and were silent in both.",
+   "result": "different",
+   "frames": [
+    "artifacts/implement-0e8f-w78/m1-eqok_ref.png",
+    "artifacts/implement-0e8f-w78/m1-eqok_kuluu.png"
+   ]
+  },
+  "macro /equip main, range, ammo from empty": {
+   "input": "Ctrl+1",
+   "reference": [
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     206,
+     "done4"
+    ]
+   ],
+   "kuluu": [
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     206,
+     "done4"
+    ],
+    [
+     121,
+     "Equipment changed."
+    ]
+   ],
+   "reference_c2s": [
+    "5004b20a050000c3",
+    "5004b20a130200c3",
+    "5004b60a150300c3",
+    "5004b60a150300c3"
+   ],
+   "result": "different",
+   "note": "same three lines and equipped rows; Kuluu prints the line after /wait 2 after the echo (order)",
+   "frames": [
+    "artifacts/implement-0e8f-w78/m2-arm-hist_ref.png",
+    "artifacts/implement-0e8f-w78/m2-arm-hist_kuluu.png"
+   ]
+  },
+  "macro /equip with an item already worn": {
+   "input": "Ctrl+1",
+   "reference": [
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     206,
+     "done4"
+    ]
+   ],
+   "kuluu": [
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     121,
+     "Equipment changed."
+    ],
+    [
+     206,
+     "done4"
+    ]
+   ],
+   "reference_c2s": [
+    "5004e509050000c2",
+    "5004e50913020000"
+   ],
+   "result": "same",
+   "note": "the worn ammo prints nothing",
+   "frames": [
+    "artifacts/implement-0e8f-w78/m2-arm_ref.png",
+    "artifacts/implement-0e8f-w78/m2-arm_kuluu.png"
+   ]
+  },
+  "macro /equip with no item (remove), and ammo <me>": {
+   "input": "Ctrl+3",
+   "reference": [
+    [
+     121,
+     "Equipment removed."
+    ],
+    [
+     121,
+     "Equipment removed."
+    ],
+    [
+     206,
+     "done6"
+    ]
+   ],
+   "kuluu": [
+    [
+     121,
+     "Equipment removed."
+    ],
+    [
+     121,
+     "Equipment removed."
+    ],
+    [
+     206,
+     "done6"
+    ]
+   ],
+   "reference_c2s": [
+    "5004a20900000000",
+    "5004a20900020000"
+   ],
+   "result": "same",
+   "note": "two removal lines; /equip ammo <me> is silent and keeps the ammo",
+   "frames": [
+    "artifacts/implement-0e8f-w78/m4-off_ref.png",
+    "artifacts/implement-0e8f-w78/m4-off_kuluu.png"
+   ]
+  },
+  "macro /equip unknown item, wrong slot, unknown slot": {
+   "input": "Ctrl+2",
+   "reference": [
+    [
+     157,
+     ">> /equip nose \"Onion Sword\""
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ],
+    [
+     206,
+     "done5"
+    ]
+   ],
+   "kuluu": [
+    [
+     206,
+     "done5"
+    ],
+    [
+     157,
+     ">> /equip nose \"Onion Sword\""
+    ],
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "reference_c2s": [],
+   "result": "different",
+   "note": "unknown item and wrong slot silent in both; unknown slot prints the command error in both; Kuluu prints it after the following echo",
+   "frames": [
+    "artifacts/implement-0e8f-w78/m3-bad_ref.png",
+    "artifacts/implement-0e8f-w78/m3-bad_kuluu.png"
+   ]
+  }
+ },
+ "leads_not_scored": [
+  "/targetpc with a party member as the only other PC: Kuluu selects the member, the reference target stayed on the hare. No controlled repeat.",
+  "/invite <name> printed no invitation on the invitee before /pcmd add worked; not investigated."
+ ],
+ "fix_beads": [
+  "kuluu-next-1yjl.103",
+  "kuluu-next-1yjl.104",
+  "kuluu-next-1yjl.105"
+ ],
+ "golden": "none: the only matched chat paths mix with Kuluu [dbg] lines, and pair_drive golden reads only chat[-1]"
+}
