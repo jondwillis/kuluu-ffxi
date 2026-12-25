@@ -900,6 +900,47 @@ pub struct PlayerSearchFilter {
     pub name: Option<String>,
 }
 
+/// One criterion of a Search row, asked of the current area. The encodings come
+/// from the captures in
+/// docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum SearchCriterion {
+    /// The nation, as its row index: San d'Oria, Bastok, Windurst. Only
+    /// Windurst was captured.
+    Country(u8),
+    /// The race, as its row index from Hume to Galka. Only Elvaan was captured.
+    Race(u8),
+    /// The master level range, minimum first.
+    MasterLevels(u8, u8),
+    /// One mission rank, sent as both ends of the range.
+    Rank(u8),
+    Request,
+    /// The Unity leader id, 1 through 11.
+    Unity(u8),
+    /// The id of the equipped linkshell.
+    Linkshell(u32),
+    /// Monstrosity's Current Area. The Current Region and All Areas requests
+    /// were not captured.
+    Monstrosity,
+    /// A comment category. Only the first three categories were captured;
+    /// [`PlayerSearchRequest::criterion`] refuses the others.
+    Comment(crate::map::search_comment::Genre),
+}
+
+impl SearchCriterion {
+    /// Whether the request of this criterion was captured.
+    pub fn is_observed(self) -> bool {
+        use crate::map::search_comment::Genre;
+        match self {
+            Self::Comment(genre) => matches!(
+                genre,
+                Genre::ExpParty | Genre::BattleContent | Genre::MissionsAndQuests
+            ),
+            _ => true,
+        }
+    }
+}
+
 /// The player searches whose conditions the reference was observed to send.
 /// Other criteria are not encoded until their requests are captured.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -915,6 +956,11 @@ pub enum PlayerSearchRequest {
     /// Players in every known area: `/sea all` and its job, level and name
     /// words.
     World(PlayerSearchFilter),
+    /// The players of one zone who match a Search row's criterion.
+    Criterion {
+        zone: u16,
+        criterion: SearchCriterion,
+    },
     /// Players in every known area as the Search area list's All Areas row
     /// asks: the query header with no end tag.
     WorldMenu,
@@ -954,6 +1000,13 @@ impl PlayerSearchRequest {
         (zone < ZONE_FIELD_LIMIT).then_some(Self::Area { zone, filter })
     }
 
+    /// The request for `criterion` in `zone`, or `None` for a zone id the
+    /// field cannot hold or a criterion that was not captured.
+    pub fn criterion(zone: u16, criterion: SearchCriterion) -> Option<Self> {
+        (zone < ZONE_FIELD_LIMIT && criterion.is_observed())
+            .then_some(Self::Criterion { zone, criterion })
+    }
+
     /// True when the query fits the fixed 76-byte frame every capture used.
     /// A longer query, such as a region of sixteen zones, has no observed
     /// frame.
@@ -991,12 +1044,13 @@ impl PlayerSearchRequest {
                 (TCP_SEARCH, bits.finish())
             }
             Self::World(filter) => (TCP_SEARCH_ALL, ConditionBits::filtered(filter).finish()),
+            Self::Criterion { zone, criterion } => {
+                (TCP_SEARCH, ConditionBits::criterion(*zone, *criterion))
+            }
             Self::WorldMenu => (TCP_SEARCH_ALL, ConditionBits::new().into_header()),
             Self::MuteList => {
                 let mut bits = ConditionBits::new();
-                bits.entry(condition_tag::FLAGS2, 16, 0);
-                bits.push(u32::from(player_tag::FLAGS2), 5);
-                bits.push(MUTED_SEARCH_FLAG, 32);
+                bits.flags2(0, MUTED_SEARCH_FLAG);
                 (TCP_SEARCH_ALL, bits.into_header())
             }
             Self::RequestList(_) => {
@@ -1024,9 +1078,7 @@ impl PlayerSearchRequest {
                 // The flags condition follows the area list's end tag.
                 bits.push(condition_tag::END, 7);
                 let flags = player_flag::SEEKING_PARTY | player_flag::AUTO_PARTY;
-                bits.entry(condition_tag::FLAGS2, 16, u32::from(flags));
-                bits.push(u32::from(player_tag::FLAGS2), 5);
-                bits.push(u32::from(flags), 32);
+                bits.flags2(flags, u32::from(flags));
                 (TCP_SEARCH_ALL, bits.into_header())
             }
         }
@@ -1075,7 +1127,25 @@ mod condition_tag {
     pub const REQUEST_LIST: u32 = 24;
     /// Ends every query. A bare world query is the header and this tag.
     pub const END: u32 = 4;
+    /// A two-bit nation.
+    pub const NATION: u32 = 9;
+    /// A four-bit race.
+    pub const RACE: u32 = 21;
+    /// An eight-bit minimum and maximum master level.
+    pub const MASTER_LEVELS: u32 = 29;
+    /// An eight-bit minimum and maximum mission rank.
+    pub const RANK: u32 = 65;
+    /// A 32-bit linkshell id. Its tag is five bits wide.
+    pub const LINKSHELL: u32 = 11;
+    /// A 32-bit comment category. Its tag is five bits wide.
+    pub const COMMENT: u32 = 17;
 }
+
+// The flags2 words of the Request and Monstrosity rows, and the bit a Unity
+// leader id starts at.
+const REQUEST_SEARCH_FLAG: u32 = 0x1000_0000;
+const MONSTROSITY_SEARCH_FLAG: u32 = 0x0030_0000;
+const UNITY_SEARCH_SHIFT: u32 = 22;
 
 /// The condition bits of a player-search query, most significant bit first:
 /// a name entry or seven zero bits, then entries of a 7-bit tag and a
@@ -1115,6 +1185,63 @@ impl ConditionBits {
             bits.entry(condition_tag::JOB, 5, u32::from(job));
         }
         bits
+    }
+
+    /// A criterion search's query: nation, race and master level come before
+    /// the area, and the other criteria follow the area's end tag.
+    fn criterion(zone: u16, criterion: SearchCriterion) -> Vec<u8> {
+        let mut bits = Self::new();
+        match criterion {
+            SearchCriterion::Country(nation) => {
+                bits.entry(condition_tag::NATION, 2, u32::from(nation));
+            }
+            SearchCriterion::Race(race) => {
+                bits.entry(condition_tag::RACE, 4, u32::from(race));
+            }
+            SearchCriterion::MasterLevels(min, max) => {
+                bits.entry(
+                    condition_tag::MASTER_LEVELS,
+                    16,
+                    u32::from(min) << 8 | u32::from(max),
+                );
+            }
+            _ => {}
+        }
+        bits.entry(condition_tag::AREA, 10, u32::from(zone));
+        bits.push(condition_tag::END, 7);
+        match criterion {
+            SearchCriterion::Country(_)
+            | SearchCriterion::Race(_)
+            | SearchCriterion::MasterLevels(..) => {}
+            SearchCriterion::Rank(rank) => {
+                bits.entry(
+                    condition_tag::RANK,
+                    16,
+                    u32::from(rank) << 8 | u32::from(rank),
+                );
+            }
+            SearchCriterion::Request => bits.flags2(0, REQUEST_SEARCH_FLAG),
+            SearchCriterion::Unity(leader) => {
+                bits.flags2(0, u32::from(leader) << UNITY_SEARCH_SHIFT);
+            }
+            SearchCriterion::Monstrosity => bits.flags2(0, MONSTROSITY_SEARCH_FLAG),
+            SearchCriterion::Linkshell(shell_id) => {
+                bits.push(condition_tag::LINKSHELL, 5);
+                bits.push(shell_id, 32);
+            }
+            SearchCriterion::Comment(genre) => {
+                bits.push(condition_tag::COMMENT, 5);
+                bits.push((genre.index() as u32 + 1) << 4, 32);
+            }
+        }
+        bits.into_header()
+    }
+
+    /// The search-flags condition with its mask, then the player's flags2 word.
+    fn flags2(&mut self, mask: u16, value: u32) {
+        self.entry(condition_tag::FLAGS2, 16, u32::from(mask));
+        self.push(u32::from(player_tag::FLAGS2), 5);
+        self.push(value, 32);
     }
 
     fn name(&mut self, name: &str) {

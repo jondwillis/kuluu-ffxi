@@ -76,6 +76,14 @@ pub const CONFIG_CATEGORY_ENTRIES: &[&str] = &[
 
 pub const CONFIG_ADVANCED: &str = "Advanced";
 
+/// Whether an item is equipped in the first linkshell slot.
+fn linkshell_equipped(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snapshot
+        .self_chat_sources
+        .as_ref()
+        .is_some_and(|sources| sources.linkshell_name(0).is_some())
+}
+
 /// Search rows the reference draws dimmed for a solo character without
 /// friends or linkshells; the cursor still lands on them.
 pub fn search_entry_dimmed(label: &str) -> bool {
@@ -2377,7 +2385,9 @@ pub(super) fn update_main_menu(
             let disabled = (view.kind == MenuKind::Root
                 && dynamic.root_entry_disabled_at(list_idx))
                 || provided.is_some_and(|row| !row.enabled)
-                || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
+                || (view.kind == MenuKind::Search
+                    && search_entry_dimmed(&label_owned)
+                    && !(label_owned == "Linkshell" && linkshell_equipped(&scene.snapshot)))
                 || matches!(view.kind, MenuKind::Party(role)
                 if role.row(list_idx).is_some_and(|row| {
                     !row.enabled

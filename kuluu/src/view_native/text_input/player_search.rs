@@ -16,6 +16,7 @@
 use super::*;
 
 use ffxi_dat::search_regions::SearchAreas;
+use ffxi_proto::search::SearchCriterion;
 use kuluu_render::hud::player_search::{
     self as view, AreaRow, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea, SearchAreaTable,
     SearchResultsFocus, ZoneListFocus,
@@ -58,6 +59,8 @@ pub enum SearchList {
     /// Party > Find Member: the characters of the region who are seeking
     /// parties.
     Seekers,
+    /// The players of the current area who match a Search row's criterion.
+    Criterion(SearchCriterion),
 }
 
 /// Which held requests a [`SearchList::Requests`] query asks for. A removal
@@ -296,7 +299,10 @@ fn search_key(
     if !view::holds_results_level(stack) {
         return KeyOutcome::Unused;
     }
-    if stack.search_criteria.is_some() || stack.search_refine.is_some() {
+    if stack.search_criteria.is_some()
+        || stack.search_refine.is_some()
+        || stack.search_pick.is_some()
+    {
         return KeyOutcome::Unused;
     }
     if let (Some(zones), Some(table)) = (stack.search_zones, table) {
@@ -565,6 +571,10 @@ fn submit_player_search(
             },
             SearchList::Mute => AgentCommand::MuteListSearch { revision },
             SearchList::Seekers => AgentCommand::PartySeekerSearch { revision, zones },
+            SearchList::Criterion(criterion) => AgentCommand::PlayerCriterionSearch {
+                revision,
+                criterion,
+            },
             SearchList::Query => AgentCommand::PlayerSearch {
                 revision,
                 scope: submit.scope,
@@ -712,7 +722,8 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResult
     match (origin, &mut *mode) {
         (SearchOrigin::Menu, InputMode::Menu(stack))
             if stack.current().is_some_and(|l| l.kind == MenuKind::Search)
-                && stack.search_area.is_none() =>
+                && stack.search_area.is_none()
+                && stack.search_pick.is_none() =>
         {
             let direct = stack.search_mentor;
             stack.search_results = Some(SearchResultsFocus { direct, ..window });
