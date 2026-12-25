@@ -165,6 +165,24 @@ pub(crate) fn row_value(mark: impl Bundle) -> impl Bundle {
     )
 }
 
+/// [`row_value`] in [`slanted_value_style`].
+pub(crate) fn slanted_value(mark: impl Bundle) -> impl Bundle {
+    (
+        mark,
+        Text::new(""),
+        slanted_value_style(),
+        TextColor(theme::TEXT),
+        TextLayout {
+            justify: Justify::Right,
+            linebreak: LineBreak::NoWrap,
+        },
+        Node {
+            flex_shrink: 0.0,
+            ..default()
+        },
+    )
+}
+
 /// Shows `handle` on a slot icon, or leaves the empty plate.
 pub(crate) fn set_slot_icon(
     node: &mut Mut<Node>,
