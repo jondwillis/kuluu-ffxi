@@ -551,15 +551,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: Enter or Esc during the bite wait ends the cast",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.4",
-   "evidence": "docs/fishing-release-send-reference-observations-implement-0e8f-w27-20261224.json; docs/fishing-release-send-static-trace-implement-0e8f-w23-20261224.json; docs/fishing-paired-observations-20261202.json case W; artifacts/implement-0e8f-w27/",
-   "reason": "Reference observation 2026-12-24 (local server): (1) Esc 1 s into the bite wait is lost, and the wait runs to its hook check; Kuluu latches it and gives up at 3.0 s (different in kind). (2) After a 5 s Enter the reference sends 0x110 0.13 to 0.49 s later (median 0.37, the periodic datagram); Kuluu sends at once (0.013 to 0.058 s). (3) Source reading only: Kuluu also latches Left and Right in the wait; the reference reads no direction key. Enter at 1 s agrees: 3.29 s against 2.99 s after status 56.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-dwfc.2.4"
-   ],
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-release-send-reference-observations-implement-0e8f-w27-20261224.json; artifacts/implement-0e8f-w32/measurements.md; artifacts/implement-0e8f-w32/casts.jsonl; artifacts/implement-0e8f-w32/casts2.jsonl; artifacts/implement-0e8f-w32/map-110.log",
+   "reason": "Kuluu 66b5521c1 (2026-12-24, local server with c2s log) against the w27 reference. Six Enter presses at 5 s: press to 0x110 about 0.02 to 0.23 s (median 0.14) against 0.13 to 0.49 s (median 0.37), inside 0.3 s of the reference range. Enter at 1 s: about 3.24 s after status 56 against 3.29 s. Esc at 1 s: no early 0x110 in two casts; the one with no bite ended with \"You didn't catch anything.\" Direction keys ending nothing is covered by unit test only.",
+   "identity": "november"
   },
   {
    "family": "craft",

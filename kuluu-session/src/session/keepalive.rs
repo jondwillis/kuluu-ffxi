@@ -58,6 +58,70 @@ struct EventEndRelease {
     walk_dist: Option<f32>,
 }
 
+/// An outgoing request that waits for the next periodic send.
+enum HeldPacket {
+    Chat {
+        kind: u8,
+        text: String,
+    },
+    Fishing {
+        mode: crate::state::FishingMode,
+        para: i32,
+        para2: i32,
+    },
+}
+
+/// Appends the held requests to the periodic datagram, in request order, once the
+/// periodic send is due. The reference holds outgoing chat and fishing packets
+/// until that send, 0 to one interval after the request
+/// (docs/fishing-release-send-static-trace-implement-0e8f-w23-20261224.json).
+fn write_held_packets(
+    held: &mut Vec<HeldPacket>,
+    cadence: &send_cadence::SendCadence,
+    now: std::time::Instant,
+    sub_seq: &mut u16,
+    self_char_id: u32,
+    self_act_index: u16,
+    payload: &mut Vec<u8>,
+) {
+    for request in cadence.take_held(held, now) {
+        let packet = match request {
+            HeldPacket::Chat { kind, text } => {
+                let packet = build_subpacket_chat(*sub_seq, kind, &text);
+                tracing::info!(
+                    kind,
+                    len = text.len(),
+                    sub_seq = *sub_seq,
+                    payload_bytes = packet.len(),
+                    "chat send (0x0B5)"
+                );
+                packet
+            }
+            HeldPacket::Fishing { mode, para, para2 } => {
+                let packet = build_subpacket_fishing(
+                    *sub_seq,
+                    self_char_id,
+                    self_act_index,
+                    mode,
+                    para,
+                    para2,
+                );
+                tracing::debug!(
+                    target: "kuluu_session::fishing",
+                    ?mode,
+                    para,
+                    para2,
+                    packet = ?packet,
+                    "fishing request sent"
+                );
+                packet
+            }
+        };
+        payload.extend(packet);
+        *sub_seq = sub_seq.wrapping_add(1);
+    }
+}
+
 /// State the keepalive loop's select arms share for one map connection.
 struct Keepalive<'a> {
     map: &'a mut MapClient,
@@ -122,8 +186,8 @@ struct Keepalive<'a> {
     last_keepalive_pos: Vec3,
     last_move_emission: Option<std::time::Instant>,
     send_cadence: send_cadence::SendCadence,
-    /// Chat lines (kind, text) that wait for the next periodic send.
-    queued_chat: Vec<(u8, String)>,
+    /// Chat and fishing requests that wait for the next periodic send.
+    held_packets: Vec<HeldPacket>,
     trailing_own_request: trailing_request::TrailingOwnRequest,
     cursor_target_index: u16,
     /// The zone and heading byte of the viewer's last `PublishFacing`.
@@ -406,7 +470,7 @@ impl<'a> Keepalive<'a> {
             last_keepalive_pos,
             last_move_emission,
             send_cadence,
-            queued_chat: Vec::new(),
+            held_packets: Vec::new(),
             trailing_own_request,
             cursor_target_index,
             published_facing: None,
@@ -765,7 +829,7 @@ impl<'a> Keepalive<'a> {
         self.tick_event_end(&mut payload, release);
         let key_item_updates = self.tick_position(&mut payload);
         self.tick_trailing_own_request(&mut payload);
-        self.tick_queued_chat(&mut payload);
+        self.tick_held_packets(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
         self.send_tick_payload(
             payload,
@@ -1093,29 +1157,21 @@ impl<'a> Keepalive<'a> {
         }
     }
 
-    /// Adds queued chat to the periodic datagram. The reference holds an
-    /// outgoing chat packet until its next periodic send, 0 to 0.41 s after
-    /// the request. A participant load replaces the periodic datagram, so
-    /// chat waits for the load to end.
-    fn tick_queued_chat(&mut self, payload: &mut Vec<u8>) {
-        if self.queued_chat.is_empty() || self.event_actor_load.is_some() {
+    /// Adds the held chat and fishing requests to the periodic datagram. A
+    /// participant load replaces that datagram, so they wait for the load to end.
+    fn tick_held_packets(&mut self, payload: &mut Vec<u8>) {
+        if self.event_actor_load.is_some() {
             return;
         }
-        let due = self
-            .send_cadence
-            .take_held(&mut self.queued_chat, std::time::Instant::now());
-        for (kind, text) in due {
-            let packet = build_subpacket_chat(self.sub_seq, kind, &text);
-            tracing::info!(
-                kind,
-                len = text.len(),
-                self.sub_seq,
-                payload_bytes = packet.len(),
-                "chat send (0x0B5)"
-            );
-            payload.extend(packet);
-            self.sub_seq = self.sub_seq.wrapping_add(1);
-        }
+        write_held_packets(
+            &mut self.held_packets,
+            &self.send_cadence,
+            std::time::Instant::now(),
+            &mut self.sub_seq,
+            self.self_char_id,
+            self.ctx.self_act_index.unwrap_or(0),
+            payload,
+        );
     }
 
     /// Adds the running event's held requests to the periodic datagram. A participant
@@ -1522,28 +1578,10 @@ impl<'a> Keepalive<'a> {
             // Server events own the dialog surface; LSB also
             // blocks 0x05E/0x100 while InEvent.
             if self.dialog_session.active_end().is_none() {
-                self.local_menu.set_nomad(self.ctx.mog.myroom.is_none());
-                self.local_menu.set_house(
-                    kuluu_snapshot::mog_house_is_home(
-                        Some(self.ctx.current_zone_id),
-                        self.ctx.mog.nation,
-                    ),
-                    self.ctx.mog.house_open,
-                );
-                let on_second_floor = self
+                let dialog = self
                     .ctx
                     .mog
-                    .myroom
-                    .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
-                self.local_menu.set_remodel(
-                    on_second_floor || self.ctx.mog.mh_2f_unlocked == Some(true),
-                    self.ctx
-                        .mog
-                        .owns_key_item(ffxi_proto::map::myroom_remodel::PATIO_KEY_ITEM),
-                );
-                self.local_menu
-                    .set_layout_floor(self.ctx.mog.layout_floor());
-                let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
+                    .open_mog_menu(&mut self.local_menu, self.ctx.current_zone_id);
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
             }
             return true;
@@ -2154,5 +2192,46 @@ mod zone_report_tests {
         let late = Duration::from_millis(3500);
         assert_eq!(zone_report_hold(Some(late)), ZONE_OUT_HOLD);
         assert_eq!(zone_report_hold(None), ZONE_OUT_HOLD);
+    }
+}
+
+#[cfg(test)]
+mod held_packet_tests {
+    use std::time::{Duration, Instant};
+
+    use super::{send_cadence::SendCadence, write_held_packets, HeldPacket};
+    use crate::state::FishingMode;
+
+    #[test]
+    fn a_fishing_request_leaves_with_the_next_periodic_datagram() {
+        let start = Instant::now();
+        let mut cadence = SendCadence::default();
+        cadence.sent(start, 1);
+        let mut held = vec![
+            HeldPacket::Fishing {
+                mode: FishingMode::EndMiniGame,
+                para: 201,
+                para2: 0,
+            },
+            HeldPacket::Chat {
+                kind: 0,
+                text: "after".into(),
+            },
+        ];
+        let mut sub_seq = 7;
+        let mut payload = Vec::new();
+        let early = start + Duration::from_millis(100);
+        write_held_packets(&mut held, &cadence, early, &mut sub_seq, 1, 2, &mut payload);
+        assert!(payload.is_empty(), "no datagram of its own");
+        assert_eq!(held.len(), 2);
+
+        let due = start + cadence.interval();
+        write_held_packets(&mut held, &cadence, due, &mut sub_seq, 1, 2, &mut payload);
+        let mut expected =
+            super::build_subpacket_fishing(7, 1, 2, FishingMode::EndMiniGame, 201, 0);
+        expected.extend(super::build_subpacket_chat(8, 0, "after"));
+        assert_eq!(payload, expected, "request order is kept");
+        assert_eq!(sub_seq, 9);
+        assert!(held.is_empty());
     }
 }

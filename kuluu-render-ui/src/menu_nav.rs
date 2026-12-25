@@ -264,7 +264,8 @@ pub enum PartyIntent {
     Alliance,
     /// Ask the targeted party leader to form an alliance.
     AllianceForm,
-    /// Dissolve the alliance. The request it sends was not observed.
+    /// Dissolve the alliance: sends the captured c2s 0x070 with the alliance kind
+    /// (docs/level-sync-party-20261222.md) and returns to the Party rows.
     AllianceDissolve,
     /// The Level Sync row. It opens the member window, or the removal question
     /// while a member is the designee (the row then reads 'Lvl. Sync Off').

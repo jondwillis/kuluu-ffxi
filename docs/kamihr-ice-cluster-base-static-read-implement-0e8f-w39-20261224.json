@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "bead": "kuluu-next-w7r7.163",
+  "actor": "implement-0e8f-w39",
+  "date": "2026-12-24",
+  "question": "Which element draws the white stalagmite bases in zone 267 at (444,-284), and which term makes them white in Kuluu?",
+  "method": "Static read of ROM9/0/14.DAT (game 30261102_0), Kuluu source at main 1b6f06865, stored frames of implement-0e8f-w31 and stored reference static research. No client was launched and nothing was built.",
+  "answer": {
+    "element": "Zone MMB placements hyoujun02 (chunk hyo5) and hyoujun05 (hyo8), not a hyou generator. Texture syo_f01, blending word 0x0 (opaque), area ev01, static strips.",
+    "term": "Light term. Kuluu lights zone MMBs per fragment from a normal and a vertex colour that are interpolated separately. The reference lights per vertex and interpolates the lit colour.",
+    "not_the_cause": [
+      "specular or environment layer",
+      "additive blend",
+      "texture or mip choice",
+      "commit f525dedc2 (it changes only particle materials)"
+    ]
+  },
+  "observed_dat": {
+    "placements_near_pose": {
+      "hyoujun07 (large pillar)": [
+        444.0,
+        62.0,
+        -284.0
+      ],
+      "hyoujun05": [
+        442.38,
+        64.0,
+        -279.32
+      ],
+      "hyoujun02": [
+        440.07,
+        64.0,
+        -279.69
+      ],
+      "hyoujun04": [
+        439.03,
+        64.0,
+        -282.86
+      ]
+    },
+    "base_vertices": "y 0, normal (0,-1,0) (up, y is down), vertex colour 128",
+    "ring_above_base": "near-horizontal normals, vertex colour 255 (hyoujun06 y -1.22, hyoujun02 from y -0.27, hyoujun05 from y -0.14)",
+    "ev01_suny_1900": {
+      "indoors": 1,
+      "terrain_sun_bytes": [
+        70,
+        86,
+        100
+      ],
+      "direction_bytes": [
+        7,
+        50,
+        4
+      ],
+      "ambient_bytes": [
+        49,
+        51,
+        57
+      ],
+      "diffuse_mul": 1.5
+    },
+    "decoded_light": {
+      "sun": [
+        0.573,
+        0.688,
+        0.855
+      ],
+      "ambient": [
+        0.135,
+        0.136,
+        0.162
+      ],
+      "direction_toward_light_ffxi": [
+        -0.138,
+        -0.987,
+        -0.079
+      ]
+    }
+  },
+  "identification": "Inferred by projection: the screen offset and height of the stalagmites at x 1155 and x 875 fit hyoujun02 and hyoujun05 at one focal length (about 435 to 480 px). No placement was hidden to prove it. All hyoujun meshes from 01 to 11 share the base pattern, so the cause does not depend on which one it is.",
+  "reference": {
+    "observed_static": "docs/zone-render-lod-stage-static-research-20261202.md: zone state block LIGHTING 1, SHADEMODE 2 GOURAUD, stage 0 MODULATE2X(TEXTURE, CURRENT), NORMALIZENORMALS 0.",
+    "rule": "Fixed-function lighting runs per vertex: lit = saturate(vertex colour * (ambient + sum of N.L * light)). The rasterizer interpolates lit."
+  },
+  "kuluu": "kuluu-render-gfx/src/zone_ffxi.wesl fragment(): scene_irradiance(normalize(in.world_normal)) * in.color.rgb. The point light is already per vertex, and skinned_ffxi.wesl already uses a per-vertex lit_color.",
+  "computed_2x_lit_before_texel": {
+    "note": "Mean over the base edges of hyoujun02, t = 0 at the ring and 1 at the base. The bracketed values are RGB.",
+    "t0.25": {
+      "reference_rule": [
+        0.453,
+        0.499,
+        0.607
+      ],
+      "kuluu": [
+        0.591,
+        0.665,
+        0.814
+      ],
+      "ratio": [
+        1.31,
+        1.33,
+        1.34
+      ]
+    },
+    "t0.5": {
+      "reference_rule": [
+        0.536,
+        0.605,
+        0.742
+      ],
+      "kuluu": [
+        0.816,
+        0.942,
+        1.159
+      ],
+      "ratio": [
+        1.52,
+        1.56,
+        1.56
+      ]
+    },
+    "t0.75": {
+      "reference_rule": [
+        0.62,
+        0.712,
+        0.876
+      ],
+      "kuluu": [
+        0.841,
+        0.978,
+        1.206
+      ],
+      "ratio": [
+        1.36,
+        1.37,
+        1.38
+      ]
+    },
+    "ends": "equal at t 0 and t 1",
+    "other_meshes": "hyoujun04, hyoujun05 and hyoujun06 peak at 1.54 to 1.60"
+  },
+  "frame_check": "Observed in z267_2 and z267_3, column x 1147 to 1163: 1.3 to 1.4 in the band above the base and 1.04 to 1.06 at the base. That matches the computed shape; mist lowers the ratio.",
+  "unit_test_values": {
+    "light": {
+      "toward": [
+        0,
+        1,
+        0
+      ],
+      "sun": [
+        0.573,
+        0.688,
+        0.855
+      ],
+      "ambient": [
+        0.1345,
+        0.136,
+        0.162
+      ]
+    },
+    "vertex_a": {
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "colour": 255,
+      "lit": [
+        0.1345,
+        0.136,
+        0.162
+      ]
+    },
+    "vertex_b": {
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "colour": 128,
+      "lit": [
+        0.3551,
+        0.4136,
+        0.5105
+      ]
+    },
+    "midpoint_expected": [
+      0.2448,
+      0.2748,
+      0.3363
+    ],
+    "midpoint_current_kuluu": [
+      0.4053,
+      0.4675,
+      0.5757
+    ]
+  },
+  "reach": {
+    "metric": "Strip edges of zone MMBs (effe and weat folders excluded) whose normals differ by more than 60 degrees and whose vertex colour differs by 48 or more.",
+    "zone_267": "2992 of 132806 edges in 91 meshes",
+    "zone_14": "139 of 36689 in 7",
+    "zone_121": "820 of 78744 in 32",
+    "zone_36": "1102 of 36112 in 49",
+    "f525dedc2_classes": "Their generator elements draw with the particle material, which has no N.L term, so they do not carry this term. Zone MMBs in the same zones do."
+  },
+  "unverified": [
+    "No draw log at this pose. Light values come from the DAT decode, not from a live reference read.",
+    "Generator draws that use the zone material (FFXI_GENERATOR_STAGE_CHAIN) are assumed to follow the same per-vertex rule.",
+    "NORMALIZENORMALS is 0 in the reference and Kuluu normalizes. A scaled placement can differ; the placements here have scale 1."
+  ],
+  "tools": "artifacts/implement-0e8f-w39/ (mmb.py, dump.py, verts.py, profile.py, scan.py, crop.png)"
+}

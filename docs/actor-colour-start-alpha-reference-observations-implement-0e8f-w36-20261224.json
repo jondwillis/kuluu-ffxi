@@ -1,0 +1,336 @@
+{
+ "id": "actor-colour-start-alpha-reference-observations-implement-0e8f-w36-20261224",
+ "date": "2026-12-24",
+ "worker": "implement-0e8f-w36",
+ "bead": "kuluu-next-8g2j",
+ "kind": "Reference observation: the actor colour word read each frame through the control port Lua. No Kuluu client, no build.",
+ "label": "synthetic provider via synmob (local slot 0 lazy --zones 270, not LSB-produced behaviour)",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing (30 FPS)",
+  "character": "Surveyfivr, Cirdas Caverns (270)",
+  "host": "Mac mini, loaded"
+ },
+ "inputs": [
+  "synmob group seeded with model 2804 (pool 2385)",
+  "!synmob hold (dynamic mob, index 1792)",
+  "!exec GetMobByID(17884928):setHP(0)"
+ ],
+ "observed": {
+  "local_player_word": "80808080 after a direct login into zone 270",
+  "alive": {
+   "word": "80808080",
+   "factor": 1.0,
+   "note": "Every frame from the first frame with a built actor (no actor object for the 12 frames before) until the death onset. The word never read ffffffff."
+  },
+  "death": {
+   "first_changed_word": "7d7d7d7d",
+   "s_after_gm_line_send": 0.79
+  },
+  "fade_drop": {
+   "channels": "all four bytes fall together to 00000000 (this dead routine drops colour and alpha)",
+   "onset_s": 0.0,
+   "half_alpha_64_s": 0.764,
+   "end_alpha_0_s": 1.542,
+   "below_0_8_factor_s": 0.278,
+   "rendered_frames_onset_to_end": 44,
+   "rule": "linear in wall time, about 1.5 s (90 frames at 60 per second); about 3 alpha steps per rendered frame",
+   "series": [
+    {
+     "frame": 0,
+     "s": 0.0,
+     "word": "7d7d7d7d",
+     "alpha": 125
+    },
+    {
+     "frame": 1,
+     "s": 0.034,
+     "word": "7a7a7a7a",
+     "alpha": 122
+    },
+    {
+     "frame": 2,
+     "s": 0.072,
+     "word": "77777777",
+     "alpha": 119
+    },
+    {
+     "frame": 3,
+     "s": 0.104,
+     "word": "74747474",
+     "alpha": 116
+    },
+    {
+     "frame": 4,
+     "s": 0.139,
+     "word": "71717171",
+     "alpha": 113
+    },
+    {
+     "frame": 5,
+     "s": 0.177,
+     "word": "6e6e6e6e",
+     "alpha": 110
+    },
+    {
+     "frame": 6,
+     "s": 0.21,
+     "word": "6c6c6c6c",
+     "alpha": 108
+    },
+    {
+     "frame": 7,
+     "s": 0.242,
+     "word": "69696969",
+     "alpha": 105
+    },
+    {
+     "frame": 8,
+     "s": 0.278,
+     "word": "66666666",
+     "alpha": 102
+    },
+    {
+     "frame": 9,
+     "s": 0.313,
+     "word": "63636363",
+     "alpha": 99
+    },
+    {
+     "frame": 10,
+     "s": 0.349,
+     "word": "60606060",
+     "alpha": 96
+    },
+    {
+     "frame": 11,
+     "s": 0.381,
+     "word": "5d5d5d5d",
+     "alpha": 93
+    },
+    {
+     "frame": 12,
+     "s": 0.415,
+     "word": "5b5b5b5b",
+     "alpha": 91
+    },
+    {
+     "frame": 13,
+     "s": 0.454,
+     "word": "58585858",
+     "alpha": 88
+    },
+    {
+     "frame": 14,
+     "s": 0.485,
+     "word": "55555555",
+     "alpha": 85
+    },
+    {
+     "frame": 15,
+     "s": 0.521,
+     "word": "52525252",
+     "alpha": 82
+    },
+    {
+     "frame": 16,
+     "s": 0.558,
+     "word": "4f4f4f4f",
+     "alpha": 79
+    },
+    {
+     "frame": 17,
+     "s": 0.594,
+     "word": "4c4c4c4c",
+     "alpha": 76
+    },
+    {
+     "frame": 18,
+     "s": 0.627,
+     "word": "49494949",
+     "alpha": 73
+    },
+    {
+     "frame": 19,
+     "s": 0.659,
+     "word": "47474747",
+     "alpha": 71
+    },
+    {
+     "frame": 20,
+     "s": 0.693,
+     "word": "44444444",
+     "alpha": 68
+    },
+    {
+     "frame": 21,
+     "s": 0.727,
+     "word": "41414141",
+     "alpha": 65
+    },
+    {
+     "frame": 22,
+     "s": 0.764,
+     "word": "3e3e3e3e",
+     "alpha": 62
+    },
+    {
+     "frame": 23,
+     "s": 0.798,
+     "word": "3b3b3b3b",
+     "alpha": 59
+    },
+    {
+     "frame": 24,
+     "s": 0.876,
+     "word": "38383838",
+     "alpha": 56
+    },
+    {
+     "frame": 25,
+     "s": 0.895,
+     "word": "36363636",
+     "alpha": 54
+    },
+    {
+     "frame": 26,
+     "s": 0.914,
+     "word": "33333333",
+     "alpha": 51
+    },
+    {
+     "frame": 27,
+     "s": 0.956,
+     "word": "30303030",
+     "alpha": 48
+    },
+    {
+     "frame": 28,
+     "s": 0.987,
+     "word": "2d2d2d2d",
+     "alpha": 45
+    },
+    {
+     "frame": 29,
+     "s": 1.026,
+     "word": "2a2a2a2a",
+     "alpha": 42
+    },
+    {
+     "frame": 30,
+     "s": 1.06,
+     "word": "27272727",
+     "alpha": 39
+    },
+    {
+     "frame": 31,
+     "s": 1.089,
+     "word": "24242424",
+     "alpha": 36
+    },
+    {
+     "frame": 32,
+     "s": 1.125,
+     "word": "22222222",
+     "alpha": 34
+    },
+    {
+     "frame": 33,
+     "s": 1.16,
+     "word": "1f1f1f1f",
+     "alpha": 31
+    },
+    {
+     "frame": 34,
+     "s": 1.196,
+     "word": "1c1c1c1c",
+     "alpha": 28
+    },
+    {
+     "frame": 35,
+     "s": 1.229,
+     "word": "19191919",
+     "alpha": 25
+    },
+    {
+     "frame": 36,
+     "s": 1.272,
+     "word": "16161616",
+     "alpha": 22
+    },
+    {
+     "frame": 37,
+     "s": 1.302,
+     "word": "13131313",
+     "alpha": 19
+    },
+    {
+     "frame": 38,
+     "s": 1.336,
+     "word": "11111111",
+     "alpha": 17
+    },
+    {
+     "frame": 39,
+     "s": 1.372,
+     "word": "0e0e0e0e",
+     "alpha": 14
+    },
+    {
+     "frame": 40,
+     "s": 1.412,
+     "word": "0b0b0b0b",
+     "alpha": 11
+    },
+    {
+     "frame": 41,
+     "s": 1.47,
+     "word": "08080808",
+     "alpha": 8
+    },
+    {
+     "frame": 42,
+     "s": 1.473,
+     "word": "05050505",
+     "alpha": 5
+    },
+    {
+     "frame": 43,
+     "s": 1.512,
+     "word": "02020202",
+     "alpha": 2
+    },
+    {
+     "frame": 44,
+     "s": 1.542,
+     "word": "00000000",
+     "alpha": 0
+    },
+    {
+     "frame": 45,
+     "s": 1.578,
+     "word": "00000000",
+     "alpha": 0
+    }
+   ]
+  },
+  "after_fade": {
+   "rgb_restore": "15.1 to 16.7 s after onset the colour bytes rise back to 80 80 80 while alpha stays 0",
+   "actor_freed_s_after_onset": 18.07,
+   "alpha": "stays 0 until the actor is freed"
+  },
+  "factor_field": "the per-actor factor float equals min(1, alpha/128) and trails the word by one frame"
+ },
+ "verdict": "Start alpha is 128 (word 80808080) for this mob and for the local player. The 255 start does not apply to dead synmob 2804. No model build path that starts at 255 was found in this run.",
+ "fix_line": "Start the routine colour from alpha 128 for all actors, and draw min(1, 1.25 * alpha/128) (opacity rule: static reading, record implement-0e8f-w30).",
+ "not_measured": [
+  "Trove chest (trove-chests battlefield staging was judged not cheap on this host)",
+  "Writer of ffffffff that docs/survival-guide-departure-player-fade-20261214.json logged on the player after an event fade and zone change. It is a later write, not the value at model build.",
+  "Drawn pixels: this run reads memory only"
+ ],
+ "evidence": {
+  "files": "artifacts/implement-0e8f-w36/colour (alive.json, death.json, watch.lua, ref.py, s0.png, s1.png)",
+  "actor_field": "actor record from the slot table 0x10481CA0; actor object at record +0xA0; colour word at actor +0x660; factor float at actor +0x664. Read only as evidence."
+ }
+}
