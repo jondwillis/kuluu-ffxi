@@ -10859,11 +10859,10 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Shell yura child spawn side (sec2 0x4F counted pick)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24 (implement-084c-w84), Kuluu 34cf95d98, two casts per client. The spawn side now matches: 35 elements in each, none on the opposite side, angle within 12 degrees. The birth ticks still differ and repeat. First differing value: the second yur0 birth is at parent age 4 in the reference and 2 in Kuluu (3.3 in one cast). The reference births at 0, 4, 8; Kuluu at 0, 2, 6.",
+   "status": "matched",
+   "reason": "Three casts per client: equal generator counts and 35 yura children each; spawn side matched (also 2026-12-24 by element). The birth tick offset is its own row.",
    "bead": "kuluu-next-dwfc.5.21",
-   "evidence": "docs/shell-yura-spawn-side-and-birth-ticks-implement-084c-w84-20261224.json; artifacts/implement-084c-w84/shell/",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
    "identity": "november"
   },
   {
@@ -11264,6 +11263,16 @@
    "bead": "kuluu-next-yk0b",
    "evidence": "artifacts/sandoria-structure-20261106/qvri-inj-s0a55n.png; pair-qvri-eye.png",
    "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Shell yura child birth ticks (sec2 0x4F child emission clock)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference births at parent age 0,4,8 in 3 of 3 casts; Kuluu 0,2,6 or 0,4,6, then every 4 ticks two ticks early.",
+   "bead": "kuluu-next-dwfc.5.60",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
   }
  ]
 }

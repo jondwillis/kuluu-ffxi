@@ -2285,11 +2285,10 @@
   {
    "family": "world-render",
    "scenario": "Breakga (spell 365) cast by a monster: stage timing and sphere phase at 25-30 fps (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.7",
-   "evidence": "docs/effects-spell-row-retrial-observations-20261222.json; artifacts/implement-b978-w36/spells/breakga_whitemass_pair.jpg",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-22 (implement-b978-w36), local lock copy, West Ronfaure, baseline profile, Kuluu debug build. Pillar, halo, slab ring and petrify order match, and generator counts match. Kuluu draws an opaque white disk for a few frames as the slabs rise; the reference draws only a faint translucent haze there. Timing inside that window is unmeasured at 4 fps.",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "reason": "Two casts at 35 fps in both clients. Pillar to white disk 2.03/2.00 s reference, 1.92/2.01 s Kuluu. Both draw the opaque white disk for about 3 frames, then the translucent disk and slabs. Synthetic provider, not LSB-produced behaviour.",
    "identity": "november"
   },
   {

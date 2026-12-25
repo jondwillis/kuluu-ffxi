@@ -1,0 +1,49 @@
+{
+  "schema": "observation",
+  "date": "2026-12-25",
+  "observer": "implement-084c-w413",
+  "beads": ["kuluu-next-dwfc.4.7", "kuluu-next-dwfc.5.21", "kuluu-next-dwfc.4.42"],
+  "host": "Laptop (Apple M1 Max, 10 CPUs); load average 9 to 25 during the trial",
+  "kuluu": "commit b74c69bff (build/implement-084c-w389/bin/kuluu-b74c69bff), baseline profile, --timing",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, 1280x720, baseline profile, --timing",
+  "server": "ephemeral local slot 2, --why time, West Ronfaure (100); leased pair Surveyfour (reference) and Surveyfoun (Kuluu), Hume M; GM setup only on the local copy",
+  "frame_rates": "Both clients 29.7 fps in the Shell census casts. Overlay and Breakga casts: ScreenCaptureKit on both windows, 35 to 36 fps each. Times are seconds after the send on one host monotonic clock.",
+  "shell_self_cast": {
+    "casts": "3 census casts per client with particle_census id shel elements, plus 3 frame captures",
+    "peak_live_generators": "Equal in all casts (mah1 1, mah2 2, mah3 1, tam1 2, tam2 1, yur0 10 to 11, yur1 1), except pik3 18 reference, 19 Kuluu",
+    "yur0_births_yur1_parent_age_60hz": {
+      "reference": "3 of 3: 0, 4, 8, ... 136 (35 births)",
+      "kuluu": "cast 1: 0, 2.0, 6.1, 10.1 ... 135.3; casts 2 and 3: 0, 4.1, 6.0, 10.1 ... 135.1 (35 births)"
+    },
+    "frames": "Hexagram, spreading copies, yura orbs and green phase match by eye (shellf3)"
+  },
+  "dark_harvest_on_monster": {
+    "casts": 3,
+    "actor": "Kuluu character; the reference observes. Target a petrified Forest Funguar.",
+    "overlay": "Both tint the monster dark red. No tint on the caster in either client.",
+    "effect_onset_s": {"reference": [2.43, 2.30, 2.23], "kuluu": [2.24, 2.26, 2.21]},
+    "leg_red_peak_s": {"reference": [3.82, 3.85, 3.73], "kuluu": [4.27, 4.14, 4.15]},
+    "leg_red_above_30_percent_s": {"reference": ["3.57-4.26", "3.54-4.18", "3.45-4.12"], "kuluu": ["3.80-4.49", "3.92-4.25", "3.84-4.32"]},
+    "damage_number_first_seen_s": {"reference": [3.82, 3.80, 3.67], "kuluu": [4.02, 3.95, 3.90]},
+    "confound": "The Kuluu client was the actor and the reference an observer. A swapped actor was not tried."
+  },
+  "thunder_thrust_on_monster": {
+    "casts": 3,
+    "result": "Neither client shows a measurable target overlay: mean yellow shift on the monster legs stays within 3 of 255 levels (Dark Harvest red shift: 12 to 23). Weapon skill animation and hit effect appear in both. No tint on the caster."
+  },
+  "break_on_monster": {
+    "casts": 2,
+    "result": "The slab ring covers the monster during the overlay window (routine frames 181 to 209) in both, so the overlay is not judged. Slab onset 7.29 Kuluu, 7.31 reference (cast 2).",
+    "difference": "From about 5.8 to 6.4 s the Kuluu monster turns pink while the cast orb passes; the reference monster is unchanged (kuluu-next-dwfc.4.44)."
+  },
+  "breakga_by_monster": {
+    "casts": 2,
+    "note": "The Funguar cast castSpell(365, player) with mobmod 84 (synthetic provider, not LSB-produced behaviour).",
+    "green_pillar_onset_s": {"reference": [6.51, 6.18], "kuluu": [6.16, 6.35]},
+    "white_disk_onset_s": {"reference": [8.54, 8.18], "kuluu": [8.08, 8.36]},
+    "pillar_to_disk_s": {"reference": [2.03, 2.00], "kuluu": [1.92, 2.01]},
+    "white_disk": "Both clients draw an opaque white disk for about 3 frames (0.06 to 0.08 s), then a translucent disk. The 4 fps reading of 2026-12-22 missed the reference disk."
+  },
+  "evidence": "artifacts/implement-084c-w413/ (local to this host; not published). Census k1-k3 and r1-r3, sheets, capture frames thinned to the overlay windows, scripts.",
+  "goldens": "None. The deciding values are per-element ages and pixel colours, which pair_drive.py state paths do not read."
+}
