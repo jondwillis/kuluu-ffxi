@@ -1248,12 +1248,12 @@
   {
    "family": "lobby",
    "scenario": "Settings Management: save result for a never-logged-in character",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference says File not found when USER/<id> has no file of the backup set; Kuluu writes an empty slot and reports saved.",
+   "reason": "Kuluu 43c251d9f with an empty USER folder: 'Unable to save settings file. File not found.' and no slot file; after a login and /logout: 'Settings file saved.'.",
    "bead": "kuluu-next-zqlo.31.148",
-   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
-   "identity": "084c-w461-ref"
+   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json; docs/stage7-silence-equipset-settings-kuluu-check-implement-084c-w486-20261225.json",
+   "identity": "084c-w486-43c251d9f"
   }
  ]
 }
