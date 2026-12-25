@@ -1,0 +1,52 @@
+{
+ "beads": ["kuluu-next-uz2z"],
+ "actor": "implement-084c-w339",
+ "date": "2026-12-25",
+ "title": "Kuluu-only check of batch 18 stage B (byte-space actor fade with the MSAA fade fix) against stored reference readings",
+ "identity": {
+  "kuluu": "commit 8e5163d7f (batch 18 stage B, not on main), kuluu-8e5163d7f, baseline menu profile",
+  "reference": "stored readings only: xi-on-anything 4cb22de, game 30261102_0",
+  "server": "shared xi-trial",
+  "characters": "Trialak (window client, observer), Trialbk (headless, same binary), both Hume M",
+  "graphics": "MSAA off: minimal-ui, 15 FPS. MSAA 4x: saved profile in a private HOME with the minimal-ui values and anti_aliasing Msaa4, 30 FPS (artifacts graphics-msaa4.json)",
+  "host": "laptop, heavily loaded"
+ },
+ "msaa4_routine_fade": {
+  "source": "Port Jeuno Shami's Coffer 17784990 (model 969), !exec GetNPCByID(17784990):entityAnimationPacket('kesu'); setStatus(0) to show it, restored to 2; zone:246 leased",
+  "method": "Three capture_burst runs (m1, m2, m3) with timestamps, model_draws composite gain polled on the same clock. Pixel value is the projection of each chest frame on (before - gone). The blend predicted from the same before and gone frames, for a given linear alpha, is inverted to recover the alpha. The script reproduces the implement-084c-w283 predictions on its frames (0.233 and 0.391).",
+  "lighting_note": "The Vana time differs from implement-084c-w283 (about 05:14 against 01:43), so a pixel value does not compare directly. The recovered linear alpha is applied to the w283 frames for the comparison with 0.23.",
+  "runs": [
+   {"run": "m1", "pixel_at_gain_0.24": 0.309, "linear_alpha": 0.235, "on_w283_frames": 0.229, "predicted_main_here": 0.314, "predicted_pow_0.57_here": 0.505, "rms_alpha_equals_gain": 0.010, "lag_s": -0.005, "rms_alpha_equals_gain_pow_0.57": 0.033, "lag_pow_s": -0.205},
+   {"run": "m2", "pixel_at_gain_0.24": 0.323, "linear_alpha": 0.235, "on_w283_frames": 0.229, "predicted_main_here": 0.328, "predicted_pow_0.57_here": 0.516, "rms_alpha_equals_gain": 0.009, "lag_s": -0.035, "rms_alpha_equals_gain_pow_0.57": 0.042, "lag_pow_s": -0.220},
+   {"run": "m3", "pixel_at_gain_0.24": 0.305, "linear_alpha": 0.229, "on_w283_frames": 0.225, "predicted_main_here": 0.315, "predicted_pow_0.57_here": 0.499, "rms_alpha_equals_gain": 0.011, "lag_s": -0.030, "rms_alpha_equals_gain_pow_0.57": 0.046, "lag_pow_s": -0.220}
+  ],
+  "result": "pass: display 0.225 to 0.229 in w283 terms, wanted within 0.05 of 0.23. The 0.57 exponent regression is gone."
+ },
+ "default_path_msaa_off": {
+  "scenario": "First person: an actor standing at the camera is drawn see-through",
+  "fixture": "Southern San d'Oria, observer (159,-2,158.7) rot 0, first person, focal 280, eye x 158.5",
+  "method": "alpha_method of docs/near-camera-fade-paired-observation-implement-084c-w216-20261224.json; each row waited for the partner position to hold",
+  "rows": [
+   {"x": 158.9, "h": 0.406, "wanted": 0.83, "reference": 0.828, "kuluu": 0.847},
+   {"x": 158.85, "h": 0.356, "wanted": 0.62, "reference": 0.621, "kuluu": 0.631},
+   {"x": 158.8, "h": 0.306, "wanted": 0.42, "reference": 0.42, "kuluu": 0.42},
+   {"x": 158.75, "h": 0.256, "wanted": 0.21, "reference": 0.208, "kuluu": 0.208},
+   {"x": 158.7, "h": 0.206, "wanted": 0.0, "kuluu": 0.0},
+   {"x": 158.95, "h": 0.456, "wanted": 1.0, "kuluu": 0.992}
+  ],
+  "result": "pass"
+ },
+ "log_scan": {
+  "msaa4": "no wgsl, wesl, shader, pipeline, naga, validation, ERROR or panic line; no 'byte-space particles skipped'",
+  "msaa_off": "no wgsl, wesl, shader, pipeline, naga, validation, ERROR or panic line. One warn_once 'byte-space particles skipped: copy pipelines or scratch not ready' at 1.3 s after start, on the launcher backdrop (zone 209) before login. The ready check is in the particle runner, not a shader compile error. Later faded draws and particles went through the runner (pixel values above). warn_once hides any later repeat.",
+  "result": "pass, with the startup warning noted"
+ },
+ "regression": {
+  "arrival": "composite gain 0.56, 0.69, 0.82, 0.94 at about 70 ms steps after the burst start, then opaque; frames show a translucent then solid body, no fringe and no pop",
+  "particles": "injected spell effect draws rings, streaks and purple glow with a see-through actor (opacity 0.417) at the camera",
+  "ground_shadow": "the partner at x 161 has its ground shadow under the feet (shadow_crop.png, by eye)",
+  "result": "pass"
+ },
+ "not_checked": ["near-camera fade in an MSAA view (unchanged from main by construction)", "bright backdrop", "OIT view", "a real 0x6C event", "live reference"],
+ "evidence": "artifacts/implement-084c-w339 (burst frames are cropped to (1100,940,1460,1240) of the 2560x1440 frame)"
+}
