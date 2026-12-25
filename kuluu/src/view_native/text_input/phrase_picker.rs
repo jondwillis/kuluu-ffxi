@@ -23,6 +23,10 @@ const RUNTIME_CATEGORIES: [&str; 2] = ["Key Items", "Items"];
 /// The Key Items list leaves these ids out and holds no more than this.
 const HIDDEN_KEY_ITEMS: std::ops::RangeInclusive<u16> = 0x181..=0x183;
 const KEY_ITEM_ROWS_MAX: usize = 254;
+/// The reference lists no key item of these categories. Only these two and
+/// "Permanent Key Items" have been observed
+/// (docs/key-item-name-sections-implement-084c-w510-20261225.json).
+const UNLISTED_KEY_ITEM_CATEGORIES: [&str; 2] = ["Magical Maps", "Active Effects"];
 
 /// Owns picker focus, navigation and confirmation while the list is open.
 /// Without it Tab does nothing in the chat line or a macro line.
@@ -88,13 +92,21 @@ pub struct PhrasePicker {
     items: Vec<(u16, String)>,
 }
 
-fn key_item_rows(owned: &[u16], name: impl Fn(u16) -> Option<String>) -> Vec<(u16, String)> {
-    owned
+/// The owned key items the picker lists, in the client's table order.
+fn key_item_rows(owned: &[u16], table: &KeyItemTable) -> Vec<(u16, String)> {
+    let mut rows: Vec<(u16, String)> = owned
         .iter()
         .filter(|id| !HIDDEN_KEY_ITEMS.contains(id))
-        .filter_map(|&id| Some((id, name(id)?)))
-        .take(KEY_ITEM_ROWS_MAX)
-        .collect()
+        .filter(|&&id| {
+            !table
+                .category(id)
+                .is_some_and(|category| UNLISTED_KEY_ITEM_CATEGORIES.contains(&category))
+        })
+        .filter_map(|&id| Some((id, table.lookup(id)?.to_owned())))
+        .collect();
+    rows.sort_by_key(|&(id, _)| table.row_rank(id));
+    rows.truncate(KEY_ITEM_ROWS_MAX);
+    rows
 }
 
 fn bracketed(name: &str) -> String {
@@ -111,12 +123,13 @@ fn category_label(name: &str) -> String {
     }
 }
 
-/// The reference capitalises the typed word in its own row only.
+/// The reference capitalises the first letter of every row and of the preview:
+/// the dictionary's "limit" shows as "Limit".
 fn row_label(item: &Item) -> String {
     let mut letters = item.text.chars();
-    match (&item.row, letters.next()) {
-        (Row::Typed, Some(first)) => first.to_uppercase().chain(letters).collect(),
-        _ => item.text.clone(),
+    match letters.next() {
+        Some(first) => first.to_uppercase().chain(letters).collect(),
+        None => String::new(),
     }
 }
 
@@ -139,7 +152,7 @@ impl PhrasePicker {
             .collect()
     }
 
-    /// A runtime category keeps the order of its list: key items are in id
+    /// A runtime category keeps the order of its list: key items are in table
     /// order and items are already in name order.
     fn runtime_rows(&self, category: usize) -> Vec<Item> {
         let (list, row): (_, fn(u16) -> Row) = match category.checked_sub(self.groups.len()) {
@@ -388,7 +401,7 @@ impl PhrasePicker {
                 .take(PHRASE_PAGE_ROWS)
                 .map(|item| clipped(&row_label(item)))
                 .collect(),
-            preview: list.items.get(list.cursor).map(|item| item.text.clone()),
+            preview: list.items.get(list.cursor).map(row_label),
         }
     }
 }
@@ -434,9 +447,7 @@ fn snapshot_runtime_lists(
         picker.items = cache.listed();
     }
     if let Some(table) = key_names.as_ref().filter(|_| state.is_changed()) {
-        picker.key_items = key_item_rows(&state.snapshot.key_items, |id| {
-            table.lookup(id).map(str::to_owned)
-        });
+        picker.key_items = key_item_rows(&state.snapshot.key_items, table);
     }
 }
 
@@ -471,6 +482,27 @@ fn close_picker(mut picker: ResMut<PhrasePicker>, mut view: ResMut<PhrasePickerV
 mod tests {
     use super::*;
     use ffxi_dat::phrase_dictionary::Phrase;
+    use ffxi_dat::{KeyItemText, KeyItemTextTable};
+
+    fn key_table(rows: &[(u16, u8, &str)], categories: &[&str]) -> KeyItemTable {
+        let entries = rows
+            .iter()
+            .map(|&(id, category, name)| {
+                let row = KeyItemText {
+                    category: 2,
+                    section: Some(category),
+                    name: name.into(),
+                    plural: String::new(),
+                    description: Vec::new(),
+                };
+                (id, row)
+            })
+            .collect();
+        KeyItemTable::from_text(KeyItemTextTable::from_parts(
+            entries,
+            categories.iter().map(|&name| name.into()).collect(),
+        ))
+    }
 
     fn group(id: u8, name: &str, entries: &[&str]) -> PhraseGroup {
         PhraseGroup {
@@ -512,7 +544,11 @@ mod tests {
     fn runtime_categories_insert_item_and_key_item_tokens() {
         let mut picker = picker();
         picker.items = vec![(16535, "Bronze Sword".into())];
-        picker.key_items = key_item_rows(&[1, 0x182, 2], |id| Some(format!("Key {id}")));
+        let table = key_table(
+            &[(1, 0, "Key 1"), (2, 0, "Key 2"), (0x182, 0, "Key 386")],
+            &["Permanent Key Items"],
+        );
+        picker.key_items = key_item_rows(&[1, 0x182, 2], &table);
         assert_eq!(picker.key_items.len(), 2);
         let mut buffer = ChatBuffer::with_prefix("");
         keys(
@@ -533,6 +569,76 @@ mod tests {
             buffer.text,
             format!("{}{}", draft_item_token(16535), draft_key_item_token(1))
         );
+    }
+
+    #[test]
+    fn maps_and_active_effects_are_not_listed() {
+        let table = key_table(
+            &[
+                (402, 1, "map of the Garlaige Citadel"),
+                (520, 2, "Moghancement: Experience"),
+                (606, 0, "limit breaker"),
+            ],
+            &["Permanent Key Items", "Magical Maps", "Active Effects"],
+        );
+        assert_eq!(
+            key_item_rows(&[402, 520, 606], &table),
+            [(606, "limit breaker".to_string())]
+        );
+    }
+
+    /// The character of artifacts/implement-084c-w489/tab/ki0.png.
+    #[test]
+    fn the_installed_key_item_rows_are_the_observed_eight() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        if KeyItemTextTable::open_from_root(&root).get(2544).is_none() {
+            eprintln!("SKIP: install has no key item 2544");
+            return;
+        }
+        let table = KeyItemTable::open_from_root(&root);
+        let owned = [385, 402, 520, 606, 1738, 1739, 1740, 1741, 1742, 1743, 2544];
+        let mut picker = picker();
+        picker.key_items = key_item_rows(&owned, &table);
+        assert_eq!(picker.key_items.len(), 8);
+        let mut buffer = ChatBuffer::with_prefix("/s ");
+        keys(
+            &mut picker,
+            &mut buffer,
+            &[Key::Tab, Key::ArrowUp, Key::ArrowUp, Key::Enter],
+        );
+        assert_eq!(picker.view().position, Some((1, 8)));
+        assert_eq!(picker.view().preview.as_deref(), Some("Limit breaker"));
+        assert_eq!(
+            picker.view().rows,
+            [
+                "Limit breaker",
+                "Job breaker",
+                "Job gesture: warrior",
+                "Job gesture: monk",
+                "Job gesture: white mage",
+                "Job gesture: black mage",
+                "Job gesture: red mage",
+            ]
+        );
+        keys(&mut picker, &mut buffer, &[Key::PageDown]);
+        assert_eq!(picker.view().preview.as_deref(), Some("Job gesture: thief"));
+    }
+
+    #[test]
+    fn a_lower_case_entry_shows_a_capital_in_its_row_and_preview() {
+        let mut picker = PhrasePicker {
+            groups: vec![group(1, "Words", &["limit"])],
+            key_items: vec![(606, "limit breaker".into())],
+            ..Default::default()
+        };
+        let mut buffer = ChatBuffer::with_prefix("/s limit");
+        keys(&mut picker, &mut buffer, &[Key::Tab]);
+        assert_eq!(picker.view().rows, ["Limit", "Limit breaker", "Limit"]);
+        assert_eq!(picker.view().preview.as_deref(), Some("Limit"));
+        keys(&mut picker, &mut buffer, &[Key::ArrowDown]);
+        assert_eq!(picker.view().preview.as_deref(), Some("Limit breaker"));
     }
 
     #[test]

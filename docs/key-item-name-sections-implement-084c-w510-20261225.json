@@ -1,0 +1,39 @@
+{
+ "title": "Where key item names live and which key items the Auto-Translate [Key Items] list shows",
+ "actor": "implement-084c-w510",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-16mub"],
+ "identity": "Native read of build/game-installs/30261102_0 (reference/baseline.json game 30261102_0). Reference frames from implement-084c-w489, pin 4cb22de1, artifacts/implement-084c-w489/tab/. No recomp or disassembly read. No client launched.",
+ "name_tables": {
+  "d_msg": {
+   "file": "ROM/175/35.DAT (VTABLE file id 55695)",
+   "layout": "Fixed-entry d_msg rows. The id is a field of the row, not the row index. A row with id 0 and a '-' name prefix closes a menu category.",
+   "key_item_rows": 3235,
+   "categories": {"Temporary Key Items": 1632, "Abyssea": 412, "Permanent Key Items": 390, "Active Effects": 192, "Magical Maps": 134, "Mog Garden": 127, "Voidwatch": 117, "Geas Fete": 102, "Mounts": 40, "Claim Slips": 89}
+  },
+  "sc_item_": {
+   "file": "ROM/118/115.DAT (file id 82), section sc_item_",
+   "key_item_rows": 957,
+   "against_d_msg": "Every id is also in the d_msg table. 54 names differ: placeholders ('KEY ITEM', 'Spiffy Synth.', Japanese text) and older spellings."
+  }
+ },
+ "owned_ids": [
+  {"id": 606, "name": "limit breaker", "category": "Permanent Key Items", "reference_list": true},
+  {"id": 2544, "name": "job breaker", "category": "Permanent Key Items", "reference_list": true},
+  {"ids": "1738-1743", "name": "job gesture: warrior, monk, white mage, black mage, red mage, thief", "category": "Permanent Key Items", "reference_list": true},
+  {"id": 385, "name": "map of the San d'Oria area", "category": "Magical Maps", "reference_list": false, "note": "Also inside the hidden id range 0x181..0x183."},
+  {"id": 402, "name": "map of the Garlaige Citadel", "category": "Magical Maps", "reference_list": false},
+  {"id": 520, "name": "Moghancement: Experience", "category": "Active Effects", "reference_list": false}
+ ],
+ "order": "The eight rows of tab/ki0.png (row count 1/8) follow d_msg row order (606, 2544, 1738..1743), not id order.",
+ "filter": {
+  "supported": "Magical Maps and Active Effects key items are not listed. Permanent Key Items are listed. The category is the only data difference found between the listed and unlisted owned ids.",
+  "not_observed": "Temporary Key Items, Abyssea, Voidwatch, Geas Fete, Mounts, Mog Garden, Claim Slips. The data does not show whether the client keeps these; Kuluu still lists them. A prefix completion that names a map or an effect was not observed.",
+  "frame_coverage": "tab/ki0.png shows seven of the eight rows. The eighth is inferred from the count."
+ },
+ "capitals": {
+  "rule": "Each completion row and the line preview show a capital first letter, for every row kind.",
+  "evidence": "tab/q_limit.png: the dictionary entry 'limit' and key item 'limit breaker' draw as 'Limit' and 'Limit brea...'. tab/ki0.png: key item rows and the preview 'Limit breaker' are capital; later words keep their case ('Job gesture: warrior').",
+  "preview_note": "The w504 record says the reference preview keeps the lower case. In tab/q_limit.png the text cursor covers the first letter, so that frame does not show its case."
+ }
+}
