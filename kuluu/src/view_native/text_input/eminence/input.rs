@@ -8,8 +8,8 @@
 //! that cannot repeat opens the detail with no question.
 //!
 //! The prompt is a menu level; the detail is not. Yes sends the request and
-//! No sends nothing; both close only the prompt. The detail stays drawn over
-//! the list, whose cursor stays on the objective. Escape on the prompt does
+//! No sends nothing; both close only the prompt. The detail stays drawn in the
+//! list's place, and the list cursor stays on the objective. Escape on the prompt does
 //! the same, and a second Escape closes the detail and leaves the list open.
 //! The Vana'Bout detail follows the same levels (`vanabout_removal`).
 //!

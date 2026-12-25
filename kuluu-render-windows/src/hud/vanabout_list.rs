@@ -25,6 +25,8 @@
 //! layout (docs/roe-observations.json). Such a page sets its own heading and
 //! an optional text for an empty list. A row with a name and no progress,
 //! such as a category, draws the small row mark and its name.
+//!
+//! An open objective detail takes the list's place, so no row shows under it.
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
@@ -40,7 +42,9 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::list_row_face;
-use super::vanabout_detail::VanaboutDetailView;
+use super::vanabout_detail::{
+    QuestsDetailOverlay, VanaboutDetailPresentationAvailable, VanaboutDetailView,
+};
 use super::{chrome, item_screen::CoversCompassClock, pixel_shape};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -341,6 +345,8 @@ fn update_surface(
     view: Res<VanaboutListView>,
     pages: Option<Res<QuestsListPages>>,
     detail: Option<Res<VanaboutDetailView>>,
+    overlay: Option<Res<QuestsDetailOverlay>>,
+    overlay_drawn: Option<Res<VanaboutDetailPresentationAvailable>>,
     surfaces: Query<(Entity, &Surface)>,
     mut first: ResMut<VanaboutWindow>,
 ) {
@@ -356,6 +362,19 @@ fn update_surface(
         }
         return;
     };
+    // A detail held over another Quests list takes its place too. The window
+    // keeps its scroll for when the detail closes.
+    let covered = overlay_drawn.is_some()
+        && overlay
+            .as_deref()
+            .and_then(|overlay| overlay.0.as_ref())
+            .is_some_and(|view| view.list_page == page);
+    if covered {
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
     let (heading, count, empty, rows) = match pages.as_deref().and_then(|pages| pages.get(page)) {
         Some(content) if page != VANABOUT_PAGE => (
             content.heading.clone(),
