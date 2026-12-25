@@ -148,13 +148,6 @@ pub struct HudCaptureParams<'w> {
     pub screenshot: Option<ResMut<'w, Messages<super::player_screenshot::PlayerScreenshotRequest>>>,
 }
 
-/// The Heal key's memory of its last request.
-#[derive(SystemParam)]
-pub struct HealKeyParams<'w, 's> {
-    time: Res<'w, Time>,
-    sent_at: Local<'s, Option<Duration>>,
-}
-
 /// The reference's camera axis merge: a held camera key wins over the stick,
 /// and they never add (docs/virtual-gamepad-paired-observations-20261202.json).
 fn key_or_stick(key: f32, stick: f32) -> f32 {
@@ -194,6 +187,8 @@ pub struct WorldOutputParams<'w> {
     pub check: Option<MessageWriter<'w, super::engage::CheckKeyPressed>>,
     /// Present with the command key owner; without it those keys do nothing.
     pub command_line: Option<MessageWriter<'w, super::engage::CommandKeyPressed>>,
+    /// Present with the feedback presenter; without it a refused rest key prints nothing.
+    pub feedback: Option<MessageWriter<'w, super::command_feedback::CommandFeedbackEmitted>>,
 }
 use kuluu_render::{
     heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
@@ -204,6 +199,8 @@ use kuluu_snapshot::EntityKind;
 use tokio::sync::mpsc;
 
 use kuluu_session::state::{ActionKind, AgentCommand};
+
+use super::command_surface::{error_message, CommandFeedback, MessageResource};
 
 /// Set by a modal world-input owner (e.g. `FishingInputPlugin`) that ran
 /// before [`handle_input_system`] and consumed this frame's world keys.
@@ -269,14 +266,10 @@ const PITCH_BOTH_KEYS_DECAY: f32 = 0.25;
 
 const STRAFE_CANCEL_MS: u64 = 300;
 
-/// A Heal key press this soon after the last one that sent a request sends nothing. The reference
-/// cut-off was not measured: it lies between 0.3 and 1.9 s (kuluu-next-f6s0.67.113). This value
-/// follows the reference's stand-up request cadence.
-const HEAL_KEY_REPEAT_DROP: Duration = Duration::from_secs(1);
-
-/// While a movement key is held in a heal rest, the reference asks to stand again about this
-/// often, until the server status ends the rest (kuluu-next-f6s0.67.113).
-const STAND_REQUEST_REPEAT_SECS: f32 = 1.0;
+/// While a movement key is held in a heal rest or a sit, the reference asks to stand again about
+/// this often, until the server status ends it (kuluu-next-f6s0.67.116). The margin over the
+/// session's 1 s send interval keeps a repeat from being refused.
+const STAND_REQUEST_REPEAT_SECS: f32 = 1.05;
 
 use kuluu_session::state::{
     ground_correction_matches, move_speed_yps, walk_speed_yps, GROUND_CORRECTION_XY_EPSILON_YALMS,
@@ -1255,7 +1248,6 @@ pub fn handle_input_system(
     mut hud_capture: HudCaptureParams,
     mut world_claim: ResMut<WorldInputClaim>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
-    mut heal_key: HealKeyParams,
 ) {
     // Taken first so a claim never outlives its frame.
     let world_claimed = world_claim.take();
@@ -1367,16 +1359,14 @@ pub fn handle_input_system(
     // the Attack action menu entry.
 
     if bindings.just_pressed(Action::Sit, keys) {
-        use kuluu_render::combat_stance::RestKind;
-        let request = match rest_stance.kind {
-            RestKind::Heal => AgentCommand::Heal {
-                mode: kuluu_session::state::HealMode::Off,
-            },
-            RestKind::Sit | RestKind::None => AgentCommand::Sit {
+        // Refused from a heal rest like a typed /sit.
+        if rest_stance.kind == kuluu_render::combat_stance::RestKind::Heal {
+            refuse_rest_key(&mut output, error_message::WHILE_HEALING);
+        } else {
+            let _ = cmd_tx.0.try_send(AgentCommand::Sit {
                 mode: kuluu_session::state::HealMode::Toggle,
-            },
-        };
-        let _ = cmd_tx.0.try_send(request);
+            });
+        }
     }
     // Compact H is the lock-or-heal key: it locks on while a target is set and
     // heals with no target (docs/config-client-local-paired-observations-20261128.json,
@@ -1400,7 +1390,7 @@ pub fn handle_input_system(
             // lock to release) it toggles resting instead
             // (research/xim MainTool.kt::handleKeyEvents).
             LockOnToggle::NoTarget => {
-                toggle_heal(&mut heal_key, &cmd_tx);
+                toggle_heal(rest_stance.kind, &mut output, &cmd_tx);
                 None
             }
         };
@@ -1409,7 +1399,7 @@ pub fn handle_input_system(
         }
     }
     if just(Action::ChordHeal) {
-        toggle_heal(&mut heal_key, &cmd_tx);
+        toggle_heal(rest_stance.kind, &mut output, &cmd_tx);
     }
 
     if just(Action::ChordAttack) {
@@ -1459,20 +1449,27 @@ fn log_out_prompt() -> MenuStack {
     stack
 }
 
-/// Asks the server for the other rest state. The pose changes when the server status does.
-fn toggle_heal(heal_key: &mut HealKeyParams, cmd_tx: &CommandTx) {
-    let now = heal_key.time.elapsed();
-    if heal_key
-        .sent_at
-        .is_some_and(|sent_at| now.saturating_sub(sent_at) < HEAL_KEY_REPEAT_DROP)
-    {
+/// Asks the server for the other rest state. The pose changes when the server status does. A
+/// sit refuses the request, as a typed /heal does.
+fn toggle_heal(
+    rest: kuluu_render::combat_stance::RestKind,
+    output: &mut WorldOutputParams,
+    cmd_tx: &CommandTx,
+) {
+    if rest == kuluu_render::combat_stance::RestKind::Sit {
+        refuse_rest_key(output, error_message::WHILE_SITTING);
         return;
     }
-    let request = AgentCommand::Heal {
+    let _ = cmd_tx.0.try_send(AgentCommand::Heal {
         mode: kuluu_session::state::HealMode::Toggle,
-    };
-    if cmd_tx.0.try_send(request).is_ok() {
-        *heal_key.sent_at = Some(now);
+    });
+}
+
+fn refuse_rest_key(output: &mut WorldOutputParams, message: u16) {
+    if let Some(feedback) = output.feedback.as_mut() {
+        feedback.write(super::command_feedback::CommandFeedbackEmitted(
+            CommandFeedback::game_message(MessageResource::Errors, message),
+        ));
     }
 }
 
@@ -2195,9 +2192,7 @@ pub fn dispatch_movement_system(
                 false
             } else {
                 locals.stand_request_secs += time.delta_secs();
-                // A sit was not observed with a held key, so it asks only at the press.
-                rest_stance.kind == RestKind::Heal
-                    && locals.stand_request_secs >= STAND_REQUEST_REPEAT_SECS
+                locals.stand_request_secs >= STAND_REQUEST_REPEAT_SECS
             };
             if repeat_due {
                 locals.stand_request_secs = 0.0;
@@ -8290,7 +8285,8 @@ mod tests {
 
     /// A movement key asks the server to end the rest. The character stays down, and in place,
     /// until the status changes; then the held key moves it. The reference repeats the request of
-    /// a heal rest about once a second while the key is held (kuluu-next-f6s0.67.113).
+    /// a heal rest or a sit about once a second while the key is held
+    /// (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json).
     #[test]
     fn a_movement_key_leaves_a_rest_at_the_server_status() {
         use ffxi_proto::decode::animation;
@@ -8339,18 +8335,16 @@ mod tests {
 
             drive.press(KeyCode::KeyW);
             let sent = run(&mut drive);
-            let expected = if kind == RestKind::Heal {
-                vec![
-                    AgentCommand::Heal {
-                        mode: HealMode::Off
-                    };
-                    3
-                ]
-            } else {
-                vec![AgentCommand::Sit {
+            let request = if kind == RestKind::Heal {
+                AgentCommand::Heal {
                     mode: HealMode::Off,
-                }]
+                }
+            } else {
+                AgentCommand::Sit {
+                    mode: HealMode::Off,
+                }
             };
+            let expected = vec![request; 3];
             assert_eq!(sent, expected, "{kind:?}");
             assert_eq!(drive.app.world().resource::<RestStance>().kind, kind);
 

@@ -1,0 +1,276 @@
+{
+ "label": "Which actors get the water ripple ring, and the radius of the large near-camera fade",
+ "actor": "implement-084c-w382",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-f6s0.20.44",
+  "kuluu-next-dwfc.5.31"
+ ],
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de, build/reference-november, game 30261102_0",
+  "method": "static reading and DAT reads; no client launched, nothing compiled",
+  "stored_observations": [
+   "artifacts/implement-c399-w65/ripple/observations.json",
+   "docs/fenrir-fade-survey-131d-w132-20261206.json"
+  ]
+ },
+ "evidence": [
+  "artifacts/implement-084c-w382/"
+ ],
+ "ripple_ring": {
+  "bead": "kuluu-next-f6s0.20.44",
+  "answer": "There is no actor-kind gate. Every actor class runs the same routine. The model's Info chunk (kind 0x45) decides: no ring when the movement byte is 3 (flying), and no ring when the model names no footstep material. Trust Shantotto (look 3000) names none.",
+  "rule": {
+   "start_when_all": [
+    "the floor nibble is 9 and Footstep Effects is on",
+    "the actor is under 30 yalms from the camera",
+    "movement byte (Info body offset 0) is not 3",
+    "footstep material byte (Info body offset 1) is 1 to 127",
+    "the actor's model has finished loading",
+    "the actor is not hidden by an event",
+    "the server animation is 0, 1, 4, 5, 28, 31 or 85"
+   ],
+   "outside_these_animations": "The routine does not run, so a running ring stays and none starts or stops.",
+   "why_material_counts": "The routine finds the zone footstep directory only for an actor with a footstep material. The ring generator is in that directory. Without it no ring starts.",
+   "field_merge": "A model can carry several Info chunks, also in nested directories. The reference walks all in file order. For each field the first chunk that sets it wins. 0x80 and above means not set for these two bytes.",
+   "equipped_look": "The feet slot model supplies the material. It replaces the value of the race model."
+  },
+  "kinds": [
+   {
+    "kind": "player",
+    "ring": "yes",
+    "basis": "code, and observed (one ring for each player in the fall pool)"
+   },
+   {
+    "kind": "Trust",
+    "ring": "by model. Of 121 LSB Trust pools with a look 3000 to 3499: 112 yes, 6 flying, 3 without a material",
+    "no_flying": [
+     "moogle 3035",
+     "kupofried 3093",
+     "selhteus 3094",
+     "balamor 3099",
+     "ullegore 3105",
+     "shantotto_ii 3110"
+    ],
+    "no_material": [
+     "shantotto 3000",
+     "jakoh_uc 3062",
+     "aatt 3116"
+    ],
+    "basis": "code and DAT; Shantotto also observed (none)"
+   },
+   {
+    "kind": "pet",
+    "ring": "by model. Of 126 LSB pets: 83 yes, 37 flying, 6 without a material",
+    "yes": [
+     "Carbuncle 16",
+     "Fenrir 17",
+     "Titan 19",
+     "Odin 26",
+     "Cait Sith 28",
+     "automatons",
+     "most jug pets"
+    ],
+    "no": [
+     "elemental spirits 8 to 15",
+     "Ifrit 18",
+     "Leviathan 20",
+     "Garuda 21",
+     "Shiva 22",
+     "Ramuh 23",
+     "Wyvern 24",
+     "Diabolos 25",
+     "Alexander 27",
+     "Siren 30",
+     "Luopan 2856"
+    ],
+    "basis": "code and DAT only"
+   },
+   {
+    "kind": "mob",
+    "ring": "by model. LSB pools with a standard look, Trusts and pets included: 860 yes, 190 flying, 41 without a material, 12 without Info data",
+    "basis": "code and DAT only"
+   },
+   {
+    "kind": "server NPC",
+    "ring": "by model for a standard look; by the feet model for an equipped look; none for doors and transports, which have no model",
+    "basis": "code and DAT only"
+   },
+   {
+    "kind": "fellow",
+    "ring": "yes, when it uses an equipped look with a feet model",
+    "basis": "code only"
+   }
+  ],
+  "standing_in_water_at_first_sight": {
+   "reading": "The start is tried once for each entry into water. It fails for good, until the actor leaves the water, when the footstep directory is not yet resolved. The directory is resolved later in the same frame, also only within 30 yalms. So an actor that already stands in water when it first comes within 30 yalms gets no ring until it steps out and in.",
+   "basis": "code only",
+   "decision": "do not implement before an observation",
+   "check": "Reference, Selbina surf: a second player stands in the water; approach from over 40 yalms and read its i900 count, then let it step out and in."
+  },
+  "kuluu_trap": "ResourceDir::first_cib reads only the first Info chunk. 65 of the 112 Trusts with a ring have the material in a later chunk (Kupipi: first chunk 255, second chunk 1). A fix on first_cib would remove their rings.",
+  "test_numbers": [
+   {
+    "look": 3000,
+    "file": 99907,
+    "movement": 0,
+    "material": null,
+    "ring": false
+   },
+   {
+    "look": 3002,
+    "file": 99909,
+    "movement": 0,
+    "material": 1,
+    "ring": true
+   },
+   {
+    "look": 3110,
+    "file": 100017,
+    "movement": 3,
+    "material": 0,
+    "ring": false
+   },
+   {
+    "look": 791,
+    "file": 2091,
+    "movement": 0,
+    "material": 4,
+    "ring": true
+   },
+   {
+    "look": 793,
+    "file": 2093,
+    "movement": 3,
+    "material": 35,
+    "ring": false
+   }
+  ],
+  "unverified": "No stored observation covers a Trust with a material, a flying actor, a pet, a mob or an NPC in water.",
+  "settling_check": "Reference, North Gustaberg fall pool (!pos -196 5.0 459.3 106): summon Shantotto and Kupipi on dry land, walk both into the water, and count i900 instances. Expect one for Kupipi and none for Shantotto."
+ },
+ "large_fade_radius": {
+  "bead": "kuluu-next-dwfc.5.31",
+  "answer": "R = 0.96 x model scale x horizontal length of skeleton reference point 44. The first static reading had the formula but left the model scale at 1.0.",
+  "terms": {
+   "0.96": "0.8 (the body contact size factor) x 1.2",
+   "reference_point": "44, on joint 0 with a pure offset in every one of the 0x5E models read",
+   "pose": "current pose, relative to the actor position. Joint 0 carries the point, so bind and current pose agree unless a clip moves the root sideways. The measured idle pose shows no such movement.",
+   "model_scale": "The percent byte of the model's Info chunk (body offsets 10 to 13), indexed by the entity's size class 0 to 3; 255 means 1.0. An event-set scale replaces it. It is the scale that draws the model.",
+   "gate": "the model carries a kind 0x5E chunk and R > 0.5; else near 0.2, far 0.5",
+   "ramp": "far = R, near = R - 0.4; the vertical gate uses far"
+  },
+  "fit": [
+   {
+    "look": 792,
+    "file": 2092,
+    "length_44": 2.6,
+    "scale_percent": [
+     94,
+     94,
+     94,
+     100
+    ],
+    "R": 2.34624,
+    "near": 1.94624,
+    "measured_far": 2.346,
+    "measured_near": 1.946,
+    "factors": [
+     [
+      2.0,
+      0.1344
+     ],
+     [
+      2.1,
+      0.3844
+     ],
+     [
+      2.2,
+      0.6344
+     ],
+     [
+      2.3,
+      0.8844
+     ]
+    ],
+    "residual_max": 0.0001
+   },
+   {
+    "look": 794,
+    "file": 2094,
+    "length_44": 1.0,
+    "scale_percent": [
+     120,
+     120,
+     120,
+     115
+    ],
+    "R": 1.152,
+    "near": 0.752,
+    "measured_far": 1.152,
+    "measured_near": 0.752,
+    "factors": [
+     [
+      0.76,
+      0.02
+     ],
+     [
+      0.9,
+      0.37
+     ],
+     [
+      1.1,
+      0.87
+     ]
+    ],
+    "residual_max": 0.0001
+   }
+  ],
+  "rejected": [
+   "scale 1.0: Fenrir 2.496, Titan 0.96",
+   "size class 3: Fenrir 2.496, Titan 1.104",
+   "horizontal offset of the axis point (reference 12): it is 0 in both models, and the Fenrir readings from four directions lie on one line"
+  ],
+  "size_class_not_separated": {
+   "reading": "Both measured models have equal percents for classes 0, 1 and 2. The measurement does not separate the entity's size class from a fixed class 1. The code reads the entity's size class.",
+   "one_reading": {
+    "look": 30,
+    "file": 1330,
+    "length_44": 0.8,
+    "scale_percent": [
+     85,
+     100,
+     115,
+     140
+    ],
+    "size_class": 0,
+    "h": 0.5,
+    "eye_height": 0.7,
+    "expect_entity_class": 0.618,
+    "expect_fixed_class_1": 0.33
+   }
+  },
+  "corrected_radii_size_class_0": {
+   "17 Fenrir": 1.872,
+   "18 Ifrit": 1.296,
+   "19 Titan": 0.864,
+   "23 Ramuh": 0.6048,
+   "793 Ifrit": 1.728,
+   "795 Leviathan": 0.576,
+   "796 Garuda": 0.576,
+   "797 Shiva (default rule)": 0.4608,
+   "798 Ramuh": 0.8064,
+   "25 Diabolos": 0.576,
+   "791 Carbuncle (default rule)": 0.432,
+   "30 Siren": 0.6528,
+   "2627": 2.5704,
+   "3085 Arciela": 0.576
+  },
+  "census_correction": "The earlier census put Leviathan 795, Garuda 796 and Diabolos 25 under the default rule. With the model scale they take the large rule."
+ },
+ "side_finding": {
+  "title": "Kuluu model scale reads only the first Info chunk",
+  "reading": "npc.rs sets LoadedActor.cib from first_cib. 261 of 2733 NPC models set their scale in a later chunk, 66 Trust pools among them (Kupipi: 82, 87, 92 percent). Kuluu then uses scale 1.0; the reference uses the later chunk.",
+  "basis": "code and DAT only; no paired size check"
+ }
+}

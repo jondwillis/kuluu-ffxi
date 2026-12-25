@@ -50,7 +50,7 @@ Verbs (--side ref|kuluu|both, default both):
 
 Keys use one set of names. Case does not matter. Aliases resolve per side:
   up down left right enter escape tab space backspace delete home end pageup pagedown
-  numpad0..numpad9 numpad- numpad+ numpadenter f1..f12, single characters, ctrl+KEY chords.
+  numpad0..numpad9 numpad- numpad+ numpad* numpadenter f1..f12, single characters, ctrl+KEY chords.
   ArrowDown, Return, Esc, minus, subtract, NumpadSubtract, add and NumpadAdd are accepted.
   "minus" is the main-row "-". "subtract" and "menu" are the numpad minus key that opens the menu.
   A key a side cannot take raises an error. The Kuluu driver drops unknown names without one.
@@ -201,21 +201,23 @@ ALIASES = {
     "prior": "pageup", "next": "pagedown", "back": "backspace", "minus": "-", "dash": "-",
     "subtract": "numpad-", "numpadsubtract": "numpad-", "numpadminus": "numpad-", "menu": "numpad-",
     "add": "numpad+", "plus": "numpad+", "+": "numpad+", "numpadadd": "numpad+", "numpadplus": "numpad+",
+    "multiply": "numpad*", "numpadmultiply": "numpad*",
     "slash": "/", "period": ".", "comma": ",",
     "equal": "=", "equals": "=", "semicolon": ";", "backslash": "\\", "quote": "'", "apostrophe": "'",
     "backquote": "`", "backtick": "`", "grave": "`", "ins": "insert",
 }
 MODIFIERS = {"ctrl": "ctrl", "control": "ctrl", "shift": "shift", "alt": "alt", "cmd": "cmd", "win": "cmd"}
 COMMON = (["enter", "escape", "tab", "space", "backspace", "delete", "home", "end", "pageup", "pagedown",
-           "up", "down", "left", "right", "numpadenter", "numpad-", "numpad+"]
+           "up", "down", "left", "right", "numpadenter", "numpad-", "numpad+", "numpad*"]
           + [f"numpad{i}" for i in range(10)] + [f"f{i}" for i in range(1, 13)])
 KULUU_NAMES = set(COMMON) | {"insert", "printscreen", "scrolllock"}
 KULUU_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789/,.-[]=;'`\\")
-REF_NAMES = set(COMMON) | {"insert", "numpad.", "numpad/", "numpad*", "printscreen"}
+REF_NAMES = set(COMMON) | {"insert", "numpad.", "numpad/", "printscreen"}
 REF_CHARS = KULUU_CHARS
 # Source: the key-drive resolver and the reference key table. Reference chords split on "+",
 # so numpad+ is spelled "add" there.
-KULUU_SPELLING = {"numpad-": "NumpadSubtract", "numpad+": "NumpadAdd", "numpadenter": "NumpadEnter"}
+KULUU_SPELLING = {"numpad-": "NumpadSubtract", "numpad+": "NumpadAdd", "numpad*": "NumpadMultiply",
+                  "numpadenter": "NumpadEnter"}
 REF_SPELLING = {"numpad+": "add"}
 
 

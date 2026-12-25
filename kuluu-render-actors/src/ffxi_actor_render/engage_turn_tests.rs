@@ -248,7 +248,7 @@ fn the_players_own_draw_does_not_wait_for_a_turn() {
 }
 
 /// A clip of `keys` keys that plays `rate` keys per skeleton frame.
-fn paced_clip(id: &str, keys: usize, rate: f32) -> SkeletonAnimation {
+pub(super) fn paced_clip(id: &str, keys: usize, rate: f32) -> SkeletonAnimation {
     let mut paced = (*clip(id)).clone();
     paced.num_frames = keys;
     paced.key_frame_duration = rate;
