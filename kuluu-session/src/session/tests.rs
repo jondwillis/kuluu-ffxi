@@ -7549,6 +7549,20 @@ fn is_login_resend(datagram: &[u8]) -> bool {
 }
 const FIXTURE_CASE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(20);
 
+/// The sub-packets the map server takes from one client datagram: those above
+/// the datagram number it took last and not above this one
+/// (vendor/server/src/map/map_networking.cpp MapNetworking::parse). `taken`
+/// then holds this datagram's number, which the reply acknowledges.
+fn server_takes<'a>(datagram: &'a [u8], taken: &mut u16) -> Vec<framing::SubPacket<'a>> {
+    let number = framing::Header::read(&datagram[..framing::FFXI_HEADER_SIZE]).id_and_size;
+    let packets = framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..])
+        .flatten()
+        .filter(|packet| packet.sequence > *taken && packet.sequence <= number)
+        .collect();
+    *taken = number;
+    packets
+}
+
 fn fixture_packet(opcode: u16, body: &[u8]) -> Vec<u8> {
     let words = framing::subpacket_size_words(body.len() + framing::SUBPACKET_HEADER_SIZE);
     let mut out = build_subpacket_header(opcode, words, 1).to_vec();
@@ -7996,6 +8010,7 @@ async fn enterzone_in_gameok_reply() {
         let mut peer: Option<MapClient> = None;
         let mut count = 0usize;
         let mut released = false;
+        let mut taken = 0;
         loop {
             let (size, client) = server.recv_from(&mut bytes).await.unwrap();
             if is_login_resend(&bytes[..size]) {
@@ -8016,7 +8031,7 @@ async fn enterzone_in_gameok_reply() {
             let datagram = peer
                 .decode_datagram(bytes[..size].to_vec(), client)
                 .unwrap();
-            for sub in framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..]).flatten() {
+            for sub in server_takes(&datagram, &mut taken) {
                 let action = if sub.opcode == c2s::ACTION {
                     u16::from_le_bytes(sub.data[ACTION_ID].try_into().unwrap())
                 } else {
@@ -8030,7 +8045,7 @@ async fn enterzone_in_gameok_reply() {
             } else {
                 &[]
             };
-            peer.send_encrypted(reply, stamp, 0).await.unwrap();
+            peer.send_encrypted(reply, stamp, taken).await.unwrap();
             let done = observed
                 .lock()
                 .unwrap()
@@ -8149,6 +8164,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
         let mut count = 0usize;
         let mut stamp = LOGIN_STAMP;
         let mut released = false;
+        let mut taken = 0;
         loop {
             let (size, client) = server.recv_from(&mut bytes).await.unwrap();
             if is_login_resend(&bytes[..size]) {
@@ -8183,13 +8199,13 @@ async fn slow_zone_load(delay: std::time::Duration) {
                 .unwrap();
             let ack = framing::Header::read(&datagram[..framing::FFXI_HEADER_SIZE]).sync_in;
             let mut gameok = false;
-            for sub in framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..]).flatten() {
+            for sub in server_takes(&datagram, &mut taken) {
                 gameok |= sub.opcode == c2s::GAMEOK;
                 observed.lock().unwrap().push((sub.opcode, ack));
             }
             stamp += 1;
             let reply: &[u8] = if gameok { &enterzone } else { &[] };
-            peer.send_encrypted(reply, stamp, 0).await.unwrap();
+            peer.send_encrypted(reply, stamp, taken).await.unwrap();
             let done = observed
                 .lock()
                 .unwrap()
@@ -9376,6 +9392,7 @@ async fn key_item_late_table_scenario() {
         let mut ready_ticks = 0;
         let mut table_sent = false;
         let mut finished = false;
+        let mut taken = 0;
         loop {
             let (size, client) = server.recv_from(&mut bytes).await.unwrap();
             if is_login_resend(&bytes[..size]) {
@@ -9396,7 +9413,7 @@ async fn key_item_late_table_scenario() {
             let datagram = peer
                 .decode_datagram(bytes[..size].to_vec(), client)
                 .unwrap();
-            for sub in framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..]).flatten() {
+            for sub in server_takes(&datagram, &mut taken) {
                 if sub.opcode == c2s::ACTION
                     && u16::from_le_bytes(sub.data[6..8].try_into().unwrap())
                         == crate::state::ActionKind::SendResRdy.action_id()
@@ -9426,7 +9443,7 @@ async fn key_item_late_table_scenario() {
             } else {
                 &[]
             };
-            peer.send_encrypted(reply, (count - 1) as u16, 0)
+            peer.send_encrypted(reply, (count - 1) as u16, taken)
                 .await
                 .unwrap();
         }
@@ -9551,6 +9568,7 @@ async fn rest_request_burst_scenario() {
         let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
         let mut peer: Option<MapClient> = None;
         let mut count = 0;
+        let mut taken = 0;
         loop {
             let (size, client) = server.recv_from(&mut bytes).await.unwrap();
             if is_login_resend(&bytes[..size]) {
@@ -9571,13 +9589,13 @@ async fn rest_request_burst_scenario() {
             let datagram = peer
                 .decode_datagram(bytes[..size].to_vec(), client)
                 .unwrap();
-            for sub in framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..]).flatten() {
+            for sub in server_takes(&datagram, &mut taken) {
                 observed.lock().unwrap().push(sub.opcode);
                 if sub.opcode == c2s::CONQUEST {
                     commands.send(AgentCommand::Disconnect).await.unwrap();
                 }
             }
-            peer.send_encrypted(&[], count as u16, 0).await.unwrap();
+            peer.send_encrypted(&[], count as u16, taken).await.unwrap();
         }
     });
     let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
