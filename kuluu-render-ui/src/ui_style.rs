@@ -695,6 +695,13 @@ pub mod theme {
     pub const BALLISTA_SHARE_BLUE: Color = Color::srgb_u8(74, 104, 188);
     pub const BALLISTA_SHARE_RED: Color = Color::srgb_u8(236, 92, 92);
     pub const BALLISTA_ICON: Color = Color::srgb_u8(198, 190, 180);
+    /// The arrows of the Conquest influence tiers, from Minimal to Dominant.
+    pub const INFLUENCE_TIER_ARROWS: [Color; 4] = [
+        Color::srgb_u8(114, 120, 255),
+        Color::srgb_u8(110, 160, 254),
+        Color::srgb_u8(211, 191, 191),
+        Color::srgb_u8(224, 150, 188),
+    ];
 
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);

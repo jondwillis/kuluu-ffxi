@@ -24,6 +24,7 @@ use super::conquest_map::{
 };
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuRoute};
+use super::region_maps::panel_region;
 use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
 use kuluu_snapshot::{ConquestControl, ConquestPoints, ConquestWorld};
@@ -37,8 +38,13 @@ const NATIONS: [(&str, ConquestControl); 3] = [
 
 /// The influence byte that the reference showed as beastman dominance.
 const INFLUENCE_BEASTMEN_DOMINANT: u8 = 0x40;
-/// The influence byte that the reference showed as three "Minimal" rows.
-const INFLUENCE_ALL_MINIMAL: u8 = 0;
+/// The arrow and word of each nation's influence tier, lowest first.
+const INFLUENCE_TIERS: [(&str, &str); 4] = [
+    ("\u{2193}", "Minimal"),
+    ("\u{2198}", "Minor"),
+    ("\u{2197}", "Major"),
+    ("\u{2191}", "Dominant"),
+];
 
 const BADGE: Length = Length::points(12.0);
 /// A crest marker; the reference draws it larger than a plain square.
@@ -70,6 +76,8 @@ struct SurfaceKey {
     selected: Option<ConquestMarker>,
     current: Option<ConquestMarker>,
     current_locality: bool,
+    /// Where the context panel stands.
+    panel: HudRegion,
     /// The opening ranking is still up.
     intro: bool,
 }
@@ -164,9 +172,18 @@ enum PanelLine {
     Value(String),
     /// The days to the next tally, set at the right edge.
     Days(String),
-    /// A nation's influence bar. Its fill encoding is not yet qualified, so
-    /// the bar shows its track only.
-    Bar(String),
+    /// A side's influence bar in the current region, filled by its percent share.
+    Bar(String, u8),
+    /// A nation's influence tier in another region, as an index into
+    /// [`INFLUENCE_TIERS`].
+    Tier(usize),
+}
+
+/// The tiers of San d'Oria, Bastok and Windurst that an influence byte packs as
+/// `san + 4 * bastok + 16 * windurst`. None for a byte that carries more.
+/// Observed in `docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json`.
+fn influence_tiers(byte: u8) -> Option<[usize; 3]> {
+    (byte < 64).then(|| [byte, byte >> 2, byte >> 4].map(|tier| usize::from(tier & 3)))
 }
 
 /// The context panel's lines: the nation ranking away from every marker,
@@ -176,7 +193,7 @@ fn panel_lines(
     world: Option<&ConquestWorld>,
     in_selected_region: bool,
 ) -> Vec<PanelLine> {
-    use PanelLine::{Bar, Days, Heading, Value};
+    use PanelLine::{Bar, Days, Heading, Tier, Value};
     let Some(world) = world else {
         return Vec::new();
     };
@@ -208,20 +225,26 @@ fn panel_lines(
             lines.push(Days(format!("{} days.", world.tally_days)));
             lines.push(Heading("Regional Influence".into()));
             if in_selected_region {
-                lines.extend(NATIONS.iter().map(|(name, _)| Bar((*name).into())));
-                lines.push(Bar("Beastmen".into()));
+                let sides = NATIONS.iter().map(|(name, _)| *name).chain(["Beastmen"]);
+                lines.extend(
+                    sides
+                        .zip(world.current_shares)
+                        .map(|(name, share)| Bar(name.into(), share)),
+                );
             } else {
                 match world.influence.get(index) {
                     Some(&INFLUENCE_BEASTMEN_DOMINANT) => {
                         lines.push(Value("The beastmen are dominant.".into()));
                     }
-                    Some(&INFLUENCE_ALL_MINIMAL) => {
-                        for (name, _) in NATIONS {
-                            lines.push(Heading(name.into()));
-                            lines.push(Value("Minimal ▼".into()));
+                    Some(&byte) => {
+                        if let Some(tiers) = influence_tiers(byte) {
+                            for ((name, _), tier) in NATIONS.iter().zip(tiers) {
+                                lines.push(Value((*name).into()));
+                                lines.push(Tier(tier));
+                            }
                         }
                     }
-                    _ => {}
+                    None => {}
                 }
             }
             lines
@@ -329,6 +352,7 @@ fn sync_surface(
         current_locality: snapshot
             .zone_id
             .is_some_and(|zone| locations.localities.iter().any(|entry| entry.zone == zone)),
+        panel: panel_region(map_view.cursor_screen().x, aspect),
         intro,
     };
     if surfaces.iter().all(|(_, surface)| surface.0 == key) && !surfaces.is_empty() {
@@ -893,16 +917,12 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
     if lines.is_empty() {
         return;
     }
-    // The reference keeps the panel at the right edge with the cursor in
-    // either half of the map. Whether it moves when the cursor sits under the
-    // panel is not observed.
-    let region = HudRegion::RightMenus;
     let indent = || Node {
         margin: UiRect::left(style::space::GUTTER.val()),
         ..default()
     };
     commands
-        .spawn(panel_frame(key, HudPlace::at(region)))
+        .spawn(panel_frame(key, HudPlace::at(key.panel)))
         .with_children(|panel| {
             for line in lines {
                 match line {
@@ -922,10 +942,11 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
                             },
                         ));
                     }
-                    PanelLine::Bar(name) => {
+                    PanelLine::Bar(name, share) => {
                         panel.spawn(panel_text(name, style::theme::TEXT, indent()));
-                        spawn_influence_bar(panel);
+                        spawn_influence_bar(panel, share);
                     }
+                    PanelLine::Tier(tier) => spawn_influence_tier(panel, tier),
                 }
             }
         });
@@ -941,8 +962,27 @@ const BAR_CAP_HEIGHT: Length = Length::points(7.0);
 /// The olive bevel of a bar's end cap, lit from above.
 const BAR_CAP_STOPS: [Color; 2] = [Color::srgb_u8(146, 156, 104), Color::srgb_u8(64, 52, 30)];
 
-/// One influence track between two end caps.
-fn spawn_influence_bar(panel: &mut ChildSpawnerCommands) {
+/// A tier's arrow and word, set at the right edge.
+fn spawn_influence_tier(panel: &mut ChildSpawnerCommands, tier: usize) {
+    let (arrow, word) = INFLUENCE_TIERS[tier];
+    panel
+        .spawn(Node {
+            align_self: AlignSelf::End,
+            column_gap: style::space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|row| {
+            row.spawn(panel_text(
+                arrow,
+                style::theme::INFLUENCE_TIER_ARROWS[tier],
+                Node::default(),
+            ));
+            row.spawn(panel_text(word, style::theme::TEXT, Node::default()));
+        });
+}
+
+/// One influence track between two end caps, filled to `share` percent.
+fn spawn_influence_bar(panel: &mut ChildSpawnerCommands, share: u8) {
     let cap = |left: bool| {
         let round = Length::points(BAR_CAP_HEIGHT.pt() / 2.0).val();
         let (near, far) = if left {
@@ -990,6 +1030,14 @@ fn spawn_influence_bar(panel: &mut ChildSpawnerCommands) {
                     ..default()
                 },
                 BackgroundColor(style::theme::FAINT.with_alpha(0.5)),
+            ))
+            .with_child((
+                Node {
+                    width: Val::Percent(f32::from(share.min(100))),
+                    height: Val::Percent(100.0),
+                    ..default()
+                },
+                BackgroundColor(style::bar::HP_FILL),
             ));
             bar.spawn(cap(false));
         });
@@ -1008,11 +1056,13 @@ mod tests {
         let mut influence = [0; 19];
         influence[0] = INFLUENCE_BEASTMEN_DOMINANT;
         influence[8] = 0x15;
+        influence[9] = 0x41;
         ConquestWorld {
             besieged: None,
             ranks: [2, 1, 2],
             controls,
             influence,
+            current_shares: [0; 4],
             tally_days: 146,
             receipt: 1,
         }
@@ -1102,7 +1152,8 @@ mod tests {
     #[test]
     fn a_region_panel_shows_only_the_observed_influence_forms() {
         use PanelLine::{Bar, Days, Heading, Value};
-        let world = world();
+        let mut world = world();
+        world.current_shares = [60, 30, 10, 0];
         let lines = |region, inside| {
             panel_lines(Some(ConquestMarker::Region(region)), Some(&world), inside)
         };
@@ -1118,22 +1169,161 @@ mod tests {
             ]
         );
         assert_eq!(lines(2, false).len(), 11);
-        assert_eq!(lines(2, false)[6], Value("Minimal ▼".into()));
-        // An influence byte outside the two observed values shows no rows.
         assert_eq!(
-            lines(8, false).last(),
+            lines(2, false)[5..7],
+            [Value("San d'Oria".into()), PanelLine::Tier(0)]
+        );
+        // A byte above the three packed tiers, other than 0x40, shows no rows.
+        assert_eq!(
+            lines(9, false).last(),
             Some(&Heading("Regional Influence".into()))
         );
         assert_eq!(
             lines(0, true)[5..],
             [
-                Bar("San d'Oria".into()),
-                Bar("Bastok".into()),
-                Bar("Windurst".into()),
-                Bar("Beastmen".into()),
+                Bar("San d'Oria".into(), 60),
+                Bar("Bastok".into(), 30),
+                Bar("Windurst".into(), 10),
+                Bar("Beastmen".into(), 0),
             ]
         );
         assert!(panel_lines(Some(ConquestMarker::City(0)), Some(&world), false).is_empty());
+    }
+
+    #[test]
+    fn the_region_panel_stands_opposite_the_cursor_half() {
+        const ASPECT: f32 = 16.0 / 9.0;
+        let Some(root) = super::super::conquest_map::install_with_localities() else {
+            return;
+        };
+        let mut app = App::new();
+        let mut scene = SceneState::default();
+        scene.snapshot.zone_id = Some(100);
+        scene.snapshot.conquest_world = Some(world());
+        app.insert_resource(page(CONQUEST_PAGE))
+            .insert_resource(scene)
+            .insert_resource(UiElementDatRoot(Some(Arc::new(root))))
+            .init_resource::<ConquestMapContent>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Time>()
+            .add_plugins(ConquestPresentationPlugin);
+        app.world_mut().spawn((
+            Window {
+                resolution: (1280, 720).into(),
+                ..default()
+            },
+            PrimaryWindow,
+        ));
+        app.update();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(RANKING_INTRO_SECONDS));
+        app.update();
+        // The context panel is the framed surface outside the points box's column.
+        let panel_places = |app: &mut App| -> Vec<HudRegion> {
+            app.world_mut()
+                .query_filtered::<&HudPlace, With<GlobalZIndex>>()
+                .iter(app.world())
+                .map(|place| place.region)
+                .filter(|region| *region != HudRegion::RightColumn)
+                .collect()
+        };
+        assert_eq!(panel_places(&mut app), [HudRegion::RightMenus]);
+        // Window widths inside the band where the map does not scroll.
+        for (share, region) in [(0.7, HudRegion::LeftStack), (0.25, HudRegion::RightMenus)] {
+            let mut view = app.world_mut().resource_mut::<ConquestView>();
+            let map_view = &mut view.0.as_mut().expect("an open map").map;
+            map_view.origin.x = share * ASPECT - map_view.cursor.position.x * MAP_SIDE;
+            app.update();
+            assert_eq!(panel_places(&mut app), [region], "cursor at {share}");
+        }
+    }
+
+    /// The entities under the context panel of region 8, in tree order.
+    fn region_panel(world: ConquestWorld, inside: bool) -> (World, Vec<Entity>) {
+        use bevy::ecs::system::RunSystemOnce;
+        let selected = Some(ConquestMarker::Region(8));
+        let key = SurfaceKey {
+            world: Some(world),
+            points: None,
+            image: Handle::default(),
+            selected,
+            current: selected.filter(|_| inside),
+            current_locality: inside,
+            panel: HudRegion::RightMenus,
+            intro: false,
+        };
+        let mut ecs = World::new();
+        ecs.run_system_once(move |mut commands: Commands| spawn_panel(&mut commands, &key))
+            .unwrap();
+        let root = ecs
+            .query_filtered::<Entity, With<Surface>>()
+            .single(&ecs)
+            .expect("one panel");
+        let mut tree = vec![root];
+        let mut next = 0;
+        while next < tree.len() {
+            let children: Vec<Entity> = ecs
+                .get::<Children>(tree[next])
+                .map(|children| children.iter().collect())
+                .unwrap_or_default();
+            tree.splice(next + 1..next + 1, children);
+            next += 1;
+        }
+        (ecs, tree)
+    }
+
+    fn texts_after_influence(world: ConquestWorld) -> Vec<String> {
+        let (ecs, tree) = region_panel(world, false);
+        tree.iter()
+            .filter_map(|entity| ecs.get::<Text>(*entity).map(|text| text.0.clone()))
+            .skip_while(|text| text != "Regional Influence")
+            .skip(1)
+            .collect()
+    }
+
+    #[test]
+    fn the_influence_byte_packs_one_tier_for_each_nation() {
+        const ARROWS: [(&str, &str); 4] = [
+            ("\u{2193}", "Minimal"),
+            ("\u{2198}", "Minor"),
+            ("\u{2197}", "Major"),
+            ("\u{2191}", "Dominant"),
+        ];
+        let rows = |tiers: [usize; 3]| -> Vec<String> {
+            NATIONS
+                .iter()
+                .zip(tiers)
+                .flat_map(|((name, _), tier)| [*name, ARROWS[tier].0, ARROWS[tier].1])
+                .map(str::to_string)
+                .collect()
+        };
+        for byte in 0..64_u8 {
+            let mut world = world();
+            world.influence[8] = byte;
+            let tiers = [byte % 4, byte / 4 % 4, byte / 16].map(usize::from);
+            assert_eq!(texts_after_influence(world), rows(tiers), "byte {byte}");
+        }
+        let mut world = world();
+        world.influence[8] = INFLUENCE_BEASTMEN_DOMINANT;
+        assert_eq!(texts_after_influence(world), ["The beastmen are dominant."]);
+    }
+
+    #[test]
+    fn the_own_region_bars_fill_by_each_share() {
+        for shares in [[60, 30, 10, 0], [10, 10, 80, 0]] {
+            let mut world = world();
+            world.current_shares = shares;
+            let (ecs, tree) = region_panel(world, true);
+            let fills: Vec<Val> = tree
+                .iter()
+                .filter_map(|entity| ecs.get::<Node>(*entity))
+                .map(|node| node.width)
+                .filter(|width| matches!(width, Val::Percent(_)))
+                .collect();
+            assert_eq!(fills, shares.map(|share| Val::Percent(f32::from(share))));
+        }
     }
 
     #[test]
