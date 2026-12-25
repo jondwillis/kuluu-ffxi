@@ -4,11 +4,11 @@
 use bevy::picking::events::{PointerClick, PointerOver};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use kuluu_render::hud::style::space;
+use kuluu_render::hud::style::{space, Length};
 
 use super::super::feature_icons::spawn_feature_icons;
 use super::super::help_bar;
-use super::super::text::{label, lobby_entry};
+use super::super::text::{lobby_entry, proportional};
 use super::super::title_config::TitleConfigOpen;
 use super::banners::{spawn_banners, spawn_version};
 use super::input::perform;
@@ -31,6 +31,9 @@ pub(super) struct TitleRowPointer;
 /// The soft bar behind the cursor row.
 const FOCUS_BAR: Color = kuluu_render::hud::style::theme::CURSOR_BG;
 const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
+/// A row's width, the reference's title pill (178 points at 1280x720). It holds
+/// the longest entry on one line.
+const ROW_WIDTH: Length = Length::points(178.0);
 
 pub(super) fn spawn_title_menu(
     mut commands: Commands,
@@ -78,7 +81,7 @@ fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow) {
             // The game pointer rings over hovered UI.
             Hovered::default(),
             Node {
-                width: space::PANEL_WIDTH.times(1.5).val(),
+                width: ROW_WIDTH.val(),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
@@ -103,7 +106,11 @@ fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow) {
                 Visibility::Hidden,
                 Pickable::IGNORE,
             ));
-            cell.spawn((label(row.label()), Pickable::IGNORE));
+            cell.spawn((
+                proportional(row.label()),
+                TextLayout::no_wrap(),
+                Pickable::IGNORE,
+            ));
         })
         // The open Config window owns the pointer, as it owns the keys.
         .observe(

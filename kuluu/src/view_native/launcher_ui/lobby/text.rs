@@ -6,7 +6,7 @@ use bevy::text::LetterSpacing;
 use ffxi_dat::menu_text::{MenuTextTable, JOB_NAME_FILE_ID};
 use ffxi_dat::xistring::XiStringTable;
 use ffxi_dat::zone_short_names::{read_area_short_names, ZONE_SHORT_NAMES_FILE_ID};
-use kuluu_render::hud::style::text_size;
+use kuluu_render::hud::style::{text_outline, text_size};
 use kuluu_render::hud::typography::ProportionalFace;
 
 use crate::view_native::DatRootRes;
@@ -159,8 +159,9 @@ impl RosterNames {
     }
 }
 
-/// Lobby label text: body size with a soft shadow, so it reads over the
-/// backdrop scene without a panel behind it.
+/// Lobby label text: body size with the thin dark HUD shadow, so it reads over
+/// the backdrop scene without a panel behind it. A wider shadow read as
+/// doubled text.
 pub(super) fn label(text: impl Into<String>) -> impl Bundle {
     (
         Text::new(text.into()),
@@ -169,7 +170,7 @@ pub(super) fn label(text: impl Into<String>) -> impl Bundle {
             ..default()
         },
         TextColor(Color::WHITE),
-        TextShadow::default(),
+        text_outline(),
     )
 }
 
