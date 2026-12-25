@@ -83,6 +83,42 @@ class Verdict(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("blank", why[0])
 
+    def test_flat_detection_covers_every_filter_type(self):
+        import struct, zlib
+        def write(path, rows):
+            def chunk(k, d):
+                return struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
+            Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 3, 2, 8, 2, 0, 0, 0))
+                                   + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b""))
+        c, z = bytes([255, 40, 7]), bytes(3)
+        half = bytes(v - v // 2 for v in c)
+        first = [b"\x00" + c * 3, b"\x01" + c + z * 2, b"\x02" + c * 3, b"\x03" + c + half * 2, b"\x04" + c + z * 2]
+        later = [b"\x00" + c * 3, b"\x01" + c + z * 2, b"\x02" + z * 3, b"\x03" + half + z * 2, b"\x04" + z * 3]
+        with tempfile.TemporaryDirectory() as d:
+            for a in first:
+                for b in later:
+                    write(f"{d}/flat.png", [a, b])
+                    self.assertTrue(ck.png_is_flat(f"{d}/flat.png"), (a[0], b[0]))
+            write(f"{d}/one.png", [first[0], b"\x00" + c * 2 + bytes([254, 40, 7])])
+            self.assertFalse(ck.png_is_flat(f"{d}/one.png"))
+            self.assertFalse(ck.png_is_flat(f"{d}/missing.png"))
+
+    def test_white_burst_fails_with_its_own_reason_and_exit_code(self):
+        with tempfile.TemporaryDirectory() as d:
+            for f in self.doc()["frames"]:
+                png(f"{d}/{f['file']}", 255)
+            ok, why = ck.verdict(self.doc(), d)
+        self.assertFalse(ok)
+        self.assertTrue(why[0].startswith("flat frames"), why)
+        self.assertEqual(ck.exit_code(ok, why, 3), 3)
+        self.assertEqual(ck.exit_code(False, ["fps 20.0 < 29.5"], 3), 2)
+        self.assertEqual(ck.exit_code(False, why, 0), 1)
+        self.assertEqual(ck.exit_code(True, [], 3), 0)
+
+    def test_one_flat_frame_of_a_fade_passes(self):
+        flat = lambda p: p.endswith("f000001.png")
+        self.assertEqual(ck.verdict(self.doc(), ".", is_blank=lambda p: False, is_flat=flat), (True, []))
+
     def test_samples_three_frames_unless_check_all(self):
         seen = []
         d = self.doc()

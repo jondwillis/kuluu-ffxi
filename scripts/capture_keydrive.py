@@ -104,26 +104,66 @@ def run_burst(host, port, out, fps, seconds, wait=15.0, clock=time.monotonic, sl
     return None
 
 
+def _png_scanlines(path):
+    """(IHDR fields, inflated filtered scanlines) of a PNG, or None when the file is not a readable PNG."""
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
+            return None
+        pos, idat, header = 8, [], None
+        while pos + 8 <= len(data):
+            n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+            if kind == b"IHDR":
+                header = struct.unpack(">IIBBBBB", data[pos + 8:pos + 8 + n])
+            elif kind == b"IDAT":
+                idat.append(data[pos + 8:pos + 8 + n])
+            pos += 12 + n
+        return header, zlib.decompress(b"".join(idat))
+    except (OSError, zlib.error, struct.error):
+        return None
+
+
 def png_is_blank(path):
-    """True when every pixel byte of a PNG is zero (the occluded-window burst output). Needs no numpy.
+    """True when every pixel byte of a PNG is zero (one occluded-window burst output). Needs no numpy.
 
     An all-zero image has all-zero filtered scanlines whatever the filter type, so one inflate of the
     IDAT data decides it. A file that is not a readable PNG counts as blank.
     """
-    try:
-        data = open(path, "rb").read()
-        if data[:8] != b"\x89PNG\r\n\x1a\n":
-            return True
-        pos, idat = 8, []
-        while pos + 8 <= len(data):
-            n, kind = struct.unpack(">I4s", data[pos:pos + 8])
-            if kind == b"IDAT":
-                idat.append(data[pos + 8:pos + 8 + n])
-            pos += 12 + n
-        raw = zlib.decompress(b"".join(idat))
-    except (OSError, zlib.error, struct.error):
-        return True
-    return not any(raw)
+    decoded = _png_scanlines(path)
+    return decoded is None or not any(decoded[1])
+
+
+def png_is_flat(path):
+    """True when every pixel of a PNG has the same value, such as the white frames of a covered window.
+
+    A flat image has one possible encoding of each row per filter type, so rows are compared without
+    unfiltering them. False for an unreadable file, and for interlaced or sub-byte pixels, which the
+    client does not write.
+    """
+    decoded = _png_scanlines(path)
+    if decoded is None or decoded[0] is None:
+        return False
+    (width, height, depth, colour, _, _, interlace), raw = decoded
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(colour)
+    if channels is None or depth < 8 or interlace or not width or not height:
+        return False
+    bpp = channels * depth // 8
+    stride = 1 + width * bpp
+    if len(raw) != stride * height:
+        return False
+    pixel = raw[1:1 + bpp]  # no filter changes the first pixel of the first row
+    zeros = bytes(width * bpp)
+    solid, first_only = pixel * width, pixel + zeros[bpp:]
+    half = bytes(c - c // 2 for c in pixel)
+    first_row = (solid, first_only, solid, pixel + half * (width - 1), first_only)
+    next_rows = (solid, first_only, zeros, half + zeros[bpp:], zeros)
+    for row in range(height):
+        kind = raw[row * stride]
+        expected = first_row if row == 0 else next_rows
+        if kind > 4 or raw[row * stride + 1:(row + 1) * stride] != expected[kind]:
+            return False
+    return True
 
 
 MIN_FPS, MAX_GAP_S = 29.5, reel.MAX_GAP_S  # the largest gap reel.py still files as video
@@ -157,11 +197,12 @@ def long_gaps(doc, limit_s=LONG_GAP_S):
 
 
 def verdict(doc, out, min_fps=MIN_FPS, max_gap_s=MAX_GAP_S, check_all=False, is_blank=png_is_blank,
-            long_gap_s=LONG_GAP_S, max_long_share=MAX_LONG_SHARE):
+            long_gap_s=LONG_GAP_S, max_long_share=MAX_LONG_SHARE, is_flat=png_is_flat):
     """Judge a burst document: written == requested, fps, largest gap, share of long gaps, and non-blank frames.
 
     By default frame 0, the middle frame and the last frame are checked for blank content; an occluded
-    window blanks the whole burst, so a sample is enough. `check_all` reads every frame. Returns
+    window blanks the whole burst, so a sample is enough. `check_all` reads every frame. Frames of one flat
+    colour fail only when all the checked frames are flat, because a fade can hold a single flat frame. Returns
     (passed, reasons); max gap is only trusted when the sampled frames are not blank.
     """
     s, reasons = doc["summary"], []
@@ -183,7 +224,18 @@ def verdict(doc, out, min_fps=MIN_FPS, max_gap_s=MAX_GAP_S, check_all=False, is_
         blank = [f for f in picks if is_blank(os.path.join(out, f))]
         if blank:
             reasons.append(f"blank frames ({len(blank)} of {len(picks)} checked, first {blank[0]}): window occluded, raise it and rerun")
+        elif all(is_flat(os.path.join(out, f)) for f in picks):
+            reasons.append(f"flat frames (all {len(picks)} checked are one colour): window occluded, raise it and rerun")
     return not reasons, reasons
+
+
+def exit_code(ok, reasons, written):
+    """0 for PASS, 3 when the frames show no picture, 2 for another failed limit, 1 when nothing was written."""
+    if ok:
+        return 0
+    if not written:
+        return 1
+    return 3 if any(r.startswith(("blank frames", "flat frames")) for r in reasons) else 2
 
 
 def main():
@@ -225,7 +277,7 @@ def main():
             print("WARNING first, middle and last frames are byte-identical: the window is not updating "
                   "(occluded, hidden or frozen) or the scene is static. Compare with another source.", file=sys.stderr)
         print("verdict=" + ("PASS" if ok else "FAIL " + "; ".join(reasons)))
-        sys.exit(0 if ok else (2 if s["written"] else 1))
+        sys.exit(exit_code(ok, reasons, s["written"]))
     frames = run("127.0.0.1", a.port, a.out, a.fps, a.seconds)
     doc = {"method": "key-drive screenshot", "target_fps": a.fps, "seconds": a.seconds,
            "host_clock": "t_mono is request time on host uptime seconds; t_file_mono is file first seen",
