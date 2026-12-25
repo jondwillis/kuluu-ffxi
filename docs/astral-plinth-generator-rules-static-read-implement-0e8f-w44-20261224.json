@@ -1,0 +1,263 @@
+{
+ "title": "Astral Plinth generators: why tmaa, tmd1 and tms1 do not run, and what a 0x1E stage does to expiry children",
+ "actor": "implement-0e8f-w44",
+ "date": "2026-12-24",
+ "bead": "kuluu-next-f6s0.67.99",
+ "method": "Static read of game 30261102_0 DATs, the pinned reference handlers (behaviour only, no code) and stored censuses. No build and no client launch.",
+ "identities": {
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "dat": "file 148, ROM4/0/2.DAT, sha256 ceeec74baaabc3ef113c3be2efe7b6d0d9da0b141c6113d38f662063a33b2b6d",
+  "kuluu_source": "d3c708e45"
+ },
+ "rule_A": {
+  "statement": "The 0x02 stage does not skip these generators. It clones them, and the clone emits nothing because the camera is outside the generator's section 1 0x0A range during its only update.",
+  "steps": [
+   "0x02 on a generator that is not continuous (flag 0x400), not life 0 and not auto-run (0x1000) makes a clone. Its window is the stage duration; duration 0 becomes 1 frame.",
+   "Each update runs section 1 first. Record 0x0A (max, min, flag word) compares the camera eye distance to the generator's op 0x01 position, taken through the generator frame when it has one. Distance above max, or below min, blocks emission for that update. Max 0 uses the zone draw distance.",
+   "A blocked update still advances the countdown and the age. So the due burst is lost, not delayed.",
+   "At 30 FPS a 1-frame window ends after the first update. The empty clone is then deleted. No element existed, so no section 4 expiry child starts.",
+   "A duration above 1 frame gives later updates. Such a clone stays listed as running with 0 live elements until the camera is in range."
+  ],
+  "exemption": "A continuous (0x400) or life-0 generator emits its element without testing the range result, at any distance.",
+  "handlers": {
+   "stage_0x02": "0x100598E1",
+   "window": "0x10059B34-0x10059B88",
+   "update": "0x100496F0",
+   "range_record": "0x100497AE-0x100498B7",
+   "exempt_test": "0x100539E0",
+   "burst_skip": "0x1004A6A7-0x1004A6DA",
+   "window_end": "0x1004A7A8-0x1004A7E9"
+  },
+  "not_the_cause": [
+   "start scale of about 0",
+   "the section 4 child link",
+   "a missing mesh or track (hkt0, hkt1 and k011 to k029 are in the directory)",
+   "option 0x92 (0 in the census)",
+   "a header flag (0x40000000 on both sets)"
+  ]
+ },
+ "data": {
+  "columns": [
+   "generator",
+   "started_by",
+   "stage_duration",
+   "range_max",
+   "life",
+   "flags",
+   "start_scale",
+   "section_4"
+  ],
+  "not_seen_in_reference": [
+   [
+    "tmaa",
+    "tama",
+    0,
+    40,
+    150,
+    "0x40000000",
+    "3.4e-07, 1, 3.4e-07",
+    "0x01 tmbb"
+   ],
+   [
+    "tmd1",
+    "tama, pttm",
+    0,
+    40,
+    150,
+    "0x40000000",
+    "6.0e-08 on each axis",
+    "0x01 tmd2"
+   ],
+   [
+    "tms1",
+    "tama, pttm",
+    0,
+    40,
+    150,
+    "0x40000000",
+    "0",
+    "0x01 tms2"
+   ]
+  ],
+  "listed_as_running_in_reference": [
+   [
+    "tma0",
+    "tlp1",
+    200,
+    40,
+    200,
+    "0x40000000",
+    "1.2, 1.2, 0",
+    null
+   ],
+   [
+    "tma1",
+    "tlp1",
+    200,
+    30,
+    200,
+    "0x40000000",
+    "2.5, 2.5, 0",
+    null
+   ],
+   [
+    "tma7",
+    "tlp1",
+    195,
+    40,
+    195,
+    "0x40000000",
+    "3.7, 3.7, 0",
+    null
+   ],
+   [
+    "tma3",
+    "tlp2",
+    225,
+    40,
+    225,
+    "0x40000000",
+    "2.2, 2.2, 1.5",
+    null
+   ],
+   [
+    "tamh",
+    "tlp4",
+    120,
+    40,
+    110,
+    "0x40000001",
+    "0.226, 0.17, 0.226",
+    null
+   ],
+   [
+    "key3",
+    "key1",
+    0,
+    40,
+    0,
+    "0x40000000",
+    "0.33, 0.33, 0",
+    null
+   ],
+   [
+    "tmbb",
+    "pttm; child of tmaa",
+    0,
+    null,
+    200,
+    "0x40000400",
+    "0.4, 1, 0.4",
+    "0x05 relife"
+   ],
+   [
+    "frs1",
+    "tama",
+    10,
+    null,
+    34,
+    "0x40000000",
+    "1",
+    null
+   ]
+  ],
+  "children": {
+   "tmd2": "continuous, life 200, no 0x0A, relife",
+   "tms2": "the same",
+   "tmbb": "the same"
+  },
+  "tama_stages": "0x02 tmaa (delay 10, dur 0); 0x02 tmd1 (0, 0); 0x02 tms1 (130, 0); 0x73 tlp4 (5); 0x73 tlp2 (0); 0x73 tlp1 (5); 0x02 frs1 (0, dur 10); 0x02 zz01 (1, 0); 0x70 zz01; 0x6F zz01. The delay runs after its stage.",
+  "pttm_stages": "0x02 tmbb, tmd1, tms1 (dur 0); 0x73 tlp4, tlp2, tlp1; 0x02 zz01; 0x70 and 0x6F zz01",
+  "kill_stages": "0x1E se02, se01; 0x70 and 0x6F zz01; 0x5F tlp4; 0x1E key7, key3, key2, key1, tms2, tmd2, tmbb; 0x5F llp1, tlp2, tlp1, slp1, klp1; 0x1E zz01. It does not name tmaa, tmd1 or tms1."
+ },
+ "distance_in_the_trial": "The character stood at (54.2, 0, 119.5) and the generators are at (136.65, -2.76, 118.70), 82 yalms away. tama ran after the event ended, with the camera back at the character. The camera eye was not recorded for these samples.",
+ "cross_checks": [
+  {
+   "case": "Same census, other generators (implement-0e8f-w42 run5_cs9 samples 0 to 5)",
+   "predicted": "Every finite-life generator with a 0x0A range has a running clone with 0 live. key3 (life 0, range 40) has 1 live.",
+   "reference": "agrees: tma0, tma1, tma3, tma5 to tma8, tamh, hat1 to hat4, key6, key8, lin1 and lin2 have 0 live; key1, key2, key3 and key7 have 1",
+   "kuluu": "tma0, tma1, tma3, tma5 to tma8 have 1 live and tamh and key8 have 2: the first update emits out of range"
+  },
+  {
+   "case": "Same data, run_cs9 sample 3: ptst has just started pttm",
+   "predicted": "tmbb (continuous, no 0x0A) has 1 live although tma0 has 0; tmd1 and tms1 have no clone",
+   "reference": "agrees"
+  },
+  {
+   "case": "Breakga (docs/world-render-breakga-particle-census-paired-observations-survey-131d-w208-20261206.json), ROM/0/0.DAT syst/effe/eis3",
+   "predicted": "ge31 has stage duration 0, start scale 0, 0, 1 and section 4 child ge33, but no 0x0A record. So ge31 and ge33 both run.",
+   "reference": "agrees: ge31 has 3 live at most and ge33 has 3. This rejects the zero-scale, zero-duration and child-link leads."
+  },
+  {
+   "case": "Silver Knife sd03 (docs/distance-fade-reentry-ref-census-survey-0a90-w2-20261204.json), ROM/374/94.DAT, 34 auto-run generators, range 40, life 300",
+   "predicted": "No new element while the character is 68 yalms away, and emission resumes on return",
+   "reference": "agrees: 77 falls to 18 without a rise, then climbs to 86 after the return"
+  }
+ ],
+ "cross_check_limit": "No stored census outside the plinth has a duration-0 generator with a 0x0A record out of range. The rule's two parts are checked separately there.",
+ "rule_B": {
+  "statement": "Ownership is by the generator resource that the stage names. It is not by the parent element or by the routine that started the parent.",
+  "expiry_child": [
+   "Section 4 0x01 emits from the child's own generator resource, not from a clone.",
+   "If the child is continuous or life 0, its live elements are destroyed first. Then one update runs with the dying element as anchor, and the child is stopped again. So at most one element of such a child exists.",
+   "If the child is finite (ge33), nothing is destroyed and its elements accumulate until they expire."
+  ],
+  "stage_0x1E": [
+   "On an unattached continuous or life-0 generator, the stage destroys every live element of that resource, whoever emitted it. An expiry child's element is included.",
+   "On any other generator, it finds the clones of that generator with the routine's caster and target, and destroys them with their elements.",
+   "It does not end a generator that later expires into the child. kill does not name tmaa, tmd1 or tms1, so one that is still alive at kill makes a new child element afterwards."
+  ],
+  "stage_0x2D": "The same selection, but it only stops emission. Live elements stay.",
+  "relife": "Section 4 0x05 resets remaining life to full life, so the element does not end by age. A 0x1E destroys it directly, without section 4.",
+  "routine_end": "It destroys no generator and no element.",
+  "actor_despawn": "Not traced for an unattached generator. The actor-attached case is observed: Throne Room un00, un01 and ds00 end in the sample in which the actor goes (docs/throne-room-32004-timeline-implement-c399-w18-20261223.json).",
+  "handlers": {
+   "section_4": "0x1004E720 (0x01 at 0x1004E7E6, 0x05 at 0x1004E799)",
+   "stage_0x1E_and_0x2D": "0x10059C27",
+   "destroy_elements": "0x100538E0",
+   "find_clones": "0x10053A00",
+   "stop": "0x10053890"
+  }
+ },
+ "kuluu_cause": {
+  "A": "LiveGenerator::new sets emit_culled to false, and sync_particle_meshes evaluates the band after tick_particle_simulator. So a routine generator's first update always emits. For duration 0 that is the only update that emits.",
+  "B": "instantiate_child_generators makes the expiry child with parent None, origin_routine None and auto_owner None. addressed_by therefore never matches it, and end_where, clear_owner_routines and hide_owner miss it. Each expiry also adds a generator instead of replacing the child's element."
+ },
+ "fix_targets": {
+  "A": "particle_sim.rs: evaluate EmitCull with the current camera before a routine generator's first advance_generator. Use one shared distance function with sync_particle_meshes. Let continuous and life-0 generators ignore the result.",
+  "B": "particle_sim.rs: new LiveGenerator field expiry_origin: Option<RoutineOrigin> with the parent's owner and routine and gen_id = the child's name. A nested expiry child inherits the owner. Read it in addressed_by, end_where, stop_where, clear_owner_routines and hide_owner. Do not reuse origin_routine: the attach-follow path reads it. Before a continuous or life-0 expiry child spawns, remove the live one with the same owner and name.",
+  "auto_owner": "A parent with auto_owner needs the same link."
+ },
+ "unit_cases": [
+  "Out of range: duration 0, life 150, range 40, camera at 82: 0 elements after the first update, 0 expiry children after 400 frames, and the generator is reaped.",
+  "In range: the same generator with the camera at 10: 1 element, then 1 expiry child.",
+  "The camera enters range after the first update of a duration-0 generator: still 0 elements. With duration 200 it emits at its next due burst.",
+  "Exempt: life 0, range 40, camera at 82: 1 element. Continuous, the same: 1 element.",
+  "No 0x0A record (ge31): duration 0 and start scale 0: 1 element, and ge33 starts at its expiry.",
+  "Real DAT 148 _jc1, camera at 82: tama plus 400 frames gives 0 live tmaa, tmd1, tms1, tmbb, tmd2 and tms2.",
+  "Real DAT 148 _jc1, camera at 10: tama plus 400 frames gives 1 live each of tmbb, tmd2 and tms2. A second tama without kill still gives 1 each.",
+  "Camera at 10, kill after that point: 0 live tmbb, tmd2 and tms2, and still 0 after 400 more frames.",
+  "Camera at 10, kill 50 frames after tama starts: tmaa, tmd1 and tms1 are not ended. 1 live each of tmbb, tmd2 and tms2 appears later, and the next kill clears it.",
+  "A 0x2D on the child id leaves its live element; a 0x1E clears it. A 0x1E from another owner does not."
+ ],
+ "scope_in_install": {
+  "duration_0_finite_stages_with_a_0x0A_range": 2365,
+  "files": 87,
+  "of_these_with_an_expiry_child": 104,
+  "files_with_an_expiry_child": 22,
+  "continuous_or_life_0_stages_with_a_0x0A_range": 1737,
+  "note": "Generators matched by name inside the routine's own directory."
+ },
+ "corrects": [
+  "docs/astral-plinth-orb-paired-census-implement-0e8f-w42-20261224.json defect A: the rule is the camera range, not the start scale.",
+  "Its unit cases expect 0 live tms2 and tmd2 after tama. That holds only when the camera is more than 40 yalms away."
+ ],
+ "unverified": [
+  "The camera eye distance during tama was not sampled. It is inferred from the 0 live counts of every other range-40 generator and the character position.",
+  "In range, the reference has not been observed to draw tmd2, tms2 and tmbb. The rule predicts one each.",
+  "Kuluu lists cpa1 to cpa6 and hka1 with 0 live in run5 and with live elements in run6. Their auto-run ranges are 20 and 10. This record does not explain the difference."
+ ],
+ "next_check": "One reference launch, baseline, --timing: stand within 10 yalms of (136.65, -2.76, 118.70) in zone 48, run !cs 9, and after its end sample scripts/reference_particle_census.py --port PORT --id KEY --routines every 0.3 s for 15 s, for tmaa, tmd1, tms1, tmbb, tmd2 and tms2, with the camera eye. Expected: 1 live tmaa, tmd1 and tms1 during tama, then 1 live tmbb, tmd2 and tms2 until kill. If they stay at 0, rule A is wrong.",
+ "evidence": "artifacts/implement-0e8f-w44/ (jc1_dump.txt, breakga_ge31.txt, census.log and the DAT read scripts); artifacts/implement-0e8f-w42/"
+}
