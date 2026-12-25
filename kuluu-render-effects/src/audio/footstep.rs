@@ -56,8 +56,8 @@ use kuluu_render_core::components::LookComp;
 const FEET: [usize; 4] = [
     standard_position::RIGHT_FOOT,
     standard_position::LEFT_FOOT,
-    10,
-    11,
+    standard_position::LARGE_FOOT_A,
+    standard_position::LARGE_FOOT_B,
 ];
 const BIPED_FEET: usize = 2;
 
