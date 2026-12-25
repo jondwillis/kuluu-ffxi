@@ -1579,6 +1579,7 @@ impl<'a> Keepalive<'a> {
         if let Ok(logout) = decode::ServerLogout::decode(sub.data) {
             if logout.is_zone_change() {
                 let new_addr = parse_logout_addr(&logout, self.map.server_addr());
+                tracing::info!(server_reported = %new_addr, "0x00B LOGOUT zone change decoded");
                 let since_exit = self.mog_exit_sent_at.take().map(|at| at.elapsed());
                 tokio::time::sleep(zone_report_hold(since_exit)).await;
                 self.ctx.cutscene.end(
