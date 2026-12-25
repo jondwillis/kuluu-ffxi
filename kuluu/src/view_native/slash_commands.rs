@@ -1579,10 +1579,23 @@ pub(crate) const FISHING_COMMANDS: &[Command] = &[Command {
     set: CommandSet::Retail,
     usage: "",
     summary: "cast a line (drives the fishing mini-game)",
-    // The native preflight follows research/xim FishingStartEvent.kt
-    // implementation history. Target effects use the recorded outcome contract.
-    handler: |c| SlashOutcome::FishingAttempt(c.fishing),
+    handler: parse_fish,
 }];
+
+/// Resting, the reference refuses `/fish` with the healing line; engaged, it
+/// prints nothing
+/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
+/// Both come before the water check, whose preflight follows research/xim
+/// FishingStartEvent.kt implementation history.
+fn parse_fish(c: &SlashCtx) -> SlashOutcome {
+    if c.facts.healing {
+        return status_menus::while_healing();
+    }
+    if c.facts.attack_stance {
+        return SILENT;
+    }
+    SlashOutcome::FishingAttempt(c.fishing)
+}
 
 /// Registers [`FISHING_COMMANDS`] with the shared dispatcher, once.
 pub(crate) fn register_fishing_commands(app: &mut App) {
@@ -6271,6 +6284,26 @@ pub(crate) mod tests {
                 "{line}: {got:?}"
             );
         }
+    }
+
+    #[test]
+    fn fish_refuses_while_resting_and_is_silent_while_engaged() {
+        let resting = SlashFacts {
+            healing: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            match parse_at_target("/fish", None, resting) {
+                SlashOutcome::Feedback(feedback) => feedback,
+                other => panic!("expected a refusal, got {other:?}"),
+            },
+            CommandFeedback::game_message(MessageResource::Errors, error_message::WHILE_HEALING)
+        );
+        let got = parse_at_target("/fish", Some(2), engaged());
+        assert!(
+            matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+            "{got:?}"
+        );
     }
 
     #[test]

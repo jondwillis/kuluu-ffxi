@@ -236,8 +236,8 @@ pub(super) fn parse_sit(rest: &str) -> SlashOutcome {
     })
 }
 
-/// The refusal both chair words print while resting; neither sends a request then.
-fn while_healing() -> SlashOutcome {
+/// The refusal a command prints while resting; it sends no request then.
+pub(super) fn while_healing() -> SlashOutcome {
     SlashOutcome::Feedback(CommandFeedback::game_message(
         MessageResource::Errors,
         error_message::WHILE_HEALING,
