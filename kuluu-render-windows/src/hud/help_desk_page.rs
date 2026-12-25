@@ -217,6 +217,7 @@ fn spawn_page(commands: &mut Commands, image: &Handle<Image>, key: DrawKey) {
             kuluu_render_core::components::InGameEntity,
             PageSurface { key },
             CoversCompassClock,
+            super::menu::CoversCommandMenu,
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::ZERO,

@@ -1203,6 +1203,25 @@ fn pane_width_for(kind: MenuKind) -> f32 {
 #[derive(Component)]
 pub struct MainMenuPane;
 
+/// A full-screen page under the command menu's layer. While one is up, the
+/// command pane is not drawn and keeps its place in the layout.
+#[derive(Component)]
+pub(super) struct CoversCommandMenu;
+
+fn hide_pane_under_pages(
+    pages: Query<(), With<CoversCommandMenu>>,
+    mut panes: Query<&mut Visibility, With<MainMenuPane>>,
+) {
+    let want = if pages.is_empty() {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for mut visibility in &mut panes {
+        visibility.set_if_neq(want);
+    }
+}
+
 /// Draws the command menu and turns pointer input on its rows into
 /// [`MenuRowActivated`].
 ///
@@ -1231,6 +1250,7 @@ impl Plugin for MainMenuPresentationPlugin {
             .add_systems(
                 Update,
                 (
+                    hide_pane_under_pages,
                     update_main_menu
                         .after(refresh_dynamic_menu_rows)
                         .before(menu_list::MenuListSet)
@@ -1250,6 +1270,7 @@ pub fn spawn_main_menu(mut commands: Commands) {
             kuluu_render_core::components::InGameEntity,
             MainMenu,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::RightMenus),
+            style::command_menu_layer(),
             Node {
                 display: Display::None,
                 ..default()

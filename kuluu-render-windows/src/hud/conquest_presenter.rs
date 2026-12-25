@@ -855,6 +855,7 @@ fn spawn_map(
         .spawn((
             InGameEntity,
             Surface(key.clone()),
+            super::menu::CoversCommandMenu,
             HudPlace::at(HudRegion::Window),
             Node {
                 width: Val::Percent(100.0),
@@ -969,7 +970,7 @@ fn framed_column(place: HudPlace, margin: UiRect) -> impl Bundle {
     (
         InGameEntity,
         place,
-        GlobalZIndex(style::WINDOW_Z - 1),
+        GlobalZIndex(style::HUD_PANEL_Z),
         node,
         background,
         border,

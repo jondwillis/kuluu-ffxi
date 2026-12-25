@@ -429,6 +429,7 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSe
         .spawn((
             InGameEntity,
             Surface(key.clone()),
+            super::menu::CoversCommandMenu,
             HudPlace::at(HudRegion::Window),
             Node {
                 width: Val::Percent(100.0),
