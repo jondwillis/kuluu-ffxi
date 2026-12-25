@@ -459,6 +459,8 @@ impl Keepalive<'_> {
                 zones,
                 name,
                 name_word,
+                master_levels,
+                race,
             } => {
                 let _ = self
                     .event_tx
@@ -470,6 +472,8 @@ impl Keepalive<'_> {
                         job,
                         levels,
                         name: name_word,
+                        master_levels,
+                        race,
                     },
                     zones,
                     name,
