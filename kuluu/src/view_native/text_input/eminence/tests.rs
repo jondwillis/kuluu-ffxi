@@ -420,7 +420,7 @@ fn set_opens_on_yes_and_yes_sends_one_request_and_keeps_the_detail() {
         .0
         .clone()
         .unwrap();
-    assert_eq!(detail.detail.required_line(), "Number Required  0/1");
+    assert_eq!(detail.detail.required_line(), "Number Required :  0/1");
     assert_eq!(detail.detail.rewards, "100 Spa. 300 EXP");
     assert!(!detail.detail.repeatable);
     select(&mut app, DETAIL_PAGE, YES);

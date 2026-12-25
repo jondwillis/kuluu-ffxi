@@ -747,7 +747,7 @@ const COUNTER_ARROW_GLYPH: f32 = 15.0;
 pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     use crate::hud::chrome::{menu_frame, unfocused_menu_frame};
     use crate::hud::item_ui::transparent_placeholder;
-    use crate::hud::list_view::{self, ROW_ICON_PX};
+    use crate::hud::list_view;
     let placeholder = transparent_placeholder(&mut images);
 
     commands
@@ -799,45 +799,15 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 },
                 |list| {
                     for i in 0..TRADE_LIST_ROWS {
-                        list.spawn(list_view::row_node()).with_children(|row| {
-                            row.spawn((TradeRowBar(i), list_view::row_bar()));
-                            row.spawn(list_view::slot_plate()).with_children(|plate| {
-                                plate
-                                    .spawn((
-                                        TradeRowIcon(i),
-                                        Node {
-                                            position_type: PositionType::Absolute,
-                                            left: pt(-1.0),
-                                            top: pt(-2.0),
-                                            width: pt(ROW_ICON_PX),
-                                            height: pt(ROW_ICON_PX),
-                                            ..default()
-                                        },
-                                        ImageNode::new(placeholder.clone()),
-                                    ))
-                                    .with_children(|icon| {
-                                        let mut node = list_view::compact_count_node();
-                                        node.display = Display::Flex;
-                                        crate::hud::item_grid::spawn_stack_count(
-                                            icon,
-                                            (
-                                                TradeText(TradeRole::RowCount(i)),
-                                                crate::hud::item_grid::CompactStackCount,
-                                            ),
-                                            node,
-                                        );
-                                    });
-                            });
-                            row.spawn(list_view::row_label_clip()).with_children(|col| {
-                                col.spawn((
-                                    TradeText(TradeRole::RowName(i)),
-                                    Text::new(""),
-                                    list_view::item_text_style(),
-                                    TextColor(theme::TEXT),
-                                    list_view::row_label_layout(),
-                                ));
-                            });
-                        });
+                        list_view::spawn_compact_item_row(
+                            list,
+                            placeholder.clone(),
+                            (),
+                            TradeRowBar(i),
+                            TradeRowIcon(i),
+                            TradeText(TradeRole::RowCount(i)),
+                            TradeText(TradeRole::RowName(i)),
+                        );
                     }
                     // The bar shows only while the list outgrows its page.
                     let (pick, dock) = list_view::scrollbar_dock();
@@ -1370,6 +1340,7 @@ pub(crate) fn update_trade_window(
         Query<&mut Node, With<TradeSpinnerRow>>,
         Query<&mut Node, With<TradePartnerBox>>,
         Query<&mut Node, With<TradeQuantityBox>>,
+        Query<(&TradeText, &mut Node)>,
     )>,
     mut cell_q: Query<
         (
@@ -1590,6 +1561,20 @@ pub(crate) fn update_trade_window(
         write_game_text(&mut text, ti.as_mut(), want);
         if color.0 != want_color {
             color.0 = want_color;
+        }
+    }
+
+    // The count takes no room over an icon that shows none.
+    for (tag, mut node) in &mut nodes.p5() {
+        let TradeRole::RowCount(i) = tag.0 else {
+            continue;
+        };
+        let counted = rows
+            .get(start + i)
+            .is_some_and(|item| !cell_count(item.item_no, item.quantity).is_empty());
+        let want = show(counted);
+        if node.display != want {
+            node.display = want;
         }
     }
 
@@ -2485,6 +2470,76 @@ mod tests {
         assert_eq!(lit(&mut world), 1);
         world.resource_mut::<TradeState>().quantity = Some(StackCount::new(12));
         assert_eq!(lit(&mut world), 0);
+    }
+
+    /// The item lists of the other windows use the compact row, whose name starts where the
+    /// reference draws it (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
+    #[test]
+    fn trade_rows_are_the_shared_compact_item_rows() {
+        use crate::hud::list_view;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_trade_window).unwrap();
+        world.flush();
+        let rows: Vec<Entity> = world
+            .query_filtered::<&ChildOf, With<TradeRowBar>>()
+            .iter(&world)
+            .map(ChildOf::parent)
+            .collect();
+        assert_eq!(rows.len(), TRADE_LIST_ROWS);
+        let plate = list_view::compact_slot_plate().2;
+        for row in rows {
+            assert_eq!(world.get::<Node>(row), Some(&list_view::compact_row_node()));
+            let children = world.get::<Children>(row).unwrap();
+            assert_eq!(world.get::<Node>(children[1]), Some(&plate));
+        }
+    }
+
+    /// A row's count shows over its icon only while it has one.
+    #[test]
+    fn a_stack_shows_its_count_on_the_row_icon() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(Assets::<Image>::default());
+        world.init_resource::<crate::hud::item_dat_root::ItemDatRoot>();
+        world.init_resource::<crate::hud::item_dat_root::ItemIconCache>();
+        let mut scene = SceneState::default();
+        scene
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 80,
+                items: vec![kuluu_snapshot::InventoryItem {
+                    container: 0,
+                    index: 1,
+                    item_no: 4358,
+                    quantity: 12,
+                    locked: false,
+                    unselectable: false,
+                    lock_flg: 0,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                    bazaar_price: 0,
+                }],
+            });
+        world.insert_resource(scene);
+        world.insert_resource(TradeState::open(7));
+        world.run_system_once(spawn_trade_window).unwrap();
+        world.run_system_once(update_trade_window).unwrap();
+        let shown: Vec<String> = world
+            .query::<(&TradeText, &Text, &Node)>()
+            .iter(&world)
+            .filter(|(tag, _, node)| {
+                matches!(tag.0, TradeRole::RowCount(_)) && node.display != Display::None
+            })
+            .map(|(_, text, _)| text.0.clone())
+            .collect();
+        assert_eq!(shown, ["12"]);
     }
 
     #[test]

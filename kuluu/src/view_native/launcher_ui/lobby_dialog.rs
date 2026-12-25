@@ -16,7 +16,7 @@ use ffxi_dat::xistring::{
 };
 
 use super::common::{screen_root, DefaultFocusTarget};
-use super::lobby::cursor_row::{self, AnswerPointer, AnswerRow};
+use super::lobby::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::lobby::text::proportional as lobby_proportional;
 use super::lobby::{help_bar, question_box, screen_root as lobby_screen_root, warning_mark};
 use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
@@ -52,7 +52,7 @@ const NATION_HELP: (usize, &str) = (114, "Select a country to start in.");
 
 /// The reference's OK notice is taller than its questions
 /// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
-const NOTICE_HEIGHT: Length = space::MARGIN.times(13.0);
+pub(super) const NOTICE_HEIGHT: Length = space::MARGIN.times(13.0);
 
 /// The reference draws box text on a 16 point pitch.
 const PROMPT_PITCH: f32 = 16.0;
@@ -241,17 +241,34 @@ pub(super) fn spawn_answer<'a>(
     answer
 }
 
+/// The one OK of a notice box, lit and focused from the start.
+pub(super) fn spawn_ok_answer<'a>(
+    answers: &'a mut ChildSpawnerCommands,
+    text: &str,
+) -> EntityCommands<'a> {
+    let mut answer = cursor_row::spawn_ok(answers, text, true);
+    answer.insert((
+        DialogChoice(0),
+        Button,
+        TabIndex(0),
+        Hovered::default(),
+        DefaultFocusTarget,
+    ));
+    answer
+}
+
 /// The cursor bar follows focus between the register prompt's answers. Focus
 /// elsewhere leaves it where it was.
 pub(super) fn light_focused_answer(
     focus: Res<InputFocus>,
     mut rows: Query<(Entity, &mut BackgroundColor, &Children), With<AnswerRow>>,
     mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
+    mut labels: Query<&mut TextColor, With<AnswerLabel>>,
 ) {
     let Some(on) = focus.get().filter(|on| rows.contains(*on)) else {
         return;
     };
-    cursor_row::light(on, &mut rows, &mut pointers);
+    cursor_row::light(on, &mut rows, &mut pointers, &mut labels);
 }
 
 /// A lobby box on its screen: the box centred above the help bar.
@@ -307,21 +324,19 @@ pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotic
                 children![(dialog_text(text), TextLayout::justify(Justify::Center))],
             ));
             panel.spawn(cursor_row::answers()).with_children(|answers| {
-                spawn_answer(answers, "OK", 0, true)
-                    .insert(DefaultFocusTarget)
-                    .observe(
-                        |_ev: On<Activate>,
-                         mut notice: ResMut<PendingLobbyNotice>,
-                         chars: Res<CharListData>,
-                         mut sel: ResMut<SelectedChar>,
-                         mut next: ResMut<NextState<LauncherState>>| {
-                            let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
-                            if slot.is_some() {
-                                sel.0 = slot;
-                            }
-                            next.set(state);
-                        },
-                    );
+                spawn_ok_answer(answers, "OK").observe(
+                    |_ev: On<Activate>,
+                     mut notice: ResMut<PendingLobbyNotice>,
+                     chars: Res<CharListData>,
+                     mut sel: ResMut<SelectedChar>,
+                     mut next: ResMut<NextState<LauncherState>>| {
+                        let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
+                        if slot.is_some() {
+                            sel.0 = slot;
+                        }
+                        next.set(state);
+                    },
+                );
             });
         },
     );
@@ -421,7 +436,7 @@ mod tests {
 
         let lit = |world: &World, row: Entity| {
             let bar = world.get::<BackgroundColor>(row).unwrap().0
-                == kuluu_render::hud::style::theme::CURSOR_BG;
+                == kuluu_render::hud::style::theme::PILL_CURSOR_FILL;
             let pointer = world.get::<Children>(row).unwrap().iter().any(|child| {
                 world.get::<AnswerPointer>(child).is_some()
                     && world.get::<Visibility>(child) == Some(&Visibility::Inherited)
@@ -524,6 +539,12 @@ mod tests {
             .single(world)
             .expect("one pill OK with the starting focus");
         assert_eq!(world.get::<DialogChoice>(ok).map(|c| c.0), Some(0));
+        // The reference OK pill is 88 of the box's 512, narrower than Yes
+        // and No (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+        assert_eq!(
+            world.get::<Node>(ok).unwrap().min_width,
+            space::PANEL_WIDTH.times(4.5).times(88.0 / 512.0).val()
+        );
         let answers = world.get::<ChildOf>(ok).unwrap().parent();
         let frame = world.get::<ChildOf>(answers).unwrap().parent();
         assert_eq!(

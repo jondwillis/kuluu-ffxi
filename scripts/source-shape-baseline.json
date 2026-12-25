@@ -229,7 +229,7 @@
   "inline_color_srgb": {
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
-    "kuluu": 82,
+    "kuluu": 81,
     "kuluu-render": 4,
     "kuluu-render-actors": 14,
     "kuluu-render-gfx": 42,
@@ -284,7 +284,7 @@
     "kuluu/src/view_native/launcher_ui/dat_setup.rs": 9,
     "kuluu/src/view_native/launcher_ui/footer.rs": 1,
     "kuluu/src/view_native/launcher_ui/graphics.rs": 1,
-    "kuluu/src/view_native/launcher_ui/login.rs": 5,
+    "kuluu/src/view_native/launcher_ui/login.rs": 4,
     "kuluu/src/view_native/launcher_ui/settings.rs": 2,
     "kuluu/src/view_native/launcher_ui/updater.rs": 1,
     "kuluu/src/view_native/model_viewer/mod.rs": 2,

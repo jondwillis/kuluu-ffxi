@@ -40,6 +40,8 @@ const CONTROL_INDENT: Length = space::MARGIN.times(5.0);
 /// [`space::SECTION_GAP`]; its other sections follow on the row pitch
 /// (artifacts/implement-084c-w115/config_global_ref.png).
 const SPACED_SECTIONS: &[(ConfigPageId, &str)] = &[(ConfigPageId::Global, "Auto-Disconnect")];
+/// Extra room between the title strip and the first row of every page.
+const TITLE_GAP: Length = space::MARGIN.times(0.5);
 /// Room the page rows keep clear of the window's right edge.
 const PAGE_RIGHT_PADDING: Length = MARK_GAP.times(2.0);
 const BULLET_SIZE: Length = Length::points(7.0);
@@ -59,7 +61,7 @@ const SMALL_LABEL_SIZE: Length = Length::points(9.0);
 /// The reference keeps short pages at this height, blank below the rows.
 const PAGE_MIN_HEIGHT: Length = Length::points(248.0);
 const NARROW_PILL_WIDTH: Length = Length::points(28.0);
-const NARROW_PILL_GAP: Length = Length::points(8.0);
+const NARROW_PILL_GAP: Length = space::MARGIN.times(0.75);
 const DOT_SIZE: Length = Length::points(13.0);
 /// Eight dots fit the window width (Windows > Shared, Window Type).
 const DOT_GAP: Length = Length::points(19.0);
@@ -273,7 +275,11 @@ fn spawn_config_page(mut commands: Commands) {
                 Node {
                     flex_direction: FlexDirection::Column,
                     row_gap: ROW_GAP.val(),
-                    padding: UiRect::right(PAGE_RIGHT_PADDING.val()),
+                    padding: UiRect {
+                        right: PAGE_RIGHT_PADDING.val(),
+                        top: TITLE_GAP.val(),
+                        ..UiRect::ZERO
+                    },
                     ..default()
                 },
             ));
@@ -948,6 +954,50 @@ mod tests {
             .filter(|node| node.padding.left == space::MARGIN.times(5.0).val())
             .count();
         assert_eq!(pill_rows, 2);
+    }
+
+    /// The reference leaves 28 px from the title's centre to the first section heading's on every
+    /// form page, and its seven idle-time pills span 272 px
+    /// (artifacts/implement-084c-w115/config_global_ref.png, windows_w1_ref.png). Without the room
+    /// above the page body the gap laid out at 21.5 px on Global and 20 px on Window 1.
+    #[test]
+    fn a_form_page_leaves_the_title_room_and_spreads_its_idle_pills() {
+        use crate::hud::style::points_of;
+        const UNPADDED_GAPS_PX: [f32; 2] = [21.5, 20.0];
+        let mut app = app();
+        let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+        stack.push(MenuKind::ConfigPage(ConfigPageId::Global));
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        app.update();
+        let world = app.world_mut();
+
+        let top = world
+            .query_filtered::<&Node, With<ConfigPageBody>>()
+            .single(world)
+            .unwrap()
+            .padding
+            .top;
+        let top = points_of(top).unwrap_or(0.0);
+        for unpadded in UNPADDED_GAPS_PX {
+            let ratio = (unpadded + top) / 28.0;
+            assert!((0.9..=1.1).contains(&ratio), "title gap: {ratio}");
+        }
+
+        // The second Global field is the seven idle times.
+        let cells: Vec<(Entity, Val)> = world
+            .query::<(Entity, &ConfigOptionCell, &Node)>()
+            .iter(world)
+            .filter(|(_, cell, _)| cell.field == 1)
+            .map(|(entity, _, node)| (entity, node.min_width))
+            .collect();
+        assert_eq!(cells.len(), 7);
+        let column = world.get::<ChildOf>(cells[0].0).unwrap().parent();
+        let row = world.get::<ChildOf>(column).unwrap().parent();
+        let gap = points_of(world.get::<Node>(row).unwrap().column_gap).unwrap();
+        let width = points_of(cells[0].1).unwrap();
+        let ratio = (7.0 * width + 6.0 * gap) / 272.0;
+        assert!((0.9..=1.1).contains(&ratio), "pill span: {ratio}");
     }
 
     #[test]

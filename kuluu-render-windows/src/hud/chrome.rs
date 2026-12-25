@@ -17,6 +17,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::ecs::observer::IntoEntityObserver;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use bevy::ui::Gradient;
 
 use crate::hud::style::{space, Length};
 use crate::hud::window_pattern::{
@@ -415,6 +416,115 @@ fn desired(chrome: &PanelChrome, help_visible: bool) -> ChromeState {
     }
 }
 
+/// Opacity of a surface that holds at full strength for `hold` seconds, then
+/// fades out linearly over `fade` seconds.
+pub(crate) fn hold_fade_alpha(elapsed: f32, hold: f32, fade: f32) -> f32 {
+    1.0 - ((elapsed - hold) / fade).clamp(0.0, 1.0)
+}
+
+/// The full-strength paint of one node while [`fade_paint`] dims it.
+#[derive(Component, Clone)]
+pub(crate) struct UnfadedPaint {
+    gradient: Option<BackgroundGradient>,
+    image: Option<Color>,
+    fill: Option<Color>,
+    edge: Option<BorderColor>,
+    text: Option<Color>,
+    shadow: Option<Color>,
+}
+
+pub(crate) type FadePaint = (
+    Option<&'static UnfadedPaint>,
+    Option<&'static mut BackgroundGradient>,
+    Option<&'static mut ImageNode>,
+    Option<&'static mut BackgroundColor>,
+    Option<&'static mut BorderColor>,
+    Option<&'static mut TextColor>,
+    Option<&'static mut TextShadow>,
+);
+
+/// Draws `nodes` at `alpha` of their own paint. The chrome owner paints its
+/// layers once, so the first paint seen under 1.0 is the full-strength value.
+/// At 1.0 it is restored and forgotten.
+pub(crate) fn fade_paint(
+    commands: &mut Commands,
+    nodes: impl IntoIterator<Item = Entity>,
+    paints: &mut Query<FadePaint>,
+    alpha: f32,
+) {
+    for entity in nodes {
+        let Ok((saved, gradient, image, fill, edge, text, shadow)) = paints.get_mut(entity) else {
+            continue;
+        };
+        let paint = match saved {
+            Some(paint) => {
+                if alpha >= 1.0 {
+                    commands.entity(entity).try_remove::<UnfadedPaint>();
+                }
+                paint.clone()
+            }
+            None if alpha >= 1.0 => continue,
+            None => {
+                let paint = UnfadedPaint {
+                    gradient: gradient.as_deref().cloned(),
+                    image: image.as_ref().map(|image| image.color),
+                    fill: fill.as_ref().map(|fill| fill.0),
+                    edge: edge.as_deref().copied(),
+                    text: text.as_ref().map(|text| text.0),
+                    shadow: shadow.as_ref().map(|shadow| shadow.color),
+                };
+                commands.entity(entity).try_insert(paint.clone());
+                paint
+            }
+        };
+        if let (Some(mut gradient), Some(base)) = (gradient, paint.gradient) {
+            let want = faded_gradient(base, alpha);
+            if *gradient != want {
+                *gradient = want;
+            }
+        }
+        if let (Some(mut image), Some(base)) = (image, paint.image) {
+            let want = faded(base, alpha);
+            if image.color != want {
+                image.color = want;
+            }
+        }
+        if let (Some(mut fill), Some(base)) = (fill, paint.fill) {
+            fill.0 = faded(base, alpha);
+        }
+        if let (Some(mut edge), Some(base)) = (edge, paint.edge) {
+            *edge = BorderColor {
+                top: faded(base.top, alpha),
+                right: faded(base.right, alpha),
+                bottom: faded(base.bottom, alpha),
+                left: faded(base.left, alpha),
+            };
+        }
+        if let (Some(mut text), Some(base)) = (text, paint.text) {
+            text.0 = faded(base, alpha);
+        }
+        if let (Some(mut shadow), Some(base)) = (shadow, paint.shadow) {
+            shadow.color = faded(base, alpha);
+        }
+    }
+}
+
+pub(crate) fn faded(c: Color, alpha: f32) -> Color {
+    c.with_alpha(c.alpha() * alpha)
+}
+
+pub(crate) fn faded_gradient(mut gradient: BackgroundGradient, alpha: f32) -> BackgroundGradient {
+    for part in &mut gradient.0 {
+        // The shared chrome draws linear gradients only.
+        if let Gradient::Linear(linear) = part {
+            for stop in &mut linear.stops {
+                stop.color = faded(stop.color, alpha);
+            }
+        }
+    }
+    gradient
+}
+
 fn rule(color: Color) -> BackgroundGradient {
     let clear = color.with_alpha(0.0);
     LinearGradient::to_right(vec![
@@ -466,6 +576,9 @@ pub enum TitlePlace {
     /// A fixed distance from the right end, as the reference help bar's
     /// "Help" sits.
     RightEnd,
+    /// Centred, with no rule beside it. A title that nearly fills its frame
+    /// leaves rule stubs that read as dashes, and the reference draws none.
+    Bare,
 }
 
 /// The rule right of a [`TitlePlace::RightEnd`] title, from the reference help
@@ -502,12 +615,16 @@ pub fn spawn_title_row_at(
     // The left side's share and fade stops, and the right side's share and length.
     // A long left side keeps its fade short.
     let (left_grow, left_from, left_to, right_grow, right_basis) = match place {
-        TitlePlace::Centred => (1.0, 35.0, 88.0, 1.0, Val::ZERO),
+        TitlePlace::Centred | TitlePlace::Bare => (1.0, 35.0, 88.0, 1.0, Val::ZERO),
         TitlePlace::RightOfCentre => (RIGHT_TITLE_RULE_SHARE, 35.0, 88.0, 1.0, Val::ZERO),
         TitlePlace::RightEnd => (1.0, 4.0, 96.0, 0.0, END_TITLE_RULE_TAIL.val()),
     };
     // Each side is clear at both ends and solid between `from` and `to`
     // percent of its length. The outer end has the longer fade.
+    // A bare title keeps its undisplayed sides, which mark the panel as titled
+    // for the chrome.
+    let bare = place == TitlePlace::Bare;
+    let side_display = if bare { Display::None } else { Display::Flex };
     let side = |margin: UiRect, grow: f32, basis: Val, from: f32, to: f32| {
         (
             TitleRule { from, to },
@@ -516,6 +633,7 @@ pub fn spawn_title_row_at(
                 flex_basis: basis,
                 height: pt(RULE_HEIGHT),
                 margin,
+                display: side_display,
                 ..default()
             },
             title_rule_gradient(TOP_RULE, from, to),
@@ -536,6 +654,11 @@ pub fn spawn_title_row_at(
                 left: px(-1),
                 right: px(-1),
                 align_items: AlignItems::Center,
+                justify_content: if bare {
+                    JustifyContent::Center
+                } else {
+                    JustifyContent::Default
+                },
                 ..default()
             },
         ))

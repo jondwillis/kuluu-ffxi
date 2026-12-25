@@ -31,6 +31,8 @@ pub(super) fn screen_music(state: Option<&LauncherState>) -> TitleScreenMusic {
             | S::CharCreateConfirm
             | S::CharCreateInFlight
             | S::CharCreateError
+            | S::SettingsSlots
+            | S::SettingsConfirm
             | S::CharDeleteConfirm
             | S::CharDeleteInFlight,
         ) => TitleScreenMusic::Play,
@@ -110,6 +112,16 @@ mod tests {
         assert_eq!(title_track(&app), Some(242));
         let title = app.world().resource::<AudioMuteState>().title.unwrap();
         assert_eq!(title.effects, 0.5);
+    }
+
+    /// Unverified lead, as for the roster: the File Slot picker and confirm
+    /// stand over the roster, so its song goes on.
+    #[test]
+    fn the_file_slot_screens_keep_the_roster_song() {
+        for state in [LauncherState::SettingsSlots, LauncherState::SettingsConfirm] {
+            let app = publish(state.clone(), 2, 50);
+            assert_eq!(title_track(&app), Some(242), "{state:?}");
+        }
     }
 
     #[test]
