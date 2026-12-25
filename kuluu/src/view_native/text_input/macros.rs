@@ -532,10 +532,11 @@ pub(super) fn macro_run_system(
         return;
     }
     while let Some(line) = run.next_line(Instant::now()) {
-        let previous = std::mem::replace(
-            mode.bypass_change_detection(),
-            InputMode::Chat(kuluu_render::input_mode::ChatBuffer::with_prefix(&line)),
-        );
+        // The line runs over the Equipment window, which some commands refuse.
+        let window_open = mode.equipment_window_open();
+        let mut typed = kuluu_render::input_mode::ChatBuffer::with_prefix(&line);
+        typed.under_menu = window_open.then(|| Box::new(mode.clone()));
+        let previous = std::mem::replace(mode.bypass_change_detection(), InputMode::Chat(typed));
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
         let current_target = target.id;
@@ -558,7 +559,7 @@ pub(super) fn macro_run_system(
             &mut slash_writers,
             &mut outcomes,
         );
-        if matches!(*mode, InputMode::World) {
+        if matches!(*mode, InputMode::World) || (window_open && mode.equipment_window_open()) {
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();

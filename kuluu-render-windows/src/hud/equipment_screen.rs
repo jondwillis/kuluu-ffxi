@@ -249,7 +249,7 @@ struct StorageItem {
 }
 
 fn screen_state(mode: &InputMode) -> ScreenState {
-    let InputMode::Menu(stack) = mode else {
+    let InputMode::Menu(stack) = mode.menu_presentation() else {
         return ScreenState::Closed;
     };
     match stack
@@ -920,7 +920,7 @@ fn update_equipment_box_input(
         ScreenState::SlotPicker { .. } => false,
         ScreenState::StoragePicker { .. } => true,
     };
-    let selector_open = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == MenuKind::EquipmentStorage));
+    let selector_open = matches!(mode.menu_presentation(), InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == MenuKind::EquipmentStorage));
     for (mut chrome, is_list) in &mut boxes {
         let has_input = if is_list {
             list_open && !selector_open
@@ -989,8 +989,8 @@ fn update_equipment_screen(
     )>,
     mut bar_q: Query<(&EquipStorageFocus, &mut Visibility)>,
 ) {
-    let selector_open = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == MenuKind::EquipmentStorage));
-    let bag = match &*mode {
+    let selector_open = matches!(mode.menu_presentation(), InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == MenuKind::EquipmentStorage));
+    let bag = match mode.menu_presentation() {
         InputMode::Menu(stack) => stack.equipment_container,
         _ => 0,
     };
@@ -1085,7 +1085,7 @@ fn update_equipment_screen(
         Some(&order),
         table.as_deref(),
     );
-    let storage_start = match &*mode {
+    let storage_start = match mode.menu_presentation() {
         InputMode::Menu(stack) => stack.equipment_viewport.start.saturating_sub(1),
         _ => 0,
     };
@@ -1134,7 +1134,7 @@ fn update_equipment_screen(
             storage_start,
         );
         if let EquipRole::StorageRow(row) = tag.0 {
-            if let InputMode::Menu(stack) = &*mode {
+            if let InputMode::Menu(stack) = mode.menu_presentation() {
                 if stack.equipment_pending_item.is_some_and(|pending| {
                     storage_rows.get(storage_start + row).is_some_and(|item| {
                         item.reference == pending.reference && item.item_no == pending.item_no

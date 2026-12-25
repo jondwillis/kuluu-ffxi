@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use kuluu_render::input_mode::{InputMode, MenuKind};
+use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::SceneState;
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::Stage;
@@ -41,8 +41,7 @@ fn request_status_on_open(
         *requested = false;
         return;
     };
-    let open = scene.snapshot.stage == Stage::InZone
-        && matches!(&*mode, InputMode::Menu(stack) if stack.levels.iter().any(|level| level.kind == MenuKind::Equipment));
+    let open = scene.snapshot.stage == Stage::InZone && mode.equipment_window_open();
     if !open {
         *requested = false;
         return;
@@ -59,7 +58,7 @@ fn request_status_on_open(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::input_mode::MenuStack;
+    use kuluu_render::input_mode::{MenuKind, MenuStack};
     use tokio::sync::mpsc;
 
     fn app(plugin: bool, capacity: usize) -> (App, mpsc::Receiver<AgentCommand>) {

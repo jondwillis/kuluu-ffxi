@@ -251,6 +251,12 @@ impl InputMode {
             mode => mode,
         }
     }
+
+    /// Whether the Equipment window is open, alone or under a chat line.
+    pub fn equipment_window_open(&self) -> bool {
+        matches!(self.menu_presentation(), InputMode::Menu(stack)
+            if stack.levels.iter().any(|level| level.kind == MenuKind::Equipment))
+    }
 }
 
 impl SubTargetState {
@@ -418,7 +424,7 @@ pub struct ChatBuffer {
     pub under_link_menu: Option<PassiveCursorState>,
 
     /// The menu that stays drawn, unfocused, under this line, and that the
-    /// keys return to when the line closes. Tell from a Link List member sets it.
+    /// keys return to when the line closes, as over the Equipment window.
     pub under_menu: Option<Box<InputMode>>,
 
     /// The line answers a question instead of holding chat. Its text goes to
