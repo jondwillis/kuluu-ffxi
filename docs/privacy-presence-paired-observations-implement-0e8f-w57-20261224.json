@@ -1,0 +1,157 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.34",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w57",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "manifest": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-p_0ajhqb/runtime/reference-profile.json",
+   "pacing": "15 FPS"
+  },
+  "kuluu": {
+   "commit": "c3fc788eb",
+   "code": "f2e1d80a2",
+   "executable": ".claude/worktrees/implement-0e8f-w48/target/debug/kuluu",
+   "profile": "baseline, default run-client.py launch"
+  },
+  "server": "xi-trial"
+ },
+ "fixture": {
+  "reference": "Surveyfour (charid 15, GEO99/BLM49)",
+  "kuluu": "Surveyfoun (charid 16, WHM99/WAR49)",
+  "zone": "Southern San d'Oria (230), !pos 46 2 -35 and 46 2 -31",
+  "party": "none at start",
+  "comment": "both hold bazaar comment 'Survey goods', no priced items",
+  "saved": "artifacts/implement-0e8f-w57/fixture/before.sql",
+  "restored": "artifacts/implement-0e8f-w57/fixture/after.sql; only playtime, logout, eminence and char_flags.disconnecting bookkeeping differ"
+ },
+ "scenarios": [
+  {
+   "name": "anon",
+   "result": "same",
+   "inputs": [
+    "ref /anon on",
+    "kuluu /target Surveyfour, /check <t>",
+    "ref /anon off",
+    "kuluu /anon on",
+    "ref target Surveyfoun, /check <t>",
+    "/sea all (both)",
+    "kuluu /anon off"
+   ],
+   "reference_actor": {
+    "actor_line": "Your character information is now hidden.",
+    "own_plate": "blue",
+    "examined_line": "Surveyfoun examines you.",
+    "observer_kuluu": "blue plate; Check title bar '? ? ?'; title line \"Surveyfour's title: Fodderchief Flayer\"; Search row '?' icon '[ / ]'"
+   },
+   "kuluu_actor": {
+    "actor_line": "Your character information is now hidden.",
+    "own_plate": "blue",
+    "observer_reference": "blue plate; Check title bar '? ? ?'; title line; Search row '?' icon '[ / ]'"
+   },
+   "frames": [
+    "artifacts/implement-0e8f-w57/frames/ref-anon_ref.png",
+    "artifacts/implement-0e8f-w57/frames/ref-anon_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/ref-anon-check_ref.png",
+    "artifacts/implement-0e8f-w57/frames/ref-anon-check_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s1-search_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s1-search_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s2_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s2_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s2-check_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s2-search_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s2-search_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s3-search_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s3-search_kuluu.png"
+   ]
+  },
+  {
+   "name": "away_online",
+   "result": "same",
+   "inputs": [
+    "kuluu /away",
+    "/sea all",
+    "kuluu /online",
+    "ref /away",
+    "/sea all",
+    "ref /online",
+    "/sea all"
+   ],
+   "both_directions": {
+    "actor_line": "Your Friend List online status has been changed to \"Away.\" / \"Online.\"",
+    "own_marker": "away marker replaces the New Adventurer mark; /online restores it",
+    "observer_marker": "same as own",
+    "search_row": "away icon in the status column with job and level shown; no icon after /online. Kuluu draws a square icon, the reference a round one (existing Search row)"
+   },
+   "frames": [
+    "artifacts/implement-0e8f-w57/frames/s1_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s1_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s1-search_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s1-search_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s2_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s2_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s2-search_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s2-search_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s3-off_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s3-off_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s3-search_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s3-search_kuluu.png"
+   ]
+  },
+  {
+   "name": "blockaid",
+   "result": "same",
+   "inputs": [
+    "ref /blockaid on",
+    "kuluu /pcmd add Surveyfour",
+    "kuluu /ma Cure Surveyfour",
+    "ref /blockaid off",
+    "kuluu /blockaid on",
+    "ref !changejob WHM 99",
+    "ref /ma Cure Surveyfoun",
+    "kuluu /blockaid off",
+    "ref /ma Cure Surveyfoun",
+    "kuluu /pcmd add Surveyfour, ref /join, ref /blockaid on, kuluu /ma Cure Surveyfour",
+    "ref /blockaid off, /pcmd leave"
+   ],
+   "reference_holder": {
+    "kuluu_invite": [
+     "Target is currently blocking outside magical assistance, trades, and party invites.",
+     "You cannot invite that person at this time."
+    ],
+    "kuluu_cure": "Target is currently blocking outside magical assistance, trades, and party invites.",
+    "reference_line": "Interaction from a non-party character was blocked by /blockaid. (mode 121, once per attempt)"
+   },
+   "kuluu_holder": {
+    "reference_cure": "Target is currently blocking outside magical assistance, trades, and party invites.",
+    "kuluu_line": "Interaction from a non-party character was blocked by /blockaid.",
+    "after_off": "Surveyfour starts casting Cure on Surveyfoun."
+   },
+   "party_control": "reference holder with blockaid on, in party: 'Surveyfoun starts casting Cure on Surveyfour.' then casts; no block line",
+   "frames": [
+    "artifacts/implement-0e8f-w57/frames/ba-refholder_ref.png",
+    "artifacts/implement-0e8f-w57/frames/ba-refholder_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/ba-kholder_ref.png",
+    "artifacts/implement-0e8f-w57/frames/ba-kholder_kuluu.png"
+   ],
+   "note": "lines read from both chat logs"
+  },
+  {
+   "name": "check_view_wares",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "fix_bead": "kuluu-next-1yjl.98",
+   "reference": "Check of a PC with a comment and no priced items opens on View Wares and shows the comment bar",
+   "kuluu": "opens on Main, View Wares dimmed, no comment bar; 0x0CA message received",
+   "limit": "the two clients checked different targets",
+   "frames": [
+    "artifacts/implement-0e8f-w57/frames/s2-check_ref.png",
+    "artifacts/implement-0e8f-w57/frames/s2-kcheck_kuluu.png",
+    "artifacts/implement-0e8f-w57/frames/s2-kcheck2_kuluu.png"
+   ]
+  }
+ ]
+}

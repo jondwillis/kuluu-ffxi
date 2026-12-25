@@ -1,0 +1,108 @@
+{
+ "bead": "kuluu-next-f6s0.109",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w56",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_app": "/Volumes/Kuluu/src/xi-ref-audio (silent-sound patches), FFXI_SOUND_LOG=1 --silent-audio",
+  "game": "30261102_0",
+  "profile": "baseline, --timing",
+  "kuluu": "ba4aa9e7f target/debug/kuluu, --timing --sound --master-volume 0.001, RUST_LOG=info,audio=info",
+  "server": "shared xi-trial",
+  "characters": "reference Surveyref (9), Kuluu Surveynat (10), both Hume with bare feet; the leased pair differs from w50",
+  "host": "Mac mini"
+ },
+ "static": {
+  "source": "Zone 100 DAT ROM/0/120.DAT (file 200), footstep table fses, entry 0241 (Sep, se 124006). Entry name: '0', terrain 2, base-36 feet material 4, size 0+1.",
+  "not_a": "Not a zone sound emitter, weather ambient, routine sound stage or global effect of its own.",
+  "emitter": "Forest Hare model 268 (ROM/172/69.DAT) has CIB feet material 4, size 0.",
+  "other_entries_seen": {
+   "se115006": "0291: material 9 (Orcish Fodder model 614)",
+   "se127001": "0261: material 6 (Mouse Bat model 256)",
+   "se101006": "Hume bare feet (PC)"
+  },
+  "trigger": "Actor motion footfall (FootstepSoundPlugin module doc: foot joint crosses pose height 0 while the actor moves). No time or weather condition was found; the wet table fser applies in rain, not observed."
+ },
+ "conditions": {
+  "zone": 100,
+  "weather": "suny (weather 1) in both",
+  "vana_hour": "about 20.0 at the start (Kuluu sun hour 20.03), about 0.15 at the end"
+ },
+ "spans": [
+  {
+   "name": "A",
+   "seconds": 192,
+   "position": "reference !pos -244.4 -29.5 0.45, Kuluu x -243.4, both standing",
+   "nearest_hare_yalms": 39.9,
+   "reference": {
+    "se124006": 0,
+    "other": "se002081 12, se002084 5, se017024 2, se017025 2"
+   },
+   "kuluu": {
+    "se017024": 4,
+    "se017025": 2
+   }
+  },
+  {
+   "name": "B",
+   "seconds": 151,
+   "position": "both !pos -203 -29.5 -9, standing; Forest Hare 17187005 1.8 to 10.3 yalms, Orcish Fodder 17187013 3 to 20 yalms",
+   "reference": {
+    "se124006": 41,
+    "se115006": 52
+   },
+   "se124006_bursts": "start s after span start (steps, mean step interval s): 3.9 (10, 0.64), 34.4 (11, 0.73), 76.6 (6, 0.72), 109.9 (2, 0.54), 116.2 (4, 0.56), 145.7 (7, 0.68). The bursts fall inside the hare's movement windows (s 4-10, 34-43, 77-81, 110-118, 146-150). The se115006 bursts (20.0, 74.6, 106.1; 16-18 steps at 0.55-0.58 s) fall inside the orc's movement windows.",
+   "kuluu": {
+    "any_request": 0
+   }
+  },
+  {
+   "name": "C",
+   "seconds": 5,
+   "position": "Kuluu character walks 3 s from the B spot",
+   "reference": {
+    "se101006": 9
+   },
+   "kuluu": {
+    "se101006": 9
+   },
+   "note": "Control: Kuluu logs its own steps; the reference plays the other PC's steps."
+  },
+  {
+   "name": "D",
+   "seconds": 131,
+   "position": "both back at the A spot",
+   "nearest_hare_yalms": 40.5,
+   "reference": {
+    "se124006": 0,
+    "se127001": 113,
+    "other": "se002081 8, se017024 2, se017025 1, se002084 1"
+   },
+   "kuluu": {
+    "se017024": 2,
+    "se017025": 1
+   }
+  },
+  {
+   "name": "E",
+   "seconds": 6,
+   "position": "reference character walks 3 s away from the Kuluu character at the A spot",
+   "reference": {
+    "se101006": 9,
+    "se127001": 6
+   },
+   "kuluu": {
+    "any_request": 0
+   },
+   "note": "Kuluu plays no step for the other PC."
+  }
+ ],
+ "verdict": {
+  "audio": "different, needs-fix",
+  "summary": "se124006 is the Forest Hare footstep. It has no fixed interval: a burst of steps 0.54 to 0.73 s apart while the hare moves; the hare moved about every 33 to 42 s. It does not follow the player: it stops when both move 40 yalms or more from the hare. Kuluu has the table and the file path (zone fses, 384 entries loaded) but no trigger: footsteps run for the local player and for routine stages only.",
+  "fix_bead": "kuluu-next-f6s0.110"
+ },
+ "not_established": "Audible range and volume law. In span A a Mouse Bat moved 16 to 33 yalms away with no se127001 logged, so range or gating needs measurement. Volume values were not compared.",
+ "restore": "chars position fields for 9 and 10 equal the before dump; accounts_sessions empty; both client PIDs exited.",
+ "evidence": "artifacts/implement-0e8f-w56/ (ref_sound.log, kuluu_sfx.log, ents_A/B/D.jsonl, spans.txt, sum.py, fixture dumps)"
+}

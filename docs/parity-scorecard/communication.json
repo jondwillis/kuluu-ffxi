@@ -1066,9 +1066,9 @@
    "scenario": "/blockaid holder refuses a non-party /pcmd add invite",
    "status": "matched",
    "bead": "kuluu-next-1yjl.34",
-   "evidence": "artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
+   "evidence": "docs/privacy-presence-paired-observations-implement-0e8f-w57-20261224.json; artifacts/implement-0e8f-w57/frames (reference 4cb22de1 baseline, game 30261102_0, Kuluu c3fc788eb, xi-trial, 2026-12-24)",
    "reason_class": null,
-   "reason": "Holder side on both clients: mode 121 'Interaction from a non-party character was blocked by /blockaid.'. The reference inviter also sees 'Target is currently blocking...' then mode 123 'You cannot invite that person at this time.'. A Kuluu inviter to a reference holder was not run.",
+   "reason": "Holder side on both clients: mode 121 'Interaction from a non-party character was blocked by /blockaid.'. Inviter side on both clients: 'Target is currently blocking...' then 'You cannot invite that person at this time.'; the Kuluu inviter to a reference holder ran 2026-12-24.",
    "identity": "november"
   },
   {
@@ -1598,6 +1598,72 @@
    "reason": "Same menu, same c2s 0x05B count, order and payload in both clients; no packet on the list Escape.",
    "bead": "kuluu-next-f6s0.66.29",
    "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Request and Linkshell rows send their search at once",
+   "needs": [
+    "kuluu-next-zdd.7.10"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference request bytes are recorded; the Kuluu rows send nothing.",
+   "bead": "kuluu-next-zdd.7.10",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Unity, Monstrosity and Comment rows open a choice list that sends the search",
+   "needs": [
+    "kuluu-next-zdd.7.10"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists and request bytes are recorded; the Kuluu rows open nothing.",
+   "bead": "kuluu-next-zdd.7.10",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: picking a Country, Race, Rank or Master Level value sends the reference request bytes",
+   "needs": [
+    "kuluu-next-zdd.7.10"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference request bytes are recorded; Kuluu sends nothing.",
+   "bead": "kuluu-next-zdd.7.10",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Concierge: picking a recruiting row shows the confirm line and the linkshell detail",
+   "status": "unverified",
+   "reason": "Kuluu prints a blank name, language and member count. The reference blocks after the pick, so no reference detail exists.",
+   "bead": "kuluu-next-d69im",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Own nameplate marker after /away and /online",
+   "status": "matched",
+   "reason": "Both roles: /away draws the away marker over the actor's own name and /online restores the New Adventurer mark.",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "docs/privacy-presence-paired-observations-implement-0e8f-w57-20261224.json; artifacts/implement-0e8f-w57/frames (reference 4cb22de1 baseline, game 30261102_0, Kuluu c3fc788eb, xi-trial, 2026-12-24)",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results away mark follows /away and /online",
+   "status": "matched",
+   "reason": "Both observers: the /away player's row has the away icon with job and level, and no icon after /online. Icon shape difference belongs to the Search Results colour and mark row.",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "docs/privacy-presence-paired-observations-implement-0e8f-w57-20261224.json; artifacts/implement-0e8f-w57/frames (reference 4cb22de1 baseline, game 30261102_0, Kuluu c3fc788eb, xi-trial, 2026-12-24)",
    "identity": "november"
   }
  ]
