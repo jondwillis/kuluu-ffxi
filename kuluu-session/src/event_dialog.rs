@@ -392,6 +392,8 @@ pub struct DialogSession {
     /// Event motion residency for the 0x5B and 0x66 loads. It outlives each
     /// event and drops at zone change and login.
     motion_loader: crate::event_motion_loader::EventMotionLoader,
+    /// Event actor models that load, for the 0x80 waits. Cleared with the event.
+    model_loader: crate::event_model_loader::EventModelLoader,
     /// The 0xB4 case 5 auto-confirm flag. While set, each update confirms the
     /// message frame that is up, through the same gate as a player confirm.
     /// Cleared when the event ends.
@@ -482,6 +484,7 @@ impl DialogSession {
             segment_clock: None,
             delivery: DeliveryFeed::default(),
             motion_loader: Default::default(),
+            model_loader: Default::default(),
             auto_confirm: false,
             walk_pacer: Default::default(),
             held_requests: Default::default(),
@@ -727,6 +730,7 @@ impl DialogSession {
                     runner.set_chocobo_race_data(data.clone());
                 }
                 runner.set_motion_residency(self.motion_loader.residency());
+                runner.set_model_residency(self.model_loader.residency());
                 runner.apply_pending_str(&event_strings);
                 // Bootstrap waits need motion lengths from the install that supplied this event.
                 runner.set_dat_root(self.dat_root.clone());
@@ -762,6 +766,7 @@ impl DialogSession {
         // The initialization update dispatches nothing; the next session tick opens dispatch.
         let step = runner.advance(None, strings);
         self.motion_loader.request(runner.take_motion_requests());
+        self.model_loader.request(runner.take_model_requests());
         self.arm_segment(match &step {
             DialogStep::Frame(frame) => Some((**frame).clone()),
             _ => None,
@@ -1045,6 +1050,7 @@ impl DialogSession {
         // Each update is one motion loader update; a file that is not resident
         // when one update requests it is ready three updates later.
         self.motion_loader.begin_update();
+        self.model_loader.begin_update();
         if let Some(runner) = self.runner.as_mut() {
             runner.set_delivery_readiness(self.delivery.readiness);
             runner.set_delivery_clock(ffxi_event::DeliveryClockTicks(self.delivery.ticks));
@@ -1427,8 +1433,10 @@ impl DialogSession {
         runner.set_event_ground(self.event_ground.for_zone(active.event_zone));
         runner.set_motion_residency(self.motion_loader.residency());
         let previous_policy = runner.cancel_armed();
+        runner.set_model_residency(self.model_loader.residency());
         let outcome = step(runner, strings);
         self.motion_loader.request(runner.take_motion_requests());
+        self.model_loader.request(runner.take_model_requests());
         if !runner.frame_displayed()
             || matches!(
                 outcome,
@@ -2088,6 +2096,7 @@ impl DialogSession {
         self.segment_clock = None;
         self.auto_confirm = false;
         self.pending_motion_holds.clear();
+        self.model_loader.clear();
         self.liveness = None;
         self.registration_result = None;
         self.registration_update_acked = false;
@@ -2933,6 +2942,8 @@ pub struct CutsceneScope {
 mod area_picker;
 mod event_actors;
 pub(crate) mod group_roster;
+#[cfg(test)]
+mod model_load_tests;
 
 impl CutsceneScope {
     pub(crate) fn prepare_actors(&mut self, mode: u16, dialog: &mut DialogSession) {
