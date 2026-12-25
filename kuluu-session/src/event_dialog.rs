@@ -7407,24 +7407,27 @@ pub(crate) mod tests {
         assert!(!session.auto_confirm, "the event end clears the flag");
     }
 
-    /// The event period of 34 ms is two whole ticks of the sixty-per-second
-    /// clock, not one: 200 ticks end after about 98 updates.
+    /// Reference observation (docs/event36-timed-message-span-implement-084c-w349-20261225.json):
+    /// messages of 180, 240 and 360 ticks hold their MESWAIT for 91, 121 and
+    /// 181 updates. Each 34 ms update takes two ticks and drops the other
+    /// 0.04, and the script goes on in the update after the timer ends.
     #[test]
-    fn the_session_period_takes_two_ticks_per_update() {
-        let (mut session, trigger) =
-            segment_session(&[b"Crystal line\x7f\x38\xc8\x00\x00", b"npc line\x7f\x31\x00"]);
-        assert!(matches!(
-            session.begin_ready(trigger).unwrap(),
-            Begin::Frame(_)
-        ));
+    fn a_timed_message_takes_two_ticks_from_each_event_update() {
         let period = crate::session::EVENT_TICK_PERIOD.as_secs_f32();
-        // 34 ms is 2.04 ticks, so 200 ticks end by the 98th update; a
-        // one-tick-per-update clock needs 200.
-        for _ in 0..97 {
-            assert!(matches!(session.tick(period), Advance::Waiting));
+        for ticks in [180u16, 200, 240, 360] {
+            let [low, high] = ticks.to_le_bytes();
+            let line = [&b"Narration\x7f\x38"[..], &[low, high, 0]].concat();
+            let (mut session, trigger) =
+                segment_session(&[line.as_slice(), b"npc line\x7f\x31\x00"]);
+            assert!(matches!(
+                session.begin_ready(trigger).unwrap(),
+                Begin::Frame(_)
+            ));
+            let updates = (1..=400)
+                .find(|_| matches!(session.tick(period), Advance::Frame(_)))
+                .expect("the timed message must end");
+            assert_eq!(updates, u32::from(ticks) / 2 + 1, "{ticks} ticks");
         }
-        let more = (0..3).find(|_| matches!(session.tick(period), Advance::Frame(_)));
-        assert!(more.is_some(), "the 200 ticks must end within 100 updates");
     }
 
     /// Each update takes the whole sixtieths of its frame time, at least one.
