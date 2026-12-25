@@ -123,14 +123,14 @@ struct EchoLook {
 }
 
 /// The echo is added to what is behind it. This colour, added in linear light, lands on the
-/// reference pixels of a recovery number over grass and over hair (kuluu-next-t448a,
-/// artifacts/implement-084c-w61/cure/s3z.png).
+/// reference pixels of a recovery number over grass and over hair
+/// (docs/popup-echo-blend-observations-implement-084c-w359-20261225.json).
 const RECOVERY_ECHO: EchoLook = EchoLook {
     color: Color::srgb_u8(56, 121, 243),
     strength: 1.0,
 };
-/// Fitted to what the reference adds under a dealt number over dark ground (kuluu-next-t448a,
-/// artifacts/implement-084c-w61/damage/dmg2.png).
+/// Fitted to what the reference adds under a dealt number over dark ground
+/// (docs/popup-echo-blend-observations-implement-084c-w359-20261225.json).
 const DAMAGE_ECHO: EchoLook = EchoLook {
     color: Color::srgb_u8(165, 64, 56),
     strength: 1.0,

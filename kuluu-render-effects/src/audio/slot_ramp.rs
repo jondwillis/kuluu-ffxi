@@ -45,7 +45,7 @@ pub(super) fn slot_gain(slots: &BgmSlots, slot: u8) -> f32 {
         .unwrap_or(UNITY_SLOT_GAIN)
 }
 
-/// Moves each running 0x5D or 0x060 ramp and applies the active slot's gain to its stream. A switch
+/// Moves each running 0x5D or 0x060 ramp and applies the playing stream's gain. A switch
 /// fade owns its stream's volume while it runs, so a faded entity is left alone.
 pub fn drive_slot_gain_system(
     time: Res<Time>,

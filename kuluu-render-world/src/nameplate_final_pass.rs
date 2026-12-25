@@ -307,7 +307,8 @@ impl PlatePipelines {
 ///
 /// Blend is premultiplied (ONE / ONE_MINUS_SRC_ALPHA) over the processed scene —
 /// identical to what AlphaMode::Premultiplied produced in core_3d. An additive quad
-/// ([`FinalPassQuad::additive`]) adds its premultiplied colour and keeps the target alpha. Group 1 (the
+/// ([`FinalPassQuad::additive`]) adds its premultiplied colour and keeps the target alpha.
+/// Group 1 (the
 /// scene depth) is bound for Gather and Subrect only: Hardware leaves slot 1
 /// unbound at draw time, so declaring a depth BGL in its layout makes wgpu
 /// reject the draw with "the current set RenderPipeline expects a BindGroup to
