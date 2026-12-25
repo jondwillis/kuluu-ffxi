@@ -293,3 +293,21 @@ fn a_changed_model_releases_the_old_models_routine_effects() {
         .all(|g| g.stopped && g.particles.is_empty()));
     assert!(!app.world().entity(actor).contains::<ActionAssets>());
 }
+
+// The Strange Apparatus screen `yaz1` (routine `mntr`): a continuous template of life 450 on a
+// stage of duration 50 (docs/routine-particle-window-census-implement-084c-w525-20261225.json).
+#[test]
+fn a_continuous_stage_generator_replaces_its_element_after_the_stage_ends() {
+    const STAGE_DURATION: u16 = 50;
+    let mut screen = def(450.0, 50.0, 0);
+    screen.continuous = true;
+    let window = routine_emit_window(&screen, STAGE_DURATION);
+    assert_eq!(window, 0.0, "the source window, not the stage duration");
+    let mut g = live(screen, window);
+    for _ in 0..300 {
+        advance_generator(&mut g, 2.0);
+    }
+    assert_eq!(g.elements_emitted, 2);
+    assert_eq!(g.particles.len(), 1);
+    assert!(g.particles[0].age_frames < 200.0);
+}
