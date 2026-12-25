@@ -64,13 +64,23 @@ def run(host, port, out, fps, seconds, settle=3.0, clock=time.monotonic, sleep=t
     return frames
 
 
+MAX_BURST = 3600  # the client refuses a capture_burst count above this
+
+
 def burst_request(out, fps, seconds):
     """The key-drive line for a burst of round(fps * seconds) frames; dir must be absolute."""
-    return {"capture_burst": {"dir": os.path.abspath(out), "fps": fps, "count": max(1, round(fps * seconds))}}
+    count = max(1, round(fps * seconds))
+    if count > MAX_BURST:
+        raise ValueError(f"{count} frames is over the client's capture_burst limit of {MAX_BURST}")
+    return {"capture_burst": {"dir": os.path.abspath(out), "fps": fps, "count": count}}
 
 
 def run_burst(host, port, out, fps, seconds, wait=15.0, clock=time.monotonic, sleep=time.sleep):
-    """Send the burst request and wait for the client's timestamps.json; returns its parsed document."""
+    """Send the burst request and wait for the client's timestamps.json; returns its parsed document.
+
+    A client that writes frames slower than the requested rate runs the burst longer, so each
+    new PNG moves the deadline to `wait` seconds from then.
+    """
     os.makedirs(out, exist_ok=True)
     stamps = os.path.join(out, "timestamps.json")
     if os.path.exists(stamps):
@@ -78,12 +88,17 @@ def run_burst(host, port, out, fps, seconds, wait=15.0, clock=time.monotonic, sl
     with socket.create_connection((host, port), timeout=5) as sock:
         sock.sendall((json.dumps(burst_request(out, fps, seconds)) + "\n").encode())
         end = clock() + seconds + wait
+        frames = 0
         while clock() < end:
             if os.path.exists(stamps):
                 try:
                     return json.load(open(stamps))
                 except ValueError:
                     pass  # still being written
+            with os.scandir(out) as entries:
+                written = sum(e.name.endswith(".png") for e in entries)
+            if written > frames:
+                frames, end = written, max(end, clock() + wait)
             sleep(0.1)
     return None
 

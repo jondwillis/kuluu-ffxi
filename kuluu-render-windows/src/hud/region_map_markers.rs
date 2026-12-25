@@ -37,6 +37,8 @@ pub(super) struct HeroismGauge;
 const SPRITE_SAN_DORIA: u16 = 4;
 const SPRITE_BASTOK: u16 = 5;
 const SPRITE_WINDURST: u16 = 6;
+/// The sprite of the Besieged map's Empire of Aht Urhgan seat.
+const SPRITE_AHT_URHGAN: u16 = 18;
 /// The sprite of the Colonization map's city.
 const SPRITE_ADOULIN: u16 = 21;
 
@@ -274,6 +276,7 @@ fn marker_style(
                 SPRITE_SAN_DORIA => Crest::Nation(ConquestControl::SanDOria),
                 SPRITE_BASTOK => Crest::Nation(ConquestControl::Bastok),
                 SPRITE_WINDURST => Crest::Nation(ConquestControl::Windurst),
+                SPRITE_AHT_URHGAN => Crest::AhtUrhgan,
                 SPRITE_ADOULIN => Crest::Adoulin,
                 _ => Crest::Jeuno,
             };
@@ -355,6 +358,15 @@ mod tests {
     }
 
     #[test]
+    fn the_aht_urhgan_seat_takes_its_own_emblem() {
+        let set = set();
+        let mut seat = set.markers[0].0;
+        seat.sprite = SPRITE_AHT_URHGAN;
+        let style = marker_style(&seat, false, false, false);
+        assert_eq!(style.crest, Some(Crest::AhtUrhgan));
+    }
+
+    #[test]
     fn each_campaign_owner_has_its_own_area_colour() {
         let colors: Vec<Color> = (0..=4).map(|owner| owned_area_style(owner).color).collect();
         for (index, color) in colors.iter().enumerate() {
@@ -385,6 +397,10 @@ mod tests {
         let load = |map| RegionMarkerSet::load(&root, map).expect("installed markers");
         let besieged = load(RegionMap::Besieged);
         assert_eq!(besieged.name(0), Some("Empire of Aht Urhgan"));
+        assert_eq!(
+            besieged.marker(0).map(|marker| marker.sprite),
+            Some(SPRITE_AHT_URHGAN)
+        );
         assert_eq!(besieged.name(6), Some("Al Zahbi"));
         let campaign = load(RegionMap::Campaign);
         assert_eq!(campaign.name(3), Some("Jeuno"));

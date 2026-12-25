@@ -1,0 +1,33 @@
+{
+ "bead": "kuluu-next-ol185",
+ "actor": "implement-d433-w51",
+ "date": "2026-12-25",
+ "kuluu": "b64e135eb (build stage 3), run-client.py baseline, 1280x720",
+ "host": "Mac mini",
+ "server": "local synthetic provider slot 0 (--why empty-zone, discarded)",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "note": "stored observations only; no reference launched"
+ },
+ "trace": "RUST_LOG=info,event_trace=trace,ffxi_event=debug,kuluu_session::event_dialog=debug",
+ "run": "Windurst Woods (241), !cs 746; Enter at each prompt until the session closed.",
+ "event": {
+  "zone": 241,
+  "id": 746,
+  "actor": "0x010F1043",
+  "entry": 14594,
+  "opcode_c1_pc": 17298,
+  "resolved": "SoleOwnerElsewhere",
+  "outcome": "ended, cutscene session closed exit=ScriptEnded",
+  "stall": false,
+  "sampled_exec_pointers": "13263..13486, 13445..13460, 14597; none at 17298 or 17303",
+  "reached_c1": false
+ },
+ "conclusion": "The event ends with no stall. The played path did not reach 0xC1, so no live path was found; the runner and session unit tests stand alone.",
+ "evidence": [
+  "artifacts/implement-d433-w51/event746-trace.log",
+  "artifacts/implement-d433-w51/cs746-start.png"
+ ],
+ "result": "pass (event ends); 0xC1 not exercised live"
+}

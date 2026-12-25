@@ -1,0 +1,84 @@
+{
+ "title": "capture_burst: 60 s and 120 s bursts complete",
+ "bead": "kuluu-next-pr1ew",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w48",
+ "host": "Mac mini",
+ "kuluu_commit": "a3c496591",
+ "profile": "baseline, minimal-ui, --fps-cap 60, unfocused, 1280x720, Southern San d'Oria, numpad4 held so the view turns",
+ "command": "python3 scripts/capture_keydrive.py --port <kd> --burst --fps 30 --seconds N --out <dir>",
+ "runs": [
+  {
+   "name": "burst60",
+   "note": "a compile ran for the whole burst: frame rate indicative only",
+   "seconds": 60.0,
+   "requested": 1800,
+   "complete": true,
+   "abandoned": null,
+   "summary": {
+    "achieved_fps": 15.864375084138734,
+    "held_frames": 0,
+    "max_gap_s": 0.2737043340000014,
+    "written": 1800
+   },
+   "listed": 1800,
+   "pngs": 1800,
+   "all_listed": true,
+   "load1_start": 6.34,
+   "load1_max": 13.73,
+   "load1_end": 13.73,
+   "compile_before": [],
+   "compile_samples": 108
+  },
+  {
+   "name": "burst60b",
+   "note": "no cargo or rustc process",
+   "seconds": 60.0,
+   "requested": 1800,
+   "complete": true,
+   "abandoned": null,
+   "summary": {
+    "achieved_fps": 29.998914352963336,
+    "held_frames": 0,
+    "max_gap_s": 0.08414224999999931,
+    "written": 1800
+   },
+   "listed": 1800,
+   "pngs": 1800,
+   "all_listed": true,
+   "load1_start": 14.5,
+   "load1_max": 14.5,
+   "load1_end": 10.17,
+   "compile_before": [],
+   "compile_samples": 0
+  },
+  {
+   "name": "burst120",
+   "note": "no cargo or rustc process",
+   "seconds": 120.0,
+   "requested": 3600,
+   "complete": true,
+   "abandoned": null,
+   "summary": {
+    "achieved_fps": 29.999900472600267,
+    "held_frames": 0,
+    "max_gap_s": 0.08067666600000223,
+    "written": 3600
+   },
+   "listed": 3600,
+   "pngs": 3600,
+   "all_listed": true,
+   "load1_start": 7.13,
+   "load1_max": 7.13,
+   "load1_end": 6.55,
+   "compile_before": [],
+   "compile_samples": 0
+  }
+ ],
+ "frames_distinct": "every PNG of each run had different bytes",
+ "script_verdict": "clean runs: FAIL only on the 50 ms max-gap default (84 and 81 ms); written, fps and blank checks passed",
+ "over_limit": "--seconds 130 is refused before the request: ValueError \"3900 frames is over the client's capture_burst limit of 3600\" (shown as a Python traceback)",
+ "result": "pass",
+ "png_retention": "PNGs deleted after the count; summaries and timestamps.json kept",
+ "evidence": "artifacts/implement-d433-w48/burst60*, burst120*"
+}

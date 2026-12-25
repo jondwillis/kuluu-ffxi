@@ -1,0 +1,17 @@
+{
+ "title": "Besieged map: Empire of Aht Urhgan marker emblem",
+ "bead": "kuluu-next-s141u",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w48",
+ "host": "Mac mini, shared xi-trial",
+ "kuluu_commit": "a3c496591",
+ "profile": "baseline, minimal-ui, --timing (30 FPS), 1280x720",
+ "character": "Surveynat (charid 10), account svnat1111",
+ "reference": "not launched",
+ "reference_frame": "artifacts/implement-c399-w39/bes/n1_ref.png (stored, reference 4cb22de, synthetic 0x05E)",
+ "kuluu_frame": "artifacts/implement-d433-w48/bes/f000000.png (/besiegemap, server zero state 0x05E)",
+ "comparison": "Both: square marker, black field, orange rim, grey linear emblem, name in the city label colour, at the same map place. Kuluu square about 22 px, reference about 18 px; the reference also has a faint outer halo.",
+ "other": "West Aht Urhgan draws Kuluu's Candescence crest in this state (yellow square, white dot); the stored frame draws the plain orb. The Candescence state differs between the frames, so it is not compared.",
+ "result": "matched in colour and shape class",
+ "crops": "artifacts/implement-d433-w48/crops_ref_kuluu.png"
+}

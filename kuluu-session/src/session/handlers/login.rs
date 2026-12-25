@@ -53,6 +53,7 @@ pub(super) fn handle(
                 );
             }
             if let Ok(login) = decoded {
+                tracing::info!(zone_id = login.zone_no, "0x00A LOGIN decoded");
                 chat_receipts.party_mut().clear();
                 // Presence for an event's participant load is per zone.
                 kind_cache.clear();
