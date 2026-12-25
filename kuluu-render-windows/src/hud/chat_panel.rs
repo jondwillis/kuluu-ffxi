@@ -1088,7 +1088,6 @@ pub fn update_chat_panel(
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
     let event_open = event_frame_holds_log(&state.snapshot);
-    let region_map_covers_log = crate::hud::region_maps::page_open(&mode);
     // The event input bar takes the log's place: the log is hidden and gives
     // up its height.
     let input_bar_open = input_bar.is_some_and(|bar| bar.0);
@@ -1212,10 +1211,10 @@ pub fn update_chat_panel(
         if node.height != want_h {
             node.height = want_h;
         }
-        // The reference draws no chat log over a Region Info expansion map
-        // (kuluu-next-zdd.23.8). Over the Map window the log keeps its usual
-        // idle hide: a new line shows it and it idles out again.
-        let want_visibility = if region_map_covers_log || input_bar_open {
+        // Over the Map window and the Region Info maps the reference keeps the
+        // log's usual idle hide: a new line shows it and it idles out again
+        // (kuluu-next-zdd.23.22).
+        let want_visibility = if input_bar_open {
             Visibility::Hidden
         } else if chat_expanded || decay.drawn_lines > 0.0 || speaker_px > 0.0 {
             Visibility::Inherited
@@ -3722,6 +3721,41 @@ mod tests {
             .0 = false;
         app.update();
         assert_ne!(shown(&mut app).0, Visibility::Hidden);
+    }
+
+    #[test]
+    fn the_log_stays_over_every_region_info_map_page() {
+        use crate::hud::conquest_map::CONQUEST_PAGE;
+        use crate::hud::menu_navigation::MenuRoute;
+        use crate::hud::region_maps::RegionMap;
+        use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
+
+        for page in RegionMap::ALL
+            .map(RegionMap::page)
+            .into_iter()
+            .chain([CONQUEST_PAGE])
+        {
+            let mut app = chat_layout_app();
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+                channel: ChatChannel::System,
+                text: "A line".into(),
+                ..default()
+            }];
+            settle_chat(&mut app);
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                    route: MenuRoute::RegionInfo,
+                    page,
+                }));
+            app.update();
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+            assert_ne!(
+                *panels.single(world).unwrap(),
+                Visibility::Hidden,
+                "{page:?}"
+            );
+        }
     }
 
     #[test]

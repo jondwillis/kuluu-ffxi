@@ -108,6 +108,11 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::ColonizationReceived {
                     data: kuluu_snapshot::ColonizationInfo {
                         coalition_ranks: packet.coalition_ranks,
+                        areas: packet.areas.map(|a| kuluu_snapshot::ColonizationArea {
+                            rate: a.rate,
+                            bivouacs: a.bivouacs,
+                            bivouacs_max: a.bivouacs_max,
+                        }),
                         bayld: packet.bayld,
                     },
                 });
