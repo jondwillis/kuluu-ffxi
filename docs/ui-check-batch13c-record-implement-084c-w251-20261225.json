@@ -1,0 +1,42 @@
+{
+  "record": "Kuluu landed check of kuluu-next-zqlo.31.50, .31.51 and .31.52 against the stored reference half",
+  "actor": "implement-084c-w251",
+  "date": "2026-12-25",
+  "host": "laptop",
+  "kuluu": "commit d40dabfad (build/implement-084c-w245/bin/kuluu-d40dabfad), run-client.py baseline menu, minimal-ui, 1280x720 window (2560x1440 capture), shared server xi-trial, key-drive capture",
+  "reference": "not launched; stored half from docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json and artifacts/implement-084c-w222/",
+  "characters": "Kuluu Surveysixn (charid 21, sv6nat1114); bazaar holder Surveysixr (charid 20, sv6ref1114) as a headless Kuluu partner of the same binary",
+  "evidence_dir": "artifacts/implement-084c-w251/",
+  "beads": {
+    "kuluu-next-zqlo.31.50": {
+      "fixture": "Surveysixn staged in its own Mog House (chars.moghouse=21, zone 230, 0 0 0). Bag as found, 40/40. Recipient Surveysixr. Nothing sent.",
+      "inputs": "Moogle > Delivery Box > Send; type Surveysixr, Enter, Down, Enter (recipient OK); Enter on slot 1 (item pick); Down to Arrowwood Log x6, Enter (count prompt); Enter (stage 1); Right x4 (OK), Down (Cancel); back to slot 1, Enter (take back).",
+      "kuluu_result": "Send list starts Willow Fish. Rod, Little Worm (both equipped), then bag order. Item pick title 'Items / Select an item.'. Count prompt 'No. of Items / Set the number of items.' with All, arrows, +/- over Current Gil. Staged label 'Recipient (preparing)'; focused OK and Cancel read 'Recipient'.",
+      "reference_used": "delivery_list_pair.png, delivery_count_pair.png, delivery_staged_pair.png, send*_ref.png",
+      "evidence": ["s0_kuluu.png", "pick_kuluu.png", "count_kuluu.png", "staged_kuluu.png", "okf_kuluu.png", "canf_kuluu.png", "delivery_pick_pair.png", "delivery_count_pair.png"],
+      "verdict": "matched for the Bead's items",
+      "open": "Count prompt key behaviour (which keys step which digit) is not covered by the stored frames; the w248 observation note was not on the Bead at check time.",
+      "new_differences": ["kuluu-next-zqlo.31.62 (scrollbar)", "kuluu-next-zqlo.31.63 (slot and row highlight)", "kuluu-next-zqlo.31.64 (equipped item name colour)"],
+      "unverified_observation": "With a 40/40 bag, taking the staged log back printed 'Your inventory is full.', kept the parcel and showed 'Recipient (canceled)'. No reference observation of this case."
+    },
+    "kuluu-next-zqlo.31.51": {
+      "fixture": "Same Mog House. Bag size raised to 60 by UPDATE, because synthesis is refused with a full bag.",
+      "inputs": "numpad- > Synthesis > Crystal Synthesis > Fire Crystal; empty material slot 1 focused.",
+      "kuluu_result": "Description panel draws the empty icon plate. Also seen: the plate is drawn in the Delivery send window with nothing selected.",
+      "reference_used": "syn2_ref.png",
+      "evidence": ["synwin_kuluu.png", "synthesis_pair.png"],
+      "verdict": "matched"
+    },
+    "kuluu-next-zqlo.31.52": {
+      "fixture": "Surveysixr: stored bazaar message 'Survey goods'; Apple Pie (slot 5) price set to 100 by UPDATE; linkshell Surveyls and rod and worm equipped. Both at !pos -100 2 114 230 (holder at z 112).",
+      "inputs": "/target Surveysixr, /check <t>.",
+      "kuluu_result": "View Wares pill about 85 px at 1280 wide, reference about 85 px by the same crop method. Comment text mean of the 60 brightest pixels (232,235,242), reference (255,255,255); the earlier Kuluu frame was visibly grey.",
+      "reference_used": "ck1_ref.png",
+      "evidence": ["check_kuluu.png", "check_window_pair.png", "check_comment_pair.png"],
+      "verdict": "matched for width and tint",
+      "new_differences": ["kuluu-next-zqlo.31.65 (grid margins and pill placement)"]
+    }
+  },
+  "golden": "none recorded: every item is decided by appearance, not by a state path",
+  "state_restored": "chars position, moghouse, pos_prevzone, bazaar price, bag size and char_flags.disconnecting restored by UPDATE; the arrowwood log stack set back to 6 and the one unsent delivery_box parcel this check staged (charid 21 box 2 slot 0) removed. Left different: playtime, lastupdate, last_logout."
+}
