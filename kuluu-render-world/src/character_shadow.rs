@@ -2,7 +2,8 @@
 //!
 //! The original client darkens the zone's collision triangles under each actor with a
 //! multiply blend (`dst * (1 - texel * gray)`), unlit and unfogged. The player's own actor
-//! gets a silhouette rendered from the light; every other actor gets the radial
+//! gets a silhouette rendered from the light, and the player's chair one of its own; every
+//! other actor that casts gets the radial
 //! `system  kage_tex` blob, flattened to a single quad once its box reaches 20 yalms deep.
 //! research/XIClient/src/XIClient/source/Rendering/ShadowRenderer.cpp `ShadowRenderer::Render`
 //! picks the draw; research/XIClient/src/XIClient/source/Rendering/ZoneRenderer.cpp
@@ -12,7 +13,7 @@
 //! the plugin draws nothing while that setting is on and `EnhancedCharacterShadowCastPlugin`
 //! is registered.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::f32::consts::{FRAC_PI_3, PI};
 
 use bevy::asset::{embedded_asset, RenderAssetUsages};
@@ -62,8 +63,14 @@ impl RosterShadow {
     }
 }
 
-/// Render layer that holds only the player's own actor meshes, for the silhouette camera.
+/// Render layer that holds only the meshes of the player's silhouette, for its camera.
 pub const CHARACTER_SHADOW_LAYER: usize = 5;
+/// Render layer that holds only the player's chair, which has a silhouette camera of its own.
+pub const CHAIR_SHADOW_LAYER: usize = 6;
+
+/// The silhouette cameras run before every view that samples their targets.
+const SILHOUETTE_CAMERA_ORDER: isize = -3;
+const CHAIR_CAMERA_ORDER: isize = -4;
 
 /// `system  kage_tex`, the radial blob, alone in ROM/27/81.DAT.
 const KAGE_FILE_ID: u32 = 7052;
@@ -115,7 +122,8 @@ pub const SHADOW_QUALITY_INITIAL: u16 = 1;
 /// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RetailCharacterShadowQuality {
-    /// Draws as [`Self::Normal`]: a silhouette for every actor is not implemented.
+    /// A silhouette for every actor is not implemented, so other actors keep their blobs.
+    /// Riders cast, and so does another player's rod, which [`Self::Normal`] leaves out.
     High,
     Normal,
     Off,
@@ -250,9 +258,16 @@ struct ShadowEntities {
     blob: Entity,
     quad_mesh: Handle<Mesh>,
     quad: Entity,
-    silhouette_mesh: Handle<Mesh>,
-    silhouette: Entity,
-    silhouette_material: Handle<CharacterShadowMaterial>,
+    silhouette: SilhouetteDraw,
+    chair: SilhouetteDraw,
+}
+
+/// One silhouette darkening: the camera that draws its coverage and the ground mesh that
+/// takes it.
+struct SilhouetteDraw {
+    mesh: Handle<Mesh>,
+    entity: Entity,
+    material: Handle<CharacterShadowMaterial>,
     camera: Entity,
 }
 
@@ -404,6 +419,66 @@ fn write_shown_once(
     data.write_shown(meshes, handle)
 }
 
+/// What one silhouette draw takes this frame.
+#[derive(Default)]
+struct SilhouetteFrame {
+    ground: ShadowMeshData,
+    view: Option<Transform>,
+    /// See [`silhouette_coverage_gain`]. `None` keeps the coverage as drawn.
+    coverage_gain: Option<f32>,
+}
+
+impl SilhouetteFrame {
+    /// Frames the box `corners` from the light and lays the ground that takes the silhouette.
+    fn lay(&mut self, geom: &MzbCollisionGeometry, feet: Vec3, dir: Vec3, corners: &[Vec3; 8]) {
+        let extent = light_view_extent(corners, dir).max(MIN_MSS);
+        let span = SILHOUETTE_SPAN_PER_MSS * extent;
+        let camera = Transform::from_translation(feet + dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
+            .looking_at(feet, Vec3::Y);
+        let right = camera.right().as_vec3();
+        let away = camera
+            .up()
+            .as_vec3()
+            .with_y(0.0)
+            .try_normalize()
+            .unwrap_or(-dir.with_y(0.0));
+        let uv_of = |rel: Vec3| Vec2::new(0.5 + rel.dot(right) / span, 0.5 - rel.dot(away) / span);
+        push_terrain_triangles(geom, feet, span * 0.5, uv_of, &mut self.ground);
+        self.view = Some(camera);
+    }
+
+    /// Writes the frame into `draw` and returns whether its ground mesh shows.
+    fn draw(
+        self,
+        draw: &SilhouetteDraw,
+        meshes: &mut ResMut<Assets<Mesh>>,
+        materials: &mut ResMut<Assets<CharacterShadowMaterial>>,
+        cameras: &mut Query<(&mut Camera, &mut Transform)>,
+    ) -> bool {
+        // The body draws translucent under Invisible, an event fade or a routine colour, but
+        // its shadow keeps full coverage.
+        let gain = self.coverage_gain.unwrap_or(1.0);
+        if materials
+            .get(&draw.material)
+            .is_some_and(|material| material.params.z != gain)
+        {
+            if let Some(mut material) = materials.get_mut(&draw.material) {
+                material.params.z = gain;
+            }
+        }
+        let shown = write_shown_once(self.ground, meshes, &draw.mesh);
+        if let Ok((mut camera, mut transform)) = cameras.get_mut(draw.camera) {
+            if camera.is_active != shown {
+                camera.is_active = shown;
+            }
+            if let Some(view) = self.view {
+                transform.set_if_neq(view);
+            }
+        }
+        shown
+    }
+}
+
 /// Al'Taieu, where an actor on a water-type floor casts no ground shadow of any kind
 /// (docs/monster-motion-and-shadow-measurements-implement-1462-w69-20261222.json).
 const AL_TAIEU_ZONE: u16 = 33;
@@ -550,9 +625,7 @@ fn load_shadow_assets(
         return;
     };
     let kage = images.add(kage);
-    let target = images.add(silhouette_target());
 
-    let mut silhouette_material = None;
     let mut spawn_mesh = |texture: Handle<Image>, coverage_from_alpha: f32, coplanar: bool| {
         let mesh = meshes.add(shadow_mesh());
         let material = materials.add(CharacterShadowMaterial {
@@ -569,13 +642,10 @@ fn load_shadow_assets(
             ),
             coplanar,
         });
-        if coverage_from_alpha > 0.5 {
-            silhouette_material = Some(material.clone());
-        }
         let entity = commands
             .spawn((
                 Mesh3d(mesh.clone()),
-                MeshMaterial3d(material),
+                MeshMaterial3d(material.clone()),
                 Transform::IDENTITY,
                 Visibility::Hidden,
                 NoFrustumCulling,
@@ -583,45 +653,66 @@ fn load_shadow_assets(
                 bevy::light::NotShadowReceiver,
             ))
             .id();
-        (mesh, entity)
+        (mesh, entity, material)
     };
-    let (blob_mesh, blob) = spawn_mesh(kage.clone(), 0.0, true);
-    let (quad_mesh, quad) = spawn_mesh(kage, 0.0, false);
-    let (silhouette_mesh, silhouette) = spawn_mesh(target.clone(), 1.0, true);
+    let (blob_mesh, blob, _) = spawn_mesh(kage.clone(), 0.0, true);
+    let (quad_mesh, quad, _) = spawn_mesh(kage, 0.0, false);
+    let targets = [(); 2].map(|()| images.add(silhouette_target()));
+    let draws = targets.clone().map(|target| spawn_mesh(target, 1.0, true));
 
-    // Renders only the player's meshes; cleared to transparent so alpha is coverage.
-    let camera = commands
-        .spawn((
-            Camera3d::default(),
-            Camera {
-                order: -3,
-                is_active: false,
-                clear_color: ClearColorConfig::Custom(Color::NONE),
-                ..default()
-            },
-            RenderTarget::Image(target.into()),
-            Projection::Perspective(PerspectiveProjection {
-                fov: SILHOUETTE_FOV,
-                aspect_ratio: 1.0,
-                near: 0.1,
-                far: 1000.0,
-                ..default()
-            }),
-            Msaa::Off,
-            RenderLayers::layer(CHARACTER_SHADOW_LAYER),
-            Transform::default(),
-        ))
-        .id();
+    // Each renders only its own layer; cleared to transparent so alpha is coverage.
+    let mut silhouette_draw = |(mesh, entity, material), target: Handle<Image>, order, layer| {
+        let camera = commands
+            .spawn((
+                Camera3d::default(),
+                Camera {
+                    order,
+                    is_active: false,
+                    clear_color: ClearColorConfig::Custom(Color::NONE),
+                    ..default()
+                },
+                RenderTarget::Image(target.into()),
+                Projection::Perspective(PerspectiveProjection {
+                    fov: SILHOUETTE_FOV,
+                    aspect_ratio: 1.0,
+                    near: 0.1,
+                    far: 1000.0,
+                    ..default()
+                }),
+                Msaa::Off,
+                RenderLayers::layer(layer),
+                Transform::default(),
+            ))
+            .id();
+        SilhouetteDraw {
+            mesh,
+            entity,
+            material,
+            camera,
+        }
+    };
+    let [player_draw, chair_draw] = draws;
+    let [player_target, chair_target] = targets;
+    let silhouette = silhouette_draw(
+        player_draw,
+        player_target,
+        SILHOUETTE_CAMERA_ORDER,
+        CHARACTER_SHADOW_LAYER,
+    );
+    let chair = silhouette_draw(
+        chair_draw,
+        chair_target,
+        CHAIR_CAMERA_ORDER,
+        CHAIR_SHADOW_LAYER,
+    );
 
     state.ready = Some(ShadowEntities {
         blob_mesh,
         blob,
         quad_mesh,
         quad,
-        silhouette_mesh,
         silhouette,
-        silhouette_material: silhouette_material.unwrap_or_default(),
-        camera,
+        chair,
     });
 }
 
@@ -629,21 +720,22 @@ fn load_shadow_assets(
 /// [`BakedActor`], which the camera and picking own.
 type DrawnActor = Or<(With<BakedActor>, With<ShadowCaster>)>;
 
-/// The separately drawn actors that cast inside the player's silhouette, not as actors of
-/// their own.
+/// The player's separately drawn actors: the mount and rod cast inside the player's
+/// silhouette, the chair in a silhouette of its own.
 #[derive(Clone, Copy, Default)]
 struct SelfAttachments {
     mount: Option<Entity>,
     rod: Option<Entity>,
+    chair: Option<Entity>,
 }
 
 impl SelfAttachments {
-    fn contains(self, entity: Entity) -> bool {
+    fn in_player_silhouette(self, entity: Entity) -> bool {
         self.mount == Some(entity) || self.rod == Some(entity)
     }
 }
 
-/// The ridden mount and the fishing rod of the player, when they are drawn.
+/// The ridden mount, fishing rod and chair of the player, when they are drawn.
 fn self_attachments(
     selves: &Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
     others: &Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
@@ -651,52 +743,81 @@ fn self_attachments(
     let Ok(self_id) = selves.single().map(|world| world.id) else {
         return SelfAttachments::default();
     };
-    let mount_id = kuluu_render_actors::scene::mount_actor_id(self_id);
-    let rod_id = kuluu_render_actors::fishing_rod::rod_actor_id(self_id);
     let drawn = |id: u32| {
         others
             .iter()
             .find_map(|(entity, world)| (world.id == id).then_some(entity))
     };
     SelfAttachments {
-        mount: drawn(mount_id),
-        rod: drawn(rod_id),
+        mount: drawn(kuluu_render_actors::scene::mount_actor_id(self_id)),
+        rod: drawn(kuluu_render_actors::fishing_rod::rod_actor_id(self_id)),
+        chair: drawn(kuluu_render_actors::chair_seat::chair_actor_id(self_id)),
     }
 }
 
-/// Whether `id` is the chair of a character other than the player. The reference lays no shadow
-/// for one under Shadows Normal
-/// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json). `High` draws as
-/// `Normal` here, so it takes this rule too.
-fn another_players_chair(id: u32, self_id: Option<u32>) -> bool {
-    kuluu_render_actors::chair_seat::chair_sitter(id).is_some_and(|sitter| Some(sitter) != self_id)
+/// Whether actor `id` lays no shadow because of what it is to its owner: another player's
+/// chair, and under Normal another player's rod and any mounted rider but the player, whose
+/// silhouette entry frames the mount
+/// (docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json). The
+/// chair under High and another player's rod under High are not read.
+fn attached_casts_nothing(
+    id: u32,
+    self_id: Option<u32>,
+    riders: &HashSet<u32>,
+    quality: RetailCharacterShadowQuality,
+) -> bool {
+    use kuluu_render_actors::{chair_seat::chair_sitter, fishing_rod::rod_angler};
+    let another = |owner: u32| Some(owner) != self_id;
+    let normal = quality == RetailCharacterShadowQuality::Normal;
+    chair_sitter(id).is_some_and(another)
+        || (normal && rod_angler(id).is_some_and(another))
+        || (normal && another(id) && riders.contains(&id))
 }
 
 /// Puts the meshes of the player's own actor, ridden mount and fishing rod on the silhouette
-/// layer as well as the world layer, and takes every other actor's meshes off it.
+/// layer, and the player's chair on its own layer, as well as the world layer, and takes
+/// every other actor's meshes off both. Under Normal a mounted player's own meshes stay off,
+/// so the silhouette is the mount's alone.
 fn tag_silhouette_meshes(
     mut commands: Commands,
+    config: Option<Res<ConfigFieldValues>>,
     meshes: Query<(Entity, Option<&RenderLayers>), With<FfxiActorMeshChild>>,
     parents: Query<&ChildOf>,
-    selves: Query<(), (DrawnActor, With<IsSelf>)>,
     roster: Query<&RosterShadow>,
     self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
     others: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
 ) {
-    let silhouette_layers = RenderLayers::from_layers(&[0, CHARACTER_SHADOW_LAYER]);
     let attachments = self_attachments(&self_worlds, &others);
+    let rider_off = attachments.mount.is_some()
+        && RetailCharacterShadowQuality::from_values(config.as_deref())
+            == RetailCharacterShadowQuality::Normal;
     for (entity, layers) in &meshes {
-        let is_self = parents.iter_ancestors(entity).any(|a| {
-            selves.contains(a)
-                || attachments.contains(a)
-                || roster.get(a).ok() == Some(&RosterShadow::Silhouette)
-        });
-        let tagged =
-            layers.is_some_and(|l| l.intersects(&RenderLayers::layer(CHARACTER_SHADOW_LAYER)));
-        if is_self && !tagged {
-            commands.entity(entity).insert(silhouette_layers.clone());
-        } else if !is_self && tagged {
-            commands.entity(entity).remove::<RenderLayers>();
+        let wanted = if parents
+            .iter_ancestors(entity)
+            .any(|a| attachments.chair == Some(a))
+        {
+            Some(CHAIR_SHADOW_LAYER)
+        } else {
+            parents
+                .iter_ancestors(entity)
+                .any(|a| {
+                    (self_worlds.contains(a) && !rider_off)
+                        || attachments.in_player_silhouette(a)
+                        || roster.get(a).ok() == Some(&RosterShadow::Silhouette)
+                })
+                .then_some(CHARACTER_SHADOW_LAYER)
+        };
+        let on = |layer| layers.is_some_and(|l| l.intersects(&RenderLayers::layer(layer)));
+        match wanted {
+            Some(layer) if !on(layer) => {
+                commands
+                    .entity(entity)
+                    .insert(RenderLayers::from_layers(&[0, layer]));
+            }
+            None if on(CHARACTER_SHADOW_LAYER) || on(CHAIR_SHADOW_LAYER) => {
+                commands.entity(entity).remove::<RenderLayers>();
+            }
+            _ => {}
         }
     }
 }
@@ -853,13 +974,15 @@ fn update_character_shadows(
                 .as_ref()
                 .is_some_and(|s| owners.character_shadow_cast(s))
     });
-    let off = RetailCharacterShadowQuality::from_values(config.as_deref())
-        == RetailCharacterShadowQuality::Off;
+    let quality = RetailCharacterShadowQuality::from_values(config.as_deref());
+    let off = quality == RetailCharacterShadowQuality::Off;
     let (Some(geom), Some((eye, _)), false) = (geom, eye, off) else {
-        set_shown(&mut visibility, entities, false, false, false);
-        if let Ok((mut camera, _)) = cameras.get_mut(entities.camera) {
-            if camera.is_active {
-                camera.is_active = false;
+        set_shown(&mut visibility, entities, false, false, false, false);
+        for draw in [&entities.silhouette, &entities.chair] {
+            if let Ok((mut camera, _)) = cameras.get_mut(draw.camera) {
+                if camera.is_active {
+                    camera.is_active = false;
+                }
             }
         }
         return;
@@ -893,8 +1016,13 @@ fn update_character_shadows(
 
     // The player's mount and rod cast inside the silhouette, so neither casts on its own. The
     // reference sizes the silhouette from the player's own skeleton, so the rod's box does not
-    // widen the span.
+    // widen the span. Mounted under Normal, the silhouette is the mount's and takes its box.
     let attachments = self_attachments(&self_worlds, &others);
+    let riders: HashSet<u32> = others
+        .iter()
+        .filter(|(entity, _)| bounds.contains_key(entity))
+        .filter_map(|(_, world)| kuluu_render_actors::scene::mount_actor_rider(world.id))
+        .collect();
     let mount_bounds = attachments.mount.and_then(|mount| bounds.remove(&mount));
     if let Some(rod) = attachments.rod {
         bounds.remove(&rod);
@@ -903,9 +1031,8 @@ fn update_character_shadows(
     let self_id = self_worlds.single().ok().map(|world| world.id);
     let mut blob = ShadowMeshData::default();
     let mut quad = ShadowMeshData::default();
-    let mut silhouette = ShadowMeshData::default();
-    let mut silhouette_view = None;
-    let mut coverage_gain = 1.0;
+    let mut silhouette = SilhouetteFrame::default();
+    let mut chair = SilhouetteFrame::default();
     for (
         entity,
         transform,
@@ -938,8 +1065,12 @@ fn update_character_shadows(
             continue;
         };
         if let Some((mount_min, mount_max)) = mount_bounds.filter(|_| is_self) {
-            min = min.min(mount_min);
-            max = max.max(mount_max);
+            if quality == RetailCharacterShadowQuality::Normal {
+                (min, max) = (mount_min, mount_max);
+            } else {
+                min = min.min(mount_min);
+                max = max.max(mount_max);
+            }
         }
         let body = root.and_then(|root| render_actors.get(root.0).ok());
         let switched_off = scene
@@ -948,7 +1079,8 @@ fn update_character_shadows(
             .is_some_and(|(scene, actor)| shadow_switched_off(&scene.snapshot, actor.id));
         if !shown.get()
             || switched_off
-            || world_entity.is_some_and(|actor| another_players_chair(actor.id, self_id))
+            || world_entity
+                .is_some_and(|actor| attached_casts_nothing(actor.id, self_id, &riders, quality))
             || caster.is_some_and(|caster| caster.casts_nothing)
             || body.is_some_and(FfxiRenderActor::body_without_motion)
         {
@@ -996,30 +1128,17 @@ fn update_character_shadows(
             continue;
         }
         let drawn = box_corners(min, max);
+        let coverage_gain = || {
+            silhouette_coverage_gain(visibility.copied(), event_opacity.copied(), colour.copied())
+        };
         if is_self || roster == Some(&RosterShadow::Silhouette) {
-            let extent = light_view_extent(&drawn, dir).max(MIN_MSS);
-            let span = SILHOUETTE_SPAN_PER_MSS * extent;
-            let camera =
-                Transform::from_translation(feet + dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
-                    .looking_at(feet, Vec3::Y);
-            let right = camera.right().as_vec3();
-            let away = camera
-                .up()
-                .as_vec3()
-                .with_y(0.0)
-                .try_normalize()
-                .unwrap_or(-dir.with_y(0.0));
-            let uv_of =
-                |rel: Vec3| Vec2::new(0.5 + rel.dot(right) / span, 0.5 - rel.dot(away) / span);
-            push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut silhouette);
-            silhouette_view = Some(camera);
+            silhouette.lay(&geom, feet, dir, &drawn);
             if is_self {
-                coverage_gain = silhouette_coverage_gain(
-                    visibility.copied(),
-                    event_opacity.copied(),
-                    colour.copied(),
-                );
+                silhouette.coverage_gain = Some(coverage_gain());
             }
+        } else if attachments.chair == Some(entity) {
+            chair.lay(&geom, feet, dir, &drawn);
+            chair.coverage_gain = Some(coverage_gain());
         } else {
             let status = body.map_or(0, FfxiRenderActor::server_status);
             let corners = caster
@@ -1043,33 +1162,28 @@ fn update_character_shadows(
         }
     }
 
-    // The body draws translucent under Invisible, an event fade or a routine colour, but its
-    // shadow keeps full coverage.
-    if let Some(material) = shadow_materials.get(&entities.silhouette_material) {
-        if material.params.z != coverage_gain {
-            if let Some(mut material) = shadow_materials.get_mut(&entities.silhouette_material) {
-                material.params.z = coverage_gain;
-            }
-        }
-    }
     let blob_shown = write_shown_once(blob, &mut meshes, &entities.blob_mesh);
     let quad_shown = write_shown_once(quad, &mut meshes, &entities.quad_mesh);
-    let silhouette_shown = write_shown_once(silhouette, &mut meshes, &entities.silhouette_mesh);
+    let silhouette_shown = silhouette.draw(
+        &entities.silhouette,
+        &mut meshes,
+        &mut shadow_materials,
+        &mut cameras,
+    );
+    let chair_shown = chair.draw(
+        &entities.chair,
+        &mut meshes,
+        &mut shadow_materials,
+        &mut cameras,
+    );
     set_shown(
         &mut visibility,
         entities,
         blob_shown,
         quad_shown,
         silhouette_shown,
+        chair_shown,
     );
-    if let Ok((mut camera, mut transform)) = cameras.get_mut(entities.camera) {
-        if camera.is_active != silhouette_shown {
-            camera.is_active = silhouette_shown;
-        }
-        if let Some(view) = silhouette_view {
-            transform.set_if_neq(view);
-        }
-    }
 }
 
 /// The gain that restores full silhouette coverage from a body drawn at a partial opacity, by the
@@ -1101,11 +1215,13 @@ fn set_shown(
     blob: bool,
     quad: bool,
     silhouette: bool,
+    chair: bool,
 ) {
     for (entity, shown) in [
         (entities.blob, blob),
         (entities.quad, quad),
-        (entities.silhouette, silhouette),
+        (entities.silhouette.entity, silhouette),
+        (entities.chair.entity, chair),
     ] {
         if let Ok(mut v) = visibility.get_mut(entity) {
             v.set_if_neq(if shown {
