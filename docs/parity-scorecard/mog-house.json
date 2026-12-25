@@ -1260,6 +1260,15 @@
    "evidence": "artifacts/implement-d433-w9/d5_ref.png, artifacts/implement-d433-w9/d5_kuluu.png, artifacts/implement-d433-w9/d2_ref.png, artifacts/implement-d433-w9/d4_kuluu.png; docs/mog-house-remodel-dim-row-paired-implement-d433-w9-20261225.json",
    "reason": "Both dim the row, show Change house style, and ignore Enter. The dim label tint under the cursor differs: amber in the reference, blue-grey in Kuluu.",
    "identity": "d433-w9-8c645b35d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: a new 2F wall placement with slot 0 held opens the cursor on slot 0",
+   "status": "unverified",
+   "reason": "Reference opens on slot 0, held. Kuluu code takes one rule for both floors; not run on 2F.",
+   "bead": "kuluu-next-q8f1e.10",
+   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
+   "identity": "084c-w461-ref"
   }
  ]
 }

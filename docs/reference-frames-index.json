@@ -7,6 +7,10 @@
    {"path": "artifacts/implement-084c-w302/item6_check/check_a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "/check of a PC: slot labels drawn under equipped items"},
    {"path": "artifacts/implement-084c-w109/check-self-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Check window of self: 4x4 cells with slot names"}
   ],
+  "commands/equipset-window-refusal": [
+   {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
+   {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
+  ],
   "config/chatfilters": [
    {"path": "artifacts/implement-084c-w115/config_chatfilters_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Chat Filters"}
   ],
@@ -184,7 +188,10 @@
   ],
   "lobby/save-notice": [
    {"path": "artifacts/implement-084c-w414/14-save-result.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "\"Unable to save settings file. File not found.\" notice, one OK; list and File Slot window behind"},
-   {"path": "artifacts/implement-084c-w414/15-after-failure-ok.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list after OK on the save failure notice"}
+   {"path": "artifacts/implement-084c-w414/15-after-failure-ok.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Character list after OK on the save failure notice"},
+   {"path": "artifacts/implement-084c-w461/d02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'Settings file saved.' for a character with a filled USER folder"},
+   {"path": "artifacts/implement-084c-w461/d05-wr-only.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'File not found' failure: the USER folder holds only wr.dat"},
+   {"path": "artifacts/implement-084c-w461/d01.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "'Unable to save settings file.' with no PlayOnlineViewer folder beside the install (port artifact)"}
   ],
   "lobby/settings-options": [
    {"path": "artifacts/implement-084c-w414/10-slot-picker.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, new USER folder, lobby provider", "date": "2026-12-25", "record": "docs/lobby-reference-frames-implement-084c-w414-20261225.json", "note": "Load and Save Options box, cursor on Load; no File Slot window yet (the file name and record say picker)"},
@@ -250,6 +257,11 @@
   ],
   "mog-house/layout-refusal": [
    {"path": "artifacts/implement-084c-w443/m02-layout-12.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Layout mode command refusals in the log"}
+  ],
+  "mog-house/layout-wall-cursor-2f": [
+   {"path": "artifacts/implement-084c-w461/b11.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F, slot 0 held by a Vana'clock: the second placement's red cursor is on it"},
+   {"path": "artifacts/implement-084c-w461/b14.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F: one Down from slot 0 puts the cursor on the first south-wall slot"},
+   {"path": "artifacts/implement-084c-w461/b04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F, slot 0 free: the first placement's red cursor is on it"}
   ],
   "mog-house/orchestrion-instrument-query": [
    {"path": "artifacts/implement-d433-w21/q1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json", "note": "Orchestrion and Spinet placed"}

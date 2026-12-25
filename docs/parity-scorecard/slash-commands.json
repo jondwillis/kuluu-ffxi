@@ -2772,6 +2772,16 @@
    "bead": "kuluu-next-1yjl.11.2",
    "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/at_items_after_excalibur_ref.png; artifacts/implement-084c-w445/at_kuluu_sheet.png",
    "identity": "084c-w445-0675659b8"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equipset N with the Items window or the Status screen open is refused with the close-window line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses; Kuluu gates /equipset under Equipment only (code, f621e355c).",
+   "bead": "kuluu-next-1yjl.129",
+   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
+   "identity": "084c-w461-ref"
   }
  ]
 }
