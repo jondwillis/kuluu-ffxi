@@ -29,6 +29,7 @@ use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedba
 use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::StorageCommandIssued;
+use crate::view_native::target_selection::TargetSelectionSet;
 use crate::view_native::{input::handle_input_system, AppPhase};
 
 const OWNER: MenuProviderId = MenuProviderId("native-view-house");
@@ -304,11 +305,14 @@ impl Plugin for ViewHouseMenuPlugin {
     }
 }
 
+/// Target selection reads the pressed key itself and acts in World mode only,
+/// so it must run before the Escape that closes a window returns to the world.
 fn add_storage_keys(app: &mut App) {
     app.add_systems(
         Update,
         storage_keys
             .after(handle_input_system)
+            .after(TargetSelectionSet)
             .before(super::text_input_system)
             .run_if(in_state(AppPhase::InGame)),
     );
