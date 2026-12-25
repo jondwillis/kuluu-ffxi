@@ -1,0 +1,191 @@
+{
+ "title": "Target Expressions on NPC and monster targets, and the For Others recover colour line, paired (implement-0e8f-w68)",
+ "date": "2026-12-24",
+ "beads": [
+  "kuluu-next-vxne.23",
+  "kuluu-next-vxne.14"
+ ],
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, 1280x720, 15 FPS, executable sha256 6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+  "kuluu": "62c6934ff debug, sha256 7a28713c68900ec4e5f887b2c9a2bb148fc7cca02cb83b55960410255c6c991a, run-client.py minimal-ui 15 FPS",
+  "server": "shared xi-trial, Mac mini; Shadecheck (reference, WHM99) and Shadenative (Kuluu, WAR99/WHM49)"
+ },
+ "fixture": "West Ronfaure (100), both at !exec player:setPos(-450.6,-20,-227,192) (same spot, same facing, focal 350 matched). NPC Survival Guide 17187561 at (-452.6,-218); Wild Sheep 17187096 held at (-448.4,-218) with setBaseSpeed(0) and NO_MOVE, under lease zone:100; despawned afterwards. Game hour 0-3 for every sub-target case.",
+ "inputs": [
+  "ON (saved value): /ma \"Cure\" <stnpc> + Tab to the sheep, then to the Survival Guide",
+  "/targetcharaeffect off: the same two cases",
+  "hard target by /target <stnpc> Enter (reference) and Tab (Kuluu), OFF then ON",
+  "/targetcharaeffect on; option 0x99 read 0 and Kuluu target_expressions 1"
+ ],
+ "method": "capture_windows.py, 3 s per case (8-15 fps, not timing evidence). Crop mean red per frame in the 1280x748 window frame: sheep 40x40+740+228, Survival Guide 30x18+517+214. ratio = max/min.",
+ "crops": {
+  "off_hard_sheep/ref": {
+   "n": 46,
+   "min": 102.6,
+   "max": 105.5,
+   "ratio": 1.03
+  },
+  "off_hard_sheep/kuluu": {
+   "n": 43,
+   "min": 101.6,
+   "max": 104.3,
+   "ratio": 1.03
+  },
+  "off_hard_guide/ref": {
+   "n": 46,
+   "min": 57.0,
+   "max": 66.8,
+   "ratio": 1.17
+  },
+  "off_hard_guide/kuluu": {
+   "n": 44,
+   "min": 57.6,
+   "max": 67.3,
+   "ratio": 1.17
+  },
+  "on_hard_sheep2/ref": {
+   "n": 45,
+   "min": 103.2,
+   "max": 106.2,
+   "ratio": 1.03
+  },
+  "on_hard_sheep2/kuluu": {
+   "n": 46,
+   "min": 101.9,
+   "max": 104.7,
+   "ratio": 1.03
+  },
+  "on_hard_guide2/ref": {
+   "n": 37,
+   "min": 54.6,
+   "max": 65.3,
+   "ratio": 1.2
+  },
+  "on_hard_guide2/kuluu": {
+   "n": 14,
+   "min": 56.3,
+   "max": 65.6,
+   "ratio": 1.17
+  },
+  "off_sheep/ref": {
+   "n": 46,
+   "min": 101.2,
+   "max": 104.0,
+   "ratio": 1.03
+  },
+  "off_sheep/kuluu": {
+   "n": 45,
+   "min": 100.4,
+   "max": 103.0,
+   "ratio": 1.03
+  },
+  "off_guide/ref": {
+   "n": 47,
+   "min": 58.6,
+   "max": 68.5,
+   "ratio": 1.17
+  },
+  "off_guide/kuluu": {
+   "n": 44,
+   "min": 59.4,
+   "max": 68.9,
+   "ratio": 1.16
+  },
+  "on_sheep/ref": {
+   "n": 37,
+   "min": 84.6,
+   "max": 188.4,
+   "ratio": 2.23
+  },
+  "on_sheep/kuluu": {
+   "n": 25,
+   "min": 95.5,
+   "max": 108.7,
+   "ratio": 1.14
+  },
+  "on_guide/ref": {
+   "n": 30,
+   "min": 59.3,
+   "max": 112.4,
+   "ratio": 1.9
+  },
+  "on_guide/kuluu": {
+   "n": 10,
+   "min": 63.9,
+   "max": 70.8,
+   "ratio": 1.11
+  }
+ },
+ "cases": {
+  "sub_target_on": {
+   "sheep": "reference 85-188 cycle, Kuluu 95-109 cycle",
+   "guide": "reference 59-112 cycle, Kuluu 64-71",
+   "verdict": "different: Kuluu pulses far weaker (kuluu-next-vxne.80)"
+  },
+  "sub_target_off": {
+   "result": "sheep flat 1.03 in both; guide crop 1.17 and 1.16 (same background variation as every hard-target case)",
+   "verdict": "same"
+  },
+  "hard_target": {
+   "result": "no pulse with ON or OFF in either client; tan arrow and Target box in both",
+   "verdict": "same"
+  },
+  "sub_target_marker": {
+   "result": "reference arrow flat blue-violet, Kuluu cyan, with ON and OFF",
+   "verdict": "different (kuluu-next-vxne.81)"
+  },
+  "candidate_ring": {
+   "result": "reference: Field Manual, Wild Sheep, Survival Guide. Kuluu also offers nameless entity 17187531 (empty Target box, arrow at the skull pole)",
+   "verdict": "different (kuluu-next-vxne.82)"
+  },
+  "kuluu_target_stnpc": {
+   "result": "typed /target <stnpc> opened no cursor in Kuluu; already kuluu-next-n2df.28"
+  },
+  "font_colour_edit": {
+   "result": "For Others 'HP/MP others recover' set to levels 0,63,0 on both (pair_drive font-color-set 0 0 255 0 --apply, both verified). Each client draws the other character's 'casts Cure / recovers 0 HP' green and its own in the self colour; reference chat modes 43 other and 31 self, Kuluu the same.",
+   "frames": [
+    "artifacts/implement-0e8f-w68/cure_kcasts_ref.png",
+    "artifacts/implement-0e8f-w68/cure_kcasts_kuluu.png",
+    "artifacts/implement-0e8f-w68/cure_rcasts_ref.png",
+    "artifacts/implement-0e8f-w68/cure_rcasts_kuluu.png"
+   ],
+   "verdict": "same"
+  },
+  "font_colour_default": {
+   "mean_bright_rgb": {
+    "reference_other": [
+     212,
+     227,
+     243
+    ],
+    "kuluu_other": [
+     211,
+     216,
+     219
+    ],
+    "reference_self": [
+     211,
+     247,
+     253
+    ],
+    "kuluu_self": [
+     167,
+     221,
+     223
+    ]
+   },
+   "frames": [
+    "artifacts/implement-0e8f-w68/restore_cure_ref.png",
+    "artifacts/implement-0e8f-w68/restore_cure_kuluu.png",
+    "artifacts/implement-0e8f-w68/default_rcasts_ref.png",
+    "artifacts/implement-0e8f-w68/default_rcasts_kuluu.png"
+   ],
+   "verdict": "different: blue tint weaker or missing in Kuluu (kuluu-next-vxne.83)"
+  }
+ },
+ "frames": {
+  "sequences": "artifacts/implement-0e8f-w68/seq/<case>/{ref,kuluu}/"
+ },
+ "already_covered": "Not repeated: <stpc> pulse on self and another player, area cursor rows (friendly and hostile, beyond radius) and the window routing row were matched before this session.",
+ "restore": "Target Expressions ON read back on both. Font Colors Default > Yes on both; Kuluu others_recover read 36,48,60 (saved) and the reference line returned from green. Both clients used fresh per-launch settings. Characters returned to zone 243 (47.321, 9.956, -73); jobs unchanged."
+}

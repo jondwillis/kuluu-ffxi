@@ -838,6 +838,54 @@
    "bead": "kuluu-next-1yjl.99",
    "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (extra: idle, one-side engaged)",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Hard target on a monster or an NPC shows no model pulse with Target Expressions ON or OFF",
+   "status": "matched",
+   "reason": "Both clients keep the model flat and draw the arrow and Target box.",
+   "bead": "kuluu-next-vxne.23",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target Expressions ON pulse strength on a sub-targeted monster and NPC (Cure <stnpc>, night)",
+   "needs": [
+    "kuluu-next-vxne.80"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference crop brightness max/min 2.23 (sheep) and 1.9 (Survival Guide); Kuluu 1.14 and 1.11. OFF is flat in both.",
+   "bead": "kuluu-next-vxne.23",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
+  },
+  {
+   "family": "targeting",
+   "scenario": "In-range sub-target arrow colour (Cure <stnpc> on a monster or NPC)",
+   "needs": [
+    "kuluu-next-vxne.81"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference blue-violet, Kuluu cyan.",
+   "bead": "kuluu-next-vxne.23",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> Tab ring lists only targetable named entities (West Ronfaure camp with a model-only prop)",
+   "needs": [
+    "kuluu-next-vxne.82"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu also offers a nameless model-only entity that the reference skips.",
+   "bead": "kuluu-next-vxne.23",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
   }
  ]
 }
