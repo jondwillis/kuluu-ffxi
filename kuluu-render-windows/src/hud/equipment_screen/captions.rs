@@ -295,6 +295,8 @@ mod tests {
             .init_resource::<ItemIconCache>()
             .init_resource::<crate::hud::menu::DynamicMenu>()
             .init_resource::<SceneState>()
+            // The captions blend over the comparison plates, not the owned cell face.
+            .insert_resource(crate::hud::HudCursorArt::ClientDat)
             .insert_resource(InputMode::Menu(stack))
             .add_plugins(super::super::EquipmentUiPlugin::new(Startup));
         app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
