@@ -971,10 +971,10 @@
   {
    "family": "input",
    "scenario": "Held movement key during a sit sends 0x0EA mode 2 and resends about every 1 s while status is 47",
-   "status": "unverified",
-   "reason": "Kuluu c8aab94ae resends every 1.04 to 1.16 s (mean 1.08, n=7; 1.052 and 1.086 s at 29.4 FPS). The reference has one measured resend, 1.40 s apart (implement-084c-w345); the 1000 ms figure is the per-id refusal read from the code, not a measured interval. One sample cannot score the row: 1.08 against 1.40 is 0.77. Needs a reference c2s capture of 0x0EA with five or more resends.",
+   "status": "matched",
+   "reason": "Under Sleep II (server drops 0x0EA, status stays 47): Kuluu 8c645b35d mean 1.069 s (n=8, 1.05 to 1.09), reference mean 1.073 s (n=15, frames 24 or 36; 1.002 without one 2.07 s gap). Ratio 1.00, 1.07 without the gap.",
    "bead": "kuluu-next-f6s0.67.86.2",
-   "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; artifacts/implement-084c-w388/res2.json; artifacts/implement-084c-w345/rep2-sitmove.json.gz",
+   "evidence": "docs/sit-standup-resend-interval-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w3/resend/",
    "identity": "november"
   },
   {
@@ -1002,6 +1002,16 @@
    "reason": "Kuluu c8aab94ae: 3 of 3 rest and stand with 0x0E8 mode 0 under standard, compact1, compact2 and custom. The reference was observed at Compact 2 only.",
    "bead": "kuluu-next-f6s0.67.86.3",
    "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; docs/play-clip-sequences-reference-implement-084c-w345-20261225.json; artifacts/implement-084c-w388/star_compact2.json",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Stunned sit: a held movement key keeps sending the stand-up 0x0EA mode 2 about every 1 s",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends about every 1 s while stunned (n=8, mean 1.03 s); Kuluu 8c645b35d sends nothing until the stun ends (2 of 2).",
+   "bead": "kuluu-next-f6s0.67.86.5",
+   "evidence": "docs/sit-standup-resend-interval-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w3/resend/",
    "identity": "november"
   }
  ]

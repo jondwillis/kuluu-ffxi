@@ -1,0 +1,106 @@
+{
+ "actor": "implement-d433-w3",
+ "date": "2026-12-25",
+ "host": "Mac mini",
+ "build": "build/implement-d433/kuluu-8c645b35d (commit 8c645b35d), --timing (30 FPS), baseline profile",
+ "reference": "pin 4cb22de1, game 30261102_0, --reference-profile baseline --timing",
+ "server": "shared xi-trial; Surveythrr (reference) and Surveythrn (Kuluu), West Ronfaure -126 -62 273",
+ "quiet": "host_capacity quiet hold; no cargo or rustc process; no other client",
+ "beads": [
+  "kuluu-next-f6s0.67.86.2"
+ ],
+ "load_1min": "3.0 to 5.0",
+ "method": "/sit, then the server effect named (!addeffect, 14 s), then a movement key held 9 s. The server drops 0x0EA under a prevent-action effect, so status stays 47 and the client keeps resending. Times: reference c2s packet_out tap; Kuluu KULUU_TRACE_OUT_IDS=0x0EA trace.",
+ "reference_sleep_ii": {
+  "intervals_s": [
+   [
+    0.823,
+    2.066,
+    0.826,
+    1.237,
+    0.826,
+    1.236,
+    0.824
+   ],
+   [
+    1.237,
+    0.826,
+    0.827,
+    1.244,
+    0.824,
+    1.236,
+    0.827,
+    1.234
+   ]
+  ],
+  "mean_s": 1.073,
+  "mean_without_the_2.066_gap_s": 1.002
+ },
+ "reference_stun": {
+  "intervals_s": [
+   [
+    0.822,
+    1.242,
+    0.825,
+    1.233,
+    0.83,
+    1.239,
+    0.826,
+    1.238
+   ]
+  ],
+  "mean_s": 1.032
+ },
+ "reference_blocked_0x037": {
+  "note": "addon packet_in block of 0x037 instead of an effect",
+  "intervals_s": [
+   [
+    0.83,
+    1.236,
+    0.826,
+    1.236,
+    0.821,
+    1.237,
+    0.824,
+    0.754
+   ],
+   [
+    0.724,
+    0.822,
+    1.234,
+    0.825,
+    1.237,
+    0.822,
+    1.238,
+    0.825
+   ]
+  ],
+  "mean_s": 0.968
+ },
+ "reference_one_natural_resend_s": 1.242,
+ "kuluu_sleep_ii": {
+  "intervals_s": [
+   1.079,
+   1.06,
+   1.074,
+   1.07,
+   1.088,
+   1.049,
+   1.064,
+   1.07
+  ],
+  "mean_s": 1.069
+ },
+ "ratio": {
+  "sleep_ii": 0.996,
+  "sleep_ii_without_gap": 1.067,
+  "stun_reference": 1.036
+ },
+ "reading": "Reference intervals are bimodal, 24 or 36 frames (0.82 or 1.24 s); Kuluu is steady at 1.05 to 1.09 s. Under the same effect the Kuluu mean is within 0.9 to 1.1 of the reference mean: matched.",
+ "new_difference": {
+  "scenario": "Sit, then stun (effect 10), then hold a movement key",
+  "reference": "sends 0x0EA mode 2 about every 1 s while stunned (8 intervals)",
+  "kuluu": "sends nothing while stunned, 2 of 2 runs; one mode 2 at the next key press after the stun ends"
+ },
+ "evidence": "artifacts/implement-d433-w3/resend/"
+}
