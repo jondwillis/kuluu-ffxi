@@ -9,8 +9,8 @@ use ffxi_dat::event_dat::EventBlock;
 use crate::cue::{ActorLookup, EventCue, FourCc};
 use crate::dialog_text::{clean_display, clean_display_marked, split_color_runs};
 use crate::vm::{
-    AreaPicker, EventTextInput, EventVm, ListSelection, NameSlot, PendingTag, StepResult,
-    NAME_SLOTS,
+    AreaPicker, EventMessage, EventTextInput, EventVm, ListSelection, NameSlot, PendingTag,
+    StepResult, NAME_SLOTS,
 };
 
 /// 0x05B `EndPara` the client returns for a cancelled event in place of
@@ -60,8 +60,9 @@ pub struct DialogFrame {
     /// Byte offset in `text` of the row break before the segment the frame
     /// just appended; `None` when the frame shows its first rows.
     pub appended_from: Option<usize>,
-    /// Where the entry's `0x02`/`0x03` codes place the text; `None` for an
-    /// entry without them and for choice frames.
+    /// Where the line is placed: the entry's `0x02`/`0x03` codes, else the
+    /// event's current message position. `None` when neither set one and for
+    /// choice frames.
     pub placement: Option<TextPlacement>,
     /// Row the selection opens on: the QUERY instruction's authored default
     /// when that option is shown, else the first row. Zero for a frame with
@@ -221,6 +222,23 @@ fn area_pick_result(choice: Option<u32>) -> i16 {
         .unwrap_or(0)
 }
 
+/// A line's own position codes replace the event's message position from that
+/// line on, until a later 0x67 or 0x68 bumps `MessagePosition::serial`.
+fn line_placement(
+    held: &mut Option<(u32, TextPlacement)>,
+    strings: &StringDat,
+    message: &EventMessage,
+) -> Option<TextPlacement> {
+    if let Some(own) = strings.placement(message.message_id as usize) {
+        *held = Some((message.position.serial, own));
+        return Some(own);
+    }
+    match *held {
+        Some((serial, own)) if serial == message.position.serial => Some(own),
+        _ => message.position.placement,
+    }
+}
+
 /// Long-lived per-event driver. The `StringDat` is passed to [`advance`] rather
 /// than owned so the session can keep one zone string table cached and shared.
 /// Drain [`Self::take_frames`] after each drive, including terminal outcomes, before consuming the returned outcome.
@@ -237,6 +255,9 @@ pub struct DialogRunner {
     /// A message the host closed through [`DialogRunner::answer`]; the next
     /// [`DialogRunner::tick`] runs the script past it.
     dismissed: bool,
+    /// The position the last coded line set, with the
+    /// `MessagePosition::serial` it opened under.
+    line_position: Option<(u32, TextPlacement)>,
 }
 
 impl DialogRunner {
@@ -325,6 +346,7 @@ impl DialogRunner {
             shown_choice: None,
             queries: 0,
             dismissed: false,
+            line_position: None,
         };
         configure(&mut runner);
         if staged {
@@ -879,7 +901,7 @@ impl DialogRunner {
                     segments,
                     segment: 0,
                     appended_from: None,
-                    placement: strings.placement(m.message_id as usize),
+                    placement: line_placement(&mut self.line_position, strings, &m),
                     params: m.params,
                     default_choice: 0,
                     choice_ids: Vec::new(),
@@ -909,6 +931,7 @@ impl DialogRunner {
                     self.pending = Pending::Message;
                     let (text, prompt, segments) =
                         message_segments(strings, m.message_id, &m.params);
+                    let placement = line_placement(&mut self.line_position, strings, &m);
                     return DialogStep::Frame(Box::new(DialogFrame {
                         speaker_index: m.speaker_index,
                         text,
@@ -918,7 +941,7 @@ impl DialogRunner {
                         segments,
                         segment: 0,
                         appended_from: None,
-                        placement: strings.placement(m.message_id as usize),
+                        placement,
                         default_choice: 0,
                         choice_ids: Vec::new(),
                         map_rows: Vec::new(),
@@ -1306,6 +1329,47 @@ mod tests {
             finish_after_input(&mut r, &strings),
             DialogStep::Ended { .. }
         ));
+    }
+
+    /// 0x67 sets the position of the following message frames, a line's own
+    /// `0x02`/`0x03` codes replace it for that line and later ones, and 0x68
+    /// clears it (docs/event-message-position-0x67-observation-implement-084c-w259-20261225.json).
+    #[test]
+    fn message_frames_carry_the_0x67_position_until_0x68() {
+        let strings = strings_with(&[
+            b"narration\x7f\x31\x00",
+            b"\x02\x56\x00\x03\x50\x00own codes\x7f\x31\x00",
+        ]);
+        // References: 0 = -50, 1 = -85, 2 = plain line, 3 = coded line.
+        let data = vec![
+            0x67, 0x00, 0x80, 0x01, 0x80, // position (-50, -85)
+            0x48, 0x02, 0x80, OP_MESWAIT, // takes it
+            0x48, 0x03, 0x80, OP_MESWAIT, // own codes (86, 80)
+            0x48, 0x02, 0x80, OP_MESWAIT, // keeps them
+            0x68,       // clears
+            0x48, 0x02, 0x80, OP_MESWAIT, // none
+            0x67, 0x00, 0x80, 0x00, 0x80, // position (-50, -50)
+            0x48, 0x02, 0x80, OP_MESWAIT, 0x21,
+        ];
+        let references = vec![-50i32 as u32, -85i32 as u32, 0, 1];
+        let mut r = DialogRunner::start(&one_event_block(data, references), 1, 0, vec![]).unwrap();
+        let mut positions = Vec::new();
+        for _ in 0..5 {
+            let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+                panic!("each line should be a frame");
+            };
+            positions.push(frame.placement.map(|p| (i32::from(p.x), i32::from(p.y))));
+        }
+        assert_eq!(
+            positions,
+            [
+                Some((-50, -85)),
+                Some((86, 80)),
+                Some((86, 80)),
+                None,
+                Some((-50, -50)),
+            ]
+        );
     }
 
     /// A message line whose plural marker has a zero operand still ends on its

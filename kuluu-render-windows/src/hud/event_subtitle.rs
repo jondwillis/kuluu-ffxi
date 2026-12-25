@@ -30,6 +30,12 @@ const INSET_LEFT_PX: f32 = LEFT_PX - DEFAULT_PLACEMENT.x as f32;
 const INSET_TOP_PX: f32 = TOP_PX - DEFAULT_PLACEMENT.y as f32;
 const TEXT_PX: f32 = style::text_size::BODY.pt();
 
+// The reference's fixed message box. A negative position is a percent of the
+// frame at this box's centre
+// (docs/event-message-position-0x67-observation-implement-084c-w259-20261225.json).
+const BOX_WIDTH_PX: f32 = 352.0;
+const BOX_HEIGHT_PX: f32 = 64.0;
+
 /// The reference draws narration in a heavier cut than the body face.
 const SUBTITLE_FONT: &[u8] =
     include_bytes!("../../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");
@@ -141,12 +147,15 @@ fn update_event_subtitle(
     let placement = dialog
         .and_then(|dialog| dialog.placement)
         .unwrap_or(DEFAULT_PLACEMENT);
-    let (left, top) = placed_offsets(placement);
-    if node.left != left {
+    let (left, margin_left) = placed_axis(placement.x, BOX_WIDTH_PX, INSET_LEFT_PX);
+    let (top, margin_top) = placed_axis(placement.y, BOX_HEIGHT_PX, INSET_TOP_PX);
+    if node.left != left || node.margin.left != margin_left {
         node.left = left;
+        node.margin.left = margin_left;
     }
-    if node.top != top {
+    if node.top != top || node.margin.top != margin_top {
         node.top = top;
+        node.margin.top = margin_top;
     }
     let want = if line.is_some() {
         Display::Flex
@@ -162,13 +171,19 @@ fn update_event_subtitle(
     }
 }
 
-/// The text node's offsets for a line placed at `placement`, in viewport-
-/// scaled points.
-fn placed_offsets(placement: DialogPlacement) -> (Val, Val) {
-    (
-        pt(f32::from(placement.x) + INSET_LEFT_PX),
-        pt(f32::from(placement.y) + INSET_TOP_PX),
-    )
+/// The text node's offset and margin on one axis. A position of 0 or more is
+/// the offset in UI points; a negative one is a percent of the frame at the
+/// centre of a box of length `box_length`, which the margin steps back from.
+/// Text is left aligned `inset` points into the box.
+fn placed_axis(position: i16, box_length: f32, inset: f32) -> (Val, Val) {
+    if position >= 0 {
+        (pt(f32::from(position) + inset), pt(0.0))
+    } else {
+        (
+            Val::Percent(-f32::from(position)),
+            pt(inset - box_length / 2.0),
+        )
+    }
 }
 
 #[cfg(test)]
@@ -310,6 +325,48 @@ mod tests {
         placed.placement = Some(DialogPlacement { x: 135, y: 180 });
         let mut app = app_with(Some(placed), true);
         assert_eq!(offsets(&mut app), (pt(LEFT_PX + 55.0), pt(TOP_PX - 160.0)));
+    }
+
+    /// The subtitle node's top-left in a `frame`-sized window, margins included.
+    fn node_at(app: &mut App, frame: Vec2) -> Vec2 {
+        let node = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventSubtitle>>()
+            .single(app.world())
+            .expect("one subtitle");
+        let axis = |offset: Val, margin: Val, length: f32| {
+            let offset = match offset {
+                Val::Percent(percent) => length * percent / 100.0,
+                other => style::points_of(other).expect("a point or percent offset"),
+            };
+            offset + style::points_of(margin).unwrap_or(0.0)
+        };
+        Vec2::new(
+            axis(node.left, node.margin.left, frame.x),
+            axis(node.top, node.margin.top, frame.y),
+        )
+    }
+
+    /// The reference boxes of events 36 (-50,-85), 16 (-50,-50) and 367
+    /// (86, 80) in a 1280x720 frame
+    /// (docs/event-message-position-0x67-observation-implement-084c-w259-20261225.json).
+    #[test]
+    fn a_position_places_the_node_by_percent_or_points() {
+        let frame = Vec2::new(1280.0, 720.0);
+        for ((x, y), want) in [
+            ((-50, -85), Vec2::new(469.0, 582.0)),
+            ((-50, -50), Vec2::new(469.0, 330.0)),
+            ((86, 80), Vec2::new(91.0, 82.0)),
+        ] {
+            let mut line = message("The year is 884");
+            line.placement = Some(DialogPlacement { x, y });
+            let mut app = app_with(Some(line), true);
+            let got = node_at(&mut app, frame);
+            assert!(
+                got.distance(want) < 0.01,
+                "({x}, {y}) drew at {got}, not {want}"
+            );
+        }
     }
 
     #[test]
