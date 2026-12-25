@@ -795,10 +795,7 @@ fn actor_bounds(
         let Some(actor) = parents.iter_ancestors(mesh).find(|a| is_actor(*a)) else {
             continue;
         };
-        if viewed
-            .as_ref()
-            .is_none_or(|viewed| viewed.contains(&mesh))
-        {
+        if viewed.as_ref().is_none_or(|viewed| viewed.contains(&mesh)) {
             in_view.insert(actor);
         }
         let affine = transform.affine();
@@ -1067,8 +1064,7 @@ fn update_character_shadows(
         } else {
             SilhouetteReach::Frame
         };
-        if let Some(frame) =
-            SilhouetteFrame::lay(&geom, feet, dir, &corners, reach, coverage_gain)
+        if let Some(frame) = SilhouetteFrame::lay(&geom, feet, dir, &corners, reach, coverage_gain)
         {
             silhouettes.push(SilhouetteRequest {
                 holder: entity,
@@ -2066,7 +2062,11 @@ mod tests {
                 actor
             });
             run_ground_shadows(&mut world);
-            assert_eq!(live_silhouettes(&world), HashSet::from([actors[2])], "setting {setting}");
+            assert_eq!(
+                live_silhouettes(&world),
+                HashSet::from([actors[2]]),
+                "setting {setting}"
+            );
         }
     }
 
