@@ -1417,11 +1417,10 @@
   {
    "family": "content",
    "scenario": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.99",
-   "evidence": "artifacts/implement-0e8f-w35/ (cs7_sheet.jpg, cs10_sheet.jpg, cs10_more.jpg, orb_t6.jpg, plate_rgb.json, events.log); artifacts/implement-0e8f-w14/cs/; artifacts/implement-c399-w62/cs5/; artifacts/implement-c399-w32/cs",
-   "reason_class": "needs-fix",
-   "reason": "implement-0e8f-w35 2026-12-24, Kuluu ba4aa9e7f against stored r50 frames: cs 5, 6, 8, 9, 11 views agree (w14). The cs 7 and cs 10 gate crystal plate is pink as in the reference when the event's close arrives less than 6.67 s after the plinth open routine starts (gaps 5.08 and 5.03 s), and dull green when it arrives later (13 to 14 s), so the earlier plate difference was trial timing. Still different: the Astral Plinth orb is a solid white disc in Kuluu and a clear sphere with a star in the reference.",
+   "evidence": "artifacts/implement-0e8f-w48/ (orb_vs_ref.jpg, lower_ring_vs_ref.jpg, open2_t16.5.png, open2_log.json, open4_log.json); reference artifacts/implement-0e8f-w42/run5_cs9/; artifacts/implement-0e8f-w14/cs/; artifacts/implement-c399-w62/cs5/; artifacts/implement-c399-w32/cs",
+   "reason": "implement-0e8f-w48 2026-12-24, Kuluu f2e1d80a2 against stored reference cs 9 frames: the Astral Plinth orb draws as a clear sphere with a star and halo rings, and the lower ring matches. cs 5, 6, 8, 9, 11 views agree (w14, w35). The cs 7 and cs 10 plate colour follows trial timing (w35); the cs 7 pink state did not recur in this run, so the orb was checked on cs 9, which uses the same plinth routines.",
    "identity": "november"
   },
   {
