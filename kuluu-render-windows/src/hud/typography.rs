@@ -15,8 +15,8 @@ pub enum HudFace {
     Oblique,
 }
 
-/// Catalogue counter cells, small section headings, compass cardinals and the "Downloading data"
-/// label use the selected HUD face, as do the text nodes of the enhanced boxes (cast bar, zone
+/// Catalogue counter cells, item stack counts, small section headings, compass cardinals and the
+/// "Downloading data" label use the selected HUD face, as do the text nodes of the enhanced boxes (cast bar, zone
 /// flash, logout countdown, hover card and treasure pool).
 #[derive(Component)]
 pub struct CatalogueItalic;
@@ -209,12 +209,14 @@ fn apply_role_fonts(
         use equipment_screen::EquipRole;
         let source = match role.0 {
             EquipRole::StatusName => &named,
-            EquipRole::StatusJob | EquipRole::StatusSubJob => &menu_face,
+            EquipRole::StatusJob | EquipRole::StatusSubJob | EquipRole::StorageTitle => &menu_face,
             EquipRole::StatusVital(_)
             | EquipRole::StatusILvl
             | EquipRole::StatusAttr(_)
             | EquipRole::StatusCombat
-            | EquipRole::Resistance(_) => &italic,
+            | EquipRole::Resistance(_)
+            | EquipRole::CellCount(_)
+            | EquipRole::StorageCount(_) => &italic,
             EquipRole::CellLabel(_) => &menu_face,
             EquipRole::StorageRow(_) => &list_face,
             _ => &regular,
@@ -407,6 +409,49 @@ mod tests {
         app.update();
         let list = FontSource::Handle(app.world().resource::<ListFont>().0.clone());
         assert_eq!(font(&app, row), list);
+    }
+
+    #[test]
+    fn the_equipment_storage_title_takes_the_bold_oblique_face() {
+        use crate::hud::equipment_screen::{EquipRole, EquipText};
+        let mut app = app(Some(HudFace::Oblique), None);
+        let title = app
+            .world_mut()
+            .spawn((
+                EquipText(EquipRole::StorageTitle),
+                Text::new("Storage Options"),
+                TextFont::from_font_size(11.0),
+            ))
+            .id();
+        app.update();
+        let bold = FontSource::Handle(app.world().resource::<MenuFont>().0.clone());
+        assert_eq!(font(&app, title), bold);
+    }
+
+    #[test]
+    fn equipment_stack_counts_take_the_italic_face() {
+        use crate::hud::equipment_screen::{EquipRole, EquipText};
+        use kuluu_render_core::equip_slot::EquipmentIndex;
+        let mut app = app(Some(HudFace::Oblique), None);
+        let counts = [
+            EquipRole::CellCount(EquipmentIndex::Main),
+            EquipRole::StorageCount(0),
+        ]
+        .map(|role| {
+            app.world_mut()
+                .spawn((
+                    EquipText(role),
+                    CatalogueItalic,
+                    Text::new("98"),
+                    TextFont::from_font_size(11.0),
+                ))
+                .id()
+        });
+        app.update();
+        let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
+        for count in counts {
+            assert_eq!(font(&app, count), italic);
+        }
     }
 
     #[test]

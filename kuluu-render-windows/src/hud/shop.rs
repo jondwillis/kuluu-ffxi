@@ -812,19 +812,9 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                     (),
                     |g| {
                         // The quantity picker covers the balance while a stack is sized.
-                        let (mut n, bg, _) = menu_frame();
-                        n.position_type = PositionType::Absolute;
-                        n.left = Val::ZERO;
-                        n.right = Val::ZERO;
-                        n.top = Val::ZERO;
-                        n.bottom = Val::ZERO;
-                        n.display = Display::None;
-                        n.align_items = AlignItems::Center;
-                        n.justify_content = JustifyContent::Center;
-                        g.spawn((ShopQuantityBox, n, BackgroundColor(bg.0.with_alpha(1.0))))
-                            .with_children(|b| {
-                                stack_count::spawn(b, |part| ShopText(ShopTextRole::Count(part)));
-                            });
+                        super::exchange_panes::spawn_gil_cover(g, ShopQuantityBox, |b| {
+                            stack_count::spawn(b, |part| ShopText(ShopTextRole::Count(part)));
+                        });
                     },
                 );
 

@@ -95,6 +95,8 @@ pub mod space {
 
     pub const MARGIN: Length = Length::points(16.0);
     pub const GUTTER: Length = Length::points(2.0);
+    /// Extra room above a form section that stands apart from the one before it.
+    pub const SECTION_GAP: Length = MARGIN;
     /// Adjacent detail-badge circles overlap by this much: the reference
     /// draws them one point wider than their pitch.
     pub const BADGE_OVERLAP: Length = Length::points(1.0);
@@ -626,7 +628,7 @@ pub mod text_size {
     pub const PROSE_TRACKING_PX: f32 = 0.2;
     /// Letter spacing, in logical pixels, of an item row's name and value, which the
     /// proportional list face draws at [`LIST`] size.
-    pub const ITEM_TRACKING_PX: f32 = -0.4;
+    pub const ITEM_TRACKING_PX: f32 = 0.1;
     /// Letter spacing, in logical pixels, of a Config form label in the menu face.
     pub const FORM_TRACKING_PX: f32 = 1.1;
     /// The reference chat cell. Log continuation lines indent by two of them, and the phrase
