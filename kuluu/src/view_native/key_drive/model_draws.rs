@@ -6,6 +6,12 @@
 //! Visible-list membership does not prove that pixels reach the screen: occlusion is not tested.
 //! `bounds` is the world min and max corner over an actor's mesh bounds, null without any.
 //!
+//! `draw_alpha` gives the least and greatest value over an actor's parts of each draw record field
+//! that scales the drawn alpha, null when no part has a record. `reveal` and `composite_gain` belong
+//! to the arrival fade, and a `composite_gain` of 0 means that no such fade runs. `blended_meshes`
+//! counts the parts whose material blends; the others test alpha. `event_opacity` is the opacity an
+//! event set, null without one.
+//!
 //! The reply also carries the Character Models Displayed and Clipping Plane positions and the
 //! clipping factors in effect, so a paired worker can record the settings beside the actors.
 //! Kuluu has no Character Models Displayed budget, so no actor is held back by that setting.
@@ -29,12 +35,15 @@ use kuluu_render::actor_draw_budget::BudgetCulled;
 use kuluu_render::character_shadow::ShadowLight;
 use kuluu_render::dat_mzb::ClippingPlane;
 use kuluu_render::despawn_sequence::{ActorDespawnSequence, DespawnPhase};
-use kuluu_render::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor};
+use kuluu_render::ffxi_actor_render::{CutsceneOpacity, FfxiActorMeshChild, FfxiRenderActor};
 use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::nameplate_billboard::NameplateBillboard;
 use kuluu_render::pose_update_gate::PoseUpdateGate;
 use kuluu_render::routine_colour::RoutineActorColour;
+use kuluu_render::skinned_ffxi_material::{
+    FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial,
+};
 use kuluu_render::{OperatorCamera, WorldEntity};
 
 const CHARACTER_MODELS: ConfigKey = ConfigKey::new("character_models");
@@ -53,9 +62,14 @@ pub struct Scene<'w, 's> {
             Option<&'static ViewVisibility>,
             Option<&'static Aabb>,
             Option<&'static GlobalTransform>,
+            Option<&'static FfxiInstanceSlot>,
+            Option<&'static MeshMaterial3d<FfxiSkinnedMaterial>>,
         ),
         With<FfxiActorMeshChild>,
     >,
+    registry: Option<Res<'w, FfxiSkinRegistry>>,
+    materials: Option<Res<'w, Assets<FfxiSkinnedMaterial>>>,
+    event_opacities: Query<'w, 's, &'static CutsceneOpacity>,
     budget_culled: Query<'w, 's, (), With<BudgetCulled>>,
     parents: Query<'w, 's, &'static ChildOf>,
     owners: Query<'w, 's, &'static WorldEntity>,
@@ -85,6 +99,45 @@ pub struct Scene<'w, 's> {
     >,
 }
 
+/// The least and greatest value of each alpha field over the draw records of an actor's parts.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct DrawAlpha {
+    opacity: [f32; 2],
+    tint_alpha: [f32; 2],
+    reveal: [f32; 2],
+    composite_gain: [f32; 2],
+}
+
+impl DrawAlpha {
+    fn of(record: &FfxiInstance) -> Self {
+        Self {
+            opacity: [record.opacity; 2],
+            tint_alpha: [record.tint.w; 2],
+            reveal: [record.reveal; 2],
+            composite_gain: [record.composite_gain; 2],
+        }
+    }
+
+    fn join(self, other: Self) -> Self {
+        let span = |a: [f32; 2], b: [f32; 2]| [a[0].min(b[0]), a[1].max(b[1])];
+        Self {
+            opacity: span(self.opacity, other.opacity),
+            tint_alpha: span(self.tint_alpha, other.tint_alpha),
+            reveal: span(self.reveal, other.reveal),
+            composite_gain: span(self.composite_gain, other.composite_gain),
+        }
+    }
+
+    fn json(self) -> serde_json::Value {
+        serde_json::json!({
+            "opacity": self.opacity,
+            "tint_alpha": self.tint_alpha,
+            "reveal": self.reveal,
+            "composite_gain": self.composite_gain,
+        })
+    }
+}
+
 /// Mesh counts of one actor, keyed by its world entity id.
 #[derive(Debug, Default, PartialEq)]
 struct ActorRow {
@@ -102,6 +155,10 @@ struct ActorRow {
     pos: Option<Vec3>,
     /// World min and max corner over the parts' bounds.
     bounds: Option<(Vec3, Vec3)>,
+    draw_alpha: Option<DrawAlpha>,
+    /// Parts whose material blends instead of testing alpha.
+    blended_meshes: u32,
+    event_opacity: Option<f32>,
 }
 
 pub(super) fn reading(scene: &Scene) -> serde_json::Value {
@@ -112,7 +169,7 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         view.get(TypeId::of::<Mesh3d>()).iter().copied().collect();
     let mut rows: BTreeMap<u32, ActorRow> = BTreeMap::new();
     let mut unowned = 0u32;
-    for (mesh, inherited, view_vis, aabb, transform) in &scene.meshes {
+    for (mesh, inherited, view_vis, aabb, transform, slot, material) in &scene.meshes {
         let owner = scene
             .parents
             .iter_ancestors(mesh)
@@ -129,6 +186,7 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
                 .get(owner_entity)
                 .ok()
                 .map(|t| t.translation),
+            event_opacity: scene.event_opacities.get(owner_entity).ok().map(|o| o.0),
             ..default()
         });
         row.meshes += 1;
@@ -136,6 +194,16 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         row.view_meshes += u32::from(view_vis.is_some_and(|v| v.get()));
         row.budget_culled = scene.budget_culled.contains(owner_entity);
         row.visible_meshes += u32::from(visible.contains(&mesh));
+        if let Some((slot, registry)) = slot.zip(scene.registry.as_deref()) {
+            let part = DrawAlpha::of(registry.instance(slot.0));
+            row.draw_alpha = Some(row.draw_alpha.map_or(part, |all| all.join(part)));
+        }
+        row.blended_meshes += u32::from(
+            material
+                .zip(scene.materials.as_deref())
+                .and_then(|(material, materials)| materials.get(&material.0))
+                .is_some_and(|material| material.fading),
+        );
         if let Some((aabb, transform)) = aabb.zip(transform) {
             let affine = transform.affine();
             let (center, half) = (Vec3::from(aabb.center), Vec3::from(aabb.half_extents));
@@ -267,6 +335,9 @@ fn response(
                 "submitted": row.visible_meshes > 0,
                 "pos": row.pos.map(|p| serde_json::json!({"x": p.x, "y": p.y, "z": p.z})),
                 "bounds": row.bounds.map(|(lo, hi)| [lo.to_array(), hi.to_array()]),
+                "draw_alpha": row.draw_alpha.map(DrawAlpha::json),
+                "blended_meshes": row.blended_meshes,
+                "event_opacity": row.event_opacity,
             })
         })
         .collect();
@@ -294,11 +365,7 @@ mod tests {
     use super::*;
     use crate::view_native::key_drive::{KeyMsg, StateQuery};
     use bevy::ecs::system::SystemState;
-    use kuluu_render::ffxi_actor_render::CutsceneOpacity;
     use kuluu_render::hud::config_page::ConfigKeyExt;
-    use kuluu_render::skinned_ffxi_material::{
-        FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial,
-    };
     use kuluu_snapshot::EntityKind;
 
     #[test]
