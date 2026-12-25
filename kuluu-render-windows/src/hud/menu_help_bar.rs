@@ -381,11 +381,11 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .map(|row| row.help.clone())
             .unwrap_or_default(),
         MenuKind::Root => {
-            if let Some(refusal) = dynamic
+            if let Some(line) = dynamic
                 .root
-                .house_refusal(menu::entry_label(kind, cursor, dynamic))
+                .help_override(menu::entry_label(kind, cursor, dynamic))
             {
-                refusal.to_string()
+                line.to_string()
             } else if !dynamic.root_entry_disabled_at(cursor)
                 && dynamic.root_provider_route(cursor)
                     == Some(super::menu_navigation::MenuRoute::ViewHouse)
@@ -1749,6 +1749,8 @@ fn equipment_storage_phrase(cursor: usize) -> String {
 
 #[cfg(test)]
 mod mog_house_tests;
+#[cfg(test)]
+mod monipulator_tests;
 #[cfg(test)]
 mod pick_fade_tests;
 #[cfg(test)]

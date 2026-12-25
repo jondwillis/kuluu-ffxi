@@ -2,8 +2,10 @@
 //! blue, around the packet's centre. Eight neighbouring pillars draw, chosen by
 //! the camera's horizontal forward direction
 //! (docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
-//! `rule`). Spacing, size and colour are screen estimates from reference frames
+//! `rule`). Spacing and size are screen estimates from reference frames
 //! (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
+//! The colour across a pillar is fitted to reference pixel rows at radius 6, 3
+//! and 10; kuluu-next-hogax holds the calibration.
 //!
 //! [`ObjectiveFencePlugin`] owns the ring entity and its cleanup. It only reads
 //! `SceneSnapshot::objective.fence`, which the session sets and clears.
@@ -27,7 +29,7 @@ const PILLAR_COUNT: usize = 24;
 const DRAWN_PILLAR_COUNT: usize = 8;
 /// The faded tip included, so the pillar reads about 4.1 yalms tall.
 const PILLAR_HEIGHT: f32 = 4.3;
-/// The full glow; the bright core is about a twentieth of it.
+/// The full glow; the bright core is about a sixtieth of it.
 const PILLAR_WIDTH: f32 = 0.7;
 const PROFILE_TEXELS: u32 = 128;
 const PILLAR_ROWS: u32 = 64;
@@ -51,29 +53,35 @@ struct ObjectiveFencePillar(usize);
 struct ObjectiveFenceCurtain(usize);
 
 /// Colour across a pillar, from its middle (0) to its edge (1).
-type Profile = [(f32, [u8; 4]); 8];
+type Profile = [(f32, [u8; 4]); 11];
 
 const BLUE_PROFILE: Profile = [
-    (0.0, [176, 236, 255, 255]),
-    (0.02, [176, 236, 255, 255]),
-    (0.1, [105, 132, 255, 250]),
-    (0.17, [75, 82, 255, 230]),
-    (0.24, [55, 52, 180, 195]),
-    (0.32, [45, 38, 150, 170]),
-    (0.5, [38, 28, 115, 130]),
-    (1.0, [30, 20, 90, 0]),
+    (0.0, [203, 255, 255, 255]),
+    (0.02, [101, 168, 255, 255]),
+    (0.06, [116, 130, 255, 255]),
+    (0.1, [72, 89, 255, 255]),
+    (0.15, [64, 64, 217, 176]),
+    (0.2, [51, 50, 156, 207]),
+    (0.28, [39, 31, 108, 194]),
+    (0.4, [32, 18, 86, 149]),
+    (0.6, [28, 12, 88, 80]),
+    (0.8, [27, 11, 74, 31]),
+    (1.0, [0, 0, 69, 0]),
 ];
 
 /// The red glow is less certain than the blue one: the only red frame is small,
-/// and shows a faint blue-tinted fringe.
+/// and shows a faint blue-tinted fringe. It takes the blue profile's opacity.
 const RED_PROFILE: Profile = [
     (0.0, [255, 127, 108, 255]),
-    (0.02, [255, 127, 108, 255]),
-    (0.1, [200, 90, 115, 250]),
-    (0.17, [160, 75, 120, 230]),
-    (0.24, [115, 62, 118, 190]),
-    (0.32, [85, 55, 118, 160]),
-    (0.5, [50, 40, 115, 110]),
+    (0.02, [225, 108, 112, 255]),
+    (0.06, [200, 90, 115, 255]),
+    (0.1, [160, 75, 120, 255]),
+    (0.15, [115, 62, 118, 176]),
+    (0.2, [85, 55, 118, 207]),
+    (0.28, [66, 49, 117, 194]),
+    (0.4, [52, 42, 116, 149]),
+    (0.6, [47, 36, 112, 80]),
+    (0.8, [40, 30, 105, 31]),
     (1.0, [35, 25, 100, 0]),
 ];
 
@@ -157,6 +165,7 @@ impl FenceArt {
                 base_color_texture: Some(images.add(image)),
                 unlit: true,
                 alpha_mode: AlphaMode::Blend,
+                fog_enabled: false,
                 double_sided: true,
                 cull_mode: None,
                 ..default()
