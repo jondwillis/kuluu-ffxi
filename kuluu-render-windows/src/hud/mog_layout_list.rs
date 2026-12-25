@@ -356,6 +356,13 @@ pub(super) fn update_layout_list(
     let snap = &frame.state.snapshot;
     let hidden = frame.hud_hidden.as_deref().is_some_and(HudHidden::any);
     let items = listed_items(snap, &frame.owned, hidden);
+    // The reference rests the cursor on the first slot of an empty Layout list.
+    let empty_layout = items.as_ref().is_some_and(Vec::is_empty)
+        && snap
+            .dialog
+            .as_ref()
+            .and_then(|dialog| dialog.mog_house_menu_level())
+            == Some(MogHouseMenuLevel::LayoutList);
     let cursor = match &*frame.mode {
         InputMode::Dialog(cursor) => cursor.cursor as usize,
         _ => 0,
@@ -367,7 +374,8 @@ pub(super) fn update_layout_list(
     *top = page_top(*top, cursor, items.len());
     let row_item = |slot: usize| items.get(*top + slot).map(|row| row.item);
     for (ListBar(slot), mut visibility) in &mut list.bars {
-        let want = if row_item(*slot).is_some() && *top + slot == cursor {
+        let under_cursor = row_item(*slot).is_some() && *top + slot == cursor;
+        let want = if under_cursor || (empty_layout && *slot == 0) {
             Visibility::Inherited
         } else {
             Visibility::Hidden
@@ -603,6 +611,45 @@ mod tests {
             .map(|(icon, _)| icon.0)
             .collect();
         assert_eq!(drawn, [ElementIcon::Water]);
+    }
+
+    /// An empty Layout list still rests the cursor on its first slot
+    /// (artifacts/implement-084c-w412/03-mogsafe2-list-t0.png).
+    #[test]
+    fn an_empty_layout_list_shows_the_cursor_on_its_first_slot() {
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        let level = MogHouseMenuLevel::LayoutList;
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![2],
+                ..Default::default()
+            }),
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot::default())
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        app.update();
+        let world = app.world_mut();
+        let mut bars = world.query::<(&ListBar, &Visibility)>();
+        let shown: Vec<usize> = bars
+            .iter(world)
+            .filter(|(_, visibility)| **visibility != Visibility::Hidden)
+            .map(|(ListBar(slot), _)| *slot)
+            .collect();
+        assert_eq!(shown, [0]);
     }
 
     #[test]

@@ -42,8 +42,11 @@ const CONTROL_INDENT: Length = space::MARGIN.times(5.0);
 const SPACED_SECTIONS: &[(ConfigPageId, &str)] = &[(ConfigPageId::Global, "Auto-Disconnect")];
 /// How far a label beside a section heading sits below it.
 const BESIDE_LABEL_DROP: Length = space::MARGIN.times(0.5);
-/// Extra room between the title strip and the first row of every page.
+/// Extra room between the title strip and the first row of a page.
 const TITLE_GAP: Length = space::MARGIN.times(0.5);
+/// Pages the reference starts close under the title strip, without [`TITLE_GAP`]
+/// (artifacts/implement-084c-w87/configpage_ref.png).
+const CLOSE_TITLE_PAGES: &[ConfigPageId] = &[ConfigPageId::Gameplay];
 /// Room the page rows keep clear of the window's right edge.
 const PAGE_RIGHT_PADDING: Length = MARK_GAP.times(2.0);
 const BULLET_SIZE: Length = Length::points(7.0);
@@ -277,11 +280,7 @@ fn spawn_config_page(mut commands: Commands) {
                 Node {
                     flex_direction: FlexDirection::Column,
                     row_gap: ROW_GAP.val(),
-                    padding: UiRect {
-                        right: PAGE_RIGHT_PADDING.val(),
-                        top: TITLE_GAP.val(),
-                        ..UiRect::ZERO
-                    },
+                    padding: UiRect::right(PAGE_RIGHT_PADDING.val()),
                     ..default()
                 },
             ));
@@ -667,7 +666,7 @@ fn rebuild_config_page(
     mode: Res<InputMode>,
     key_assign: Res<super::KeyAssignView>,
     mut window: Query<&mut Node, With<ConfigPageWindow>>,
-    mut body: Query<(Entity, &mut ConfigPageBody)>,
+    mut body: Query<(Entity, &mut ConfigPageBody, &mut Node), Without<ConfigPageWindow>>,
     mut title: Query<&mut Text, With<ConfigPageTitle>>,
 ) {
     let open = open_field_page(&mode);
@@ -685,13 +684,18 @@ fn rebuild_config_page(
     let Some(page) = open else {
         return;
     };
-    let Ok((entity, mut built)) = body.single_mut() else {
+    let Ok((entity, mut built, mut body_node)) = body.single_mut() else {
         return;
     };
     if built.0 == Some(page) {
         return;
     }
     built.0 = Some(page);
+    body_node.padding.top = if CLOSE_TITLE_PAGES.contains(&page) {
+        Val::ZERO
+    } else {
+        TITLE_GAP.val()
+    };
     commands.entity(entity).despawn_children();
     commands
         .entity(entity)
@@ -1046,6 +1050,42 @@ mod tests {
         let width = points_of(cells[0].1).unwrap();
         let ratio = (7.0 * width + 6.0 * gap) / 272.0;
         assert!((0.9..=1.1).contains(&ratio), "pill span: {ratio}");
+    }
+
+    /// The reference sets the Gameplay page's first heading 19 px below its title's centre, not
+    /// the 28 of the other form pages (artifacts/implement-084c-w87/configpage_ref.png). Kuluu
+    /// measured 28 with the room above the page body (artifacts/implement-084c-w449/gameplay.png).
+    #[test]
+    fn the_gameplay_page_starts_close_under_its_title() {
+        use crate::hud::style::points_of;
+        const PADDED_GAP_PX: f32 = 28.0;
+        let mut app = app();
+        let body_top = |app: &mut App| {
+            let world = app.world_mut();
+            let top = world
+                .query_filtered::<&Node, With<ConfigPageBody>>()
+                .single(world)
+                .unwrap()
+                .padding
+                .top;
+            points_of(top).unwrap_or(0.0)
+        };
+        let gameplay = body_top(&mut app);
+        let gap = PADDED_GAP_PX - points_of(TITLE_GAP.val()).unwrap() + gameplay;
+        assert!((17.0..=21.0).contains(&gap), "title gap: {gap}");
+
+        // A page opened after it takes the room back.
+        for page in [
+            ConfigPageId::Global,
+            ConfigPageId::Gameplay,
+            ConfigPageId::Global,
+        ] {
+            let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+            stack.push(MenuKind::ConfigPage(page));
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+        }
+        assert_eq!(body_top(&mut app), points_of(TITLE_GAP.val()).unwrap());
     }
 
     #[test]

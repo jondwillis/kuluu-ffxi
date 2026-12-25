@@ -17,7 +17,9 @@ use super::key_item_detail::KeyItemDescriptions;
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
 use super::menu::{self, DynamicMenu, MenuRowActivated, DROP_CONFIRM_ENTRIES, KEY_ITEMS_EMPTY};
-use super::menu_list::{self, AnswerLayout, MenuList, MenuListRow, MenuListSet, FRAME_PADDING};
+use super::menu_list::{
+    self, AnswerLayout, CursorRow, MenuList, MenuListRow, MenuListSet, RowText, FRAME_PADDING,
+};
 use super::menu_navigation::MenuNavigationSet;
 use super::style;
 use kuluu_render_core::snapshot::SceneState;
@@ -271,6 +273,8 @@ fn spawn_key_item_window(mut commands: Commands) {
                     KeyItemWindowList,
                     MenuList::default(),
                     AnswerLayout::Stacked,
+                    RowText::Menu,
+                    CursorRow::Bar,
                     Node {
                         flex_direction: FlexDirection::Column,
                         flex_grow: 1.0,
@@ -337,11 +341,11 @@ fn update_key_item_window(
     texts: Option<Res<KeyItemDescriptions>>,
     mut viewport: ResMut<KeyItemViewport>,
     mut window_q: Query<&mut Node, WindowNode>,
-    mut list_q: Query<(&mut MenuList, &mut Node), ListNode>,
+    mut list_q: Query<(&mut MenuList, &mut Node, &mut RowText, &mut CursorRow), ListNode>,
     mut track_q: Query<&mut Node, TrackNode>,
     mut thumb_q: Query<&mut Node, ThumbNode>,
 ) {
-    let (Ok(mut window), Ok((mut list, mut list_node))) =
+    let (Ok(mut window), Ok((mut list, mut list_node, mut text_role, mut cursor_mark))) =
         (window_q.single_mut(), list_q.single_mut())
     else {
         return;
@@ -378,6 +382,17 @@ fn update_key_item_window(
     } else {
         Val::ZERO
     };
+    // The examine answers read as list text, the selected one pink with no bar.
+    let (role, mark) = if examining {
+        (
+            RowText::List,
+            CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT),
+        )
+    } else {
+        (RowText::Menu, CursorRow::Bar)
+    };
+    text_role.set_if_neq(role);
+    cursor_mark.set_if_neq(mark);
     if list_node.padding.top != top {
         list_node.padding.top = top;
     }

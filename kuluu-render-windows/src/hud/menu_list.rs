@@ -413,7 +413,13 @@ impl Plugin for MenuListPlugin {
         app.add_systems(
             Update,
             (
-                (draw_menu_lists, draw_label_strokes, draw_label_spans).chain(),
+                (
+                    restyle_row_faces,
+                    draw_menu_lists,
+                    draw_label_strokes,
+                    draw_label_spans,
+                )
+                    .chain(),
                 draw_row_icons,
                 draw_row_counts,
                 row_badge::draw,
@@ -436,6 +442,52 @@ fn wrap_questions(
             };
             if layout.linebreak != bevy::text::LineBreak::WordBoundary {
                 layout.linebreak = bevy::text::LineBreak::WordBoundary;
+            }
+        }
+    }
+}
+
+/// Gives the row labels of a list whose [`RowText`] changed after they spawned that role's
+/// face and size.
+fn restyle_row_faces(
+    mut commands: Commands,
+    lists: Query<(Entity, &RowText), Changed<RowText>>,
+    children: Query<&Children>,
+    parents: Query<&ChildOf>,
+    labels: Query<(&RowPart, Has<MenuLabelFace>)>,
+    strokes: Query<(), With<style::OutlineStroke>>,
+    mut fonts: Query<&mut TextFont>,
+) {
+    for (list, role) in &lists {
+        let menu = *role == RowText::Menu;
+        let size = bevy::text::FontSize::from(role.label_size());
+        for label in children.iter_descendants(list) {
+            let Ok((RowPart::Label, menu_face)) = labels.get(label) else {
+                continue;
+            };
+            if menu_face == menu {
+                continue;
+            }
+            if menu {
+                commands
+                    .entity(label)
+                    .remove::<ProportionalFace>()
+                    .insert(MenuLabelFace);
+            } else {
+                commands
+                    .entity(label)
+                    .remove::<MenuLabelFace>()
+                    .insert(ProportionalFace);
+            }
+            let Ok(holder) = parents.get(label) else {
+                continue;
+            };
+            for &layer in children.get(holder.parent()).into_iter().flatten() {
+                if layer == label || strokes.contains(layer) {
+                    if let Ok(mut font) = fonts.get_mut(layer) {
+                        font.font_size = size;
+                    }
+                }
             }
         }
     }
@@ -995,6 +1047,14 @@ fn place_answer(node: &mut Mut<Node>, answers: bool, last: bool) {
     }
 }
 
+/// The list changes that redraw its rows.
+type ListRedrawn = Or<(
+    Changed<MenuList>,
+    Changed<AnswerLayout>,
+    Changed<CursorRow>,
+    Changed<RowText>,
+)>;
+
 #[allow(clippy::type_complexity)]
 fn draw_menu_lists(
     mut lists: Query<
@@ -1006,11 +1066,7 @@ fn draw_menu_lists(
             Option<&CursorRow>,
             Option<&RowText>,
         ),
-        (
-            Or<(Changed<MenuList>, Changed<AnswerLayout>, Changed<CursorRow>)>,
-            Without<MenuListSlot>,
-            Without<RowPart>,
-        ),
+        (ListRedrawn, Without<MenuListSlot>, Without<RowPart>),
     >,
     mut slots: Query<(&MenuListSlot, &mut Node, &Children), (Without<RowPart>, Without<MenuList>)>,
     mut cells: Query<
@@ -1633,6 +1689,7 @@ pub(super) mod probe {
         app.add_systems(
             Update,
             (
+                restyle_row_faces,
                 draw_menu_lists,
                 draw_label_strokes,
                 draw_label_spans,
