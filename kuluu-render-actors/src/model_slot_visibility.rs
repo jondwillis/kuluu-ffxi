@@ -4,11 +4,17 @@
 //! model's `init` routine calls its `wof4` routine, a one-frame 0x75 SetModelVisibility stage,
 //! to hide slot 4; an event routine shows the prop with `won4`. The reference draws no prop
 //! until then (docs/event-mines-opening-live-observations.json, shot_pairs adv-19 to adv-21).
-//! The toggle is a state: it outlives the routine that set it.
+//! The toggle is a state: it outlives the routine that set it. It ends with the model: the
+//! reference keeps it on the model object, so a new NPC model shows every slot
+//! (docs/event36-actor-draw-causes-implement-084c-w297-20261225.json).
+
+use std::collections::HashSet;
 
 use bevy::prelude::*;
 
-use crate::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot};
+use crate::ffxi_actor_render::{
+    poll_load_actor_tasks, ActorLookPublished, FfxiRenderActor, FfxiRenderRoot,
+};
 use crate::routine_timeline::{ActiveSchedulers, VISIBILITY_SLOTS};
 use kuluu_render_core::components::WorldEntity;
 
@@ -83,7 +89,12 @@ pub struct ModelSlotVisibilityPlugin;
 
 impl Plugin for ModelSlotVisibilityPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (record_slot_toggles, apply_slot_toggles).chain());
+        app.add_message::<ActorLookPublished>().add_systems(
+            Update,
+            (record_slot_toggles, apply_slot_toggles)
+                .chain()
+                .after(poll_load_actor_tasks),
+        );
     }
 }
 
@@ -92,23 +103,50 @@ fn record_slot_toggles(
     actors: Query<
         (
             Entity,
-            &ActiveSchedulers,
+            Option<&ActiveSchedulers>,
             Option<&ModelSlotToggles>,
             Option<&FfxiRenderRoot>,
         ),
         With<WorldEntity>,
     >,
     render_actors: Query<&FfxiRenderActor>,
+    published: Option<MessageReader<ActorLookPublished>>,
 ) {
+    let replaced: HashSet<Entity> = published.map_or_else(HashSet::new, |mut published| {
+        published
+            .read()
+            .filter(|look| look.npc_model_changed)
+            .map(|look| look.wire_entity)
+            .collect()
+    });
     for (entity, scheds, current, root) in &actors {
-        let mut next = current.copied().unwrap_or_default();
-        let render = root.and_then(|root| render_actors.get(root.0).ok());
+        let model_replaced = replaced.contains(&entity);
+        // A finished routine stays listed for a time, and an actor with none can still hold
+        // toggles that a model change ends.
+        if scheds.is_none() && !(model_replaced && current.is_some()) {
+            continue;
+        }
+        let mut next = if model_replaced {
+            ModelSlotToggles::default()
+        } else {
+            current.copied().unwrap_or_default()
+        };
+        let current_root = root.map(|root| root.0);
+        let render = current_root.and_then(|root| render_actors.get(root).ok());
         let engaged = render.is_some_and(FfxiRenderActor::weapons_drawn);
         let mut fold = [None; VISIBILITY_SLOTS];
-        scheds.fold_slot_toggles(engaged, &mut fold);
-        next.take_fold(fold);
         let mut hide_fold = [None; VISIBILITY_SLOTS];
-        scheds.fold_slot_hides(&mut hide_fold);
+        // The routines of a replaced model, its `init` among them, set nothing on the new one.
+        let routines = scheds
+            .into_iter()
+            .flat_map(|scheds| &scheds.routines)
+            .filter(|routine| routine.model_root.is_none_or(|of| Some(of) == current_root));
+        for routine in routines {
+            let frame = routine.current_frame();
+            routine.fold_visibility_state_at(frame, engaged, 1.0, &mut fold);
+            routine.fold_slot_hide_state_at(frame, &mut hide_fold);
+        }
+        next.take_fold(fold);
         next.take_hide_fold(hide_fold);
         if let Some(render) = render {
             if render.locomotion_starts != next.seen_locomotion_starts {
@@ -148,7 +186,6 @@ fn apply_slot_toggles(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ffxi_actor_render::ActorLookPublished;
 
     // The equipment list drops slot identity: two identical swords are two entries of one file,
     // claimed main then sub, and the ranged file is the third weapon.

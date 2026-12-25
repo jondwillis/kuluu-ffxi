@@ -7235,6 +7235,11 @@ impl Plugin for ActorLoadPlugin {
                 Update,
                 ActorBodyFadeSet.after(kuluu_render_core::view_camera::self_body_fade_system),
             )
+            // A publication that changes the model ends the old colour task in the same update.
+            .configure_sets(
+                Update,
+                crate::routine_colour::RoutineColourSystems.after(poll_load_actor_tasks),
+            )
             .add_systems(
                 Update,
                 (
@@ -7569,6 +7574,11 @@ pub fn poll_load_actor_tasks(
                 .get(wire_entity)
                 .is_ok_and(|before| key.differs_only_in_seat(&before.0))
         });
+        let npc_model_changed = key.as_ref().is_some_and(|key| {
+            q_published_key
+                .get(wire_entity)
+                .is_ok_and(|before| key.is_npc_model_change(&before.0))
+        });
         match key.clone() {
             Some(key) => commands
                 .entity(wire_entity)
@@ -7581,7 +7591,7 @@ pub fn poll_load_actor_tasks(
             wire_entity,
             actor_root: root,
             seat_change_only,
-            npc_model_changed: false,
+            npc_model_changed,
         });
 
         // Animated mob extents need their own camera/picking policy (BakedActor, scene.rs);
