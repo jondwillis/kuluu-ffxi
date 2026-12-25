@@ -373,9 +373,10 @@ fn detail_of(
         count: row.count,
         required: objective.required,
         rewards: rewards_text(objective.sparks, objective.exp),
-        // Every Vana'Bout objective observed so far is not repeatable.
         state: DetailState::Plain,
+        // Every Vana'Bout objective observed so far is not repeatable.
         repeatable: false,
+        has_next_page: false,
         prompt: removal.stage != Stage::Detail,
         question: if removal.stage == Stage::Hold {
             DetailQuestion::Hold
@@ -471,6 +472,7 @@ mod tests {
             repeatable: false,
             name: name.into(),
             description: "Special Reward: 30 plaudits.".into(),
+            next_page: String::new(),
             required,
             sparks: 1000,
             exp: 5000,

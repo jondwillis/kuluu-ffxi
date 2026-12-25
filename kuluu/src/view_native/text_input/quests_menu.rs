@@ -617,6 +617,7 @@ mod tests {
                 repeatable: false,
                 name: name.into(),
                 description: String::new(),
+                next_page: String::new(),
                 required,
                 sparks: 0,
                 exp: 0,

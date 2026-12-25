@@ -12,7 +12,8 @@
 //! repeatable), the required count, sparks, EXP, capacity points, and Unity
 //! accolades (docs/roe-data-sources-20261215.md section 1). A d_msg field
 //! table follows at 0x20: short name, an integer, full name, ".",
-//! description, "".
+//! description, and a second page of description that is empty in most
+//! records.
 
 use std::collections::HashMap;
 
@@ -40,6 +41,7 @@ const ACCOLADES_WORD: usize = 7;
 const FIELDS_OFFSET: usize = 0x20;
 const NAME_FIELD: usize = 0;
 const DESCRIPTION_FIELD: usize = 4;
+const NEXT_PAGE_FIELD: usize = 5;
 
 /// One objective of the table.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,6 +53,8 @@ pub struct RoeObjective {
     pub repeatable: bool,
     pub name: String,
     pub description: String,
+    /// The description's second page, empty when it has none.
+    pub next_page: String,
     /// The count that completes the objective.
     pub required: u32,
     pub sparks: u32,
@@ -172,6 +176,9 @@ fn parse_record(record: &[u8]) -> Option<RoeObjective> {
         repeatable: word(REPEATABLE_WORD)? != 0,
         name,
         description: text(fields, DESCRIPTION_FIELD)
+            .map(|text| pair_symbols(&text))
+            .unwrap_or_default(),
+        next_page: text(fields, NEXT_PAGE_FIELD)
             .map(|text| pair_symbols(&text))
             .unwrap_or_default(),
         required: word(REQUIRED_WORD)?,

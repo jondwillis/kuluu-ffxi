@@ -6,7 +6,9 @@
 //! the objective title after a round mark, the indented description,
 //! `Number Required : count/required`, the reward heading with the repeatable
 //! flag, and the rewards. The last three stay at the window's foot while the
-//! description clips above them. The question stands in a second box under it,
+//! description clips above them. A down triangle beside the last description
+//! line marks a second page; the pane does not page to it, because what the
+//! reference shows there is unobserved. The question stands in a second box under it,
 //! with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
 //! reference shows two questions in turn: `Remove
@@ -27,6 +29,7 @@ use bevy::text::{LetterSpacing, LineHeight};
 
 use super::menu_list::{self, MenuList, MenuListRow, WrappedQuestion};
 use super::menu_navigation::{MenuPageId, MenuRoute};
+use super::pixel_shape::{apex_triangle, spawn_shape};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
 use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, VANABOUT_PAGE};
@@ -73,6 +76,11 @@ const TITLE_GAP: Length = space::MARGIN;
 const MARK_LEFT: Length = space::GUTTER.times(6.0);
 const TITLE_INDENT: Length = space::GUTTER.times(14.0);
 const DESCRIPTION_INDENT: Length = space::MARGIN.plus(space::GUTTER);
+// The next-page triangle, sized and inset as the reference draws it.
+const NEXT_ARROW_WIDTH: f32 = 13.0;
+const NEXT_ARROW_ROWS: u8 = 12;
+const NEXT_ARROW_RIGHT: Length = space::GUTTER.times(2.0);
+const NEXT_ARROW_BOTTOM: Length = space::GUTTER;
 
 /// The question over the Yes | No row.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -111,6 +119,8 @@ pub struct VanaboutDetail {
     pub rewards: String,
     pub repeatable: bool,
     pub state: DetailState,
+    /// The description has a second page, marked by the down triangle.
+    pub has_next_page: bool,
     pub prompt: bool,
     pub question: DetailQuestion,
     pub hold: f32,
@@ -158,6 +168,10 @@ pub struct VanaboutDetailPresentationAvailable;
 
 #[derive(Component)]
 struct Surface(DrawKey);
+
+/// The down triangle of a description with a second page.
+#[derive(Component)]
+struct NextPageArrow;
 
 /// The description's share of the detail window, which clips a long one.
 #[derive(Component)]
@@ -319,7 +333,7 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
             ))
             .with_children(|viewport| {
                 if !detail.description.is_empty() {
-                    viewport.spawn(line(detail.description.clone(), theme::TEXT));
+                    spawn_description(viewport, detail);
                 }
             });
             if detail.state == DetailState::Done {
@@ -345,6 +359,43 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
                 }
             });
             pane.spawn(line(detail.rewards.clone(), theme::TEXT));
+        });
+}
+
+/// The description, with the next-page triangle beside its last line. The
+/// triangle takes no room from the text, so the text wraps as it does without
+/// one.
+fn spawn_description(viewport: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
+    viewport
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            flex_shrink: 0.0,
+            ..default()
+        })
+        .with_children(|block| {
+            block.spawn(line(detail.description.clone(), theme::TEXT));
+            if !detail.has_next_page {
+                return;
+            }
+            block
+                .spawn((
+                    NextPageArrow,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        right: NEXT_ARROW_RIGHT.val(),
+                        bottom: NEXT_ARROW_BOTTOM.val(),
+                        ..default()
+                    },
+                ))
+                .with_children(|slot| {
+                    spawn_shape(
+                        slot,
+                        NEXT_ARROW_WIDTH,
+                        f32::from(NEXT_ARROW_ROWS),
+                        &apex_triangle(NEXT_ARROW_WIDTH, NEXT_ARROW_ROWS, false),
+                        theme::TEXT,
+                    );
+                });
         });
 }
 

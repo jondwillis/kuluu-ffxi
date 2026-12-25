@@ -38,6 +38,7 @@ fn objective(id: u16, name: &str, required: u32) -> RoeObjective {
         repeatable: false,
         name: name.into(),
         description: "Open the main menu.".into(),
+        next_page: String::new(),
         required,
         sparks: 100,
         exp: 300,
