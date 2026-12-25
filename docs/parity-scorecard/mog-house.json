@@ -1165,6 +1165,16 @@
    "bead": "kuluu-next-q8f1e.6",
    "evidence": "artifacts/implement-084c-w343/layout/reference-vs-kuluu.jpg; artifacts/implement-084c-w315/c1-cursor.png, full-w1.png, w-w2.png; docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
    "identity": "084c-w343-d7bf330db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: a new 1F wall placement with slot 0 held opens the cursor on slot 0",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens on slot 0 also when it is held; Kuluu opens on the first free slot (slot 1).",
+   "bead": "kuluu-next-q8f1e.9",
+   "evidence": "artifacts/implement-084c-w372/kuluu_1f_second_cursor_slot1.png, kuluu_placement_extra.txt; artifacts/implement-084c-w315/c1-cursor.png; docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json",
+   "identity": "084c-w372-41821ed12"
   }
  ]
 }

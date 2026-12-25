@@ -1,0 +1,57 @@
+{
+ "actor": "implement-084c-w372",
+ "date": "2026-12-25",
+ "host": "Laptop.local (MacBook)",
+ "beads": ["kuluu-next-zdd.7.13", "kuluu-next-zdd.6.13", "kuluu-next-q8f1e.9"],
+ "reference": "build/reference-november (pin 4cb22de1), game 30261102_0, baseline profile, 1280x720, --timing (30 FPS)",
+ "kuluu": "build/implement-084c-w347/bin/kuluu-41821ed12 (commit 41821ed12, batch 19); the party-pick Kuluu half is the stored 1c157d340 frames of implement-084c-w320",
+ "fixture": "Shared xi-trial, West Ronfaure (100) at -126,-62,273. Surveythrr (charid 13, reference, leader) and Surveythrn (charid 14, headless partner from the 41821ed12 build). Party disbanded; positions, stats and settings unchanged (artifacts/implement-084c-w372/fixture_before.txt, fixture_after.txt). Mog House: private local slot 1 (--why db), Surveythrn, two Vana'clock (3706) inserted in Mog Safe slots 20-21, moghouse=14, mhflag=39 (1F).",
+ "frames": "artifacts/implement-084c-w372/",
+ "kuluu-next-zdd.7.13": {
+  "title": {
+   "first_entry": "A list opened before any search was sent in this Search menu session shows the static title 'Search'. Cursor moves do not change it.",
+   "after_send": "After a search is sent in the Search menu session, the list shows its own title, scrolling with a two-space gap: Monstrosity area list 'Search by Area', Comment list 'Comment Type'. The Monstrosity list stays open, so it changes at once. It keeps the title after Escape and reopen.",
+   "reset": "Leaving the Search menu for the Commands menu resets to 'Search'.",
+   "cross_list": "The stored implement-084c-w302 comment_list.png shows 'Comment Type' on the first Comment entry after Monstrosity sends in the same session."
+  },
+  "help_follows_cursor": "The help changes on cursor move, before any pick.",
+  "monstrosity_rows": {
+   "Current Area": "Select area to search.",
+   "Current Region": "Search current region.",
+   "All Areas": "Search all areas.",
+   "Uleguerand Range (Lv90, 4th row on Surveythrr only)": "Select area to search."
+  },
+  "comment_rows": {
+   "EXP Party": "Looking for party or party members to raise job levels.",
+   "Battle Content": "Looking for party or party members to participate in battle content.",
+   "Missions & Quests": "Looking for party or party members to go on missions or quests.",
+   "Item": "Looking to buy or sell items.",
+   "Linkshell": "Looking for linkshells or linkshell members.",
+   "Looking for Friends": "Looking for friends.",
+   "Others": "Miscellaneous comments."
+  },
+  "kuluu_static_reading": "kuluu-render-windows/src/hud/search_criteria.rs pick_help returns AREA_HELP for every Monstrosity row; the Comment rows already follow the cursor. hud/menu_help_bar.rs gives the pick list results_title ('Search'). hud/map_change.rs SEARCH_BY_AREA_TITLE already holds 'Search by Area'; hud/menu_help_bar/marquee.rs scrolls titles.",
+  "unobserved": "Why Surveythrr has the Uleguerand Range row and its Kuluu counterpart (Kuluu builds its rows from SearchArea::ROWS). The titles of the other criteria windows after a send."
+ },
+ "kuluu-next-zdd.6.13": {
+  "rule": "Entry to a member pick (Rearrange, Focus, Rmv. Member) draws the empty help bar within about 0.12 s. It holds about 3.05 s, then fades out over about 0.3 s (not a cut); the Help and Network frame labels fade with it. A cursor move during the hold starts the same fade at once. The bar does not return on later cursor moves; Escape restores the Party help.",
+  "fade_seconds_after_the_enter_send": {
+   "rearrange_1": [3.16, 3.50],
+   "rearrange_2": [3.20, 3.45],
+   "focus": [3.17, 3.48],
+   "remove_member_not_confirmed": [3.17, 3.48],
+   "rearrange_with_down_sent_at_1.88": [1.90, 2.21]
+  },
+  "method": "capture_windows.py at 30 fps with the send stamped on the same monotonic clock; mean luminance of the bar (artifacts/implement-084c-w372/timing/).",
+  "other_observation": "The Rmv. Member pick keeps the Party menu on screen; Rearrange and Focus close it.",
+  "unobserved": ["Chg. Leader pick", "pick with a first Rearrange mark set", "a member-role reference run"]
+ },
+ "kuluu-next-q8f1e.9": {
+  "reference": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json: each new 1F placement opens on slot 0, also when slot 0 is held. Six clocks went to five slots, so later placements opened with slot 0 held. Not re-run.",
+  "kuluu": "1F, slot 0 held by the first clock: the second clock's cursor opened on slot 1 (kuluu_1f_second_cursor_slot1.png). Enter placed it with column 1 (kuluu_placement_extra.txt).",
+  "result": "different",
+  "owner": "kuluu-render-world/src/mog_layout.rs wall_cursor (first free slot when edit.from is None)",
+  "upper_floor": "On 2F (mhflag 231) Kuluu also opened the second placement past held slot 0, on column 1 (kuluu_2f_second_cursor.png). The reference 2F opening slot is unobserved."
+ },
+ "golden": "none: the two-client state paths do not decide these rows."
+}
