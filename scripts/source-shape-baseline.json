@@ -15,7 +15,7 @@
     "kuluu-render-effects": 1,
     "kuluu-render-gfx": 3,
     "kuluu-render-ui": 5,
-    "kuluu-render-windows": 2,
+    "kuluu-render-windows": 1,
     "kuluu-render-world": 1
    },
    "files": {
@@ -31,7 +31,6 @@
     "kuluu-render-gfx/src/sun_moon.rs": 1,
     "kuluu-render-ui/src/byte_space_ui/bevy_phase_oracle.rs": 3,
     "kuluu-render-ui/src/catalogue_art.rs": 2,
-    "kuluu-render-windows/src/hud/equipment_screen.rs": 1,
     "kuluu-render-windows/src/hud/menu_help_bar.rs": 1,
     "kuluu-render-world/src/nameplate_billboard.rs": 1,
     "kuluu-render/src/lib.rs": 1,
