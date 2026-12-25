@@ -1064,17 +1064,7 @@ impl<'a> Keepalive<'a> {
             }
             payload.extend(build_subpacket_clistatus(self.sub_seq));
             self.sub_seq = self.sub_seq.wrapping_add(1);
-            payload.extend(build_subpacket_unity_chat_setting(self.sub_seq, true));
-            self.sub_seq = self.sub_seq.wrapping_add(1);
-            if let Some(mode) = self.ctx.style_lock.zone_entry_mode(self.ctx.self_char_id) {
-                payload.extend(build_subpacket_style_lock(
-                    self.sub_seq,
-                    mode.as_u8(),
-                    false,
-                    &[],
-                ));
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-            }
+            push_zone_entry_settings(payload, &self.ctx, &mut self.sub_seq);
             payload.extend(build_subpacket_battlefield_req(self.sub_seq));
             self.sub_seq = self.sub_seq.wrapping_add(1);
             if std::mem::take(&mut self.server_message_request_pending) {

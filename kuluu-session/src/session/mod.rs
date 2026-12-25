@@ -958,22 +958,7 @@ async fn run_map_session(
         // group data on zone-in for a solo player.
         payload.extend(build_subpacket_clistatus(sub_seq));
         sub_seq = sub_seq.wrapping_add(1);
-        // The reference sends c2s 0x118 with Active right after 0x061 at every
-        // zone-in, even when the server holds Inactive; the server answers with
-        // a second status set that carries the final Unity chat preference.
-        payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
-        sub_seq = sub_seq.wrapping_add(1);
-        // The reference sends the saved style lock state in this burst, after
-        // 0x118 (docs/slash-command-november-retrial-observations.json, `zone_in`).
-        if let Some(mode) = ctx.style_lock.zone_entry_mode(ctx.self_char_id) {
-            payload.extend(build_subpacket_style_lock(
-                sub_seq,
-                mode.as_u8(),
-                false,
-                &[],
-            ));
-            sub_seq = sub_seq.wrapping_add(1);
-        }
+        push_zone_entry_settings(&mut payload, &ctx, &mut sub_seq);
         payload.extend(build_subpacket_battlefield_req(sub_seq));
         sub_seq = sub_seq.wrapping_add(1);
         // A shell reported equipped in the zone-in burst (s2c 0x0E0) is asked
@@ -1039,6 +1024,27 @@ async fn run_map_session(
         chat_receipts,
     )
     .await
+}
+
+/// Appends the settings the zone-in burst sends after 0x061.
+///
+/// The reference sends c2s 0x118 with Active at every zone-in, even when the
+/// server holds Inactive; the server answers with a second status set that
+/// carries the final Unity chat preference. It sends the recorded style lock
+/// state as c2s 0x053 after that
+/// (docs/slash-command-november-retrial-observations.json, `zone_in`).
+fn push_zone_entry_settings(payload: &mut Vec<u8>, ctx: &MapConnectionContext, sub_seq: &mut u16) {
+    payload.extend(build_subpacket_unity_chat_setting(*sub_seq, true));
+    *sub_seq = sub_seq.wrapping_add(1);
+    if let Some(mode) = ctx.style_lock.zone_entry_mode(ctx.self_char_id) {
+        payload.extend(build_subpacket_style_lock(
+            *sub_seq,
+            mode.as_u8(),
+            false,
+            &[],
+        ));
+        *sub_seq = sub_seq.wrapping_add(1);
+    }
 }
 
 /// What the session publishes when it claims InZone: the stage, the area
