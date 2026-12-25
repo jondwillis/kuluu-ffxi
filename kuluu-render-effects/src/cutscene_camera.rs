@@ -1103,6 +1103,24 @@ impl CameraFrame {
     }
 }
 
+/// Tells every actor model whether it drives the event camera, from the one owner of that state.
+/// An event end, a zone change and a camera that another actor takes all clear the old driver's
+/// mark, and a model that is rebuilt during the event gets it back.
+pub fn mark_actor_camera_driver(
+    tasks: Res<CutsceneCameraTasks>,
+    mut q_actors: Query<(
+        &ChildOf,
+        &mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor,
+    )>,
+) {
+    for (parent, mut actor) in &mut q_actors {
+        let drives = tasks.actor_camera() == Some(parent.parent());
+        if actor.drives_event_camera() != drives {
+            actor.set_drives_event_camera(drives);
+        }
+    }
+}
+
 fn restore_projection(
     settings: &GraphicsSettings,
     q_cam: &mut Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
