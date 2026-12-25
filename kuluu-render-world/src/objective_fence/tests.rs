@@ -294,13 +294,11 @@ fn the_fence_blends_over_the_scene_and_never_adds_light() {
     }
 }
 
-#[test]
-fn a_pillar_is_a_thin_core_in_a_soft_glow_six_to_seven_times_as_wide() {
-    let mut app = app();
-    set(&mut app, Some(fence(3.0, true)));
+/// The texture of `M`'s material, as rows of texels from the top.
+fn texture_rows<M: Component>(app: &mut App) -> Vec<Vec<[u8; 4]>> {
     let material = app
         .world_mut()
-        .query_filtered::<&MeshMaterial3d<StandardMaterial>, With<ObjectiveFencePillar>>()
+        .query_filtered::<&MeshMaterial3d<StandardMaterial>, With<M>>()
         .iter(app.world())
         .next()
         .unwrap()
@@ -312,14 +310,97 @@ fn a_pillar_is_a_thin_core_in_a_soft_glow_six_to_seven_times_as_wide() {
         .unwrap()
         .base_color_texture
         .clone()
-        .expect("the pillar profile is a texture");
-    let images = app.world().resource::<Assets<Image>>();
-    let data = images.get(&texture).unwrap().data.clone().unwrap();
-    let texels = data.as_chunks::<4>().0;
-    let core = texels.iter().filter(|texel| texel[1] > 200).count() as f32;
-    let glow = texels.iter().filter(|texel| texel[3] > 25).count() as f32;
-    assert!((5.5..=7.5).contains(&(glow / core)), "{glow} over {core}");
-    assert_eq!(texels[0][3], 0);
-    assert_eq!(texels[texels.len() - 1][3], 0);
-    assert_eq!(texels[texels.len() / 2], [176, 236, 255, 255]);
+        .expect("the profile is a texture");
+    let image = app
+        .world()
+        .resource::<Assets<Image>>()
+        .get(&texture)
+        .unwrap();
+    let width = image.width() as usize;
+    image
+        .data
+        .as_ref()
+        .unwrap()
+        .chunks_exact(width * 4)
+        .map(|row| row.as_chunks::<4>().0.to_vec())
+        .collect()
+}
+
+/// One channel of `texel` blended over dark ground, in linear light as the
+/// renderer blends it, back in sRGB.
+fn over_dark_ground(texel: [u8; 4], channel: usize) -> f32 {
+    let linear = |value: u8| Color::srgb_u8(value, value, value).to_linear().red;
+    let alpha = texel[3] as f32 / 255.0;
+    let blended = linear(texel[channel]) * alpha + linear(30) * (1.0 - alpha);
+    Color::linear_rgb(blended, blended, blended).to_srgba().red * 255.0
+}
+
+/// The width in yalms of the columns of `row` that `inside` accepts.
+fn width_yalms(row: &[[u8; 4]], inside: impl Fn([u8; 4]) -> bool) -> f32 {
+    row.iter().filter(|texel| inside(**texel)).count() as f32 / row.len() as f32 * PILLAR_WIDTH
+}
+
+/// docs/fence-conquest-stage3-kuluu-check-implement-084c-w439-20261225.json,
+/// `core_width_px` and `half_brightness_width_px`: at radius 6 and 3 the
+/// reference core and half-brightness widths are about 0.03 and 0.16 yalm.
+/// docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json,
+/// `halo_width`: the soft glow spans about 0.65 yalm.
+#[test]
+fn a_pillar_is_a_thin_core_in_a_narrow_bright_band_and_a_wide_faint_glow() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    let rows = texture_rows::<ObjectiveFencePillar>(&mut app);
+    let foot = rows.last().unwrap();
+    let core = width_yalms(foot, |texel| over_dark_ground(texel, 1) >= 190.0);
+    let half = width_yalms(foot, |texel| over_dark_ground(texel, 2) >= 160.0);
+    let glow = width_yalms(foot, |texel| texel[3] > 25);
+    assert!((0.025..=0.055).contains(&core), "core {core}");
+    assert!((0.14..=0.19).contains(&half), "half brightness {half}");
+    assert!((0.55..=0.7).contains(&glow), "glow {glow}");
+    assert_eq!(foot[0][3], 0);
+    assert_eq!(foot[foot.len() - 1][3], 0);
+    assert_eq!(foot[foot.len() / 2], [176, 236, 255, 255]);
+}
+
+/// The w439 check record, `verdict`: the reference pillar tips taper, as in
+/// artifacts/implement-084c-w412/14-fence-bright-r10-yaw0.png.
+#[test]
+fn a_pillar_tip_narrows_and_fades_out() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    let rows = texture_rows::<ObjectiveFencePillar>(&mut app);
+    assert!(rows.len() > 16, "{}", rows.len());
+    assert!(rows[0].iter().all(|texel| texel[3] == 0));
+    let middle = rows[0].len() / 2;
+    let tip = &rows[rows.len() / 16];
+    let foot = rows.last().unwrap();
+    assert!((1..255).contains(&tip[middle][3]), "{:?}", tip[middle]);
+    let lit = |row: &[[u8; 4]]| width_yalms(row, |texel| texel[3] > 25);
+    assert!(lit(tip) < lit(foot));
+    assert_eq!(rows[rows.len() / 2], *foot);
+}
+
+/// The w439 check record, `curtain`: the reference frames show no curtain
+/// edge.
+#[test]
+fn the_curtain_is_barely_visible_and_has_no_top_edge() {
+    let mut app = app();
+    set(&mut app, Some(fence(6.0, true)));
+    let rows = texture_rows::<ObjectiveFenceCurtain>(&mut app);
+    assert!(rows[0].iter().all(|texel| texel[3] == 0));
+    assert!(rows.iter().flatten().all(|texel| texel[3] <= 16));
+    assert!(rows.last().unwrap().iter().all(|texel| texel[3] > 0));
+}
+
+/// docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
+/// `contradictions`: at a view angle of exactly 0 the reference shows the set
+/// for an angle just below 0.
+#[test]
+fn a_forward_along_game_x_takes_the_set_below_the_step() {
+    assert_eq!(first_drawn_pillar(Vec2::new(1.0, 0.0)), 21);
+    assert_eq!(first_drawn_pillar(Vec2::new(1.0, -0.0)), 21);
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    look(&mut app, CENTRE, 0.0);
+    assert_eq!(first_drawn(&mut app), 21);
 }

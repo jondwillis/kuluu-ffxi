@@ -68,8 +68,9 @@ impl FishingGate {
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct FishingSpot(pub FishingGate);
 
-/// Whether the ground under the player refuses a chocobo dig. Recomputed with
-/// [`FishingSpot`]; it stays `false` (fail open) until zone collision loads.
+/// Whether the ground under the player fails the chocobo dig floor test. Recomputed with
+/// [`FishingSpot`]; it stays `false` (fail open) until zone collision loads. The zone and
+/// chocobo rules are the consumer's.
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct DigSpot {
     pub refused: bool,
@@ -154,11 +155,11 @@ pub fn update_fishing_spot(
         }
     }
     #[allow(unused_mut)]
-    let mut dig_refused = snapshot.zone_id.is_some_and(is_dig_refusing_zone);
+    let mut dig_refused = false;
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(geom) = geom.as_deref().filter(|g| g.tri_count() > 0) {
         let pos = kuluu_render_actors::scene::ffxi_to_bevy(snapshot.self_pos.pos);
-        dig_refused |= !kuluu_render_gfx::dat_mzb::ground_allows_dig(geom, pos);
+        dig_refused = !kuluu_render_gfx::dat_mzb::ground_allows_dig(geom, pos);
     }
     if dig.refused != dig_refused {
         dig.refused = dig_refused;

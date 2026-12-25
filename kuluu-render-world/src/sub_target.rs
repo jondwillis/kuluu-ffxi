@@ -287,9 +287,9 @@ pub fn action_flags(action: SubTargetAction) -> TargetFlags {
         SubTargetAction::Ability(id) => {
             ffxi_vocab::valid_target::ability(id).unwrap_or(TargetFlags(TargetFlags::SELF))
         }
-        SubTargetAction::WeaponSkill(_) | SubTargetAction::Ranged => {
-            TargetFlags(TargetFlags::ENEMY)
-        }
+        SubTargetAction::WeaponSkill(_)
+        | SubTargetAction::MonsterSkill(_)
+        | SubTargetAction::Ranged => TargetFlags(TargetFlags::ENEMY),
         SubTargetAction::Item { .. } => TargetFlags(TargetFlags::SELF),
         // "Switch Target" re-engages, and the server's engage only accepts an
         // ENEMY-valid target (vendor/server/src/map/ai/controllers/

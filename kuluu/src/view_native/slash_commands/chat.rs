@@ -107,14 +107,14 @@ pub(crate) const CHAT_COMMANDS: &[Command] = &[
         handler: |_| SILENT,
     },
     Command {
-        names: &["assistj"],
+        names: &["assistj", "aj"],
         set: CommandSet::Retail,
         usage: "<text>",
         summary: "Assist J chat",
         handler: |c| chat_or_error(c, ffxi_proto::map::chat_kind::ASSIST_J),
     },
     Command {
-        names: &["assiste"],
+        names: &["assiste", "ae"],
         set: CommandSet::Retail,
         usage: "<text>",
         summary: "Assist E chat",

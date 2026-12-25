@@ -36,11 +36,16 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         usage: "",
         summary: "chocobo dig at current position (must be mounted on a chocobo)",
         handler: |c| {
-            if c.facts.dig_refused {
-                return SlashOutcome::Feedback(CommandFeedback::ModeLine {
-                    log_mode: 123,
-                    text: "You cannot dig here.".into(),
-                });
+            use crate::view_native::dig_gate::{dig_gate, DigGate};
+            match c.facts.dig.map(|dig| dig_gate(c.facts.in_mog_house, dig)) {
+                Some(DigGate::Silent) => return SILENT,
+                Some(DigGate::Refused) => {
+                    return SlashOutcome::Feedback(CommandFeedback::ModeLine {
+                        log_mode: 123,
+                        text: "You cannot dig here.".into(),
+                    });
+                }
+                Some(DigGate::Send) | None => {}
             }
             let self_id = c.self_char_id.unwrap_or(0);
             let self_index = c
@@ -539,9 +544,9 @@ pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
 /// target (defaults to the current target).
 pub(super) fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
-    // The reference refuses a bare `/shoot` with nothing or a monster selected.
-    // Another kind of target is unobserved.
-    if args.is_empty() && (ctx.current_target.is_none() || mob_targeted(ctx)) {
+    // The reference refuses a bare `/shoot` with nothing, a monster, an NPC or a
+    // player selected.
+    if args.is_empty() {
         return command_error(ctx);
     }
     let ((target_id, target_index), _) = match resolve_command_target(&args, ctx) {

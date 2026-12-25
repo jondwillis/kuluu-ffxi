@@ -6,8 +6,8 @@ use kuluu_render::Preset;
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
 use kuluu_session::state::{
-    ActionKind, AgentCommand, CheckKind, ConfigFlag, FlagChange, HealMode, ReqLogoutKind,
-    StyleLockMode,
+    ActionKind, AgentCommand, CheckKind, ConfigFlag, FlagChange, HealMode, MogMenuRow,
+    ReqLogoutKind, StyleLockMode,
 };
 
 use crate::view_native::client_options::{OptionCommand, OptionRequest, Switch};
@@ -166,6 +166,9 @@ pub struct SlashFacts<'a> {
     /// The player's job and pet abilities. `None` until the server's lists
     /// arrive; `/pet` and `/bstpet` then name nothing.
     pub abilities: Option<AbilityFacts<'a>>,
+    /// The monipulator's learned skills by id and name. `None` for a player
+    /// who is not a monipulator.
+    pub monster_skills: Option<&'a [(u16, String)]>,
     /// The server reports the drawn-weapon stance even when the battle target has disappeared.
     pub attack_stance: bool,
     /// A sub-target cursor is up (`SceneState::sub_target_open`).
@@ -178,8 +181,10 @@ pub struct SlashFacts<'a> {
     pub on_chair: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
-    /// The ground under the player or the zone refuses a chocobo dig.
-    pub dig_refused: bool,
+    /// What the `/dig` rule reads. `None` sends every `/dig`.
+    pub dig: Option<super::dig_gate::DigFacts>,
+    /// The player stands in their own Mog House.
+    pub own_mog_house: bool,
     /// An event frame is up.
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.
@@ -1185,6 +1190,50 @@ impl Plugin for ConflictCommandsPlugin {
     }
 }
 
+/// The Mog House words that take a Mog Menu row
+/// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+pub(crate) const MOG_HOUSE_COMMANDS: &[Command] = &[
+    Command {
+        names: &["layout"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "rearrange the furniture in your Mog House",
+        handler: |c| mog_menu_row_command(c, MogMenuRow::Layout),
+    },
+    Command {
+        names: &["garden"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "grow plants in your flowerpots",
+        handler: |c| mog_menu_row_command(c, MogMenuRow::Gardening),
+    },
+];
+
+/// Both words with an argument are unobserved.
+fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
+    if !c.rest.is_empty() {
+        unsupported(c)
+    } else if c.facts.own_mog_house {
+        SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row })
+    } else {
+        command_error(c)
+    }
+}
+
+/// Owns the Mog House words: registers [`MOG_HOUSE_COMMANDS`] with the shared
+/// dispatcher. With this plugin omitted they are unclaimed.
+pub struct MogHouseCommandsPlugin;
+
+impl Plugin for MogHouseCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Mog House", MOG_HOUSE_COMMANDS)
+            .unwrap_or_else(|e| panic!("MogHouseCommandsPlugin: {e}"));
+    }
+}
+
 /// The words that open the Delivery Box. The reference gave both the same
 /// command id and ignored any argument (docs/storage-command-observations.json).
 pub(crate) const DELIVERY_BOX_COMMANDS: &[Command] = &[Command {
@@ -1251,9 +1300,7 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "<skill> [target]",
         summary: "monster skill",
-        // Kuluu has no Monstrosity form, and the reference refuses every
-        // form for a player who is not a monster.
-        handler: command_error,
+        handler: monster_skill_command,
     },
     Command {
         names: &["mount"],
@@ -1398,6 +1445,49 @@ fn pet_ability_command(
             })
         }
         Ok(TargetArg::Picker { .. }) | Err(_) => command_error(c),
+    }
+}
+
+/// `/monsterskill <name> <target>` for a monipulator
+/// (docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json).
+/// The reference refuses every form for a player who is not a monster. A name
+/// without a target is unobserved and takes the command error.
+fn monster_skill_command(c: &SlashCtx) -> SlashOutcome {
+    let args = split_command_args(c.rest);
+    let skill_id = c
+        .facts
+        .monster_skills
+        .zip(args.first())
+        .and_then(|(learned, word)| {
+            learned
+                .iter()
+                .find(|(_, name)| name.eq_ignore_ascii_case(word))
+        })
+        .map(|(id, _)| *id);
+    let Some(skill_id) = skill_id.filter(|_| args.len() > 1) else {
+        return command_error(c);
+    };
+    if c.zone_id == Some(crate::view_native::text_input::monstrosity_edit::FERETORY_ZONE) {
+        return SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CANNOT_USE_HERE,
+        ));
+    }
+    match resolve_command_target(&args[1..], c) {
+        Ok(TargetArg::Resolved((target_id, target_index), _)) => {
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id,
+                target_index,
+                kind: ActionKind::MonsterSkill {
+                    skill_id: u32::from(skill_id),
+                },
+            })
+        }
+        Ok(TargetArg::Picker { narrow, .. }) => SlashOutcome::OpenSubTarget {
+            action: kuluu_render::input_mode::SubTargetAction::MonsterSkill(skill_id),
+            narrow,
+        },
+        Err(_) => command_error(c),
     }
 }
 
@@ -2288,6 +2378,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
         .register("Social status", SOCIAL_STATUS_COMMANDS)
         .unwrap();
     registry.register("Storage", STORAGE_COMMANDS).unwrap();
+    registry.register("Mog House", MOG_HOUSE_COMMANDS).unwrap();
     registry
         .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)
         .unwrap();
@@ -2471,7 +2562,9 @@ const EVENT_ALLOWED_COMMANDS: &[&str] = &[
     "linkshell",
     "linkshell2",
     "assistj",
+    "aj",
     "assiste",
+    "ae",
     "unity",
     "tell",
     "emote",
@@ -2511,9 +2604,7 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 const BARE_COMMAND_ERRORS: &[&str] = &[
     "befriend",
     "mailbox",
-    "layout",
     "remodel",
-    "garden",
     "seacom",
     "deliverybox",
     "sendpost",
@@ -4413,6 +4504,93 @@ pub(crate) mod tests {
         }
     }
 
+    /// A monipulator's `/monsterskill` with the skills Foot Kick and Dust
+    /// Cloud learned, on a targeted Wild Rabbit in `zone`.
+    fn parse_monster_line(line: &str, zone: u16, monster: bool) -> SlashOutcome {
+        let entities = vec![
+            ent(1, "Self", EntityKind::Pc, 0.0, 0.0),
+            ent(7, "Wild Rabbit", EntityKind::Mob, 1.0, 0.0),
+        ];
+        let learned = [
+            (257, "Foot Kick".to_string()),
+            (258, "Dust Cloud".to_string()),
+        ];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            Some(7),
+            Some(zone),
+            Some(1),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            SlashFacts {
+                monster_skills: monster.then_some(&learned[..]),
+                ..Default::default()
+            },
+        )
+    }
+
+    /// docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json,
+    /// `monster_skill.reference_slash`: c2s 0x01A with ActionID 0x19 and the
+    /// skill id on the targeted monster.
+    #[test]
+    fn monsterskill_sends_the_named_skill_for_a_monipulator() {
+        let out = parse_monster_line("/monsterskill \"Foot Kick\" <t>", 100, true);
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::Command(AgentCommand::Action {
+                    target_id: 7,
+                    target_index: 7,
+                    kind: ActionKind::MonsterSkill { skill_id: 257 },
+                })
+            ),
+            "{out:?}"
+        );
+        let out = parse_monster_line("/monsterskill \"foot kick\" <stnpc>", 100, true);
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::OpenSubTarget {
+                    action: kuluu_render::input_mode::SubTargetAction::MonsterSkill(257),
+                    ..
+                }
+            ),
+            "{out:?}"
+        );
+    }
+
+    #[test]
+    fn monsterskill_refuses_what_the_record_does_not_show() {
+        for (line, monster) in [
+            ("/monsterskill \"Foot Kick\" <t>", false),
+            ("/monsterskill", true),
+            ("/monsterskill \"Foot Kick\"", true),
+            ("/monsterskill Zzzqq <t>", true),
+        ] {
+            let out = parse_monster_line(line, 100, monster);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+        // The reference refused a monster skill in the Feretory.
+        let out = parse_monster_line("/monsterskill \"Foot Kick\" <t>", 285, true);
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::CANNOT_USE_HERE,
+                    ..
+                })
+            ),
+            "{out:?}"
+        );
+    }
+
     #[test]
     fn shorthand_words_refuse_as_the_reference_does() {
         for line in [
@@ -5477,6 +5655,39 @@ pub(crate) mod tests {
             })
         ));
     }
+    const RIDING_ON_STONE: crate::view_native::dig_gate::DigFacts =
+        crate::view_native::dig_gate::DigFacts {
+            on_chocobo: true,
+            chocobo_index: 0,
+            ground_refused: true,
+            s_zone: false,
+        };
+
+    #[test]
+    fn a_silent_dig_gate_sends_and_prints_nothing() {
+        let entities = vec![ent(42, "Me", EntityKind::Pc, 0.0, 0.0)];
+        for facts in [
+            SlashFacts {
+                in_mog_house: true,
+                dig: Some(RIDING_ON_STONE),
+                ..Default::default()
+            },
+            SlashFacts {
+                dig: Some(crate::view_native::dig_gate::DigFacts {
+                    on_chocobo: false,
+                    ..RIDING_ON_STONE
+                }),
+                ..Default::default()
+            },
+        ] {
+            let outcome = parse_with_facts("/dig", &entities, facts);
+            assert!(
+                matches!(outcome, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{outcome:?}"
+            );
+        }
+    }
+
     /// The reference prints "You cannot dig here." in mode 123 and sends no action when the
     /// ground refuses (kuluu-next-yqoc).
     #[test]
@@ -5486,7 +5697,7 @@ pub(crate) mod tests {
             "/dig",
             &entities,
             SlashFacts {
-                dig_refused: true,
+                dig: Some(RIDING_ON_STONE),
                 ..Default::default()
             },
         );
@@ -6477,6 +6688,56 @@ pub(crate) mod tests {
                     "{line} {target:?}: {got:?}"
                 );
             }
+        }
+    }
+
+    /// The reference refuses a bare `/shoot` with an NPC or another player
+    /// selected, and prints nothing for `/invite` and `/autogroup` there
+    /// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+    #[test]
+    fn bare_shoot_on_an_npc_or_a_player_is_a_command_error() {
+        let entities = [
+            ent(1, "Friend", EntityKind::Pc, 0.0, 0.0),
+            ent(2, "Aravoge", EntityKind::Npc, 0.0, 0.0),
+        ];
+        for target in [1, 2] {
+            let parse =
+                |line: &str| parse_slash_as(line, &entities, None, Some(target), &[], None, None);
+            let got = parse("/shoot");
+            assert!(is_command_error(&got, "/shoot"), "{target}: {got:?}");
+            for line in ["/invite", "/autogroup"] {
+                let got = parse(line);
+                assert!(
+                    matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                    "{line} {target}: {got:?}"
+                );
+            }
+        }
+    }
+
+    /// The reference opens Layout and the furnishing chooser from these words in
+    /// the own Mog House and refuses them elsewhere
+    /// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+    #[test]
+    fn layout_and_garden_open_their_mog_menu_rows_in_the_own_house_only() {
+        for (line, row) in [
+            ("/layout", MogMenuRow::Layout),
+            ("/garden", MogMenuRow::Gardening),
+        ] {
+            let inside = SlashFacts {
+                own_mog_house: true,
+                ..Default::default()
+            };
+            let got = parse_with_facts(line, &empty_entities(), inside);
+            assert!(
+                matches!(
+                    got,
+                    SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row: taken }) if taken == row
+                ),
+                "{line}: {got:?}"
+            );
+            let got = parse_with_facts(line, &empty_entities(), SlashFacts::default());
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
         }
     }
 
@@ -9904,6 +10165,14 @@ pub(crate) mod tests {
             ),
             (
                 "/assiste hello assist e",
+                |c| matches!(c, AgentCommand::Chat { kind: 0x23, text } if text == "hello assist e"),
+            ),
+            (
+                "/aj hello assist",
+                |c| matches!(c, AgentCommand::Chat { kind: 0x22, text } if text == "hello assist"),
+            ),
+            (
+                "/ae hello assist e",
                 |c| matches!(c, AgentCommand::Chat { kind: 0x23, text } if text == "hello assist e"),
             ),
             ("/tell Bob hi", |c| matches!(c, AgentCommand::Tell { .. })),

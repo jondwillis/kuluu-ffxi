@@ -39,6 +39,7 @@ mod publish_magic;
 
 pub(super) use input::*;
 pub(super) use model::*;
+pub(super) use monster::learned_skills as learned_monster_skills;
 pub(super) use plugin::*;
 use publish_ability::*;
 use publish_magic::*;

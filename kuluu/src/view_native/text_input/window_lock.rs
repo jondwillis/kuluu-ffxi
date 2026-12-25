@@ -64,7 +64,10 @@ fn close_windows_at_lock_system(
 fn prompt_target_lost(state: &SubTargetState, scene: &SceneState) -> bool {
     if !matches!(
         state.action,
-        SubTargetAction::Spell(_) | SubTargetAction::Ability(_) | SubTargetAction::WeaponSkill(_)
+        SubTargetAction::Spell(_)
+            | SubTargetAction::Ability(_)
+            | SubTargetAction::WeaponSkill(_)
+            | SubTargetAction::MonsterSkill(_)
     ) {
         return false;
     }

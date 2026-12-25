@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-25",
+  "actor": "implement-084c-w455",
+  "beads": ["kuluu-next-1yjl.40", "kuluu-next-1yjl.93"],
+  "kuluu": {
+    "executable": "build/implement-084c-stage5/bin/kuluu-4ca91164f",
+    "sha256": "1b660e175e5a112372cadd234ef6b89a2351af8970118a0e4284a1caefd06419",
+    "commit": "4ca91164f (stage branch implement-084c-stage5; not on main at the time of the check)",
+    "profile": "Baseline menu. --graphics-profile saved with a private HOME seeded from a minimal-ui runtime, so style-lock.json persists across launches. Game 30261102_0. RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x00C,0x118,0x11B,0x053,0x01A.",
+    "fixture": "Surveythrn (account sv3nat1114, character id 14), shared server xi-trial, solo."
+  },
+  "reference": "No new reference launch. Style lock: docs/slash-command-november-retrial-observations.json followup_trials[1] and artifacts/1yjl.39-c7a1/ref{2,3,4,5}/allpk-*.json. Dig: the sample points and results in the kuluu-next-1yjl.93 and yqoc notes, and docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json.",
+  "artifact_root": "artifacts/implement-084c-w455",
+  "style_lock": {
+    "no_record": "First login with no style-lock.json entry: no 0x053 in the burst.",
+    "enable": "'/lockstyle on' sent mode 4, printed 'Style lock mode enabled.', and saved true for character 14.",
+    "zone_on": "'!zone 101': one 0x053 mode 1, in the datagram after 0x00C and 0x118, before 0x01A. None after the view reported the zone.",
+    "relaunch_on": "Login after a client restart: one 0x053 mode 1, same position.",
+    "zone_off": "'/lockstyle off' sent mode 0 and saved false. '!zone 100': one 0x053 mode 0, same position.",
+    "payload": "136 bytes, count 0, mode byte 1 or 0, all other body bytes 0. The reference bytes agree.",
+    "difference": "The reference also sends c2s 0x11B (body 01000000) between 0x118 and 0x053. Kuluu sends no 0x11B at zone entry.",
+    "traces": ["run1-trace.log", "run2-trace.log"]
+  },
+  "dig": {
+    "on_foot_refused_point": "West Ronfaure (-126,-62,273): no line, no 0x01A. Commands list has no Dig (foot-commands.png).",
+    "chocobo_refused": "After '!mount 0', at (-126,-62,273) and (-120,-62,273): list is Chat, Dismount; '/dig' prints 'You cannot dig here.'; no 0x01A (m-126.png, m-120.png).",
+    "chocobo_allowed": "At (-400,-19,-214), (-395,-19,-214), (-400,-19,-200): list is Chat, Dig, Dismount; '/dig' sends one 0x01A action 0x11 (g-a.png, g-b.png, g-c.png). The server answers that the character has no gysahl greens.",
+    "menu_dig": "Selecting Dig in the list at (-400,-19,-200) sent one 0x01A action 0x11 (menu-dig-sent.png).",
+    "engaged": "Engaged with a Wild Sheep (status 1): '/dig' printed nothing and sent no 0x01A.",
+    "city_street": "Southern San d'Oria street, on foot: '/dig' printed nothing and sent nothing (sandy-street-dig.png).",
+    "mog_house": "Own Mog House, on foot: '/dig' printed nothing and sent nothing. After GM '!mount 0' inside the house, '/dig' still printed nothing; the list showed Dig. Normal play cannot mount there.",
+    "traces": ["run2-trace.log", "run3-trace.log"]
+  },
+  "not_checked": [
+    "Conflict-area gate: not implemented.",
+    "The reference Commands list on refused ground: not observed.",
+    "Chocobo index 2, 3 and 4: LSB always sends 0."
+  ],
+  "fixture_restore": "chars row 14 restored by UPDATE and read back: pos_zone 100, pos (-418.2,-49.9,368.8) rot 27, moghouse 0, isstylelocked 0; no char_effects row 252."
+}
