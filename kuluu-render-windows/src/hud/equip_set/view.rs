@@ -11,13 +11,13 @@ use bevy::ecs::system::{EntityCommands, SystemParam};
 use bevy::prelude::*;
 
 use super::{confirm_on_top, piece_rows, EquipmentSets, SetPiece};
-use crate::hud::equipment_screen::EQUIP_GRID;
+use crate::hud::equipment_screen::{EquipmentItemOrder, EQUIP_GRID};
 use crate::hud::exchange_panes::{cell_node, detail_strip, CELL_PX, PANE_WIDTH_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
 use crate::hud::list_view;
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
-use crate::hud::menu::{MainMenuRow, ProviderMenuRow};
+use crate::hud::menu::{MainPaneRows, ProviderMenuRow};
 use crate::hud::menu_cell_art::{
     self, spawn_menu_cell, MenuCellArt, MenuCellCursor, MenuCellFocus,
 };
@@ -65,6 +65,7 @@ impl Plugin for EquipSetViewPlugin {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
         app.init_resource::<EquipmentSets>()
+            .init_resource::<EquipmentItemOrder>()
             .init_resource::<YesNoPrompt>()
             .add_systems(self.spawn_schedule, spawn_windows)
             .add_systems(
@@ -331,18 +332,14 @@ fn present_options(
     mut commands: Commands,
     mode: Res<InputMode>,
     sets: Res<EquipmentSets>,
-    rows: Query<(Entity, &MainMenuRow)>,
+    rows: MainPaneRows,
     mut window: Query<(Entity, Option<&ChildOf>, &mut Node, &mut MenuList), With<OptionsWindow>>,
 ) {
     let Ok((entity, parent, mut node, mut list)) = window.single_mut() else {
         return;
     };
     let place = options_place(&mode);
-    let anchor = place.and_then(|(row, _, _)| {
-        rows.iter()
-            .find(|(_, r)| r.slot == row)
-            .map(|(entity, _)| entity)
-    });
+    let anchor = place.and_then(|(row, _, _)| rows.at(row));
     if let Some(anchor) = anchor.filter(|a| parent.is_none_or(|p| p.parent() != *a)) {
         commands.entity(entity).insert(ChildOf(anchor));
     }
@@ -483,6 +480,7 @@ fn present_grid_pieces(
 fn present_piece_list(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
+    order: Res<EquipmentItemOrder>,
     mut source: IconSource,
     mut window: Query<(&mut Node, &mut MenuList, &BlankPiece), With<PieceWindow>>,
     mut track: Query<&mut Node, (With<PieceTrack>, Without<PieceWindow>)>,
@@ -502,12 +500,14 @@ fn present_piece_list(
         InputMode::Menu(stack) => stack.current().and_then(|top| match top.kind {
             MenuKind::EquipSetEdit { .. } => Some(piece_list(
                 &scene.snapshot,
+                &order,
                 top.cursor as u8,
                 None,
                 &mut icon,
             )),
             MenuKind::EquipSetPiece { slot, .. } => Some(piece_list(
                 &scene.snapshot,
+                &order,
                 slot,
                 Some(top.cursor),
                 &mut icon,
@@ -550,11 +550,12 @@ fn piece_tint(piece: SetPiece, worn: bool) -> Option<Color> {
 /// One page of the piece list. The grid shows it without a cursor.
 fn piece_list(
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &EquipmentItemOrder,
     slot: u8,
     cursor: Option<usize>,
     icon: &mut impl FnMut(SetPiece) -> Handle<Image>,
 ) -> PiecePage {
-    let rows = piece_rows(snapshot, slot);
+    let rows = piece_rows(snapshot, slot, order);
     let start = cursor.map_or(0, |c| c - c % PIECE_ROWS);
     let list = MenuList {
         rows: rows
@@ -645,6 +646,7 @@ fn publish_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu::{MainMenuPane, MainMenuRow};
     use kuluu_render_ui::input_mode::MenuStack;
 
     #[test]
@@ -667,9 +669,18 @@ mod tests {
             .add_systems(Startup, spawn_windows)
             .add_systems(Update, present_options.before(menu_list::MenuListSet));
         menu_list::probe::add_draw(&mut app);
+        // Another list's row at the same slot, spawned first, as a hidden
+        // window leaves one.
+        let other_pane = app.world_mut().spawn(Node::default()).id();
+        app.world_mut().spawn((
+            MainMenuRow { slot: 0 },
+            Node::default(),
+            ChildOf(other_pane),
+        ));
+        let pane = app.world_mut().spawn((MainMenuPane, Node::default())).id();
         let row = app
             .world_mut()
-            .spawn((MainMenuRow { slot: 0 }, Node::default()))
+            .spawn((MainMenuRow { slot: 0 }, Node::default(), ChildOf(pane)))
             .id();
         app.update();
         let mut stack = MenuStack::root();
@@ -894,7 +905,8 @@ mod tests {
     fn piece_list_pages_and_starts_with_remove_and_keep() {
         let snapshot = kuluu_snapshot::SceneSnapshot::default();
         let mut icon = |_: SetPiece| Handle::<Image>::default();
-        let page = piece_list(&snapshot, 0, Some(1), &mut icon);
+        let order = EquipmentItemOrder::default();
+        let page = piece_list(&snapshot, &order, 0, Some(1), &mut icon);
         assert_eq!((page.start, page.total), (0, 2));
         let list = page.list;
         assert!(
@@ -910,6 +922,10 @@ mod tests {
                 .all(|row| row.label_tint == Some(item_ui::USABLE)),
             "the two actions read in pale yellow"
         );
-        assert!(!piece_list(&snapshot, 0, None, &mut icon).list.focused);
+        assert!(
+            !piece_list(&snapshot, &order, 0, None, &mut icon)
+                .list
+                .focused
+        );
     }
 }

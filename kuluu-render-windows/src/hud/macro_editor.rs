@@ -17,7 +17,7 @@ use crate::hud::macro_bar::{
     Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
 };
 use crate::hud::macro_menu::MACRO_BOOK_OPTIONS;
-use crate::hud::menu::MainMenuRow;
+use crate::hud::menu::MainPaneRows;
 use crate::hud::menu_cell_art::FOCUS_TINT;
 use crate::hud::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
@@ -350,7 +350,7 @@ fn present_book_options(
     mut commands: Commands,
     mode: Res<InputMode>,
     library: Res<MacroLibrary>,
-    rows: Query<(Entity, &MainMenuRow)>,
+    rows: MainPaneRows,
     mut window: Query<
         (Entity, Option<&ChildOf>, &mut Node, &mut MenuList),
         With<BookOptionsWindow>,
@@ -360,11 +360,7 @@ fn present_book_options(
         return;
     };
     let place = book_options_place(&mode);
-    let anchor = place.and_then(|(row, _, _)| {
-        rows.iter()
-            .find(|(_, r)| r.slot == row)
-            .map(|(entity, _)| entity)
-    });
+    let anchor = place.and_then(|(row, _, _)| rows.at(row));
     if let Some(anchor) = anchor.filter(|a| parent.is_none_or(|p| p.parent() != *a)) {
         commands.entity(entity).insert(ChildOf(anchor));
     }
@@ -1365,9 +1361,17 @@ mod tests {
     fn book_options_anchor_and_questions_publish() {
         let mut app = app();
         menu_list::probe::add_draw(&mut app);
+        let pane = app
+            .world_mut()
+            .spawn((crate::hud::menu::MainMenuPane, Node::default()))
+            .id();
         let row = app
             .world_mut()
-            .spawn((MainMenuRow { slot: 0 }, Node::default()))
+            .spawn((
+                crate::hud::menu::MainMenuRow { slot: 0 },
+                Node::default(),
+                ChildOf(pane),
+            ))
             .id();
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Macros);

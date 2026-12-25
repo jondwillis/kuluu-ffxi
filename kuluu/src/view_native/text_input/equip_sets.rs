@@ -4,11 +4,15 @@
 
 use super::*;
 
+use crate::view_native::style_lock::StyleLockState;
 use ffxi_dat::item_dat::ItemTable;
+use ffxi_dat::{menu_text::MENU_LABEL_FILE_ID, MenuTextTable};
+use kuluu_session::state::StyleLockMode;
 
 use kuluu_render::hud::equip_set::{
     apply_plan, default_name, piece_rows, EquipSet, EquipSetAsk, EquipmentSets, NAME_MAX,
 };
+use kuluu_render::hud::equipment_screen::EquipmentItemOrder;
 use kuluu_render::hud::macro_menu::equip_set_option::{
     CHANGE_NAME, COPY, DELETE, EDIT, EQUIP, PASTE, USE_CURRENT,
 };
@@ -49,11 +53,17 @@ fn owns_equip_sets(kind: MenuKind) -> bool {
     )
 }
 
+/// The menu label table entry that reads "Appearance locked to equipment
+/// set %d." (docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json).
+const STYLE_LOCK_NOTICE_ENTRY: u16 = 456;
+
 /// What one key did, for the caller to claim it.
 #[derive(Debug, PartialEq, Eq)]
 enum Handled {
     Claimed,
     Passed,
+    /// Claimed, and Style Lock was chosen on this filled set.
+    LockStyle(u8),
 }
 
 /// The sets and the session an option changes.
@@ -64,6 +74,8 @@ struct SetSession<'w> {
     cmd_tx: Option<Res<'w, CommandTx>>,
     item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
     item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
+    style_lock: Option<ResMut<'w, StyleLockState>>,
+    item_order: Option<Res<'w, EquipmentItemOrder>>,
 }
 
 /// How a set is worn: the equip command sink and the item names for the
@@ -87,7 +99,11 @@ fn equip_set_input_system(
         cmd_tx,
         mut item_icons,
         item_root,
+        mut style_lock,
+        item_order,
     } = session;
+    let no_order = EquipmentItemOrder::default();
+    let order = item_order.as_deref().unwrap_or(&no_order);
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -113,13 +129,25 @@ fn equip_set_input_system(
         send: &send,
         items: items.as_deref(),
     };
+    let mut locked = Vec::new();
     for key in keys {
         if !stack.current().is_some_and(|l| owns_equip_sets(l.kind)) {
             break;
         }
-        let handled = equip_set_key(&key, &bindings, stack, &mut sets, &mut scene_state, &send);
-        if handled == Handled::Claimed {
+        let handled = equip_set_key(
+            &key,
+            &bindings,
+            stack,
+            &mut sets,
+            &mut scene_state,
+            &send,
+            order,
+        );
+        if handled != Handled::Passed {
             claims.claim(&key);
+        }
+        if let Handled::LockStyle(set) = handled {
+            locked.push(set);
         }
     }
     for slot in clicked {
@@ -127,7 +155,56 @@ fn equip_set_input_system(
             continue;
         };
         level.cursor = slot;
-        confirm(stack, &mut sets, &mut scene_state, &send);
+        locked.extend(confirm(stack, &mut sets, &mut scene_state, &send, order));
+    }
+    for set in locked {
+        let Some(chosen) = sets.get(set) else {
+            continue;
+        };
+        let notice = item_root
+            .as_deref()
+            .and_then(|root| root.0.as_deref())
+            .and_then(|root| {
+                MenuTextTable::open_from_root(root, MENU_LABEL_FILE_ID)
+                    .get(STYLE_LOCK_NOTICE_ENTRY)
+                    .map(str::to_owned)
+            });
+        lock_style(
+            chosen,
+            set,
+            notice.as_deref(),
+            style_lock.as_deref_mut(),
+            &mut scene_state,
+            &send,
+        );
+    }
+}
+
+/// The set list's Style Lock on a filled set: the `/lockstyleset` request
+/// with its menu flag, then the client's own line, ahead of the server's
+/// status line. Whether the reference holds this row to the typed commands'
+/// repeat wait is unobserved, so it is not held to it.
+fn lock_style(
+    chosen: &EquipSet,
+    set: u8,
+    notice: Option<&str>,
+    state: Option<&mut StyleLockState>,
+    scene_state: &mut SceneState,
+    send: &Wear,
+) {
+    (send.send)(AgentCommand::StyleLockSet {
+        items: super::slash_apply::style_items(chosen),
+        from_menu: true,
+    });
+    if let Some(state) = state {
+        state.note_sent(StyleLockMode::Set);
+    }
+    if let Some(template) = notice {
+        let text = template.replacen("%d", &(u16::from(set) + 1).to_string(), 1);
+        scene_state.push_local_toast(game_line(
+            crate::view_native::command_surface::EQUIP_SET_NOTICE_CHAT_MODE,
+            text,
+        ));
     }
 }
 
@@ -148,6 +225,7 @@ fn equip_set_key(
     sets: &mut EquipmentSets,
     scene_state: &mut SceneState,
     send: &Wear,
+    order: &EquipmentItemOrder,
 ) -> Handled {
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return Handled::Passed;
@@ -160,8 +238,10 @@ fn equip_set_key(
     let (dx, dy) = nav_step(key, bindings);
     match kind {
         MenuKind::EquipSets { .. } | MenuKind::EquipSetOptions { .. } if confirm_key => {
-            confirm(stack, sets, scene_state, send);
-            Handled::Claimed
+            match confirm(stack, sets, scene_state, send, order) {
+                Some(set) => Handled::LockStyle(set),
+                None => Handled::Claimed,
+            }
         }
         MenuKind::EquipSetConfirm { .. } if dx != 0 || dy != 0 => {
             if let Some(level) = stack.current_mut() {
@@ -178,7 +258,7 @@ fn equip_set_key(
             Handled::Claimed
         }
         MenuKind::EquipSetPiece { slot, .. } if dy != 0 => {
-            let rows = piece_rows(&scene_state.snapshot, slot).len().max(1);
+            let rows = piece_rows(&scene_state.snapshot, slot, order).len().max(1);
             if let Some(level) = stack.current_mut() {
                 level.cursor =
                     (level.cursor as i64 + i64::from(dy)).rem_euclid(rows as i64) as usize;
@@ -190,7 +270,7 @@ fn equip_set_key(
         | MenuKind::EquipSetPiece { .. }
             if confirm_key =>
         {
-            confirm(stack, sets, scene_state, send);
+            confirm(stack, sets, scene_state, send, order);
             Handled::Claimed
         }
         _ => Handled::Passed,
@@ -247,26 +327,28 @@ fn name_key(key: &Key, bindings: &Bindings, sets: &mut EquipmentSets) {
     sets.naming = Some((set, text));
 }
 
-/// Enter on the top level, or a click on one of its rows.
+/// Enter on the top level, or a click on one of its rows. Returns the set
+/// when the choice was Style Lock on a filled set.
 fn confirm(
     stack: &mut MenuStack,
     sets: &mut EquipmentSets,
     scene_state: &mut SceneState,
     send: &Wear,
-) {
-    let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
-        return;
-    };
+    order: &EquipmentItemOrder,
+) -> Option<u8> {
+    let (kind, cursor) = stack.current().map(|l| (l.kind, l.cursor))?;
     match kind {
         MenuKind::EquipSets { page } => {
             let set = list_index(page, cursor);
             if sets.naming.as_ref().is_some_and(|(s, _)| *s == set) {
-                return;
+                return None;
             }
             sets.naming = None;
             stack.push(MenuKind::EquipSetOptions { set });
         }
-        MenuKind::EquipSetOptions { set } => option(stack, sets, scene_state, send, set, cursor),
+        MenuKind::EquipSetOptions { set } => {
+            return option(stack, sets, scene_state, send, set, cursor)
+        }
         MenuKind::EquipSetConfirm { set, ask } => {
             stack.pop();
             if cursor == 0 {
@@ -278,13 +360,14 @@ fn confirm(
             stack.push(MenuKind::EquipSetPiece { set, slot });
         }
         MenuKind::EquipSetPiece { set, slot } => {
-            if let Some(row) = piece_rows(&scene_state.snapshot, slot).get(cursor) {
+            if let Some(row) = piece_rows(&scene_state.snapshot, slot, order).get(cursor) {
                 sets.set_piece(set, usize::from(slot), row.piece);
             }
             stack.pop();
         }
         _ => {}
     }
+    None
 }
 
 fn option(
@@ -294,7 +377,7 @@ fn option(
     send: &Wear,
     set: u8,
     row: usize,
-) {
+) -> Option<u8> {
     let ask = |stack: &mut MenuStack, ask: EquipSetAsk| {
         stack.pop();
         stack.push(MenuKind::EquipSetConfirm { set, ask });
@@ -328,12 +411,13 @@ fn option(
             }
             stack.pop();
         }
-        // Style Lock: an empty set returns to the list. A filled set needs
-        // the 0x053 set command, which the session does not send yet.
+        // Style Lock: an empty set only returns to the list.
         _ => {
             stack.pop();
+            return sets.get(set).filter(|s| !s.is_empty()).map(|_| set);
         }
     }
+    None
 }
 
 fn answer_yes(sets: &mut EquipmentSets, scene_state: &SceneState, set: u8, ask: EquipSetAsk) {
@@ -429,7 +513,11 @@ mod tests {
     use kuluu_render::hud::equip_set::SetPiece;
 
     fn app_at(kind: MenuKind) -> App {
-        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(32);
+        app_with_commands(kind).0
+    }
+
+    fn app_with_commands(kind: MenuKind) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(32);
         let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
         app.insert_resource(WorldKeyClaims::default());
         app.init_resource::<kuluu_render::hud::menu::DynamicMenu>();
@@ -448,7 +536,7 @@ mod tests {
                 .chain()
                 .before(text_input_system),
         );
-        app
+        (app, cmd_rx)
     }
 
     fn tap(app: &mut App, key: Key) {
@@ -580,6 +668,67 @@ mod tests {
         let state = app.world().resource::<SceneState>();
         let text = format!("{:?}", state.local_toasts);
         assert!(text.contains("Set #5 equipped."), "{text}");
+    }
+
+    #[test]
+    fn style_lock_on_a_filled_set_sends_the_set_and_keeps_the_list_open() {
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetOptions { set: 0 });
+        app.init_resource::<StyleLockState>();
+        let mut set = EquipSet::blank(0);
+        set.pieces[0] = SetPiece::Item {
+            item_no: 18863,
+            container: 0,
+            index: 17,
+        };
+        app.world_mut()
+            .resource_mut::<EquipmentSets>()
+            .store(0, set.clone());
+        options_row(&mut app, 7);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        match rx.try_recv() {
+            Ok(AgentCommand::StyleLockSet { items, from_menu }) => {
+                assert!(from_menu);
+                assert_eq!(items, super::super::slash_apply::style_items(&set));
+            }
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(app.world().resource::<StyleLockState>().on(), Some(true));
+    }
+
+    #[test]
+    fn style_lock_on_an_empty_set_sends_nothing() {
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetOptions { set: 4 });
+        options_row(&mut app, 7);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn the_style_lock_notice_numbers_the_set_from_one() {
+        let mut scene = SceneState::default();
+        let send = |_: AgentCommand| {};
+        let wear = Wear {
+            send: &send,
+            items: None,
+        };
+        lock_style(
+            &EquipSet::blank(2),
+            2,
+            Some("Appearance locked to equipment set %d."),
+            None,
+            &mut scene,
+            &wear,
+        );
+        let line = &scene.local_toasts[0];
+        assert_eq!(line.text, "Appearance locked to equipment set 3.");
+        assert_eq!(
+            line.channel,
+            kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(202)
+            }
+        );
     }
 
     #[test]
