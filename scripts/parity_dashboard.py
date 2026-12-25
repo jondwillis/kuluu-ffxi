@@ -80,6 +80,26 @@ def display_status(row):
     return 'intentional' if parity_scorecard.settled(row) and row['status'] != 'matched' else row['status']
 
 
+OPEN_STATES = ('different', 'missing', 'unverified')
+
+
+def pool_flow(previous, shown):
+    """Count the rows that entered and left the open pool between two snapshots of display states.
+
+    A row is in the open pool while it is different, missing or unverified and not settled by decision.
+    """
+    flow = Counter()
+    for key in previous.keys() | shown.keys():
+        before, after = previous.get(key), shown.get(key)
+        if before in OPEN_STATES and after not in OPEN_STATES:
+            flow['fixed' if after == 'matched' else 'removed' if after is None else 'settled'] += 1
+        elif before not in OPEN_STATES and after in OPEN_STATES:
+            flow['born_open' if before is None else 'reopened'] += 1
+        elif before is None and after == 'matched':
+            flow['born_matched'] += 1
+    return dict(flow)
+
+
 def scorecard_history(current, current_gaps):
     gap_paths = [census_gaps_store.SHARD_DIR, census_gaps_store.LEGACY_FILE]
     path = scorecard_store.SHARD_DIR
@@ -92,6 +112,7 @@ def scorecard_history(current, current_gaps):
         days[day] = commit
     history = []
     previous = {}
+    previous_shown = None
     for label, revision in [*days.items(), ('Working tree', None)]:
         rows = current if revision is None else scorecard_store.load_at(revision, ROOT)['rows']
         gaps = current_gaps
@@ -105,9 +126,12 @@ def scorecard_history(current, current_gaps):
         changes = Counter((previous.get(key, 'added'), states.get(key, 'removed'))
                           for key in previous.keys() | states.keys()
                           if previous.get(key) != states.get(key))
+        shown = {(row['family'], row['scenario']): display_status(row) for row in rows}
         history.append(dict(label=label, open_gaps=open_gaps, gap_counts=gap_counts, counts=Counter(map(display_status, rows)),
-                            changes=sorted((a, b, n) for (a, b), n in changes.items()) if history else []))
+                            changes=sorted((a, b, n) for (a, b), n in changes.items()) if history else [],
+                            flow=None if previous_shown is None else pool_flow(previous_shown, shown)))
         previous = states
+        previous_shown = shown
     return history
 
 

@@ -138,6 +138,12 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
     <option value="count">Count</option><option value="share">Share of known scope</option></select></label></div>
   <div id="history-chart"></div>
   <div class="legend" id="history-legend"></div>
+  <h3>Open rows: entered and left per day</h3>
+  <p class="sub">A row is open while it is different, missing or unverified. It enters when it is added open or a settled row reopens. It leaves when it is matched, settled by decision, or removed. The open count falls only on a day when more rows leave than enter. <span id="pool-last"></span></p>
+  <div id="pool-chart"></div>
+  <div class="legend" id="pool-legend"></div>
+  <details><summary>Table of rows entered and left</summary>
+    <div class="scroll" style="max-height:380px"><table id="pool-table"></table></details>
   <details><summary>Snapshot table with status transitions</summary>
     <p class="sub">The last first-parent scorecard or census revision per commit date, plus the working tree. Renamed scenarios appear as removals and additions. A dash means the census register did not exist yet.</p>
     <div class="scroll"><table id="score-history"></table></div></details>
@@ -525,6 +531,57 @@ function renderHistory() {
   $('history-legend').innerHTML = SCOPE.map((s) => `<span>${sw(s)}${LABEL[s]}</span>`).join('');
 }
 
+// Rows that entered and left the open pool, one entry per dated snapshot. Uncommitted changes show as "now".
+const POOL_DAYS = 14;
+const OPEN_STATES = ['different', 'missing', 'unverified'];
+function poolDays() {
+  return DATA.history.filter((h) => h.flow).map((h) => {
+    const f = h.flow;
+    const left = (f.fixed || 0) + (f.settled || 0) + (f.removed || 0), entered = (f.born_open || 0) + (f.reopened || 0);
+    return { label: h.label === 'Working tree' ? 'now' : h.label, f, left, entered, open: sum(h.counts, OPEN_STATES) };
+  }).filter((d) => d.label !== 'now' || d.left || d.entered).slice(-POOL_DAYS);
+}
+const poolTip = (d) => `${d.label}\nOpen at the end: ${d.open}\nLeft: ${d.left} (matched ${d.f.fixed || 0}, settled by decision ${d.f.settled || 0}, removed ${d.f.removed || 0})\n` +
+  `Entered: ${d.entered} (added open ${d.f.born_open || 0}, reopened ${d.f.reopened || 0})\nAdded already matched: ${d.f.born_matched || 0}`;
+
+// Paired bars per day on one count axis. The open count at the end of each day is a text row under the dates, not a second axis.
+function renderPool() {
+  const days = poolDays(), el = $('pool-chart');
+  if (!days.length) { el.textContent = 'Not enough history.'; return; }
+  const SERIES = [['left', 'Left the open pool', 'var(--series-1)'], ['entered', 'Entered the open pool', 'var(--series-2)']];
+  const W = 780, H = 230, L = 44, R = 12, T = 10, B = 42;
+  const max = Math.max(1, ...days.map((d) => Math.max(d.left, d.entered)));
+  const step = niceStep(max), top = Math.ceil(max / step) * step;
+  const band = (W - L - R) / days.length, bar = Math.min(18, (band - 12) / 2);
+  const y = (v) => T + (1 - v / top) * (H - T - B), floor = y(0);
+  // A bar with a rounded data end and a square foot on the baseline.
+  const mark = (x, v, fill) => {
+    if (!v) return '';
+    const h = Math.max(2, floor - y(v)), r = Math.min(4, h, bar / 2);
+    return `<path d="M${x},${floor}v${-(h - r)}a${r},${r} 0 0 1 ${r},${-r}h${bar - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - r}Z" fill="${fill}"/>`;
+  };
+  const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
+  const groups = days.map((d, i) => {
+    const mid = L + band * (i + 0.5);
+    return `<g data-tip="${esc(poolTip(d))}"><rect x="${L + band * i}" y="${T}" width="${band}" height="${H - T - 8}" fill="transparent"/>
+      ${mark(mid - bar - 1, d.left, SERIES[0][2])}${mark(mid + 1, d.entered, SERIES[1][2])}
+      <text x="${mid}" y="${H - B + 15}" text-anchor="middle">${esc(d.label.replace(/^\d{4}-/, ''))}</text>
+      <text x="${mid}" y="${H - B + 30}" text-anchor="middle" style="fill:var(--text-3)">${d.open}</text></g>`;
+  }).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Rows that entered and left the open pool per day">
+    ${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
+    <text x="${L - 6}" y="${H - B + 30}" text-anchor="end" style="fill:var(--text-3)">open</text>
+    ${groups}</svg>`;
+  $('pool-legend').innerHTML = SERIES.map(([, name, fill]) => `<span><i class="sw" style="background:${fill}"></i>${name}</span>`).join('');
+  const last = [...days].reverse().find((d) => d.label !== 'now' && d.label < today) || days[days.length - 1];
+  $('pool-last').textContent = `On ${last.label}, ${last.left} left and ${last.entered} entered; ${last.open} were open at the end.`;
+  $('pool-table').innerHTML = '<thead><tr><th>Day</th><th class="num">Matched</th><th class="num">Settled by decision</th><th class="num">Removed</th>' +
+    '<th class="num">Added open</th><th class="num">Reopened</th><th class="num">Open at the end</th><th class="num">Added already matched</th></tr></thead><tbody>' +
+    [...days].reverse().map((d) => `<tr><td>${esc(d.label)}</td>${
+      ['fixed', 'settled', 'removed', 'born_open', 'reopened'].map((k) => `<td class="num">${d.f[k] || 0}</td>`).join('')
+    }<td class="num">${d.open}</td><td class="num">${d.f.born_matched || 0}</td></tr>`).join('') + '</tbody>';
+}
+
 function renderHistoryTable() {
   if (baseline) {
     const now = sum(current, SCOPE), then = sum(base, SCOPE);
@@ -799,7 +856,7 @@ $('gap-blockers').addEventListener('click', (e) => { const r = e.target.closest(
 $('gap-history-mode').addEventListener('change', renderGapHistory);
 $('history-mode').addEventListener('change', renderHistory);
 
-renderHeader(); renderFlow(); renderStanding(); renderWaits(); renderDecisions(); renderHistory(); renderHistoryTable(); renderFamilies(); renderBeads();
+renderHeader(); renderFlow(); renderStanding(); renderWaits(); renderDecisions(); renderHistory(); renderPool(); renderHistoryTable(); renderFamilies(); renderBeads();
 renderEpics(); renderOwners(); renderRows(); renderGaps(); renderGapHistory(); renderBlocked();
 
 // scripts/goal rebuilds this file every 15 minutes. Reload only while nobody reads below the summary, so filters and scroll survive.
