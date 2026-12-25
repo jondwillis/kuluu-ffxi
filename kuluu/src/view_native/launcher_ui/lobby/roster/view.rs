@@ -466,10 +466,13 @@ mod tests {
             OnExit(LauncherState::CharList),
             despawn_roster_unless_prompting,
         );
-        app.add_systems(
-            OnExit(LauncherState::CharDeleteConfirm),
-            despawn_roster_after_prompt,
-        );
+        for state in [
+            LauncherState::CharDeleteConfirm,
+            LauncherState::SettingsSlots,
+            LauncherState::SettingsConfirm,
+        ] {
+            app.add_systems(OnExit(state), despawn_roster_after_prompt);
+        }
         app.world_mut()
             .resource_mut::<NextState<LauncherState>>()
             .set(LauncherState::CharList);
@@ -499,6 +502,23 @@ mod tests {
         assert_eq!(roster_count(&mut app), 1);
         goto(&mut app, LauncherState::CharList);
         assert_eq!(roster_count(&mut app), 1);
+    }
+
+    /// The reference keeps the roster grid and character info behind the File
+    /// Slot picker and its confirm
+    /// (artifacts/implement-084c-w336/settings_confirm_ref.png).
+    #[test]
+    fn roster_stays_through_the_file_slot_picker_and_confirm() {
+        let mut app = roster_app();
+        for state in [
+            LauncherState::SettingsSlots,
+            LauncherState::SettingsConfirm,
+            LauncherState::SettingsSlots,
+            LauncherState::CharList,
+        ] {
+            goto(&mut app, state);
+            assert_eq!(roster_count(&mut app), 1, "{state:?}");
+        }
     }
 
     #[test]

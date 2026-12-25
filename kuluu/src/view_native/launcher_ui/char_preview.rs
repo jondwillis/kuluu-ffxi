@@ -266,10 +266,13 @@ mod tests {
             OnExit(LauncherState::CharList),
             despawn_preview_unless_prompting,
         );
-        app.add_systems(
-            OnExit(LauncherState::CharDeleteConfirm),
-            despawn_preview_after_prompt,
-        );
+        for state in [
+            LauncherState::CharDeleteConfirm,
+            LauncherState::SettingsSlots,
+            LauncherState::SettingsConfirm,
+        ] {
+            app.add_systems(OnExit(state), despawn_preview_after_prompt);
+        }
         app.world_mut()
             .resource_mut::<NextState<LauncherState>>()
             .set(LauncherState::CharList);
@@ -306,6 +309,30 @@ mod tests {
         let mut app = preview_app();
         goto(&mut app, LauncherState::CharDeleteConfirm);
         goto(&mut app, LauncherState::CharDeleteInFlight);
+        assert_eq!(roots(&mut app), 0);
+    }
+
+    /// The File Slot picker and its confirm stand over the character list, so
+    /// its models stay (artifacts/implement-084c-w336/settings_picker_ref.png).
+    #[test]
+    fn preview_stays_through_the_file_slot_picker_and_confirm() {
+        let mut app = preview_app();
+        for state in [
+            LauncherState::SettingsSlots,
+            LauncherState::SettingsConfirm,
+            LauncherState::SettingsSlots,
+            LauncherState::CharList,
+        ] {
+            goto(&mut app, state);
+            assert_eq!(roots(&mut app), 1, "{state:?}");
+        }
+    }
+
+    #[test]
+    fn preview_goes_when_a_settings_task_reports() {
+        let mut app = preview_app();
+        goto(&mut app, LauncherState::SettingsConfirm);
+        goto(&mut app, LauncherState::LobbyNotice);
         assert_eq!(roots(&mut app), 0);
     }
 

@@ -996,6 +996,37 @@ mod tests {
         assert!((0.9..=1.1).contains(&(width / 263.0)), "{width}");
     }
 
+    /// The File Slot window takes the place of the roster's Options box, and
+    /// draws over the roster so its clicks never reach a slot.
+    #[test]
+    fn the_slot_window_replaces_the_options_box_over_the_roster() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = screen(|world| {
+            world.spawn((RosterOptions, Visibility::Inherited));
+            world.run_system_once(spawn_picker).unwrap();
+            world.run_system_once(hide_roster_options).unwrap();
+        });
+        let world = app.world_mut();
+        let options = world
+            .query_filtered::<&Visibility, With<RosterOptions>>()
+            .single(world)
+            .expect("the Options box");
+        assert_eq!(*options, Visibility::Hidden);
+        let layer = world
+            .query_filtered::<&GlobalZIndex, With<SettingsRoot>>()
+            .single(world)
+            .expect("the picker's layer");
+        assert!(layer.0 > 0);
+
+        world.run_system_once(show_roster_options).unwrap();
+        let options = world
+            .query_filtered::<&Visibility, With<RosterOptions>>()
+            .single(world)
+            .expect("the Options box");
+        assert_eq!(*options, Visibility::Inherited);
+    }
+
     #[test]
     fn the_confirm_asks_in_the_framed_box_with_the_slot_list_behind() {
         use super::super::lobby::cursor_row::AnswerRow;

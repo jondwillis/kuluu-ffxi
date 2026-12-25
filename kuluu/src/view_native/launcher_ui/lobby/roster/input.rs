@@ -201,6 +201,29 @@ mod tests {
         ));
     }
 
+    /// Escape from the File Slot picker returns to the kept roster; the same
+    /// key must not leave the roster for the title menu.
+    #[test]
+    fn the_escape_that_left_the_picker_does_not_leave_the_roster() {
+        let mut app = roster_app();
+        goto(&mut app, LauncherState::SettingsSlots);
+        app.update();
+        goto(&mut app, LauncherState::CharList);
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Escape,
+            logical_key: Key::Escape,
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<NextState<LauncherState>>(),
+            NextState::Unchanged
+        ));
+    }
+
     /// Left and Right move between Load and Save, so the roster leaves their
     /// focus alone; another key takes it back.
     #[test]
