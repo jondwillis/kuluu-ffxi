@@ -1,0 +1,159 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.22",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w45",
+ "identities": {
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline, --timing",
+  "server": "shared",
+  "character": "Surveyfour (charid 15, account sv4ref1114)"
+ },
+ "method": "Slash lines by control chat_send; keys by control keys; menu stack by pair_state.ref_menu_stack; chat by chat_log. Kuluu side is docs/slash-command-windows-kuluu-checks-implement-0e8f-w40-20261224.json (build ba4aa9e7f).",
+ "cases": [
+  {
+   "case": "a: /regionmap in Western Adoulin (zone 256)",
+   "reference": "menu stack ['cnqframe']; one chat line mode 123 'Current area is not subject to conquest.' on each open; Jeuno selected; help line 'This region is currently under the control of Jeuno.'; Conquest Points box; one Escape returns to the world",
+   "kuluu_w40": "map with the mode-123 notice, Jeuno selected, same help line",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/a_regionmap_z256.png",
+    "artifacts/implement-0e8f-w45/a_regionmap_z256_settled.png",
+    "artifacts/implement-0e8f-w45/a_regionmap_z256_reopen.png"
+   ]
+  },
+  {
+   "case": "b: Commands > Region Info > Conquest, then Escape repeatedly (zone 230)",
+   "reference": "depth 3 [menuwind 'Region Info', region row 0, cnqframe]; Escape 1: [menuwind, region row 0]; Escape 2: [menuwind]; Escape 3: world; no chat line",
+   "kuluu_w40": "map at depth 3; Escapes go to the Region Info list (cursor kept), Commands, world",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/b_conquest_map.png",
+    "artifacts/implement-0e8f-w45/b_conquest_esc1.png"
+   ]
+  },
+  {
+   "case": "b: Commands > Region Info > Besieged, then Escape repeatedly (zone 230)",
+   "reference": "depth 3 [menuwind 'Region Info', region row 1, cnqframe]; Escape 1: [menuwind, region row 1]; Escape 2: [menuwind]; Escape 3: world; no chat line",
+   "kuluu_w40": "map at depth 3; Escapes go to the Region Info list (cursor kept), Commands, world",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/b_besieged_map.png",
+    "artifacts/implement-0e8f-w45/b_besieged_esc1.png"
+   ]
+  },
+  {
+   "case": "b: Commands > Region Info > Campaign, then Escape repeatedly (zone 230)",
+   "reference": "depth 3 [menuwind 'Region Info', region row 2, cnqframe]; Escape 1: [menuwind, region row 2]; Escape 2: [menuwind]; Escape 3: world; no chat line",
+   "kuluu_w40": "map at depth 3; Escapes go to the Region Info list (cursor kept), Commands, world",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/b_campaign_map.png",
+    "artifacts/implement-0e8f-w45/b_campaign_esc1.png"
+   ]
+  },
+  {
+   "case": "b: Commands > Region Info > Colonization, then Escape repeatedly (zone 230)",
+   "reference": "depth 3 [menuwind 'Region Info', region row 3, cnqframe]; Escape 1: [menuwind, region row 3]; Escape 2: [menuwind]; Escape 3: world; no chat line",
+   "kuluu_w40": "map at depth 3; Escapes go to the Region Info list (cursor kept), Commands, world",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/b_colonization_map.png",
+    "artifacts/implement-0e8f-w45/b_colonization_esc1.png"
+   ]
+  },
+  {
+   "case": "c: /keyitem open, then !zone (230 and 231 alternate)",
+   "reference": "evitem open with no chat line; after arrival the menu stack is empty (also 3 s later); /keyitem opens evitem again; one Escape returns to the world",
+   "kuluu_w40": "window closed after every zone change; the command reopens it populated",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/c_keyitem_open.png",
+    "artifacts/implement-0e8f-w45/c_keyitem_arrive.png",
+    "artifacts/implement-0e8f-w45/c_keyitem_reopen.png"
+   ]
+  },
+  {
+   "case": "c: /quest open, then !zone (230 and 231 alternate)",
+   "reference": "quest00 open with no chat line; after arrival the menu stack is empty (also 3 s later); /quest opens quest00 again; one Escape returns to the world",
+   "kuluu_w40": "window closed after every zone change; the command reopens it populated",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/c_quest_open.png",
+    "artifacts/implement-0e8f-w45/c_quest_arrive.png",
+    "artifacts/implement-0e8f-w45/c_quest_reopen.png"
+   ]
+  },
+  {
+   "case": "c: /mission open, then !zone (230 and 231 alternate)",
+   "reference": "miss00 open with no chat line; after arrival the menu stack is empty (also 3 s later); /mission opens miss00 again; one Escape returns to the world",
+   "kuluu_w40": "window closed after every zone change; the command reopens it populated",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/c_mission_open.png",
+    "artifacts/implement-0e8f-w45/c_mission_arrive.png",
+    "artifacts/implement-0e8f-w45/c_mission_reopen.png"
+   ]
+  },
+  {
+   "case": "c: /regionmap open, then !zone (230 and 231 alternate)",
+   "reference": "cnqframe open with no chat line; after arrival the menu stack is empty (also 3 s later); /regionmap opens cnqframe again; one Escape returns to the world",
+   "kuluu_w40": "window closed after every zone change; the command reopens it populated",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/c_regionmap_open.png",
+    "artifacts/implement-0e8f-w45/c_regionmap_arrive.png",
+    "artifacts/implement-0e8f-w45/c_regionmap_reopen.png"
+   ]
+  },
+  {
+   "case": "c: /besiegemap open, then !zone (230 and 231 alternate)",
+   "reference": "cnqframe open with no chat line; after arrival the menu stack is empty (also 3 s later); /besiegemap opens cnqframe again; one Escape returns to the world",
+   "kuluu_w40": "window closed after every zone change; the command reopens it populated",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/c_besiegemap_open.png",
+    "artifacts/implement-0e8f-w45/c_besiegemap_arrive.png",
+    "artifacts/implement-0e8f-w45/c_besiegemap_reopen.png"
+   ]
+  },
+  {
+   "case": "c: /campaignmap open, then !zone (230 and 231 alternate)",
+   "reference": "cnqframe open with no chat line; after arrival the menu stack is empty (also 3 s later); /campaignmap opens cnqframe again; one Escape returns to the world",
+   "kuluu_w40": "window closed after every zone change; the command reopens it populated",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/c_campaignmap_open.png",
+    "artifacts/implement-0e8f-w45/c_campaignmap_arrive.png",
+    "artifacts/implement-0e8f-w45/c_campaignmap_reopen.png"
+   ]
+  },
+  {
+   "case": "c: /colonizationmap open, then !zone (230 and 231 alternate)",
+   "reference": "cnqframe open with no chat line; after arrival the menu stack is empty (also 3 s later); /colonizationmap opens cnqframe again; one Escape returns to the world",
+   "kuluu_w40": "window closed after every zone change; the command reopens it populated",
+   "verdict": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w45/c_colonizationmap_open.png",
+    "artifacts/implement-0e8f-w45/c_colonizationmap_arrive.png",
+    "artifacts/implement-0e8f-w45/c_colonizationmap_reopen.png"
+   ]
+  },
+  {
+   "case": "d: Missions of an expansion not held",
+   "reference": "not run: account sv4ref1114 has accounts.expansions 4094 (all)",
+   "verdict": "skipped",
+   "frames": []
+  }
+ ],
+ "observed_extra": [
+  "The Region Info list keeps its cursor after all menus close: the next open from Commands starts on the last picked row. Kuluu was not checked for this.",
+  "Reopen of /quest 5 s after zone arrival shows 'Preparing data. Please wait a moment.' in the Quests window."
+ ],
+ "not_run": [
+  "/besiegemap with no Besieged data (needs a synthetic provider that withholds the 0x05E answer)",
+  "session cleanup on the reference"
+ ],
+ "evidence_dir": "artifacts/implement-0e8f-w45/"
+}
