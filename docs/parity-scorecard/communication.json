@@ -1637,12 +1637,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell Concierge: picking a recruiting row shows the confirm line and the linkshell detail",
-   "status": "different",
-   "reason": "Paired: the reference prints '<name>, correct?' and fills the detail. Kuluu leaves the name blank, shows Language '..', Wanted 0, Active 1-6 and no characteristics, cuts the Times Active rows, draws 'linkpearl' white and keeps the list cursor on the picked row. Packets after the confirm match.",
+   "status": "matched",
+   "reason": "Kuluu d7bf330db against the stored reference half: confirm line, detail title and values for AlphaShell and BetaShell, characteristics rows, green linkpearl, uncut Times Active rows, header cursor after Back and in a later talk, and c2s 0x05B ops 5, 6, 15 with the same values and order. A flag 0 record has its own row.",
    "bead": "kuluu-next-d69im",
-   "evidence": "docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json; artifacts/implement-084c-w294/",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/linkshell-concierge-pick-kuluu-check-implement-084c-w344-20261225.json; artifacts/implement-084c-w344/; Kuluu d7bf330db; docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json; artifacts/implement-084c-w294/",
+   "identity": "november"
   },
   {
    "family": "communication",
@@ -1661,6 +1660,17 @@
    "bead": "kuluu-next-1yjl.34",
    "evidence": "docs/privacy-presence-paired-observations-implement-0e8f-w57-20261224.json; artifacts/implement-0e8f-w57/frames (reference 4cb22de1 baseline, game 30261102_0, Kuluu c3fc788eb, xi-trial, 2026-12-24)",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Concierge: picking a recruiting row whose linkshell type byte is 0",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "The reference prints nothing and hangs the event; Kuluu prints the name and opens the detail. A normal registration never makes this record.",
+   "bead": "kuluu-next-d69im",
+   "evidence": "docs/linkshell-concierge-pick-kuluu-check-implement-084c-w344-20261225.json; artifacts/implement-084c-w344/c1_pick_gamma_kuluu.png; artifacts/implement-084c-w294/",
+   "identity": "november",
+   "intent": "reference-defect"
   }
  ]
 }
