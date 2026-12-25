@@ -1240,10 +1240,10 @@
    "scenario": "Create Character: stage rows are left-aligned pills (size and pitch)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Pills 88x15 at pitch 16 in a 112 panel; states match. Differs: White Mage and Black Mage wrap and overlap; lettering cap 1.33 and width 1.18 of the reference.",
+   "reason": "Pills 88x15 at pitch 16 in a 112 panel, states match, every job label on one line. Red Mage ink width 1.05; cap 10 px against 9 (1.11, over 1.1).",
    "bead": "kuluu-next-zqlo.31.117",
-   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
-   "identity": "084c-w474-f037a74a7"
+   "evidence": "2026-12-25 laptop, Kuluu 9b08a54a8 (stage 8, not on main), docs/stage8-kuluu-check-implement-084c-w496-20261225.json",
+   "identity": "084c-w496-9b08a54a8"
   },
   {
    "family": "lobby",
