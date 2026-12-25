@@ -1472,6 +1472,43 @@ mod tests {
         );
     }
 
+    /// The header is white, and its arrow is the full-size triangle
+    /// (artifacts/implement-084c-w115/equipment_ref.png).
+    #[test]
+    fn the_storage_header_is_white_with_a_full_size_arrow() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_equipment_screen);
+        app.update();
+        let world = app.world_mut();
+        let spawned = world
+            .query::<(&EquipText, &TextColor)>()
+            .iter(world)
+            .find(|(text, _)| text.0 == EquipRole::StorageTitle)
+            .map(|(_, color)| color.0);
+        assert_eq!(spawned, Some(theme::TEXT));
+
+        let summary = super::super::character_summary::character_summary(
+            &kuluu_snapshot::SceneSnapshot::default(),
+            &super::super::status_text::StatusText::default(),
+        );
+        let (text, color, _) = role_value(
+            EquipRole::StorageTitle,
+            &summary,
+            &kuluu_snapshot::SceneSnapshot::default(),
+            None,
+            EquipmentIndex::Main,
+            false,
+            "",
+            &[],
+            &[],
+            0,
+        );
+        assert_eq!(text, "Storage Options \u{25B6}");
+        assert_eq!(color, theme::TEXT);
+    }
+
     #[test]
     fn a_cell_takes_the_shared_grid_colours_until_a_plate_lies_under_it() {
         for focused in [false, true] {
