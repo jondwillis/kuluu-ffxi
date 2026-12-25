@@ -1570,6 +1570,40 @@ mod tests {
     }
 
     #[test]
+    fn racial_instincts_list_both_tiers_of_a_race_together() {
+        let data = InstinctData {
+            records: (0x300..0x30C)
+                .map(|value| ffxi_dat::instinct::Instinct {
+                    value,
+                    name: format!("{value:x}"),
+                    log_name: String::new(),
+                    description: String::new(),
+                    cost: 3,
+                })
+                .collect(),
+            remove_all_label: None,
+            families: Vec::new(),
+        };
+        let owned = MonsterRoster {
+            special_instincts: vec![0xFF, 0x0F],
+            ..roster()
+        };
+        let page = faculties_page(
+            Some(&owned),
+            &data,
+            &InstinctFilter::default(),
+            std::array::from_fn(|_| String::new()),
+            true,
+        );
+        let labels: Vec<_> = page.rows.iter().skip(3).map(|row| &row.label[..]).collect();
+        // Hume, Elvaan, Tarutaru, Mithra and Galka, I then II, then the jobs.
+        assert_eq!(
+            labels,
+            ["300", "305", "301", "306", "302", "307", "303", "308", "304", "309", "30a", "30b"]
+        );
+    }
+
+    #[test]
     fn faculties_lists_the_fixed_rows_then_the_owned_instincts() {
         let instinct = |value, name: &str| ffxi_dat::instinct::Instinct {
             value,
@@ -2141,6 +2175,33 @@ mod tests {
                 ),
             )
             .unwrap();
+    }
+
+    #[test]
+    fn the_type_submenu_enables_families_whose_instincts_are_not_owned() {
+        let mut app = menu_app(FACULTIES_PAGE);
+        // Species 1 (owned) is a beast and species 2 (not owned) an aquan.
+        app.insert_resource(InstinctData {
+            families: vec![0, 13, 1],
+            records: [3, 6]
+                .map(|value| ffxi_dat::instinct::Instinct {
+                    value,
+                    name: format!("i{value}"),
+                    log_name: String::new(),
+                    description: String::new(),
+                    cost: 2,
+                })
+                .into(),
+            remove_all_label: None,
+        });
+        confirm(&mut app);
+        assert_eq!(
+            app.world().resource::<InstinctFilter>().view(),
+            Some(kuluu_render::hud::monster_filter::MonsterFilterView::Type {
+                cursor: 0,
+                enabled: 1 | 1 << 12,
+            })
+        );
     }
 
     #[test]
