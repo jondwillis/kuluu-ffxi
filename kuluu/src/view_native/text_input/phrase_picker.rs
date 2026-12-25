@@ -177,8 +177,10 @@ impl PhrasePicker {
         )
     }
 
-    /// Entries and category names that start with `word`, ignoring case, one
-    /// row for each text. A category name sorts by its bare name.
+    /// Entries, category names and cached item names that start with `word`,
+    /// ignoring case, one row for each text. A category name sorts by its bare
+    /// name. Key item names are left out: the reference has not been observed
+    /// completing one.
     fn matches(&self, word: &str) -> Vec<Item> {
         let prefix = word.to_lowercase();
         let starts = |text: &str| text.to_lowercase().starts_with(&prefix);
@@ -205,6 +207,15 @@ impl PhrasePicker {
                     };
                     found.push((entry.text.clone(), item));
                 }
+            }
+        }
+        for (id, name) in &self.items {
+            if starts(name) && seen.insert(name.clone()) {
+                let item = Item {
+                    text: name.clone(),
+                    row: Row::Item(*id),
+                };
+                found.push((name.clone(), item));
             }
         }
         sorted(found)
