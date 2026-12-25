@@ -53,10 +53,11 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         rejected_routines,
         model_dat: model_dat_label(root, file_id),
         chocobo_race: None,
-        cib: dir.first_cib(),
+        cib: dir.merged_cib(),
         body_waist: None,
         fixed_light: dir.first_fixed_light(),
         outline: dir.first_outline().map(Arc::new),
+        blur_chunk: dir.has_blur_chunk(),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -292,7 +293,7 @@ fn compose_npc(
     // Only these disjoint roles are qualified. Other shapes need their own composition contract.
     if !appearance.collect_skeletons().is_empty()
         || !appearance.collect_animations().is_empty()
-        || appearance.first_cib().is_some()
+        || appearance.merged_cib().is_some()
         || !base.collect_skel_meshes().is_empty()
     {
         return Err("unsupported overlap between NPC base and appearance roles".into());
@@ -357,7 +358,7 @@ fn compose_npc(
             model_dat_label(root, appearance_file_id)
         ),
         chocobo_race: None,
-        cib: base.first_cib(),
+        cib: base.merged_cib(),
         body_waist: None,
         fixed_light: base
             .first_fixed_light()
@@ -366,6 +367,7 @@ fn compose_npc(
             .first_outline()
             .or_else(|| appearance.first_outline())
             .map(Arc::new),
+        blur_chunk: base.has_blur_chunk() || appearance.has_blur_chunk(),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -579,6 +581,36 @@ mod tests {
                     "model {model}: every section keeps its alpha test"
                 );
             }
+        }
+    }
+
+    /// Kupipi's first Info chunk sets no scale, movement or footstep byte; later ones do. The
+    /// Rarab model holds one Info chunk and keeps its scale.
+    #[test]
+    fn installed_model_scale_and_footstep_read_every_info_chunk() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for (file_id, scales, movement, footstep) in [
+            (99_909, [0.82, 0.87, 0.92], MovementType::Walking, (1, 0)),
+            (1569, [0.85, 1.0, 1.15], MovementType::Walking, (4, 0)),
+        ] {
+            let loaded = load_npc(&root, file_id).expect("NPC model loads");
+            for (graph_size, want) in (0u8..).zip(scales) {
+                let subject = ActorSubject::Npc {
+                    file_id,
+                    graph_size,
+                    scale_percent: None,
+                };
+                let scale: f32 = actor_model_scale(&subject, loaded.cib);
+                assert!(
+                    (scale - want).abs() < 1e-6,
+                    "file {file_id} size class {graph_size}: scale {scale}, want {want}"
+                );
+            }
+            let actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+            assert_eq!(actor.movement_type(), movement, "file {file_id}");
+            assert_eq!(actor.primary_footstep(), Some(footstep), "file {file_id}");
         }
     }
 

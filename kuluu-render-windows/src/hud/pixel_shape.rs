@@ -54,6 +54,17 @@ pub(super) fn side_triangle(width: f32, rows: u8, points_left: bool) -> Vec<Span
         .collect()
 }
 
+/// An up or down triangle in one-point rows, centred, whose `width` side is at the base.
+pub(super) fn apex_triangle(width: f32, rows: u8, points_up: bool) -> Vec<Span> {
+    (0..rows)
+        .map(|row| {
+            let step = if points_up { row + 1 } else { rows - row };
+            let w = width * f32::from(step) / f32::from(rows);
+            [(width - w) / 2.0, f32::from(row), w, 1.0]
+        })
+        .collect()
+}
+
 pub(super) const PAGE_ARROW_WIDTH: f32 = 14.0;
 const PAGE_ARROW_ROWS: u8 = 9;
 

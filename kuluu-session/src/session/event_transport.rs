@@ -326,6 +326,7 @@ pub(super) fn prepare(
                 position.pos.z,
                 position.heading,
                 0,
+                0,
             ) {
                 payload.extend(packet);
                 *sequence = sequence.wrapping_add(1);

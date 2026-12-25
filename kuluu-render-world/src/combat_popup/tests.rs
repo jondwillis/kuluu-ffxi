@@ -734,7 +734,34 @@ fn recovery_and_damage_have_echoes_and_a_miss_has_none() {
     assert!(blue.blue > blue.red && blue.blue > blue.green);
     let red = damage.color.to_srgba();
     assert!(red.red > red.green && red.red > red.blue);
-    assert!(damage.strength < recovery.strength);
+}
+
+/// The echo adds to the linear frame behind it, so each recorded background plus the echo colour
+/// must land within the Bead's 30 per channel of the recorded reference pixel.
+#[test]
+fn an_added_echo_lands_on_the_recorded_reference_pixels() {
+    use kuluu_render_gfx::zone_texture::{linear_to_srgb, srgb_to_linear};
+    let added = |background: [u8; 3], style: PopupStyle| {
+        let look = style.echo().unwrap();
+        let echo = look.color.to_linear();
+        let echo = [echo.red, echo.green, echo.blue];
+        std::array::from_fn::<u8, 3, _>(|c| {
+            linear_to_srgb((srgb_to_linear(background[c]) + echo[c] * look.strength).min(1.0))
+        })
+    };
+    for (style, background, reference) in [
+        (PopupStyle::OtherDamage, [43, 48, 44], [170, 80, 72]),
+        (PopupStyle::Recovery, [82, 98, 66], [103, 149, 255]),
+        (PopupStyle::Recovery, [208, 144, 110], [212, 184, 255]),
+    ] {
+        let got = added(background, style);
+        for c in 0..3 {
+            assert!(
+                got[c].abs_diff(reference[c]) <= 30,
+                "{style:?} over {background:?}: {got:?} against {reference:?}"
+            );
+        }
+    }
 }
 
 #[test]
@@ -842,7 +869,8 @@ fn a_moving_echo_draws_behind_its_number_and_hides_once_settled() {
         .query_filtered::<(&FinalPassQuad, &Transform, &Visibility), With<PopupEcho>>();
     let (echo, trail, vis) = echoes.single(app.world()).unwrap();
     assert_eq!(*vis, Visibility::Visible);
-    assert!(echo.alpha > 0.0 && echo.alpha < fill.alpha);
+    assert!(echo.additive && !fill.additive);
+    assert!(echo.alpha > 0.0 && echo.alpha <= fill.alpha);
     assert!(trail.translation.y < placed.translation.y, "lags below");
     let mut cams = app
         .world_mut()

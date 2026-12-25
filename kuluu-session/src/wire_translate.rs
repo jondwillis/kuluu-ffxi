@@ -37,6 +37,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         self_pet_targid: s.self_pet_targid,
         own_pet: s.own_pet.clone(),
         self_conflict: s.self_conflict,
+        ballista_gauges: s.ballista_gauges,
         entity_masters: s
             .entity_masters
             .iter()
@@ -1039,6 +1040,9 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
     }
     if s.char_id == Some(e.id) {
         wire.costume = costume_to_wire(s.self_costume);
+        // The own character gets no 0x00D General block, so its monster
+        // marker comes from the record behind the snapshot's `self_monster`.
+        wire.monstrosity |= crate::self_monster::self_monster(&s.monstrosity).is_some();
     }
     wire.char_flags.visibility_listed = s
         .visibility_list

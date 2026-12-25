@@ -110,10 +110,11 @@ impl InstinctFilter {
                 .is_none_or(|family| instinct_family(families, instinct.value) == Some(family))
     }
 
-    /// Opens the Type submenu. Only the families of an owned instinct can be
-    /// chosen.
-    pub fn open_type<'a>(&mut self, owned: impl Iterator<Item = &'a Instinct>, families: &[u8]) {
-        let enabled = owned
+    /// Opens the Type submenu. A family can be chosen when an instinct record
+    /// belongs to it, whether or not the character owns that instinct.
+    pub fn open_type(&mut self, records: &[Instinct], families: &[u8]) {
+        let enabled = records
+            .iter()
             .filter_map(|instinct| instinct_family(families, instinct.value))
             .fold(0u32, |mask, family| mask | 1 << (family - 1));
         self.window = Some(OpenWindow::Type { enabled });
@@ -335,8 +336,8 @@ mod tests {
         let mut filter = InstinctFilter::default();
         let all = listed(&filter);
         assert_eq!(all, [3, 4, 6, 7, 0x300]);
-        let owned = [instinct(3, 2), instinct(6, 4), instinct(0x300, 10)];
-        filter.open_type(owned.iter(), &families());
+        let records = [instinct(3, 2), instinct(6, 4), instinct(0x300, 10)];
+        filter.open_type(&records, &families());
         assert_eq!(
             filter.view(),
             Some(MonsterFilterView::Type {
@@ -347,7 +348,7 @@ mod tests {
         keys(&mut filter, &[FilterKey::Confirm]);
         assert_eq!((filter.family, filter.is_open()), (Some(1), false));
         assert_eq!(listed(&filter), [6, 7]);
-        filter.open_type(owned.iter(), &families());
+        filter.open_type(&records, &families());
         keys(
             &mut filter,
             &[FilterKey::Down, FilterKey::Down, FilterKey::Confirm],
@@ -373,7 +374,7 @@ mod tests {
     #[test]
     fn escape_leaves_the_type_filter_and_the_row_is_remembered() {
         let mut filter = InstinctFilter::default();
-        filter.open_type([instinct(3, 2)].iter(), &families());
+        filter.open_type(&[instinct(3, 2)], &families());
         keys(&mut filter, &[FilterKey::Down, FilterKey::Cancel]);
         assert_eq!((filter.family, filter.is_open()), (None, false));
         assert_eq!(filter.type_row, 1);

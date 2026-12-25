@@ -331,21 +331,11 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                     (),
                     |g| {
                         // The quantity picker covers the balance while a purchase is sized.
-                        let (mut n, bg, _) = menu_frame();
-                        n.position_type = PositionType::Absolute;
-                        n.left = Val::ZERO;
-                        n.right = Val::ZERO;
-                        n.top = Val::ZERO;
-                        n.bottom = Val::ZERO;
-                        n.display = Display::None;
-                        n.align_items = AlignItems::Center;
-                        n.justify_content = JustifyContent::Center;
-                        g.spawn((BazaarQuantityBox, n, BackgroundColor(bg.0.with_alpha(1.0))))
-                            .with_children(|b| {
-                                digit_spinner::spawn_row(b, digit_spinner::slots(), |s| {
-                                    BazaarText(BazaarRole::Spinner(s))
-                                });
+                        super::exchange_panes::spawn_gil_cover(g, BazaarQuantityBox, |b| {
+                            digit_spinner::spawn_row(b, digit_spinner::slots(), |s| {
+                                BazaarText(BazaarRole::Spinner(s))
                             });
+                        });
                     },
                 );
 

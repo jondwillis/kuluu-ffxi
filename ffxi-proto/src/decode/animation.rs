@@ -52,6 +52,10 @@ pub const RANGED: u8 = 48;
 pub const OPEN_DOOR: u8 = 8;
 pub const CLOSE_DOOR: u8 = 9;
 
+/// The statuses an event writes to a door: 0x4C/0x4D's pair and 0x8E/0x8F's 45 and 46
+/// (docs/reference-citation-events-vm-contracts.json).
+pub const EVENT_DOOR_STATUSES: [u8; 4] = [OPEN_DOOR, CLOSE_DOOR, 45, 46];
+
 /// A lift platform's leg (`enum ANIMATIONTYPE`, vendor/server/data/enums/animation.yaml
 /// `elevator_up` / `elevator_down`). The server sets the byte when a leg starts and
 /// never moves the platform or its riders

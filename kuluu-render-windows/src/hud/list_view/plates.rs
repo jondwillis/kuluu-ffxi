@@ -8,7 +8,7 @@ use bevy::ui_widgets::Button;
 use crate::hud::item_grid;
 use crate::hud::item_ui::{text_font, theme};
 use crate::hud::style::text_size;
-use crate::hud::typography::ProportionalFace;
+use crate::hud::typography::{MenuLabelFace, ProportionalFace};
 use bevy::text::LetterSpacing;
 
 use kuluu_render_ui::ui_element_atlas::{UiAlphaMaterial, UiElementAtlas, UiElementDatRoot};
@@ -56,8 +56,8 @@ pub(crate) fn compact_slot_plate() -> (
 pub(crate) fn compact_count_node() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: pt(0.0),
-        top: pt(-2.0),
+        right: pt(1.0),
+        bottom: pt(0.0),
         display: Display::None,
         ..default()
     }
@@ -113,6 +113,23 @@ pub(crate) fn spawn_compact_item_row<'a>(
         });
     });
     row
+}
+
+/// The face, size and tracking of a list row's name outside the item lists.
+pub(crate) fn list_row_text_style() -> impl Bundle {
+    (
+        text_font(text_size::LIST),
+        ProportionalFace,
+        LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
+    )
+}
+
+/// The face and tracking of a bold oblique heading over a list. The owner sets the size.
+pub(crate) fn list_heading_style() -> impl Bundle {
+    (
+        MenuLabelFace,
+        LetterSpacing::Px(text_size::FORM_TRACKING_PX),
+    )
 }
 
 /// The face, size and spacing of an item row's name and value.
@@ -243,6 +260,32 @@ mod tests {
                 Some(&LetterSpacing::Px(text_size::ITEM_TRACKING_PX))
             );
         }
+    }
+
+    /// Widths at 1280x720 with [`MEASURED_TRACKING_PX`]: Kuluu against the reference
+    /// (docs/ui-check-batch19-record-implement-084c-w364-20261225.json). Letter spacing
+    /// changes an ink width once per gap between glyphs.
+    #[test]
+    fn item_row_names_lay_out_within_tolerance_of_the_reference() {
+        const MEASURED_TRACKING_PX: f32 = -0.4;
+        for (name, kuluu_px, reference_px) in [
+            ("Fire Crystal", 77.0, 89.0),
+            ("Troll Gun", 61.0, 69.0),
+            ("Willow Fish. Rod", 112.0, 127.0),
+            ("Mandraguard", 94.0, 92.0),
+        ] {
+            let gaps = (name.chars().count() - 1) as f32;
+            let width = kuluu_px + (text_size::ITEM_TRACKING_PX - MEASURED_TRACKING_PX) * gaps;
+            let ratio: f32 = width / reference_px;
+            assert!((0.9..=1.1).contains(&ratio), "{name}: {ratio}");
+        }
+    }
+
+    #[test]
+    fn a_compact_stack_count_sits_at_the_lower_right_of_its_icon() {
+        let node = compact_count_node();
+        assert_eq!((node.left, node.top), (Val::Auto, Val::Auto));
+        assert_eq!((node.right, node.bottom), (pt(1.0), pt(0.0)));
     }
 
     #[test]

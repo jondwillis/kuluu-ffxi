@@ -6,7 +6,7 @@ use bevy::picking::hover::Hovered;
 use bevy::picking::pointer::{PointerAction, PointerId, PointerInput};
 use bevy::picking::Pickable;
 use bevy::prelude::*;
-use bevy::text::{LetterSpacing, LineHeight};
+use bevy::text::LineHeight;
 use bevy::ui_widgets::Button;
 pub use kuluu_render_ui::hud_hide::CompassClockCluster;
 
@@ -833,6 +833,14 @@ pub(crate) fn dock_item_detail_card(
     }
 }
 
+/// The face, size, tracking and pitch of a description card's name and rows.
+pub(crate) fn detail_text_style() -> impl Bundle {
+    (
+        list_view::list_row_text_style(),
+        LineHeight::Px(DETAIL_LINE_PX),
+    )
+}
+
 /// Spawned inside the bottom-left stack's compass column so the card sits
 /// where the reference docks it: above the chat log, in the compass/clock slot.
 pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
@@ -911,9 +919,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                         title.spawn((
                             ItemText(ItemRole::DetailName),
                             Text::new(""),
-                            text_font(DETAIL_FONT_PX),
-                            LineHeight::Px(DETAIL_LINE_PX),
-                            LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
+                            detail_text_style(),
                             TextLayout::no_wrap(),
                             TextColor(theme::TITLE),
                         ));
@@ -922,9 +928,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                         c.spawn((
                             ItemText(ItemRole::DetailRow(i)),
                             TintedText::default(),
-                            text_font(DETAIL_FONT_PX),
-                            LineHeight::Px(DETAIL_LINE_PX),
-                            LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
+                            detail_text_style(),
                             TextColor(theme::TEXT),
                             Node {
                                 width: Val::Percent(100.0),
@@ -1386,11 +1390,12 @@ pub(crate) fn update_item_screen(
             node.width = width;
         }
     }
-    let title_size = kuluu_render_ui::ui_font::fit_mono_font_size(
+    let title_size = kuluu_render_ui::ui_font::fit_list_font_size(
         &detail_name,
         DETAIL_FONT_PX,
         10.0,
         title_width,
+        style::text_size::LIST_ROW_TRACKING_PX,
     );
     let sort_label = options_key_line(
         bindings.hint_glyph(kuluu_render_ui::keybinds::Action::SelectActiveWindow),

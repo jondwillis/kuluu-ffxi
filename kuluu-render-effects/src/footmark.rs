@@ -1,4 +1,5 @@
-//! Footprint puffs that a runner leaves on snow, sand and path.
+//! Footprint puffs that a runner leaves on snow, sand and path, and the splash of a step in
+//! water.
 //!
 //! Observed baseline (pinned reference 4cb22de, game 30261102_0, baseline profile,
 //! Beaucedine Glacier, 4.5 s run east): with Config > Misc. 2 Footstep Effects ON, small white
@@ -25,10 +26,16 @@
 //! The observed South Gustaberg spot is path (nibble 1) in Kuluu's collision mesh, so a step
 //! there runs the zone's `0100`: a burst of 15 `hi11` elements living 60 ticks, with no `fmrk`.
 //!
-//! Not reproduced: the water step generators (`0800`, `0900`), the walking `w` variants,
-//! the wet directory, steps of other actors, and whether OFF removes marks already placed
-//! (Kuluu lets them fade). The step cadence is the sound plugin's landing test, which covers
-//! the local player only. The zone footstep assets come from [`crate::water_ripple`].
+//! In water (nibble 9) each step runs the zone's `0900`, at the water surface, with the
+//! droplet and ring generators `a901` to `a904` that it starts, for the local player and for
+//! other players (docs/water-ripple-trail-step-splash-20261224.json).
+//!
+//! Not reproduced: the other water step generator `0800`, the walking `w` variants, the wet
+//! directory, steps of other actors on dry ground, non-player actors in water, and whether OFF
+//! removes marks already placed (Kuluu lets them fade). `0900` carries a follow word and no
+//! birth frame, so the reference likely moves its live ring with the actor (unobserved); Kuluu
+//! leaves it where the step landed. The step cadence is the sound plugin's landing test. The
+//! zone footstep assets come from [`crate::water_ripple`].
 
 use bevy::prelude::*;
 use ffxi_dat::mzb::TerrainType;
@@ -59,6 +66,9 @@ pub const SAND_PUFF_GENERATOR: [u8; 4] = *b"0300";
 /// The dust puff generator a path step starts from the zone DAT's footstep directory.
 pub const PATH_PUFF_GENERATOR: [u8; 4] = *b"0100";
 
+/// The splash generator a water step starts from the zone DAT's footstep directory.
+pub const WATER_STEP_GENERATOR: [u8; 4] = *b"0900";
+
 /// Where a landing generator's definition comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GeneratorSource {
@@ -84,12 +94,16 @@ const SAND_LANDING_GENERATORS: [LandingGenerator; 2] = [
 const PATH_LANDING_GENERATORS: [LandingGenerator; 1] =
     [(GeneratorSource::Zone, SNOW_PUFF_DIR, PATH_PUFF_GENERATOR)];
 
+const WATER_LANDING_GENERATORS: [LandingGenerator; 1] =
+    [(GeneratorSource::Zone, SNOW_PUFF_DIR, WATER_STEP_GENERATOR)];
+
 /// The generators a landing on `terrain` starts. Terrains Kuluu draws nothing for give none.
 pub fn landing_generators(terrain: TerrainType) -> &'static [LandingGenerator] {
     match terrain {
         TerrainType::Snow => &SNOW_LANDING_GENERATORS,
         TerrainType::Sand => &SAND_LANDING_GENERATORS,
         TerrainType::Path => &PATH_LANDING_GENERATORS,
+        TerrainType::DeepWater => &WATER_LANDING_GENERATORS,
         _ => &[],
     }
 }
@@ -98,11 +112,29 @@ pub fn landing_generators(terrain: TerrainType) -> &'static [LandingGenerator] {
 /// interval is many frames, so a generator stopped on its first update would emit nothing.
 const EMIT_UPDATES: u8 = 120;
 
-/// A foot of the local player landed on terrain at a world position.
+/// A foot landed on terrain at a world position, for an actor whose steps draw effects
+/// ([`landing_is_drawn`]).
 #[derive(Message, Debug, Clone, Copy)]
 pub struct FootLanded {
     pub position: Vec3,
     pub terrain: TerrainType,
+}
+
+/// Whether an actor's landing reaches the footstep effects: every landing of the local player,
+/// and the water landings of other players.
+pub fn landing_is_drawn(is_self: bool, player: bool, terrain: TerrainType) -> bool {
+    is_self || (player && terrain == TerrainType::DeepWater)
+}
+
+/// Where a landing's generators start: a water step on the water surface over the feet, any
+/// other at the feet.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn landing_origin(step: FootLanded, water_surface: Option<f32>) -> Vec3 {
+    if step.terrain == TerrainType::DeepWater {
+        crate::water_ripple::water_point(step.position, water_surface)
+    } else {
+        step.position
+    }
 }
 
 /// Whether Footstep Effects is ON. An unset field shows its initial value, ON.
@@ -127,6 +159,7 @@ fn place_footmarks(
     values: Option<Res<ConfigFieldValues>>,
     global: Option<Res<GlobalEffectDir>>,
     zone: Option<Res<crate::water_ripple::ZoneRippleAssets>>,
+    geometry: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     mut live: ResMut<LiveFootmarks>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut mats: ResMut<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>,
@@ -151,6 +184,12 @@ fn place_footmarks(
         if !leaves_mark(on, step.terrain) {
             continue;
         }
+        let origin = landing_origin(
+            *step,
+            geometry.as_deref().and_then(|geometry| {
+                geometry.water_surface_nearest(step.position.xz(), step.position.y)
+            }),
+        );
         for &(source, directory, name) in landing_generators(step.terrain) {
             let (assets, fallback) = match source {
                 GeneratorSource::Global => (global, None),
@@ -164,7 +203,7 @@ fn place_footmarks(
                 *def,
                 assets,
                 fallback,
-                step.position,
+                origin,
                 ZoneGeneratorOptions {
                     directory,
                     name: Some(name),
@@ -183,7 +222,7 @@ fn place_footmarks(
     }
 }
 
-/// Baseline footprint puffs on snow, sand and path. Omit it from the viewer composition to draw none.
+/// Baseline footprint puffs on snow, sand and path, and the water step splash. Omit it from the viewer composition to draw none.
 #[cfg(not(target_arch = "wasm32"))]
 pub struct FootmarkPlugin;
 
@@ -258,6 +297,76 @@ mod tests {
             landing_generators(TerrainType::Path),
             &[(GeneratorSource::Zone, *b"fefs", *b"0100")]
         );
+    }
+
+    #[test]
+    fn a_water_landing_starts_only_the_zone_water_step() {
+        assert_eq!(
+            landing_generators(TerrainType::DeepWater),
+            &[(GeneratorSource::Zone, *b"fefs", *b"0900")]
+        );
+        assert!(leaves_mark(true, TerrainType::DeepWater));
+        assert!(!leaves_mark(false, TerrainType::DeepWater));
+        assert!(!leaves_mark(true, TerrainType::ShallowWater));
+    }
+
+    #[test]
+    fn a_water_step_starts_at_the_water_surface_and_a_dry_one_at_the_feet() {
+        let position = Vec3::new(4.0, -1.0, 7.0);
+        let water = FootLanded {
+            position,
+            terrain: TerrainType::DeepWater,
+        };
+        assert_eq!(landing_origin(water, Some(-0.5)), Vec3::new(4.0, -0.5, 7.0));
+        assert_eq!(landing_origin(water, None), position);
+        let sand = FootLanded {
+            position,
+            terrain: TerrainType::Sand,
+        };
+        assert_eq!(landing_origin(sand, Some(-0.5)), position);
+    }
+
+    #[test]
+    fn other_players_reach_the_effects_only_in_water() {
+        for terrain in [TerrainType::DeepWater, TerrainType::Sand, TerrainType::Snow] {
+            assert!(landing_is_drawn(true, true, terrain));
+        }
+        assert!(landing_is_drawn(false, true, TerrainType::DeepWater));
+        assert!(!landing_is_drawn(false, true, TerrainType::Sand));
+        assert!(!landing_is_drawn(false, false, TerrainType::DeepWater));
+    }
+
+    const SELBINA_ZONE: u16 = 248;
+
+    // Retail-byte guard (skips without an install): the water step generator of Selbina's
+    // footstep directory with the generators it starts.
+    #[test]
+    fn real_dat_selbina_water_step_starts_its_droplets_and_rings() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(SELBINA_ZONE).unwrap();
+        let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(&root)).unwrap();
+        let assets = crate::water_ripple::footstep_effect_assets(&bytes).expect("footstep dir");
+        let step = assets
+            .particle_def(SNOW_PUFF_DIR, b"0900")
+            .expect("0900 in fses/fefs");
+        assert_eq!(&step.mesh_id, b"asi2");
+        assert_eq!(step.attach_eid, 53, "the water-surface reference point");
+        assert_eq!(step.max_life_frames, 20.0);
+        assert_eq!(step.particles_per_emission, 0, "one element per emission");
+        assert!(!step.auto_run, "the footstep routine starts it");
+        assert_eq!(
+            step.immediate_generators[..2],
+            [Some(*b"a902"), Some(*b"a904")]
+        );
+        assert_eq!(step.child_generator, Some(*b"a901"));
+        for name in [b"a901", b"a902", b"a903", b"a904"] {
+            assert!(
+                assets.particle_def(SNOW_PUFF_DIR, name).is_some(),
+                "{name:?}"
+            );
+        }
     }
 
     const SOUTH_GUSTABERG_ZONE: u16 = 107;

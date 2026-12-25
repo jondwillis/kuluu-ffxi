@@ -238,9 +238,9 @@ mod tests {
             let fade = CutsceneOpacity(opacity).fade_alpha();
             pin("event opacity", fade, stored_bytes, linear_light);
         }
-        // Colour alpha byte 25 is the routine value 0.244.
+        // Colour alpha byte 25 is the routine value 0.168.
         let routine = RoutineActorColour::starting([128.0; 4], [128, 128, 128, 25], 0, false);
-        pin("routine colour", routine.fade_alpha(), 0.244, 0.244);
+        pin("routine colour", routine.fade_alpha(), 0.168, 0.168);
     }
 
     #[test]

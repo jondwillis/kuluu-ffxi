@@ -50,6 +50,9 @@ pub struct RegionMarker {
     pub kind: RegionMarkerKind,
     /// The reference's sprite number for the marker.
     pub sprite: u16,
+    /// The place of a Campaign area's record in s2c 0x071 mode 2; zero for
+    /// every other entry.
+    pub area: u8,
     /// False for an entry the reference never draws.
     pub used: bool,
 }
@@ -161,6 +164,7 @@ fn parse_region_markers(data: &[u8], map: RegionMarkerMap) -> Option<Vec<RegionM
                 label_side: LabelSide::from_marker(entry[SIDE_OFFSET]),
                 kind,
                 sprite: half(entry, SPRITE_OFFSET),
+                area: record[7],
                 used: entry[0] & FLAG_USED != 0,
             })
         })
@@ -196,6 +200,7 @@ mod tests {
         );
         assert_eq!(campaign[8].kind, RegionMarkerKind::Front);
         assert_eq!(campaign[16].zone, Some(80));
+        assert_eq!([campaign[16].area, campaign[41].area], [0, 25]);
 
         let colonization = read(RegionMarkerMap::Colonization);
         assert_eq!(colonization.len(), 21);
