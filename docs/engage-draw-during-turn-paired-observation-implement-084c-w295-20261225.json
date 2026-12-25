@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "actor": "implement-084c-w295",
+  "date": "2026-12-25",
+  "beads": ["kuluu-next-w7r7.164"],
+  "identity": {
+    "kuluu": "commit 324cc2919 (build/implement-084c-w269/bin/kuluu-324cc2919), --timing, baseline profile, MacBook",
+    "reference": "pin 4cb22de1, game 30261102_0, --timing",
+    "server": "local slot 2 (lazy, --why db), Cirdas Caverns 270; race mob 17884152 (synmob, synthetic fixture, not LSB-produced behaviour), made passive with !exec (no auto attack, ability, magic or movement)",
+    "capture": "motion_trace.py per frame on both clients; Kuluu drawn yaw from KULUU_TRACE_YAW; reference drawn yaw from the published world matrix of joint 0 (--joints 0)"
+  },
+  "method": {
+    "mob_engage": "the mob is disengaged, setRotation to face, 90 degrees either side or 180 degrees from the target, then updateEnmity. Both clients observe the same event. Unarmed mob (clips ink?) 10 runs: 4 at 90, 4 facing, 2 at 180. Scythe mob (clips inf?) 4 runs: 2 at 90, 1 at 180, 1 facing.",
+    "player_engage": "each client's own WAR99 with Bronze Zaghnal (inf?), placed with pair_drive face at 3.2 yalms from the mob, then /attack <t>. 4 at 90, 4 facing, 2 at 180."
+  },
+  "player_engage": {
+    "turn": "none in either client, at any angle: reference heading and joint 0 yaw constant, Kuluu drawn yaw unchanged, no turn or walk clip. At 90 and 180 degrees the swings answer 'Unable to see the NPC.' in both.",
+    "draw": "inf0 and inf1 reach 17.5 of 18 in 10 of 10 runs in both clients",
+    "seconds_from_draw_start_to_btl0": {"reference": [1.26, 1.27], "kuluu": [1.20, 1.22]}
+  },
+  "mob_engage_facing": {
+    "draw": "both layers reach 17.5 of 18, no turn clip, in 5 of 5 runs in both clients",
+    "seconds_from_draw_start_to_btl0": {"reference": [1.26, 1.27], "kuluu": [1.21, 1.22]}
+  },
+  "mob_engage_turning": {
+    "runs": "9 per client: unarmed 4 at 90 and 2 at 180; scythe 2 at 90 and 1 at 180",
+    "time_origin": "the start of the draw clip",
+    "reference": {
+      "order": "heading change and wlk0/wlk1 0.10 s before the draw clip (9 of 9); idl0 (loop limit 1) at 0.14 s",
+      "drawn_yaw_90": "49 to 50 degrees by 0.0 s, held until 1.2 s, then 60 to 66 at 1.3, 82 to 85 at 1.5, 90 at 1.64 s (6 of 6)",
+      "drawn_yaw_180": "98 to 99 degrees by 0.0 s, held until 1.2 s, done at 1.71 s (3 of 3)",
+      "slot0_draw_clip": "last frame 9.0 of 18, gone at 0.61 to 0.62 s, replaced by idl0 (9 of 9)",
+      "slot1_draw_clip": "17.5 of 18, gone at 1.71 s in 4 of 9 (all unarmed); 1.5 of 18, gone at 0.10 s in 5 of 9 (2 unarmed, 3 scythe)",
+      "btl0_start": [1.26, 1.27]
+    },
+    "kuluu": {
+      "order": "heading change and the draw clip in one frame, wlk0/wlk1 0.03 to 0.04 s after the draw clip",
+      "drawn_yaw_90": "56 to 59 degrees at 0.1 s, 77 to 80 at 0.2, done at 0.38 s (6 of 6); no hold",
+      "drawn_yaw_180": "113 to 115 degrees at 0.1 s, done at 0.45 to 0.48 s (3 of 3); no hold",
+      "draw_clip_both_slots": "last frame 6.5 of 18, gone at 0.40 to 0.44 s (9 of 9)",
+      "btl0_start": [1.22, 1.46]
+    }
+  },
+  "reference_rule": "The player does not turn on engage. A monster that engages at an angle turns about 55 percent of the way at once, holds its drawn yaw for the length of the draw clip (1.2 s), then finishes the turn by 1.64 to 1.71 s. So the turn waits for the draw: the two overlap only in the first 0.1 s of the turn. The turn routine still takes slot 0 from the draw clip (frame 9 of 18). Slot 1 completes the draw or drops it; the spread is 4 of 9 against 5 of 9 and its condition is not known.",
+  "result": "different",
+  "not_covered": "sheathe during a turn; non-race models; why slot 1 differs between reference runs; per-frame pictures of Kuluu (the camera did not see the mob)",
+  "artifacts": "artifacts/implement-084c-w295/"
+}
