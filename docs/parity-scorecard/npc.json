@@ -4587,11 +4587,10 @@
   {
    "family": "npc",
    "scenario": "Event player walk clip end and event emotes: Ceizak event 36",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu a6fcff479: walk ends within 0.1 s at 30 and 20 FPS, pfd0 plays, no run0, wav0 held. The player's ri00 at 117.6 s ends after 2.3 s (reference 6.85 s), with idl0 before rx20.",
+   "status": "matched",
+   "reason": "Kuluu 324cc2919: player clip order and lengths match: ri00 6.79 s against 6.85, rx20 with no idl0 between, wav0 10.32 against 10.35, walk ends at placements. The 0.45 to 0.63 s later starts at 396 to 415 s are the event clock difference on the actor clip sequence row.",
    "bead": "kuluu-next-f6s0.67.102",
-   "evidence": "docs/event36-player-clips-check-implement-084c-w255-20261225.json; artifacts/implement-084c-w255/, Kuluu a6fcff479; reference artifacts/implement-084c-w182/event30",
+   "evidence": "docs/event36-batch16-check-implement-084c-w282-20261225.json; artifacts/implement-084c-w282/run1; Kuluu 324cc2919, stored reference w240/w182",
    "identity": "november"
   },
   {
@@ -4599,9 +4598,9 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6078dbc7d: 786 runs its second walk past the reference's end point and starts the third 3.2 s late, because Kuluu holds opcode 0x99 for the wave. btl0 on 786 ends 0.33 s early. No wlk0/run0 alternation. 780 holds abf0 at 173-226 s where the reference plays idl0, but the script hides 780 from 171 s, so this is not visible.",
+   "reason": "Kuluu 324cc2919: clip order matches but starts differ past the 0.33 s spread: +0.35 to +0.78 s from 393 to 416 s, -0.74 to -0.96 s from 471 to 496 s, 781 +0.9 to +1.4 s at 16 to 32 s. 780 plays abf0 while hidden. 786 lacks a 0.14 s wlk0 at 407.5 s.",
    "bead": "kuluu-next-f6s0.67.89",
-   "evidence": "docs/event36-paired-schedule-run-implement-084c-w240-20261225.json; artifacts/implement-084c-w240/, Kuluu 6078dbc7d, paired same schedule",
+   "evidence": "docs/event36-batch16-check-implement-084c-w282-20261225.json; artifacts/implement-084c-w282/run1; Kuluu 324cc2919, stored reference w240/w182",
    "identity": "november"
   },
   {
@@ -4619,9 +4618,9 @@
    "scenario": "Ceizak event 36 beast shots at 394 to 420 s: actor draws and camera",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6078dbc7d does not draw 17846786 where the reference does (396, 405-406, 408-413 s and their lag pairs), misses the focal 565 shot at 399-401 s, and runs the tracking shot 3 s late.",
+   "reason": "Kuluu 324cc2919: the close-up camera at 399.5 to 402 s now matches (focal 565). Kuluu draws no pixel of 17846786 (composite_gain at DEPARTED_GAIN, 396 to 416 s) where the reference draws it at 396 and 408 to 413 s. The sb44 camera starts 0.7 s late.",
    "bead": "kuluu-next-f6s0.67.95",
-   "evidence": "docs/event36-paired-schedule-run-implement-084c-w240-20261225.json; artifacts/implement-084c-w240/, Kuluu 6078dbc7d, paired same schedule",
+   "evidence": "docs/event36-batch16-check-implement-084c-w282-20261225.json; artifacts/implement-084c-w282/sheet-408-414.png; Kuluu 324cc2919, stored reference w240/w182",
    "identity": "november"
   },
   {
@@ -4629,9 +4628,9 @@
    "scenario": "Ceizak event 36 end scene: book, cave map and tiger (440 to 500 s)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6078dbc7d: book, cave map, camera and tiger path match. The plant on the tiger's back is not drawn, the tiger run starts 1.4 s late, and the narration line is drawn over the book instead of below it.",
+   "reason": "Kuluu 324cc2919: book, camera poses and cave map match. 17846787 draws 62 of 88 meshes at 486 to 489.5 s (no plant on its back). Cuts and clips run 0.74 to 0.96 s early after 471 s. Narration line position is on kuluu-next-f6s0.67.104.",
    "bead": "kuluu-next-f6s0.67.90",
-   "evidence": "docs/event36-paired-schedule-run-implement-084c-w240-20261225.json; artifacts/implement-084c-w240/, Kuluu 6078dbc7d, paired same schedule",
+   "evidence": "docs/event36-batch16-check-implement-084c-w282-20261225.json; artifacts/implement-084c-w282/sheet-440-500.png; Kuluu 324cc2919, stored reference w240/w182",
    "identity": "november"
   },
   {
