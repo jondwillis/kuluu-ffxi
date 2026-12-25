@@ -315,7 +315,7 @@ fn a_pillar_is_a_thin_core_in_a_soft_glow_six_to_seven_times_as_wide() {
         .expect("the pillar profile is a texture");
     let images = app.world().resource::<Assets<Image>>();
     let data = images.get(&texture).unwrap().data.clone().unwrap();
-    let texels: Vec<&[u8]> = data.chunks_exact(4).collect();
+    let texels = data.as_chunks::<4>().0;
     let core = texels.iter().filter(|texel| texel[1] > 200).count() as f32;
     let glow = texels.iter().filter(|texel| texel[3] > 25).count() as f32;
     assert!((5.5..=7.5).contains(&(glow / core)), "{glow} over {core}");
