@@ -722,10 +722,6 @@ fn pointer_intents(
 mod tests {
     use super::*;
 
-    #[test]
-    fn the_scrollbar_thumb_is_the_list_thumb() {
-        assert_eq!(SCROLLBAR_THUMB, list_view::list_bar_colors().1);
-    }
     use crate::hud::menu_navigation::{
         MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
         MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
@@ -1241,12 +1237,28 @@ mod tests {
     }
 
     #[test]
-    fn a_scroll_bar_takes_the_shared_width() {
+    fn a_scroll_bar_runs_the_whole_window_in_the_shared_dock() {
         let mut app = app_with_cursor_at_top();
         app.update();
+        let thumb = list_view::list_bar_colors().1;
         assert_eq!(
-            list_view::drawn_bar_width(app.world_mut(), SCROLLBAR_THUMB),
+            list_view::drawn_bar_width(app.world_mut(), thumb),
             Some(space::SCROLL_BAR_WIDTH.val())
         );
+        let world = app.world_mut();
+        let grip = world
+            .query_filtered::<Entity, With<ScrollGripKey>>()
+            .single(world)
+            .unwrap();
+        let track = world.get::<ChildOf>(grip).unwrap().parent();
+        let dock = world.get::<ChildOf>(track).unwrap().parent();
+        let want = list_view::scrollbar_dock().1;
+        let node = world.get::<Node>(dock).unwrap();
+        assert_eq!(
+            (node.position_type, node.top, node.bottom, node.right),
+            (want.position_type, want.top, want.bottom, want.right)
+        );
+        let window = world.get::<ChildOf>(dock).unwrap().parent();
+        assert!(world.get::<Surface>(window).is_some());
     }
 }
