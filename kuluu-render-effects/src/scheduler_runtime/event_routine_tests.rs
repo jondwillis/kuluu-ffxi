@@ -433,6 +433,48 @@ fn only_a_routine_with_the_end_hold_stage_keeps_its_last_frame() {
     }
 }
 
+/// Zone 261 event 36, the player at 404 s: `slo1` carries stage 0xBA with 1. The wave emote that
+/// follows has no such stage, and the reference keeps its last frame too
+/// (docs/event36-player-clips-cause-implement-084c-w247-20261225.json).
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn an_end_hold_stage_outlives_its_routine() {
+    let end = |kind| {
+        stage(
+            108,
+            kind,
+            ffxi_dat::scheduler::MOTION_END_HOLD_OPCODE,
+            ffxi_dat::scheduler::NO_STAGE_ID,
+        )
+    };
+    let (hold, release) = (
+        end(StageKind::MotionEndHold),
+        end(StageKind::MotionEndRelease),
+    );
+    let mut wave = stage(0, StageKind::Motion, 0x05, *b"wav?");
+    wave.stage.max_loops = 1;
+    for (played, held) in [
+        (vec![], false),
+        (vec![hold], true),
+        (vec![hold, release], false),
+    ] {
+        let emote = routine(*b"em02", vec![marker(0), wave], true);
+        let (mut app, device, child, instances) = motion_app(vec![
+            routine(*b"slo1", vec![marker(0), hold, release], true),
+            apply_dispatch_flags(emote, true, false),
+        ]);
+        for (index, tail) in played.iter().enumerate() {
+            fire(&mut app, device, instances[0], index + 1, *tail);
+        }
+        fire(&mut app, device, instances[1], 1, wave);
+        let actor = app
+            .world()
+            .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+            .unwrap();
+        assert_eq!(actor.holds_event_motion_end(), held, "{played:?}");
+    }
+}
+
 /// Motion DAT 3430: `cmon` takes the camera for its actor and `cmof` gives it up. A routine that no
 /// event started leaves the camera alone.
 #[cfg(not(target_arch = "wasm32"))]
