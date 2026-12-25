@@ -350,6 +350,26 @@ fn the_reset_question_wraps_inside_the_question_box() {
     assert_eq!(node.min_height, QUESTION_BOX_HEIGHT.val());
 }
 
+/// The reset question takes the same box, pills and column as the other
+/// in-game questions
+/// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
+#[test]
+fn the_reset_question_has_pill_answers_in_the_list_column() {
+    let mut app = app();
+    app.world_mut()
+        .resource_mut::<KeyAssignView>()
+        .open(DEFAULT_BUTTON);
+    app.update();
+    app.update();
+    let world = app.world_mut();
+    let (node, list) = world
+        .query_filtered::<(&Node, &MenuList), With<ResetPrompt>>()
+        .single(world)
+        .unwrap();
+    assert!(list.rows.iter().all(|row| row.pill));
+    assert_eq!(node.margin.left, space::LIST_COLUMN_INDENT.val());
+}
+
 #[test]
 fn leaving_the_page_closes_the_window() {
     let mut app = app();
