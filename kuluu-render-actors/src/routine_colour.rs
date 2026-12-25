@@ -100,9 +100,9 @@ impl RoutineActorColour {
     }
 
     /// The opacity the reference draws for this colour: 0 is invisible, 1 is the model's own.
-    /// It is the composite gain as it stands. The display exponent of
-    /// [`crate::actor_visibility`] is not applied: with it a fading chest stayed further above
-    /// the reference frames
+    /// It is the composite gain as it stands. The actor shader's linear-light exponent applies
+    /// only where the target blends linear light; a fading chest drawn with that exponent stayed
+    /// further above the reference frames
     /// (docs/trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224.json).
     pub fn drawn_opacity(&self) -> f32 {
         actor_colour_opacity(self.alpha())

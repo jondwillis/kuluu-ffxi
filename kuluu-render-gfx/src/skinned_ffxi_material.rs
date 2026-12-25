@@ -5,7 +5,7 @@ use bevy::ecs::lifecycle::Remove;
 use bevy::ecs::system::lifetimeless::SRes;
 use bevy::ecs::system::SystemParamItem;
 use bevy::mesh::{Mesh, MeshVertexAttribute, MeshVertexBufferLayoutRef, VertexFormat};
-use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
+use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin, MeshPipelineKey};
 use bevy::prelude::*;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::render_resource::{
@@ -20,6 +20,8 @@ use bevy::render::texture::{FallbackImage, GpuImage};
 use bevy::render::{Extract, ExtractSchedule, RenderApp};
 use bevy::shader::ShaderRef;
 use std::collections::{BTreeSet, HashMap};
+
+use crate::byte_space_target::{retarget_to_byte_space, HDR_FORMAT};
 
 pub const MAX_JOINTS: usize = 128;
 
@@ -616,14 +618,38 @@ pub struct FfxiSkinnedMaterial {
     /// [`FfxiInstance::overlay_offset`], scales it by [`FfxiInstance::overlay_colour`], and adds
     /// it in gamma space to the body that `base_color_texture` shades.
     pub overlay_texture: Option<Handle<Image>>,
+    // Set only by the byte-space particle plugin while its runner is installed.
+    byte_space_target: bool,
 }
 
-/// Pipeline variant selected by [`FfxiSkinnedMaterial::depth_only`] and
-/// [`FfxiSkinnedMaterial::overlay_texture`].
+impl FfxiSkinnedMaterial {
+    /// Whether the reference blends this draw in stored bytes: the blended parts of a fading
+    /// actor. Their depth-only siblings take part so that the actor stays one run of adjacent
+    /// byte-space items. The overlay draw adds a linear difference and stays in linear light.
+    pub fn byte_space_eligible(&self) -> bool {
+        self.overlay_texture.is_none() && (self.fading || self.depth_only)
+    }
+
+    pub fn byte_space_target(&self) -> bool {
+        self.byte_space_target
+    }
+
+    /// Requests the byte-space colour target. Only the byte-space particle plugin calls this,
+    /// and only while its runner is installed: a pipeline built with this flag cannot draw into
+    /// the HDR view target.
+    pub fn set_byte_space_target(&mut self, on: bool) {
+        self.byte_space_target = on && self.byte_space_eligible();
+    }
+}
+
+/// Pipeline variant selected by [`FfxiSkinnedMaterial::depth_only`],
+/// [`FfxiSkinnedMaterial::overlay_texture`] and
+/// [`FfxiSkinnedMaterial::set_byte_space_target`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub struct FfxiSkinnedMaterialKey {
     pub depth_only: bool,
     pub overlay: bool,
+    pub byte_space_target: bool,
 }
 
 /// Fragment shader def of the overlay variant in `skinned_ffxi.wesl`.
@@ -631,6 +657,9 @@ const BODY_OVERLAY_DEF: &str = "FFXI_BODY_OVERLAY";
 /// Fragment shader def of a body draw without blending, whose alpha can carry
 /// [`FfxiInstance::outline_tag`].
 const OPAQUE_BODY_DEF: &str = "FFXI_OPAQUE_BODY";
+/// Fragment shader def of a body draw that blends in linear light, so its display alpha needs
+/// the linear-light approximation.
+const LINEAR_LIGHT_FADE_DEF: &str = "FFXI_LINEAR_LIGHT_FADE";
 
 #[derive(Resource, Default)]
 pub struct FfxiSkinnedMaterialCache {
@@ -684,6 +713,7 @@ impl FfxiSkinnedMaterialCache {
             fading: false,
             depth_only: false,
             overlay_texture: Some(overlay),
+            byte_space_target: false,
         });
         self.overlays.insert(key, h.clone());
         h
@@ -707,6 +737,7 @@ impl FfxiSkinnedMaterialCache {
             fading,
             depth_only,
             overlay_texture: None,
+            byte_space_target: false,
         });
         self.by_texture.insert(key, h.clone());
         h
@@ -908,6 +939,7 @@ impl AsBindGroup for FfxiSkinnedMaterial {
         FfxiSkinnedMaterialKey {
             depth_only: self.depth_only,
             overlay: self.overlay_texture.is_some(),
+            byte_space_target: self.byte_space_target,
         }
     }
 
@@ -1068,6 +1100,8 @@ impl Material for FfxiSkinnedMaterial {
         descriptor.primitive.cull_mode = None;
 
         mark_opaque_body(descriptor);
+        select_fade_blend_space(descriptor, key.bind_group_data, key.mesh_key);
+        // The byte-space conversion reads the blend state that this call removes.
         if key.bind_group_data.depth_only {
             make_depth_only_main_pass(descriptor);
         }
@@ -1086,6 +1120,34 @@ fn mark_opaque_body(descriptor: &mut RenderPipelineDescriptor) {
         if fragment.targets.iter().flatten().all(|t| t.blend.is_none()) {
             fragment.shader_defs.push(OPAQUE_BODY_DEF.into());
         }
+    }
+}
+
+/// Sends a flagged blended draw to the byte-space target. A blended body draw that stays on an
+/// HDR target (multisampled or OIT view, or no byte-space runner) gets
+/// [`LINEAR_LIGHT_FADE_DEF`]. An 8-bit sRGB view, such as the shadow silhouette camera, gets
+/// neither and writes the alpha as it is.
+fn select_fade_blend_space(
+    descriptor: &mut RenderPipelineDescriptor,
+    key: FfxiSkinnedMaterialKey,
+    mesh_key: MeshPipelineKey,
+) {
+    if key.overlay {
+        return;
+    }
+    if key.byte_space_target && retarget_to_byte_space(descriptor, mesh_key) {
+        return;
+    }
+    let Some(fragment) = descriptor.fragment.as_mut() else {
+        return;
+    };
+    let blends_linear_light = fragment
+        .targets
+        .iter()
+        .flatten()
+        .any(|target| target.format == HDR_FORMAT && target.blend.is_some());
+    if blends_linear_light {
+        fragment.shader_defs.push(LINEAR_LIGHT_FADE_DEF.into());
     }
 }
 
@@ -1288,6 +1350,10 @@ impl Plugin for FfxiMaterialPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::byte_space_target::{BYTE_SPACE_SHADER_DEF, SCRATCH_FORMAT};
+    use bevy::render::render_resource::{
+        ColorTargetState, CompareFunction, DepthStencilState, FragmentState, TextureFormat,
+    };
 
     // The uniform's point arrays are an ABI contract: both shaders declare the
     // FfxiLighting mirror, so both must size the arrays at MAX_POINT_LIGHTS (WGSL
@@ -1387,7 +1453,6 @@ mod tests {
 
     #[test]
     fn only_an_unblended_body_draw_can_write_an_outline_tag() {
-        use bevy::render::render_resource::{ColorTargetState, FragmentState, TextureFormat};
         let marked = |blend| {
             let mut descriptor = RenderPipelineDescriptor {
                 fragment: Some(FragmentState {
@@ -1407,6 +1472,141 @@ mod tests {
         assert!(marked(None));
         assert!(!marked(Some(BlendState::ALPHA_BLENDING)));
         assert!(include_str!("skinned_ffxi.wesl").contains(&format!("@if({OPAQUE_BODY_DEF})")));
+    }
+
+    fn main_pass_descriptor(
+        format: TextureFormat,
+        blend: Option<BlendState>,
+    ) -> RenderPipelineDescriptor {
+        RenderPipelineDescriptor {
+            fragment: Some(FragmentState {
+                targets: vec![Some(ColorTargetState {
+                    format,
+                    blend,
+                    write_mask: ColorWrites::ALL,
+                })],
+                ..default()
+            }),
+            depth_stencil: Some(DepthStencilState {
+                format: TextureFormat::Depth32Float,
+                depth_write_enabled: Some(false),
+                depth_compare: Some(CompareFunction::GreaterEqual),
+                stencil: default(),
+                bias: default(),
+            }),
+            ..default()
+        }
+    }
+
+    fn has_def(descriptor: &RenderPipelineDescriptor, def: &'static str) -> bool {
+        let fragment = descriptor.fragment.as_ref().unwrap();
+        fragment.shader_defs.contains(&def.into())
+    }
+
+    fn colour_target(descriptor: &RenderPipelineDescriptor) -> &ColorTargetState {
+        descriptor.fragment.as_ref().unwrap().targets[0]
+            .as_ref()
+            .unwrap()
+    }
+
+    const FLAGGED: FfxiSkinnedMaterialKey = FfxiSkinnedMaterialKey {
+        depth_only: false,
+        overlay: false,
+        byte_space_target: true,
+    };
+
+    #[test]
+    fn a_flagged_fading_draw_blends_on_the_byte_space_target() {
+        let mut descriptor = main_pass_descriptor(HDR_FORMAT, Some(BlendState::ALPHA_BLENDING));
+        select_fade_blend_space(
+            &mut descriptor,
+            FLAGGED,
+            MeshPipelineKey::from_msaa_samples(1),
+        );
+        let target = colour_target(&descriptor);
+        assert_eq!(target.format, SCRATCH_FORMAT);
+        assert_eq!(
+            target.blend.unwrap().color,
+            BlendState::ALPHA_BLENDING.color
+        );
+        assert!(has_def(&descriptor, BYTE_SPACE_SHADER_DEF));
+        assert!(!has_def(&descriptor, LINEAR_LIGHT_FADE_DEF));
+    }
+
+    #[test]
+    fn a_flagged_depth_only_draw_joins_the_byte_space_run_and_writes_only_depth() {
+        let mut descriptor = main_pass_descriptor(HDR_FORMAT, Some(BlendState::ALPHA_BLENDING));
+        let key = FfxiSkinnedMaterialKey {
+            depth_only: true,
+            ..FLAGGED
+        };
+        select_fade_blend_space(&mut descriptor, key, MeshPipelineKey::from_msaa_samples(1));
+        make_depth_only_main_pass(&mut descriptor);
+        let target = colour_target(&descriptor);
+        assert_eq!(target.format, SCRATCH_FORMAT);
+        assert_eq!(target.blend, None);
+        assert_eq!(target.write_mask, ColorWrites::empty());
+        let depth = descriptor.depth_stencil.as_ref().unwrap();
+        assert_eq!(depth.depth_write_enabled, Some(true));
+    }
+
+    #[test]
+    fn a_fading_draw_in_linear_light_gets_the_approximated_alpha() {
+        let unflagged = FfxiSkinnedMaterialKey::default();
+        let single = MeshPipelineKey::from_msaa_samples(1);
+        for (what, key, mesh_key) in [
+            (
+                "multisampled view",
+                FLAGGED,
+                MeshPipelineKey::from_msaa_samples(4),
+            ),
+            ("OIT view", FLAGGED, single | MeshPipelineKey::OIT_ENABLED),
+            ("no byte-space runner", unflagged, single),
+        ] {
+            let mut descriptor = main_pass_descriptor(HDR_FORMAT, Some(BlendState::ALPHA_BLENDING));
+            select_fade_blend_space(&mut descriptor, key, mesh_key);
+            assert_eq!(colour_target(&descriptor).format, HDR_FORMAT, "{what}");
+            assert!(has_def(&descriptor, LINEAR_LIGHT_FADE_DEF), "{what}");
+            assert!(!has_def(&descriptor, BYTE_SPACE_SHADER_DEF), "{what}");
+        }
+    }
+
+    /// Prepass, shadow, opaque, 8-bit and overlay draws must not change.
+    #[test]
+    fn draws_without_a_linear_light_fade_keep_their_pipeline() {
+        let single = MeshPipelineKey::from_msaa_samples(1);
+        let blended = Some(BlendState::ALPHA_BLENDING);
+        let overlay = FfxiSkinnedMaterialKey {
+            overlay: true,
+            ..FLAGGED
+        };
+        for (what, format, blend, key) in [
+            ("opaque body", HDR_FORMAT, None, FLAGGED),
+            (
+                "silhouette view",
+                TextureFormat::Rgba8UnormSrgb,
+                blended,
+                FLAGGED,
+            ),
+            ("overlay", HDR_FORMAT, blended, overlay),
+        ] {
+            let mut descriptor = main_pass_descriptor(format, blend);
+            let before = format!("{descriptor:?}");
+            select_fade_blend_space(&mut descriptor, key, single);
+            assert_eq!(format!("{descriptor:?}"), before, "{what}");
+        }
+        let mut shadow = RenderPipelineDescriptor::default();
+        let before = format!("{shadow:?}");
+        select_fade_blend_space(&mut shadow, FLAGGED, single);
+        assert_eq!(format!("{shadow:?}"), before, "shadow pass");
+    }
+
+    #[test]
+    fn the_actor_shader_declares_both_fade_blend_spaces() {
+        let src = include_str!("skinned_ffxi.wesl");
+        for def in [BYTE_SPACE_SHADER_DEF, LINEAR_LIGHT_FADE_DEF] {
+            assert!(src.contains(&format!("@if({def})")), "{def}");
+        }
     }
 
     // min_size feeds both the bind-group layout validation and the GPU buffer
@@ -1927,6 +2127,7 @@ mod tests {
                         fading,
                         depth_only: false,
                         overlay_texture: None,
+                        byte_space_target: false,
                     })
             })
             .collect();

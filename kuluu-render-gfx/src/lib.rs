@@ -7,6 +7,8 @@
 
 pub mod action_assets;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod byte_space_target;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod dat_d3m;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod dat_mmb;
