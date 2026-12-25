@@ -297,4 +297,119 @@ mod tests {
         let inside = BASE_SCREEN_WIDTH * WINDOW_WIDTH_PERCENT / 100.0 - 2.0 * space::MARGIN.pt();
         assert!(row <= inside, "{row} > {inside}");
     }
+
+    fn declared_px(val: Val) -> Option<f32> {
+        match val {
+            Val::Px(px) => Some(px),
+            Val::Rem(rem) => Some(rem * bevy::text::DEFAULT_REM_SIZE_PX),
+            _ => None,
+        }
+    }
+
+    /// The height flexbox gives `entity` from its declared lengths: a text is
+    /// one line, a row its tallest child, a column its children and gaps.
+    fn laid_out_height(world: &World, entity: Entity) -> f32 {
+        if world.get::<Text>(entity).is_some() {
+            return text_size::BODY.pt() * 1.2;
+        }
+        let node = world.get::<Node>(entity).expect("a UI node");
+        if let Some(height) = declared_px(node.height) {
+            return height;
+        }
+        let children: Vec<f32> = world
+            .get::<Children>(entity)
+            .into_iter()
+            .flat_map(|children| children.iter())
+            .filter(|child| {
+                world
+                    .get::<Node>(*child)
+                    .is_some_and(|node| node.position_type != PositionType::Absolute)
+            })
+            .map(|child| laid_out_height(world, child))
+            .collect();
+        let inside = if node.flex_direction == FlexDirection::Column {
+            let gaps = children.len().saturating_sub(1) as f32;
+            children.iter().sum::<f32>() + gaps * declared_px(node.row_gap).unwrap_or(0.0)
+        } else {
+            children.iter().copied().fold(0.0, f32::max)
+        };
+        let edges = [
+            node.padding.top,
+            node.padding.bottom,
+            node.border.top,
+            node.border.bottom,
+        ];
+        inside + edges.into_iter().filter_map(declared_px).sum::<f32>()
+    }
+
+    /// The reference window is 284 of its 720 rows tall and ends above the
+    /// title pills, which start near row 407
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_window_is_reference_tall_and_ends_above_the_title_pills() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.insert_resource(TitleConfigOpen);
+        world.init_resource::<ConfigCursor>();
+        world.init_resource::<TitleSettings>();
+        world.run_system_once(sync_title_config_view).unwrap();
+        world.flush();
+        let window = world
+            .query_filtered::<Entity, With<TitleConfigRoot>>()
+            .single(&world)
+            .expect("one window");
+        let height = laid_out_height(&world, window);
+        assert!((0.9..=1.1).contains(&(height / 284.0)), "{height}");
+        let Val::Percent(top) = world.get::<Node>(window).unwrap().top else {
+            panic!("a proportional top");
+        };
+        assert!(top / 100.0 * 720.0 + height < 407.0, "{height}");
+    }
+
+    #[test]
+    fn the_logout_choices_fit_on_one_line() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::LineBreak;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|window| {
+                    spawn_row(
+                        window,
+                        ConfigRow::LogoutDestination,
+                        false,
+                        ConfigCursor::default(),
+                        &TitleConfig::default(),
+                    );
+                });
+            })
+            .unwrap();
+        world.flush();
+        let choices: Vec<(String, LineBreak, Entity)> = world
+            .query::<(&Text, &TextLayout, &ChildOf)>()
+            .iter(&world)
+            .filter(|(text, ..)| text.0 != ConfigRow::LogoutDestination.label())
+            .map(|(text, layout, parent)| (text.0.clone(), layout.linebreak, parent.parent()))
+            .collect();
+        assert_eq!(choices.len(), 2);
+        // The row's indent and the gap between the two choices.
+        let mut width = space::MARGIN.times(3.0).pt();
+        for (text, linebreak, pill) in choices {
+            assert_eq!(linebreak, LineBreak::NoWrap, "{text}");
+            let node = world.get::<Node>(pill).unwrap();
+            let edges = [
+                node.padding.left,
+                node.padding.right,
+                node.border.left,
+                node.border.right,
+            ];
+            // The launcher face advances about 0.6 of its size.
+            width += text.len() as f32 * text_size::BODY.pt() * 0.6
+                + edges.into_iter().filter_map(declared_px).sum::<f32>();
+        }
+        let inside = BASE_SCREEN_WIDTH * WINDOW_WIDTH_PERCENT / 100.0 - 2.0 * space::MARGIN.pt();
+        assert!(width <= inside, "{width} > {inside}");
+    }
 }
