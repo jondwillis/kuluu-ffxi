@@ -1308,6 +1308,47 @@ mod tests {
         ));
     }
 
+    /// 0x67 sets the position of the following message frames, a line's own
+    /// `0x02`/`0x03` codes replace it for that line and later ones, and 0x68
+    /// clears it (docs/event-message-position-0x67-observation-implement-084c-w259-20261225.json).
+    #[test]
+    fn message_frames_carry_the_0x67_position_until_0x68() {
+        let strings = strings_with(&[
+            b"narration\x7f\x31\x00",
+            b"\x02\x56\x00\x03\x50\x00own codes\x7f\x31\x00",
+        ]);
+        // References: 0 = -50, 1 = -85, 2 = plain line, 3 = coded line.
+        let data = vec![
+            0x67, 0x00, 0x80, 0x01, 0x80, // position (-50, -85)
+            0x48, 0x02, 0x80, OP_MESWAIT, // takes it
+            0x48, 0x03, 0x80, OP_MESWAIT, // own codes (86, 80)
+            0x48, 0x02, 0x80, OP_MESWAIT, // keeps them
+            0x68,       // clears
+            0x48, 0x02, 0x80, OP_MESWAIT, // none
+            0x67, 0x00, 0x80, 0x00, 0x80, // position (-50, -50)
+            0x48, 0x02, 0x80, OP_MESWAIT, 0x21,
+        ];
+        let references = vec![-50i32 as u32, -85i32 as u32, 0, 1];
+        let mut r = DialogRunner::start(&one_event_block(data, references), 1, 0, vec![]).unwrap();
+        let mut positions = Vec::new();
+        for _ in 0..5 {
+            let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+                panic!("each line should be a frame");
+            };
+            positions.push(frame.placement.map(|p| (i32::from(p.x), i32::from(p.y))));
+        }
+        assert_eq!(
+            positions,
+            [
+                Some((-50, -85)),
+                Some((86, 80)),
+                Some((86, 80)),
+                None,
+                Some((-50, -50)),
+            ]
+        );
+    }
+
     /// A message line whose plural marker has a zero operand still ends on its
     /// manual prompt. The frame holds for one confirm, and the query behind it
     /// opens only after that confirm.

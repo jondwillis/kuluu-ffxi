@@ -7241,6 +7241,20 @@ mod tests {
         );
     }
 
+    /// A negative message position is a percent of the frame, so the wire
+    /// carries it signed (postcard zigzag varints).
+    #[test]
+    fn a_negative_dialog_placement_has_a_signed_wire_form() {
+        let placement = DialogPlacement {
+            x: (-50i16) as _,
+            y: (-85i16) as _,
+        };
+        let bytes = postcard::to_allocvec(&placement).unwrap();
+        assert_eq!(bytes, [0x63, 0xA9, 0x01]);
+        let back: DialogPlacement = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(back, placement);
+    }
+
     /// The authored base plays at unity; halves of it walk in half-speed slow
     /// motion, and a faster base scales up. No kind or threshold anywhere: the
     /// byte is the whole input.

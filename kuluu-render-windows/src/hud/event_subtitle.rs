@@ -312,6 +312,56 @@ mod tests {
         assert_eq!(offsets(&mut app), (pt(LEFT_PX + 55.0), pt(TOP_PX - 160.0)));
     }
 
+    /// Casts keep this compiling against the unsigned position type too.
+    fn placed(x: i16, y: i16) -> DialogPlacement {
+        DialogPlacement {
+            x: x as _,
+            y: y as _,
+        }
+    }
+
+    /// The subtitle node's top-left in a `frame`-sized window, margins included.
+    fn node_at(app: &mut App, frame: Vec2) -> Vec2 {
+        let node = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventSubtitle>>()
+            .single(app.world())
+            .expect("one subtitle");
+        let axis = |offset: Val, margin: Val, length: f32| {
+            let offset = match offset {
+                Val::Percent(percent) => length * percent / 100.0,
+                other => style::points_of(other).expect("a point or percent offset"),
+            };
+            offset + style::points_of(margin).unwrap_or(0.0)
+        };
+        Vec2::new(
+            axis(node.left, node.margin.left, frame.x),
+            axis(node.top, node.margin.top, frame.y),
+        )
+    }
+
+    /// The reference boxes of events 36 (-50,-85), 16 (-50,-50) and 367
+    /// (86, 80) in a 1280x720 frame
+    /// (docs/event-message-position-0x67-observation-implement-084c-w259-20261225.json).
+    #[test]
+    fn a_position_places_the_node_by_percent_or_points() {
+        let frame = Vec2::new(1280.0, 720.0);
+        for ((x, y), want) in [
+            ((-50, -85), Vec2::new(469.0, 582.0)),
+            ((-50, -50), Vec2::new(469.0, 330.0)),
+            ((86, 80), Vec2::new(91.0, 82.0)),
+        ] {
+            let mut line = message("The year is 884");
+            line.placement = Some(placed(x, y));
+            let mut app = app_with(Some(line), true);
+            let got = node_at(&mut app, frame);
+            assert!(
+                got.distance(want) < 0.01,
+                "({x}, {y}) drew at {got}, not {want}"
+            );
+        }
+    }
+
     #[test]
     fn a_message_with_the_hud_shown_is_left_to_the_chat_log() {
         let mut app = app_with(Some(message("Excuse me...")), false);
