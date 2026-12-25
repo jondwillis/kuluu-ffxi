@@ -1,0 +1,580 @@
+{
+ "bead": "kuluu-next-zqlo.31.83",
+ "date": "2026-12-25",
+ "kuluu_commit": "1c157d340",
+ "reference_pin": "4cb22de1",
+ "viewport": "1280x720, baseline menu profile; Kuluu 2560x1440 box-halved",
+ "method": "Width is the extent of ink columns above half coverage between the box median and the 98.5th percentile. Cap is first ink row to the last row with at least 25% of the peak row. Stem is the mean summed coverage of narrow horizontal runs. Values are approximate to 1 px. Kuluu item card, phrase and status strings come from a different screen position than the reference.",
+ "tolerance": "0.9 to 1.1 on width and pitch. A fixed-pitch face where the reference is proportional is scored different, as in kuluu-next-zqlo.31.53, .74 and .78, even when line widths pass.",
+ "metrics": "artifacts/implement-084c-w336/metrics.json",
+ "surfaces": [
+  {
+   "surface": "chat composer",
+   "face_class": "reference proportional, Kuluu fixed pitch",
+   "row_pitch_ref_kuluu": null,
+   "reference_frames": [
+    "artifacts/implement-084c-w153/pchat_long_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/composer_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Width 1.05 passes. Difference: face and stroke (0.84). chat_input.rs uses CHAT_TRACKING_PX and counts cells for caret scroll.",
+   "strings": [
+    {
+     "string": "two three ... nineteen|",
+     "width_ref_kuluu": [
+      959,
+      1004
+     ],
+     "width_ratio": 1.05,
+     "cap_ref_kuluu": [
+      12,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.89,
+      1.59
+     ],
+     "stem_ratio": 0.84
+    }
+   ]
+  },
+  {
+   "surface": "item description card",
+   "face_class": "reference proportional, Kuluu fixed pitch",
+   "row_pitch_ref_kuluu": [
+    17,
+    16
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w87/items_ref.png",
+    "artifacts/implement-084c-w115/itemdesc_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/itemdesc_rod_kuluu.png",
+    "artifacts/implement-084c-w336/itemdesc_boots_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Widths 0.92-1.06 and pitch 0.94 pass. Difference: face; stem 0.79-0.93.",
+   "strings": [
+    {
+     "string": "A fishing rod made of willowwood.",
+     "width_ref_kuluu": [
+      268,
+      275
+     ],
+     "width_ratio": 1.03,
+     "cap_ref_kuluu": [
+      12,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.86,
+      1.65
+     ],
+     "stem_ratio": 0.89
+    },
+    {
+     "string": "(Fishing Tackle)All Races",
+     "width_ref_kuluu": [
+      199,
+      207
+     ],
+     "width_ratio": 1.04,
+     "cap_ref_kuluu": [
+      13,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.8,
+      1.66
+     ],
+     "stem_ratio": 0.92
+    },
+    {
+     "string": "Hume M boots",
+     "width_ref_kuluu": [
+      108,
+      99
+     ],
+     "width_ratio": 0.92,
+     "cap_ref_kuluu": [
+      12,
+      11
+     ],
+     "stem_ref_kuluu": [
+      2.05,
+      1.62
+     ],
+     "stem_ratio": 0.79
+    },
+    {
+     "string": "Lv.1 All Jobs",
+     "width_ref_kuluu": [
+      101,
+      107
+     ],
+     "width_ratio": 1.06,
+     "cap_ref_kuluu": [
+      11,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.78,
+      1.65
+     ],
+     "stem_ratio": 0.93
+    }
+   ]
+  },
+  {
+   "surface": "Currencies window",
+   "face_class": "reference proportional, Kuluu fixed pitch",
+   "row_pitch_ref_kuluu": [
+    29,
+    29
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w113/currencies_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/currencies_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Widths and pitch pass. Difference: face; stem 0.82-0.90. Reference cap reading includes parentheses.",
+   "strings": [
+    {
+     "string": "Conquest Points (Bastok)",
+     "width_ref_kuluu": [
+      200,
+      198
+     ],
+     "width_ratio": 0.99,
+     "cap_ref_kuluu": [
+      13,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.77,
+      1.59
+     ],
+     "stem_ratio": 0.9
+    },
+    {
+     "string": "Conquest Points (Windurst)",
+     "width_ref_kuluu": [
+      213,
+      215
+     ],
+     "width_ratio": 1.01,
+     "cap_ref_kuluu": [
+      13,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.82,
+      1.5
+     ],
+     "stem_ratio": 0.82
+    }
+   ]
+  },
+  {
+   "surface": "phrase picker",
+   "face_class": "reference proportional, Kuluu fixed pitch",
+   "row_pitch_ref_kuluu": [
+    16,
+    16
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w82/r2_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/phrase_greetings_kuluu.png",
+    "artifacts/implement-084c-w336/phrase_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Widths and pitch pass. Difference: face; stem 0.82-0.84. Reference frame is the macro editor list, Kuluu the chat list.",
+   "strings": [
+    {
+     "string": "Congratulations!",
+     "width_ref_kuluu": [
+      125,
+      130
+     ],
+     "width_ratio": 1.04,
+     "cap_ref_kuluu": [
+      12,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.77,
+      1.46
+     ],
+     "stem_ratio": 0.82
+    },
+    {
+     "string": "Excuse me...",
+     "width_ref_kuluu": [
+      94,
+      96
+     ],
+     "width_ratio": 1.02,
+     "cap_ref_kuluu": [
+      11,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.85,
+      1.52
+     ],
+     "stem_ratio": 0.82
+    },
+    {
+     "string": "Good evening!",
+     "width_ref_kuluu": [
+      109,
+      105
+     ],
+     "width_ratio": 0.96,
+     "cap_ref_kuluu": [
+      12,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.76,
+      1.47
+     ],
+     "stem_ratio": 0.84
+    }
+   ]
+  },
+  {
+   "surface": "automaton lists",
+   "face_class": "reference proportional, Kuluu fixed pitch",
+   "row_pitch_ref_kuluu": [
+    18,
+    18
+   ],
+   "reference_frames": [
+    "artifacts/cf72-w28/ref/s3.png",
+    "artifacts/cf72-w28/ref/r6.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/automaton_attach_kuluu.png",
+    "artifacts/implement-084c-w336/automaton_heads_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Widths 1.03-1.08 and pitch pass. Difference: face; stem 0.86-0.91.",
+   "strings": [
+    {
+     "string": "Tension Spring II",
+     "width_ref_kuluu": [
+      132,
+      143
+     ],
+     "width_ratio": 1.08,
+     "cap_ref_kuluu": [
+      12,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.8,
+      1.64
+     ],
+     "stem_ratio": 0.91
+    },
+    {
+     "string": "Reactive Shield",
+     "width_ref_kuluu": [
+      119,
+      125
+     ],
+     "width_ratio": 1.05,
+     "cap_ref_kuluu": [
+      12,
+      12
+     ],
+     "stem_ref_kuluu": [
+      1.86,
+      1.68
+     ],
+     "stem_ratio": 0.9
+    },
+    {
+     "string": "Heat Capacitor",
+     "width_ref_kuluu": [
+      114,
+      117
+     ],
+     "width_ratio": 1.03,
+     "cap_ref_kuluu": [
+      12,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.92,
+      1.65
+     ],
+     "stem_ratio": 0.86
+    }
+   ]
+  },
+  {
+   "surface": "Blue Magic set rows",
+   "face_class": "reference proportional, Kuluu fixed pitch",
+   "row_pitch_ref_kuluu": [
+    18.5,
+    18.5
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w302/setup/setsp.png",
+    "artifacts/implement-084c-w302/setup/blue.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/blue_set_kuluu.png",
+    "artifacts/implement-084c-w336/blue_list_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Widths 0.98-1.04 and pitch pass. Difference: face; stem 0.83-0.90.",
+   "strings": [
+    {
+     "string": "Venom Shell",
+     "width_ref_kuluu": [
+      94,
+      92
+     ],
+     "width_ratio": 0.98,
+     "cap_ref_kuluu": [
+      12,
+      12
+     ],
+     "stem_ref_kuluu": [
+      1.84,
+      1.61
+     ],
+     "stem_ratio": 0.88
+    },
+    {
+     "string": "Metallic Body",
+     "width_ref_kuluu": [
+      104,
+      108
+     ],
+     "width_ratio": 1.04,
+     "cap_ref_kuluu": [
+      11,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.94,
+      1.75
+     ],
+     "stem_ratio": 0.9
+    },
+    {
+     "string": "Smite of Rage",
+     "width_ref_kuluu": [
+      109,
+      108
+     ],
+     "width_ratio": 0.99,
+     "cap_ref_kuluu": [
+      12,
+      11
+     ],
+     "stem_ref_kuluu": [
+      1.93,
+      1.61
+     ],
+     "stem_ratio": 0.83
+    }
+   ]
+  },
+  {
+   "surface": "Status window",
+   "face_class": "reference proportional italic, Kuluu fixed pitch oblique",
+   "row_pitch_ref_kuluu": [
+    13,
+    13
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w87/status_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/status_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Stat labels are 0.72-0.80 of the reference width (outside). Reference draws stat values near the middle column; Kuluu right-aligns them to the window edge.",
+   "strings": [
+    {
+     "string": "STR",
+     "width_ref_kuluu": [
+      24,
+      19
+     ],
+     "width_ratio": 0.79,
+     "cap_ref_kuluu": [
+      9,
+      8
+     ],
+     "stem_ref_kuluu": [
+      1.68,
+      1.52
+     ],
+     "stem_ratio": 0.9
+    },
+    {
+     "string": "DEX",
+     "width_ref_kuluu": [
+      25,
+      20
+     ],
+     "width_ratio": 0.8,
+     "cap_ref_kuluu": [
+      9,
+      8
+     ],
+     "stem_ref_kuluu": [
+      1.85,
+      1.48
+     ],
+     "stem_ratio": 0.8
+    },
+    {
+     "string": "MND",
+     "width_ref_kuluu": [
+      25,
+      19
+     ],
+     "width_ratio": 0.76,
+     "cap_ref_kuluu": [
+      9,
+      8
+     ],
+     "stem_ref_kuluu": [
+      1.63,
+      1.26
+     ],
+     "stem_ratio": 0.77
+    },
+    {
+     "string": "CHR",
+     "width_ref_kuluu": [
+      25,
+      18
+     ],
+     "width_ratio": 0.72,
+     "cap_ref_kuluu": [
+      9,
+      8
+     ],
+     "stem_ref_kuluu": [
+      1.49,
+      1.5
+     ],
+     "stem_ratio": 1.01
+    }
+   ]
+  },
+  {
+   "surface": "Player data registered notice and settings save confirm",
+   "face_class": "reference proportional, Kuluu fixed pitch",
+   "row_pitch_ref_kuluu": [
+    16,
+    18
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w336/registered_ref.png",
+    "artifacts/implement-084c-w336/settings_confirm_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/registered_kuluu.png",
+    "artifacts/implement-084c-w336/settings_confirm_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Widths 1.12-1.16 and pitch 1.12 are outside. Reference: blue striped framed box 512x208 at (384,256) and 512x144 at (384,264), pill buttons at lower right, blank line before Slot A, bottom help bar. Kuluu: dark rounded panel about 538x102 at (371,291) and 560x139 at (360,274), full-width flat buttons, no help bar.",
+   "strings": [
+    {
+     "string": "Player data registered.",
+     "width_ref_kuluu": [
+      175,
+      203
+     ],
+     "width_ratio": 1.16,
+     "cap_ref_kuluu": [
+      11,
+      11
+     ],
+     "stem_ref_kuluu": [
+      2.0,
+      1.58
+     ],
+     "stem_ratio": 0.79
+    },
+    {
+     "string": "Save <name>'s settings file, containing macro and",
+     "width_ref_kuluu": [
+      420,
+      476
+     ],
+     "width_ratio": 1.13,
+     "cap_ref_kuluu": [
+      12,
+      12
+     ],
+     "stem_ref_kuluu": [
+      1.86,
+      1.59
+     ],
+     "stem_ratio": 0.85
+    },
+    {
+     "string": "map marker data, to PlayOnline's storage slot A?",
+     "width_ref_kuluu": [
+      386,
+      431
+     ],
+     "width_ratio": 1.12,
+     "cap_ref_kuluu": [
+      12,
+      12
+     ],
+     "stem_ref_kuluu": [
+      1.88,
+      1.58
+     ],
+     "stem_ratio": 0.84
+    }
+   ]
+  },
+  {
+   "surface": "Records of Eminence Set, Remove and claim question pages",
+   "answer": "The reference DOES draw the Commands column behind all three pages.",
+   "reference_frames": [
+    "artifacts/implement-084c-w336/roe_set_ref.png",
+    "artifacts/implement-084c-w336/roe_remove_ref.png",
+    "artifacts/implement-084c-w336/roe_claim_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/roe_set_kuluu.png"
+   ],
+   "verdict": "different",
+   "notes": "Reference: detail window x 16-381 y 47-296 with scrolling description, fixed Number Required and Rewards lines, pink (Not Repeatable); separate question box x 130-381 y 298-386 with pill Yes/No; Commands column at right. Kuluu 1c157d340: one window x 16-384 y 47-309, question inline, text Yes/No, no Commands column. Remove and claim pages were not captured in Kuluu."
+  }
+ ],
+ "also_observed": [
+  {
+   "surface": "Settings File Slot picker",
+   "verdict": "different",
+   "reference_frames": [
+    "artifacts/implement-084c-w336/settings_picker_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w336/settings_picker_kuluu.png"
+   ],
+   "notes": "Reference: small pill list at top right under Options / File Slot. Kuluu: large centred panel with full-width buttons."
+  }
+ ]
+}
