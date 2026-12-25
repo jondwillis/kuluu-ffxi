@@ -60,9 +60,11 @@ fn the_heal_key_rests_once_and_stands_once_at_the_server_status() {
     assert_eq!(
         sent,
         [
-            AgentCommand::Heal { mode: HealMode::On },
             AgentCommand::Heal {
-                mode: HealMode::Off
+                mode: HealMode::Toggle
+            },
+            AgentCommand::Heal {
+                mode: HealMode::Toggle
             },
         ]
     );
@@ -75,9 +77,11 @@ fn the_sit_key_sits_once_and_stands_once_at_the_server_status() {
     assert_eq!(
         sent,
         [
-            AgentCommand::Sit { mode: HealMode::On },
             AgentCommand::Sit {
-                mode: HealMode::Off
+                mode: HealMode::Toggle
+            },
+            AgentCommand::Sit {
+                mode: HealMode::Toggle
             },
         ]
     );
@@ -92,5 +96,55 @@ fn a_rest_request_alone_changes_no_pose() {
     ] {
         let (poses, _) = rest_and_stand(action, key, name, animation::NONE);
         assert_eq!(poses, [RestKind::None], "{name}");
+    }
+}
+
+/// Presses the Heal key, then presses it again `gap` later, and returns the requests sent. The
+/// server answers with `status` before the second press.
+fn two_heal_presses(gap: std::time::Duration, status: u8) -> Vec<AgentCommand> {
+    let queue = Arc::new(Mutex::new(Vec::new()));
+    let (mut app, mut rx) = control_handler_app_with_commands(
+        queue.clone(),
+        Bindings::from_pairs([(Action::Heal, KeyBind::new(KeyCode::KeyH))]),
+    );
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(FRAME))
+        .add_systems(Update, reconcile_self_rest_stance_system);
+    app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+    app.update();
+
+    let frames = (gap.as_secs_f32() / FRAME.as_secs_f32()).round() as usize;
+    queue.lock().unwrap().push(KeyMsg::Press("h".into()));
+    app.update();
+    queue.lock().unwrap().push(KeyMsg::Release("h".into()));
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_server_status = status;
+    for _ in 1..frames {
+        app.update();
+    }
+    queue.lock().unwrap().push(KeyMsg::Press("h".into()));
+    app.update();
+    std::iter::from_fn(|| rx.try_recv().ok()).collect()
+}
+
+/// The reference sent one packet for two presses 0.3 s apart, also when the status had already
+/// arrived, and two for presses 1.9 s apart (kuluu-next-f6s0.67.113).
+#[test]
+fn a_quick_second_heal_press_sends_nothing() {
+    let toggle = AgentCommand::Heal {
+        mode: HealMode::Toggle,
+    };
+    for status in [animation::NONE, animation::HEALING] {
+        assert_eq!(
+            two_heal_presses(std::time::Duration::from_millis(300), status),
+            std::slice::from_ref(&toggle),
+            "status {status}"
+        );
+        assert_eq!(
+            two_heal_presses(std::time::Duration::from_millis(1900), status),
+            [toggle.clone(), toggle.clone()],
+            "status {status}"
+        );
     }
 }

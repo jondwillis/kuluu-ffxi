@@ -6140,31 +6140,6 @@ mod tests {
     }
 
     #[test]
-    fn the_heal_toggle_asks_for_the_other_rest_state() {
-        use kuluu_render::combat_stance::{RestKind, RestStance};
-        use kuluu_session::state::HealMode;
-
-        let (tx, mut rx) = mpsc::channel(4);
-        let cmd_tx = CommandTx(tx);
-        for (kind, expected) in [
-            (RestKind::None, HealMode::On),
-            (RestKind::Heal, HealMode::Off),
-            (RestKind::Sit, HealMode::On),
-        ] {
-            let stance = RestStance {
-                kind,
-                ..Default::default()
-            };
-            toggle_heal(&stance, &cmd_tx);
-            assert_eq!(
-                rx.try_recv().ok(),
-                Some(AgentCommand::Heal { mode: expected }),
-                "{kind:?}"
-            );
-        }
-    }
-
-    #[test]
     fn forward_allowance_caps_at_contact() {
         let a = forward_allowance((0.0, 0.0), (5.0, 0.0), 0.7);
         assert!((a - 4.3).abs() < 1e-3, "got {a}");
@@ -8277,7 +8252,8 @@ mod tests {
     }
 
     /// A movement key asks the server to end the rest. The character stays down, and in place,
-    /// until the status changes; then the held key moves it.
+    /// until the status changes; then the held key moves it. The reference repeats the request of
+    /// a heal rest about once a second while the key is held (kuluu-next-f6s0.67.113).
     #[test]
     fn a_movement_key_leaves_a_rest_at_the_server_status() {
         use ffxi_proto::decode::animation;
@@ -8285,7 +8261,8 @@ mod tests {
             reconcile_self_rest_stance_system, RestKind, RestStance,
         };
         use kuluu_session::state::HealMode;
-        const HELD_TICKS: usize = 90;
+        // 3 s: the send at the press and one more at each full second.
+        const HELD_TICKS: usize = 3 * RETAIL_MOVE_TICKS_PER_SEC as usize;
 
         fn run(drive: &mut MoveDrive) -> Vec<AgentCommand> {
             let mut sent = Vec::new();
@@ -8325,24 +8302,25 @@ mod tests {
 
             drive.press(KeyCode::KeyW);
             let sent = run(&mut drive);
-            assert!(
-                matches!(
-                    (kind, sent.as_slice()),
-                    (
-                        RestKind::Heal,
-                        [AgentCommand::Heal {
-                            mode: HealMode::Off
-                        }]
-                    ) | (
-                        RestKind::Sit,
-                        [AgentCommand::Sit {
-                            mode: HealMode::Off
-                        }]
-                    )
-                ),
-                "{sent:?}"
-            );
+            let expected = if kind == RestKind::Heal {
+                vec![
+                    AgentCommand::Heal {
+                        mode: HealMode::Off
+                    };
+                    3
+                ]
+            } else {
+                vec![AgentCommand::Sit {
+                    mode: HealMode::Off,
+                }]
+            };
+            assert_eq!(sent, expected, "{kind:?}");
             assert_eq!(drive.app.world().resource::<RestStance>().kind, kind);
+
+            drive.release(KeyCode::KeyW);
+            assert!(run(&mut drive).is_empty(), "a released key asks no more");
+            drive.press(KeyCode::KeyW);
+            run(&mut drive);
 
             set_status(&mut drive, animation::NONE);
             let sent = run(&mut drive);

@@ -61,7 +61,9 @@ fn compact2_h_locks_on_with_a_target_and_heals_without_one() {
     press_key(&mut app, &queue, KeyMsg::Press("h".into()));
     assert_eq!(
         rx.try_recv().ok(),
-        Some(AgentCommand::Heal { mode: HealMode::On }),
+        Some(AgentCommand::Heal {
+            mode: HealMode::Toggle
+        }),
         "H without a target heals"
     );
 }
