@@ -52,7 +52,7 @@ const NATION_HELP: (usize, &str) = (114, "Select a country to start in.");
 
 /// The reference's OK notice is taller than its questions
 /// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
-const NOTICE_HEIGHT: Length = space::MARGIN.times(13.0);
+pub(super) const NOTICE_HEIGHT: Length = space::MARGIN.times(13.0);
 
 /// The reference draws box text on a 16 point pitch.
 const PROMPT_PITCH: f32 = 16.0;

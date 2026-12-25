@@ -19,7 +19,8 @@ use super::common::{
     spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar,
     ChipDelete, Crumb, DefaultFocusTarget, PadDeleteStop,
 };
-use super::lobby::TitleCursor;
+use super::lobby::{cursor_row, question_box, TitleCursor};
+use super::lobby_dialog::{dialog_text, spawn_box_screen, spawn_ok_answer, NOTICE_HEIGHT};
 use super::server_edit::ver_lock_label;
 use super::server_version_check::{ServerVersionStatus, VersionViolation};
 use super::{
@@ -941,64 +942,48 @@ pub(super) fn spawn_error_ui(
     };
     // A refusal with no table sentence repeats its code line as the body.
     let body = body.filter(|body| heading_override.0.as_deref() != Some(body.as_str()));
-    commands
-        .spawn((ErrorUiRoot, screen_root()))
-        .with_children(|root| {
-            spawn_panel(root, 520.0, |panel| {
-                panel.spawn((
-                    Text::new(heading),
-                    TextFont {
-                        font_size: 22.0.into(),
+    let text = match body {
+        Some(body) => format!("{heading}\n{body}"),
+        None => heading,
+    };
+    spawn_box_screen(&mut commands, ErrorUiRoot, NOTICE_HEIGHT, None, |panel| {
+        panel
+            .spawn(Node {
+                flex_grow: 1.0,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..default()
+            })
+            .with_children(|middle| {
+                middle.spawn((
+                    Node {
+                        max_width: question_box::TEXT_WIDTH.val(),
                         ..default()
                     },
-                    TextColor(kuluu_render::hud::style::theme::HEALTH_LOW),
-                    ThemedText,
+                    children![dialog_text(text)],
                 ));
-                if let Some(body) = body {
-                    panel.spawn((
-                        Text::new(body),
-                        TextFont {
-                            font_size: 14.0.into(),
-                            ..default()
-                        },
-                        TextColor(Color::srgb(0.85, 0.85, 0.85)),
-                        ThemedText,
-                    ));
-                }
-                panel
-                    .spawn_empty()
-                    .apply_scene(bsn! {
-                        @FeathersButton {
-                            @variant: ButtonVariant::Primary,
-                            @caption: bsn! {
-                                Text::new(back_label)
-                                ThemedText
-                            },
-                        }
-                        Node { flex_grow: 1.0 }
-                        InheritableFont { font: {Handle::<Font>::default()} }
-                    })
-                    .insert(DefaultFocusTarget)
-                    .observe(
-                        |_ev: On<Activate>,
-                         ret: Res<LoginErrorReturn>,
-                         mut err: ResMut<LoginErrorMsg>,
-                         mut form: ResMut<LoginForm>,
-                         mut creds: ResMut<Credentials>,
-                         mut cursor: Option<ResMut<TitleCursor>>,
-                         mut next: ResMut<NextState<LauncherState>>| {
-                            back_from_error(
-                                *ret,
-                                &mut err,
-                                &mut form,
-                                &mut creds,
-                                cursor.as_deref_mut(),
-                                &mut next,
-                            );
-                        },
-                    );
             });
+        panel.spawn(cursor_row::answers()).with_children(|answers| {
+            spawn_ok_answer(answers, back_label).observe(
+                |_ev: On<Activate>,
+                 ret: Res<LoginErrorReturn>,
+                 mut err: ResMut<LoginErrorMsg>,
+                 mut form: ResMut<LoginForm>,
+                 mut creds: ResMut<Credentials>,
+                 mut cursor: Option<ResMut<TitleCursor>>,
+                 mut next: ResMut<NextState<LauncherState>>| {
+                    back_from_error(
+                        *ret,
+                        &mut err,
+                        &mut form,
+                        &mut creds,
+                        cursor.as_deref_mut(),
+                        &mut next,
+                    );
+                },
+            );
         });
+    });
 }
 
 fn back_from_error(
