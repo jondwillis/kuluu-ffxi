@@ -982,13 +982,13 @@ fn update_detail(
         if tag.0 == 0 {
             want.width = pt(title_width);
             want.overflow = Overflow::clip();
-            let size = kuluu_render_ui::ui_font::fit_list_font_size(
+            let size = style::Length::points(kuluu_render_ui::ui_font::fit_list_font_size(
                 &name,
                 DETAIL_FONT_PX,
                 10.0,
                 title_width,
                 style::text_size::LIST_ROW_TRACKING_PX,
-            )
+            ))
             .into();
             if font.font_size != size {
                 font.font_size = size;
