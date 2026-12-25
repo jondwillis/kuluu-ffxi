@@ -20,8 +20,8 @@ use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
 use ffxi_dat::DatRoot;
 use ffxi_event::{
-    ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, ListSelection, PendingTag,
-    QueryConfirm,
+    ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, FrameSegment, ListSelection,
+    PendingTag, QueryConfirm,
 };
 use ffxi_proto::linkshell_concierge::{ConciergeEntry, ConciergePacket};
 
@@ -806,6 +806,7 @@ impl DialogSession {
         };
         self.published_dialogs
             .extend(runner.take_frames().into_iter().map(|frame| {
+                self.cues.extend(segment_sounds(&frame.segments));
                 frame_to_dialog(
                     &active,
                     frame.finished(),
@@ -817,6 +818,8 @@ impl DialogSession {
             }));
         match step {
             DialogStep::Frame(frame) => {
+                self.cues
+                    .extend(segment_sounds(frame.segments.get(frame.segment)));
                 let dialog = frame_to_dialog(
                     &active,
                     *frame,
@@ -1066,6 +1069,8 @@ impl DialogSession {
             &self.concierge_listing,
             runner.cancel_armed(),
         );
+        self.cues
+            .extend(segment_sounds(next.segments.get(next.segment)));
         self.arm_segment(Some(next));
         Advance::Frame(Box::new(dialog))
     }
@@ -1498,6 +1503,7 @@ impl DialogSession {
         }
         self.published_dialogs
             .extend(runner.take_frames().into_iter().map(|frame| {
+                self.cues.extend(segment_sounds(&frame.segments));
                 frame_to_dialog(
                     active,
                     frame.finished(),
@@ -1532,14 +1538,18 @@ impl DialogSession {
             _ => None,
         };
         let advance = match outcome {
-            DialogStep::Frame(frame) => Advance::Frame(Box::new(frame_to_dialog(
-                active,
-                *frame,
-                &self.player,
-                &self.item_wording,
-                &self.concierge_listing,
-                runner.cancel_armed(),
-            ))),
+            DialogStep::Frame(frame) => {
+                self.cues
+                    .extend(segment_sounds(frame.segments.get(frame.segment)));
+                Advance::Frame(Box::new(frame_to_dialog(
+                    active,
+                    *frame,
+                    &self.player,
+                    &self.item_wording,
+                    &self.concierge_listing,
+                    runner.cancel_armed(),
+                )))
+            }
             DialogStep::Ended { end_para } => Advance::Ended {
                 end_para,
                 final_position,
@@ -2444,6 +2454,15 @@ pub fn agent_event_id(unique_no: u32, event_id: u16) -> u32 {
     ((unique_no as u64) << 16 | event_id as u64) as u32
 }
 
+/// The sound requests of message segments, in text order.
+fn segment_sounds<'a>(segments: impl IntoIterator<Item = &'a FrameSegment>) -> Vec<ResolvedCue> {
+    segments
+        .into_iter()
+        .flat_map(|segment| segment.sounds.iter().copied())
+        .map(ResolvedCue::MessageSound)
+        .collect()
+}
+
 /// A drained [`EventCue`] with its actors resolved.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolvedCue {
@@ -2453,6 +2472,9 @@ pub enum ResolvedCue {
     },
     /// Crosses the wire boundary as a [`CutsceneCue`].
     Scene(CutsceneCue),
+    /// A sound effect that a shown message segment requests. It rides
+    /// [`AgentEvent::MessageSound`], as a zone message's sound does.
+    MessageSound(u32),
     /// 0xB6 case 0 rides [`AgentEvent::EventActorModel`]: the model is entity
     /// state the snapshot carries, not staging the renderer plays.
     ActorModel {
@@ -3111,6 +3133,9 @@ impl CutsceneScope {
                     });
                 }
                 let _ = event_tx.send(AgentEvent::CutsceneCue { cue });
+            }
+            ResolvedCue::MessageSound(se_id) => {
+                let _ = event_tx.send(AgentEvent::MessageSound { se_id });
             }
             ResolvedCue::ActorModel {
                 actor: CutsceneActor::Entity { server_id },

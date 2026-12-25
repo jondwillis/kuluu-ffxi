@@ -2998,6 +2998,7 @@ impl SessionState {
             | AgentEvent::MusicChanged { .. }
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::LevelUp { .. }
+            | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
@@ -3236,6 +3237,10 @@ pub enum MissionLogUpdate {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
+    /// A sound effect that a shown message's `0x0E` cue requests.
+    MessageSound {
+        se_id: u32,
+    },
     /// An s2c 0x017 kind 0x0C prompt that offers at least one choice.
     GmTellPrompt {
         prompt: kuluu_snapshot::GmTellPrompt,
