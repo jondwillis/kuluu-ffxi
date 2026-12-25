@@ -963,7 +963,7 @@ mod tests {
     }
 
     #[test]
-    fn a_rearranged_order_keeps_new_members_last_and_lapses_with_the_party() {
+    fn a_rearranged_order_survives_vitals_and_lapses_with_the_party() {
         let mut app = menu_app(1, vec![member(1, true), member(2, false), member(3, false)]);
         app.world_mut().resource_mut::<PartyRowOrder>().0 = vec![1, 3, 2];
         let drawn = |app: &App| {
