@@ -53,6 +53,10 @@ pub use job_change::JobChangeEffectPlugin;
 #[cfg(test)]
 mod event_routine_tests;
 #[cfg(not(target_arch = "wasm32"))]
+mod event_turn;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod event_turn_tests;
+#[cfg(not(target_arch = "wasm32"))]
 mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
 mod routine_light;
@@ -3707,6 +3711,7 @@ pub fn apply_cutscene_actor_cues(
     scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     self_placement: Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
     mut camera_tasks: Option<ResMut<CutsceneCameraTasks>>,
+    mut event_turns: Option<ResMut<event_turn::EventActorTurns>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -3742,6 +3747,7 @@ pub fn apply_cutscene_actor_cues(
     };
     let mut self_target = SelfLookTarget::new(self_placement.as_deref(), snapshot);
     for ev in events.recent.iter().rev().take(new_count).rev() {
+        event_turn::observe(event_turns.as_deref_mut(), ev);
         let Some(cue) = self_target.observe(ev, self_id) else {
             continue;
         };
@@ -3879,7 +3885,8 @@ pub fn apply_cutscene_actor_cues(
                     continue;
                 }
                 if let Ok(mut t) = q_xform.get_mut(entity) {
-                    t.rotation = look_at_rotation(dx, dz);
+                    let turns = event_turns.as_deref_mut();
+                    event_turn::look(turns, snapshot, id, &mut t, look_at_rotation(dx, dz));
                     state.touch(id);
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",

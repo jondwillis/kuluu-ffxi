@@ -1,0 +1,592 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-q8f1e.4",
+ "subject": "How a standing NPC turns to the talker and back (reference only)",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_root": "build/reference-november",
+  "profile": "baseline",
+  "host": "Laptop.local",
+  "server": "shared xi-trial",
+  "account": "sv3ref1114 (Surveythrr)"
+ },
+ "pacing": "15 FPS (fps divisor 4), no --timing, because a shared build lease was held. Results are in frames of 1/15 s. No 30 FPS yaw trace exists.",
+ "method": "A read-only frame listener on the control port (yawtrace.py in the evidence root) reads, per frame, the published root joint matrix (drawn yaw), the last heading at rest, the event work rotation and the clips of motion slots 0 and 1. trial.py targets the NPC, presses Enter, then closes the talk with Enter. Headings are in 1/256 turn.",
+ "evidence_root": "artifacts/implement-084c-w314/",
+ "fixture": {
+  "Femitte": {
+   "zone": 230,
+   "id": 17719491,
+   "index": 195,
+   "rest_heading_256": 97,
+   "event": 661
+  },
+  "Aquillina": {
+   "zone": 235,
+   "id": 17739784,
+   "index": 8,
+   "rest_heading_256": 185,
+   "event": 116
+  },
+  "Nbu Latteh": {
+   "zone": 235,
+   "id": 17739826,
+   "index": 50,
+   "rest_heading_256": 17,
+   "event": 127
+  },
+  "turn_opcode": "0x1E, the first opcode of each of the three events (DAT bytes)"
+ },
+ "rules": [
+  "The drawn yaw eases to the new heading. It does not jump. Each 15 FPS frame leaves 0.586 of the remaining angle, which is 0.875 per 1/60 s tick. A half turn is within 0.02 rad after 10 frames.",
+  "The yaw takes the short way round. A turn of +127.8 increases the heading and a turn of +128.3 decreases it.",
+  "The turn step (wlk0, wlk1, wlk2, one loop) plays when the turn is larger than 32 of 256: 32.6 steps, 31.6 does not, both ways. An increasing heading plays the second half and a decreasing heading plays the first half.",
+  "The rule reads the exact angle, not a heading byte. From behind Femitte the turn is 127.55, which plays the second half; the rounded bytes 97 and 225 give 128 and the other half.",
+  "A turn of 32 or less eases in the same way without the step.",
+  "The step and the first yaw change of an event turn fall on the same frame, one frame after the event writes the rotation.",
+  "At the event end the NPC eases back to its rest heading at the same rate, and the step plays again by the same rule for the return turn. The step starts one frame after the event ends and the yaw starts one frame after the step.",
+  "The rules are the same for Aquillina in Bastok Markets, so they are not special to Femitte."
+ ],
+ "runs": [
+  {
+   "trace": "femitte_behind_1.json",
+   "npc": "Femitte",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 44,
+     "cause": "event turn",
+     "heading_from_256": 97.0,
+     "heading_to_256": 224.55,
+     "turn_256": 127.55,
+     "first_yaw_change_frame": 44,
+     "remaining_rad": [
+      3.1305,
+      1.8349,
+      1.0756,
+      0.6305,
+      0.3696,
+      0.2166,
+      0.127,
+      0.0744,
+      0.0436
+     ],
+     "step": {
+      "frame": 44,
+      "half": "second"
+     }
+    },
+    {
+     "frame": 113,
+     "cause": "event end",
+     "heading_from_256": 224.55,
+     "heading_to_256": 97.0,
+     "turn_256": -127.54,
+     "first_yaw_change_frame": 114,
+     "remaining_rad": [
+      -3.1304,
+      -1.8351,
+      -1.0758,
+      -0.6305,
+      -0.3696,
+      -0.2167,
+      -0.127,
+      -0.0745,
+      -0.0437
+     ],
+     "step": {
+      "frame": 113,
+      "half": "first"
+     }
+    }
+   ]
+  },
+  {
+   "trace": "femitte_side_1.json",
+   "npc": "Femitte",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 27,
+     "cause": "event turn",
+     "heading_from_256": 97.0,
+     "heading_to_256": 33.43,
+     "turn_256": -63.57,
+     "first_yaw_change_frame": 27,
+     "remaining_rad": [
+      -1.5603,
+      -0.9146,
+      -0.5361,
+      -0.3143,
+      -0.1842,
+      -0.108,
+      -0.0633,
+      -0.0371,
+      -0.0217
+     ],
+     "step": {
+      "frame": 27,
+      "half": "first"
+     }
+    },
+    {
+     "frame": 113,
+     "cause": "event end",
+     "heading_from_256": 33.43,
+     "heading_to_256": 97.0,
+     "turn_256": 63.57,
+     "first_yaw_change_frame": 114,
+     "remaining_rad": [
+      1.5603,
+      0.9146,
+      0.5361,
+      0.3142,
+      0.1842,
+      0.1079,
+      0.0633,
+      0.0371,
+      0.0217
+     ],
+     "step": {
+      "frame": 113,
+      "half": "second"
+     }
+    }
+   ]
+  },
+  {
+   "trace": "femitte_p127_8.json",
+   "npc": "Femitte",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 33,
+     "cause": "event turn",
+     "heading_from_256": 97.0,
+     "heading_to_256": 224.81,
+     "turn_256": 127.81,
+     "first_yaw_change_frame": 33,
+     "remaining_rad": [
+      3.1369,
+      1.8387,
+      1.0778,
+      0.6318,
+      0.3703,
+      0.2171,
+      0.1272,
+      0.0746,
+      0.0437
+     ],
+     "step": {
+      "frame": 33,
+      "half": "second"
+     }
+    },
+    {
+     "frame": 87,
+     "cause": "event end",
+     "heading_from_256": 224.81,
+     "heading_to_256": 97.0,
+     "turn_256": -127.8,
+     "first_yaw_change_frame": 88,
+     "remaining_rad": [
+      -3.1368,
+      -1.8389,
+      -1.078,
+      -0.6318,
+      -0.3704,
+      -0.2171,
+      -0.1273,
+      -0.0746,
+      -0.0438
+     ],
+     "step": {
+      "frame": 87,
+      "half": "first"
+     }
+    }
+   ]
+  },
+  {
+   "trace": "femitte_p128_3.json",
+   "npc": "Femitte",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 35,
+     "cause": "event turn",
+     "heading_from_256": 97.0,
+     "heading_to_256": 225.3,
+     "turn_256": -127.7,
+     "first_yaw_change_frame": 35,
+     "remaining_rad": [
+      -3.1343,
+      -1.8373,
+      -1.077,
+      -0.6313,
+      -0.3701,
+      -0.2169,
+      -0.1272,
+      -0.0746,
+      -0.0437
+     ],
+     "step": {
+      "frame": 35,
+      "half": "first"
+     }
+    },
+    {
+     "frame": 87,
+     "cause": "event end",
+     "heading_from_256": 225.3,
+     "heading_to_256": 97.0,
+     "turn_256": 127.7,
+     "first_yaw_change_frame": 88,
+     "remaining_rad": [
+      3.1343,
+      1.8372,
+      1.0769,
+      0.6313,
+      0.37,
+      0.2169,
+      0.1271,
+      0.0745,
+      0.0437
+     ],
+     "step": {
+      "frame": 87,
+      "half": "second"
+     }
+    }
+   ]
+  },
+  {
+   "trace": "femitte_p32_6.json",
+   "npc": "Femitte",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 41,
+     "cause": "event turn",
+     "heading_from_256": 97.0,
+     "heading_to_256": 129.6,
+     "turn_256": 32.6,
+     "first_yaw_change_frame": 41,
+     "remaining_rad": [
+      0.8002,
+      0.4691,
+      0.275,
+      0.1613,
+      0.0946,
+      0.0555,
+      0.0324,
+      0.019,
+      0.0111
+     ],
+     "step": {
+      "frame": 41,
+      "half": "second"
+     }
+    },
+    {
+     "frame": 87,
+     "cause": "event end",
+     "heading_from_256": 129.6,
+     "heading_to_256": 97.0,
+     "turn_256": -32.6,
+     "first_yaw_change_frame": 88,
+     "remaining_rad": [
+      -0.8002,
+      -0.469,
+      -0.2749,
+      -0.1612,
+      -0.0945,
+      -0.0554,
+      -0.0325,
+      -0.0191,
+      -0.0112
+     ],
+     "step": {
+      "frame": 87,
+      "half": "first"
+     }
+    }
+   ]
+  },
+  {
+   "trace": "femitte_p31_6.json",
+   "npc": "Femitte",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 52,
+     "cause": "event turn",
+     "heading_from_256": 97.0,
+     "heading_to_256": 128.6,
+     "turn_256": 31.6,
+     "first_yaw_change_frame": 52,
+     "remaining_rad": [
+      0.7756,
+      0.4547,
+      0.2666,
+      0.1564,
+      0.0918,
+      0.0539,
+      0.0317,
+      0.0187,
+      0.0108
+     ],
+     "step": null
+    },
+    {
+     "frame": 87,
+     "cause": "event end",
+     "heading_from_256": 128.6,
+     "heading_to_256": 97.0,
+     "turn_256": -31.6,
+     "first_yaw_change_frame": 88,
+     "remaining_rad": [
+      -0.7756,
+      -0.4545,
+      -0.2665,
+      -0.1562,
+      -0.0916,
+      -0.0537,
+      -0.0315,
+      -0.0185,
+      -0.0108
+     ],
+     "step": null
+    }
+   ]
+  },
+  {
+   "trace": "femitte_m32_6.json",
+   "npc": "Femitte",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 53,
+     "cause": "event turn",
+     "heading_from_256": 97.0,
+     "heading_to_256": 64.39,
+     "turn_256": -32.6,
+     "first_yaw_change_frame": 53,
+     "remaining_rad": [
+      -0.8002,
+      -0.4691,
+      -0.2749,
+      -0.1612,
+      -0.0945,
+      -0.0554,
+      -0.0324,
+      -0.019,
+      -0.0111
+     ],
+     "step": {
+      "frame": 53,
+      "half": "first"
+     }
+    },
+    {
+     "frame": 87,
+     "cause": "event end",
+     "heading_from_256": 64.39,
+     "heading_to_256": 97.0,
+     "turn_256": 32.6,
+     "first_yaw_change_frame": 88,
+     "remaining_rad": [
+      0.8002,
+      0.4691,
+      0.2749,
+      0.1611,
+      0.0944,
+      0.0553,
+      0.0324,
+      0.019,
+      0.0111
+     ],
+     "step": {
+      "frame": 87,
+      "half": "second"
+     }
+    }
+   ]
+  },
+  {
+   "trace": "femitte_m31_6.json",
+   "npc": "Femitte",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 29,
+     "cause": "event turn",
+     "heading_from_256": 97.0,
+     "heading_to_256": 65.4,
+     "turn_256": -31.6,
+     "first_yaw_change_frame": 29,
+     "remaining_rad": [
+      -0.7756,
+      -0.4547,
+      -0.2665,
+      -0.1563,
+      -0.0916,
+      -0.0537,
+      -0.0315,
+      -0.0185,
+      -0.0109
+     ],
+     "step": null
+    },
+    {
+     "frame": 87,
+     "cause": "event end",
+     "heading_from_256": 65.4,
+     "heading_to_256": 97.0,
+     "turn_256": 31.6,
+     "first_yaw_change_frame": 88,
+     "remaining_rad": [
+      0.7756,
+      0.4546,
+      0.2665,
+      0.1562,
+      0.0915,
+      0.0536,
+      0.0314,
+      0.0184,
+      0.0108
+     ],
+     "step": null
+    }
+   ]
+  },
+  {
+   "trace": "aquillina_behind.json",
+   "npc": "Aquillina",
+   "talk_key_frame": 17,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 131,
+     "cause": "event turn",
+     "heading_from_256": 185.0,
+     "heading_to_256": 56.0,
+     "turn_256": 126.99,
+     "first_yaw_change_frame": 131,
+     "remaining_rad": [
+      3.1169,
+      1.8271,
+      1.071,
+      0.6278,
+      0.368,
+      0.2157,
+      0.1264,
+      0.0741,
+      0.0434
+     ],
+     "step": {
+      "frame": 131,
+      "half": "second"
+     }
+    },
+    {
+     "frame": 162,
+     "cause": "event end",
+     "heading_from_256": 56.0,
+     "heading_to_256": 185.0,
+     "turn_256": -127.0,
+     "first_yaw_change_frame": 163,
+     "remaining_rad": [
+      -3.1171,
+      -1.8273,
+      -1.0712,
+      -0.628,
+      -0.3682,
+      -0.2159,
+      -0.1266,
+      -0.0743,
+      -0.0436
+     ],
+     "step": {
+      "frame": 162,
+      "half": "first"
+     }
+    }
+   ]
+  },
+  {
+   "trace": "aquillina_side.json",
+   "npc": "Aquillina",
+   "talk_key_frame": 16,
+   "errors": 0,
+   "turns": [
+    {
+     "frame": 86,
+     "cause": "event turn",
+     "heading_from_256": 185.0,
+     "heading_to_256": 254.55,
+     "turn_256": 69.55,
+     "first_yaw_change_frame": 86,
+     "remaining_rad": [
+      1.7069,
+      1.0006,
+      0.5865,
+      0.3438,
+      0.2015,
+      0.1181,
+      0.0693,
+      0.0406,
+      0.0238
+     ],
+     "step": {
+      "frame": 86,
+      "half": "second"
+     }
+    },
+    {
+     "frame": 117,
+     "cause": "event end",
+     "heading_from_256": 254.55,
+     "heading_to_256": 185.0,
+     "turn_256": -69.55,
+     "first_yaw_change_frame": 118,
+     "remaining_rad": [
+      -1.7071,
+      -1.0007,
+      -0.5867,
+      -0.344,
+      -0.2017,
+      -0.1183,
+      -0.0694,
+      -0.0408,
+      -0.024
+     ],
+     "step": {
+      "frame": 117,
+      "half": "first"
+     }
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "Nbu Latteh turned from behind in the first of six talks (turn +127, second half, return first half). A repeat overwrote that trace file. In the other talks the event did not turn the NPC, and one trace shows it playing dis0 instead.",
+  "Aquillina turned after the first message, not at the start of the talk.",
+  "aquillina_side_left.json holds no event: the talk did not start. The Nbu Latteh files hold no turn."
+ ],
+ "not_measured": [
+  "The yaw rate at 30 FPS. The tick rate of 0.875 assumes that the ease follows elapsed time, as the 15 FPS frames fit four ticks.",
+  "Event opcodes other than 0x1E (0x39, 0x4A, 0x4B, 0x37).",
+  "An exact half turn of 128 in an event.",
+  "A server heading change or a walk during the return."
+ ]
+}
