@@ -2,9 +2,7 @@ use bevy::prelude::*;
 use bevy::text::{Font, FontSource, LetterSpacing};
 
 use super::style::text_size;
-use super::{
-    equipment_screen, gil_panel, menu_help_bar, network_status, party_frame, status_panel,
-};
+use super::{equipment_screen, menu_help_bar, network_status, party_frame, status_panel};
 use kuluu_render_ui::entity_typography::EntityNameFont;
 use kuluu_render_ui::ui_font::UiFont;
 
@@ -105,7 +103,6 @@ type ItalicLabels = Or<(
     With<super::vana_clock::VanaClockLabel>,
     With<menu_help_bar::MenuHelpCounter>,
     With<menu_help_bar::MenuHelpCaption>,
-    With<gil_panel::GilText>,
 )>;
 
 #[allow(clippy::too_many_arguments)]

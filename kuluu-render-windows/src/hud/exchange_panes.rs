@@ -98,10 +98,11 @@ pub(super) fn detail_strip(frame: Frame) -> Frame {
 }
 
 /// The block under the panes: the Current Gil box with `gil_overlay` drawn
-/// over it, then the detail strip that `detail` fills. The strip grows with a
-/// long item card.
+/// over it, then the detail `strip`, such as [`detail_strip`], that `detail`
+/// fills. The strip grows with a long item card.
 pub(super) fn spawn_under_with(
     root: &mut ChildSpawnerCommands,
+    strip: Frame,
     gil_overlay: impl FnOnce(&mut ChildSpawnerCommands),
     detail: impl FnOnce(&mut ChildSpawnerCommands),
 ) {
@@ -116,9 +117,7 @@ pub(super) fn spawn_under_with(
             GIL_PANE_SIZE.1,
             gil_overlay,
         );
-        under
-            .spawn(detail_strip(menu_frame()))
-            .with_children(detail);
+        under.spawn(strip).with_children(detail);
     });
 }
 

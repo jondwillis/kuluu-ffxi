@@ -843,13 +843,29 @@ pub(crate) fn detail_text_style() -> impl Bundle {
     )
 }
 
+/// The name, or a run of body rows, of an item description card. Every card that
+/// describes an item letters it with these parts.
+pub(crate) fn detail_card_text(mark: impl Bundle) -> impl Bundle {
+    (
+        mark,
+        Text::new(""),
+        detail_text_style(),
+        TextColor(theme::TEXT),
+    )
+}
+
+/// The space an item description card keeps inside its frame.
+pub(crate) fn detail_card_padding() -> UiRect {
+    UiRect::axes(pt(DETAIL_INSET_X), pt(3.0))
+}
+
 /// The hidden frame of an item description card. The owner sets the direction
 /// of its parts.
 pub(crate) fn detail_card_frame() -> (Node, BackgroundColor, (BorderColor, chrome::PanelChrome)) {
     let (mut node, fill, border) = menu_frame();
     node.width = pt(DETAIL_WIDTH_PX);
     node.min_height = pt(56.0);
-    node.padding = UiRect::axes(pt(DETAIL_INSET_X), pt(3.0));
+    node.padding = detail_card_padding();
     node.row_gap = pt(0.0);
     node.display = Display::None;
     (node, fill, border)
@@ -929,19 +945,14 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                     ))
                     .with_children(|title| {
                         title.spawn((
-                            ItemText(ItemRole::DetailName),
-                            Text::new(""),
-                            detail_text_style(),
+                            detail_card_text(ItemText(ItemRole::DetailName)),
                             TextLayout::no_wrap(),
-                            TextColor(theme::TEXT),
                         ));
                     });
                     for i in 0..style::DETAIL_ROWS {
                         c.spawn((
-                            ItemText(ItemRole::DetailRow(i)),
+                            detail_card_text(ItemText(ItemRole::DetailRow(i))),
                             TintedText::default(),
-                            detail_text_style(),
-                            TextColor(theme::TEXT),
                             Node {
                                 width: Val::Percent(100.0),
                                 min_width: pt(0.0),
@@ -2588,6 +2599,53 @@ mod tests {
         for &id in SORT_OPTIONS {
             assert!(!option_label(id).is_empty());
         }
+    }
+}
+
+/// The parts every item description card shares, for the tests of its owners.
+#[cfg(test)]
+pub(crate) mod card_checks {
+    use super::*;
+
+    /// A name or body row draws the card's face, size, tracking and pitch.
+    pub(crate) fn assert_card_text(world: &World, text: Entity) {
+        let font = world.get::<TextFont>(text).expect("card text");
+        assert_eq!(
+            font.font_size,
+            crate::hud::style::text_font(crate::hud::style::text_size::LIST).font_size
+        );
+        assert!(world
+            .get::<crate::hud::typography::ProportionalFace>(text)
+            .is_some());
+        assert_eq!(
+            world.get::<bevy::text::LetterSpacing>(text),
+            Some(&bevy::text::LetterSpacing::Px(
+                crate::hud::style::text_size::LIST_ROW_TRACKING_PX
+            ))
+        );
+        assert_eq!(
+            world.get::<LineHeight>(text),
+            Some(&LineHeight::Px(DETAIL_LINE_PX))
+        );
+    }
+
+    /// The icon stands on a slot plate of the card icon's size.
+    pub(crate) fn assert_card_plate(world: &World, icon: Entity) {
+        let plate = world.get::<ChildOf>(icon).expect("icon plate").parent();
+        assert!(world
+            .get::<crate::hud::list_view::ListSlot>(plate)
+            .is_some());
+        let node = world.get::<Node>(plate).unwrap();
+        let side = crate::hud::style::pt(DETAIL_ICON_PX);
+        assert_eq!((node.width, node.height), (side, side));
+    }
+
+    /// The frame holds its parts at the card's insets.
+    pub(crate) fn assert_card_insets(world: &World, frame: Entity) {
+        assert_eq!(
+            world.get::<Node>(frame).unwrap().padding,
+            detail_card_frame().0.padding
+        );
     }
 }
 

@@ -15,6 +15,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{MogHouseMenuLevel, SceneSnapshot};
 
 use super::chrome::menu_frame;
+use super::detail_badges::DetailBadges;
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
@@ -90,6 +91,10 @@ struct CardLine(usize);
 #[derive(Component)]
 struct CardIcon;
 
+/// This card's item detail badge row.
+#[derive(Component)]
+struct CardBadges;
+
 pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = item_ui::transparent_placeholder(&mut images);
     let (mut list, fill, border) = menu_frame();
@@ -142,6 +147,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|card| {
+            card.spawn((CardBadges, DetailBadges::node()));
             spawn_detail_icon(card, (CardIcon, ImageNode::new(placeholder)));
             card.spawn(Node {
                 flex_direction: FlexDirection::Column,
@@ -253,6 +259,7 @@ pub(super) struct CardParts<'w, 's> {
         Without<ListName>,
     >,
     icon: Query<'w, 's, &'static mut ImageNode, With<CardIcon>>,
+    badges: Query<'w, 's, &'static mut DetailBadges, With<CardBadges>>,
 }
 
 /// The colour of a row's name.
@@ -419,6 +426,12 @@ pub(super) fn update_layout_list(
         }
         set_display(&mut node, value.is_some());
     }
+    let badge_input = item_ui::badge_input(focused, &art.root, &mut art.cache);
+    for mut badges in &mut card.badges {
+        if badges.input != badge_input {
+            badges.input = badge_input;
+        }
+    }
     let handle = focused.and_then(|item| art.icon(item));
     for mut image in &mut card.icon {
         item_ui::set_icon(&mut image, handle.clone());
@@ -479,6 +492,68 @@ mod tests {
             seen += 1;
         }
         assert_eq!(seen, DETAIL_LINES + 1);
+    }
+
+    /// The reference card draws the item's badges at its top right, a green Ex on the
+    /// Vana'clock (artifacts/implement-084c-w315/l-full.png).
+    #[test]
+    fn the_card_carries_the_shared_badge_row() {
+        use crate::hud::detail_badges::DetailBadges;
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .add_systems(Startup, spawn_layout_list);
+        app.update();
+        let world = app.world_mut();
+        let cards: Vec<bool> = world
+            .query_filtered::<&ChildOf, With<DetailBadges>>()
+            .iter(world)
+            .map(|of| world.get::<MogLayoutDetailCard>(of.parent()).is_some())
+            .collect();
+        assert_eq!(cards, [true]);
+    }
+
+    /// Skips without a retail install, which holds the Vana'clock's flags.
+    #[test]
+    fn the_focused_furnishing_fills_the_badge_row() {
+        use crate::hud::detail_badges::{badge_row, Badge, DetailBadges};
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        const VANA_CLOCK: u16 = 3706;
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
+            return;
+        };
+        let level = MogHouseMenuLevel::LayoutList;
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![1, 1],
+                item_rows: vec![Some(VANA_CLOCK)],
+                ..Default::default()
+            }),
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<Badge> = world
+            .query::<&DetailBadges>()
+            .iter(world)
+            .flat_map(|row| badge_row(&row.input).badges().collect::<Vec<_>>())
+            .collect();
+        assert_eq!(drawn, [Badge::Ex]);
     }
 
     /// The reference draws the storage mark as the furnishing's element icon,
