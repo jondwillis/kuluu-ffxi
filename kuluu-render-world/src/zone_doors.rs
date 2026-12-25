@@ -1691,6 +1691,63 @@ mod tests {
         );
     }
 
+    fn door_kept(status: u8) -> kuluu_snapshot::ViewerEvent {
+        kuluu_snapshot::ViewerEvent::Cutscene {
+            cue: kuluu_snapshot::CutsceneCue::DoorStatusKept {
+                actor: kuluu_snapshot::CutsceneActor::Entity {
+                    server_id: DOOR_ENTITY_ID,
+                },
+                status,
+            },
+        }
+    }
+
+    /// An event opens the door, keeps it and ends. The snapshot still carries the shut byte.
+    fn kept_open_after_the_event() -> (App, Entity) {
+        let (mut app, npc) = event_door_app();
+        log(&mut app, event_status(animation::OPEN_DOOR));
+        log(&mut app, door_kept(animation::OPEN_DOOR));
+        log(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        (app, npc)
+    }
+
+    /// The Mog Garden event 1012 furrow doors stay open after the event
+    /// (docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json,
+    /// `rule_b_door_status`). The event end can reach the viewer before the snapshot does.
+    #[test]
+    fn a_kept_door_stays_open_after_the_event_end() {
+        let (mut app, npc) = kept_open_after_the_event();
+        assert_eq!(routines_run(&app, npc), 1, "only the open routine");
+        wire(&mut app, animation::OPEN_DOOR);
+        assert_eq!(routines_run(&app, npc), 1);
+    }
+
+    #[test]
+    fn a_later_server_status_replaces_the_kept_one() {
+        let (mut app, npc) = kept_open_after_the_event();
+        wire(&mut app, animation::OPEN_DOOR);
+        wire(&mut app, animation::CLOSE_DOOR);
+        assert_eq!(routines_run(&app, npc), 2, "the close routine");
+    }
+
+    #[test]
+    fn a_zone_change_clears_the_kept_status() {
+        let (mut app, npc) = kept_open_after_the_event();
+        log(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::ZoneChanged {
+                from: None,
+                to: 230,
+            },
+        );
+        assert_eq!(
+            app.world().get::<ZoneDoorNpc>(npc).unwrap().kept_status,
+            None
+        );
+        assert_eq!(routines_run(&app, npc), 1);
+    }
+
     #[test]
     fn the_status_table_opens_and_closes_on_change() {
         let dir = swing_dir(SSANDY_STABLES_SWING_DEG.to_radians());
