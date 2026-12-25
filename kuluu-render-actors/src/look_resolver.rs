@@ -423,15 +423,18 @@ pub(crate) fn npc_built_look(
 /// Loads the model for each ridden mount. Kept apart from
 /// [`dispatch_look_driven_models`] because a mount is not chosen by the rider's
 /// look at all — it is a separate actor whose model comes from the mount id.
+/// An actor spawned after this system ran loads on the next frame.
 pub fn dispatch_mount_models(
     state: Res<SceneState>,
     tracked: Res<TrackedEntities>,
+    q_spawned: Query<(), Added<WorldEntity>>,
     q_current: Query<&kuluu_render_core::components::MountModel>,
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
     mut commands: Commands,
 ) {
-    if !state.dirty {
+    // Entity sync also spawns on a frame with no publication, when the zone floor becomes ready.
+    if !state.dirty && q_spawned.is_empty() {
         return;
     }
     for wire in &state.snapshot.entities {
@@ -503,6 +506,7 @@ pub fn dispatch_look_driven_models(
         Option<&EntityModel>,
         Option<&crate::ffxi_actor_render::FfxiRenderRoot>,
     )>,
+    q_written: Query<(), Changed<LookComp>>,
     load_mmb_tx: MessageWriter<LoadMmbRequest>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
     mut commands: Commands,
@@ -519,10 +523,11 @@ pub fn dispatch_look_driven_models(
     let Some(root) = dat_root.get() else {
         return;
     };
-    // LookComp is only ever written on a dirty frame (sync_entity_looks_system
-    // bails otherwise), so gating here loses no edge and keeps the unfiltered
-    // query — which mount changes need, since they move no LookComp — cheap.
-    if !state.dirty {
+    // A `LookComp` can be written after this system ran: it is not ordered against
+    // `sync_entity_looks_system`. That write runs it again, or the load would wait for the next
+    // publication. The gate keeps the unfiltered query cheap; mount changes need that query,
+    // since they move no `LookComp`.
+    if !state.dirty && q_written.is_empty() {
         return;
     }
 
