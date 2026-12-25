@@ -47,6 +47,7 @@ pub mod tls;
 pub mod unimplemented;
 
 pub mod wire_translate;
+mod zone_songs;
 
 #[cfg(feature = "relay")]
 pub mod relay;

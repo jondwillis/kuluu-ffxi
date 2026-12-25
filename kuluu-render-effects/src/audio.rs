@@ -9,6 +9,7 @@ use bevy::prelude::*;
 use bevy::reflect::TypePath;
 use bevy::tasks::futures_lite::future;
 use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
+use ffxi_vocab::vana_time::is_night_music_hour;
 use kuluu_render_core::audio_state::TitleAudio;
 use kuluu_snapshot::ViewerEvent;
 
@@ -360,17 +361,6 @@ pub struct BgmPlaybackState {
 // `GameManager::SomeMusicByte` for any party-claimed monster closer than this,
 // which is what puts battle music on before the player personally engages.
 const PARTY_CLAIM_MUSIC_RADIUS_YALMS: f32 = 45.0;
-
-// research/XIClient/src/XIClient/source/Game/GameManager.cpp GameManager::NormalMusicPlay
-// `NormalMusicPlay` - the zone slot is `play_index = gamehour < 6 || gamehour
-// >= 18`, i.e. the day track over the Vana'diel hours [6, 18) and the night
-// track everywhere else.
-const DAY_MUSIC_START_HOUR: u64 = 6;
-const DAY_MUSIC_END_HOUR: u64 = 18;
-
-fn is_night_music_hour(vana_hour: u64) -> bool {
-    !(DAY_MUSIC_START_HOUR..DAY_MUSIC_END_HOUR).contains(&vana_hour)
-}
 
 /// Retail's battle-music trigger that does not need the local player engaged:
 /// any monster whose plate draws in the party-claim colour and that sits inside
