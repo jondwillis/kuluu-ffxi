@@ -1,0 +1,38 @@
+{
+ "actor": "implement-084c-w368",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-f6s0.67.88", "kuluu-next-f6s0.67.115", "kuluu-next-f6s0.18.11.8.2.1.3"],
+ "identity": "Kuluu 41821ed12, baseline profile, 1280x720 window, run-client.py --timing (30 FPS), host Laptop.local, game 30261102_0. No reference client launched: stored reference halves from implement-084c-w335, w328 and w296, pin 4cb22de1.",
+ "server": "shared xi-trial, account sv5nat1114 (Surveyfivn); zone:280 lease for the Susuroon status change (2 before, 0 for the run, restored 2). Character returned to zone 101 (86.131,-62,273.861) rot 25 by UPDATE after logout.",
+ "evidence": "artifacts/implement-084c-w368/",
+ "f6s0.67.88": {
+  "scenario": "Zone 256, !pos 85 -2.5 -68 256, !cs 5054",
+  "kuluu": "No name over Amchuchu (17826029) in five captured dialog lines, wide and close shots; the player name is drawn in the wide shot. model_draws plate shown=false for 17826029 at every sample of the event. After the event the actor (status cutscene_only) is not drawn, so no name return is observable; the reference record states none.",
+  "verdict": "matched",
+  "frames": "name/sheet-kuluu-ev2-5.png, name/ev1_kuluu.png"
+ },
+ "f6s0.67.115": {
+  "scenario": "Zone 31, !zone 31, !cs 15, wait for the final black, !release, !zone 31",
+  "kuluu": "Fade tint (0,0,0) before release and at +0.5, +2, +10 and +30 s after !release (cutscene_active false from the +2 s sample); HUD drawn, 'Event skipped.', numpad8 moves the character 7.9 yalms. After !zone 31 the tint is (1,1,1) and the zone is drawn.",
+  "reference_from_w328": "Black at release +10, +60 and +98 s; !zone 31 resets it. The reference has no sample before +10 s.",
+  "verdict": "matched",
+  "frames": "ev15/sheet-release.png, ev15.jsonl",
+  "not_observed": "Exits other than the server release (cancel, watchdog, disconnect) keep their earlier behaviour."
+ },
+ "f6s0.18.11.8.2.1.3": {
+  "keep": {
+   "scenario": "Mog Garden 280, !exec player:startEvent(2044), Susuroon 17924184 status 0, KULUU_TRACE_YAW=17924184",
+   "after_end": "Drawn transform (-1.695,-2.106), entity table (-1.695,-2.106,0.379), yaw 1.669 rad = 264.4 deg (reference 263.4). Susuroon is not drawn after the end. Golden event-keep-mog-garden-susuroon matches.",
+   "transient": "Until the end the yaw is 1.6862 rad (263.4 deg). The first frame after the session closed draws 1.9456 rad and eases back to 1.669 in about 1 s (kuluu-next-anrhi). Not visible: the NPC is not drawn.",
+   "verdict": "matched"
+  },
+  "control": {
+   "scenario": "Bastok Mines 234, !exec player:startEvent(1), KULUU_TRACE_YAW=17735682",
+   "after_end": "Drawn (-26.116,-88.075), heading 277.0 deg, actor not drawn. Golden event-keep-control-bastok-hani matches.",
+   "verdict": "matched"
+  },
+  "frames": "garden/, yaw-17924184.log, yaw-17735682.log, ev2044.jsonl, ctrl.jsonl"
+ },
+ "f6s0.18.11.8.12_note": "This build still draws the Green Thumb Moogle (17924125) after event 2044 (garden/facing2_kuluu.png). Not scored here.",
+ "goldens_not_recorded": "pair_drive state reads neither nameplate visibility nor screen colour, and a new golden needs the reference attached."
+}

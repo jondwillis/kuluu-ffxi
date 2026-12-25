@@ -4663,12 +4663,11 @@
   {
    "family": "npc",
    "scenario": "Event keep flag (0xAC case 2): the walked NPC keeps its pose at event end (Mog Garden event 2044, Susuroon)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Entity position matches (-1.695,-2.106) in both, but Kuluu's NPC root Transform returns to the server pose (10.779,0.274) with heading 289.7 deg (reference 263.4). Neither client draws the NPC, so no frame shows it.",
+   "status": "matched",
+   "reason": "Kuluu 41821ed12 holds (-1.695,-2.106) and heading 264.4 deg (reference 263.4) after the end; neither client draws the NPC. A hidden 15 deg yaw transient at the end is kuluu-next-anrhi.",
    "bead": "kuluu-next-f6s0.18.11.8.2.1.3",
-   "evidence": "docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json case_kept",
-   "identity": "084c-w296-324cc2919"
+   "evidence": "docs/event-end-kuluu-check-implement-084c-w368-20261225.json; artifacts/implement-084c-w368/yaw-17924184.log",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -4718,21 +4717,19 @@
   {
    "family": "npc",
    "scenario": "Server release() of an event faded to black: screen colour afterwards",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference stays black until a zone change; Kuluu restores the scene at release. HUD, message and control agree.",
+   "status": "matched",
+   "reason": "Kuluu 41821ed12 holds black with the HUD at +0.5 to +30 s after !release and clears it on the next zone change, as the reference does.",
    "bead": "kuluu-next-f6s0.67.115",
-   "evidence": "docs/event-15-end-screen-colour-paired-implement-084c-w328-20261224.json; artifacts/implement-084c-w328/",
+   "evidence": "docs/event-end-kuluu-check-implement-084c-w368-20261225.json; artifacts/implement-084c-w368/ev15/sheet-release.png; artifacts/implement-084c-w328/sheet-release.png",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Event actor whose 0x00E has name-visibility bit 5, after the event shows it: overhead name",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Zone 256 event 5054, Amchuchu: the reference draws no name over the actor; Kuluu 1c157d340 draws 'Amchuchu' after the show cue.",
+   "status": "matched",
+   "reason": "Zone 256 event 5054: Kuluu 41821ed12 draws no name over Amchuchu during the event, as the reference does.",
    "bead": "kuluu-next-f6s0.67.88",
-   "evidence": "docs/event-name-hidden-bit-observation-implement-084c-w335-20261224.json; artifacts/implement-084c-w335/sheet-ref-ev2-5.png; artifacts/implement-084c-w335/sheet-kuluu-ev2-5.png",
+   "evidence": "docs/event-end-kuluu-check-implement-084c-w368-20261225.json; artifacts/implement-084c-w368/name/sheet-kuluu-ev2-5.png; artifacts/implement-084c-w335/sheet-ref-ev2-5.png",
    "identity": "november"
   }
  ]
