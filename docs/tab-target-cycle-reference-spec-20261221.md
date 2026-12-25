@@ -30,7 +30,8 @@ Written 2026-12-21 by implement-3471-w237 before the Kuluu change.
 
 - Pick the actor nearest to the player, 3D distance below 50 yalms (squared distance below 2500).
 - The actor must be in the player's front half-space, measured along the player heading.
-  The test is strict: live, an actor on the player's own spot was not picked (see Live trial).
+  The test is inclusive at 90 degrees. On the player's own spot or at exactly 90 degrees, rounding decides
+  (`docs/nearest-target-boundary-and-tie-reference-observations-implement-d433-w36-20261225.json`, kuluu-next-p8spi).
 - This is the same pick as Enter with no target. Kuluu already matches it (`nearest.rs`, `Candidates::Everyone`).
 
 ## Later presses (`f_10083d00` forward, `f_10083b40` backward)
@@ -97,5 +98,5 @@ With both at focal 242, the final build matched every press:
 - Run 7: hare 17186878 off screen right at `(-442, 368)`. 16 presses (Tab 9, Shift+Tab 7). Both selected it.
 - Roaming Scarab Beetle 17186885 and Ding Bats 17186889 entered the view and joined both rings at the same place.
 
-On an exact distance tie the first press takes a mob, then a player, then an NPC.
-That order comes from earlier observations, not this trial (see `nearest.rs`).
+On an exact distance tie the first press takes the smaller camera depth, then the draw-list order.
+The actor kind is not compared (same record as the angle test).
