@@ -2569,6 +2569,50 @@ mod tests {
         assert_eq!(answers[1].margin.right, POINTER_ROOM.val());
     }
 
+    /// The reference stacked question, two lines 14 apart, over pills 88 wide
+    /// that start 20 inside the box
+    /// (artifacts/implement-084c-w443/h02-raise-box.png).
+    #[test]
+    fn a_stacked_question_condenses_and_insets_its_pills() {
+        let (mut app, list) = app(MenuList {
+            question: Some("Allow yourself\n to be revived?".into()),
+            rows: vec![MenuListRow::pill("Yes"), MenuListRow::pill("No")],
+            cursor: Some(0),
+            focused: true,
+        });
+        app.add_systems(Update, wrap_questions);
+        app.world_mut()
+            .entity_mut(list)
+            .insert((AnswerLayout::Stacked, WrappedQuestion));
+        app.update();
+        let world = app.world();
+        let children = world.get::<Children>(list).unwrap();
+        let question = children
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::Question)))
+            .expect("question line");
+        assert_eq!(
+            world.get::<LetterSpacing>(question),
+            Some(&LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX))
+        );
+        assert_eq!(
+            world.get::<LineHeight>(question),
+            Some(&LineHeight::RelativeToFont(14.0 / 15.0))
+        );
+        assert_eq!(
+            world.get::<Node>(question).unwrap().margin,
+            UiRect::horizontal(Length::points(2.0).val())
+        );
+        for child in children.iter() {
+            let node = world.get::<Node>(child).unwrap();
+            if world.get::<MenuListSlot>(child).is_none() || node.display == Display::None {
+                continue;
+            }
+            assert_eq!(node.padding.left, Length::points(20.0).val());
+            assert_eq!(node.padding.right, PILL_ROW_END.val());
+        }
+    }
+
     #[test]
     fn a_question_box_is_shaped_to_the_reference() {
         let mut node = Node::default();
