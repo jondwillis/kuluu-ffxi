@@ -1,0 +1,152 @@
+{
+ "id": "garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w400",
+ "beads": [
+  "kuluu-next-f6s0.18.11.8.12.1",
+  "kuluu-next-ucg3.20.1",
+  "kuluu-next-zm81.26",
+  "kuluu-next-dwfc.5.43",
+  "kuluu-next-zm81.55"
+ ],
+ "identity": {
+  "kuluu": "commit e00492145 (branch implement-084c-w389-b, not on main), build/implement-084c-w389/bin/kuluu-e00492145, sha256 prefix 28a6fdb0940b6466. NOT the final build: its unit test pass found one failing test in another area.",
+  "kuluu_launch": "--menu-profile baseline --timing --sound, minimal-ui, RUST_LOG=info,audio::fade=info, character Shadenative",
+  "server": "private local lock slot 1, lazy, --why inject (synthetic provider, not LSB-produced behaviour); removed after the run",
+  "host": "MacBook (Laptop.local), heavily loaded",
+  "reference": "stored halves only; no reference launch. Pin 4cb22de1, game 30261102_0."
+ },
+ "mog_garden_event_1012": {
+  "bead": "kuluu-next-f6s0.18.11.8.12.1",
+  "staging": "setStatus(0) on 17924128-17924150, synS 1, agent talk to 17924128, Enter through event 1012 (cutscene 13:26:07 to 13:27:00, ScriptEnded)",
+  "after_event": "_7s3/_7s4/_7s5 ran open at 13:26:32 and no clos followed. 30 s after the end no trees or posts are drawn. Doors 17924108-110 have animation 8 (open).",
+  "after_zone_reload": "!zone 230 then !zone 280: trees and posts are drawn again.",
+  "reference": "artifacts/implement-084c-w370/garden/after-ref.png: no trees, posts or baskets.",
+  "other_actors": "Kuluu still draws three baskets at the furrows and Green Thumb Moogle; the reference hides them by the 50-actor limit (kuluu-next-f6s0.18.11.8.12.2, not scored here).",
+  "evidence": [
+   "artifacts/implement-084c-w400/garden/garden-before.png",
+   "artifacts/implement-084c-w400/garden/garden-after.png",
+   "artifacts/implement-084c-w400/garden/garden-reload.png",
+   "artifacts/implement-084c-w400/garden/kuluu-doors.log"
+  ],
+  "verdict": "door part verified; combined activities row stays different (baskets)"
+ },
+ "objective_fence_0x075": {
+  "bead": "kuluu-next-ucg3.20.1",
+  "reference_frames": [
+   "artifacts/survey-d4e1/w3/ref/12-fence-red.png",
+   "13-fence-blue.png",
+   "13-fence-blue-outside.png",
+   "15-fence-blue-here.png"
+  ],
+  "missing": "artifacts/survey-4ce9-w56/pair-d446-fence.png (artifact_store.py locate did not answer in 60 s)",
+  "pillar_count": "24 in the whole ring, 15 degree spacing (top view, radius 3, zone 230). The reference draws only about 7 to 8 on the far arc.",
+  "radius": "radius 3 and 8 around the sent centre; radius 8 far-arc pillar spacing on screen is close to the reference",
+  "colour": "red reads as in the reference. Blue core is cyan-white and the halo a flat violet-blue slab; the reference is a thin blue-white line with a soft blue glow. Over the white Escha ground the additive blue saturates to white.",
+  "height": "4 yalms estimate. With an unmatched camera the reference pillars read taller; not measured further.",
+  "differences": [
+   "Kuluu draws the near side of the ring. In the frame 15 scene the near pillars cover the character; the reference draws none.",
+   "The halo is a hard-edged translucent cylinder of radius 0.16, several hundred pixels wide near the camera. The reference has a soft narrow glow."
+  ],
+  "clearing": "radius 0 clears (zones 230 and 289); a zone change clears (230 to 235 and back)",
+  "state_path": "no key-drive query exposes SceneSnapshot.objective.fence",
+  "evidence": [
+   "artifacts/implement-084c-w400/fence/fence-red-1.png",
+   "artifacts/implement-084c-w400/fence/fence-red-4.png",
+   "artifacts/implement-084c-w400/fence/fence-blue-here.png",
+   "artifacts/implement-084c-w400/fence/ring-top.png",
+   "artifacts/implement-084c-w400/fence/naga-top.png",
+   "artifacts/implement-084c-w400/fence/naga-top-cleared.png",
+   "artifacts/implement-084c-w400/fence/ring-after-zone.png",
+   "artifacts/implement-084c-w400/fence/fence-cleared230.png"
+  ],
+  "verdict": "different, needs-fix"
+ },
+ "music_volume_0x060": {
+  "bead": "kuluu-next-zm81.26",
+  "zone": "Bastok Mines, track 152",
+  "fade_120_vol_32": {
+   "sent": "120 frames (2.0 s), volume 32",
+   "kuluu": "ramp 1.97 s, end -1197 mB from 0",
+   "reference": "2.2 s, -503 to -1819 (relative -1316 mB)"
+  },
+  "fade_60_vol_0": {
+   "sent": "1.0 s, 0",
+   "kuluu": "0.97 s to -10000",
+   "reference": "1.1 s to -10000"
+  },
+  "fade_0_vol_0": {
+   "kuluu": "no ramp steps; level applied at once (a later probe ramp started at silence)",
+   "reference": "one step to -10000"
+  },
+  "zone_change": {
+   "kuluu": "no new stream for the same track; live level stays 0, silent. A later 60/32 ramp starts at -9703.",
+   "reference": "new zone track fades in from -4351 to about -298",
+   "bead": "kuluu-next-zm81.55"
+  },
+  "evidence": [
+   "artifacts/implement-084c-w400/music/music-fade.log",
+   "artifacts/implement-084c-w400/music/music-fade-zonein.log"
+  ],
+  "verdict": "fade row matched; zone-change reset differs (new Bead and row)"
+ },
+ "negative_delay_routines": {
+  "bead": "kuluu-next-dwfc.5.43",
+  "pkid_zone9": {
+   "runs": 4,
+   "pah5": "never an instance or live element",
+   "live_generators": "pah7, pah3, pah1, pna1, pna2",
+   "pah_life_s": {
+    "kuluu": [
+     0.87,
+     0.94,
+     0.95,
+     0.98
+    ],
+    "reference": "0.7 to 0.8 at a 0.25 s poll (docs/negative-delay-routines-survey-131d-w543-20261209.json)"
+   },
+   "pkid_routine_s": {
+    "kuluu": [
+     0.131,
+     0.094,
+     0.11,
+     0.134
+    ],
+    "reference": [
+     0.205,
+     0.204
+    ]
+   },
+   "not_seen": "the reference record also names g001 and g004; Kuluu lists g000 and g003 as zone generators and no g001 or g004"
+  },
+  "d1s1_zone133": {
+   "runs": 3,
+   "d1kl_start_after_d1s1_s": {
+    "kuluu": 0.236,
+    "reference": 0.2
+   },
+   "d1kl_life_s": {
+    "kuluu": 0.0,
+    "reference": 0.1
+   },
+   "d1s1_life_s": {
+    "kuluu": 0.236,
+    "reference": "0.2 to 0.3"
+   },
+   "up11_up21_life_s": {
+    "kuluu": [
+     1.59,
+     1.62,
+     1.6
+    ],
+    "reference": "1.54 to 1.75"
+   }
+  },
+  "evidence": [
+   "artifacts/implement-084c-w400/routine/census-pkid1.json.gz",
+   "artifacts/implement-084c-w400/routine/census-d1s1-1.json.gz"
+  ],
+  "verdict": "both rows matched under the 0.2 s working rule of trial-driving.md (pending user confirmation)"
+ },
+ "log": "artifacts/implement-084c-w400/kuluu.log.gz"
+}

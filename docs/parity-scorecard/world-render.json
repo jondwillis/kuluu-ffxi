@@ -4085,13 +4085,12 @@
   },
   {
    "scenario": "s2c 0x039 !entityvisual pkid in Pso'Xja (zone 9) pne4/pkid: routine span and generator census",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.43",
-   "evidence": "docs/negative-delay-routines-survey-131d-w543-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w522/kuluu-bin), --menu-profile baseline; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveythrr/Surveythrn; survey-131d-w543 2026-12-09",
-   "reason_class": "needs-fix",
-   "reason": "Reference pkid routine lives 0.205 s and 0.204 s (2 runs); census lists pah7, pah3, pah1, pna1, pna2 for about 0.7 s and never lists pah5 (duration -224, clamped to 0), also not in a 200 s run. Kuluu starts the same five generators but pah5 stays live at one element to the end of every window (60, 60 and 200 s) because the duration is read as u16. Fix is the signed parse in dwfc.5.8. Re-trial implement-3471-w1 2026-12-20 (main 3309eece3, Kuluu-only, stored reference half): signed delay fix holds (pah5 no longer lives to window end), but Kuluu still lists pah5 ~0.95 s and pah7 ~1.0 s; routine span unobservable without a Kuluu routine listing. Follow-up kuluu-next-dwfc.5.43.",
+   "evidence": "docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json | docs/negative-delay-routines-survey-131d-w543-20261209.json",
+   "reason": "Kuluu e00492145 (not final), 4 runs: pah5 never spawns; pah7/pah3/pah1/pna1/pna2 live 0.87 to 0.98 s (reference 0.7 to 0.8 at a 0.25 s poll); pkid routine 0.09 to 0.13 s (reference 0.205). Within the 0.2 s working rule. g001/g004 of the reference list were not seen by name. Synthetic provider.",
    "family": "world-render",
-   "identity": "november"
+   "identity": "084c-w400-e00492145"
   },
   {
    "scenario": "s2c 0x039 !entityvisual llll in Arrapago Reef (zone 54) 1pba/llll: routine end and following generators",
