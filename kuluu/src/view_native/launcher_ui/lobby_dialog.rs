@@ -423,6 +423,41 @@ mod tests {
     }
 
     #[test]
+    fn the_register_prompt_stands_in_the_framed_question_box() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render::hud::style::{space, theme};
+
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::scene::ScenePlugin,
+        ))
+        .insert_resource(CharCreateForm::default())
+        .init_resource::<InputFocus>();
+        let world = app.world_mut();
+        world.run_system_once(spawn_register_prompt).unwrap();
+        world.flush();
+
+        let mark = world
+            .query_filtered::<Entity, With<warning_mark::WarningMark>>()
+            .single(world)
+            .expect("one warning mark");
+        let line = world.get::<ChildOf>(mark).expect("its line").parent();
+        let frame = world.get::<ChildOf>(line).expect("its box").parent();
+        assert_eq!(
+            world.get::<BorderColor>(frame),
+            Some(&BorderColor::all(theme::FRAME_EDGE))
+        );
+        let node = world.get::<Node>(frame).unwrap();
+        assert_eq!(node.min_width, space::PANEL_WIDTH.times(4.5).val());
+        assert_eq!(node.min_height, space::MARGIN.times(9.0).val());
+        assert!(world
+            .get::<bevy::input_focus::tab_navigation::TabGroup>(frame)
+            .is_some());
+    }
+
+    #[test]
     fn a_pending_notice_comes_before_the_list() {
         let none = PendingLobbyNotice(None);
         let some = PendingLobbyNotice(Some(PendingLobbyNotice::unused_content_ids(None)));
