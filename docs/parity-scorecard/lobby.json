@@ -1163,11 +1163,11 @@
   {
    "family": "lobby",
    "scenario": "Login confirm: Escape leaves the dialog open",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference ignores Escape on the dialog (3 of 3, cursor stays on Yes, no cue); Kuluu closes it with no cue (6078dbc7d).",
-   "bead": "kuluu-next-f6s0.32.1.14",
-   "evidence": "docs/lobby-check-batch11-implement-084c-w237-20261224.json",
+   "reason": "Kuluu 701622af1: three Escape presses leave the dialog open, cursor on Yes, no cue; matches the stored reference 3 of 3.",
+   "bead": "kuluu-next-f6s0.32.1.15",
+   "evidence": "artifacts/implement-084c-w244/l_dlg_esc3_kuluu.png",
    "identity": "november"
   }
  ]

@@ -21,12 +21,12 @@
   {
    "family": "communication",
    "scenario": "Emote List window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-9c7g",
-   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/option_pair.png",
+   "evidence": "artifacts/implement-084c-w244/u_emote_kuluu.png; artifacts/communications-568a/emote-list.png",
    "reason_class": "needs-fix",
-   "reason": "Window width, placement on the chat log and scroll match; the Option box has no 'Option' title.",
-   "identity": "084c-w228-ff6675e15"
+   "reason": "Kuluu 701622af1: Option box has the 'Option' title; window width, placement on the chat log, rows, help, scroll to /dance4 and hidden compass match the stored reference.",
+   "identity": "november"
   },
   {
    "family": "communication",

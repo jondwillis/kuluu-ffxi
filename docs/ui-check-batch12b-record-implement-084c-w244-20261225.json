@@ -1,0 +1,16 @@
+{
+  "actor": "implement-084c-w244",
+  "date": "2026-12-25",
+  "beads": ["kuluu-next-f6s0.32.1.15", "kuluu-next-zqlo.31.41", "kuluu-next-zqlo.31.43", "kuluu-next-zqlo.31.44", "kuluu-next-9c7g"],
+  "identity": "Kuluu 701622af1 (batch 12), baseline profile, 1280x720 (captures 2560x1440 by key-drive), game 30261102_0, laptop. No reference launched; stored reference frames. Lobby: shared server, sv8nat1128, --timing --sound --master-volume 0.001. UI: private local server slot 0 seeded --from trial, Surveynat, --chat-keep-visible.",
+  "evidence": "artifacts/implement-084c-w244/",
+  "fixture_notes": "Private database only, removed at release: !additem 28672, learnMazeVoucher(1) and (2), learnMazeRune(1), !addquest 0 (ids 0-5, 10-12, 16, 18, 19), !completemission 0 0-5, !addmission 0 10, !zone 231.",
+  "points": [
+    {"bead": "kuluu-next-f6s0.32.1.15", "result": "matched", "observed": "Three Escape presses leave the login confirm open, cursor on Yes, no sfx line. Right and Enter on No returns to the list (se 1, 2); Enter on Yes enters the world (se 2).", "frames": "l_dlg_before_kuluu.png l_dlg_esc1_kuluu.png l_dlg_esc3_kuluu.png l_no_kuluu.png l_dlg_again_kuluu.png l_yes_kuluu.png"},
+    {"bead": "kuluu-next-zqlo.31.41", "result": "matched", "observed": "Voucher list draws the shared pointer left of the cursor row. The arrow is whole; the pointer's leading diamond falls off the screen edge, as on the other left-edge lists, and the reference hand also runs off that edge. Hidden while the Type filter is open.", "frames": "u_maze_kuluu.png u_maze_pair.png u_runes_kuluu.png u_filter_kuluu.png; artifacts/implement-b978-w39/maze/open_ref.png"},
+    {"bead": "kuluu-next-zqlo.31.43", "result": "matched", "observed": "Phrase picker draws the row bar and no pointer, from the chat line and from a macro line. Outside this Bead: Kuluu keeps a pointer on the edited macro line while the picker is open; r2_ref.png shows none there.", "frames": "u_phrase_chat_kuluu.png u_phrase_macro_kuluu.png; artifacts/implement-084c-w82/r2_ref.png"},
+    {"bead": "kuluu-next-zqlo.31.44", "result": "matched", "observed": "Quests root, a current-quest list and the indented current-mission row use the shared pointer, left of the row bullet and inside the screen. No '>' cursor; the header arrows stay. A long completed-mission list was not reached.", "frames": "u_quests_kuluu.png u_qcur_kuluu.png u_mlist_kuluu.png; artifacts/fidelity-survey-20261104/journals-reference/20-quests.png"},
+    {"bead": "kuluu-next-9c7g", "result": "matched", "observed": "Option box has the 'Option' title. Window stands on the chat log with rows /aim to /dance1, help per row, scroll to /dance4, no compass or clock.", "frames": "u_emote_kuluu.png u_emote_dance4_kuluu.png u_option_crop_kuluu.png; artifacts/implement-084c-w228/option_pair.png"}
+  ],
+  "harness": "stop_client.py --key-drive printed 'using the launch record' for both clients and exited 0 while lsof gave no answer."
+}

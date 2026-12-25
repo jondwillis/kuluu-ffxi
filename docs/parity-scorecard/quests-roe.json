@@ -5,8 +5,8 @@
    "scenario": "Quests window root: Current, Completed and the Records of Eminence block",
    "status": "matched",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "docs/ui-check-batch11a-record-implement-084c-w227-20261224.json; artifacts/implement-084c-w227/quests_kuluu.png; artifacts/fidelity-survey-20261104/journals-reference/20-quests.png",
-   "reason": "2026-12-24 implement-084c-w227, Kuluu ff6675e15 against stored reference frames: labels and counters on one line in the reference order and columns. Cursor glyph tracked in kuluu-next-zqlo.31.44.",
+   "evidence": "artifacts/implement-084c-w244/u_quests_kuluu.png; artifacts/fidelity-survey-20261104/journals-reference/20-quests.png",
+   "reason": "Kuluu 701622af1: labels, counters and columns in reference order; the cursor row takes the shared hand pointer (kuluu-next-zqlo.31.44).",
    "identity": "november"
   },
   {
