@@ -1,0 +1,259 @@
+{
+ "actor": "implement-084c-w287",
+ "date": "2026-12-24",
+ "host": "MacBookPro (laptop)",
+ "identities": {
+  "reference": "build/reference-november baseline (pin 4cb22de), game 30261102_0, 15 FPS, 1280x720",
+  "kuluu": "build/implement-084c-w253/bin/kuluu-5f5598ffb, baseline menu profile, 2560x1440 internal frames",
+  "server": "shared xi-trial, Surveyref (charid 9), zone 230"
+ },
+ "evidence_dir": "artifacts/implement-084c-w287/",
+ "page_triangles": {
+  "bead": "kuluu-next-zqlo.31.73",
+  "cursor": "off the first row in every frame",
+  "rows": [
+   {
+    "window": "Commands root page 1",
+    "triangles": "both (stored and repeated: root1b.png)",
+    "sides": "left and right",
+    "left_right_changes_page": "yes (known)"
+   },
+   {
+    "window": "Commands root page 2",
+    "triangles": "both (root2.png)",
+    "sides": "left and right",
+    "left_right_changes_page": "yes (known)"
+   },
+   {
+    "window": "Status submenu",
+    "triangles": "none (status.png)",
+    "sides": "-",
+    "left_right_changes_page": "no"
+   },
+   {
+    "window": "Party submenu",
+    "triangles": "none (party.png)",
+    "sides": "-",
+    "left_right_changes_page": "no"
+   },
+   {
+    "window": "Search submenu",
+    "triangles": "none (search.png)",
+    "sides": "-",
+    "left_right_changes_page": "no"
+   },
+   {
+    "window": "Macros submenu",
+    "triangles": "none (macros.png)",
+    "sides": "-",
+    "left_right_changes_page": "no"
+   },
+   {
+    "window": "Config category list",
+    "triangles": "none (config.png)",
+    "sides": "-",
+    "left_right_changes_page": "no"
+   },
+   {
+    "window": "Quick menu (click on scenery)",
+    "triangles": "none (quick.png); Chat and Magic keep their per-row right indicator",
+    "sides": "-",
+    "left_right_changes_page": "no page change; Right on Chat changes chat mode"
+   }
+  ],
+  "submenu_left_right": "Left and Right left each submenu and the quick menu unchanged (state row and frames *_left.png, *_right.png)."
+ },
+ "search_criteria": {
+  "bead": "kuluu-next-zdd.7.10",
+  "fixture": "char_profile.unity_leader set to 1 (Pieuje) for this run, restored to 0",
+  "decode": "c2s TCP search captured with FFXI_NET_TRACE=2 (ref_search_tcp.log), searchdec.py; every integrity hash matched. predict.py mirrors the writer's encoder at dfda84c3d (predictions.txt).",
+  "unity_list": [
+   [
+    "Unity",
+    "Unity"
+   ],
+   [
+    "Pieuje",
+    "Pieuje"
+   ],
+   [
+    "Ayame",
+    "Ayame"
+   ],
+   [
+    "Invincible Shield",
+    "IShield"
+   ],
+   [
+    "Apururu",
+    "Apururu"
+   ],
+   [
+    "Maat",
+    "Maat"
+   ],
+   [
+    "Aldo",
+    "Aldo"
+   ],
+   [
+    "Jakoh Wahcondalo",
+    "Jakoh"
+   ],
+   [
+    "Naja Salaheem",
+    "Naja"
+   ],
+   [
+    "Flaviria",
+    "Flaviria"
+   ],
+   [
+    "Yoran-Oran",
+    "Yoran"
+   ],
+   [
+    "Sylvie",
+    "Sylvie"
+   ]
+  ],
+  "unity_list_note": "Drawn as name plus parenthesised short name; matches UNITY_SHORT_NAMES, including Maat and Aldo. 12 rows, 5 visible, Sylvie last.",
+  "rank_note": "The Rank window lists single rows Rank 1 to Rank 10; no range can be picked.",
+  "picks": [
+   {
+    "row": "Unity",
+    "pick": "Sylvie (last row)",
+    "cond": "0014e608640002c058000000",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Unity",
+    "pick": "Invincible Shield",
+    "cond": "0014e608640002c018000000",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Unity",
+    "pick": "Maat",
+    "cond": "0014e608640002c028000000",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Unity",
+    "pick": "Aldo",
+    "cond": "0014e608640002c030000000",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Unity",
+    "pick": "Yoran-Oran",
+    "cond": "0014e608640002c050000000",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Country",
+    "pick": "San d'Oria",
+    "cond": "00240a7304",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Country",
+    "pick": "Bastok",
+    "cond": "00250a7304",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Race",
+    "pick": "Hume",
+    "cond": "0054029cc100",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Race",
+    "pick": "Galka",
+    "cond": "0055029cc100",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Rank",
+    "pick": "Rank 1",
+    "cond": "0014e609040404",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Rank",
+    "pick": "Rank 10",
+    "cond": "0014e609042828",
+    "writer_formula_predicts": true
+   },
+   {
+    "row": "Master Level",
+    "pick": "10 to 15",
+    "cond": "0074283c29cc10",
+    "writer_formula_predicts": true
+   }
+  ]
+ },
+ "blue_magic": {
+  "suspicion": "Refuted: the reference also draws the 'Type >' row.",
+  "browse_list": [
+   "Venom Shell",
+   "Maelstrom",
+   "Metallic Body",
+   "Screwdriver",
+   "MP Drainkiss",
+   "Death Ray",
+   "Sandspin",
+   "Smite of Rage",
+   "Bludgeon",
+   "Refueling",
+   "Ice Break",
+   "Blitzstrahl",
+   "(first 12 visible rows)"
+  ],
+  "options_panel": [
+   "title Options",
+   "+ :Sort",
+   "Auto",
+   "Manual",
+   "Set Spells"
+  ],
+  "set_window": [
+   "Status box: name, Lv99 Blue Mage, Lv37 Black Mage, ILv, HP, MP, TP, STR, DEX, VIT, AGI, INT, MND, CHR",
+   "Total Points/Max box",
+   "slot column 01-10",
+   "spell column: Type > heading, (Remove All), then learned spells from Venom Shell",
+   "detail pane under both columns (empty with no spell highlighted)"
+  ],
+  "type_list": [
+   "panel title Magic Spells",
+   "Aquans",
+   "Amorphs",
+   "Arcana",
+   "Undead",
+   "Vermin",
+   "Demons",
+   "Dragons",
+   "Birds",
+   "Beasts",
+   "Plantoids",
+   "Lizards",
+   "Luminians",
+   "Luminions",
+   "Beastmen",
+   "Empty",
+   "Vorageans",
+   "Archaics",
+   "Elementals"
+  ],
+  "differences": [
+   "Kuluu draws no detail pane when nothing is highlighted",
+   "Kuluu draws the Blue Mage job line white; reference blue",
+   "Kuluu draws the Type families as plain rows; reference pill buttons",
+   "Type list title: reference scrolling title holds 'by Type' (one frame, type_list.png); Kuluu 'Type Refine'"
+  ],
+  "known_elsewhere": "Unset spells drawn enabled in the Kuluu browse list is kuluu-next-cql5o.",
+  "bead": "kuluu-next-zqlo.31.77"
+ },
+ "restore": "Job back to RDM75/BLM37 with !changejob RDM 75; position zone 100 (-426,-50.141,375); char_exp.blu, chars.pos_prevzone and unity_leader restored by UPDATE; DB rows re-read."
+}
