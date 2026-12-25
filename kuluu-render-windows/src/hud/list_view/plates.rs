@@ -8,7 +8,7 @@ use bevy::ui_widgets::Button;
 use crate::hud::item_grid;
 use crate::hud::item_ui::{text_font, theme};
 use crate::hud::style::text_size;
-use crate::hud::typography::{MenuLabelFace, ProportionalFace};
+use crate::hud::typography::{CatalogueItalic, MenuLabelFace, ProportionalFace};
 use bevy::text::LetterSpacing;
 
 use kuluu_render_ui::ui_element_atlas::{UiAlphaMaterial, UiElementAtlas, UiElementDatRoot};
@@ -130,6 +130,12 @@ pub(crate) fn list_heading_style() -> impl Bundle {
         MenuLabelFace,
         LetterSpacing::Px(text_size::FORM_TRACKING_PX),
     )
+}
+
+/// The small slanted face of a list's value column, as the reference draws
+/// totals and prices.
+pub(crate) fn slanted_value_style() -> impl Bundle {
+    (text_font(text_size::VALUE), CatalogueItalic)
 }
 
 /// The face, size and spacing of an item row's name and value.

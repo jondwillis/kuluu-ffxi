@@ -170,7 +170,8 @@ impl RowText {
         }
     }
 
-    /// The reference draws list values smaller than their names.
+    /// The reference draws list values smaller than their names. A list role
+    /// value also takes [`list_view::slanted_value_style`].
     fn note_size(self) -> Length {
         match self {
             Self::Menu => NOTE_SIZE,
@@ -660,7 +661,7 @@ pub(super) fn spawn_slots_in(
                 TextLayout::no_wrap(),
             ));
             if role == RowText::List {
-                note.insert(ProportionalFace);
+                note.insert(list_view::slanted_value_style());
             }
             row.spawn((
                 RowPart::Mark,
