@@ -4684,12 +4684,11 @@
   {
    "family": "npc",
    "scenario": "Standing NPC turns to the talker with the turn step and back at the event end (default talk event)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w314: the reference eases the drawn yaw (0.875 of the angle is left per 1/60 s tick) and plays the wlk0 half step for a turn above 32 of 256, then does the same back to the rest heading at the event end (Femitte and Aquillina, 15 FPS). Kuluu 324cc2919 sets the yaw in one frame and plays no step, both ways.",
+   "status": "matched",
+   "reason": "Kuluu d7bf330db: drawn yaw eases at 0.58-0.586 per 1/15 s, same step halves both ways, no step below 32 of 256 steps, steps back at the event end (Femitte).",
    "bead": "kuluu-next-q8f1e.4",
-   "evidence": "docs/npc-talk-turn-observations-implement-084c-w314-20261224.json; docs/playtest-group1-check-implement-084c-w307-20261224.json; artifacts/implement-084c-w314/femitte_behind_1.json; artifacts/implement-084c-w307/npc_talk_yaw.log",
-   "identity": "november"
+   "evidence": "docs/engage-teleport-talk-turn-check-implement-084c-w338-20261224.json; artifacts/implement-084c-w338/behind_motion.json; artifacts/implement-084c-w338/talk-yaw.json; against artifacts/implement-084c-w314/",
+   "identity": "084c-w338-d7bf330db"
   },
   {
    "family": "npc",
