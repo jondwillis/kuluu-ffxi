@@ -419,6 +419,32 @@ mod tests {
     }
 
     #[test]
+    fn equipment_stack_counts_take_the_italic_face() {
+        use crate::hud::equipment_screen::{EquipRole, EquipText};
+        use kuluu_render_core::equip_slot::EquipmentIndex;
+        let mut app = app(Some(HudFace::Oblique), None);
+        let counts = [
+            EquipRole::CellCount(EquipmentIndex::Main),
+            EquipRole::StorageCount(0),
+        ]
+        .map(|role| {
+            app.world_mut()
+                .spawn((
+                    EquipText(role),
+                    CatalogueItalic,
+                    Text::new("98"),
+                    TextFont::from_font_size(11.0),
+                ))
+                .id()
+        });
+        app.update();
+        let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
+        for count in counts {
+            assert_eq!(font(&app, count), italic);
+        }
+    }
+
+    #[test]
     fn list_rows_take_the_proportional_list_face() {
         let mut app = app(Some(HudFace::Oblique), None);
         let row = app

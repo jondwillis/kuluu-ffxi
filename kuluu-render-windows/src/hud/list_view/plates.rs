@@ -282,6 +282,13 @@ mod tests {
     }
 
     #[test]
+    fn a_compact_stack_count_sits_at_the_lower_right_of_its_icon() {
+        let node = compact_count_node();
+        assert_eq!((node.left, node.top), (Val::Auto, Val::Auto));
+        assert_eq!((node.right, node.bottom), (pt(1.0), pt(0.0)));
+    }
+
+    #[test]
     fn compact_geometry_preserves_row_hits_and_legacy_trade_dimensions() {
         let (_, _, plate, _, _) = compact_slot_plate();
         assert_eq!((plate.width, plate.height), (pt(16.0), pt(16.0)));

@@ -299,6 +299,18 @@ mod tests {
         assert_eq!(label.get::<TextShadow>(), Some(&text_outline()));
     }
 
+    /// The outline copies take the face too, so the edge follows the slanted digits.
+    #[test]
+    fn a_stack_count_and_its_edging_take_the_italic_face() {
+        let (kids, app) = cell(false);
+        for &entity in &kids[1..] {
+            assert!(app
+                .world()
+                .entity(entity)
+                .contains::<crate::hud::typography::CatalogueItalic>());
+        }
+    }
+
     #[test]
     fn a_stack_count_has_edging_on_all_sides_without_a_box() {
         let (kids, app) = cell(false);
