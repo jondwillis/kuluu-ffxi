@@ -234,6 +234,10 @@ impl Plugin for SettingsManagementPlugin {
                 .after(super::common::focus_default_target_system)
                 .run_if(in_state(LauncherState::CharList)),
         )
+        .add_systems(
+            Update,
+            gate_list_buttons.before(super::common::reconcile_focus_system),
+        )
         .add_message::<CharacterSettingsReplaced>()
         .add_systems(Update, forget_replaced_settings_system);
     }
@@ -315,16 +319,54 @@ fn list_help_system(
     }
 }
 
+/// Whether the character list's own controls may act. A screen or box drawn
+/// over it leaves the Load and Save buttons on screen.
+fn list_has_the_input(state: &LauncherState, prompt: Option<&LobbyPromptOpen>) -> bool {
+    *state == LauncherState::CharList && !prompt.is_some_and(|prompt| prompt.0)
+}
+
+/// Keeps the Load and Save buttons in the focus order only while the list has
+/// the input. The pad ring and focus activation reach nothing without a
+/// `TabIndex`, and [`super::common::reconcile_focus_system`] drops focus from
+/// a button that loses it.
+fn gate_list_buttons(
+    state: Option<Res<State<LauncherState>>>,
+    prompt: Option<Res<LobbyPromptOpen>>,
+    buttons: Query<(Entity, Has<TabIndex>), With<ListButton>>,
+    mut commands: Commands,
+) {
+    let Some(state) = state else {
+        return;
+    };
+    let open = list_has_the_input(state.get(), prompt.as_deref());
+    for (button, focusable) in &buttons {
+        if open == focusable {
+            continue;
+        }
+        if open {
+            commands.entity(button).insert(TabIndex(0));
+        } else {
+            commands.entity(button).remove::<TabIndex>();
+        }
+    }
+}
+
 /// Starts `mode` for the highlighted character. The New character row has
-/// no character, so nothing happens there.
+/// no character, so nothing happens there, and neither does a click on a
+/// button under a prompt.
 fn start(
     In(mode): In<SettingsMode>,
     mut commands: Commands,
+    state: Res<State<LauncherState>>,
+    prompt: Option<Res<LobbyPromptOpen>>,
     chars: Res<CharListData>,
     cursor: Option<Res<CharCursor>>,
     mut default_name: ResMut<DefaultCharName>,
     mut next: ResMut<NextState<LauncherState>>,
 ) {
+    if !list_has_the_input(state.get(), prompt.as_deref()) {
+        return;
+    }
     let Some(character) = cursor.and_then(|c| chars.0.get(c.0).cloned()) else {
         return;
     };
@@ -1118,5 +1160,45 @@ mod tests {
             texts::<With<LobbyHelpText>>(world),
             ["Save settings file to the PlayOnline HDD storage slot A."]
         );
+    }
+
+    /// The rename box leaves the roster drawn, so its Load and Save buttons
+    /// stay on screen; neither a click nor the pad ring may use them.
+    #[test]
+    fn load_and_save_are_out_of_reach_under_a_prompt_over_the_roster() {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<DefaultCharName>()
+            .insert_resource(CharListData(vec![CharSlot::default()]))
+            .insert_resource(CharCursor(0))
+            .init_resource::<LobbyPromptOpen>()
+            .add_plugins(SettingsManagementPlugin);
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::CharList);
+        let load = app
+            .world_mut()
+            .spawn((ListButton(SettingsMode::Load), TabIndex(0)))
+            .id();
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_some());
+
+        app.world_mut().resource_mut::<LobbyPromptOpen>().0 = true;
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_none());
+        app.world_mut()
+            .run_system_cached_with(start, SettingsMode::Load)
+            .unwrap();
+        app.world_mut().flush();
+        assert!(!app.world().contains_resource::<SettingsTask>());
+
+        app.world_mut().resource_mut::<LobbyPromptOpen>().0 = false;
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_some());
     }
 }

@@ -10,6 +10,7 @@ use bevy::prelude::*;
 use ffxi_dat::xistring::lobby_text as entry;
 use kuluu_render::hud::style::{space, theme};
 
+use super::cursor_row;
 use super::text::label;
 use super::title_art::{spawn_title_art, TitleLogo};
 use super::{input, LobbyInputSet, LobbyPromptOpen};
@@ -115,34 +116,21 @@ fn spawn_box(commands: &mut Commands, text: &str, logo: Option<Handle<Image>>) {
             ))
             .with_children(|frame| {
                 frame.spawn((label(text), Pickable::IGNORE));
-                frame
-                    .spawn((
-                        Hovered::default(),
-                        Node {
-                            align_self: AlignSelf::FlexEnd,
-                            padding: UiRect::axes(
-                                space::MARGIN.times(2.0).val(),
-                                space::GUTTER.val(),
-                            ),
-                            border_radius: BorderRadius::MAX,
-                            ..default()
-                        },
-                        BackgroundColor(theme::CURSOR_BG),
-                    ))
-                    .with_children(|ok| {
-                        ok.spawn((label("OK"), Pickable::IGNORE));
-                    })
-                    .observe(
-                        |_: On<PointerClick>,
-                         mut commands: Commands,
-                         mut prompt: ResMut<LobbyPromptOpen>,
-                         roots: Query<Entity, With<ExpansionNoticeRoot>>| {
-                            prompt.0 = false;
-                            for root in &roots {
-                                commands.entity(root).despawn();
-                            }
-                        },
-                    );
+                frame.spawn(cursor_row::answers()).with_children(|answers| {
+                    cursor_row::spawn_ok(answers, "OK", true)
+                        .insert(Hovered::default())
+                        .observe(
+                            |_: On<PointerClick>,
+                             mut commands: Commands,
+                             mut prompt: ResMut<LobbyPromptOpen>,
+                             roots: Query<Entity, With<ExpansionNoticeRoot>>| {
+                                prompt.0 = false;
+                                for root in &roots {
+                                    commands.entity(root).despawn();
+                                }
+                            },
+                        );
+                });
             });
         });
 }
@@ -247,5 +235,16 @@ mod tests {
         app.update();
         assert_eq!(boxes(&mut app), 0);
         assert!(!app.world().resource::<NoticeChecked>().0);
+    }
+
+    #[test]
+    fn the_notice_answers_with_the_lobby_ok_pill() {
+        use super::super::cursor_row::pill_fills;
+        let mut app = app();
+        app.add_systems(Startup, |mut commands: Commands| {
+            spawn_box(&mut commands, FALLBACK_TEXT, None);
+        });
+        app.update();
+        assert_eq!(pill_fills(app.world_mut()), [theme::PILL_CURSOR_FILL]);
     }
 }
