@@ -1225,6 +1225,41 @@ mod tests {
         }
     }
 
+    /// Under Shadows Normal the reference lays one patch for another player in `/sitchair`, the
+    /// same as for the player standing
+    /// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json). Kuluu's own
+    /// chair is not read and keeps its blob.
+    #[test]
+    fn another_players_chair_lays_no_shadow() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render_actors::chair_seat::chair_actor_id;
+        const SELF_ID: u32 = 7;
+        const OTHER_ID: u32 = 8;
+        for (sitter, patches) in [(OTHER_ID, 1), (SELF_ID, 2)] {
+            let (mut world, quad) = flat_quad_world();
+            let pc = |world: &mut World, id: u32| {
+                let actor = drawn_actor_in_the_quad(world);
+                world.entity_mut(actor).insert(WorldEntity {
+                    id,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                });
+                actor
+            };
+            let player = pc(&mut world, SELF_ID);
+            world.entity_mut(player).insert(IsSelf);
+            pc(&mut world, OTHER_ID);
+            pc(&mut world, chair_actor_id(sitter));
+            world.run_system_once(update_character_shadows).unwrap();
+            assert_eq!(world.get::<Visibility>(quad), Some(&Visibility::Inherited));
+            assert_eq!(
+                flat_quad_grays(&world).len(),
+                patches * 6,
+                "sitter {sitter}"
+            );
+        }
+    }
+
     /// An actor of [`flat_quad_world`] deep enough to take the flat quad.
     fn drawn_actor_in_the_quad(world: &mut World) -> Entity {
         let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
