@@ -77,7 +77,8 @@ pub(super) fn spawn_hint(parent: &mut ChildSpawnerCommands) {
     spawn_lane(parent, Lane::Hint, MenuHelpHint, || {
         (
             style::text_font(style::text_size::HELP),
-            bevy::text::LetterSpacing::Px(style::text_size::HELP_TRACKING_PX),
+            ProportionalFace,
+            bevy::text::LetterSpacing::Px(style::text_size::PROSE_TRACKING_PX),
             TextColor(theme::TEXT),
         )
     });
@@ -246,6 +247,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_help_hint_takes_the_proportional_list_face() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(spawn_hint);
+        });
+        app.update();
+        let mut texts = app
+            .world_mut()
+            .query_filtered::<Has<ProportionalFace>, With<Text>>();
+        let faces: Vec<bool> = texts.iter(app.world()).collect();
+        assert_eq!(faces, [true; 3]);
+    }
+
+    #[test]
     fn long_hint_pauses_then_scrolls_at_the_same_speed_across_frame_rates() {
         for fps in [30, 60, 144] {
             let mut phase = Marquee::default();
@@ -338,6 +353,22 @@ mod tests {
         for title in ["Filter", "Font Colors", "Recycling Bin", "Treasure Pool"] {
             assert!(!scrolls(title), "{title}");
         }
+    }
+
+    /// The reference scrolled "Refine by Type" in the name box while the Blue Magic Type list was
+    /// open (docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json).
+    #[test]
+    fn the_blue_magic_type_title_scrolls_as_the_reference_reads_it() {
+        use kuluu_render_ui::ui_font::list_text_width_px;
+        let title = crate::hud::blue_spell_editor::title(true);
+        assert_eq!(title, "Refine by Type");
+        let inner = super::super::TITLE_BOX_W - 2.0 * (1.0 + super::super::TITLE_PAD_X);
+        let width = list_text_width_px(title, style::text_size::HELP.pt());
+        assert!(
+            Marquee::default()
+                .advance(title, width, inner, 8.0, 0.0, true)
+                .1
+        );
     }
 
     #[test]

@@ -1,0 +1,96 @@
+//! The Heal and Sit keys against a server that answers seconds after the request.
+
+use super::tests::control_handler_app_with_commands;
+use super::*;
+use ffxi_proto::decode::animation;
+use kuluu_render::combat_stance::{reconcile_self_rest_stance_system, RestKind, RestStance};
+use kuluu_render::keybinds::{Action, Bindings, KeyBind};
+use kuluu_render::SceneState;
+use kuluu_session::state::{AgentCommand, HealMode};
+
+const FRAME: std::time::Duration = std::time::Duration::from_millis(33);
+/// About 3 s. The trial server answered a rest request 1 s to 7 s after it
+/// (docs/play-clip-sequences-paired-implement-084c-w316-20261224.json).
+const IN_FLIGHT_FRAMES: usize = 90;
+
+/// Presses `key` to rest and again to stand up, with a late server answer to each press.
+/// Returns the distinct poses in order and the requests sent.
+fn rest_and_stand(
+    action: Action,
+    key: KeyCode,
+    name: &str,
+    status: u8,
+) -> (Vec<RestKind>, Vec<AgentCommand>) {
+    let queue = Arc::new(Mutex::new(Vec::new()));
+    let (mut app, mut rx) = control_handler_app_with_commands(
+        queue.clone(),
+        Bindings::from_pairs([(action, KeyBind::new(key))]),
+    );
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(FRAME))
+        .add_systems(Update, reconcile_self_rest_stance_system);
+    app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+
+    let mut poses = vec![RestKind::None];
+    for (before, after) in [(animation::NONE, status), (status, animation::NONE)] {
+        queue.lock().unwrap().push(KeyMsg::Press(name.into()));
+        for answer in [before, after] {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_server_status = answer;
+            for _ in 0..IN_FLIGHT_FRAMES {
+                app.update();
+                let pose = app.world().resource::<RestStance>().kind;
+                if poses.last() != Some(&pose) {
+                    poses.push(pose);
+                }
+            }
+        }
+        queue.lock().unwrap().push(KeyMsg::Release(name.into()));
+        app.update();
+    }
+    let sent = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+    (poses, sent)
+}
+
+#[test]
+fn the_heal_key_rests_once_and_stands_once_at_the_server_status() {
+    let (poses, sent) = rest_and_stand(Action::Heal, KeyCode::KeyH, "h", animation::HEALING);
+    assert_eq!(poses, [RestKind::None, RestKind::Heal, RestKind::None]);
+    assert_eq!(
+        sent,
+        [
+            AgentCommand::Heal { mode: HealMode::On },
+            AgentCommand::Heal {
+                mode: HealMode::Off
+            },
+        ]
+    );
+}
+
+#[test]
+fn the_sit_key_sits_once_and_stands_once_at_the_server_status() {
+    let (poses, sent) = rest_and_stand(Action::Sit, KeyCode::KeyJ, "j", animation::SIT);
+    assert_eq!(poses, [RestKind::None, RestKind::Sit, RestKind::None]);
+    assert_eq!(
+        sent,
+        [
+            AgentCommand::Sit { mode: HealMode::On },
+            AgentCommand::Sit {
+                mode: HealMode::Off
+            },
+        ]
+    );
+}
+
+/// The reference shows no early pose: a request that the server never answers draws nothing.
+#[test]
+fn a_rest_request_alone_changes_no_pose() {
+    for (action, key, name) in [
+        (Action::Heal, KeyCode::KeyH, "h"),
+        (Action::Sit, KeyCode::KeyJ, "j"),
+    ] {
+        let (poses, _) = rest_and_stand(action, key, name, animation::NONE);
+        assert_eq!(poses, [RestKind::None], "{name}");
+    }
+}

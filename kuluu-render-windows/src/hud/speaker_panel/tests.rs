@@ -31,6 +31,20 @@ fn flood(log: &mut SpeakerLog, lines: usize, now: f32) {
 }
 
 #[test]
+fn pinned_speaker_rows_take_the_proportional_list_face() {
+    let mut app = App::new();
+    app.add_systems(Startup, |mut commands: Commands| {
+        commands.spawn(Node::default()).with_children(spawn_frame);
+    });
+    app.update();
+    let mut rows = app
+        .world_mut()
+        .query_filtered::<Has<crate::hud::typography::ProportionalFace>, With<SpeakerRowBody>>();
+    let faces: Vec<bool> = rows.iter(app.world()).collect();
+    assert!(!faces.is_empty() && faces.iter().all(|face| *face));
+}
+
+#[test]
 fn a_held_line_in_the_log_does_not_promote() {
     let mut log = SpeakerLog::default();
     log.arrive(&say("held"), true, 0.0, LIFETIME);

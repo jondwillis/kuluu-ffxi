@@ -881,6 +881,15 @@ fn log_rows_take_the_shared_proportional_list_face() {
 }
 
 #[test]
+fn the_font_colour_sample_takes_the_shared_proportional_list_face() {
+    let mut app = app(ConfigListId::FontColors(RowGroup::Chat));
+    let world = app.world_mut();
+    let mut samples = world
+        .query_filtered::<Has<crate::hud::typography::ProportionalFace>, With<ColorSampleText>>();
+    assert!(samples.single(world).unwrap());
+}
+
+#[test]
 fn the_log_panel_title_draws_the_shared_page_arrows() {
     let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
     let world = app.world_mut();
