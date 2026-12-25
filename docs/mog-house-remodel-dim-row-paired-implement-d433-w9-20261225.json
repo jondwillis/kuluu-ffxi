@@ -1,0 +1,25 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.24.6"
+ ],
+ "identity": {
+  "actor": "implement-d433-w9",
+  "reference": "reference/xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing (30 FPS), FFXI_MOTIONLOG set",
+  "kuluu": "build/implement-d433/kuluu-8c645b35d (main 8c645b35d), baseline profile, run-client.py --timing (30 FPS)",
+  "server": "shared xi-trial, chars 13 Surveythrr (reference) and 14 Surveythrn (Kuluu), own Southern San d'Oria Mog House 1F",
+  "host": "Mac mini, quiet hold, no cargo or rustc, 1-minute load 2.2 to 3.0"
+ },
+ "fixture": "mhflag 0 on both characters (no second floor); restored to 167. Own house, home nation.",
+ "frames": "artifacts/implement-d433-w9/d3_kuluu.png, d4_kuluu.png, d5_kuluu.png, d5_ref.png, d1_ref.png, d2_ref.png",
+ "path": "Commands (numpad minus) > Up to Mog House > Enter > Down six times to Remodel > Enter",
+ "reference": "Remodel is dim. The cursor reaches it, the help bar reads 'Change house style.', and Enter does nothing. Dim label: amber-brown under the cursor, blue-violet away from it.",
+ "kuluu": "The same: dim, reachable, same help, Enter does nothing. Dim label is one blue-grey with or without the cursor.",
+ "cases": [
+  {
+   "case": "Remodel row without the second floor",
+   "result": "matched",
+   "note": "label tint under the cursor differs inside the tolerance"
+  }
+ ],
+ "trap": "A Kuluu session still on the server after SIGTERM saved mhflag 167 over the SQL edit; the first Kuluu frames (d1_kuluu, d2_kuluu) had the second floor and are not this case."
+}
