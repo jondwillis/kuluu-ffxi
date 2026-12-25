@@ -357,9 +357,9 @@ fn target_opponent(_: &SlashCtx) -> SlashOutcome {
 /// `/focustarget`. The reference focuses a party member and refuses the
 /// player and anyone outside the party (kuluu-next-f6s0.57). With focus on,
 /// the command clears it, named or with a current target; a bare command with
-/// nothing to focus is a command error whatever the focus state, except that
-/// a solo player gets the refusal line first
-/// (docs/focustarget-search-paired-observations-20261201.json).
+/// nothing to focus is a command error whatever the focus state, solo included
+/// (docs/focustarget-search-paired-observations-20261201.json,
+/// docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
 pub(super) fn focus_target_command(c: &SlashCtx) -> SlashOutcome {
     use crate::view_native::focus_target::{
         disabled_feedback, enabled_feedback, refused_feedback, FocusChange,
@@ -391,13 +391,6 @@ pub(super) fn focus_target_command(c: &SlashCtx) -> SlashOutcome {
             .or_else(|| resolve_name(arg, c.entities, c.self_pos).map(|e| e.id))
     };
     let Some(id) = picked else {
-        let solo = !c.party.iter().any(|m| Some(m.id) != c.self_char_id);
-        if arg.is_empty() && solo {
-            return SlashOutcome::FocusTarget {
-                change: None,
-                feedback: refused_feedback(),
-            };
-        }
         return command_error(c);
     };
     let member = c
@@ -546,8 +539,9 @@ pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
 /// target (defaults to the current target).
 pub(super) fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
-    // The reference refuses a bare `/shoot` with nothing selected.
-    if args.is_empty() && ctx.current_target.is_none() {
+    // The reference refuses a bare `/shoot` with nothing or a monster selected.
+    // Another kind of target is unobserved.
+    if args.is_empty() && (ctx.current_target.is_none() || mob_targeted(ctx)) {
         return command_error(ctx);
     }
     let ((target_id, target_index), _) = match resolve_command_target(&args, ctx) {

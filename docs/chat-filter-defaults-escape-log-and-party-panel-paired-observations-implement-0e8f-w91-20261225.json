@@ -1,0 +1,96 @@
+{
+ "bead": "kuluu-next-vxne.88",
+ "date": "2026-12-25",
+ "actor": "implement-0e8f-w91",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS (no timing claim), new per-launch USER folder, port 54880",
+  "kuluu": "commit 6b7cc771f (run-client.py --executable kuluu-6b7cc771f), baseline menu profile, minimal-ui isolated settings",
+  "partner": "same Kuluu binary, headless",
+  "server": "shared xi-trial",
+  "host": "Mac mini, loaded (load 16 to 30); captures and state reads stalled up to 16 s"
+ },
+ "fixture": {
+  "reference": "Trialmr (64)",
+  "kuluu": "Trialmk (65)",
+  "partner": "Lobbykone (28), moved beside the observers by UPDATE before login",
+  "zone": "Southern San d'Oria (230) at -84,-7,91",
+  "server_filter_words": "chatfilters 0/0 for 64 and 65",
+  "restore": "chars, char_flags, char_history, char_recast restored by UPDATE; fixture-before.sql and fixture-after.sql differ only in two char_effects timestamps of 28"
+ },
+ "item1_chat_filter_defaults": {
+  "how_defaults_known": "run-reference.py starts each launch with a new empty USER folder (reference-client skill, baseline settings); no --user-dir or --tig-dat; server filter words 0",
+  "inputs": [
+   "menu, Config, Chat Filters",
+   "reference: Right pages the 55 rows",
+   "Kuluu: Down, 14 rows per frame"
+  ],
+  "reference": "all 55 rows OFF; Tell carries the chime note mark",
+  "kuluu": "Tell, Party, Linkshell Hold; the other 52 rows OFF; Tell carries the chime mark",
+  "rows_compared": 55,
+  "verdict": "different (3 rows)",
+  "also": "Reference Right pages down 15 rows and Left pages back; Kuluu ignores Right, Left and PageDown on this list",
+  "frames": [
+   "artifacts/implement-0e8f-w91/cf01_ref.png",
+   "artifacts/implement-0e8f-w91/cf01_kuluu.png",
+   "artifacts/implement-0e8f-w91/cf02_ref.png",
+   "artifacts/implement-0e8f-w91/cf03_ref.png",
+   "artifacts/implement-0e8f-w91/cf04_ref.png",
+   "artifacts/implement-0e8f-w91/cf05_ref.png",
+   "artifacts/implement-0e8f-w91/cfleft_ref.png",
+   "artifacts/implement-0e8f-w91/kp1_kuluu.png",
+   "artifacts/implement-0e8f-w91/kp2_kuluu.png",
+   "artifacts/implement-0e8f-w91/kp3_kuluu.png",
+   "artifacts/implement-0e8f-w91/kp4_kuluu.png",
+   "artifacts/implement-0e8f-w91/kd_kuluu.png",
+   "artifacts/implement-0e8f-w91/kpd_kuluu.png"
+  ]
+ },
+ "item2_escape": {
+  "inputs": [
+   "partner /say line, wait until both chat logs hold it, frame a",
+   "press Escape N times 0.5 s apart with no menu and no target, frame b",
+   "partner /say line, wait until both hold it, frame c",
+   "14 s pause"
+  ],
+  "sequences": {
+   "p4a": 4,
+   "p4b": 4,
+   "p4c": 4,
+   "p1b": 1,
+   "p2b": 2
+  },
+  "reference": "frame b has no log box; frame c draws the new line, in all five sequences",
+  "kuluu": "same in all five",
+  "excluded": "p1 and p2 and the first esc1-esc4 pass: a capture stall of 12 to 16 s let the new line idle out before the frame, in both clients; lines without any Escape (noesc 4) were lost the same way",
+  "reading": "No hidden or minimised state. Escape dismisses shown lines (already recorded in docs/chat-log-escape-observations-20261222.json); a new line shows again. The earlier sighting is consistent with a read taken after the idle hide (about 5 s a row); not proved, because the earlier run is not replayed.",
+  "verdict": "same",
+  "frames": [
+   "artifacts/implement-0e8f-w91/e0_ref.png",
+   "artifacts/implement-0e8f-w91/e0b_kuluu.png",
+   "artifacts/implement-0e8f-w91/m_p_ref.png",
+   "artifacts/implement-0e8f-w91/m_p_kuluu.png",
+   "artifacts/implement-0e8f-w91/m_q_ref.png",
+   "artifacts/implement-0e8f-w91/m_q_kuluu.png"
+  ]
+ },
+ "item3_party_panel": {
+  "inputs": [
+   "Config > Windows > Shared > Multi-window Horizontal",
+   "reference /pcmd add Lobbykone, partner accepts, 8 partner /say lines, frame",
+   "both leave; Kuluu /pcmd add Lobbykone, partner accepts, 8 lines, frame"
+  ],
+  "reference": "the two-member party panel draws on top of Window 2",
+  "kuluu": "the two-member party panel draws on top of Window 2",
+  "verdict": "same",
+  "note": "the reference panel truncates the partner name to 'Lobbyko...'; Kuluu draws it in full (not scored)",
+  "frames": [
+   "artifacts/implement-0e8f-w91/party_ref_ref.png",
+   "artifacts/implement-0e8f-w91/party_kul_kuluu.png"
+  ]
+ },
+ "cleanup": "parties left; Multi-window set back to OFF and read back in both; Chat Filters not edited; clients stopped, leases and reservation released",
+ "beads": {
+  "defaults": "kuluu-next-vxne.89",
+  "paging": "kuluu-next-vxne.90"
+ }
+}
