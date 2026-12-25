@@ -307,9 +307,10 @@ mod tests {
         assert!(row <= inside, "{row} > {inside}");
     }
 
+    /// The pixels of a length on the HUD scale; every other value is unset
+    /// or a share of the parent.
     fn declared_px(val: Val) -> Option<f32> {
         match val {
-            Val::Px(px) => Some(px),
             Val::Rem(rem) => Some(rem * bevy::text::DEFAULT_REM_SIZE_PX),
             _ => None,
         }
