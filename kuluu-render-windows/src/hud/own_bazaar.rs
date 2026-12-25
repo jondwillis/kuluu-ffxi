@@ -1077,6 +1077,32 @@ mod tests {
     }
 
     #[test]
+    fn each_stack_in_the_price_list_draws_its_quantity_on_the_icon() {
+        const FIRE_CRYSTAL: u16 = 4096;
+        const ONION_SWORD: u16 = 16534;
+        let row = |index, item_no, quantity| PriceRow {
+            index,
+            item_no,
+            quantity,
+            price: 0,
+            eligible: true,
+        };
+        let mut app = app_on(OwnBazaarPage::Prices);
+        app.world_mut().resource_mut::<OwnBazaarScreen>().rows =
+            vec![row(1, FIRE_CRYSTAL, 12), row(2, ONION_SWORD, 1)];
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<String> = world
+            .query_filtered::<(&Text, &Node), With<crate::hud::item_grid::CompactStackCount>>()
+            .iter(world)
+            .filter(|(_, node)| node.display != Display::None)
+            .map(|(text, _)| text.0.clone())
+            .collect();
+        assert_eq!(drawn, ["12"]);
+    }
+
+    #[test]
     fn the_comment_page_draws_the_caret_line() {
         let mut app = app_on(OwnBazaarPage::Comment);
         app.world_mut()
