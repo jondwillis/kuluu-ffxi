@@ -1,0 +1,140 @@
+{
+ "schema": "kuluu.kuluu-check/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w485",
+ "beads": [
+  "kuluu-next-hogax",
+  "kuluu-next-f6s0.27.23.18",
+  "kuluu-next-zdd.130",
+  "kuluu-next-zqlo.31.157"
+ ],
+ "identity": {
+  "host": "laptop",
+  "kuluu_commit": "43c251d9f (stage 7; on the hub in merge 1e70fc5d8)",
+  "executable": "build/implement-084c-stage7/bin/kuluu-43c251d9f",
+  "profile": "run-client.py baseline menus, --timing, 2560x1440 compared at 1280x720",
+  "server": "private ephemeral local slot 0, lazy, --why db; removed",
+  "character": "Surveysixn (account sv6nat1114); no restore needed, the database was removed",
+  "reference": "stored frames only, pin 4cb22de1, game 30261102_0; no reference launch"
+ },
+ "frames_dir": "artifacts/implement-084c-w485/ (local only, not published)",
+ "fence": {
+  "inputs": "!addtime to Vana 2:10 for r6/r3; !pos 159 -2 158.7 230; objective-fence-red with 20=159000, 24=158700, 28=6000 or 3000, 37=1; camera pitch -0.33 distance 4. r10: di-fence-blue-naga radius 10000 at !pos 0 -43.775 -238 289, pitch 0 look-rot 0; no-fence frame at the same pose",
+  "median_px_1280": {
+   "columns": [
+    "core (g>=190)",
+    "half brightness (b>=160)",
+    "half-maximum blueness",
+    "20 percent blueness"
+   ],
+   "reference_r6": [
+    1.5,
+    11,
+    12,
+    20
+   ],
+   "kuluu_r6": [
+    2,
+    11,
+    11,
+    20
+   ],
+   "reference_r3": [
+    3,
+    16,
+    15,
+    26
+   ],
+   "kuluu_r3": [
+    2,
+    15,
+    14,
+    24
+   ]
+  },
+  "r10_px_per_pillar_left_to_right": {
+   "reference": {
+    "core": [
+     2,
+     1,
+     1,
+     1
+    ],
+    "half_brightness": [
+     15,
+     11,
+     11,
+     14
+    ],
+    "blue_half": [
+     15,
+     12,
+     12,
+     14
+    ],
+    "blue_20pct": [
+     30,
+     23,
+     23,
+     29
+    ]
+   },
+   "kuluu": {
+    "core": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "half_brightness": [
+     13,
+     9,
+     9,
+     12
+    ],
+    "blue_half": [
+     11,
+     8,
+     8,
+     12
+    ],
+    "blue_20pct": [
+     19,
+     15,
+     16,
+     21
+    ]
+   }
+  },
+  "ground": "pass: at r10 the halo darkens the ground against the no-fence frame (6 px from centre 63-77 R against 90-131 without the fence)",
+  "rule_and_zero_angle": "pass: r3 and r6 at look_rot 0, 1, 58 draw the expected 8 consecutive angles, none extra",
+  "tips_and_curtain": "pass: tapered tips, no curtain",
+  "height_ratio_r10": [
+   0.96,
+   0.98,
+   0.98
+  ],
+  "verdict": "matched at radius 6 and 3 (half brightness 0.93 to 1.0, core within 1 px). Still differs at radius 10: half brightness 0.82 to 0.87 of the reference, half-maximum blueness 0.67 to 0.86, 20 percent glow 0.63 to 0.72; core within 1 px"
+ },
+ "monster_skill": {
+  "inputs": "!addallmonstrosity, !zone 285, !zone 100, !pos -357 -52 268, Wild Rabbit targeted; Commands > Abilities > Monster Skills > Foot Kick",
+  "reference": [
+   "artifacts/implement-084c-w437/n4_ref.png",
+   "artifacts/implement-084c-w437/n6_ref.png"
+  ],
+  "verdict": "matched: Commands help on Abilities reads 'Display monster skills and abilities.'; during 'Foot Kick | Select target of ability.' the submenu stays with Monster Skills highlighted",
+  "outside": "Kuluu titles the submenu pane 'Abilities'; the reference pane (n4_ref, n5_ref) shows no title",
+  "frames": "monster_abilities.png, monster_skill_list.png, monster_target.png, pane_pair.png"
+ },
+ "roe_detail": {
+  "inputs": "Quests > Records of Eminence: Objective List > Tutorial > Basics > First Step Forward (question box, Escape, set), !exec player:setEminenceProgress(1,1,1) then Current, !exec player:setEminenceCompleted(1) then Basics",
+  "reference": [
+   "artifacts/implement-084c-w443/r45-after-esc.png",
+   "artifacts/implement-084c-w443/r08-claimable-detail.png",
+   "artifacts/implement-084c-w443/r23-detail-completed.png"
+  ],
+  "verdict": "matched: with the question box, after Escape, after Set, claimable and completed, no list row or pointer draws under or over the detail; Escape on the detail returns the list on the same row",
+  "not_checked": "Vana'Bout detail (the row is disabled on this character); the z22_ref frame is not on this host",
+  "frames": "roe_unset_box.png, roe_after_esc.png, roe_list_back.png, roe_after_set.png, roe_claim.png, roe_completed.png"
+ }
+}

@@ -565,12 +565,12 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence objective detail: the pane replaces the list",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 0675659b8: after the question is answered, and before the claim question opens, list rows show through the detail pane and the list pointer draws over it.",
+   "reason": "Kuluu 43c251d9f, stored reference half: no list row or pointer shows with the question box, after Escape, after Set, or on a claimable or completed record; Escape returns the list on the same row. Vana'Bout detail not opened.",
    "bead": "kuluu-next-zdd.130",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_claim_kuluu720.png",
-   "identity": "084c-w427-0675659b8"
+   "evidence": "docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json | artifacts/implement-084c-w485/roe_after_set.png",
+   "identity": "084c-w485-43c251d9f"
   },
   {
    "family": "quests-roe",
@@ -605,12 +605,12 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence objective detail without a question box: no cursor and no list text",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the list arrow and shows list text through the pane; the reference shows neither. Build f037a74a7.",
+   "reason": "Kuluu 43c251d9f, stored reference half: after Escape on the question box, on a claimable record and on a completed record no list arrow or list text shows.",
    "bead": "kuluu-next-zqlo.31.157",
-   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/deeds_nobox_kuluu720.png",
-   "identity": "084c-w472-f037a74a7"
+   "evidence": "docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json | artifacts/implement-084c-w485/roe_after_esc.png | artifacts/implement-084c-w443/r45-after-esc.png",
+   "identity": "084c-w485-43c251d9f"
   },
   {
    "family": "quests-roe",
