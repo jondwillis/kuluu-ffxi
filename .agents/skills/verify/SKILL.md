@@ -208,6 +208,7 @@ Use `scripts/pair_drive.py` to drive and capture both clients. Do not write per-
 Coordinate account ownership before either login; sequential trials can reuse one released account.
 Record both build identities and compare resulting state, visible output, timing, and packets where relevant.
 For visible changes, inspect matched frames or crops at controlled viewport, DPI, UI scale, font, and skin settings.
+To compare text size, row pitch, or stroke weight, use `scripts/ink_metrics.py FRAME --crop x0,y0,x1,y1 --ref REF --ref-crop ...` (`--list` takes named crops). Do not write a measuring script.
 For interactive behavior, compare action order, cancellation, failures, and relevant zone/disconnect cleanup.
 For structural extraction, compare Kuluu before/after behavior as well as the reference baseline.
 For enhancements, verify intended differences separately and rerun affected baseline scenarios without those enhancements.
