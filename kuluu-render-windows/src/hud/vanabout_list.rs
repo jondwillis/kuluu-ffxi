@@ -824,17 +824,8 @@ mod tests {
         let rows: Vec<_> = (43..46)
             .map(|slot| view_row(slot, Some("Row"), 0, Some(1)))
             .collect();
-        let mut app = app(rows.clone(), 1);
-        app.insert_resource(VanaboutDetailPresentationAvailable)
-            .insert_resource(QuestsListPages(vec![(
-                VANABOUT_PAGE,
-                QuestsListPage {
-                    heading: HEADING.into(),
-                    count: None,
-                    rows,
-                    empty: None,
-                },
-            )]));
+        let mut app = app(rows, 1);
+        app.insert_resource(VanaboutDetailPresentationAvailable);
         let detail = VanaboutDetail {
             title: "Row".into(),
             description: String::new(),
