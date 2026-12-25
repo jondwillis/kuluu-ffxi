@@ -27,6 +27,7 @@ pub mod goal_store;
 pub mod inbound_injection;
 pub mod local_menu;
 mod raw_text;
+pub mod style_lock_record;
 #[cfg(test)]
 mod test_support;
 

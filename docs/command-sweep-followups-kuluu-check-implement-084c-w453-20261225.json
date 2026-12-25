@@ -1,0 +1,44 @@
+{
+ "date": "2026-12-25",
+ "actor": "implement-084c-w453",
+ "beads": ["kuluu-next-1yjl.123", "kuluu-next-1yjl.124", "kuluu-next-1yjl.125", "kuluu-next-1yjl.126", "kuluu-next-1yjl.66"],
+ "identity": {
+  "kuluu": "commit 4ca91164f (branch implement-084c-stage5, not on main), build/implement-084c-stage5/bin/kuluu-4ca91164f, run-client.py default baseline profile, 15 FPS, no timing claim",
+  "reference": "not launched; stored records and frames only (xi-on-anything 4cb22de1, game 30261102_0)",
+  "server": "shared xi-trial",
+  "host": "laptop"
+ },
+ "reference_halves": [
+  "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+  "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json",
+  "docs/ui-open-questions-reference-implement-084c-w443-20261225.json (branch implement-084c-w443, q4; frame m01-layout-mode.png)",
+  "docs/safe-furnishing-dimming-observations.json"
+ ],
+ "fixture": {
+  "kuluu": "Trialyk (89, account tp25nat1212), Simple Bed and Brass Flowerpot installed in the Mog Safe",
+  "partner": "Surveysevn (23), headless Kuluu 4ca91164f, player target only",
+  "npc": "Aveline, Southern San d'Oria",
+  "mog_house": "own 1F, entered on foot from Southern San d'Oria",
+  "restore": "Position columns of chars 23 and 89 restored by UPDATE. Before and after dumps: artifacts/implement-084c-w453/fixture-before.sql and fixture-after.sql"
+ },
+ "cases": [
+  {"bead": "kuluu-next-1yjl.124", "input": "NPC targeted, /shoot (also /ra, /throw)", "kuluu": "'>> /shoot' and '...A command error occurred.' mode 157; no sub-target cursor; target kept. /invite and /autogroup print nothing", "result": "same"},
+  {"bead": "kuluu-next-1yjl.124", "input": "another player targeted, /shoot", "kuluu": "same two lines in mode 157; no cursor. /invite and /autogroup print nothing", "result": "same"},
+  {"bead": "kuluu-next-1yjl.125", "input": "self target; /bank and /bank2; Escape twice", "kuluu": "first Escape closes the window and keeps the self target; second clears it", "result": "same", "frames": ["artifacts/implement-084c-w453/bank_open_kuluu.png", "artifacts/implement-084c-w453/bank2_open_kuluu.png"]},
+  {"bead": "kuluu-next-1yjl.126", "input": "outdoors /bank", "kuluu": "every name white, Simple Bed and Brass Flowerpot included", "result": "same", "frames": ["artifacts/implement-084c-w453/ref/bank_ref.png", "artifacts/implement-084c-w453/bank_open_kuluu.png"]},
+  {"bead": "kuluu-next-1yjl.126", "input": "own Mog House /bank", "kuluu": "'Moogle : I'll look after your items, kupo!' mode 141; Simple Bed and Brass Flowerpot grey", "result": "agrees with the stored in-house observation", "frames": ["artifacts/implement-084c-w453/mh_bank_kuluu.png"]},
+  {"bead": "kuluu-next-1yjl.123", "input": "outdoors /layout and /garden", "kuluu": "'>> /layout' or '>> /garden' and '...A command error occurred.' mode 157", "result": "same"},
+  {"bead": "kuluu-next-1yjl.123", "input": "own Mog House /layout", "kuluu": "Layout view from above, help 'Select furniture to place in your room.', cursor on the bed, 'Moogle : You can place new furnishings by selecting \"Layout,\" kupo!' mode 141", "result": "same as w443 m01-layout-mode.png", "frames": ["artifacts/implement-084c-w453/mh_layout_kuluu.png"]},
+  {"bead": "kuluu-next-1yjl.123", "input": "own Mog House /garden", "kuluu": "Mog Safe / Mog Safe 2 chooser, help 'Select furnishing from your Mog Safe.'", "result": "same as w86 mog-073-garden_ref.jpg", "frames": ["artifacts/implement-084c-w453/ref/mog-073-garden_ref.jpg", "artifacts/implement-084c-w453/mh_garden_kuluu.png"]},
+  {"bead": "kuluu-next-1yjl.123", "input": "/bank typed in the chat line while Layout is open", "reference": "'You cannot use that command while changing the layout of your room.' mode 123 (w443)", "kuluu": "'You cannot use that command at this time.' mode 123", "result": "different", "frames": ["artifacts/implement-084c-w453/layout_bank_kuluu.png"]},
+  {"bead": "kuluu-next-1yjl.66", "input": "typed '/aj ' and '/ae '", "kuluu": "chat line tab word 'Assist J' and 'Assist E'", "result": "no stored reference frame of the tab for a typed prefix", "frames": ["artifacts/implement-084c-w453/aj_tab_kuluu.png", "artifacts/implement-084c-w453/ae_tab_kuluu.png"]},
+  {"bead": "kuluu-next-1yjl.66", "input": "/aj hello, /ae hello, /assistj hello, /assiste hello", "kuluu": "'Trialyk(J) : hello' and 'Trialyk(E) : hello'; each alias echo has the text and colour of the long form", "result": "same as each other", "frames": ["artifacts/implement-084c-w453/assist_echo_kuluu.png"]}
+ ],
+ "not_observed": [
+  "/layout and /garden in another character's house",
+  "Escape after /layout: Kuluu returns to the Mog Menu root with Layout selected, then to the world; the reference path is not recorded",
+  "A room with no placed furnishing: the w86 frame mog-071 shows a Layout / Remove All / Back menu there; this fixture had placed furnishings",
+  "c2s 0x0B5 kinds 0x22 and 0x23 were not captured"
+ ],
+ "golden": "none: pair_drive golden records only with a reference attached"
+}

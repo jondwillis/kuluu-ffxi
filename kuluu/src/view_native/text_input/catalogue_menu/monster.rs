@@ -70,6 +70,22 @@ pub(super) fn skill_ids(snapshot: &SceneSnapshot, text: &OriginalCommandText) ->
         .unwrap_or_default()
 }
 
+/// The learned skills with the names the list shows, which `/monsterskill`
+/// takes.
+pub(in crate::view_native::text_input) fn learned_skills(
+    snapshot: &SceneSnapshot,
+    text: &OriginalCommandText,
+) -> Vec<(u16, String)> {
+    skill_ids(snapshot, text)
+        .into_iter()
+        .filter_map(|id| {
+            let ordinal = COMMAND_ORDINAL_BASE.checked_add(id)?;
+            let entry = text.entry(CommandOrdinal(ordinal)).ok()?;
+            Some((id, entry.name.to_owned()))
+        })
+        .collect()
+}
+
 pub(super) fn skill_rows(
     text: &OriginalCommandText,
     art: &CatalogueArtAccess,

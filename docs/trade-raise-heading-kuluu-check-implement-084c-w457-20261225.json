@@ -1,0 +1,43 @@
+{
+  "record": "trade-raise-heading-kuluu-check",
+  "actor": "implement-084c-w457",
+  "date": "2026-12-25",
+  "host": "laptop (Apple M1 Max, loaded; no timing checks)",
+  "kuluu": {
+    "heading_build": "9219f51ea (build/implement-084c-stage5/bin/kuluu-9219f51ea)",
+    "trade_and_raise_build": "4ca91164f (build/implement-084c-stage5/bin/kuluu-4ca91164f); 9219f51ea adds only a heading line break and an unused-import removal",
+    "profile": "run-client.py defaults (baseline, minimal-ui, 15 FPS, 1280x720; 2560x1440 frames downscaled with Lanczos), KULUU_WINDOW_HIDDEN=1",
+    "server": "shared xi-trial"
+  },
+  "reference": "Stored frames only; no reference client launched.",
+  "inputs": "Trialxk (charid 87). Menus by key-drive. Trade: Tab to Aravoge, T.K. (NPC), Commands > Trade. Raise: !exec player:setHP(0), then !exec player:sendRaise(1), Enter on Yes.",
+  "fixture_restore": "After logout: DELETE of the weakness effect row, UPDATE char_exp.rdm and char_stats hp/mp. Read back equal to the before-dump except playtime, last_logout and lastupdate.",
+  "evidence_dir": "artifacts/implement-084c-w457/ (local only; not published)",
+  "beads": {
+    "kuluu-next-zqlo.31.119": {
+      "verdict": "pass",
+      "frames": ["artifacts/implement-084c-w457/equipment720.png", "artifacts/implement-084c-w457/equipset_edit720.png", "artifacts/implement-084c-w457/heading_cmp.png"],
+      "reference_frames": ["artifacts/implement-084c-w115/equipment_ref.png", "artifacts/implement-084c-w115/equipset_edit_ref.png"],
+      "edit_equip_set": {"label_left_x": {"reference": 239, "kuluu": 237}, "text_width_px": {"reference": 110, "kuluu": 105}, "arrow_width_px": {"reference": 8, "kuluu": 7}, "text_rgb_kuluu": [250, 254, 255]},
+      "equipment": {"label_left_x": {"reference": 353, "kuluu": 346}, "text_width_px": {"reference": 110, "kuluu": 106}, "arrow_width_px": {"reference": 8, "kuluu": 7}, "text_rgb_kuluu": [254, 255, 255]},
+      "text_to_arrow_gap_px": "Kuluu 7 with ink strictly above half coverage, 5 at 0.4 coverage, about 6 between subpixel half-coverage edges; reference about 5. Same on both screens.",
+      "heading_one_line": true
+    },
+    "kuluu-next-zqlo.31.143": {
+      "verdict": "matched",
+      "frames": ["artifacts/implement-084c-w457/t2720.png", "artifacts/implement-084c-w457/t3_esc1720.png", "artifacts/implement-084c-w457/t4_esc2720.png", "artifacts/implement-084c-w457/t5_esc3720.png", "artifacts/implement-084c-w457/t7_list720.png", "artifacts/implement-084c-w457/t8_listesc720.png", "artifacts/implement-084c-w457/t9_tocancel720.png", "artifacts/implement-084c-w457/t10_close720.png"],
+      "observed": "Escape from a slot moves focus to Cancel; a second and third Escape keep the window on Cancel; Escape from the item list returns to the slot; Enter on Cancel closes to Commands on Trade.",
+      "note": "key-drive state menu_stack reports open false while the Trade window is up, so focus was read from frames."
+    },
+    "kuluu-next-zqlo.31.151": {
+      "verdict": "different",
+      "frames": ["artifacts/implement-084c-w457/r1_raise720.png", "artifacts/implement-084c-w457/raise_cmp.png"],
+      "reference_frames": ["artifacts/implement-084c-w443/h02-raise-box.png"],
+      "box": {"reference": "x16..128, y632..696 (112x64)", "kuluu": "x16..144, y624..697 (128x73)", "width_ratio": 1.14, "height_ratio": 1.14},
+      "question": {"line_break_and_indent": "match", "line1_width_ratio": 1.15, "line2_width_ratio": 1.13, "stem_ratio": 0.89},
+      "answers": "Reference: two stacked pills. Kuluu: plain list rows with the list highlight bar, no pills.",
+      "cursor": "Yes in both", "help": "Revival | Accept revival. in both",
+      "cause": "kuluu-render-windows/src/hud/death_prompt.rs: the stacked branch builds MenuListRow::new, not MenuListRow::pill, and shape_confirm(stacked) sets width PANEL_WIDTH + MARGIN (128) and min_height TOP_ROW * 2.5 (72.5)."
+    }
+  }
+}

@@ -333,11 +333,10 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Camera View Normal/Chase Cam choice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.18",
-   "evidence": "docs/mouse-cam-timing-paired-observations-implement-084c-w354-20261225.json; artifacts/implement-084c-w354/cam/; artifacts/vxne.7-ref-c7a1",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25 at 28 to 29.5 FPS. The reference body eases to the walk direction (remaining angle x0.79 per frame); Kuluu turns at once. So the Chase Cam ends elsewhere: straight back 0.56 to 0.78 rad against 0.29, offset walk 0.65 to 0.70 against 0.81 with the swing ending 12 frames early. Forward walk and walk-turn agree.",
+   "evidence": "docs/mouse-cam-chase-follow-law-paired-observations-implement-d433-w23-20261225.json; artifacts/implement-d433-w23/; artifacts/implement-d433-w11/",
+   "reason": "Paired 2026-12-25 at 28 FPS with the Chase Cam follow law (d30ac17a1) against the stored reference runs. Straight back ends 0.318 to 0.330 rad against 0.334 to 0.337; offset walk ends 0.782 to 0.810 against 0.807, 0.003 off when the pre-walk yaw is equal. No counted frame differs by more than 0.032 rad.",
    "identity": "november"
   },
   {
@@ -3547,10 +3546,10 @@
   {
    "family": "config",
    "scenario": "Style Lock: zone-entry lock request (c2s 0x053) timing in the zone-in burst",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference sends 0x053 in the zone-in burst before 0x01A; Kuluu sends it when the view first reaches InZone, observed 22 s and 65 s late. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 4ca91164f (stage 5, not yet on main) sends one 0x053 (mode 1 on, 0 off) after 0x00C and 0x118 and before 0x01A at login and !zone, as the recorded reference. c2s 0x11B is tracked separately.",
    "bead": "kuluu-next-1yjl.40",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "evidence": "docs/style-lock-zone-in-and-dig-gates-kuluu-check-implement-084c-w455-20261225.json; docs/slash-command-november-retrial-observations.json",
    "identity": "november"
   }
  ]

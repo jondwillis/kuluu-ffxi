@@ -42,7 +42,7 @@ fn action_max_range(action: kuluu_render_ui::input_mode::SubTargetAction) -> f32
     use kuluu_render_ui::input_mode::SubTargetAction as S;
     match action {
         S::Spell(_) | S::Ranged => RANGE_SPELL_RANGED,
-        S::Ability(_) | S::WeaponSkill(_) => RANGE_ABILITY_WS,
+        S::Ability(_) | S::WeaponSkill(_) | S::MonsterSkill(_) => RANGE_ABILITY_WS,
         S::Item { .. } => RANGE_ITEM,
         // "Switch Target" is bound to no action range: the candidate radius
         // (entity_valid's cap) is the only range the picker has.

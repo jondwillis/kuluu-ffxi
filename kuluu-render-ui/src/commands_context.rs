@@ -41,6 +41,9 @@ pub struct CommandsContext {
     pub mounted: bool,
     /// The mount is a chocobo, which can dig.
     pub chocobo: bool,
+    /// The `/dig` rule refuses here, so the list leaves Dig out. The Commands
+    /// route owner writes it; `observe` leaves it false.
+    pub dig_refused: bool,
     /// The player is a monipulator, which shortens the self action list.
     pub monipulator: bool,
     /// Set while the engaged-menu owner keeps the list open through a fight.
@@ -105,6 +108,7 @@ impl CommandsContext {
             treasure: !snapshot.treasure_pool.is_empty(),
             mounted: snapshot.self_mount.is_some(),
             chocobo: snapshot.self_mount.is_some_and(|mount| mount.is_chocobo()),
+            dig_refused: false,
             monipulator: snapshot.is_monipulator(),
             engaged_menu: None,
         })

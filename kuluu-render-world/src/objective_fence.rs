@@ -25,11 +25,19 @@ use kuluu_snapshot::ObjectiveFenceView;
 
 const PILLAR_COUNT: usize = 24;
 const DRAWN_PILLAR_COUNT: usize = 8;
-const PILLAR_HEIGHT: f32 = 3.8;
-/// The full glow; the opaque core is the middle seventh of it.
+/// The faded tip included, so the pillar reads about 4.1 yalms tall.
+const PILLAR_HEIGHT: f32 = 4.3;
+/// The full glow; the bright core is about a twentieth of it.
 const PILLAR_WIDTH: f32 = 0.7;
 const PROFILE_TEXELS: u32 = 128;
-const CURTAIN_RGBA: [u8; 4] = [45, 35, 130, 26];
+const PILLAR_ROWS: u32 = 64;
+/// The top rows, over which a pillar narrows to `TIP_WIDTH` and fades out.
+const TIP_ROWS: u32 = 9;
+const TIP_WIDTH: f32 = 0.35;
+const CURTAIN_RGBA: [u8; 4] = [45, 35, 130, 14];
+const CURTAIN_ROWS: u32 = 32;
+/// A view angle this close to 0, in degrees, is on the step there.
+const ZERO_STEP_DEGREES: f32 = 0.01;
 
 /// The ring, holding the fence it was built from.
 #[derive(Component)]
@@ -43,25 +51,29 @@ struct ObjectiveFencePillar(usize);
 struct ObjectiveFenceCurtain(usize);
 
 /// Colour across a pillar, from its middle (0) to its edge (1).
-type Profile = [(f32, [u8; 4]); 6];
+type Profile = [(f32, [u8; 4]); 8];
 
 const BLUE_PROFILE: Profile = [
     (0.0, [176, 236, 255, 255]),
-    (0.12, [176, 236, 255, 255]),
-    (0.2, [85, 103, 255, 242]),
-    (0.35, [70, 80, 225, 217]),
-    (0.55, [45, 35, 140, 166]),
-    (1.0, [35, 25, 100, 0]),
+    (0.02, [176, 236, 255, 255]),
+    (0.1, [105, 132, 255, 250]),
+    (0.17, [75, 82, 255, 230]),
+    (0.24, [55, 52, 180, 195]),
+    (0.32, [45, 38, 150, 170]),
+    (0.5, [38, 28, 115, 130]),
+    (1.0, [30, 20, 90, 0]),
 ];
 
 /// The red glow is less certain than the blue one: the only red frame is small,
 /// and shows a faint blue-tinted fringe.
 const RED_PROFILE: Profile = [
     (0.0, [255, 127, 108, 255]),
-    (0.12, [255, 127, 108, 255]),
-    (0.2, [170, 75, 120, 217]),
-    (0.35, [100, 60, 120, 166]),
-    (0.55, [50, 40, 115, 115]),
+    (0.02, [255, 127, 108, 255]),
+    (0.1, [200, 90, 115, 250]),
+    (0.17, [160, 75, 120, 230]),
+    (0.24, [115, 62, 118, 190]),
+    (0.32, [85, 55, 118, 160]),
+    (0.5, [50, 40, 115, 110]),
     (1.0, [35, 25, 100, 0]),
 ];
 
@@ -76,20 +88,11 @@ fn profile_colour(profile: &Profile, at: f32) -> [u8; 4] {
     std::array::from_fn(|i| (a[i] as f32 + (b[i] as f32 - a[i] as f32) * t).round() as u8)
 }
 
-fn profile_image(profile: &Profile) -> Image {
-    let half = PROFILE_TEXELS as f32 * 0.5;
-    let data = (0..PROFILE_TEXELS)
-        .flat_map(|x| {
-            // Texel centres, with the two middle texels both on the core and
-            // the two outer ones fully clear.
-            let from_middle = ((x as f32 + 0.5 - half).abs() - 0.5) / (half - 1.0);
-            profile_colour(profile, from_middle)
-        })
-        .collect();
+fn texture(width: u32, height: u32, data: Vec<u8>) -> Image {
     let mut image = Image::new(
         Extent3d {
-            width: PROFILE_TEXELS,
-            height: 1,
+            width,
+            height,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
@@ -99,6 +102,37 @@ fn profile_image(profile: &Profile) -> Image {
     );
     image.sampler = ImageSampler::linear();
     image
+}
+
+/// A whole pillar: `profile` across it, row 0 at its tip.
+fn pillar_image(profile: &Profile) -> Image {
+    let half = PROFILE_TEXELS as f32 * 0.5;
+    let data = (0..PILLAR_ROWS)
+        .flat_map(|row| {
+            let tip = (row as f32 / TIP_ROWS as f32).min(1.0);
+            let width = TIP_WIDTH + (1.0 - TIP_WIDTH) * tip;
+            (0..PROFILE_TEXELS).flat_map(move |x| {
+                // Texel centres, with the two middle texels both on the core
+                // and the two outer ones fully clear.
+                let from_middle = ((x as f32 + 0.5 - half).abs() - 0.5) / (half - 1.0);
+                let [r, g, b, a] = profile_colour(profile, from_middle / width);
+                [r, g, b, (a as f32 * tip).round() as u8]
+            })
+        })
+        .collect();
+    texture(PROFILE_TEXELS, PILLAR_ROWS, data)
+}
+
+/// The curtain's colour, clear at the top and full over its lower half.
+fn curtain_image() -> Image {
+    let [r, g, b, a] = CURTAIN_RGBA;
+    let data = (0..CURTAIN_ROWS)
+        .flat_map(|row| {
+            let down = (row as f32 / (CURTAIN_ROWS / 2) as f32).min(1.0);
+            [r, g, b, (a as f32 * down).round() as u8]
+        })
+        .collect();
+    texture(1, CURTAIN_ROWS, data)
 }
 
 #[derive(Clone)]
@@ -117,10 +151,10 @@ impl FenceArt {
         images: &mut Assets<Image>,
     ) -> Self {
         // Alpha blending, never additive: the glow darkens bright ground.
-        let mut glow = |base_color: Color, texture: Option<Handle<Image>>| {
+        let mut glow = |image: Image| {
             materials.add(StandardMaterial {
-                base_color,
-                base_color_texture: texture,
+                base_color: Color::WHITE,
+                base_color_texture: Some(images.add(image)),
                 unlit: true,
                 alpha_mode: AlphaMode::Blend,
                 double_sided: true,
@@ -128,14 +162,13 @@ impl FenceArt {
                 ..default()
             })
         };
-        let [r, g, b, a] = CURTAIN_RGBA;
         Self {
             pillar_mesh: meshes.add(Rectangle::new(PILLAR_WIDTH, PILLAR_HEIGHT)),
             // One yalm wide, scaled to the chord between two pillars.
             curtain_mesh: meshes.add(Rectangle::new(1.0, PILLAR_HEIGHT)),
-            red: glow(Color::WHITE, Some(images.add(profile_image(&RED_PROFILE)))),
-            blue: glow(Color::WHITE, Some(images.add(profile_image(&BLUE_PROFILE)))),
-            curtain: glow(Color::srgba_u8(r, g, b, a), None),
+            red: glow(pillar_image(&RED_PROFILE)),
+            blue: glow(pillar_image(&BLUE_PROFILE)),
+            curtain: glow(curtain_image()),
         }
     }
 }
@@ -175,10 +208,15 @@ fn curtain_transform(from: Vec3, to: Vec3) -> Transform {
 
 /// The first pillar of the drawn run for a camera looking along `forward`, the
 /// horizontal view direction in game (x, z). The reference run starts one
-/// pillar earlier when `forward` points toward -x.
+/// pillar earlier when `forward` points toward -x. A view angle of exactly 0
+/// takes the run for an angle just below it.
 fn first_drawn_pillar(forward: Vec2) -> usize {
     let step = 360.0 / PILLAR_COUNT as f32;
-    let steps = (forward.y.atan2(forward.x).to_degrees() / step).floor() as i32;
+    let mut degrees = forward.y.atan2(forward.x).to_degrees();
+    if degrees.abs() < ZERO_STEP_DEGREES {
+        degrees = -ZERO_STEP_DEGREES;
+    }
+    let steps = (degrees / step).floor() as i32;
     let behind = if forward.x > 0.0 { 2 } else { 3 };
     (steps - behind).rem_euclid(PILLAR_COUNT as i32) as usize
 }

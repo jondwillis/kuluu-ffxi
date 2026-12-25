@@ -1,0 +1,161 @@
+{
+ "record": "windows-stage4-kuluu-check",
+ "actor": "implement-084c-w450",
+ "date": "2026-12-25",
+ "host": "laptop (MacBook)",
+ "build": "a8490daa9 (build/implement-084c-stage4/bin/kuluu-a8490daa9); not rebuilt",
+ "server": "shared xi-trial; Surveyfivn (charid 18, account sv5nat1114)",
+ "kuluu_profile": "run-client.py defaults (baseline, minimal-ui, 15 FPS), KULUU_WINDOW_HIDDEN=1; 2560x1440 key-drive frames box-halved to 1280x720",
+ "reference": "Stored frames only (pin 4cb22de, game 30261102_0, baseline, 1280x720); no reference client launched.",
+ "method": "scripts/ink_metrics.py width, cap and stem (kuluu / reference). Acceptance band 0.9 to 1.1. Stem is reported, not judged (kuluu-next-zqlo.31.98).",
+ "inputs": [
+  "chars.moghouse=18, pos_zone 230 by UPDATE for the Mog House",
+  "one Vana'clock (3706) inserted in Mog Safe slot 7, 12 Fire Crystals (4096) in inventory slot 12",
+  "char_stats.mjob=16 (BLU 99) by UPDATE",
+  "Aveline talk and trade target by agent socket at -140.5 -6 46"
+ ],
+ "fixture_restore": "chars, char_stats, char_flags, char_effects and char_recast restored by UPDATE; the two inserted rows and new idle recast rows deleted; a second dump of the eleven dumped tables is identical to the first",
+ "evidence_local_only": true,
+ "tinted_text_width_check": {
+  "layout_help_bar_vs_w424": 1.0,
+  "mog_house_help_bar_vs_w424": 1.0,
+  "moogle_chat_line_vs_w424": 1.0,
+  "moogle_chat_line_vs_reference_l_bed1": 0.96,
+  "furnishing_card_lines_vs_w424": [
+   1.0,
+   1.0
+  ]
+ },
+ "beads": {
+  "kuluu-next-zqlo.31.123": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w450/safe2_t0720.png",
+    "artifacts/implement-084c-w450/safe2_t1720.png",
+    "artifacts/implement-084c-w450/safe2_t2720.png",
+    "artifacts/implement-084c-w450/chooser720.png",
+    "artifacts/implement-084c-w450/safe1_list720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w412/03-mogsafe2-list-t0.png",
+    "artifacts/implement-084c-w412/02-mogsafe2-chooser.png"
+   ],
+   "title_width": 0.92,
+   "title_cap": 0.92,
+   "count_width": 1.0,
+   "title_width_px_ref_kuluu": [
+    49,
+    45
+   ],
+   "observed": "title Safe 2, three captures over 4 s pixel-identical in the title box; count 0/50 at its right; chooser row Mog Safe 2; Mog Safe list title Mog Safe",
+   "differs_outside_acceptance": "the empty list draws no cursor on the first empty slot; the reference does"
+  },
+  "kuluu-next-zqlo.31.124": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w450/safe1_list720.png",
+    "artifacts/implement-084c-w450/clock720.png",
+    "artifacts/implement-084c-w450/st2720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w315/l-bed1.png",
+    "artifacts/implement-084c-w315/l-full.png"
+   ],
+   "footer_width": [
+    1.07,
+    1.07
+   ],
+   "footer_cap": [
+    0.92,
+    1.08
+   ],
+   "footer_stem": [
+    0.87,
+    0.74
+   ],
+   "observed": "tinted element icon between < and STG:1>, right-aligned, no '='; blue on Simple bed, pale on Vana'clock; also on the Storage window card. Icon shapes are Kuluu font glyphs (double wave for the reference drop, sun for the orb)."
+  },
+  "kuluu-next-zqlo.31.140": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w450/clock720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w315/l-full.png"
+   ],
+   "observed": "green Ex badge at x 330-346 of the card's name line; description wraps at the same words inside the card",
+   "card_line_widths": [
+    1.02,
+    0.98
+   ],
+   "card_name_width_bed": 1.05
+  },
+  "kuluu-next-zqlo.31.139": {
+   "verdict": "matched",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w450/blue_set720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w302/setup/setsp.png"
+   ],
+   "title_width": 0.95,
+   "title_cap": 1.0,
+   "value_width": 1.0,
+   "value_cap": 1.0,
+   "observed": "title sits about 7 px higher than the reference, close under the box rule; it does not cover the panel above"
+  },
+  "kuluu-next-zqlo.31.138": {
+   "verdict": "shop, trade and Current Gil pass; equipment card still fixed-pitch",
+   "kuluu_frames": [
+    "artifacts/implement-084c-w450/shop_max720.png",
+    "artifacts/implement-084c-w450/t12720.png",
+    "artifacts/implement-084c-w450/trade_count720.png",
+    "artifacts/implement-084c-w450/eq0720.png",
+    "artifacts/implement-084c-w450/delivery_recv720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png",
+    "artifacts/implement-084c-w302/item5_count_prompt/trade_max.png",
+    "artifacts/implement-084c-w87/equipment_ref.png"
+   ],
+   "shop_name_width": 1.0,
+   "shop_desc_width": 1.0,
+   "shop_cap": [
+    0.92,
+    1.0
+   ],
+   "trade_name_width": 0.94,
+   "trade_desc_width": 0.97,
+   "trade_cap": [
+    1.0,
+    0.92
+   ],
+   "name_rgb_ref_kuluu": [
+    [
+     255,
+     255,
+     255
+    ],
+    [
+     232,
+     235,
+     242
+    ]
+   ],
+   "gil_label_width": 0.9,
+   "gil_label_cap": 1.0,
+   "gil_value_width": 1.02,
+   "gil_value_cap": 1.11,
+   "gil_stem": [
+    1.16,
+    1.5
+   ],
+   "observed_not_scored": {
+    "equipment_card": "fixed-pitch face, worn name green; apply_role_fonts in typography.rs gives EquipRole::DetailName and DetailRow the regular (mono) face",
+    "delivery_box": "Current Gil in the bold slanted menu face; no stored reference frame with it",
+    "storage_window_card": "fixed-pitch face (view_house.rs)",
+    "bazaar_auction": "not opened"
+   }
+  }
+ }
+}

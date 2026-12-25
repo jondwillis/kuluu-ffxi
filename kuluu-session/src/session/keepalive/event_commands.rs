@@ -413,7 +413,13 @@ impl Keepalive<'_> {
         // A job change the server confirmed reached `ctx.mog` after the menu
         // opened; the next job grid shows it.
         self.local_menu.set_job_info(self.ctx.mog.job_info);
-        match self.local_menu.advance(Some(choice)) {
+        let advance = self.local_menu.advance(Some(choice));
+        self.apply_local_menu(advance).await;
+    }
+
+    /// Sends and shows what one local menu step asked for.
+    pub(super) async fn apply_local_menu(&mut self, advance: crate::local_menu::Advance) {
+        match advance {
             crate::local_menu::Advance::Frame(dialog) => {
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
             }

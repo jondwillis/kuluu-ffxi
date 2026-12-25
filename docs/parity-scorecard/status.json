@@ -928,10 +928,10 @@
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
    "status": "different",
    "bead": "kuluu-next-hogax",
-   "evidence": "docs/fence-conquest-stage3-kuluu-check-implement-084c-w439-20261225.json | artifacts/implement-084c-w439/fence/ | artifacts/implement-084c-w421/",
+   "evidence": "docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json | artifacts/implement-084c-w454/fence/ | artifacts/implement-084c-w421/",
    "reason_class": "needs-fix",
-   "identity": "084c-w439-23eb07231",
-   "reason": "Kuluu 23eb07231 (not on main) 2026-12-25, stored reference half: the 8-pillar view rule, radius, colour, clear on radius 0 and zone change match. Differs: core about 4x and glow about 2.4x wider, a visible curtain with a hard top edge, flat pillar tips.",
+   "identity": "084c-w454-4ca91164f",
+   "reason": "Kuluu 4ca91164f (not on main) 2026-12-25, stored reference half: view rule including view angle 0, radius, core colour, height, tapered tips, no curtain and clear match. Differs: core 4 px against 1.5 at radius 6 (5 against 1 to 2 at radius 10), half brightness 15 against 11 px, and a glow that lightens a white background where the reference darkens it.",
    "needs": [
     "kuluu-next-hogax"
    ]

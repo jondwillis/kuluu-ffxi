@@ -166,6 +166,7 @@
   "routine_timeline": "actors",
   "rumble": "world",
   "scene": "actors",
+  "self_facing": "actors",
   "scene_copy": "core",
   "outline_pass": "gfx",
   "scene_gamma": "gfx",

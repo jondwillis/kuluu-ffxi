@@ -6,7 +6,7 @@ use bevy::prelude::{App, IntoScheduleConfigs, Plugin, Res, ResMut, Resource, Upd
 use kuluu_render::SceneState;
 use serde::{Deserialize, Serialize};
 
-use crate::view_native::style_lock::{StyleLockSet, StyleLockState};
+use crate::view_native::style_lock::{StyleLockRecordHandle, StyleLockSet, StyleLockState};
 
 pub const STYLE_LOCK_FILE_VERSION: u32 = 1;
 
@@ -64,6 +64,15 @@ impl StyleLockStore {
     /// One character's state, `None` if the file or character is absent.
     pub fn load_for(&self, char_id: u32) -> Result<Option<bool>> {
         Ok(self.load_all()?.chars.get(&char_id).copied())
+    }
+
+    /// Writes every saved state into `record`, so the first login's zone-in
+    /// burst has it before the character is identified.
+    pub fn seed(&self, record: &StyleLockRecordHandle) -> Result<()> {
+        for (char_id, on) in self.load_all()?.chars {
+            record.0.set(char_id, on);
+        }
+        Ok(())
     }
 
     /// Replaces one character's state and rewrites the file atomically.
@@ -153,14 +162,22 @@ pub fn sync_style_lock(
     }
 }
 
-/// Keeps the style lock state per character across relaunches. Host-side
+/// Keeps the style lock state per character across relaunches and seeds the
+/// zone entry record with it. Host-side
 /// storage for the state the reference kept; omit it to keep the state
 /// session-only. Needs the action shorthand plugin, which owns the state.
 pub struct StyleLockStorePlugin;
 
 impl Plugin for StyleLockStorePlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(load_or_default()).add_systems(
+        let store = load_or_default();
+        app.init_resource::<StyleLockRecordHandle>();
+        if let Some(file) = &store.store {
+            if let Err(e) = file.seed(app.world().resource::<StyleLockRecordHandle>()) {
+                tracing::warn!(path = %file.path().display(), error = %e, "style lock: load failed");
+            }
+        }
+        app.insert_resource(store).add_systems(
             Update,
             sync_style_lock
                 .in_set(StyleLockSet::Restore)
@@ -172,37 +189,19 @@ impl Plugin for StyleLockStorePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::prelude::*;
-    use kuluu_session::state::{AgentCommand, StyleLockMode};
-    use kuluu_snapshot::Stage;
-    use tokio::sync::mpsc;
+    use kuluu_session::state::StyleLockMode;
 
-    use crate::view_native::input::CommandTx;
     use crate::view_native::style_lock::add_style_lock_state;
 
-    fn store_app(path: &Path, char_id: u32) -> (App, mpsc::Receiver<AgentCommand>) {
+    fn store_app(path: &Path, char_id: u32) -> App {
         let mut app = App::new();
         let mut scene = SceneState::default();
         scene.snapshot.self_char_id = Some(char_id);
-        scene.snapshot.stage = Stage::InZone;
-        scene.snapshot.zone_id = Some(100);
-        scene.snapshot.zone_generation = 1;
         app.insert_resource(scene);
-        let (tx, rx) = mpsc::channel(8);
-        app.insert_resource(CommandTx(tx));
         add_style_lock_state(&mut app);
         app.insert_resource(StyleLockStoreRes::new(Some(StyleLockStore::new(path))));
         app.add_systems(Update, sync_style_lock.in_set(StyleLockSet::Restore));
-        (app, rx)
-    }
-
-    fn sent(rx: &mut mpsc::Receiver<AgentCommand>) -> Vec<StyleLockMode> {
-        std::iter::from_fn(|| rx.try_recv().ok())
-            .filter_map(|cmd| match cmd {
-                AgentCommand::StyleLock { mode } => Some(mode),
-                _ => None,
-            })
-            .collect()
+        app
     }
 
     #[test]
@@ -216,15 +215,11 @@ mod tests {
     }
 
     #[test]
-    fn a_saved_state_is_restored_and_sent_at_the_next_login() {
+    fn a_saved_state_is_restored_and_recorded_for_the_next_login() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("style-lock.json");
-        let (mut app, mut rx) = store_app(&path, 13);
+        let mut app = store_app(&path, 13);
         app.update();
-        assert!(
-            sent(&mut rx).is_empty(),
-            "no saved state, no zone entry request"
-        );
         app.world_mut()
             .resource_mut::<StyleLockState>()
             .note_sent(StyleLockMode::On);
@@ -232,22 +227,24 @@ mod tests {
         assert_eq!(StyleLockStore::new(&path).load_for(13).unwrap(), Some(true));
         assert_eq!(StyleLockStore::new(&path).load_for(14).unwrap(), None);
 
-        let (mut next, mut rx) = store_app(&path, 13);
+        let mut next = store_app(&path, 13);
         next.update();
-        assert_eq!(sent(&mut rx), [StyleLockMode::OnSilent]);
         let state = *next.world().resource::<StyleLockState>();
         assert_eq!(state.resolve(StyleLockMode::On), StyleLockMode::OnSilent);
+        let record = &next.world().resource::<StyleLockRecordHandle>().0;
+        assert_eq!(record.zone_entry_mode(13), Some(StyleLockMode::OnSilent));
     }
 
     #[test]
-    fn a_saved_off_is_sent_as_mode_zero() {
+    fn the_saved_states_are_recorded_before_any_character_is_known() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("style-lock.json");
-        StyleLockStore::new(&path).save_for(13, false).unwrap();
-        let (mut app, mut rx) = store_app(&path, 13);
-        app.update();
-        assert_eq!(sent(&mut rx), [StyleLockMode::Off]);
-        app.update();
-        assert!(sent(&mut rx).is_empty(), "one request per zone entry");
+        let store = StyleLockStore::new(&path);
+        store.save_for(13, false).unwrap();
+        store.save_for(14, true).unwrap();
+        let record = StyleLockRecordHandle::default();
+        store.seed(&record).unwrap();
+        assert_eq!(record.0.zone_entry_mode(13), Some(StyleLockMode::Off));
+        assert_eq!(record.0.zone_entry_mode(14), Some(StyleLockMode::OnSilent));
     }
 }

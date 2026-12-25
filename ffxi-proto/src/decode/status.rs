@@ -64,6 +64,9 @@ pub struct CharStatus {
     /// byte, set while `/mentor` is on. Self never receives its own 0x0D, so
     /// this is the only channel for the player's own plate.
     pub mentor: bool,
+    /// `Flags0.Chocobo_Index`, bits 13..15 of the word at body 0x24, which `/dig`
+    /// reads. LSB names it and always sends 0 (vendor/server/src/map/packets/char_status.cpp).
+    pub chocobo_index: u8,
     /// Bit 5 of the flags word at body 0x24. The pinned reference's packets
     /// carried it while `/anon` was on
     /// (docs/social-status-observations.json).
@@ -95,6 +98,9 @@ impl CharStatus {
     pub(crate) const EFFECT_SOURCE_LEN: usize = Self::EFFECT_HIGH_OFFSET + 8;
     pub(crate) const UNIQUE_NO_OFFSET: usize = 0x20;
     pub(crate) const FLAGS0_OFFSET: usize = 0x24;
+    /// `flags0_t.Chocobo_Index : 3` (vendor/server/src/map/packets/char_status.cpp flags0_t).
+    pub(crate) const CHOCOBO_INDEX_SHIFT: u32 = 13;
+    pub(crate) const CHOCOBO_INDEX_MASK: u32 = 0x7;
     /// `flags0_t.hpp : 8` at bits 16..24 (vendor/server/src/map/packets/char_status.cpp flags0_t).
     pub(crate) const HPP_SHIFT: u32 = 16;
     pub(crate) const HPP_MASK: u32 = 0xFF;
@@ -186,6 +192,7 @@ impl CharStatus {
             ballista_info: body.get(Self::BALLISTA_INFO_OFFSET).copied().unwrap_or(0),
             new_character: body[Self::FLAGS3_OFFSET] & Self::NEW_CHARACTER_BIT != 0,
             mentor: body[Self::FLAGS3_OFFSET] & Self::MENTOR_BIT != 0,
+            chocobo_index: ((flags0 >> Self::CHOCOBO_INDEX_SHIFT) & Self::CHOCOBO_INDEX_MASK) as u8,
             anonymous: flags0 & Self::ANONYMOUS_BIT != 0,
             away: flags0 & Self::AWAY_BIT != 0,
             gm_level: ((flags0 >> Self::GM_LEVEL_SHIFT) & Self::GM_LEVEL_MASK) as u8,
@@ -919,6 +926,20 @@ mod char_status_tests {
     }
 
     #[test]
+    fn char_status_reads_the_chocobo_index_from_flags0() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        for index in 0..8u32 {
+            // The neighbouring GraphSize and hpp bits are set and must not leak in.
+            let flags0 = (0b11 << 11) | (index << 13) | (100 << 16);
+            body[CharStatus::FLAGS0_OFFSET..CharStatus::FLAGS0_OFFSET + 4]
+                .copy_from_slice(&flags0.to_le_bytes());
+            let status = CharStatus::decode(&body).unwrap();
+            assert_eq!(u32::from(status.chocobo_index), index);
+            assert_eq!(status.hpp, 100);
+        }
+    }
+
+    #[test]
     fn char_status_homepoint_seconds_boundaries() {
         let secs = |dc1: u32| {
             CharStatus {
@@ -939,6 +960,7 @@ mod char_status_tests {
                 ballista_info: 0,
                 new_character: false,
                 mentor: false,
+                chocobo_index: 0,
                 anonymous: false,
                 away: false,
                 gm_level: 0,

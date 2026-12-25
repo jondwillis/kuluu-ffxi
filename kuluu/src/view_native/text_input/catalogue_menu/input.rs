@@ -560,9 +560,13 @@ pub(super) fn ability_actions(
         let Some(target) = target.as_deref() else {
             continue;
         };
-        // Using a monster skill is not implemented: the reference refuses
-        // one in the Feretory with this line, and its request is unobserved.
-        if page == AbilityCategory::Weapon.page() && scene.snapshot.is_monipulator() {
+        let monster_skill =
+            page == AbilityCategory::Weapon.page() && scene.snapshot.is_monipulator();
+        // The reference refuses a monster skill in the Feretory with this line.
+        if monster_skill
+            && scene.snapshot.zone_id
+                == Some(crate::view_native::text_input::monstrosity_edit::FERETORY_ZONE)
+        {
             feedback.write(
                 crate::view_native::command_feedback::CommandFeedbackEmitted(
                     crate::view_native::command_surface::CommandFeedback::game_message(
@@ -576,6 +580,7 @@ pub(super) fn ability_actions(
         // The reference refuses a weapon skill outside battle with the
         // slash path's line; the list stays open and no target step starts.
         if page == AbilityCategory::Weapon.page()
+            && !monster_skill
             && !crate::view_native::slash_commands::self_in_battle(
                 match scene.snapshot.current_goal {
                     Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => Some(target_id),
@@ -607,6 +612,10 @@ pub(super) fn ability_actions(
         }
         let action = if request.action.0 == RANGED {
             kuluu_render::hud::menu::DynamicMenuAction::RangedAttack
+        } else if monster_skill {
+            kuluu_render::hud::menu::DynamicMenuAction::MonsterSkill {
+                skill_id: request.action.0 as u16,
+            }
         } else if page == AbilityCategory::Weapon.page() {
             kuluu_render::hud::menu::DynamicMenuAction::Weaponskill {
                 skill_id: request.action.0 as u16,

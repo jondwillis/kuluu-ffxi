@@ -3315,12 +3315,21 @@
   {
    "family": "content",
    "scenario": "Monstrosity: using a monster skill in a field zone (menu select and /monsterskill)",
+   "status": "matched",
+   "reason": "Kuluu 4ca91164f (not on main) 2026-12-25: /monsterskill and the menu send 0x01A ActionID 0x19 with parameter 257 as the reference does; the menu opens target selection and returns to Commands. Submenu and help line differences are a separate row (kuluu-next-f6s0.27.23.18).",
+   "bead": "kuluu-next-f6s0.27.23.9",
+   "evidence": "docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json | artifacts/implement-084c-w454/ | artifacts/implement-084c-w437/",
+   "identity": "084c-w454-4ca91164f"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Monster Skills submenu and Commands help line during and after a monster skill",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference sends 0x01A ActionID 0x19 with the skill id, after target selection from the menu. Kuluu refuses both: command error for /monsterskill, 'You cannot use that command here.' from the menu.",
-   "bead": "kuluu-next-f6s0.27.23.9",
-   "evidence": "docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json (Kuluu 0675659b8); artifacts/implement-084c-w437/",
-   "identity": "november"
+   "reason": "Reference keeps the Monster Skills submenu drawn during target selection and reads 'Display monster skills and abilities.' on Commands. Kuluu 4ca91164f hides the submenu and reads 'View job abilities, weapon skills, etc.'.",
+   "bead": "kuluu-next-f6s0.27.23.18",
+   "evidence": "docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json | artifacts/implement-084c-w454/monster_menu3.png | artifacts/implement-084c-w437/n4_ref.png",
+   "identity": "084c-w454-4ca91164f"
   }
  ]
 }
