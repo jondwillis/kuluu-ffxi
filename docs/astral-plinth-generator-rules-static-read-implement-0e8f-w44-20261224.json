@@ -259,5 +259,81 @@
   "Kuluu lists cpa1 to cpa6 and hka1 with 0 live in run5 and with live elements in run6. Their auto-run ranges are 20 and 10. This record does not explain the difference."
  ],
  "next_check": "One reference launch, baseline, --timing: stand within 10 yalms of (136.65, -2.76, 118.70) in zone 48, run !cs 9, and after its end sample scripts/reference_particle_census.py --port PORT --id KEY --routines every 0.3 s for 15 s, for tmaa, tmd1, tms1, tmbb, tmd2 and tms2, with the camera eye. Expected: 1 live tmaa, tmd1 and tms1 during tama, then 1 live tmbb, tmd2 and tms2 until kill. If they stay at 0, rule A is wrong.",
- "evidence": "artifacts/implement-0e8f-w44/ (jc1_dump.txt, breakga_ge31.txt, census.log and the DAT read scripts); artifacts/implement-0e8f-w42/"
+ "evidence": "artifacts/implement-0e8f-w44/ (jc1_dump.txt, breakga_ge31.txt, census.log and the DAT read scripts); artifacts/implement-0e8f-w42/",
+ "in_range_census_implement_0e8f_w45": {
+  "date": "2026-12-24",
+  "actor": "implement-0e8f-w45",
+  "verdict": "rule A confirmed: with the camera eye in range, tama creates the three finite clones and one expiry child of each",
+  "identities": {
+   "reference_pin": "4cb22de1",
+   "game": "30261102_0",
+   "profile": "baseline, --timing",
+   "server": "shared",
+   "character": "Surveyfour (charid 15)"
+  },
+  "method": "!pos 130 0 119 48 (read back x 130, y 119, height 3), then !cs 9. scripts/reference_particle_census.py --id soke --elements --routines and reference_readback.py --sun (camera eye) about every 0.4 s for 100 s.",
+  "camera_eye": {
+   "idle_after_zone_in": {
+    "eye": [
+     126.0,
+     -2.0,
+     119.0
+    ],
+    "distance_to_plinth": 10.68
+   },
+   "event_shots": {
+    "eye": [
+     -69.8,
+     0.0,
+     31.3
+    ],
+    "distance": 224.2
+   },
+   "during_and_after_tama": {
+    "eye": [
+     126.0,
+     0.36,
+     119.0
+    ],
+    "distance": 11.1
+   }
+  },
+  "idle_before_cs9": "tmbb, tmd2 and tms2 already have 1 live element each (the zone-in open state); tmaa, tmd1 and tms1 have none.",
+  "timeline_seconds_after_cs9": [
+   [
+    29.0,
+    "event camera 224 yalms away; tmbb, tmd2, tms2 drop to 0 live (kill)"
+   ],
+   [
+    35.2,
+    "camera back near the character; 0 live for all six"
+   ],
+   [
+    39.1,
+    "routine tama running: tmaa 1 clone, 1 live"
+   ],
+   [
+    39.7,
+    "tmaa, tmd1 and tms1: 1 clone and 1 live each"
+   ],
+   [
+    42.0,
+    "tmaa, tmd1, tms1 gone; tmbb, tmd2, tms2 1 live each"
+   ],
+   [
+    100.0,
+    "tmbb, tmd2, tms2 still 1 live each; no routine of the plinth running"
+   ]
+  ],
+  "confirms": [
+   "rule A in range (w42 samples at 82 yalms had 0 for all six)",
+   "an expiry child of a finite ranged clone emits from its own resource, at most one element"
+  ],
+  "not_tested": [
+   "a second tama without kill",
+   "kill during the life of tmaa, tmd1, tms1",
+   "the camera crossing the range during a clone window"
+  ],
+  "evidence": "artifacts/implement-0e8f-w45/ (idle_near_census.json, idle_near_eye.json, cs9a/census.json, cs9a frames and sheet.jpg)"
+ }
 }
