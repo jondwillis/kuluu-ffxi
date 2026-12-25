@@ -438,6 +438,67 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
     assert_eq!(s.monstrosity, Default::default());
 }
 
+/// The own character gets no 0x00D General block, so its marker and party box
+/// name come from the monster state.
+#[test]
+fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
+    use ffxi_proto::monstrosity::{MonstrosityMisc, PartyMonsterName};
+    const SELF_ID: u32 = 7;
+    let mut s = SessionState {
+        char_id: Some(SELF_ID),
+        ..Default::default()
+    };
+    let info = |mjob_no| AgentEvent::JobInfoUpdated {
+        info: JobInfoState {
+            mjob_no,
+            sjob_no: 0,
+            unlocked: 0,
+            sub_job_unlocked: false,
+            job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+            equip_lock_slots: 0,
+            mastery_rank: 0,
+            can_thumbs_up_mentor: 0,
+            mentor_rank: 0,
+        },
+    };
+    let marked = |s: &SessionState, id| {
+        let entity = make_test_entity(id, Some("Tester"), EntityKind::Pc);
+        crate::wire_translate::entity_to_wire_in(s, &entity).monstrosity
+    };
+    s.apply_event(&info(23));
+    assert!(!marked(&s, SELF_ID));
+    let mut misc = [0u8; 216];
+    misc[0] = 3;
+    misc[4] = 1;
+    let misc = MonstrosityMisc::decode(&misc).unwrap().unwrap();
+    s.apply_event(&AgentEvent::MonstrosityMiscReceived {
+        misc: Box::new(misc),
+    });
+    let name = PartyMonsterName {
+        species: 1,
+        words: [1, 128],
+    };
+    assert!(s.apply_event(&AgentEvent::MonstrosityPartyNameReceived { name: Some(name) }));
+    assert!(marked(&s, SELF_ID));
+    assert!(!marked(&s, SELF_ID + 1));
+    let shown = |s: &SessionState| {
+        crate::wire_translate::state_to_snapshot(s)
+            .self_monster
+            .and_then(|monster| monster.party_name)
+    };
+    assert_eq!(
+        shown(&s),
+        Some(kuluu_snapshot::MonsterPartyName {
+            species: 1,
+            words: [1, 128],
+        })
+    );
+    s.apply_event(&AgentEvent::MonstrosityPartyNameReceived { name: None });
+    assert_eq!(shown(&s), None);
+    s.apply_event(&info(1));
+    assert!(!marked(&s, SELF_ID));
+}
+
 #[test]
 fn equip_updated_index_zero_clears_slot() {
     let mut s = SessionState::default();

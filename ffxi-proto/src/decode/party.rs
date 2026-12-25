@@ -581,6 +581,26 @@ mod linkshell_message_tests {
 mod party_attrs_tests {
     use super::*;
 
+    /// A reference 0x0DF body of a Feretory Rabbit: MonstrosityFlag and
+    /// NameId are both `01 80`, at offsets 0x18 and 0x1A.
+    #[test]
+    fn group_attr_reads_the_monster_name_fields() {
+        let mut body = vec![0u8; 36];
+        body[24..28].copy_from_slice(&[0x01, 0x80, 0x01, 0x80]);
+        body[28..32].copy_from_slice(&[23, 99, 23, 99]);
+        let monster = PartyAttrs::decode_group_attr(&body).unwrap().monster_name;
+        assert_eq!(
+            monster,
+            Some(crate::monstrosity::PartyMonsterName {
+                species: 1,
+                words: [1, 128],
+            })
+        );
+        body[24..28].fill(0);
+        let plain = PartyAttrs::decode_group_attr(&body).unwrap();
+        assert_eq!(plain.monster_name, None);
+    }
+
     #[test]
     fn party_attrs_group_attr_decodes() {
         let mut buf = vec![0u8; 36];

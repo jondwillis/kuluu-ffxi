@@ -280,6 +280,13 @@ mod tests {
     }
 
     #[test]
+    fn a_party_box_name_is_initials_a_space_and_the_species() {
+        let words = ["", "Abashed", "Marquess"].map(String::from);
+        assert_eq!(monster_party_name(&words, [1, 2], "Rabbit"), "A.M. Rabbit");
+        assert_eq!(monster_party_name(&words, [0, 0], "Rabbit"), "Rabbit");
+    }
+
+    #[test]
     fn the_family_table_is_found_by_its_leading_runs() {
         let mut module = vec![0x13u8; 40];
         let at = module.len();

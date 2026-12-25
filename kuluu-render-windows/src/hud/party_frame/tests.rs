@@ -515,6 +515,16 @@ fn out_of_zone_rows_follow_server_zone_semantics() {
 }
 
 #[test]
+fn the_own_row_reads_the_monster_name_over_the_character_name() {
+    let mut member = test_member("Trialfk");
+    member.id = 7;
+    let name = |self_id, monster| member_name(&member, self_id, Some("Trialfk"), monster);
+    assert_eq!(name(Some(7), Some("A.M. Rabbit")), "A.M. Rabbit");
+    assert_eq!(name(Some(7), None), "Trialfk");
+    assert_eq!(name(Some(8), Some("A.M. Rabbit")), "Trialfk");
+}
+
+#[test]
 fn reference_row_spawns_name_value_and_bars() {
     let mut app = App::new();
     let mut member = test_member("Launchtwo");
