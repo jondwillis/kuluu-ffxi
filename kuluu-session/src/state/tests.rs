@@ -8788,3 +8788,22 @@ fn an_unkept_door_keeps_its_server_status_after_the_event_end() {
         ffxi_proto::decode::animation::CLOSE_DOOR
     );
 }
+
+#[test]
+fn connected_before_login_leaves_the_zone_unknown() {
+    let mut state = SessionState::default();
+    let connected = |zone_id| AgentEvent::Connected {
+        account_id: 0,
+        char_id: 7,
+        character: "Tester".into(),
+        zone_id,
+    };
+    state.apply_event(&connected(0));
+    assert_eq!(state.zone_id, None);
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).zone_id,
+        None
+    );
+    state.apply_event(&connected(230));
+    assert_eq!(state.zone_id, Some(230));
+}

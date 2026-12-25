@@ -70,3 +70,38 @@ pub(super) fn swap_navmesh_on_zone_change(scene: Res<SceneState>, mut state: Res
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn swap_app() -> App {
+        let mut app = App::new();
+        app.insert_resource(SceneState::default())
+            .init_resource::<NavmeshState>()
+            .add_systems(Update, swap_navmesh_on_zone_change);
+        app
+    }
+
+    #[test]
+    fn swap_requests_no_mesh_before_the_zone_is_known() {
+        let mut app = swap_app();
+        app.update();
+        let state = app.world().resource::<NavmeshState>();
+        assert_eq!(state.zone_id, None);
+        assert!(state.nav.is_none());
+        assert!(state.edges.is_empty());
+    }
+
+    #[test]
+    fn swap_drops_the_mesh_when_the_zone_becomes_unknown() {
+        let mut app = swap_app();
+        let mut state = app.world_mut().resource_mut::<NavmeshState>();
+        state.zone_id = Some(231);
+        state.edges.push(([0.0; 3], [1.0; 3]));
+        app.update();
+        let state = app.world().resource::<NavmeshState>();
+        assert_eq!(state.zone_id, None);
+        assert!(state.edges.is_empty());
+    }
+}
