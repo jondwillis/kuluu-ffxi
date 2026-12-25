@@ -8,7 +8,7 @@ CI (`.github/workflows/ci.yml`) runs fmt, clippy, test, and a wasm build on Linu
 
 | Platform | Build route | Package | Renderer backend | Input | Verified host |
 | --- | --- | --- | --- | --- | --- |
-| macOS aarch64 | `python3 scripts/cargo.py build`; release leg on `macos-14` | `scripts/package-macos.sh`: `kuluu-<tag>-aarch64-macos.tar.gz`, ad hoc codesign | wgpu on Metal | Keyboard, mouse, gamepad | MacBook M1 Max and Mac mini M1 (see [hosts](../hosts.md)) |
+| macOS aarch64 | `python3 scripts/cargo.py build`; release leg on `macos-15` | `scripts/package-macos.sh`: `kuluu-<tag>-aarch64-macos.tar.gz`, ad hoc codesign | wgpu on Metal | Keyboard, mouse, gamepad | MacBook M1 Max and Mac mini M1 (see [hosts](../hosts.md)) |
 | Linux x86_64 | Release leg on `ubuntu-latest`; `docker/build-linux.sh` on OrbStack | `scripts/package-linux.sh`: `kuluu-<tag>-x86_64-linux.tar.gz` with `install-local.sh` and a desktop entry. `packaging/linux/appimage.sh`: `Kuluu-<tag>-x86_64.AppImage` (CI artifact `linux-appimage`) at glibc 2.35 | wgpu default order (Vulkan expected); no override yet ([kva4.6](#planned-work)) | Keyboard, mouse, gamepad | Steam Deck only ([guide](steam-deck.md)) |
 | Linux aarch64 | Release leg on `ubuntu-24.04-arm` | `kuluu-<tag>-aarch64-linux.tar.gz`, same script | Same as x86_64 | Same as x86_64 | None |
 | Steam Deck | x86_64 Linux build, deployed over ssh with `scripts/deck.py` | AppImage, bare binary, or the Linux tarball; shipped Steam Input layout ([guide](steam-deck.md#controller-layout)) | Same as x86_64 | Gamepad and trackpads; Steam on-screen keyboard (unverified) | One Deck, 2026-12; Game Mode login incomplete ([guide](steam-deck.md)) |

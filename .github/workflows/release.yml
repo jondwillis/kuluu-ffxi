@@ -177,7 +177,7 @@ jobs:
   macos:
     name: Build (aarch64 macOS)
     needs: [setup, ci]
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: "14.0"
       # .cargo/config.toml pins target.aarch64-apple-darwin.rustflags to a
