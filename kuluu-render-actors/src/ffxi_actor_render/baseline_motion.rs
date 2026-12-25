@@ -4,7 +4,7 @@
 //! completion; nothing registers into the native coordinator.
 
 use super::*;
-use ffxi_actor::motion_queue::{MotionNodeId, MotionQueue, MotionRole};
+use ffxi_actor::motion_queue::{MotionNodeId, MotionNodeState, MotionQueue, MotionRole};
 use ffxi_actor::named_motion::{
     route_named_motion, MotionDirectory, MotionResource, MotionSource, NamedMotionPolicy,
     NamedMotionRequest, NamedMotionSources,
@@ -103,13 +103,19 @@ pub(super) fn selection_speed(selection: &MotionSelection, inputs: &ActorAnimInp
 /// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
 const BASE_PICK_BLEND: f32 = 15.0;
 
+/// Whether a clip has played its last loop. A clip on its last loop counts as played out on the
+/// frame its window ends, also when the queue still has a step of it to play.
+fn played_out(node: &MotionNodeState, one_pass_ended: bool) -> bool {
+    node.remaining_loops < 0 || (one_pass_ended && node.remaining_loops == 1)
+}
+
 /// The blend a base pick comes in over: a body clip that has played its last loop hands over
 /// across its own authored outgoing time, where 0 is a cut.
-fn base_pick_blend(queue: &MotionQueue) -> f32 {
+fn base_pick_blend(queue: &MotionQueue, one_pass_ended: bool) -> f32 {
     queue
         .nodes(MotionRole::try_from(0).expect("body role"))
         .last()
-        .filter(|node| node.remaining_loops < 0)
+        .filter(|node| played_out(node, one_pass_ended))
         .map_or(BASE_PICK_BLEND, |node| node.outgoing_duration)
 }
 
@@ -244,7 +250,7 @@ pub(super) fn request_baseline_motion(
     }
     let mut request = selection_request(&selection, action, speed);
     if action.is_none() && matches!(selection.tier, PoseTier::Locomotion) {
-        request.incoming_duration = base_pick_blend(&prepared.queue);
+        request.incoming_duration = base_pick_blend(&prepared.queue, selection.one_pass_ended);
     }
     // The queue counts in the routine units that stage 0x28 authors.
     if let Some(blend) = actor
