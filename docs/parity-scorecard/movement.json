@@ -910,11 +910,12 @@
    "family": "movement",
    "scenario": "Another PC moved by an in-zone rezone (!pos with zone): the observer redraws the PC after the spawn packet",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu d7bf330db draws the PC 0.10-0.16 s after the spawn 0x00D (10 rezones, late draws gone); the reference draws it 1.07-1.75 s after. Kuluu is about 1 s early. The reference delay rule is not researched (kuluu-next-9go4a); if it is model load time only, reclassify as intentional.",
+   "reason_class": "intentional",
+   "reason": "The reference delay is model load time only, counted in client updates: 1 update for a slot model a live PC already wears, 7 for an empty model, 22 or 24 for a mesh that is not resident, then a 16-frame fade. First drawn 0.07-0.08 s with every model resident and 0.82-0.83 s with a mesh missing. Kuluu d7bf330db first draws at 0.10-0.16 s and ends its fade at 0.62-0.68 s, so it matches the resident case within 0.1 s and is about 0.7 s early when a mesh is not resident. No script or packet timing depends on the wait; Kuluu keeps its faster load. The 1.75 s in the w292 record was a repeated spawn packet. A fix specification stays on the Bead if the wait is wanted.",
    "bead": "kuluu-next-9go4a",
-   "evidence": "docs/engage-teleport-talk-turn-check-implement-084c-w338-20261224.json; artifacts/implement-084c-w338/teleport-result.json; against docs/other-pc-teleport-update-delay-paired-implement-084c-w292-20261225.json",
-   "identity": "084c-w338-d7bf330db"
+   "evidence": "docs/other-pc-spawn-model-wait-reference-implement-084c-w350-20261225.json; artifacts/implement-084c-w350/; docs/engage-teleport-talk-turn-check-implement-084c-w338-20261224.json; artifacts/implement-084c-w338/teleport-result.json; docs/other-pc-teleport-update-delay-paired-implement-084c-w292-20261225.json",
+   "identity": "084c-w338-d7bf330db",
+   "intent": "remaster-presentation"
   },
   {
    "family": "movement",

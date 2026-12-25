@@ -516,6 +516,96 @@
    "bead": "kuluu-next-zqlo.31.85",
    "evidence": "artifacts/implement-084c-w321/bz5.png against artifacts/implement-c9e1-bazaar2/p5.png",
    "identity": "084c-w321-1c157d340"
+  },
+  {
+   "family": "ui",
+   "scenario": "Chat composer input line: proportional face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixed pitch; width 1.05, stem 0.84 (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.87",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/composer_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Item description card: proportional face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixed pitch; widths 0.92-1.06, stem 0.79-0.93 (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.88",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/itemdesc_rod_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Currencies window: proportional face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixed pitch; widths 0.99-1.01, stem 0.82-0.90 (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.89",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/currencies_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Auto-translate phrase picker in the chat line: proportional row face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixed pitch; widths 0.96-1.04, stem 0.82-0.84 (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.90",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/phrase_greetings_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Automaton equipment lists: proportional row face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixed pitch; widths 1.03-1.08, stem 0.86-0.91 (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.91",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/automaton_attach_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Blue Magic set window spell rows: proportional row face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixed pitch; widths 0.98-1.04, stem 0.83-0.90 (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.92",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/blue_set_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Status window: stat label face and value column",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Fixed pitch; stat labels 0.72-0.80 of the reference width; values at the window edge (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.93",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/status_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Lobby notice, settings save confirm and File Slot picker: framed box, pill buttons and text face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Dark panel, flat buttons; text widths 1.12-1.16, line pitch 1.12 (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.94",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/settings_confirm_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Records of Eminence Set, Remove and claim pages: Commands column and question box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the Commands column and a separate pill question box; Kuluu draws one window with inline text (Kuluu 1c157d340)",
+   "bead": "kuluu-next-zqlo.31.95",
+   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/roe_set_kuluu.png",
+   "identity": "november"
   }
  ]
 }
