@@ -380,11 +380,15 @@ fn the_examine_answers_take_the_list_text_and_tint_without_a_bar() {
     let list = list_entity(&mut app);
     let styles = probe::label_styles(app.world(), list);
     assert!(!styles.is_empty());
-    for (size, spacing, menu_face, proportional) in styles {
+    for (size, _, menu_face, proportional) in styles {
         assert_eq!(size, list_size);
-        assert_eq!(spacing, style::text_size::LIST_ROW_TRACKING_PX);
         assert!(!menu_face);
         assert!(proportional);
+    }
+    let spacings = probe::shown_label_spacings(app.world(), list);
+    assert!(!spacings.is_empty());
+    for spacing in spacings {
+        assert_eq!(spacing, style::text_size::LIST_ROW_TRACKING_PX);
     }
     assert_eq!(
         app.world().get::<CursorRow>(list),

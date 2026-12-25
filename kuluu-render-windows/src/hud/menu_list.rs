@@ -1709,6 +1709,30 @@ pub(super) mod probe {
         pub pointer: bool,
     }
 
+    /// The letter spacing of the label of each visible row of the list on `list`. A hidden
+    /// slot keeps the spacing of the last row it drew.
+    pub fn shown_label_spacings(world: &World, list: Entity) -> Vec<f32> {
+        fn labels(world: &World, entity: Entity, out: &mut Vec<Entity>) {
+            if matches!(world.get::<RowPart>(entity), Some(RowPart::Label)) {
+                out.push(entity);
+            }
+            for child in world.get::<Children>(entity).into_iter().flatten() {
+                labels(world, *child, out);
+            }
+        }
+        let mut found = Vec::new();
+        for row in shown(world, list) {
+            labels(world, row.entity, &mut found);
+        }
+        found
+            .into_iter()
+            .map(|label| match world.get::<LetterSpacing>(label) {
+                Some(LetterSpacing::Px(px)) => *px,
+                _ => 0.0,
+            })
+            .collect()
+    }
+
     /// The font size, letter spacing, menu-face tag and proportional-face tag of
     /// each row label under the list on `list`.
     pub fn label_styles(
