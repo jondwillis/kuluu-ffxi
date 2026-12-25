@@ -6226,6 +6226,53 @@ pub(crate) mod tests {
         }
     }
 
+    fn parse_at_target(
+        line: &str,
+        target: Option<u32>,
+        facts: SlashFacts<'static>,
+    ) -> SlashOutcome {
+        let entities = [
+            crate::view_native::text_input::text_tokens::tests::named_entity(1, "Friend"),
+            WireEntity {
+                kind: kuluu_snapshot::EntityKind::Mob,
+                ..crate::view_native::text_input::text_tokens::tests::named_entity(2, "Rabbit")
+            },
+        ];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            target,
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            facts,
+        )
+    }
+
+    fn engaged() -> SlashFacts<'static> {
+        SlashFacts {
+            attack_stance: true,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn sit_and_sitchair_are_ignored_while_engaged() {
+        for line in ["/sit", "/sit on", "/sitchair", "/sitchair 1"] {
+            let got = parse_at_target(line, Some(2), engaged());
+            assert!(
+                matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{line}: {got:?}"
+            );
+        }
+    }
+
     #[test]
     fn sit_no_arg_toggles() {
         match parse_slash_t("/sit", &empty_entities(), origin(), None, None) {

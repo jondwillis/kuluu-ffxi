@@ -20,7 +20,7 @@ pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
         usage: "[on|off]",
         summary: "sit (locks movement; any movement key stands)",
 
-        handler: |c| parse_sit(c.rest),
+        handler: parse_sit_command,
     },
     Command {
         names: &["jump"],
@@ -217,6 +217,16 @@ impl Plugin for StatusMenuCommandsPlugin {
     }
 }
 
+/// Engaged, the reference ignores `/sit` and `/sitchair`: no line, no request,
+/// and the player stays engaged
+/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
+fn parse_sit_command(c: &SlashCtx) -> SlashOutcome {
+    if c.facts.attack_stance {
+        return SILENT;
+    }
+    parse_sit(c.rest)
+}
+
 /// The reference sits for `/sit zzz`: an unrecognized word toggles.
 pub(super) fn parse_sit(rest: &str) -> SlashOutcome {
     SlashOutcome::SetSitStance(match rest.trim() {
@@ -254,6 +264,9 @@ fn parse_jump(c: &SlashCtx) -> SlashOutcome {
 fn parse_sitchair(c: &SlashCtx) -> SlashOutcome {
     if c.facts.healing {
         return while_healing();
+    }
+    if c.facts.attack_stance {
+        return SILENT;
     }
     let chair = c
         .rest
