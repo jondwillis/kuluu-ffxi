@@ -1235,39 +1235,221 @@ mod tests {
         }
     }
 
-    /// Under Shadows Normal the reference lays one patch for another player in `/sitchair`, the
-    /// same as for the player standing
-    /// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json). Kuluu's own
-    /// chair is not read and keeps its blob.
+    /// Another player in `/sitchair` lays one patch, the same as standing
+    /// (docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json,
+    /// "another player in /sitchair").
     #[test]
     fn another_players_chair_lays_no_shadow() {
         use bevy::ecs::system::RunSystemOnce;
         use kuluu_render_actors::chair_seat::chair_actor_id;
-        const SELF_ID: u32 = 7;
-        const OTHER_ID: u32 = 8;
-        for (sitter, patches) in [(OTHER_ID, 1), (SELF_ID, 2)] {
+        let (mut world, quad) = flat_quad_world();
+        let player = pc_in_the_quad(&mut world, SELF_ID);
+        world.entity_mut(player).insert(IsSelf);
+        pc_in_the_quad(&mut world, OTHER_ID);
+        pc_in_the_quad(&mut world, chair_actor_id(OTHER_ID));
+        world.run_system_once(update_character_shadows).unwrap();
+        assert_eq!(world.get::<Visibility>(quad), Some(&Visibility::Inherited));
+        assert_eq!(flat_quad_grays(&world).len(), QUAD_VERTICES);
+    }
+
+    /// Another player's rod lays nothing and a mounted rider lays nothing under the mount's
+    /// blob (docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json,
+    /// "another player with a fishing rod drawn" and "another player mounted on a chocobo").
+    /// Under High rider and mount both cast (same record, "another player mounted, High"); the
+    /// rod under High is not read and keeps its blob.
+    #[test]
+    fn another_players_rod_and_mounted_rider_lay_nothing_under_normal() {
+        use bevy::ecs::system::RunSystemOnce;
+        for attached in [
+            kuluu_render_actors::fishing_rod::rod_actor_id(OTHER_ID),
+            kuluu_render_actors::scene::mount_actor_id(OTHER_ID),
+        ] {
+            for (setting, patches) in [(SHADOWS_NORMAL, 1), (SHADOWS_HIGH, 2)] {
+                let (mut world, quad) = flat_quad_world();
+                set_shadows(&mut world, setting);
+                let player = pc_in_the_quad(&mut world, SELF_ID);
+                world.entity_mut(player).insert(IsSelf);
+                pc_in_the_quad(&mut world, OTHER_ID);
+                pc_in_the_quad(&mut world, attached);
+                world.run_system_once(update_character_shadows).unwrap();
+                assert_eq!(world.get::<Visibility>(quad), Some(&Visibility::Inherited));
+                assert_eq!(
+                    flat_quad_grays(&world).len(),
+                    patches * QUAD_VERTICES,
+                    "attached {attached:#x} setting {setting}"
+                );
+            }
+        }
+    }
+
+    /// The player's chair darkens the ground in a draw of its own, so the overlap with the
+    /// player's silhouette is darkened twice, under Normal and High
+    /// (docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json,
+    /// "own player in /sitchair" and "own player in /sitchair, High").
+    #[test]
+    fn the_players_chair_lays_a_silhouette_in_a_draw_of_its_own() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render_actors::chair_seat::chair_actor_id;
+        for setting in [SHADOWS_NORMAL, SHADOWS_HIGH] {
             let (mut world, quad) = flat_quad_world();
-            let pc = |world: &mut World, id: u32| {
-                let actor = drawn_actor_in_the_quad(world);
-                world.entity_mut(actor).insert(WorldEntity {
-                    id,
-                    act_index: 0,
-                    kind: kuluu_snapshot::EntityKind::Pc,
-                });
-                actor
-            };
-            let player = pc(&mut world, SELF_ID);
+            set_shadows(&mut world, setting);
+            lay_floor(&mut world);
+            let player = actor_at_origin(&mut world, SELF_ID, 1.0).0;
             world.entity_mut(player).insert(IsSelf);
-            pc(&mut world, OTHER_ID);
-            pc(&mut world, chair_actor_id(sitter));
+            actor_at_origin(&mut world, chair_actor_id(SELF_ID), 0.5);
             world.run_system_once(update_character_shadows).unwrap();
-            assert_eq!(world.get::<Visibility>(quad), Some(&Visibility::Inherited));
+
+            assert_eq!(world.get::<Visibility>(quad), Some(&Visibility::Hidden));
+            let entities = world.resource::<CharacterShadowAssets>().ready.as_ref();
+            let entities = entities.expect("entities");
             assert_eq!(
-                flat_quad_grays(&world).len(),
-                patches * 6,
-                "sitter {sitter}"
+                world.get::<Visibility>(entities.blob),
+                Some(&Visibility::Hidden),
+                "the chair lays no blob"
+            );
+            for draw in [&entities.silhouette, &entities.chair] {
+                assert_eq!(
+                    world.get::<Visibility>(draw.entity),
+                    Some(&Visibility::Inherited)
+                );
+                assert!(world.get::<Camera>(draw.camera).unwrap().is_active);
+            }
+            let distance = |camera| world.get::<Transform>(camera).unwrap().translation.length();
+            assert!(
+                distance(entities.chair.camera) < distance(entities.silhouette.camera),
+                "the chair is framed by its own box"
             );
         }
+    }
+
+    /// The player's chair draws on a silhouette layer apart from the player's, and another
+    /// player's chair on neither
+    /// (docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json,
+    /// "own player in /sitchair").
+    #[test]
+    fn the_players_chair_draws_on_a_layer_of_its_own() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render_actors::chair_seat::chair_actor_id;
+        let mut world = World::new();
+        let (player, player_mesh) = actor_at_origin(&mut world, SELF_ID, 1.0);
+        world.entity_mut(player).insert(IsSelf);
+        let chair_mesh = actor_at_origin(&mut world, chair_actor_id(SELF_ID), 1.0).1;
+        let other_chair_mesh = actor_at_origin(&mut world, chair_actor_id(OTHER_ID), 1.0).1;
+        world.run_system_once(tag_silhouette_meshes).unwrap();
+        let on = |mesh, layer| {
+            world
+                .get::<RenderLayers>(mesh)
+                .is_some_and(|l| l.intersects(&RenderLayers::layer(layer)))
+        };
+        assert!(on(player_mesh, CHARACTER_SHADOW_LAYER));
+        assert!(!on(player_mesh, CHAIR_SHADOW_LAYER));
+        assert!(on(chair_mesh, CHAIR_SHADOW_LAYER));
+        assert!(on(chair_mesh, 0), "the chair still draws in the world");
+        assert!(!on(chair_mesh, CHARACTER_SHADOW_LAYER));
+        assert!(!on(other_chair_mesh, CHAIR_SHADOW_LAYER));
+        assert!(!on(other_chair_mesh, CHARACTER_SHADOW_LAYER));
+    }
+
+    /// The mounted player's silhouette is the mount's alone under Normal, framed by the mount's
+    /// box, and rider with mount under High
+    /// (docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json,
+    /// "own chocobo, low sun, overhead camera" and "own chocobo, low sun, High").
+    #[test]
+    fn the_mounted_player_is_framed_by_the_mount_alone_under_normal() {
+        use bevy::ecs::system::RunSystemOnce;
+        // A rider box wider than the mount box, so the frame tells which boxes it took.
+        const RIDER_HALF: f32 = 3.0;
+        const MOUNT_HALF: f32 = 1.0;
+        for (setting, framed_half) in [(SHADOWS_NORMAL, MOUNT_HALF), (SHADOWS_HIGH, RIDER_HALF)] {
+            let (mut world, _) = flat_quad_world();
+            set_shadows(&mut world, setting);
+            lay_floor(&mut world);
+            let player = actor_at_origin(&mut world, SELF_ID, RIDER_HALF).0;
+            world.entity_mut(player).insert(IsSelf);
+            actor_at_origin(
+                &mut world,
+                kuluu_render_actors::scene::mount_actor_id(SELF_ID),
+                MOUNT_HALF,
+            );
+            world.run_system_once(update_character_shadows).unwrap();
+
+            let entities = world.resource::<CharacterShadowAssets>().ready.as_ref();
+            let camera = entities.expect("entities").silhouette.camera;
+            let extent = world.get::<Transform>(camera).unwrap().translation.length()
+                / SILHOUETTE_DISTANCE_PER_MSS;
+            // The light is overhead, so the extent is near the box's width.
+            assert!(
+                (extent / (2.0 * framed_half) - 1.0).abs() < 0.05,
+                "setting {setting}: {extent}"
+            );
+        }
+    }
+
+    const SELF_ID: u32 = 7;
+    const OTHER_ID: u32 = 8;
+    const SHADOWS_HIGH: u16 = 0;
+    const SHADOWS_NORMAL: u16 = 1;
+    const QUAD_VERTICES: usize = 6;
+
+    fn set_shadows(world: &mut World, setting: u16) {
+        let mut values = ConfigFieldValues::default();
+        values.set(SHADOW_QUALITY_KEY, setting);
+        world.insert_resource(values);
+    }
+
+    fn world_pc(id: u32) -> WorldEntity {
+        WorldEntity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Pc,
+        }
+    }
+
+    /// [`drawn_actor_in_the_quad`] with a world id.
+    fn pc_in_the_quad(world: &mut World, id: u32) -> Entity {
+        let actor = drawn_actor_in_the_quad(world);
+        world.entity_mut(actor).insert(world_pc(id));
+        actor
+    }
+
+    /// A drawn actor and its mesh, feet at the origin, with a cube of half side `half`.
+    fn actor_at_origin(world: &mut World, id: u32, half: f32) -> (Entity, Entity) {
+        let actor = world
+            .spawn((
+                ShadowCaster::default(),
+                world_pc(id),
+                GlobalTransform::IDENTITY,
+                InheritedVisibility::VISIBLE,
+            ))
+            .id();
+        let mesh = world
+            .spawn((
+                FfxiActorMeshChild,
+                Aabb::from_min_max(Vec3::splat(-half), Vec3::splat(half)),
+                GlobalTransform::IDENTITY,
+                InheritedVisibility::VISIBLE,
+                ChildOf(actor),
+            ))
+            .id();
+        (actor, mesh)
+    }
+
+    /// One floor triangle at height 0 around the origin, so a silhouette has ground to lie on.
+    fn lay_floor(world: &mut World) {
+        let mut block = kuluu_render_gfx::dat_mzb::MzbCollisionBlock::default();
+        block.positions = vec![
+            Vec3::new(-24.0, 0.0, -24.0),
+            Vec3::new(-24.0, 0.0, 40.0),
+            Vec3::new(40.0, 0.0, -24.0),
+        ];
+        block.indices = vec![0, 1, 2];
+        block.tri_normals = vec![Vec3::Y];
+        for cx in -2..=1 {
+            for cz in -2..=1 {
+                block.cell_index.insert((cx, cz), vec![0]);
+            }
+        }
+        world.insert_resource(MzbCollisionGeometry::from_block(block));
     }
 
     /// An actor of [`flat_quad_world`] deep enough to take the flat quad.
@@ -1407,26 +1589,35 @@ mod tests {
         world.init_resource::<Assets<CharacterShadowMaterial>>();
         world.init_resource::<MzbCollisionGeometry>();
         let mut meshes = world.resource_mut::<Assets<Mesh>>();
-        let [blob_mesh, quad_mesh, silhouette_mesh] =
+        let [blob_mesh, quad_mesh, silhouette_mesh, chair_mesh] =
             std::array::from_fn(|_| meshes.add(shadow_mesh()));
         world.spawn((
             crate::camera::OperatorCamera,
             ZoneViewCamera,
             GlobalTransform::default(),
         ));
-        let [blob, quad, silhouette] =
+        let [blob, quad, silhouette, chair] =
             std::array::from_fn(|_| world.spawn(Visibility::Hidden).id());
-        let camera = world.spawn((Camera::default(), Transform::default())).id();
+        let [camera, chair_camera] =
+            std::array::from_fn(|_| world.spawn((Camera::default(), Transform::default())).id());
         world.insert_resource(CharacterShadowAssets {
             ready: Some(ShadowEntities {
                 blob_mesh,
                 blob,
                 quad_mesh,
                 quad,
-                silhouette_mesh,
-                silhouette,
-                silhouette_material: Handle::default(),
-                camera,
+                silhouette: SilhouetteDraw {
+                    mesh: silhouette_mesh,
+                    entity: silhouette,
+                    material: Handle::default(),
+                    camera,
+                },
+                chair: SilhouetteDraw {
+                    mesh: chair_mesh,
+                    entity: chair,
+                    material: Handle::default(),
+                    camera: chair_camera,
+                },
             }),
             tried: true,
         });
@@ -1474,7 +1665,7 @@ mod tests {
         world.insert_resource(settings.clone());
         world.insert_resource(ConfigFieldValues::default());
         let camera = world.resource::<CharacterShadowAssets>();
-        let camera = camera.ready.as_ref().expect("entities").camera;
+        let camera = camera.ready.as_ref().expect("entities").silhouette.camera;
         for (value, expected) in [
             (1, Visibility::Inherited),
             (2, Visibility::Hidden),
@@ -1576,47 +1767,23 @@ mod tests {
     #[test]
     fn the_rod_of_the_player_lays_no_blob_of_its_own() {
         use bevy::ecs::system::RunSystemOnce;
-        const SELF_ID: u32 = 7;
-        const OTHER_ID: u32 = 8;
-        for (angler, expected) in [
-            (SELF_ID, Visibility::Hidden),
-            (OTHER_ID, Visibility::Inherited),
-        ] {
+        for setting in [SHADOWS_NORMAL, SHADOWS_HIGH] {
             let (mut world, quad) = flat_quad_world();
-            let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
-            let actor = |world: &mut World, id: u32| {
-                let actor = world
-                    .spawn((
-                        ShadowCaster::default(),
-                        GlobalTransform::from(at),
-                        InheritedVisibility::VISIBLE,
-                        WorldEntity {
-                            id,
-                            act_index: 0,
-                            kind: kuluu_snapshot::EntityKind::Pc,
-                        },
-                    ))
-                    .id();
-                world.spawn((
-                    FfxiActorMeshChild,
-                    Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
-                    GlobalTransform::from(at),
-                    InheritedVisibility::VISIBLE,
-                    ChildOf(actor),
-                ));
-                actor
-            };
-            let player = actor(&mut world, SELF_ID);
+            set_shadows(&mut world, setting);
+            let player = pc_in_the_quad(&mut world, SELF_ID);
             world.entity_mut(player).insert(IsSelf);
-            actor(
+            pc_in_the_quad(
                 &mut world,
-                kuluu_render_actors::fishing_rod::rod_actor_id(angler),
+                kuluu_render_actors::fishing_rod::rod_actor_id(SELF_ID),
             );
             world.run_system_once(update_character_shadows).unwrap();
-            assert_eq!(world.get::<Visibility>(quad), Some(&expected));
+            assert_eq!(world.get::<Visibility>(quad), Some(&Visibility::Hidden));
         }
     }
 
+    /// Mounted, the rider leaves the silhouette under Normal and stays in it under High
+    /// (docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json,
+    /// "own chocobo, low sun, overhead camera" and "own chocobo, low sun, High").
     #[test]
     fn the_ridden_mount_and_own_rod_join_the_self_silhouette() {
         use bevy::ecs::system::RunSystemOnce;
@@ -1667,11 +1834,16 @@ mod tests {
                 .get::<RenderLayers>(mesh)
                 .is_some_and(|l| l.intersects(&RenderLayers::layer(CHARACTER_SHADOW_LAYER)))
         };
-        assert!(tagged(&world, self_mesh));
+        assert!(!tagged(&world, self_mesh), "a mounted rider casts nothing");
         assert!(tagged(&world, mount_mesh));
         assert!(!tagged(&world, other_mount_mesh));
         assert!(tagged(&world, self_rod_mesh));
         assert!(!tagged(&world, other_rod_mesh));
+
+        set_shadows(&mut world, SHADOWS_HIGH);
+        world.run_system_once(tag_silhouette_meshes).unwrap();
+        assert!(tagged(&world, self_mesh));
+        assert!(tagged(&world, mount_mesh));
     }
 
     #[test]
@@ -1708,7 +1880,9 @@ mod tests {
         let blob = world.spawn(Visibility::Inherited).id();
         let quad = world.spawn(Visibility::Inherited).id();
         let silhouette = world.spawn(Visibility::Inherited).id();
+        let chair = world.spawn(Visibility::Inherited).id();
         let camera = world.spawn((Camera::default(), Transform::default())).id();
+        let chair_camera = world.spawn((Camera::default(), Transform::default())).id();
         world.init_resource::<Assets<CharacterShadowMaterial>>();
         world.insert_resource(CharacterShadowAssets {
             ready: Some(ShadowEntities {
@@ -1716,10 +1890,18 @@ mod tests {
                 blob,
                 quad_mesh: Handle::default(),
                 quad,
-                silhouette_mesh: Handle::default(),
-                silhouette,
-                silhouette_material: Handle::default(),
-                camera,
+                silhouette: SilhouetteDraw {
+                    mesh: Handle::default(),
+                    entity: silhouette,
+                    material: Handle::default(),
+                    camera,
+                },
+                chair: SilhouetteDraw {
+                    mesh: Handle::default(),
+                    entity: chair,
+                    material: Handle::default(),
+                    camera: chair_camera,
+                },
             }),
             tried: true,
         });
@@ -1730,7 +1912,9 @@ mod tests {
             world.get::<Visibility>(silhouette),
             Some(&Visibility::Hidden)
         );
+        assert_eq!(world.get::<Visibility>(chair), Some(&Visibility::Hidden));
         assert!(!world.get::<Camera>(camera).unwrap().is_active);
+        assert!(!world.get::<Camera>(chair_camera).unwrap().is_active);
     }
 
     #[test]
