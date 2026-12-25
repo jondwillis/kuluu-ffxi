@@ -511,6 +511,15 @@ pub(super) fn centered_pill_button(label: &str, focused: bool) -> MenuList {
     button
 }
 
+/// The node of a pill button that is as wide as its label: the list hugs its
+/// row and does not stretch across its parent.
+pub(super) fn fitted_pill_node() -> Node {
+    Node {
+        align_self: AlignSelf::FlexStart,
+        ..default()
+    }
+}
+
 /// Spawns the question line and `slots` hidden rows under a list node. `mark`
 /// adds the owner's components to each row.
 pub(super) fn spawn_slots(
