@@ -612,6 +612,11 @@ pub mod text_size {
     pub const BODY: Length = Length::points(15.0);
     /// Names and values of item list rows.
     pub const LIST: Length = Length::points(15.0);
+    /// The lettering of the lobby's small pills: a notice's OK, the "Options"
+    /// window rows and the title Config choices. Sized from the reference's
+    /// File Slot and OK pills
+    /// (docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json).
+    pub const PILL: Length = Length::points(13.0);
     /// The help bar's name and hint.
     pub const HELP: Length = Length::points(15.0);
     /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance

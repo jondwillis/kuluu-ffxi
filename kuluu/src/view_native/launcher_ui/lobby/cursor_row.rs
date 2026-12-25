@@ -3,10 +3,10 @@
 //! lettering on the one the cursor is on.
 
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, text_outline, theme, Length};
+use kuluu_render::hud::style::{space, text_outline, text_size, theme, Length};
 
 use super::question_box::{ANSWER_WIDTH, OK_WIDTH};
-use super::text::proportional;
+use super::text::{proportional, proportional_at};
 
 /// The height of the small lobby pills: a notice's OK and the rows of the
 /// "Options" windows. The reference draws their bodies 15 of its 720 rows,
@@ -119,7 +119,8 @@ pub(crate) fn spawn_ok<'a>(
         border_radius: BorderRadius::MAX,
         ..default()
     };
-    spawn_sized(answers, pill, proportional(text), lit)
+    let lettering = proportional_at(text, text_size::PILL, text_size::LIST_ROW_TRACKING_PX);
+    spawn_sized(answers, pill, lettering, lit)
 }
 
 /// [`spawn`] with the pill's own size and lettering.

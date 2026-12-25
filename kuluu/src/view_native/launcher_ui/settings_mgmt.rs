@@ -22,7 +22,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::text::LetterSpacing;
 use bevy::ui_widgets::{Activate, Button};
-use kuluu_render::hud::style::{self, space, Length};
+use kuluu_render::hud::style::{self, space, text_size, Length};
 use kuluu_render::hud::typography::MenuLabelFace;
 use kuluu_session::lobby_client::CharSlot;
 
@@ -59,11 +59,6 @@ mod entry {
     pub const SAVE_ROW_HELP: usize = 265;
 }
 
-/// The pills of the File Slot list and of the list's Load and Save, sized from the reference frame
-/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
-/// The slot names' size. From the face's advances they lay out at 0.93 to
-/// 0.96 of the reference width, unverified on screen.
-const SLOT_TEXT_SIZE: Length = Length::points(13.0);
 /// The box of a question, the same as the other lobby confirms.
 const CONFIRM_HEIGHT: Length = space::MARGIN.times(9.0);
 /// The mark of an empty slot's line, whose hyphens the face draws narrow.
@@ -582,7 +577,7 @@ fn spawn_slot_window(screen: &mut ChildSpawnerCommands, lit: PickerRow, pickable
 fn slot_lettering(text: impl Into<String>) -> impl Bundle {
     (
         Text::new(text.into()),
-        style::text_font(SLOT_TEXT_SIZE),
+        style::text_font(text_size::PILL),
         MenuLabelFace,
         TextColor(style::theme::TEXT),
         style::text_outline(),
