@@ -2385,12 +2385,11 @@
   {
    "family": "combat",
    "scenario": "Monster that engages a target beside or behind it: drawn turn and weapon draw (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference turns about 55% at once, holds its drawn yaw for the 1.2 s draw, then finishes at 1.64-1.71 s; Kuluu turns it all in 0.38-0.48 s during the draw and cuts the draw clip on both slots at frame 6.5 of 18 (reference slot 0 at 9; slot 1 reaches 17.5 in 4 of 9)",
+   "status": "matched",
+   "reason": "Kuluu d7bf330db: yaw 52-54/104-106 deg at once, held to 1.2 s, done 1.60-1.70 s; slot 0 draw gone at frame 9.5, slot 1 reaches 17.5; turn clip 0.07 s before the draw, cut at the draw start (reference blends 0.17 s).",
    "bead": "kuluu-next-w7r7.164",
-   "evidence": "docs/engage-draw-during-turn-paired-observation-implement-084c-w295-20261225.json; artifacts/implement-084c-w295/; ref 4cb22de1; Kuluu 324cc2919; 2026-12-25",
-   "identity": "november"
+   "evidence": "docs/engage-teleport-talk-turn-check-implement-084c-w338-20261224.json; artifacts/implement-084c-w338/m_result.json; artifacts/implement-084c-w338/s_result.json; against artifacts/implement-084c-w295/",
+   "identity": "084c-w338-d7bf330db"
   },
   {
    "family": "combat",

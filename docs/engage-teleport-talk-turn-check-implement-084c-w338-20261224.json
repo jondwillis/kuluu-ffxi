@@ -1,0 +1,1311 @@
+{
+ "schema_version": 1,
+ "actor": "implement-084c-w338",
+ "date": "2026-12-24",
+ "beads": [
+  "kuluu-next-w7r7.164",
+  "kuluu-next-4c0gv",
+  "kuluu-next-q8f1e.4"
+ ],
+ "identity": {
+  "kuluu": "commit d7bf330db (build/implement-084c-w322/bin/kuluu-d7bf330db, branch implement-084c-w322-a), baseline, --timing (30 FPS), MacBook",
+  "reference": "not launched; stored halves of implement-084c-w295 (engage), w292 (rezone), w314 (talk turn)",
+  "host": "builds ran beside the runs: load 6 to 19 on 10 CPUs; Kuluu perf summaries 29.4 fps, with dips to 24 to 28 fps"
+ },
+ "engage_while_turning": {
+  "server": "local slot 1 (lazy, --why db), Cirdas Caverns 270, synmob race mob 17884152 (synthetic fixture, not LSB-produced behaviour), passive",
+  "unarmed_ink": [
+   {
+    "i": 1,
+    "kind": "90a",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.61,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.43,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.07
+     ],
+     [
+      "wlk1",
+      -0.07
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.09,
+      null
+     ],
+     [
+      "idl1",
+      -1.09,
+      null
+     ],
+     [
+      "idl0",
+      0.17,
+      1
+     ],
+     [
+      "idl0",
+      0.2,
+      1
+     ],
+     [
+      "idl0",
+      0.24,
+      1
+     ],
+     [
+      "idl0",
+      0.27,
+      1
+     ],
+     [
+      "idl0",
+      0.3,
+      1
+     ],
+     [
+      "idl0",
+      0.34,
+      1
+     ],
+     [
+      "idl0",
+      0.37,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.23
+    ],
+    "turn_deg": 91,
+    "done_s": 1.61,
+    "yaw_first_move_s": -0.1,
+    "yaw_at": {
+     "-0.05": 41,
+     "0": 53,
+     "0.1": 53,
+     "0.4": 53,
+     "0.9": 53,
+     "1.2": 53,
+     "1.3": 69,
+     "1.5": 86,
+     "1.64": 90,
+     "1.8": 91
+    }
+   },
+   {
+    "i": 2,
+    "kind": "face",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 17.8,
+    "slot0_gone_s": 1.42,
+    "slot1_max_frame": 17.8,
+    "slot1_gone_s": 1.42,
+    "turn_clips": [],
+    "idl_starts": [],
+    "btl0_start_s": [
+     1.22
+    ],
+    "yaw_moves": 31
+   },
+   {
+    "i": 3,
+    "kind": "90b",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.61,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.43,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.07
+     ],
+     [
+      "wlk1",
+      -0.07
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.02,
+      null
+     ],
+     [
+      "idl1",
+      -1.02,
+      null
+     ],
+     [
+      "idl0",
+      0.17,
+      1
+     ],
+     [
+      "idl0",
+      0.2,
+      1
+     ],
+     [
+      "idl0",
+      0.24,
+      1
+     ],
+     [
+      "idl0",
+      0.27,
+      1
+     ],
+     [
+      "idl0",
+      0.3,
+      1
+     ],
+     [
+      "idl0",
+      0.34,
+      1
+     ],
+     [
+      "idl0",
+      0.37,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.22
+    ],
+    "turn_deg": -89,
+    "done_s": 1.6,
+    "yaw_first_move_s": -0.1,
+    "yaw_at": {
+     "-0.05": 40,
+     "0": 52,
+     "0.1": 52,
+     "0.4": 52,
+     "0.9": 52,
+     "1.2": 52,
+     "1.3": 67,
+     "1.5": 83,
+     "1.64": 87,
+     "1.8": 88
+    }
+   },
+   {
+    "i": 4,
+    "kind": "face",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 17.5,
+    "slot0_gone_s": 1.19,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.19,
+    "turn_clips": [],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.05,
+      null
+     ],
+     [
+      "idl1",
+      -1.05,
+      null
+     ]
+    ],
+    "btl0_start_s": [
+     1.22
+    ],
+    "yaw_moves": 34
+   },
+   {
+    "i": 5,
+    "kind": "180",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.6,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.42,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.08
+     ],
+     [
+      "wlk1",
+      -0.08
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -0.84,
+      null
+     ],
+     [
+      "idl1",
+      -0.84,
+      null
+     ],
+     [
+      "idl0",
+      0.15,
+      1
+     ],
+     [
+      "idl0",
+      0.19,
+      1
+     ],
+     [
+      "idl0",
+      0.22,
+      1
+     ],
+     [
+      "idl0",
+      0.25,
+      1
+     ],
+     [
+      "idl0",
+      0.29,
+      1
+     ],
+     [
+      "idl0",
+      0.32,
+      1
+     ],
+     [
+      "idl0",
+      0.36,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.21
+    ],
+    "turn_deg": -179,
+    "done_s": 1.7,
+    "yaw_first_move_s": -0.11,
+    "yaw_at": {
+     "-0.05": 82,
+     "0": 105,
+     "0.1": 105,
+     "0.4": 105,
+     "0.9": 105,
+     "1.2": 105,
+     "1.3": 136,
+     "1.5": 170,
+     "1.64": 176,
+     "1.8": 178
+    }
+   },
+   {
+    "i": 6,
+    "kind": "90a",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.61,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.43,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.07
+     ],
+     [
+      "wlk1",
+      -0.07
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.08,
+      null
+     ],
+     [
+      "idl1",
+      -1.08,
+      null
+     ],
+     [
+      "idl0",
+      0.17,
+      1
+     ],
+     [
+      "idl0",
+      0.21,
+      1
+     ],
+     [
+      "idl0",
+      0.24,
+      1
+     ],
+     [
+      "idl0",
+      0.27,
+      1
+     ],
+     [
+      "idl0",
+      0.31,
+      1
+     ],
+     [
+      "idl0",
+      0.34,
+      1
+     ],
+     [
+      "idl0",
+      0.37,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.22
+    ],
+    "turn_deg": 91,
+    "done_s": 1.6,
+    "yaw_first_move_s": -0.09,
+    "yaw_at": {
+     "-0.05": 42,
+     "0": 54,
+     "0.1": 54,
+     "0.4": 54,
+     "0.9": 54,
+     "1.2": 54,
+     "1.3": 70,
+     "1.5": 86,
+     "1.64": 90,
+     "1.8": 91
+    }
+   },
+   {
+    "i": 7,
+    "kind": "face",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 17.5,
+    "slot0_gone_s": 1.45,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.45,
+    "turn_clips": [],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.08,
+      null
+     ],
+     [
+      "idl1",
+      -1.08,
+      null
+     ]
+    ],
+    "btl0_start_s": [
+     1.25
+    ],
+    "yaw_moves": 32
+   },
+   {
+    "i": 8,
+    "kind": "90b",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.62,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.45,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.07
+     ],
+     [
+      "wlk1",
+      -0.07
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.31,
+      null
+     ],
+     [
+      "idl1",
+      -1.31,
+      null
+     ],
+     [
+      "idl0",
+      0.2,
+      1
+     ],
+     [
+      "idl0",
+      0.22,
+      1
+     ],
+     [
+      "idl0",
+      0.24,
+      1
+     ],
+     [
+      "idl0",
+      0.29,
+      1
+     ],
+     [
+      "idl0",
+      0.31,
+      1
+     ],
+     [
+      "idl0",
+      0.35,
+      1
+     ],
+     [
+      "idl0",
+      0.38,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.23
+    ],
+    "turn_deg": -89,
+    "done_s": 1.62,
+    "yaw_first_move_s": -0.1,
+    "yaw_at": {
+     "-0.05": 41,
+     "0": 52,
+     "0.1": 52,
+     "0.4": 52,
+     "0.9": 52,
+     "1.2": 52,
+     "1.3": 61,
+     "1.5": 84,
+     "1.64": 87,
+     "1.8": 88
+    }
+   },
+   {
+    "i": 9,
+    "kind": "face",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 17.5,
+    "slot0_gone_s": 1.19,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.19,
+    "turn_clips": [],
+    "idl_starts": [
+     [
+      "idl0",
+      -0.92,
+      null
+     ],
+     [
+      "idl1",
+      -0.92,
+      null
+     ]
+    ],
+    "btl0_start_s": [
+     1.22
+    ],
+    "yaw_moves": 33
+   },
+   {
+    "i": 10,
+    "kind": "180",
+    "draw_clip": "ink0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.61,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.41,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.07
+     ],
+     [
+      "wlk1",
+      -0.07
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.12,
+      null
+     ],
+     [
+      "idl1",
+      -1.12,
+      null
+     ],
+     [
+      "idl0",
+      0.17,
+      1
+     ],
+     [
+      "idl0",
+      0.2,
+      1
+     ],
+     [
+      "idl0",
+      0.24,
+      1
+     ],
+     [
+      "idl0",
+      0.27,
+      1
+     ],
+     [
+      "idl0",
+      0.3,
+      1
+     ],
+     [
+      "idl0",
+      0.34,
+      1
+     ],
+     [
+      "idl0",
+      0.37,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.21
+    ],
+    "turn_deg": -179,
+    "done_s": 1.68,
+    "yaw_first_move_s": -0.09,
+    "yaw_at": {
+     "-0.05": 82,
+     "0": 104,
+     "0.1": 104,
+     "0.4": 104,
+     "0.9": 104,
+     "1.2": 104,
+     "1.3": 135,
+     "1.5": 170,
+     "1.64": 176,
+     "1.8": 178
+    }
+   }
+  ],
+  "scythe_inf": [
+   {
+    "i": 1,
+    "kind": "face",
+    "draw_clip": "inf0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 17.5,
+    "slot0_gone_s": 1.18,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.18,
+    "turn_clips": [],
+    "idl_starts": [
+     [
+      "idl0",
+      -0.98,
+      null
+     ],
+     [
+      "idl1",
+      -0.98,
+      null
+     ]
+    ],
+    "btl0_start_s": [
+     1.22
+    ],
+    "yaw_moves": 32
+   },
+   {
+    "i": 2,
+    "kind": "90a",
+    "draw_clip": "inf0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.61,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.42,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.07
+     ],
+     [
+      "wlk1",
+      -0.07
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.48,
+      null
+     ],
+     [
+      "idl1",
+      -1.48,
+      null
+     ],
+     [
+      "idl0",
+      0.17,
+      1
+     ],
+     [
+      "idl0",
+      0.21,
+      1
+     ],
+     [
+      "idl0",
+      0.24,
+      1
+     ],
+     [
+      "idl0",
+      0.27,
+      1
+     ],
+     [
+      "idl0",
+      0.31,
+      1
+     ],
+     [
+      "idl0",
+      0.34,
+      1
+     ],
+     [
+      "idl0",
+      0.38,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.22
+    ],
+    "turn_deg": 91,
+    "done_s": 1.6,
+    "yaw_first_move_s": -0.09,
+    "yaw_at": {
+     "-0.05": 41,
+     "0": 53,
+     "0.1": 53,
+     "0.4": 53,
+     "0.9": 53,
+     "1.2": 53,
+     "1.3": 69,
+     "1.5": 86,
+     "1.64": 89,
+     "1.8": 91
+    }
+   },
+   {
+    "i": 3,
+    "kind": "180",
+    "draw_clip": "inf0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.62,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.43,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.07
+     ],
+     [
+      "wlk1",
+      -0.07
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.07,
+      null
+     ],
+     [
+      "idl1",
+      -1.07,
+      null
+     ],
+     [
+      "idl0",
+      0.17,
+      1
+     ],
+     [
+      "idl0",
+      0.2,
+      1
+     ],
+     [
+      "idl0",
+      0.23,
+      1
+     ],
+     [
+      "idl0",
+      0.28,
+      1
+     ],
+     [
+      "idl0",
+      0.33,
+      1
+     ],
+     [
+      "idl0",
+      0.35,
+      1
+     ],
+     [
+      "idl0",
+      0.38,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.22
+    ],
+    "turn_deg": -179,
+    "done_s": 1.68,
+    "yaw_first_move_s": -0.1,
+    "yaw_at": {
+     "-0.05": 85,
+     "0": 106,
+     "0.1": 106,
+     "0.4": 106,
+     "0.9": 106,
+     "1.2": 106,
+     "1.3": 125,
+     "1.5": 168,
+     "1.64": 175,
+     "1.8": 178
+    }
+   },
+   {
+    "i": 4,
+    "kind": "90b",
+    "draw_clip": "inf0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 9.5,
+    "slot0_gone_s": 0.61,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.43,
+    "turn_clips": [
+     [
+      "wlk0",
+      -0.07
+     ],
+     [
+      "wlk1",
+      -0.07
+     ]
+    ],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.22,
+      null
+     ],
+     [
+      "idl1",
+      -1.22,
+      null
+     ],
+     [
+      "idl0",
+      0.17,
+      1
+     ],
+     [
+      "idl0",
+      0.2,
+      1
+     ],
+     [
+      "idl0",
+      0.24,
+      1
+     ],
+     [
+      "idl0",
+      0.27,
+      1
+     ],
+     [
+      "idl0",
+      0.31,
+      1
+     ],
+     [
+      "idl0",
+      0.34,
+      1
+     ],
+     [
+      "idl0",
+      0.37,
+      1
+     ]
+    ],
+    "btl0_start_s": [
+     1.22
+    ],
+    "turn_deg": -89,
+    "done_s": 1.6,
+    "yaw_first_move_s": -0.09,
+    "yaw_at": {
+     "-0.05": 40,
+     "0": 52,
+     "0.1": 52,
+     "0.4": 52,
+     "0.9": 52,
+     "1.2": 52,
+     "1.3": 67,
+     "1.5": 83,
+     "1.64": 87,
+     "1.8": 88
+    }
+   },
+   {
+    "i": 5,
+    "kind": "face",
+    "draw_clip": "inf0",
+    "draw_starts_slot0": 1,
+    "slot0_max_frame": 17.5,
+    "slot0_gone_s": 1.42,
+    "slot1_max_frame": 17.5,
+    "slot1_gone_s": 1.42,
+    "turn_clips": [],
+    "idl_starts": [
+     [
+      "idl0",
+      -1.1,
+      null
+     ],
+     [
+      "idl1",
+      -1.1,
+      null
+     ]
+    ],
+    "btl0_start_s": [
+     1.21
+    ],
+    "yaw_moves": 32
+   }
+  ],
+  "player_attack": [
+   {
+    "i": 1,
+    "kind": "90a",
+    "heading_set": 60,
+    "heading_before": 60,
+    "heading_after": 60,
+    "draw": "in00",
+    "slot0_max": 17.5,
+    "slot1_max": 17.5,
+    "turn_clips": []
+   },
+   {
+    "i": 2,
+    "kind": "face",
+    "heading_set": 252,
+    "heading_before": 252,
+    "heading_after": 252,
+    "draw": "in00",
+    "slot0_max": 17.5,
+    "slot1_max": 17.5,
+    "turn_clips": []
+   },
+   {
+    "i": 3,
+    "kind": "180",
+    "heading_set": 124,
+    "heading_before": 124,
+    "heading_after": 124
+   },
+   {
+    "i": 4,
+    "kind": "90b",
+    "heading_set": 188,
+    "heading_before": 188,
+    "heading_after": 188
+   }
+  ],
+  "summary": {
+   "turning_runs": 9,
+   "facing_runs": 6,
+   "drawn_yaw_90": "52 to 54 degrees by 0.0 s, held to 1.2 s, done 1.60 to 1.62 s (reference 49 to 50, held, 1.64)",
+   "drawn_yaw_180": "104 to 106 degrees by 0.0 s, held to 1.2 s, done 1.68 to 1.70 s (reference 98 to 99, held, 1.71)",
+   "turn_clip_lead_s": "0.07 to 0.08 before the draw (reference 0.10)",
+   "slot0_draw": "last frame 9.5, gone at 0.60 to 0.62 s (reference 9.0, 0.61 to 0.62)",
+   "slot1_draw": "17.5 in 9 of 9 (reference 4 of 9)",
+   "facing": "17.5 to 17.8 on both slots in 6 of 6; player engage at 90 and facing: no turn, draw 17.5 (2 runs; the mob died before the other 2)",
+   "residual": "the draw cuts the turn step: wlk0 ends at the draw start; the reference blends it out over 0.17 s. Draw to btl0 blend: ink1 ends 1.44 to 1.48 s on turning runs (reference 1.74 to 1.75 where slot 1 survives), 1.22 to 1.49 s on facing runs (reference 1.57 to 1.58). Not turn-specific."
+  },
+  "result": "matched within tolerance"
+ },
+ "rezone": {
+  "server": "shared xi-trial, zone 230; observer Lobbykone, headless partner Trialik; positions restored by UPDATE",
+  "method": "ten '!pos x 2 z 230' lines 12 s apart; model_draws polled at about 17 Hz; KULUU_TRACE_IN_IDS=0x00D",
+  "moves": [
+   {
+    "n": 1,
+    "line": "!pos 8 2 -18 230",
+    "line_to_spawn_s": 11.4,
+    "spawn_to_dispatch_s": 0.06,
+    "first_visible_s": 0.117,
+    "full_s": 0.117,
+    "samples_between_despawn_and_spawn": 88,
+    "samples_drawn_in_gap": 0,
+    "samples_after_first_missing": 2
+   },
+   {
+    "n": 2,
+    "line": "!pos 10 2 -22 230",
+    "line_to_spawn_s": 9.55,
+    "spawn_to_dispatch_s": 0.076,
+    "first_visible_s": 0.14,
+    "full_s": 0.14,
+    "samples_between_despawn_and_spawn": 73,
+    "samples_drawn_in_gap": 0,
+    "samples_after_first_missing": 0
+   },
+   {
+    "n": 3,
+    "line": "!pos 6 2 -20 230",
+    "line_to_spawn_s": 11.09,
+    "spawn_to_dispatch_s": 0.051,
+    "first_visible_s": 0.139,
+    "full_s": 0.139,
+    "samples_between_despawn_and_spawn": 102,
+    "samples_drawn_in_gap": 1,
+    "samples_after_first_missing": 2
+   },
+   {
+    "n": 4,
+    "line": "!pos 12 2 -19 230",
+    "line_to_spawn_s": 10.57,
+    "spawn_to_dispatch_s": 0.047,
+    "first_visible_s": 0.109,
+    "full_s": 0.109,
+    "samples_between_despawn_and_spawn": 82,
+    "samples_drawn_in_gap": 0,
+    "samples_after_first_missing": 0
+   },
+   {
+    "n": 5,
+    "line": "!pos 7 2 -17 230",
+    "line_to_spawn_s": 13.32,
+    "spawn_to_dispatch_s": 0.072,
+    "first_visible_s": 0.153,
+    "full_s": 0.153,
+    "samples_between_despawn_and_spawn": 104,
+    "samples_drawn_in_gap": 1,
+    "samples_after_first_missing": 5
+   },
+   {
+    "n": 6,
+    "line": "!pos 11 2 -21 230",
+    "line_to_spawn_s": 13.23,
+    "spawn_to_dispatch_s": 0.046,
+    "first_visible_s": 0.102,
+    "full_s": 0.102,
+    "samples_between_despawn_and_spawn": 53,
+    "samples_drawn_in_gap": 0,
+    "samples_after_first_missing": 12
+   },
+   {
+    "n": 7,
+    "line": "!pos 8 2 -20 230",
+    "line_to_spawn_s": 14.8,
+    "spawn_to_dispatch_s": 0.047,
+    "first_visible_s": 0.117,
+    "full_s": 0.117,
+    "samples_between_despawn_and_spawn": 91,
+    "samples_drawn_in_gap": 0,
+    "samples_after_first_missing": 0
+   },
+   {
+    "n": 8,
+    "line": "!pos 14 2 -18 230",
+    "line_to_spawn_s": 8.87,
+    "spawn_to_dispatch_s": 0.066,
+    "first_visible_s": 0.159,
+    "full_s": 0.159,
+    "samples_between_despawn_and_spawn": 79,
+    "samples_drawn_in_gap": 1,
+    "samples_after_first_missing": 0
+   },
+   {
+    "n": 9,
+    "line": "!pos 6 2 -18 230",
+    "line_to_spawn_s": 11.74,
+    "spawn_to_dispatch_s": 0.066,
+    "first_visible_s": 0.128,
+    "full_s": 0.128,
+    "samples_between_despawn_and_spawn": 80,
+    "samples_drawn_in_gap": 0,
+    "samples_after_first_missing": 0
+   },
+   {
+    "n": 10,
+    "line": "!pos 10 2 -20 230",
+    "line_to_spawn_s": 10.74,
+    "spawn_to_dispatch_s": 0.075,
+    "first_visible_s": 0.156,
+    "full_s": 0.156,
+    "samples_between_despawn_and_spawn": 91,
+    "samples_drawn_in_gap": 1,
+    "samples_after_first_missing": 0
+   }
+  ],
+  "zone_in": "observer zone-in with the partner in place: spawn 0x00D to 'actor dispatch (pc)' 0.072 s",
+  "summary": "spawn to dispatch 0.046 to 0.076 s (10 of 10); fully drawn 0.10 to 0.16 s after the packet (reference 1.07 to 1.75 s)",
+  "result": "late draw fixed; earlier than the reference, row stays different (undecided, kuluu-next-9go4a)"
+ },
+ "talk_turn": {
+  "server": "shared xi-trial, zone 230, Femitte 17719491 (rest heading 97, unchanged after each talk)",
+  "method": "agent talk action, Enter about 6 s after the dialog opened; motion_trace.py and KULUU_TRACE_YAW",
+  "places": {
+   "behind": [
+    -15.0,
+    14.3
+   ],
+   "side": [
+    -15.1,
+    10.0
+   ],
+   "small": [
+    -20.04,
+    11.4
+   ]
+  },
+  "yaw": {
+   "behind": {
+    "turn": {
+     "total_rad": 3.13,
+     "goal": 0.772,
+     "factor_per_15th": 0.586,
+     "tau_s": 0.1249,
+     "n": 15,
+     "rem_every_2_frames": [
+      2.378,
+      1.373,
+      0.8,
+      0.462,
+      0.267,
+      0.154,
+      0.089,
+      0.051
+     ],
+     "dt_first": [
+      0.0,
+      0.068,
+      0.135,
+      0.204,
+      0.272,
+      0.341,
+      0.41,
+      0.478
+     ]
+    },
+    "return": {
+     "total_rad": 3.13,
+     "goal": -2.381,
+     "factor_per_15th": 0.585,
+     "tau_s": 0.1243,
+     "n": 15,
+     "rem_every_2_frames": [
+      2.384,
+      1.396,
+      0.809,
+      0.472,
+      0.273,
+      0.159,
+      0.092,
+      0.053
+     ],
+     "dt_first": [
+      0.0,
+      0.067,
+      0.133,
+      0.201,
+      0.269,
+      0.337,
+      0.405,
+      0.474
+     ]
+    }
+   },
+   "side": {
+    "turn": {
+     "total_rad": 1.561,
+     "goal": -0.82,
+     "factor_per_15th": 0.577,
+     "tau_s": 0.1213,
+     "n": 12,
+     "rem_every_2_frames": [
+      1.274,
+      0.736,
+      0.433,
+      0.241,
+      0.14,
+      0.074,
+      0.044,
+      0.025
+     ],
+     "dt_first": [
+      0.0,
+      0.048,
+      0.118,
+      0.186,
+      0.258,
+      0.338,
+      0.4,
+      0.467
+     ]
+    },
+    "return": {
+     "total_rad": 1.561,
+     "goal": -2.381,
+     "factor_per_15th": 0.58,
+     "tau_s": 0.1222,
+     "n": 10,
+     "rem_every_2_frames": [
+      1.206,
+      0.688,
+      0.347,
+      0.199,
+      0.116,
+      0.039,
+      0.023,
+      0.014
+     ],
+     "dt_first": [
+      0.0,
+      0.084,
+      0.159,
+      0.234,
+      0.295,
+      0.436,
+      0.494,
+      0.569
+     ]
+    }
+   },
+   "small": {
+    "turn": {
+     "total_rad": 0.489,
+     "goal": -2.87,
+     "factor_per_15th": 0.585,
+     "tau_s": 0.1244,
+     "n": 8,
+     "rem_every_2_frames": [
+      0.375,
+      0.217,
+      0.126,
+      0.073,
+      0.043,
+      0.025,
+      0.014,
+      0.008
+     ],
+     "dt_first": [
+      0.0,
+      0.068,
+      0.135,
+      0.203,
+      0.271,
+      0.339,
+      0.408,
+      0.476
+     ]
+    },
+    "return": {
+     "total_rad": 0.489,
+     "goal": -2.381,
+     "factor_per_15th": 0.585,
+     "tau_s": 0.1243,
+     "n": 8,
+     "rem_every_2_frames": [
+      0.372,
+      0.215,
+      0.124,
+      0.071,
+      0.041,
+      0.024,
+      0.014,
+      0.008
+     ],
+     "dt_first": [
+      0.0,
+      0.068,
+      0.136,
+      0.205,
+      0.273,
+      0.341,
+      0.408,
+      0.477
+     ]
+    }
+   }
+  },
+  "steps": {
+   "behind_in": "wlk0/wlk1 second half (frames 9.2 to 15.8), 0.37 s to finish",
+   "behind_back": "first half (0.7 to 7.3)",
+   "side_in": "first half",
+   "side_back": "second half",
+   "small_0.489_rad_20_steps": "no step, both ways"
+  },
+  "onset_s": {
+   "step_after_first_yaw_change": "0.015 to 0.05",
+   "close_to_return_yaw": "0.04 to 0.05 (reference 0.13)",
+   "close_to_return_step": "0.065 to 0.095 (reference 0.067)"
+  },
+  "eased_factor_per_1_15_s": "0.577 to 0.586 (reference 0.586)",
+  "result": "matched"
+ },
+ "goldens": "none: pair_state has no drawn-yaw, clip or packet-time path",
+ "artifacts": "artifacts/implement-084c-w338/"
+}
