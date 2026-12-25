@@ -444,11 +444,57 @@
   {
    "family": "ui",
    "scenario": "Config > Log Settings window panel: title face",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Panel title is italic bold, as log_w1_chat_ref.png",
+   "bead": "kuluu-next-zqlo.31.46",
+   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/logtitle_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config toggle lists and Font Colors list: proportional row face and label widths",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.53",
+   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/chatfilters_pair.png; artifacts/implement-084c-w270/effects_pair.png; artifacts/implement-084c-w270/fontchat_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config > Log Settings window panel: row face",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the panel title upright regular; reference log_w1_chat_ref.png draws it italic bold",
-   "bead": "kuluu-next-zqlo.31.46",
-   "evidence": "docs/ui-check-batch13b-record-implement-084c-w250-20261225.json",
+   "reason": "Rows draw monospace, 0.91 of the reference width",
+   "bead": "kuluu-next-zqlo.31.53",
+   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/logtitle_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Menu help bar title: proportional face, and an over-wide title scrolls (Customization, Search by Area)",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.33",
+   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/searcharea_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Help bar hint, Config form labels, Font Colors preview and item rows: proportional face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the monospace body face",
+   "bead": "kuluu-next-zqlo.31.74",
+   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/fontchat_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config > Log Settings window panel: title page arrows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Red dashes instead of arrows",
+   "bead": "kuluu-next-zqlo.31.76",
+   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/logtitle_pair.png",
    "identity": "november"
   }
  ]
