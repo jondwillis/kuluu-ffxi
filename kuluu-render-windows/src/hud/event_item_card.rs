@@ -16,13 +16,12 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use bevy::text::{LetterSpacing, LineHeight};
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{
-    set_display, DETAIL_FONT_PX, DETAIL_ICON_GAP_PX, DETAIL_ICON_PX, DETAIL_INSET_X,
-    DETAIL_LINE_PX, DETAIL_WIDTH_PX,
+    detail_text_style, set_display, DETAIL_ICON_GAP_PX, DETAIL_ICON_PX, DETAIL_INSET_X,
+    DETAIL_WIDTH_PX,
 };
 use crate::hud::item_ui::{self, set_icon};
 use crate::hud::style::{self, theme};
@@ -153,9 +152,7 @@ pub(super) fn spawn_item_card(
                     .spawn((
                         EventItemCardName,
                         Text::new(String::new()),
-                        style::text_font(DETAIL_FONT_PX),
-                        LineHeight::Px(DETAIL_LINE_PX),
-                        LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
+                        detail_text_style(),
                         TextLayout::no_wrap(),
                         TextColor(theme::TITLE),
                         Node {
@@ -169,9 +166,7 @@ pub(super) fn spawn_item_card(
                     let row = c.spawn((
                         EventItemCardRow(i),
                         crate::hud::tinted_text::TintedText::default(),
-                        style::text_font(DETAIL_FONT_PX),
-                        LineHeight::Px(DETAIL_LINE_PX),
-                        LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
+                        detail_text_style(),
                         TextColor(theme::TEXT),
                         Node {
                             width: Val::Percent(100.0),
@@ -300,6 +295,7 @@ pub(super) fn show_item_card(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::text::LetterSpacing;
     use kuluu_snapshot::DialogState;
 
     fn app_with_card() -> App {
@@ -353,6 +349,26 @@ mod tests {
         assert_eq!(card_display(&mut app), Display::Flex);
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
         assert_eq!(card_display(&mut app), Display::None, "the event ended");
+    }
+
+    #[test]
+    fn the_card_name_and_rows_take_the_proportional_list_face() {
+        let mut app = app_with_card();
+        app.update();
+        let mut texts = app.world_mut().query_filtered::<(
+            &LetterSpacing,
+            Has<crate::hud::typography::ProportionalFace>,
+        ), Or<(With<EventItemCardName>, With<EventItemCardRow>)>>(
+        );
+        let texts: Vec<_> = texts.iter(app.world()).collect();
+        assert_eq!(texts.len(), CARD_ROWS + 1);
+        for (spacing, proportional) in texts {
+            assert_eq!(
+                *spacing,
+                LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX)
+            );
+            assert!(proportional);
+        }
     }
 
     #[test]

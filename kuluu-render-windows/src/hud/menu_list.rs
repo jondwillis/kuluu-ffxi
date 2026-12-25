@@ -29,7 +29,7 @@ use super::list_view;
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::pixel_shape::{self, Span};
 use super::style::{self, theme, Length};
-use super::typography::MenuLabelFace;
+use super::typography::{MenuLabelFace, ProportionalFace};
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
 #[cfg(test)]
@@ -158,7 +158,7 @@ pub(super) enum RowText {
     /// The narrow oblique face of the command lists.
     #[default]
     Menu,
-    /// The upright body face at the item list size, as Currencies rows draw.
+    /// The upright proportional face at the item list size, as Currencies rows draw.
     List,
 }
 
@@ -648,7 +648,7 @@ pub(super) fn spawn_slots_in(
                 TextColor(NOTE_ARROW_COLOR),
                 TextLayout::no_wrap(),
             ));
-            row.spawn((
+            let mut note = row.spawn((
                 RowPart::Note,
                 Node {
                     display: Display::None,
@@ -659,6 +659,9 @@ pub(super) fn spawn_slots_in(
                 TextColor(theme::FAINT),
                 TextLayout::no_wrap(),
             ));
+            if role == RowText::List {
+                note.insert(ProportionalFace);
+            }
             row.spawn((
                 RowPart::Mark,
                 Node {
@@ -687,7 +690,14 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText) {
             size,
             theme::TEXT,
         ),
-        RowText::List => style::spawn_outlined(cell, Node::default(), main, "", size, theme::TEXT),
+        RowText::List => style::spawn_outlined(
+            cell,
+            Node::default(),
+            (main, ProportionalFace),
+            "",
+            size,
+            theme::TEXT,
+        ),
     }
 }
 
@@ -1135,7 +1145,7 @@ fn draw_menu_lists(
                         .flat_map(|layers| layers.iter());
                     let column = list_node.min_width == style::space::PANEL_WIDTH.val();
                     let spacing = LetterSpacing::Px(match role {
-                        Some(RowText::List) => style::text_size::NARROW_TRACKING_PX,
+                        Some(RowText::List) => style::text_size::LIST_ROW_TRACKING_PX,
                         _ if column => pill_label_spacing(row),
                         _ => 0.0,
                     });
@@ -1463,9 +1473,12 @@ pub(super) mod probe {
         pub pointer: bool,
     }
 
-    /// The font size, letter spacing and menu-face tag of each row label under
-    /// the list on `list`.
-    pub fn label_styles(world: &World, list: Entity) -> Vec<(bevy::text::FontSize, f32, bool)> {
+    /// The font size, letter spacing, menu-face tag and proportional-face tag of
+    /// each row label under the list on `list`.
+    pub fn label_styles(
+        world: &World,
+        list: Entity,
+    ) -> Vec<(bevy::text::FontSize, f32, bool, bool)> {
         fn walk(world: &World, entity: Entity, out: &mut Vec<Entity>) {
             out.push(entity);
             for child in world.get::<Children>(entity).into_iter().flatten() {
@@ -1483,7 +1496,12 @@ pub(super) mod probe {
                     Some(LetterSpacing::Px(px)) => *px,
                     _ => 0.0,
                 };
-                (size, spacing, world.get::<MenuLabelFace>(e).is_some())
+                (
+                    size,
+                    spacing,
+                    world.get::<MenuLabelFace>(e).is_some(),
+                    world.get::<ProportionalFace>(e).is_some(),
+                )
             })
             .collect()
     }

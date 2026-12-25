@@ -618,8 +618,7 @@ mod tests {
         );
     }
 
-    /// The rows are upright list text: without the menu face tag, the
-    /// typography provider leaves them in the body face.
+    /// The reference draws the rows upright and proportional.
     #[test]
     fn rows_draw_in_the_upright_list_text_role() {
         let mut app = App::new();
@@ -641,11 +640,22 @@ mod tests {
         let styles = menu_list::probe::label_styles(app.world(), list);
         assert!(!styles.is_empty());
         let size = style::text_font(style::text_size::LIST).font_size;
-        for (font_size, spacing, menu_face) in styles {
+        for (font_size, spacing, menu_face, proportional) in styles {
             assert_eq!(font_size, size);
-            assert_eq!(spacing, style::text_size::NARROW_TRACKING_PX);
+            assert_eq!(spacing, style::text_size::LIST_ROW_TRACKING_PX);
             assert!(!menu_face);
+            assert!(proportional);
         }
+        let mut values = app
+            .world_mut()
+            .query::<(&Text, Has<crate::hud::typography::ProportionalFace>)>();
+        let values: Vec<bool> = values
+            .iter(app.world())
+            .filter(|(text, _)| text.0 == "0")
+            .map(|(_, proportional)| proportional)
+            .collect();
+        assert!(!values.is_empty());
+        assert!(values.into_iter().all(|proportional| proportional));
     }
 
     #[test]
