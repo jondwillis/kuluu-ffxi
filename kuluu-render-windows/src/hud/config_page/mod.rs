@@ -41,7 +41,7 @@ pub use list::{
     STATE_CHIME, STATE_HOLD, STATE_MASK,
 };
 pub use list_presenter::ListPagePresenterPlugin;
-pub(in crate::hud) use list_presenter::{row_label, row_tracking_px};
+pub(in crate::hud) use list_presenter::{row_label, row_tracking_px, spawn_title_text};
 pub use presenter::{
     ConfigPagePointer, ConfigPagePointerSet, ConfigPagePresenterPlugin, ConfigPagePresenterSet,
     ConfigPageText, ConfigSliderTrack,

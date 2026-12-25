@@ -1,6 +1,6 @@
 use super::presenter::{
     rgb, ColorSampleText, ColorSlot, ColorSlotText, ConfigListWindow, EditorFill, EditorStop,
-    LogChip, LogChipText, LogLabelText, ResetBox, ResetOption,
+    LogChip, LogChipText, LogLabelText, LogTitle, ResetBox, ResetOption,
 };
 use super::*;
 use crate::hud::config_page::ConfigPageIdExt;
@@ -851,4 +851,15 @@ fn a_submenu_publishes_its_title_and_row_help() {
         dynamic.config_row_opens(MenuKind::ConfigCategories, "Font Colors"),
         Some(MenuKind::ConfigSubmenu(ConfigSubmenuId::FontColors))
     );
+}
+
+#[test]
+fn the_log_panel_title_takes_the_page_title_face() {
+    let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
+    let mut titles = app
+        .world_mut()
+        .query_filtered::<(&Text, Has<crate::hud::typography::MenuLabelFace>), With<LogTitle>>();
+    let (text, menu_face) = titles.single(app.world()).unwrap();
+    assert_eq!(text.0, "Log Settings (Window 1)");
+    assert!(menu_face);
 }
