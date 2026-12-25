@@ -313,6 +313,7 @@ pub(crate) fn dialog_input_system(
     mut moogle_storage: Option<ResMut<MoogleStorageRequest>>,
     pad_pressed: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
     mut layout: Option<ResMut<kuluu_render::mog_layout::MogLayoutCursor>>,
+    layout_view: Option<Res<kuluu_render::mog_layout_view::MogLayoutView>>,
     mut cues: DialogCues,
     exit_hold: Option<Res<MogHouseExitHold>>,
     change_map: Option<Res<ChangeMapCatalog>>,
@@ -358,7 +359,18 @@ pub(crate) fn dialog_input_system(
             continue;
         }
         if let Some(layout) = layout.as_deref_mut() {
-            if layout_placing_key(&ev.logical_key, &bindings, &scene_state, layout, &cmd_tx.0) {
+            let view = layout_view
+                .as_deref()
+                .map(|view| view.mode)
+                .unwrap_or_default();
+            if layout_placing_key(
+                &ev.logical_key,
+                &bindings,
+                &scene_state,
+                layout,
+                view,
+                &cmd_tx.0,
+            ) {
                 continue;
             }
         }
@@ -429,14 +441,15 @@ fn ranking_window_key(
 /// (docs/mog-layout-reference-observations-20261216.json). On the grid an arrow
 /// moves the furnishing one cell: Right is east and Up is north. Enter places
 /// it unless the cell is blocked, and then does nothing. In the view with no
-/// menu an arrow moves the object cursor and Enter opens that furnishing's
-/// menu. Other keys, Escape among them, go to the dialog handler. Returns
-/// whether the key was taken here.
+/// menu an arrow moves the object cursor the way it points on the screen in
+/// `view`, and Enter opens that furnishing's menu. Other keys, Escape among
+/// them, go to the dialog handler. Returns whether the key was taken here.
 fn layout_placing_key(
     key: &Key,
     bindings: &Bindings,
     scene_state: &SceneState,
     layout: &mut kuluu_render::mog_layout::MogLayoutCursor,
+    view: kuluu_render::mog_layout_view::LayoutViewMode,
     cmd_tx: &Sender<AgentCommand>,
 ) -> bool {
     let level = scene_state
@@ -459,7 +472,8 @@ fn layout_placing_key(
     .find(|(action, _)| bindings.matches_logical(*action, key));
     if let Some((_, (columns, rows))) = step {
         if selecting {
-            layout.step_object(columns, rows);
+            let (east, north) = view.screen_arrow(columns, rows);
+            layout.step_object(east, north);
         } else {
             layout.step(columns, rows);
         }

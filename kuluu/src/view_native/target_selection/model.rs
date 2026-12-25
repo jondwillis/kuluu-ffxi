@@ -125,7 +125,7 @@ impl<'a> CycleCamera<'a> {
     /// The left-to-right screen key of `world`. A depth under one yalm counts
     /// as one. A current target behind the camera keys as if mirrored in front;
     /// the reference ring never contains such an actor, so that case is unobserved.
-    fn key(&self, world: Vec3) -> f32 {
+    pub(super) fn key(&self, world: Vec3) -> f32 {
         let view = self.to_view.transform_point3(world);
         self.focal * view.x / view.z.abs().max(1.0)
     }
@@ -334,6 +334,26 @@ mod tests {
         assert_eq!(
             walk(&entities, 1, CycleDirection::Backward, 4),
             vec![3, 2, 1, 3]
+        );
+    }
+
+    /// The three hares of the West Ronfaure trial in
+    /// docs/gamepad-dpad-left-right-target-order-observations-implement-3471-w201-20261221.json:
+    /// id 62 at 22 degrees left, 60 at 4 degrees left, 61 at 18 degrees right.
+    #[test]
+    fn tab_orders_by_angle_not_distance_and_wraps_both_ways() {
+        let entities = vec![
+            mob(61, 2.93, 9.03),
+            mob(60, -0.98, 14.01),
+            mob(62, -2.02, 5.0),
+        ];
+        assert_eq!(
+            walk(&entities, 62, CycleDirection::Forward, 4),
+            vec![60, 61, 62, 60]
+        );
+        assert_eq!(
+            walk(&entities, 62, CycleDirection::Backward, 4),
+            vec![61, 60, 62, 61]
         );
     }
 

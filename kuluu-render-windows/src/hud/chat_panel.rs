@@ -52,8 +52,10 @@ const FULL_LOG_TOP_FRACTION: f32 = 0.07;
 /// this long after the last line, then again at each further interval, until
 /// the log is hidden. See [`row_hide_secs`] for the other levels.
 pub const ROW_HIDE_SECS: f32 = row_hide_secs(DEFAULT_RESIZE_LEVEL);
-/// Duration of one row's removal.
-pub const ROW_STEP_SECS: f32 = 0.3;
+/// Duration of one row's slide, out or in: the reference moved a 16 px row
+/// 2 px on each of 8 frames at 30 FPS
+/// (docs/chat-row-slide-timing-paired-implement-d433-w3-20261225.json).
+pub const ROW_STEP_SECS: f32 = 8.0 / 30.0;
 /// Padding plus border, top and bottom.
 const PANEL_CHROME_PX: f32 = 6.0;
 /// Row height before the first layout pass.
@@ -213,8 +215,9 @@ pub struct ChatPanelDecay {
     pub hidden_lines: usize,
     /// When the next text line is hidden.
     pub next_drop_secs: f32,
-    /// Text lines drawn now; eases down to the shown lines one line per
-    /// [`ROW_STEP_SECS`].
+    /// Text lines drawn now; eases to the shown lines one line per
+    /// [`ROW_STEP_SECS`]. A hidden log, and a gain of more than one line,
+    /// apply at once: neither is observed in the reference.
     pub drawn_lines: f32,
     /// Bottom rows permitted to draw ink; other rows retain text for measurement.
     pub filled_rows: usize,
@@ -298,9 +301,8 @@ impl ChatPanelDecay {
         self.next_drop_secs = now + self.window.secs_per_row();
     }
 
-    /// Hides due text lines and advances the drawn height. Growth is
-    /// immediate. `lines_of(slot)` is the text line count of the row `slot`
-    /// places from the newest.
+    /// Hides due text lines and advances the drawn height. `lines_of(slot)`
+    /// is the text line count of the row `slot` places from the newest.
     pub fn tick(&mut self, cap: usize, now: f32, dt: f32, lines_of: impl Fn(usize) -> usize) {
         if self.window.reactive {
             let floor = usize::from(self.window.min_lines).min(cap);
@@ -326,10 +328,13 @@ impl ChatPanelDecay {
         // Rows that no longer fit leave at once; only the idle hide eases.
         let fit: usize = (0..cap).map(&lines_of).sum();
         self.drawn_lines = self.drawn_lines.min(fit as f32);
-        self.drawn_lines = if self.drawn_lines <= target {
-            target
+        let step = dt / ROW_STEP_SECS;
+        self.drawn_lines = if self.drawn_lines > target {
+            (self.drawn_lines - step).max(target)
+        } else if self.drawn_lines > 0.0 && target - self.drawn_lines <= 1.0 {
+            (self.drawn_lines + step).min(target)
         } else {
-            (self.drawn_lines - dt / ROW_STEP_SECS).max(target)
+            target
         };
     }
 }
@@ -5016,6 +5021,18 @@ mod tests {
         );
         run(&mut decay, 8, 9.0, 9.2);
         assert_eq!(decay.shown_rows, 1);
+    }
+
+    #[test]
+    fn one_new_line_slides_a_shown_log_open() {
+        let mut decay = ChatPanelDecay::default();
+        decay.lines_arrived(3, false, 8, 0.0);
+        run(&mut decay, 8, 0.0, 0.1);
+        decay.lines_arrived(1, false, 8, 0.1);
+        decay.tick(8, 0.1, ROW_STEP_SECS / 2.0, |_| 1);
+        assert!(decay.drawn_lines > 3.0 && decay.drawn_lines < 4.0);
+        decay.tick(8, 0.1, ROW_STEP_SECS, |_| 1);
+        assert_eq!(decay.drawn_lines, 4.0);
     }
 
     #[test]

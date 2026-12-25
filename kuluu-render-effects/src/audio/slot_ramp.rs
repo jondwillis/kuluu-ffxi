@@ -275,4 +275,48 @@ mod tests {
         assert_eq!(slots.slot_gain, [UNITY_SLOT_GAIN; SLOT_COUNT]);
         assert_eq!(active_slot_gain(slots), 0.0);
     }
+
+    #[test]
+    fn a_zone_in_restores_the_music_level_and_keeps_the_stream() {
+        for (to, restored) in [(241, true), (kuluu_snapshot::ZONE_UNKNOWN, false)] {
+            let mut app = App::new();
+            app.init_resource::<EventLog>()
+                .init_resource::<BgmSlots>()
+                .add_systems(Update, drain_music_events_system);
+            let stream = app.world_mut().spawn_empty().id();
+            let ramp = SlotRamp::new(0.0, 0.5, 120);
+            {
+                let mut slots = app.world_mut().resource_mut::<BgmSlots>();
+                slots.tracks[0] = Some(152);
+                slots.active = Some((0, 152));
+                slots.active_entity = Some(stream);
+                slots.live_gain = 0.0;
+                slots.live_ramp = ramp;
+                slots.slot_gain[0] = 0.0;
+                slots.slot_ramp[0] = ramp;
+            }
+            {
+                let mut events = app.world_mut().resource_mut::<EventLog>();
+                events.push(ViewerEvent::ZoneChanged { from: None, to });
+                events.push(ViewerEvent::MusicChanged {
+                    slot: 0,
+                    track_id: 152,
+                });
+            }
+            app.update();
+
+            let slots = app.world().resource::<BgmSlots>();
+            let (gain, in_flight) = if restored {
+                (UNITY_SLOT_GAIN, None)
+            } else {
+                (0.0, ramp)
+            };
+            assert_eq!(slots.live_gain, gain, "zone {to}");
+            assert_eq!(slots.live_ramp, in_flight, "zone {to}");
+            assert_eq!(slots.slot_gain[0], gain, "zone {to}");
+            assert_eq!(slots.slot_ramp[0], in_flight, "zone {to}");
+            assert_eq!(slots.active, Some((0, 152)));
+            assert_eq!(slots.active_entity, Some(stream));
+        }
+    }
 }

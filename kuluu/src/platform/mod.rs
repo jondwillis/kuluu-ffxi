@@ -14,7 +14,7 @@ mod plugin;
 pub use plugin::PlatformPlugin;
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// Environment variables that [`detect`] reads.
@@ -153,6 +153,8 @@ pub struct PlatformInputs {
     pub board_name: Option<String>,
     pub stderr_is_terminal: bool,
     pub exe_dir: Option<PathBuf>,
+    /// The `.AppImage` file the runtime exports in `APPIMAGE`.
+    pub appimage: Option<PathBuf>,
 }
 
 impl PlatformInputs {
@@ -173,6 +175,9 @@ impl PlatformInputs {
             exe_dir: std::env::current_exe()
                 .ok()
                 .and_then(|exe| exe.parent().map(PathBuf::from)),
+            appimage: std::env::var_os("APPIMAGE")
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from),
         }
     }
 
@@ -224,8 +229,17 @@ pub fn detect(inputs: &PlatformInputs) -> PlatformProfile {
     // Steam Game Mode starts the client with no terminal, so on Linux stderr
     // lines would vanish. On the Deck the executable folder is the deploy
     // folder, which returns the file to the machine that built the client.
+    // Inside an AppImage that folder is a read-only mount, so the log goes
+    // beside the AppImage file.
     let log_dir = (os == Os::Linux && !inputs.stderr_is_terminal)
-        .then(|| inputs.exe_dir.clone())
+        .then(|| {
+            inputs
+                .appimage
+                .as_deref()
+                .and_then(Path::parent)
+                .map(PathBuf::from)
+                .or_else(|| inputs.exe_dir.clone())
+        })
         .flatten();
     PlatformProfile {
         os,
@@ -252,6 +266,7 @@ mod tests {
             board_name: board.map(str::to_string),
             stderr_is_terminal: true,
             exe_dir: Some(PathBuf::from("/opt/kuluu")),
+            appimage: None,
         }
     }
 
@@ -353,6 +368,21 @@ mod tests {
         let mut mac = inputs(Os::MacOs, &[], None);
         mac.stderr_is_terminal = false;
         assert_eq!(detect(&mac).log_dir, None);
+    }
+
+    #[test]
+    fn an_appimage_logs_beside_its_file_not_in_the_mount() {
+        let mut linux = inputs(Os::Linux, &[], None);
+        linux.exe_dir = Some(PathBuf::from("/tmp/.mount_KuluuAbc/usr/bin"));
+        linux.appimage = Some(PathBuf::from(
+            "/home/deck/ffxi-client/Kuluu-x86_64.AppImage",
+        ));
+        assert_eq!(detect(&linux).log_dir, None);
+        linux.stderr_is_terminal = false;
+        assert_eq!(
+            detect(&linux).log_dir,
+            Some(PathBuf::from("/home/deck/ffxi-client"))
+        );
     }
 
     #[test]

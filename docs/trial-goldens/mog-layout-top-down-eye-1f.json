@@ -1,0 +1,18 @@
+{
+ "name": "mog-layout-top-down-eye-1f",
+ "specs": [
+  "camera.view_translation[0]",
+  "camera.view_translation[1]",
+  "camera.view_translation[2]"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "Settled Layout top-down eye, Mog House 1F, the selected floor furnishing at DAT x 3.6, z -3.0 (Simple Bed, column 14, row 4, first furnishing). Reference values from FFXI_MOTIONLOG, converted to Kuluu axes (x,-y,-z); hand-written because no reference state path carries the camera. See docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json.",
+ "recorded_at": 1798212900,
+ "ref": {
+  "camera.view_translation[0]": 3.6,
+  "camera.view_translation[1]": 7.2984,
+  "camera.view_translation[2]": 3.149
+ },
+ "ref_missing": []
+}

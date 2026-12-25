@@ -16,37 +16,40 @@ pub enum TargetStep {
     Right,
 }
 
-/// An on-screen target and its horizontal screen offset (`ndc.x`), which
-/// orders the same way as the angle from the camera forward direction.
+/// An on-screen target and its screen key, the left-to-right order that Tab
+/// also steps through. The key is negative left of the screen centre.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ScreenTarget {
     pub id: u32,
-    pub ndc_x: f32,
+    pub key: f32,
 }
 
 /// On-screen targets, NPCs included, excluding self. Distance does not matter.
-pub fn on_screen_targets<F>(
+pub fn on_screen_targets<P, K>(
     entities: &[WireEntity],
     self_id: Option<u32>,
-    project: F,
+    project: P,
+    screen_key: K,
 ) -> Vec<ScreenTarget>
 where
-    F: Fn(Vec3) -> Option<Vec3>,
+    P: Fn(Vec3) -> Option<Vec3>,
+    K: Fn(Vec3) -> f32,
 {
     entities
         .iter()
         .filter(|e| Some(e.id) != self_id && e.is_cycle_candidate())
         .filter_map(|e| {
             let ground = kuluu_render::ffxi_to_bevy(e.pos);
-            TAB_SAMPLE_HEIGHTS.iter().find_map(|h| {
-                let ndc = project(ground + Vec3::Y * *h)?;
-                let visible = (0.0..=1.0).contains(&ndc.z)
-                    && ndc.x.abs() <= CYCLE_NDC_X_LIMIT
-                    && ndc.y.abs() <= CYCLE_NDC_Y_LIMIT;
-                visible.then_some(ScreenTarget {
-                    id: e.id,
-                    ndc_x: ndc.x,
+            let visible = TAB_SAMPLE_HEIGHTS.iter().any(|h| {
+                project(ground + Vec3::Y * *h).is_some_and(|ndc| {
+                    (0.0..=1.0).contains(&ndc.z)
+                        && ndc.x.abs() <= CYCLE_NDC_X_LIMIT
+                        && ndc.y.abs() <= CYCLE_NDC_Y_LIMIT
                 })
+            });
+            visible.then(|| ScreenTarget {
+                id: e.id,
+                key: screen_key(ground),
             })
         })
         .collect()
@@ -64,11 +67,11 @@ pub fn dpad_target_step(
     current: Option<u32>,
     step: TargetStep,
 ) -> Option<u32> {
-    let mut left: Vec<&ScreenTarget> = targets.iter().filter(|t| t.ndc_x < 0.0).collect();
-    let mut right: Vec<&ScreenTarget> = targets.iter().filter(|t| t.ndc_x >= 0.0).collect();
+    let mut left: Vec<&ScreenTarget> = targets.iter().filter(|t| t.key < 0.0).collect();
+    let mut right: Vec<&ScreenTarget> = targets.iter().filter(|t| t.key >= 0.0).collect();
     // Nearest to the centre first on both sides.
-    left.sort_by(|a, b| b.ndc_x.total_cmp(&a.ndc_x));
-    right.sort_by(|a, b| a.ndc_x.total_cmp(&b.ndc_x));
+    left.sort_by(|a, b| b.key.total_cmp(&a.key));
+    right.sort_by(|a, b| a.key.total_cmp(&b.key));
     let left: Vec<u32> = left.iter().map(|t| t.id).collect();
     let right: Vec<u32> = right.iter().map(|t| t.id).collect();
 
@@ -105,15 +108,9 @@ mod tests {
     /// Three targets: 14.0 left of centre nearest, 5.4 further left, 9.5 right.
     fn line() -> Vec<ScreenTarget> {
         vec![
-            ScreenTarget {
-                id: 54,
-                ndc_x: -0.6,
-            },
-            ScreenTarget {
-                id: 140,
-                ndc_x: -0.2,
-            },
-            ScreenTarget { id: 95, ndc_x: 0.3 },
+            ScreenTarget { id: 54, key: -0.6 },
+            ScreenTarget { id: 140, key: -0.2 },
+            ScreenTarget { id: 95, key: 0.3 },
         ]
     }
 
@@ -151,7 +148,7 @@ mod tests {
 
     #[test]
     fn off_screen_targets_are_never_selected() {
-        let only_one = [ScreenTarget { id: 95, ndc_x: 0.3 }];
+        let only_one = [ScreenTarget { id: 95, key: 0.3 }];
         let steps: Vec<_> = (0..3)
             .scan(Some(SELF), |cur, _| {
                 *cur = dpad_target_step(&only_one, SELF, *cur, TargetStep::Left);
