@@ -608,6 +608,63 @@ impl ContextMagicSelector {
     }
 }
 
+/// Whether the player has Blue Magic spell `id` set. `None` for a spell that
+/// setting does not gate: another kind of spell, or a character without Blue Mage.
+pub(super) fn blue_spell_set(
+    snapshot: &SceneSnapshot,
+    id: u16,
+    jobs: kuluu_snapshot::CliStatusJobContext,
+) -> Result<Option<bool>, ContextSpellUnavailable> {
+    if !(512..=735).contains(&id) || (jobs.main_job != 16 && jobs.sub_job != 16) {
+        return Ok(None);
+    }
+    let table = usize::from(jobs.main_job != 16);
+    let source =
+        current_blue_magic_source(snapshot).ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
+    let source_jobs = source
+        .jobs
+        .ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
+    if [source_jobs.main, source_jobs.sub][table] != 16 {
+        return Err(ContextSpellUnavailable::BlueMagicSelection);
+    }
+    let relative = (id - 512) as u8;
+    let mut matched = false;
+    for slot in 0..20 {
+        let selected = source
+            .selected_index(table, slot)
+            .ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
+        matched |= selected == relative;
+    }
+    Ok(Some(matched))
+}
+
+/// Blue Magic spells past the set table take no slot. The server admits them only
+/// under Unbridled Learning (485) or Unbridled Wisdom (505) (server contract: LSB
+/// `spell.cpp` and `data/status_effects.yaml`).
+const UNBRIDLED_SPELLS: std::ops::RangeInclusive<u16> = 736..=767;
+const UNBRIDLED_EFFECTS: [u16; 2] = [485, 505];
+
+/// Whether the browse list draws spell `id` as unavailable to its Blue Mage: an
+/// unset spell, or an Unbridled spell without its effect. An unknown selection
+/// or effect list marks nothing.
+pub(super) fn blue_spell_unavailable(
+    snapshot: &SceneSnapshot,
+    id: u16,
+    jobs: kuluu_snapshot::CliStatusJobContext,
+) -> bool {
+    if UNBRIDLED_SPELLS.contains(&id) {
+        return (jobs.main_job == 16 || jobs.sub_job == 16)
+            && snapshot
+                .received_self_status_effects
+                .is_some_and(|effects| {
+                    !UNBRIDLED_EFFECTS
+                        .iter()
+                        .any(|&effect| effects.contains(&Some(effect)))
+                });
+    }
+    blue_spell_set(snapshot, id, jobs) == Ok(Some(false))
+}
+
 /// Context construction is separate from row styling and action admission.
 pub(super) fn contextual_spell_included(
     snapshot: &SceneSnapshot,
@@ -637,27 +694,8 @@ pub(super) fn contextual_spell_included(
     if !accepted {
         return Ok(false);
     }
-    if (512..=735).contains(&id) && (jobs.main_job == 16 || jobs.sub_job == 16) {
-        let table = usize::from(jobs.main_job != 16);
-        let source = current_blue_magic_source(snapshot)
-            .ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
-        let source_jobs = source
-            .jobs
-            .ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
-        if [source_jobs.main, source_jobs.sub][table] != 16 {
-            return Err(ContextSpellUnavailable::BlueMagicSelection);
-        }
-        let relative = (id - 512) as u8;
-        let mut matched = false;
-        for slot in 0..20 {
-            let selected = source
-                .selected_index(table, slot)
-                .ok_or(ContextSpellUnavailable::BlueMagicSelection)?;
-            matched |= selected == relative;
-        }
-        if !matched {
-            return Ok(false);
-        }
+    if blue_spell_set(snapshot, id, jobs)? == Some(false) {
+        return Ok(false);
     }
     if metadata.cost_restriction_flags & 8 != 0 && jobs.main_job != 20 {
         return Ok(false);

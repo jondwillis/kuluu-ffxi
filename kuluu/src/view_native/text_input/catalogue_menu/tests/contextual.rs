@@ -183,6 +183,19 @@ pub(super) fn contextual_blue_reads_qualified_main_sub_slots_without_empty_senti
         contextual_spell_included(&snapshot, 513, &metadata, selector),
         Ok(false)
     );
+    let jobs = snapshot.received_clistatus_jobs.unwrap();
+    assert_eq!(blue_spell_set(&snapshot, 512, jobs), Ok(Some(true)));
+    assert_eq!(blue_spell_set(&snapshot, 513, jobs), Ok(Some(false)));
+    assert_eq!(blue_spell_set(&snapshot, 1, jobs), Ok(None));
+    assert!(blue_spell_unavailable(&snapshot, 513, jobs));
+    assert!(!blue_spell_unavailable(&snapshot, 512, jobs));
+    snapshot.received_self_status_effects = Some([None; 32]);
+    assert!(blue_spell_unavailable(&snapshot, 737, jobs));
+    snapshot.received_self_status_effects = Some([Some(485); 32]);
+    assert!(!blue_spell_unavailable(&snapshot, 737, jobs));
+    let mut other = jobs;
+    (other.main_job, other.sub_job) = (1, 3);
+    assert_eq!(blue_spell_set(&snapshot, 513, other), Ok(None));
     snapshot.self_blue_magic_sources.as_mut().unwrap().tables[0] = Table::ReceivedBlue {
         selected: std::array::from_fn(|slot| if slot == 19 { 223 } else { 255 }),
         opaque_prefix: None,

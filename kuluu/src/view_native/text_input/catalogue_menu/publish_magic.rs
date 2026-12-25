@@ -462,9 +462,16 @@ pub(super) fn publish_magic_pages(
             };
             icons.insert(MenuRowId(u64::from(id)), selectors);
             let cost = spell_cost(snapshot, catalog, id);
+            // With no spell set the reference dimmed every Blue Magic row
+            // (docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).
+            let unavailable = snapshot
+                .received_clistatus_jobs
+                .is_some_and(|jobs| blue_spell_unavailable(snapshot, id, jobs));
             dim.push(
-                cost.zip(self_mp(snapshot))
-                    .is_some_and(|(cost, mp)| mp < u32::from(cost))
+                unavailable
+                    || cost
+                        .zip(self_mp(snapshot))
+                        .is_some_and(|(cost, mp)| mp < u32::from(cost))
                     || spell_next(snapshot, id).is_some_and(|v| v > 0),
             );
             rows.push(row(
