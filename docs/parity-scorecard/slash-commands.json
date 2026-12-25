@@ -2628,6 +2628,108 @@
    "status": "matched",
    "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
    "identity": "0e8f-w90-6b7cc771f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands (/sit to /jobemote) with an NPC targeted, except /shoot, /dig and /bank2",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands (/sit to /jobemote) with another player targeted, except /shoot, /dig and /bank2",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands (/sit to /jobemote) in the own Mog House, except /layout, /garden, /map, /fish, /dig, /focustarget and the storage commands",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/shoot with no argument and an NPC or another player targeted",
+   "needs": [
+    "kuluu-next-1yjl.110"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the command error; Kuluu prints 'Unable to see any qualified targets.'.",
+   "bead": "kuluu-next-1yjl.110",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/dig with no argument in a city street or the Mog House",
+   "needs": [
+    "kuluu-next-1yjl.93"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints nothing; Kuluu prints 'You cannot dig here.'.",
+   "bead": "kuluu-next-1yjl.93",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/fish with no argument in the Mog House",
+   "needs": [
+    "kuluu-next-1yjl.120"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints nothing; Kuluu prints 'You cannot fish here.'.",
+   "bead": "kuluu-next-1yjl.120",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/map with no argument in the Mog House",
+   "needs": [
+    "kuluu-next-1yjl.121"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses with 'You cannot use that command here.'; Kuluu opens the Map menu.",
+   "bead": "kuluu-next-1yjl.121",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Storage commands in the Mog House print the Moogle line",
+   "needs": [
+    "kuluu-next-1yjl.122"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference also prints the Moogle's storage line for /bank, /storage, /sack, /case and the wardrobes; Kuluu prints nothing.",
+   "bead": "kuluu-next-1yjl.122",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/layout and /garden in the own Mog House",
+   "needs": [
+    "kuluu-next-1yjl.123"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens Layout mode or the furnishing chooser; Kuluu prints the command error.",
+   "bead": "kuluu-next-1yjl.123",
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "november"
   }
  ]
 }
