@@ -190,6 +190,18 @@ class WorktreesTest(unittest.TestCase):
         self.report(prune_merged=True, include_equivalent=True)
         self.assertEqual(sorted(self.removed()), sorted([self.paths["merged"], self.paths["equiv"], self.paths["evid"]]))
 
+    def test_a_client_running_from_a_worktree_build_keeps_the_worktree(self):
+        client = self.paths["merged"] + "/target/debug/kuluu"
+        running = claim_reap.running_executables([f"{client} --key-drive 62324", "python3 scripts/goal", "  "])
+        self.assertEqual(running, {os.path.realpath(client)})
+        opts = Namespace(prune_merged=True, include_equivalent=False, verbose=False, min_age=0)
+        claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=running, out=lambda line: None,
+                                     owners=set(), archive=lambda row, root: None)
+        self.assertNotIn(self.paths["merged"], self.removed())
+        claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lambda line: None,
+                                     owners=set(), archive=lambda row, root: None)
+        self.assertIn(self.paths["merged"], self.removed())
+
     def test_busy_dirty_and_stranded_are_kept(self):
         self.report(prune_merged=True, include_equivalent=True)
         for name in ("stranded", "dirty", "busy"):

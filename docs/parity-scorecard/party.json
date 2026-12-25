@@ -630,6 +630,46 @@
    "bead": "kuluu-next-zdd.6.12",
    "evidence": "docs/kuluu-check-party-pick-search-criteria-implement-084c-w320-20261225.json",
    "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "party",
+   "scenario": "Party member /pcmd kick, leader and breakup: no line and the party is unchanged",
+   "status": "matched",
+   "reason": "Both clients in the member role are silent and the party rows do not change.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w76-c5413a14b"
+  },
+  {
+   "family": "party",
+   "scenario": "Party leader /pcmd: naming self or an unknown name in kick, leader or add",
+   "status": "matched",
+   "reason": "Silent in both; kick self removes the leader and passes leadership in both.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w76-c5413a14b"
+  },
+  {
+   "family": "party",
+   "scenario": "Party leader leaves (/pcmd leave): leaver Solo, the other keeps a one-member Party",
+   "status": "matched",
+   "reason": "Mirrored runs give the same party panels, no log line.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w76-c5413a14b"
+  },
+  {
+   "family": "party",
+   "scenario": "Party refusal lines from /pcmd add (not leader, cannot invite): text and colour",
+   "needs": [
+    "kuluu-next-1yjl.102"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Same text; reference pink (mode 123), Kuluu yellow with no mode.",
+   "bead": "kuluu-next-1yjl.102",
+   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w76-c5413a14b"
   }
  ]
 }
