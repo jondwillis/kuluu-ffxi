@@ -26,7 +26,7 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
 pub use crate::hud::list_view::{step_cursor, ListViewport, LIST_ROWS as ITEM_LIST_ROWS};
 
 /// The label colour of the item Manual move picked.
-const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
+pub(super) const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
 pub(crate) const DETAIL_ICON_PX: f32 = 32.0;
 
@@ -1110,8 +1110,8 @@ fn spawn_options_box(root: &mut ChildSpawnerCommands) {
 const OPTIONS_BAR_INDENT: style::Length = style::Length::points(14.0);
 
 /// The Auto prompt's rows; the prompt opens on No.
-const CONFIRM_ROWS: [&str; 2] = ["Yes", "No"];
-const CONFIRM_TITLE: &str = "Commands";
+pub(super) const CONFIRM_ROWS: [&str; 2] = ["Yes", "No"];
+pub(super) const CONFIRM_TITLE: &str = "Commands";
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: ItemRole, size: f32, color: Color) {
     style::spawn_text(p, ItemText(role), size, color);

@@ -667,7 +667,7 @@ impl Plugin for ItemAutoSortPlugin {
     }
 }
 
-/// Item DAT sort values for the Inventory's items, keyed by item id. `None`
+/// Item DAT sort values for the items of every container, keyed by item id. `None`
 /// records an item the DAT has no value for.
 ///
 /// The reference's Type 1 order is ascending DAT sort value, then item id
@@ -702,7 +702,7 @@ impl ItemSortValues {
     }
 }
 
-/// Reads DAT sort values for Inventory items not yet looked up. Waits while
+/// Reads DAT sort values for container items not yet looked up. Waits while
 /// the item DAT is unavailable; [`ItemSortValues::key`] falls back meanwhile.
 fn prepare_item_sort_values(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
@@ -716,15 +716,11 @@ fn prepare_item_sort_values(
     if !scene.is_changed() {
         return;
     }
-    let Some(bag) = scene
+    let mut missing: Vec<u16> = scene
         .snapshot
-        .container(ffxi_proto::map::container::LOC_INVENTORY)
-    else {
-        return;
-    };
-    let mut missing: Vec<u16> = bag
-        .items
+        .containers
         .iter()
+        .flat_map(|bag| &bag.items)
         .map(|item| item.item_no)
         .filter(|id| !sort_values.values.contains_key(id))
         .collect();

@@ -28,6 +28,23 @@ pub(super) fn publish_page_on(
         .expect("one catalogue owner and unique row identities");
 }
 
+/// Publishes the Abilities category list. The reference draws the
+/// monipulator's with no title, so `untitled` names it in the help bar only
+/// (artifacts/implement-084c-w437/n4_ref.png).
+pub(super) fn publish_ability_root(
+    providers: &mut MenuProviders,
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+    art_surface: bool,
+    untitled: bool,
+) {
+    let mut content = page_content(title, rows, art_surface);
+    content.presentation.untitled_list = untitled;
+    providers
+        .publish_presented(MenuRoute::Abilities, ABILITIES, MenuPageId::ROOT, content)
+        .expect("one catalogue owner and unique row identities");
+}
+
 /// A page whose Left and Right keys step one list window, as the reference's
 /// Magic list did (docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).
 fn publish_spell_list(
@@ -822,4 +839,23 @@ pub(super) fn sort_destination(
     };
     (kind_route == route).then_some(())?;
     Some(providers.projection(route, page)?.key)
+}
+
+#[cfg(test)]
+mod category_list_tests {
+    use super::*;
+
+    #[test]
+    fn only_the_monipulator_abilities_category_list_is_untitled() {
+        for monster in [true, false] {
+            let mut providers = MenuProviders::default();
+            providers.register(MenuRoute::Abilities, ABILITIES).unwrap();
+            publish_ability_root(&mut providers, "Abilities", vec![], true, monster);
+            let root = providers
+                .projection(MenuRoute::Abilities, MenuPageId::ROOT)
+                .unwrap();
+            assert_eq!(root.presentation.untitled_list, monster);
+            assert_eq!(root.title, "Abilities", "the help bar keeps the name");
+        }
+    }
 }
