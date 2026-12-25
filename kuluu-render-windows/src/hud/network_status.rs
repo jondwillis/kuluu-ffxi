@@ -853,8 +853,10 @@ mod tests {
         app.world_mut().run_schedule(EnterGame);
         app.update();
         let world = app.world_mut();
-        let mut arrows = world.query::<&OwnedArrowSegment>();
-        assert_eq!(arrows.iter(world).count(), 10);
+        let mut notches = world.query::<&OwnedArrowNotch>();
+        assert_eq!(notches.iter(world).count(), 4);
+        let mut heads = world.query::<&OwnedArrowHeadFill>();
+        assert_eq!(heads.iter(world).count(), 2);
         let mut sprites = world.query::<&ArrowArtLayer>();
         assert_eq!(sprites.iter(world).count(), 0);
     }
@@ -866,7 +868,7 @@ mod tests {
         app.world_mut().run_schedule(EnterGame);
         app.update();
         let world = app.world_mut();
-        let mut arrows = world.query::<&OwnedArrowSegment>();
+        let mut arrows = world.query::<&OwnedArrowShaft>();
         assert_eq!(arrows.iter(world).count(), 0);
     }
 
@@ -886,7 +888,7 @@ mod tests {
         let world = app.world_mut();
         let mut layers = world.query::<&ArrowArtLayer>();
         assert!(layers.iter(world).count() > 0);
-        let mut owned = world.query::<&OwnedArrowSegment>();
+        let mut owned = world.query::<&OwnedArrowShaft>();
         assert_eq!(owned.iter(world).count(), 0);
     }
 
@@ -899,7 +901,7 @@ mod tests {
         *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
         app.update();
         let world = app.world_mut();
-        let mut arrows = world.query::<&OwnedArrowSegment>();
+        let mut arrows = world.query::<&OwnedArrowShaft>();
         assert_eq!(arrows.iter(world).count(), 0);
         let mut fallback = world.query_filtered::<&Visibility, With<NetSendArrow>>();
         assert!(fallback
@@ -908,8 +910,8 @@ mod tests {
         *world.resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
         app.update();
         let world = app.world_mut();
-        let mut arrows = world.query::<&OwnedArrowSegment>();
-        assert_eq!(arrows.iter(world).count(), 10);
+        let mut arrows = world.query::<&OwnedArrowShaft>();
+        assert_eq!(arrows.iter(world).count(), 2);
     }
 
     #[test]
@@ -1087,26 +1089,128 @@ mod tests {
         }
     }
 
-    #[test]
-    fn owned_arrows_hold_still_at_zero() {
-        let mut app = indicator_app();
-        app.insert_resource(HudCursorArt::Owned);
-        app.world_mut().run_schedule(EnterGame);
+    fn show_health_at_tick(app: &mut App, pct: u8, tick: usize) {
         let stats = &mut app
             .world_mut()
             .resource_mut::<SceneState>()
             .snapshot
             .net_stats;
-        stats.send_health = Some(0);
-        stats.recv_health = Some(0);
+        stats.send_health = Some(pct);
+        stats.recv_health = Some(pct);
+        let mut time = Time::<()>::default();
+        time.advance_by(std::time::Duration::from_secs_f64(
+            (tick as f64 + 0.5) / 30.0,
+        ));
+        app.world_mut().insert_resource(time);
         app.update();
-        app.update();
+    }
+
+    /// The shown notches of one arrow as percentages of its shaft, measured
+    /// from the tail, in order.
+    fn shown_notches(app: &mut App, send: bool) -> Vec<f32> {
         let world = app.world_mut();
-        let mut segments = world.query::<(&OwnedArrowSegment, &BackgroundColor)>();
-        assert_eq!(segments.iter(world).count(), 10);
-        assert!(segments
+        let mut q = world.query::<(&OwnedArrowNotch, &Node, &Visibility)>();
+        let mut found: Vec<f32> = q
             .iter(world)
-            .all(|(_, color)| color.0 == theme::NETWORK_DOWN));
+            .filter(|(notch, _, visibility)| {
+                notch.send == send && **visibility != Visibility::Hidden
+            })
+            .map(|(_, node, _)| {
+                let (from_tail, from_head) = if send {
+                    (node.left, node.right)
+                } else {
+                    (node.right, node.left)
+                };
+                assert_eq!(from_head, Val::Auto);
+                let Val::Percent(at) = from_tail else {
+                    panic!("notch not placed: {from_tail:?}");
+                };
+                at
+            })
+            .collect();
+        found.sort_by(f32::total_cmp);
+        found
+    }
+
+    fn fills<M: Component>(app: &mut App) -> Vec<Color> {
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&BackgroundColor, With<M>>();
+        q.iter(world).map(|fill| fill.0).collect()
+    }
+
+    fn assert_close(got: &[f32], want: &[f32], context: &str) {
+        assert_eq!(got.len(), want.len(), "{context}: {got:?}");
+        for (got, want) in got.iter().zip(want) {
+            assert!((got - want).abs() < 0.01, "{context}: {got} != {want}");
+        }
+    }
+
+    fn owned_app() -> App {
+        let mut app = indicator_app();
+        app.insert_resource(HudCursorArt::Owned);
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        app
+    }
+
+    #[test]
+    fn owned_notches_step_toward_the_head_and_the_head_alternates() {
+        let mut app = owned_app();
+        // One tenth of the arrow length, as a percentage of the shaft.
+        let tenth = 100.0 * 8.8 / 72.0;
+        let phases: [&[f32]; 4] = [&[3.0], &[0.0, 4.0], &[1.0], &[2.0]];
+        for tick in 0..8 {
+            show_health_at_tick(&mut app, 100, tick);
+            let want: Vec<f32> = phases[tick % 4].iter().map(|at| at * tenth).collect();
+            for send in [true, false] {
+                assert_close(
+                    &shown_notches(&mut app, send),
+                    &want,
+                    &format!("tick {tick} send {send}"),
+                );
+            }
+            let head = if tick % 2 == 0 {
+                scaled(theme::NETWORK_GOOD, HEAD_BRIGHT)
+            } else {
+                scaled(theme::NETWORK_GOOD, HEAD_DIM)
+            };
+            assert_eq!(fills::<OwnedArrowHeadFill>(&mut app), [head; 2], "{tick}");
+        }
+    }
+
+    #[test]
+    fn owned_shafts_keep_the_band_colour_and_only_darken_their_notches() {
+        let mut app = owned_app();
+        for (pct, base) in [
+            (100, theme::NETWORK_GOOD),
+            (58, theme::NETWORK_FAIR),
+            (16, theme::NETWORK_POOR),
+        ] {
+            for tick in 0..4 {
+                show_health_at_tick(&mut app, pct, tick);
+                assert_eq!(fills::<OwnedArrowShaft>(&mut app), [base; 2], "{pct}%");
+                assert_eq!(
+                    fills::<OwnedArrowNotch>(&mut app),
+                    [scaled(base, NOTCH_SHADE); 4],
+                    "{pct}%"
+                );
+            }
+        }
+        let good = theme::NETWORK_GOOD.to_srgba();
+        assert!(scaled(theme::NETWORK_GOOD, NOTCH_SHADE).to_srgba().green < good.green);
+        assert!(scaled(theme::NETWORK_GOOD, HEAD_DIM).to_srgba().green < good.green);
+        assert!(scaled(theme::NETWORK_GOOD, HEAD_BRIGHT).to_srgba().green > good.green);
+    }
+
+    #[test]
+    fn owned_arrows_hold_still_at_zero() {
+        let mut app = owned_app();
+        for tick in 0..4 {
+            show_health_at_tick(&mut app, 0, tick);
+            assert_eq!(fills::<OwnedArrowShaft>(&mut app), [theme::NETWORK_DOWN; 2]);
+            assert!(shown_notches(&mut app, true).is_empty());
+            assert!(shown_notches(&mut app, false).is_empty());
+        }
     }
 
     #[test]
