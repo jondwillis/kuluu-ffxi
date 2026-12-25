@@ -777,10 +777,6 @@ pub(super) fn command_row_namespaces(
     })
 }
 
-/// The Pet Command list of a BST with a charmed pet, in the order the reference
-/// drew it (docs/mount-petcommand-observation-implement-0013-w32-20261212.json).
-/// Commands of other jobs are unobserved and follow in ability id order.
-pub(super) const PET_COMMAND_ORDER: [u16; 8] = [281, 282, 69, 70, 71, 72, 73, 225];
 /// The command kind the install records for a pet command.
 pub(super) const KIND_PET_COMMAND: u8 = 2;
 /// Command ordinals 512 to 1023 are job abilities and 1024 and up are pet
@@ -788,52 +784,58 @@ pub(super) const KIND_PET_COMMAND: u8 = 2;
 pub(super) const JOB_ORDINAL_BASE: u16 = 512;
 pub(super) const PET_ORDINAL_BASE: u16 = 1024;
 
-/// The ordinals of the Pet Command rows. Without a pet the list is empty. With
-/// one it holds the job abilities the player has whose command kind is a pet
-/// command, then the pet's own abilities. A pet-command group such as Blood
-/// Pact: Rage is listed only when the pet has an ability of the kind it
-/// groups. The reference listed Rage and Ward for Carbuncle (ref-sh63) and no
-/// Ready for a charmed pet
-/// (docs/mount-petcommand-observation-implement-0013-w32-20261212.json).
+/// The ordinals the retained Pet Command list holds, pet out or not: the job
+/// abilities the player has whose command kind is a pet command, then the
+/// pet's own abilities. The reference reconciles the whole known set before its
+/// pet check, so Spur and Run Wild keep their place ahead of the commands a
+/// charm adds
+/// (docs/pet-command-row-order-static-read-implement-0e8f-w72-20261224.json).
 pub(super) fn pet_command_ordinals(
-    has_pet: bool,
     job_known: &[u16],
     pet_known: &[u16],
+    kinds: impl Fn(u16) -> Option<(u8, Option<u8>)>,
+) -> Vec<u16> {
+    let mut commands: Vec<u16> = job_known
+        .iter()
+        .copied()
+        .filter(|&id| id < PET_ORDINAL_BASE - JOB_ORDINAL_BASE)
+        .map(|id| JOB_ORDINAL_BASE + id)
+        .filter(|&ordinal| matches!(kinds(ordinal), Some((KIND_PET_COMMAND, _))))
+        .collect();
+    commands.sort_unstable();
+    commands.dedup();
+    commands.extend(
+        pet_known
+            .iter()
+            .filter_map(|bit| bit.checked_add(PET_ORDINAL_BASE)),
+    );
+    commands
+}
+
+/// The retained ordinals the Pet Command page draws, in list order. Without a
+/// pet there are none. A pet-command group such as Blood Pact: Rage is listed
+/// only when the pet has an ability of the kind it groups. The reference listed
+/// Rage and Ward for Carbuncle (ref-sh63) and no Ready for a charmed pet
+/// (docs/mount-petcommand-observation-implement-0013-w32-20261212.json).
+pub(super) fn drawn_pet_ordinals(
+    retained: Vec<u16>,
+    has_pet: bool,
     kinds: impl Fn(u16) -> Option<(u8, Option<u8>)>,
 ) -> Vec<u16> {
     if !has_pet {
         return Vec::new();
     }
-    let pet: Vec<u16> = pet_known
+    let member_kinds: Vec<u8> = retained
         .iter()
-        .filter_map(|bit| bit.checked_add(PET_ORDINAL_BASE))
+        .filter(|&&ordinal| ordinal >= PET_ORDINAL_BASE)
+        .filter_map(|&ordinal| kinds(ordinal).map(|(kind, _)| kind))
         .collect();
-    let has_member = |member: u8| {
-        pet.iter()
-            .any(|&ordinal| kinds(ordinal).is_some_and(|(kind, _)| kind == member))
-    };
-    let mut commands: Vec<u16> = job_known
-        .iter()
-        .copied()
-        .filter(|&id| id < PET_ORDINAL_BASE - JOB_ORDINAL_BASE)
-        .filter(|&id| match kinds(JOB_ORDINAL_BASE + id) {
-            Some((KIND_PET_COMMAND, None)) => true,
-            Some((KIND_PET_COMMAND, Some(member))) => has_member(member),
-            _ => false,
-        })
-        .collect();
-    commands.sort_unstable();
-    commands.dedup();
-    commands.sort_by_key(|id| {
-        PET_COMMAND_ORDER
-            .iter()
-            .position(|listed| listed == id)
-            .unwrap_or(PET_COMMAND_ORDER.len())
-    });
-    commands
+    retained
         .into_iter()
-        .map(|id| JOB_ORDINAL_BASE + id)
-        .chain(pet)
+        .filter(|&ordinal| match kinds(ordinal) {
+            Some((KIND_PET_COMMAND, Some(member))) => member_kinds.contains(&member),
+            _ => true,
+        })
         .collect()
 }
 

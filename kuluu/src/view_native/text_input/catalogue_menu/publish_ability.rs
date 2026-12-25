@@ -81,7 +81,6 @@ pub(super) fn category_ids(
         AbilityCategory::Job => snapshot.job_abilities_known.clone(),
         AbilityCategory::Weapon => snapshot.weaponskills_known.clone(),
         AbilityCategory::Pet => pet_command_ordinals(
-            snapshot.self_pet_targid.is_some(),
             &snapshot.job_abilities_known,
             &snapshot.pet_abilities_known,
             |ordinal| art.command_kinds(CatalogueCommandMetadataId(ordinal)),
@@ -233,6 +232,13 @@ pub(super) fn publish_abilities(
             ids
         } else {
             ordered_ids(&mut state.order, category.page(), &ids, consulted)
+        };
+        let ids = if category == AbilityCategory::Pet {
+            drawn_pet_ordinals(ids, snapshot.self_pet_targid.is_some(), |ordinal| {
+                art.command_kinds(CatalogueCommandMetadataId(ordinal))
+            })
+        } else {
+            ids
         };
         let built = if category == AbilityCategory::Mount {
             let owned: Vec<u8> = ids.iter().filter_map(|&id| u8::try_from(id).ok()).collect();
