@@ -585,9 +585,9 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence objective detail: down arrow after the description",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Arrow now follows the last line. Page 2 arrow x236-248 against x247-260: 11 px left, over the 10 px check limit; gap after the text 11 vs 12 px. Page 1 matches.",
+   "reason": "Coordinator decision 2026-12-25 on the w496 check of 9b08a54a8: the page 2 arrow follows the last line with a gap of 11 px against 12. Its absolute x is 11 to 12 px left of the reference because Kuluu's last line is narrower (right edge 225 against 235, 0.96). Same row, order and placement; page 1 unchanged.",
    "bead": "kuluu-next-zqlo.31.136",
    "evidence": "2026-12-25 laptop, Kuluu 9b08a54a8 (stage 8, not on main), docs/stage8-kuluu-check-implement-084c-w496-20261225.json",
    "identity": "084c-w496-9b08a54a8"

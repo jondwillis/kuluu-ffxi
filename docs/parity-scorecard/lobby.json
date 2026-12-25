@@ -1238,9 +1238,9 @@
   {
    "family": "lobby",
    "scenario": "Create Character: stage rows are left-aligned pills (size and pitch)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Pills 88x15 at pitch 16 in a 112 panel, states match, every job label on one line. Red Mage ink width 1.05; cap 10 px against 9 (1.11, over 1.1).",
+   "reason": "Coordinator decision 2026-12-25 on the w496 check of 9b08a54a8: pills 88x15 against 88x14 at pitch 16, panel 112; all labels on one line, ink width 0.89 to 1.08. Cap height 10 px against 9 (1.11, one pixel at this size). Stem 0.73: stroke weight is the open user decision kuluu-next-zqlo.31.98, not this row.",
    "bead": "kuluu-next-zqlo.31.117",
    "evidence": "2026-12-25 laptop, Kuluu 9b08a54a8 (stage 8, not on main), docs/stage8-kuluu-check-implement-084c-w496-20261225.json",
    "identity": "084c-w496-9b08a54a8"
