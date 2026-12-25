@@ -5195,6 +5195,38 @@ mod sub_target_pick_tests {
         }
     }
 
+    /// docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json,
+    /// `monster_skill.reference_menu`: a monster skill row takes a target and
+    /// then sends ActionID 0x19 with the skill id.
+    #[test]
+    fn a_monster_skill_takes_a_target_and_sends_its_action() {
+        use kuluu_render::hud::menu::DynamicMenuAction as A;
+        let action = A::MonsterSkill { skill_id: 257 };
+        let sub = sub_target_action_for(action).expect("a target step");
+        assert_eq!(sub, SubTargetAction::MonsterSkill(257));
+        assert!(kuluu_render::sub_target::action_flags(sub).can_target_enemy());
+        assert_eq!(dynamic_action_for(sub), action);
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        let sent = dispatch_dynamic_menu_action(
+            action,
+            Some(7),
+            Vec3::default(),
+            &[ent(7, EntityKind::Mob, 3.0)],
+            &tx,
+            &mut SceneState::default(),
+            None,
+        );
+        assert_eq!(sent, DynamicActionSubmission::Submitted);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: 7,
+                kind: ActionKind::MonsterSkill { skill_id: 257 },
+                ..
+            })
+        ));
+    }
+
     fn party_member(id: u32) -> PartyMember {
         PartyMember {
             id,

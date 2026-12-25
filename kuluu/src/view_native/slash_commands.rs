@@ -4413,6 +4413,93 @@ pub(crate) mod tests {
         }
     }
 
+    /// A monipulator's `/monsterskill` with the skills Foot Kick and Dust
+    /// Cloud learned, on a targeted Wild Rabbit in `zone`.
+    fn parse_monster_line(line: &str, zone: u16, monster: bool) -> SlashOutcome {
+        let entities = vec![
+            ent(1, "Self", EntityKind::Pc, 0.0, 0.0),
+            ent(7, "Wild Rabbit", EntityKind::Mob, 1.0, 0.0),
+        ];
+        let learned = [
+            (257, "Foot Kick".to_string()),
+            (258, "Dust Cloud".to_string()),
+        ];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            Some(7),
+            Some(zone),
+            Some(1),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            SlashFacts {
+                monster_skills: monster.then_some(&learned[..]),
+                ..Default::default()
+            },
+        )
+    }
+
+    /// docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json,
+    /// `monster_skill.reference_slash`: c2s 0x01A with ActionID 0x19 and the
+    /// skill id on the targeted monster.
+    #[test]
+    fn monsterskill_sends_the_named_skill_for_a_monipulator() {
+        let out = parse_monster_line("/monsterskill \"Foot Kick\" <t>", 100, true);
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::Command(AgentCommand::Action {
+                    target_id: 7,
+                    target_index: 7,
+                    kind: ActionKind::MonsterSkill { skill_id: 257 },
+                })
+            ),
+            "{out:?}"
+        );
+        let out = parse_monster_line("/monsterskill \"foot kick\" <stnpc>", 100, true);
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::OpenSubTarget {
+                    action: kuluu_render::input_mode::SubTargetAction::MonsterSkill(257),
+                    ..
+                }
+            ),
+            "{out:?}"
+        );
+    }
+
+    #[test]
+    fn monsterskill_refuses_what_the_record_does_not_show() {
+        for (line, monster) in [
+            ("/monsterskill \"Foot Kick\" <t>", false),
+            ("/monsterskill", true),
+            ("/monsterskill \"Foot Kick\"", true),
+            ("/monsterskill Zzzqq <t>", true),
+        ] {
+            let out = parse_monster_line(line, 100, monster);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+        // The reference refused a monster skill in the Feretory.
+        let out = parse_monster_line("/monsterskill \"Foot Kick\" <t>", 285, true);
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::CANNOT_USE_HERE,
+                    ..
+                })
+            ),
+            "{out:?}"
+        );
+    }
+
     #[test]
     fn shorthand_words_refuse_as_the_reference_does() {
         for line in [
