@@ -202,6 +202,9 @@ pub struct FfxiInstance {
     pub overlay_colour: Vec4,
     /// Body overlay texture offset (U, V), read only by the overlay draw. Zero at rest.
     pub overlay_offset: Vec2,
+    /// Added to each channel of the lit colour before the texture stage, which then
+    /// saturates. The sub-target pulse drives it. Zero at rest.
+    pub select_lift: f32,
     /// Multiplier of the body ambient lighting term from a routine colour stage: RGB over 128.
     /// One at rest. It does not scale the diffuse term.
     pub ambient_tint: Vec3,
@@ -225,6 +228,7 @@ impl Default for FfxiInstance {
             outline_tag: 0.0,
             overlay_colour: Vec4::ZERO,
             overlay_offset: Vec2::ZERO,
+            select_lift: 0.0,
             ambient_tint: Vec3::ONE,
             area_pulse: 0.0,
         }
