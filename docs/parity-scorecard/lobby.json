@@ -365,7 +365,7 @@
    "scenario": "Create Character: face, hair, size and job as separate stages with help text",
    "status": "matched",
    "bead": "kuluu-next-7m8.27.1",
-   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-face.png, m-hair.png, m-size.png, m-job.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json",
+   "evidence": "artifacts/implement-b978-w39/ 2026-12-22 reference ref/ vs Kuluu build 5329e6021 kuluu-after/m-face.png, m-hair.png, m-size.png, m-job.png; docs/character-creation-paired-observations-implement-b978-w39-20261222.json; job stage stat block with non-Warrior rows: docs/batch18-kuluu-check-implement-084c-w343-20261225.json (kuluu-next-qe7jy)",
    "reason_class": "needs-fix",
    "reason": "Four separate stages with the same rows, defaults and help text.",
    "identity": "november"
@@ -1172,21 +1172,30 @@
   {
    "family": "lobby",
    "scenario": "Create Character: the stat block follows the job cursor and shows the row of the race and starting job",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference: the stat block changes with the job cursor and keeps the chosen job's row on later stages (Hume Monk 7 7 8 5 5 6 6; 12 rows read on Hume male and Tarutaru male equal the game table). Kuluu on main shows the Warrior row for every job. Fix parked on branch implement-084c-w311, uncompiled.",
+   "reason": "Kuluu d7bf330db: the stat block follows the job cursor. All 12 Hume and Tarutaru male rows equal the reference frames; the Galka male rows equal the game table. Later stages keep the chosen job's row.",
    "bead": "kuluu-next-qe7jy",
-   "evidence": "artifacts/implement-084c-w311/ref/hume-job-0.png to hume-job-5.png, hume-thief-name.png, tar-job-3.png; docs/creation-job-stat-block-reference-implement-084c-w311-20261224.json; docs/copied-game-tables-static-read-implement-084c-w310-20261225.json; Kuluu main fae5683dc source reading",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w343/qe7jy/; artifacts/implement-084c-w311/ref/; docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
+   "identity": "084c-w343-d7bf330db"
   },
   {
    "family": "lobby",
    "scenario": "Lobby confirm box size and frame (login and register)",
+   "status": "matched",
+   "reason": "Kuluu 41821ed12, stored reference half. Both boxes 504x143 against 512x143 with a visible border.",
+   "bead": "kuluu-next-7m8.27.1.6",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/login_confirm_kuluu.png; artifacts/implement-084c-w366/register_confirm_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby confirm box text alignment and Yes and No button width",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 1c157d340, stored reference half. Login box about 335x106 and register box about 418x134 against 512x143 in the reference; the register box has no visible border.",
-   "bead": "kuluu-next-7m8.27.1.6",
-   "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/register_confirm.png; artifacts/implement-084c-w323/login_confirm.png",
+   "reason": "Kuluu 41821ed12 text is left aligned and buttons about 67 wide; reference text is centred and buttons about 118.",
+   "bead": "kuluu-next-7m8.27.1.7",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/login_confirm_kuluu.png",
    "identity": "november"
   }
  ]

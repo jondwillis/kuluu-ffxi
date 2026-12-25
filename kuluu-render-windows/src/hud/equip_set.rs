@@ -17,6 +17,7 @@ pub use view::{EquipSetViewPlugin, PIECE_ROWS};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 use super::equipment_screen::EquipmentItemOrder;
+use super::list_view::ListViewport;
 pub use kuluu_render_ui::menu_nav::EquipSetAsk;
 
 /// Pages of 20 sets, as the set list turns them.
@@ -114,6 +115,8 @@ pub struct EquipmentSets {
     /// set whose page has no file.
     pub stored_pages: BTreeSet<u8>,
     pub editor: EditList,
+    /// The open slot list's first drawn entry; entry 0 is [`STORAGE_ROW`].
+    pub piece_view: ListViewport,
 }
 
 impl Default for EquipmentSets {
@@ -126,6 +129,7 @@ impl Default for EquipmentSets {
             dirty_pages: BTreeSet::new(),
             stored_pages: BTreeSet::new(),
             editor: EditList::default(),
+            piece_view: ListViewport::default(),
         }
     }
 }

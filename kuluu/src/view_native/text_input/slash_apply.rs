@@ -837,25 +837,6 @@ fn logout_request(cmd: &AgentCommand) -> Option<kuluu_render::logout_flow::Logou
     Some(kuluu_render::logout_flow::LogoutRequested { shutdown })
 }
 
-fn mirror_heal_stance(cmd: &AgentCommand, rest: &mut kuluu_render::combat_stance::RestStance) {
-    use kuluu_render::combat_stance::RestKind;
-    let AgentCommand::Heal { mode } = cmd else {
-        return;
-    };
-    let next = match mode {
-        kuluu_session::state::HealMode::On => RestKind::Heal,
-        kuluu_session::state::HealMode::Off => match rest.kind {
-            RestKind::Heal => RestKind::None,
-            other => other,
-        },
-        kuluu_session::state::HealMode::Toggle => match rest.kind {
-            RestKind::Heal => RestKind::None,
-            _ => RestKind::Heal,
-        },
-    };
-    rest.kind = next;
-}
-
 /// The request for one message command. The c2s 0x0E2 set form is observed
 /// only for No.1, so `/linkshell2mes set` sends nothing.
 fn linkshell_message_command(index: u8, second: bool, line: &str) -> Option<AgentCommand> {

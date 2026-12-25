@@ -382,7 +382,7 @@ fn the_spawned_panel_draws_the_shared_count_control() {
     .into_iter()
     .map(part)
     .collect();
-    assert_eq!(row, "All\u{25c4}1/12\u{25ba}1");
+    assert_eq!(row, "All\u{25c4}1/ 12\u{25ba}1");
 }
 
 /// The value field has one width at the floor and at the maximum, and the
@@ -390,8 +390,10 @@ fn the_spawned_panel_draws_the_shared_count_control() {
 #[test]
 fn the_count_row_fits_its_box_and_the_value_field_keeps_one_width() {
     use crate::hud::style::space;
+    use crate::hud::typography::MenuLabelFace;
     use bevy::text::FontSize;
-    use kuluu_render_ui::ui_font::text_width_px;
+    use bevy::text::LetterSpacing;
+    use kuluu_render_ui::ui_font::{menu_text_width_px, text_width_px};
 
     let mut app = App::new();
     app.add_plugins(bevy::asset::AssetPlugin::default());
@@ -451,10 +453,19 @@ fn the_count_row_fits_its_box_and_the_value_field_keeps_one_width() {
 
         let width_of = |entity: Entity| {
             let text = &world.get::<Text>(entity).unwrap().0;
-            let FontSize::Px(px) = world.get::<TextFont>(entity).unwrap().font_size else {
-                panic!("count text is sized in points");
+            let px = match world.get::<TextFont>(entity).unwrap().font_size {
+                FontSize::Px(px) => px,
+                FontSize::Rem(rem) => rem * style::ROOT_SIZE,
+                _ => panic!("count text is sized in points"),
             };
-            text_width_px(text, px)
+            if world.get::<MenuLabelFace>(entity).is_none() {
+                return text_width_px(text, px);
+            }
+            let tracking = match world.get::<LetterSpacing>(entity) {
+                Some(&LetterSpacing::Px(step)) => step * text.chars().count() as f32,
+                _ => 0.0,
+            };
+            menu_text_width_px(text, px) + tracking
         };
         let row = world.get::<ChildOf>(all).unwrap().parent();
         let children = world.get::<Children>(row).unwrap();

@@ -482,10 +482,10 @@
    "scenario": "Help bar hint, Config form labels, Font Colors preview and item rows: proportional face",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the monospace body face",
+   "reason": "Face is proportional; help, form and preview widths 0.91 to 1.07, but item rows Fire Crystal 0.865, Troll Gun 0.884 and Willow Fish. Rod 0.882 are below 0.90.",
    "bead": "kuluu-next-zqlo.31.74",
-   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/fontchat_pair.png",
-   "identity": "november"
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/items_zoom_ref_left_kuluu_right.png; artifacts/implement-084c-w364/equip_zoom_ref_left_kuluu_right.png",
+   "identity": "084c-w364-41821ed12"
   },
   {
    "family": "ui",
@@ -500,22 +500,20 @@
   {
    "family": "ui",
    "scenario": "Trade: count prompt hides the item list highlight",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the list highlight and pointer during the count prompt; the reference shows neither.",
+   "status": "matched",
+   "reason": "No lit row and no pointer under the count prompt.",
    "bead": "kuluu-next-zqlo.31.84",
-   "evidence": "artifacts/implement-084c-w321/t15.png against artifacts/implement-084c-w302/item5_count_prompt/trade_max.png",
-   "identity": "084c-w321-1c157d340"
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/d6_list_kuluu.png; artifacts/implement-084c-w364/d7_count_kuluu.png",
+   "identity": "084c-w364-41821ed12"
   },
   {
    "family": "ui",
    "scenario": "Bazaar Set Prices: stack quantities on item icons",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws no stack quantity; the reference draws it on the icon.",
+   "status": "matched",
+   "reason": "Each stack draws its quantity on the icon.",
    "bead": "kuluu-next-zqlo.31.85",
-   "evidence": "artifacts/implement-084c-w321/bz5.png against artifacts/implement-c9e1-bazaar2/p5.png",
-   "identity": "084c-w321-1c157d340"
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/e2_prices_kuluu.png; artifacts/implement-084c-w364/e3_worm_kuluu.png",
+   "identity": "084c-w364-41821ed12"
   },
   {
    "family": "ui",
@@ -606,6 +604,55 @@
    "bead": "kuluu-next-zqlo.31.95",
    "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/roe_set_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Count prompt captions: bold italic face, width and capital height",
+   "status": "matched",
+   "reason": "Captions 0.91 to 1.0 wide with equal heights and inside the card at 1 and 12; the value digit 1 is 1 px wider.",
+   "bead": "kuluu-next-zqlo.31.86",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/count_zoom_ref_left_kuluu_right.png",
+   "identity": "084c-w364-41821ed12"
+  },
+  {
+   "family": "ui",
+   "scenario": "Trade item list and Equipment Storage Options header: proportional face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws both in the fixed-pitch face.",
+   "bead": "kuluu-next-zqlo.31.97",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/d5_trade_kuluu.png; artifacts/implement-084c-w364/b3_equip_kuluu.png",
+   "identity": "084c-w364-41821ed12"
+  },
+  {
+   "family": "ui",
+   "scenario": "Item icon stack quantities: corner and slant",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws them upright at the top left; the reference italic at the lower right.",
+   "bead": "kuluu-next-zqlo.31.99",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/equip_zoom_ref_left_kuluu_right.png",
+   "identity": "084c-w364-41821ed12"
+  },
+  {
+   "family": "ui",
+   "scenario": "Count prompt: arrow and mark size, row width and card stripes",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Arrows about half size; the row spans 0.86 of the reference.",
+   "bead": "kuluu-next-zqlo.31.100",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/count_zoom_ref_left_kuluu_right.png",
+   "identity": "084c-w364-41821ed12"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config form pages: header and sub-label indents and section gap",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Indents differ by 13 to 24 px; the second section gap is 18 against 34 px.",
+   "bead": "kuluu-next-zqlo.31.101",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/c1_global_kuluu.png; artifacts/implement-084c-w364/c3_w1_kuluu.png",
+   "identity": "084c-w364-41821ed12"
   }
  ]
 }

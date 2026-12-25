@@ -27,7 +27,7 @@ Each entry gives the hash of the original file and the hash of the patched file 
 - Original SHA-256: `7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954`
 - Patched SHA-256: `3e4b8ac4f09c7c9870d88062ce3aaf9880f95b706b8aabda0259a836d29e8270`
 - Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
-- Use: Config page and colour list rows, and the help bar title.
+- Use: list rows, the help bar, chat log lines and event messages.
 
 `DejaVuSansMono-Bold.ttf` is patched from the same release archive.
 
@@ -35,7 +35,7 @@ Each entry gives the hash of the original file and the hash of the patched file 
 - Original SHA-256: `bce60f1b4421acd9ea51ba6623d7024ecbe6817a953e3654df62a5e6bdf8f769`
 - Patched SHA-256: `a8ad3740c1f63d7e14bc73443c727831ed422ed199e1f08c0ea321faab329205`
 - Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
-- Use: event subtitles.
+- Use: the screenshot album mark.
 
 `DejaVuSansMono.ttf` is patched from the file in the baseline import (`docs/baseline-import-manifest.json`).
 

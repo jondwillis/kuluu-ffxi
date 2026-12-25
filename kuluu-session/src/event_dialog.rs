@@ -255,9 +255,6 @@ struct SegmentClock {
     frame: ffxi_event::DialogFrame,
     /// `None` while only a confirm ends the segment.
     ticks_left: Option<i64>,
-    /// The part of a tick that earlier updates did not take. The event
-    /// period of 34 ms is 2.04 ticks; the carry keeps the 0.04.
-    tick_carry: f64,
 }
 
 /// The least time between an event starting an actor motion and its end, so the
@@ -1019,7 +1016,6 @@ impl DialogSession {
     fn arm_segment(&mut self, frame: Option<ffxi_event::DialogFrame>) {
         self.segment_clock = frame.map(|frame| SegmentClock {
             ticks_left: frame.wait().ticks().map(i64::from),
-            tick_carry: 0.0,
             frame,
         });
     }
@@ -1103,7 +1099,10 @@ impl DialogSession {
     }
 
     /// The event pass of one update. A timed segment loses the whole sixtieths
-    /// of the frame time, at least one, and ends at zero or below.
+    /// of the frame time, at least one, and ends at zero or below. The rest of
+    /// the frame time is dropped, as in the 0x1C wait clock: with a carry, the
+    /// 34 ms period of 2.04 ticks ends a 360-tick message 3 updates early
+    /// (docs/event36-timed-message-span-implement-084c-w349-20261225.json).
     fn tick_pass(&mut self, dt_secs: f32) -> Advance {
         self.motion_settle_secs = (self.motion_settle_secs - dt_secs).max(0.0);
         if self.end_held {
@@ -1128,10 +1127,7 @@ impl DialogSession {
             self.segment_clock = Some(clock);
             return self.check_liveness(advance);
         };
-        clock.tick_carry += f64::from(dt_secs) * f64::from(TICKS_PER_SECOND);
-        let whole = clock.tick_carry.floor();
-        clock.tick_carry -= whole;
-        let elapsed = (whole as i64).max(1);
+        let elapsed = ((dt_secs * TICKS_PER_SECOND) as i64).max(1);
         let left = ticks_left - elapsed;
         if left > 0 {
             clock.ticks_left = Some(left);
@@ -2787,9 +2783,11 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::ActorLookAt {
             actor: from,
             target: toward,
+            heading,
         } => CutsceneCue::ActorLookAt {
             actor: actor(from),
             target: actor(toward),
+            heading,
         },
         EventCue::ActorStopAction { actor: target, key } => CutsceneCue::ActorStopAction {
             actor: actor(target),
@@ -2977,6 +2975,7 @@ pub struct CutsceneScope {
     open: bool,
     camera_locked: bool,
     published: bool,
+    server_released: bool,
     /// Display names event scripts gave actors (0xB5 case 0), keyed by target
     /// index. The latest rename wins. A script resets its own renames, so
     /// these outlive the event and drop only with the zone.
@@ -3004,6 +3003,7 @@ impl CutsceneScope {
             return;
         }
         self.open = true;
+        self.server_released = false;
         tracing::info!(
             event_id,
             "cutscene session opened (player pinned until CutsceneEnded)"
@@ -3179,6 +3179,13 @@ impl CutsceneScope {
         }
     }
 
+    /// The server released the running event (s2c 0x052 case 2). The end of this session
+    /// then tells the viewer to hold a black screen. The reference keeps it until a zone
+    /// change (docs/event-15-end-screen-colour-paired-implement-084c-w328-20261224.json).
+    pub(crate) fn server_release(&mut self) {
+        self.server_released = true;
+    }
+
     /// Close the session, releasing everything it still owns. Idempotent, and
     /// safe to call on a path that had no event running.
     pub fn end(&mut self, exit: EventSessionExit, event_tx: &EventSender) {
@@ -3205,6 +3212,16 @@ impl CutsceneScope {
         }
         self.open = false;
         self.published = false;
+        if std::mem::take(&mut self.server_released)
+            && !matches!(
+                exit,
+                EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
+            )
+        {
+            let _ = event_tx.send(AgentEvent::CutsceneCue {
+                cue: CutsceneCue::ScreenColourHold,
+            });
+        }
         tracing::info!(?exit, "cutscene session closed (player unpinned)");
         let _ = event_tx.send(AgentEvent::CutsceneEnded);
     }
@@ -6399,7 +6416,6 @@ pub(crate) mod tests {
                 session.registration_update_acked = true;
                 session.frame_was_up = true;
                 session.segment_clock = Some(SegmentClock {
-                    tick_carry: 0.0,
                     frame: ffxi_event::DialogFrame {
                         placement: None,
                         speaker_index: None,
@@ -6582,6 +6598,65 @@ pub(crate) mod tests {
                 "floor of {zone:?}, height held {held}: {linear:?}"
             );
         }
+    }
+
+    /// The reference NPC that Mog Garden event 2044 keeps ends on the heading of its last turn
+    /// toward another actor, not on its walk heading
+    /// (docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json, `case_kept`).
+    #[test]
+    fn a_kept_actor_keeps_the_heading_of_its_last_turn_toward_an_actor() {
+        use ffxi_event::{cue::ActorRetention, vm::scene::EventPosition};
+        // Place the event entity at heading 0, turn it toward the local player, then hold.
+        let mut program = vec![0x37, 0, 0x80, 1, 0x80, 2, 0x80, 3, 0x80, 0x4A];
+        program.extend(ActorLookup::EVENT_ENTITY.0.to_le_bytes());
+        program.extend(ActorLookup::LOCAL_PLAYER.0.to_le_bytes());
+        program.push(0x26);
+        let (mut session, trigger) = position_update_session();
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![selected_event(
+                NPC,
+                trigger.event_id,
+                program,
+                vec![(-1_695i32) as u32, (-2_106i32) as u32, 379, 0],
+            )],
+        }));
+        session.note_entity_position(NPC, EventPosition::default());
+        session.set_player_position(EventPosition {
+            x: -1_695,
+            y: 379,
+            z: -1_106,
+            heading: 0,
+        });
+        session.begin_ready(trigger).unwrap();
+        session.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32());
+
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        for cue in session.take_cues() {
+            scope.push(cue, &tx);
+        }
+        scope.push(
+            ResolvedCue::ActorRetention {
+                actor: CutsceneActor::Entity { server_id: NPC },
+                change: ActorRetention::Keep,
+            },
+            &tx,
+        );
+        scope.end(EventSessionExit::ScriptEnded, &tx);
+        let kept: Vec<_> = drain(&mut rx)
+            .into_iter()
+            .filter_map(|event| match event {
+                AgentEvent::EventActorPlaced {
+                    id: NPC,
+                    position,
+                    heading,
+                } => Some((position.x, position.y, heading)),
+                _ => None,
+            })
+            .collect();
+        // The player stands along +y, a quarter turn from heading 0.
+        assert_eq!(kept, [(-1.695, -2.106, 192)]);
     }
 
     /// The admission update runs initialization only; the session's next event
@@ -7327,24 +7402,27 @@ pub(crate) mod tests {
         assert!(!session.auto_confirm, "the event end clears the flag");
     }
 
-    /// The event period of 34 ms is two whole ticks of the sixty-per-second
-    /// clock, not one: 200 ticks end after about 98 updates.
+    /// Reference observation (docs/event36-timed-message-span-implement-084c-w349-20261225.json):
+    /// messages of 180, 240 and 360 ticks hold their MESWAIT for 91, 121 and
+    /// 181 updates. Each 34 ms update takes two ticks and drops the other
+    /// 0.04, and the script goes on in the update after the timer ends.
     #[test]
-    fn the_session_period_takes_two_ticks_per_update() {
-        let (mut session, trigger) =
-            segment_session(&[b"Crystal line\x7f\x38\xc8\x00\x00", b"npc line\x7f\x31\x00"]);
-        assert!(matches!(
-            session.begin_ready(trigger).unwrap(),
-            Begin::Frame(_)
-        ));
+    fn a_timed_message_takes_two_ticks_from_each_event_update() {
         let period = crate::session::EVENT_TICK_PERIOD.as_secs_f32();
-        // 34 ms is 2.04 ticks, so 200 ticks end by the 98th update; a
-        // one-tick-per-update clock needs 200.
-        for _ in 0..97 {
-            assert!(matches!(session.tick(period), Advance::Waiting));
+        for ticks in [180u16, 200, 240, 360] {
+            let [low, high] = ticks.to_le_bytes();
+            let line = [&b"Narration\x7f\x38"[..], &[low, high, 0]].concat();
+            let (mut session, trigger) =
+                segment_session(&[line.as_slice(), b"npc line\x7f\x31\x00"]);
+            assert!(matches!(
+                session.begin_ready(trigger).unwrap(),
+                Begin::Frame(_)
+            ));
+            let updates = (1..=400)
+                .find(|_| matches!(session.tick(period), Advance::Frame(_)))
+                .expect("the timed message must end");
+            assert_eq!(updates, u32::from(ticks) / 2 + 1, "{ticks} ticks");
         }
-        let more = (0..3).find(|_| matches!(session.tick(period), Advance::Frame(_)));
-        assert!(more.is_some(), "the 200 ticks must end within 100 updates");
     }
 
     /// Each update takes the whole sixtieths of its frame time, at least one.
@@ -11712,6 +11790,61 @@ pub(crate) mod tests {
                 "{exit:?} must close the session last: {events:?}"
             );
             assert!(!scope.is_open(), "{exit:?}");
+        }
+    }
+
+    fn screen_colour_holds(events: &[AgentEvent]) -> usize {
+        events
+            .iter()
+            .filter(|ev| {
+                matches!(
+                    ev,
+                    AgentEvent::CutsceneCue {
+                        cue: CutsceneCue::ScreenColourHold
+                    }
+                )
+            })
+            .count()
+    }
+
+    /// Only a session that the server released marks the screen colour to be held. A script
+    /// that ends by itself does not, and a zone change or session loss never does.
+    #[test]
+    fn only_a_server_released_session_holds_the_screen_colour() {
+        for (released, exit, holds) in [
+            (false, EventSessionExit::ScriptEnded, 0),
+            (false, EventSessionExit::Cancelled, 0),
+            (false, EventSessionExit::WatchdogReleased, 0),
+            (true, EventSessionExit::ScriptEnded, 1),
+            (true, EventSessionExit::ZoneChanged, 0),
+            (true, EventSessionExit::Disconnected, 0),
+        ] {
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+            let mut scope = CutsceneScope::default();
+            scope.start(1, &tx);
+            if released {
+                scope.server_release();
+            }
+            scope.end(exit, &tx);
+            let events = drain(&mut rx);
+            assert_eq!(
+                screen_colour_holds(&events),
+                holds,
+                "{released} {exit:?}: {events:?}"
+            );
+            assert!(
+                matches!(events.last(), Some(AgentEvent::CutsceneEnded)),
+                "{exit:?} must close the session last: {events:?}"
+            );
+
+            scope.start(2, &tx);
+            scope.end(EventSessionExit::ScriptEnded, &tx);
+            let events = drain(&mut rx);
+            assert_eq!(
+                screen_colour_holds(&events),
+                0,
+                "the next session starts unreleased: {events:?}"
+            );
         }
     }
 

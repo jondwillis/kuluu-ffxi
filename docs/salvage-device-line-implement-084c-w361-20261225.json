@@ -1,0 +1,153 @@
+{
+ "identity": {
+  "date": "2026-12-25",
+  "worker": "implement-084c-w361",
+  "bead": "kuluu-next-f6s0.27.73",
+  "host": "Laptop.local",
+  "kuluu": "d7bf330db (batch 18), --menu-profile baseline, --timing, RUST_LOG=kuluu_session=debug",
+  "reference": "xi-on-anything pinned build, --reference-profile baseline, game 30261102_0, --timing",
+  "server": "local lock-server copy, slot 0, --full (GM commands; not shared xi-trial state)",
+  "characters": "reference Surveyfivr, Kuluu Surveyfivn, each in its own instance"
+ },
+ "order": "!changejob RDM 75 once; then per transfer: !instance 7300; !delcontaineritems 0; !additem of the twelve cells; twelve '/item \"<Name> Cell\" <me>' uses; stageComplete=1; !pos 420 0 -340 73; Up and Enter on 'Use the device?'; wait 20 s; !zone 230. Both clients ran the same transfer together. In transfer 0 the inventory was full and no cell was obtained; transfers 1 to 11 used all twelve cells.",
+ "observations": {
+  "line": "Neither client printed 'The device doesn't respond...' in 12 transfers.",
+  "s2c_order": "Both clients: forced position (0x065 and 0x05B) to the floor 2 point, then the own-character update (0x00D) 8.1 to 9.1 s later, also at floor 2.",
+  "kuluu_next_position": "Every position the server received after Kuluu received the forced move was floor 2. Kuluu's position events after the forced move were all floor 2. No 'snap self pos' log line. The server position is a 100 ms Lua poll, not a decrypted 0x015.",
+  "reference_next_position": "The first c2s 0x015 after the forced move was floor 2 in every transfer, 3.1 to 3.5 s after it. No later 0x015 carried floor 1.",
+  "not_observed": "An own-character update carrying floor 1 after the forced move did not occur, so the behaviour of either client on that order is unknown."
+ },
+ "runs": [
+  {
+   "run": 0,
+   "cells_used": false,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.37,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.25,
+   "reference_own_char_after_forced_move_s": 8.83
+  },
+  {
+   "run": 1,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.32,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.18,
+   "reference_own_char_after_forced_move_s": 8.4
+  },
+  {
+   "run": 2,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.46,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.45,
+   "reference_own_char_after_forced_move_s": 8.65
+  },
+  {
+   "run": 3,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.66,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.19,
+   "reference_own_char_after_forced_move_s": 8.58
+  },
+  {
+   "run": 4,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.1,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.14,
+   "reference_own_char_after_forced_move_s": 8.92
+  },
+  {
+   "run": 5,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.42,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.21,
+   "reference_own_char_after_forced_move_s": 8.41
+  },
+  {
+   "run": 6,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.4,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.25,
+   "reference_own_char_after_forced_move_s": 9.13
+  },
+  {
+   "run": 7,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.53,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.15,
+   "reference_own_char_after_forced_move_s": 8.4
+  },
+  {
+   "run": 8,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.08,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.25,
+   "reference_own_char_after_forced_move_s": 9.13
+  },
+  {
+   "run": 9,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.26,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.14,
+   "reference_own_char_after_forced_move_s": 8.5
+  },
+  {
+   "run": 10,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.27,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.49,
+   "reference_own_char_after_forced_move_s": 8.64
+  },
+  {
+   "run": 11,
+   "cells_used": true,
+   "kuluu_line": false,
+   "reference_line": false,
+   "kuluu_own_char_after_forced_move_s": 8.46,
+   "reference_first_015_floor": 2,
+   "reference_first_015_after_forced_move_s": 3.18,
+   "reference_own_char_after_forced_move_s": 8.79
+  }
+ ],
+ "scorecard": [
+  {
+   "row": "content: Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer",
+   "status": "matched"
+  }
+ ],
+ "history": "The line printed once before (survey-5ef9-w88, 2026-12-04) and in no later logged transfer.",
+ "evidence": [
+  "artifacts/implement-084c-w361/salvage/salvage-runs.tar.gz",
+  "artifacts/implement-084c-w361/salvage/summary.json"
+ ]
+}

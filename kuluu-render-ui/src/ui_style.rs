@@ -618,16 +618,21 @@ pub mod text_size {
     /// Letter spacing, in logical pixels, of a Config page or colour list row, which the
     /// proportional list face draws at [`LIST`] size.
     pub const LIST_ROW_TRACKING_PX: f32 = 0.3;
-    /// Letter spacing, in logical pixels, of [`HELP`] text. At [`NARROW_TRACKING_PX`] the
-    /// Set Spells line was wider than the help bar, so its marquee cut the first letter. The
-    /// reference line fits.
-    pub const HELP_TRACKING_PX: f32 = -0.75;
-    /// Letter spacing, in logical pixels, of chat log and chat input text ([`BODY`]). The
-    /// untracked advance drew chat lines 1.09 to 1.16 of the reference width
-    /// (docs/ui-check-round2-record-implement-084c-w167-20261224.json).
+    /// Letter spacing, in logical pixels, of running text in the proportional list face: log
+    /// lines, the help bar hint and unboxed event messages. Predicted from the face's advances,
+    /// prose lines lay out at 0.95 to 1.04 of the reference; banner lines of `=` and `<` read
+    /// 1.08 to 1.09.
+    pub const PROSE_TRACKING_PX: f32 = 0.2;
+    /// Letter spacing, in logical pixels, of an item row's name and value, which the
+    /// proportional list face draws at [`LIST`] size.
+    pub const ITEM_TRACKING_PX: f32 = -0.4;
+    /// Letter spacing, in logical pixels, of a Config form label in the menu face.
+    pub const FORM_TRACKING_PX: f32 = 1.1;
+    /// Letter spacing, in logical pixels, of chat input text ([`BODY`]) in the monospace
+    /// composer.
     pub const CHAT_TRACKING_PX: f32 = -0.7;
-    /// Width of one cell of tracked chat text. Chat indents and the composer's scroll count in
-    /// this cell, so they follow the drawn advance.
+    /// Width of one cell of composer text. The composer's scroll counts in this cell, and log
+    /// lines indent by two of them, which is the reference's cell.
     pub const CHAT_CELL_PX: f32 = BODY.pt() * super::MONO_ADVANCE_EM + CHAT_TRACKING_PX;
 }
 
@@ -826,6 +831,11 @@ pub mod theme {
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.
     pub const SENT_ICON_TINT: Color = Color::srgba(1.0, 1.0, 1.0, 0.35);
+    /// The mid tones of the two Search rows the reference sets apart, red for
+    /// Monstrosity and olive for Edit Comment
+    /// (artifacts/implement-084c-w261/search/s1_ref.png).
+    pub const PILL_TINT_RED: Color = Color::srgb_u8(150, 62, 70);
+    pub const PILL_TINT_OLIVE: Color = Color::srgb_u8(138, 142, 98);
 
     /// The tint of an element icon in game text. Each value sits between the
     /// median and the brightest ink that the reference draws for that icon

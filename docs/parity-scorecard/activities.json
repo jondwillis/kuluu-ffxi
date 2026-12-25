@@ -409,10 +409,13 @@
    "scenario": "Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.15.1",
-   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json; artifacts/survey-43ya-w27/ (git-ignored)",
-   "identity": "november",
-   "reason": "Reference: plants and baskets draw before the event and are not drawn from the first dialog line until a zone reload, and no actor can be targeted meanwhile. Kuluu draws them during and after the event. Reason class needs-fix, bead kuluu-next-f6s0.24.15.1. The stay-hidden half may depend on the synthetic fixture, which never re-shows the actors. (synthetic provider (not LSB-produced behaviour), local lock server slot 1 (Mac mini); reference 4cb22de1 baseline game 30261102_0 (--reference-root reference/xi-on-anything); Kuluu target/debug/kuluu f28b57ff baseline; 2026-12-04 survey-43ya-w27)",
-   "reason_class": "needs-fix"
+   "evidence": "docs/mog-garden-furrow-event-1012-actors-implement-084c-w360-20261225.json; artifacts/implement-084c-w360/furrow/",
+   "identity": "084c-w360-d7bf330db",
+   "reason": "The half during the event agrees (scored in its own row). After the event ends the reference draws no trees, posts or baskets until a zone reload, and server status updates do not restore them; Kuluu draws them. The reference releases nearly every NPC actor in the zone, as after event 2044 (kuluu-next-f6s0.18.11.8.12). Synthetic provider, not LSB-produced behaviour.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-f6s0.18.11.8.12"
+   ]
   },
   {
    "family": "activities",
@@ -845,6 +848,15 @@
    "status": "matched",
    "bead": null,
    "reason": "Pacing of event 0x016 requests, 2 Kuluu runs. Same 31 unique 0x016 list and median 0.402 against 0.410 s; first +0.42/+0.44 s against +0.41 s; second +1.86/+1.88 s against +1.65 s (reference varies to +2.05 s); first text +14.32/+14.88 s against +14.29 s (run 2 had one repeated index 140, 0.59 s late). Hold of about 33 s before the menu is not re-measured here."
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden furrow event 1012: garden plant models hidden from the first line through the query",
+   "status": "matched",
+   "reason": "Both clients draw no trees or posts at the query of event 1012, and the same basket in view (synthetic provider, not LSB-produced behaviour).",
+   "bead": "kuluu-next-f6s0.24.15.1",
+   "evidence": "docs/mog-garden-furrow-event-1012-actors-implement-084c-w360-20261225.json; artifacts/implement-084c-w360/furrow/",
+   "identity": "084c-w360-d7bf330db"
   }
  ]
 }

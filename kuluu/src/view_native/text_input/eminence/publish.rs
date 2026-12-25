@@ -114,6 +114,8 @@ fn list_content(page: &ListPage, owned: bool) -> MenuPageContent {
         vertical: MenuVerticalPolicy::Wrap,
         presentation: MenuPresentation {
             surface: surface(owned),
+            // The reference keeps Commands drawn while a list is open.
+            retain_root_backdrop: owned,
             ..default()
         },
     }

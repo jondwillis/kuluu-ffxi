@@ -33,6 +33,7 @@ use crate::scene::mount_actor_rider;
 use kuluu_render_core::components::WorldEntity;
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
+use kuluu_render_gfx::fade_alpha::FadeAlpha;
 
 /// The channel value that leaves an actor's colour unchanged.
 const NEUTRAL_CHANNEL: f32 = 128.0;
@@ -103,12 +104,16 @@ impl RoutineActorColour {
     }
 
     /// The opacity the reference draws for this colour: 0 is invisible, 1 is the model's own.
-    /// It is the composite gain as it stands. The display exponent of
-    /// [`crate::actor_visibility`] is not applied: with it a fading chest stayed further above
-    /// the reference frames
-    /// (docs/trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224.json).
+    /// It is the composite gain as it stands, in both blends.
     pub fn drawn_opacity(&self) -> f32 {
         actor_colour_opacity(self.alpha())
+    }
+
+    /// The composite gain of this colour. It takes no linear-light exponent: a fading chest
+    /// drawn with one stayed further above the reference frames
+    /// (docs/trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224.json).
+    pub fn fade_alpha(&self) -> FadeAlpha {
+        FadeAlpha::same(self.drawn_opacity())
     }
 
     /// Whether the task has ended on a colour that changes nothing: neutral RGB at full

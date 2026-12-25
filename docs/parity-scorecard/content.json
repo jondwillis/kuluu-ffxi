@@ -158,9 +158,9 @@
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
    "status": "different",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
+   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
    "reason_class": "needs-fix",
-   "reason": "Model 268, species nameplate and camera seat (3.0/+1.0 in 285, both clients, 63e11bedc) match. Not rechecked: own nameplate icon is a red '?', party box shows the character name instead of 'A.M. Ra...'.",
+   "reason": "Model 268, species nameplate and camera seat match (63e11bedc). Kuluu d7bf330db still differs: own nameplate icon is a red '?' (reference Monstrosity icon); party box shows the character name (reference 'A.M. Ra...').",
    "identity": "november"
   },
   {
@@ -882,10 +882,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Faculties Type and Refine by cost filters",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.27.23.15",
-   "evidence": "docs/monstrosity-paired-observations-20261202.json (bf9ec90e, survey-e1c4-zy; ref 4cb22de baseline, game 30261102_0, xi-trial) faculties step",
-   "reason": "Kuluu has no Faculties UI; the reference filters are recorded.",
+   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
+   "reason": "Kuluu d7bf330db: both filter windows, lists with all instincts owned, Cancel, Unsort and persistence match. Differs: Type rows grey by owned instincts (reference greys by family data), and Other lists racial instincts all I then all II (reference I, II per race).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -2234,12 +2234,10 @@
   {
    "family": "content",
    "scenario": "Salvage: Kuluu extra 'The device doesn't respond...' after the first floor 1 to floor 2 transfer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.73",
-   "evidence": "docs/instance-content-residual-observations-survey-a0a0-w63-20261204.json (survey-a0a0-w63; local lock-server copy, pin 4cb22de, game 30261102_0, baseline); docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu printed the line once after a first transfer (survey-5ef9-w88); three later local transfers printed nothing in either client. One occurrence is not enough to call a Kuluu defect or a timing artefact, so the question stays open until it reproduces. Survey-a0a0-w63 replayed the w88 order (twelve cell uses before the first transfer) on two instances: no repeat in either client, one occurrence in eight Kuluu transfers overall. Decided needs-fix (survey-a0a0, 2026-12-04): Kuluu printed a line the reference never printed in the same w88 order. The order-specific repro (12 cell uses before the first transfer) is the Bead's first acceptance check."
+   "evidence": "docs/salvage-device-line-implement-084c-w361-20261225.json",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -3146,10 +3144,10 @@
    "scenario": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-8g2j",
-   "evidence": "artifacts/implement-0e8f-w37/trove/ (burst, kuluu-alpha.txt); docs/trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224.json; docs/trove-chest-kesu-fade-static-trace-implement-0e8f-w30-20261224.json",
+   "evidence": "docs/trove-chest-fade-same-session-implement-084c-w360-20261225.json; artifacts/implement-084c-w360/trove/",
    "reason_class": "needs-fix",
-   "reason": "Kuluu d658bccfa (start alpha 128, gain 1.25): after the first s2c 0x038 the chests start to fade at about 0.27 s and are gone at about 1.55 s; stored reference run m2b 0.35 s and 1.6 s, both within 0.15 s. Half opacity is about 0.83-0.91 s against 0.69-0.81 s and is not shown within 0.15 s: the reference drops to about 0.66 at the onset, a step the stage rule does not give. Burst at 7.3 fps on a loaded host, below the 20 fps asked.",
-   "identity": "november",
+   "reason": "Same-session, same-recorder pair, seconds after s2c 0x038, medians: onset reference 0.32 Kuluu 0.43, half 0.63 against 0.92, end 1.52 against 1.56. Half is outside 0.15 s. The reference steps from opaque to about 0.64 at 0.30 s and then falls linearly; Kuluu fades smoothly.",
+   "identity": "084c-w360-d7bf330db",
    "needs": [
     "kuluu-next-8g2j"
    ]

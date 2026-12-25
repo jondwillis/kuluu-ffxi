@@ -1,0 +1,27 @@
+{
+  "actor": "implement-084c-w362",
+  "date": "2026-12-25",
+  "beads": [
+    "kuluu-next-f6s0.21.4"
+  ],
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "identities": {
+    "host": "laptop (MacBook)",
+    "server": "local lock server slot 4, image xi-survey-shim:73e01519, shim ballista-zone286-0x00a-map104 (286 -> map 104, ZoneSubNo 1000), released",
+    "reference": "build/reference-november pin 4cb22de, baseline profile, 15 FPS, character Surveyref (charid 9)",
+    "kuluu": "kuluu-d7bf330db (build/implement-084c-w322/bin), baseline menu profile, minimal-ui, 15 FPS, character Surveynat (charid 10)",
+    "camera": "pair_drive.py preflight: zone 234, focal 350 and clipping 25 matched"
+  },
+  "method": "Zone 234. Menu page 2 > Quests on both before any inject (q0). Menus closed, then !inject synthetic/roe-plaudits-0x110.bin and synthetic/roe-activelog-0x111-slots-43-62.bin on both, Quests reopened (q1), then Down x4 to the Vana'Bout row (q1_vb).",
+  "frames": "artifacts/implement-084c-w362/{q0,q1,q1_vb}_{ref,kuluu}.png",
+  "observations": {
+    "before_inject": "Both: Quests window with Current, Completed, Records of Eminence, Current 0/30, Objective List, Vana'Bout dim, Plaudits 0, Sparks 0, Unity Accolades 0, Deeds 0, Number Completed 0.",
+    "after_inject": "Both: same rows and order, Vana'Bout lit, Plaudits 789, Sparks 1234, Deeds 56, Unity Accolades 0, Number Completed 0, Current 0/30.",
+    "cursor": "Both: Down x4 lands on Vana'Bout (row 4 of 5).",
+    "unity_accolades": "The reference also shows 0 under these two injects, so no difference is observed and no fix specification is needed. Neither injected packet sets accolades."
+  },
+  "golden": "docs/trial-goldens/quests-roe-vanabout-row-lit.json (menu_stack row, length, depth). The drawn values have no state path on the reference; frames decide them.",
+  "scored": [
+    "Status page 2 > Quests with Vana'Bout 0x110/0x111 injects: matched"
+  ]
+}

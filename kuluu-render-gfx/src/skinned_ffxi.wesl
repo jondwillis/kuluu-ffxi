@@ -109,6 +109,8 @@ struct FfxiInstance {
     outline_tag: f32,
     overlay_colour: vec4<f32>,
     overlay_offset: vec2<f32>,
+    linear_opacity: f32,
+    linear_composite_gain: f32,
     // Sub-target pulse, added to the lit colour, 0 at rest.
     select_lift: f32,
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
@@ -295,16 +297,25 @@ fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>, fog_range: vec4<f3
     return color;
 }
 
-// Output alpha for blended draws. Outside a whole-actor composite this is the instance opacity.
+// Output alpha for blended draws. The record holds each fade twice: the alpha of a stored-byte
+// blend, and the alpha for a target that blends linear light. Outside a whole-actor composite
+// this is the instance opacity.
 // During a composite, every texel that survives the alpha test takes the uniform gain, so the
 // composite matches the opaque image. Texel and TFACTOR alpha only gate coverage: face meshes
 // carry TFACTOR alpha 0 and half-scale texel alpha, yet the opaque actor draws them solid.
 // Whether the reference intermediate image keeps texel alpha below one is unverified.
 fn presented_alpha(rec: FfxiInstance) -> f32 {
-    if (rec.composite_gain <= 0.0) {
-        return rec.opacity;
+    var opacity = rec.opacity;
+    var gain = rec.composite_gain;
+    @if(FFXI_LINEAR_LIGHT_FADE)
+    {
+        opacity = rec.linear_opacity;
+        gain = rec.linear_composite_gain;
     }
-    return rec.opacity * saturate(rec.composite_gain);
+    if (gain <= 0.0) {
+        return opacity;
+    }
+    return opacity * saturate(gain);
 }
 
 // Gamma-space colour that the overlay draw assumes under a fragment where the body draw
@@ -351,6 +362,11 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (rec.outline_tag > 0.0) {
         return vec4<f32>(body.colour.rgb, rec.outline_tag);
     }
+    // The byte-space target is an 8-bit UNORM copy of the scene, where the blend mixes stored
+    // bytes as the reference does (byte_space_target.rs).
+    @if(BYTE_SPACE_TARGET)
+    return vec4<f32>(encode_srgb(saturate(body.colour.rgb)), body.colour.a);
+    @if(!BYTE_SPACE_TARGET)
     return body.colour;
 }
 
