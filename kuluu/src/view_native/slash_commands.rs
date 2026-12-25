@@ -185,6 +185,8 @@ pub struct SlashFacts<'a> {
     pub dig: Option<super::dig_gate::DigFacts>,
     /// The player stands in their own Mog House.
     pub own_mog_house: bool,
+    /// The room layout is being changed: a Mog House Layout level is up.
+    pub mog_house_layout: bool,
     /// An event frame is up.
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.
@@ -287,6 +289,21 @@ fn commands(registry: &SlashCommandRegistry) -> impl Iterator<Item = &Command> {
 #[derive(Resource, Default)]
 pub struct SlashCommandRegistry {
     groups: Vec<(&'static str, &'static [Command])>,
+    gates: Vec<CommandGate>,
+}
+
+/// A plugin's rule for a retail word, asked before any handler runs. `None`
+/// leaves the word to its normal handling.
+pub(crate) type CommandGate = fn(&str, &SlashFacts) -> Option<GateRuling>;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GateRuling {
+    /// Print this error-table entry and do nothing else.
+    Refuse(u16),
+    /// Do nothing and print nothing.
+    Silent,
+    /// Run the command as with no event frame up.
+    Run,
 }
 
 impl SlashCommandRegistry {
@@ -306,6 +323,14 @@ impl SlashCommandRegistry {
         }
         self.groups.push((title, group));
         Ok(())
+    }
+
+    pub(crate) fn register_gate(&mut self, gate: CommandGate) {
+        self.gates.push(gate);
+    }
+
+    fn ruling(&self, word: &str, facts: &SlashFacts) -> Option<GateRuling> {
+        self.gates.iter().find_map(|gate| gate(word, facts))
     }
 
     /// Whether this exact group is already registered.
@@ -1220,17 +1245,58 @@ fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
     }
 }
 
+/// The words the reference refuses with the layout line while the room layout
+/// is being changed
+/// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json). This
+/// and the three lists after it hold only the observed words, each with the
+/// short and long spelling of the same command.
+const LAYOUT_REFUSED: &[&str] = &[
+    "map",
+    "bank",
+    "layout",
+    "garden",
+    "equip",
+    "check",
+    "checkparam",
+    "target",
+    "equipset",
+    "search",
+];
+/// Refused with "You cannot use that command here." instead.
+const LAYOUT_REFUSED_HERE: &[&str] = &["ma", "magic", "ja", "jobability", "item"];
+const LAYOUT_SILENT: &[&str] = &["attack", "lockon", "inventory", "jobchange"];
+/// These run although the Layout menu is an event frame.
+const LAYOUT_RUNS: &[&str] = &["sit", "wave", "say", "clock", "servmes"];
+
+fn layout_gate(word: &str, facts: &SlashFacts) -> Option<GateRuling> {
+    if !facts.mog_house_layout {
+        return None;
+    }
+    if LAYOUT_REFUSED.contains(&word) {
+        Some(GateRuling::Refuse(error_message::WHILE_CHANGING_LAYOUT))
+    } else if LAYOUT_REFUSED_HERE.contains(&word) {
+        Some(GateRuling::Refuse(error_message::CANNOT_USE_HERE))
+    } else if LAYOUT_SILENT.contains(&word) {
+        Some(GateRuling::Silent)
+    } else {
+        LAYOUT_RUNS.contains(&word).then_some(GateRuling::Run)
+    }
+}
+
 /// Owns the Mog House words: registers [`MOG_HOUSE_COMMANDS`] with the shared
-/// dispatcher. With this plugin omitted they are unclaimed.
+/// dispatcher, and the gate that refuses commands while the room layout is
+/// being changed. With this plugin omitted the words are unclaimed and nothing
+/// is refused for the layout.
 pub struct MogHouseCommandsPlugin;
 
 impl Plugin for MogHouseCommandsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SlashCommandRegistry>();
-        app.world_mut()
-            .resource_mut::<SlashCommandRegistry>()
+        let mut registry = app.world_mut().resource_mut::<SlashCommandRegistry>();
+        registry
             .register("Mog House", MOG_HOUSE_COMMANDS)
             .unwrap_or_else(|e| panic!("MogHouseCommandsPlugin: {e}"));
+        registry.register_gate(layout_gate);
     }
 }
 
@@ -2379,6 +2445,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
         .unwrap();
     registry.register("Storage", STORAGE_COMMANDS).unwrap();
     registry.register("Mog House", MOG_HOUSE_COMMANDS).unwrap();
+    registry.register_gate(layout_gate);
     registry
         .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)
         .unwrap();
@@ -2462,6 +2529,21 @@ pub fn parse_slash_with(
         Surface::Retail => surface.canonical(&typed.word).to_owned(),
         Surface::Extension => typed.word.clone(),
     };
+
+    let mut facts = facts;
+    if typed.surface == Surface::Retail {
+        match registry.ruling(&word, &facts) {
+            Some(GateRuling::Refuse(entry)) => {
+                return SlashOutcome::Feedback(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    entry,
+                ));
+            }
+            Some(GateRuling::Silent) => return SILENT,
+            Some(GateRuling::Run) => facts.in_event = false,
+            None => {}
+        }
+    }
 
     let ctx = SlashCtx {
         line: buffer,
@@ -9348,6 +9430,113 @@ pub(crate) mod tests {
             None,
             facts,
         )
+    }
+
+    /// The Layout menu is an event frame, so the facts carry both.
+    fn in_layout(line: &str) -> SlashOutcome {
+        let facts = SlashFacts {
+            mog_house_layout: true,
+            own_mog_house: true,
+            in_mog_house: true,
+            in_event: true,
+            ..Default::default()
+        };
+        parse_with_facts(line, &empty_entities(), facts)
+    }
+
+    fn refused_with(outcome: &SlashOutcome, entry: u16) -> bool {
+        matches!(
+            outcome,
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                resource: MessageResource::Errors,
+                index,
+                ..
+            }) if *index == entry
+        )
+    }
+
+    #[test]
+    fn layout_mode_refuses_the_observed_words_with_their_lines() {
+        for line in [
+            "/map",
+            "/bank",
+            "/layout",
+            "/garden",
+            "/equip range \"Chakram\"",
+            "/equip main \"Chakram\"",
+            "/check",
+            "/checkparam <me>",
+            "/target <me>",
+            "/equipset 1",
+            "/search all",
+        ] {
+            let got = in_layout(line);
+            assert!(
+                refused_with(&got, error_message::WHILE_CHANGING_LAYOUT),
+                "{line}: {got:?}"
+            );
+        }
+        for line in [
+            "/ma \"Cure\" <me>",
+            "/ja \"Convert\" <me>",
+            "/item \"Apple Pie\" <me>",
+        ] {
+            let got = in_layout(line);
+            assert!(
+                refused_with(&got, error_message::CANNOT_USE_HERE),
+                "{line}: {got:?}"
+            );
+        }
+        for line in ["/attack", "/lockon", "/inventory", "/jobchange"] {
+            let got = in_layout(line);
+            assert!(
+                matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{line}: {got:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn layout_mode_runs_the_observed_words_through_its_event_frame() {
+        let got = in_layout("/sit");
+        assert!(matches!(got, SlashOutcome::SetSitStance(_)), "{got:?}");
+        let got = in_layout("/wave");
+        assert!(
+            matches!(got, SlashOutcome::Command(AgentCommand::Emote { .. })),
+            "{got:?}"
+        );
+        let got = in_layout("/say hello");
+        assert!(
+            matches!(
+                got,
+                SlashOutcome::Command(AgentCommand::Chat { .. })
+                    | SlashOutcome::SendChatChannel { .. }
+            ),
+            "{got:?}"
+        );
+        let got = in_layout("/clock");
+        assert!(matches!(got, SlashOutcome::ClockQuery), "{got:?}");
+        let got = in_layout("/servmes");
+        assert!(
+            !refused_with(&got, error_message::NOT_AT_THIS_TIME),
+            "{got:?}"
+        );
+    }
+
+    #[test]
+    fn layout_mode_leaves_other_words_and_other_times_alone() {
+        let got = in_layout("/heal");
+        assert!(
+            refused_with(&got, error_message::NOT_AT_THIS_TIME),
+            "{got:?}"
+        );
+        let got = parse_with_facts("/clock", &empty_entities(), SlashFacts::default());
+        assert!(matches!(got, SlashOutcome::ClockQuery), "{got:?}");
+        let got = parse_with_facts("/attack", &empty_entities(), SlashFacts::default());
+        assert!(
+            !refused_with(&got, error_message::WHILE_CHANGING_LAYOUT),
+            "{got:?}"
+        );
     }
 
     #[test]
