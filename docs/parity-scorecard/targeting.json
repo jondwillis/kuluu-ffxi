@@ -148,9 +148,9 @@
    "scenario": "Enter selects an initial target with an overlapping player and NPC",
    "status": "matched",
    "bead": "kuluu-next-f6s0.37.12",
-   "evidence": "docs/st-cursor-ring-and-bm-paired-observations-implement-08ef-w16-20261219.json; local slot 0 full server, ref build baseline, Kuluu worktree implement-08ef-w16, 2026-12-19; docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json",
-   "reason": "With no target, Enter selects the player in both clients for an exact overlap on a static NPC (3 of 3 each, zone 230) and the mob in both for a mob overlap (3 of 3 each, zone 100). The older lj-e difference was not an exact tie and is not reproduced.",
-   "identity": "november"
+   "evidence": "docs/first-pick-overlap-retrial-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/overlap.jsonl; docs/st-cursor-ring-and-bm-paired-observations-implement-08ef-w16-20261219.json",
+   "reason": "Re-run 2026-12-25 (Kuluu 9466a341e): with the player on the NPC at the recorded pose (new actor, both observer roles) both clients take the player, 3 of 3. Mob overlap not re-run.",
+   "identity": "implement-d433-w47-9466a341e"
   },
   {
    "family": "targeting",
@@ -567,10 +567,9 @@
    "scenario": "Tab with an exact overlapping player and NPC selects the player first",
    "status": "matched",
    "bead": "kuluu-next-bxoa",
-   "evidence": "docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json (reference 4cb22de baseline, Kuluu 8bc23ee6, synthetic provider): reference first Tab picks the player 6/6, Kuluu picks the static NPC 6/6; re-trial docs/tab-tie-and-haze-repair-paired-impl-ec11-w54-20261206.json (Kuluu origin/kuluu-main 09a35f9f, synthetic provider local slot 0): Kuluu first Tab picks the player 6/6, same as the stored reference 6/6",
-   "reason_class": null,
-   "reason": "Fixed by 57df5951: at an exact tie a mob, then a player, then an NPC. Paired re-trial 2026-12-05 matches the reference.",
-   "identity": "november"
+   "evidence": "docs/first-pick-overlap-retrial-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/overlap.jsonl",
+   "reason": "Re-run 2026-12-25 (Kuluu 9466a341e): with the player on the NPC at the recorded pose (new actor, both observer roles) both clients take the player, 3 of 3. A player who moved onto the NPC is a separate row.",
+   "identity": "implement-d433-w47-9466a341e"
   },
   {
    "family": "targeting",
@@ -936,10 +935,20 @@
    "scenario": "No-target first pick on an equal-distance, equal-depth tie between two actors that arrived together",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference takes Fulchia, Kuluu takes Rumoie (later arrival). One reference sample.",
+   "reason": "Actors that appear in the same update: reference takes the lower entity index, Kuluu the higher. After a camera turn back to equal depth the reference keeps the turned order, Kuluu takes the newest arrival. Separate arrivals match.",
    "bead": "kuluu-next-q48qy",
-   "evidence": "docs/nearest-target-boundary-and-tie-reference-observations-implement-d433-w36-20261225.json; artifacts/implement-d433-w38/kuluu-poses.jsonl (tie-yaw0)",
-   "identity": "implement-d433-w38-93e23738b"
+   "evidence": "docs/first-pick-equal-depth-order-observations-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/trial.jsonl",
+   "identity": "implement-d433-w47-9466a341e"
+  },
+  {
+   "family": "targeting",
+   "scenario": "No-target Tab or Enter on a player who moved onto an NPC from beyond it",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference takes the NPC (the moved player is drawn 0.00005 yalm farther), Kuluu takes the player (server position, exact tie). From the near side both take the player.",
+   "bead": "kuluu-next-njbc7",
+   "evidence": "docs/first-pick-overlap-retrial-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/overlap.jsonl",
+   "identity": "implement-d433-w47-9466a341e"
   }
  ]
 }
