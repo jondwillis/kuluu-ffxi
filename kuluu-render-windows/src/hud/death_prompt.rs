@@ -189,10 +189,7 @@ fn spawn_death_prompt(mut commands: Commands) {
 /// its own.
 fn shape_confirm(node: &mut Node, stacked: bool) {
     if stacked {
-        node.width = style::space::PANEL_WIDTH.plus(style::space::MARGIN).val();
-        node.margin.left = Val::ZERO;
-        node.min_height = style::space::TOP_ROW.times(2.5).val();
-        node.align_content = Node::default().align_content;
+        menu_list::shape_stacked_question_box(node);
     } else {
         menu_list::shape_column_question_box(node);
     }
@@ -280,21 +277,16 @@ fn update_death_prompt_system(
         }
         let stacked = *layout == AnswerLayout::Stacked;
         let width = if stacked {
-            style::space::PANEL_WIDTH.plus(style::space::MARGIN).val()
+            menu_list::STACKED_QUESTION_BOX_WIDTH.val()
         } else {
             menu_list::QUESTION_BOX_WIDTH.val()
-        };
-        let answer: fn(&'static str) -> MenuListRow = if stacked {
-            MenuListRow::new
-        } else {
-            MenuListRow::pill
         };
         menu_list::present_with_min_width(
             &mut node,
             &mut list,
             boxed.then(|| MenuList {
                 question: Some(confirm_question(offer).into()),
-                rows: vec![answer("Yes"), answer("No")],
+                rows: vec![MenuListRow::pill("Yes"), MenuListRow::pill("No")],
                 cursor: Some(usize::from(!accept)),
                 focused: true,
             }),
@@ -537,16 +529,56 @@ mod tests {
             );
         }
 
-        // The Raise box keeps its stacked plain answers.
+        // The Raise box stacks its pills in a narrow box of its own.
         world.resource_mut::<SceneState>().snapshot.death_menu_offer = Some(DeathMenuOffer::Raise);
         world.run_system_once(update_death_prompt_system).unwrap();
         let (list, node) = world
             .query_filtered::<(&MenuList, &Node), With<DeathPromptConfirmPanel>>()
             .single(&world)
             .unwrap();
-        assert!(list.rows.iter().all(|row| !row.pill));
+        assert!(list.rows.iter().all(|row| row.pill));
         assert_eq!(node.align_content, Node::default().align_content);
         assert_eq!(node.margin.left, Val::ZERO);
+    }
+
+    /// The reference Raise box is 112 by 64 at 1280x720, its question lines 94
+    /// and 98 wide over two stacked pills with the cursor on Yes
+    /// (artifacts/implement-084c-w443/h02-raise-box.png).
+    #[test]
+    fn the_raise_question_stacks_its_pills_in_the_reference_box() {
+        use kuluu_render_ui::ui_font::list_text_width_px;
+
+        let mut world = World::new();
+        world.init_resource::<Time>();
+        world.init_resource::<DeathPromptSelection>();
+        world.init_resource::<DeathPromptHelp>();
+        let mut state = SceneState::default();
+        state.snapshot.self_char_id = Some(7);
+        state.snapshot.party = vec![dead_member()];
+        state.snapshot.death_homepoint_secs = Some(3595);
+        state.snapshot.death_menu_offer = Some(DeathMenuOffer::Raise);
+        world.insert_resource(state);
+        world.run_system_once(spawn_death_prompt).unwrap();
+        world.run_system_once(update_death_prompt_system).unwrap();
+        let (list, node) = world
+            .query_filtered::<(&MenuList, &Node), With<DeathPromptConfirmPanel>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(list.cursor, Some(0));
+        assert!(list.rows.iter().all(|row| row.pill));
+        assert_eq!(node.width, style::Length::points(112.0).val());
+        assert_eq!(node.min_width, style::Length::points(112.0).val());
+        assert_eq!(node.min_height, style::Length::points(64.0).val());
+
+        for (line, reference) in RAISE_QUESTION.lines().zip([94.0, 98.0]) {
+            let line = line.trim_start();
+            let width = list_text_width_px(line, style::text_size::LIST.pt())
+                + style::text_size::NARROW_TRACKING_PX * line.chars().count() as f32;
+            assert!(
+                (0.9..=1.1).contains(&(width / reference)),
+                "{line}: {width}"
+            );
+        }
     }
 
     #[test]

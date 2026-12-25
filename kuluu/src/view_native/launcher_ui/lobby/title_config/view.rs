@@ -2,8 +2,11 @@
 //! six rows, and the help line of the cursor row.
 
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, text_size, theme, Length};
+use kuluu_render::hud::style::{self, space, text_size, theme, Length};
+use kuluu_render::hud::typography::MenuLabelFace;
+use kuluu_render::ui_font::menu_text_width_px;
 
+use super::super::cursor_row;
 use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry};
 use super::model::{ConfigCursor, ConfigRow, TitleSettings, MUSIC_CHOICES};
@@ -13,6 +16,14 @@ use crate::view_native::DatRootRes;
 
 #[derive(Component)]
 pub(super) struct TitleConfigRoot;
+
+/// A pill choice or button of the window.
+#[derive(Component)]
+struct ChoicePill;
+
+/// The line under the chosen pill.
+#[derive(Component)]
+struct ChosenMark;
 
 const POINTER_COLOR: Color = theme::CURSOR;
 const CHOICE_FILL: Color = theme::CURSOR_BG;
@@ -24,10 +35,13 @@ const WINDOW_WIDTH_PERCENT: f32 = 29.0;
 /// as in the reference.
 const ICON_PAD: Length = space::GUTTER.times(3.0);
 const ICON_GAP: Length = space::GUTTER.times(2.0);
-const CHOICE_PAD: Length = space::GUTTER.times(3.0);
 /// The ring of the pointed choice. It and the choice add no vertical padding,
 /// so that a row of choices is no taller than the reference's.
 const CHOICE_EDGE: Length = space::GUTTER.times(0.5);
+/// The room of a pill label: the small pill less its inset at each side.
+const PILL_LABEL_WIDTH: Length = cursor_row::SMALL_PILL_WIDTH.plus(space::GUTTER.times(-4.0));
+/// The ends of the chosen pill's line, inside the pill's round ends.
+const CHOSEN_MARK_INSET: Length = space::GUTTER.times(3.0);
 
 /// Opens, redraws and closes the window as the open marker, the cursor and
 /// the values change, and keeps the help bar on the cursor row.
@@ -107,9 +121,19 @@ fn spawn_row(
                     column_gap: if row == ConfigRow::TitleMusic {
                         ICON_GAP.val()
                     } else {
-                        space::MARGIN.val()
+                        space::MARGIN.times(1.5).val()
                     },
-                    padding: UiRect::left(space::MARGIN.times(2.0).val()),
+                    padding: UiRect {
+                        left: space::MARGIN.times(2.0).val(),
+                        // Room under a pill for the line that marks it chosen.
+                        bottom: match row {
+                            ConfigRow::LogoutDestination
+                            | ConfigRow::Gamepad
+                            | ConfigRow::Display => space::GUTTER.times(2.0).val(),
+                            _ => Val::ZERO,
+                        },
+                        ..default()
+                    },
                     ..default()
                 })
                 .with_children(|controls| {
@@ -154,44 +178,26 @@ fn spawn_controls(
                     &text,
                     choice == usize::from(settings.music),
                     pointed,
-                    ICON_PAD,
                 );
             }
         }
         ConfigRow::Volume => spawn_slider(controls, settings.volume, None),
         ConfigRow::AspectRatio => spawn_slider(controls, settings.aspect, Some("(16:9)")),
         ConfigRow::LogoutDestination => {
-            spawn_choice(
-                controls,
-                "Title Screen",
-                !settings.logout_to_roster,
-                false,
-                CHOICE_PAD,
-            );
-            spawn_choice(
-                controls,
-                "Select Character",
-                settings.logout_to_roster,
-                false,
-                CHOICE_PAD,
-            );
+            spawn_pill(controls, "Title Screen", !settings.logout_to_roster);
+            spawn_pill(controls, "Select Character", settings.logout_to_roster);
         }
-        ConfigRow::Gamepad => spawn_choice(controls, "Gamepad", false, false, CHOICE_PAD),
-        ConfigRow::Display => spawn_choice(controls, "Display", false, false, CHOICE_PAD),
+        ConfigRow::Gamepad => spawn_pill(controls, "Gamepad", false),
+        ConfigRow::Display => spawn_pill(controls, "Display", false),
     }
 }
 
-fn spawn_choice(
-    controls: &mut ChildSpawnerCommands,
-    text: &str,
-    selected: bool,
-    pointed: bool,
-    pad_x: Length,
-) {
+/// One title music icon.
+fn spawn_choice(controls: &mut ChildSpawnerCommands, text: &str, selected: bool, pointed: bool) {
     controls
         .spawn((
             Node {
-                padding: UiRect::horizontal(pad_x.val()),
+                padding: UiRect::horizontal(ICON_PAD.val()),
                 border: UiRect::all(CHOICE_EDGE.val()),
                 border_radius: BorderRadius::MAX,
                 ..default()
@@ -201,6 +207,47 @@ fn spawn_choice(
         ))
         .with_children(|choice| {
             choice.spawn((label(text), TextLayout::no_wrap()));
+        });
+}
+
+/// The pill lettering size, smaller for a label too long for its pill, as the
+/// reference condenses "Select Character".
+fn pill_text_size(text: &str) -> Length {
+    let width = menu_text_width_px(text, text_size::PILL.pt());
+    text_size::PILL.times((PILL_LABEL_WIDTH.pt() / width).min(1.0))
+}
+
+/// One pill, with a line under it while `chosen`.
+fn spawn_pill(controls: &mut ChildSpawnerCommands, text: &str, chosen: bool) {
+    controls
+        .spawn((
+            ChoicePill,
+            cursor_row::small_pill(),
+            BackgroundColor(theme::PILL_FILL),
+        ))
+        .with_children(|pill| {
+            pill.spawn((
+                Text::new(text),
+                style::text_font(pill_text_size(text)),
+                MenuLabelFace,
+                TextColor(theme::TEXT),
+                cursor_row::pill_shadow(),
+                TextLayout::no_wrap(),
+            ));
+            if chosen {
+                pill.spawn((
+                    ChosenMark,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: CHOSEN_MARK_INSET.val(),
+                        right: CHOSEN_MARK_INSET.val(),
+                        bottom: (-space::GUTTER.times(2.0)).val(),
+                        height: space::GUTTER.val(),
+                        ..default()
+                    },
+                    BackgroundColor(theme::CHOSEN_MARK),
+                ));
+            }
         });
 }
 
@@ -405,21 +452,89 @@ mod tests {
             .collect();
         assert_eq!(choices.len(), 2);
         // The row's indent and the gap between the two choices.
-        let mut width = space::MARGIN.times(3.0).pt();
+        let mut width = space::MARGIN.times(3.5).pt();
         for (text, linebreak, pill) in choices {
             assert_eq!(linebreak, LineBreak::NoWrap, "{text}");
             let node = world.get::<Node>(pill).unwrap();
-            let edges = [
-                node.padding.left,
-                node.padding.right,
-                node.border.left,
-                node.border.right,
-            ];
-            // The launcher face advances about 0.6 of its size.
-            width += text.len() as f32 * text_size::BODY.pt() * 0.6
-                + edges.into_iter().filter_map(declared_px).sum::<f32>();
+            width += declared_px(node.width).expect("a fixed pill");
         }
         let inside = BASE_SCREEN_WIDTH * WINDOW_WIDTH_PERCENT / 100.0 - 2.0 * space::MARGIN.pt();
         assert!(width <= inside, "{width} > {inside}");
+    }
+
+    /// The reference draws both Logout Destination choices, Gamepad and Display
+    /// as small pills, each label inside its pill, and marks the chosen
+    /// destination with a line under it
+    /// (artifacts/implement-084c-w414/03-title-config-open.png).
+    #[test]
+    fn the_choices_and_the_setting_buttons_are_pills() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::FontSize;
+        use kuluu_render::hud::typography::MenuLabelFace;
+        use kuluu_render::ui_font::menu_text_width_px;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|window| {
+                    for row in [
+                        ConfigRow::LogoutDestination,
+                        ConfigRow::Gamepad,
+                        ConfigRow::Display,
+                    ] {
+                        spawn_row(
+                            window,
+                            row,
+                            false,
+                            ConfigCursor::default(),
+                            &TitleConfig::default(),
+                        );
+                    }
+                });
+            })
+            .unwrap();
+        world.flush();
+
+        let pills: Vec<(Entity, Val, Val, Color)> = world
+            .query_filtered::<(Entity, &Node, &BackgroundColor), With<ChoicePill>>()
+            .iter(&world)
+            .map(|(pill, node, fill)| (pill, node.width, node.height, fill.0))
+            .collect();
+        let mut labels = Vec::new();
+        let mut chosen = Vec::new();
+        for (pill, width, height, fill) in pills {
+            assert_eq!(width, Length::points(88.0).val());
+            assert_eq!(height, Length::points(15.0).val());
+            assert_eq!(fill, theme::PILL_FILL);
+            let children: Vec<Entity> = world.get::<Children>(pill).unwrap().iter().collect();
+            let (text, font) = children
+                .iter()
+                .find_map(|&child| {
+                    world
+                        .get::<MenuLabelFace>(child)
+                        .and(world.get::<Text>(child))
+                        .zip(world.get::<TextFont>(child))
+                })
+                .expect("the pill's label");
+            let FontSize::Rem(rem) = font.font_size else {
+                panic!("a scalable size");
+            };
+            let ink = menu_text_width_px(&text.0, rem * bevy::text::DEFAULT_REM_SIZE_PX);
+            // The pill less its label inset at each side.
+            assert!(ink <= 88.0 - 8.0 + 0.01, "{}: {ink}", text.0);
+            if children
+                .iter()
+                .any(|&child| world.get::<ChosenMark>(child).is_some())
+            {
+                chosen.push(text.0.clone());
+            }
+            labels.push(text.0.clone());
+        }
+        labels.sort();
+        assert_eq!(
+            labels,
+            ["Display", "Gamepad", "Select Character", "Title Screen"]
+        );
+        assert_eq!(chosen, ["Title Screen"]);
     }
 }

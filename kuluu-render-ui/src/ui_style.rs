@@ -612,6 +612,11 @@ pub mod text_size {
     pub const BODY: Length = Length::points(15.0);
     /// Names and values of item list rows.
     pub const LIST: Length = Length::points(15.0);
+    /// The lettering of the lobby's small pills: a notice's OK, the "Options"
+    /// window rows and the title Config choices. Sized from the reference's
+    /// File Slot and OK pills
+    /// (docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json).
+    pub const PILL: Length = Length::points(13.0);
     /// The help bar's name and hint.
     pub const HELP: Length = Length::points(15.0);
     /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance
@@ -746,6 +751,9 @@ pub mod theme {
     pub const PILL_FILL: Color = Color::srgb_u8(112, 112, 164);
     pub const PILL_CURSOR_FILL: Color = Color::srgb_u8(134, 84, 52);
     pub const PILL_CURSOR_TEXT: Color = Color::srgb_u8(255, 204, 100);
+    /// The line under the chosen title Config pill, sampled from the reference
+    /// (artifacts/implement-084c-w414/03-title-config-open.png).
+    pub const CHOSEN_MARK: Color = Color::srgb_u8(238, 28, 64);
     /// Channel tabs of the full-screen log, sampled from the reference: light
     /// cells with dark labels, and an orange selected cell.
     pub const LOG_TAB_FILL: Color = Color::srgb_u8(148, 149, 161);
@@ -777,6 +785,11 @@ pub mod theme {
     pub const SEARCH_AUTO_PARTY_MARK: Color = Color::srgb_u8(196, 92, 40);
     pub const SEARCH_AWAY_MARK: Color = Color::srgb_u8(84, 164, 220);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
+    /// An objective detail title, outside the Records of Eminence log and in
+    /// it, from the reference detail frames
+    /// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
+    pub const DETAIL_TITLE: Color = Color::WHITE;
+    pub const DETAIL_TITLE_IN_LOG: Color = Color::srgb_u8(208, 255, 212);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
     /// The name of a placed furnishing in the Layout list
     /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
