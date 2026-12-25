@@ -2458,6 +2458,41 @@
    "bead": "kuluu-next-1yjl.105",
    "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Macro /equip: the Equipment window slot, detail box and stats after the equip line and after the remove line",
+   "status": "matched",
+   "reason": "Kuluu 96b186dcb: 'Equipment changed.' and 'Equipment removed.', slot icon, detail box, Defense and model agree when the window is opened after each line. Two lines with no /wait print only 'Equipment changed.' in both clients.",
+   "bead": "kuluu-next-1yjl.37",
+   "evidence": "docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/equip with the Equipment window open is refused with the close-window line",
+   "needs": [
+    "kuluu-next-1yjl.106"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You must close the currently open window to use that command.' and keeps the slot, for a running macro line and a typed line; Kuluu runs the macro line and removes the item.",
+   "bead": "kuluu-next-1yjl.106",
+   "evidence": "docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Chat line opens with / while the Equipment window is open",
+   "needs": [
+    "kuluu-next-1yjl.107"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the Say chat line over the window; Kuluu 96b186dcb opens nothing.",
+   "bead": "kuluu-next-1yjl.107",
+   "evidence": "docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json",
+   "identity": "november"
   }
  ]
 }

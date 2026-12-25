@@ -1,0 +1,32 @@
+{
+ "bead": "kuluu-next-1yjl.37",
+ "leg": "macro /equip lines and the Equipment window; typed /equip with the window open",
+ "date": "2026-12-25",
+ "actor": "implement-0e8f-w82",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 1280x720, 15 FPS (no timing claim)",
+  "kuluu": "commit 96b186dcb debug build (implement-0e8f-w74/kuluu-96b186d), run-client.py default baseline profile",
+  "server": "shared xi-trial",
+  "host": "Mac mini"
+ },
+ "fixture": {
+  "reference": "Surveysixr (charid 20), Hume M",
+  "kuluu": "Surveysixn (charid 21), Hume M",
+  "changes": "!changesjob 3 49 on both (WAR10/WHM5). Body empty at start; item Hume Tunic (12631) from inventory. A Goblin Mugger defeated Surveysixr in Valkurm Dunes right after login; both were then moved to Bastok Markets (!pos -160 -5 -50 235, a water point with no mobs).",
+  "macros": "mcr.dat written into each per-launch --user-dir. Ctrl+1: /equip body \"Hume Tunic\", /wait 8, /equip body, /echo done1. Ctrl+2: /equip body \"Hume Tunic\", /equip body",
+  "restore": "char_equip, char_equip_saved, char_flags, char_history, char_jobs, char_look, char_recast, char_stats and chars restored from the before dump after the session rows cleared; a second dump has the same rows: artifacts/implement-0e8f-w82/fixture-before.sql, fixture-after.sql"
+ },
+ "steps": [
+  {"step": 1, "input": "Menu > Equipment open, cursor on Body, then Ctrl+1", "reference": "no line, no change; the macro does not start while the window is open", "kuluu": "same", "result": "same", "note": "Both ignore the Ctrl macro chord in the window. Observed once.", "frames": ["artifacts/implement-0e8f-w82/s2-macro-equip_ref.png", "artifacts/implement-0e8f-w82/s2-macro-equip_kuluu.png"]},
+  {"step": 2, "input": "window closed, Ctrl+1, open Equipment during /wait 8", "reference": "mode 121 'Equipment changed.'; window shows the tunic icon in Body, Defense 49 to 51, model changes", "kuluu": "same", "result": "same", "frames": ["artifacts/implement-0e8f-w82/s5-after-equip-line_ref.png", "artifacts/implement-0e8f-w82/s5-after-equip-line_kuluu.png"]},
+  {"step": 3, "input": "the same macro reaches '/equip body' with the window open", "reference": "mode 123 'You must close the currently open window to use that command.'; tunic stays, Defense 51", "kuluu": "'Equipment removed.'; Body slot empties, Defense 49", "result": "different", "frames": ["artifacts/implement-0e8f-w82/s6-after-remove-line_ref.png", "artifacts/implement-0e8f-w82/s6-after-remove-line_kuluu.png"]},
+  {"step": 4, "input": "window open, press /", "reference": "Say chat line opens over the window", "kuluu": "nothing opens; / opens the line when no window is open (v0-slash-nowindow_kuluu.png)", "result": "different", "frames": ["artifacts/implement-0e8f-w82/t4-slash_ref.png", "artifacts/implement-0e8f-w82/t4-slash_kuluu.png", "artifacts/implement-0e8f-w82/v0-slash-nowindow_kuluu.png"]},
+  {"step": 5, "input": "typed '/equip body' on that chat line, Enter, window open", "reference": "mode 123 close-window line, no change", "kuluu": "not possible: no chat line (step 4)", "result": "reference only", "frames": ["artifacts/implement-0e8f-w82/t5-ref-typed_ref.png", "artifacts/implement-0e8f-w82/t6-ref-sent_ref.png"]},
+  {"step": 6, "input": "body equipped, window closed then reopened, cursor on Body", "reference": "tunic icon in Body, Defense 51, detail box 'Hume tunic [Body] DEF:2 Lv.1 All Jobs' with Rare and Ex marks", "kuluu": "same icon, stats and detail box", "result": "same", "frames": ["artifacts/implement-0e8f-w82/u1-equipped-bodyslot_ref.png", "artifacts/implement-0e8f-w82/u1-equipped-bodyslot_kuluu.png"]},
+  {"step": 7, "input": "window closed, Ctrl+1 with the tunic worn, wait past /wait 8, open Equipment", "reference": "the worn equip line is silent, then 'Equipment removed.'; Body slot empty, Defense 49, empty detail box", "kuluu": "same", "result": "same", "note": "The cursor keys after reopening did not register, so the cursor is on Main in both.", "frames": ["artifacts/implement-0e8f-w82/u2-removed-bodyslot_ref.png", "artifacts/implement-0e8f-w82/u2-removed-bodyslot_kuluu.png"]},
+  {"step": 8, "input": "window closed, Ctrl+2 (two lines, no /wait), body empty", "reference": "one 'Equipment changed.'; no 'Equipment removed.'; the tunic stays worn", "kuluu": "same", "result": "same", "note": "Without /wait the remove line is silent in both clients.", "frames": ["artifacts/implement-0e8f-w82/u3-two-lines-closed_ref.png", "artifacts/implement-0e8f-w82/u3-two-lines-closed_kuluu.png"]},
+  {"step": 9, "input": "only the Commands menu open, /equip body sent to the reference", "reference": "the command runs ('Equipment removed.', chat state); no refusal", "kuluu": "not observed (the driver typed the line into chat instead)", "result": "reference only", "frames": ["artifacts/implement-0e8f-w82/v1-mainmenu-open_ref.png"]}
+ ],
+ "fix_beads": ["kuluu-next-1yjl.106", "kuluu-next-1yjl.107"],
+ "not_observed": ["/equipset and /lockstyle with the Equipment window open", "windows other than Equipment", "a race-restricted item (kuluu-next-1yjl.104) and macro feedback order (kuluu-next-1yjl.105)"]
+}
