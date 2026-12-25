@@ -1232,7 +1232,7 @@ pub fn handle_input_system(
     mut autorun: ResMut<AutoRun>,
     mut camera: CameraInputParams,
     mut output: WorldOutputParams,
-    mut rest_stance: ResMut<kuluu_render::combat_stance::RestStance>,
+    rest_stance: Res<kuluu_render::combat_stance::RestStance>,
     mut walk_mode: ResMut<kuluu_render::combat_stance::WalkMode>,
     mut hud_capture: HudCaptureParams,
     mut world_claim: ResMut<WorldInputClaim>,
@@ -1352,24 +1352,15 @@ pub fn handle_input_system(
         let sit = |mode| {
             let _ = cmd_tx.0.try_send(AgentCommand::Sit { mode });
         };
-        let next = match rest_stance.kind {
-            RestKind::Sit => {
-                sit(kuluu_session::state::HealMode::Off);
-                RestKind::None
-            }
-
+        match rest_stance.kind {
+            RestKind::Sit => sit(kuluu_session::state::HealMode::Off),
             RestKind::Heal => {
                 let _ = cmd_tx.0.try_send(AgentCommand::Heal {
                     mode: kuluu_session::state::HealMode::Off,
                 });
-                RestKind::None
             }
-            RestKind::None => {
-                sit(kuluu_session::state::HealMode::On);
-                RestKind::Sit
-            }
-        };
-        rest_stance.kind = next;
+            RestKind::None => sit(kuluu_session::state::HealMode::On),
+        }
     }
     // Compact H is the lock-or-heal key: it locks on while a target is set and
     // heals with no target (docs/config-client-local-paired-observations-20261128.json,
@@ -1393,7 +1384,7 @@ pub fn handle_input_system(
             // lock to release) it toggles resting instead
             // (research/xim MainTool.kt::handleKeyEvents).
             LockOnToggle::NoTarget => {
-                toggle_heal(&mut rest_stance, &cmd_tx);
+                toggle_heal(&rest_stance, &cmd_tx);
                 None
             }
         };
@@ -1402,7 +1393,7 @@ pub fn handle_input_system(
         }
     }
     if just(Action::ChordHeal) {
-        toggle_heal(&mut rest_stance, &cmd_tx);
+        toggle_heal(&rest_stance, &cmd_tx);
     }
 
     if just(Action::ChordAttack) {
@@ -1452,15 +1443,14 @@ fn log_out_prompt() -> MenuStack {
     stack
 }
 
-fn toggle_heal(rest_stance: &mut kuluu_render::combat_stance::RestStance, cmd_tx: &CommandTx) {
+/// Asks the server for the other rest state. The pose changes when the server status does.
+fn toggle_heal(rest_stance: &kuluu_render::combat_stance::RestStance, cmd_tx: &CommandTx) {
     use kuluu_render::combat_stance::RestKind;
-    let (next_kind, wire_mode) = match rest_stance.kind {
-        RestKind::Heal => (RestKind::None, kuluu_session::state::HealMode::Off),
-
-        _ => (RestKind::Heal, kuluu_session::state::HealMode::On),
+    let mode = match rest_stance.kind {
+        RestKind::Heal => kuluu_session::state::HealMode::Off,
+        RestKind::Sit | RestKind::None => kuluu_session::state::HealMode::On,
     };
-    let _ = cmd_tx.0.try_send(AgentCommand::Heal { mode: wire_mode });
-    rest_stance.kind = next_kind;
+    let _ = cmd_tx.0.try_send(AgentCommand::Heal { mode });
 }
 
 pub fn publish_cursor_target_system(
@@ -2188,8 +2178,8 @@ pub fn dispatch_movement_system(
                 if let Some(stand) = stand {
                     let _ = cmd_tx.0.try_send(stand);
                 }
-                rest_stance.begin_exit();
             }
+            // The character stays down until the server status ends the rest.
             true
         } else {
             // The stand-up clip runs before the character moves (retail's cost for
@@ -6149,33 +6139,28 @@ mod tests {
     }
 
     #[test]
-    fn heal_toggle_alternates_stance_and_wire_mode() {
+    fn the_heal_toggle_asks_for_the_other_rest_state() {
         use kuluu_render::combat_stance::{RestKind, RestStance};
         use kuluu_session::state::HealMode;
 
         let (tx, mut rx) = mpsc::channel(4);
         let cmd_tx = CommandTx(tx);
-        let mut stance = RestStance::default();
-
-        toggle_heal(&mut stance, &cmd_tx);
-        assert_eq!(stance.kind, RestKind::Heal);
-        assert!(matches!(
-            rx.try_recv(),
-            Ok(AgentCommand::Heal { mode: HealMode::On })
-        ));
-
-        toggle_heal(&mut stance, &cmd_tx);
-        assert_eq!(stance.kind, RestKind::None);
-        assert!(matches!(
-            rx.try_recv(),
-            Ok(AgentCommand::Heal {
-                mode: HealMode::Off
-            })
-        ));
-
-        stance.kind = RestKind::Sit;
-        toggle_heal(&mut stance, &cmd_tx);
-        assert_eq!(stance.kind, RestKind::Heal);
+        for (kind, expected) in [
+            (RestKind::None, HealMode::On),
+            (RestKind::Heal, HealMode::Off),
+            (RestKind::Sit, HealMode::On),
+        ] {
+            let stance = RestStance {
+                kind,
+                ..Default::default()
+            };
+            toggle_heal(&stance, &cmd_tx);
+            assert_eq!(
+                rx.try_recv().ok(),
+                Some(AgentCommand::Heal { mode: expected }),
+                "{kind:?}"
+            );
+        }
     }
 
     #[test]

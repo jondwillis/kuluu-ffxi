@@ -8135,8 +8135,8 @@ pub struct SnapshotActorState {
     /// The status is `DISAPPEAR`: the reference holds no actor, so no motion fills its slot.
     disappeared: bool,
     // The server broadcasts the fsh* and /heal//sit states in the entity's
-    // animation byte (server_status), the same channel as engage. Self drives
-    // its rest pose from local state and its fishing pose from
+    // animation byte (server_status), the same channel as engage. Self takes
+    // its rest pose from RestStance and its fishing pose from
     // crate::fishing_rod::angler_phase, so these are consulted only for observed entities.
     fishing_phase: Option<u8>,
     rest: ffxi_actor::actor_state::RestKind,
@@ -9007,7 +9007,8 @@ pub fn tick_live_ffxi_actors(
     let zone_changed = matches!(*prev_zone, Some(p) if p != zone);
     *prev_zone = Some(zone);
 
-    // Self rest pose comes from local input (RestStance), not the wire byte.
+    // RestStance holds the sit and the heal rest of the server status; the kneel and the chair
+    // come from the status byte here.
     let self_rest_kind = match rest.kind {
         combat_stance::RestKind::None
             if state.snapshot.self_server_status == ffxi_proto::decode::animation::SYNTH =>
