@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "actor": "implement-084c-w284",
+  "date": "2026-12-25",
+  "beads": ["kuluu-next-f6s0.32.1.16", "kuluu-next-w7r7.162", "kuluu-next-9onfh"],
+  "identity": {
+    "kuluu": "commit 324cc2919 (build/implement-084c-w269/bin/kuluu-324cc2919, batch 16 stage A), baseline menu profile, MacBook",
+    "reference": "not launched; stored reference observations of each Bead",
+    "server": "title and macro checks: shared xi-trial; engage check: local slot 1 (lazy, --why db), race mob 17884152 (synthetic fixture, not LSB-produced behaviour)"
+  },
+  "title_music": {
+    "run": "--timing --sound --master-volume 0.001, no --character, title menu idle with choice '*'",
+    "seconds_after_bgm_34_started": {
+      "fade_start": 131.62,
+      "fade_end": 137.72,
+      "music108_started": 137.95
+    },
+    "nominal_frame_rule": {"fade_start": 131.6, "music108_started": 138.0, "difference": [0.02, -0.05]},
+    "reference_wall_times_on_this_host": {
+      "music108_started": [142.7, 143.1, 144.9, 146.5],
+      "kuluu_earlier_by_s": [4.75, 8.55],
+      "fifteen_fps_run": 155.1
+    },
+    "after_change": "no further bgm transition; 108 played until the choice was changed, 689 s after bgm 34 started",
+    "choice_6": "selected with Enter while 108 played: bgm 34 restarted and no transition in the following 187 s or more",
+    "result": "matches the frame rule",
+    "artifacts": ["artifacts/implement-084c-w284/title_audio.log", "artifacts/implement-084c-w284/title_config_star.png", "artifacts/implement-084c-w284/title_config_choice6.png"]
+  },
+  "engage_draw": {
+    "mob": "17884152, Cirdas Caverns 270, !synmob r1 with scythe 0x60C3 (clip inf0)",
+    "method": "4 engages by updateEnmity on the displayed idle mob, with the mob rotated to 0, 64, 200 and 32 before each so it turns to 138; one more engage at heading 138",
+    "inf0_starts_per_engage": [1, 1, 1, 1],
+    "restarts": 0,
+    "turn_clip": "wlk0 starts 0.03 s after inf0 in all 4 turning engages",
+    "with_turn": "inf0 reaches frame 6.5 of 18, blends out about 0.44 s after its start, then idl0 and btl0",
+    "without_turn": "inf0 plays all 18 frames (about 1.2 s), then btl0",
+    "not_observed": "whether the reference turns during the draw, or what it draws if it does",
+    "result": "one start per engage",
+    "artifacts": ["artifacts/implement-084c-w284/draw/engage4.json", "artifacts/implement-084c-w284/draw/engage4_transitions.txt", "artifacts/implement-084c-w284/draw/engage_noturn.json"]
+  },
+  "macro_line_pointer": {
+    "frames": ["artifacts/implement-084c-w284/macro_category_kuluu.png", "artifacts/implement-084c-w284/macro_phrase_kuluu.png", "artifacts/implement-084c-w284/macro_closed_kuluu.png"],
+    "reference_frame": "artifacts/implement-084c-w82/r2_ref.png",
+    "observed": "No pointer on the edited line at the category level or the phrase level of the picker; the line stays lit. The pointer returns when the picker closes.",
+    "result": "matched"
+  }
+}

@@ -117,7 +117,7 @@ fn the_title_track_fades_out_from_the_title_volume() {
     write_pcm_track(&install, TITLE_TRACK, &[0, i16::MAX]);
     let mut app = bgm_app(install.clone());
     let half = title_audio(50);
-    app.insert_resource(TitleMusic(Some(TITLE_TRACK)));
+    app.insert_resource(TitleMusic(Some(TitleTrack::chosen(TITLE_TRACK))));
     app.world_mut().resource_mut::<AudioMuteState>().title = Some(half);
     let title_track = await_bgm_entity(&mut app);
 
@@ -128,6 +128,31 @@ fn the_title_track_fades_out_from_the_title_volume() {
     let mute = *app.world().resource::<AudioMuteState>();
     let fade = app.world().get::<AudioFade>(title_track).expect("fade-out");
     assert_eq!(fade.volume(0.0, &mute), half.music_gain);
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+/// A track that names its own fade starts after that fade and the usual gap.
+#[test]
+fn the_next_title_track_waits_for_the_fade_it_names() {
+    const LEAD_FADE_SECS: f32 = 6.0;
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-lead-{}", std::process::id()));
+    write_pcm_track(&install, 34, &[0, i16::MAX]);
+    let mut app = bgm_app(install.clone());
+    app.insert_resource(TitleMusic(Some(TitleTrack::chosen(34))));
+    let first = await_bgm_entity(&mut app);
+
+    app.insert_resource(TitleMusic(Some(TitleTrack {
+        id: 108,
+        lead_fade_secs: LEAD_FADE_SECS,
+    })));
+    app.update();
+
+    let fade = app.world().get::<AudioFade>(first).expect("fade-out");
+    assert_eq!(fade.duration, LEAD_FADE_SECS);
+    assert!(fade.db_linear);
+    let slots = app.world().resource::<BgmSlots>();
+    assert_eq!(slots.active, Some((TITLE_SLOT, 108)));
+    assert!(slots.active_entity.is_none());
     std::fs::remove_dir_all(install).unwrap();
 }
 

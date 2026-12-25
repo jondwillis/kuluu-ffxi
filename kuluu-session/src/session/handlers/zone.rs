@@ -20,7 +20,11 @@ pub(super) fn handle(
     _autotranslate_names: &ffxi_dat::autotranslate_names::InstalledNames,
     _chat_receipts: &mut ChatReceiptScope,
 ) -> bool {
-    let MapConnectionContext { event_tx, .. } = ctx;
+    let MapConnectionContext {
+        event_tx,
+        zone_songs,
+        ..
+    } = ctx;
     match sub.opcode {
         s2c::ENTERZONE => {
             if let Ok(visited) = decode::VisitedZones::decode(sub.data) {
@@ -30,6 +34,7 @@ pub(super) fn handle(
             }
         }
         s2c::MUSIC => {
+            zone_songs.take_packet(sub.data);
             if sub.data.len() >= 4 {
                 let slot = u16::from_le_bytes([sub.data[0], sub.data[1]]) as u8;
                 let track_id = u16::from_le_bytes([sub.data[2], sub.data[3]]);

@@ -517,6 +517,11 @@ impl DialogRunner {
         self.vm.set_game_clock(clock);
     }
 
+    /// Name the song that plays when the event starts; see [`EventVm::set_playing_song`].
+    pub fn set_playing_song(&mut self, track: u16) {
+        self.vm.set_playing_song(track);
+    }
+
     /// Install the local player's display name; see [`EventVm::set_player_name`].
     pub fn set_player_name(&mut self, name: &str) {
         self.vm.set_player_name(name);

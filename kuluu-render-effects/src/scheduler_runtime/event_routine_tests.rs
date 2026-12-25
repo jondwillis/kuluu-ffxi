@@ -163,10 +163,14 @@ fn holds(app: &App, child: Entity) -> bool {
 
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
-fn the_event_end_keeps_a_running_event_routine_and_its_pose() {
+fn the_event_end_keeps_a_running_event_routine_and_drops_the_pose_it_did_not_start() {
     let mut app = event_end_app();
     let finished = routine(*b"s000", Vec::new(), true);
     let (device, child) = spawn_device(&mut app, vec![finished, stp0()]);
+    app.world_mut()
+        .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+        .by_id
+        .insert(DEVICE_ID, device);
     app.world_mut()
         .resource_mut::<kuluu_render_core::snapshot::EventLog>()
         .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
@@ -176,7 +180,32 @@ fn the_event_end_keeps_a_running_event_routine_and_its_pose() {
         [*b"stp0"],
         "only the finished event routine goes"
     );
-    assert!(holds(&app, child), "a running event routine owns the pose");
+    assert!(
+        !holds_unlimited(&app, child),
+        "stp0 has played no motion yet, so the pose of s000 blends back to idle"
+    );
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn the_event_end_keeps_the_pose_a_running_event_routine_plays() {
+    let mut app = event_end_app();
+    let mut playing = routine(
+        *b"s000",
+        vec![stage(0, StageKind::Motion, 0x05, HOLD), marker(280)],
+        true,
+    );
+    playing.cursor = 1;
+    let (device, child) = spawn_device(&mut app, vec![playing]);
+    app.world_mut()
+        .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+        .by_id
+        .insert(DEVICE_ID, device);
+    app.world_mut()
+        .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+        .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+    app.update();
+    assert!(holds_unlimited(&app, child));
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -292,26 +321,22 @@ fn holds_unlimited(app: &App, child: Entity) -> bool {
         .holds_unlimited_motion()
 }
 
-// The held activation pose blends back to idle when the next event routine starts, before that
-// routine plays a motion of its own.
+// Zone 261 event 36, the player at 117.6 s: `star` holds ri0? without a loop limit. `stop` starts
+// 2.3 s later and plays rx2? at its frame 271. The reference repeats ri0? 14 times until rx2?.
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
-fn an_event_routine_start_releases_the_earlier_unlimited_hold() {
-    let (mut app, device, child, instances) = motion_app(vec![stp0()]);
-    assert!(holds_unlimited(&app, child));
-    fire(
-        &mut app,
-        device,
-        instances[0],
-        1,
-        marker(RELEASE_MOTION_FRAME),
-    );
-    assert!(
-        holds_unlimited(&app, child),
-        "a linked routine's marker inside the routine is not a start"
-    );
-    fire(&mut app, device, instances[0], 0, marker(0));
-    assert!(!holds_unlimited(&app, child));
+fn a_routine_start_keeps_the_held_clip_until_the_routine_plays_its_motion() {
+    const STOP_MOTION_FRAME: u32 = 271;
+    let mut rise = stage(STOP_MOTION_FRAME, StageKind::Motion, 0x05, *b"rx2?");
+    rise.stage.max_loops = 1;
+    for event in [true, false] {
+        let stop = routine(*b"stop", vec![marker(0), rise], event);
+        let (mut app, device, child, instances) = motion_app(vec![stop]);
+        fire(&mut app, device, instances[0], 0, marker(0));
+        assert!(holds_unlimited(&app, child), "event routine: {event}");
+        fire(&mut app, device, instances[0], 1, rise);
+        assert!(!holds_unlimited(&app, child), "event routine: {event}");
+    }
 }
 
 // cs 955: `tlk0` leaves the player holding tl10, and `tlk1` plays tl10 again before tl20. The
@@ -339,15 +364,6 @@ fn an_event_routine_whose_first_motion_is_the_held_clip_keeps_it_playing() {
         actor.active_action_clip(),
         Some(&ffxi_dat::datid::DatId::from_name(&HOLD))
     );
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-#[test]
-fn only_an_event_routine_start_releases_the_hold() {
-    let other = routine(*b"idle", vec![marker(0)], false);
-    let (mut app, device, child, instances) = motion_app(vec![other]);
-    fire(&mut app, device, instances[0], 0, marker(0));
-    assert!(holds_unlimited(&app, child));
 }
 
 // Only an event routine's Motion stage with a loop count of 0 holds without limit; other routines
@@ -514,5 +530,66 @@ fn the_actor_camera_stage_switches_the_camera_actor_of_an_event() {
                 driver
             );
         }
+    }
+}
+
+/// Zone 261 event 36 at 399 s: `cmof` gives up the camera of 17846796, and the next cue stops every
+/// routine of that actor. The first use of motion DAT 3430 loads it, so `cmof` starts in the update
+/// that applies the stop. The camera goes free all the same.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn a_stop_cue_keeps_the_camera_release_of_a_routine_that_just_started() {
+    let none = ffxi_dat::scheduler::NO_STAGE_ID;
+    let release = stage(
+        0,
+        StageKind::ActorCameraRelease,
+        ffxi_dat::scheduler::ACTOR_CAMERA_OPCODE,
+        none,
+    );
+    for event in [true, false] {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CutsceneCameraTasks>()
+            .init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+            .init_resource::<kuluu_render_core::entity_table::EntityTable>()
+            .init_resource::<CutsceneActorState>()
+            .add_systems(
+                Update,
+                (
+                    apply_cutscene_actor_cues,
+                    tick_active_schedulers,
+                    dispatch_actor_camera_stages,
+                )
+                    .chain(),
+            );
+        let (device, _) = spawn_device(
+            &mut app,
+            vec![routine(*b"cmof", vec![marker(0), release], event)],
+        );
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(DEVICE_ID, device);
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .take_actor_camera(device);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: CutsceneCue::ActorStopAction {
+                    actor: DEVICE,
+                    key: None,
+                },
+            });
+        app.update();
+        assert!(routine_names(&app, device).is_empty(), "the stop ran");
+        assert_eq!(
+            app.world().resource::<CutsceneCameraTasks>().actor_camera(),
+            (!event).then_some(device),
+            "only an event routine moves the camera"
+        );
     }
 }

@@ -240,6 +240,15 @@ class HubRepoTest(unittest.TestCase):
         self.commit(self.here, "notes.md", "A conflict looks like this:\n<<<<<<< HEAD\n")
         self.assertEqual(hub_push.scan(base), [])
 
+    def test_doc_warnings_name_code_added_under_a_kept_doc_and_do_not_stop_the_push(self):
+        self.commit(self.here, "lib.rs", "/// Adds one.\nfn add_one() {}\n")
+        base = sh(self.here, "rev-parse", "HEAD")
+        self.commit(self.here, "lib.rs", "/// Adds one.\nfn add_two() {}\nfn add_one() {}\n")
+        self.assertEqual(hub_push.doc_warnings(base),
+                         ["lib.rs:2 code added after a doc comment: fn add_two() {}"])
+        self.commit(self.here, "lib.rs", "/// Adds two.\nfn add_two() {}\n/// Adds one.\nfn add_one() {}\n")
+        self.assertEqual(hub_push.doc_warnings(base), [])
+
 
 if __name__ == "__main__":
     unittest.main()

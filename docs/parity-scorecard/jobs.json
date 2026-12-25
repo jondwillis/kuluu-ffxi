@@ -477,6 +477,16 @@
    "bead": "kuluu-next-o7lfg",
    "evidence": "artifacts/implement-0e8f-w55/page3_kuluu.png, artifacts/implement-0e8f-w55/left1_kuluu.png, artifacts/implement-0e8f-w55/right13_kuluu.png; reference artifacts/implement-0e8f-w46/montage.png",
    "identity": "0e8f-w55-fb31be66c"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic set window: empty detail pane, job line colour, Type family rows and title",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Rows and order match (the reference has the Type > row). Kuluu 5f5598ffb draws no detail pane with nothing highlighted, a white Blue Mage job line and plain Type rows; the Type title differs.",
+   "bead": "kuluu-next-zqlo.31.77",
+   "evidence": "docs/menu-observations-page-arrows-search-bytes-blue-magic-implement-084c-w287-20261225.json; artifacts/implement-084c-w287/pair_set_open.png, pair_type_lists.png",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,109 @@
+{
+ "id": "event36-clip-start-drift-analysis-implement-084c-w300-20261225",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w300",
+ "beads": ["kuluu-next-f6s0.67.89"],
+ "question": "In three windows of event 36 Kuluu's clip starts leave the reference's run-to-run spread. At which script stage does the offset first change, and which wait rule differs?",
+ "method": "Static. Stored traces only, no client and no build: reference artifacts/implement-084c-w240/run1 and artifacts/implement-084c-w182/event30 (less 0.17 s), Kuluu 324cc2919 artifacts/implement-084c-w282/run1 and run2 with run1/client-cs.log, Kuluu 6078dbc7d artifacts/implement-084c-w240/run1. Script listing artifacts/implement-084c-w254/event-script/m84.txt and acts.txt. The generated reference code (build/reference-november/generated, pin 4cb22de1) was read as evidence for two opcodes.",
+ "units": "Times are seconds after !cs 36. Offsets such as 0x1B7D are positions in the event script. One wait unit is 1/60 s. Offset is Kuluu minus reference.",
+ "clocks": {
+  "reference": "The wait clock counts 2 units each drawn frame. All stages of w240 and w182 have the same frame counts, so its waits are frame counts. The frame is 34.24 ms in both runs (29.2 fps).",
+  "kuluu": "The event script runs on its own 34 ms interval (EVENT_TICK_PERIOD, kuluu-session/src/session/mod.rs) and counts 2 units each tick, whatever the draw rate. run2 with frames of 0.25 s keeps the same offsets as run1.",
+  "effect": "Kuluu gains 0.7 percent, 0.14 s in 20 s. This is the reference host's frame time, not a rule. It explains -0.16 s at 470.5, after 20.8 s of waits without a key.",
+  "common_rule": "A 0x1C of N units takes N/2 + 1 updates from the op before it to the op after it, and N/2 when a 0x45 or a twin ran before it in the same run. Kuluu does the same."
+ },
+ "window_1_388_to_416": {
+  "certainty": "proven (script count, traces of four runs, and the reference handler)",
+  "why_it_adds_up": "The script reaches no message wait from 0x1B09 (383.5 s) to 0x2456, so no key corrects an error.",
+  "columns": "script stage / clip / reference s / Kuluu run1 s / offset run1 / offset run2 / reference frames since the first row (equal in w240 and w182) / Kuluu ticks of 34 ms run1, run2 / 0x5F case 3 or 4 ops before the stage since 0x1B7D",
+  "stages": [
+   ["0x1B13 request 0x19", "782 wlk0", 384.108, 384.179, 0.07, 0.08, 0, [0.0, 0.0], 0],
+   ["0x1BB9 tou0", "787 aa50", 388.345, 388.503, 0.16, 0.12, 124, [127.2, 125.7], 2],
+   ["0x1C06 kak0", "787 aa60", 389.066, 389.280, 0.21, 0.18, 145, [150.0, 148.6], 5],
+   ["0x1C63 jmp0", "787 aa70", 389.682, 389.960, 0.28, 0.24, 163, [170.0, 168.5], 8],
+   ["0x1CE1 tyk0", "787 ae80", 393.448, 393.868, 0.42, 0.41, 273, [285.0, 284.4], 11],
+   ["0x1D62 miu0", "782 adi0", 394.442, 394.816, 0.37, 0.34, 302, [312.9, 311.6], 13],
+   ["0x1DA1 fyu0", "781 abw0", 396.522, 396.962, 0.44, 0.40, 363, [376.0, 374.5], 14],
+   ["slo0", "784 ae90", 396.556, 396.995, 0.44, 0.40, 364, [376.9, 375.4], 15],
+   ["0x2078 slo1", "784 aef0", 401.993, 402.538, 0.55, 0.50, 523, [540.0, 538.3], 18],
+   ["0x22D6 kak0", "784 aec0", 403.913, 404.616, 0.70, 0.65, 579, [601.1, 599.1], 23],
+   ["0x2374 placement", "786 idl0", 407.508, 408.252, 0.74, 0.84, 684, [708.0, 710.5], 25]
+  ],
+  "first_diverging_stage": "0x1B7D and 0x1B8D, the two 0x5F case 3 loads (files 3437 and 3757, name xxxx) before the 0x1C of 60 units at 0x1B9D. Script 0x5F stands only between 0x1B7D and 0x2345 in this event, which is this window.",
+  "rule": "0x5F case 3 and case 4 end the update in Kuluu and not in the reference. The reference shares one handler with 0x5B and 0x66. The handler takes the yield as an argument: 0x5B and 0x66 pass 1, 0x5F cases 3, 4, 5 and 6 pass 0. When the motion is not resident, all of them hold and yield. When it is resident, a 0x5F goes on to the next opcode in the same update.",
+  "numbers": "Each 0x5F case 3 or 4 costs Kuluu one extra 34 ms update. 25 of them give 0.85 s; the clock takes back 0.16 s; the start offset is +0.07 s. Computed 0.76 s, measured 0.74 s. The excess ticks stay within 3 of the count of 0x5F ops at each stage.",
+  "clear_cases": {
+   "0x1BD9": "0x1C of 40 units after the tou0 pair: 21 frames in the reference (11270 to 11291). In Kuluu the wait itself takes 21 ticks, and the op before it and the op after it add one each.",
+   "0x1C43_to_0x1C63": "odo0, jmp0 and jmp0 start on one frame in the reference (11309). In Kuluu their cues leave at 389.858, 389.891 and 389.927.",
+   "0x1CD1_0x1CE1": "tyk0 on 796 and 787 starts on one frame in the reference (11419). In Kuluu the cues leave at 393.765 and 393.802."
+  },
+  "not_the_cause": "0x5B is right in Kuluu: oko0 to oko3 (0x1687 to 0x180F, 296.7 to 309 s) start one frame apart in both clients, and no offset grows there.",
+  "kuluu_code": "ffxi-event/src/vm.rs, the arm OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 | OP_SUBSCHED: after the exec pointer advances, it sets update_yielded and returns Waiting for all three opcodes.",
+  "kind": "A fixed number of updates (one for each op). Not a ratio, and not dependent on load: run1 and run2 agree although run2 drew at 23 to 27 fps.",
+  "earlier_lead": "docs/event36-end-scene-and-opcode-ac-static-implement-084c-w196-20261224.json, open item 3, had this as an open point.",
+  "unconfirmed": "One stage has 18 reference frames (0x1C06 to 0x1C43) where the wait rule gives 17. The rest of the stage counts agree within one frame."
+ },
+ "window_2_471_to_496": {
+  "certainty": "proven that Kuluu lacks the wait and that the wait is the 0x80 block; the exact release frame is computed, not read",
+  "columns": "stage / reference frame and s / Kuluu run1 s",
+  "stages": [
+   ["0x25BA MAPLOAD and 0x25DE placements", "13668, 470.521 (no model on any actor)", 470.358],
+   ["models back: 781 +14, 784 787 796 +15, 780 +16, 782 783 785 786 +17 frames", "13682 to 13685, 470.987 to 471.102", "not waited for"],
+   ["0x2694 to 0x26B4, scene camera s048 and fade fdi1", "about 13688 (computed)", 470.399],
+   ["0x26D7 request 0x60, 780 wlk0", "13884, 477.903", 477.070],
+   ["0x26E1 request of 787, wlk0", "14080, 484.597", 483.742],
+   ["0x2757 request of 784, wlk0", "14246, 490.294", 489.476]
+  ],
+  "first_diverging_stage": "0x2669 to 0x268C, eight 0x80 LOADWAIT ops after the placements that follow MAPLOAD 712.",
+  "wait_spent": "Placement to 780 wlk0: 216 frames in the reference (w240 and w182), 197.4 ticks in Kuluu. Kuluu is 18.6 updates (0.63 s) short. The fade and the 0x1C of 330 units after the block take 195 ticks in Kuluu and leave about 20 frames for the block in the reference; Kuluu spends 1.",
+  "rule": "The reference holds 0x80 and yields each update while the named actor is known to the event but not loaded, or while its model or one of its pending files is not resident. Actor kinds 3, 4 and 5 do not hold. When the actor is ready, 0x80 goes on in the same update. Kuluu steps over 0x80 (vm.rs, OP_LOADWAIT | OP_TURNCHECK).",
+  "offset_sum_s": "-0.16 before the MAPLOAD (clock) and -0.63 to -0.70 from the block gives -0.79 to -0.86; measured -0.83 at the first walk. The offset then stays at -0.74 to -0.92.",
+  "kind": "A fixed number of frames: every model gap has the same frame count in w240 and w182 (12 after a look change, 14 to 15 at a first load, 14 to 17 after the MAPLOAD with new looks for 780, 782, 783, 785 and 786). The time does not follow the file read time.",
+  "other_sites": "At 0x23FA and 0x23FF (414.3 s) the block does not hold in either client: the look change of 782 and 783 runs in their own tasks after the main script has passed it. A fix that holds there makes the end scene 12 frames late.",
+  "unconfirmed": [
+   "The exact update that passes 0x268C. Deciding reading, in the reference: the exec pointer of the main task of 17846829 on each frame from 470.3 to 471.5 s. The frame on which it leaves 0x2669 to 0x268C is the hold.",
+   "How the count depends on the number of models. Only five sites are stored (12, 14, 15, 14 to 17, 12 to 17 frames).",
+   "The 0x80 ops at 0x0154, 0x0175, 0x0B16 and 0x1AE4: no offset steps there, but no stored trace shows the hold of each."
+  ],
+  "side_observation": "17846781 plays run0 for 7 frames at 493.55 in both reference runs; Kuluu run1 has none and run2 has wlk0. Not analysed."
+ },
+ "window_3_16_to_32": {
+  "certainty": "proven: a race between the key schedule and the event start, not a wait rule",
+  "columns": "run / 781 first walk start / end / 781 second walk / aa60 / aa70 / aa80",
+  "runs": [
+   ["reference w240", 16.31, 18.84, 22.75, 28.71, 30.93, 34.21],
+   ["reference w182", 16.63, 19.20, 23.99, 29.94, 32.16, 34.20],
+   ["Kuluu 324cc2919 run1", 17.12, 19.77, 23.99, 30.00, 32.23, 34.23],
+   ["Kuluu 324cc2919 run2", 16.64, 19.25, 23.96, 29.97, 32.20, 34.20],
+   ["Kuluu 6078dbc7d w240", 16.49, 19.11, 22.91, 28.89, 31.13, 34.25]
+  ],
+  "first_diverging_stage": "0x026C, the message wait for message 8369 (0x025D).",
+  "reading": "The message opens about 71 frames before the second walk can start: at about 20.3 s in w240 and 20.7 s in w182. The key at 20.476 s closes it in w240. In w182 and in both 324cc2919 runs it comes before the message, and the key at 23.541 s closes it. The key at 34.106 s joins the runs again.",
+  "against_w182": "Kuluu run1 and run2 are 0.00 to +0.07 s from w182 from the second walk to aa80. The +0.9 to +1.4 s is the difference between the two reference runs (1.24 s).",
+  "start_offset": "The first walk starts at 16.31 to 17.12 s. The server sends the participants 0.4 s apart, and the chat line left Kuluu 0.77 s after the mark in run1 and 0.31 s after it in run2. This part is load and server pacing.",
+  "corrects": "The spread of 0.00 to 0.33 s in docs/event36-paired-schedule-run-implement-084c-w240-20261225.json does not hold for 17846781 from 22 to 34 s, where the two reference runs differ by 1.24 s."
+ },
+ "fix_specification": {
+  "fix_1_op_5f": {
+   "owner": "ffxi-event/src/vm.rs, the shared arm of 0x5B, 0x66 and 0x5F",
+   "contract": "A 0x5F case 3 or 4 whose motion is resident, or whose load is refused, emits its cue, advances, and runs the next opcode in the same update. While the motion is not resident it holds and yields as today. 0x5B and 0x66 keep their yield.",
+   "unit_test": "Script: 0x5F 03 (key tou0, actor A), 0x5F 03 (key tou0, actor B), 0x1C of 40 units, 0x5F 03 (key kak0), END, motions resident, 34 ms ticks. Expected: both tou0 cues in update 1 and the kak0 cue 21 updates later. Today: the second tou0 cue is in update 2 and kak0 comes 23 updates after the first. Second case: a motion not resident in update 1 and resident in update 4 gives the cue and END in update 4; today END comes in update 5.",
+   "tests_to_change": "vm.rs helper with `loads_motion` asserts that 0x5F cases 3 and 4 end the frame. Keep that assertion for 0x5B and 0x66 only.",
+   "confirm": "Event 36 on the key schedule, clip starts against w240 (expected offset from the traces less 0.034 s for each op): 787 aa50 +0.09, 787 ae80 +0.05, 781 abw0 -0.04, 784 aec0 -0.08, 786 placement -0.11 s; pass when all stay within 0.33 s. In the client log, the tou0 cues of 17846787 and 17846796 leave in one update."
+  },
+  "fix_2_op_80": {
+   "owner": "ffxi-event/src/vm.rs (the 0x80 arm) for the hold, and a session model loader beside kuluu-session/src/event_motion_loader.rs for readiness, counted in event updates as the motion loader does",
+   "contract": "0x80 holds and yields while the session reports the model of the named actor as loading. It advances without a yield when the actor is ready, is not in the event, or is of kind 3, 4 or 5. An actor starts to load when MAPLOAD releases its model and when a look change (0xB6 case 0) gives it a new model. Count from the update of the placement that follows the MAPLOAD: the block at 0x2669 lets the script go on 19 updates later than today.",
+   "unit_test": "VM: 0x80 for an actor that the host reports as loading stays at the 0x80 with Waiting; when the host reports it ready, the next step runs 0x80 and the op after it in one update. Today 0x80 advances in the first update. Session: MAPLOAD, 0x1C of 1 unit, 0x80, then a walk request; the request leaves 19 updates after its time today. Third: a 0x80 that the main script reaches before the look change in a child task of the same update does not hold (0x23FA).",
+   "number_status": "19 is computed from the stored traces with an error of 1 update. Read the exec pointer in the reference first (see window_2 unconfirmed) and use that number.",
+   "confirm": "Event 36: 780 wlk0 at 477.6 to 477.9 s (now 477.07, reference 477.90), 787 wlk0 near 484.4 (now 483.74, reference 484.60), 784 wlk0 near 490.1 (now 489.48, reference 490.29). 782 and 783 book clip aag0 not later than today against its neighbours."
+  },
+  "fix_3_key_schedule": {
+   "owner": "docs/trial-goldens/event-36-ceizak-keys.json",
+   "contract": "Remove the keys at 19.075 and 20.476 s. The first closes nothing. The second closes message 8369 only when the event starts early. Without them the key at 23.541 s closes the message in every run.",
+   "unit_test": "scripts/test_pair_drive.py: the schedule has no key before 23.5 s.",
+   "confirm": "17846781 second walk at 23.9 to 24.1 s and aa60 at 29.9 to 30.1 s in both clients. Until then compare 17846781 from 22 to 34 s with w182, not with w240."
+  }
+ },
+ "evidence": "artifacts/implement-084c-w300/ (fr.py, units.py, stages.py, none.py, k240.py: the frame counts above; run `python3 stages.py 383 417 ref,w182,run1,run2`)"
+}

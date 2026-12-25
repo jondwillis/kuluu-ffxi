@@ -225,6 +225,89 @@ mod tests {
         assert!(t.slot_hidden(4));
     }
 
+    /// Zone 261 event 36, actor 17846787: `sjof` hides `wep3` and `sjon` shows it 8 s later. Both
+    /// have one 0xA3 stage and no length. The state outlives each routine.
+    #[test]
+    fn a_zero_length_routine_sets_its_slot() {
+        use crate::routine_timeline::{
+            tick_active_schedulers, ActiveScheduler, CutsceneMotionDone, SchedulerStageEvent,
+        };
+        use ffxi_dat::scheduler::{ModelVisibility, Scheduler, StageKind};
+        const SET_SLOT_HIDE: u8 = 0xA3;
+        const PLANT_SLOT: u8 = 3;
+        const FRAME_SECS: f32 = 1.0 / 30.0;
+        const BETWEEN_ROUTINES_SECS: f32 = 8.0;
+        let slot_routine = |name: [u8; 4], hidden: bool| {
+            let mut stage = crate::self_battle_status::tests::stage(
+                0,
+                StageKind::SetModelSlotHide,
+                SET_SLOT_HIDE,
+                0,
+            );
+            stage.stage.model_visibility = Some(ModelVisibility {
+                hidden,
+                slot: PLANT_SLOT.into(),
+                if_engaged: false,
+            });
+            ActiveSchedulers::one(ActiveScheduler::from_scheduler(&Scheduler {
+                name,
+                stages: vec![stage],
+            }))
+        };
+        let step = |app: &mut App, secs: f32| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(secs));
+            app.update();
+        };
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .add_systems(
+                Update,
+                (
+                    tick_active_schedulers,
+                    record_slot_toggles,
+                    apply_slot_toggles,
+                )
+                    .chain(),
+            );
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 17_846_787,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+                slot_routine(*b"sjof", true),
+            ))
+            .id();
+        let plant = app
+            .world_mut()
+            .spawn((
+                ActorModelSlot(PLANT_SLOT),
+                Visibility::Inherited,
+                ChildOf(actor),
+            ))
+            .id();
+        let drawn = |app: &App| *app.world().get::<Visibility>(plant).unwrap();
+        step(&mut app, FRAME_SECS);
+        assert_eq!(drawn(&app), Visibility::Hidden);
+        step(&mut app, BETWEEN_ROUTINES_SECS);
+        assert!(app.world().get::<ActiveSchedulers>(actor).is_none());
+        assert_eq!(drawn(&app), Visibility::Hidden);
+
+        app.world_mut()
+            .entity_mut(actor)
+            .insert(slot_routine(*b"sjon", false));
+        step(&mut app, FRAME_SECS);
+        assert_eq!(drawn(&app), Visibility::Inherited);
+        step(&mut app, BETWEEN_ROUTINES_SECS);
+        assert_eq!(drawn(&app), Visibility::Inherited);
+    }
+
     #[test]
     fn wep_meshes_name_their_prop_slot() {
         assert_eq!(prop_slot_of_mesh_name("wep4"), Some(4));

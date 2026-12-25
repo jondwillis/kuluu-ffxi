@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.32.1.16",
+  "actor": "implement-084c-w265",
+  "date": "2026-12-25",
+  "question": "What makes the reference change the title song from music034 to music108 by itself?",
+  "method": "Static reading of the pinned reference (4cb22de1, game 30261102_0) as evidence only, checked against the recorded runs in docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json. No client ran.",
+  "answer": "A countdown that belongs to the song. The '*' choice plays the newest installed version's song. Each version's song has its own hold in sixtieth-second game frames. The hold starts when the song starts and loses the published frame step once per engine update. When it falls below zero, the song fades and Vana'diel March (music108) starts. No scene routine, movie, resource load or wall-clock timer takes part.",
+  "confidence": {
+    "trigger_and_values": "proven by static reading; the fade length and five of six hold times agree with the recorded runs",
+    "15_fps_time": "likely; the cause fits the clock, but the update times of that run were not logged",
+    "loaded_host_273.8_s": "likely; the title clip clock was slow in the same run, but the stalls were not logged"
+  },
+  "values": {
+    "music034_hold_frames": 7740,
+    "fade_frames": 360,
+    "silence_after_fade": "about 5 updates, then stop, then music108 from the top at full level",
+    "count_rule": "Each count ends below zero, so at 2 frames an update the hold is 3871 updates and the fade 181.",
+    "nominal_seconds": {
+      "at": "divisor 2, 34 ms an update, 58.8 frames a second",
+      "hold": 131.6,
+      "fade": 6.2,
+      "music108_start": 138.0
+    },
+    "song_of_each_version": [
+      { "track": 108, "hold_frames": null, "note": "original game; it stays" },
+      { "track": 242, "hold_frames": 8100 },
+      { "track": 179, "hold_frames": 7140 },
+      { "track": 140, "hold_frames": 8160 },
+      { "track": 58, "hold_frames": 8160 },
+      { "track": 34, "hold_frames": 7740, "note": "newest; the baseline install plays it" }
+    ],
+    "next_song": "music108 for every version. It has no hold, so nothing follows it."
+  },
+  "choices": {
+    "0 (*)": "Newest installed version's song, with its hold and the later change.",
+    "1 to 6": "The song alone. No hold, no change.",
+    "6": "music034 with no hold of its own. A request for the song already in force does nothing. The recorded choice 6 run selected it about 1 s into the '*' song, so the '*' hold went on. A choice 6 made from another song does not change later.",
+    "7 (?)": "One of the six songs by the millisecond clock, uniform. No hold, no change. It draws again each time the choice is applied: on Confirm, and on each start of the title. A draw of the song in force does nothing.",
+    "after the change": "Confirm on '*' while music108 plays starts music034 again with a new hold."
+  },
+  "lifetime": "The hold is not tied to a lobby screen. A new start of the title stops the music and applies the choice again.",
+  "check_against_runs": {
+    "hold_seconds_and_frames_per_second": {
+      "run 2": [136.61, 56.7],
+      "choice 6": [136.22, 56.8],
+      "run 4": [139.72, 55.4],
+      "run 5": [138.15, 56.0],
+      "15 FPS": [148.52, 52.1],
+      "run 1, host load 14": [267.28, 29.0]
+    },
+    "fade_seconds": [6.35, 6.35, 6.61, 6.57, 6.2, 6.3],
+    "clip_clock_in_run_2": "The 9900-frame clip ex1b lasted 173.9 s, which is 56.9 frames a second: the rate of the hold in the same run.",
+    "clip_clock_in_run_1": "mov5 (10650 frames, 182 s at the usual rate) still ran 320 s after the song started. A cycle starts with a mov clip, so mov5 was the first clip and its clock was as slow as the hold."
+  },
+  "why_the_time_moves": {
+    "rule": "The frame step is the mean of the last four update times in sixtieths, cut to a whole number, at least the divisor and at most 20. Time that the cut drops, or that passes the cap, is lost.",
+    "30_fps": "A 35 ms update still counts 2 frames, so the clock runs at 56 to 57 frames a second instead of 60.",
+    "15_fps": "The divisor is 4, so an update counts 4 frames, not 2, and the change does not take twice as long. An update of about 77 ms still counts 4. That gives 52 frames a second and the 148.5 s hold.",
+    "loaded_host": "A stall counts at most 20 frames an update, so most of a long stall is lost. The hold then takes longer in wall time."
+  },
+  "kuluu": {
+    "owner": "TitleSchedule in the audio plugin's title music; the title Config plugin runs it for one lobby visit.",
+    "clock": "The same paced clock as the title clips, so the change keeps its place in the scene. It counts from the moment the song plays.",
+    "expected": "Fade starts about 131.6 s after music034 starts, lasts 6.12 s, and music108 starts about 138 s after music034.",
+    "difference_from_the_recorded_runs": "The recorded laptop runs are 5 to 8 s later because their updates lasted 35 to 36 ms. Kuluu does not copy that host cost. Compare in game frames or against the title clip, not in wall seconds."
+  },
+  "not_done_in_kuluu": [
+    "Confirm on the choice already selected neither restarts the '*' song after the change nor draws again for '?'.",
+    "The '*' choice always plays track 34; an install without the newest version plays an older version's song in the reference.",
+    "A choice or a lobby exit during the 6 s fade waits for that fade to end before the next song starts."
+  ],
+  "unknown": [
+    "Update times of the 15 FPS run and of run 1."
+  ]
+}

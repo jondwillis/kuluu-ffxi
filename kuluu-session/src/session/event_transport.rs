@@ -408,8 +408,12 @@ pub(super) fn receive(
                 if login.unique_no == player {
                     dialog.note_actor_table_position(player, login.act_index);
                 }
+                if let Some(songs) = login.music_num {
+                    dialog.zone_songs_mut().enter_zone(&songs);
+                }
             }
         }
+        map::s2c::MUSIC => dialog.zone_songs_mut().take_packet(sub.data),
         map::s2c::WPOS2 => {
             if let Ok(movement) = decode::ForcedMove::decode(sub.data) {
                 // A position from the server replaces the drawn one.

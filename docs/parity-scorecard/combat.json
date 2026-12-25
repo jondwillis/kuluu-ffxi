@@ -2381,6 +2381,16 @@
    "bead": "kuluu-next-dwfc.4.42",
    "evidence": "docs/costume-and-overlay-restart-check-implement-084c-w161-20261224.json; artifacts/implement-084c-w161/; ref 4cb22de1; Kuluu 68e021d6d; 2026-12-24; paeon_new.png against artifacts/implement-084c-w110/paeon_sheet.png",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster that engages a target beside or behind it: drawn turn and weapon draw (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference turns about 55% at once, holds its drawn yaw for the 1.2 s draw, then finishes at 1.64-1.71 s; Kuluu turns it all in 0.38-0.48 s during the draw and cuts the draw clip on both slots at frame 6.5 of 18 (reference slot 0 at 9; slot 1 reaches 17.5 in 4 of 9)",
+   "bead": "kuluu-next-w7r7.164",
+   "evidence": "docs/engage-draw-during-turn-paired-observation-implement-084c-w295-20261225.json; artifacts/implement-084c-w295/; ref 4cb22de1; Kuluu 324cc2919; 2026-12-25",
+   "identity": "november"
   }
  ]
 }

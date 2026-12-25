@@ -1,0 +1,38 @@
+{
+ "id": "event36-clip-and-wait-causes-implement-084c-w264-20261225",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w264",
+ "beads": ["kuluu-next-f6s0.67.102", "kuluu-next-f6s0.67.103", "kuluu-next-f6s0.67.93", "kuluu-next-f6s0.67.100"],
+ "method": "Static. Stored traces (reference pin 4cb22de1: artifacts/implement-084c-w182/event30 less 0.17 s for the player, artifacts/implement-084c-w240/run1 for the actors; Kuluu a6fcff479: artifacts/implement-084c-w255/run1 and run2 with client1.log and client2.log), event scripts of zones 261 and 256, routine files 70575 and 70609 (install 30261102_0). No client, no build.",
+ "units": "Times are seconds after !cs 36. Routine frames are 1/60 s. Offsets such as 0x0A03 are positions in the event script.",
+ "ri00": {
+  "certainty": "proven for the player; likely for the Waypoint",
+  "data": "0x0A03, opcode 0xCD, starts routine star of file 70609 on the player: star links mot0, one Motion stage ri0? with loop count 0. 0x0AD3 starts stop of the same file: sound 16167 at frame 0, and mot1 with rx2? (loop count 1) at frame 271.",
+  "kuluu_s": {"ri00": [117.60, 119.92], "sound_16167": 119.815, "rx20": 124.42},
+  "reference_s": {"ri00": [117.56, 124.41], "loops": 14, "rx20": 124.41},
+  "reading": "Kuluu ends ri0? on the frame that stop starts, at 30 and at 20 FPS. rx20 comes 271 frames after that start in both clients, so stop starts at about 119.9 s in the reference too, and ri0? goes on through it. The Motion stage rx2? ends it, no count and no wait.",
+  "rule": "A clip held without a loop limit goes on when a later event routine starts on its actor. The next Motion stage replaces it, or the event end releases it.",
+  "corrects": "docs/waypoint-activation-scheduler-observations-20261129.json rules 3 and 4: the hold does not end because stp0 starts. In events 5000 to 5008 of zone 256, the script starts stp0 (0x1FAA) and ends the event in the same pass when the player picks 'Nothing.' (0x0880 to 0x088A). The device goes idle at that event end, before the server's packet.",
+  "not_measured": "The Waypoint reading rests on the script order. A reference trace of the device after a menu choice that starts stp0 and does not end the event would separate the two."
+ },
+ "wlk0_after_placement": {
+  "certainty": "proven",
+  "reading": "The place cue of 17846781 runs at 295.914 s, and wlk0 ends at 296.25 s: the 0.4 s tail from the last step, which the placement did not clear. The reference ends wlk0 on the placement frame (296.07 s)."
+ },
+ "btl0_end": {
+  "certainty": "proven (the waits); the remaining 0.1 to 0.2 s is not decided",
+  "chain": "key 161.573, 0x0D72 tla1, 0x0D81 emote 7 on the player, 0x0D88 opcode 0x99, 0x0D8D wait 90 units, 0x0D90 song 64 on both slots, 0x0D98 opcode 0x9A, 0x0DA4 walk request of 17846780, 0x0DAB wait 5 units, 0x0DAE request of tag 20 of 17846786, which runs 0xAC case 1 with value 0",
+  "reference_s": {"tla1_clip": 161.66, "nod": 161.84, "walk_780": 164.88, "btl0_end": 164.99},
+  "kuluu_s": {"tla1_clip": 161.66, "nod": 161.73, "song": 164.44, "walk_780": 164.54, "btl0_end": 164.61},
+  "waits_s": {"0x99": {"reference": 0.0, "kuluu": 1.12}, "0x9A": {"reference": 1.27, "kuluu": 0.0}},
+  "reading": "Two errors nearly cancel: Kuluu waits for the nod and has no music load, 0.15 s short in sum. The nod itself starts 0.11 s earlier in Kuluu after the same tla1 clip. The rest, under 0.1 s, is frame steps.",
+  "expected_after_both_fixes_s": {"walk_780": 164.7, "btl0_end": 164.75, "btl0_length": 20.27},
+  "open": "With both fixes the end stays about 0.2 s early, more than one frame. The candidate is a later start of an event emote in the reference: 0.11 s for the nod against the tla1 clip, 0.10 s for the wave at 404 s against the walk of 17846786, and 0.06 s for the blush at 106.9 s against its key.",
+  "deciding_measurement": "In both clients, the time from the 0x6E of the nod to its first frame, on a first and on a repeated !cs 36. A shorter second time in the reference means a file load; an equal one means a fixed delay."
+ },
+ "first_song_change": {
+  "certainty": "proven (the missing load); the rule is docs/music-read-wait-load-hold-20261214.json",
+  "songs": "s2c 0x00A of zone 261 names song 60 on the day and night slots. 0x0D90 sets 64.",
+  "limits": "Kuluu names the zone song by the Vana'diel hour. An event that starts over battle, mount, Mog House or fishing music reads the zone song. The VM also starts a load when a script changes a slot that does not play; the reference is not observed for that case."
+ }
+}

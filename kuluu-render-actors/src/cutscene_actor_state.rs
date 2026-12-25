@@ -177,9 +177,9 @@ impl CutsceneActorState {
 /// starts when the menu result is chosen, before the end, and plays on after it
 /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 4). A cue's place in the
 /// event log does not separate the two cases, because `stp0`'s cue precedes the end there too.
-/// So CutsceneEnded removes only the event routines that have run their last stage, and drops
-/// the held pose only of an actor that no running event routine owns. A zone change or a
-/// disconnect removes every event routine and pose.
+/// So CutsceneEnded removes only the event routines that have run their last stage, and keeps a
+/// held pose only while the event routine that played it runs. A zone change or a disconnect
+/// removes every event routine and pose.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn release_cutscene_actors(
     events: Res<kuluu_render_core::snapshot::EventLog>,
@@ -332,7 +332,11 @@ pub fn release_cutscene_actors(
     state.clear();
 }
 
-/// At the event end, release every loop-count-0 event motion that no running event routine owns.
+/// At the event end, release every loop-count-0 event motion that no running event routine played.
+///
+/// A running routine that has played no motion does not own the pose: the Waypoint's script ends
+/// right after it starts `stp0`, and the device blends back to idle 40 frames before `stp0` plays
+/// its motion (docs/event36-clip-and-wait-causes-implement-084c-w264-20261225.json).
 ///
 /// Such a Motion stage completes at once and its hold outlives the routine
 /// (`FfxiRenderActor::begin_event_motion`). The routine is then pruned after
@@ -355,7 +359,7 @@ fn release_orphaned_event_holds(
                 scheds
                     .routines
                     .iter()
-                    .any(|r| r.cutscene_motion_actor.is_some())
+                    .any(|r| r.cutscene_motion_actor.is_some() && r.has_played_motion())
             });
         if owned {
             continue;

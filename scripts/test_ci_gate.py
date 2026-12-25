@@ -22,6 +22,11 @@ class WorkflowTest(unittest.TestCase):
         for command in ("cargo.py clippy", "cargo.py test", "cargo.py check", "cargo fmt", "check-contracts.py"):
             self.assertNotIn(command, workflow, "a CI step runs a command outside scripts/ci_gate.py")
 
+    def test_a_release_gate_waits_in_its_own_concurrency_group(self):
+        # In a called workflow, github.workflow is the caller's name: "Release" for the release gate.
+        workflow = (ci_gate.ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn("group: ci-${{ github.workflow }}-${{ github.ref }}", workflow)
+
     def test_enhanced_family_leaves_out_the_dlss_feature(self):
         features = ci_gate.enhanced_features(ci_gate.ROOT)[2].split(",")
         self.assertEqual(features[0], "native-window")

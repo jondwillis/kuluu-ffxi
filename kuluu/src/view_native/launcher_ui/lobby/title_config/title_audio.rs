@@ -3,8 +3,8 @@
 
 use bevy::prelude::*;
 use kuluu_render::audio::{
-    apply_title_request, installed_title_tracks, title_music_track, AudioMuteState, BgmSlots,
-    TitleMusic, RANDOM_TITLE_CHOICE,
+    apply_title_request, installed_title_tracks, title_music_track, title_track_runs,
+    AudioMuteState, BgmSlots, TitleMusic, TitleSchedule, RANDOM_TITLE_CHOICE,
 };
 
 use super::model::TitleSettings;
@@ -39,45 +39,39 @@ pub(super) fn screen_music(state: Option<&LauncherState>) -> TitleScreenMusic {
     }
 }
 
-/// The song drawn for the random choice. It holds until the choice or the
-/// lobby is left, so one visit plays one song.
-#[derive(Default)]
-pub(super) struct Drawn(Option<u16>);
-
+/// Publishes the lobby's track and volume. The schedule lasts one lobby visit,
+/// so the random choice plays one song and the newest song keeps its time
+/// across the lobby screens.
 pub(super) fn publish_title_audio(
     state: Option<Res<State<LauncherState>>>,
     settings: Res<TitleSettings>,
+    time: Res<Time>,
     slots: Option<Res<BgmSlots>>,
     music: Option<ResMut<TitleMusic>>,
     mute: Option<ResMut<AudioMuteState>>,
-    mut drawn: Local<Drawn>,
+    mut schedule: Local<TitleSchedule>,
 ) {
     let (Some(mut music), Some(mut mute)) = (music, mute) else {
         return;
     };
-    let request = match screen_music(state.as_deref().map(State::get)) {
-        TitleScreenMusic::Keep => return,
-        TitleScreenMusic::Stop => {
-            drawn.0 = None;
-            None
-        }
+    match screen_music(state.as_deref().map(State::get)) {
+        TitleScreenMusic::Keep => {}
+        TitleScreenMusic::Stop => *schedule = TitleSchedule::default(),
         TitleScreenMusic::Play => {
             let choice = settings.0.music;
-            let track = if choice == RANDOM_TITLE_CHOICE {
-                *drawn.0.get_or_insert_with(|| {
-                    let installed = slots
-                        .and_then(|slots| slots.install_root.clone())
-                        .map(|root| installed_title_tracks(&root))
-                        .unwrap_or_default();
-                    title_music_track(choice, &installed, clock_seed())
-                })
-            } else {
-                drawn.0 = None;
-                title_music_track(choice, &[], 0)
-            };
-            Some((track, settings.0.volume))
+            schedule.choose(choice, || {
+                let installed = slots
+                    .as_ref()
+                    .filter(|_| choice == RANDOM_TITLE_CHOICE)
+                    .and_then(|slots| slots.install_root.as_deref())
+                    .map(installed_title_tracks)
+                    .unwrap_or_default();
+                title_music_track(choice, &installed, clock_seed())
+            });
         }
-    };
+    }
+    schedule.advance(time.delta_secs(), title_track_runs(slots.as_deref(), &mute));
+    let request = schedule.track().map(|track| (track, settings.0.volume));
     apply_title_request(request, &mut music, &mut mute);
 }
 
@@ -91,6 +85,10 @@ fn clock_seed() -> u64 {
 mod tests {
     use super::*;
 
+    fn title_track(app: &App) -> Option<u16> {
+        app.world().resource::<TitleMusic>().0.map(|track| track.id)
+    }
+
     fn publish(screen: LauncherState, music: u8, volume: u8) -> App {
         let mut settings = TitleSettings::default();
         settings.0.music = music;
@@ -100,6 +98,7 @@ mod tests {
             .insert_resource(State::new(screen))
             .init_resource::<TitleMusic>()
             .init_resource::<AudioMuteState>()
+            .init_resource::<Time>()
             .add_systems(Update, publish_title_audio);
         app.update();
         app
@@ -108,7 +107,7 @@ mod tests {
     #[test]
     fn a_lobby_screen_asks_for_the_chosen_song_at_the_chosen_volume() {
         let app = publish(LauncherState::TitleMenu, 2, 50);
-        assert_eq!(app.world().resource::<TitleMusic>().0, Some(242));
+        assert_eq!(title_track(&app), Some(242));
         let title = app.world().resource::<AudioMuteState>().title.unwrap();
         assert_eq!(title.effects, 0.5);
     }
@@ -116,7 +115,30 @@ mod tests {
     #[test]
     fn the_sign_in_form_plays_no_title_song() {
         let app = publish(LauncherState::Login, 2, 50);
-        assert_eq!(app.world().resource::<TitleMusic>().0, None);
+        assert_eq!(title_track(&app), None);
         assert_eq!(app.world().resource::<AudioMuteState>().title, None);
+    }
+
+    fn advance(app: &mut App, screen: LauncherState, seconds: f32) {
+        app.insert_resource(State::new(screen));
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(seconds));
+        app.update();
+    }
+
+    /// A muted song is never spawned, and its hold still runs.
+    #[test]
+    fn the_newest_song_changes_across_lobby_screens_and_starts_over_on_a_new_visit() {
+        let mut app = publish(LauncherState::TitleMenu, 0, 100);
+        app.world_mut().resource_mut::<AudioMuteState>().bgm = true;
+        advance(&mut app, LauncherState::AuthInFlight, 100.0);
+        assert_eq!(title_track(&app), Some(34));
+        advance(&mut app, LauncherState::CharList, 100.0);
+        assert_eq!(title_track(&app), Some(108));
+        advance(&mut app, LauncherState::Login, 1.0);
+        assert_eq!(title_track(&app), None);
+        advance(&mut app, LauncherState::TitleMenu, 1.0);
+        assert_eq!(title_track(&app), Some(34));
     }
 }

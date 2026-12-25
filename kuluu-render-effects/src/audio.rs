@@ -9,6 +9,7 @@ use bevy::prelude::*;
 use bevy::reflect::TypePath;
 use bevy::tasks::futures_lite::future;
 use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
+use ffxi_vocab::vana_time::is_night_music_hour;
 use kuluu_render_core::audio_state::TitleAudio;
 use kuluu_snapshot::ViewerEvent;
 
@@ -361,17 +362,6 @@ pub struct BgmPlaybackState {
 // which is what puts battle music on before the player personally engages.
 const PARTY_CLAIM_MUSIC_RADIUS_YALMS: f32 = 45.0;
 
-// research/XIClient/src/XIClient/source/Game/GameManager.cpp GameManager::NormalMusicPlay
-// `NormalMusicPlay` - the zone slot is `play_index = gamehour < 6 || gamehour
-// >= 18`, i.e. the day track over the Vana'diel hours [6, 18) and the night
-// track everywhere else.
-const DAY_MUSIC_START_HOUR: u64 = 6;
-const DAY_MUSIC_END_HOUR: u64 = 18;
-
-fn is_night_music_hour(vana_hour: u64) -> bool {
-    !(DAY_MUSIC_START_HOUR..DAY_MUSIC_END_HOUR).contains(&vana_hour)
-}
-
 /// Retail's battle-music trigger that does not need the local player engaged:
 /// any monster whose plate draws in the party-claim colour and that sits inside
 /// [`PARTY_CLAIM_MUSIC_RADIUS_YALMS`] of the player.
@@ -639,9 +629,9 @@ pub fn apply_bgm_system(
     };
 
     let now = time.elapsed_secs();
-    let resolved = title
-        .and_then(|title| title.0)
-        .map(|track| (TITLE_SLOT, track))
+    let title_track = title.and_then(|title| title.0);
+    let resolved = title_track
+        .map(|track| (TITLE_SLOT, track.id))
         .or_else(|| resolve_audible_slot(&slots, &state));
 
     if bgm_swap_needed(slots.active, resolved) {
@@ -657,14 +647,16 @@ pub fn apply_bgm_system(
             .filter(|&(slot, _)| slot == TITLE_SLOT)
             .and(*title_volume);
         if let Some(e) = slots.active_entity.take() {
+            let fade_secs =
+                title_track.map_or(BGM_SWITCH_FADE_OUT_SECS, |track| track.lead_fade_secs);
             if let Ok(mut ent) = commands.get_entity(e) {
-                let fade = AudioFade::db_fade_out(BGM_SWITCH_FADE_OUT_SECS);
+                let fade = AudioFade::db_fade_out(fade_secs);
                 ent.insert(
                     fade.starting_at(fade_from.unwrap_or(UNITY_SLOT_GAIN))
                         .holding_title(held_title),
                 );
             }
-            *fade_clear_at = now + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
+            *fade_clear_at = now + fade_secs + BGM_SWITCH_GAP_SECS;
         }
         let ramp_in = is_return_to_field(slots.active, resolved);
         slots.active = resolved;
