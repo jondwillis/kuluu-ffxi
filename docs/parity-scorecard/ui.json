@@ -480,12 +480,11 @@
   {
    "family": "ui",
    "scenario": "Help bar hint, Config form labels, Font Colors preview and item rows: proportional face",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Face is proportional; help, form and preview widths 0.91 to 1.07, but item rows Fire Crystal 0.865, Troll Gun 0.884 and Willow Fish. Rod 0.882 are below 0.90.",
+   "status": "matched",
+   "reason": "Widths 0.92 to 1.09 of the stored reference frames, row pitch 18 px. Stroke weight is kuluu-next-zqlo.31.98. Kuluu e00492145.",
    "bead": "kuluu-next-zqlo.31.74",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/items_zoom_ref_left_kuluu_right.png; artifacts/implement-084c-w364/equip_zoom_ref_left_kuluu_right.png",
-   "identity": "084c-w364-41821ed12"
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
   },
   {
    "family": "ui",
@@ -621,12 +620,11 @@
   {
    "family": "ui",
    "scenario": "Trade item list and Equipment Storage Options header: proportional face",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws both in the fixed-pitch face.",
+   "status": "matched",
+   "reason": "Trade rows 1.01 to 1.02 and header 0.96 of reference width, bold italic. Indent and header colour are separate rows.",
    "bead": "kuluu-next-zqlo.31.97",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/d5_trade_kuluu.png; artifacts/implement-084c-w364/b3_equip_kuluu.png",
-   "identity": "084c-w364-41821ed12"
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
   },
   {
    "family": "ui",
@@ -649,12 +647,11 @@
   {
    "family": "ui",
    "scenario": "Config form pages: header and sub-label indents and section gap",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Indents differ by 13 to 24 px; the second section gap is 18 against 34 px.",
+   "status": "matched",
+   "reason": "Header x 48 against 49, sub-label 65 against 65, section gap 34 against 34.5 px.",
    "bead": "kuluu-next-zqlo.31.101",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/c1_global_kuluu.png; artifacts/implement-084c-w364/c3_w1_kuluu.png",
-   "identity": "084c-w364-41821ed12"
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
   },
   {
    "family": "ui",
@@ -745,6 +742,66 @@
    "bead": "kuluu-next-zqlo.31.112",
    "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_set_callforth_kuluu720.png",
    "identity": "084c-w395-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Trade item list: icon and name indent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Name offset from panel edge 28 px against 22.",
+   "bead": "kuluu-next-zqlo.31.118",
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Equipment Storage Options header colour and arrow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Light blue text and a 5 px arrow against white and 9 px.",
+   "bead": "kuluu-next-zqlo.31.119",
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config form pages: first header gap and pill pitch",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Title to first header 20 to 21.5 px against 28; pill row span 0.89 to 0.90.",
+   "bead": "kuluu-next-zqlo.31.120",
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Party member list and search rows: name column; party job column width",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Bracket to name 156 px against 133; job column 95 against 86 px.",
+   "bead": "kuluu-next-zqlo.31.121",
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Mog House Layout list row pitch and furnishing card face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Pitch 20 px against 18; card fixed pitch.",
+   "bead": "kuluu-next-zqlo.31.122",
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Mog House Layout list title for Mog Safe 2",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Title marquee-scrolls; no reference frame of Mog Safe 2 stored.",
+   "bead": "kuluu-next-zqlo.31.123",
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
   }
  ]
 }
