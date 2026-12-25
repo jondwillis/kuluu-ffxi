@@ -17,6 +17,7 @@ use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnap
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
+use crate::hud::item_name_tone::ItemNameTone;
 use crate::hud::list_view::{self, ListViewport, LIST_ROWS};
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 
@@ -212,6 +213,7 @@ impl Plugin for DeliveryPresentationPlugin {
                     (
                         rebuild_delivery_inventory,
                         update_delivery_screen,
+                        update_list_scrollbar,
                         update_price_panel,
                         update_return_veil,
                     )
@@ -680,39 +682,43 @@ where
         let slot = chat.linkshells[0].reference.value;
         (slot.index != 0).then_some((slot.container, slot.index))
     });
-    let mut rows: Vec<(bool, InvRow)> =
-        snap.inventory_main()
-            .iter()
-            .filter(|it| it.index != 0 && it.item_no != GIL_ITEM_NO && it.item_no != 0)
-            .map(|it| {
-                let (name, flags, item_type) = dat(it.item_no);
-                let [kind, sub_kind] =
-                    crate::hud::item_ui::augment_header(snap, it.container, it.index, it.item_no)
-                        .unwrap_or_default();
-                let equipped =
-                    snap.equipped_refs.iter().flatten().any(|worn| {
-                        worn.container == it.container && worn.container_index == it.index
-                    });
-                let grey = send_rule::send_row_grey(send_rule::SendRowFacts {
-                    flags,
-                    aug_ex: AugmentBadges::decode(it.item_no, item_type, kind, sub_kind).added_ex,
-                    same_account,
-                    equipped,
-                    linkshell_one: linkshell_one == Some((it.container, it.index)),
-                    lock_flg: it.lock_flg,
-                });
-                let row = InvRow {
-                    inv_slot: it.index,
-                    item_no: it.item_no,
-                    quantity: it.quantity,
-                    dim: grey,
-                    name,
-                };
-                (equipped, row)
-            })
-            .collect();
+    let mut rows: Vec<(bool, InvRow)> = snap
+        .inventory_main()
+        .iter()
+        .filter(|it| it.index != 0 && it.item_no != GIL_ITEM_NO && it.item_no != 0)
+        .map(|it| {
+            let (name, flags, item_type) = dat(it.item_no);
+            let [kind, sub_kind] =
+                crate::hud::item_ui::augment_header(snap, it.container, it.index, it.item_no)
+                    .unwrap_or_default();
+            let equipped = is_worn(snap, it.container, it.index);
+            let grey = send_rule::send_row_grey(send_rule::SendRowFacts {
+                flags,
+                aug_ex: AugmentBadges::decode(it.item_no, item_type, kind, sub_kind).added_ex,
+                same_account,
+                equipped,
+                linkshell_one: linkshell_one == Some((it.container, it.index)),
+                lock_flg: it.lock_flg,
+            });
+            let row = InvRow {
+                inv_slot: it.index,
+                item_no: it.item_no,
+                quantity: it.quantity,
+                dim: grey,
+                name,
+            };
+            (equipped, row)
+        })
+        .collect();
     rows.sort_by_key(|(equipped, _)| !equipped);
     rows.into_iter().map(|(_, row)| row).collect()
+}
+
+fn is_worn(snap: &SceneSnapshot, container: u8, index: u8) -> bool {
+    snap.equipped_refs
+        .iter()
+        .flatten()
+        .any(|worn| worn.container == container && worn.container_index == index)
 }
 
 /// Current gil = quantity of the gil item at LOC_INVENTORY slot 0.
@@ -863,6 +869,13 @@ pub(crate) struct DeliveryDetailCard;
 #[derive(Component)]
 pub(crate) struct DeliveryPricePanel;
 
+/// The item list's scrollbar.
+#[derive(Component)]
+pub(crate) struct DeliveryScrollTrack;
+
+#[derive(Component)]
+pub(crate) struct DeliveryScrollThumb;
+
 /// The cursor bar behind list row `i`.
 #[derive(Component)]
 pub(crate) struct DeliveryRowBar(usize);
@@ -968,6 +981,14 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                     for i in 0..LIST_ROWS {
                         spawn_inv_row(list, i, placeholder.clone());
                     }
+                    list.spawn((list_view::scrollbar_dock(), ZIndex(1)))
+                        .with_children(|dock| {
+                            list_view::spawn_scrollbar(
+                                dock,
+                                DeliveryScrollTrack,
+                                DeliveryScrollThumb,
+                            );
+                        });
                 },
             );
 
@@ -1104,6 +1125,20 @@ pub fn return_dimmed(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> bool
             DeliveryFocus::TakeBtn | DeliveryFocus::DropBtn | DeliveryFocus::RejectBtn
         )
         && auction_house_sender(focused_sender(d, screen))
+}
+
+/// Draws the list's scrollbar while the bag overflows the page.
+fn update_list_scrollbar(
+    screen: Res<DeliveryScreenState>,
+    inv: Res<DeliveryInventory>,
+    mut tracks: Query<&mut Node, (With<DeliveryScrollTrack>, Without<DeliveryScrollThumb>)>,
+    mut thumbs: Query<&mut Node, (With<DeliveryScrollThumb>, Without<DeliveryScrollTrack>)>,
+) {
+    let total = inv.rows.len();
+    let (Ok(mut track), Ok(mut thumb)) = (tracks.single_mut(), thumbs.single_mut()) else {
+        return;
+    };
+    list_view::apply_scrollbar(&mut track, &mut thumb, list_start(&screen, total), total);
 }
 
 /// Swaps the item card for the gil amount control while it is open, and draws
@@ -1411,6 +1446,8 @@ pub(crate) fn update_delivery_screen(
         Some(_) => item_ui::focus_detail(focus_item, focus_slot, snap, &dat_root, &mut icon_cache),
         None => Default::default(),
     };
+    // The reference draws the card name of a worn item in the worn colour.
+    let detail_worn = focus_slot.is_some_and(|(container, index)| is_worn(snap, container, index));
     let badge_input = item_ui::with_slot(
         item_ui::badge_input(focus_item, &dat_root, &mut icon_cache),
         focus_slot,
@@ -1427,7 +1464,7 @@ pub(crate) fn update_delivery_screen(
         DeliveryFocus::InvRow(i) => i,
         _ => screen.last_inv_row.min(total.saturating_sub(1)),
     };
-    let inv_start = screen.viewport.start.min(ListViewport::max_start(total));
+    let inv_start = list_start(&screen, total);
 
     // Text nodes.
     for (tag, parent, mut text, mut ti, mut color, mut node, background) in text_q.iter_mut() {
@@ -1454,6 +1491,11 @@ pub(crate) fn update_delivery_screen(
             &detail_name,
             &detail_rows,
         );
+        let c = if detail_worn && tag.0 == Role::DetailName {
+            ItemNameTone::Equipped.color()
+        } else {
+            c
+        };
         write_game_text(&mut text, ti.as_mut(), s);
         if color.0 != c {
             color.0 = c;
@@ -1505,11 +1547,12 @@ pub(crate) fn update_delivery_screen(
         }
     }
 
-    // While the cursor is in the Recipient pane, the Send grid keeps its
-    // tint on the slot it remembers: slot 1 at open, then the slot Escape
-    // left.
+    // While the cursor is away from the Send grid it keeps its tint on one
+    // slot: the one Escape left (slot 1 at open), or the one the item list
+    // is filling.
     let resting_slot = resting_slot(&screen, outgoing);
     let resting_send_ok = outgoing && screen.resting_send_ok && in_recipient_pane(focus);
+    let resting_recipient_ok = resting_recipient_ok(d, focus);
 
     // Frames: visibility + focus highlight.
     let pointer_ready = pointer_ready.is_some_and(|ready| ready.0);
@@ -1525,6 +1568,7 @@ pub(crate) fn update_delivery_screen(
             resting_slot,
         );
         focused |= resting_send_ok && tag.0 == FrameId::Button(BtnId::Send);
+        focused |= resting_recipient_ok && tag.0 == FrameId::Button(BtnId::RecipientOk);
         let want = if visible {
             Display::Flex
         } else {
@@ -1549,7 +1593,9 @@ pub(crate) fn update_delivery_screen(
     }
 
     for (bar, mut visibility) in &mut bar_q {
-        let want = if focus == DeliveryFocus::InvRow(inv_start + bar.0) {
+        // The count prompt takes the cursor, so no row stays lit under it.
+        let want = if screen.selector.is_none() && focus == DeliveryFocus::InvRow(inv_start + bar.0)
+        {
             Visibility::Inherited
         } else {
             Visibility::Hidden
@@ -1558,6 +1604,11 @@ pub(crate) fn update_delivery_screen(
             *visibility = want;
         }
     }
+}
+
+/// The first list row drawn.
+fn list_start(screen: &DeliveryScreenState, total: usize) -> usize {
+    screen.viewport.start.min(ListViewport::max_start(total))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1637,8 +1688,9 @@ fn text_value(
             let list_idx = inv_start + i;
             match rows.get(list_idx) {
                 Some(r) => {
-                    let cursor =
-                        matches!(screen.focus, DeliveryFocus::InvRow(_)) && list_idx == inv_cursor;
+                    let cursor = screen.selector.is_none()
+                        && matches!(screen.focus, DeliveryFocus::InvRow(_))
+                        && list_idx == inv_cursor;
                     (r.name.clone(), inv_row_color(r, cursor), true)
                 }
                 None => (String::new(), theme::TEXT, false),
@@ -1678,10 +1730,25 @@ fn in_recipient_pane(focus: DeliveryFocus) -> bool {
     )
 }
 
-/// The Send slot the grid keeps tinted while the Recipient pane has focus.
+/// The Send slot the grid keeps tinted while the cursor is in the Recipient
+/// pane or in the item list.
 fn resting_slot(screen: &DeliveryScreenState, outgoing: bool) -> Option<usize> {
-    (outgoing && !screen.resting_send_ok && in_recipient_pane(screen.focus))
-        .then_some(screen.last_out_slot)
+    if !outgoing {
+        return None;
+    }
+    if matches!(screen.focus, DeliveryFocus::InvRow(_)) {
+        return screen.pick_slot;
+    }
+    (!screen.resting_send_ok && in_recipient_pane(screen.focus)).then_some(screen.last_out_slot)
+}
+
+/// Whether the Recipient pane's OK stays tinted. The reference keeps it lit
+/// once the name is accepted and the cursor is on the grid, its buttons, the
+/// item list or the count prompt.
+fn resting_recipient_ok(d: &DeliveryBoxState, focus: DeliveryFocus) -> bool {
+    d.box_no == DeliveryBoxNo::Outgoing
+        && matches!(d.recipient_status, RecipientStatus::Ok { .. })
+        && !in_recipient_pane(focus)
 }
 
 /// "Recipient", with the state of the parcel under the grid cursor. A staged
