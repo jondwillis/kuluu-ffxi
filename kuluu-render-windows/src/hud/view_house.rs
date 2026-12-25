@@ -1790,6 +1790,49 @@ mod tests {
         assert!(app.is_plugin_added::<crate::hud::tinted_text::TintedTextPlugin>());
     }
 
+    /// The Storage window describes its item on the shared item card: the plate, the card
+    /// insets and the proportional list face, which the HUD typography keeps.
+    #[test]
+    fn the_storage_card_is_the_item_description_card() {
+        use crate::hud::item_screen::card_checks;
+        use crate::hud::typography::{HudTypographyPlugin, ProportionalFace};
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<Assets<bevy::text::Font>>()
+            .init_resource::<Time>()
+            .add_plugins((
+                HudTypographyPlugin::default(),
+                ViewHousePresentationPlugin::new(Startup),
+            ));
+        let probe = app
+            .world_mut()
+            .spawn((ProportionalFace, Text::new("Say"), TextFont::default()))
+            .id();
+        app.update();
+        let world = app.world_mut();
+        let list = world.get::<TextFont>(probe).unwrap().font.clone();
+        let texts: Vec<Entity> = world
+            .query_filtered::<Entity, With<DetailText>>()
+            .iter(world)
+            .collect();
+        assert_eq!(texts.len(), DETAIL_LINES);
+        for text in texts {
+            card_checks::assert_card_text(world, text);
+            assert_eq!(world.get::<TextFont>(text).unwrap().font, list);
+        }
+        let icon = world
+            .query_filtered::<Entity, With<DetailIcon>>()
+            .single(world)
+            .unwrap();
+        card_checks::assert_card_plate(world, icon);
+        let frame = world
+            .query_filtered::<&ChildOf, With<ViewHouseBadges>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        card_checks::assert_card_insets(world, frame);
+    }
+
     #[test]
     fn omitted_mode_draws_no_surface_or_empty_item_prompt() {
         let mut app = App::new();

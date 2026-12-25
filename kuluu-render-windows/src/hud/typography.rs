@@ -409,6 +409,23 @@ mod tests {
     }
 
     #[test]
+    fn the_equipment_item_card_keeps_the_list_face() {
+        use crate::hud::equipment_screen::{EquipRole, EquipText};
+        use crate::hud::item_screen::detail_card_text;
+        let mut app = app(Some(HudFace::Oblique), None);
+        let texts = [EquipRole::DetailName, EquipRole::DetailRow(0)].map(|role| {
+            app.world_mut()
+                .spawn(detail_card_text(EquipText(role)))
+                .id()
+        });
+        app.update();
+        let list = FontSource::Handle(app.world().resource::<ListFont>().0.clone());
+        for text in texts {
+            assert_eq!(font(&app, text), list);
+        }
+    }
+
+    #[test]
     fn the_equipment_storage_title_takes_the_bold_oblique_face() {
         use crate::hud::equipment_screen::{EquipRole, EquipText};
         let mut app = app(Some(HudFace::Oblique), None);
