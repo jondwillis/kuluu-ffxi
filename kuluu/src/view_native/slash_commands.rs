@@ -178,8 +178,8 @@ pub struct SlashFacts<'a> {
     pub on_chair: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
-    /// The ground under the player or the zone refuses a chocobo dig.
-    pub dig_refused: bool,
+    /// What the `/dig` rule reads. `None` sends every `/dig`.
+    pub dig: Option<super::dig_gate::DigFacts>,
     /// An event frame is up.
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.

@@ -1,3 +1,67 @@
+//! Which `/dig` the client sends, refuses or ignores (kuluu-next-yqoc).
+//!
+//! The reference checked, in order, a Mog House, the player's own state, the
+//! floor and the zone against the chocobo index. It printed nothing for the
+//! first two, and "You cannot dig here." for the rest. The slash word and the
+//! Commands list read the same rule.
+
+/// What a `/dig` does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DigGate {
+    /// Nothing is sent and nothing is printed.
+    Silent,
+    /// Nothing is sent and the refusal line is printed.
+    Refused,
+    /// The dig action is sent.
+    Send,
+}
+
+/// The player's facts the rule reads, besides the Mog House.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DigFacts {
+    /// The server status says the player rides a chocobo. An engaged, generic
+    /// mounted or walking player does not.
+    pub on_chocobo: bool,
+    pub chocobo_index: u8,
+    /// The floor under the player fails the terrain test.
+    pub ground_refused: bool,
+    /// The zone is one the reference treats as an \[S\] zone.
+    pub s_zone: bool,
+}
+
+/// The chocobo index that digs on any floor.
+const ANY_FLOOR_INDEX: u8 = 3;
+/// The chocobo indices that dig in an \[S\] zone.
+const S_ZONE_INDICES: std::ops::RangeInclusive<u8> = 2..=4;
+/// The chocobo index that never digs.
+const NO_DIG_INDEX: u8 = 4;
+
+impl DigFacts {
+    pub fn observe(snapshot: &kuluu_snapshot::SceneSnapshot, ground_refused: bool) -> Self {
+        Self {
+            on_chocobo: snapshot.self_mount.is_some_and(|mount| mount.is_chocobo()),
+            chocobo_index: snapshot.self_chocobo_index,
+            ground_refused,
+            s_zone: snapshot
+                .zone_id
+                .is_some_and(kuluu_render::fishing_spot::is_dig_refusing_zone),
+        }
+    }
+}
+
+pub fn dig_gate(in_mog_house: bool, facts: DigFacts) -> DigGate {
+    if in_mog_house || !facts.on_chocobo {
+        return DigGate::Silent;
+    }
+    let floor = facts.ground_refused && facts.chocobo_index != ANY_FLOOR_INDEX;
+    let zone = facts.s_zone && !S_ZONE_INDICES.contains(&facts.chocobo_index);
+    if floor || zone || facts.chocobo_index == NO_DIG_INDEX {
+        DigGate::Refused
+    } else {
+        DigGate::Send
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

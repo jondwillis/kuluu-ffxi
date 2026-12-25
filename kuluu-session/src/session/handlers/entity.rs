@@ -192,6 +192,9 @@ pub(super) fn handle(
                     let _ = event_tx.send(AgentEvent::SelfCostumeUpdated {
                         model: cs.costume_id,
                     });
+                    let _ = event_tx.send(AgentEvent::SelfChocoboIndex {
+                        index: cs.chocobo_index,
+                    });
                     let _ = event_tx.send(AgentEvent::SelfServerStatus {
                         status: cs.server_status,
                         mount_id: cs.mount_id,

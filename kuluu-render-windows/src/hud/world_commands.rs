@@ -285,10 +285,8 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
         note: (!context.in_range).then_some(OUT_OF_RANGE),
     };
     if context.mounted {
-        // The reference lists Dig on a chocobo in an open field and not in a
-        // town or a dungeon. The rule behind that is not known, so Dig is
-        // listed on every chocobo.
-        let dig = context.chocobo.then(|| row(C::Dig));
+        // The reference lists Dig only where its dig rule holds.
+        let dig = (context.chocobo && !context.dig_refused).then(|| row(C::Dig));
         let riding = |first, last| {
             [Some(row(first)), dig, Some(row(last))]
                 .into_iter()
@@ -607,6 +605,7 @@ mod tests {
             treasure: false,
             mounted: false,
             chocobo: false,
+            dig_refused: false,
             monipulator: false,
             engaged_menu: None,
         }

@@ -513,6 +513,7 @@ fn session(
     input: Option<Res<ProviderMenuInputAvailable>>,
     presenter: Option<Res<WorldCommandsPresentationAvailable>>,
     capabilities: RequiredCapabilities,
+    dig_spot: Option<Res<kuluu_render::fishing_spot::DigSpot>>,
 ) {
     let valid = |entry: WorldCommandsEntry| {
         scene.snapshot.stage == kuluu_snapshot::Stage::InZone
@@ -560,6 +561,25 @@ fn session(
                         page: DISMOUNT_CONFIRM,
                     }
             });
+            if let Some(root) = stack.levels.iter_mut().find(|level| level.kind == ROOT) {
+                root.cursor = root.cursor.min(last);
+            }
+        }
+    }
+    let dig_refused = crate::view_native::dig_gate::dig_gate(
+        scene.snapshot.self_in_mog_house(),
+        crate::view_native::dig_gate::DigFacts::observe(
+            &scene.snapshot,
+            dig_spot.is_some_and(|spot| spot.refused),
+        ),
+    ) == crate::view_native::dig_gate::DigGate::Refused;
+    let outdated = owned_stack(&mode)
+        .and_then(|stack| stack.commands)
+        .is_some_and(|context| context.dig_refused != dig_refused);
+    if let Some(stack) = owned_stack_mut(&mut mode).filter(|_| outdated) {
+        if let Some(context) = stack.commands.as_mut() {
+            context.dig_refused = dig_refused;
+            let last = command_rows(context).len().saturating_sub(1);
             if let Some(root) = stack.levels.iter_mut().find(|level| level.kind == ROOT) {
                 root.cursor = root.cursor.min(last);
             }

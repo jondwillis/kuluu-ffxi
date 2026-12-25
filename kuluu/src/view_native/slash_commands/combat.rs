@@ -36,11 +36,16 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         usage: "",
         summary: "chocobo dig at current position (must be mounted on a chocobo)",
         handler: |c| {
-            if c.facts.dig_refused {
-                return SlashOutcome::Feedback(CommandFeedback::ModeLine {
-                    log_mode: 123,
-                    text: "You cannot dig here.".into(),
-                });
+            use crate::view_native::dig_gate::{dig_gate, DigGate};
+            match c.facts.dig.map(|dig| dig_gate(c.facts.in_mog_house, dig)) {
+                Some(DigGate::Silent) => return SILENT,
+                Some(DigGate::Refused) => {
+                    return SlashOutcome::Feedback(CommandFeedback::ModeLine {
+                        log_mode: 123,
+                        text: "You cannot dig here.".into(),
+                    });
+                }
+                Some(DigGate::Send) | None => {}
             }
             let self_id = c.self_char_id.unwrap_or(0);
             let self_index = c

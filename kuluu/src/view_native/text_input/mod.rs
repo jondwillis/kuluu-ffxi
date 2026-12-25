@@ -1539,7 +1539,6 @@ fn info_facts<'a>(
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
         play_time_s: snapshot.play_time_total_s(kuluu_snapshot::recast_now_unix()),
-        dig_refused: slash_writers.dig_spot.as_deref().is_some_and(|d| d.refused),
         chat_mode_prefix: slash_writers
             .default_chat_mode
             .as_ref()
@@ -1577,6 +1576,10 @@ fn self_state_facts<'a>(
         in_event: snapshot.dialog.is_some(),
         fishing: self_is_fishing(snapshot),
         in_mog_house: snapshot.self_in_mog_house(),
+        dig: Some(crate::view_native::dig_gate::DigFacts::observe(
+            snapshot,
+            slash_writers.dig_spot.as_deref().is_some_and(|d| d.refused),
+        )),
         ..info_facts(scene_state, slash_writers)
     }
 }
