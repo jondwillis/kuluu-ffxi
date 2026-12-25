@@ -2390,6 +2390,8 @@ pub struct FfxiRenderActor {
     dead_motion_by_mode: [Option<bool>; 4],
 
     engage: EngageMachine,
+    /// Which of the running draw's or sheathe's motions the pose has used up.
+    engage_overlay_progress: motion_selection::EngageOverlayProgress,
     /// Whether a snapshot's engage state has reached this actor ([`settle_first_engage`]).
     engage_observed: bool,
 
@@ -4485,6 +4487,7 @@ pub fn make_render_actor(
         dead_motion_by_mode: [None; 4],
         dead_effect_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
+        engage_overlay_progress: Default::default(),
         engage_observed: false,
         observed_battle: Default::default(),
         knockback: None,

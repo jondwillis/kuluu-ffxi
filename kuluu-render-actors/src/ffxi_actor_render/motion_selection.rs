@@ -27,6 +27,53 @@ pub(super) struct MotionSelection {
     pub(super) holds_gait: bool,
 }
 
+/// How far the running draw or sheathe has got with its motions. A Motion stage registers its clips once, when it
+/// fires, so a motion another pose has taken over is not asked for again: the reference starts `ink0` once
+/// (docs/monster-windup-and-blend-check-implement-084c-w236-20261224.json, `weapon_draw`). Without this a turn clip
+/// (`@tl0`, `@tr0`) started just after the draw handed the pose back to the draw, which began its clip again.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(super) struct EngageOverlayProgress {
+    sheathing: bool,
+    /// Motions the routine had started by this frame.
+    started: usize,
+    /// Of those, how many the pose has played.
+    played: usize,
+    /// Of those, how many another pose has taken over.
+    taken: usize,
+}
+
+impl EngageOverlayProgress {
+    /// The motions of `started` that are still the draw's or sheathe's to play.
+    fn remaining(&mut self, engage: EngageMachine, mut started: Vec<DatId>) -> Vec<DatId> {
+        let sheathing = match engage {
+            EngageMachine::Drawing { .. } => false,
+            EngageMachine::Sheathing { .. } => true,
+            EngageMachine::NotEngaged | EngageMachine::Engaged => {
+                *self = Self::default();
+                return started;
+            }
+        };
+        if sheathing != self.sheathing {
+            *self = Self {
+                sheathing,
+                ..Self::default()
+            };
+        }
+        self.started = started.len();
+        started.drain(..self.taken.min(started.len()));
+        started
+    }
+
+    /// Records which tier won this frame's pose.
+    fn settle(&mut self, tier: PoseTier) {
+        match tier {
+            PoseTier::EngageOverlay => self.played = self.started,
+            PoseTier::Action | PoseTier::Death => self.taken = self.played,
+            _ => {}
+        }
+    }
+}
+
 /// The clip sets a selection resolves against.
 #[derive(Clone, Copy)]
 pub(super) struct ClipSets<'a> {
@@ -310,6 +357,7 @@ fn step_selection_state(
         action,
         action_clips,
         engage_routines,
+        engage_overlay_progress,
         rejected_routines,
         model_dat,
         ..
@@ -441,7 +489,7 @@ fn step_selection_state(
     // finish looping, which a hold loop never does on its own.
     let action_just_ended = action_pre && action.is_none();
 
-    let engage_overlay = engage_overlay_motions(
+    let started_motions = engage_overlay_motions(
         *engage,
         *engage_routines,
         routines,
@@ -450,6 +498,7 @@ fn step_selection_state(
         animations,
         (actor.world_id, name, model_dat),
     );
+    let engage_overlay = engage_overlay_progress.remaining(*engage, started_motions);
 
     // research/xim Actor.kt (updateFishingState) — the fishing macro-pose overrides
     // locomotion/idle/rest. fsh0 (cast/wait) and fsh1 (fighting) loop; fsh2..fsh6
@@ -671,6 +720,7 @@ pub(super) fn select_motion(
         event_motion,
         action_clips,
         side_step_latch,
+        engage_overlay_progress,
         rejected_clips,
         model_dat,
         motion_slot,
@@ -860,6 +910,7 @@ pub(super) fn select_motion(
     if let Some((_, held_battle)) = held_gait {
         use_battle = held_battle;
     }
+    engage_overlay_progress.settle(tier);
     MotionSelection {
         id,
         is_idle,
