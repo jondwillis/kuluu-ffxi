@@ -1148,6 +1148,7 @@ impl Reactor {
     /// rects are the authority; the LSB scrape is only consulted when no install
     /// is configured, and then only as a point test, since its boxes have no
     /// vertical extent to sweep through.
+    /// That retail uses these rects as the authority is unverified.
     fn crossed_zoneline(&mut self, zone_id: u16, prev: Vec3, cur: Vec3) -> Option<u32> {
         let rects = self.ensure_zoneline_rects_loaded(zone_id);
         if !rects.is_empty() {
@@ -1479,6 +1480,7 @@ impl Reactor {
 /// `RidManager::InitZonelines` (research/XIClient/src/XIClient/source/World/Zone/Triggers/RidManager.cpp
 /// RidManager::InitZonelines) selects the same way — `z`-prefixed with a
 /// non-zero dest fourcc.
+/// Partial contract: docs/reference-citation-protocol-session-contracts.json.
 fn load_zoneline_rects(
     root: Option<&ffxi_dat::DatRoot>,
     zone_id: u16,

@@ -365,6 +365,7 @@ fn take_from_bin(t: &mut InventoryTargets, from_slot: u8, quantity: u32) {
 /// cooling-down one silently: no sub-target cursor, no chat line, the
 /// submenu stays put. The drop confirm unwinds both the confirm and the
 /// Item submenu back to the list on either answer.
+/// The retail refusal behaviour is unverified here.
 fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Option<InputMode> {
     let (kind, cursor) = stack.current().map(|l| (l.kind, l.cursor))?;
     if let MenuKind::ItemDropConfirm {

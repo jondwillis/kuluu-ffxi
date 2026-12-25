@@ -275,7 +275,7 @@ fn top_level_and_armor_follow_retail_order() {
             "Others"
         ]
     );
-    // Retail equip-slot order: Neck 3rd, Waist 6th (NOT LSB id order).
+    // Retail equip-slot order: Neck 3rd, Waist 6th (NOT LSB id order). Unverified.
     let armor: Vec<&str> = ARMOR.iter().map(|n| n.label()).collect();
     assert_eq!(armor[2], "Neck");
     assert_eq!(armor[5], "Waist");

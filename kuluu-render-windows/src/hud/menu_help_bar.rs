@@ -111,6 +111,7 @@ const BAZAAR_TITLE: &str = "Bazaar";
 const BAZAAR_HINT: &str = "Purchase merchandise.";
 
 /// Retail frames the active menu title in its own boxed segment, flush left.
+/// The retail framing is unverified here.
 pub const TITLE_BOX_W: f32 = 113.0;
 /// The name box text inset: the reference starts it 4 points inside the box, border included.
 const TITLE_PAD_X: f32 = 3.0;
@@ -712,6 +713,7 @@ fn log_window_bar() -> BarContent {
 /// Retail shows bag fill (used/capacity, not cursor position) beside the title
 /// for item lists (kuluu-5ndh: "20/58" fixed while the cursor scrolled), and
 /// drops it while the per-item submenu is up.
+/// The retail behaviour is unverified here (noted on kuluu-5ndh).
 fn bag_counter(
     kind: MenuKind,
     snap: &kuluu_snapshot::SceneSnapshot,

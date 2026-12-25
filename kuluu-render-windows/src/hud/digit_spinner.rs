@@ -1,6 +1,6 @@
 //! The one numeric-amount picker. Retail draws `All <arrow> <digits> <arrow>`
 //! for every amount it asks for — an auction price
-//! (untracked note auction-house.md "Price Set") and
+//! (untracked note auction-house.md "Price Set", an unverified lead) and
 //! a stack quantity
 //! (untracked note 2026-07-17-moghouse-menu.md
 //! "Send flow" step 4) are the same control over different bounds. Model here,

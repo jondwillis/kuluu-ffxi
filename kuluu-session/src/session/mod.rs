@@ -1289,6 +1289,7 @@ fn classify_char_npc(
         // the STATUS_TYPE enum into that byte, so the bit reads set for mobs
         // (allegiance MOB spawn as STATUS_TYPE::UPDATE) and clear for NPCs
         // (npc_list status NORMAL) and other players (forced NORMAL).
+        // The retail split is unverified (research/XiPackets).
         Some(0) | Some(5) | Some(6) => {
             if owned_by_pc {
                 EntityKind::Pet
@@ -1476,6 +1477,7 @@ const PENDING_EVENT_END_GRACE: std::time::Duration = std::time::Duration::from_s
 // Retail locks movement during events, so there is no upstream value: player
 // drift past this (above rubber-band jitter, ~one deliberate step at 5 yalm/s)
 // releases a pinned message-dialog as walked-away rather than waiting out the grace.
+// That retail locks movement this way is unverified.
 const EVENT_WALKAWAY_YALMS: f32 = 2.0;
 
 const NAME_MISS_BODY_HEX_CAP: usize = 96;
@@ -1783,6 +1785,7 @@ fn report_undriveable_event(
 /// compares are not wrap-aware, so the one datagram straddling u16 wrap
 /// (~every 65k sends) is dropped and flow resumes — same loss retail covers
 /// by retransmitting unacked subpackets, which we don't implement.
+/// That retail covers this loss by retransmit is unverified.
 fn datagram_header_id(next_sub_sync: u16) -> u16 {
     next_sub_sync.wrapping_sub(1)
 }
@@ -2126,7 +2129,7 @@ fn zone_lines_print_before(opcode: u16) -> bool {
 struct ZoneMessage {
     message_index: u16,
     /// The attributed speaker, already resolved against the hide-name flag —
-    /// `None` when retail would print the line unattributed.
+    /// `None` when retail would print the line unattributed (unverified).
     speaker: Option<String>,
     /// The name the dialog string's text params (`{ChocoboName:N}`) resolve
     /// to — the angler on LSB's catch broadcasts. Kept apart from `speaker`:
@@ -2136,6 +2139,7 @@ struct ZoneMessage {
     nums: Vec<i32>,
     /// The packet Type's chat-log mode from the shared TALKNUM table. Retail
     /// uses it when the dialog entry carries no log mode of its own.
+    /// The retail fallback is unverified.
     chat_mode: u8,
 }
 
@@ -3099,6 +3103,7 @@ fn publish_event_step(
 /// lines) stays blank. An unresolvable index prints "???", retail's
 /// missing-entity speaker (research/XiEvents/OpCodes/0x001D.md, Bead
 /// kuluu-next-yxn4.13 notes).
+/// Both retail behaviours are unverified (research/XiEvents).
 fn attribute_event_speaker(
     dialog: &mut crate::state::DialogState,
     cutscene: &crate::event_dialog::CutsceneScope,
@@ -3140,6 +3145,7 @@ fn publish_event_dialogs(
 /// Copy an NPC's event *speech* (a VM message frame — `prompt` set, no `choices`)
 /// into the chat log, the way retail mirrors event dialogue there. Menus (which
 /// carry `choices`) are interactive-only and not logged.
+/// That retail mirrors it this way is unverified.
 fn emit_event_speech_to_chat(
     event_tx: &EventSender,
     dialog: &crate::state::DialogState,
@@ -3414,6 +3420,7 @@ fn decode_chat_std(
     // text with no speaker attribution (used for unattributed NPC narration like
     // the Home Point description). Blank the sender so the HUD omits the prefix
     // (vendor/server/src/map/enums/chat_message_type.h CHAT_MESSAGE_TYPE MESSAGE_NS_SAY).
+    // The retail rendering is unverified; the kind is a server contract.
     let attr = data[1];
     let mut sender = if is_no_speaker_chat_kind(kind) {
         String::new()
@@ -3861,6 +3868,7 @@ fn item_stack_allowed(
 
 /// Retail prints nothing when you step in or out of a Mog House, so both lines
 /// go to the dev-HUD-only debug channel.
+/// That retail prints nothing is unverified.
 fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &EventSender) {
     let text = if now_in_mog && !*was {
         "Entered a Mog House: the zone id stays the surrounding city's and the \
@@ -4314,7 +4322,7 @@ struct EventEndFlush {
 /// Drain the events still owed a 0x05B and build their subpackets, or `None`
 /// when this tick must leave them pinned.
 ///
-/// Retail never times a dialog out, so the grace timer exists only to unpin an
+/// Retail never times a dialog out (unverified), so the grace timer exists only to unpin an
 /// event with nothing on screen; with a frame the player is still reading, the
 /// escape hatches are walking away and /endevent. The timer and the walk-away
 /// release belong to [`EventEndPolicy::PlayerDrivenWithDevRelease`] only.

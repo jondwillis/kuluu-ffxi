@@ -90,7 +90,7 @@ fn reset_shop_screen(mut mode: ResMut<InputMode>, mut screen: ResMut<ShopScreenS
 /// so every exit is decided here:
 /// - the window opens when the stock arrives and closes when it goes away;
 /// - a zone change takes the vendor with it (the retail shop table lives in
-///   GC_ZONE — research/XIClient GC_ZONE::gcShop), and a zone change is not an
+///   GC_ZONE — unverified: research/XIClient GC_ZONE::gcShop), and a zone change is not an
 ///   `AppPhase` transition, so no state-exit cleanup fires for us (kuluu-oe8y).
 ///   The session reducer drops the old stock at the boundary, so a shop seen
 ///   after a zone change is a new vendor: the old window and its dismissal
@@ -253,6 +253,7 @@ pub fn shop_mouse_activate_system(
 /// Keyboard handling for the shop window. Cancel unwinds exactly one level per
 /// press — confirm box -> list -> Buy/Sell picker -> closed — matching how the
 /// retail primitives nest (`shopmain` over `shopbuy`/`shopsell`).
+/// The retail nesting is unverified.
 fn handle_shop_key(
     key: &Key,
     bindings: &Bindings,
@@ -511,6 +512,7 @@ fn handle_quantity_key(
 
 /// Walk the confirm box. It is two rows, so either axis walks them — retail's
 /// Log Out prompt answers to Left, the stacked Yes/No boxes to Up/Down.
+/// The retail key behaviour is unverified.
 fn handle_confirm_key(
     key: &Key,
     bindings: &Bindings,

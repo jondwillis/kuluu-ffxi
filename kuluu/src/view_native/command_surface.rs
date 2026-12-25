@@ -4,6 +4,7 @@ use ffxi_dat::main_dll::CommandTable;
 
 /// Retail reserves every line beginning with this, so nothing a player could
 /// legally say is lost to it.
+/// The retail reservation is unverified.
 pub const RETAIL_PREFIX: char = '/';
 /// Kuluu's own commands. Every name in the client's table carries exactly one
 /// leading slash, so a doubled one can't collide with a command Square
@@ -11,6 +12,7 @@ pub const RETAIL_PREFIX: char = '/';
 /// Ashita put addons on a single slash and its addons have had to dodge retail
 /// names ever since (its `clock` addon answers to `/time` because `/clock` was
 /// taken).
+/// The retail name clash is an unverified community lead.
 pub const EXTENSION_PREFIX: &str = "\u{002F}\u{002F}";
 /// Separates an owner from a command in the fully qualified extension form,
 /// `//kuluu:lights`. Bare `//lights` resolves while nothing else claims it.

@@ -951,6 +951,7 @@ mod frame_id_tests {
 /// The choice index the cursor should default to for a grid dialog: the first
 /// selectable grid cell (retail focuses the slot grid, not the surrounding
 /// recipient / Cancel rows). `None` when the frame has no grid.
+/// That retail focuses the grid is unverified.
 fn default_grid_choice(dialog: &kuluu_snapshot::DialogState) -> Option<u32> {
     dialog.grid.as_ref()?.cells.iter().find_map(|c| c.choice)
 }
@@ -2371,6 +2372,7 @@ fn play_target_confirm(writers: &mut SlashWriters) {
 /// in-flight switch: the sent 0x058
 /// (vendor/server/src/map/packets/s2c/0x058_assist.cpp) may still land the
 /// main target, but the picker stays up for the new choice.
+/// The retail keys are unverified here.
 fn handle_sub_target_key(
     key: &Key,
     bindings: &Bindings,
@@ -2536,7 +2538,7 @@ fn dispatch_dynamic_menu_action(
     item_boundary: Option<&super::slash_commands::ItemSubmissionBoundary>,
 ) -> DynamicActionSubmission {
     use kuluu_render::hud::menu::DynamicMenuAction as A;
-    // Refuse an ability still on recast client-side (retail blocks it locally rather
+    // Refuse an ability still on recast client-side (retail, unverified, blocks it locally rather
     // than sending it and getting the server's "wait longer" reject).
     let now_unix = kuluu_snapshot::recast_now_unix();
     if let Some(remaining) = kuluu_render::hud::menu::action_recast_remaining(
@@ -2988,6 +2990,7 @@ fn handle_dialog_key(
             }
             // Esc: retail closes the name-entry box back to the Send panel;
             // an empty answer clears any staged recipient and re-renders it.
+            // The retail behaviour is unverified.
             cursor.entry = None;
             let _ = cmd_tx.try_send(AgentCommand::TextInput {
                 text: String::new(),
@@ -3083,6 +3086,7 @@ fn handle_dialog_key(
             // Delivery-box style panel: the cursor walks the 2x4 icon grid
             // itself (retail behavior), with any pre-grid rows (recipient)
             // above and post-grid rows (Cancel) below.
+            // That retail walks the grid this way is unverified.
             Some(grid) => grid_nav_choice(grid, max_index, cursor.cursor, dx, dy),
             // The Mog House root wraps from its last row to its first
             // (artifacts/nameplate-size-20261110/reference-v30-mh 14-down7).
@@ -3170,6 +3174,7 @@ fn handle_dialog_key(
         // ESC-cancel in the prologue of cutscenes that lock you in (event 503
         // runs it as its second opcode); while disarmed, ESC is a no-op — no
         // EVENT_END goes out and the event keeps running.
+        // The retail opcode behaviour is unverified (research/XiEvents).
         if scene_state
             .snapshot
             .dialog
@@ -3530,7 +3535,7 @@ fn handle_passive_cursor_key(
                 return None;
             }
             // Confirm expands the log to full-screen; cancel contracts it,
-            // then a second cancel releases focus (retail's log window).
+            // then a second cancel releases focus (retail's log window, unverified).
             if bindings.matches_logical(Action::NavConfirm, key) {
                 if !state.chat_expanded {
                     state.chat_expanded = true;
@@ -4586,6 +4591,7 @@ mod dialog_esc_gate_tests {
     /// Event 503's master block runs 0x42 (research/XiEvents/OpCodes/0x0042.md)
     /// as its second opcode: while the VM reports cancel_armed=false, ESC must
     /// not send any command (retail locks you in; no EVENT_END goes out at all).
+    /// The retail behaviour is unverified (research/XiEvents).
     #[test]
     fn esc_is_a_noop_while_the_vm_has_disarmed_cancel() {
         let bindings = Bindings::default();
@@ -5552,6 +5558,7 @@ mod sub_target_pick_tests {
 
     /// The retail "confirm on the current target" rule stays for actions:
     /// Cure on a valid party target parks on it, not on self.
+    /// That retail rule is unverified.
     #[test]
     fn spell_prompt_still_parks_on_the_current_target() {
         let mut scene = battle_scene();

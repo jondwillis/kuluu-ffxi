@@ -196,6 +196,7 @@ impl AuctionFlow {
     // ProofOfPurchase ignores the c2s AucWorkIndex (validate only ranges it
     // 0..=6), so the first slot not known to hold a sale stands in for
     // retail's exact choice.
+    // Retail's exact choice is unverified.
     fn first_free_slot(&self) -> i8 {
         self.sales_filled.iter().position(|f| !f).unwrap_or(0) as i8
     }
@@ -453,6 +454,7 @@ mod tests {
 
     /// The full retail sell: AskCommit quote → confirm → LotIn ok → the 0x0C
     /// sales row the server pushes for the new listing.
+    /// That this matches the retail sell flow is unverified.
     #[test]
     fn sell_two_phase_quote_confirm_lot_in_then_sales_row() {
         let mut f = AuctionFlow::default();

@@ -1,7 +1,7 @@
 //! Retail-faithful Auction House screens (beads kuluu-gxm1 / kuluu-oqdr).
 //!
 //! Oracle: untracked note auction-house.md — every
-//! user-visible string below is either observed there or marked provisional.
+//! user-visible string below is noted there (unverified lead) or marked provisional.
 //! Rendering reads `SceneSnapshot::auction` + [`AuctionScreenState`]; the
 //! client's text input layer drives focus and
 //! emits the `Ah*` `AgentCommand`s.
@@ -111,6 +111,7 @@ const WEAPONS: &[AhNode] = &[
 ];
 
 // Retail equip-slot order (Neck 3rd, Waist 6th), NOT LSB id order.
+// The retail order is unverified.
 const ARMOR: &[AhNode] = &[
     leaf("Shields", 16),
     leaf("Head", 17),
@@ -265,7 +266,7 @@ pub fn is_equipment_category(id: u8) -> bool {
 }
 
 // ---------------------------------------------------------------------------
-// Retail strings (observation record; provisional ones marked)
+// Retail strings (untracked note, unverified lead; provisional ones marked)
 // ---------------------------------------------------------------------------
 
 pub const AH_ROOT_TITLE: &str = "Auction";

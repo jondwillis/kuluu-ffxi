@@ -2,7 +2,8 @@
 
 //! Enhanced (non-reference) on-screen shutdown/logout countdown banner. Retail's
 //! client shows only the 0x053 system chat lines for these ticks
-//! (vendor/server/src/map/packets/s2c/0x053_systemmes.cpp); this whole module
+//! (vendor/server/src/map/packets/s2c/0x053_systemmes.cpp, a server contract; that
+//! retail shows nothing else is unverified); this whole module
 //! (banner node, anchor/pending state machines, update system) exists only with
 //! `enhanced-shutdown-counter`. The chat lines themselves come from kuluu-session
 //! and are unaffected.

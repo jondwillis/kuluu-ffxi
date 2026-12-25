@@ -582,8 +582,8 @@ pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
     let ((target_id, target_index), _) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, _)) => (pair, 0),
         // A self-only ability typed with no target fires at the player without
-        // the cursor: there is no other target for retail to ask about
-        // (vendor/server/sql/abilities.sql validTarget).
+        // the cursor. Server contract: vendor/server/sql/abilities.sql validTarget
+        // names no other target. That retail skips the cursor here is unverified.
         Ok(TargetArg::Picker {
             narrow: None,
             used: 0,

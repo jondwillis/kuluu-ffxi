@@ -60,6 +60,7 @@ pub struct DialogGridLabel {
 }
 
 /// Retail delivery box is a 2x4 grid.
+/// That grid shape is unverified against retail.
 pub const MAX_GRID_CELLS: usize = 8;
 
 #[derive(Message, Debug, Clone, Copy)]
@@ -226,6 +227,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             // only disables primitive drawing when field_48 == 0, so the cutscene
             // text box stays visible through HIDE_HUD (research/XiEvents/OpCodes/
             // 0x0067.md). The panel must survive apply_hud_hidden with it.
+            // The retail behaviour is unverified implementation history.
             HudHideExempt,
             DialogPanel,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::Centre),

@@ -7,6 +7,7 @@ use super::*;
 pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
     // "kneel" is deliberately NOT an alias here: retail /kneel is the
     // canned emote (id 3), resolved via the emote fallback.
+    // The retail `/kneel` behaviour is unverified here.
     Command {
         names: &["random"],
         set: CommandSet::Retail,
