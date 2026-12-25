@@ -1,0 +1,145 @@
+{
+ "bead": "kuluu-next-0cy.5",
+ "title": "RID doors, lift decks and the Port Bastok drawbridge: Kuluu re-trial",
+ "actor": "implement-084c-w478",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "commit 9219f51ea, --menu-profile baseline, --timing (30 FPS), minimal-ui",
+  "reference": "pin 4cb22de, game 30261102_0, baseline, --timing (30 FPS)",
+  "host": "laptop (load about 16 to 24 on 10 CPUs; no quiet window used; Kuluu sample intervals about 33 ms)",
+  "server": "local slot 2 (synthetic_provider local, --why transport, full)",
+  "characters": "Kuluu Shadenative, reference Shadecheck"
+ },
+ "method": {
+  "kuluu": "key-drive world_input drawn_self_pose polled on one connection, about one row per frame (some frames missed)",
+  "reference": "Lua frame observer on Movement.LocalPosition",
+  "axes": "x, y ground plane; z vertical, negative up",
+  "stored_reference": "docs/rid-door-lift-contact-reference-w-res-t-20261213.json for zone 47 and 237; live reference for zone 231 and the drawbridge",
+  "scripts": "artifacts/implement-084c-w478/"
+ },
+ "cases": [
+  {
+   "id": "S1a-open-door-walk-through",
+   "result": "Uniform 0.167 steps across the plane, no contact, two runs.",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/s1a_open_walk1.json",
+    "artifacts/implement-084c-w478/s1a_open_walk2.json"
+   ]
+  },
+  {
+   "id": "S1f-door-closed-head-on",
+   "result": "South approach cycle y -1.1244/-1.2911 (0.537/0.704 from the face); north 0.1244/0.2911 (0.537/0.704). Rest 0.2911 on release. Reference 0.53/0.70, mirrored 0.52/0.71.",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/s1f_south.json",
+    "artifacts/implement-084c-w478/s1f_north.json"
+   ]
+  },
+  {
+   "id": "S1h-door-opens-while-in-contact",
+   "result": "First sample with Status 8 at 2.383 s; full 0.167 stride from the next sample, no residual contact.",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/s1h_open_in_contact.json"
+   ],
+   "reference": "full stride 7 frames after the status (key latency)"
+  },
+  {
+   "id": "S1i-door-closes-on-player",
+   "result": "No idle push-out over 3 s. First move to y 0.0876, then cycle 0.1236/0.2913. Reference 0.0876 and 0.11/0.29. Walking away (numpad2): the same 0.5 push, then free 0.166 steps.",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/s1i_close_into.json",
+    "artifacts/implement-084c-w478/s1i_away_back.json"
+   ]
+  },
+  {
+   "id": "S2a-closed-upper-gate",
+   "result": "x -52.1354/-52.3021. Reference -52.1359/-52.303.",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/s2a_closed_upper_gate.json"
+   ]
+  },
+  {
+   "id": "S2b-S2g-S2c-lift-carry",
+   "result": "Player walked aboard. Ascent 11.95 yalm in 7.89 s (1.51 yalm/s), later descent 7.5 s (1.59), first move 2 to 3 frames after the swap. Unboarded first descent 8.0 s.",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/s2b_first_descent.json",
+    "artifacts/implement-084c-w478/s2g_ascent_walked.json",
+    "artifacts/implement-084c-w478/s2c_later_descent_walked.json"
+   ],
+   "reference": "docs/lift-observations.md Rider rate, paired ride 2026-12-15: follows the deck, about 1.5 yalm/s, about 7.4 s, every ride. It supersedes the 2 s and one-frame-snap slices S2b, S2g and S2c of 2026-12-13."
+  },
+  {
+   "id": "lift-boundary-walk-on-deck",
+   "result": "On the deck at rest, movement comes in 0.8 to 1.2 yalm jumps with pauses, or not at all. A 1.7 s hold moved 2.4 yalm in 3 changes. On the landing a 0.9 s hold moved 5.05 yalm in uniform steps.",
+   "verdict": "different, needs-fix, kuluu-next-0cy.45",
+   "traces": [
+    "artifacts/implement-084c-w478/s2_deck_walk_long_east.json",
+    "artifacts/implement-084c-w478/s2_deck_walk_long_west.json",
+    "artifacts/implement-084c-w478/s2e_lower_gate.json",
+    "artifacts/implement-084c-w478/s2_walk_control_landing.json"
+   ],
+   "reference": "S2e frames 7443-7448: full strides on the deck"
+  },
+  {
+   "id": "231-consulate-door-closed",
+   "result": "East approach: centre-plane distance 0.624/0.791 (0.537/0.703 from the face); reference 0.615/0.789, rest 0.628. West approach: Kuluu 0.62/0.79; reference slides along the face at 0.60 to 0.77.",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/kul_231_closed_east.json",
+    "artifacts/implement-084c-w478/kul_231_closed_west.json",
+    "artifacts/implement-084c-w478/ref_231_closed_east.json",
+    "artifacts/implement-084c-w478/ref_231_closed_west.json"
+   ],
+   "fixture": "zone 231 door index 153 (17723545), Status 9 set by !exec setAnimation"
+  },
+  {
+   "id": "231-consulate-door-open",
+   "result": "Both directions walk through the box in uniform steps in both clients; floor -2.0 throughout.",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/kul_231_open_westward.json",
+    "artifacts/implement-084c-w478/kul_231_open_eastward.json",
+    "artifacts/implement-084c-w478/ref_231_open_westward.json",
+    "artifacts/implement-084c-w478/ref_231_open_eastward.json"
+   ],
+   "fixture": "Status 8 set by !exec setAnimation; the Enter interaction was not used"
+  },
+  {
+   "id": "236-drawbridge",
+   "result": "Port Bastok zone 236, bridge entity _6ke 17743962. Lowered (anim 8): both clients walk x about 60 from y -66 to -166 on a flat floor z 5.5 (settle 5.974 at y -66 in both). Raised (anim 9): both block with the cycle y -78.816/-78.983 (reference -78.815/-78.985).",
+   "verdict": "matched",
+   "traces": [
+    "artifacts/implement-084c-w478/kul_bridge_anim8.json",
+    "artifacts/implement-084c-w478/kul_bridge_anim9.json",
+    "artifacts/implement-084c-w478/ref_bridge_anim8.json",
+    "artifacts/implement-084c-w478/ref_bridge_anim9.json"
+   ],
+   "fixture": "!pos 60 3 -66 236, walk toward -y"
+  },
+  {
+   "id": "translated-area-contact-grids",
+   "result": "No new trial.",
+   "verdict": "intentional, port-addition (unchanged)",
+   "traces": []
+  }
+ ],
+ "not_compared": [
+  "S2e closed lower gate from the deck: with 8 s rides gate 69 opens as the deck arrives. The gate class is covered by S2a.",
+  "Reference one-frame z 2.5797 at gate open: not seen in Kuluu; unscored.",
+  "Palborough Mines lift: kuluu-next-f6s0.31.8 and kuluu-next-7ox.3."
+ ],
+ "kuluu_only_observations": [
+  "A GM !pos onto the lower deck (no walk aboard) is not captured: the first ascent leaves the player at z 2.5797. Reference not tested.",
+  "During a later descent near the lower floor, x moved from -58.39 to -57.905 with no input (gate 69 face -58.51). Reference not tested.",
+  "After zone 47 door _1b0 closes over the player, camera chase_yaw changes to 3.142 within 0.25 s of a yaw write. Reference not tested.",
+  "During the raised-bridge hold a dialog opened at 17.9 s and the player moved back to y -76.98, probably the server time trigger event."
+ ],
+ "confounds": [
+  "The first S1h run coincided with the zone 47 voyage arrival; it was discarded and re-run."
+ ]
+}

@@ -1037,6 +1037,79 @@
    "bead": "kuluu-next-dwfc.5.58",
    "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/p015-ref-self.json, p015-ref-mob.json, p015-kuluu.log",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Closed RID door contact: rest distance and two-point cycle (zone 47 _1b0, Consulate door 231)",
+   "status": "matched",
+   "reason": "Cycle 0.537/0.704 from the face; reference 0.53/0.70 (2026-12-25, 9219f51ea)",
+   "bead": "kuluu-next-0cy.5",
+   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Door opens while the player is pushing against it (zone 47 _1b0)",
+   "status": "matched",
+   "reason": "Full stride on the first sample after Status 8, as the reference",
+   "bead": "kuluu-next-0cy.5",
+   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Door closes on a player inside its box: no idle push-out, first move pushes out 0.5",
+   "status": "matched",
+   "reason": "First move to y 0.0876 in both, then the normal cycle",
+   "bead": "kuluu-next-0cy.5",
+   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk through the open Bastokan Consulate door (231) both ways",
+   "status": "matched",
+   "reason": "Uniform steps, floor -2.0, live pair; door state set by GM",
+   "bead": "kuluu-next-0cy.5",
+   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Closed lift gate contact (Metalworks upper gate)",
+   "status": "matched",
+   "reason": "x -52.135/-52.302 against reference -52.136/-52.303",
+   "bead": "kuluu-next-0cy.5",
+   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Port Bastok drawbridge: floor when lowered and contact when raised",
+   "status": "matched",
+   "reason": "Flat floor 5.5 in both; raised contact cycle y -78.816/-78.983 in both",
+   "bead": "kuluu-next-0cy.5",
+   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Metalworks lift carries a boarded player up and down",
+   "status": "matched",
+   "reason": "Follows the deck at 1.5 to 1.6 yalm/s; reference paired ride 2026-12-15 in docs/lift-observations.md",
+   "bead": "kuluu-next-0cy.5",
+   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walking on a lift deck at rest (Metalworks)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu moves in jumps or not at all; reference walks full strides",
+   "bead": "kuluu-next-0cy.45",
+   "evidence": "docs/rid-door-lift-contact-kuluu-implement-084c-w478-20261225.json",
+   "identity": "november"
   }
  ]
 }
