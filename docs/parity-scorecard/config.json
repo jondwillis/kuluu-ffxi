@@ -3547,10 +3547,10 @@
   {
    "family": "config",
    "scenario": "Style Lock: zone-entry lock request (c2s 0x053) timing in the zone-in burst",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference sends 0x053 in the zone-in burst before 0x01A; Kuluu sends it when the view first reaches InZone, observed 22 s and 65 s late. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 4ca91164f (stage 5, not yet on main) sends one 0x053 (mode 1 on, 0 off) after 0x00C and 0x118 and before 0x01A at login and !zone, as the recorded reference. c2s 0x11B is tracked separately.",
    "bead": "kuluu-next-1yjl.40",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "evidence": "docs/style-lock-zone-in-and-dig-gates-kuluu-check-implement-084c-w455-20261225.json; docs/slash-command-november-retrial-observations.json",
    "identity": "november"
   }
  ]
