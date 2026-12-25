@@ -18,13 +18,30 @@ use kuluu_render_actors::combat_stance::{heading_turn_direction, TurnDirection};
 use kuluu_render_actors::combat_stance::{EntityPrediction, RemoteTransformSet};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::npc_arrival_timing::NpcArrivalTiming;
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_actors::npc_presentation_motion::NpcPresentationMotionSet;
 
 /// The turn routine a heading change selects, `None` when the change is too small.
 pub fn turn_routine_for(old: u8, new: u8) -> Option<[u8; 4]> {
-    match heading_turn_direction(old, new)? {
-        TurnDirection::Right => Some(*b"@tr0"),
-        TurnDirection::Left => Some(*b"@tl0"),
+    heading_turn_direction(old, new).map(routine_of)
+}
+
+pub(super) fn routine_of(direction: TurnDirection) -> [u8; 4] {
+    match direction {
+        TurnDirection::Right => *b"@tr0",
+        TurnDirection::Left => *b"@tl0",
     }
+}
+
+/// Whether actors of `kind` play the turn routines.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn plays_turn_routines(kind: kuluu_snapshot::EntityKind) -> bool {
+    matches!(
+        kind,
+        kuluu_snapshot::EntityKind::Npc
+            | kuluu_snapshot::EntityKind::Mob
+            | kuluu_snapshot::EntityKind::Pet
+    )
 }
 
 /// The routine for a turn at rest of one entity.
@@ -53,7 +70,8 @@ fn turn_between_rests(
     (old != heading).then_some((old, heading))
 }
 
-/// Starts the turn routine of each tracked NPC, mob or pet that turned at rest.
+/// Starts the turn routine of each tracked NPC, mob or pet that turned at rest, and turns the ones
+/// that an event look-at turns (the `event_turn` module).
 /// Needs [`SchedulerRuntimePlugin`]. The wasm build has no routine cache, so there the plugin
 /// does nothing.
 pub struct NpcTurnRoutinePlugin;
@@ -61,17 +79,23 @@ pub struct NpcTurnRoutinePlugin;
 impl Plugin for NpcTurnRoutinePlugin {
     fn build(&self, app: &mut App) {
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            (
-                dispatch_npc_turn_routines
-                    .after(dispatch_level_up)
-                    .after(RemoteTransformSet)
-                    .before(dispatch_cutscene_motion),
-                dispatch_self_turn_routines
-                    .after(crate::cutscene_self_placement::hold_cutscene_self_placement),
-            ),
-        );
+        app.init_resource::<event_turn::EventActorTurns>()
+            .add_systems(
+                Update,
+                (
+                    event_turn::drive_event_actor_turns
+                        .after(RemoteTransformSet)
+                        .after(apply_cutscene_actor_cues)
+                        .after(release_cutscene_actors)
+                        .before(NpcPresentationMotionSet::Collect),
+                    dispatch_npc_turn_routines
+                        .after(dispatch_level_up)
+                        .after(RemoteTransformSet)
+                        .before(dispatch_cutscene_motion),
+                    dispatch_self_turn_routines
+                        .after(crate::cutscene_self_placement::hold_cutscene_self_placement),
+                ),
+            );
         #[cfg(target_arch = "wasm32")]
         let _ = app;
     }
@@ -105,12 +129,7 @@ pub fn dispatch_npc_turn_routines(
         rests.retain(|id, _| prediction.by_id.contains_key(id));
     }
     for wire in &scene.snapshot.entities {
-        if !matches!(
-            wire.kind,
-            kuluu_snapshot::EntityKind::Npc
-                | kuluu_snapshot::EntityKind::Mob
-                | kuluu_snapshot::EntityKind::Pet
-        ) {
+        if !plays_turn_routines(wire.kind) {
             continue;
         }
         let turn = if arrival_timing.is_some() {

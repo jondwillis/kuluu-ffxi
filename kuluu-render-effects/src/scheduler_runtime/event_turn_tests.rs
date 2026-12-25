@@ -310,3 +310,37 @@ fn the_event_end_returns_a_small_turn_without_a_step() {
     talk.assert_eases(heading_to_rad(REST_HEADING), -31.6 * TAU / 256.0);
     assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
 }
+
+#[test]
+fn a_heading_cue_ends_the_turn() {
+    const HEADING: i32 = 1024;
+    let mut talk = Talk::new(BEHIND);
+    talk.look_at_player();
+    talk.frame();
+    talk.push(kuluu_snapshot::ViewerEvent::Cutscene {
+        cue: CutsceneCue::ActorFace {
+            actor: kuluu_snapshot::CutsceneActor::Entity { server_id: FEMITTE },
+            heading: HEADING,
+        },
+    });
+    for _ in 0..3 {
+        talk.frame();
+        let left = signed_angle(TAU / 4.0 - talk.drawn_heading());
+        assert!(left.abs() < 1e-3, "{left} rad from the cue's heading");
+    }
+}
+
+#[test]
+fn a_flagged_npc_turns_to_the_talker_without_a_step() {
+    let mut talk = Talk::new(SIDE);
+    talk.app
+        .world_mut()
+        .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+        .snapshot
+        .entities[0]
+        .char_flags
+        .no_turn_routine = true;
+    talk.look_at_player();
+    talk.assert_eases(heading_towards(SIDE), -1.5603);
+    assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
+}
