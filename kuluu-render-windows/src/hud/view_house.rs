@@ -826,6 +826,9 @@ fn update_rows(
                 || dim_locked_safe_furnishing(
                     item,
                     metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
+                    scene
+                        .as_ref()
+                        .is_some_and(|s| s.snapshot.self_in_mog_house()),
                 )
                 || (tag.pane == StoragePane::Inventory
                     && scene.as_ref().is_some_and(|s| {
@@ -912,8 +915,15 @@ fn update_scrollbars(
     }
 }
 
-fn dim_locked_safe_furnishing(item: &InventoryItem, is_furnishing: bool) -> bool {
-    item.container == ffxi_proto::map::container::LOC_MOGSAFE && item.locked && is_furnishing
+fn dim_locked_safe_furnishing(
+    item: &InventoryItem,
+    is_furnishing: bool,
+    in_mog_house: bool,
+) -> bool {
+    in_mog_house
+        && item.container == ffxi_proto::map::container::LOC_MOGSAFE
+        && item.locked
+        && is_furnishing
 }
 
 #[allow(clippy::too_many_arguments)]
