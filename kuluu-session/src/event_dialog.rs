@@ -255,9 +255,6 @@ struct SegmentClock {
     frame: ffxi_event::DialogFrame,
     /// `None` while only a confirm ends the segment.
     ticks_left: Option<i64>,
-    /// The part of a tick that earlier updates did not take. The event
-    /// period of 34 ms is 2.04 ticks; the carry keeps the 0.04.
-    tick_carry: f64,
 }
 
 /// The least time between an event starting an actor motion and its end, so the
@@ -1019,7 +1016,6 @@ impl DialogSession {
     fn arm_segment(&mut self, frame: Option<ffxi_event::DialogFrame>) {
         self.segment_clock = frame.map(|frame| SegmentClock {
             ticks_left: frame.wait().ticks().map(i64::from),
-            tick_carry: 0.0,
             frame,
         });
     }
@@ -1103,7 +1099,10 @@ impl DialogSession {
     }
 
     /// The event pass of one update. A timed segment loses the whole sixtieths
-    /// of the frame time, at least one, and ends at zero or below.
+    /// of the frame time, at least one, and ends at zero or below. The rest of
+    /// the frame time is dropped, as in the 0x1C wait clock: with a carry, the
+    /// 34 ms period of 2.04 ticks ends a 360-tick message 3 updates early
+    /// (docs/event36-timed-message-span-implement-084c-w349-20261225.json).
     fn tick_pass(&mut self, dt_secs: f32) -> Advance {
         self.motion_settle_secs = (self.motion_settle_secs - dt_secs).max(0.0);
         if self.end_held {
@@ -1128,10 +1127,7 @@ impl DialogSession {
             self.segment_clock = Some(clock);
             return self.check_liveness(advance);
         };
-        clock.tick_carry += f64::from(dt_secs) * f64::from(TICKS_PER_SECOND);
-        let whole = clock.tick_carry.floor();
-        clock.tick_carry -= whole;
-        let elapsed = (whole as i64).max(1);
+        let elapsed = ((dt_secs * TICKS_PER_SECOND) as i64).max(1);
         let left = ticks_left - elapsed;
         if left > 0 {
             clock.ticks_left = Some(left);
@@ -6420,7 +6416,6 @@ pub(crate) mod tests {
                 session.registration_update_acked = true;
                 session.frame_was_up = true;
                 session.segment_clock = Some(SegmentClock {
-                    tick_carry: 0.0,
                     frame: ffxi_event::DialogFrame {
                         placement: None,
                         speaker_index: None,
