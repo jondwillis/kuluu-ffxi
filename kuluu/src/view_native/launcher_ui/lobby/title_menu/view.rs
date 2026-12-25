@@ -152,15 +152,14 @@ pub(super) fn despawn_title_menu(
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
-    use kuluu_render::hud::style::text_outline;
     use kuluu_render::hud::typography::ProportionalFace;
 
-    /// An entry stays on one line in a pill-wide row, with the thin dark
-    /// shadow of the reference's title pills
+    /// An entry stays on one line in a pill-wide row, with the dark shadow
+    /// of the reference's title pills
     /// (artifacts/survey-568a-lobby-title/title-start-ref.png, recorded in
     /// docs/lobby-roster-observations-20261122.json).
     #[test]
-    fn each_title_entry_stays_on_one_line_with_a_thin_shadow() {
+    fn each_title_entry_stays_on_one_line_with_the_pill_shadow() {
         let mut app = App::new();
         app.world_mut()
             .run_system_once(|mut commands: Commands| {
@@ -181,7 +180,7 @@ mod tests {
         assert_eq!(entries.len(), TitleRow::ALL.len());
         for (layout, shadow) in entries {
             assert_eq!(layout.linebreak, bevy::text::LineBreak::NoWrap);
-            assert_eq!(shadow.offset, text_outline().offset);
+            assert_eq!(shadow.offset, Vec2::splat(2.0));
         }
         let widths: Vec<Val> = world
             .query_filtered::<&Node, With<TitleRowNode>>()
@@ -227,5 +226,92 @@ mod tests {
             })
             .collect();
         assert_eq!(fills, expected);
+    }
+
+    /// The reference's Config and Back are wider than the other entries: ink
+    /// 67 and 49 at 1280x720
+    /// (artifacts/survey-568a-lobby-title/title-start-ref.png).
+    #[test]
+    fn config_and_back_lay_out_near_the_reference_width() {
+        use bevy::text::{FontSize, LetterSpacing};
+        use kuluu_render::hud::style::text_size;
+        use kuluu_render::ui_font::list_text_width_px;
+
+        let mut app = App::new();
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|column| {
+                    for (index, row) in TitleRow::ALL.into_iter().enumerate() {
+                        spawn_row(column, index, row, false);
+                    }
+                });
+            })
+            .unwrap();
+        app.world_mut().flush();
+        let world = app.world_mut();
+        let entries: Vec<(String, FontSize, LetterSpacing)> = world
+            .query::<(&Text, &TextFont, &LetterSpacing)>()
+            .iter(world)
+            .map(|(text, font, spacing)| (text.0.clone(), font.font_size, *spacing))
+            .collect();
+        for (label, reference) in [("Config", 67.0), ("Back", 49.0)] {
+            let (_, size, spacing) = entries
+                .iter()
+                .find(|(text, ..)| text == label)
+                .expect(label);
+            let points = text_size::BODY.pt() * 1.2;
+            assert_eq!(
+                *size,
+                FontSize::from(kuluu_render::hud::style::Length::points(points))
+            );
+            let LetterSpacing::Px(tracking) = *spacing else {
+                panic!("pixel tracking, got {spacing:?}");
+            };
+            let ink = list_text_width_px(label, points) + tracking * (label.len() - 1) as f32;
+            assert!((0.9..=1.1).contains(&(ink / reference)), "{label}: {ink}");
+        }
+        let others = entries
+            .iter()
+            .filter(|(text, size, _)| {
+                text != "Config" && text != "Back" && *size == FontSize::from(text_size::BODY)
+            })
+            .count();
+        assert_eq!(others, 3);
+    }
+
+    /// The reference hangs its menu under the logo, centred near 0.415 of the
+    /// width, with the first row near 0.58 of the height
+    /// (artifacts/survey-568a-lobby-title/title-start-ref.png). The column
+    /// takes that share of the screen, with the free height split above and
+    /// below it.
+    #[test]
+    fn the_menu_column_sits_left_of_centre_and_low() {
+        let mut app = App::new();
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|area| {
+                    spawn_menu_column(area, None, 0);
+                });
+            })
+            .unwrap();
+        app.world_mut().flush();
+        let world = app.world_mut();
+        let row = world
+            .query_filtered::<&ChildOf, With<TitleRowNode>>()
+            .iter(world)
+            .next()
+            .expect("a row")
+            .parent();
+        let column = world.get::<Node>(row).unwrap();
+        assert_eq!(column.width, Val::Percent(83.0));
+        assert_eq!(column.align_items, AlignItems::Center);
+        let grows: Vec<f32> = world
+            .get::<Children>(row)
+            .unwrap()
+            .iter()
+            .filter(|child| world.get::<TitleRowNode>(*child).is_none())
+            .map(|child| world.get::<Node>(child).unwrap().flex_grow)
+            .collect();
+        assert_eq!(grows, [3.5, 1.0], "space above and below");
     }
 }

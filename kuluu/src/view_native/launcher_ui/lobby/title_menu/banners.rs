@@ -189,3 +189,37 @@ pub(super) fn spawn_version(area: &mut ChildSpawnerCommands, stamp: Option<&str>
         holder.spawn(banner_text(text, text_size::SMALL, theme::MUTED, true));
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::text::LineBreak;
+
+    /// The reference banners are 240 wide at 1280x720 and each name stands on
+    /// one line (artifacts/survey-568a-lobby-title/title-start-ref.png).
+    #[test]
+    fn each_banner_is_reference_wide_and_stays_on_one_line() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|root| {
+                    spawn_banners(root, &OpenedLobby::default());
+                });
+            })
+            .unwrap();
+        world.flush();
+        let widths: Vec<Val> = world
+            .query_filtered::<&Node, With<TitleBanner>>()
+            .iter(&world)
+            .map(|node| node.width)
+            .collect();
+        assert_eq!(widths, [Length::points(240.0).val(); 11]);
+        let breaks: Vec<LineBreak> = world
+            .query::<&TextLayout>()
+            .iter(&world)
+            .map(|layout| layout.linebreak)
+            .collect();
+        assert_eq!(breaks, [LineBreak::NoWrap; 11]);
+    }
+}
