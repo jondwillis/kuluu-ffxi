@@ -119,6 +119,13 @@ impl ResourceDir {
         merged_cib(&self.tree())
     }
 
+    /// Whether the model carries a kind 0x5E chunk, also one that holds no outline or light rule.
+    pub fn has_blur_chunk(&self) -> bool {
+        let mut found = false;
+        collect(&self.tree(), ChunkKind::Blur as u8, &mut |_| found = true);
+        found
+    }
+
     /// The outline list of the first kind 0x5E chunk, when the model carries one.
     pub fn first_outline(&self) -> Option<ModelOutline> {
         let root = self.tree();

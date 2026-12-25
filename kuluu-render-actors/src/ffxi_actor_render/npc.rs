@@ -57,6 +57,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         body_waist: None,
         fixed_light: dir.first_fixed_light(),
         outline: dir.first_outline().map(Arc::new),
+        blur_chunk: dir.has_blur_chunk(),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -366,6 +367,7 @@ fn compose_npc(
             .first_outline()
             .or_else(|| appearance.first_outline())
             .map(Arc::new),
+        blur_chunk: base.has_blur_chunk() || appearance.has_blur_chunk(),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),

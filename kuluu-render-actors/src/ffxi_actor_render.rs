@@ -518,6 +518,11 @@ pub struct LoadedActor {
     /// The outline list of the same chunk, drawn by [`crate::actor_outline`].
     outline: Option<Arc<ModelOutline>>,
 
+    /// Whether the model carries a kind 0x5E chunk, also one that parses as neither of the two
+    /// above. Such a model can take the large near-camera fade range
+    /// ([`Self::near_camera_fade_range`]). No player or chocobo part DAT of game 30261102_0 has one.
+    blur_chunk: bool,
+
     /// Each equipped weapon's handle joint and the hand bone it re-parents onto while that hand holds it; see
     /// [`weapon_handle_overrides`] and [`WeaponHolds`].
     pub weapon_handles: Vec<WeaponHandle>,
@@ -1324,6 +1329,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         body_waist: None,
         fixed_light: None,
         outline: None,
+        blur_chunk: false,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -1904,6 +1910,7 @@ pub fn load_pc_with_sub_model(
         body_waist: Some(body_waist),
         fixed_light: None,
         outline: None,
+        blur_chunk: false,
         weapon_handles,
         engage_routines,
         weapon_effects,
@@ -4230,6 +4237,17 @@ impl LoadedActor {
         self.cib.as_ref()
     }
 
+    /// The near-camera fade range of this model drawn at `scale`.
+    pub fn near_camera_fade_range(
+        &self,
+        scale: f32,
+    ) -> crate::near_camera_fade::NearCameraFadeRange {
+        crate::near_camera_fade::NearCameraFadeRange::for_model(
+            self.blur_chunk,
+            crate::scene::ContactSizeLocator::from_skeleton(&self.skeleton, scale),
+        )
+    }
+
     fn all_animations(&self) -> Arc<Vec<SkeletonAnimation>> {
         Arc::clone(&self.animations)
     }
@@ -4692,6 +4710,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         body_waist: None,
         fixed_light: None,
         outline: None,
+        blur_chunk: false,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -4809,6 +4828,7 @@ pub fn spawn_live_actor(
         ),
         crate::scene::StandingCameraLocator::from_skeleton(&prepared.loaded.skeleton, scale),
         crate::scene::ContactSizeLocator::from_skeleton(&prepared.loaded.skeleton, scale),
+        prepared.loaded.near_camera_fade_range(scale),
         crate::scene::ShadowCaster::from_skeleton(&prepared.loaded.skeleton, scale)
             .with_triangles(prepared.parts.triangle_count()),
     ));
@@ -10457,6 +10477,7 @@ mod actor_texture_tests {
             body_waist: None,
             fixed_light: None,
             outline: None,
+            blur_chunk: false,
             weapon_handles: Vec::new(),
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
@@ -11126,6 +11147,7 @@ mod mesh_dedup_tests {
             body_waist: None,
             fixed_light: None,
             outline: None,
+            blur_chunk: false,
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,

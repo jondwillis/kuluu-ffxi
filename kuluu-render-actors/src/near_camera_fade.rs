@@ -2,11 +2,14 @@
 //! draws translucent, and invisible when the eye is inside it. The rule comes from the recorded
 //! reference observation in `docs/near-camera-actor-fade-reference-impl-hide-w60-20261205.json`.
 //! The factor multiplies the actor's other opacity ramps and lives only in its component.
-//! The large-model variant (far = radius) is not implemented: no model radius source exists yet.
+//!
+//! Some large models fade over a wider range that follows their size. The rule and its fit to the
+//! recorded Fenrir and Titan readings are in
+//! `docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json`.
 
 use bevy::prelude::*;
 
-use crate::scene::StandingCameraLocator;
+use crate::scene::{ContactSizeLocator, StandingCameraLocator};
 use kuluu_render_core::components::{ActorVisualPosition, WorldEntity};
 use kuluu_render_core::view_camera::OperatorCamera;
 
@@ -14,6 +17,12 @@ use kuluu_render_core::view_camera::OperatorCamera;
 pub const NEAR_CAMERA_FADE_NEAR: f32 = 0.2;
 /// Horizontal eye distance at and above which an actor is opaque.
 pub const NEAR_CAMERA_FADE_FAR: f32 = 0.5;
+/// The large-model radius over the body-contact size of the drawn model.
+const LARGE_RADIUS_PER_CONTACT_SIZE: f32 = 1.2;
+/// A model takes the large range only with a radius over this.
+const LARGE_RADIUS_MIN: f32 = 0.5;
+/// The width of the large-model ramp.
+const LARGE_RAMP_WIDTH: f32 = 0.4;
 /// Axis point height over the feet when the actor has no standing-camera rise. Inferred from a Hume.
 pub const NEAR_CAMERA_AXIS_HEIGHT: f32 = 1.25;
 
@@ -24,6 +33,41 @@ pub struct NearCameraFade(pub f32);
 impl Default for NearCameraFade {
     fn default() -> Self {
         Self(1.0)
+    }
+}
+
+/// The horizontal eye distances an actor fades between. The model load sets it on the wire entity;
+/// an actor without it uses the default range.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct NearCameraFadeRange {
+    /// Invisible at or below this distance.
+    pub near: f32,
+    /// Opaque at and above this distance. The height gate uses it too.
+    pub far: f32,
+}
+
+impl Default for NearCameraFadeRange {
+    fn default() -> Self {
+        Self {
+            near: NEAR_CAMERA_FADE_NEAR,
+            far: NEAR_CAMERA_FADE_FAR,
+        }
+    }
+}
+
+impl NearCameraFadeRange {
+    /// The range of a loaded model. `blur_chunk` says that the model carries a DAT chunk of kind
+    /// 0x5E; only such a model can take the large range. `contact` is its size at the drawn scale.
+    pub fn for_model(blur_chunk: bool, contact: ContactSizeLocator) -> Self {
+        contact
+            .size
+            .filter(|_| blur_chunk)
+            .map(|size| size * LARGE_RADIUS_PER_CONTACT_SIZE)
+            .filter(|radius| *radius > LARGE_RADIUS_MIN)
+            .map_or_else(Self::default, |radius| Self {
+                near: radius - LARGE_RAMP_WIDTH,
+                far: radius,
+            })
     }
 }
 
@@ -43,9 +87,14 @@ pub fn near_camera_factor(horizontal: f32, near: f32, far: f32) -> f32 {
 }
 
 /// The factor for an eye and an actor's feet. The fade applies only while the axis point is not
-/// more than `far` below the eye.
-pub fn near_camera_fade_factor(eye: Vec3, feet: Vec3, axis_height: f32) -> f32 {
-    let (near, far) = (NEAR_CAMERA_FADE_NEAR, NEAR_CAMERA_FADE_FAR);
+/// more than the far distance below the eye.
+pub fn near_camera_fade_factor(
+    eye: Vec3,
+    feet: Vec3,
+    axis_height: f32,
+    range: NearCameraFadeRange,
+) -> f32 {
+    let NearCameraFadeRange { near, far } = range;
     let below_eye = eye.y - (feet.y + axis_height);
     if below_eye > far {
         return 1.0;
@@ -65,6 +114,7 @@ pub fn near_camera_fade_system(
             &Transform,
             Option<&ActorVisualPosition>,
             Option<&StandingCameraLocator>,
+            Option<&NearCameraFadeRange>,
             &Visibility,
             Option<&mut NearCameraFade>,
         ),
@@ -75,7 +125,7 @@ pub fn near_camera_fade_system(
         return;
     };
     let eye = cam.translation;
-    for (entity, transform, visual, locator, visibility, fade) in &mut q_actors {
+    for (entity, transform, visual, locator, range, visibility, fade) in &mut q_actors {
         if *visibility == Visibility::Hidden {
             continue;
         }
@@ -83,7 +133,8 @@ pub fn near_camera_fade_system(
         let axis = locator
             .and_then(|l| l.rise)
             .unwrap_or(NEAR_CAMERA_AXIS_HEIGHT);
-        let factor = near_camera_fade_factor(eye, feet, axis);
+        let range = range.copied().unwrap_or_default();
+        let factor = near_camera_fade_factor(eye, feet, axis, range);
         match fade {
             Some(mut fade) => {
                 if fade.0 != factor {
