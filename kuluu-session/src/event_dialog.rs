@@ -8224,9 +8224,9 @@ pub(crate) mod tests {
             data.extend(KEY); // key @9
             data
         };
-        let mut kill_last = vec![0xC1];
-        kill_last.extend(NPC.to_le_bytes()); // actor @1
-        for stop in [routine_op(0x50), kill_last] {
+        let mut stop_all = vec![0x5F, 0x02]; // stops every routine, without a yield
+        stop_all.extend(NPC.to_le_bytes()); // actor @2
+        for stop in [routine_op(0x50), stop_all] {
             let program = [
                 routine_op(0x2C),
                 vec![0x58], // YIELD: the stop runs on the next tick
@@ -8236,6 +8236,8 @@ pub(crate) mod tests {
             ]
             .concat();
             let mut session = schedulor_session(program);
+            // 0x5F 02 emits nothing for an actor no 0x0E has published.
+            session.note_entity_type(NPC, (NPC & 0xFFF) as u16, 2);
             assert!(matches!(
                 session.begin_ready(schedulor_trigger()).unwrap(),
                 Begin::Waiting
