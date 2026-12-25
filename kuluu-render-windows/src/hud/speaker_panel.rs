@@ -264,11 +264,16 @@ pub fn update_speaker_panel(
     for (panel, mut speaker, mut decay) in &mut panels {
         let view = log.panel_view(panel.kind, graphics.chat_layout);
         let lifetime = view.settings.secs_per_row();
-        let full_log = panel.kind == active.0
-            && matches!(
-                mode.passive_cursor(),
-                Some(s) if s.chat_expanded && matches!(s.focus, PassiveCursorFocus::Chat)
-            );
+        let full_log = mode.passive_cursor().is_some_and(|s| {
+            s.chat_expanded
+                && matches!(s.focus, PassiveCursorFocus::Chat)
+                && panel.kind
+                    == super::log_view::full_log_kind(
+                        s.full_log_tab,
+                        graphics.chat_layout,
+                        active.0,
+                    )
+        });
         let entry = ZoneEntry::current(&state.snapshot);
         if full_log || (entry.is_some() && entry != speaker.seen_zone_entry) {
             speaker.log.clear();

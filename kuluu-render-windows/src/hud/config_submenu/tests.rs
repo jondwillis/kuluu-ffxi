@@ -6,7 +6,7 @@ use super::*;
 use crate::hud::config_page::ConfigPageIdExt;
 use crate::hud::menu_cell_art::MenuCellCursor;
 use crate::hud::menu_list::ROW_HEIGHT;
-use crate::hud::style::space;
+use crate::hud::style::{self, space};
 use kuluu_render_ui::input_mode::MenuStack;
 
 fn press(
@@ -862,4 +862,33 @@ fn the_log_panel_title_takes_the_page_title_face() {
     let (text, menu_face) = titles.single(app.world()).unwrap();
     assert_eq!(text.0, "Log Settings (Window 1)");
     assert!(menu_face);
+}
+
+#[test]
+fn log_rows_take_the_shared_proportional_list_face() {
+    let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
+    let world = app.world_mut();
+    let mut rows = world.query_filtered::<(
+        &TextFont,
+        Has<crate::hud::typography::ProportionalFace>,
+    ), With<LogLabelText>>();
+    let rows: Vec<_> = rows.iter(world).collect();
+    assert!(!rows.is_empty());
+    for (font, proportional) in rows {
+        assert!(proportional);
+        assert_eq!(font.font_size, style::text_size::LIST.into());
+    }
+}
+
+#[test]
+fn the_log_panel_title_draws_the_shared_page_arrows() {
+    let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
+    let world = app.world_mut();
+    let mut sides: Vec<bool> = world
+        .query::<&crate::hud::pixel_shape::PageArrow>()
+        .iter(world)
+        .map(|arrow| arrow.points_left)
+        .collect();
+    sides.sort_unstable();
+    assert_eq!(sides, [false, true]);
 }
