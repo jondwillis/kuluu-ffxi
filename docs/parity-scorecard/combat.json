@@ -2444,11 +2444,10 @@
   {
    "family": "combat",
    "scenario": "Target body overlay: Dark Harvest tints the monster it hits, not the caster",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Presence, red colour and actor match in 3 casts. Kuluu peaks 4.14-4.27 s after send, reference 3.73-3.85 s, with equal effect onset. The actor was the Kuluu client, so the cause is open.",
+   "status": "matched",
+   "reason": "Presence, red colour and actor match. Six uses with the actor swapped, seen by both clients: Kuluu minus reference overlay peak averages 0.00 s (-0.36 to +0.27) once actor role is balanced. The 0.35 s lag did not reproduce.",
    "bead": "kuluu-next-dwfc.4.43",
-   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "evidence": "docs/break-glow-and-dark-harvest-paired-implement-084c-w492-20261225.json; artifacts/implement-084c-w492/; ref 4cb22de1; Kuluu 43c251d9f; 2026-12-25",
    "identity": "november"
   },
   {
@@ -2472,11 +2471,10 @@
   {
    "family": "combat",
    "scenario": "Break cast by a player: the target monster is not lit while the cast orb passes",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu turns the monster pink at 5.8-6.4 s in 2 casts; the reference leaves it unchanged. Camera viewpoints differ.",
+   "status": "matched",
+   "reason": "Both clients light the monster pink while the orb passes, seen from behind the caster (2 casts each). Lit colour ratio Kuluu / reference 0.95-1.01 per channel; mean rise ratio 0.86 with a different unlit base.",
    "bead": "kuluu-next-dwfc.4.44",
-   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "evidence": "docs/break-glow-and-dark-harvest-paired-implement-084c-w492-20261225.json; artifacts/implement-084c-w492/; ref 4cb22de1; Kuluu 43c251d9f; 2026-12-25",
    "identity": "november"
   },
   {

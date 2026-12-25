@@ -1,0 +1,32 @@
+{
+  "schema": "observation",
+  "date": "2026-12-25",
+  "observer": "implement-084c-w492",
+  "beads": ["kuluu-next-dwfc.4.44", "kuluu-next-dwfc.4.43"],
+  "host": "Laptop (Apple M1 Max); host shared with other clients and builds; quiet holds around captures",
+  "kuluu": "build/implement-084c-stage7/bin/kuluu-43c251d9f (on the hub in merge 1e70fc5d8), baseline profile, --timing",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, 1280x720, baseline profile, --timing",
+  "server": "ephemeral local slot 0, --why zone-busy, West Ronfaure (100); leased pair Surveyref (reference) and Surveynat (Kuluu); GM setup on the local copy only, discarded at release",
+  "fixture": "Forest Funguar 17187262 at its own spawn (-24.8, -1.19, -469.8), disengaged and held with setSpawn and setPos before casts. Caster at (-23.3, -476.3). Break with BLM99; Dark Harvest with DRK99, scythe 16774, TP 3000, engaged.",
+  "capture": "capture_windows.py (ScreenCaptureKit, both windows, 36 fps, scale 1.0). Times are seconds after the send stamp on one host monotonic clock. The Kuluu stamp is taken after the typed Enter, the reference stamp before chat_send, so send-relative times compare only between the two views of one run.",
+  "break_glow": {
+    "method": "Each client casts itself with its camera behind the caster and the monster beyond. Body patch below the cap: reference x 622-645 y 272-292, Kuluu y 242-262 of the 1280x752 window. Rise = brightest 0.6 s window mean minus the mean at 8.6 to 9.4 s.",
+    "reference_rgb": {"rn1": {"at_9s": [153, 133, 118], "window": [207, 180, 198], "rise": [54, 47, 80]}, "rn2": {"at_9s": [145, 123, 108], "window": [203, 174, 193], "rise": [58, 50, 85]}},
+    "kuluu_rgb": {"kn8": {"at_9s": [166, 134, 114], "window": [208, 177, 189], "rise": [42, 43, 75]}, "kn9": {"at_9s": [163, 129, 109], "window": [206, 172, 185], "rise": [43, 44, 76]}},
+    "result": "The reference monster body turns pink too. Mean rise ratio Kuluu / reference: luminance 0.86, R 0.76, G 0.90, B 0.92. Lit colour ratio: R 1.01, G 0.98, B 0.95. The Kuluu casts ran about 1 Vana'diel hour later, so their unlit base differs. The 2026-12-25 'reference unchanged' reading was the observer's viewpoint.",
+    "not_compared": "Brightest single frame (reference 244,230,243; Kuluu 215,183,195): the reference patch sits nearer the caster's white burst particles."
+  },
+  "dark_harvest_overlay": {
+    "method": "Three uses with each client as actor; both clients capture every use. Overlay onset = first two frames with leg-red pixels above 25 percent of the run maximum. Peak = frame with most leg-red pixels.",
+    "runs": {
+      "kuluu_actor": {"onset_s": {"reference": [2.19, 2.21, 2.67], "kuluu": [1.98, 1.91, 2.10]}, "peak_s": {"reference": [2.38, 2.32, 2.79], "kuluu": [2.31, 2.27, 2.43]}},
+      "reference_actor": {"onset_s": {"reference": [2.51, 2.34, 2.44], "kuluu": [2.58, 2.49, 2.80]}, "peak_s": {"reference": [2.65, 2.48, 2.61], "kuluu": [2.77, 2.55, 2.88]}}
+    },
+    "kuluu_minus_reference_s": {"onset": {"kuluu_actor": [-0.21, -0.30, -0.57], "reference_actor": [0.07, 0.15, 0.36]}, "peak": {"kuluu_actor": [-0.07, -0.05, -0.36], "reference_actor": [0.12, 0.07, 0.27]}},
+    "result": "The actor's client shows the overlay first, in both clients. With the role balanced, Kuluu minus reference is -0.08 s for onset and 0.00 s for peak. The 0.35 s Kuluu lag did not reproduce.",
+    "effect_onset": "A frame-difference effect onset is noisy between views (first cloud is black in some runs). Overlay-after-effect per cast ranges 0.64 to 1.47 s by view, so no per-cast 0.9 to 1.1 ratio is claimed; the two views of one run share one clock and one packet.",
+    "code_reading": "dispatch_routine_overlay_stages attaches the texture in the frame its stage event arrives; tick_active_schedulers emits the stage at its DAT routine frame from frame time. No overlay-only tick or load was found: at most one frame for the component insert. An action DAT not yet cached loads on a task (ActionAssetCache::request), which would delay the whole routine, not the overlay alone."
+  },
+  "evidence": "artifacts/implement-084c-w492/ (local to this host; not published): frames/ thinned to the deciding windows, dh_strip_*.png, break_ref_rn1.png, break_kuluu_kn8.png, rise.py, dh.py, dh.json, burst.json per run.",
+  "goldens": "None. The deciding values are pixel colours and onsets, which pair_drive.py state paths do not read."
+}
