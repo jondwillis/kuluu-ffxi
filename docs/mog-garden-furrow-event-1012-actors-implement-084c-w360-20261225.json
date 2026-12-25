@@ -1,0 +1,71 @@
+{
+ "id": "mog-garden-furrow-event-1012-actors-implement-084c-w360-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w360",
+ "beads": [
+  "kuluu-next-f6s0.24.15.1"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "commit d7bf330db (build/implement-084c-w322/bin/kuluu-d7bf330db), --menu-profile baseline, --timing",
+  "server": "private local lock copy xi-local slot 1 from snapshot trove-chests (--full). Synthetic provider, not LSB-produced behaviour",
+  "host": "MacBook (Laptop.local)",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu)"
+ },
+ "method": "!exec setStatus(0) for 17924128-17924150, !pos 3 0.1 2.053 280, synS 1, Talk to 17924128. Reference entity readback of indices 0-200 before, at the first line, at the query and after the event (actor object present or absent). Kuluu scene entities and 'cutscene actor hide' log lines. Paired key-drive and control-port frames. Then GM setStatus(2) on 17924128-17924130 to attribute meshes.",
+ "actors": [
+  {
+   "ids": "17924128-17924130",
+   "name": "Garden Furrow, #2, #3",
+   "model": 2792,
+   "draws": "the baskets (they vanish in Kuluu when these three are despawned; trees and posts stay)",
+   "reference": {
+    "before": "actor, drawn",
+    "during": "actor present",
+    "after": "no actor object, not drawn"
+   },
+   "kuluu": {
+    "before": "drawn",
+    "during": "not in the ActorHide set; the basket in the query view is drawn, as on the reference",
+    "after": "drawn"
+   }
+  },
+  {
+   "ids": "17924151-17924154, 17924159-17924162, 17924167-17924170",
+   "name": "Plant00-Plant23",
+   "model": 50,
+   "reference": {
+    "before": "not in the entity list",
+    "during": "actor present, no plant drawn",
+    "after": "no actor object, not drawn"
+   },
+   "kuluu": {
+    "before": "not in the entity list",
+    "during": "ActorHide, not drawn",
+    "after": "listed"
+   }
+  },
+  {
+   "ids": "17924155-17924158, 17924163-17924166, 17924171-17924174",
+   "name": "PlantFurn00-PlantFurn23",
+   "model": "no look; Kuluu mounts MMB file 32928 chunk 2",
+   "reference": {
+    "before": "actor, plants drawn",
+    "during": "actor present, no plant drawn",
+    "after": "actor present, no plant drawn"
+   },
+   "kuluu": {
+    "before": "plants drawn",
+    "during": "ActorHide, not drawn",
+    "after": "drawn"
+   }
+  }
+ ],
+ "attribution_limit": "Trees and posts vanish in Kuluu under ActorHide of 17924151-17924174. The Plant and PlantFurn halves of that set are not separated. A GM setStatus(2) on the set changed no Kuluu frame.",
+ "result": {
+  "during_event": "agree: no trees or posts in either client at the query",
+  "after_event": "differ: the reference draws no trees, posts or baskets; Kuluu draws all of them"
+ },
+ "after_event_reference": "Nearly every NPC actor object in the zone is gone after the event (groves, veins, Flotsam, Coastal Fishing Net, Chacharoon, Porter Moogle and more), not only the furrow set. Server 0x00E status toggles of 17924128 and 17924151 did not restore them. The cause is unobserved; kuluu-next-f6s0.18.11.8.12 owns the same release after event 2044. Kuluu d7bf330db contains 12eac7e02, so that commit does not cover it.",
+ "evidence": "artifacts/implement-084c-w360/furrow/"
+}
