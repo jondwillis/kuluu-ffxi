@@ -670,3 +670,55 @@ fn a_swing_finished_on_slot_1_restarts_the_stance_over_its_own_time() {
     assert_eq!(start.replaced.clip.as_str(), "btl0");
     assert_eq!((start.units, start.key), (20.0, 0.35));
 }
+
+/// Keys the newest clip of `slot` advances in one frame.
+fn keys_per_frame(play: &mut Play, slot: usize) -> f32 {
+    let before = play.newest(slot).expect("a clip");
+    play.run(1);
+    let after = play.newest(slot).expect("a clip");
+    assert_eq!(before.id, after.id);
+    after.key_clock - before.key_clock
+}
+
+/// One pass of a rest clip fits its stage: 14 keys in 93 units for `rx1?`, 0.3011 keys a frame in
+/// the reference. The other stages author their clips' natural lengths.
+#[test]
+fn a_rest_clip_plays_one_pass_in_its_stage_time() {
+    for (routines, looped) in [(rest_routines(), 28.0 / 93.0), (Vec::new(), 0.25)] {
+        let mut play = Play::new(rest_clips(), Vec::new(), routines);
+        for (pose, clip, rate) in [
+            (PoseState::Heal, "rx00", 0.5),
+            (PoseState::Heal, "rx10", looped),
+            (PoseState::Idle, "rx20", 0.5),
+        ] {
+            play.pose = pose;
+            play.until_start(0, clip);
+            for slot in 0..2 {
+                let keys = keys_per_frame(&mut play, slot);
+                assert!(
+                    (keys - rate).abs() < 1e-4,
+                    "{clip} slot {slot} plays {keys} keys a frame, not {rate}"
+                );
+            }
+        }
+    }
+}
+
+/// A stage longer than its clip stretches the stand-up, and the window waits for it.
+#[test]
+fn a_fitted_stand_up_plays_to_its_last_key() {
+    let mut routines = rest_routines();
+    routines.push(once(b"res2", b"rx2?", 84, (10, 20)));
+    let mut play = Play::new(rest_clips(), Vec::new(), routines);
+    play.pose = PoseState::Heal;
+    play.run(40);
+    play.pose = PoseState::Idle;
+    play.until_start(0, "rx20");
+    let start = play.until_start(0, "idl0");
+    assert_eq!(start.replaced.clip.as_str(), "rx20");
+    assert!(
+        start.replaced.key_clock > 13.0,
+        "the stand-up ends on key {}",
+        start.replaced.key_clock
+    );
+}
