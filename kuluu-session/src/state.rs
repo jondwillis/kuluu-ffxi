@@ -1802,6 +1802,12 @@ pub enum CutsceneCue {
     LocalMode {
         mode: u16,
     },
+    /// The mode word the server sent with the running event (s2c 0x032, 0x033,
+    /// 0x034 `Mode`, or 0x00A `EventMode`), kept beside the word of
+    /// [`Self::LocalMode`].
+    ServerMode {
+        mode: u16,
+    },
     /// An actor block of the event DAT lists the running event, so the actor
     /// `server_id` takes part in it. Bit 0x10 of the mode word spares it.
     EventParticipant {
