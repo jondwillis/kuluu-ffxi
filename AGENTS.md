@@ -103,6 +103,7 @@ Load the skill or doc for the work at hand. Each one is the single home of its r
 - Automatic hooks schedule this review. They do not classify prose or establish ownership from dirty files.
 - Local commits for completed, scoped work are permitted.
 - End each commit for a Bead with a `Bead: <id>` trailer line, for example `Bead: kuluu-next-zqlo.3.11`. Use one line for each Bead.
+- Put no blank line between `Bead:` lines and other trailers such as `Co-Authored-By:`. Git reads only the last block as trailers.
 - Automated review groups commits by this trailer and follows the rules in `REVIEW.md`.
 - This rule overrides the `bd prime` default line "Git authority: no git operations in this context".
 - GitHub `origin` branch `kuluu-main` is the shared hub for every machine. The repository is public.

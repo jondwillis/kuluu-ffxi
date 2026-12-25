@@ -4594,11 +4594,11 @@
   {
    "family": "npc",
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu d7bf330db: starts at 388 to 416 s are within -0.27 to +0.20 s of the reference. After 470 s every clip is 1.0 to 1.2 s early. 786 lacks a 0.14 s wlk0 at 407.5 s. 780 plays abf0 while hidden.",
-   "bead": "kuluu-next-f6s0.67.117",
-   "evidence": "docs/event36-batch18-check-implement-084c-w337-20261224.json; artifacts/implement-084c-w337/run1; Kuluu d7bf330db, stored reference w240/w182",
+   "reason": "Kuluu c8aab94ae against the stored reference runs: 781 from 22 to 34 s is +0.04 to +0.17 s against reference w182 (aa70 +0.10). The 1.3 s difference against w240 came from a key at 20.476 s that the w240 schedule still held and commit 3d55026cd removed. Residue inside the tolerance: 786 lacks a 0.14 s wlk0 at 407.5 s, and 780 plays the second stage of ded0 (abf0) while hidden. Both are on kuluu-next-f6s0.67.120.",
+   "bead": "kuluu-next-f6s0.67.92",
+   "evidence": "docs/event36-gesture-gap-and-late-start-cause-implement-084c-w396-20261225.json; docs/event36-motion-stage-check-implement-084c-w390-20261225.json; artifacts/implement-084c-w390/run1; Kuluu c8aab94ae, stored reference w182 and w240",
    "identity": "november"
   },
   {
@@ -4623,11 +4623,11 @@
   {
    "family": "npc",
    "scenario": "Ceizak event 36 end scene: book, cave map and tiger (440 to 500 s)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu d7bf330db: book, cave map and camera poses match and 17846787 draws 88 of 88 meshes at 484 to 489 s. Cuts and clips run 1.0 to 1.2 s early after 470 s. Narration line position is on kuluu-next-f6s0.67.104.",
+   "reason": "Kuluu c8aab94ae: the tab2 cue to the MAPLOAD placement takes 1606.7 event updates against the reference 1607, and every clip after the placement keeps the reference offset within 0.17 s. In wall time the clips after 470 s are 0.56 to 0.70 s early (0.13 percent of the event), which follows the update pace of the two runs (34.0 ms against 34.2 to 34.4 ms) and is inside the tolerance by coordinator decision of 2026-12-25: the script counts updates. Book, cave map and camera poses matched on d7bf330db and were not read again.",
    "bead": "kuluu-next-f6s0.67.117",
-   "evidence": "docs/event36-batch18-check-implement-084c-w337-20261224.json; artifacts/implement-084c-w337/sheet-end.png; Kuluu d7bf330db, stored reference w240",
+   "evidence": "docs/event36-motion-stage-check-implement-084c-w390-20261225.json; docs/event36-batch18-check-implement-084c-w337-20261224.json; artifacts/implement-084c-w390/report.txt; Kuluu c8aab94ae, stored reference w240",
    "identity": "november"
   },
   {
@@ -4738,6 +4738,15 @@
    "bead": "kuluu-next-zqlo.31.79",
    "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/event36_pairs_ref_kuluu.png",
    "identity": "084c-w364-41821ed12"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ceizak event 36 book colour at 440 s",
+   "status": "matched",
+   "reason": "At the same Vana hour (01:09) the book pages agree with the stored reference frame within the 0.9 tolerance. The warm cream reading was taken at 08:45. Reference weather was not recorded.",
+   "bead": "kuluu-next-f6s0.67.108",
+   "evidence": "docs/event36-motion-stage-check-implement-084c-w390-20261225.json; artifacts/implement-084c-w390/sheet-book-440.png; Kuluu c8aab94ae, stored reference w240",
+   "identity": "november"
   }
  ]
 }

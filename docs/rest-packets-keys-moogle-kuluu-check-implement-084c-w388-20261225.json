@@ -1,0 +1,59 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.67.86.2",
+  "kuluu-next-f6s0.67.86.3",
+  "kuluu-next-f6s0.24.39"
+ ],
+ "actor": "implement-084c-w388",
+ "date": "2026-12-25",
+ "host": "MacBook",
+ "side": "Kuluu only; compared with stored reference records; no reference launched",
+ "build": "/Users/jon/src/kuluu/build/implement-084c-w363/bin/kuluu-c8aab94ae (commit c8aab94ae), --timing (30 FPS), baseline profile",
+ "reference_half": [
+  "docs/play-clip-sequences-reference-implement-084c-w345-20261225.json",
+  "artifacts/implement-084c-w345/",
+  "artifacts/implement-084c-w83/e-*_ref.png"
+ ],
+ "rest_and_sit": {
+  "setup": "Shared xi-trial, Surveyfoun (charid 16), Southern San d'Oria, Standard preset, no target. KULUU_TRACE_OUT_IDS=0x0E8,0x0EA; chat_log and world_input by key-drive. Position restored by UPDATE after the session.",
+  "cases": {
+   "heal_twice_0.7_s": "1 x 0x0E8",
+   "heal_twice_1.5_s": "2 x 0x0E8 (rest, then stand)",
+   "five_heal_presses_in_a_burst": "1 x 0x0E8",
+   "sit_twice_0.3_s": "1 x 0x0EA, stays 47",
+   "sit_twice_1.5_s": "2 x 0x0EA",
+   "three_sits_in_a_burst": "1 x 0x0EA",
+   "heal_key_in_sit": "no packet, 'You cannot perform that action while sitting.', stays 47 (2 of 2)",
+   "typed_heal_in_sit": "no packet, same line",
+   "sit_in_heal_rest": "no packet, 'You cannot use that command while healing.', stays 33 (3 of 3)",
+   "movement_tap_in_heal_rest_then_heal_0.45_s": "0x0E8 mode 2 only (3 of 3)"
+  },
+  "movement_key_held_3_s_in_sit": {
+   "first_mode_2": "sent at the key press",
+   "resend_intervals_s": [
+    1.1,
+    1.051,
+    1.157,
+    1.036,
+    1.082,
+    1.052,
+    1.086
+   ],
+   "mean_s": 1.081,
+   "reference": "rule 1000 ms per id; one measured resend 1.40 s apart (rep2 sitmove, datagram times). The Kuluu intervals are within 10 percent of the 1 s rule on the mean and shorter than the single reference sample.",
+   "note": "A resend happens only while status stays 47; with a fast server answer one mode 2 packet leaves, as reference reps 1 and 3."
+  },
+  "frame_rate": "Some spans ran at 15 to 25 FPS under host load 16 to 30. The resend case was run again at 29.4 FPS (intervals 1.052 and 1.086 s).",
+  "one_off": "After one sit_move, one Heal key press sent 0x0E8 and got no 0x037 answer in over 20 s on the shared server. The repeat of the case passed. Cause not known."
+ },
+ "numpad_multiply": {
+  "result": "3 of 3 rest and stand with 0x0E8 mode 0 under each preset: standard, compact1, compact2, custom",
+  "key_assignment": "Standard preset, both lists read to the end: no Sit row."
+ },
+ "moogle_event_3535": {
+  "setup": "Private local server slot 1 (--why db), Shadecheck: chars.moghouse=7, zone 230 pos 0,0,0, char_stats.mhflag=7. Server removed afterwards.",
+  "result": "Both paws held out at shoulder height in every sampled frame of the first Moogle shot, as the reference. motion_trace: actor 17719437 goes idl0 to hap0 (slot 0, looping).",
+  "side_lead": "In some Kuluu frames with the head tilted back the pompom is hidden behind the head (mh-f019-pompom.png). Sampled reference frames always show at least part of it. Not part of this row."
+ },
+ "evidence": "artifacts/implement-084c-w388/"
+}

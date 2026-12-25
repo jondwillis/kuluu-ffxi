@@ -260,12 +260,11 @@ def dispatch_counts(now=None, directory=None):
 
 
 def landed_beads(root=ROOT):
-    """The Beads named by a `Bead:` trailer on `main` in the window, or an empty set when Git cannot say."""
+    """The Beads named by a `Bead:` line of a commit on `main` in the window, or an empty set when Git cannot say."""
     try:
-        log = subprocess.run(['git', 'log', 'main', f'--since={DISPATCH_WINDOW_DAYS}.days',
-                              '--format=%(trailers:key=Bead,valueonly)'],
+        log = subprocess.run(['git', 'log', 'main', f'--since={DISPATCH_WINDOW_DAYS}.days', '--format=%b'],
                              capture_output=True, text=True, cwd=root, timeout=20)
-        return set(log.stdout.split()) if log.returncode == 0 else set()
+        return set(scorecard.BEAD_LINE.findall(log.stdout)) if log.returncode == 0 else set()
     except (OSError, subprocess.SubprocessError):
         return set()
 

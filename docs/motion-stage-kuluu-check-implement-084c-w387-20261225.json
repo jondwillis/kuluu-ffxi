@@ -1,0 +1,805 @@
+{
+ "schema_version": 1,
+ "actor": "implement-084c-w387",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-f6s0.67.110",
+  "kuluu-next-f6s0.67.111",
+  "kuluu-next-f6s0.67.112",
+  "kuluu-next-w7r7.165",
+  "kuluu-next-f6s0.67.86.1",
+  "kuluu-next-f6s0.67.86.4"
+ ],
+ "identity": {
+  "kuluu": "commit c8aab94ae (build/implement-084c-w363/bin/kuluu-c8aab94ae), --timing, baseline profile, MacBook",
+  "reference": "no new reference launch; stored halves of pin 4cb22de1, game 30261102_0: artifacts/implement-084c-w316/, -w329/, -w346/transitions.json, -w332/",
+  "server": "shared xi-trial, East Ronfaure (101), zone lease"
+ },
+ "setup": "Own: Surveyfivn (18, Hume M WHM99/BLM, GodMode turned off for the run and back on after), window client. Remote caster: Surveyfivr (17, Hume M WAR11/RDM5), headless partner of the same build, 10 yalms away; casts sent as cast_magic actions. Wild Rabbits 17190918/17190919 pinned 3 yalms ahead. motion_trace.py per frame; driver drive.py in the evidence directory.",
+ "frame_rate": {
+  "main1": "28.1 fps mean",
+  "combat1": "25.7 (player swing overlaps from this run are not used)",
+  "combat2": "29.0",
+  "cast1": "29.5",
+  "probe1": "29.3",
+  "rest1": "29.2",
+  "step3": "29.5"
+ },
+ "results": {
+  "rest_stand_f6s0.67.110": {
+   "verdict": "matched",
+   "kuluu_seconds": {
+    "heal_typed": "rx00 1.60, rx10 2.47, stand: rx20 5.92, idl0 6.87",
+    "heal_H": "rx00 7.50, rx10 8.38, stand: rx20 0.98, idl0 1.94",
+    "sit": "si00 1.93, si10 3.93, stand: si20 2.01, idl0 4.01",
+    "movement_stand": "rx20 3.30, idl0 4.23, run0 4.28"
+   },
+   "reference": "rx00 to rx10 0.86, rx20 to idl0 1.0, si00 to si10 2.02, si20 to idl0 2.09, rx20 to run0 1.0 (w329)",
+   "wire": "0x0E8 mode Toggle for H and /heal; held movement key sends Off again each 1.07 s (3 packets)",
+   "not_checked": "H repeat under 1 s live (the two presses went 1.6 s apart); 0x0EA bytes for /sit"
+  },
+  "own_cast_f6s0.67.111": {
+   "verdict": "matched",
+   "detail": "mw00 and mw01 start 0.02 to 0.07 s after the cast-start event and hand to mw10 with no idl start between, every own cast. probe2: 5 of 5 own, cast-start to finish 1.18 to 2.38 s. A step during a cast replaces mw00 with run0 0.17 s after the key.",
+   "open": "3 earlier casts without event capture showed mw00 for only 0.03 to 0.06 s before mw10 (own Dia combat1, partner Cure and Dia main1) and one own Cure (cast1) 0.04 s. 15 casts with event capture showed none; the likely cause is the server delivering start and finish together, unverified."
+  },
+  "remote_cast_f6s0.67.112": {
+   "verdict": "matched",
+   "detail": "Partner Cure and Dia: mw00 to mw10 with no idl0 between in every cast; probe2 5 of 5 (mw10 0.06 to 0.10 s after the finish event). mw00 loop limit is still null in Kuluu (reference 23); no visible effect below 23 loops."
+  },
+  "rest_rate_f6s0.67.86.1": {
+   "verdict": "matched",
+   "kuluu_key_per_frame": {
+    "rx10": 0.3011,
+    "rx11": 0.3011,
+    "rx00": 0.5,
+    "rx20": 0.5,
+    "si10": 0.2,
+    "si00": 0.5,
+    "si20": 0.5
+   },
+   "reference": {
+    "rx10": 0.3011,
+    "rx00": 0.5,
+    "rx20": 0.5
+   },
+   "acceptance_band": [
+    0.292,
+    0.31
+   ]
+  },
+  "handover_w7r7.165": {
+   "verdict": "matched for draw, sheathe, swing, cast, rest, sit and base picks; turn step into draw not checked",
+   "overlap_seconds_kuluu_vs_reference": {
+    "idl0>ind0": [
+     0.099,
+     0.137
+    ],
+    "ind0>btl0": [
+     0.104,
+     0.102
+    ],
+    "btl0>otd0": [
+     0.103,
+     0.136
+    ],
+    "otd0>idl0": [
+     0.103,
+     0.102
+    ],
+    "own btl0>at10": [
+     0.137,
+     0.137
+    ],
+    "own at10>btl0": [
+     0.31,
+     0.307
+    ],
+    "own at20>btl0": [
+     0.307,
+     0.307
+    ],
+    "rabbit btl0>at": [
+     0.135,
+     0.137
+    ],
+    "rabbit at0/at1>btl0": [
+     0.135,
+     0.137
+    ],
+    "rabbit at2>btl0": [
+     "cut",
+     "cut"
+    ],
+    "idl0>mw00": [
+     0.238,
+     0.239
+    ],
+    "mw00>mw10": [
+     0.136,
+     0.136
+    ],
+    "mw20>idl0": [
+     0.307,
+     0.307
+    ],
+    "idl0>rx00": [
+     0.136,
+     0.171
+    ],
+    "rx10>rx20": [
+     0.137,
+     0.171
+    ],
+    "rx20>idl0": [
+     0.305,
+     0.307
+    ],
+    "idl0>si00": [
+     0.135,
+     0.171
+    ],
+    "si10>si20": [
+     0.133,
+     0.17
+    ],
+    "si20>idl0": [
+     0.136,
+     0.137
+    ],
+    "walk and run stops and starts": [
+     0.238,
+     0.239
+    ]
+   },
+   "aligned_start": "17 of 17 base picks over a playing clip start on the aligned-formula key within 0.000 key; picks after a played-out clip start on key 0 (aligned.txt)",
+   "cuts": "only where the reference has none or cuts: rx00>rx10, si00>si10, mw10>mw20, rabbit at2>btl0",
+   "note": "idl0>ind0 is one 30 FPS sample short (four starts 0.095 to 0.117 s), the start-order sample w348 recorded.",
+   "not_checked": "wlk0 into ink0/inf0 and btl0 after it: only a monster turns on engage, which needs the w295 synmob on a local server",
+   "all_rows": [
+    {
+     "out": "at00",
+     "in": "btl0",
+     "kuluu_n": 10,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.163,
+     "reference": [
+      [
+       51,
+       0,
+       [
+        0.134,
+        0.137,
+        0.244
+       ]
+      ],
+      [
+       6,
+       0,
+       [
+        0.239,
+        0.307,
+        0.31
+       ]
+      ],
+      [
+       2,
+       0,
+       [
+        0.307,
+        0.307,
+        0.308
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "at10",
+     "in": "btl0",
+     "kuluu_n": 9,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.136,
+     "reference": [
+      [
+       58,
+       0,
+       [
+        0.134,
+        0.137,
+        0.241
+       ]
+      ],
+      [
+       4,
+       0,
+       [
+        0.306,
+        0.307,
+        0.308
+       ]
+      ],
+      [
+       3,
+       0,
+       [
+        0.307,
+        0.307,
+        0.308
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "at20",
+     "in": "btl0",
+     "kuluu_n": 4,
+     "kuluu_cuts": 2,
+     "kuluu_overlap_s": 0.358,
+     "reference": [
+      [
+       64,
+       64,
+       null
+      ],
+      [
+       4,
+       0,
+       [
+        0.306,
+        0.308,
+        0.31
+       ]
+      ],
+      [
+       1,
+       0,
+       [
+        0.308,
+        0.308,
+        0.308
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "btl0",
+     "in": "at00",
+     "kuluu_n": 10,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.149,
+     "reference": [
+      [
+       53,
+       0,
+       [
+        0.132,
+        0.137,
+        0.147
+       ]
+      ],
+      [
+       5,
+       0,
+       [
+        0.169,
+        0.17,
+        0.172
+       ]
+      ],
+      [
+       3,
+       0,
+       [
+        0.134,
+        0.135,
+        0.139
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "btl0",
+     "in": "at10",
+     "kuluu_n": 9,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.135,
+     "reference": [
+      [
+       58,
+       0,
+       [
+        0.135,
+        0.137,
+        0.139
+       ]
+      ],
+      [
+       5,
+       0,
+       [
+        0.136,
+        0.137,
+        0.137
+       ]
+      ],
+      [
+       3,
+       0,
+       [
+        0.135,
+        0.135,
+        0.137
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "btl0",
+     "in": "at20",
+     "kuluu_n": 4,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.188,
+     "reference": [
+      [
+       62,
+       0,
+       [
+        0.131,
+        0.136,
+        0.138
+       ]
+      ],
+      [
+       3,
+       0,
+       [
+        0.136,
+        0.137,
+        0.147
+       ]
+      ],
+      [
+       1,
+       0,
+       [
+        0.136,
+        0.136,
+        0.136
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "btl0",
+     "in": "otd0",
+     "kuluu_n": 2,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.114,
+     "reference": [
+      [
+       8,
+       0,
+       [
+        0.136,
+        0.136,
+        0.138
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "idl0",
+     "in": "btl0",
+     "kuluu_n": 3,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.243,
+     "reference": [
+      [
+       5,
+       0,
+       [
+        0.238,
+        0.239,
+        0.24
+       ]
+      ],
+      [
+       9,
+       0,
+       [
+        0.24,
+        0.241,
+        0.481
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "idl0",
+     "in": "ind0",
+     "kuluu_n": 2,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.106,
+     "reference": [
+      [
+       9,
+       0,
+       [
+        0.136,
+        0.137,
+        0.138
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "idl0",
+     "in": "mw00",
+     "kuluu_n": 17,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.238,
+     "reference": [
+      [
+       54,
+       0,
+       [
+        0.237,
+        0.239,
+        0.242
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "idl0",
+     "in": "mw10",
+     "kuluu_n": 1,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.136,
+     "reference": [
+      [
+       4,
+       0,
+       [
+        0.135,
+        0.136,
+        0.137
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "idl0",
+     "in": "run0",
+     "kuluu_n": 4,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.238,
+     "reference": [
+      [
+       7,
+       0,
+       [
+        0.237,
+        0.239,
+        0.241
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "idl0",
+     "in": "rx00",
+     "kuluu_n": 6,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.136,
+     "reference": [
+      [
+       39,
+       0,
+       [
+        0.169,
+        0.171,
+        0.173
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "idl0",
+     "in": "si00",
+     "kuluu_n": 1,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.135,
+     "reference": [
+      [
+       3,
+       0,
+       [
+        0.17,
+        0.171,
+        0.173
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "idl0",
+     "in": "wlk0",
+     "kuluu_n": 1,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.239,
+     "reference": [
+      [
+       14,
+       0,
+       [
+        0.239,
+        0.239,
+        0.24
+       ]
+      ],
+      [
+       7,
+       0,
+       null
+      ]
+     ]
+    },
+    {
+     "out": "ind0",
+     "in": "btl0",
+     "kuluu_n": 2,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.126,
+     "reference": [
+      [
+       8,
+       0,
+       [
+        0.102,
+        0.102,
+        0.103
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "mw00",
+     "in": "mw10",
+     "kuluu_n": 16,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.136,
+     "reference": [
+      [
+       49,
+       0,
+       [
+        0.131,
+        0.136,
+        0.139
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "mw00",
+     "in": "run0",
+     "kuluu_n": 1,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.234,
+     "reference": null
+    },
+    {
+     "out": "mw10",
+     "in": "mw20",
+     "kuluu_n": 17,
+     "kuluu_cuts": 17,
+     "kuluu_overlap_s": null,
+     "reference": [
+      [
+       52,
+       52,
+       null
+      ]
+     ]
+    },
+    {
+     "out": "mw20",
+     "in": "idl0",
+     "kuluu_n": 17,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.307,
+     "reference": [
+      [
+       52,
+       0,
+       [
+        0.305,
+        0.307,
+        0.313
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "otd0",
+     "in": "idl0",
+     "kuluu_n": 2,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.11,
+     "reference": [
+      [
+       8,
+       0,
+       [
+        0.102,
+        0.102,
+        0.103
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "run0",
+     "in": "idl0",
+     "kuluu_n": 5,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.238,
+     "reference": [
+      [
+       16,
+       0,
+       [
+        0.238,
+        0.239,
+        0.24
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "rx00",
+     "in": "rx10",
+     "kuluu_n": 6,
+     "kuluu_cuts": 6,
+     "kuluu_overlap_s": null,
+     "reference": [
+      [
+       39,
+       0,
+       [
+        0.033,
+        0.034,
+        0.035
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "rx10",
+     "in": "rx20",
+     "kuluu_n": 5,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.137,
+     "reference": [
+      [
+       39,
+       0,
+       [
+        0.169,
+        0.171,
+        0.174
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "rx20",
+     "in": "idl0",
+     "kuluu_n": 5,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.305,
+     "reference": [
+      [
+       29,
+       0,
+       [
+        0.304,
+        0.307,
+        0.312
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "si00",
+     "in": "si10",
+     "kuluu_n": 1,
+     "kuluu_cuts": 1,
+     "kuluu_overlap_s": null,
+     "reference": [
+      [
+       3,
+       0,
+       [
+        0.033,
+        0.034,
+        0.034
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "si10",
+     "in": "si20",
+     "kuluu_n": 1,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.133,
+     "reference": [
+      [
+       3,
+       0,
+       [
+        0.17,
+        0.17,
+        0.172
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "si20",
+     "in": "idl0",
+     "kuluu_n": 1,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.136,
+     "reference": [
+      [
+       3,
+       0,
+       [
+        0.137,
+        0.137,
+        0.138
+       ]
+      ]
+     ]
+    },
+    {
+     "out": "wlk0",
+     "in": "idl0",
+     "kuluu_n": 1,
+     "kuluu_cuts": 0,
+     "kuluu_overlap_s": 0.236,
+     "reference": [
+      [
+       8,
+       0,
+       [
+        0.237,
+        0.511,
+        0.515
+       ]
+      ],
+      [
+       4,
+       0,
+       [
+        0.513,
+        0.513,
+        0.515
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "new_differences": [
+  {
+   "bead": "kuluu-next-f6s0.67.86.4",
+   "observation": "Movement stand-up: idl0 starts 0.05 s before run0 after rx20 (n=1); reference 3 of 3 rx20 to run0."
+  }
+ ],
+ "evidence": "artifacts/implement-084c-w387/"
+}

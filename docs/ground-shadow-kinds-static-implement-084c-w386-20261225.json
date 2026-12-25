@@ -1,0 +1,345 @@
+{
+ "label": "Ground shadow kinds, their choice and their strength, for each Config Shadows value",
+ "bead": "kuluu-next-ctw2.3.1",
+ "actor": "implement-084c-w386",
+ "date": "2026-12-25",
+ "method": "Static reading of the November build of the pinned reference (behaviour only, no generated code copied), checked against the readings stored in docs/. No client was launched and no frame was opened: the cited frame directories are not on this host.",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu_source": "61d3aa93b"
+ },
+ "stale_premises": {
+  "darker_and_wider_at_distance": "The first note (Kuluu 68297b66f, 2026-12-21) is about a mob, not the player. A mob never casts a silhouette under Normal. At distance it casts the flat quad, which is twice as wide as the terrain blob. Kuluu then had half the gain (texel x gray, not 2 x texel x gray) and other quad and span rules. Commits e57c7df82 and 04cca787f changed that.",
+  "no_patch_under_held_mob": "Models 1097, 1506 and 2340 had no shadow in Kuluu on 2026-12-22 because a model-file actor was not a caster. e57c7df82 fixed it. docs/actor-ground-shadow-paired-observations-implement-1462-shadow19-20261222.json then measured 19 other models with equal darkness and widths near the reference.",
+  "scorecard_reason": "The config row still says Kuluu draws the same round blob for all three values. Current source draws the player silhouette plus blobs for the others, for all three values, because nothing reads the option."
+ },
+ "evidence_words": {
+  "code": "read from code only",
+  "code+observed": "read from code and agrees with a stored reading, named in 'observation'"
+ },
+ "option_values": {
+  "reference": {
+   "Normal": 0,
+   "Off": 1,
+   "High": 2
+  },
+  "kuluu_key_shadows": {
+   "High": 0,
+   "Normal": 1,
+   "Off": 2
+  },
+  "default": "Normal"
+ },
+ "kinds": {
+  "silhouette": "The actor's own meshes drawn from the light into a target, then laid on the ground triangles. One shared target: draw an actor, lay its shadow, reuse it for the next.",
+  "terrain_blob": "The radial texture `system  kage_tex` (file 7052) laid on the ground triangles.",
+  "flat_quad": "The same radial texture on one level quad at the feet.",
+  "exclusive": "An actor gets one kind or none. The player has no blob in addition to the silhouette."
+ },
+ "table": [
+  {
+   "setting": "Off",
+   "actor": "every actor",
+   "distance": "any",
+   "kind": "none",
+   "basis": "code+observed",
+   "observation": "opt_off frames of implement-1462-w21; reference half of survey-c8a2-wh"
+  },
+  {
+   "setting": "Normal",
+   "actor": "own player on foot",
+   "distance": "any",
+   "kind": "silhouette",
+   "basis": "code+observed",
+   "observation": "implement-1462-w21, implement-084c-w25"
+  },
+  {
+   "setting": "Normal",
+   "actor": "every other actor: player, mob, NPC, pet",
+   "distance": "farthest box corner under 20 yalms of view depth, floor without the place code",
+   "kind": "terrain_blob",
+   "basis": "code+observed",
+   "observation": "21 models in implement-1462-w21"
+  },
+  {
+   "setting": "Normal",
+   "actor": "every other actor",
+   "distance": "farthest box corner at 20 yalms or more, or a floor with the place code",
+   "kind": "flat_quad",
+   "basis": "code+observed",
+   "observation": "9 models in implement-1462-w21; the place code in implement-1462-w43"
+  },
+  {
+   "setting": "High",
+   "actor": "every actor, attached models too",
+   "distance": "any; see high_distance",
+   "kind": "silhouette",
+   "basis": "code+observed",
+   "observation": "model 2340 and the player at close range only (implement-1462-w21). Far range is code only."
+  }
+ ],
+ "high_distance": {
+  "rule": "There is no distance limit for a single actor. The stored 'High within depth 40' is wrong. The test reads the depth that the previous actor left, not the depth of the actor being set up. A silhouette leaves 0. So from the first silhouette on, every actor gets one, at any depth.",
+  "start_effect": "Only just after a change to High can the first actors of one frame take the Normal rule: until one follows an actor less than 40 yalms deep. Do not copy that.",
+  "count_limit": "None by rank or count. Only the actors that are drawn cast, so Character Models Displayed is the limit.",
+  "ground_limit": "The ground triangles come from the 3 x 3 block of 4-yalm cells round the feet, so a large monster's silhouette ends 4 to 8 yalms from the feet.",
+  "basis": "code",
+  "ground_limit_observation": "nine 4-yalm cells in the draw log of implement-084c-w25"
+ },
+ "rules_skipped_by_high": [
+  "attached model kinds",
+  "the one-triangle body test",
+  "place code",
+  "20-yalm quad test",
+  "the latched no-shadow state of event opcode 0xC0"
+ ],
+ "none_for_any_setting": [
+  {
+   "rule": "The no-shadow bit of the character packets, or event opcode 0xA5, while set",
+   "basis": "code+observed",
+   "observation": "implement-c399-w70"
+  },
+  {
+   "rule": "Al'Taieu (zone 33) on floor terrain type 8 or 9",
+   "basis": "code+observed",
+   "observation": "type 8 in implement-1462-w69; type 9 not visited"
+  },
+  {
+   "rule": "Feet more than 2 yalms above the camera eye",
+   "basis": "code"
+  },
+  {
+   "rule": "Body alpha 0, so the body is not drawn",
+   "basis": "code+observed",
+   "observation": "implement-c399-w48"
+  },
+  {
+   "rule": "Ground mesh whose flags word is not 0 takes no projected shadow; the flat quad has no such test",
+   "basis": "code+observed",
+   "observation": "implement-c399-w63"
+  }
+ ],
+ "attached_models_normal": {
+  "note": "A mount, rod or chair is a separate actor tied to its owner. Kind names are inferred from how many values each range holds and from the status code that makes them.",
+  "rows": [
+   {
+    "model": "chocobo or mount of another player",
+    "kind": "blob or quad under the mount; none for the rider",
+    "basis": "code"
+   },
+   {
+    "model": "chocobo or mount of the own player",
+    "kind": "one silhouette, sized by the mount's box; the rider's own silhouette is off",
+    "basis": "code",
+    "conflict": "Commit 0a8ae85d0 cites frames where one silhouette 'includes the chocobo'. It does not say whether the rider shows in it."
+   },
+   {
+    "model": "fishing rod or chair of the own player",
+    "kind": "its own silhouette, with its own box and frame",
+    "basis": "code+observed",
+    "observation": "The rod shadow reaches its tip in implement-c399-w39. Kuluu cuts it at the player's frame."
+   },
+   {
+    "model": "fishing rod or chair of another player",
+    "kind": "none",
+    "basis": "code"
+   },
+   {
+    "model": "the other attached effect models",
+    "kind": "none",
+    "basis": "code"
+   }
+  ],
+  "under_high": "Each attached model and each owner lays its own silhouette, so rider and mount overlap."
+ },
+ "size": {
+  "mss": "The larger of the two extents of the actor's box seen along the shadow direction, at least 0.01. The box is the skeleton box of the server status, with yaw and scale.",
+  "terrain_blob_diameter": "mss x 5/27",
+  "flat_quad_width": "mss x 10/27",
+  "silhouette_frame": "mss x 2.4 on the ground; camera 12 x mss from the feet, field of view pi/16, square",
+  "basis": "code+observed",
+  "observation": "computed diameters of 30 models in implement-1462-w21; frame widths in shadow19"
+ },
+ "strength": {
+  "blend": "ground x (1 - 2 x texel x gray), on encoded colour; not fogged, not lit, depth test on, depth write off",
+  "terrain_blob": {
+   "gray_at_feet": 96,
+   "loss_per_yalm": 48,
+   "centre_keeps": 0.262,
+   "at_1_yalm_keeps": 0.631,
+   "zero_at_yalms": 2,
+   "observation": "0.25 to 0.30 near the centre (implement-1462-w21)"
+  },
+  "flat_quad": {
+   "gray": 96,
+   "loss_per_yalm": 0,
+   "centre_keeps": 0.262,
+   "lift_yalms": 0.001,
+   "observation": "0.25 to 0.30 near the centre"
+  },
+  "silhouette": {
+   "gray_at_feet": 64,
+   "loss_per_yalm": 32,
+   "covered_keeps": 0.498,
+   "at_1_yalm_keeps": 0.749,
+   "zero_at_yalms": 2,
+   "observation": "0.49 and 0.50 (implement-084c-w25), 0.50 to 0.53 (implement-c399-w48)"
+  },
+  "answer_to_open_comment": "The silhouette has its own vertex gray, 64 less 32 a yalm, and the same doubling stage as the blob. That is the unidentified gain in character_shadow.rs. Kuluu's 96 and 48 with gain 4/3 give the same product, so only the comment and constants need a change.",
+  "basis": "code+observed"
+ },
+ "slope": {
+  "terrain_kinds": "The texture is projected straight down in x and z on the real ground triangles. Each vertex takes its gray from its own height above or below the feet; triangles with all three at 0 are dropped.",
+  "flat_quad": "level; ground above it hides it",
+  "basis": "code+observed",
+  "observation": "steep edge at (-176,30,-314) in implement-1462-w21"
+ },
+ "fade": {
+  "rule": "No kind thins with distance or with the body's alpha. The gray holds no alpha and the shadow stage does not use the body colour. The shadow is full until the body's alpha byte is 0, then it is off.",
+  "basis": "code+observed",
+  "observation": "player silhouette in implement-c399-w48. For the blob, implement-c399-w66 logged that the body factor is not used.",
+  "contradicts": "The 'full down to 0.8, then in proportion' reading in docs/shadow-and-swing-order-fixes-paired-implement-1462-w69-20261222.json is the alpha of the body, not of the shadow. Its paired frames (large at 7 s, none from 9.5 s) fit both readings."
+ },
+ "silhouette_quality": {
+  "coverage": "Each triangle of the actor is drawn as one flat solid colour. The texture and its alpha are not used, so a cut-out texture casts its whole triangle.",
+  "coverage_basis": "code",
+  "target": "The size of the 3D scene target, not 512 x 512. Bilinear, no blur pass, no mip.",
+  "target_basis": "code",
+  "high_and_normal_for_the_player": "The same draw with the same constants. The softer, lighter High of survey-c8a2-wh (2026-12-01) is not explained by the option. implement-c399-w39 saw one shadow at both values."
+ },
+ "answer_question_4": "No blur, strength constant or resolution makes a distant mob's shadow darker or wider. The kind changes: blob to flat quad at 20 yalms of depth, twice as wide, at full gray over the whole quad.",
+ "kuluu_today": {
+  "file": "kuluu-render-world/src/character_shadow.rs",
+  "agrees": [
+   "Normal for the player on foot and for other actors: kind, size, strength, slope",
+   "20-yalm rule, place code, opcode 0xC0, no-shadow bit, Al'Taieu, eye height, ground flags word"
+  ],
+  "lacks_or_differs": [
+   "No reader of the key 'shadows': Off does not hide, High does not give other actors a silhouette.",
+   "One silhouette camera and one render layer: only one actor can cast a silhouette.",
+   "The own rod shares the player's frame, so it is cut there (kuluu-next-me59l).",
+   "Rod or chair of another player, and the own chair, take a blob from their own box: self_attachments knows only the own mount and rod.",
+   "Another player's rider takes a blob in addition to the mount's blob.",
+   "routine_shadow_gain thins every shadow below alpha 0.8. Branch implement-084c-w380 removes that for the player only.",
+   "Coverage is the lit body's texture alpha, so cut-out texture leaves holes.",
+   "The target is 512 x 512."
+  ]
+ },
+ "parts": [
+  {
+   "part": "A",
+   "title": "Read Config Shadows in the character ground shadows: Off hides every shadow",
+   "owner": "kuluu-render-world/src/character_shadow.rs, update_character_shadows",
+   "change": "Add enum RetailCharacterShadowQuality {High, Normal, Off} and from_values(Option<&ConfigFieldValues>) on key 'shadows', initial 1; 0 High, 1 Normal, 2 Off, other values Normal. On Off take the existing early return: set_shown false three times and the silhouette camera inactive. High acts as Normal until part D. Read it each frame, so a change applies in the next frame. Leave the enhanced sun and point shadow settings alone.",
+   "cleanup": "None beyond the early return; ShadowLight stays, so the direction does not ease again on return.",
+   "tests": [
+    "0, 1, 2, 9 and unset give High, Normal, Off, Normal, Normal",
+    "flat_quad_world with 2: quad hidden, camera inactive; set back to 1: quad shown in the next update",
+    "composition test: the initial constant equals the Misc. page value 1",
+    "Off with the enhanced owner on: the enhanced settings do not change"
+   ],
+   "check": "Zone 270, player at (-223,30.25,111) rot 0, !synmob hold 2340 at 4 yalms: /localsettings shadows off, then normal. Off: ratio under both 1.0 +/- 0.05. Normal: 0.50 under the player, about 0.26 to 0.30 near the blob centre."
+  },
+  {
+   "part": "B",
+   "title": "Ground shadows of mounts, rods and chairs follow their owner",
+   "owner": "character_shadow.rs: a function attachment_shadow(owner_is_self, kind) in place of self_attachments' two fields; ids from mount_actor_rider, rod_angler and chair_sitter",
+   "change": "Normal only. Rod or chair of another player: none. Rider of another player's mount: none; the mount keeps its blob. Own chair: join the player's silhouette until part D gives it a frame of its own. Leave the own rider as it is until the reading below.",
+   "tests": [
+    "rod actor of another player, box 1 yalm: no blob vertices",
+    "chair of another player: none; own chair: no blob, and its meshes are on the silhouette layer",
+    "rider with a drawn mount: one blob, from the mount's box; rider after dismount: its blob returns"
+   ],
+   "check": "Two characters on one flat floor, the second in /sitchair, then with a rod cast, then mounted. Compare the dark area under the second in both clients."
+  },
+  {
+   "part": "C",
+   "title": "Keep every ground shadow at full strength until the body is gone",
+   "owner": "character_shadow.rs, routine_shadow_gain and its caller; after the merge of implement-084c-w380",
+   "change": "Use gain 1 while the body's alpha byte (alpha x 128) is 1 or more and 0 below it, for every actor and also for a death colour.",
+   "tests": [
+    "alpha 1.0, 0.8, 0.4 and 0.01 give 1",
+    "alpha 0.007 and 0 give 0",
+    "blob vertex gray at the feet is 96/255 at alpha 0.4"
+   ],
+   "check": "Do the reading of part C first: it decides between this rule and the older one."
+  },
+  {
+   "part": "D",
+   "title": "Shadows High: every actor casts its own silhouette",
+   "owner": "character_shadow.rs: ShadowEntities, tag_silhouette_meshes, update_character_shadows, load_shadow_assets",
+   "change": "Replace the one silhouette by a pool of slots. A slot owns a render layer, a camera, a target, a material and a ground mesh. Give a slot to each caster: Normal, the player and its attached models; High, every drawn actor and attached model. Size each from its own status box (ShadowCaster::corners), the drawn bounds when there is none. High skips the attachment rule, the one-triangle test, place code, quad test and opcode 0xC0. It keeps the no-shadow bit, opcode 0xA5, Al'Taieu, eye height and alpha 0. Clip the ground to the 3 x 3 block of 4-yalm cells at the feet. Give zero coverage outside the frame.",
+   "values": "frame 2.4 x mss, camera distance 12 x mss, field of view pi/16, gray 64 less 32 a yalm, doubled",
+   "cleanup": "Free a slot when its actor despawns, on zone change, on logout and when the setting leaves High: hide the ground mesh, stop the camera, take the layer off the meshes. Keep free slots for reuse. No camera runs for a free slot.",
+   "tests": [
+    "High, three actors at 5, 25 and 45 yalms: three silhouettes, no blob, no quad",
+    "High to Normal: only the player's slot is live, the other meshes are off their layers, one blob and two quads return",
+    "High with place code or op_c0: silhouette; with the no-shadow bit: none",
+    "mss 20 (frame 48 yalms) at feet (0,0): no vertex of a one-yalm test grid outside -4..8 on x or z",
+    "despawn frees the slot, and the next actor reuses it",
+    "Normal: the player's vertices equal those of today"
+   ],
+   "check": "Fixture of part A with a second mob at 45 yalms, High: silhouettes under all three, 0.50 on covered ground. Record frame time with 25 actors at --fps-cap 60 and --fps-divisor 1.",
+   "also_settles": "kuluu-next-me59l: the own rod gets its own slot, so its line reaches the tip"
+  },
+  {
+   "part": "E",
+   "title": "Draw silhouettes solid at the scene's resolution, and correct the gray constants",
+   "owner": "character_shadow.rs (silhouette_target, the constants) and character_shadow.wesl; a silhouette material for the capture layer",
+   "change": "Draw capture meshes with an unlit, solid, untextured, two-sided material, so coverage is 1 inside each triangle at any body opacity. Then remove silhouette_coverage_gain. Name the grays 64 and 32 with gain 2 and rewrite the comment on SILHOUETTE_DARKENING_GAIN. Size the player's target from the 3D scene view; choose a smaller size for the others only if frame time needs it, and measure the edge.",
+   "tests": [
+    "2 x 64 / 255 equals today's 96/255 x 4/3 within 1e-6; the same at 1 yalm: 64/255",
+    "coverage of a fully cut-out triangle is 1",
+    "coverage at body opacity 0.5 is 1"
+   ],
+   "check": "Do the cut-out reading first. Then High, same mob, both clients."
+  }
+ ],
+ "proposed_beads": [
+  "A: Config Shadows Off hides character ground shadows",
+  "B: Ground shadows of mounts, rods and chairs follow their owner",
+  "C: Keep ground shadows at full strength until the body is gone (after kuluu-next-f6s0.32.7.18)",
+  "D: Shadows High gives every actor its own silhouette (settles kuluu-next-me59l)",
+  "E: Solid silhouettes at scene resolution"
+ ],
+ "order": "A first and alone. B and C are independent of each other. D after A and B. E after D.",
+ "unverified": [
+  {
+   "point": "High has no distance limit",
+   "reading": "Reference, High, zone 270 fixture, held mob 2340 at 4 yalms and a second at 45. Wait 1 s after the change. Look for a silhouette under the far mob; read the gray ratio on covered ground (0.50 against 0.26 for a quad centre)."
+  },
+  {
+   "point": "High and Normal are the same for the player",
+   "reading": "Reference, same pose, Vana time held, Normal then High within 5 s. Mean ratio on the shadow; expect a difference under 0.02."
+  },
+  {
+   "point": "Cut-out texture casts solid",
+   "reading": "Reference, High, a mob with visible cut-out edges held at 3 yalms, camera pitched down. See whether the holes show in the shadow. The lattice under model 2340 in opt_high_ref.png must come from triangles, not from texture alpha; if it is texture, this rule is wrong."
+  },
+  {
+   "point": "A blob does not thin with the body",
+   "reading": "Reference, any mob death in zone 270 at 15 frames a second or more. Ratio at the blob centre while the body fades from full to gone: constant near 0.26, or rising."
+  },
+  {
+   "point": "Own mount: rider missing from the silhouette",
+   "reading": "Reference, Normal, own player on a chocobo, low sun from the side, flat ground. Look for the rider above the mount's back in the shadow."
+  },
+  {
+   "point": "Rod and chair of another player cast nothing",
+   "reading": "Reference, second character with a rod cast, then in /sitchair, at 5 yalms. Look for a second patch in addition to the character's blob."
+  },
+  {
+   "point": "Rider of another player's mount casts nothing",
+   "reading": "Reference, second character mounted at 5 yalms: one patch, sized by the mount's box."
+  },
+  {
+   "point": "Indoor half",
+   "reading": "No indoor branch exists apart from the place code and the area light direction. Mog House, Off, Normal, High: silhouette of the player under Normal and High; under High also one under the Moogle, on the floor triangles."
+  },
+  {
+   "point": "Character selection screen under Off or High",
+   "reading": "Not read. Set Off in game, log out to character selection, look for the shadow. Until then apply the setting in the world only."
+  }
+ ]
+}
