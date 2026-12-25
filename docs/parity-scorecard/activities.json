@@ -863,6 +863,15 @@
    "bead": "kuluu-next-f6s0.18.11.8.12.1",
    "evidence": "2026-12-25 MacBookPro, Kuluu e00492145 on private local slot 1: docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json (artifacts/implement-084c-w400/garden/); reference half: docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json (artifacts/implement-084c-w370/garden/)",
    "identity": "084c-w400-e00492145"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo digging: Commands list Dig row on refused ground",
+   "status": "unverified",
+   "reason": "Kuluu 4ca91164f leaves Dig out of the list on refused ground. The reference list was not observed there.",
+   "bead": "kuluu-next-1yjl.93",
+   "evidence": "docs/style-lock-zone-in-and-dig-gates-kuluu-check-implement-084c-w455-20261225.json",
+   "identity": "november"
   }
  ]
 }
