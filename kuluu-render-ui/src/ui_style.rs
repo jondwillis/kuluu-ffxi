@@ -734,6 +734,12 @@ pub mod theme {
     /// Opaque FRAME_BG for any panel that must hide the rows it overlaps.
     pub const OPAQUE_FRAME_BG: Color = MAP_BACKING;
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
+    /// The unfilled track and the thumb of a list scroll bar, sampled from the
+    /// reference's RoE, item, equipment set and Config lists
+    /// (docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json,
+    /// kuluu-next-zqlo.31.135).
+    pub const SCROLL_TRACK: Color = Color::srgb_u8(118, 114, 166);
+    pub const SCROLL_THUMB: Color = Color::srgb_u8(255, 222, 228);
     /// The lobby's pill buttons, sampled from the reference: a blue-violet
     /// pill, an orange one with gold lettering on the cursor
     /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).

@@ -54,8 +54,6 @@ const TITLE_ROOM_PT: f32 = space::LIST_PANE_WIDTH.pt()
     - 2.0 * HEADING_INDENT.pt()
     - space::SCROLL_BAR_WIDTH.pt();
 const HEADING_BAR: Color = Color::srgba_u8(115, 102, 140, 140);
-const SCROLL_TRACK: Color = Color::srgb_u8(51, 59, 107);
-const SCROLL_THUMB: Color = Color::srgb_u8(214, 150, 160);
 
 /// Spawns the list window in `spawn_schedule` and keeps it current. The
 /// window is an `InGameEntity`, so session cleanup removes it.
@@ -328,7 +326,7 @@ pub(super) fn spawn_scroll_bar(body: &mut ChildSpawnerCommands, thumb: impl Bund
             flex_shrink: 0.0,
             ..default()
         },
-        BackgroundColor(SCROLL_TRACK),
+        BackgroundColor(theme::SCROLL_TRACK),
     ))
     .with_child((
         thumb,
@@ -337,7 +335,7 @@ pub(super) fn spawn_scroll_bar(body: &mut ChildSpawnerCommands, thumb: impl Bund
             width: Val::Percent(100.0),
             ..default()
         },
-        BackgroundColor(SCROLL_THUMB),
+        BackgroundColor(theme::SCROLL_THUMB),
     ));
 }
 
