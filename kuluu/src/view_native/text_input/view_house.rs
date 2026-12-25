@@ -26,7 +26,9 @@ use kuluu_snapshot::{InventoryItem, SceneSnapshot, Stage};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction, ProviderMenuBridge};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
-use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+use crate::view_native::command_surface::{
+    error_message, system_message, CommandFeedback, MessageResource,
+};
 use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::StorageCommandIssued;
 use crate::view_native::{input::handle_input_system, AppPhase};
@@ -981,6 +983,37 @@ fn locker_notice(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedb
         })
 }
 
+/// The Moogle's line as a container command opens its window in the own Mog
+/// House. The Mog Locker, Mog Satchel and Mog Safe 2 were not observed
+/// opening there, and the Recycling Bin printed nothing
+/// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+fn command_moogle_line(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedback> {
+    use ffxi_proto::map::container::{
+        LOC_MOGCASE, LOC_MOGSACK, LOC_MOGSAFE, LOC_STORAGE, LOC_WARDROBE, LOC_WARDROBE2,
+        LOC_WARDROBE3, LOC_WARDROBE4, LOC_WARDROBE5, LOC_WARDROBE6, LOC_WARDROBE7, LOC_WARDROBE8,
+    };
+    let listed = matches!(
+        container,
+        LOC_MOGSAFE
+            | LOC_STORAGE
+            | LOC_MOGSACK
+            | LOC_MOGCASE
+            | LOC_WARDROBE
+            | LOC_WARDROBE2
+            | LOC_WARDROBE3
+            | LOC_WARDROBE4
+            | LOC_WARDROBE5
+            | LOC_WARDROBE6
+            | LOC_WARDROBE7
+            | LOC_WARDROBE8
+    );
+    (listed && snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house()).then_some(
+        CommandFeedback::MoogleLine {
+            index: system_message::MOOGLE_LOOK_AFTER_ITEMS,
+        },
+    )
+}
+
 /// What a container command prints instead of opening its window, when the
 /// character cannot use the container here.
 fn command_refusal(
@@ -1064,6 +1097,9 @@ fn open_from_command(
         };
         if let Some(notice) = locker_notice(snapshot, container.id) {
             feedback.write(CommandFeedbackEmitted(notice));
+        }
+        if let Some(line) = command_moogle_line(snapshot, container.id) {
+            feedback.write(CommandFeedbackEmitted(line));
         }
         view.origin = StorageOrigin::Command;
         *mode = next;

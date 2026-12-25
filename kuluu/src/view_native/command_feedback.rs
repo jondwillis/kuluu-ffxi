@@ -149,6 +149,29 @@ impl FeedbackTables {
     }
 }
 
+/// The speaker the client puts before a Moogle's system-message entry.
+const MOOGLE_PREFIX: &str = "Moogle : ";
+
+/// The lines of a Moogle's system-message entry, in the entry's chat mode.
+fn moogle_lines(tables: &mut FeedbackTables, root: &DatRoot, index: u16) -> Vec<ChatLine> {
+    let Some(line) = tables.compose(root, MessageResource::System, index, MessageArgs::default())
+    else {
+        return Vec::new();
+    };
+    let mut lines = table_lines(line);
+    if let Some(first) = lines.first_mut() {
+        first.text.insert_str(0, MOOGLE_PREFIX);
+        first.spans.insert(
+            0,
+            ChatSpan {
+                text: MOOGLE_PREFIX.to_string(),
+                kind: ChatSpanKind::Text,
+            },
+        );
+    }
+    lines
+}
+
 /// The number slot of a fixed-mode table entry.
 const NUMBER_SLOT: &str = "%d";
 
@@ -311,6 +334,9 @@ pub fn chat_lines(
             })
             .unwrap_or_default()
         }
+        CommandFeedback::MoogleLine { index } => root
+            .map(|root| moogle_lines(tables, root, index))
+            .unwrap_or_default(),
         CommandFeedback::ModeLine { log_mode, text } => vec![mode_line(Some(log_mode), text)],
         CommandFeedback::ModeLines { log_mode, lines } => lines
             .into_iter()
@@ -371,7 +397,9 @@ impl Plugin for CommandFeedbackPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::view_native::command_surface::{basic_message, error_message, notice_message};
+    use crate::view_native::command_surface::{
+        basic_message, error_message, notice_message, system_message,
+    };
 
     fn texts(lines: &[ChatLine]) -> Vec<(Option<u8>, &str)> {
         lines
@@ -400,6 +428,25 @@ mod tests {
             "the first feedback already logged the feature"
         );
         assert!(chat_lines(first(), &mut FeedbackTables::default(), None).is_empty());
+    }
+
+    #[test]
+    fn the_installed_storage_entry_reads_as_the_moogles_line() {
+        let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+            return;
+        };
+        let root = DatRoot::open(dir).expect("install");
+        let lines = chat_lines(
+            CommandFeedback::MoogleLine {
+                index: system_message::MOOGLE_LOOK_AFTER_ITEMS,
+            },
+            &mut FeedbackTables::default(),
+            Some(&root),
+        );
+        assert_eq!(
+            texts(&lines),
+            [(Some(141), "Moogle : I'll look after your items, kupo!")]
+        );
     }
 
     #[test]
