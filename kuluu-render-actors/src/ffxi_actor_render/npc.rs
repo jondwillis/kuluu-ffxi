@@ -582,6 +582,36 @@ mod tests {
         }
     }
 
+    /// Kupipi's first Info chunk sets no scale, movement or footstep byte; later ones do. The
+    /// Rarab model holds one Info chunk and keeps its scale.
+    #[test]
+    fn installed_model_scale_and_footstep_read_every_info_chunk() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for (file_id, scales, movement, footstep) in [
+            (99_909, [0.82, 0.87, 0.92], MovementType::Walking, (1, 0)),
+            (1569, [0.85, 1.0, 1.15], MovementType::Walking, (4, 0)),
+        ] {
+            let loaded = load_npc(&root, file_id).expect("NPC model loads");
+            for (graph_size, want) in (0u8..).zip(scales) {
+                let subject = ActorSubject::Npc {
+                    file_id,
+                    graph_size,
+                    scale_percent: None,
+                };
+                let scale: f32 = actor_model_scale(&subject, loaded.cib);
+                assert!(
+                    (scale - want).abs() < 1e-6,
+                    "file {file_id} size class {graph_size}: scale {scale}, want {want}"
+                );
+            }
+            let actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+            assert_eq!(actor.movement_type(), movement, "file {file_id}");
+            assert_eq!(actor.primary_footstep(), Some(footstep), "file {file_id}");
+        }
+    }
+
     #[test]
     fn selector_reads_authored_payload_instead_of_file_adjacency() {
         assert_eq!(select_base(&initializer(1976)), Ok(1976));

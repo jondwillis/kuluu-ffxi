@@ -332,9 +332,89 @@ mod tests {
             .expect("motion stage");
         assert_eq!(&motion.stage.id, b"at0?");
 
-        let cib = dir.first_cib().expect("cib");
+        let cib = dir.merged_cib().expect("cib");
         assert_eq!(cib.motion_index, 2);
         assert_eq!(cib.motion_option, 1);
+    }
+
+    /// The files the NPC model ids 0..4700 name: the four ranges of the model-to-file rule.
+    const NPC_MODEL_FILES: [std::ops::Range<u32>; 4] = [
+        1300..2800,
+        51_795..53_295,
+        99_907..100_407,
+        101_739..102_939,
+    ];
+
+    fn read_file(root: &crate::archive::DatRoot, file_id: u32) -> Option<ResourceDir> {
+        let loc = root.resolve(file_id).ok()?;
+        let bytes = std::fs::read(loc.path_under(root)).ok()?;
+        Some(ResourceDir::from_bytes(bytes))
+    }
+
+    /// Every Info chunk of a model alone, in file order.
+    fn info_chunks(dir: &ResourceDir) -> Vec<Cib> {
+        crate::chunk::walk(dir.bytes())
+            .flatten()
+            .filter(|chunk| chunk.kind == ChunkKind::Cib as u8)
+            .filter_map(|chunk| Cib::parse(chunk.name, chunk.data).ok())
+            .collect()
+    }
+
+    // Retail-byte guard (skips without an install). Kupipi's model holds five Info chunks: the
+    // footstep material is in the second and the scale and movement byte are in the last
+    // (docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json).
+    #[test]
+    fn real_dat_kupipi_info_comes_from_its_later_chunks() {
+        use crate::cib::{MovementType, CIB_UNSET};
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let dir = read_file(&root, 99_909).expect("Kupipi model DAT");
+        let chunks = info_chunks(&dir);
+        assert_eq!(chunks.len(), 5);
+        assert_eq!(chunks[0].scale, [CIB_UNSET; 4]);
+        assert_eq!(chunks[0].footstep_material, CIB_UNSET);
+        assert_eq!(chunks[0].movement_type, MovementType::Unset);
+
+        let info = dir.merged_cib().expect("Kupipi carries Info chunks");
+        assert_eq!(info.scale, [82, 87, 92, 0]);
+        assert_eq!((info.footstep_material, info.footstep_size), (1, 0));
+        assert_eq!(info.movement_type, MovementType::Walking);
+        assert_eq!(info.motion_index, 4);
+        assert_eq!(info.standard_joint, Some(113));
+        assert_eq!(info.body_armour_waist, 2);
+    }
+
+    // Retail-byte guard (skips without an install) over game 30261102_0, the baseline that
+    // `scripts/cargo.py` selects: 261 of its 2733 NPC models with an Info chunk set a scale
+    // byte in a later chunk. A model with one chunk reads exactly that chunk.
+    #[test]
+    fn real_dat_261_npc_models_set_their_scale_in_a_later_info_chunk() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let (mut models, mut one_chunk, mut later_scale) = (0, 0, 0);
+        for file_id in NPC_MODEL_FILES.into_iter().flatten() {
+            let Some(dir) = read_file(&root, file_id) else {
+                continue;
+            };
+            let chunks = info_chunks(&dir);
+            let merged = dir.merged_cib();
+            let Some(first) = chunks.first() else {
+                assert_eq!(merged, None, "file {file_id}");
+                continue;
+            };
+            models += 1;
+            let merged = merged.expect("an Info chunk gives a merged view");
+            if chunks.len() == 1 {
+                one_chunk += 1;
+                assert_eq!(merged, *first, "file {file_id}");
+            }
+            if merged.scale != first.scale {
+                later_scale += 1;
+            }
+        }
+        assert_eq!((models, one_chunk, later_scale), (2733, 2390, 261));
     }
 
     /// A scheduler chunk whose parse fails must not vanish silently: the clean set keeps only
