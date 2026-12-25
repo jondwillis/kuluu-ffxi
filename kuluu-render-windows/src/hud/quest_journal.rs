@@ -861,6 +861,98 @@ mod tests {
         }
     }
 
+    fn root_app() -> App {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            let projection = MenuProjectionKey {
+                route: MenuRoute::Quests,
+                page: MenuPageId::ROOT,
+                generation: MenuProjectionGeneration::new(1),
+            };
+            let selection = MenuRowSelection {
+                projection,
+                row: MenuRowId(0),
+            };
+            let rows: Vec<_> = ["Current", "Completed", "Current", "Vana'Bout"]
+                .into_iter()
+                .enumerate()
+                .map(|(at, label)| (at, selection, label.to_owned(), true))
+                .collect();
+            let root = QuestsRootView {
+                heading: "Records of Eminence".into(),
+                current_count: "1/30".into(),
+                counters: ["Plaudits", "Sparks", "Unity Accolades"]
+                    .map(|label| (label.to_owned(), "0".to_owned()))
+                    .to_vec(),
+            };
+            commands
+                .spawn(Node::default())
+                .with_children(|panel| spawn_root(panel, &root, &rows, 0));
+        });
+        app.update();
+        app
+    }
+
+    fn parent_of(world: &mut World, label: &str) -> Entity {
+        world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .find(|(text, _)| text.0 == label)
+            .map(|(_, child_of)| child_of.parent())
+            .expect("the text is drawn")
+    }
+
+    #[test]
+    fn the_root_count_and_counters_start_their_second_column() {
+        let mut app = root_app();
+        let world = app.world_mut();
+        let count_column = parent_of(world, "1/30");
+        let row = world.get::<ChildOf>(count_column).unwrap().parent();
+        assert!(world.get::<Row>(row).is_some(), "a column of the row");
+        let columns: Vec<Entity> = world.get::<Children>(row).unwrap().iter().collect();
+        assert_eq!(columns.last(), Some(&count_column));
+        let name_column = columns[columns.len() - 2];
+        let name = world.get::<Node>(name_column).unwrap();
+        assert_eq!(name.width, ROOT_NAME_COLUMN.val());
+        assert_eq!(name.flex_shrink, 0.0);
+        assert_eq!(
+            world.get::<Node>(count_column).unwrap().justify_content,
+            JustifyContent::FlexStart
+        );
+        assert_eq!(
+            world.get::<Node>(row).unwrap().padding.right,
+            ROOT_END_INSET.val()
+        );
+
+        let column = parent_of(world, "Unity Accolades :");
+        let node = world.get::<Node>(column).unwrap();
+        assert_eq!(node.width, COUNTER_COLUMN.val());
+        assert_eq!(node.flex_shrink, 0.0);
+        let line = world.get::<ChildOf>(column).unwrap().parent();
+        let line = world.get::<Node>(line).unwrap();
+        assert_eq!(line.padding.right, ROOT_END_INSET.val());
+        assert_eq!(line.column_gap, COUNTER_GAP.val());
+    }
+
+    #[test]
+    fn the_records_heading_is_centred_in_a_row_and_the_root_has_a_top_gap() {
+        let mut app = root_app();
+        let world = app.world_mut();
+        let slot = parent_of(world, "Records of Eminence");
+        let slot = world.get::<Node>(slot).unwrap();
+        assert_eq!(slot.height, ROOT_ROW_HEIGHT.val());
+        assert_eq!(slot.align_items, AlignItems::Center);
+        assert_eq!(
+            window_padding(&Drawn::Root(QuestsRootView::default())).top,
+            ROOT_TOP_PADDING.val()
+        );
+        let list = Drawn::Page(QuestJournalPage::Card {
+            name: String::new(),
+            lines: Vec::new(),
+        });
+        assert_eq!(window_padding(&list).top, space::GUTTER.val());
+    }
+
     #[test]
     fn the_journal_text_takes_the_proportional_list_face() {
         use crate::hud::typography::ProportionalFace;
