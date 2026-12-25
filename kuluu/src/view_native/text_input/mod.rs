@@ -1540,6 +1540,7 @@ fn self_state_facts<'a>(
         costume: snapshot
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
+        own_mog_house: snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house(),
         in_event: snapshot.dialog.is_some(),
         fishing: self_is_fishing(snapshot),
         ..info_facts(scene_state, slash_writers)

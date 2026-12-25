@@ -36,7 +36,7 @@ use kuluu_snapshot::{
 
 use crate::state::{
     DeliveryBoxNo, DeliveryBoxOp, DeliveryItem, DialogGrid, DialogGridCell, DialogState,
-    JobInfoState, MogHouseExit, MyRoomInfo,
+    JobInfoState, MogHouseExit, MogMenuRow, MyRoomInfo,
 };
 
 /// Synthetic client-local actor ids, kept in a reserved top-of-range block: LSB
@@ -821,6 +821,22 @@ impl LocalMenuSession {
         self.job_info = job_info;
         let menu = self.root_menu();
         self.open_root(menu)
+    }
+
+    /// Takes `row` of the open Mog Menu. `None` when the menu draws it dim or
+    /// does not list it.
+    pub fn take_root_row(&mut self, row: MogMenuRow) -> Option<Advance> {
+        let wanted = match row {
+            MogMenuRow::Layout => LAYOUT_ROW,
+            MogMenuRow::Gardening => GARDENING_ROW,
+        };
+        let choice = self
+            .levels
+            .last()?
+            .rows
+            .iter()
+            .position(|(label, action)| label == wanted && !matches!(action, Action::Inert))?;
+        Some(self.advance(Some(choice as u32)))
     }
 
     /// Takes the newest job data the server sent, so the grid shows a change

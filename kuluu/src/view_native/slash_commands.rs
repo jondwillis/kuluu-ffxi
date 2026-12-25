@@ -6,8 +6,8 @@ use kuluu_render::Preset;
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
 use kuluu_session::state::{
-    ActionKind, AgentCommand, CheckKind, ConfigFlag, FlagChange, HealMode, ReqLogoutKind,
-    StyleLockMode,
+    ActionKind, AgentCommand, CheckKind, ConfigFlag, FlagChange, HealMode, MogMenuRow,
+    ReqLogoutKind, StyleLockMode,
 };
 
 use crate::view_native::client_options::{OptionCommand, OptionRequest, Switch};
@@ -180,6 +180,8 @@ pub struct SlashFacts<'a> {
     pub costume: bool,
     /// The ground under the player or the zone refuses a chocobo dig.
     pub dig_refused: bool,
+    /// The player stands in their own Mog House.
+    pub own_mog_house: bool,
     /// An event frame is up.
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.
@@ -1180,6 +1182,50 @@ impl Plugin for ConflictCommandsPlugin {
             .resource_mut::<SlashCommandRegistry>()
             .register("Conflict", CONFLICT_COMMANDS)
             .unwrap_or_else(|e| panic!("ConflictCommandsPlugin: {e}"));
+    }
+}
+
+/// The Mog House words that take a Mog Menu row
+/// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+pub(crate) const MOG_HOUSE_COMMANDS: &[Command] = &[
+    Command {
+        names: &["layout"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "rearrange the furniture in your Mog House",
+        handler: |c| mog_menu_row_command(c, MogMenuRow::Layout),
+    },
+    Command {
+        names: &["garden"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "grow plants in your flowerpots",
+        handler: |c| mog_menu_row_command(c, MogMenuRow::Gardening),
+    },
+];
+
+/// Both words with an argument are unobserved.
+fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
+    if !c.rest.is_empty() {
+        unsupported(c)
+    } else if c.facts.own_mog_house {
+        SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row })
+    } else {
+        command_error(c)
+    }
+}
+
+/// Owns the Mog House words: registers [`MOG_HOUSE_COMMANDS`] with the shared
+/// dispatcher. With this plugin omitted they are unclaimed.
+pub struct MogHouseCommandsPlugin;
+
+impl Plugin for MogHouseCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Mog House", MOG_HOUSE_COMMANDS)
+            .unwrap_or_else(|e| panic!("MogHouseCommandsPlugin: {e}"));
     }
 }
 
@@ -2284,6 +2330,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
         .register("Social status", SOCIAL_STATUS_COMMANDS)
         .unwrap();
     registry.register("Storage", STORAGE_COMMANDS).unwrap();
+    registry.register("Mog House", MOG_HOUSE_COMMANDS).unwrap();
     registry
         .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)
         .unwrap();
@@ -2507,9 +2554,7 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 const BARE_COMMAND_ERRORS: &[&str] = &[
     "befriend",
     "mailbox",
-    "layout",
     "remodel",
-    "garden",
     "seacom",
     "deliverybox",
     "sendpost",

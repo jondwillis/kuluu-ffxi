@@ -697,6 +697,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::ChangeJob { .. }
             | AgentCommand::MarkKeyItemsSeen { .. }
             | AgentCommand::OpenMogMenu
+            | AgentCommand::OpenMogMenuRow { .. }
             | AgentCommand::DebugDrive { .. }
             | AgentCommand::DebugHeights
             | AgentCommand::Screenshot { .. }
