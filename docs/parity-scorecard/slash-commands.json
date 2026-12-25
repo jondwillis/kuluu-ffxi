@@ -2774,7 +2774,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference prints 'You cannot use that command while changing the layout of your room.' (mode 123); Kuluu 4ca91164f prints 'You cannot use that command at this time.' for /bank in Layout.",
-   "bead": "kuluu-next-1yjl.123",
+   "bead": "kuluu-next-1yjl.127",
    "evidence": "docs/command-sweep-followups-kuluu-check-implement-084c-w453-20261225.json",
    "identity": "084c-w453-4ca91164f"
   }

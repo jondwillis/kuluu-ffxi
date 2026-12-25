@@ -58,6 +58,9 @@
   "delivery/count-prompt": [
    {"path": "artifacts/implement-084c-w248/delivery-count-prompt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Delivery count prompt"}
   ],
+  "disconnect/connection-lost": [
+   {"path": "artifacts/implement-084c-w458/run1-90/cap/ref/f000110.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "--timing, 1280x720", "date": "2026-12-25", "record": "docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json", "note": "FFXI-4001 notice after 90 s of map silence"}
+  ],
   "equip-set/edit": [
    {"path": "artifacts/implement-084c-w115/equipset_edit_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Edit Equip. Set: item list with its \"Storage Options\" header row"}
   ],

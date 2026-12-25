@@ -1,0 +1,37 @@
+{
+ "schema": "kuluu-half-check/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w462",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "beads": ["kuluu-next-yxn4.11.4"],
+ "identity": {
+  "host": "MacBook",
+  "kuluu": "commit 9219f51ea (build/implement-084c-stage5/bin/kuluu-9219f51ea), --timing, baseline menu profile",
+  "reference": "not launched. The stored observation docs/manaclipper-departure-camera-paired-implement-084c-w376-20261225.json covers the hold rule on the Manaclipper only; it does not cover the ferry or airship sequence length. Those lengths come from the ship DAT headers, not from a reference observation.",
+  "server": "synthetic_provider.py local slot 0, --why transport, released",
+  "character": "Surveythrn (charid 14) on a local copy of account sv3nat1114"
+ },
+ "evidence_dir": "artifacts/implement-084c-w462 (local only; not published to the share)",
+ "inputs": "!addtime computed from the zone.yaml transport offsets and phases (departing starts at second 234 of 1152 for the Selbina ferry, 176 of 864 for the Port Bastok airship), then !zone. Bystander, no ticket. The ship ends its path about 2000 (ferry) and 400 (airship) yalms from the dock, so the character was moved with !pos to near the path end (ferry: !pos 1850 -15 -60 zone 248; airship: !pos 300 -55 60 zone 236) and the camera turned to the path end. Frames by key-drive screenshot about every 0.3 s around the sequence end.",
+ "definition": "seconds after the first entities reading with ship animation 19 (poll about every 0.1 to 0.3 s)",
+ "ferry": {
+  "route": "Selbina to Mhaura, zone 248, ship 17793088, DAT file 31008 (ROM/62/117.DAT) seq1",
+  "sequence_frames": 2400,
+  "sequence_s": 40.0,
+  "status2_s": 38.01,
+  "last_drawn_s": 39.53,
+  "first_gone_s": 39.87,
+  "dock_run": "A first departure watched from the pier (status 2 at 37.77 s) shows the ship leave the view by about 22 s, so it does not time the hide."
+ },
+ "airship": {
+  "route": "Port Bastok to Jeuno, zone 236, ship 17743971, DAT file 31004 (ROM/62/113.DAT) seq1",
+  "sequence_frames": 2400,
+  "sequence_s": 40.0,
+  "status2_s": 36.67,
+  "last_drawn_s": 39.35,
+  "first_gone_s": 39.66
+ },
+ "result": "Both ships stay drawn after status DISAPPEAR and are gone when the 40 s sequence ends. Pass.",
+ "not_seen": "No effect model drawn as deck geometry (kuluu-next-yxn4.11.7) was visible on these two ships in the checked frames.",
+ "scorecard": "No row changed. No row records a bystander ferry or airship departure for this Bead."
+}
