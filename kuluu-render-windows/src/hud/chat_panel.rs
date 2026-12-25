@@ -3715,6 +3715,41 @@ mod tests {
     }
 
     #[test]
+    fn the_log_stays_over_every_region_info_map_page() {
+        use crate::hud::conquest_map::CONQUEST_PAGE;
+        use crate::hud::menu_navigation::MenuRoute;
+        use crate::hud::region_maps::RegionMap;
+        use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
+
+        for page in RegionMap::ALL
+            .map(RegionMap::page)
+            .into_iter()
+            .chain([CONQUEST_PAGE])
+        {
+            let mut app = chat_layout_app();
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+                channel: ChatChannel::System,
+                text: "A line".into(),
+                ..default()
+            }];
+            settle_chat(&mut app);
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                    route: MenuRoute::RegionInfo,
+                    page,
+                }));
+            app.update();
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<&Visibility, With<ChatPanel>>();
+            assert_ne!(
+                *panels.single(world).unwrap(),
+                Visibility::Hidden,
+                "{page:?}"
+            );
+        }
+    }
+
+    #[test]
     fn oversized_newest_chat_row_stays_visible_within_existing_compact_bounds() {
         let mut app = chat_layout_app();
         app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
