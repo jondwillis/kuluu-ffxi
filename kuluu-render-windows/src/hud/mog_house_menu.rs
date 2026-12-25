@@ -1253,6 +1253,93 @@ mod tests {
         assert!(choosers.iter(world).all(|covers| !covers));
     }
 
+    /// artifacts/implement-084c-w412/02-mogsafe2-chooser.png and the Layout
+    /// and Remove All frames of the reference draw these rows as pills.
+    #[test]
+    fn the_layout_menus_and_their_safe_chooser_draw_pill_rows() {
+        let labels =
+            |rows: &[&str]| -> Vec<String> { rows.iter().map(|row| row.to_string()).collect() };
+        for (level, rows) in [
+            (
+                MogHouseMenuLevel::Layout,
+                labels(&["Layout", "Remove All", "Back"]),
+            ),
+            (
+                MogHouseMenuLevel::LayoutItem,
+                labels(&["Rearrange", "Remove", "Layout", "Remove All"]),
+            ),
+            (
+                MogHouseMenuLevel::LayoutSafe,
+                labels(&["Mog Safe", "Mog Safe 2"]),
+            ),
+        ] {
+            let shown = presentation(
+                level,
+                &rows,
+                &[],
+                Some(1),
+                true,
+                None,
+                ["", ""],
+                |_| None,
+                false,
+            );
+            for list in [shown.lower, shown.chooser].into_iter().flatten() {
+                assert!(list.rows.iter().all(|row| row.pill), "{level:?}");
+            }
+        }
+    }
+
+    /// artifacts/implement-084c-w412/02-mogsafe2-chooser.png: a furnishing's
+    /// menu stays behind the chooser it opened, with Layout marked.
+    #[test]
+    fn the_menu_that_opened_the_safe_chooser_stays_behind_it() {
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        let mut app = App::new();
+        app.insert_resource(SceneState::default())
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .init_resource::<MogHouseMenuHelp>()
+            .add_systems(Startup, spawn_mog_house_menu)
+            .add_systems(Update, update_mog_house_menu);
+        let mut lower = |level: MogHouseMenuLevel, rows: &[&str]| {
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                choices: rows.iter().map(|row| row.to_string()).collect(),
+                ..Default::default()
+            });
+            app.update();
+            let world = app.world_mut();
+            world
+                .query_filtered::<&MenuList, With<MogHouseMenuWindow>>()
+                .single(world)
+                .unwrap()
+                .clone()
+        };
+        let safes = ["Mog Safe", "Mog Safe 2"];
+        for (level, rows, layout_row) in [
+            (
+                MogHouseMenuLevel::LayoutItem,
+                &["Rearrange", "Remove", "Layout", "Remove All"][..],
+                2,
+            ),
+            (
+                MogHouseMenuLevel::Layout,
+                &["Layout", "Remove All", "Back"][..],
+                0,
+            ),
+        ] {
+            lower(level, rows);
+            let behind = lower(MogHouseMenuLevel::LayoutSafe, &safes);
+            let drawn: Vec<&str> = behind.rows.iter().map(|row| row.label.as_str()).collect();
+            assert_eq!(drawn, rows);
+            assert_eq!(behind.cursor, Some(layout_row));
+            assert!(!behind.focused);
+        }
+    }
+
     #[test]
     fn a_frame_longer_than_the_slots_is_clipped() {
         let choices = vec!["Storage".to_string(); MOG_MENU_ROWS + 2];
