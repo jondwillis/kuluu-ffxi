@@ -35,6 +35,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import lease  # noqa: E402
+import lsof_deadline  # noqa: E402
 
 
 PAIRED = r"(?:paired|re-?trial|both clients|frames? match)"
@@ -121,11 +122,16 @@ def blockers_of(issue):
 
 
 def process_cwds():
-    output = run("lsof", "-a", "-d", "cwd", "-Fn", check=False)
+    """The cwd of each process, or None when `lsof` gives no answer."""
+    try:
+        output = lsof_deadline.lsof("-a", "-d", "cwd", "-Fn", wait=60.0).stdout
+    except lsof_deadline.NoAnswer:
+        return None
     return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
 
 
 def merged_worktrees():
+    """Merged clean worktrees that no process uses, or None when the use of a worktree is unknown."""
     entries, current = [], {}
     for line in run("git", "worktree", "list", "--porcelain").splitlines() + [""]:
         if not line:
@@ -137,6 +143,8 @@ def merged_worktrees():
         current[key] = value or True
     main = os.path.realpath(ROOT)
     busy = process_cwds()
+    if busy is None:
+        return None
     found = []
     for entry in entries:
         path = os.path.realpath(entry["worktree"])
@@ -178,7 +186,11 @@ def main(argv=None):
         print(f"  {issue['id']}  {issue.get('assignee') or '-'}  \"{' '.join(phrase.split())[:80]}\"")
 
     trees = merged_worktrees()
-    print(f"Merged clean worktrees: {len(trees)}")
+    if trees is None:
+        print("Merged clean worktrees: unknown (lsof gave no answer); none is removed.")
+        trees = []
+    else:
+        print(f"Merged clean worktrees: {len(trees)}")
     for entry in trees:
         print(f"  {entry['worktree']}  {entry.get('branch', 'detached')}")
     if args.apply and trees:

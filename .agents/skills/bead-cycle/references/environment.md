@@ -97,6 +97,10 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   A port stays busy for about 60 s after its reference exits. Wait, or take another port.
   `lease.py clear reference-port:<port>` shows a stale reference you own; `--yes` ends it. It never ends one under another owner's live lease.
   A forced exit can leave the account logged in until the server times it out. Record each clear in Beads.
+- A hung network share hangs `lsof`. The harness gives each call a deadline through `scripts/lsof_deadline.py`; never run bare `lsof`.
+  Without an answer, `stop_client.py`, `lease.py`, the world-state guard, and `reference_readback.py` use the launch record of the port.
+  With no usable record, they refuse or report unknown. `claim_reap.py` and `backlog_hygiene.py` then remove no worktree.
+  `artifact_store.py` reports a share that does not answer as unavailable and refuses the offload. Do not run `find` over `artifacts/` then.
 
 ## Clients, builds, and disk
 

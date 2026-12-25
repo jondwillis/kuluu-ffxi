@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flow_report  # noqa: E402
+import lsof_deadline  # noqa: E402
 
 OVERRIDE_FLAG = "--allow-shared-world-state"
 _DIRECT = re.compile(r"^\s*!(addtime|setweather|weather)\b", re.IGNORECASE)
@@ -38,10 +39,12 @@ def is_world_state_line(line):
 
 
 def _listener(port):
+    """The PID behind `port`. Without an `lsof` answer the launch record names it; else None, and `check` refuses."""
     try:
-        text = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"], capture_output=True, text=True).stdout
-    except OSError:
-        return None
+        text = lsof_deadline.lsof("-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t").stdout
+    except lsof_deadline.NoAnswer:
+        import stop_client
+        return stop_client.recorded_client(port)
     pids = [int(x) for x in text.split() if x.isdigit()]
     return pids[0] if pids else None
 

@@ -1,0 +1,46 @@
+{
+  "actor": "implement-084c-w266",
+  "host": "laptop",
+  "beads": ["kuluu-next-pzud0", "kuluu-next-694o0"],
+  "harness_commits": ["b1918def9", "4fc2a5c4f"],
+  "kuluu_build": "a6fcff479",
+  "server": "shared xi-trial",
+  "character": "Surveynat (charid 10, USER/a)",
+  "evidence": "artifacts/implement-084c-w266/",
+  "pzud0": {
+    "result": "pass",
+    "steps": [
+      {"step": "list install USER before launch", "result": "1677 files with size and sha256 (user-before.txt)"},
+      {"step": "launch with run-client.py", "result": "'[run-client] USER folder:' line printed; client logged FFXI_DAT_PATH as the game view"},
+      {"step": "in zone and drawn", "result": "session.status in_zone, zone 230; run1-zone.png shows zone, actors and HUD"},
+      {"step": "change macro set, then /logout", "result": "private a/mcr.sys value 0 to 8 (set 5); install USER identical"},
+      {"step": "--user-dir restart", "result": "run2 chose set 7 and logged out: value 12. run3 logged out without a choice: mcr.sys rewritten (18:07:22 to 18:09:43 local) with value 12, so set 7 was loaded"},
+      {"step": "install USER after all four launches", "result": "1677 files identical"}
+    ],
+    "note": "The set was changed with '/macro set N'. The Macro menu in this build has only Edit Macro and Edit Equip. Set; a key-drive ctrl+ArrowDown left no visible effect and was not investigated."
+  },
+  "694o0": {
+    "result": "pass, with limits",
+    "share_state": "The brief expected /Volumes/Kuluu to be hung. It answered during this check: real lsof returned in 0.7 s and the share probe in 1.2 s. No real hang was exercised.",
+    "real_lsof": [
+      {"command": "stop_client.py --key-drive", "wall_s": [22.1, 22.5, 22.5], "exit": 0, "note": "lsof answered; no fallback line"},
+      {"command": "lease.py list", "wall_s": 0.6, "exit": 0},
+      {"command": "claim_reap.py claims", "wall_s": 3.6, "exit": 0},
+      {"command": "backlog_hygiene.py", "wall_s": 28.6, "exit": 0},
+      {"command": "artifact_store.py locate", "wall_s": 0.2, "exit": 0}
+    ],
+    "simulated_hung_lsof": {
+      "method": "A PATH shim named lsof that runs 'sleep 300'. No source change. The share probe was not simulated.",
+      "runs": [
+        {"command": "stop_client.py --key-drive", "wall_s": 22.6, "exit": 0, "note": "printed 'lsof gave no answer ... using the launch record'; client exited"},
+        {"command": "lease.py list", "wall_s": 0.6, "exit": 0},
+        {"command": "claim_reap.py claims", "wall_s": 3.8, "exit": 0},
+        {"command": "claim_reap.py worktrees", "wall_s": 99.1, "exit": 0, "note": "every worktree counts as busy after 60 s"},
+        {"command": "backlog_hygiene.py", "wall_s": 79.4, "exit": 0, "note": "merged worktrees 'unknown'; none removed"},
+        {"command": "artifact_store.py locate", "wall_s": 0.1, "exit": 0}
+      ],
+      "over_60_s": "backlog_hygiene.py and claim_reap.py worktrees: the 60 s lsof deadline plus their own work. Both ended."
+    }
+  },
+  "cleanup": "four clients ended with stop_client.py; no w253-binary client left; account lease and reservation released"
+}
