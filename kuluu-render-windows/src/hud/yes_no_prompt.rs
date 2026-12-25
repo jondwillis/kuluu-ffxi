@@ -176,6 +176,33 @@ mod tests {
         assert_eq!(root(&mut app).1.margin.left, Val::ZERO);
     }
 
+    #[test]
+    fn the_prompt_is_the_shared_question_box() {
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .insert_resource(YesNoPrompt(Some(("Remove all?".into(), 1))))
+            .add_systems(Startup, spawn_yes_no_prompt)
+            .add_systems(Update, update_yes_no_prompt);
+        app.update();
+        let mut want = Node::default();
+        menu_list::shape_question_box(&mut want);
+        let node = root(&mut app).1;
+        assert_eq!(
+            (
+                node.width,
+                node.min_width,
+                node.min_height,
+                node.align_content
+            ),
+            (
+                want.width,
+                want.min_width,
+                want.min_height,
+                want.align_content
+            )
+        );
+    }
+
     /// The full-screen log reaches the top of the window, so a prompt that
     /// stands on it would leave the window; it moves inside the log.
     #[test]

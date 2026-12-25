@@ -2296,6 +2296,57 @@ mod tests {
     }
 
     #[test]
+    fn a_question_takes_wide_pills_at_its_right_and_the_list_face() {
+        let (app, list) = app(MenuList {
+            question: Some("Set objective?".into()),
+            rows: rows(&["Yes", "No"]),
+            cursor: Some(0),
+            focused: true,
+        });
+        let world = app.world();
+        assert_eq!(
+            world.get::<Node>(list).unwrap().justify_content,
+            JustifyContent::FlexEnd
+        );
+        let children = world.get::<Children>(list).unwrap();
+        let question = children
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::Question)))
+            .expect("question line");
+        assert!(world.get::<ProportionalFace>(question).is_some());
+        assert_eq!(
+            world.get::<TextFont>(question).unwrap().font_size,
+            style::text_size::LIST.into()
+        );
+        assert!(matches!(
+            world.get::<LetterSpacing>(question),
+            Some(LetterSpacing::Px(px)) if *px == style::text_size::LIST_ROW_TRACKING_PX
+        ));
+        let answers: Vec<&Node> = children
+            .iter()
+            .filter(|child| world.get::<MenuListSlot>(*child).is_some())
+            .map(|child| world.get::<Node>(child).unwrap())
+            .filter(|node| node.display != Display::None)
+            .collect();
+        assert_eq!(answers.len(), 2);
+        for node in &answers {
+            assert_eq!(node.min_width, ANSWER_ROW_WIDTH.val());
+        }
+        assert_eq!(answers[0].margin.right, Val::ZERO);
+        assert_eq!(answers[1].margin.right, POINTER_ROOM.val());
+    }
+
+    #[test]
+    fn a_question_box_is_shaped_to_the_reference() {
+        let mut node = Node::default();
+        shape_question_box(&mut node);
+        assert_eq!(node.width, QUESTION_BOX_WIDTH.val());
+        assert_eq!(node.min_width, QUESTION_BOX_WIDTH.val());
+        assert_eq!(node.min_height, QUESTION_BOX_HEIGHT.val());
+        assert_eq!(node.align_content, AlignContent::SpaceBetween);
+    }
+
+    #[test]
     fn a_plain_or_tinted_cursor_row_draws_no_bar() {
         let (mut app, list) = app(MenuList {
             rows: rows(&["Yes", "No"]),
