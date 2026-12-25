@@ -502,32 +502,29 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells editor: row order after a learned spell and after Auto sort",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference editor follows the retained Magic list order (learned spell last; Auto order after Auto sort). Kuluu lists in spell id order in both states.",
+   "status": "matched",
+   "reason": "Kuluu 4dcc96f77 editor pages 1 to 17 show the same names in the same order as the reference pages, with learned Foot Kick last and after Auto sort.",
    "bead": "kuluu-next-f6s0.25.4",
-   "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w77/",
-   "identity": "november"
+   "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w81/s1_set_montage.png, s2_set_montage.png; artifacts/implement-0e8f-w77/",
+   "identity": "0e8f-w81-4dcc96f77"
   },
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells editor: unbridled spells are not listed",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "BLU5 without Unbridled Learning: the reference editor omits Thunderbolt, Harden Shell, Absolute Terror, Gates of Hades, Tourbillion, Pyric Bulwark, Bilgestorm and Bloodrake. Kuluu lists all eight.",
+   "status": "matched",
+   "reason": "Kuluu 4dcc96f77 leaves out the spells whose set record costs no points; its pages show the same rows as the reference, so the eight Unbridled spells are absent.",
    "bead": "kuluu-next-f6s0.25.4",
-   "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w77/",
-   "identity": "november"
+   "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w81/s1_set_montage.png, s2_set_montage.png; artifacts/implement-0e8f-w77/",
+   "identity": "0e8f-w81-4dcc96f77"
   },
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells editor: page step window movement and Type header",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: the Type header scrolls with the list and Right moves the window a page with the cursor on the same screen row. Kuluu pins the header and scrolls only to keep the cursor on the bottom row.",
+   "status": "matched",
+   "reason": "Kuluu 4dcc96f77: the Type header scrolls with the list, and each Right step shows the reference's window and cursor row, the last pages included, in both orders. Left was not observed on the reference; Kuluu mirrors Right.",
    "bead": "kuluu-next-f6s0.25.4",
-   "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w77/",
-   "identity": "november"
+   "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w81/s1_set_montage.png, s2_set_montage.png; artifacts/implement-0e8f-w77/",
+   "identity": "0e8f-w81-4dcc96f77"
   }
  ]
 }
