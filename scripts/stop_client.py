@@ -33,6 +33,7 @@ import time
 
 import client_pacing
 import host_capacity
+import lsof_deadline
 import reference_stop
 
 DEFAULT_WAIT = 20.0
@@ -62,16 +63,8 @@ class LookupSlow(Exception):
 def lsof_listener(port, wait):
     """The PID that listens on local TCP `port`, or None. Raises LookupSlow when `lsof` does not answer in `wait` s."""
     try:
-        process = subprocess.Popen(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
-                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-    except OSError:
-        raise LookupSlow(port) from None
-    try:
-        text = process.communicate(timeout=wait)[0]
-    except subprocess.TimeoutExpired:
-        # No wait() after the kill: an lsof stuck in the kernel never ends, and subprocess.run would block on it.
-        process.kill()
-        process.stdout.close()
+        text = lsof_deadline.lsof("-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t", wait=wait).stdout
+    except lsof_deadline.NoAnswer:
         raise LookupSlow(port) from None
     pids = [int(line) for line in text.split() if line.isdigit()]
     return pids[0] if pids else None

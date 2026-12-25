@@ -278,6 +278,16 @@ pub fn apply_plan(set: &EquipSet, snapshot: &kuluu_snapshot::SceneSnapshot) -> A
     plan
 }
 
+/// The piece list's header row, above the pieces. The reference opened the
+/// list with its cursor on it (artifacts/implement-084c-w222/s00_main_ref.png).
+pub const STORAGE_ROW: &str = "Storage Options";
+
+/// The index in [`piece_rows`] of the list cursor's row. Cursor 0 is
+/// [`STORAGE_ROW`], which names no piece.
+pub fn piece_row_index(cursor: usize) -> Option<usize> {
+    cursor.checked_sub(1)
+}
+
 /// The first two rows of a slot's piece list.
 pub const REMOVE_ROW: &str = "Remove piece.";
 pub const KEEP_ROW: &str = "Keep same piece.";
@@ -302,6 +312,38 @@ pub fn piece_rows(
     slot: u8,
     order: &EquipmentItemOrder,
 ) -> Vec<PieceRow> {
+    let mut items = held_pieces(snapshot, order, |info| {
+        ffxi_vocab::equip_info::fits_slot(info, slot)
+    });
+    items.sort_by_key(|row| match row.piece {
+        SetPiece::Item { item_no, .. } => order.key(item_no),
+        SetPiece::Keep | SetPiece::Remove => (0, 0),
+    });
+    under_actions(items)
+}
+
+/// The list beside the slot grid: Remove, Keep, then every held item that fits
+/// any slot, whatever slot the grid cursor is on. Worn items lead, each group
+/// in bag order, as a fresh grid focus listed them (the record of
+/// [`piece_rows`]). The order the reference showed after a slot list had been
+/// visited is unexplained and is not reproduced.
+pub fn grid_rows(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &EquipmentItemOrder,
+) -> Vec<PieceRow> {
+    let mut items = held_pieces(snapshot, order, |info| {
+        (0..SLOT_COUNT as u8).any(|slot| ffxi_vocab::equip_info::fits_slot(info, slot))
+    });
+    items.sort_by_key(|row| !row.worn);
+    under_actions(items)
+}
+
+/// The named items of the equipment bags that `listed` takes, in bag order.
+fn held_pieces(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &EquipmentItemOrder,
+    listed: impl Fn(&ffxi_vocab::equip_info::EquipInfo) -> bool,
+) -> Vec<PieceRow> {
     let mut items: Vec<PieceRow> = Vec::new();
     for container in super::menu::EQUIPMENT_STORAGE_IDS {
         let mut held: Vec<_> = snapshot
@@ -310,9 +352,7 @@ pub fn piece_rows(
             .unwrap_or_default();
         held.sort_by_key(|item| item.index);
         for item in held {
-            let fits = ffxi_vocab::equip_info::lookup(item.item_no)
-                .is_some_and(|info| ffxi_vocab::equip_info::fits_slot(&info, slot));
-            if !fits {
+            if !ffxi_vocab::equip_info::lookup(item.item_no).is_some_and(|info| listed(&info)) {
                 continue;
             }
             let Some(label) = order
@@ -337,10 +377,10 @@ pub fn piece_rows(
             });
         }
     }
-    items.sort_by_key(|row| match row.piece {
-        SetPiece::Item { item_no, .. } => order.key(item_no),
-        SetPiece::Keep | SetPiece::Remove => (0, 0),
-    });
+    items
+}
+
+fn under_actions(mut items: Vec<PieceRow>) -> Vec<PieceRow> {
     let action = |label: &str, piece| PieceRow {
         label: label.into(),
         piece,
@@ -412,6 +452,34 @@ mod tests {
         );
         let worn: Vec<bool> = rows.iter().map(|row| row.worn).collect();
         assert_eq!(worn, [false, false, false, false, true, false]);
+    }
+
+    #[test]
+    fn the_grid_lists_every_equippable_item_worn_first_then_in_bag_order() {
+        // A bronze dagger, a body piece, brass knuckles and a worn dagger. Item
+        // 4112 is a potion, which fits no slot.
+        let mut snap = snapshot_with(vec![
+            item(0, 4, 16449),
+            item(0, 1, 16448),
+            item(0, 5, 4112),
+            item(0, 2, 12631),
+            item(0, 3, 16391),
+        ]);
+        snap.equipped_refs[0] = Some(EquippedRef {
+            container: 0,
+            container_index: 4,
+        });
+        let rows = grid_rows(&snap, &EquipmentItemOrder::default());
+        let listed: Vec<(u8, bool)> = rows
+            .iter()
+            .filter_map(|row| match row.piece {
+                SetPiece::Item { index, .. } => Some((index, row.worn)),
+                SetPiece::Keep | SetPiece::Remove => None,
+            })
+            .collect();
+        assert_eq!(listed, [(4, true), (1, false), (2, false), (3, false)]);
+        assert_eq!(rows[0].label, REMOVE_ROW);
+        assert_eq!(rows[1].label, KEEP_ROW);
     }
 
     fn snapshot_with(items: Vec<InventoryItem>) -> SceneSnapshot {

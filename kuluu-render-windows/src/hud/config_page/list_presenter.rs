@@ -23,7 +23,7 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor, POINTER_COLUMN};
 use crate::hud::menu_list::{LABEL_SIZE as TITLE_SIZE, ROW_HEIGHT};
 use crate::hud::style::{self, space, text_size, theme, Length};
-use crate::hud::typography::MenuLabelFace;
+use crate::hud::typography::{MenuLabelFace, ProportionalFace};
 use kuluu_render_ui::input_mode::InputMode;
 
 pub(super) const HEADING_INDENT: Length = Length::points(8.0);
@@ -118,7 +118,8 @@ pub(in crate::hud) fn row_label(text: &str, color: Color) -> impl Bundle {
     (
         Text::new(text),
         style::text_font(text_size::LIST),
-        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        ProportionalFace,
+        LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
         TextLayout::no_wrap(),
         TextColor(color),
         style::text_outline(),
@@ -130,8 +131,8 @@ pub(in crate::hud) fn row_label(text: &str, color: Color) -> impl Bundle {
 /// tighter for a label that would run past the window.
 pub(in crate::hud) fn row_tracking_px(label: &str, room_pt: f32) -> f32 {
     let chars = label.chars().count().max(1) as f32;
-    let width = kuluu_render_ui::ui_font::text_width_px(label, text_size::LIST.pt());
-    ((room_pt - width) / chars).min(text_size::NARROW_TRACKING_PX)
+    let width = kuluu_render_ui::ui_font::list_text_width_px(label, text_size::LIST.pt());
+    ((room_pt - width) / chars).min(text_size::LIST_ROW_TRACKING_PX)
 }
 
 fn spawn_list_window(mut commands: Commands) {
@@ -225,17 +226,26 @@ pub(super) fn spawn_title(window: &mut ChildSpawnerCommands, title: impl Bundle)
             ])),
         ))
         .with_children(|strip| {
-            // The reference draws page titles bold oblique, as the menu face does.
-            style::spawn_outlined_tracked(
-                strip,
-                Node::default(),
-                (title, HeadingTitle, MenuLabelFace),
-                "",
-                TITLE_SIZE,
-                theme::TEXT,
-                text_size::RULE_TITLE_TRACKING_PX,
-            );
+            spawn_title_text(strip, Node::default(), (title, HeadingTitle));
         });
+}
+
+/// The text of a title strip, also for a strip with its own layout. The
+/// reference draws page titles bold oblique, as the menu face does.
+pub(in crate::hud) fn spawn_title_text(
+    strip: &mut ChildSpawnerCommands,
+    container: Node,
+    marks: impl Bundle,
+) {
+    style::spawn_outlined_tracked(
+        strip,
+        container,
+        (marks, MenuLabelFace),
+        "",
+        TITLE_SIZE,
+        theme::TEXT,
+        text_size::RULE_TITLE_TRACKING_PX,
+    );
 }
 
 fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {
@@ -641,22 +651,51 @@ mod tests {
             let LetterSpacing::Px(px) = spacing else {
                 panic!("row tracking is in pixels");
             };
-            assert!(*px <= text_size::NARROW_TRACKING_PX);
+            assert!(*px <= text_size::LIST_ROW_TRACKING_PX);
         }
         let mut title = world.query_filtered::<&TextFont, (With<ListTitle>, With<MenuLabelFace>)>();
         assert_eq!(title.single(world).unwrap().font_size, TITLE_SIZE.into());
+    }
+
+    /// Widths measured on the reference at 1280x720
+    /// (artifacts/implement-084c-w115: config_effects_ref, config_chatfilters_ref,
+    /// fontcolors_chat_ref).
+    #[test]
+    fn row_labels_lay_out_near_the_reference_widths() {
+        for (label, reference_px) in [
+            ("All effects during battle", 189.0),
+            ("Monster \u{2192} non-party PC", 192.0),
+            ("Special actions started on/by you", 268.0),
+            ("Immediate vicinity (\"Say\")", 205.0),
+            ("Assistance in Japanese (\"Assist J\")", 281.0),
+        ] {
+            let chars = label.chars().count() as f32;
+            let width = kuluu_render_ui::ui_font::list_text_width_px(label, text_size::LIST.pt())
+                + row_tracking_px(label, LABEL_ROOM_PT) * chars;
+            let ratio = width / reference_px;
+            assert!((0.9..=1.1).contains(&ratio), "{label}: {ratio}");
+        }
+    }
+
+    #[test]
+    fn list_rows_take_the_shared_list_face() {
+        let mut app = app(ConfigPageId::ChatFilters);
+        let world = app.world_mut();
+        let mut rows = world.query::<(&ListLabel, Has<ProportionalFace>)>();
+        assert!(rows.iter(world).all(|(_, faced)| faced));
+        assert_eq!(rows.iter(world).count(), VISIBLE_ROWS);
     }
 
     #[test]
     fn only_a_label_past_the_row_room_is_condensed() {
         assert_eq!(
             row_tracking_px("Say", LABEL_ROOM_PT),
-            text_size::NARROW_TRACKING_PX
+            text_size::LIST_ROW_TRACKING_PX
         );
-        let long = "Others' synthesis and fishing results";
+        let long = "Others' synthesis and fishing results, and more";
         let spacing = row_tracking_px(long, LABEL_ROOM_PT);
-        assert!(spacing < text_size::NARROW_TRACKING_PX, "{spacing}");
-        let width = kuluu_render_ui::ui_font::text_width_px(long, text_size::LIST.pt())
+        assert!(spacing < text_size::LIST_ROW_TRACKING_PX, "{spacing}");
+        let width = kuluu_render_ui::ui_font::list_text_width_px(long, text_size::LIST.pt())
             + spacing * long.chars().count() as f32;
         assert!(width <= LABEL_ROOM_PT + 0.01, "{width}");
     }

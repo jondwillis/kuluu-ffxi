@@ -120,7 +120,7 @@ pub struct ConfigListWindow;
 struct LogPanel;
 
 #[derive(Component)]
-struct LogTitle;
+pub struct LogTitle;
 
 /// One Log row. Rows past the open group's last stay hidden.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
@@ -285,14 +285,14 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
         ))
         .with_children(|strip| {
             spawn_arrow(strip);
-            strip.spawn((
-                LogTitle,
+            crate::hud::config_page::spawn_title_text(
+                strip,
                 Node {
                     flex_grow: 1.0,
                     ..default()
                 },
-                label("", theme::TEXT),
-            ));
+                LogTitle,
+            );
             spawn_arrow(strip);
         });
     let most_rows = RowGroup::ALL

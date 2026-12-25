@@ -615,6 +615,9 @@ pub mod text_size {
     /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance
     /// near the reference's narrower proportional lettering.
     pub const NARROW_TRACKING_PX: f32 = -0.6;
+    /// Letter spacing, in logical pixels, of a Config page or colour list row, which the
+    /// proportional list face draws at [`LIST`] size.
+    pub const LIST_ROW_TRACKING_PX: f32 = 0.3;
     /// Letter spacing, in logical pixels, of [`HELP`] text. At [`NARROW_TRACKING_PX`] the
     /// Set Spells line was wider than the help bar, so its marquee cut the first letter. The
     /// reference line fits.

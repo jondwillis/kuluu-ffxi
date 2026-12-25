@@ -218,6 +218,57 @@ def record_client_process(port, pid):
         pass
 
 
+def link_entry(source, target, windows=sys.platform == 'win32'):
+    """Make `target` another name for `source`. Windows needs no symlink privilege for a junction or a hard link."""
+    if not windows:
+        os.symlink(source, target)
+    elif source.is_dir():
+        import _winapi
+        _winapi.CreateJunction(str(source), str(target))
+    else:
+        try:
+            os.link(source, target)
+        except OSError:
+            shutil.copy2(source, target)
+
+
+def prepare_game_view(runtime, game, named=None):
+    """Build this launch's view of `game` with its own USER folder; return (game root, USER folder).
+
+    The client writes macro and equipment set files to <FFXI_DAT_PATH>/USER/<character id>, and every
+    session on this host reads the same install. The view links each other install entry, so only USER
+    differs. A new USER folder starts as a copy of the install's. A `named` folder that exists keeps its
+    contents. It must not overlap the game install."""
+    game = Path(game).resolve()
+    folder = (Path(named) if named else Path(runtime) / 'user-settings').resolve()
+    # Casefolded: the default macOS volume ignores case.
+    parts, game_parts = ([part.casefold() for part in path.parts] for path in (folder, game))
+    shortest = min(len(parts), len(game_parts))
+    if parts[:shortest] == game_parts[:shortest]:
+        raise ValueError(f'--user-dir must not overlap the game install {game}: {folder}')
+    if not folder.exists():
+        if (game / 'USER').is_dir():
+            shutil.copytree(game / 'USER', folder)
+        else:
+            folder.mkdir(parents=True)
+    # The client also reads beside and above the install: PlayOnlineViewer, then XI-Pivot's config and overlays.
+    base = Path(runtime) / 'game-view'
+    view = base / 'SquareEnix' / game.name
+    view.mkdir(parents=True)
+    for source, target in ((game.parent / 'PlayOnlineViewer', view.parent / 'PlayOnlineViewer'),
+                           (game.parent.parent / 'config', base / 'config'),
+                           (game.parent.parent / 'polplugins', base / 'polplugins')):
+        if source.is_dir() and source != game:
+            link_entry(source, target)
+    # The install lock must stay one file for all views; opening a dangling link creates it in the install.
+    (game / '.kuluu-lock').touch(exist_ok=True)
+    for entry in game.iterdir():
+        if entry.name.casefold() != 'user':
+            link_entry(entry, view / entry.name)
+    link_entry(folder, view / 'USER')
+    return view, folder
+
+
 def parse_ports(parser, text, count):
     ports = text.split(',')
     if len(ports) != count or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
@@ -232,6 +283,9 @@ def main():
     parser.add_argument('--certificate', type=Path, default=resolve('artifacts/network/login.cert', ROOT))
     parser.add_argument('--executable', type=Path, default=ROOT / 'target/debug/kuluu')
     parser.add_argument('--game', type=Path, default=None, help='Local game install (default: the reference baseline game in reference/baseline.json).')
+    users = parser.add_mutually_exclusive_group()
+    users.add_argument('--user-dir', type=Path, help='Use this folder as the client USER folder (macros, equipment sets) and keep it after the client exits, for a check that restarts the client. A new folder starts as a copy of the game install USER folder. Must not overlap the game install.')
+    users.add_argument('--install-user', action='store_true', help='Write macros and equipment sets into the game install USER folder, for play on your own install. Never use it for a trial.')
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
     parser.add_argument('--master-volume', type=float, help='Master volume from 0 to 1 for --sound. 0.001 plays every voice inaudibly, so the audio log is complete.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
@@ -331,6 +385,19 @@ def main():
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.
     print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; not for paired trials'), flush=True)
     print(f'[run-client] motion producer: {args.motion_producer or "profile default"}', flush=True)
+    if not args.install_user:
+        if runtime is None:
+            base = ROOT / 'build/verification-runtime'
+            base.mkdir(parents=True, exist_ok=True)
+            view_runtime = Path(tempfile.mkdtemp(prefix='user-', dir=base))
+        else:
+            view_runtime = runtime
+        try:
+            view, user_folder = prepare_game_view(view_runtime, args.game, args.user_dir)
+        except ValueError as error:
+            parser.error(str(error))
+        env['FFXI_DAT_PATH'] = str(view)
+        print(f'[run-client] USER folder: {user_folder} (game view of {args.game.resolve()}: {view})', flush=True)
     default_sockets(env)
     record_pacing(env, launch_fps)
     if args.credentials:

@@ -309,7 +309,20 @@ fn handle_spinner_key(
         screen.selector = None;
         screen.leave_item_list();
     } else if let Some(b) = screen.selector.as_mut() {
-        spinner_nav(&mut b.spinner, key, bindings);
+        // The item count steps by one. Left takes the whole stack and Right
+        // goes back to 1
+        // (docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json).
+        let count = matches!(
+            b.target,
+            kuluu_render::hud::delivery::SpinnerTarget::ItemQty { .. }
+        );
+        if count && bindings.matches_logical(Action::NavLeft, key) {
+            b.spinner.set_all();
+        } else if count && bindings.matches_logical(Action::NavRight, key) {
+            b.spinner.set_min();
+        } else {
+            spinner_nav(&mut b.spinner, key, bindings);
+        }
     }
 }
 
@@ -930,6 +943,42 @@ mod plugin_tests {
             .resource::<DeliveryScreenState>()
             .selector
             .is_some());
+    }
+
+    /// The count opens at 1. Up and Down step by one and stop at the ends,
+    /// Left takes the stack and Right goes back to 1.
+    #[test]
+    fn the_item_count_keys_step_by_one_and_jump_to_the_ends() {
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        stage_one_item_and_open_the_box(&mut app, 12, false);
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus =
+            kuluu_render::hud::delivery::DeliveryFocus::Slot(0);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        let count = |app: &App| {
+            let screen = app.world().resource::<DeliveryScreenState>();
+            screen.selector.as_ref().expect("count open").spinner.value
+        };
+        assert_eq!(count(&app), 1);
+        for (key, want) in [
+            (Key::ArrowDown, 1),
+            (Key::ArrowUp, 2),
+            (Key::ArrowUp, 3),
+            (Key::ArrowDown, 2),
+            (Key::ArrowLeft, 12),
+            (Key::ArrowUp, 12),
+            (Key::ArrowDown, 11),
+            (Key::ArrowRight, 1),
+            (Key::ArrowRight, 1),
+            (Key::ArrowUp, 2),
+            (Key::ArrowLeft, 12),
+            (Key::ArrowLeft, 12),
+        ] {
+            press(&mut app, key.clone());
+            assert_eq!(count(&app), want, "after {key:?}");
+        }
+        assert!(drain(&mut rx).is_empty(), "the keys send nothing");
     }
 
     /// Escape ladder: quantity control -> grid slot, grid -> field with the

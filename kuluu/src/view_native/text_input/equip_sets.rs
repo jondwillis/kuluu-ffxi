@@ -10,7 +10,8 @@ use ffxi_dat::{menu_text::MENU_LABEL_FILE_ID, MenuTextTable};
 use kuluu_session::state::StyleLockMode;
 
 use kuluu_render::hud::equip_set::{
-    apply_plan, default_name, piece_rows, EquipSet, EquipSetAsk, EquipmentSets, NAME_MAX,
+    apply_plan, default_name, piece_row_index, piece_rows, EquipSet, EquipSetAsk, EquipmentSets,
+    NAME_MAX,
 };
 use kuluu_render::hud::equipment_screen::EquipmentItemOrder;
 use kuluu_render::hud::macro_menu::equip_set_option::{
@@ -258,7 +259,8 @@ fn equip_set_key(
             Handled::Claimed
         }
         MenuKind::EquipSetPiece { slot, .. } if dy != 0 => {
-            let rows = piece_rows(&scene_state.snapshot, slot, order).len().max(1);
+            // The pieces and the Storage Options row above them.
+            let rows = piece_rows(&scene_state.snapshot, slot, order).len() + 1;
             if let Some(level) = stack.current_mut() {
                 level.cursor =
                     (level.cursor as i64 + i64::from(dy)).rem_euclid(rows as i64) as usize;
@@ -360,10 +362,14 @@ fn confirm(
             stack.push(MenuKind::EquipSetPiece { set, slot });
         }
         MenuKind::EquipSetPiece { set, slot } => {
-            if let Some(row) = piece_rows(&scene_state.snapshot, slot, order).get(cursor) {
-                sets.set_piece(set, usize::from(slot), row.piece);
+            // What the reference's Storage Options row opens here is
+            // unobserved, so choosing it keeps the list open.
+            if let Some(index) = piece_row_index(cursor) {
+                if let Some(row) = piece_rows(&scene_state.snapshot, slot, order).get(index) {
+                    sets.set_piece(set, usize::from(slot), row.piece);
+                }
+                stack.pop();
             }
-            stack.pop();
         }
         _ => {}
     }
@@ -583,6 +589,14 @@ mod tests {
         tap(&mut app, Key::ArrowRight);
         tap(&mut app, Key::Enter);
         assert_eq!(top(&app), (MenuKind::EquipSetPiece { set: 2, slot: 1 }, 0));
+        // The list opens on Storage Options, which chooses no piece.
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::EquipSetPiece { set: 2, slot: 1 }, 0));
+        tap(&mut app, Key::ArrowUp);
+        assert_eq!(top(&app).1, 2, "Up wraps to the last piece row");
+        tap(&mut app, Key::ArrowDown);
+        assert_eq!(top(&app).1, 0, "Down wraps back to Storage Options");
+        tap(&mut app, Key::ArrowDown);
         tap(&mut app, Key::Enter);
         assert_eq!(top(&app), (MenuKind::EquipSetEdit { set: 2 }, 1));
         assert_eq!(sets(&app).get(2).unwrap().pieces[1], SetPiece::Remove);

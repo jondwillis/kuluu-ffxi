@@ -279,6 +279,11 @@ For example, it adds a white glow pulse to the target for 2.1 s after each targe
 The launcher logs `[run-client] menu profile: <name>`. Check it in older Kuluu evidence.
 Use `--chat-keep-visible` when a capture must show the chat log box. It seeds the isolated profile with Config > Windows Window 1 Reactive OFF and Minimum lines 4, for `--character` (charid from `docs/trial-characters.json`, or `--chat-char-id`). By default the box hides about 5 s per line after the last accepted line, so a late capture shows no box. A local Say gets no server echo; send a GM line such as `!pos` to make a log line. The saved profile needs the same two fields set by hand in Config > Windows. Kuluu live 2026-12-05 (kuluu-next-im9v): no box after idle, box after `!pos`, box still drawn after 100 s idle with the option.
 Use `--ui-scale 1.5` to check layout at another UI Scale. It sets the isolated profile only; Kuluu reads it at launch.
+Each launch has a private USER folder, so a trial never writes macro or equipment set files into the shared install.
+The launcher sets `FFXI_DAT_PATH` to a game view in the launch directory: links to the install, plus that folder.
+The folder starts as a copy of the install USER folder. The `[run-client] USER folder:` line prints its path.
+To keep it across a restart, pass `--user-dir build/<actor>/<name>`; a new folder gets the copy, an existing one keeps its files.
+Compare and seed files there, not in the install. Never pass `--install-user` in a trial.
 Inspect `docs/network-import.md` for certificate setup and stable Kuluu application identity.
 Do not replace a running application's executable.
 

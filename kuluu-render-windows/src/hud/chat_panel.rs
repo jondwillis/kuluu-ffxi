@@ -387,7 +387,7 @@ pub struct ChatArea {
 }
 
 const CHAT_SPLIT_MIN_WIDTH_PX: f32 = 960.0;
-const CHAT_WINDOW_GAP_PX: f32 = 4.0;
+pub(super) const CHAT_WINDOW_GAP_PX: f32 = 4.0;
 const CHAT_TAB_HEIGHT_PX: f32 = 20.0;
 /// Leave breathing room above the log controls at large text scales.
 const CHAT_TOP_CLEARANCE_PX: f32 = 16.0;
@@ -2184,8 +2184,9 @@ pub fn apply_chat_layout(
                 0.0
             }
             + CHAT_WINDOW_GAP_PX * rows as f32
+            // The strip rests on the first panel, so it has one gap less.
             + if expanded {
-                super::log_view::FULL_LOG_STRIP_PX
+                super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX
             } else {
                 0.0
             };
@@ -2362,13 +2363,11 @@ fn line_cursor_colour(
 }
 
 /// The chat region of the full-screen log. It covers the HUD: the panel top sits
-/// at a fixed fraction of the frame and the tab strip stands above it.
+/// at a fixed fraction of the frame and the tab strip rests on it.
 fn full_log_region(region: Rect, viewport_height: f32) -> Rect {
     // The strip stands at the help bar's lower rule, as in the reference, and never higher.
     let below_bar = style::space::MARGIN.pt() + style::space::TOP_ROW.pt() - 4.0;
-    let top = (viewport_height * FULL_LOG_TOP_FRACTION
-        - super::log_view::FULL_LOG_STRIP_PX
-        - CHAT_WINDOW_GAP_PX)
+    let top = (viewport_height * FULL_LOG_TOP_FRACTION - super::log_view::FULL_LOG_STRIP_PX)
         .max(below_bar)
         .clamp(0.0, region.max.y);
     Rect::from_corners(Vec2::new(region.min.x, top), region.max)
@@ -2963,8 +2962,19 @@ mod tests {
         assert!(
             region.min.y >= style::space::MARGIN.pt() + style::space::TOP_ROW.pt() - 4.0 - 0.01
         );
-        let room = region.height() - super::super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX;
+        let room = region.height() - super::super::log_view::FULL_LOG_STRIP_PX;
         assert!(room >= PANEL_EXPANDED_HEIGHT_PX, "room {room}");
+    }
+
+    #[test]
+    fn the_full_log_panel_top_is_the_strip_bottom() {
+        let height = 1440.0;
+        let region = full_log_region(
+            Rect::from_corners(Vec2::new(16.0, 600.0), Vec2::new(900.0, 1400.0)),
+            height,
+        );
+        let panel_top = region.min.y + super::super::log_view::FULL_LOG_STRIP_PX;
+        assert!((panel_top - height * FULL_LOG_TOP_FRACTION).abs() < 0.01);
     }
 
     #[test]

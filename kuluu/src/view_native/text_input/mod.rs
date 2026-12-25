@@ -174,7 +174,8 @@ pub mod world_commands;
 use target_action::handle_world_key;
 
 /// The one key map for every amount the game asks for — auction price, shop and
-/// bazaar quantity, delivery quantity and gil. Up/Down step the active digit,
+/// bazaar quantity, delivery quantity and gil. The delivery item count takes
+/// its own Left/Right. Up/Down step the active digit,
 /// Left/Right move the column. Taking the whole amount is the All column at the
 /// left end of that walk, not a separate key: retail draws it as a column
 /// (.agents/skills/retail-observe/references/auction-house.md "Price Set").

@@ -144,7 +144,52 @@ class ClientProfileTests(unittest.TestCase):
 
     def test_default_game_is_the_reference_baseline_game(self):
         baseline = json.loads((LAUNCHER['ROOT'] / 'reference/baseline.json').read_text())
-        self.assertEqual(LAUNCHER['default_game'](), LAUNCHER['ROOT'] / baseline['game'])
+        self.assertEqual(LAUNCHER['default_game'](), LAUNCHER['resolve'](baseline['game'], LAUNCHER['ROOT']))
+
+    def test_each_launch_writes_its_own_user_folder(self):
+        prepare = LAUNCHER['prepare_game_view']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            game = root / 'installs/30261102_0'
+            (game / 'USER/a').mkdir(parents=True)
+            (game / 'USER/a/mcr.dat').write_bytes(b'shared')
+            (game / 'ROM').mkdir()
+            (game / 'VTABLE.DAT').write_bytes(b'table')
+            (root / 'installs/PlayOnlineViewer').mkdir()
+            view, user = prepare(root / 'one', game)
+            other, other_user = prepare(root / 'two', game)
+            self.assertNotEqual(user, other_user)
+            self.assertEqual((view / 'USER/a/mcr.dat').read_bytes(), b'shared')
+            (view / 'USER/a/mcr.dat').write_bytes(b'mine')
+            (view / 'USER/a/es0.dat').write_bytes(b'set')
+            self.assertEqual((game / 'USER/a/mcr.dat').read_bytes(), b'shared')
+            self.assertEqual((other / 'USER/a/mcr.dat').read_bytes(), b'shared')
+            self.assertFalse((game / 'USER/a/es0.dat').exists())
+            self.assertTrue((view / 'ROM').samefile(game / 'ROM'))
+            self.assertTrue((view / 'VTABLE.DAT').samefile(game / 'VTABLE.DAT'))
+            self.assertTrue((view / '.kuluu-lock').samefile(game / '.kuluu-lock'))
+            self.assertTrue((view.parent / 'PlayOnlineViewer').samefile(root / 'installs/PlayOnlineViewer'))
+
+    def test_a_named_user_folder_keeps_its_contents(self):
+        prepare = LAUNCHER['prepare_game_view']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            game = root / 'game'
+            (game / 'USER/a').mkdir(parents=True)
+            (game / 'USER/a/mcr.sys').write_bytes(b'install')
+            kept = root / 'kept'
+            view, user = prepare(root / 'one', game, kept)
+            self.assertEqual(user, kept.resolve())
+            (view / 'USER/a/mcr.sys').write_bytes(b'changed')
+            again, _ = prepare(root / 'two', game, kept)
+            self.assertEqual((again / 'USER/a/mcr.sys').read_bytes(), b'changed')
+            empty = root / 'empty'
+            empty.mkdir()
+            blank, _ = prepare(root / 'three', game, empty)
+            self.assertEqual(list((blank / 'USER').iterdir()), [])
+            for inside in (game, game / 'USER', root, game / 'user/a'):
+                with self.assertRaises(ValueError):
+                    prepare(root / 'four', game, inside)
 
     def test_default_launch_keeps_absolute_inputs_and_exec_identity(self):
         main = LAUNCHER['main']
@@ -175,7 +220,9 @@ class ClientProfileTests(unittest.TestCase):
             self.assertEqual(recorded, [(env['FFXI_KEY_DRIVE'], os.getpid())])
             self.assertEqual(exe, executable.resolve())
             self.assertEqual(command[0], str(executable.resolve()))
-            self.assertEqual(env['FFXI_DAT_PATH'], str(game.resolve()))
+            view = Path(env['FFXI_DAT_PATH'])
+            self.assertTrue(view.resolve().is_relative_to(Path(env['HOME']).resolve()))
+            self.assertTrue((view / 'USER').is_symlink())
             self.assertEqual(env['KULUU_CREDENTIALS_FILE'], str(credentials.resolve()))
             self.assertNotIn('synthetic-secret', command)
             self.assertNotEqual(env['HOME'], str(root / 'player'))
