@@ -184,6 +184,8 @@ pub struct SlashFacts<'a> {
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.
     pub fishing: bool,
+    /// The player is inside a Mog House, their own or another character's.
+    pub in_mog_house: bool,
     /// The party member `/focustarget` holds, while focus targeting is on.
     pub focus_target: Option<u32>,
     /// The non-player the F8 rule picks now, which `/targetnpc` selects.
@@ -1608,13 +1610,15 @@ pub(crate) const FISHING_COMMANDS: &[Command] = &[Command {
 /// Resting, the reference refuses `/fish` with the healing line; engaged, it
 /// prints nothing
 /// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
-/// Both come before the water check, whose preflight follows research/xim
+/// It also prints nothing in the Mog House
+/// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+/// All three come before the water check, whose preflight follows research/xim
 /// FishingStartEvent.kt implementation history.
 fn parse_fish(c: &SlashCtx) -> SlashOutcome {
     if c.facts.healing {
         return status_menus::while_healing();
     }
-    if c.facts.attack_stance {
+    if c.facts.attack_stance || c.facts.in_mog_house {
         return SILENT;
     }
     SlashOutcome::FishingAttempt(c.fishing)
@@ -2942,7 +2946,9 @@ fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
 
 /// Every form the reference could not use printed the command error: no
 /// spell, an unknown spell, no target argument (self-only spells included),
-/// and a target word that resolves to nobody.
+/// and a target word that resolves to nobody. In the Mog House a known spell
+/// with no target prints only the area refusal
+/// (docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json).
 fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
     let Some(spell_id) = args.first().and_then(|name| spell_id(ctx, name)) else {
@@ -2967,6 +2973,12 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     }
     let ((target_id, target_index), used) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, used)) => (pair, used),
+        Ok(TargetArg::Picker { used: 0, .. }) if ctx.facts.in_mog_house => {
+            return SlashOutcome::Feedback(CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::CANNOT_USE_HERE,
+            ));
+        }
         Ok(TargetArg::Picker { used: 0, .. }) => return command_error(ctx),
         Ok(TargetArg::Picker { narrow, .. }) => {
             return SlashOutcome::OpenSubTarget {
@@ -6400,6 +6412,53 @@ pub(crate) mod tests {
             matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
             "{got:?}"
         );
+    }
+
+    fn in_the_mog_house() -> SlashFacts<'static> {
+        SlashFacts {
+            in_mog_house: true,
+            ..Default::default()
+        }
+    }
+
+    fn area_refusal() -> CommandFeedback {
+        CommandFeedback::game_message(MessageResource::Errors, error_message::CANNOT_USE_HERE)
+    }
+
+    #[test]
+    fn bare_fish_is_silent_in_the_mog_house() {
+        let got = parse_at_target("/fish", None, in_the_mog_house());
+        assert!(
+            matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+            "{got:?}"
+        );
+        let outside = parse_at_target("/fish", None, SlashFacts::default());
+        assert!(
+            matches!(outside, SlashOutcome::FishingAttempt(_)),
+            "{outside:?}"
+        );
+    }
+
+    #[test]
+    fn map_is_refused_in_the_mog_house_and_opens_outside() {
+        let got = parse_at_target("/map", None, in_the_mog_house());
+        assert!(
+            matches!(&got, SlashOutcome::Feedback(line) if *line == area_refusal()),
+            "{got:?}"
+        );
+        let outside = parse_at_target("/map", None, SlashFacts::default());
+        assert!(matches!(outside, SlashOutcome::OpenMap), "{outside:?}");
+    }
+
+    #[test]
+    fn a_spell_with_no_target_in_the_mog_house_prints_only_the_area_refusal() {
+        let got = parse_at_target("/ma \"Cure\"", None, in_the_mog_house());
+        assert!(
+            matches!(&got, SlashOutcome::Feedback(line) if *line == area_refusal()),
+            "{got:?}"
+        );
+        let outside = parse_at_target("/ma \"Cure\"", None, SlashFacts::default());
+        assert!(is_command_error(&outside, "/ma \"Cure\""), "{outside:?}");
     }
 
     #[test]

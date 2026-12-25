@@ -121,6 +121,7 @@ impl Harness {
                     cmd_tx: &self.cmd_tx,
                     target_id: None,
                     item_boundary: None,
+                    item_races: &|_| None,
                 },
             )
         {

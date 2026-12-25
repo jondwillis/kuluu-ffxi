@@ -8254,9 +8254,8 @@ mod tests {
         assert_eq!(tasks.len(), 2);
     }
 
-    // 0x2E is the movement twin of 0x59: same interval rules, a different lock. The 0x2E
-    // parse stays data even though no routine locks a player's movement (record:
-    // "Players are never movement-locked by a cast or a ranged aim").
+    // 0x2E is the movement twin of 0x59: same interval rules, a different lock. Only an item task
+    // graph holds a player with it (`ActiveSchedulers::item_movement_locked_now`).
     #[test]
     fn movement_lock_interval_is_independent_of_the_animation_lock() {
         let lock_stage = |frame: u32, kind: StageKind, raw: u8, dur: u16| -> TimedStage {

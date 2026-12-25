@@ -1,7 +1,7 @@
 use super::super::presenter::ConfigPageWindow;
 use super::super::ConfigPagePresenterPlugin;
 use super::*;
-use crate::hud::menu_list::probe;
+use crate::hud::menu_list::{probe, WrappedQuestion, QUESTION_BOX_HEIGHT, QUESTION_BOX_WIDTH};
 use ffxi_dat::MenuTextTable;
 use kuluu_render_ui::input_mode::{MenuKind, MenuStack};
 
@@ -326,6 +326,28 @@ fn the_prompt_keeps_the_page_and_empties_the_help_bar() {
         app.world().resource::<ConfigPageHelp>().0,
         Some((String::new(), String::new()))
     );
+}
+
+/// The reference asks this question in the in-game question box and wraps it
+/// onto two lines
+/// (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
+#[test]
+fn the_reset_question_wraps_inside_the_question_box() {
+    let mut app = app();
+    app.world_mut()
+        .resource_mut::<KeyAssignView>()
+        .open(DEFAULT_BUTTON);
+    app.update();
+    app.update();
+    let world = app.world_mut();
+    let (node, wrapped) = world
+        .query_filtered::<(&Node, Has<WrappedQuestion>), With<ResetPrompt>>()
+        .single(world)
+        .unwrap();
+    assert!(wrapped);
+    assert_eq!(node.width, QUESTION_BOX_WIDTH.val());
+    assert_eq!(node.min_width, QUESTION_BOX_WIDTH.val());
+    assert_eq!(node.min_height, QUESTION_BOX_HEIGHT.val());
 }
 
 #[test]

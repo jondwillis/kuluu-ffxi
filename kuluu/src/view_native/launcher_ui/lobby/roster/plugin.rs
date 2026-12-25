@@ -36,6 +36,10 @@ impl Plugin for CharacterRosterPlugin {
                 despawn_roster_after_prompt,
             )
             .add_systems(
+                OnExit(LauncherState::SettingsNotice),
+                despawn_roster_after_prompt,
+            )
+            .add_systems(
                 Update,
                 (
                     roster_keys_system

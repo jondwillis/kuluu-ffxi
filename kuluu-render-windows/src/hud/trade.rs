@@ -7,6 +7,9 @@ use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::exchange_panes::{self, CELL_PX};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
+use crate::hud::item_screen::{
+    detail_card_padding, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+};
 use crate::hud::menu_cell_art::{
     self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus,
 };
@@ -822,53 +825,40 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     stack_count::spawn(b, |part| TradeText(TradeRole::Count(part)));
                 });
             };
-            exchange_panes::spawn_under_with(root, quantity_box, |d| {
+            let mut strip = exchange_panes::detail_strip(menu_frame());
+            strip.0.padding = detail_card_padding();
+            exchange_panes::spawn_under_with(root, strip, quantity_box, |d| {
                 d.spawn((TradeDetailBadges, DetailBadges::node()));
                 d.spawn((
                     TradeDetailCard,
                     Node {
                         flex_direction: FlexDirection::Row,
-                        column_gap: pt(6.0),
+                        align_items: AlignItems::FlexStart,
+                        column_gap: pt(DETAIL_ICON_GAP_PX),
+                        flex_grow: 1.0,
+                        min_width: pt(0.0),
                         ..default()
                     },
                 ))
                 .with_children(|card| {
                     // The reference draws the plate with or without an item.
-                    list_view::spawn_item_plate(
-                        card,
-                        pt(CELL_PX),
-                        (TradeDetailIcon, ImageNode::new(placeholder.clone())),
-                    );
+                    spawn_detail_icon(card, (TradeDetailIcon, ImageNode::new(placeholder.clone())));
                     card.spawn(Node {
                         flex_direction: FlexDirection::Column,
+                        flex_grow: 1.0,
+                        flex_basis: pt(0.0),
+                        min_width: pt(0.0),
                         ..default()
                     })
                     .with_children(|t| {
-                        t.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            column_gap: pt(6.0),
-                            ..default()
-                        })
-                        .with_children(|head| {
-                            head.spawn((
-                                TradeText(TradeRole::DetailName),
-                                Text::new(""),
-                                style::text_font(13.0),
-                                TextColor(theme::TITLE),
-                            ));
-                        });
+                        t.spawn(detail_card_text(TradeText(TradeRole::DetailName)));
                         t.spawn((
-                            TradeText(TradeRole::DetailBody),
+                            detail_card_text(TradeText(TradeRole::DetailBody)),
                             TintedText::default(),
-                            style::text_font(12.0),
-                            TextColor(theme::TEXT),
                         ));
                         t.spawn((
-                            TradeText(TradeRole::DetailFooter),
+                            detail_card_text(TradeText(TradeRole::DetailFooter)),
                             TintedText::default(),
-                            style::text_font(12.0),
-                            TextColor(theme::TEXT),
                             Node {
                                 align_self: AlignSelf::End,
                                 ..default()
@@ -1540,10 +1530,10 @@ pub(crate) fn update_trade_window(
                 Some(item) => (cell_count(item.item_no, item.quantity), theme::TEXT),
                 None => (String::new(), theme::TEXT),
             },
-            TradeRole::DetailName if shown_worn => {
-                (detail_name.clone(), crate::hud::item_ui::EQUIPPED)
-            }
-            TradeRole::DetailName => (detail_name.clone(), theme::TITLE),
+            TradeRole::DetailName => (
+                detail_name.clone(),
+                crate::hud::item_ui::item_name_color(shown_worn, false, false, theme::TEXT),
+            ),
             TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
             TradeRole::DetailFooter => (detail_footer.clone(), theme::TEXT),
             TradeRole::Count(part) => {
@@ -2472,6 +2462,46 @@ mod tests {
         assert_eq!(lit(&mut world), 0);
     }
 
+    /// The offered item is described on the shared item card: the plate, a white name and
+    /// proportional text (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
+    #[test]
+    fn the_trade_card_is_the_item_description_card() {
+        use crate::hud::item_screen::card_checks;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_trade_window).unwrap();
+        world.flush();
+        let texts: Vec<(Entity, Color)> = world
+            .query::<(Entity, &TradeText, &TextColor)>()
+            .iter(&world)
+            .filter(|(_, tag, _)| {
+                matches!(
+                    tag.0,
+                    TradeRole::DetailName | TradeRole::DetailBody | TradeRole::DetailFooter
+                )
+            })
+            .map(|(entity, _, color)| (entity, color.0))
+            .collect();
+        assert_eq!(texts.len(), 3);
+        for (text, color) in texts {
+            card_checks::assert_card_text(&world, text);
+            assert_eq!(color, theme::TEXT);
+        }
+        let icon = world
+            .query_filtered::<Entity, With<TradeDetailIcon>>()
+            .single(&world)
+            .unwrap();
+        card_checks::assert_card_plate(&world, icon);
+        let frame = world
+            .query_filtered::<&ChildOf, With<TradeDetailBadges>>()
+            .single(&world)
+            .unwrap()
+            .parent();
+        card_checks::assert_card_insets(&world, frame);
+    }
+
     /// The item lists of the other windows use the compact row, whose name starts where the
     /// reference draws it (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
     #[test]
@@ -2531,6 +2561,12 @@ mod tests {
         world.insert_resource(TradeState::open(7));
         world.run_system_once(spawn_trade_window).unwrap();
         world.run_system_once(update_trade_window).unwrap();
+        let name = world
+            .query::<(&TradeText, &TextColor)>()
+            .iter(&world)
+            .find(|(tag, _)| matches!(tag.0, TradeRole::DetailName))
+            .map(|(_, color)| color.0);
+        assert_eq!(name, Some(theme::TEXT), "the card name is not tinted");
         let shown: Vec<String> = world
             .query::<(&TradeText, &Text, &Node)>()
             .iter(&world)

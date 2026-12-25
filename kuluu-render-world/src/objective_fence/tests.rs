@@ -1,4 +1,5 @@
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_gfx::dat_mzb::ground_tests::slab_block_at;
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
 use kuluu_snapshot::ObjectiveFenceView;
@@ -19,6 +20,7 @@ fn app() -> App {
     let mut app = App::new();
     app.init_resource::<Assets<Mesh>>()
         .init_resource::<Assets<StandardMaterial>>()
+        .init_resource::<Assets<Image>>()
         .init_resource::<SceneState>()
         .add_plugins(ObjectiveFencePlugin);
     app
@@ -108,4 +110,216 @@ fn the_pillars_stand_on_the_floor_once_it_loads() {
     assert!(stood
         .iter()
         .all(|at| (at.y - 2.0 - PILLAR_HEIGHT * 0.5).abs() < 1e-3));
+}
+
+/// The centre of `fence` on the render-space ground plane.
+const CENTRE: Vec2 = Vec2::new(10.0, -20.0);
+
+/// Puts the camera at `eye`, on the render-space ground plane, looking down
+/// along `phi_deg`: the horizontal forward direction in game axes,
+/// `atan2(look.z - eye.z, look.x - eye.x)`. Game z is render -z.
+fn look(app: &mut App, eye: Vec2, phi_deg: f32) {
+    let cameras: Vec<Entity> = app
+        .world_mut()
+        .query_filtered::<Entity, With<OperatorCamera>>()
+        .iter(app.world())
+        .collect();
+    for camera in cameras {
+        app.world_mut().despawn(camera);
+    }
+    let (sin, cos) = phi_deg.to_radians().sin_cos();
+    app.world_mut().spawn((
+        OperatorCamera,
+        Transform::from_xyz(eye.x, 5.0, eye.y).looking_to(Vec3::new(cos, -0.3, -sin), Vec3::Y),
+    ));
+    app.update();
+}
+
+/// The game-axes pillar index, 15 degrees each from +x toward +z, of a
+/// render-space position on the ring.
+fn game_index(at: Vec3) -> usize {
+    let offset = Vec2::new(at.x, at.z) - CENTRE;
+    let degrees = (-offset.y).atan2(offset.x).to_degrees();
+    (degrees / 15.0).round().rem_euclid(PILLAR_COUNT as f32) as usize
+}
+
+/// The first index of the drawn run, having checked that the drawn pillars
+/// are exactly eight neighbours.
+fn first_drawn(app: &mut App) -> usize {
+    let drawn: Vec<usize> = app
+        .world_mut()
+        .query_filtered::<(&Transform, &Visibility), With<ObjectiveFencePillar>>()
+        .iter(app.world())
+        .filter(|(_, visibility)| **visibility != Visibility::Hidden)
+        .map(|(transform, _)| game_index(transform.translation))
+        .collect();
+    assert_eq!(drawn.len(), 8, "{drawn:?}");
+    let firsts: Vec<usize> = drawn
+        .iter()
+        .copied()
+        .filter(|index| !drawn.contains(&((index + PILLAR_COUNT - 1) % PILLAR_COUNT)))
+        .collect();
+    assert_eq!(firsts.len(), 1, "{drawn:?}");
+    firsts[0]
+}
+
+#[test]
+fn pillar_index_counts_from_game_x_toward_game_z() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    let placed: Vec<(usize, Vec3)> = app
+        .world_mut()
+        .query::<(&ObjectiveFencePillar, &Transform)>()
+        .iter(app.world())
+        .map(|(pillar, transform)| (pillar.0, transform.translation))
+        .collect();
+    assert_eq!(placed.len(), PILLAR_COUNT);
+    for (index, at) in placed {
+        assert_eq!(game_index(at), index, "{at}");
+    }
+}
+
+/// docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
+/// `rule`: eight pillars from a first index set by the camera forward.
+#[test]
+fn the_camera_forward_chooses_eight_neighbouring_pillars() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    for (phi, first) in [
+        (-89.0, 16),
+        (-91.0, 14),
+        (89.0, 3),
+        (91.0, 3),
+        (-1.0, 21),
+        (1.0, 22),
+    ] {
+        look(&mut app, CENTRE + Vec2::new(4.0, 0.0), phi);
+        assert_eq!(first_drawn(&mut app), first, "phi {phi}");
+    }
+}
+
+/// The same record, `step_table_centre_character`: a reference `look_rot`
+/// between two steps and the first drawn pillar's angle there, where
+/// `phi = -look_rot * 360 / 256`.
+#[test]
+fn the_first_pillar_follows_the_observed_step_table() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    for (look_rot, angle) in [
+        (5.0, 315),
+        (16.0, 300),
+        (26.0, 285),
+        (37.0, 270),
+        (48.0, 255),
+        (58.0, 240),
+        (69.0, 210),
+        (79.0, 195),
+        (90.0, 180),
+        (101.0, 165),
+        (111.0, 150),
+        (122.0, 135),
+        (133.0, 120),
+        (144.0, 105),
+        (155.0, 90),
+        (166.0, 75),
+        (176.0, 60),
+        (188.0, 45),
+        (196.0, 45),
+        (208.0, 30),
+        (219.0, 15),
+        (229.0, 0),
+        (240.0, 345),
+        (251.0, 330),
+    ] {
+        look(&mut app, CENTRE, -look_rot * 360.0 / 256.0);
+        assert_eq!(first_drawn(&mut app), angle / 15, "look_rot {look_rot}");
+    }
+}
+
+/// The same record, `rule.view_angle`: the forward direction alone, not the
+/// direction from the eye to the centre.
+#[test]
+fn an_off_centre_eye_does_not_change_the_drawn_pillars() {
+    let mut app = app();
+    set(&mut app, Some(fence(6.0, true)));
+    for eye in [
+        Vec2::ZERO,
+        Vec2::new(-1.0, 4.0),
+        Vec2::new(7.0, 0.0),
+        Vec2::new(0.0, -20.0),
+    ] {
+        look(&mut app, CENTRE + eye, -45.0 - 1.0);
+        assert_eq!(first_drawn(&mut app), 18, "eye {eye}");
+    }
+}
+
+/// At exactly +90 and -90 degrees the reference is unobserved. Both take the
+/// `cos(phi) <= 0` branch, the plain reading of the record's `rule`.
+#[test]
+fn a_forward_along_game_z_takes_the_earlier_start() {
+    assert_eq!(first_drawn_pillar(Vec2::new(0.0, 1.0)), 3);
+    assert_eq!(first_drawn_pillar(Vec2::new(0.0, -1.0)), 15);
+}
+
+#[test]
+fn a_faint_curtain_hangs_only_between_drawn_neighbours() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    look(&mut app, CENTRE + Vec2::new(0.0, 8.0), 91.0);
+    let curtains = app
+        .world_mut()
+        .query_filtered::<&Visibility, (With<Mesh3d>, Without<ObjectiveFencePillar>)>()
+        .iter(app.world())
+        .filter(|visibility| **visibility != Visibility::Hidden)
+        .count();
+    assert_eq!(curtains, 7);
+}
+
+#[test]
+fn the_fence_blends_over_the_scene_and_never_adds_light() {
+    let mut app = app();
+    for blue in [false, true] {
+        set(&mut app, Some(fence(3.0, blue)));
+        let handles: Vec<Handle<StandardMaterial>> = app
+            .world_mut()
+            .query::<&MeshMaterial3d<StandardMaterial>>()
+            .iter(app.world())
+            .map(|material| material.0.clone())
+            .collect();
+        assert!(!handles.is_empty());
+        let materials = app.world().resource::<Assets<StandardMaterial>>();
+        for handle in handles {
+            assert_eq!(materials.get(&handle).unwrap().alpha_mode, AlphaMode::Blend);
+        }
+    }
+}
+
+#[test]
+fn a_pillar_is_a_thin_core_in_a_soft_glow_six_to_seven_times_as_wide() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    let material = app
+        .world_mut()
+        .query_filtered::<&MeshMaterial3d<StandardMaterial>, With<ObjectiveFencePillar>>()
+        .iter(app.world())
+        .next()
+        .unwrap()
+        .0
+        .clone();
+    let materials = app.world().resource::<Assets<StandardMaterial>>();
+    let texture = materials
+        .get(&material)
+        .unwrap()
+        .base_color_texture
+        .clone()
+        .expect("the pillar profile is a texture");
+    let images = app.world().resource::<Assets<Image>>();
+    let data = images.get(&texture).unwrap().data.clone().unwrap();
+    let texels: Vec<&[u8]> = data.chunks_exact(4).collect();
+    let core = texels.iter().filter(|texel| texel[1] > 200).count() as f32;
+    let glow = texels.iter().filter(|texel| texel[3] > 25).count() as f32;
+    assert!((5.5..=7.5).contains(&(glow / core)), "{glow} over {core}");
+    assert_eq!(texels[0][3], 0);
+    assert_eq!(texels[texels.len() - 1][3], 0);
+    assert_eq!(texels[texels.len() / 2], [176, 236, 255, 255]);
 }

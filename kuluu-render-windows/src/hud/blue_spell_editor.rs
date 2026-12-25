@@ -27,7 +27,7 @@ use crate::hud::menu_list::{
     self, MenuList, MenuListPlugin, MenuListRow, MenuListSet, LIST_PADDING, TITLED_PANE_PADDING,
 };
 use crate::hud::status_sidebar::IDENTITY_PADDING;
-use crate::hud::style::{space, spawn_title, text_font, text_size, theme, Length};
+use crate::hud::style::{space, spawn_title, text_font, text_size, theme, Length, PanelTitle};
 use kuluu_render_ui::catalogue_art::CatalogueArt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -388,6 +388,24 @@ fn titled_frame(
     frame
 }
 
+/// The points box's title, lettered as the Status window letters its name: the
+/// reference draws it larger than a title on a top rule.
+fn points_title(row: &mut ChildSpawnerCommands) {
+    row.spawn(Node::default()).with_children(|holder| {
+        holder.spawn((
+            PanelTitle,
+            Text::new("Total Points/Max"),
+            crate::hud::status_sidebar::status_name_style(),
+            TextColor(theme::TEXT),
+        ));
+    });
+}
+
+/// The used and allowed points, the slash spaced as the reference draws it.
+fn points_value(used: u16, max: u16) -> String {
+    format!("{used}\u{2009}/\u{2009}{max}")
+}
+
 fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     root.spawn(Node {
         flex_direction: FlexDirection::Column,
@@ -408,14 +426,14 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         crate::hud::chrome::clear_title(&mut points_frame.0);
         points_frame.0.justify_content = JustifyContent::FlexEnd;
         points_frame.0.align_items = AlignItems::FlexEnd;
+        // The reference draws the value above the box's foot.
+        points_frame.0.padding.bottom = space::MARGIN.times(0.5).val();
         left.spawn(points_frame).with_children(|points| {
             // The title fills the box, and the reference draws no rule beside it.
-            crate::hud::chrome::spawn_title_row_at(points, TitlePlace::Bare, |row| {
-                spawn_title(row, (), "Total Points/Max");
-            });
+            crate::hud::chrome::spawn_title_row_at(points, TitlePlace::Bare, points_title);
             points.spawn((
-                Text::new(format!("{}/{}", data.used, data.max)),
-                crate::hud::status_sidebar::status_text_style(),
+                Text::new(points_value(data.used, data.max)),
+                crate::hud::status_sidebar::status_name_style(),
                 TextColor(theme::TEXT),
             ));
         });
@@ -965,7 +983,7 @@ mod tests {
             "9999/9999",
             "STR",
             "79",
-            "0/55",
+            "0\u{2009}/\u{2009}55",
         ] {
             assert!(
                 texts
@@ -1008,6 +1026,34 @@ mod tests {
             .map(|child| app.world().get::<Node>(child).unwrap().display)
             .collect();
         assert!(sides.iter().all(|display| *display == Display::None));
+    }
+
+    /// The reference letters the points title and value as large as the Status window's
+    /// name, and spaces the slash (artifacts/implement-084c-w302/setup/setsp.png).
+    #[test]
+    fn the_points_box_takes_the_status_name_style() {
+        use crate::hud::status_sidebar::status_name_style;
+        let view = data(Cursor::default());
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        let named = app.world_mut().spawn(status_name_style()).id();
+        app.update();
+        let size = app.world().get::<TextFont>(named).unwrap().font_size;
+        let mut texts =
+            app.world_mut()
+                .query::<(&Text, &TextFont, Has<crate::hud::typography::MenuLabelFace>)>();
+        for line in ["Total Points/Max", "0\u{2009}/\u{2009}55"] {
+            let (_, font, slanted) = texts
+                .iter(app.world())
+                .find(|(text, ..)| text.0 == line)
+                .expect(line);
+            assert_eq!(font.font_size, size, "{line}");
+            assert!(slanted, "{line}");
+        }
     }
 
     #[test]

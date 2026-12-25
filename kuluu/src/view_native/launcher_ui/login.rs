@@ -937,7 +937,7 @@ pub(super) fn spawn_error_ui(
         // The account is still signed in and the character list is intact -
         // a lobby-select / map-handoff failure only needs another pick.
         (None, LoginErrorReturn::CharList) => ("Couldn't enter world".into(), "Back to characters"),
-        (None, LoginErrorReturn::Login) => ("Login failed".into(), "Back to login"),
+        (None, LoginErrorReturn::Login) => ("Login failed".into(), "OK"),
         (None, LoginErrorReturn::TitleMenu) => ("Couldn't enter world".into(), "OK"),
     };
     // A refusal with no table sentence repeats its code line as the body.
@@ -1105,6 +1105,27 @@ mod tests {
             .collect();
         assert!(texts
             .contains(&"Error code: FFXI-3101\nTransmission error with lobby server.".to_owned()));
+    }
+
+    /// The reference's sign-in refusal box has one button, OK
+    /// (docs/lobby-refusal-paired-observations-20261202.json, the login path).
+    #[test]
+    fn a_sign_in_refusal_answers_with_ok() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.insert_resource(LoginErrorMsg("diagnostic".into()));
+        world.insert_resource(LoginErrorReturn::Login);
+        world.insert_resource(super::super::LoginErrorHeading(None));
+        world.run_system_once(spawn_error_ui).unwrap();
+        world.flush();
+
+        let texts: Vec<String> = world
+            .query::<&Text>()
+            .iter(&world)
+            .map(|text| text.0.clone())
+            .collect();
+        assert!(texts.contains(&"OK".to_owned()), "{texts:?}");
     }
 
     fn escape_app() -> App {

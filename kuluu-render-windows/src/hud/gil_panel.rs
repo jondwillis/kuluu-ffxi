@@ -1,7 +1,7 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
-use super::{chrome::menu_frame, style};
+use super::{chrome::menu_frame, style, typography::MenuLabelFace};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
@@ -97,6 +97,7 @@ pub(crate) fn spawn_current_gil_marked(
                 .with_children(|row| {
                     row.spawn((
                         GilText,
+                        MenuLabelFace,
                         Text::new("Current Gil"),
                         style::text_font(12.0),
                         TextColor(style::theme::TEXT),
@@ -116,6 +117,7 @@ pub(crate) fn spawn_current_gil_marked(
                         GilPending::default(),
                         value_marker,
                         GilText,
+                        MenuLabelFace,
                         Text::new(""),
                         style::text_font(13.0),
                         TextColor(style::theme::TEXT),
@@ -206,6 +208,26 @@ mod tests {
         let line = world.entity(parent).get::<Node>().unwrap();
         assert_eq!(line.justify_content, JustifyContent::FlexEnd);
         assert_eq!(line.align_self, AlignSelf::Stretch);
+    }
+
+    /// The reference letters the box in its proportional slanted face, not the fixed-pitch
+    /// one (artifacts/implement-084c-w87/equipment_ref.png).
+    #[test]
+    fn the_box_takes_the_proportional_slanted_face() {
+        use crate::hud::typography::MenuLabelFace;
+        let mut app = App::new();
+        let root = app.world_mut().spawn(Node::default()).id();
+        app.world_mut()
+            .commands()
+            .entity(root)
+            .with_children(|p| spawn_current_gil(p, 116.0, 56.0));
+        app.update();
+        let world = app.world_mut();
+        let faces: Vec<bool> = world
+            .query_filtered::<Has<MenuLabelFace>, With<GilText>>()
+            .iter(world)
+            .collect();
+        assert_eq!(faces, [true, true]);
     }
 
     #[test]

@@ -250,11 +250,50 @@ fn detail_text_uses_the_plain_menu_pitch() {
     for (_, height, _) in slot_nodes(&mut app) {
         assert_eq!(height, menu_list::ROW_HEIGHT.val());
     }
-    // The lists keep the reference key-item pitch.
+    // The examine answers stand further apart than the list rows.
     let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
     for (_, height, _) in slot_nodes(&mut app) {
-        assert_eq!(height, KEY_ITEM_ROW_HEIGHT.val());
+        assert_eq!(height, EXAMINE_ROW_HEIGHT.val());
     }
+}
+
+/// The reference stands the question and its answers lower in the window than
+/// the lists, with the answers further apart
+/// (artifacts/implement-084c-w412/06-keyitem-question.png).
+#[test]
+fn the_examine_question_stands_lower_with_open_answers() {
+    let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
+    assert_eq!(list_padding(&mut app).top, EXAMINE_TOP.val());
+    for (slot, top) in slot_tops(&mut app) {
+        let want = if slot == 0 {
+            EXAMINE_ANSWER_GAP.val()
+        } else {
+            Val::ZERO
+        };
+        assert_eq!(top, want, "slot {slot}");
+    }
+    // A list keeps neither gap.
+    open(&mut app, &[(MenuKind::KeyItemCategories, 0)]);
+    assert_eq!(list_padding(&mut app).top, Val::ZERO);
+    assert!(slot_tops(&mut app).iter().all(|&(_, top)| top == Val::ZERO));
+}
+
+fn list_padding(app: &mut App) -> UiRect {
+    let world = app.world_mut();
+    world
+        .query_filtered::<&Node, With<KeyItemWindowList>>()
+        .single(world)
+        .unwrap()
+        .padding
+}
+
+fn slot_tops(app: &mut App) -> Vec<(usize, Val)> {
+    let world = app.world_mut();
+    world
+        .query::<(&KeyItemWindowRow, &Node)>()
+        .iter(world)
+        .map(|(row, node)| (row.0, node.margin.top))
+        .collect()
 }
 
 #[test]
@@ -291,6 +330,32 @@ fn the_examine_prompt_replaces_the_list_inside_the_window() {
         cursor(&shown::<MainMenuPane>(&mut app)),
         Some(("Key Items".into(), false))
     );
+}
+
+/// Unlike the in-game question box, the reference stacks this question's Yes and
+/// No as plain rows inside the key item window
+/// (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
+#[test]
+fn the_examine_question_is_stacked_plain_rows_in_the_key_item_window() {
+    let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
+    let world = app.world_mut();
+    let (list, layout, node, children) = world
+        .query_filtered::<(&MenuList, &AnswerLayout, &Node, &Children), With<KeyItemWindowList>>()
+        .single(world)
+        .unwrap();
+    assert!(*layout == AnswerLayout::Stacked);
+    assert_eq!(node.flex_direction, FlexDirection::Column);
+    assert!(list.rows.iter().all(|row| !row.pill));
+    let answers: Vec<Entity> = children.iter().collect();
+    for child in answers {
+        let Some(node) = world.get::<Node>(child) else {
+            continue;
+        };
+        if world.get::<KeyItemWindowRow>(child).is_some() {
+            assert_eq!(node.min_width, Val::ZERO);
+            assert_eq!(node.margin.right, Val::ZERO);
+        }
+    }
 }
 
 #[test]

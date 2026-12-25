@@ -25,7 +25,9 @@ use super::presenter::ConfigPageText;
 use super::{open_page, ConfigPageHelp, ConfigPageId, PageKey};
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use crate::hud::menu_list::{
+    self, MenuList, MenuListRow, MenuListSet, WrappedQuestion, QUESTION_BOX_WIDTH,
+};
 use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::InputMode;
 use kuluu_render_ui::keybinds::assignment::assign_label;
@@ -42,8 +44,6 @@ pub const DEFAULT_BUTTON: u16 = 2;
 
 const KEY_COLUMN: Length = Length::points(44.0);
 const ROW_GAP: Length = Length::points(2.0);
-/// Wide enough for the question on one line.
-const PROMPT_WIDTH: Length = style::space::PANEL_WIDTH.times(2.5);
 
 /// A window that Key Assignment opened over Misc. 2.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -316,11 +316,14 @@ fn spawn_list_window(mut commands: Commands) {
 }
 
 fn spawn_reset_prompt(mut commands: Commands) {
-    let (list, node, fill, chrome) = menu_list::frame();
+    let (list, mut node, fill, chrome) = menu_list::frame();
+    // The reference wraps the question inside its in-game question box.
+    menu_list::shape_question_box(&mut node);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             ResetPrompt,
+            WrappedQuestion,
             // The reference prompt stands at the lower left, where the chat
             // log's top edge is.
             HudPlace::at(HudRegion::AboveChat),
@@ -431,7 +434,7 @@ fn draw_reset_prompt(
         }),
         _ => None,
     };
-    menu_list::present_with_min_width(&mut node, &mut list, want, PROMPT_WIDTH.val());
+    menu_list::present_with_min_width(&mut node, &mut list, want, QUESTION_BOX_WIDTH.val());
 }
 
 /// The list windows show "Keyboard" and the list's help line. The prompt

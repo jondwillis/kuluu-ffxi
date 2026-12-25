@@ -7448,6 +7448,7 @@ fn conquest_receipts_preserve_unknown_and_clear_on_disconnect() {
         ranks: [1, 2, 3],
         controls,
         influence: [0; 19],
+        current_shares: [0; 4],
         points: 0,
         tally_days: 146,
     };

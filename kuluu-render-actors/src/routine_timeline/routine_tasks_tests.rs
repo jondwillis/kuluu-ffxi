@@ -375,6 +375,60 @@ fn a_spell_main_sound_waits_for_the_blocking_finish_routine() {
     );
 }
 
+/// The potion finish graph: `main` blocks on the caster's `shit`, which blocks on `wash` one
+/// unit in, and `wash` locks movement for 60 units
+/// (docs/item-use-blocking-observations.json `authored_link_contract`). The reference stops a
+/// moving user at the finish clip and starts idle about one second later
+/// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+/// `item_use_move_during_ready_pose`).
+#[test]
+fn only_an_item_graph_holds_movement_for_its_movement_lock_stage() {
+    let mut lock = stage(StageKind::MovementLock, [0; 4], 60);
+    lock.stage.duration_frames = 60;
+    let schedulers = vec![
+        Scheduler {
+            name: *b"main",
+            stages: vec![blocking(*b"shit", 6), end()],
+        },
+        Scheduler {
+            name: *b"shit",
+            stages: vec![marker(*b"ssit", 1), blocking(*b"wash", 0), end()],
+        },
+        Scheduler {
+            name: *b"wash",
+            stages: vec![lock, end()],
+        },
+    ];
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let locked_frames = |active: ActiveScheduler| -> Vec<u32> {
+        let mut scheds = ActiveSchedulers::one(active);
+        let mut locked = Vec::new();
+        for frame in 0..180u32 {
+            let active = &mut scheds.routines[0];
+            active.tick_tasks(1.0 / ROUTINE_FPS);
+            active.elapsed += 1.0 / ROUTINE_FPS;
+            if scheds.item_movement_locked_now() {
+                locked.push(frame);
+            }
+        }
+        locked
+    };
+
+    let item = locked_frames(ActiveScheduler::item_completion(&lookup).expect("item graph"));
+    assert!(
+        item.first().is_some_and(|&frame| frame <= 3),
+        "the lock starts with the finish motion: {item:?}"
+    );
+    assert!(
+        (59..=61).contains(&item.len()),
+        "the lock lasts its 60 units: {}",
+        item.len()
+    );
+
+    let spell = locked_frames(ActiveScheduler::task_graph(&lookup).expect("spell graph"));
+    assert!(spell.is_empty(), "a spell finish does not hold: {spell:?}");
+}
+
 #[test]
 fn spell_task_graphs_keep_the_completion_motion_path() {
     let schedulers = vec![Scheduler {

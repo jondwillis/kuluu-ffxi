@@ -78,6 +78,7 @@ pub(super) fn handle(
                         ranks: response.ranks,
                         controls,
                         influence: response.influence,
+                        current_shares: response.current_shares,
                         points: response.points,
                         tally_days: response.tally_days,
                         besieged: decode::BesiegedRegionInfo::decode(sub.data).map(besieged_info),

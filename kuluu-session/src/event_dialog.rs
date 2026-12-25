@@ -11625,6 +11625,7 @@ pub(crate) mod tests {
             repeatable: true,
             name: name.to_string(),
             description: String::new(),
+            next_page: String::new(),
             required: 1,
             sparks: 0,
             exp: 0,

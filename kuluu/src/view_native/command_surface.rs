@@ -479,6 +479,9 @@ pub mod system_message {
     pub const AUTO_TARGET_ON: u16 = 127;
     /// "Auto-target: OFF."
     pub const AUTO_TARGET_OFF: u16 = 128;
+    /// "I'll look after your items, kupo!", which the client prints with the
+    /// Moogle as speaker (docs/moogle-storage-observations.md).
+    pub const MOOGLE_LOOK_AFTER_ITEMS: u16 = 46;
 }
 
 /// Entries of [`MessageResource::Basic`] that word a refused engage.
@@ -619,6 +622,9 @@ pub enum CommandFeedback {
         index: u16,
         target_name: Option<String>,
     },
+    /// A [`MessageResource::System`] entry the client prints with the Moogle
+    /// as its speaker.
+    MoogleLine { index: u16 },
     /// The player's own `/echo` line. It takes the feedback path so that it
     /// stays behind the lines of the commands run before it.
     Echo(String),
