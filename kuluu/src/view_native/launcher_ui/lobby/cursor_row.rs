@@ -204,6 +204,7 @@ pub(super) fn pill_fills(world: &mut World) -> Vec<Color> {
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render::hud::typography::ProportionalFace;
 
     fn pill(world: &World, row: Entity) -> (Color, Color) {
         let fill = world.get::<BackgroundColor>(row).unwrap().0;
@@ -284,5 +285,27 @@ mod tests {
             .map(|node| node.height)
             .collect();
         assert_eq!(heights, [Length::points(15.0).val()]);
+    }
+
+    /// The reference "OK" capitals are 9 of its 720 rows. The pill lettering
+    /// size draws them about 9.5 high, and keeps the notice face
+    /// (docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json).
+    #[test]
+    fn a_lone_ok_takes_the_pill_lettering_size() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(answers()).with_children(|row| {
+                    spawn_ok(row, "OK", true);
+                });
+            })
+            .unwrap();
+        world.flush();
+        let lettering: Vec<(bevy::text::FontSize, bool)> = world
+            .query_filtered::<(&TextFont, Has<ProportionalFace>), With<AnswerLabel>>()
+            .iter(&world)
+            .map(|(font, proportional)| (font.font_size, proportional))
+            .collect();
+        assert_eq!(lettering, [(Length::points(13.0).into(), true)]);
     }
 }
