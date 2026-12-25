@@ -62,7 +62,7 @@ use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::zone_arrival::ZoneArrivalState;
 use kuluu_render_gfx::graphics::enhanced::{EnhancedGraphicsOwners, EnhancedLever};
 use kuluu_render_gfx::skinned_ffxi_material::{
-    FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
+    FadeAlpha, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
 };
 
 /// Frames per second of the observed composite ramp.
@@ -199,22 +199,27 @@ impl WholeActorFade {
         }
     }
 
-    /// The gain of this fade with the actor's routine colour and visibility opacity multiplied in.
+    /// The gain of this fade with the actor's routine colour and visibility alphas multiplied in.
     fn composed_gain(
         &self,
         colour: Option<&RoutineActorColour>,
         visibility: Option<&ActorVisibility>,
-    ) -> Option<f32> {
-        let routine = colour.map(RoutineActorColour::drawn_opacity);
+    ) -> Option<FadeAlpha> {
+        let routine = colour.map(RoutineActorColour::fade_alpha);
         let translucent = visibility
             .filter(|v| v.translucent())
-            .map(|v| v.body_opacity());
-        let own = self.gain();
+            .map(|v| v.body_fade());
+        let own = self.gain().map(FadeAlpha::same);
         if own.is_none() && routine.is_none() && translucent.is_none() {
             return None;
         }
-        let gain = own.unwrap_or(1.0) * routine.unwrap_or(1.0) * translucent.unwrap_or(1.0);
-        Some(gain.max(DEPARTED_GAIN))
+        let gain = own.unwrap_or(FadeAlpha::OPAQUE)
+            * routine.unwrap_or(FadeAlpha::OPAQUE)
+            * translucent.unwrap_or(FadeAlpha::OPAQUE);
+        Some(FadeAlpha {
+            stored_bytes: gain.stored_bytes.max(DEPARTED_GAIN),
+            linear_light: gain.linear_light.max(DEPARTED_GAIN),
+        })
     }
 
     /// The actor draws nothing: a finished departure, a withheld arrival or a routine colour at
@@ -454,7 +459,9 @@ fn begin_whole_actor_fade(
     let Ok((fade, colour, visibility)) = fades.get(trigger.event().event_target()) else {
         return;
     };
-    let gain = fade.composed_gain(colour, visibility).unwrap_or(0.0);
+    let gain = fade
+        .composed_gain(colour, visibility)
+        .unwrap_or(FadeAlpha::same(0.0));
     let departed = fade.invisible(colour);
     let solid = !departed && outlined.contains(fade.actor_root);
     let tint = routine_ambient_tint(colour);
@@ -650,7 +657,7 @@ fn end_whole_actor_fade(
         let Ok((slot, material)) = parts.get(part) else {
             continue;
         };
-        registry.set_instance_composite_gain(slot.0, 0.0);
+        registry.set_instance_composite_gain(slot.0, FadeAlpha::same(0.0));
         registry.set_instance_ambient_tint(slot.0, Vec3::ONE);
         let texture = materials
             .get(&material.0)
@@ -962,6 +969,29 @@ mod tests {
             );
         }
         assert!(body.contains("rec.composite_gain") && body.contains("rec.opacity"));
+    }
+
+    /// Only the visibility opacity has a linear-light value of its own; the ramp and the
+    /// routine colour draw the same gain in both blends.
+    #[test]
+    fn a_composite_gain_keeps_the_ramp_and_routine_colour_in_linear_light() {
+        let colour = RoutineActorColour::starting([128.0; 4], [128, 128, 128, 25], 0, false);
+        for kind in [WholeActorFadeKind::Arrival, WholeActorFadeKind::Departure] {
+            let fade = WholeActorFade {
+                elapsed: 0.1,
+                actor_root: Entity::PLACEHOLDER,
+                kind,
+            };
+            let ramp = fade.gain().unwrap();
+            let faded = fade.composed_gain(Some(&colour), None).unwrap();
+            assert_eq!(faded.stored_bytes, ramp * colour.drawn_opacity());
+            assert_eq!(faded.linear_light, faded.stored_bytes);
+            let invisible = fade
+                .composed_gain(None, Some(&ActorVisibility::SelfTranslucent))
+                .unwrap();
+            assert!((invisible.stored_bytes - ramp * 0.381).abs() < 0.001);
+            assert!((invisible.linear_light - ramp * 0.577).abs() < 0.001);
+        }
     }
 
     #[test]
