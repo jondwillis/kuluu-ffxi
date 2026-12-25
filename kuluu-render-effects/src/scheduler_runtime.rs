@@ -52,6 +52,8 @@ mod job_change;
 pub use job_change::JobChangeEffectPlugin;
 #[cfg(test)]
 mod event_routine_tests;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod event_turn_tests;
 #[cfg(not(target_arch = "wasm32"))]
 mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
