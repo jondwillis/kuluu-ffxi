@@ -1024,6 +1024,102 @@ mod tests {
     }
 
     #[test]
+    fn a_look_synced_after_dispatch_loads_without_another_publication() {
+        use crate::ffxi_actor_render::LoadActorRequest;
+        use bevy::ecs::message::Messages;
+        let look = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 8,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        let Some((mut app, wire)) = pc_dispatch_app("pc-late-look", look) else {
+            return;
+        };
+        app.add_systems(
+            Update,
+            crate::scene::sync_entity_looks_system.after(dispatch_look_driven_models),
+        );
+        app.world_mut().entity_mut(wire).remove::<LookComp>();
+        let sent = |app: &mut App| {
+            app.update();
+            app.world_mut().resource_mut::<SceneState>().dirty = false;
+            app.world_mut()
+                .resource_mut::<Messages<LoadActorRequest>>()
+                .drain()
+                .count()
+        };
+        assert_eq!(sent(&mut app), 0, "dispatch ran before the look existed");
+        assert_eq!(sent(&mut app), 1);
+        assert_eq!(sent(&mut app), 0);
+    }
+
+    /// Stands in for entity sync: spawns and tracks the mount actor of rider 1.
+    fn spawn_mount_actor(
+        state: Res<SceneState>,
+        mut tracked: ResMut<TrackedEntities>,
+        mut commands: Commands,
+    ) {
+        let id = crate::scene::mount_actor_id(1);
+        if !state.dirty || tracked.by_id.contains_key(&id) {
+            return;
+        }
+        let actor = commands
+            .spawn(WorldEntity {
+                id,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Pc,
+            })
+            .id();
+        tracked.by_id.insert(id, actor);
+    }
+
+    #[test]
+    fn a_mount_actor_spawned_after_dispatch_loads_without_another_publication() {
+        use crate::ffxi_actor_render::LoadActorRequest;
+        use bevy::ecs::message::Messages;
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .add_message::<LoadActorRequest>()
+            .add_systems(
+                Update,
+                (
+                    dispatch_mount_models,
+                    spawn_mount_actor.after(dispatch_mount_models),
+                ),
+            );
+        let mut rider = pc_wire(EntityLook::Standard { modelid: 0 });
+        rider.mount = Some(kuluu_snapshot::Mount::Other { mount_id: 1 });
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.entities = vec![rider];
+            state.dirty = true;
+        }
+        let sent = |app: &mut App| {
+            app.update();
+            app.world_mut().resource_mut::<SceneState>().dirty = false;
+            app.world_mut()
+                .resource_mut::<Messages<LoadActorRequest>>()
+                .drain()
+                .count()
+        };
+        assert_eq!(
+            sent(&mut app),
+            0,
+            "dispatch ran before the mount actor existed"
+        );
+        assert_eq!(sent(&mut app), 1);
+        assert_eq!(sent(&mut app), 0);
+    }
+
+    #[test]
     fn a_mob_record_before_the_real_spawn_dispatches_no_body() {
         use bevy::ecs::message::Messages;
         use kuluu_snapshot::status_type::{DISAPPEAR, UPDATE};
