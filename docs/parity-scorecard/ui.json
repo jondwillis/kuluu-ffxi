@@ -849,22 +849,22 @@
   {
    "family": "ui",
    "scenario": "Return to Home Point? question box: size and Yes/No pill buttons",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu box is 224 wide against 252 and the answers have no pills.",
+   "reason": "Box x130..381, pills x191..275 and x285..371 against 189..275 and 284..371; question width 0.97; box stands on the chat log as the reference.",
    "bead": "kuluu-next-zqlo.31.132",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/hp_question_kuluu720.png",
-   "identity": "084c-w427-0675659b8"
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/hp_question_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Key item examine question: question and Yes/No row positions",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Question 25 px higher than the reference; answer pitch 29 against 39 px.",
+   "reason": "Question top 79 against 80, answer centres 130 and 170 against 130 and 169, no pills. Label face is tracked on kuluu-next-zqlo.31.149.",
    "bead": "kuluu-next-zqlo.31.133",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/keyq_kuluu720.png",
-   "identity": "084c-w427-0675659b8"
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/keyq_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
   },
   {
    "family": "ui",
@@ -925,6 +925,36 @@
    "bead": "kuluu-next-zqlo.31.142",
    "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
    "identity": "084c-w449-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config > Misc. 2 Key Assignment Default: reset question box position and Yes/No pills",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Question wraps as the reference, but the box is at x16..267 against 130..381 and the answers have no 85 px pills.",
+   "bead": "kuluu-next-zqlo.31.113",
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/keyreset_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key item examine question: answer label face and selected-row look",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Slanted small labels (cap 0.82) with an orange bar against upright text, pink when selected.",
+   "bead": "kuluu-next-zqlo.31.149",
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/keyq_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Records of Eminence objective detail: title colour tint",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Not-in-log title 201,223,251 against white; in-log 190,250,238 against 208,255,212.",
+   "bead": "kuluu-next-zqlo.31.150",
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/deeds_set_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
   }
  ]
 }
