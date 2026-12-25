@@ -174,6 +174,9 @@ pub struct CameraInputParams<'w> {
     pub cursor_lock: ResMut<'w, CursorLockRequest>,
     pub lock_on: ResMut<'w, LockOn>,
     pub transition: ResMut<'w, CameraTransition>,
+    /// While a Mog House Layout level is open, the view key belongs to it.
+    pub layout_view: Option<ResMut<'w, kuluu_render::mog_layout_view::MogLayoutView>>,
+    pub layout_cursor: Option<Res<'w, kuluu_render::mog_layout::MogLayoutCursor>>,
 }
 
 /// Messages the world input system sends. Bundled to stay within Bevy's
@@ -1279,9 +1282,32 @@ pub fn handle_input_system(
     }
 
     let first_person_chord = matches!(*mode, InputMode::World) && just(Action::ChordFirstPerson);
-    if !matches!(*mode, InputMode::Chat(_))
-        && (just(Action::ToggleFirstPerson) || first_person_chord)
-    {
+    let typing = matches!(*mode, InputMode::Chat(_));
+    let toggle_view = !typing && (just(Action::ToggleFirstPerson) || first_person_chord);
+    // The Layout also reads bare V, which the Full keyboard leaves unbound.
+    let bare_view_key = !typing
+        && !cmd_held
+        && keys.just_pressed(kuluu_render::mog_layout_view::LAYOUT_VIEW_KEY)
+        && !keys.any_pressed([
+            KeyCode::ControlLeft,
+            KeyCode::ControlRight,
+            KeyCode::AltLeft,
+            KeyCode::AltRight,
+        ]);
+    let layout_takes_view_key = (toggle_view || bare_view_key)
+        && camera.layout_view.as_deref_mut().is_some_and(|view| {
+            let level = state
+                .snapshot
+                .dialog
+                .as_ref()
+                .and_then(|dialog| dialog.mog_house_menu_level());
+            let selected = camera
+                .layout_cursor
+                .as_deref()
+                .is_some_and(|cursor| cursor.has_selection());
+            kuluu_render::mog_layout_view::take_view_key(level, selected, view)
+        });
+    if toggle_view && !layout_takes_view_key {
         chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
         camera_transition.begin(**camera_mode, chase.distance);
         cursor_lock.locked = false;

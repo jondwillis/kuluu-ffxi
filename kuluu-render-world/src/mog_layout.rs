@@ -160,7 +160,7 @@ pub struct MogLayoutCursor {
     /// The wall slot cursor, which a wall furnishing takes in place of a
     /// floor footprint.
     pub wall: Option<WallCursor>,
-    /// The floor point under the furnishing the view follows.
+    /// The position of the furnishing the view follows, its height included.
     pub focus: Option<Vec3>,
     /// The furnishings the object cursor moves over, as (container, slot), in
     /// container and slot order.
@@ -213,7 +213,12 @@ impl MogLayoutCursor {
         Some(Vec3::new(x, CURSOR_MARK_HEIGHT - y, -z))
     }
 
-    /// Moves the object cursor by an arrow. Right is east and Up is north.
+    /// Whether a furnishing is selected or being placed.
+    pub fn has_selection(&self) -> bool {
+        self.object.is_some() || self.edit.is_some()
+    }
+
+    /// Moves the object cursor by a world step, one of east or north.
     pub fn step_object(&mut self, east: i8, north: i8) {
         let Some(current) = self
             .objects
@@ -450,19 +455,19 @@ fn wall_cursor(
 /// reference camera looks at.
 const CURSOR_MARK_HEIGHT: f32 = 0.3;
 
-/// The floor point the view looks at for something at `position`, in DAT
-/// units, before the room limit. `None` for a position that is not finite.
-fn view_point([x, _, z]: [f32; 3]) -> Option<Vec3> {
-    // DAT z grows north; Bevy north is -Z.
-    (x.is_finite() && z.is_finite()).then(|| Vec3::new(x, 0.0, -z))
+/// The point the view follows for something at `position`, in DAT units,
+/// before the room limit. `None` for a position that is not finite.
+fn view_point([x, y, z]: [f32; 3]) -> Option<Vec3> {
+    // DAT y grows down and DAT z grows north; Bevy north is -Z.
+    (x.is_finite() && y.is_finite() && z.is_finite()).then(|| Vec3::new(x, -y, -z))
 }
 
-/// `centre` held inside the room of `floor`.
+/// `centre` held inside the room of `floor`, at its own height.
 fn room_view(centre: Vec3, floor: u8) -> Vec3 {
     let depth = VIEW_LIMIT_Z[usize::from(floor.min(1))];
     Vec3::new(
         centre.x.clamp(-VIEW_LIMIT_X, VIEW_LIMIT_X),
-        0.0,
+        centre.y,
         centre.z.clamp(-depth, depth),
     )
 }
@@ -1018,6 +1023,14 @@ mod tests {
     fn a_new_placement_starts_centred_on_the_grid() {
         assert_eq!(start_cell(4, 6), (7, 9));
         assert_eq!(start_cell(3, 5), (8, 9));
+    }
+
+    #[test]
+    fn the_view_point_keeps_its_height_inside_the_room() {
+        let at = view_point([9.0, -1.5, -8.0]).unwrap();
+        assert_eq!(at, Vec3::new(9.0, 1.5, 8.0));
+        assert_eq!(room_view(at, 0), Vec3::new(4.0, 1.5, 5.0));
+        assert_eq!(room_view(at, 1), Vec3::new(4.0, 1.5, 6.0));
     }
 
     #[test]
