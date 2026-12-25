@@ -1542,6 +1542,7 @@ fn self_state_facts<'a>(
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
         in_event: snapshot.dialog.is_some(),
         fishing: self_is_fishing(snapshot),
+        in_mog_house: snapshot.self_in_mog_house(),
         ..info_facts(scene_state, slash_writers)
     }
 }

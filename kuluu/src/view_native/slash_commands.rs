@@ -184,6 +184,8 @@ pub struct SlashFacts<'a> {
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.
     pub fishing: bool,
+    /// The player is inside a Mog House, their own or another character's.
+    pub in_mog_house: bool,
     /// The party member `/focustarget` holds, while focus targeting is on.
     pub focus_target: Option<u32>,
     /// The non-player the F8 rule picks now, which `/targetnpc` selects.
@@ -1608,13 +1610,15 @@ pub(crate) const FISHING_COMMANDS: &[Command] = &[Command {
 /// Resting, the reference refuses `/fish` with the healing line; engaged, it
 /// prints nothing
 /// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
-/// Both come before the water check, whose preflight follows research/xim
+/// It also prints nothing in the Mog House
+/// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+/// All three come before the water check, whose preflight follows research/xim
 /// FishingStartEvent.kt implementation history.
 fn parse_fish(c: &SlashCtx) -> SlashOutcome {
     if c.facts.healing {
         return status_menus::while_healing();
     }
-    if c.facts.attack_stance {
+    if c.facts.attack_stance || c.facts.in_mog_house {
         return SILENT;
     }
     SlashOutcome::FishingAttempt(c.fishing)
