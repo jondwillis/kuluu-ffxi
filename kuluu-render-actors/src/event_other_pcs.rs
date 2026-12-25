@@ -39,7 +39,7 @@ use std::collections::BTreeSet;
 use bevy::prelude::*;
 use kuluu_snapshot::{CutsceneCue, EntityKind, ViewerEvent};
 
-use kuluu_render_core::components::WorldEntity;
+use kuluu_render_core::components::{DistanceCullExempt, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::schedule_sets::CutsceneSet;
 use kuluu_render_core::snapshot::{EventLog, SceneState};
@@ -160,10 +160,12 @@ pub struct EventOtherPcPlugin;
 
 impl Plugin for EventOtherPcPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<EventOtherPcHide>().add_systems(
-            Update,
-            track_event_other_pcs.in_set(CutsceneSet::Presentation),
-        );
+        app.init_resource::<EventOtherPcHide>()
+            .init_resource::<DistanceCullExempt>()
+            .add_systems(
+                Update,
+                track_event_other_pcs.in_set(CutsceneSet::Presentation),
+            );
     }
 }
 
@@ -174,6 +176,7 @@ fn track_event_other_pcs(
     scene: Option<Res<SceneState>>,
     mut cursor: Local<u64>,
     mut hide: ResMut<EventOtherPcHide>,
+    mut exempt: ResMut<DistanceCullExempt>,
 ) {
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
@@ -205,6 +208,9 @@ fn track_event_other_pcs(
     }
     *cursor = total;
     next.own_hidden = next.in_event && scene.is_some_and(|scene| scene.snapshot.self_hide_flag);
+    if exempt.0 != next.participants {
+        exempt.0.clone_from(&next.participants);
+    }
     hide.set_if_neq(next);
 }
 
@@ -258,6 +264,26 @@ mod tests {
             },
         );
         app.update();
+    }
+
+    #[test]
+    fn the_distance_cull_exempts_the_participants_until_the_event_ends() {
+        let mut app = app();
+        start(&mut app, 0);
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::EventParticipant {
+                    server_id: PARTICIPANT_ID,
+                },
+            },
+        );
+        app.update();
+        let exempt = |app: &App| app.world().resource::<DistanceCullExempt>().0.clone();
+        assert_eq!(exempt(&app), [PARTICIPANT_ID].into());
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert!(exempt(&app).is_empty(), "event end");
     }
 
     #[test]
