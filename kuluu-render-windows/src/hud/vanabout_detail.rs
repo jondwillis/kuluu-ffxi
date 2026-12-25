@@ -29,7 +29,7 @@ use super::menu_list::{self, MenuList, MenuListRow, WrappedQuestion};
 use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
-use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, TEXT_DONE, VANABOUT_PAGE};
+use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -85,6 +85,20 @@ pub enum DetailQuestion {
     Claim,
 }
 
+/// Where the objective stands, which sets the title colour and the mark.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum DetailState {
+    /// A white title: the record is not in the log, or the pane's colour for
+    /// it has not been observed, as for Vana'Bout.
+    #[default]
+    Plain,
+    InLog,
+    /// In the log with its count reached, so the rewards can be claimed.
+    Claimable,
+    /// Completed and not repeatable: the title dims and the count reads as done.
+    Done,
+}
+
 /// What the pane shows. `prompt` is false for a fixed Vana'Bout Domain row,
 /// whose detail has no question or answers. `hold` is the filled part of the
 /// hold gauge, from 0 to 1.
@@ -96,8 +110,7 @@ pub struct VanaboutDetail {
     pub required: u32,
     pub rewards: String,
     pub repeatable: bool,
-    /// Completed and not repeatable: the title dims and the count reads as done.
-    pub done: bool,
+    pub state: DetailState,
     pub prompt: bool,
     pub question: DetailQuestion,
     pub hold: f32,
@@ -309,7 +322,7 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
                     viewport.spawn(line(detail.description.clone(), theme::TEXT));
                 }
             });
-            if detail.done {
+            if detail.state == DetailState::Done {
                 pane.spawn(line(format!("{REQUIRED_LABEL} :  "), theme::TEXT))
                     .with_child((
                         TextSpan::new(detail.count_text()),
@@ -337,12 +350,16 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
 
 /// The title line: the round objective mark, then the title.
 fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
-    let (colour, class) = if detail.done {
-        (TEXT_DONE, VanaboutRowClass::Done)
-    } else {
-        (theme::TITLE, VanaboutRowClass::InLog)
+    let class = match detail.state {
+        DetailState::Plain | DetailState::InLog => VanaboutRowClass::InLog,
+        DetailState::Claimable => VanaboutRowClass::Completable,
+        DetailState::Done => VanaboutRowClass::Done,
     };
     let look = class.look();
+    let colour = match detail.state {
+        DetailState::Plain => theme::TITLE,
+        DetailState::InLog | DetailState::Claimable | DetailState::Done => look.text,
+    };
     pane.spawn(Node {
         flex_shrink: 0.0,
         margin: UiRect::bottom(TITLE_GAP.plus(LINE_GAP.times(-1.0)).val()),

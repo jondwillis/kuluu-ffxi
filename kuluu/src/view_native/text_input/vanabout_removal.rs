@@ -34,8 +34,8 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
 };
 use kuluu_render::hud::vanabout_detail::{
-    DetailQuestion, VanaboutDetail, VanaboutDetailPresentationAvailable, VanaboutDetailView,
-    VANABOUT_DETAIL_PAGE,
+    DetailQuestion, DetailState, VanaboutDetail, VanaboutDetailPresentationAvailable,
+    VanaboutDetailView, VANABOUT_DETAIL_PAGE,
 };
 use kuluu_render::hud::vanabout_list::{VanaboutListRow, VanaboutListView, VANABOUT_PAGE};
 use kuluu_render::{InputMode, MenuKind, MenuStack};
@@ -374,7 +374,7 @@ fn detail_of(
         required: objective.required,
         rewards: rewards_text(objective.sparks, objective.exp),
         // Every Vana'Bout objective observed so far is not repeatable.
-        done: false,
+        state: DetailState::Plain,
         repeatable: false,
         prompt: removal.stage != Stage::Detail,
         question: if removal.stage == Stage::Hold {
