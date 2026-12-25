@@ -2088,6 +2088,20 @@ pub fn dispatch_movement_system(
     let rotate_left = bindings.pressed(Action::RotateLeft, keys);
     let rotate_right = bindings.pressed(Action::RotateRight, keys);
 
+    // A Talk waiting for its answer holds the walk alone: the camera and the world keys stay
+    // live, and auto-run resumes at the release
+    // (docs/event-movement-gate-paired-observations-implement-0e8f-w26-20261224.json).
+    if env.cutscene.holds_movement() && !env.cutscene.holds_player() {
+        let sweep = qe_sweep(
+            qe_dir(rotate_left, rotate_right, locked || first_person),
+            chase.orbit_radius(),
+            time.delta_secs(),
+        );
+        turn_camera_alone(&mut chase, sweep);
+        autorun.strafe_held_since = None;
+        return;
+    }
+
     let status_lock =
         kuluu_render::movement_lock::MovementLock::from_effects(&state.snapshot.status_icons)
             .with_server_freeze(state.snapshot.self_frozen);
@@ -4616,6 +4630,37 @@ mod tests {
             free.last().expect("ticks").1,
             held.last().expect("ticks").1,
             "the event over, the same key moves"
+        );
+    }
+
+    #[test]
+    fn a_held_key_waits_out_a_talk_and_resumes_at_its_release() {
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .control_lock = kuluu_snapshot::ControlLock {
+            locked: true,
+            pending_talk: Some(2),
+        };
+        drive.press(KeyCode::KeyW);
+        let held = drive.run(SETTLE_TICKS);
+        assert_eq!(
+            held.last().expect("ticks").1,
+            held.first().expect("ticks").1,
+            "the Talk holds the walk"
+        );
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .control_lock = Default::default();
+        let free = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            free.last().expect("ticks").1,
+            held.last().expect("ticks").1,
+            "the release frees the still-held key without a new press"
         );
     }
 

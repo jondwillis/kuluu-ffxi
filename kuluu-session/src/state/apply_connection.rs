@@ -520,6 +520,15 @@ impl SessionState {
         }
     }
 
+    /// The target of a Talk that nothing has answered yet left view.
+    fn release_lost_talk_target(&mut self, id: u32) -> bool {
+        let lost = self.control_lock.pending_talk == Some(id);
+        if lost {
+            self.control_lock = Default::default();
+        }
+        lost
+    }
+
     /// Entity spawn, removal, pet and name facts.
     pub(super) fn apply_entity_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -666,6 +675,7 @@ impl SessionState {
                 }
             }
             AgentEvent::EntityRemoved { id } => {
+                let talk_target_lost = self.release_lost_talk_target(*id);
                 let readiness_changed = self.char_id == Some(*id)
                     && (self.self_vitals_ready
                         || self.received_self_server_status.is_some()
@@ -732,6 +742,7 @@ impl SessionState {
                     || tracking_ended
                     || seller_gone
                     || requester_gone
+                    || talk_target_lost
             }
             AgentEvent::EntityPetSet {
                 owner_act_index,

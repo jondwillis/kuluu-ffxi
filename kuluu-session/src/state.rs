@@ -960,6 +960,14 @@ pub struct SessionState {
     #[serde(default)]
     pub event_active: bool,
 
+    /// The movement lock the client itself holds.
+    #[serde(default)]
+    pub control_lock: kuluu_snapshot::ControlLock,
+
+    /// The open event ran opcode 0x30, so its end leaves the lock as it is.
+    #[serde(default)]
+    pub control_lock_kept: bool,
+
     /// The player was not K.O.'d when the open event began, so a K.O. that arrives
     /// during it waits for the event end (see [`Self::event_ko_deferred`]).
     #[serde(default)]
@@ -2733,6 +2741,8 @@ impl SessionState {
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
         let changed = std::mem::take(&mut self.room_login) | changed;
+        self.control_lock_kept = false;
+        let changed = (std::mem::take(&mut self.control_lock) != Default::default()) | changed;
         let changed = self.event_wind.take().is_some()
             | self.event_weather.take().is_some()
             | !self.event_actor_flags.is_empty()
@@ -3092,6 +3102,8 @@ impl SessionState {
             | AgentEvent::MapClosed
             | AgentEvent::EventActorPlaced { .. }
             | AgentEvent::EventActorModel { .. }
+            | AgentEvent::TalkSent { .. }
+            | AgentEvent::ControlReleased
             | AgentEvent::CutsceneCue { .. }
             | AgentEvent::EventActorLook { .. }
             | AgentEvent::EventActorScale { .. }
@@ -3517,6 +3529,12 @@ pub enum AgentEvent {
     },
 
     /// One staging cue the running event script emitted.
+    /// A Talk action left for the server.
+    TalkSent {
+        target_id: u32,
+    },
+    /// s2c 0x052 mode 0 arrived with no server event running.
+    ControlReleased,
     CutsceneCue {
         cue: CutsceneCue,
     },

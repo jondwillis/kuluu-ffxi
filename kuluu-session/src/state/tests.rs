@@ -3997,6 +3997,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::CutsceneStarted { .. } => (),
         AgentEvent::CutsceneCue { .. } => (),
         AgentEvent::CutsceneEnded { .. } => (),
+        AgentEvent::TalkSent { .. } => (),
+        AgentEvent::ControlReleased => (),
         AgentEvent::EventActorLook { .. } => (),
         AgentEvent::EventActorScale { .. } => (),
         AgentEvent::ShopUpdated { .. } => (),
@@ -8494,4 +8496,76 @@ fn party_requests_keep_one_entry_per_sender_and_clear_on_disconnect() {
         reason: "test".into(),
     });
     assert!(s.party_requests.is_empty());
+}
+
+#[test]
+fn a_talk_locks_control_until_its_answer_or_target_loss() {
+    const NPC: u32 = 7;
+    let talk = AgentEvent::TalkSent { target_id: NPC };
+    let pending = kuluu_snapshot::ControlLock {
+        locked: true,
+        pending_talk: Some(NPC),
+    };
+
+    let mut s = SessionState::default();
+    assert!(
+        !s.control_lock.locked,
+        "a Talk that is not sent sets nothing"
+    );
+    s.apply_event(&talk);
+    assert_eq!(s.control_lock, pending);
+
+    for release in [
+        AgentEvent::ControlReleased,
+        AgentEvent::EntityRemoved { id: NPC },
+        AgentEvent::ZoneChanged {
+            from: Some(82),
+            to: 83,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: String::new(),
+        },
+    ] {
+        s.apply_event(&talk);
+        s.apply_event(&release);
+        assert_eq!(s.control_lock, Default::default(), "{release:?}");
+    }
+
+    s.apply_event(&talk);
+    s.apply_event(&AgentEvent::EntityRemoved { id: NPC + 1 });
+    assert_eq!(s.control_lock, pending);
+}
+
+#[test]
+fn an_event_end_releases_the_lock_unless_the_event_kept_it() {
+    let control = |locked| AgentEvent::CutsceneCue {
+        cue: crate::state::CutsceneCue::PlayerControl { locked },
+    };
+    let keep = AgentEvent::CutsceneCue {
+        cue: crate::state::CutsceneCue::PresentationKeep,
+    };
+    let start = AgentEvent::CutsceneStarted { event_id: 214 };
+
+    for (script, held) in [
+        (vec![control(false)], false),
+        (vec![control(true)], false),
+        (vec![control(true), keep.clone()], true),
+        (vec![control(false), keep.clone()], false),
+        (vec![keep.clone()], true),
+    ] {
+        let mut s = SessionState::default();
+        s.apply_event(&AgentEvent::TalkSent { target_id: 7 });
+        s.apply_event(&start);
+        assert_eq!(s.control_lock.pending_talk, None);
+        for event in &script {
+            s.apply_event(event);
+        }
+        s.apply_event(&AgentEvent::CutsceneEnded);
+        assert_eq!(s.control_lock.locked, held, "{script:?}");
+        // 0x052 mode 0 frees what a kept event left behind.
+        s.apply_event(&AgentEvent::ControlReleased);
+        assert!(!s.control_lock.locked);
+    }
 }

@@ -382,16 +382,18 @@ pub(super) fn prepare(
 /// a scripted position, EVENTUCOFF acknowledges or cancels, and the
 /// CHAR_PC/CHAR_NPC placement is the source for MOVE hold lengths when a
 /// scene walks its actors.
+/// Returns true when the packet releases the control lock.
 pub(super) fn receive(
     dialog: &mut DialogSession,
     cutscene: &mut crate::event_dialog::CutsceneScope,
     sub: &ffxi_proto::framing::SubPacket<'_>,
     player: u32,
     position: Position,
-) {
+) -> bool {
     use crate::event_dialog::group_roster;
     use ffxi_proto::{decode, map};
     dialog.note_player_id(player);
+    let mut control_released = false;
     match sub.opcode {
         map::s2c::LOGIN => {
             dialog.reset_cancel_enable();
@@ -442,7 +444,7 @@ pub(super) fn receive(
                 let unique_no = u32::from_le_bytes(sub.data[..4].try_into().unwrap());
                 let act_index = u16::from_le_bytes(sub.data[4..6].try_into().unwrap());
                 dialog.note_actor_absence(unique_no, act_index);
-                return;
+                return false;
             }
             if let Ok(head) = decode::PosHead::decode(sub.data) {
                 dialog.note_actor_table_position(head.unique_no, head.act_index);
@@ -523,12 +525,13 @@ pub(super) fn receive(
                 dialog.acknowledge_text_server_wait();
             }
             Some(control) if u32::from(control.case) == map::eventucoff_mode::RELEASE => {
-                dialog.release_cancel();
+                control_released = dialog.release_cancel();
             }
             _ => {}
         },
         _ => {}
     }
+    control_released
 }
 
 const WIRE_HEADING_UNITS: f32 = (u8::MAX as u16 + 1) as f32;

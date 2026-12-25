@@ -11,17 +11,8 @@ pub struct CutsceneMode {
     /// The last 0x67/0x68 the running event staged; `None` until one arrives.
     /// research/XiEvents/OpCodes/0x0067.md
     pub hud_event: Option<bool>,
-    /// True once the running event's 0x20 released the player's control
-    /// (retail's `CliEventUcFlag` written 0), lifting the event-wide pin
-    /// until a later 0x20 re-locks. research/XiEvents/OpCodes/0x0020.md
-    pub player_released: bool,
-    /// True once the running event's 0x20 locked the player's control.
-    pub script_locked: bool,
-    /// True once the running event's 0x30 ran, so its end leaves the control
-    /// lock as the script set it.
-    pub keep_control: bool,
-    /// A lock an ended event left behind, until the next event or zone change.
-    pub kept_lock: bool,
+    /// The player's movement lock, mirrored from the snapshot.
+    pub control_lock: kuluu_snapshot::ControlLock,
 }
 
 impl CutsceneMode {
@@ -30,21 +21,20 @@ impl CutsceneMode {
         *self = Self::default();
     }
 
-    /// The running event ended. The reference skips the lock reset when the
-    /// event ran 0x30 (docs/event-keep-control-paired-implement-b978-w36-20261223.json).
-    pub fn end_event(&mut self) {
-        let kept_lock = self.keep_control && self.script_locked;
-        self.end();
-        self.kept_lock = kept_lock;
+    /// True while movement is held: a running event, or the control lock. Opcode 0x20
+    /// writes only the lock, so it cannot free the player inside an event
+    /// (docs/event-movement-gate-static-trace-implement-0e8f-w16-20261224.json).
+    pub fn holds_movement(&self) -> bool {
+        self.active || self.control_lock.locked
     }
 
-    /// True while a running event has not released the player: the event owns
-    /// movement and the world keys, between its frames too.
+    /// True while the event owns the world keys too, between its frames. A Talk still
+    /// waiting for its answer holds only movement.
     ///
     /// Observed in Bastok Mines event 1 on the reference: Tab, Enter, Space and Escape
     /// inside a wait change no target, menu or chat input. Pointer input is unobserved.
     pub fn holds_player(&self) -> bool {
-        self.kept_lock || (self.active && !self.player_released)
+        self.active || (self.control_lock.locked && self.control_lock.pending_talk.is_none())
     }
 
     /// An active session holding the camera, no 0x67/0x68 staged yet — what tests construct
@@ -54,11 +44,7 @@ impl CutsceneMode {
         Self {
             active: true,
             camera_locked: true,
-            hud_event: None,
-            player_released: false,
-            script_locked: false,
-            keep_control: false,
-            kept_lock: false,
+            ..Self::default()
         }
     }
 }
@@ -73,29 +59,32 @@ pub fn player_camera_allowed(mode: Option<Res<CutsceneMode>>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_snapshot::ControlLock;
 
     #[test]
-    fn only_a_kept_script_lock_holds_the_player_past_the_event_end() {
-        let mut mode = CutsceneMode {
+    fn a_running_event_holds_the_player_whatever_the_lock_says() {
+        let mode = CutsceneMode {
             active: true,
-            script_locked: true,
-            keep_control: true,
             ..Default::default()
         };
-        mode.end_event();
-        assert!(mode.holds_player() && !mode.active);
-        mode.end();
-        assert!(!mode.holds_player(), "a zone change releases it");
+        assert!(mode.holds_movement() && mode.holds_player());
+    }
 
-        for (script_locked, keep_control) in [(true, false), (false, true)] {
-            let mut mode = CutsceneMode {
-                active: true,
-                script_locked,
-                keep_control,
-                ..Default::default()
-            };
-            mode.end_event();
-            assert!(!mode.holds_player());
-        }
+    #[test]
+    fn a_pending_talk_holds_movement_and_a_kept_lock_holds_the_world_keys_too() {
+        let mut mode = CutsceneMode {
+            control_lock: ControlLock {
+                locked: true,
+                pending_talk: Some(7),
+            },
+            ..Default::default()
+        };
+        assert!(mode.holds_movement() && !mode.holds_player());
+
+        mode.control_lock.pending_talk = None;
+        assert!(mode.holds_movement() && mode.holds_player());
+
+        mode.control_lock.locked = false;
+        assert!(!mode.holds_movement() && !mode.holds_player());
     }
 }

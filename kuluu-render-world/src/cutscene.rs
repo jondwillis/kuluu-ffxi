@@ -354,6 +354,7 @@ mod tests {
     use ffxi_event::{
         FourCc, SCHEDULER_FADE_DAT_ID, SCHEDULER_TAG_FADE_IN, SCHEDULER_TAG_FADE_OUT,
     };
+    use kuluu_render_core::snapshot::SceneState;
     use kuluu_render_effects::cutscene_control::test_support::*;
     use kuluu_render_effects::scheduler_runtime::ROUTINE_FPS;
 
@@ -492,19 +493,14 @@ mod tests {
         assert!(!app.world().resource::<CutsceneMode>().camera_locked);
     }
 
-    /// The 0x20 write of retail's CliEventUcFlag: 0 lifts the event-wide pin,
-    /// 1 re-locks, and the session end resets it with the mode.
-    /// research/XiEvents/OpCodes/0x0020.md
+    /// 0x20 0 writes only the control lock, so the running event keeps holding the player,
+    /// and the lock that outlives it comes from the snapshot.
+    /// docs/event-movement-gate-static-trace-implement-0e8f-w16-20261224.json
     #[test]
-    fn the_player_control_cue_writes_the_pin_flag() {
+    fn a_control_release_inside_an_event_does_not_free_the_player() {
         let mut app = test_app();
+        app.init_resource::<SceneState>();
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 100 });
-        step(&mut app, 1.0);
-        assert!(
-            !app.world().resource::<CutsceneMode>().player_released,
-            "the event pins until the script says otherwise"
-        );
-
         push(
             &mut app,
             ViewerEvent::Cutscene {
@@ -512,24 +508,21 @@ mod tests {
             },
         );
         step(&mut app, 1.0);
-        assert!(app.world().resource::<CutsceneMode>().player_released);
+        let mode = *app.world().resource::<CutsceneMode>();
+        assert!(mode.holds_movement() && mode.holds_player());
 
-        push(
-            &mut app,
-            ViewerEvent::Cutscene {
-                cue: CutsceneCue::PlayerControl { locked: true },
-            },
-        );
-        step(&mut app, 1.0);
-        assert!(!app.world().resource::<CutsceneMode>().player_released);
-
+        let lock = kuluu_snapshot::ControlLock {
+            locked: true,
+            pending_talk: None,
+        };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .control_lock = lock;
         push(&mut app, ViewerEvent::CutsceneEnded);
         step(&mut app, 1.0);
-        let mode = app.world().resource::<CutsceneMode>();
-        assert!(
-            !mode.active && !mode.player_released,
-            "session end resets the mode"
-        );
+        let mode = *app.world().resource::<CutsceneMode>();
+        assert!(!mode.active && mode.holds_movement() && mode.control_lock == lock);
     }
 
     /// Event 503's D1 shows the HUD while the camera stays locked until H7: an explicit

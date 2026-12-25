@@ -1080,7 +1080,17 @@ impl SessionState {
                     self.event_active = true;
                     self.event_ko_deferrable = !self.self_knocked_out();
                 }
-                false
+                self.control_lock.pending_talk.take().is_some()
+            }
+            AgentEvent::TalkSent { target_id } => {
+                let lock = kuluu_snapshot::ControlLock {
+                    locked: true,
+                    pending_talk: Some(*target_id),
+                };
+                std::mem::replace(&mut self.control_lock, lock) != lock
+            }
+            AgentEvent::ControlReleased => {
+                std::mem::take(&mut self.control_lock) != Default::default()
             }
             AgentEvent::KeyRotated { .. }
             | AgentEvent::MapOpen { .. }
@@ -1122,6 +1132,13 @@ impl SessionState {
                 true
             }
             AgentEvent::CutsceneCue { cue } => match cue {
+                CutsceneCue::PlayerControl { locked } => {
+                    std::mem::replace(&mut self.control_lock.locked, *locked) != *locked
+                }
+                CutsceneCue::PresentationKeep => {
+                    self.control_lock_kept = true;
+                    false
+                }
                 CutsceneCue::SceneMapLoad { map } => {
                     let sub_area = self.event_scene_sub_area.take().is_some();
                     self.event_scene_zone.replace(*map) != Some(*map) || sub_area
@@ -1182,8 +1199,14 @@ impl SessionState {
             AgentEvent::CutsceneEnded => {
                 let ko_released = self.event_ko_deferred() && self.self_knocked_out();
                 self.event_active = false;
+                let lock_before = self.control_lock;
+                if !std::mem::take(&mut self.control_lock_kept) {
+                    self.control_lock.locked = false;
+                }
+                self.control_lock.pending_talk = None;
                 let weather_released = self.apply_pending_weather();
                 let changed = ko_released
+                    || lock_before != self.control_lock
                     || weather_released
                     || self.cs_mount_armed
                     || self.event_scene_zone.is_some()
