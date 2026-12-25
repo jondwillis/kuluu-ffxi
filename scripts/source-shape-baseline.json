@@ -233,7 +233,7 @@
     "kuluu-render-actors": 14,
     "kuluu-render-gfx": 42,
     "kuluu-render-ui": 48,
-    "kuluu-render-windows": 50,
+    "kuluu-render-windows": 48,
     "kuluu-render-world": 10
    },
    "files": {
@@ -258,7 +258,6 @@
     "kuluu-render-windows/src/hud/item_screen.rs": 1,
     "kuluu-render-windows/src/hud/map_screen.rs": 2,
     "kuluu-render-windows/src/hud/menu_cell_art.rs": 2,
-    "kuluu-render-windows/src/hud/network_status.rs": 2,
     "kuluu-render-windows/src/hud/party_frame.rs": 1,
     "kuluu-render-windows/src/hud/pool_marker.rs": 1,
     "kuluu-render-windows/src/hud/quantity_capture.rs": 1,
