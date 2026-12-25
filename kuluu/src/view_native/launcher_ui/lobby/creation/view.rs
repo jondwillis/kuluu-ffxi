@@ -881,6 +881,36 @@ mod tests {
         );
     }
 
+    /// The reference's creation pills are 88 points wide at a 16 point pitch
+    /// in a panel 112 wide at 1280x720
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    #[test]
+    fn the_stage_pills_are_the_small_pills_at_the_reference_pitch() {
+        use super::super::super::cursor_row::{AnswerRow, SMALL_PILL_HEIGHT, SMALL_PILL_WIDTH};
+        let mut world = World::new();
+        world.insert_resource(CreationStage::Job);
+        world.insert_resource(model::initial_form());
+        world.init_resource::<CreationWorlds>();
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        redrawn(&mut world);
+
+        let rows: Vec<(Node, Entity)> = world
+            .query_filtered::<(&Node, &ChildOf), With<AnswerRow>>()
+            .iter(&world)
+            .map(|(node, parent)| (node.clone(), parent.parent()))
+            .collect();
+        for (node, _) in &rows {
+            assert_eq!(
+                (node.width, node.height),
+                (SMALL_PILL_WIDTH.val(), SMALL_PILL_HEIGHT.val())
+            );
+        }
+        let panel = world.get::<Node>(rows[0].1).unwrap();
+        assert_eq!(panel.width, space::PANEL_WIDTH.val());
+        assert_eq!(panel.row_gap, space::PANEL_COLUMN_GAP.val());
+    }
+
     /// The reference lists the worlds as plain text rows, not pills
     /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
     #[test]
