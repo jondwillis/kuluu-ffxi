@@ -3053,6 +3053,7 @@ impl SessionState {
             | AgentEvent::MonstrosityRecordReceived { .. }
             | AgentEvent::MonstrosityMiscReceived { .. }
             | AgentEvent::MonstrosityNameReceived { .. }
+            | AgentEvent::MonstrosityPartyNameReceived { .. }
             | AgentEvent::SelfAutomatonUpdated { .. }
             | AgentEvent::MogHouse2fUnlockUpdated { .. }
             | AgentEvent::MogHouseGuestUpdated { .. }
@@ -3244,6 +3245,10 @@ pub enum AgentEvent {
     /// The own Monstrosity name tokens of an s2c 0x037.
     MonstrosityNameReceived {
         tokens: [u8; 2],
+    },
+    /// The own monster name of an s2c 0x0DF; None while it wears none.
+    MonstrosityPartyNameReceived {
+        name: Option<ffxi_proto::monstrosity::PartyMonsterName>,
     },
     /// An s2c 0x063 MISCDATA block of type 3 or 4.
     MonstrosityMiscReceived {

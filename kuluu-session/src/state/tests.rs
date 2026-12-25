@@ -4075,6 +4075,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MonstrosityRecordReceived { .. } => (),
         AgentEvent::MonstrosityMiscReceived { .. } => (),
         AgentEvent::MonstrosityNameReceived { .. } => (),
+        AgentEvent::MonstrosityPartyNameReceived { .. } => (),
         AgentEvent::UnityEvaluationReceived { .. } => (),
         AgentEvent::UnityRankingReceived { .. } => (),
         AgentEvent::MeritBalancesReceived { .. } => (),

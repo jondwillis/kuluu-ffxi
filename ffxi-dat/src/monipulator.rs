@@ -150,6 +150,21 @@ pub fn monster_short_name(words: &[String], picks: [u8; 2], species: &str) -> St
     name
 }
 
+/// The party box form of [`monster_name`]: each word as its initial, then a
+/// space and the species.
+pub fn monster_party_name(words: &[String], picks: [u8; 2], species: &str) -> String {
+    let mut name = String::new();
+    for word in picks.into_iter().filter_map(|pick| name_word(words, pick)) {
+        name.extend(word.chars().next());
+        name.push('.');
+    }
+    if !name.is_empty() {
+        name.push(' ');
+    }
+    name.push_str(species);
+    name
+}
+
 /// One monster skill of a species.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MonsterSkill {

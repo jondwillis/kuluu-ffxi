@@ -123,6 +123,9 @@ pub struct PartyAttrs {
     pub mjob_lv: u8,
     pub sjob_no: u8,
     pub sjob_lv: u8,
+
+    /// The member's monster name; only 0x0DF is read for it.
+    pub monster_name: Option<crate::monstrosity::PartyMonsterName>,
 }
 
 #[derive(Debug, Clone)]
@@ -190,6 +193,10 @@ impl PartyAttrs {
             mjob_lv: body[29],
             sjob_no: body[30],
             sjob_lv: body[31],
+            monster_name: crate::monstrosity::PartyMonsterName::from_wire(
+                u16::from_le_bytes(body[24..26].try_into().unwrap()),
+                u16::from_le_bytes(body[26..28].try_into().unwrap()),
+            ),
         })
     }
 
@@ -217,6 +224,7 @@ impl PartyAttrs {
             mjob_lv: body[Self::LIST_MJOB_LV_OFFSET],
             sjob_no: body[Self::LIST_SJOB_NO_OFFSET],
             sjob_lv: body[Self::LIST_SJOB_LV_OFFSET],
+            monster_name: None,
         };
         let gattr = rd32(Self::LIST_GATTR_OFFSET);
 

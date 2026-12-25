@@ -2172,6 +2172,18 @@ pub struct SelfMonster {
     /// The two Naming words worn, as their indices; 0 is no word.
     #[serde(default)]
     pub name_tokens: [u8; 2],
+    /// The own party box name from s2c 0x0DF.
+    #[serde(default)]
+    pub party_name: Option<MonsterPartyName>,
+}
+
+/// The monster name a party box shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MonsterPartyName {
+    /// The species shown.
+    pub species: u16,
+    /// The two Naming word indices; 0 is no word.
+    pub words: [u8; 2],
 }
 
 /// What the Species and Faculties lists read: the current record and what the

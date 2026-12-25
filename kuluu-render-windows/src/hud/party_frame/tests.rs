@@ -279,8 +279,8 @@ fn party_title_survives_member_departure_until_breakup() {
 #[test]
 fn content_key_tracks_name_color_table_generation() {
     let snap = kuluu_snapshot::SceneSnapshot::default();
-    let a = party_content_key(&snap, 0, 0);
-    let b = party_content_key(&snap, 1, 0);
+    let a = party_content_key(&snap, 0, 0, 0);
+    let b = party_content_key(&snap, 1, 0, 0);
     assert_eq!(a.party, b.party, "same scene, only the table moved");
     assert_ne!(a.name_color_generation, b.name_color_generation);
     assert_ne!(a, b, "late table load must force a rebuild");
@@ -289,9 +289,9 @@ fn content_key_tracks_name_color_table_generation() {
 #[test]
 fn content_key_tracks_self_identity_for_alliance_grouping() {
     let mut snap = kuluu_snapshot::SceneSnapshot::default();
-    let unknown = party_content_key(&snap, 0, 0);
+    let unknown = party_content_key(&snap, 0, 0, 0);
     snap.self_char_id = Some(42);
-    assert_ne!(unknown, party_content_key(&snap, 0, 0));
+    assert_ne!(unknown, party_content_key(&snap, 0, 0, 0));
 }
 
 #[test]
@@ -383,8 +383,8 @@ fn reference_name_and_value_fit_the_panel_without_touching() {
 fn content_key_tracks_zone_short_name_generation() {
     let snap = kuluu_snapshot::SceneSnapshot::default();
     assert_ne!(
-        party_content_key(&snap, 0, 0),
-        party_content_key(&snap, 0, 1),
+        party_content_key(&snap, 0, 0, 0),
+        party_content_key(&snap, 0, 1, 0),
         "a late short-name table load must force a rebuild"
     );
 }
@@ -425,6 +425,7 @@ fn reference_row_parts(
                 None,
                 Some(&short),
                 Some(1),
+                None,
                 &snap,
             );
         });

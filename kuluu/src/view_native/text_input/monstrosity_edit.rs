@@ -497,6 +497,7 @@ mod tests {
             rank: 0,
             infamy: 0,
             name_tokens: [248, 1],
+            party_name: None,
         });
         for (slot, mask, tokens) in [(0, 0x08, [2, 1]), (1, 0x10, [248, 2])] {
             let request = name_request(&snapshot, slot, 2).expect("request");
