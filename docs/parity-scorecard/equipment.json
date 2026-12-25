@@ -211,12 +211,21 @@
   {
    "family": "equipment",
    "scenario": "Equipment window: empty slot label weight and brightness",
+   "status": "matched",
+   "reason": "Kuluu 5f5598ffb: bold italic bright labels with a dark edge on the Equipment, Edit Equip. Set and mannequin grids.",
+   "bead": "kuluu-next-zqlo.31.56",
+   "evidence": "docs/ui-check-batch15b-record-implement-084c-w271-20261225.json; artifacts/implement-084c-w271/slot_labels_ref_equip_eqset_mannequin.png",
+   "identity": "084c-w271-5f5598ffb"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment window: empty slot tile fill and bevel",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference labels are heavier and brighter (bold glyphs, dark edge); Kuluu draws a thin regular weight in muted grey-blue.",
-   "bead": "kuluu-next-zqlo.31.56",
-   "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/equip_labels_pair.png",
-   "identity": "november"
+   "reason": "Kuluu 5f5598ffb draws dark flat tiles; the reference draws light bevelled tiles.",
+   "bead": "kuluu-next-zqlo.31.70",
+   "evidence": "docs/ui-check-batch15b-record-implement-084c-w271-20261225.json; artifacts/implement-084c-w271/slot_labels_ref_equip_eqset_mannequin.png",
+   "identity": "084c-w271-5f5598ffb"
   }
  ]
 }
