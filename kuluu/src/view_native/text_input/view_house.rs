@@ -26,7 +26,9 @@ use kuluu_snapshot::{InventoryItem, SceneSnapshot, Stage};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction, ProviderMenuBridge};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
-use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+use crate::view_native::command_surface::{
+    error_message, system_message, CommandFeedback, MessageResource,
+};
 use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::StorageCommandIssued;
 use crate::view_native::{input::handle_input_system, AppPhase};
@@ -981,6 +983,37 @@ fn locker_notice(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedb
         })
 }
 
+/// The Moogle's line as a container command opens its window in the own Mog
+/// House. The Mog Locker, Mog Satchel and Mog Safe 2 were not observed
+/// opening there, and the Recycling Bin printed nothing
+/// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+fn command_moogle_line(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedback> {
+    use ffxi_proto::map::container::{
+        LOC_MOGCASE, LOC_MOGSACK, LOC_MOGSAFE, LOC_STORAGE, LOC_WARDROBE, LOC_WARDROBE2,
+        LOC_WARDROBE3, LOC_WARDROBE4, LOC_WARDROBE5, LOC_WARDROBE6, LOC_WARDROBE7, LOC_WARDROBE8,
+    };
+    let listed = matches!(
+        container,
+        LOC_MOGSAFE
+            | LOC_STORAGE
+            | LOC_MOGSACK
+            | LOC_MOGCASE
+            | LOC_WARDROBE
+            | LOC_WARDROBE2
+            | LOC_WARDROBE3
+            | LOC_WARDROBE4
+            | LOC_WARDROBE5
+            | LOC_WARDROBE6
+            | LOC_WARDROBE7
+            | LOC_WARDROBE8
+    );
+    (listed && snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house()).then_some(
+        CommandFeedback::MoogleLine {
+            index: system_message::MOOGLE_LOOK_AFTER_ITEMS,
+        },
+    )
+}
+
 /// What a container command prints instead of opening its window, when the
 /// character cannot use the container here.
 fn command_refusal(
@@ -1064,6 +1097,9 @@ fn open_from_command(
         };
         if let Some(notice) = locker_notice(snapshot, container.id) {
             feedback.write(CommandFeedbackEmitted(notice));
+        }
+        if let Some(line) = command_moogle_line(snapshot, container.id) {
+            feedback.write(CommandFeedbackEmitted(line));
         }
         view.origin = StorageOrigin::Command;
         *mode = next;
@@ -1669,6 +1705,50 @@ mod tests {
             .collect()
     }
 
+    fn moogle_line() -> CommandFeedback {
+        CommandFeedback::MoogleLine {
+            index: system_message::MOOGLE_LOOK_AFTER_ITEMS,
+        }
+    }
+
+    #[test]
+    fn storage_commands_print_the_moogle_line_in_the_own_mog_house_only() {
+        for (container, line, inside, expected) in [
+            (1, "/bank", true, true),
+            (2, "/storage", true, true),
+            (6, "/sack", true, true),
+            (7, "/case", true, true),
+            (8, "/wardrobe", true, true),
+            (10, "/wardrobe2", true, true),
+            (11, "/wardrobe3", true, true),
+            (12, "/wardrobe4", true, true),
+            (13, "/wardrobe5", true, true),
+            (14, "/wardrobe6", true, true),
+            (15, "/wardrobe7", true, true),
+            (16, "/wardrobe8", true, true),
+            (17, "/recycle", true, false),
+            (6, "/sack", false, false),
+            (7, "/case", false, false),
+            (8, "/wardrobe", false, false),
+        ] {
+            let mut data = snapshot(inside, true);
+            data.mh_guest = inside.then_some(false);
+            let (mut app, path) = command_app(data);
+            let want = if expected {
+                vec![moogle_line()]
+            } else {
+                Vec::new()
+            };
+            assert_eq!(
+                issue(&mut app, container, line),
+                want,
+                "{line} inside {inside}"
+            );
+            assert!(app.world().resource::<ViewHouseScreen>().active.is_some());
+            std::fs::remove_dir_all(path).unwrap();
+        }
+    }
+
     fn press(app: &mut App, logical_key: Key, key_code: KeyCode) {
         app.world_mut().write_message(KeyboardInput {
             key_code,
@@ -1913,7 +1993,7 @@ mod tests {
         let mut data = snapshot(true, false);
         data.mh_guest = Some(false);
         let (mut app, path) = command_app(data);
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         assert_eq!(
             app.world()
                 .resource::<ViewHouseScreen>()
@@ -1953,7 +2033,7 @@ mod tests {
         let (mut app, path) = command_app(safe_with_items());
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
 
         press(&mut app, Key::Enter, KeyCode::Enter);
         assert_eq!(
@@ -2002,7 +2082,7 @@ mod tests {
         let (mut app, path) = command_app(safe_with_items());
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
         press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
         press(&mut app, Key::Enter, KeyCode::Enter);
@@ -2060,7 +2140,7 @@ mod tests {
         let (mut app, path) = command_app(data);
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         press(&mut app, Key::Enter, KeyCode::Enter);
         assert!(count(&app).is_none(), "no count control opens");
         press(&mut app, Key::Enter, KeyCode::Enter);
@@ -2076,7 +2156,7 @@ mod tests {
         let (mut app, path) = command_app(data);
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
         press(&mut app, Key::Enter, KeyCode::Enter);
         assert!(moves(&mut rx).is_empty());
@@ -2088,7 +2168,7 @@ mod tests {
         let (mut app, path) = command_app(data);
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         assert_eq!(
             app.world()
                 .resource::<ViewHouseScreen>()

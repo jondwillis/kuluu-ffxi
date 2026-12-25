@@ -149,8 +149,16 @@ pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "open the full-screen Map + Widescan menu",
-        // The reference opens the map whatever follows the word.
-        handler: |_| SlashOutcome::OpenMap,
+        // The reference opens the map whatever follows the word, except in the
+        // Mog House
+        // (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
+        handler: |c| {
+            if c.facts.in_mog_house {
+                refuse_here()
+            } else {
+                SlashOutcome::OpenMap
+            }
+        },
     },
     #[cfg(debug_assertions)]
     Command {
@@ -235,6 +243,14 @@ pub(super) fn parse_sit(rest: &str) -> SlashOutcome {
         "off" => SitToggle::Off,
         _ => SitToggle::Toggle,
     })
+}
+
+/// The refusal a command prints in an area that does not allow it.
+fn refuse_here() -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::Errors,
+        error_message::CANNOT_USE_HERE,
+    ))
 }
 
 /// The refusal a command prints while resting; it sends no request then.
