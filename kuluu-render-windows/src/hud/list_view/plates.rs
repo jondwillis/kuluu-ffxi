@@ -254,6 +254,25 @@ mod tests {
         }
     }
 
+    /// Widths at 1280x720 with [`MEASURED_TRACKING_PX`]: Kuluu against the reference
+    /// (docs/ui-check-batch19-record-implement-084c-w364-20261225.json). Letter spacing
+    /// changes an ink width once per gap between glyphs.
+    #[test]
+    fn item_row_names_lay_out_within_tolerance_of_the_reference() {
+        const MEASURED_TRACKING_PX: f32 = -0.4;
+        for (name, kuluu_px, reference_px) in [
+            ("Fire Crystal", 77.0, 89.0),
+            ("Troll Gun", 61.0, 69.0),
+            ("Willow Fish. Rod", 112.0, 127.0),
+            ("Mandraguard", 94.0, 92.0),
+        ] {
+            let gaps = (name.chars().count() - 1) as f32;
+            let width = kuluu_px + (text_size::ITEM_TRACKING_PX - MEASURED_TRACKING_PX) * gaps;
+            let ratio: f32 = width / reference_px;
+            assert!((0.9..=1.1).contains(&ratio), "{name}: {ratio}");
+        }
+    }
+
     #[test]
     fn compact_geometry_preserves_row_hits_and_legacy_trade_dimensions() {
         let (_, _, plate, _, _) = compact_slot_plate();
