@@ -238,6 +238,9 @@ pub struct GearFacts<'a> {
     /// Fish. Rod", and the log name, such as "willow fishing rod". The
     /// reference equipped the rod from its log name (survey ref-sh5).
     pub item_names: &'a dyn Fn(u16) -> Vec<String>,
+    /// The item record's race mask, one bit per race id, or `None` without the
+    /// item record. A zero mask restricts nobody.
+    pub item_races: &'a dyn Fn(u16) -> Option<u16>,
 }
 
 pub(crate) struct Command {
@@ -2894,7 +2897,8 @@ fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
 }
 
 /// Every form the reference could not use printed the command error: no
-/// spell, an unknown spell, and a target word that resolves to nobody.
+/// spell, an unknown spell, no target argument (self-only spells included),
+/// and a target word that resolves to nobody.
 fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
     let Some(spell_id) = args.first().and_then(|name| spell_id(ctx, name)) else {
@@ -2919,21 +2923,7 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     }
     let ((target_id, target_index), used) = match resolve_command_target(&args[1..], ctx) {
         Ok(TargetArg::Resolved(pair, used)) => (pair, used),
-        // A self-only spell typed with no target fires at the player without
-        // the cursor: there is no other target for retail to ask about.
-        Ok(TargetArg::Picker {
-            narrow: None,
-            used: 0,
-        }) if u16::try_from(spell_id)
-            .ok()
-            .and_then(ffxi_vocab::valid_target::spell)
-            .is_some_and(|f| f.is_self_only()) =>
-        {
-            match resolve_target_token(SELF_TARGET_TOKEN, ctx) {
-                Ok(pair) => (pair, 0),
-                Err(_) => return command_error(ctx),
-            }
-        }
+        Ok(TargetArg::Picker { used: 0, .. }) => return command_error(ctx),
         Ok(TargetArg::Picker { narrow, .. }) => {
             return SlashOutcome::OpenSubTarget {
                 action: kuluu_render::input_mode::SubTargetAction::Spell(
@@ -3875,12 +3865,30 @@ pub(crate) mod tests {
             main_level,
             traits: None,
             item_names: &item_names,
+            item_races: &|item_no| Some(if item_no == 12631 { 0x0006 } else { 0x01FE }),
         };
         parse_equipping_with(line, gear)
     }
 
     fn parse_equipping_with(line: &str, gear: GearFacts) -> SlashOutcome {
-        let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
+        parse_equipping_for(line, gear, None)
+    }
+
+    fn parse_equipping_for(line: &str, gear: GearFacts, race: Option<u8>) -> SlashOutcome {
+        let mut me = ent(1, "Self", EntityKind::Pc, 0.0, 0.0);
+        me.look = race.map(|race| kuluu_snapshot::EntityLook::Equipped {
+            face: 0,
+            race,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        });
+        let entities = vec![me];
         parse_slash_with(
             line,
             &all_plugin_commands(),
@@ -3919,8 +3927,45 @@ pub(crate) mod tests {
                 main_level: 99,
                 traits,
                 item_names: &|_| vec!["Bronze Knife".to_owned()],
+                item_races: &|_| None,
             },
         )
+    }
+
+    /// The reference refused a Hume Tunic on a Mithra and sent nothing
+    /// (docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json).
+    #[test]
+    fn equip_refuses_an_item_the_race_cannot_wear() {
+        const HUME_FEMALE: u8 = 2;
+        const MITHRA: u8 = 7;
+        let inventory = [held(3, 12631)];
+        let gear = GearFacts {
+            inventory: &inventory,
+            equipped: &[],
+            main_job: 3,
+            main_level: 99,
+            traits: None,
+            item_names: &|_| vec!["Hume Tunic".to_owned()],
+            item_races: &|_| Some(0x0006),
+        };
+        let line = "/equip body \"Hume Tunic\"";
+        match parse_equipping_for(line, gear, Some(MITHRA)) {
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                resource: MessageResource::Errors,
+                index: ERROR_EQUIPMENT_UNCHANGED,
+                ..
+            }) => {}
+            other => panic!("expected the refusal, got {other:?}"),
+        }
+        for race in [Some(HUME_FEMALE), None] {
+            assert!(matches!(
+                parse_equipping_for(line, gear, race),
+                SlashOutcome::CommandWithFeedback {
+                    command: AgentCommand::Equip { equip_slot: 5, .. },
+                    ..
+                }
+            ));
+        }
     }
 
     #[test]
@@ -7810,7 +7855,7 @@ pub(crate) mod tests {
     fn no_target_argument_prompts_the_cursor() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
         assert!(matches!(
-            parse_slash_as("/ma Cure", &entities, Some(7), None, &[], None, None),
+            parse_slash_as("/jobability 88", &entities, Some(7), None, &[], None, None),
             SlashOutcome::OpenSubTarget { .. }
         ));
         // A self-only ability typed with no target fires at the player instead.
@@ -7828,6 +7873,28 @@ pub(crate) mod tests {
             None,
         ));
         assert_eq!((ability_id, target_id), (strikes, 9));
+    }
+
+    /// The reference printed the command error for a spell typed with no
+    /// target argument, self-only spells included, and sent nothing
+    /// (docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json).
+    #[test]
+    fn a_spell_with_no_target_argument_is_a_command_error() {
+        for (word, spell, id) in [
+            ("ma", "Cure", 1),
+            ("nin", "Utsusemi: Ichi", 338),
+            ("song", "Valor Minuet", 394),
+        ] {
+            let line = format!("/{word} \"{spell}\"");
+            let refused = parse_knowing(&line, Some(&[id]));
+            assert!(is_command_error(&refused, &line), "{line}: {refused:?}");
+            let cursor = format!("{line} <st>");
+            let picker = parse_knowing(&cursor, Some(&[id]));
+            assert!(
+                matches!(picker, SlashOutcome::OpenSubTarget { .. }),
+                "{cursor}: {picker:?}"
+            );
+        }
     }
 
     #[test]
@@ -8119,6 +8186,7 @@ pub(crate) mod tests {
                         main_level: 99,
                         traits: None,
                         item_names: &|_| vec!["Soultrapper".to_owned()],
+                        item_races: &|_| None,
                     }),
                     ..Default::default()
                 },
@@ -8238,6 +8306,7 @@ pub(crate) mod tests {
                         main_level: 99,
                         traits: None,
                         item_names: &|_| vec!["Pickaxe".to_owned()],
+                        item_races: &|_| None,
                     }),
                     ..Default::default()
                 },

@@ -617,6 +617,9 @@ pub enum CommandFeedback {
         index: u16,
         target_name: Option<String>,
     },
+    /// The player's own `/echo` line. It takes the feedback path so that it
+    /// stays behind the lines of the commands run before it.
+    Echo(String),
     /// Text Kuluu composes for its own commands.
     ExtensionText(String),
     /// A fixed line the reference printed in one chat mode, with no install
