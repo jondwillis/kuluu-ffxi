@@ -102,7 +102,7 @@ pub const CONTACT_SEARCH_RADIUS: f32 = 8.0;
 /// GameManager::CheckTick, which returns `60 / EffectiveFramerate` -- so the
 /// unit is a sixtieth of a second and the window holds at ~0.5 s on any
 /// framerate.
-/// Contract observed: docs/reference-citation-actors-walker-contracts.json.
+/// Identified binary (static read): docs/reference-citation-actors-walker-contracts.json.
 pub const CONTACT_BLOCK_TICKS: f32 = 30.0;
 
 /// The tick unit `CONTACT_BLOCK_TICKS` counts in, imported from the movement
@@ -119,7 +119,7 @@ pub const CONTACT_TICKS_PER_SEC: f32 = crate::view_native::input::RETAIL_MOVE_TI
 /// default `GameManager::FPSDivisor` of 2 makes that `RETAIL_FPS`. The walker
 /// integrates on a fixed clock, so that per-frame accumulator is re-expressed
 /// here as a continuous acceleration and a terminal speed.
-/// Contract observed for the fall step: docs/reference-citation-actors-walker-contracts.json.
+/// Identified binary (static read, fall step): docs/reference-citation-actors-walker-contracts.json.
 #[derive(Clone, Copy, Debug)]
 pub struct FallModel {
     /// Downward acceleration, yalms/s^2.
@@ -130,11 +130,11 @@ pub struct FallModel {
 
 /// Growth of retail's per-frame fall step, per `CONTACT_TICKS_PER_SEC` tick
 /// (`GameManager::CheckTick` is the elapsed frame time in those ticks).
-/// Contract observed: docs/reference-citation-actors-walker-contracts.json.
+/// Identified binary (static read): docs/reference-citation-actors-walker-contracts.json.
 const FALL_STEP_GAIN_PER_TICK: f32 = 0.040_833_335;
 
 /// Ceiling retail clamps that per-frame fall step to, in yalms
-/// (docs/reference-citation-actors-walker-contracts.json).
+/// (identified binary: docs/reference-citation-actors-walker-contracts.json).
 const FALL_STEP_MAX: f32 = 1.0;
 
 /// The rendered-frame rate retail applies the fall step on, imported rather

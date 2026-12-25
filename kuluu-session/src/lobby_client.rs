@@ -2038,7 +2038,7 @@ mod tests {
     /// research/XiPackets/lobby/C2S_0x0026_RequestLobbyLogin.md example packet
     /// (session-specific bytes replaced): the fields the lobby reads sit where
     /// retail puts them.
-    /// Contract observed (static): docs/reference-citation-protocol-lobby-contracts.json.
+    /// Identified binary (static read): docs/reference-citation-protocol-lobby-contracts.json.
     #[test]
     fn lobby_login_matches_the_retail_layout() {
         let hash = [0x48u8; 16];
@@ -2164,7 +2164,7 @@ mod tests {
     /// passwd, DLL hash index and authcode checksum after the name
     /// (research/XiPackets/lobby/C2S_0x0007_RequestSelectChr.md), and an MD5
     /// header.
-    /// Contract observed (static): docs/reference-citation-protocol-lobby-contracts.json.
+    /// Identified binary (static read): docs/reference-citation-protocol-lobby-contracts.json.
     #[test]
     fn a_playonline_select_carries_the_retail_passwd_and_checksum() {
         let mut wire = LobbyWire::for_session(&pol_session(), Some(0x74F0_058F)).unwrap();

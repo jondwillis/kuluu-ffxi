@@ -8,7 +8,7 @@
 //! (research/XiPackets/lobby/Notes.md Passwords;
 //! research/XIClient/src/XIClient/source/Network/Lobby/LobbyClient.cpp
 //! rapMakeMD5 and rapGetMD5NextKey).
-//! Contract observed: docs/reference-citation-protocol-lobby-contracts.json.
+//! Identified binary (static read): docs/reference-citation-protocol-lobby-contracts.json.
 
 use ffxi_proto::md5::md5;
 

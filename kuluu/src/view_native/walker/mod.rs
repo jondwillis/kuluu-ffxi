@@ -36,7 +36,7 @@ use bevy::prelude::*;
 /// `newPosition += movementDirection` and never depenetrates, so actors may
 /// overlap and a standing player is never shoved. The expiring budget is what
 /// turns sustained input into a walk-through instead of a jam.
-/// Contract observed: docs/reference-citation-actors-walker-contracts.json.
+/// Identified binary (static read): docs/reference-citation-actors-walker-contracts.json.
 #[derive(Default)]
 pub struct ActorContact {
     target: Option<u32>,
@@ -100,7 +100,7 @@ pub struct Walker {
     pub mode: WalkMode,
     pub reference: reference_motion::ReferenceMotion,
     /// Retail's contact block against the actor currently being walked into.
-    /// Contract: docs/reference-citation-actors-walker-contracts.json.
+    /// Identified binary (static read): docs/reference-citation-actors-walker-contracts.json.
     pub contact: ActorContact,
     pub fall: consts::FallModel,
     /// Slew-limited envelope gradient carried across ticks: a
@@ -145,7 +145,7 @@ pub enum HorizontalOutcome {
     WallReversal { contact: Option<Vec2> },
     /// Retail's all-or-nothing actor contact withheld the move; `mob` is the
     /// blocking actor's wire id and `contact` the projected feet xz.
-    /// Contract: docs/reference-citation-actors-walker-contracts.json.
+    /// Identified binary (static read): docs/reference-citation-actors-walker-contracts.json.
     ActorContact { mob: u32, contact: Option<Vec2> },
     /// Noclip: the sweep and contact check were bypassed.
     Noclip,

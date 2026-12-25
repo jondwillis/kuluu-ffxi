@@ -10,7 +10,7 @@
 //!    envelope at `speed_yps * dt`; Airborne integrates `FallModel` and lands
 //!    when a floor enters the swept band; every rise is gated by the ceiling
 //!    hold and sanity-capped at STEP_MAX per tick.
-//! The retail contact check follows docs/reference-citation-actors-walker-contracts.json.
+//! The retail contact check is an identified binary read: docs/reference-citation-actors-walker-contracts.json.
 
 use bevy::math::{Vec2, Vec3};
 use kuluu_render::dat_mzb::{point_tri_dist_sq, MzbCollisionGeometry};
@@ -780,7 +780,7 @@ mod tests {
     /// Retail withholds movement; it does not push the player out. Standing
     /// still overlapping an actor must therefore produce zero displacement,
     /// not a shove to the circle boundary.
-    /// Contract: docs/reference-citation-actors-walker-contracts.json.
+    /// Identified binary (static read): docs/reference-citation-actors-walker-contracts.json.
     #[test]
     fn contact_never_depenetrates() {
         let dt = 1.0 / 60.0;
