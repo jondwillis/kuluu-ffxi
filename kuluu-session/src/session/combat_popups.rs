@@ -315,6 +315,20 @@ mod tests {
     }
 
     #[test]
+    fn a_missed_monster_skill_shows_miss_over_the_target() {
+        let mut w = Bits::header(HARE, 1, 11);
+        w.put(PC, 32);
+        w.put(1, 4);
+        w.result(0, 188, None);
+        let (actor, kind, results) = decode_battle2_popups(&w.bytes).expect("miss popup");
+        assert_eq!((actor, kind), (HARE as u32, 11));
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].target_id, PC as u32);
+        assert_eq!(results[0].text, CombatPopupText::Miss);
+        assert_eq!(results[0].battle.message_id, 188);
+    }
+
+    #[test]
     fn parries_show_nothing() {
         let mut w = Bits::header(PC, 1, 4);
         w.put(HARE, 32);
