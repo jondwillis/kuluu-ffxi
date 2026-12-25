@@ -1205,10 +1205,12 @@ fn update_item_list_input(
     }
 }
 
-/// The reference draws no list cursor bar while a child menu has input, or
-/// while the Options box does.
+/// The reference draws no list cursor bar while a child menu has input, while
+/// the Options box does, or while a chat line is up over the window.
 fn list_bar_shown(focus: ItemMenuFocus, mode: &InputMode) -> bool {
-    matches!(focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. }) && !submenu_open(mode)
+    matches!(focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. })
+        && !submenu_open(mode)
+        && !mode.items_or_status_under_chat()
 }
 
 /// The augment description lines for the focused instance, from the
@@ -1280,7 +1282,7 @@ pub(crate) fn update_item_screen(
     };
 
     if let Ok((mut list, mut node)) = presentation.options_panel.single_mut() {
-        menu_list::present(&mut node, &mut list, options_menu_list(screen_mode, *focus));
+        menu_list::present(&mut node, &mut list, options(screen_mode, *focus, &mode));
     }
 
     let snap = &state.snapshot;
@@ -1594,6 +1596,17 @@ fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Optio
             ..default()
         }),
     }
+}
+
+/// [`options_menu_list`] as drawn: under a chat line it has no pointer.
+fn options(
+    screen_mode: ItemScreenMode,
+    focus: ItemMenuFocus,
+    mode: &InputMode,
+) -> Option<MenuList> {
+    let mut options = options_menu_list(screen_mode, focus)?;
+    options.focused &= !mode.items_or_status_under_chat();
+    Some(options)
 }
 
 /// The list parts the Recycle Bin's inventory column fills.
@@ -2077,6 +2090,7 @@ mod tests {
         let mode = InputMode::Chat(line);
         assert_eq!(item_screen_mode(&mode), Some(ItemScreenMode::Inventory));
         assert!(crate::hud::item_detail::item_detail_open(&mode));
+        assert!(!super::list_bar_shown(super::ItemMenuFocus::List, &mode));
     }
 
     #[test]
