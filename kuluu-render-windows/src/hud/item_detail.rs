@@ -15,6 +15,7 @@ pub(crate) mod flag {
 /// `<cur/max remaining/[reuse, equip]>`, shown only for charged
 /// (usable/enchanted) items. The remaining value is the larger of the live
 /// countdown to next use and the equip-delay term (zdd.55.1).
+/// The retail line format is unverified.
 fn format_charge_line(detail: &ItemDetail) -> Option<String> {
     let charges = detail.charges_remaining?;
     let max = detail.static_.as_ref().and_then(|s| s.max_charges)?;

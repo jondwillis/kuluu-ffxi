@@ -875,6 +875,7 @@ fn a_confirmed_recipient_opens_the_gil_field() {
 /// Retail activates the item list from Enter on an empty slot, not as a
 /// sibling region of the grid (untracked note
 /// 2026-07-17-moghouse-menu.md "Send flow" step 3).
+/// The note is untracked, so this is an unverified lead.
 #[test]
 fn arrows_never_cross_between_the_grid_and_the_item_list() {
     let ctx = ctx_out(20, true);

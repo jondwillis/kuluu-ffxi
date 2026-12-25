@@ -1184,6 +1184,7 @@ fn pane_width_for(kind: MenuKind) -> f32 {
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         // Retail pre-wraps key-item descriptions at about 32 columns and the
         // examine prompt carries the full in-text name.
+        // The retail wrap width is unverified.
         MenuKind::KeyItemCategories
         | MenuKind::KeyItems { .. }
         | MenuKind::KeyItemExamine { .. }

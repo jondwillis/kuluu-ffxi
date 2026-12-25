@@ -26,6 +26,7 @@ pub mod send_rule;
 pub use notice::{slot_notice, DeliveryMessageTable, DeliverySlotAnnouncer, DeliverySlotNotice};
 
 /// Retail lays the 8 outgoing/incoming slots out 4 across, 2 down.
+/// The retail layout is unverified here.
 pub const GRID_COLS: usize = 4;
 pub const GRID_ROWS: usize = 2;
 pub const GRID_SLOTS: usize = GRID_COLS * GRID_ROWS;
@@ -271,6 +272,7 @@ impl DeliveryScreenState {
     /// Retail opens the Send panel on the Recipient field and the Receive panel
     /// on the grid (untracked note 2026-07-17-moghouse-menu.md
     /// "Send flow" step 1, "Delivery Box receive with pending mail").
+    /// That is an unverified lead: the note is untracked.
     pub fn open(&mut self, box_no: DeliveryBoxNo) {
         *self = DeliveryScreenState {
             box_no: Some(box_no),
@@ -1661,6 +1663,7 @@ fn text_value(
         // "Delivery Box receive with pending mail").
         // The name sits on its own line below the "Sender:" label, in the
         // committed-name colour.
+        // The note is untracked, so the retail layout is an unverified lead.
         Role::SenderLine => match focused_sender(d, screen) {
             Some(name) if !outgoing => (name.to_string(), COMMITTED_NAME, true),
             _ => (String::new(), theme::TEXT, false),
