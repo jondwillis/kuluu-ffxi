@@ -3,7 +3,7 @@ use ffxi_dat::KeyItemTextTable;
 use super::*;
 use crate::hud::menu::MainMenuPane;
 use crate::hud::menu_cell_art::FOCUS_TINT;
-use crate::hud::menu_list::probe;
+use crate::hud::menu_list::{probe, CursorRow};
 
 const SECTIONS: [&str; 10] = [
     "Temporary Key Items",
@@ -318,7 +318,12 @@ fn the_examine_prompt_replaces_the_list_inside_the_window() {
     assert_eq!(window_display(&mut app), Display::Flex);
     let rows = shown::<KeyItemWindowList>(&mut app);
     assert_eq!(labels(&rows), ["Yes", "No"]);
-    assert_eq!(cursor(&rows), Some(("Yes".into(), true)));
+    let selected: Vec<(&str, bool)> = rows
+        .iter()
+        .filter(|row| row.color == style::theme::CURSOR_ROW_TEXT)
+        .map(|row| (row.label.as_str(), row.pointer))
+        .collect();
+    assert_eq!(selected, [("Yes", true)]);
     let world = app.world_mut();
     let list = world
         .query_filtered::<&MenuList, With<KeyItemWindowList>>()
@@ -356,6 +361,43 @@ fn the_examine_question_is_stacked_plain_rows_in_the_key_item_window() {
             assert_eq!(node.margin.right, Val::ZERO);
         }
     }
+}
+
+fn list_entity(app: &mut App) -> Entity {
+    app.world_mut()
+        .query_filtered::<Entity, With<KeyItemWindowList>>()
+        .single(app.world())
+        .expect("one list")
+}
+
+/// The reference draws the answers in the upright list text with the selected one pink and
+/// no bar; the lists keep the command face
+/// (artifacts/implement-084c-w412/06-keyitem-question.png).
+#[test]
+fn the_examine_answers_take_the_list_text_and_tint_without_a_bar() {
+    let list_size = style::text_font(style::text_size::LIST).font_size;
+    let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
+    let list = list_entity(&mut app);
+    let styles = probe::label_styles(app.world(), list);
+    assert!(!styles.is_empty());
+    for (size, spacing, menu_face, proportional) in styles {
+        assert_eq!(size, list_size);
+        assert_eq!(spacing, style::text_size::LIST_ROW_TRACKING_PX);
+        assert!(!menu_face);
+        assert!(proportional);
+    }
+    assert_eq!(
+        app.world().get::<CursorRow>(list),
+        Some(&CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT))
+    );
+
+    open(&mut app, &[(MenuKind::KeyItemCategories, 0)]);
+    for (size, _, menu_face, proportional) in probe::label_styles(app.world(), list) {
+        assert_ne!(size, list_size);
+        assert!(menu_face);
+        assert!(!proportional);
+    }
+    assert_eq!(app.world().get::<CursorRow>(list), Some(&CursorRow::Bar));
 }
 
 #[test]
