@@ -4,11 +4,17 @@
 //! model's `init` routine calls its `wof4` routine, a one-frame 0x75 SetModelVisibility stage,
 //! to hide slot 4; an event routine shows the prop with `won4`. The reference draws no prop
 //! until then (docs/event-mines-opening-live-observations.json, shot_pairs adv-19 to adv-21).
-//! The toggle is a state: it outlives the routine that set it.
+//! The toggle is a state: it outlives the routine that set it. It ends with the model: the
+//! reference keeps it on the model object, so a new NPC model shows every slot
+//! (docs/event36-actor-draw-causes-implement-084c-w297-20261225.json).
+
+use std::collections::HashSet;
 
 use bevy::prelude::*;
 
-use crate::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot};
+use crate::ffxi_actor_render::{
+    poll_load_actor_tasks, ActorLookPublished, FfxiRenderActor, FfxiRenderRoot,
+};
 use crate::routine_timeline::{ActiveSchedulers, VISIBILITY_SLOTS};
 use kuluu_render_core::components::WorldEntity;
 
@@ -83,7 +89,12 @@ pub struct ModelSlotVisibilityPlugin;
 
 impl Plugin for ModelSlotVisibilityPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (record_slot_toggles, apply_slot_toggles).chain());
+        app.add_message::<ActorLookPublished>().add_systems(
+            Update,
+            (record_slot_toggles, apply_slot_toggles)
+                .chain()
+                .after(poll_load_actor_tasks),
+        );
     }
 }
 
@@ -92,23 +103,50 @@ fn record_slot_toggles(
     actors: Query<
         (
             Entity,
-            &ActiveSchedulers,
+            Option<&ActiveSchedulers>,
             Option<&ModelSlotToggles>,
             Option<&FfxiRenderRoot>,
         ),
         With<WorldEntity>,
     >,
     render_actors: Query<&FfxiRenderActor>,
+    published: Option<MessageReader<ActorLookPublished>>,
 ) {
+    let replaced: HashSet<Entity> = published.map_or_else(HashSet::new, |mut published| {
+        published
+            .read()
+            .filter(|look| look.npc_model_changed)
+            .map(|look| look.wire_entity)
+            .collect()
+    });
     for (entity, scheds, current, root) in &actors {
-        let mut next = current.copied().unwrap_or_default();
-        let render = root.and_then(|root| render_actors.get(root.0).ok());
+        let model_replaced = replaced.contains(&entity);
+        // A finished routine stays listed for a time, and an actor with none can still hold
+        // toggles that a model change ends.
+        if scheds.is_none() && !(model_replaced && current.is_some()) {
+            continue;
+        }
+        let mut next = if model_replaced {
+            ModelSlotToggles::default()
+        } else {
+            current.copied().unwrap_or_default()
+        };
+        let current_root = root.map(|root| root.0);
+        let render = current_root.and_then(|root| render_actors.get(root).ok());
         let engaged = render.is_some_and(FfxiRenderActor::weapons_drawn);
         let mut fold = [None; VISIBILITY_SLOTS];
-        scheds.fold_slot_toggles(engaged, &mut fold);
-        next.take_fold(fold);
         let mut hide_fold = [None; VISIBILITY_SLOTS];
-        scheds.fold_slot_hides(&mut hide_fold);
+        // The routines of a replaced model, its `init` among them, set nothing on the new one.
+        let routines = scheds
+            .into_iter()
+            .flat_map(|scheds| &scheds.routines)
+            .filter(|routine| routine.model_root.is_none_or(|of| Some(of) == current_root));
+        for routine in routines {
+            let frame = routine.current_frame();
+            routine.fold_visibility_state_at(frame, engaged, 1.0, &mut fold);
+            routine.fold_slot_hide_state_at(frame, &mut hide_fold);
+        }
+        next.take_fold(fold);
         next.take_hide_fold(hide_fold);
         if let Some(render) = render {
             if render.locomotion_starts != next.seen_locomotion_starts {
@@ -306,6 +344,193 @@ mod tests {
         assert_eq!(drawn(&app), Visibility::Inherited);
         step(&mut app, BETWEEN_ROUTINES_SECS);
         assert_eq!(drawn(&app), Visibility::Inherited);
+    }
+
+    const FRAME_SECS: f32 = 1.0 / 30.0;
+    /// Longer than a finished routine stays listed.
+    const AFTER_ROUTINE_SECS: f32 = 8.0;
+    const PLANT_SLOT: u8 = 3;
+    const SET_VISIBILITY: u8 = 0x75;
+    const SET_SLOT_HIDE: u8 = 0xA3;
+
+    /// A routine of one slot stage on the plant slot, with no length.
+    fn plant_routine(
+        name: [u8; 4],
+        raw_type: u8,
+        hidden: bool,
+    ) -> crate::routine_timeline::ActiveScheduler {
+        use ffxi_dat::scheduler::{ModelVisibility, Scheduler, StageKind};
+        let kind = if raw_type == SET_VISIBILITY {
+            StageKind::SetModelVisibility
+        } else {
+            StageKind::SetModelSlotHide
+        };
+        let mut stage = crate::self_battle_status::tests::stage(0, kind, raw_type, 0);
+        stage.stage.model_visibility = Some(ModelVisibility {
+            hidden,
+            slot: PLANT_SLOT.into(),
+            if_engaged: false,
+        });
+        crate::routine_timeline::ActiveScheduler::from_scheduler(&Scheduler {
+            name,
+            stages: vec![stage],
+        })
+    }
+
+    /// One wire actor whose model has a plant mesh, with a model root that a look can replace.
+    struct LookRig {
+        app: App,
+        wire: Entity,
+        root: Entity,
+        plant: Entity,
+    }
+
+    impl LookRig {
+        fn new() -> Self {
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .add_message::<ActorLookPublished>()
+                .add_message::<crate::routine_timeline::SchedulerStageEvent>()
+                .add_message::<crate::routine_timeline::CutsceneMotionDone>()
+                .add_systems(
+                    Update,
+                    (
+                        crate::routine_timeline::tick_active_schedulers,
+                        record_slot_toggles,
+                        apply_slot_toggles,
+                    )
+                        .chain(),
+                );
+            let wire = app
+                .world_mut()
+                .spawn(WorldEntity {
+                    id: 17_846_787,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                })
+                .id();
+            let (root, plant) = Self::spawn_model(&mut app, wire);
+            Self {
+                app,
+                wire,
+                root,
+                plant,
+            }
+        }
+
+        fn spawn_model(app: &mut App, wire: Entity) -> (Entity, Entity) {
+            let world = app.world_mut();
+            let root = world.spawn(ChildOf(wire)).id();
+            let plant = world
+                .spawn((
+                    ActorModelSlot(PLANT_SLOT),
+                    Visibility::Inherited,
+                    ChildOf(root),
+                ))
+                .id();
+            world.entity_mut(wire).insert(FfxiRenderRoot(root));
+            (root, plant)
+        }
+
+        /// Runs the `init` of the current model, which hides the plant slot.
+        fn run_init(&mut self) {
+            let init = plant_routine(*b"init", SET_VISIBILITY, true).with_model_root(self.root);
+            let mut wire = self.app.world_mut().entity_mut(self.wire);
+            if let Some(mut scheds) = wire.get_mut::<ActiveSchedulers>() {
+                scheds.push(init);
+            } else {
+                wire.insert(ActiveSchedulers::one(init));
+            }
+        }
+
+        fn run_event(&mut self, name: [u8; 4], hidden: bool) {
+            self.app
+                .world_mut()
+                .entity_mut(self.wire)
+                .insert(ActiveSchedulers::one(plant_routine(
+                    name,
+                    SET_SLOT_HIDE,
+                    hidden,
+                )));
+        }
+
+        /// Replaces the model root and announces the new look.
+        fn publish_new_look(&mut self, npc_model_changed: bool) {
+            self.app.world_mut().despawn(self.root);
+            (self.root, self.plant) = Self::spawn_model(&mut self.app, self.wire);
+            self.app.world_mut().write_message(ActorLookPublished {
+                wire_entity: self.wire,
+                actor_root: self.root,
+                seat_change_only: false,
+                npc_model_changed,
+            });
+        }
+
+        fn step(&mut self, secs: f32) {
+            self.app
+                .world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(secs));
+            self.app.update();
+        }
+
+        fn drawn(&self) -> Visibility {
+            *self.app.world().get::<Visibility>(self.plant).unwrap()
+        }
+    }
+
+    /// Zone 261 event 36, actor 17846787: the `init` of the first model hides `wep3`, and the
+    /// event then changes the model. The new model shows the slot until a routine hides it,
+    /// also while the old `init` is still listed.
+    #[test]
+    fn an_npc_model_change_shows_every_slot_again() {
+        for old_init_retired in [false, true] {
+            let mut rig = LookRig::new();
+            rig.run_init();
+            rig.step(FRAME_SECS);
+            assert_eq!(rig.drawn(), Visibility::Hidden);
+            if old_init_retired {
+                rig.step(AFTER_ROUTINE_SECS);
+                assert!(rig.app.world().get::<ActiveSchedulers>(rig.wire).is_none());
+            }
+            rig.publish_new_look(true);
+            rig.step(FRAME_SECS);
+            assert_eq!(rig.drawn(), Visibility::Inherited, "{old_init_retired}");
+            rig.step(AFTER_ROUTINE_SECS);
+            assert_eq!(rig.drawn(), Visibility::Inherited, "{old_init_retired}");
+
+            rig.run_event(*b"sjof", true);
+            rig.step(FRAME_SECS);
+            assert_eq!(rig.drawn(), Visibility::Hidden);
+            rig.step(AFTER_ROUTINE_SECS);
+            rig.run_event(*b"sjon", false);
+            rig.step(FRAME_SECS);
+            assert_eq!(rig.drawn(), Visibility::Inherited, "{old_init_retired}");
+        }
+    }
+
+    #[test]
+    fn the_init_of_the_new_model_sets_its_slots() {
+        let mut rig = LookRig::new();
+        rig.run_init();
+        rig.step(FRAME_SECS);
+        rig.publish_new_look(true);
+        rig.run_init();
+        rig.step(FRAME_SECS);
+        assert_eq!(rig.drawn(), Visibility::Hidden);
+        rig.step(AFTER_ROUTINE_SECS);
+        assert_eq!(rig.drawn(), Visibility::Hidden);
+    }
+
+    #[test]
+    fn a_look_change_that_keeps_the_npc_model_keeps_the_slot_state() {
+        let mut rig = LookRig::new();
+        rig.run_init();
+        rig.step(FRAME_SECS);
+        rig.step(AFTER_ROUTINE_SECS);
+        rig.publish_new_look(false);
+        rig.step(FRAME_SECS);
+        assert_eq!(rig.drawn(), Visibility::Hidden);
     }
 
     #[test]

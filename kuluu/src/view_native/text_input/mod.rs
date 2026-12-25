@@ -3133,7 +3133,7 @@ fn handle_dialog_key(
 
 /// Keys of an event's list window: the rows the language filter shows, and the
 /// filter box that the target-window key opens. A pick answers the event with
-/// the entry's linkshell group id.
+/// the entry's list slot.
 fn handle_list_window(
     key: &Key,
     bindings: &Bindings,
@@ -3176,7 +3176,7 @@ fn handle_list_window(
                 event_id: dialog.npc_id,
                 act_index: dialog.act_index,
                 event_num: dialog.event_para,
-                choice: row.group_id,
+                choice: u32::from(row.slot),
             });
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
