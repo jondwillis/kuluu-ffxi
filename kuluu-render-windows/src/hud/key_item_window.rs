@@ -34,6 +34,13 @@ pub(super) const KEY_ITEM_ROW_HEIGHT: style::Length = style::Length::points(29.0
 pub(super) const LIST_INDENT: style::Length = style::Length::points(40.0);
 /// The examine question starts left of its answers, as in the reference.
 const QUESTION_INDENT: style::Length = style::Length::points(22.0);
+/// Room above the examine question, its answers' row height and the room
+/// between the question and the first answer. The reference stands them lower
+/// and further apart than the list rows
+/// (artifacts/implement-084c-w412/06-keyitem-question.png).
+const EXAMINE_TOP: style::Length = style::space::MARGIN.times(1.5);
+const EXAMINE_ROW_HEIGHT: style::Length = style::space::MARGIN.times(2.5);
+const EXAMINE_ANSWER_GAP: style::Length = style::space::MARGIN;
 /// Orb mark of a not yet examined item: diameter, and room left of it in its
 /// row. The reference orb is yellow (sampled 213, 213, 98 from
 /// artifacts/parity-survey-61fc/g5/pairs/k2c.png).
@@ -365,7 +372,16 @@ fn update_key_item_window(
     // The empty-category text, the prompt and the detail start left of the
     // bullet column of the lists.
     let is_list = is_key_item_list(level.kind);
-    let indent = if matches!(level.kind, MenuKind::KeyItemExamine { .. }) {
+    let examining = matches!(level.kind, MenuKind::KeyItemExamine { .. });
+    let top = if examining {
+        EXAMINE_TOP.val()
+    } else {
+        Val::ZERO
+    };
+    if list_node.padding.top != top {
+        list_node.padding.top = top;
+    }
+    let indent = if examining {
         QUESTION_INDENT.val()
     } else if labels.is_empty() || !is_list {
         Val::ZERO
@@ -469,11 +485,20 @@ fn style_key_item_rows(
     let (height, margin) = match kind {
         Some(MenuKind::KeyItemDetail { .. }) => (menu_list::ROW_HEIGHT, style::Length::points(0.0)),
         Some(MenuKind::KeyItemExamine { .. }) => {
-            (KEY_ITEM_ROW_HEIGHT, LIST_INDENT.plus(-QUESTION_INDENT))
+            (EXAMINE_ROW_HEIGHT, LIST_INDENT.plus(-QUESTION_INDENT))
         }
         _ => (KEY_ITEM_ROW_HEIGHT, style::Length::points(0.0)),
     };
-    for (_, mut node) in &mut rows {
+    let examining = matches!(kind, Some(MenuKind::KeyItemExamine { .. }));
+    for (row, mut node) in &mut rows {
+        let top = if examining && row.0 == 0 {
+            EXAMINE_ANSWER_GAP.val()
+        } else {
+            Val::ZERO
+        };
+        if node.margin.top != top {
+            node.margin.top = top;
+        }
         if node.height != height.val() {
             node.height = height.val();
         }
