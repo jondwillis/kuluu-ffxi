@@ -189,7 +189,41 @@ pub struct Cib {
     pub range_type: RangeType,
 }
 
+/// The leading body bytes (movement, footstep material and size, motion index and option) whose
+/// high bit means "not set". The other fields are unset only at [`CIB_UNSET`].
+const SIGNED_FIELDS: usize = 5;
+
+fn field_is_set(index: usize, byte: u8) -> bool {
+    if index < SIGNED_FIELDS {
+        byte & 0x80 == 0
+    } else {
+        byte != CIB_UNSET
+    }
+}
+
 impl Cib {
+    /// The one Info a model reads from all its Info chunks, given as (name, body) in file order.
+    /// A model can split its Info over several chunks, also in nested directories. Each field
+    /// takes the value of the first chunk that sets it
+    /// (docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json).
+    /// A field that no chunk sets keeps the first chunk's byte. A chunk shorter than [`CIB_LEN`]
+    /// is skipped. `None` without any Info chunk.
+    pub fn merged<'a>(chunks: impl IntoIterator<Item = ([u8; 4], &'a [u8])>) -> Option<Self> {
+        let mut chunks = chunks
+            .into_iter()
+            .filter_map(|(name, body)| Some((name, body.first_chunk::<CIB_LEN>()?)));
+        let (name, first) = chunks.next()?;
+        let mut merged = *first;
+        for (_, body) in chunks {
+            for (index, (field, later)) in merged.iter_mut().zip(body).enumerate() {
+                if !field_is_set(index, *field) && field_is_set(index, *later) {
+                    *field = *later;
+                }
+            }
+        }
+        Self::parse(name, &merged).ok()
+    }
+
     pub fn parse(name: [u8; 4], body: &[u8]) -> Result<Self> {
         if body.len() < CIB_LEN {
             return Err(DatError::TruncatedChunk {
@@ -316,6 +350,62 @@ mod tests {
         assert_eq!(c.range_type, RangeType::Unset);
         assert!((c.scale_factor(0) - 0.85).abs() < f32::EPSILON);
         assert!((c.scale_factor(3) - 1.40).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn merged_info_takes_each_field_from_the_first_chunk_that_sets_it() {
+        const U: u8 = CIB_UNSET;
+        let body_only = [U, U, U, U, U, U, U, U, U, 2, U, U, U, U, U];
+        let feet = [U, 1, 0, U, U, U, U, U, U, U, U, U, U, U, U];
+        let base = [0, 9, 2, 4, 1, 1, 113, 5, 6, 3, 82, 87, U, 0, 7];
+        let last = [3, 8, 1, 6, 2, 0, 114, 7, 8, 4, 10, 20, 92, 30, 8];
+        let c = Cib::merged([
+            (*b"inf1", &body_only[..]),
+            (*b"inf2", &feet[..]),
+            (*b"inf3", &base[..]),
+            (*b"inf4", &last[..]),
+        ])
+        .expect("four Info chunks");
+        assert_eq!(&c.name, b"inf1");
+        assert_eq!(c.movement_type, MovementType::Walking);
+        assert_eq!((c.footstep_material, c.footstep_size), (1, 0));
+        assert_eq!((c.motion_index, c.motion_option), (4, 1));
+        assert_eq!(c.is_shield, 1);
+        assert_eq!(c.standard_joint, Some(113));
+        assert_eq!((c.unknown2, c.weapon_unknown3), (5, 6));
+        assert_eq!(c.body_armour_waist, 2);
+        assert_eq!(c.scale, [82, 87, 92, 0], "each size class merges alone");
+        assert_eq!(c.range_type, RangeType::Unknown(7));
+    }
+
+    #[test]
+    fn merged_info_reads_a_high_byte_as_unset_only_in_the_signed_fields() {
+        const U: u8 = CIB_UNSET;
+        let high = [
+            0x80, 0x80, 0x81, 0xF0, 0xFE, U, U, U, U, U, 0x80, 140, 200, U, 0x82,
+        ];
+        let later = [3, 4, 1, 2, 5, U, U, U, U, U, 100, 100, 100, 100, 6];
+        let c = Cib::merged([(*b"inf1", &high[..]), (*b"inf2", &later[..])]).unwrap();
+        assert_eq!(c.movement_type, MovementType::Flying);
+        assert_eq!((c.footstep_material, c.footstep_size), (4, 1));
+        assert_eq!((c.motion_index, c.motion_option), (2, 5));
+        assert_eq!(c.scale, [0x80, 140, 200, 100]);
+        assert_eq!(c.range_type, RangeType::Unknown(0x82));
+    }
+
+    #[test]
+    fn merged_info_of_one_chunk_is_that_chunk() {
+        let body = [
+            0x80, 236, 236, 240, 236, 0x11, 0x12, 0x13, 0x14, 0x15, 0x80, 0x81, 0xFF, 0x83, 0x07,
+        ];
+        let short = [0u8; CIB_LEN - 1];
+        assert_eq!(
+            Cib::merged([(*b"shrt", &short[..]), (*b"info", &body[..])]),
+            Some(Cib::parse(*b"info", &body).unwrap()),
+            "a short chunk holds no Info"
+        );
+        assert_eq!(Cib::merged([(*b"shrt", &short[..])]), None);
+        assert_eq!(Cib::merged([]), None);
     }
 
     #[test]
