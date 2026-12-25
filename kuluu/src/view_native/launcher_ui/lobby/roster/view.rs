@@ -18,7 +18,7 @@ use super::model::{
 use crate::view_native::launcher_ui::char_list::CharCursor;
 use crate::view_native::launcher_ui::char_preview::{entering_over_roster, keeping_roster};
 use crate::view_native::launcher_ui::settings_mgmt::{
-    focused_button_help, spawn_list_button_pair, ListButton, RosterOptions,
+    focused_button_help, spawn_list_button_pills, ListButton, RosterOptions,
 };
 use crate::view_native::launcher_ui::{CharListData, DefaultCharName, LauncherState, OpenedLobby};
 use crate::view_native::DatRootRes;
@@ -155,15 +155,7 @@ fn spawn_options(top: &mut ChildSpawnerCommands) {
         ));
         options.spawn((label("+ : Settings Management"), Pickable::IGNORE));
         // Load above Save, as the reference stacks them.
-        spawn_list_button_pair(
-            options,
-            ["Load", "Save"],
-            Node {
-                flex_direction: FlexDirection::Column,
-                row_gap: space::GUTTER.val(),
-                ..default()
-            },
-        );
+        spawn_list_button_pills(options);
     });
 }
 
