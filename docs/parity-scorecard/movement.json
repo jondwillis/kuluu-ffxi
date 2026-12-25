@@ -939,11 +939,29 @@
    "needs": [
     "kuluu-next-f6s0.67.110"
    ],
+   "status": "matched",
+   "reason": "Kuluu c8aab94ae plays one rx00/rx10 and one rx20/idl0 for /heal and H, with reference spacing (0.87 s and 0.95 to 1.0 s).",
+   "bead": "kuluu-next-f6s0.67.110",
+   "evidence": "docs/motion-stage-kuluu-check-implement-084c-w387-20261225.json; artifacts/implement-084c-w387/; stored reference artifacts/implement-084c-w316/, -w329/, -w346/",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Rest loop rx10 playback rate under /heal (key per 30 FPS frame)",
+   "status": "matched",
+   "reason": "Kuluu c8aab94ae 0.3011, reference 0.3011.",
+   "bead": "kuluu-next-f6s0.67.86.1",
+   "evidence": "docs/motion-stage-kuluu-check-implement-084c-w387-20261225.json; artifacts/implement-084c-w387/; stored reference artifacts/implement-084c-w316/, -w329/, -w346/",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Movement stand-up from rest: rx20 hands over to run0 with no idle clip",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu sits at the key press, stands when the stale server status arrives, then sits again; stand up repeats the same way. The reference plays each once.",
-   "bead": "kuluu-next-f6s0.67.110",
-   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "reason": "Kuluu c8aab94ae starts idl0 0.05 s before run0 (one observation); the reference goes from rx20 to run0, 3 of 3.",
+   "bead": "kuluu-next-f6s0.67.86.4",
+   "evidence": "docs/motion-stage-kuluu-check-implement-084c-w387-20261225.json; artifacts/implement-084c-w387/; stored reference artifacts/implement-084c-w316/, -w329/, -w346/",
    "identity": "november"
   }
  ]
