@@ -85,6 +85,11 @@ jobs:
         run: python -m unittest discover -s scripts -p test_cargo_provenance_windows.py -v
       - name: Shared-target Cargo integration
         run: python -m unittest discover -s scripts -p test_cargo_provenance.py -v
+      # The release legs build for 30 minutes before they package. This step runs the same script in seconds.
+      - name: Windows package with a stand-in executable
+        run: |
+          python -c "import os, pathlib; pathlib.Path(os.environ['RUNNER_TEMP'], 'stand-in.exe').write_bytes(b'stand-in')"
+          python scripts/package-windows.py "$env:RUNNER_TEMP/stand-in.exe" "$env:RUNNER_TEMP/kuluu-check-windows.zip"
 
   # clippy (check-mode) and test (codegen) share almost no compiled first-party
   # artifacts — clippy emits .rmeta that test's codegen can't reuse — so a single
