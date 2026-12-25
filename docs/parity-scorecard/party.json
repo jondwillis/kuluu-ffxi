@@ -608,6 +608,32 @@
    "bead": "kuluu-next-zdd.6.9",
    "evidence": "docs/party-submenu-observations-implement-084c-w13-20261223.json, docs/party-submenu-kuluu-check-implement-084c-w14-20261224.json, Kuluu da16f6343, artifacts/implement-084c-w33/fm_crit_kuluu.png, artifacts/implement-084c-w33/vr_crit_kuluu.png, artifacts/implement-084c-w14/cmp_fm_crit_menu.png, artifacts/implement-084c-w14/cmp_vr_crit.png",
    "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu Rearrange: a two-pick list mode swaps two party-list rows",
+   "needs": [
+    "kuluu-next-zdd.6.11"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference swaps the two picked members locally, no packet; the Kuluu row does nothing.",
+   "bead": "kuluu-next-zdd.6.11",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu Focus: picking a member toggles focus targeting with a chat line and a name by the compass",
+   "needs": [
+    "kuluu-next-zdd.6.11"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Focus targeting is enabled. (Name)' and draws the name; the Kuluu row does nothing.",
+   "bead": "kuluu-next-zdd.6.11",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
   }
  ]
 }

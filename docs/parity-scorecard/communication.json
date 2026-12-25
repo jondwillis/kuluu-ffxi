@@ -1599,6 +1599,54 @@
    "bead": "kuluu-next-f6s0.66.29",
    "evidence": "docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Request and Linkshell rows send their search at once",
+   "needs": [
+    "kuluu-next-zdd.7.10"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference request bytes are recorded; the Kuluu rows send nothing.",
+   "bead": "kuluu-next-zdd.7.10",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Unity, Monstrosity and Comment rows open a choice list that sends the search",
+   "needs": [
+    "kuluu-next-zdd.7.10"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists and request bytes are recorded; the Kuluu rows open nothing.",
+   "bead": "kuluu-next-zdd.7.10",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: picking a Country, Race, Rank or Master Level value sends the reference request bytes",
+   "needs": [
+    "kuluu-next-zdd.7.10"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference request bytes are recorded; Kuluu sends nothing.",
+   "bead": "kuluu-next-zdd.7.10",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Concierge: picking a recruiting row shows the confirm line and the linkshell detail",
+   "status": "unverified",
+   "reason": "Kuluu prints a blank name, language and member count. The reference blocks after the pick, so no reference detail exists.",
+   "bead": "kuluu-next-d69im",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november"
   }
  ]
 }
