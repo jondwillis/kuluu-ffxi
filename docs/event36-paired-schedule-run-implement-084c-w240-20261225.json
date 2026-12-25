@@ -1,0 +1,52 @@
+{
+ "id": "event36-paired-schedule-run-implement-084c-w240-20261225",
+ "actor": "implement-084c-w240",
+ "beads": ["kuluu-next-f6s0.67.93", "kuluu-next-f6s0.67.89", "kuluu-next-f6s0.67.95", "kuluu-next-f6s0.67.90"],
+ "identity": {
+  "kuluu": "6078dbc7d (batch 11), build/implement-084c-w211/bin/kuluu-6078dbc7d, --timing",
+  "reference": "xi-on-anything build/reference-november, baseline profile, --timing, game 30261102_0",
+  "server": "private local server slot 2 (--from trial, lazy); Surveysixr (reference), Surveysixn (Kuluu); removed after the run"
+ },
+ "method": {
+  "schedule": "docs/trial-goldens/event-36-ceizak-keys.json, pair_drive replay_keys with side both; latest key 0.014 s late. Actors load 1.0-4.5 s after !cs 36 on both sides.",
+  "run1": "motion_trace on both sides for 17846780-787 and 796, no frame capture. Trace reads at 133-137, 374-379 and after 560 s.",
+  "run2": "frames on both sides each 1 s 394-420 and each 2 s 440-548 (capture at most 0.012 s off), with camera readback and Kuluu model_draws.",
+  "times": "seconds after each side's own !cs 36 send. r-T and k-T are frames run2/frames/r-T.0.png and k-T.0.png.",
+  "w182_offset": "The stored w182 reference clock starts before the Kuluu chat send, so its times are 0.17 s larger. Median of 99 clip-start differences is -0.17 s, 90th percentile deviation 0.04 s."
+ },
+ "q1_reference_spread": {
+  "columns": "old reference (w182, raw) / new reference / Kuluu",
+  "btl0_786": {"start": [144.71, 144.54, 144.51], "length": [20.46, 20.45, 20.15]},
+  "ad40_782": {"start": [6.44, 5.94, 5.93]},
+  "ad80_782": {"start_1": [198.70, 198.55, 198.57], "start_2": [223.75, 223.60, 223.59]},
+  "aec0_784": {"length": [66.74, 66.61, 67.99]},
+  "ae80_787": {"length": [77.24, 77.07, 78.75]},
+  "ref_ref_largest_after_offset_s": {"btl0_start": 0.00, "btl0_length": 0.01, "ad40_start": 0.33, "ad80_start": 0.02, "aec0_length": 0.13, "ae80_length": 0.17},
+  "kuluu_minus_new_ref_s": {"btl0_start": -0.03, "btl0_length": -0.30, "ad40_start": -0.01, "ad80_start": 0.02, "aec0_length": 1.38, "ae80_length": 1.68},
+  "btl0_end": "idl0 blends in at 164.99 (reference) and 164.66 (Kuluu)."
+ },
+ "q2": {
+  "780_173_226": "Reference: abe0 ends 173.36, then idl0 for 52.91 s (w182: 173.54, 52.91). Kuluu: abf0 frame 0 from 173.08 for 53.32 s.",
+  "786_411_417": "Kuluu, no capture: one run0 410.90+6.07, wlk0 only at its two ends. No alternation. Reference: one run0 407.68+6.14, wlk0 413.82+0.24, idl0 from 414.06.",
+  "786_second_walk": "Reference runs 404.08+3.42 from (275,231) to (251,224), then is placed at (281,230) at 407.5. Kuluu runs 404.78+5.50 on to (229,217) and is placed back at (279,230) at about 411."
+ },
+ "q3_786_draws_394_420": {
+  "reference": "r-396 (paw and leg), r-405 (partly, bottom edge), r-406 (limb, left edge), r-408 to r-413 (close, with a green plant on its back).",
+  "kuluu": "786 is in none of k-394 to k-412 or k-414 to k-420. k-413 shows one tiger at the right edge; its position matches both 786 and 796, and it looks like the right-hand tiger of r-410.",
+  "kuluu_model_draws": "786 view_meshes 0 at 394 and 397-402; 88 but not submitted at 395-396 and 407-410; submitted (88 visible meshes) at 403-406 and 411-420, with no pixels in k-411, k-412 and k-414 to k-416.",
+  "camera": "Kuluu's camera eye, direction and focal equal the reference pose at a lag: about 0-1 s for 402-407, 3 s for the tracking shot (k-411 = 408, k-414 = 411). So k-411 to k-416 are the phase pairs of r-408 to r-413.",
+  "missing_shot": "Reference 399-401: eye (282.7,-1.5,-278.6) raw, focal 565; r-400 to r-402 show a tiger back close up (17846796 stands there). Kuluu stays at focal 200 and k-400 to k-402 show trees and sky.",
+  "limit": "The reference draw state of 786 was judged from frames and positions only."
+ },
+ "q4_end_scene": {
+  "tiger": "17846787 on zone 268. Camera eye, focal and the walk path are the same in both clients. Kuluu starts the run about 1.4 s later.",
+  "distance_yalm": {"reference_486": 13.5, "kuluu_488": 11.0, "reference_498_kuluu_498": [3.4, 3.4], "reference_500_kuluu_500": [3.6, 3.4]},
+  "frames": "r-486 (tiger far, green plant on its back) against k-488 (same camera, tiger 2 s of schedule later on the path, no plant). r-498/k-498 and r-500/k-500 match. The ground plant and crystals draw in both.",
+  "verdict": "No distance difference apart from the lag. The plant on the tiger's back is missing in Kuluu, here and on 786 at r-408 to r-413.",
+  "also": "k-440 to k-448 draw the narration line across the middle of the screen over the book; r-440 to r-448 draw it below the book."
+ },
+ "evidence": {
+  "directory": "artifacts/implement-084c-w240",
+  "contents": "run1/ and run2/ (trace/*.json.gz, poll.jsonl), run2/frames, sheet-394-402.png, sheet-403-411.png, sheet-412-420.png, sheet-phase-408.png, sheet-95-detail.png, sheet-440-480.png, sheet-482-510.png, sheet-90-pairs.png, scripts/"
+ }
+}
