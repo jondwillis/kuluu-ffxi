@@ -1,7 +1,8 @@
 //! Zone ambient routines. When the reference loads a zone model DAT, it starts each routine
 //! that auto-starts ([`ffxi_dat::scheduler::RoutineActivation::auto_starts`]) once, with no
-//! caster and no target. Each one restarts at the end of every pass until a StopRoutine stage
-//! names it or the zone unloads (docs/zone-ambient-routine-autostart-research-20261206.md).
+//! caster and no target. Each one repeats until a StopRoutine stage names it or the zone
+//! unloads (docs/zone-ambient-routine-autostart-research-20261206.md). Most restart at the end
+//! of every pass; one with a clock gate starts a pass at set times of the Vana'diel day.
 //! The Foret de Hennetiel sea (`nam1`..`nam4`) is one such set.
 //!
 //! Kuluu runs them on one host entity per zone. The host has a transform at the zone origin and
@@ -120,7 +121,7 @@ fn skip_zone_static_generators(
     assets: &ActionAssets,
     weather_dirs: &HashSet<[u8; 4]>,
 ) {
-    for timed in &mut routine.stages {
+    routine.for_each_stage_mut(|timed| {
         let stage = &mut timed.stage;
         let zone_static = stage.kind == StageKind::Particle
             && assets
@@ -129,7 +130,7 @@ fn skip_zone_static_generators(
         if zone_static {
             stage.kind = StageKind::Unknown;
         }
-    }
+    });
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -483,5 +484,40 @@ mod zone_ambient_tests {
             .zone_id = None;
         app.update();
         assert!(host_names(&mut app).is_empty());
+    }
+
+    /// The Mount Zhayolm crater smoke (zone 61, ROM4/0/14.DAT `f_ma/effe/krav`) starts from
+    /// `tim1` at midnight and `tim3` at noon, and from nothing at zone load. Self-skips without
+    /// a real install.
+    #[test]
+    fn zone_61_crater_smoke_waits_behind_its_clock_gates() {
+        const MOUNT_ZHAYOLM: u16 = 61;
+        const SMOKE_SHEET: [u8; 4] = *b"bks1";
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(file) = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(MOUNT_ZHAYOLM) else {
+            return;
+        };
+        let parsed = load_action_dat(Some(Arc::new(root)), file);
+        if parsed.schedulers.is_empty() {
+            return;
+        }
+        let starts_smoke = |t: &ffxi_dat::scheduler::TimedStage| {
+            t.stage.kind == StageKind::Particle && t.stage.id == SMOKE_SHEET
+        };
+        for name in [*b"tim1", *b"tim3"] {
+            let mut routine = parsed
+                .auto_starts
+                .iter()
+                .find(|r| r.name == name)
+                .expect("the crater routine starts at load")
+                .clone();
+            assert!(routine.holds_clock_gate());
+            assert!(!routine.stages.iter().any(starts_smoke));
+            let mut held = 0;
+            routine.for_each_stage_mut(|t| held += usize::from(starts_smoke(t)));
+            assert_eq!(held, 1, "one opening starts one smoke sheet");
+        }
     }
 }

@@ -7026,6 +7026,7 @@ mod tests {
         TimedStage {
             frame,
             stage: SchedulerStage {
+                clock_window: None,
                 hand_off_to: None,
                 animation_mode: None,
                 hand: None,
