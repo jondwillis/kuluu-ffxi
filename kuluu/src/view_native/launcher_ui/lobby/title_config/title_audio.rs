@@ -119,7 +119,7 @@ mod tests {
     #[test]
     fn the_file_slot_screens_keep_the_roster_song() {
         for state in [LauncherState::SettingsSlots, LauncherState::SettingsConfirm] {
-            let app = publish(state, 2, 50);
+            let app = publish(state.clone(), 2, 50);
             assert_eq!(title_track(&app), Some(242), "{state:?}");
         }
     }

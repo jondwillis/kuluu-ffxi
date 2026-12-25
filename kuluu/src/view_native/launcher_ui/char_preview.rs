@@ -70,7 +70,7 @@ pub(in crate::view_native::launcher_ui) fn entering(
 
 /// Whether `state` is drawn over the character list, which stays behind it:
 /// the delete prompt, the File Slot picker and its confirm.
-pub(in crate::view_native::launcher_ui) fn over_roster(state: LauncherState) -> bool {
+pub(in crate::view_native::launcher_ui) fn over_roster(state: &LauncherState) -> bool {
     matches!(
         state,
         LauncherState::CharDeleteConfirm
@@ -86,7 +86,7 @@ pub(in crate::view_native::launcher_ui) fn entering_over_roster(
     transitions
         .read()
         .last()
-        .and_then(|event| event.entered)
+        .and_then(|event| event.entered.as_ref())
         .is_some_and(over_roster)
 }
 
@@ -98,15 +98,15 @@ pub(in crate::view_native::launcher_ui) fn keeping_roster(
     transitions
         .read()
         .last()
-        .and_then(|event| event.entered)
-        .is_some_and(|state| state == LauncherState::CharList || over_roster(state))
+        .and_then(|event| event.entered.as_ref())
+        .is_some_and(|state| *state == LauncherState::CharList || over_roster(state))
 }
 
 /// The roster and the screens drawn over it share one scene.
 pub(in crate::view_native::launcher_ui) fn roster_scene_shown(
     state: Option<Res<State<LauncherState>>>,
 ) -> bool {
-    state.is_some_and(|s| *s.get() == LauncherState::CharList || over_roster(*s.get()))
+    state.is_some_and(|s| *s.get() == LauncherState::CharList || over_roster(s.get()))
 }
 
 /// Leaves the models and camera subject in place behind a screen over the
@@ -353,7 +353,7 @@ mod tests {
             LauncherState::SettingsSlots,
             LauncherState::CharList,
         ] {
-            goto(&mut app, state);
+            goto(&mut app, state.clone());
             assert_eq!(roots(&mut app), 1, "{state:?}");
         }
     }

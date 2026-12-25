@@ -30,7 +30,8 @@ pub(super) fn roster_keys_system(
     // The key that closed a screen over the kept roster arrives in the frame
     // the roster returns; it belongs to that screen, not to the roster.
     let from_prompt = transitions.read().any(|event| {
-        event.exited.is_some_and(over_roster) && event.entered == Some(LauncherState::CharList)
+        event.exited.as_ref().is_some_and(over_roster)
+            && event.entered == Some(LauncherState::CharList)
     });
     if prompt.0 || !entered.is_empty() || from_prompt {
         return;

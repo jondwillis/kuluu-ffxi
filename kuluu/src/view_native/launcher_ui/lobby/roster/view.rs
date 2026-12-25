@@ -517,7 +517,7 @@ mod tests {
             LauncherState::SettingsSlots,
             LauncherState::CharList,
         ] {
-            goto(&mut app, state);
+            goto(&mut app, state.clone());
             assert_eq!(roster_count(&mut app), 1, "{state:?}");
         }
     }
