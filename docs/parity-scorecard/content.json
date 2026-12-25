@@ -3272,6 +3272,16 @@
    "bead": "kuluu-next-nq8z",
    "evidence": "docs/nyzul-coffer-survey-8d0c-w89-20261208.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: using a monster skill in a field zone (menu select and /monsterskill)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends 0x01A ActionID 0x19 with the skill id, after target selection from the menu. Kuluu refuses both: command error for /monsterskill, 'You cannot use that command here.' from the menu.",
+   "bead": "kuluu-next-f6s0.27.23.9",
+   "evidence": "docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json (Kuluu 0675659b8); artifacts/implement-084c-w437/",
+   "identity": "november"
   }
  ]
 }
