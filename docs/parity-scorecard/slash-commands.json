@@ -2776,12 +2776,12 @@
   {
    "family": "slash-commands",
    "scenario": "/equipset N with the Items window or the Status screen open is refused with the close-window line",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference refuses; Kuluu gates /equipset under Equipment only (code, f621e355c).",
+   "reason": "Kuluu 43c251d9f by macro: same line, no 0x050/0x051, slot kept, next macro line runs; no window applies with no line. A typed line cannot be opened by keyboard over these windows in Kuluu; the reference typed case used its control port.",
    "bead": "kuluu-next-1yjl.129",
-   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
-   "identity": "084c-w461-ref"
+   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json; docs/stage7-silence-equipset-settings-kuluu-check-implement-084c-w486-20261225.json",
+   "identity": "084c-w486-43c251d9f"
   },
   {
    "family": "slash-commands",

@@ -1,0 +1,39 @@
+{
+  "title": "Stage 7 Kuluu check: map silence limit, /equipset under open windows, settings save of a never-logged-in character",
+  "actor": "implement-084c-w486",
+  "date": "2026-12-25",
+  "beads": ["kuluu-next-hwxa4", "kuluu-next-1yjl.129", "kuluu-next-zqlo.31.148"],
+  "identity": {
+    "host": "MacBook (laptop)",
+    "kuluu": "build/implement-084c-stage7/bin/kuluu-43c251d9f (commit 43c251d9f; on the hub as part of merge 1e70fc5d8)",
+    "kuluu_settings": "run-client.py baseline, minimal-ui. Settings check 15 FPS; equipset and silence checks --timing --chat-keep-visible",
+    "server": "private local server slot 1 (synthetic_provider.py local, --why restart, lazy)",
+    "character": "Shadenative (charid 8), zone 234",
+    "reference": "not launched; stored halves below"
+  },
+  "reference_halves": [
+    "docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json",
+    "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json"
+  ],
+  "map_silence": {
+    "inputs": "docker pause of the slot 1 map container; times are from the return of docker pause. Key-drive screenshots at 0.5 fps.",
+    "pause_68s": "Kuluu stayed in zone 234. Indicator back to 100% by 97 s after the pause (29 s after the unpause). Frames silence-68/.",
+    "pause_95s": "disconnect-watcher log 'no server packets for 90s' at 89.6 s. FFXI-4001 notice with the reference sentences and one OK; OK returned to the title menu (Select Character). Frames silence-95/.",
+    "indicator_schedule": "Both runs: 100% until 9 to 11 s, then 6 points per 3 s, 4% at 57 to 61 s, 0% with static faded arrows from 61 to 63 s. R reads 0 from the 5 s frame. S stays 24 to 50 after about 13 s. This follows the w458 reference reading within the 2 s frame step."
+  },
+  "equipset_under_windows": {
+    "fixture": "--user-dir with USER/8/es0.dat (Set001 body = Hume Tunic, inventory slot 3) and mcr.dat (Ctrl+1 '/wait 8', '/equipset 1', '/echo m3'); body slot empty in the local database. RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x050,0x051.",
+    "items_macro": "'You must close the currently open window to use that command.' (mode 123), then 'm3'. No 0x050 or 0x051 out; body slot empty.",
+    "status_macro": "Same two lines; no 0x050 or 0x051 out; body slot empty.",
+    "no_window_control": "Only 'm3' plus a [dbg] log entry that is not drawn; one 0x050 (inventory slot 3, equip slot 5, bag 0); body row written.",
+    "typed": "Not reachable by keyboard: '/' and space over the Items window and the Status screen open no chat line and are ignored (input_mode stays menu). The reference typed case was sent through its control chat_send; whether its keyboard opens a line over those windows is unobserved.",
+    "note": "A first run pressed Ctrl+1 and then opened only the command menu; the set applied. The reference under the command menu alone is unobserved."
+  },
+  "settings_save": {
+    "setup": "Empty --user-dir, fresh Kuluu config folder, character never logged in under either.",
+    "before_login": "Save to Slot A: 'Unable to save settings file. File not found.'; no slot file.",
+    "after_login_and_logout": "USER/8/mcr.sys present; Save to Slot A: 'Settings file saved.'; slot-a.json holds the client-config.json entry and mcr.sys.",
+    "not_checked": "A first login whose client is killed before it leaves the game."
+  },
+  "frames": "artifacts/implement-084c-w486/ (a/: lobby and settings save, keep out of Git; b/: equipset; silence-68/, silence-95/)"
+}

@@ -798,14 +798,14 @@
    "date": "2026-12-25"
   },
   "084c-w485-43c251d9f": {
-    "reference_commit": "4cb22de",
-    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-    "game": "30261102_0",
-    "reference_profile": "stored reference frames, baseline, 1280x720",
-    "kuluu_commit": "43c251d9f",
-    "kuluu_profile": "run-client.py baseline menu profile, --timing",
-    "server": "private local slot 0, synthetic provider",
-    "host": "laptop"
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames, baseline, 1280x720",
+   "kuluu_commit": "43c251d9f",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing",
+   "server": "private local slot 0, synthetic provider",
+   "host": "laptop"
   },
   "084c-w472-f037a74a7": {
    "reference_commit": "4cb22de",
@@ -932,6 +932,16 @@
    "server": "shared xi-trial",
    "host": "MacBook",
    "date": "2026-12-25"
+  },
+  "084c-w486-43c251d9f": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored 084c-w458 and 084c-w461 readings, baseline, 1280x720",
+   "kuluu_commit": "43c251d9f",
+   "kuluu_profile": "run-client.py baseline, 1280x720; --timing for silence and equipset, 15 FPS for settings",
+   "server": "private local slot 1, lazy, --why restart",
+   "host": "MacBook"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
