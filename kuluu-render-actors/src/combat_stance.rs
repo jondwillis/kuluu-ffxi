@@ -705,9 +705,9 @@ impl EntityMotion {
 /// placement, not travel; the fastest event walk is far below it.
 const EVENT_SNAP_YPS: f32 = 60.0;
 
-/// Seconds that a cutscene-moved actor reads as moving after its last event step. The reference
-/// holds wlk0 0.41 s past the last step of a 1.06 yalm/s event walk
-/// (docs/cs955-player-and-move-speed-20261221.json).
+/// Seconds that a cutscene-moved actor reads as moving after its last event step, unless an event
+/// placement ends the walk. The reference holds wlk0 0.41 s past the last step of a 1.06 yalm/s
+/// event walk (docs/cs955-player-and-move-speed-20261221.json).
 pub const EVENT_WALK_TAIL_SECS: f32 = 0.4;
 
 /// Smallest one-frame ground displacement of a cutscene-moved actor that counts as an event step.
@@ -849,6 +849,11 @@ pub fn track_entity_motion_system(
 
         // An event walk sets the reference moving flag on its first step and holds the walk a
         // fixed time past its last step, so neither end follows the smoothed speed.
+        // A placement ends the walk at once
+        // (docs/event36-player-clips-cause-implement-084c-w247-20261225.json placement_rule).
+        if placed {
+            last_event_step.remove(&world.id);
+        }
         let moving = if cutscene_owned {
             let now = time.elapsed_secs();
             if (dx * dx + dz * dz).sqrt() > EVENT_STEP_MIN_YALM {
@@ -3352,6 +3357,35 @@ mod tests {
             moved,
             "the actor's own travel after the placement still reads as moving"
         );
+    }
+
+    // Zone 261 event 36 at 296 s: the script places 17846781 at the end of its 1.3 yalm/s walk. The
+    // reference ends wlk0 on the placement frame, and a walk that starts later plays it again.
+    #[test]
+    fn an_event_placement_ends_the_walk_without_a_tail() {
+        const FRAME_SECS: f32 = 1.0 / 30.0;
+        const STEP: f32 = 1.3 * FRAME_SECS;
+        const PLACED: f32 = 5.0;
+        let (mut app, actor) = cutscene_sampler_app();
+        step_cutscene_actor(&mut app, actor, FRAME_SECS, 0.0);
+        let walks = (1..=30)
+            .all(|frame| step_cutscene_actor(&mut app, actor, FRAME_SECS, frame as f32 * STEP));
+        assert!(walks, "the walk must read as moving");
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .record_placement(9);
+        for frame in 0..15 {
+            assert!(
+                !step_cutscene_actor(&mut app, actor, FRAME_SECS, PLACED),
+                "frame {frame} after the placement"
+            );
+        }
+        assert!(step_cutscene_actor(
+            &mut app,
+            actor,
+            FRAME_SECS,
+            PLACED + STEP
+        ));
     }
 
     // cs 955: the reference starts Amaura's wlk0 0.04 s after her first event step at 1.06
