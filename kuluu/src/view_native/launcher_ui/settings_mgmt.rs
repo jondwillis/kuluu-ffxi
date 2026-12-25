@@ -28,7 +28,7 @@ use kuluu_session::lobby_client::CharSlot;
 
 use super::char_list::CharCursor;
 use super::common::{hint, row, DefaultFocusTarget};
-use super::lobby::cursor_row::{self, AnswerRow};
+use super::lobby::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::lobby::help_bar::{self, LobbyHelpText};
 use super::lobby::{screen_root, LobbyInputSet, LobbyPromptOpen};
 use super::lobby_dialog::{
@@ -58,10 +58,9 @@ mod entry {
     pub const SAVE_ROW_HELP: usize = 265;
 }
 
-/// The File Slot list's pills, sized from the reference frame
+/// The pills of the File Slot list and of the list's Load and Save, sized from the reference frame
 /// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
 const SLOT_PILL_WIDTH: Length = Length::points(88.0);
-const SLOT_PILL_HEIGHT: Length = Length::points(15.0);
 /// The slot names' size. From the face's advances they lay out at 0.93 to
 /// 0.96 of the reference width, unverified on screen.
 const SLOT_TEXT_SIZE: Length = Length::points(13.0);
@@ -232,6 +231,7 @@ impl Plugin for SettingsManagementPlugin {
             (
                 list_keys_system.in_set(LobbyInputSet::Screen),
                 list_help_system,
+                light_list_pills_system.after(return_to_options_system),
             )
                 .run_if(in_state(LauncherState::CharList)),
         )
@@ -258,9 +258,55 @@ pub(super) fn spawn_list_buttons(panel: &mut ChildSpawnerCommands) {
     panel.spawn((ListHelp, hint(String::new())));
 }
 
-/// The Load and Save buttons alone, labelled `labels` in that order. A caller
-/// that shows their help elsewhere reads it with [`focused_button_help`].
-pub(super) fn spawn_list_button_pair(
+/// A pill of an "Options" window, with its label at the left.
+fn option_pill() -> Node {
+    Node {
+        width: SLOT_PILL_WIDTH.val(),
+        height: cursor_row::SMALL_PILL_HEIGHT.val(),
+        justify_content: JustifyContent::FlexStart,
+        align_items: AlignItems::Center,
+        padding: UiRect::left(space::GUTTER.times(2.0).val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    }
+}
+
+/// The reference roster's Load over Save, as the File Slot window's pills.
+pub(super) fn spawn_list_button_pills(panel: &mut ChildSpawnerCommands) {
+    panel
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            row_gap: space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|column| {
+            for (mode, label) in [(SettingsMode::Load, "Load"), (SettingsMode::Save, "Save")] {
+                cursor_row::spawn_sized(column, option_pill(), slot_lettering(label), false)
+                    .insert((ListButton(mode), Button, TabIndex(0), Hovered::default()))
+                    .observe(move |_ev: On<Activate>, mut commands: Commands| {
+                        commands.run_system_cached_with(start, mode);
+                    });
+            }
+        });
+}
+
+/// Turns the focused Load or Save pill orange, and both plain once focus
+/// leaves them.
+fn light_list_pills_system(
+    focus: Res<InputFocus>,
+    mut rows: Query<(Entity, &mut BackgroundColor, &Children), (With<AnswerRow>, With<ListButton>)>,
+    mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
+    mut labels: Query<&mut TextColor, With<AnswerLabel>>,
+) {
+    for (row, color, children) in &mut rows {
+        let lit = focus.get() == Some(row);
+        cursor_row::paint(lit, color, children, &mut pointers, &mut labels);
+    }
+}
+
+/// The Load and Save buttons alone, labelled `labels` in that order.
+fn spawn_list_button_pair(
     panel: &mut ChildSpawnerCommands,
     labels: [&'static str; 2],
     container: impl Bundle,
@@ -520,18 +566,9 @@ fn spawn_slot_window(screen: &mut ChildSpawnerCommands, lit: PickerRow, pickable
         });
         window.spawn(slot_lettering("File Slot"));
         for row_kind in PickerRow::ALL {
-            let pill = Node {
-                width: SLOT_PILL_WIDTH.val(),
-                height: SLOT_PILL_HEIGHT.val(),
-                justify_content: JustifyContent::FlexStart,
-                align_items: AlignItems::Center,
-                padding: UiRect::left(space::GUTTER.times(2.0).val()),
-                border_radius: BorderRadius::MAX,
-                ..default()
-            };
             let mut row = cursor_row::spawn_sized(
                 window,
-                pill,
+                option_pill(),
                 slot_lettering(row_kind.label()),
                 row_kind == lit,
             );

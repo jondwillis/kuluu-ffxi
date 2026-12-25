@@ -89,6 +89,12 @@ pub(super) struct TitleBanner;
 
 /// The reference banner width, which holds the longest name on one line.
 const BANNER_WIDTH: Length = Length::points(240.0);
+/// The column's proportion of the screen, from the reference frame
+/// (artifacts/implement-084c-w414/02-title.png): its top, its height and the
+/// room to its right.
+const COLUMN_TOP_PERCENT: f32 = 10.4;
+const COLUMN_HEIGHT_PERCENT: f32 = 65.0;
+const COLUMN_RIGHT_PERCENT: f32 = 6.25;
 const DIM_TEXT_ALPHA: f32 = 0.45;
 const DIM_EDGE_ALPHA: f32 = 0.25;
 
@@ -113,7 +119,7 @@ fn banner_text(text: impl Into<String>, size: Length, color: Color, shadow: bool
     )
 }
 
-/// Spawns the banner column at the right edge of the title screen.
+/// Spawns the banner column near the right edge of the title screen.
 pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobby) {
     let registered = opened
         .0
@@ -125,11 +131,12 @@ pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobb
     root.spawn((
         Node {
             position_type: PositionType::Absolute,
-            right: space::MARGIN.val(),
-            top: space::MARGIN.val(),
+            right: Val::Percent(COLUMN_RIGHT_PERCENT),
+            top: Val::Percent(COLUMN_TOP_PERCENT),
+            height: Val::Percent(COLUMN_HEIGHT_PERCENT),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::FlexEnd,
-            row_gap: space::GUTTER.times(2.0).val(),
+            row_gap: space::GUTTER.times(3.5).val(),
             ..default()
         },
         Pickable::IGNORE,
@@ -144,11 +151,12 @@ pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobb
                     Hovered::default(),
                     Node {
                         width: BANNER_WIDTH.val(),
+                        // The banners share the column's height.
+                        flex_grow: 1.0,
+                        flex_basis: Val::ZERO,
                         justify_content: JustifyContent::Center,
-                        padding: UiRect::axes(
-                            space::GUTTER.times(2.0).val(),
-                            space::GUTTER.times(2.0).val(),
-                        ),
+                        align_items: AlignItems::Center,
+                        padding: UiRect::horizontal(space::GUTTER.times(2.0).val()),
                         border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
                         border_radius: BorderRadius::all(space::MARGIN.val()),
                         ..default()
@@ -229,5 +237,40 @@ mod tests {
             .map(|layout| layout.linebreak)
             .collect();
         assert_eq!(breaks, [LineBreak::NoWrap; 11]);
+    }
+
+    /// The reference column spans rows 75 to 542 of 720, centred on column
+    /// 1080 of 1280 (artifacts/implement-084c-w414/02-title.png).
+    #[test]
+    fn the_banner_column_takes_the_reference_place_and_height() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|root| {
+                    spawn_banners(root, &OpenedLobby::default());
+                });
+            })
+            .unwrap();
+        world.flush();
+        let banners: Vec<(f32, Entity)> = world
+            .query_filtered::<(&Node, &ChildOf), With<TitleBanner>>()
+            .iter(&world)
+            .map(|(node, parent)| (node.flex_grow, parent.parent()))
+            .collect();
+        assert!(banners.iter().all(|(grow, _)| *grow == 1.0), "{banners:?}");
+        let column = world.get::<Node>(banners[0].1).unwrap();
+        let (Val::Percent(top), Val::Percent(height), Val::Percent(right)) =
+            (column.top, column.height, column.right)
+        else {
+            panic!("a proportional column, got {column:?}");
+        };
+        let ratios = [
+            top * 7.2 / 75.0,
+            height * 7.2 / 467.0,
+            (1280.0 - right * 12.8 - 120.0) / 1080.0,
+        ];
+        for ratio in ratios {
+            assert!((0.9..=1.1).contains(&ratio), "{ratios:?}");
+        }
     }
 }
