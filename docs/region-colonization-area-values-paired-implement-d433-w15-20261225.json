@@ -1,0 +1,23 @@
+{
+ "actor": "implement-d433-w15",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-zdd.23.18"],
+ "label": "synthetic provider with shims (not LSB-produced behaviour)",
+ "identities": {
+  "host": "Mac mini",
+  "kuluu": "8c645b35d (build/implement-d433/kuluu-8c645b35d), baseline menu profile, minimal-ui, 15 FPS, character Surveythrn",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, 15 FPS, character Surveythrr",
+  "server": "local slot 0, --why inject, image xi-survey-shim:73e01519, shim colonization-0x071-mode3, Valkurm Dunes; released"
+ },
+ "inputs": "/colmap, then numpad cursor to Yahse and to Ceizak",
+ "frames": "artifacts/implement-d433-w15/{ref,k}_{city,yahse,ceizak}*.png (k_city_kuluu, k_yahse_kuluu, k_ceizak_kuluu)",
+ "results": {
+  "yahse": {"reference": {"col_rate": "50%", "bivouacs": "2/3"}, "kuluu": {"col_rate": "50%", "bivouacs": "2/3"}},
+  "ceizak": {"reference": {"col_rate": "100%", "bivouacs": "1/3"}, "kuluu": {"col_rate": "100%", "bivouacs": "1/3"}},
+  "city": "Both: Coalition Rank 2,3,4,5,6,7 and Bayld 123456.",
+  "layout": "Same rows and order (label and value, bar, Bivouacs). Top panel on the side opposite the cursor in both.",
+  "within_tolerance": "Bar colour differs: reference red with end caps, Kuluu green, at 50% and 100%.",
+  "different": "City marker: reference draws a blue emblem, Kuluu a white placeholder square. Present before this change (implement-c399-w39/bes/k_q1_colon_kuluu.png)."
+ },
+ "golden": "None. No state path carries the panel values."
+}
