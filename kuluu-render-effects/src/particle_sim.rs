@@ -382,7 +382,7 @@ impl ParticleSimulator {
     pub fn hide_owner(&mut self, owner: Entity, hidden: bool) {
         for g in &mut self.generators {
             let owned = g.auto_owner.is_some_and(|(o, _)| o == owner)
-                || g.origin_routine.is_some_and(|o| o.owner == owner);
+                || g.stage_origin().is_some_and(|o| o.owner == owner);
             if owned {
                 g.hidden = hidden;
                 if hidden {
@@ -402,7 +402,7 @@ impl ParticleSimulator {
     /// of an entity that the server ended is left to draw.
     pub fn clear_owner_routines(&mut self, owner: Entity) {
         for g in &mut self.generators {
-            if g.origin_routine.is_some_and(|o| o.owner == owner) {
+            if g.stage_origin().is_some_and(|o| o.owner == owner) {
                 g.stopped = true;
                 g.particles.clear();
             }
@@ -430,7 +430,7 @@ impl ParticleSimulator {
     fn end_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
         self.stop_where(&pred);
         for g in &mut self.generators {
-            if g.origin_routine.is_some_and(|o| pred(&o)) {
+            if g.stage_origin().is_some_and(|o| pred(&o)) {
                 g.drop_endless_elements(true);
             }
         }
@@ -459,7 +459,7 @@ impl ParticleSimulator {
 
     fn stop_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
         for g in &mut self.generators {
-            if g.origin_routine.is_some_and(|o| pred(&o)) {
+            if g.stage_origin().is_some_and(|o| pred(&o)) {
                 g.stopped = true;
             }
         }
@@ -875,6 +875,12 @@ struct LiveGenerator {
     // space, so velocity gets the same mzb->bevy basis (x,-y,-z) as the origin.
     vel_basis: Vec3,
     origin_routine: Option<RoutineOrigin>,
+    /// For a sec4 0x01 expiry child: the owner and routine of the generator that expired into
+    /// it, with the child's own name as `gen_id`. Stop, dampen and owner stages reach the child
+    /// by the resource they name, not by its parent (rule B of
+    /// docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json).
+    /// The attach-follow path does not read it.
+    expiry_origin: Option<RoutineOrigin>,
     // `(tracked entity, generator id)` of an actor auto-run generator. The actor's own
     // StopParticle and ParticleDampen stages address it by name, as they do a routine-started
     // generator, but it keeps riding its actor root instead of the attach-follow path.
@@ -896,7 +902,8 @@ struct LiveGenerator {
     footprint: Option<projected::Footprint>,
     // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
     // outside the generator's authored camera-distance band the frame's emission is skipped.
-    // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick.
+    // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick;
+    // spawn_particle_generators decides it for a routine generator's first update.
     emit_culled: bool,
     // This step's op 0x90 factor, set by `advance_simulator` for an `environment_lit` def.
     environment_light: Option<Vec3>,
@@ -1225,6 +1232,7 @@ impl LiveGenerator {
             // the attach matrix carries them to world at draw time.
             vel_basis: WORLD_PARTICLE_VEL_BASIS,
             origin_routine: None,
+            expiry_origin: None,
             auto_owner: None,
             stopped: false,
             hidden: false,
@@ -1269,10 +1277,15 @@ impl LiveGenerator {
         }
     }
 
+    /// The stage owner and generator name this generator answers to.
+    fn stage_origin(&self) -> Option<RoutineOrigin> {
+        self.origin_routine.or(self.expiry_origin)
+    }
+
     // A stop or dampen stage names a generator by its owner and id, whether a routine or the
     // actor's auto-run start began it.
     fn addressed_by(&self, owner: Entity, gen_id: [u8; 4]) -> bool {
-        self.origin_routine
+        self.stage_origin()
             .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
             || self.auto_owner == Some((owner, gen_id))
     }
@@ -1530,6 +1543,7 @@ pub struct AttachQueries<'w, 's> {
     host_bounds: Query<'w, 's, &'static EffectHostBounds>,
     cam: Query<'w, 's, &'static GlobalTransform, With<ZoneViewCamera>>,
     gate: kuluu_render_core::effect_filter::EffectGate<'w, 's>,
+    draw: Option<Res<'w, kuluu_render_gfx::dat_mzb::DrawDistance>>,
 }
 
 impl AttachQueries<'_, '_> {
@@ -2706,6 +2720,14 @@ pub fn spawn_particle_generators(
         } else {
             generator.place_in(&frame);
         }
+        // The range test runs before the first update emits, so a burst that is due then and
+        // out of range is lost (rule A of
+        // docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json).
+        if let Some(culled) = attach.camera_eye().and_then(|eye| {
+            out_of_emit_range(&generator, eye, zone_draw_distance(attach.draw.as_deref()))
+        }) {
+            generator.emit_culled = culled;
+        }
         if let Some(emissions) = hand_off_emissions {
             generator.emission = EmissionClock::Legacy;
             generator.hand_off_emissions = emissions;
@@ -3432,7 +3454,7 @@ fn spawn_zone_generator(
         bounds_half_extent,
         orientation: particle_orientation(&def),
         camera_relative: opts.camera_relative,
-        emit_culled: def.emit_cull.is_some(),
+        emit_culled: def.emit_cull.is_some() && !range_exempt(&def),
         weather_container: opts.weather_container,
         child_factories,
         chunk_label: opts.name.map(|name| ChunkLabel {
@@ -3960,6 +3982,34 @@ fn remove_dead_generators(
     }
 }
 
+/// A continuous or life-0 expiry child has at most one element, so the live elements of its
+/// resource go before it emits (rule B of
+/// docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json).
+fn retire_live_resource(sim: &mut ParticleSimulator, expiry_origin: Option<RoutineOrigin>) {
+    if let Some(o) = expiry_origin {
+        sim.dampen_generator(o.owner, o.gen_id);
+    }
+}
+
+/// The routine owner of the generator at `index`, or of the nearest generator it hangs from.
+/// An actor auto-run start has no routine.
+fn lineage_origin(generators: &[LiveGenerator], mut index: usize) -> Option<RoutineOrigin> {
+    loop {
+        let g = generators.get(index)?;
+        if let Some(origin) = g.stage_origin() {
+            return Some(origin);
+        }
+        if let Some((owner, gen_id)) = g.auto_owner {
+            return Some(RoutineOrigin {
+                owner,
+                gen_id,
+                routine: [0; 4],
+            });
+        }
+        index = g.parent?.0;
+    }
+}
+
 // research/xim ParticleInitializers.kt ChildGeneratorSetup + sec4
 // EmitChildHandler — each parent particle gets its own child generator instance; a child is an
 // ordinary LiveGenerator anchored to the parent, so nothing new in the draw path.
@@ -4055,9 +4105,11 @@ fn instantiate_child_generators(
         // Clone the factory's payload out before pushing: the push shifts every index.
         let children = f.children.clone();
         let placement = f.placement;
+        let child_name = f.name;
         // A child's field answers to the generator holding its factory, so a dampen on that generator
         // takes the haze with the rest of the effect instead of only its particles.
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
+        let lineage = lineage_origin(&sim.generators, r.factory_owner);
         match &f.payload {
             ChildPayload::Sound {
                 se_id,
@@ -4191,6 +4243,16 @@ fn instantiate_child_generators(
                         bevy::light::NotShadowReceiver,
                     ))
                     .id();
+                let single = r.owner.is_none() && range_exempt(&d.def);
+                let expiry_origin = lineage
+                    .filter(|_| r.owner.is_none())
+                    .map(|o| RoutineOrigin {
+                        gen_id: child_name,
+                        ..o
+                    });
+                if single {
+                    retire_live_resource(sim, expiry_origin);
+                }
                 let new_idx = sim.generators.len();
                 let setup_position = if r.owner.is_some() {
                     Vec3::from_array(d.def.base_position)
@@ -4198,6 +4260,7 @@ fn instantiate_child_generators(
                     Vec3::ZERO
                 };
                 let mut child = LiveGenerator {
+                    expiry_origin,
                     setup_position,
                     emission,
                     emit_window_frames: r.window,
@@ -4236,10 +4299,14 @@ fn instantiate_child_generators(
                     {
                         p.child_gens.push(new_idx);
                     }
-                    // The reference updates the clone once inside the parent's creation.
+                }
+                // The reference updates the clone once inside the parent's creation, and a
+                // single-element expiry child once before it stops it.
+                if r.owner.is_some() || single {
                     let first = frames.min(REFERENCE_TICK_FRAMES);
                     refresh_child(sim, new_idx, 0.0);
                     advance_generator(&mut sim.generators[new_idx], first);
+                    sim.generators[new_idx].stopped |= single;
                     updated = true;
                 }
             }
@@ -4490,6 +4557,41 @@ fn apply_emission_rate(g: &mut LiveGenerator, pre_age: f32) {
         }
         None => g.emit_accum = g.def.frames_per_emission - PARKED_WAIT_FRAMES,
     }
+}
+
+// XiZone.cpp XiZone::GetDrawDistance: the band a 0x0A block with no authored maximum falls
+// back to.
+fn zone_draw_distance(draw: Option<&kuluu_render_gfx::dat_mzb::DrawDistance>) -> f32 {
+    draw.map_or(
+        kuluu_render_gfx::dat_mzb::RETAIL_FALLBACK_DRAW_DISTANCE,
+        |d| d.world,
+    )
+}
+
+// A continuous or life-0 generator emits without testing its range (rule A of
+// docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json).
+fn range_exempt(def: &ParticleGeneratorDef) -> bool {
+    def.continuous || def.max_life_frames == 0.0
+}
+
+/// Whether the generator's 0x0A camera-distance band blocks emission from `eye`, or `None`
+/// for a generator that has no band to test. An exempt generator is never blocked.
+fn out_of_emit_range(g: &LiveGenerator, eye: Vec3, zone_draw: f32) -> Option<bool> {
+    let cull = g
+        .def
+        .emit_cull
+        .filter(|_| !g.camera_relative && !g.camera_space)?;
+    if range_exempt(&g.def) {
+        return Some(false);
+    }
+    // A routine generator from a zone DAT keeps origin at the zone origin and carries its
+    // authored position as the element setup position.
+    let emitter = if g.actor_local {
+        g.entity_world.transform_point(g.origin)
+    } else {
+        g.origin + g.setup_position * g.vel_basis
+    };
+    Some(cull.out_of_range(eye.distance(emitter), zone_draw))
 }
 
 fn advance_generator(g: &mut LiveGenerator, frames: f32) {
@@ -5467,11 +5569,7 @@ pub fn sync_particle_meshes(
     let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
     sim.camera_pos = Some(cam_pos);
     sim.camera_rot = Some(cam_rot);
-    // XiZone.cpp XiZone::GetDrawDistance: the band a 0x0A block with no authored maximum
-    // falls back to.
-    let zone_draw = draw
-        .map(|d| d.world)
-        .unwrap_or(kuluu_render_gfx::dat_mzb::RETAIL_FALLBACK_DRAW_DISTANCE);
+    let zone_draw = zone_draw_distance(draw.as_deref());
     let mut clock = sim.clock;
     if let Some(zone) = zone_lighting {
         clock.element_light = ElementLight::from_zone(&zone);
@@ -5518,19 +5616,8 @@ pub fn sync_particle_meshes(
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
         }
-        if let Some(cull) = g
-            .def
-            .emit_cull
-            .filter(|_| !g.camera_relative && !g.camera_space)
-        {
-            // A routine generator from a zone DAT keeps origin at the zone origin and carries its
-            // authored position as the element setup position.
-            let emitter = if g.actor_local {
-                entity_xf.transform_point(g.origin)
-            } else {
-                g.origin + g.setup_position * g.vel_basis
-            };
-            g.emit_culled = cull.out_of_range(cam_pos.distance(emitter), zone_draw);
+        if let Some(culled) = out_of_emit_range(g, cam_pos, zone_draw) {
+            g.emit_culled = culled;
         }
         // The tracked get_mut marks the mesh Modified and forces a full GPU re-upload, so it
         // only runs when the rebuilt vertex output would differ from the last built mesh
@@ -7030,6 +7117,8 @@ mod tests {
     mod cleanup_capture;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod expiry_cleanup;
     mod generator_hand_off;
     #[cfg(not(target_arch = "wasm32"))]
     mod immediate_bindings;
@@ -7285,6 +7374,7 @@ mod tests {
             actor_local: false,
             vel_basis: Vec3::ONE,
             origin_routine: None,
+            expiry_origin: None,
             auto_owner: None,
             stopped: false,
             hidden: false,
