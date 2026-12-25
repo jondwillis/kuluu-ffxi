@@ -1,0 +1,353 @@
+{
+ "bead": "kuluu-next-f6s0.110",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w62",
+ "kind": "reference-only observation on the shared server; no Kuluu client; no timing evidence",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_app": "/Volumes/Kuluu/src/xi-ref-audio (silent-sink and sound-log patches), FFXI_SOUND_LOG=1 --silent-audio --timing",
+  "game": "30261102_0",
+  "profile": "baseline, fresh USER folder (default Config; Sound Effects Volume not changed)",
+  "server": "shared xi-trial",
+  "character": "Surveyref (9)",
+  "zone": "West Ronfaure (100)",
+  "host": "Mac mini"
+ },
+ "method": {
+  "sound": "each play line: vol and pan inverted to a volume index with level_hundredths and pan_hundredths of se_mixer.rs",
+  "memory": "a read-only frame listener, every second frame: camera [[0x10457AAC]+0x50] eye +0x44 and listener +0x60; per actor position +0x5FC, blend +0x824, motion ids +0x7c8/+0x7d8, CIB bytes +0x878..+0x87a, hidden word +0xb2, +0x8ac, resource +0xb4, game object flags [actor+0x70]+0x128, +0x5e0, +0x5e2, +0xf4, and the y of published joint matrices 8 and 9 ([actor+0x6B8]+0x14, stride 0x40, float 13)",
+  "d": "listener to actor position with the vertical difference x 3",
+  "depth": "view depth from the eye: horizontal forward (eye to player) x cos 0.359 + height below the eye x sin 0.359; 0.359 is the recorded zone-in pitch, not read from the camera",
+  "camera": "never turned; eye 4.0 behind and 2.64 above the character, facing +x. Distances and behind cases were set by !pos of the character"
+ },
+ "step_1_law_and_base": {
+  "result": "confirmed",
+  "at_distance": {
+   "10": {
+    "forest_hare": {
+     "walk": {
+      "d": 9.77,
+      "index": 76,
+      "predicted": 76
+     },
+     "run": {
+      "d": 9.59,
+      "index": 95,
+      "predicted": 95
+     }
+    }
+   },
+   "20": {
+    "forest_hare": {
+     "walk": {
+      "d": 19.69,
+      "index": 38,
+      "predicted": 38
+     },
+     "run": {
+      "d": 20.34,
+      "index": 45,
+      "predicted": 45
+     }
+    }
+   },
+   "25": {
+    "forest_hare": {
+     "walk": {
+      "d": 25.09,
+      "index": 18,
+      "predicted": 18
+     },
+     "run": {
+      "d": 24.59,
+      "index": 25,
+      "predicted": 25
+     }
+    }
+   },
+   "29": {
+    "forest_hare": {
+     "walk": {
+      "d": 29.15,
+      "index": 3,
+      "predicted": 3
+     },
+     "run": {
+      "d": 28.97,
+      "index": 4,
+      "predicted": 4
+     }
+    }
+   }
+  },
+  "d_31": "no play of se124006, se115006 or se127001 with d above 29.32; moving Forest Hares in front of the camera beyond d 30.3 were sampled 2253 times (36 of them with 3D distance below 30) and none produced a play",
+  "fit": {
+   "forest_hare": {
+    "steps": 114,
+    "exact": 98,
+    "within_1": 114
+   },
+   "orcish_fodder": {
+    "steps": 3,
+    "exact": 3
+   },
+   "bat": {
+    "steps": 259,
+    "exact": 259
+   }
+  },
+  "vertical_weight_alternatives_exact_of_114_hare": {
+   "1": 6,
+   "4": 7,
+   "9 (x3)": 98,
+   "16": 7
+  },
+  "listener": "listener +0x60 equalled the eye +0x44 in every sample"
+ },
+ "step_3_behind": {
+  "result": "silent. A second gate exists.",
+  "observations": [
+   "Forest Hare 8 to 28 yalms behind (depth -21 to -4, d 4 to 28): many moving episodes, no se124006",
+   "Ding Bats 17187016 (bat model, movement type 3) 90 s behind the camera, 3D distance 4.4 to 13.8, depth -6.0 to -3.8, moving 12 yalms in total: no se127001",
+   "the same bat 60 s in front, d 16 to 25: 140 se127001"
+  ],
+  "behind_factor": "0.65 confirmed: hare and orc steps with depth between about -1 and -0.1 matched the law x 0.65 (6 steps, index error 1 or less), for example walk d 10.9 index 46 where the front value is 70"
+ },
+ "missing_gate": {
+  "finding": "An actor whose view depth is below about -1 yalm (behind the camera) is not posed: joints 8 and 9 stop changing and no landing occurs. The angle off the view axis does not matter otherwise.",
+  "boundary": {
+   "animating": "depth -0.93 and above (894 moving hare samples, up to 103 degrees off axis)",
+   "frozen": "depth -0.96 and below (587 moving hare samples)",
+   "note": "depth uses the assumed pitch; whether the -1 margin scales with actor size was not tested"
+  },
+  "not_the_gate": "hidden word +0xb2 bit 0 (frustum cull) was 1 on many heard steps (hare 40 to 100 degrees off axis); object flags 0xa0020001, +0x8ac bit 0 = 0, +0xb4 non-zero and +0x5e0 = 1 were the same in heard and silent spans",
+  "guest_code": "the routine that skips the pose was not identified; f_100a4ed0 and f_100a57f0 are unconfirmed candidates"
+ },
+ "step_5_w56_span_A": {
+  "result": "explained",
+  "detail": "Stored artifacts/implement-0e8f-w56/ents_A.jsonl: the Mouse Bat was 8.9 to 16.3 yalms in -x from the character, so about 5 to 12 yalms behind the eye of a +x camera. In span D (113 se127001) it was in front. The live bat repeat above gives the same split. w56 did not log the camera; the heading 0 camera is inferred from !pos."
+ },
+ "step_4_partial": {
+  "result": "flying idle sound confirmed",
+  "detail": "232 of 259 bat steps had current motion id equal to idle; movement type byte 3. No hare step had the idle motion (0 of 114). The bat was a Ding Bats, not the w56 Mouse Bat; the sound is the same se127001. Cadence was not measured."
+ },
+ "step_2": {
+  "result": "not run as written",
+  "detail": "The vertical x 3 of the volume law is confirmed by the fit. The separate 3D 30-yalm camera gate cannot be seen: the law gives index 0 and no play at d 30 or more, which covers every case the gate would cut."
+ },
+ "constants": {
+  "trigger_foot_landing_joints_8_9": "still open: not measured (published matrices are not the pose space of the 0.0 test)",
+  "one_request_per_update_at_actor_position": "position confirmed by the fit; one request per update still open",
+  "idle_gate_and_flying_exception": "confirmed",
+  "range_gate_3d_30": "still open: not separable from the law, and not needed when the law is applied",
+  "near_3": "confirmed by the fit",
+  "far_30": "confirmed",
+  "vertical_x3": "confirmed",
+  "behind_factor_0.65": "confirmed (depth -1 to -0.1)",
+  "base_run_127": "confirmed",
+  "base_walk_101.6": "confirmed",
+  "walk_below_blend_0.5": "confirmed",
+  "behind_camera_pose_gate": "corrected: new, depth below about -1 yalm is silent"
+ },
+ "spans_wall_ms": [
+  [
+   "p10",
+   "1798171392013",
+   "1798171472477"
+  ],
+  [
+   "p20",
+   "1798171496092",
+   "1798171606779"
+  ],
+  [
+   "behind",
+   "1798171620931",
+   "1798171751815"
+  ],
+  [
+   "behind2",
+   "1798171764814",
+   "1798171906282"
+  ],
+  [
+   "behind3",
+   "1798171977732",
+   "1798172108589"
+  ],
+  [
+   "batA",
+   "1798172148719",
+   "1798172168820"
+  ],
+  [
+   "batFront",
+   "1798172207198",
+   "1798172267614"
+  ],
+  [
+   "batBehind",
+   "1798172284706",
+   "1798172375357"
+  ]
+ ],
+ "steps_columns": [
+  "se",
+  "d",
+  "distance_3d",
+  "view_depth",
+  "blend",
+  "gait",
+  "idle_motion",
+  "index",
+  "predicted"
+ ],
+ "evidence": "artifacts/implement-0e8f-w62/ (ref.log, samples.jsonl, spans.txt, an.py, fit.py, k.py, bat.py, samp.py, pos_before.tsv, pos_after.tsv)",
+ "restore": "character 9 position fields set back by UPDATE and equal to the before dump; no accounts_sessions row; reference PID 14097 ended by SIGTERM after 20 s, char_flags.disconnecting reset to 0",
+ "steps_note": "all hare and orc steps, every tenth bat step",
+ "steps": [
+  ["se115006", 7.22, 2.85, 0.8, 0.62, "run", 0, 107, 107],
+  ["se115006", 7.03, 3.19, -0.22, 0.62, "run", 0, 70, 70],
+  ["se115006", 7.11, 4.12, -1.59, 0.63, "run", 0, 69, 69],
+  ["se124006", 9.03, 4.31, 4.01, 0.3, "walk", 0, 78, 78],
+  ["se124006", 9.12, 4.35, 3.87, 0.42, "walk", 0, 78, 78],
+  ["se124006", 9.59, 4.75, 3.6, 0.54, "run", 0, 95, 95],
+  ["se124006", 10.48, 5.61, 3.3, 0.35, "walk", 0, 72, 73],
+  ["se124006", 10.26, 5.5, 3.53, 0.3, "walk", 0, 74, 74],
+  ["se124006", 9.77, 5.13, 3.83, 0.43, "walk", 0, 76, 76],
+  ["se124006", 9.39, 4.87, 4.05, 0.37, "walk", 0, 77, 77],
+  ["se124006", 9.28, 4.22, 3.38, 0.36, "walk", 0, 77, 77],
+  ["se124006", 9.33, 3.94, 2.88, 0.43, "walk", 0, 77, 77],
+  ["se124006", 9.17, 3.62, 2.17, 0.47, "walk", 0, 78, 78],
+  ["se124006", 9.04, 3.46, 1.69, 0.47, "walk", 0, 78, 78],
+  ["se124006", 9.12, 3.71, 0.72, 0.33, "walk", 0, 77, 78],
+  ["se124006", 9.62, 4.28, 0.94, 0.46, "walk", 0, 75, 76],
+  ["se124006", 10.52, 5.49, 1.32, 0.53, "run", 0, 91, 91],
+  ["se124006", 11.99, 7.34, 1.86, 0.52, "run", 0, 84, 84],
+  ["se124006", 13.64, 9.26, 2.35, 0.56, "run", 0, 76, 76],
+  ["se124006", 14.9, 10.96, 2.61, 0.36, "walk", 0, 56, 56],
+  ["se124006", 15.08, 11.19, 2.28, 0.26, "walk", 0, 55, 56],
+  ["se124006", 14.94, 11.01, 1.57, 0.4, "walk", 0, 56, 56],
+  ["se124006", 14.67, 10.65, 0.7, 0.5, "run", 0, 72, 72],
+  ["se124006", 14.17, 10.04, -0.87, 0.56, "run", 0, 48, 48],
+  ["se124006", 11.46, 6.81, 0.18, 0.46, "walk", 0, 69, 69],
+  ["se124006", 20.71, 18.58, 18.21, 0.25, "walk", 0, 34, 34],
+  ["se124006", 21.06, 18.88, 18.45, 0.36, "walk", 0, 32, 33],
+  ["se124006", 21.65, 19.42, 18.84, 0.51, "run", 0, 39, 39],
+  ["se124006", 22.36, 20.13, 19.29, 0.64, "run", 0, 35, 35],
+  ["se124006", 23.42, 21.24, 19.92, 0.47, "walk", 0, 24, 24],
+  ["se124006", 24.06, 21.95, 20.37, 0.53, "run", 0, 27, 27],
+  ["se124006", 25.57, 23.71, 21.54, 0.59, "run", 0, 20, 20],
+  ["se124006", 27.11, 25.52, 22.74, 0.6, "run", 0, 13, 13],
+  ["se124006", 28.74, 27.4, 23.97, 0.59, "run", 0, 5, 5],
+  ["se124006", 29.15, 27.87, 24.02, 0.36, "walk", 0, 3, 3],
+  ["se124006", 28.61, 27.22, 23.4, 0.45, "walk", 0, 5, 5],
+  ["se124006", 27.58, 25.97, 22.19, 0.53, "run", 0, 11, 11],
+  ["se124006", 26.11, 24.27, 20.49, 0.63, "run", 0, 18, 18],
+  ["se124006", 24.37, 22.32, 18.48, 0.62, "run", 0, 26, 26],
+  ["se124006", 22.71, 20.59, 16.83, 0.55, "run", 0, 34, 34],
+  ["se124006", 20.85, 18.7, 15.45, 0.56, "run", 0, 43, 43],
+  ["se124006", 29.32, 28.88, 5.99, 0.57, "run", 0, 3, 3],
+  ["se124006", 18.86, 16.67, 14.13, 0.58, "run", 0, 52, 52],
+  ["se124006", 28.45, 28.08, 7.26, 0.58, "run", 0, 7, 7],
+  ["se124006", 17.49, 15.19, 13.2, 0.5, "walk", 0, 47, 47],
+  ["se124006", 16.91, 14.53, 12.79, 0.46, "walk", 0, 49, 49],
+  ["se124006", 27.98, 27.63, 8.12, 0.43, "walk", 0, 7, 7],
+  ["se124006", 28.19, 27.95, 8.33, 0.38, "walk", 0, 6, 6],
+  ["se124006", 28.97, 28.85, 7.94, 0.56, "run", 0, 4, 4],
+  ["se124006", 16.48, 14.08, 12.65, 0.21, "walk", 0, 50, 50],
+  ["se124006", 17.35, 14.98, 13.66, 0.43, "walk", 0, 47, 47],
+  ["se124006", 18.52, 16.11, 14.91, 0.57, "run", 0, 53, 53],
+  ["se124006", 20.34, 17.91, 16.86, 0.6, "run", 0, 45, 45],
+  ["se124006", 22.04, 19.72, 18.74, 0.58, "run", 0, 37, 37],
+  ["se124006", 9.27, 4.22, -0.09, 0.25, "walk", 0, 77, 77],
+  ["se124006", 8.89, 3.98, 0.69, 0.42, "walk", 0, 79, 79],
+  ["se124006", 8.79, 3.97, 1.4, 0.49, "walk", 0, 79, 79],
+  ["se124006", 8.96, 4.34, 2.64, 0.49, "walk", 0, 78, 79],
+  ["se124006", 8.96, 4.36, 2.37, 0.3, "walk", 0, 78, 79],
+  ["se124006", 8.97, 4.38, 1.64, 0.42, "walk", 0, 78, 79],
+  ["se124006", 9.06, 4.52, 1.02, 0.44, "walk", 0, 77, 78],
+  ["se124006", 9.6, 5.02, 0.08, 0.49, "walk", 0, 76, 76],
+  ["se124006", 10.93, 6.74, -0.97, 0.33, "walk", 0, 46, 46],
+  ["se124006", 10.79, 6.72, -0.56, 0.3, "walk", 0, 46, 46],
+  ["se124006", 10.37, 6.47, 0.28, 0.21, "walk", 0, 73, 73],
+  ["se124006", 9.68, 5.55, 0.74, 0.23, "walk", 0, 76, 76],
+  ["se124006", 9.29, 5.0, 1.03, 0.19, "walk", 0, 77, 77],
+  ["se124006", 10.48, 5.86, -0.49, 0.27, "walk", 0, 46, 47],
+  ["se124006", 10.75, 6.25, 0.04, 0.43, "walk", 0, 71, 72],
+  ["se124006", 11.15, 6.92, 0.75, 0.5, "walk", 0, 70, 70],
+  ["se124006", 11.55, 7.55, 1.32, 0.47, "walk", 0, 68, 69],
+  ["se124006", 11.93, 8.13, 1.79, 0.41, "walk", 0, 67, 67],
+  ["se124006", 12.75, 9.29, 2.52, 0.32, "walk", 0, 64, 64],
+  ["se124006", 13.49, 10.28, 2.98, 0.52, "run", 0, 77, 77],
+  ["se124006", 14.72, 11.85, 3.66, 0.56, "run", 0, 71, 71],
+  ["se124006", 16.47, 13.82, 4.51, 0.31, "walk", 0, 50, 50],
+  ["se124006", 16.57, 14.08, 4.18, 0.29, "walk", 0, 50, 50],
+  ["se124006", 16.74, 14.46, 3.55, 0.43, "walk", 0, 49, 49],
+  ["se124006", 17.04, 14.93, 2.9, 0.5, "run", 0, 60, 60],
+  ["se124006", 17.73, 15.92, 1.65, 0.56, "run", 0, 57, 57],
+  ["se124006", 18.33, 16.72, 0.8, 0.27, "walk", 0, 43, 43],
+  ["se124006", 18.63, 17.11, 1.02, 0.27, "walk", 0, 42, 42],
+  ["se124006", 18.65, 17.13, 1.78, 0.41, "walk", 0, 42, 42],
+  ["se124006", 18.64, 17.11, 2.58, 0.47, "walk", 0, 42, 42],
+  ["se124006", 18.78, 17.13, 4.28, 0.48, "walk", 0, 41, 42],
+  ["se124006", 18.93, 17.17, 4.91, 0.29, "walk", 0, 41, 41],
+  ["se124006", 19.15, 17.25, 5.7, 0.28, "walk", 0, 40, 40],
+  ["se124006", 18.92, 17.46, 15.23, 0.28, "walk", 0, 40, 41],
+  ["se124006", 19.69, 18.36, 15.68, 0.47, "walk", 0, 38, 38],
+  ["se124006", 20.44, 19.28, 16.11, 0.55, "run", 0, 44, 44],
+  ["se124006", 21.26, 20.31, 16.56, 0.4, "walk", 0, 32, 32],
+  ["se124006", 21.8, 20.97, 16.84, 0.34, "walk", 0, 30, 30],
+  ["se124006", 22.07, 21.31, 17.22, 0.27, "walk", 0, 29, 29],
+  ["se124006", 22.56, 21.94, 18.05, 0.46, "walk", 0, 27, 27],
+  ["se124006", 23.15, 22.63, 18.92, 0.44, "walk", 0, 25, 25],
+  ["se124006", 23.64, 23.22, 19.28, 0.28, "walk", 0, 23, 23],
+  ["se124006", 23.97, 23.6, 19.28, 0.28, "walk", 0, 22, 22],
+  ["se124006", 24.19, 23.8, 19.04, 0.31, "walk", 0, 21, 21],
+  ["se124006", 24.34, 23.95, 18.78, 0.4, "walk", 0, 20, 21],
+  ["se124006", 24.55, 24.17, 18.47, 0.41, "walk", 0, 20, 20],
+  ["se124006", 24.75, 24.37, 18.21, 0.41, "walk", 0, 19, 19],
+  ["se124006", 25.09, 24.71, 18.26, 0.25, "walk", 0, 18, 18],
+  ["se124006", 25.32, 24.97, 18.86, 0.37, "walk", 0, 17, 17],
+  ["se124006", 25.6, 25.27, 19.5, 0.32, "walk", 0, 16, 16],
+  ["se124006", 26.19, 25.85, 20.65, 0.82, "run", 0, 17, 17],
+  ["se124006", 26.58, 26.22, 21.33, 0.31, "walk", 0, 12, 12],
+  ["se124006", 27.09, 26.69, 22.17, 0.38, "walk", 0, 10, 10],
+  ["se124006", 27.07, 26.66, 22.42, 0.23, "walk", 0, 11, 11],
+  ["se124006", 26.19, 25.79, 21.86, 0.47, "walk", 0, 14, 14],
+  ["se124006", 24.59, 24.14, 20.63, 0.61, "run", 0, 25, 25],
+  ["se124006", 22.98, 22.36, 19.33, 0.56, "run", 0, 33, 33],
+  ["se124006", 21.75, 20.86, 18.24, 0.41, "walk", 0, 31, 31],
+  ["se124006", 21.17, 20.12, 17.7, 0.37, "walk", 0, 33, 33],
+  ["se124006", 21.01, 19.93, 17.29, 0.23, "walk", 0, 33, 33],
+  ["se124006", 21.19, 20.18, 17.11, 0.23, "walk", 0, 32, 33],
+  ["se124006", 21.4, 20.45, 16.93, 0.24, "walk", 0, 32, 32],
+  ["se124006", 21.63, 20.75, 16.76, 0.25, "walk", 0, 31, 31],
+  ["se127001", 22.83, 22.64, 11.71, 0.0, "walk", 1, 26, 26],
+  ["se127001", 22.83, 22.64, 11.72, 0.0, "walk", 1, 26, 26],
+  ["se127001", 22.83, 22.64, 11.72, 0.0, "walk", 1, 26, 26],
+  ["se127001", 22.83, 22.64, 11.72, 0.0, "walk", 1, 26, 26],
+  ["se127001", 22.83, 22.64, 11.72, 0.0, "walk", 1, 26, 26],
+  ["se127001", 22.83, 22.64, 11.72, 0.0, "walk", 1, 26, 26],
+  ["se127001", 22.83, 22.64, 11.72, 0.0, "walk", 1, 26, 26],
+  ["se127001", 22.83, 22.64, 11.72, 0.0, "walk", 1, 26, 26],
+  ["se127001", 22.83, 22.64, 11.72, 0.0, "walk", 1, 26, 26],
+  ["se127001", 24.65, 24.3, 19.5, 0.19, "walk", 0, 20, 20],
+  ["se127001", 24.44, 24.3, 13.45, 0.0, "walk", 1, 20, 20],
+  ["se127001", 24.44, 24.3, 13.45, 0.0, "walk", 1, 20, 20],
+  ["se127001", 24.44, 24.3, 13.45, 0.0, "walk", 1, 20, 20],
+  ["se127001", 24.44, 24.3, 13.45, 0.0, "walk", 1, 20, 20],
+  ["se127001", 24.44, 24.3, 13.45, 0.0, "walk", 1, 20, 20],
+  ["se127001", 24.44, 24.3, 13.45, 0.0, "walk", 1, 20, 20],
+  ["se127001", 24.44, 24.3, 13.45, 0.0, "walk", 1, 20, 20],
+  ["se127001", 18.18, 17.46, 8.47, 0.65, "run", 0, 55, 55],
+  ["se127001", 16.01, 14.98, 6.35, 0.0, "walk", 1, 52, 52],
+  ["se127001", 16.01, 14.98, 6.35, 0.0, "walk", 1, 52, 52],
+  ["se127001", 16.01, 14.98, 6.35, 0.0, "walk", 1, 52, 52],
+  ["se127001", 16.01, 14.98, 6.35, 0.0, "walk", 1, 52, 52],
+  ["se127001", 16.01, 14.98, 6.35, 0.0, "walk", 1, 52, 52],
+  ["se127001", 16.01, 14.98, 6.35, 0.0, "walk", 1, 52, 52],
+  ["se127001", 16.01, 14.98, 6.35, 0.0, "walk", 1, 52, 52],
+  ["se127001", 16.01, 14.98, 6.35, 0.0, "walk", 1, 52, 52]
+ ]
+}
