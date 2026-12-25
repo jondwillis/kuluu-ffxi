@@ -6587,6 +6587,16 @@ fn option_packets_equal_the_reference_bytes() {
         hex(&codec::build_subpacket_job_mastery_display(0x00c0, true)),
         "1b05c00001000100"
     );
+    assert_eq!(
+        hex(&codec::build_subpacket_job_mastery_zone_entry(0x0011, true)),
+        "1b05110001000000"
+    );
+    assert_eq!(
+        hex(&codec::build_subpacket_job_mastery_zone_entry(
+            0x0012, false
+        )),
+        "1b05120000000000"
+    );
     for (status_id, sync, want) in [
         (
             2,
@@ -7609,6 +7619,7 @@ fn fixture_config() -> Config {
         casting_time: Default::default(),
         event_ground: Default::default(),
         style_lock: Default::default(),
+        job_mastery: Default::default(),
         chocobo_race_data: None,
     }
 }
@@ -8033,11 +8044,13 @@ async fn enterzone_in_gameok_reply() {
                 .decode_datagram(bytes[..size].to_vec(), client)
                 .unwrap();
             for sub in server_takes(&datagram, &mut taken) {
-                // For 0x053 the second field is its mode byte.
+                // For 0x053 the second field is its mode byte, for 0x11B its flag.
                 let action = if sub.opcode == c2s::ACTION {
                     u16::from_le_bytes(sub.data[ACTION_ID].try_into().unwrap())
                 } else if sub.opcode == c2s::LOCK_STYLE {
                     u16::from(sub.data[1])
+                } else if sub.opcode == c2s::JOB_MASTERY_DISPLAY {
+                    u16::from(sub.data[0])
                 } else {
                     0
                 };
@@ -8066,6 +8079,7 @@ async fn enterzone_in_gameok_reply() {
         .unwrap();
     let cfg = fixture_config();
     cfg.style_lock.set(FIXTURE_PLAYER_PINNED, true);
+    cfg.job_mastery.set(FIXTURE_PLAYER_PINNED, false);
     let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
@@ -8144,6 +8158,24 @@ async fn enterzone_in_gameok_reply() {
     assert!(
         unity < style_locks[0].0 && style_locks[0].0 < res_rdy,
         "0x053 goes after 0x118 and before 0x01A: {sent:?}"
+    );
+    let job_mastery: Vec<(usize, u16)> = sent
+        .iter()
+        .enumerate()
+        .filter(|(_, &(opcode, _))| opcode == c2s::JOB_MASTERY_DISPLAY)
+        .map(|(index, &(_, flag))| (index, flag))
+        .collect();
+    assert_eq!(
+        job_mastery
+            .iter()
+            .map(|&(_, flag)| flag)
+            .collect::<Vec<_>>(),
+        [0],
+        "one 0x11B with the saved flag off: {sent:?}"
+    );
+    assert!(
+        unity < job_mastery[0].0 && job_mastery[0].0 < style_locks[0].0,
+        "0x11B goes after 0x118 and before 0x053: {sent:?}"
     );
 }
 
