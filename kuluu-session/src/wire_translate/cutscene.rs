@@ -179,7 +179,7 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
             actor: cutscene_actor_to_wire(actor),
             heading,
         },
-        Cue::ActorLookAt { actor, target } => wire::CutsceneCue::ActorLookAt {
+        Cue::ActorLookAt { actor, target, .. } => wire::CutsceneCue::ActorLookAt {
             actor: cutscene_actor_to_wire(actor),
             target: cutscene_actor_to_wire(target),
         },

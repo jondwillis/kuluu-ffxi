@@ -287,6 +287,24 @@ fn the_root_rows_open_current_and_the_objective_list_once_ready() {
 }
 
 #[test]
+fn every_list_window_keeps_the_commands_column_drawn() {
+    let app = base_app(true);
+    let lists: Vec<MenuPageId> = app
+        .world()
+        .resource::<QuestsListPages>()
+        .0
+        .iter()
+        .map(|(page, _)| *page)
+        .collect();
+    assert!(lists.contains(&CURRENT_PAGE));
+    assert!(lists.contains(&category_page(ROE_ROOT_KEY)));
+    for page in lists {
+        let presentation = projection(&app, page).unwrap().presentation;
+        assert!(presentation.retain_root_backdrop, "{page:?}");
+    }
+}
+
+#[test]
 fn an_empty_current_list_reads_no_current_objectives_and_0_of_30() {
     let app = base_app(true);
     let page = projection(&app, CURRENT_PAGE).unwrap();

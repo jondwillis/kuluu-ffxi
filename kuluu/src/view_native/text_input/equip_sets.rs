@@ -11,7 +11,7 @@ use kuluu_session::state::StyleLockMode;
 
 use kuluu_render::hud::equip_set::{
     apply_plan, default_name, piece_row_index, piece_rows, EditList, EquipSet, EquipSetAsk,
-    EquipmentSets, NAME_MAX, PIECE_ROWS, STORAGE_CHOICES,
+    EquipmentSets, NAME_MAX, STORAGE_CHOICES,
 };
 use kuluu_render::hud::equipment_screen::EquipmentItemOrder;
 use kuluu_render::hud::macro_menu::equip_set_option::{
@@ -271,24 +271,23 @@ fn equip_set_key(
         MenuKind::EquipSetPiece { slot, .. } if dx != 0 || dy != 0 => {
             let container = sets.editor.container;
             // The pieces and the Storage Options row above them.
-            let rows = piece_rows(&scene_state.snapshot, slot, container, order).len() + 1;
-            // Left and Right on a list longer than one page are unobserved.
-            if dx != 0 && rows > PIECE_ROWS + 1 {
-                return Handled::Passed;
-            }
+            let total = piece_rows(&scene_state.snapshot, slot, container, order).len() + 1;
             if let Some(level) = stack.current_mut() {
-                level.cursor = match dx {
-                    1 => rows - 1,
-                    -1 => 0,
-                    _ => step_within(level.cursor, dy, rows),
+                level.cursor = if dx == 0 {
+                    step_within(level.cursor, dy, total)
+                } else {
+                    sets.piece_view
+                        .page_keeping_row(level.cursor, total, dx > 0)
                 };
+                sets.piece_view.follow(level.cursor, total);
             }
             Handled::Claimed
         }
-        // Left, Right and wrapping are unobserved in the container list.
+        // Up and Down wrap; Left and Right leave the cursor.
         MenuKind::EquipSetStorage { .. } if dx != 0 || dy != 0 => {
             if let Some(level) = stack.current_mut() {
-                level.cursor = step_within(level.cursor, dy, STORAGE_CHOICES.len());
+                let rows = STORAGE_CHOICES.len();
+                level.cursor = (level.cursor + rows).saturating_add_signed(dy as isize) % rows;
             }
             Handled::Claimed
         }
@@ -393,6 +392,7 @@ fn confirm(
         MenuKind::EquipSetEdit { set } => {
             let slot = u8::try_from(cursor).unwrap_or(0);
             // Each slot list opens on Inventory.
+            sets.piece_view = Default::default();
             sets.editor = EditList {
                 container: 0,
                 sorted: true,
@@ -400,7 +400,15 @@ fn confirm(
             stack.push(MenuKind::EquipSetPiece { set, slot });
         }
         MenuKind::EquipSetPiece { set, slot } => match piece_row_index(cursor) {
-            None => stack.push(MenuKind::EquipSetStorage { set, slot }),
+            None => {
+                stack.push(MenuKind::EquipSetStorage { set, slot });
+                let listed = STORAGE_CHOICES
+                    .iter()
+                    .position(|&container| container == sets.editor.container);
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = listed.unwrap_or(0);
+                }
+            }
             Some(index) => {
                 let container = sets.editor.container;
                 let rows = piece_rows(&scene_state.snapshot, slot, container, order);
@@ -413,6 +421,7 @@ fn confirm(
         MenuKind::EquipSetStorage { .. } => {
             if let Some(&container) = STORAGE_CHOICES.get(cursor) {
                 sets.editor.container = container;
+                sets.piece_view = Default::default();
             }
             stack.pop();
         }
@@ -953,5 +962,105 @@ mod tests {
         tap(&mut app, Key::Escape);
         app.update();
         assert_eq!(sets(&app).editor, Default::default());
+    }
+
+    const MOG_SAFE_ROW: usize = 1;
+    const WARDROBE2_ROW: usize = 9;
+
+    fn right(app: &mut App) -> (usize, usize) {
+        tap(app, Key::ArrowRight);
+        (top(app).1, sets(app).piece_view.start)
+    }
+
+    fn left(app: &mut App) -> (usize, usize) {
+        tap(app, Key::ArrowLeft);
+        (top(app).1, sets(app).piece_view.start)
+    }
+
+    /// Eleven daggers, so the Main list has fourteen entries with Storage
+    /// Options, Remove and Keep.
+    fn hold_eleven_daggers(app: &mut App) {
+        let items = (1..=11u8)
+            .map(|index| {
+                serde_json::from_value(serde_json::json!({
+                    "container": 0, "index": index, "item_no": BRONZE_DAGGER, "quantity": 1
+                }))
+                .unwrap()
+            })
+            .collect();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 80,
+                items,
+            });
+    }
+
+    #[test]
+    fn the_container_list_wraps_and_ignores_left_and_right() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        main_piece_list(&mut app);
+        tap(&mut app, Key::Enter);
+        tap(&mut app, Key::ArrowUp);
+        assert_eq!(top(&app).1, STORAGE_CHOICES.len() - 1);
+        tap(&mut app, Key::ArrowDown);
+        assert_eq!(top(&app).1, 0);
+        downs(&mut app, 3);
+        let at = top(&app);
+        tap(&mut app, Key::ArrowLeft);
+        assert_eq!(top(&app), at);
+        tap(&mut app, Key::ArrowRight);
+        assert_eq!(top(&app), at);
+    }
+
+    #[test]
+    fn the_container_list_opens_on_the_container_now_listed() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        main_piece_list(&mut app);
+        tap(&mut app, Key::Enter);
+        downs(&mut app, MOG_SAFE_ROW);
+        tap(&mut app, Key::Enter);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).1, MOG_SAFE_ROW);
+        downs(&mut app, WARDROBE2_ROW - MOG_SAFE_ROW);
+        tap(&mut app, Key::Enter);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).1, WARDROBE2_ROW);
+        downs(&mut app, 1);
+        tap(&mut app, Key::Escape);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).1, WARDROBE2_ROW, "Escape keeps the container");
+    }
+
+    #[test]
+    fn left_and_right_page_a_long_piece_list_keeping_the_row() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        hold_eleven_daggers(&mut app);
+        main_piece_list(&mut app);
+        downs(&mut app, 9);
+        assert_eq!(right(&mut app), (13, 4), "one page, clamped to the end");
+        assert_eq!(right(&mut app), (13, 4));
+        assert_eq!(left(&mut app), (9, 0));
+        assert_eq!(left(&mut app), (0, 0), "then the first entry");
+        downs(&mut app, 2);
+        assert_eq!(right(&mut app), (6, 4), "the cursor keeps its row");
+        assert_eq!(right(&mut app), (13, 4), "then the last entry");
+    }
+
+    #[test]
+    fn a_long_piece_list_scrolls_one_row_past_its_page() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        hold_eleven_daggers(&mut app);
+        main_piece_list(&mut app);
+        downs(&mut app, 10);
+        assert_eq!(sets(&app).piece_view.start, 1);
+        tap(&mut app, Key::ArrowUp);
+        assert_eq!((top(&app).1, sets(&app).piece_view.start), (9, 1));
+        tap(&mut app, Key::Escape);
+        main_piece_list(&mut app);
+        assert_eq!(sets(&app).piece_view.start, 0, "a list opens at its top");
     }
 }
