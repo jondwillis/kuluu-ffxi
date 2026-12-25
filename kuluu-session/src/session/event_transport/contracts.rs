@@ -1423,6 +1423,47 @@ async fn disarmed_list_window_back_cancel_takes_the_script_cancel_branch() {
     assert!(!end.payload.is_empty());
 }
 
+/// Only an admitted 0x52 case 2 marks the session's screen colour to be held.
+#[tokio::test]
+async fn an_admitted_server_cancel_holds_the_screen_colour_at_the_session_end() {
+    for (key, held) in [
+        (u32::from(EVENT), true),
+        (u32::from(EVENT) | 0x1_0000, false),
+    ] {
+        let mut host = Host::new(position_dat(false), FARE).await;
+        host.request();
+        host.position_ack(PLAYER, PosMode::Event);
+        let (tx, mut rx) = EventSender::channel(16);
+        let mut scope = crate::event_dialog::CutsceneScope::default();
+        scope.start(u32::from(EVENT), &tx);
+        receive(
+            &mut host.dialog,
+            &mut scope,
+            &framing::SubPacket {
+                opcode: map::s2c::EVENTUCOFF,
+                sequence: 0,
+                data: &(map::eventucoff_mode::CANCEL_EVENT | key << 8).to_le_bytes(),
+            },
+            PLAYER,
+            host.position,
+        );
+        scope.end(crate::event_dialog::EventSessionExit::ScriptEnded, &tx);
+        let mut events = Vec::new();
+        while let Ok(event) = rx.try_recv() {
+            events.push(event);
+        }
+        let holds = events.iter().any(|event| {
+            matches!(
+                event,
+                AgentEvent::CutsceneCue {
+                    cue: crate::state::CutsceneCue::ScreenColourHold
+                }
+            )
+        });
+        assert_eq!(holds, held, "key {key:#x}: {events:?}");
+    }
+}
+
 #[tokio::test]
 async fn event_state_contract() {
     numeric_contract().await;

@@ -52,6 +52,7 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
         Cue::EventParticipant { server_id } => wire::CutsceneCue::EventParticipant { server_id },
         Cue::PlayerControl { locked } => wire::CutsceneCue::PlayerControl { locked },
         Cue::PresentationKeep => wire::CutsceneCue::PresentationKeep,
+        Cue::ScreenColourHold => wire::CutsceneCue::ScreenColourHold,
         Cue::ActorAnimationSpeed { actor, speed } => wire::CutsceneCue::ActorAnimationSpeed {
             actor: cutscene_actor_to_wire(actor),
             speed,
