@@ -1018,6 +1018,75 @@ mod tests {
     }
 
     #[test]
+    fn owned_arrows_become_headless_dashes_at_zero_and_return() {
+        fn visibilities<M: Component>(app: &mut App) -> Vec<Visibility> {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<&Visibility, With<M>>();
+            q.iter(world).copied().collect()
+        }
+        fn shafts(app: &mut App) -> Vec<(bool, Val, Val, UiRect)> {
+            let world = app.world_mut();
+            let mut q = world.query::<(&OwnedArrowShaft, &Node)>();
+            let mut found: Vec<_> = q
+                .iter(world)
+                .map(|(shaft, node)| (shaft.send, node.left, node.width, node.border))
+                .collect();
+            found.sort_by_key(|(send, ..)| !*send);
+            found
+        }
+        let set_health = |app: &mut App, pct: u8| {
+            let stats = &mut app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .net_stats;
+            stats.send_health = Some(pct);
+            stats.recv_health = Some(pct);
+            app.update();
+        };
+        let border = UiRect::all(Val::Rem(0.5 / style::ROOT_SIZE));
+
+        let mut app = indicator_app();
+        app.insert_resource(HudCursorArt::Owned);
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+
+        set_health(&mut app, 0);
+        assert_eq!(
+            visibilities::<OwnedArrowHead>(&mut app),
+            [Visibility::Hidden; 2]
+        );
+        assert_eq!(
+            visibilities::<OwnedArrowGap>(&mut app),
+            [Visibility::Inherited; 4]
+        );
+        assert_eq!(
+            shafts(&mut app),
+            [
+                (true, Val::Percent(4.0), Val::Percent(88.0), UiRect::ZERO),
+                (false, Val::Percent(7.0), Val::Percent(89.0), UiRect::ZERO),
+            ]
+        );
+
+        set_health(&mut app, 12);
+        assert_eq!(
+            visibilities::<OwnedArrowHead>(&mut app),
+            [Visibility::Inherited; 2]
+        );
+        assert_eq!(
+            visibilities::<OwnedArrowGap>(&mut app),
+            [Visibility::Hidden; 4]
+        );
+        assert_eq!(
+            shafts(&mut app),
+            [
+                (true, Val::Percent(4.0), Val::Percent(72.0), border),
+                (false, Val::Percent(24.0), Val::Percent(72.0), border),
+            ]
+        );
+    }
+
+    #[test]
     fn arrow_pulse_stays_within_alpha_band() {
         for i in 0..64 {
             let t = i as f32 * 0.1;
