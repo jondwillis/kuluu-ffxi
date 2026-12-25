@@ -2472,6 +2472,46 @@ mod tests {
         assert_eq!(lit(&mut world), 0);
     }
 
+    /// The offered item is described on the shared item card: the plate, a white name and
+    /// proportional text (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
+    #[test]
+    fn the_trade_card_is_the_item_description_card() {
+        use crate::hud::item_screen::card_checks;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_trade_window).unwrap();
+        world.flush();
+        let texts: Vec<(Entity, Color)> = world
+            .query::<(Entity, &TradeText, &TextColor)>()
+            .iter(&world)
+            .filter(|(_, tag, _)| {
+                matches!(
+                    tag.0,
+                    TradeRole::DetailName | TradeRole::DetailBody | TradeRole::DetailFooter
+                )
+            })
+            .map(|(entity, _, color)| (entity, color.0))
+            .collect();
+        assert_eq!(texts.len(), 3);
+        for (text, color) in texts {
+            card_checks::assert_card_text(&world, text);
+            assert_eq!(color, theme::TEXT);
+        }
+        let icon = world
+            .query_filtered::<Entity, With<TradeDetailIcon>>()
+            .single(&world)
+            .unwrap();
+        card_checks::assert_card_plate(&world, icon);
+        let frame = world
+            .query_filtered::<&ChildOf, With<TradeDetailBadges>>()
+            .single(&world)
+            .unwrap()
+            .parent();
+        card_checks::assert_card_insets(&world, frame);
+    }
+
     /// The item lists of the other windows use the compact row, whose name starts where the
     /// reference draws it (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
     #[test]
@@ -2531,6 +2571,12 @@ mod tests {
         world.insert_resource(TradeState::open(7));
         world.run_system_once(spawn_trade_window).unwrap();
         world.run_system_once(update_trade_window).unwrap();
+        let name = world
+            .query::<(&TradeText, &TextColor)>()
+            .iter(&world)
+            .find(|(tag, _)| matches!(tag.0, TradeRole::DetailName))
+            .map(|(_, color)| color.0);
+        assert_eq!(name, Some(theme::TEXT), "the card name is not tinted");
         let shown: Vec<String> = world
             .query::<(&TradeText, &Text, &Node)>()
             .iter(&world)

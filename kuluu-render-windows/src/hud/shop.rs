@@ -1676,6 +1676,40 @@ mod tests {
         assert_eq!(name, Some(theme::TEXT));
     }
 
+    /// The shop describes its focused ware on the shared item card: the plate, a white
+    /// name and proportional text
+    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png).
+    #[test]
+    fn the_shop_card_is_the_item_description_card() {
+        use crate::hud::item_screen::card_checks;
+        let mut app = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        });
+        let world = app.world_mut();
+        let texts: Vec<Entity> = world
+            .query::<(Entity, &ShopText)>()
+            .iter(world)
+            .filter(|(_, tag)| matches!(tag.0, ShopTextRole::DetailName | ShopTextRole::DetailBody))
+            .map(|(entity, _)| entity)
+            .collect();
+        assert_eq!(texts.len(), 2);
+        for text in texts {
+            card_checks::assert_card_text(world, text);
+        }
+        let icon = world
+            .query_filtered::<Entity, With<ShopDetailIcon>>()
+            .single(world)
+            .unwrap();
+        card_checks::assert_card_plate(world, icon);
+        let frame = world
+            .query_filtered::<&ChildOf, With<ShopDetailBadges>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        card_checks::assert_card_insets(world, frame);
+    }
+
     /// The reference draws small slanted prices.
     #[test]
     fn buy_prices_draw_slanted_at_the_value_size() {

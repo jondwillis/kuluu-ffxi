@@ -208,6 +208,26 @@ mod tests {
         assert_eq!(line.align_self, AlignSelf::Stretch);
     }
 
+    /// The reference letters the box in its proportional slanted face, not the fixed-pitch
+    /// one (artifacts/implement-084c-w87/equipment_ref.png).
+    #[test]
+    fn the_box_takes_the_proportional_slanted_face() {
+        use crate::hud::typography::MenuLabelFace;
+        let mut app = App::new();
+        let root = app.world_mut().spawn(Node::default()).id();
+        app.world_mut()
+            .commands()
+            .entity(root)
+            .with_children(|p| spawn_current_gil(p, 116.0, 56.0));
+        app.update();
+        let world = app.world_mut();
+        let faces: Vec<bool> = world
+            .query_filtered::<Has<MenuLabelFace>, With<GilText>>()
+            .iter(world)
+            .collect();
+        assert_eq!(faces, [true, true]);
+    }
+
     #[test]
     fn a_pending_total_replaces_the_balance_with_its_tint() {
         let mut app = App::new();

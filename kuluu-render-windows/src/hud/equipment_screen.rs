@@ -2001,6 +2001,43 @@ mod tests {
         assert_eq!(display(&app), Display::Flex, "both return on Escape");
     }
 
+    /// The focused piece is described on the shared item card: the plate, a white name
+    /// and proportional text.
+    #[test]
+    fn the_equipment_card_is_the_item_description_card() {
+        use crate::hud::item_screen::card_checks;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_equipment_screen);
+        app.update();
+        let world = app.world_mut();
+        let texts: Vec<(Entity, Color)> = world
+            .query::<(Entity, &EquipText, &TextColor)>()
+            .iter(world)
+            .filter(|(_, tag, _)| matches!(tag.0, EquipRole::DetailName | EquipRole::DetailRow(_)))
+            .map(|(entity, _, color)| (entity, color.0))
+            .collect();
+        assert_eq!(texts.len(), style::DETAIL_ROWS + 1);
+        for (text, color) in texts {
+            card_checks::assert_card_text(world, text);
+            assert_eq!(color, theme::TEXT);
+        }
+        let icon = world
+            .query::<(Entity, &EquipIcon)>()
+            .iter(world)
+            .find(|(_, icon)| matches!(icon.0, IconSlot::Detail))
+            .map(|(entity, _)| entity)
+            .expect("detail icon");
+        card_checks::assert_card_plate(world, icon);
+        let frame = world
+            .query_filtered::<&ChildOf, With<EquipDetailBadges>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        card_checks::assert_card_insets(world, frame);
+    }
+
     #[test]
     fn the_status_title_takes_no_row_of_the_identity_box() {
         let mut app = App::new();

@@ -2591,6 +2591,53 @@ mod tests {
     }
 }
 
+/// The parts every item description card shares, for the tests of its owners.
+#[cfg(test)]
+pub(crate) mod card_checks {
+    use super::*;
+
+    /// A name or body row draws the card's face, size, tracking and pitch.
+    pub(crate) fn assert_card_text(world: &World, text: Entity) {
+        let font = world.get::<TextFont>(text).expect("card text");
+        assert_eq!(
+            font.font_size,
+            crate::hud::style::text_font(crate::hud::style::text_size::LIST).font_size
+        );
+        assert!(world
+            .get::<crate::hud::typography::ProportionalFace>(text)
+            .is_some());
+        assert_eq!(
+            world.get::<bevy::text::LetterSpacing>(text),
+            Some(&bevy::text::LetterSpacing::Px(
+                crate::hud::style::text_size::LIST_ROW_TRACKING_PX
+            ))
+        );
+        assert_eq!(
+            world.get::<LineHeight>(text),
+            Some(&LineHeight::Px(DETAIL_LINE_PX))
+        );
+    }
+
+    /// The icon stands on a slot plate of the card icon's size.
+    pub(crate) fn assert_card_plate(world: &World, icon: Entity) {
+        let plate = world.get::<ChildOf>(icon).expect("icon plate").parent();
+        assert!(world
+            .get::<crate::hud::list_view::ListSlot>(plate)
+            .is_some());
+        let node = world.get::<Node>(plate).unwrap();
+        let side = crate::hud::style::pt(DETAIL_ICON_PX);
+        assert_eq!((node.width, node.height), (side, side));
+    }
+
+    /// The frame holds its parts at the card's insets.
+    pub(crate) fn assert_card_insets(world: &World, frame: Entity) {
+        assert_eq!(
+            world.get::<Node>(frame).unwrap().padding,
+            detail_card_frame().0.padding
+        );
+    }
+}
+
 #[cfg(test)]
 #[path = "item_screen/pointer_tests.rs"]
 mod pointer_tests;
