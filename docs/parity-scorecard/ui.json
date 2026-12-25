@@ -496,6 +496,26 @@
    "bead": "kuluu-next-zqlo.31.76",
    "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/logtitle_pair.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Trade: count prompt hides the item list highlight",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the list highlight and pointer during the count prompt; the reference shows neither.",
+   "bead": "kuluu-next-zqlo.31.84",
+   "evidence": "artifacts/implement-084c-w321/t15.png against artifacts/implement-084c-w302/item5_count_prompt/trade_max.png",
+   "identity": "084c-w321-1c157d340"
+  },
+  {
+   "family": "ui",
+   "scenario": "Bazaar Set Prices: stack quantities on item icons",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws no stack quantity; the reference draws it on the icon.",
+   "bead": "kuluu-next-zqlo.31.85",
+   "evidence": "artifacts/implement-084c-w321/bz5.png against artifacts/implement-c9e1-bazaar2/p5.png",
+   "identity": "084c-w321-1c157d340"
   }
  ]
 }

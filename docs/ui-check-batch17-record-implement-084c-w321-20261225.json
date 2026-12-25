@@ -1,0 +1,83 @@
+{
+  "record": "ui-check-batch17",
+  "actor": "implement-084c-w321",
+  "date": "2026-12-25",
+  "host": "laptop",
+  "kuluu": {
+    "commit": "1c157d340",
+    "profile": "run-client.py defaults, 1280x720",
+    "server": "local slot (private database, lock --why db)"
+  },
+  "reference": "stored frames only; no reference client launched",
+  "characters": [
+    "Surveysixr",
+    "Surveysixn"
+  ],
+  "evidence_dir": "artifacts/implement-084c-w321/",
+  "beads": {
+    "kuluu-next-zqlo.31.69": {
+      "kuluu_result": "Grid order (bag, then last sort, then bag again on a fresh window), Inventory-only default list, Up/Down stop, Right/Left, and Storage Options container list match. Differs: list does not wrap, reopens on Inventory, Wardrobe 2 header blank, long list does not page (kuluu-next-zqlo.31.80).",
+      "evidence": [
+        "artifacts/implement-084c-w321/e01_fresh.png",
+        "artifacts/implement-084c-w321/e03_sorted.png",
+        "artifacts/implement-084c-w321/e09_fresh_gm.png",
+        "artifacts/implement-084c-w321/b01_main.png",
+        "artifacts/implement-084c-w321/b02_up.png",
+        "artifacts/implement-084c-w321/b03_down8.png",
+        "artifacts/implement-084c-w321/b04_right.png",
+        "artifacts/implement-084c-w321/b05_left.png",
+        "artifacts/implement-084c-w321/c01_so_enter.png",
+        "artifacts/implement-084c-w321/c06_esc.png",
+        "artifacts/implement-084c-w321/l03_legs_w.png",
+        "artifacts/implement-084c-w321/c02_up.png",
+        "artifacts/implement-084c-w321/c05_down18.png",
+        "artifacts/implement-084c-w321/l04_reenter.png",
+        "artifacts/implement-084c-w321/w01_w2.png",
+        "artifacts/implement-084c-w321/sheet_q.png"
+      ],
+      "verdict": "ready to close; row stays different (needs-fix, .31.80)"
+    },
+    "kuluu-next-zqlo.31.70": {
+      "kuluu_result": "Equipment window and mannequin empty tiles are light and bevelled; unusable mannequin slots are dim.",
+      "reference_used": [
+        "artifacts/implement-084c-w271/slot_labels_ref_equip_eqset_mannequin.png",
+        "artifacts/implement-084c-w191/mq_pairs.png"
+      ],
+      "evidence": [
+        "artifacts/implement-084c-w321/g01_equip.png",
+        "artifacts/implement-084c-w321/mq1.png"
+      ],
+      "verdict": "ready to close"
+    },
+    "kuluu-next-zqlo.31.71": {
+      "kuluu_result": "At 1 and 12, All, value, /12 and 1 are inside the card (Delivery, Shop, NPC Trade); value box width is constant. Bazaar price control is consistent with its frame. Not checked (no reference frame): Recycle Bin, Synthesis, View House.",
+      "reference_used": [
+        "artifacts/implement-084c-w248/count-keys.png",
+        "artifacts/implement-084c-w302/item5_count_prompt/",
+        "artifacts/implement-c9e1-bazaar2/p5.png"
+      ],
+      "evidence": [
+        "artifacts/implement-084c-w321/m05.png",
+        "artifacts/implement-084c-w321/m06_12.png",
+        "artifacts/implement-084c-w321/b2.png",
+        "artifacts/implement-084c-w321/b3.png",
+        "artifacts/implement-084c-w321/t14.png",
+        "artifacts/implement-084c-w321/t15.png",
+        "artifacts/implement-084c-w321/bz4.png",
+        "artifacts/implement-084c-w321/bz5.png"
+      ],
+      "verdict": "ready to close; new differences kuluu-next-zqlo.31.84 and .31.85"
+    },
+    "kuluu-next-zqlo.31.72": {
+      "kuluu_result": "Check window empty slot labels are bold italic near white.",
+      "reference_used": [
+        "artifacts/implement-084c-w222/ck1_ref.png"
+      ],
+      "evidence": [
+        "artifacts/implement-084c-w321/ck8.png"
+      ],
+      "verdict": "ready to close"
+    }
+  },
+  "state_restored": "All fixtures were in the private local database, removed at lock release. No shared-server state changed."
+}
