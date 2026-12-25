@@ -5598,6 +5598,23 @@ mod sub_target_pick_tests {
         ));
     }
 
+    /// The server marks a model-only prop untargetable and gives it no name.
+    #[test]
+    fn untargetable_entities_are_not_sub_target_candidates() {
+        const PROP_ID: u32 = 0x0100_0200;
+        let mut scene = party_scene();
+        let mut prop = ent(PROP_ID, EntityKind::Npc, 2.0);
+        prop.name = None;
+        prop.char_flags.untargetable = true;
+        scene.snapshot.entities.push(prop);
+        let ids: Vec<u32> = gather_sub_target_entities(&scene)
+            .iter()
+            .map(|e| e.id)
+            .collect();
+        assert!(ids.contains(&NPC_ID) && ids.contains(&SELF_ID));
+        assert!(!ids.contains(&PROP_ID));
+    }
+
     #[test]
     fn pick_sub_cycling_cancels_the_answer_wait() {
         let mut scene = battle_scene();
