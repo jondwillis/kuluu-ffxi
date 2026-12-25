@@ -231,6 +231,17 @@ mod tests {
     }
 
     #[test]
+    fn a_second_string_after_the_description_is_the_next_page() {
+        let one = ["A", "", "A", ".", "Hunt.", ""];
+        let two = ["B", "", "B", ".", "Hunt.", "Where."];
+        let mut bytes = stored_record(RECORD_KEY_BASE + 1, 1, &one);
+        bytes.extend(stored_record(RECORD_KEY_BASE + 2, 1, &two));
+        let table = RoeObjectiveTable::parse(&bytes).unwrap();
+        assert_eq!(table.get(1).unwrap().next_page, "");
+        assert_eq!(table.get(2).unwrap().next_page, "Where.");
+    }
+
+    #[test]
     fn a_partial_record_is_rejected() {
         assert_eq!(RoeObjectiveTable::parse(&[]), None);
         assert_eq!(RoeObjectiveTable::parse(&[0; RECORD_LEN + 1]), None);
@@ -266,6 +277,11 @@ mod tests {
             table.get(1).map(|o| o.name.as_str()),
             Some("First Step Forward")
         );
+        // The reference marks a next page on the first and not on the second
+        // (artifacts/implement-084c-w336/roe_set_ref.png, roe_remove_ref.png).
+        let deeds = table.get(1061).expect("Deeds are the Best!");
+        assert!(deeds.next_page.starts_with("A.M.A.N. Validator locations:"));
+        assert_eq!(table.get(932).expect("Call Forth").next_page, "");
         let star = &table.get(2988).unwrap().description;
         assert!(star.contains("from \u{2605}Return"), "{star:?}");
     }

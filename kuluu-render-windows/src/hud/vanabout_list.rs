@@ -1113,6 +1113,7 @@ mod tests {
             rewards: String::new(),
             state: DetailState::Plain,
             repeatable: false,
+            has_next_page: false,
             prompt: false,
             question: DetailQuestion::Remove,
             hold: 0.0,

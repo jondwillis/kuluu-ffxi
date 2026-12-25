@@ -444,6 +444,7 @@ mod tests {
             rewards: "1000 Spa. 5000 EXP".into(),
             state: DetailState::Plain,
             repeatable: false,
+            has_next_page: false,
             prompt: true,
             question: if hold {
                 DetailQuestion::Hold
@@ -638,6 +639,26 @@ mod tests {
                 orb,
                 "{state:?}"
             );
+        }
+    }
+
+    /// The reference draws a down triangle beside the last description line of
+    /// an objective with a second page
+    /// (artifacts/implement-084c-w336/roe_set_ref.png) and none otherwise.
+    #[test]
+    fn only_a_detail_with_a_next_page_draws_the_down_arrow() {
+        for has_next_page in [false, true] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+            let mut detail = sample(false);
+            detail.has_next_page = has_next_page;
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+            app.update();
+            let arrows = app
+                .world_mut()
+                .query::<&NextPageArrow>()
+                .iter(app.world())
+                .count();
+            assert_eq!(arrows, usize::from(has_next_page));
         }
     }
 
