@@ -14,6 +14,7 @@ mod feature_icons;
 mod help_bar;
 mod input;
 mod login_confirm;
+pub(super) mod question_box;
 mod rename;
 mod roster;
 mod text;

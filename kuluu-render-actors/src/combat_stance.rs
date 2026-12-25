@@ -206,47 +206,32 @@ pub fn heal_anim_for_skel(root: &DatRoot, skel_file_id: u32) -> Option<Arc<Mo2An
     loaded
 }
 
-/// Retail's rest is server-owned: it starts and ends on the server's terms
-/// (damage, status effects, zoning), and the answer comes back as the 0x037
-/// animation byte. The local stance is an optimistic prediction, so it gets
-/// this long to be confirmed — the 0x0E8 camp leaves on the client's 200 ms
-/// datagram cadence and the server's reply rides the following update — before
-/// the server byte wins.
-pub const SELF_REST_ACK_SECS: f32 = 1.0;
-
-pub fn reconcile_rest_kind(local: RestKind, server_status: u8) -> Option<RestKind> {
-    let server_healing = server_status == ffxi_proto::decode::animation::HEALING;
-    match (local, server_healing) {
-        (RestKind::Heal, false) => Some(RestKind::None),
-        // Sitting never appears here: /sit is a client-side pose that sends no
-        // packet, so a 0 byte must not stand the player up.
-        (k, true) if k != RestKind::Heal => Some(RestKind::Heal),
-        _ => None,
+/// The rest pose that the server's status byte (s2c 0x037) asks of the own character.
+pub fn server_rest_kind(server_status: u8) -> RestKind {
+    use ffxi_proto::decode::animation;
+    match server_status {
+        animation::HEALING => RestKind::Heal,
+        animation::SIT => RestKind::Sit,
+        _ => RestKind::None,
     }
 }
 
-pub fn reconcile_self_rest_stance_system(
-    time: Res<Time>,
-    state: Res<SceneState>,
-    mut rest: ResMut<RestStance>,
-    mut prev_local: Local<RestKind>,
-    mut ack_grace: Local<f32>,
-) {
-    if *prev_local != rest.kind {
-        *prev_local = rest.kind;
-        *ack_grace = SELF_REST_ACK_SECS;
-        return;
-    }
-    if *ack_grace > 0.0 {
-        *ack_grace -= time.delta_secs();
-        return;
-    }
+/// Poses the own character's rest from the server status, and from nothing else. The reference
+/// starts and ends a rest at the status update, with no pose at the send
+/// (docs/play-clip-sequences-paired-implement-084c-w316-20261224.json). The answer can take
+/// several seconds, so a pose drawn at the send plays its clips twice.
+pub fn reconcile_self_rest_stance_system(state: Res<SceneState>, mut rest: ResMut<RestStance>) {
     if !matches!(state.snapshot.stage, kuluu_snapshot::Stage::InZone) {
         return;
     }
-    if let Some(next) = reconcile_rest_kind(rest.kind, state.snapshot.self_server_status) {
-        rest.kind = next;
-        *prev_local = next;
+    let kind = server_rest_kind(state.snapshot.self_server_status);
+    if kind == rest.kind {
+        return;
+    }
+    if kind == RestKind::None {
+        rest.begin_exit();
+    } else {
+        rest.kind = kind;
     }
 }
 
@@ -1205,6 +1190,33 @@ impl PredictSample {
         }
     }
 
+    /// Takes a pose that no position packet carried: the one an ended event committed to the
+    /// entity. The event already moved the actor there, so it neither walks nor turns to it
+    /// (docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json).
+    /// A repeated snapshot carries the pose of its packet and changes nothing.
+    fn take_committed_pose(&mut self, position: Vec3, heading: u8) {
+        if position != self.server_pos {
+            self.server_pos = position;
+            self.rendered_pos = position;
+            self.wire_jump_sq = 0.0;
+            self.segment_started = false;
+            self.sample_dirty = false;
+            if let Some(arrival) = self.npc_arrival.as_mut() {
+                arrival.loaded_ticks = None;
+                arrival.remaining_ticks = 0;
+            }
+        }
+        if heading != self.wire_heading {
+            self.wire_heading = heading;
+            self.target_heading = heading;
+            self.rendered_heading_rad = heading_to_rad(heading);
+            if let Some(arrival) = self.npc_arrival.as_mut() {
+                arrival.stationary_heading = heading;
+                arrival.turn = None;
+            }
+        }
+    }
+
     /// Reports horizontal travel or an active arrival budget.
     /// Counter-timed NPCs retain their logical countdown; other movers use the measured segment clock.
     /// Vertical motion and freshly seeded positions do not keep locomotion active.
@@ -1350,6 +1362,7 @@ impl EntityPrediction {
     }
 
     /// Consumes each stamped NPC position once; snapshot repetition cannot restart its arrival clock.
+    /// A new pose under an unchanged stamp is one that an event committed, and places the actor.
     pub(crate) fn observe_counter_timed_npc(
         &mut self,
         id: u32,
@@ -1362,13 +1375,14 @@ impl EntityPrediction {
         let sample = self.by_id.entry(id).or_insert_with(|| {
             PredictSample::seed(server_pos, heading, speed, speed_base, Mover::Server)
         });
-        sample.take_wire_heading(heading);
         sample.packet_speed = speed;
         sample.packet_speed_base = speed_base;
         let previous = sample.npc_arrival;
         if previous.is_some_and(|arrival| arrival.stamp == stamp) {
+            sample.take_committed_pose(server_pos, heading);
             return;
         }
+        sample.take_wire_heading(heading);
         let ticks = NpcArrival::budget(stamp);
         sample.mover = Mover::Server;
         sample.npc_arrival = Some(NpcArrival {
@@ -3874,41 +3888,80 @@ mod tests {
     }
 
     #[test]
-    fn reconcile_adopts_the_server_rest_state() {
+    fn only_the_healing_and_sit_statuses_rest_the_own_character() {
         use ffxi_proto::decode::animation;
 
-        assert_eq!(
-            reconcile_rest_kind(RestKind::Heal, animation::NONE),
-            Some(RestKind::None),
-            "the server ended the rest (damage, effect wearing) — stand up"
-        );
-        assert_eq!(
-            reconcile_rest_kind(RestKind::None, animation::HEALING),
-            Some(RestKind::Heal),
-            "the server has us resting — adopt it"
-        );
-        assert_eq!(
-            reconcile_rest_kind(RestKind::Heal, animation::HEALING),
-            None,
-            "agreement needs no correction"
-        );
-        assert_eq!(reconcile_rest_kind(RestKind::None, animation::NONE), None);
+        for (status, kind) in [
+            (animation::HEALING, RestKind::Heal),
+            (animation::SIT, RestKind::Sit),
+            (animation::NONE, RestKind::None),
+            (animation::ATTACK, RestKind::None),
+            (animation::SYNTH, RestKind::None),
+            (animation::SITCHAIR_FIRST, RestKind::None),
+        ] {
+            assert_eq!(server_rest_kind(status), kind, "status {status}");
+        }
+    }
+
+    /// An in-zone world that runs the rest owner at 30 frames each second.
+    fn rest_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f32(1.0 / 30.0),
+            ))
+            .init_resource::<SceneState>()
+            .init_resource::<RestStance>()
+            .add_systems(Update, reconcile_self_rest_stance_system);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+        app
+    }
+
+    /// Holds `status` for `frames` frames and returns the stance after them.
+    fn hold_status(app: &mut App, status: u8, frames: usize) -> RestStance {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = status;
+        for _ in 0..frames {
+            app.update();
+        }
+        *app.world().resource::<RestStance>()
     }
 
     #[test]
-    fn reconcile_never_stands_up_a_client_side_sit() {
+    fn the_server_status_poses_and_releases_the_own_character() {
         use ffxi_proto::decode::animation;
 
-        assert_eq!(
-            reconcile_rest_kind(RestKind::Sit, animation::NONE),
-            None,
-            "/sit sends no packet, so a 0 byte must not cancel it"
-        );
-        assert_eq!(
-            reconcile_rest_kind(RestKind::Sit, animation::HEALING),
-            Some(RestKind::Heal),
-            "a server-side rest still wins over the local sit"
-        );
+        for (status, kind) in [
+            (animation::HEALING, RestKind::Heal),
+            (animation::SIT, RestKind::Sit),
+        ] {
+            let mut app = rest_app();
+            assert_eq!(
+                hold_status(&mut app, animation::NONE, 60).kind,
+                RestKind::None
+            );
+            assert_eq!(hold_status(&mut app, status, 60).kind, kind);
+            assert_eq!(
+                hold_status(&mut app, animation::NONE, 60).kind,
+                RestKind::None,
+                "status {status} ended"
+            );
+        }
+    }
+
+    /// The pose owner starts the stand-up clip after this system, so the hold has to begin with
+    /// the status that ends the rest.
+    #[test]
+    fn a_server_stand_up_holds_movement_for_the_stand_up_clip() {
+        use ffxi_proto::decode::animation;
+
+        let mut app = rest_app();
+        hold_status(&mut app, animation::HEALING, 1);
+        let mut stance = hold_status(&mut app, animation::NONE, 1);
+        assert_eq!(stance.kind, RestKind::None);
+        assert!(stance.exit_blocks_movement(1.0 / 30.0));
     }
 
     #[test]

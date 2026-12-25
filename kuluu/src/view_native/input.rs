@@ -1232,7 +1232,7 @@ pub fn handle_input_system(
     mut autorun: ResMut<AutoRun>,
     mut camera: CameraInputParams,
     mut output: WorldOutputParams,
-    mut rest_stance: ResMut<kuluu_render::combat_stance::RestStance>,
+    rest_stance: Res<kuluu_render::combat_stance::RestStance>,
     mut walk_mode: ResMut<kuluu_render::combat_stance::WalkMode>,
     mut hud_capture: HudCaptureParams,
     mut world_claim: ResMut<WorldInputClaim>,
@@ -1352,24 +1352,15 @@ pub fn handle_input_system(
         let sit = |mode| {
             let _ = cmd_tx.0.try_send(AgentCommand::Sit { mode });
         };
-        let next = match rest_stance.kind {
-            RestKind::Sit => {
-                sit(kuluu_session::state::HealMode::Off);
-                RestKind::None
-            }
-
+        match rest_stance.kind {
+            RestKind::Sit => sit(kuluu_session::state::HealMode::Off),
             RestKind::Heal => {
                 let _ = cmd_tx.0.try_send(AgentCommand::Heal {
                     mode: kuluu_session::state::HealMode::Off,
                 });
-                RestKind::None
             }
-            RestKind::None => {
-                sit(kuluu_session::state::HealMode::On);
-                RestKind::Sit
-            }
-        };
-        rest_stance.kind = next;
+            RestKind::None => sit(kuluu_session::state::HealMode::On),
+        }
     }
     // Compact H is the lock-or-heal key: it locks on while a target is set and
     // heals with no target (docs/config-client-local-paired-observations-20261128.json,
@@ -1393,7 +1384,7 @@ pub fn handle_input_system(
             // lock to release) it toggles resting instead
             // (research/xim MainTool.kt::handleKeyEvents).
             LockOnToggle::NoTarget => {
-                toggle_heal(&mut rest_stance, &cmd_tx);
+                toggle_heal(&rest_stance, &cmd_tx);
                 None
             }
         };
@@ -1402,7 +1393,7 @@ pub fn handle_input_system(
         }
     }
     if just(Action::ChordHeal) {
-        toggle_heal(&mut rest_stance, &cmd_tx);
+        toggle_heal(&rest_stance, &cmd_tx);
     }
 
     if just(Action::ChordAttack) {
@@ -1452,15 +1443,14 @@ fn log_out_prompt() -> MenuStack {
     stack
 }
 
-fn toggle_heal(rest_stance: &mut kuluu_render::combat_stance::RestStance, cmd_tx: &CommandTx) {
+/// Asks the server for the other rest state. The pose changes when the server status does.
+fn toggle_heal(rest_stance: &kuluu_render::combat_stance::RestStance, cmd_tx: &CommandTx) {
     use kuluu_render::combat_stance::RestKind;
-    let (next_kind, wire_mode) = match rest_stance.kind {
-        RestKind::Heal => (RestKind::None, kuluu_session::state::HealMode::Off),
-
-        _ => (RestKind::Heal, kuluu_session::state::HealMode::On),
+    let mode = match rest_stance.kind {
+        RestKind::Heal => kuluu_session::state::HealMode::Off,
+        RestKind::Sit | RestKind::None => kuluu_session::state::HealMode::On,
     };
-    let _ = cmd_tx.0.try_send(AgentCommand::Heal { mode: wire_mode });
-    rest_stance.kind = next_kind;
+    let _ = cmd_tx.0.try_send(AgentCommand::Heal { mode });
 }
 
 pub fn publish_cursor_target_system(
@@ -2188,8 +2178,8 @@ pub fn dispatch_movement_system(
                 if let Some(stand) = stand {
                     let _ = cmd_tx.0.try_send(stand);
                 }
-                rest_stance.begin_exit();
             }
+            // The character stays down until the server status ends the rest.
             true
         } else {
             // The stand-up clip runs before the character moves (retail's cost for
@@ -6150,33 +6140,28 @@ mod tests {
     }
 
     #[test]
-    fn heal_toggle_alternates_stance_and_wire_mode() {
+    fn the_heal_toggle_asks_for_the_other_rest_state() {
         use kuluu_render::combat_stance::{RestKind, RestStance};
         use kuluu_session::state::HealMode;
 
         let (tx, mut rx) = mpsc::channel(4);
         let cmd_tx = CommandTx(tx);
-        let mut stance = RestStance::default();
-
-        toggle_heal(&mut stance, &cmd_tx);
-        assert_eq!(stance.kind, RestKind::Heal);
-        assert!(matches!(
-            rx.try_recv(),
-            Ok(AgentCommand::Heal { mode: HealMode::On })
-        ));
-
-        toggle_heal(&mut stance, &cmd_tx);
-        assert_eq!(stance.kind, RestKind::None);
-        assert!(matches!(
-            rx.try_recv(),
-            Ok(AgentCommand::Heal {
-                mode: HealMode::Off
-            })
-        ));
-
-        stance.kind = RestKind::Sit;
-        toggle_heal(&mut stance, &cmd_tx);
-        assert_eq!(stance.kind, RestKind::Heal);
+        for (kind, expected) in [
+            (RestKind::None, HealMode::On),
+            (RestKind::Heal, HealMode::Off),
+            (RestKind::Sit, HealMode::On),
+        ] {
+            let stance = RestStance {
+                kind,
+                ..Default::default()
+            };
+            toggle_heal(&stance, &cmd_tx);
+            assert_eq!(
+                rx.try_recv().ok(),
+                Some(AgentCommand::Heal { mode: expected }),
+                "{kind:?}"
+            );
+        }
     }
 
     #[test]
@@ -8287,6 +8272,88 @@ mod tests {
             assert!(
                 drive.run(SETTLE_TICKS).iter().all(|(_, pos)| *pos == prev),
                 "effect {effect} let the player move"
+            );
+        }
+    }
+
+    /// A movement key asks the server to end the rest. The character stays down, and in place,
+    /// until the status changes; then the held key moves it.
+    #[test]
+    fn a_movement_key_leaves_a_rest_at_the_server_status() {
+        use ffxi_proto::decode::animation;
+        use kuluu_render::combat_stance::{
+            reconcile_self_rest_stance_system, RestKind, RestStance,
+        };
+        use kuluu_session::state::HealMode;
+        const HELD_TICKS: usize = 90;
+
+        fn run(drive: &mut MoveDrive) -> Vec<AgentCommand> {
+            let mut sent = Vec::new();
+            for _ in 0..HELD_TICKS {
+                drive
+                    .app
+                    .world_mut()
+                    .resource_mut::<Time<Fixed>>()
+                    .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+                drive.app.update();
+                // No input plugin runs here to end the just-pressed edge.
+                drive
+                    .app
+                    .world_mut()
+                    .resource_mut::<ButtonInput<KeyCode>>()
+                    .clear();
+                sent.extend(std::iter::from_fn(|| drive.commands.try_recv().ok()));
+            }
+            sent
+        }
+        fn set_status(drive: &mut MoveDrive, status: u8) {
+            let mut scene = drive.app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_server_status = status;
+        }
+
+        for (status, kind) in [
+            (animation::HEALING, RestKind::Heal),
+            (animation::SIT, RestKind::Sit),
+        ] {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .add_systems(Update, reconcile_self_rest_stance_system);
+            set_status(&mut drive, status);
+            run(&mut drive);
+
+            drive.press(KeyCode::KeyW);
+            let sent = run(&mut drive);
+            assert!(
+                matches!(
+                    (kind, sent.as_slice()),
+                    (
+                        RestKind::Heal,
+                        [AgentCommand::Heal {
+                            mode: HealMode::Off
+                        }]
+                    ) | (
+                        RestKind::Sit,
+                        [AgentCommand::Sit {
+                            mode: HealMode::Off
+                        }]
+                    )
+                ),
+                "{sent:?}"
+            );
+            assert_eq!(drive.app.world().resource::<RestStance>().kind, kind);
+
+            set_status(&mut drive, animation::NONE);
+            let sent = run(&mut drive);
+            assert_eq!(
+                drive.app.world().resource::<RestStance>().kind,
+                RestKind::None
+            );
+            assert!(
+                sent.iter()
+                    .any(|command| matches!(command, AgentCommand::Move { .. })),
+                "{sent:?}"
             );
         }
     }
