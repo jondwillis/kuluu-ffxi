@@ -971,8 +971,8 @@
   {
    "family": "input",
    "scenario": "Held movement key during a sit sends 0x0EA mode 2 and resends about every 1 s while status is 47",
-   "status": "matched",
-   "reason": "Kuluu c8aab94ae resends at 1.04 to 1.16 s (mean within 10 percent of the reference 1000 ms rule). The single reference sample is 1.40 s.",
+   "status": "unverified",
+   "reason": "Kuluu c8aab94ae resends every 1.04 to 1.16 s (mean 1.08, n=7; 1.052 and 1.086 s at 29.4 FPS). The reference has one measured resend, 1.40 s apart (implement-084c-w345); the 1000 ms figure is the per-id refusal read from the code, not a measured interval. One sample cannot score the row: 1.08 against 1.40 is 0.77. Needs a reference c2s capture of 0x0EA with five or more resends.",
    "bead": "kuluu-next-f6s0.67.86.2",
    "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; artifacts/implement-084c-w388/res2.json; artifacts/implement-084c-w345/rep2-sitmove.json.gz",
    "identity": "november"
