@@ -89,6 +89,12 @@ pub(super) struct TitleBanner;
 
 /// The reference banner width, which holds the longest name on one line.
 const BANNER_WIDTH: Length = Length::points(240.0);
+/// The column's proportion of the screen, from the reference frame
+/// (artifacts/implement-084c-w414/02-title.png): its top, its height and the
+/// room to its right.
+const COLUMN_TOP_PERCENT: f32 = 10.4;
+const COLUMN_HEIGHT_PERCENT: f32 = 65.0;
+const COLUMN_RIGHT_PERCENT: f32 = 6.25;
 const DIM_TEXT_ALPHA: f32 = 0.45;
 const DIM_EDGE_ALPHA: f32 = 0.25;
 
@@ -113,7 +119,7 @@ fn banner_text(text: impl Into<String>, size: Length, color: Color, shadow: bool
     )
 }
 
-/// Spawns the banner column at the right edge of the title screen.
+/// Spawns the banner column near the right edge of the title screen.
 pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobby) {
     let registered = opened
         .0
@@ -125,11 +131,12 @@ pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobb
     root.spawn((
         Node {
             position_type: PositionType::Absolute,
-            right: space::MARGIN.val(),
-            top: space::MARGIN.val(),
+            right: Val::Percent(COLUMN_RIGHT_PERCENT),
+            top: Val::Percent(COLUMN_TOP_PERCENT),
+            height: Val::Percent(COLUMN_HEIGHT_PERCENT),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::FlexEnd,
-            row_gap: space::GUTTER.times(2.0).val(),
+            row_gap: space::GUTTER.times(3.5).val(),
             ..default()
         },
         Pickable::IGNORE,
@@ -144,11 +151,12 @@ pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobb
                     Hovered::default(),
                     Node {
                         width: BANNER_WIDTH.val(),
+                        // The banners share the column's height.
+                        flex_grow: 1.0,
+                        flex_basis: Val::ZERO,
                         justify_content: JustifyContent::Center,
-                        padding: UiRect::axes(
-                            space::GUTTER.times(2.0).val(),
-                            space::GUTTER.times(2.0).val(),
-                        ),
+                        align_items: AlignItems::Center,
+                        padding: UiRect::horizontal(space::GUTTER.times(2.0).val()),
                         border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
                         border_radius: BorderRadius::all(space::MARGIN.val()),
                         ..default()
