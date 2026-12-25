@@ -8,10 +8,10 @@ use super::player_search::SearchRowConfirmed;
 /// Owns confirm on the Search rows, by key and by row click. A confirmed row
 /// becomes one [`SearchRowConfirmed`]; the shell sends nothing itself.
 /// `PlayerSearchUiPlugin` takes the Area row and `SearchCriteriaPlugin` takes
-/// the criterion rows. With the results window open, Enter opens the refine
+/// the criterion and pick-list rows. With the results window open, Enter opens the refine
 /// menu instead of confirming a row. The shared menu keeps cursor movement
-/// and Escape. While the area list, a criterion window, the refine menu or
-/// the edit-comment flow is open, its owner takes the keys instead.
+/// and Escape. While the area list, a criterion window, a pick list, the
+/// refine menu or the edit-comment flow is open, its owner takes the keys instead.
 pub struct SearchMenuPlugin;
 
 impl Plugin for SearchMenuPlugin {
@@ -56,13 +56,14 @@ pub(super) fn search_menu_input_system(
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
-    // The area list, a criterion window, the refine menu, the edit-comment
-    // flow and a Mute List row own the keys while open.
+    // The area list, a criterion window, a pick list, the refine menu, the
+    // edit-comment flow and a Mute List row own the keys while open.
     if stack.search_results.is_some_and(player_row_owns_confirm)
         || stack.search_area.is_some()
         || stack.search_comment.is_some()
         || stack.search_criteria.is_some()
         || stack.search_refine.is_some()
+        || stack.search_pick.is_some()
     {
         return;
     }

@@ -1,0 +1,347 @@
+{
+ "bead": "kuluu-next-vxne.9.3",
+ "actor": "implement-0e8f-w66",
+ "date": "2026-12-24 (UTC 2026-12-25)",
+ "host": "Mac mini (JonathaMini8044.lan, macOS 15.3.1)",
+ "identities": {
+  "reference": "/Volumes/Kuluu/src/xi-ref-userdir commit 5c2bf16 (pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 plus ffxiuser-dir.patch), exe sha256 0ef1d23f030d4cdaad26ca743da9c1720e8daa27f6eaf8d5fe17cc4da9a49efa, game 30261102_0, baseline profile, 1280x720, 15 FPS, Shadecheck (jwref1102)",
+  "kuluu": "build of commit fb31be66c, run-client.py minimal-ui profile, menu profile baseline, Shadenative (jwnat1102)",
+  "server": "shared xi-trial, Ru'Lude Gardens (243), both in one party. Not timing evidence."
+ },
+ "navigation": "Config > Misc. 4 > Term Filter (the Bead title says Misc. 2; the row is on Misc. 4 in both clients).",
+ "term_source": "No game term list. The reference reads the user's own \\ffxiuser/prohibited.txt and allowed.txt (docs/term-filter-paired-observations-20261203.json; format on Bead kuluu-next-vxne.39). The Chat Language Filter's vulgar2.dic is a separate feature. Test files: prohibited.txt with one line kuluutermx; allowed.txt with one line 'kuluutermx ok'.",
+ "packets": "Reference c2s tap (reference_packet_tap.py --direction c2s) around every option change (On, Display Name Only, Off, five changes): only 0x015 position packets. Kuluu: the option is client-local config (term_filter); its packets were not captured.",
+ "option_values": {
+  "reference_0xce": {
+   "Off": 0,
+   "On": 1,
+   "Display Name Only": 2
+  },
+  "kuluu_term_filter": {
+   "On": 0,
+   "Display Name Only": 1,
+   "Off": 2
+  }
+ },
+ "table_term_in_text": [
+  {
+   "mode": "Off",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "say",
+   "sent": "kuluutermx Off say",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "party",
+   "sent": "kuluutermx Off party",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "tell",
+   "sent": "kuluutermx Off tell",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "shout",
+   "sent": "kuluutermx Off shout",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "own line echo on the sender",
+   "channel": "say, party, tell, shout",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "say",
+   "sent": "kuluutermx Off say",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "party",
+   "sent": "kuluutermx Off party",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "tell",
+   "sent": "kuluutermx Off tell",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "shout",
+   "sent": "kuluutermx Off shout",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Off",
+   "direction": "own line echo on the sender",
+   "channel": "say, party, tell, shout",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "say",
+   "sent": "kuluutermx On say",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "party",
+   "sent": "kuluutermx On party",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "tell",
+   "sent": "kuluutermx On tell",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "shout",
+   "sent": "kuluutermx On shout",
+   "reference": "line dropped",
+   "kuluu": "line dropped",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "own line echo on the sender",
+   "channel": "say, party, tell, shout",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "say",
+   "sent": "kuluutermx On say",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "party",
+   "sent": "kuluutermx On party",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "tell",
+   "sent": "kuluutermx On tell",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "shout",
+   "sent": "kuluutermx On shout",
+   "reference": "line dropped",
+   "kuluu": "line dropped",
+   "verdict": "same"
+  },
+  {
+   "mode": "On",
+   "direction": "own line echo on the sender",
+   "channel": "say, party, tell, shout",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "say",
+   "sent": "kuluutermx Display Name Only say",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "party",
+   "sent": "kuluutermx Display Name Only party",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "tell",
+   "sent": "kuluutermx Display Name Only tell",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "Kuluu sends, reference receives",
+   "channel": "shout",
+   "sent": "kuluutermx Display Name Only shout",
+   "reference": "'<sender> :  ***This message has been deleted.***'",
+   "kuluu": "'<sender> :  ***This message has been deleted.***'",
+   "verdict": "same text and drop/replace decision; the reference adds an info icon"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "own line echo on the sender",
+   "channel": "say, party, tell, shout",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "say",
+   "sent": "kuluutermx Display Name Only say",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "party",
+   "sent": "kuluutermx Display Name Only party",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "tell",
+   "sent": "kuluutermx Display Name Only tell",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "reference sends, Kuluu receives",
+   "channel": "shout",
+   "sent": "kuluutermx Display Name Only shout",
+   "reference": "'<sender> :  ***This message has been deleted.***'",
+   "kuluu": "'<sender> :  ***This message has been deleted.***'",
+   "verdict": "same text and drop/replace decision; the reference adds an info icon"
+  },
+  {
+   "mode": "Display Name Only",
+   "direction": "own line echo on the sender",
+   "channel": "say, party, tell, shout",
+   "reference": "shown unchanged",
+   "kuluu": "shown unchanged",
+   "verdict": "same"
+  }
+ ],
+ "sender_name_is_a_term": {
+  "lists": "prohibited.txt on each receiver: kuluutermx plus the other character's name (reference: Shadenative; Kuluu: Shadecheck). Lines hold neutral text.",
+  "cases": [
+   {
+    "mode": "On",
+    "channel": "shout",
+    "reference": "neutral shout from the listed sender dropped",
+    "kuluu": "shown",
+    "verdict": "different"
+   },
+   {
+    "mode": "Display Name Only",
+    "channel": "shout",
+    "reference": "replaced by 'Shadenative :  ***This message has been deleted.***'",
+    "kuluu": "shown",
+    "verdict": "different"
+   },
+   {
+    "mode": "On, Display Name Only",
+    "channel": "say, party, tell",
+    "reference": "shown",
+    "kuluu": "shown",
+    "verdict": "same"
+   },
+   {
+    "mode": "On",
+    "entry": "(n)<name>",
+    "channel": "shout with neutral text",
+    "reference": "shown",
+    "kuluu": "shown",
+    "verdict": "same"
+   },
+   {
+    "mode": "On",
+    "entry": "(n)<name>",
+    "channel": "shout whose text holds the name",
+    "reference": "dropped",
+    "kuluu": "dropped",
+    "verdict": "same"
+   }
+  ]
+ },
+ "name_surfaces": {
+  "observed": "With the other character's name listed: party list and nameplates under On and Display Name Only, and the /sea all Shade result list under On, show both names unchanged on both clients. Term Filter does not rewrite a shown name.",
+  "untested": "Check, target window, linkshell member list, bazaar and trade names; search results under Display Name Only."
+ },
+ "untested": [
+  "yell and assist lines (recorded earlier in docs/term-filter-paired-observations-20261203.json and Bead kuluu-next-vxne.42)",
+  "linkshell and emote lines",
+  "name matching case rules",
+  "allowed.txt against a sender name"
+ ],
+ "frames": "artifacts/implement-0e8f-w66/: chat_on_*, chat_off_*, set_dno_*, last_dno_k_ref.png, last_dno_r_kuluu.png, names_namedno_*, sea_on_*; rows-before.sql, rows-after.sql",
+ "restoration": "Term Filter set to Off on both clients (reference 0xce 0, Kuluu term_filter 2), party left, clients exited by stop_client.py. chars rows differ only in playtime, last_logout, lastupdate and a 0.001 z rounding; char_stats, char_look, char_flags unchanged.",
+ "golden": "docs/trial-goldens/term-filter-display-name-only-replacement.json"
+}

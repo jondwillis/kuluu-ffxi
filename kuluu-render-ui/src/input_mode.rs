@@ -897,6 +897,13 @@ pub enum MenuKind {
         slot: u8,
     },
 
+    /// Container list behind the piece list's Storage Options row; the
+    /// cursor is the row.
+    EquipSetStorage {
+        set: u8,
+        slot: u8,
+    },
+
     /// Yes/No question that replaces Options before it changes a set;
     /// the cursor is 0 Yes, 1 No.
     EquipSetConfirm {
@@ -1007,8 +1014,9 @@ pub struct MenuStack {
     /// The intent of the Party row the player chose. The party command owner
     /// takes it in the same frame.
     pub party_request: Option<crate::menu_nav::PartyIntent>,
-    /// The party-list member picker of Chg. Leader or Rmv. Member. The Party
-    /// level stays on top and drawn while it owns the keys.
+    /// The party-list member picker. The Party level stays on top while it
+    /// owns the keys; [`crate::menu_nav::PartyPickAction::closes_menus`] says
+    /// whether it stays drawn.
     pub party_pick: Option<crate::menu_nav::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,
@@ -1033,6 +1041,9 @@ pub struct MenuStack {
     pub search_criteria: Option<Box<crate::search_nav::SearchCriteriaNav>>,
     /// The refine menu cursor while the results window has refined the Search rows.
     pub search_refine: Option<usize>,
+    /// The Unity, Monstrosity or Comment list while it is open on the Search
+    /// level.
+    pub search_pick: Option<crate::search_nav::SearchPickNav>,
     /// The Search level opened from the Help Desk Mentor Search row. The
     /// results window opens alone and Escape returns to the Help Desk.
     pub search_mentor: bool,
@@ -1093,6 +1104,7 @@ impl MenuStack {
             search_comment: None,
             search_criteria: None,
             search_refine: None,
+            search_pick: None,
             search_mentor: false,
         }
     }
@@ -1104,6 +1116,7 @@ impl MenuStack {
             || self.search_comment.is_some()
             || self.search_criteria.is_some()
             || self.search_refine.is_some()
+            || self.search_pick.is_some()
     }
 
     /// Consume the one-shot open-`-` absorb flag; returns true the first time
@@ -1268,6 +1281,7 @@ impl MenuStack {
                         self.search_comment = None;
                         self.search_criteria = None;
                         self.search_refine = None;
+                        self.search_pick = None;
                         self.search_mentor = false;
                     }
                     _ => {}
@@ -1346,8 +1360,9 @@ pub struct PassiveCursorState {
     /// on the focused log window expands it, cancel contracts).
     pub chat_expanded: bool,
 
-    /// Highlighted channel tab of the full-screen log, an index into
-    /// [`kuluu_render_windows::hud::log_view::FULL_LOG_TABS`]. Entering the full log resets it.
+    /// Highlighted channel tab of the full-screen log, an index into the tabs that
+    /// [`kuluu_render_windows::hud::log_view::full_log_tabs`] returns for the chat layout.
+    /// Entering the full log resets it.
     pub full_log_tab: usize,
 
     /// Line cursor of the full-screen log, counted back from the newest line

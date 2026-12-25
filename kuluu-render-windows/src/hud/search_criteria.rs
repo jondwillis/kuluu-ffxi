@@ -4,7 +4,8 @@
 //! The reference opens each criterion in the right-hand Search window. Job,
 //! Country, Race and Rank draw pill lists; Name and the two level criteria draw
 //! a small form with OK and Cancel. The refine menu is the same window with
-//! fifteen rows. A form box takes the shared pointer until it is being typed in.
+//! fifteen rows. The Unity and Monstrosity rows open a list over the chat log,
+//! and the Comment row opens the Options list. A form box takes the shared pointer until it is being typed in.
 //! Labels come from the install's tables where they exist
 //! (`ffxi_dat::menu_text`), and the help lines come from its menu help table.
 //! The menu stack carries the open window; the native owner changes it and
@@ -12,12 +13,15 @@
 
 use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
+use ffxi_proto::map::search_comment::Genre;
 
 use super::chrome::menu_frame;
 use super::layout::{HudPlace, HudRegion};
 use super::menu_cell_art::MenuCellArtPlugin;
 use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
-use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_HEIGHT};
+use super::player_search::{SearchArea, AREA_HELP, AREA_VISIBLE_ROWS};
+use super::search_comment::{self, SearchCommentText};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::MenuLabelFace;
 use kuluu_render_core::dat_root::SharedDatRoot;
@@ -25,8 +29,8 @@ use kuluu_render_ui::input_mode::InputMode;
 
 pub use kuluu_render_ui::search_nav::{
     list_len, CriteriaKey, CriteriaKind, CriteriaOutcome, NameFocus, RangeField, SearchCriteriaNav,
-    COUNTRY_NAMES, JOB_COUNT, LEVEL_MAX, LEVEL_MIN, MASTER_LEVEL_MAX, MASTER_LEVEL_MIN,
-    NAME_MAX_LEN, RACE_NAMES,
+    SearchPickKind, SearchPickNav, COUNTRY_NAMES, JOB_COUNT, LEVEL_MAX, LEVEL_MIN,
+    MASTER_LEVEL_MAX, MASTER_LEVEL_MIN, NAME_MAX_LEN, RACE_NAMES, UNITY_LEADERS, UNITY_PICK_ROWS,
 };
 
 /// The help bar title while a criteria window or the refine menu is open.
@@ -74,6 +78,35 @@ pub const RANK_HELP_INDICES: [u16; 10] = [443, 444, 445, 446, 447, 448, 449, 450
 pub const REFINE_HELP_INDICES: [u16; 15] = [
     429, 430, 431, 432, 433, 434, 1055, 435, 968, 890, 436, 437, 913, 603, 438,
 ];
+
+/// The help line of the Unity list.
+pub const UNITY_HELP: &str = "Select a Unity.";
+/// The Unity list's first row, the player's own Unity.
+const OWN_UNITY_ROW: &str = "Unity";
+/// The Unity leaders in id order, used without an install.
+const UNITY_NAMES: [&str; UNITY_LEADERS] = [
+    "Pieuje",
+    "Ayame",
+    "Invincible Shield",
+    "Apururu",
+    "Maat",
+    "Aldo",
+    "Jakoh Wahcondalo",
+    "Naja Salaheem",
+    "Flaviria",
+    "Yoran-Oran",
+    "Sylvie",
+];
+/// The short names the reference draws beside the Unity list. Maat's and
+/// Aldo's rows were not captured.
+const UNITY_SHORT_NAMES: [&str; UNITY_PICK_ROWS] = [
+    "Unity", "Pieuje", "Ayame", "IShield", "Apururu", "Maat", "Aldo", "Jakoh", "Naja", "Flaviria",
+    "Yoran", "Sylvie",
+];
+/// The menu text entry of Unity 1; the others follow it in id order.
+const FIRST_UNITY_ENTRY: u16 = 419;
+/// Width of the pick list in panels, as the area list draws.
+const PICK_WIDTH_PANELS: f32 = 3.25;
 
 /// The fallback job name for a zero-based row, from the shared job-name
 /// table, used when the install's table is unavailable.
@@ -147,6 +180,8 @@ pub struct SearchCriteriaText {
     pub help: MenuTextTable,
     pub jobs: MenuTextTable,
     pub rows: MenuTextTable,
+    /// The menu labels, which hold the Unity names.
+    pub labels: MenuTextTable,
 }
 
 impl SearchCriteriaText {
@@ -174,6 +209,19 @@ impl SearchCriteriaText {
 
     pub fn race_name(&self, cursor: usize) -> &str {
         RACE_NAMES.get(cursor).copied().unwrap_or("")
+    }
+
+    /// The name of Unity leader `leader`, from 1.
+    pub fn unity_name(&self, leader: usize) -> &str {
+        leader
+            .checked_sub(1)
+            .and_then(|index| {
+                self.labels
+                    .get(FIRST_UNITY_ENTRY + index as u16)
+                    .filter(|name| !name.is_empty())
+                    .or_else(|| UNITY_NAMES.get(index).copied())
+            })
+            .unwrap_or("")
     }
 
     pub fn rank_name(&self, cursor: usize) -> String {
@@ -278,6 +326,67 @@ pub fn active_help(mode: &InputMode, text: Option<&SearchCriteriaText>) -> Strin
     String::new()
 }
 
+/// The open pick list on the Search level.
+pub fn pick_open(mode: &InputMode) -> Option<SearchPickNav> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    super::player_search::holds_results_level(stack)
+        .then_some(stack.search_pick)
+        .flatten()
+}
+
+/// The help line of a pick list's cursor row.
+pub fn pick_help(pick: SearchPickNav, comment: Option<&SearchCommentText>) -> String {
+    match pick.kind {
+        SearchPickKind::Unity => UNITY_HELP.to_string(),
+        SearchPickKind::Monstrosity => AREA_HELP.to_string(),
+        SearchPickKind::Comment => {
+            let genre = Genre::from_index(pick.focus.cursor).unwrap_or_default();
+            let fallback = SearchCommentText::default();
+            comment.unwrap_or(&fallback).genre_help(genre).to_string()
+        }
+    }
+}
+
+/// The rows the list over the chat log draws for a Unity or Monstrosity pick.
+fn chat_pick_list(mode: &InputMode, text: Option<&SearchCriteriaText>) -> Option<MenuList> {
+    let pick = pick_open(mode)?;
+    let row = |label: &str, note: String| MenuListRow {
+        note: Some(note),
+        ..MenuListRow::new(label)
+    };
+    let rows: Vec<MenuListRow> = match pick.kind {
+        SearchPickKind::Unity => (0..UNITY_PICK_ROWS)
+            .map(|index| {
+                let label = match index {
+                    0 => OWN_UNITY_ROW,
+                    leader => match text {
+                        Some(text) => text.unity_name(leader),
+                        None => UNITY_NAMES[leader - 1],
+                    },
+                };
+                row(label, format!("({})", UNITY_SHORT_NAMES[index]))
+            })
+            .collect(),
+        SearchPickKind::Monstrosity => SearchArea::ROWS
+            .iter()
+            .map(|area| row(area.label(), area.tag().to_string()))
+            .collect(),
+        SearchPickKind::Comment => return None,
+    };
+    Some(MenuList {
+        rows: rows
+            .into_iter()
+            .skip(pick.focus.top)
+            .take(AREA_VISIBLE_ROWS)
+            .collect(),
+        cursor: Some(pick.focus.cursor - pick.focus.top),
+        focused: true,
+        ..default()
+    })
+}
+
 /// The rows of a list criterion, in the reference's order.
 pub fn list_rows(kind: CriteriaKind, text: Option<&SearchCriteriaText>) -> Vec<String> {
     match kind {
@@ -332,6 +441,12 @@ pub(super) fn list_model(
             },
         ));
     }
+    if let Some(pick) = pick_open(mode).filter(|pick| pick.kind == SearchPickKind::Comment) {
+        return Some((
+            search_comment::GENRE_TITLE.to_string(),
+            search_comment::genre_list(pick.focus.cursor),
+        ));
+    }
     let cursor = refine_cursor(mode)?;
     let dimmed = refine_dim_rows(mode);
     Some((
@@ -377,12 +492,16 @@ impl Plugin for SearchCriteriaPresentationPlugin {
             app.add_plugins(MenuCellArtPlugin);
         }
         app.init_resource::<SearchCriteriaText>()
-            .add_systems(self.spawn_schedule, (spawn_list_window, spawn_form_windows))
+            .add_systems(
+                self.spawn_schedule,
+                (spawn_list_window, spawn_pick_list, spawn_form_windows),
+            )
             .add_systems(
                 Update,
                 (
                     load_search_criteria_text.run_if(resource_exists_and_changed::<SharedDatRoot>),
                     update_list_window.before(MenuListSet),
+                    update_pick_list.before(MenuListSet),
                     update_forms,
                 ),
             );
@@ -397,6 +516,7 @@ fn load_search_criteria_text(root: Res<SharedDatRoot>, mut text: ResMut<SearchCr
     text.help = MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_HELP_FILE_ID);
     text.jobs = MenuTextTable::open_from_root(root, ffxi_dat::menu_text::JOB_NAME_FILE_ID);
     text.rows = MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_ROW_LABEL_FILE_ID);
+    text.labels = MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_LABEL_FILE_ID);
 }
 
 const LIST_SLOTS: usize = 22;
@@ -473,6 +593,53 @@ fn update_list_window(
         return;
     };
     menu_list::present(&mut node, &mut list, want.map(|(_, list)| list));
+}
+
+#[derive(Component)]
+struct CriteriaPickList;
+
+fn spawn_pick_list(mut commands: Commands) {
+    let (list, node, fill, border) = menu_list::frame();
+    commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            CriteriaPickList,
+            // The list stands on the chat log, as the reference's does.
+            HudPlace::at(HudRegion::AboveChat),
+            list,
+            node,
+            fill,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|list| menu_list::spawn_slots(list, AREA_VISIBLE_ROWS, |_, _| {}));
+}
+
+fn update_pick_list(
+    mode: Option<Res<InputMode>>,
+    text: Option<Res<SearchCriteriaText>>,
+    mut lists: Query<(&mut Node, &mut MenuList), With<CriteriaPickList>>,
+) {
+    let Ok((mut node, mut list)) = lists.single_mut() else {
+        return;
+    };
+    let want = mode
+        .as_deref()
+        .and_then(|mode| chat_pick_list(mode, text.as_deref()));
+    menu_list::present_with_min_width(
+        &mut node,
+        &mut list,
+        want,
+        space::PANEL_WIDTH.times(PICK_WIDTH_PANELS).val(),
+    );
+    // The frame keeps its five-row height when a list has fewer rows.
+    let height = ROW_HEIGHT
+        .times(AREA_VISIBLE_ROWS as f32)
+        .plus(FRAME_PADDING.times(2.0))
+        .val();
+    if node.min_height != height {
+        node.min_height = height;
+    }
 }
 
 /// Which form window a node belongs to.
@@ -964,9 +1131,11 @@ mod tests {
         assert_eq!(ranks.len(), 10);
         assert_eq!(ranks[0], "Rank 1");
         assert_eq!(ranks[9], "Rank 10");
-        // Their requests are unobserved, so Enter stays inert.
         let mut rank = nav(CriteriaKind::Rank);
-        assert_eq!(rank.apply_key(CriteriaKey::Confirm), CriteriaOutcome::None);
+        assert_eq!(
+            rank.apply_key(CriteriaKey::Confirm),
+            CriteriaOutcome::SubmitRank(1)
+        );
     }
 
     #[test]
@@ -1077,7 +1246,7 @@ mod tests {
     }
 
     #[test]
-    fn master_level_form_opens_at_zero_and_keeps_submit_inert() {
+    fn master_level_form_opens_at_zero_and_submits_its_range() {
         let mut nav = SearchCriteriaNav::range(CriteriaKind::MasterLevel, 0, 0, RangeField::Min);
         assert_eq!(nav.kind.form_title(), "Master Level");
         assert_eq!(
@@ -1090,7 +1259,10 @@ mod tests {
         nav.apply_key(CriteriaKey::Confirm);
         nav.apply_key(CriteriaKey::Down);
         assert_eq!(nav.range_field, RangeField::Ok);
-        assert_eq!(nav.apply_key(CriteriaKey::Confirm), CriteriaOutcome::None);
+        assert_eq!(
+            nav.apply_key(CriteriaKey::Confirm),
+            CriteriaOutcome::SubmitMasterLevels(1, 1)
+        );
     }
 
     #[test]
@@ -1150,6 +1322,7 @@ mod tests {
             help: MenuTextTable::from_entries(vec![String::new(); 1060]),
             jobs: MenuTextTable::default(),
             rows: MenuTextTable::default(),
+            labels: MenuTextTable::default(),
         };
         assert_eq!(text.job_name(0), "Warrior");
         assert_eq!(text.job_name(21), "Rune Fencer");

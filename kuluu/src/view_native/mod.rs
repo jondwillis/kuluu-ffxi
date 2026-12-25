@@ -31,6 +31,7 @@ pub mod dpad_target;
 pub mod engage;
 pub mod entity_list_hud;
 pub mod equipment_status;
+mod event_ground;
 pub mod exit_watchdog;
 pub mod fishing;
 pub mod focus_target;

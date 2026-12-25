@@ -1,0 +1,370 @@
+{
+ "id": "timing-rechecks-quiet-hold-implement-0e8f-w71-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w71",
+ "beads": [
+  "kuluu-next-dwfc.7.12",
+  "kuluu-next-dwfc.7.11",
+  "kuluu-next-8g2j"
+ ],
+ "identity": {
+  "kuluu": "commit 12eac7e02, debug build of worktree implement-0e8f-w54, run-client.py --timing (30 fps cap), baseline menu profile",
+  "q1_q2": "shared xi-trial, Surveynat (charid 10), zone 82 at Mossy Stump 17114033, player at (-287.6, 86.35) heading 128",
+  "q3": "local server slot 0 --full from trove-chests (synthetic provider, not LSB behaviour), fixture aman-trove-horlais-139, Shadenative (charid 8)",
+  "host": "Mac mini"
+ },
+ "times": "UTC from host date",
+ "quiet_holds": [
+  [
+   "05:34:19",
+   "05:43:58"
+  ],
+  [
+   "05:44:12",
+   "05:55:09"
+  ],
+  [
+   "06:03:39",
+   "06:19:01"
+  ]
+ ],
+ "host_load": "Load 10 to 51 during staging and waits. Running builds of other actors continued under the holds; Kuluu fell to 0.3 to 15 fps between fast spans. Only windows at 25 fps or more are scored.",
+ "evidence": "artifacts/implement-0e8f-w71 (q12, trove, fixture)",
+ "q1_release_to_first_move": {
+  "bead": "kuluu-next-dwfc.7.12",
+  "reference": "motion in the frame the lock clears (w26 release_only)",
+  "method": "time from the control_released agent event to the first changed position_changed event; frame time from per-frame key-drive samples in the window",
+  "scored_runs": {
+   "2": {
+    "ms": 36,
+    "window_fps": 28.4,
+    "frames": 1.0
+   },
+   "4": {
+    "ms": 42,
+    "window_fps": 27.4,
+    "frames": 1.2
+   },
+   "10": {
+    "ms": 41,
+    "window_fps": 28.4,
+    "frames": 1.2
+   },
+   "11": {
+    "ms": 44,
+    "window_fps": 28.3,
+    "frames": 1.2
+   }
+  },
+  "published_pose": "The key-drive published pose changes 95 to 114 ms after the release. That pose lags the position events by a median 68 to 71 ms (2 frames) through the whole walk, so the lag is the sampling path.",
+  "not_scored": "runs 1, 3, 5 to 9: 12 to 17 fps in the window, or two queries per sample (run 1). Their packet delays were 63 to 227 ms (about 1 to 3.4 frames).",
+  "verdict": "1 frame (1.0 to 1.2) at 27.4 to 28.4 fps; within one or two frames"
+ },
+ "q2_release_to_motion_after_0x20_0": {
+  "bead": "kuluu-next-dwfc.7.11",
+  "trace": "q12/q2-run1.json",
+  "runs": 1,
+  "fps": "about 28 outside the two stalls (5 s summaries 28.0 to 28.4; the one holding the stalls read 19.9)",
+  "reference": "no motion from 0x20 0 to the event end; motion one frame after the end, 0.734 s after 0x20 0 (w26 reading_a)",
+  "kuluu": {
+   "release_0x20_0_s": 108.345,
+   "event_end_s": 109.432,
+   "first_position_change_s": 109.486,
+   "after_0x20_0_s": 1.14,
+   "after_end_s": 0.053,
+   "new_press": false,
+   "moved_before_end": false
+  },
+  "stalls": {
+   "at_SceneMapRestore_s": 0.54,
+   "after_event_end_s": 0.95,
+   "note": "The restore stall (108.26 to 108.80) covers part of the 1.09 s window; 0.63 s of rendered samples after it show no motion with the key held. Position events ran for about 0.12 s after the end, then one frame took about 0.95 s (max 945.6 ms)."
+  },
+  "open_observation": "0x20 0 to event end is 1.09 s in Kuluu (includes the 0.54 s stall) and 0.734 s in the reference; the cause is not examined.",
+  "verdict": "matches the gate acceptance: held until the end, then motion 53 ms (about 1.5 frames) after it without a new press"
+ },
+ "q3_trove_chest_fade": {
+  "bead": "kuluu-next-8g2j",
+  "reference": "run m2b: onset 0.35 s, half 0.69 to 0.81 s, end about 1.6 s; rule: opaque to 0.30 s, 0.625 at 0.75 s, gone 1.50 s (the rule itself gives half at 0.90 s)",
+  "method": "capture_windows.py window recorder (the client's capture_burst held the render rate at 10 fps), seconds from the first s2c 0x038 receipt to frame display time; projection per chest crop as in w37 alpha.py, y offset 28 px for the title bar. onset = first below 0.93, half = first below 0.50, end = first below 0.04.",
+  "runs": {
+   "run2": {
+    "fps": 27.5,
+    "max_gap_ms": 63,
+    "mimic_crop_excluded": "50x38+366+260",
+    "onset_s": [
+     0.46,
+     0.46,
+     0.46,
+     0.51
+    ],
+    "half_s": [
+     1.02,
+     1.11,
+     0.94,
+     1.14
+    ],
+    "end_s": [
+     1.86,
+     1.69,
+     1.52,
+     1.86
+    ]
+   },
+   "run3": {
+    "fps": 28.2,
+    "max_gap_ms": 63,
+    "excluded": "30x20+576+198 (curve reaches 0 at 0.93 s; not examined)",
+    "onset_s": [
+     0.47,
+     0.44,
+     0.44,
+     0.47
+    ],
+    "half_s": [
+     1.13,
+     0.9,
+     0.93,
+     1.07
+    ],
+    "end_s": [
+     1.53,
+     1.56,
+     1.53,
+     1.56
+    ]
+   },
+   "run1_not_scored": {
+    "fps": 8.6,
+    "method": "capture_burst",
+    "onset_s": 0.42,
+    "half_s": [
+     0.83,
+     0.9
+    ],
+    "end_s": [
+     1.3,
+     1.41
+    ]
+   }
+  },
+  "curves": {
+   "run2": {
+    "50x38+366+260": {
+     "0.00": 1.0,
+     "0.20": 0.41,
+     "0.30": 0.5,
+     "0.40": 0.55,
+     "0.50": 0.59,
+     "0.60": 0.26,
+     "0.70": 0.6,
+     "0.80": 0.78,
+     "0.90": 0.9,
+     "1.00": 1.05,
+     "1.10": 1.11,
+     "1.20": 1.1,
+     "1.30": 1.01,
+     "1.40": 1.01,
+     "1.50": 1.12,
+     "1.60": 1.08,
+     "1.70": 1.11,
+     "1.80": 0.9
+    },
+    "44x26+826+238": {
+     "0.00": 1.0,
+     "0.20": 1.0,
+     "0.30": 1.0,
+     "0.40": 0.93,
+     "0.50": 0.87,
+     "0.60": 0.78,
+     "0.70": 0.68,
+     "0.80": 0.63,
+     "0.90": 0.56,
+     "1.00": 0.49,
+     "1.10": 0.43,
+     "1.20": 0.36,
+     "1.30": 0.31,
+     "1.40": 0.23,
+     "1.50": 0.14,
+     "1.60": 0.08,
+     "1.70": 0.07,
+     "1.80": 0.04
+    },
+    "30x20+576+198": {
+     "0.00": 1.0,
+     "0.20": 1.0,
+     "0.30": 1.0,
+     "0.40": 0.95,
+     "0.50": 0.9,
+     "0.60": 0.83,
+     "0.70": 0.74,
+     "0.80": 0.69,
+     "0.90": 0.62,
+     "1.00": 0.55,
+     "1.10": 0.48,
+     "1.20": 0.4,
+     "1.30": 0.34,
+     "1.40": 0.25,
+     "1.50": 0.12,
+     "1.60": 0.04,
+     "1.70": 0.03,
+     "1.80": 0.02
+    },
+    "28x22+343+196": {
+     "0.00": 1.0,
+     "0.20": 1.0,
+     "0.30": 1.0,
+     "0.40": 0.94,
+     "0.50": 0.86,
+     "0.60": 0.77,
+     "0.70": 0.66,
+     "0.80": 0.6,
+     "0.90": 0.52,
+     "1.00": 0.44,
+     "1.10": 0.36,
+     "1.20": 0.27,
+     "1.30": 0.22,
+     "1.40": 0.13,
+     "1.50": 0.05,
+     "1.60": 0.0,
+     "1.70": 0.0,
+     "1.80": -0.0
+    },
+    "30x22+473+206": {
+     "0.00": 1.0,
+     "0.20": 1.0,
+     "0.30": 1.0,
+     "0.40": 0.96,
+     "0.50": 0.92,
+     "0.60": 0.85,
+     "0.70": 0.76,
+     "0.80": 0.73,
+     "0.90": 0.65,
+     "1.00": 0.58,
+     "1.10": 0.5,
+     "1.20": 0.43,
+     "1.30": 0.37,
+     "1.40": 0.27,
+     "1.50": 0.15,
+     "1.60": 0.07,
+     "1.70": 0.06,
+     "1.80": 0.04
+    }
+   },
+   "run3": {
+    "50x38+366+260": {
+     "0.00": 1.0,
+     "0.20": 1.0,
+     "0.30": 1.0,
+     "0.40": 0.97,
+     "0.50": 0.9,
+     "0.60": 0.84,
+     "0.70": 0.79,
+     "0.80": 0.72,
+     "0.90": 0.65,
+     "1.00": 0.58,
+     "1.10": 0.5,
+     "1.20": 0.42,
+     "1.30": 0.32,
+     "1.40": 0.2,
+     "1.50": 0.06,
+     "1.60": -0.0,
+     "1.70": 0.0,
+     "1.80": -0.0
+    },
+    "44x26+826+238": {
+     "0.00": 1.0,
+     "0.20": 1.0,
+     "0.30": 1.0,
+     "0.40": 0.93,
+     "0.50": 0.82,
+     "0.60": 0.72,
+     "0.70": 0.66,
+     "0.80": 0.57,
+     "0.90": 0.49,
+     "1.00": 0.42,
+     "1.10": 0.35,
+     "1.20": 0.29,
+     "1.30": 0.22,
+     "1.40": 0.14,
+     "1.50": 0.07,
+     "1.60": 0.03,
+     "1.70": 0.03,
+     "1.80": 0.03
+    },
+    "30x20+576+198": {
+     "0.00": 1.0,
+     "0.20": 0.96,
+     "0.30": 0.91,
+     "0.40": 0.89,
+     "0.50": 0.78,
+     "0.60": 0.55,
+     "0.70": 0.46,
+     "0.80": 0.29,
+     "0.90": 0.14,
+     "1.00": -0.04,
+     "1.10": -0.07,
+     "1.20": -0.06,
+     "1.30": 0.01,
+     "1.40": 0.07,
+     "1.50": 0.07,
+     "1.60": -0.06,
+     "1.70": -0.04,
+     "1.80": -0.08
+    },
+    "28x22+343+196": {
+     "0.00": 1.0,
+     "0.20": 1.0,
+     "0.30": 1.0,
+     "0.40": 0.94,
+     "0.50": 0.84,
+     "0.60": 0.74,
+     "0.70": 0.68,
+     "0.80": 0.59,
+     "0.90": 0.5,
+     "1.00": 0.42,
+     "1.10": 0.34,
+     "1.20": 0.28,
+     "1.30": 0.2,
+     "1.40": 0.12,
+     "1.50": 0.04,
+     "1.60": 0.0,
+     "1.70": 0.0,
+     "1.80": 0.0
+    },
+    "30x22+473+206": {
+     "0.00": 1.0,
+     "0.20": 1.0,
+     "0.30": 1.0,
+     "0.40": 0.96,
+     "0.50": 0.88,
+     "0.60": 0.81,
+     "0.70": 0.76,
+     "0.80": 0.68,
+     "0.90": 0.61,
+     "1.00": 0.54,
+     "1.10": 0.46,
+     "1.20": 0.38,
+     "1.30": 0.3,
+     "1.40": 0.2,
+     "1.50": 0.09,
+     "1.60": 0.03,
+     "1.70": 0.03,
+     "1.80": 0.03
+    }
+   }
+  },
+  "basis_caveat": "Window-recorder times are display times and include render and compositor latency, which request-timed bursts (w37, run1) do not. Onset read 0.09 to 0.16 s later than m2b.",
+  "verdict": "outside: half opacity 0.90 to 1.14 s against 0.69 to 0.81 s; row not changed, no fix attempted"
+ },
+ "scorecard_rows_changed": [],
+ "reel": [
+  "trove-chest-fade 20261224-02 (run3)",
+  "trove-chest-fade 20261224-03 (run2)"
+ ],
+ "fixture_restore": {
+  "character": "Surveynat",
+  "action": "After logout, UPDATE of pos_zone, pos_prevzone, pos_x/y/z, pos_rot; char_vars Quest[7][45]Prog (new row) set to 0; verified. Quests and zones blobs unchanged; playtime drifted.",
+  "local_server": "released and removed"
+ }
+}

@@ -178,10 +178,11 @@ pub(super) fn inventory_key(
     }
     let entry_count = kuluu_render::hud::menu::entry_count(kind, t.dynamic, t.dlss_supported);
     // The Items window is a stack of panes: one per accessible bag plus the
-    // Options box. Retail's "Select active window" key (Numpad + on the full
+    // Options box. The "Select active window" key (Numpad + on the full
     // keyboard) steps focus through them; Up/Down clamp at both ends and
-    // Left/Right shift cursor and page together by a full row count
-    // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
+    // Left/Right shift cursor and page together by a full row count. Unverified
+    // lead (untracked note 2026-09-11-items-window.md): does the reference do
+    // the same?
     use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey};
     use kuluu_render::hud::item_screen::step_cursor;
     if let MenuKind::ItemRetrieve {
@@ -497,9 +498,10 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
         _ => {}
     }
     if let Some(sub_action) = sub_target_action_for(action) {
-        // Retail's sub-target confirm step: the cursor always shows, seeded
-        // on the current target when it passes the mask, else self, else the
-        // nearest candidate. Escape restores this menu with its cursor.
+        // The sub-target confirm step: the cursor always shows, seeded on the current
+        // target when it passes the mask, else self, else the nearest candidate.
+        // Escape restores this menu with its cursor. Unverified lead: does the
+        // reference seed the cursor in this order?
         let return_to = InputMode::Menu(stack.clone());
         let mut next = open_sub_target(sub_action, t.target_id, t.scene_state, return_to);
         if let Some(InputMode::SubTarget(state)) = next.as_mut() {

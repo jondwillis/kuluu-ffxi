@@ -5,8 +5,12 @@
 //! result is not implemented has [`PartyIntent::Unobserved`] and does nothing.
 //!
 //! The input code records the chosen row's intent on the menu stack. The
-//! party command owner takes it from there and acts on it. Chg. Leader and
-//! Rmv. Member open a [`PartyMemberPick`] on the party list first.
+//! party command owner takes it from there and acts on it. Chg. Leader,
+//! Rmv. Member, Rearrange and Focus open a [`PartyMemberPick`] on the party
+//! list first.
+//!
+//! [`PartyRowOrder`] holds what Rearrange changed. Rearrange and Focus
+//! behaviour: docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json.
 
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
@@ -30,6 +34,7 @@ pub struct PartyMenuPlugin;
 impl Plugin for PartyMenuPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PartyMenuMemory>()
+            .init_resource::<PartyRowOrder>()
             .init_resource::<super::menu::DynamicMenu>()
             .add_systems(
                 Update,
@@ -41,6 +46,7 @@ impl Plugin for PartyMenuPlugin {
                         .before(super::menu_help_bar::MenuHelpContentSet)
                         .before(crate::hud::command_menu::CommandMenuMemorySet),
                     close_party_menu_on_role_change,
+                    drop_lapsed_row_order.before(super::party_frame::PartyFrameSet),
                     remember_party_row
                         .in_set(crate::hud::command_menu::CommandMenuMemorySet)
                         .after(close_party_menu_on_role_change),
@@ -128,6 +134,49 @@ fn close_party_menu_on_role_change(
         return;
     }
     while stack.levels.len() > stale && stack.pop() {}
+}
+
+/// The order Party > Rearrange gave the own party's list, the player first.
+/// It is client-local: no packet carries it. Empty draws the server's order.
+#[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
+pub struct PartyRowOrder(pub Vec<u32>);
+
+impl PartyRowOrder {
+    /// The sort key of a member. One outside the order sorts after it.
+    pub fn position(&self, id: u32) -> usize {
+        self.0
+            .iter()
+            .position(|&member| member == id)
+            .unwrap_or(usize::MAX)
+    }
+
+    /// Whether the party no longer has exactly the ordered members.
+    fn lapsed(&self, rows: &[u32]) -> bool {
+        !self.0.is_empty()
+            && (self.0.len() != rows.len() || rows.iter().any(|id| !self.0.contains(id)))
+    }
+}
+
+/// The own party's members on the rows the list draws.
+pub fn drawn_party_rows(snap: &SceneSnapshot, order: &PartyRowOrder) -> Vec<u32> {
+    let mut rows = super::party_frame::own_party_rows(&snap.party, snap.self_char_id);
+    rows.sort_by_key(|&id| order.position(id));
+    rows
+}
+
+/// A member joining or leaving, or a disconnect, ends the player's order.
+fn drop_lapsed_row_order(
+    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    mut order: ResMut<PartyRowOrder>,
+) {
+    let Some(scene) = scene else {
+        return;
+    };
+    let rows =
+        super::party_frame::own_party_rows(&scene.snapshot.party, scene.snapshot.self_char_id);
+    if order.lapsed(&rows) {
+        order.0.clear();
+    }
 }
 
 /// The row each Party row set was last left on. The reference reopened the
@@ -299,24 +348,17 @@ impl PartyRoleRows for PartyRole {
 
 /// Opens and checks a [`PartyMemberPick`] against the party list the hud draws.
 pub trait PartyMemberPickRows: Sized {
-    fn open(action: PartyPickAction, snap: &SceneSnapshot) -> Self;
-    fn still_applies(&self, snap: &SceneSnapshot) -> bool;
+    fn open(action: PartyPickAction, snap: &SceneSnapshot, order: &PartyRowOrder) -> Self;
+    fn still_applies(&self, snap: &SceneSnapshot, order: &PartyRowOrder) -> bool;
 }
 
 impl PartyMemberPickRows for PartyMemberPick {
-    fn open(action: PartyPickAction, snap: &SceneSnapshot) -> Self {
-        Self::open_with_rows(
-            action,
-            snap,
-            super::party_frame::own_party_rows(&snap.party, snap.self_char_id),
-        )
+    fn open(action: PartyPickAction, snap: &SceneSnapshot, order: &PartyRowOrder) -> Self {
+        Self::open_with_rows(action, snap, drawn_party_rows(snap, order))
     }
 
-    fn still_applies(&self, snap: &SceneSnapshot) -> bool {
-        self.applies_to_rows(
-            snap,
-            &super::party_frame::own_party_rows(&snap.party, snap.self_char_id),
-        )
+    fn still_applies(&self, snap: &SceneSnapshot, order: &PartyRowOrder) -> bool {
+        self.applies_to_rows(snap, &drawn_party_rows(snap, order))
     }
 }
 
@@ -383,8 +425,14 @@ const VIEW_REQUEST: PartyRow = PartyRow {
 };
 const CHANGE_LEADER_HELP: &str = "Transfer leadership to another party member.";
 const REMOVE_MEMBER_HELP: &str = "Remove member from party.";
-const REARRANGE: PartyRow = row("Rearrange", "Rearrange the party list.");
-const FOCUS: PartyRow = row("Focus", "Focus-target a party member.");
+const REARRANGE: PartyRow = PartyRow {
+    intent: PartyIntent::Rearrange,
+    ..row("Rearrange", "Rearrange the party list.")
+};
+const FOCUS: PartyRow = PartyRow {
+    intent: PartyIntent::Focus,
+    ..row("Focus", "Focus-target a party member.")
+};
 
 /// The solo Seek Party row.
 const SOLO_SEEK_ROW: usize = 0;
@@ -672,6 +720,7 @@ mod tests {
             &app.world()
                 .resource::<kuluu_render_core::snapshot::SceneState>()
                 .snapshot,
+            &Default::default(),
         ));
         app.insert_resource(InputMode::Menu(stack));
 
@@ -871,7 +920,8 @@ mod tests {
         };
         snap.party[0].act_index = 5;
         snap.party[2].act_index = 9;
-        let mut pick = PartyMemberPick::open(PartyPickAction::RemoveMember, &snap);
+        let mut pick =
+            PartyMemberPick::open(PartyPickAction::RemoveMember, &snap, &Default::default());
         assert_eq!(
             pick.rows,
             [2, 1, 3],
@@ -894,18 +944,54 @@ mod tests {
             party: vec![member(1, true), member(2, false)],
             ..Default::default()
         };
-        let pick = PartyMemberPick::open(PartyPickAction::ChangeLeader, &snap);
-        assert!(pick.still_applies(&snap));
+        let order = PartyRowOrder::default();
+        let pick = PartyMemberPick::open(PartyPickAction::ChangeLeader, &snap, &order);
+        assert!(pick.still_applies(&snap, &order));
         snap.party[1].hp = 50;
-        assert!(pick.still_applies(&snap), "a vitals update keeps it");
+        assert!(
+            pick.still_applies(&snap, &order),
+            "a vitals update keeps it"
+        );
         snap.zone_generation += 1;
-        assert!(!pick.still_applies(&snap));
+        assert!(!pick.still_applies(&snap, &order));
         snap.zone_generation -= 1;
         snap.party.truncate(1);
-        assert!(!pick.still_applies(&snap));
+        assert!(!pick.still_applies(&snap, &order));
         snap.party.clear();
         snap.self_char_id = None;
-        assert!(!pick.still_applies(&snap), "a disconnect ends it");
+        assert!(!pick.still_applies(&snap, &order), "a disconnect ends it");
+    }
+
+    #[test]
+    fn a_rearranged_order_survives_vitals_and_lapses_with_the_party() {
+        let mut app = menu_app(1, vec![member(1, true), member(2, false), member(3, false)]);
+        app.world_mut().resource_mut::<PartyRowOrder>().0 = vec![1, 3, 2];
+        let drawn = |app: &App| {
+            drawn_party_rows(
+                &app.world()
+                    .resource::<kuluu_render_core::snapshot::SceneState>()
+                    .snapshot,
+                app.world().resource::<PartyRowOrder>(),
+            )
+        };
+        app.update();
+        assert_eq!(drawn(&app), [1, 3, 2]);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .party[1]
+            .hp = 50;
+        app.update();
+        assert_eq!(drawn(&app), [1, 3, 2], "a vitals update keeps it");
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .party
+            .push(member(4, false));
+        app.update();
+        assert!(app.world().resource::<PartyRowOrder>().0.is_empty());
+        assert_eq!(drawn(&app), [1, 2, 3, 4]);
     }
 
     #[test]

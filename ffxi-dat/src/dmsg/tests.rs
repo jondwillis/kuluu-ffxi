@@ -111,6 +111,18 @@ fn narration_position_prefix_decodes_clean() {
     );
 }
 
+/// The `0x02`/`0x03` operands are signed: a negative value is a percent
+/// position, read like the 0x67 operands.
+#[test]
+fn placement_codes_are_signed() {
+    let dat = StringDat::parse(&synth(&[&[
+        CC_SET_X, 0xCE, 0xFF, CC_SET_Y, 0xAB, 0xFF, b'A',
+    ]]))
+    .expect("parse");
+    let placement = dat.placement(0).expect("placed");
+    assert_eq!((i32::from(placement.x), i32::from(placement.y)), (-50, -85));
+}
+
 /// `02 x x` stores X and `03 y y` places the line at X,Y; the operands
 /// are little-endian words. The Windurst narration's `set_x(135)`
 /// `set_y(180)` and an entry with no `0x03` show both cases.

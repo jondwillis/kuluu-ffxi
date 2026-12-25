@@ -106,6 +106,48 @@ class ReelTest(unittest.TestCase):
         self.assertTrue((self.root / "stills" / "ice-cluster" / "reference__pair.png").exists())
         self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "stills")
 
+    def test_two_stills_of_one_name_are_both_kept_and_a_repeat_adds_no_entry(self):
+        (self.base / "a").mkdir()
+        (self.base / "b").mkdir()
+        (self.base / "a" / "frame.png").write_bytes(PNG)
+        (self.base / "b" / "frame.png").write_bytes(PNG + b"other")
+        first = reel.still(self.root, "ice-cluster", [self.base / "a" / "frame.png"], side="kuluu", note="one")
+        second = reel.still(self.root, "ice-cluster", [self.base / "b" / "frame.png"], side="kuluu")
+        again = reel.still(self.root, "ice-cluster", [self.base / "a" / "frame.png"], side="kuluu", note="better")
+        self.assertEqual((first, second, again), (["kuluu__frame.png"], ["kuluu__frame-2.png"], ["kuluu__frame.png"]))
+        stills = reel.load(self.root)["shots"]["ice-cluster"]["stills"]
+        self.assertEqual([(s["file"], s["note"]) for s in stills],
+                         [("kuluu__frame.png", "better"), ("kuluu__frame-2.png", None)])
+        self.assertEqual((self.root / "stills" / "ice-cluster" / "kuluu__frame-2.png").read_bytes(), PNG + b"other")
+
+    def test_an_excerpt_files_only_its_seconds_and_shifts_the_start(self):
+        record = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("long", 1 / 30, count=90)}, start=1.0, end=2.0)
+        side = record["sides"]["kuluu"]
+        self.assertEqual((side["frames"], side["first"], side["excerpt_s"]), (31, "f000030.png", [1.0, 2.0]))
+        self.assertAlmostEqual(side["start_wall"], 101.5, places=3)
+        filed = self.root / "footage" / "ice-cluster" / record["take"] / "kuluu"
+        self.assertEqual(len(list(filed.glob("f*.png"))), 31)
+        self.assertFalse((filed / "timestamps.json").exists())
+        self.assertTrue((filed / "frames.ffconcat").exists())
+        with self.assertRaises(SystemExit):
+            reel.take(self.root, "ice-cluster", {"kuluu": self.base / "long"}, start=9.0)
+
+    def test_drop_moves_a_take_or_still_to_rejected_and_resets_the_status(self):
+        record = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("k", 1 / 30), "reference": self.burst("r", 1 / 30)})
+        self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "captured")
+        moved = reel.drop(self.root, "ice-cluster", take_id=record["take"])
+        self.assertTrue((moved / "kuluu" / "f000000.png").exists())
+        self.assertFalse((self.root / "footage" / "ice-cluster" / record["take"]).exists())
+        shot = reel.load(self.root)["shots"]["ice-cluster"]
+        self.assertEqual((shot["takes"], shot["status"]), ([], "planned"))
+        (self.base / "s.png").write_bytes(PNG)
+        reel.still(self.root, "ice-cluster", [self.base / "s.png"])
+        self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "stills")
+        self.assertTrue(reel.drop(self.root, "ice-cluster", still_file="s.png").exists())
+        self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "planned")
+        with self.assertRaises(SystemExit):
+            reel.drop(self.root, "ice-cluster", still_file="s.png")
+
     def test_encode_uses_the_concat_list_and_skips_stills(self):
         record = reel.take(self.root, "ice-cluster", {"kuluu": self.burst("k", 1 / 30)})
         side_dir = self.root / "footage" / "ice-cluster" / record["take"] / "kuluu"

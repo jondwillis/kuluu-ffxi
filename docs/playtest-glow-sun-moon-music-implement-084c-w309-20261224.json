@@ -1,0 +1,38 @@
+{
+  "bead": "kuluu-next-q8f1e.3",
+  "actor": "implement-084c-w309",
+  "date": "2026-12-24",
+  "host": "laptop (MacBook M1 Max), loaded by other workers' clients; no cargo target lease held during item 4",
+  "identity": {
+    "kuluu": "324cc2919 (build/implement-084c-w269/bin/kuluu-324cc2919), baseline profile",
+    "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 1280x720, 15 FPS",
+    "server": "own local server slot 1 (--why time), synthetic provider, not LSB-produced behaviour",
+    "evidence": "artifacts/implement-084c-w309"
+  },
+  "item_8_screen_glow": {
+    "result": "right",
+    "setup": "!zone 31, !cs 15, Kuluu --timing; Enter every 5 s",
+    "measurement": "390-frame burst (about 22 fps achieved) from 37 s after the start, with gef2 g101 live and the event camera moving (median 0.6 yalm/s, forward about 0.85 yalm/s, vertical 0.1 to 0.36 yalm/s). Darkest 1st-percentile level in the top, left, right and interior regions stayed 97 to 102 in every frame; largest frame-to-frame step 12 levels.",
+    "largest_shift_px": "0 visible. g101 is a full-screen additive wash, so only a shift that uncovers a screen edge can be measured. No frame had an uncovered edge. A one-frame lag at this speed is estimated at 50 to 90 px of 1440.",
+    "limits": "No build without the fix was run. The bottom edge is under the chat window or saturated floor."
+  },
+  "item_5_sun_moon": {
+    "result": "right",
+    "method": "Paired frames on one server clock, !setweather 0, camera facing east, standoff 4. No stored frame covered these zones, so all reference frames are fresh.",
+    "sun": {"61 Mount Zhayolm, 8.4 h": "disc and corona match; core RGB ref 246/238/165, Kuluu 244/236/163", "260 Yahse, 8.2 h": "glare and rays match", "103 Valkurm, 8.5 h": "glare and rays match"},
+    "moon": {"260 Yahse, 20.2 h": "same phase and maria; disc mean ref 140/133/213, Kuluu 137/134/218", "103 Valkurm, 20.6 h": "same disc and phase", "51 Wajaom, 20.6 h": "same phase and texture", "61 Mount Zhayolm, 20.1 h": "hidden by overcast in both"},
+    "scorecard_rows_contradicted": "none",
+    "other_difference": "260 Yahse: Kuluu draws a pale wavy band on the sea near the horizon, by day and night, that the reference frames do not show. Filed as its own Bead."
+  },
+  "item_4_music": {
+    "result": "right",
+    "setup": "Kuluu --timing --sound --master-volume 0.001, FFXI_PERF_TRACE=1; fight against a synmob in East Ronfaure (101)",
+    "measured": [
+      {"case": "enter Al Zahbi, 149 to 178", "switch_to_start_s": 1.396, "longest_frame_2s_ms": 490.4, "longest_frame_30s_ms": 490.4, "longest_after_start_2s_ms": 118.6, "note": "the long frames are zone-load frames before the start; the first frame after the start is 32 ms"},
+      {"case": "zone to East Ronfaure, 178 to 109", "switch_to_start_s": 1.753, "longest_frame_2s_ms": 834.7, "longest_frame_30s_ms": 834.7, "longest_after_start_2s_ms": 70.3, "note": "the 835 ms zone-load frame ends at the start; the next frame is 19 ms"},
+      {"case": "fight start, 109 to 101", "switch_to_start_s": 1.217, "longest_frame_2s_ms": 86.0, "longest_frame_30s_ms": 86.0},
+      {"case": "fight end, 101 to 109", "switch_to_start_s": 1.213, "longest_frame_2s_ms": 70.8, "longest_frame_30s_ms": 86.0}
+    ],
+    "limits": "Switch and start times are the client's audio log lines; the 1.0 s fade and 0.2 s gap are not measured from audio output. Median frame time was 34 ms."
+  }
+}

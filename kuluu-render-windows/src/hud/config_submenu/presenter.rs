@@ -26,6 +26,7 @@ use crate::hud::config_page::{
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
 use crate::hud::menu_list::ROW_HEIGHT;
+use crate::hud::pixel_shape;
 use crate::hud::style::{self, space, theme, Length};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -37,8 +38,6 @@ const CHIP_WIDTH: Length = Length::points(30.0);
 const CHIP_HEIGHT: Length = Length::points(12.0);
 const CHIP_SIZE: Length = Length::points(9.0);
 const CHIP_GAP: Length = Length::points(10.0);
-const ARROW_WIDTH: Length = Length::points(10.0);
-const ARROW_HEIGHT: Length = Length::points(5.0);
 const LIST_INDENT: Length = Length::points(28.0);
 /// The width a colour row leaves its label: the pane less the frame border,
 /// the row indent and the scroll bar with its margin.
@@ -47,6 +46,13 @@ const COLOR_LABEL_ROOM_PT: f32 = space::LIST_PANE_WIDTH.pt()
     - LIST_INDENT.pt()
     - INDENT.pt()
     - space::SCROLL_BAR_WIDTH.pt();
+/// The width a Log row leaves its label: the pane less the frame border, the
+/// row indent and the chip with its gap.
+const LOG_LABEL_ROOM_PT: f32 = space::LIST_PANE_WIDTH.pt()
+    - 2.0 * HAIRLINE.pt()
+    - LIST_INDENT.pt()
+    - CHIP_WIDTH.pt()
+    - CHIP_GAP.pt();
 /// The reference spaces Font Colors rows wider than menu rows.
 const COLOR_ROW_HEIGHT: Length = ROW_HEIGHT.plus(space::GUTTER);
 const SAMPLE_HEIGHT: Length = ROW_HEIGHT.times(3.0);
@@ -57,7 +63,6 @@ const BUTTON_SIZE: Length = ROW_HEIGHT.times(2.0);
 const BUTTON_GAP: Length = Length::points(4.0);
 
 const HEADING_BAR: Color = Color::srgba_u8(115, 102, 140, 140);
-const ARROW_FILL: Color = Color::srgb_u8(219, 26, 41);
 const CHIP_FILL: Color = Color::srgb_u8(110, 92, 80);
 const CHIP_EDGE: Color = Color::srgb_u8(60, 48, 40);
 const TRACK_FILL: Color = Color::srgb_u8(51, 59, 107);
@@ -256,18 +261,6 @@ fn spawn_list_window(mut commands: Commands) {
         });
 }
 
-fn spawn_arrow(strip: &mut ChildSpawnerCommands) {
-    strip.spawn((
-        Node {
-            width: ARROW_WIDTH.val(),
-            height: ARROW_HEIGHT.val(),
-            border_radius: BorderRadius::all(Val::Percent(50.0)),
-            ..default()
-        },
-        BackgroundColor(ARROW_FILL),
-    ));
-}
-
 fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
     panel
         .spawn((
@@ -284,7 +277,7 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
             ])),
         ))
         .with_children(|strip| {
-            spawn_arrow(strip);
+            pixel_shape::spawn_page_arrow(strip, Node::default(), true);
             crate::hud::config_page::spawn_title_text(
                 strip,
                 Node {
@@ -293,7 +286,7 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
                 },
                 LogTitle,
             );
-            spawn_arrow(strip);
+            pixel_shape::spawn_page_arrow(strip, Node::default(), false);
         });
     let most_rows = RowGroup::ALL
         .into_iter()
@@ -340,7 +333,7 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
                         bevy::picking::Pickable::IGNORE,
                     ));
                 });
-                line.spawn((LogLabelText { row }, label("", theme::TEXT)));
+                line.spawn((LogLabelText { row }, row_label("", theme::TEXT)));
             });
     }
 }
@@ -660,7 +653,15 @@ type ListTexts<'w, 's> = ParamSet<
                 &'static mut LetterSpacing,
             ),
         >,
-        Query<'static, 'static, (&'static LogLabelText, &'static mut Text)>,
+        Query<
+            'static,
+            'static,
+            (
+                &'static LogLabelText,
+                &'static mut Text,
+                &'static mut LetterSpacing,
+            ),
+        >,
     ),
 >;
 
@@ -772,9 +773,10 @@ fn style_list_window(
                 .is_some_and(|row| values.get(row.log[window.index()]) != 0);
             set!(text.0, if on { "ON" } else { "OFF" }.to_string());
         }
-        for (line, mut text) in &mut texts.p4() {
+        for (line, mut text, mut spacing) in &mut texts.p4() {
             let want = rows.get(line.row).map_or("", |row| row.log_label);
             set!(text.0, want.to_string());
+            spacing.set_if_neq(LetterSpacing::Px(row_tracking_px(want, LOG_LABEL_ROOM_PT)));
         }
     }
     let Some((colors, rows)) = colors else {

@@ -47,6 +47,14 @@ A key that goes out more than `--max-late` seconds late ends the replay with exi
 Other key-drive queries during the replay can delay a key, because the listener serves one peer.
 Check that the event's first actor motion starts at the recorded time. A late event start moves every later prompt.
 
+Event 36 (Ceizak Battlegrounds) has three stored reference halves:
+
+- From 16 to 34 s, compare `17846781` with `artifacts/implement-084c-w306/run1` or `artifacts/implement-084c-w182/event30`.
+  Do not use `artifacts/implement-084c-w240/run1` there. The old schedule had a key at 20.476 s that closed a message 1.24 s early in that run.
+- The w306 run was not taken on a quiet host: a build ran beside it. Compare its frame counts, not wall time.
+  Its trace reads held the client at 131 s and 366 s, so use w182 or w240 for `17846781` from 368 to 376 s.
+- Count the first walk from the event's first frame (337 frames in all three halves), because the event start moves by up to 0.4 s.
+
 ### Slash sweeps
 
 `pair_drive.py slash '/help' --timeout 8 --settle 1` (script step `{"do":"slash","line":"/help"}`) sends one slash line to each side and returns only the chat lines it caused.

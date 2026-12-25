@@ -76,6 +76,14 @@ pub const CONFIG_CATEGORY_ENTRIES: &[&str] = &[
 
 pub const CONFIG_ADVANCED: &str = "Advanced";
 
+/// Whether an item is equipped in the first linkshell slot.
+fn linkshell_equipped(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snapshot
+        .self_chat_sources
+        .as_ref()
+        .is_some_and(|sources| sources.linkshell_name(0).is_some())
+}
+
 /// Search rows the reference draws dimmed for a solo character without
 /// friends or linkshells; the cursor still lands on them.
 pub fn search_entry_dimmed(label: &str) -> bool {
@@ -908,7 +916,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         // Drawn by `hud::macro_editor`; the keys move a 2x10 grid.
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => &[],
         // Drawn by `hud::equip_set`; its owner moves the grid and piece list.
-        MenuKind::EquipSetEdit { .. } | MenuKind::EquipSetPiece { .. } => &[],
+        MenuKind::EquipSetEdit { .. }
+        | MenuKind::EquipSetPiece { .. }
+        | MenuKind::EquipSetStorage { .. } => &[],
         MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => {
             DROP_CONFIRM_ENTRIES
         }
@@ -974,7 +984,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         }
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => "Macro",
         MenuKind::EquipSetEdit { .. } => "Equipment",
-        MenuKind::EquipSetPiece { .. } => "Storage Options",
+        MenuKind::EquipSetPiece { .. } | MenuKind::EquipSetStorage { .. } => "Storage Options",
         MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => "Options",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
@@ -1035,6 +1045,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::MacroEdit { .. }
             | MenuKind::EquipSetEdit { .. }
             | MenuKind::EquipSetPiece { .. }
+            | MenuKind::EquipSetStorage { .. }
     )
 }
 
@@ -1069,6 +1080,10 @@ pub struct MainMenuTitle;
 /// The title row of the general menu pane.
 #[derive(Component)]
 pub struct MainMenuTitleRow;
+
+/// The page arrows beside the general menu pane, shown for the two-page Root.
+#[derive(Component)]
+pub(super) struct MainMenuPageArrows;
 
 #[derive(Component)]
 pub struct MainMenuRow {
@@ -1239,6 +1254,10 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
                 style::spawn_title(row, MainMenuTitle, "");
             });
             pane.commands().entity(title_row).insert(MainMenuTitleRow);
+            let arrows = menu_list::spawn_side_page_arrows(pane);
+            pane.commands()
+                .entity(arrows)
+                .insert((MainMenuPageArrows, Visibility::Hidden));
             menu_list::spawn_slots(pane, MAX_ENTRY_COUNT, |row, slot| {
                 row.insert((
                     MainMenuRow { slot },
@@ -2167,6 +2186,13 @@ fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pan
     if super::player_search::hides_search_rows(stack) || super::row_options::replaces_rows(stack) {
         return None;
     }
+    if stack
+        .party_pick
+        .as_ref()
+        .is_some_and(|pick| pick.action.closes_menus())
+    {
+        return None;
+    }
     let view = current_view(stack)?;
     // `EmoteListUiPlugin` draws its own window.
     if view.kind == MenuKind::EmoteList {
@@ -2290,21 +2316,7 @@ pub(super) fn update_main_menu(
             (**text).clone_from(&want_title);
         }
     }
-    // A pane with no title draws the full-width top rule instead of the sides.
-    let full_rule = if want_title.is_empty() {
-        Visibility::Inherited
-    } else {
-        Visibility::Hidden
-    };
-    for children in &title_rules.title_rows {
-        for child in children.iter() {
-            if let Ok(mut visibility) = title_rules.full_rules.get_mut(child) {
-                if *visibility != full_rule {
-                    *visibility = full_rule;
-                }
-            }
-        }
-    }
+    title_rules.show(view.kind, want_title.is_empty());
 
     // A retained parent list keeps its cursor colour and gives the pointer
     // to the page drawn over it.
@@ -2374,7 +2386,9 @@ pub(super) fn update_main_menu(
             let disabled = (view.kind == MenuKind::Root
                 && dynamic.root_entry_disabled_at(list_idx))
                 || provided.is_some_and(|row| !row.enabled)
-                || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
+                || (view.kind == MenuKind::Search
+                    && search_entry_dimmed(&label_owned)
+                    && !(label_owned == "Linkshell" && linkshell_equipped(&scene.snapshot)))
                 || matches!(view.kind, MenuKind::Party(role)
                 if role.row(list_idx).is_some_and(|row| {
                     !row.enabled
@@ -2485,11 +2499,61 @@ pub(super) struct MenuRowSources<'w> {
     images: Option<ResMut<'w, Assets<Image>>>,
 }
 
-/// The menu pane's title row and the full-width rule it shows when untitled.
+/// The menu pane's title row, the full-width rule it shows when untitled, and
+/// its page arrows.
 #[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct TitleRuleVisibility<'w, 's> {
     title_rows: Query<'w, 's, &'static Children, With<MainMenuTitleRow>>,
-    full_rules: Query<'w, 's, &'static mut Visibility, With<crate::hud::chrome::TitleRuleFull>>,
+    full_rules: Query<
+        'w,
+        's,
+        &'static mut Visibility,
+        (
+            With<crate::hud::chrome::TitleRuleFull>,
+            Without<MainMenuPageArrows>,
+        ),
+    >,
+    page_arrows: Query<
+        'w,
+        's,
+        &'static mut Visibility,
+        (
+            With<MainMenuPageArrows>,
+            Without<crate::hud::chrome::TitleRuleFull>,
+        ),
+    >,
+}
+
+impl TitleRuleVisibility<'_, '_> {
+    /// Shows the parts of the pane frame that `kind` draws.
+    fn show(&mut self, kind: MenuKind, untitled: bool) {
+        // A pane with no title draws the full-width top rule instead of the
+        // sides.
+        let full_rule = if untitled {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        for children in &self.title_rows {
+            for child in children.iter() {
+                if let Ok(mut visibility) = self.full_rules.get_mut(child) {
+                    visibility.set_if_neq(full_rule);
+                }
+            }
+        }
+        // The reference draws the page arrows on both Root pages, also while a
+        // window is drawn over the list
+        // (docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json,
+        // `commands_menu_page_arrows`).
+        let arrows = if kind == MenuKind::Root {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        for mut visibility in &mut self.page_arrows {
+            visibility.set_if_neq(arrows);
+        }
+    }
 }
 
 /// The pane title, with a `1/2` page marker appended for the Root Command
@@ -3611,6 +3675,41 @@ mod tests {
         assert_eq!(rows.len(), ROOT_ENTRIES.len() - ROOT_PAGE_1_LEN);
         assert!(rows.iter().any(|(_, t)| t.contains("Config")));
         assert!(!rows.iter().any(|(_, t)| t.contains("Status")));
+    }
+
+    #[test]
+    fn the_root_menu_shows_page_arrows_on_both_pages_and_its_submenus_do_not() {
+        fn shown(app: &mut App) -> (Visibility, Vec<bool>) {
+            let world = app.world_mut();
+            let visibility = *world
+                .query_filtered::<&Visibility, With<MainMenuPageArrows>>()
+                .single(world)
+                .expect("the pane has one arrow line");
+            let mut sides: Vec<bool> = world
+                .query::<&crate::hud::pixel_shape::PageArrow>()
+                .iter(world)
+                .map(|arrow| arrow.points_left)
+                .collect();
+            sides.sort_unstable();
+            (visibility, sides)
+        }
+
+        let config = ROOT_ENTRIES.iter().position(|e| *e == "Config").unwrap();
+        for cursor in [0, config] {
+            let mut app = root_menu_app(cursor);
+            assert_eq!(
+                shown(&mut app),
+                (Visibility::Inherited, vec![false, true]),
+                "page of row {cursor}"
+            );
+        }
+
+        let mut app = root_menu_app(0);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(shown(&mut app).0, Visibility::Hidden);
     }
 
     #[test]

@@ -64,8 +64,9 @@ impl ActorContact {
         false
     }
 
-    /// No candidate overlapping this tick: retail clears all three fields, so
-    /// the next approach gets a fresh budget.
+    /// No candidate overlapping this tick: all three fields clear, so the next
+    /// approach gets a fresh budget. Unverified lead: does the reference clear
+    /// them?
     pub fn clear(&mut self) {
         self.target = None;
         self.ticks_left = 0.0;

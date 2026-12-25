@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import subprocess
 import tempfile
@@ -68,9 +69,11 @@ class ScanPatternTest(unittest.TestCase):
     def test_game_and_build_paths_are_blocked(self):
         for path in ["build/game-installs/x/ROM/0/0.DAT", "reference/xi-on-anything/generated/a.c",
                      "target-perf/debug/kuluu", ".beads/embeddeddolt/x", "local-login.json",
-                     "reel/footage/ice-cluster/20261224-01/kuluu/f000000.png", "reel/shots.json"]:
+                     "reel/footage/ice-cluster/20261224-01/kuluu/f000000.png", "reel/takes/shot/t01.mov",
+                     "reel/shots.json", "docs/reel/frame.png"]:
             self.assertTrue(hub_push.BLOCKED_PATHS.search(path), path)
-        for path in ["scripts/goal", "docs/parity-scorecard.json", "kuluu-render/src/hud/mod.rs"]:
+        for path in ["scripts/goal", "docs/parity-scorecard.json", "kuluu-render/src/hud/mod.rs",
+                     "scripts/reel.py", "docs/reel.md", "docs/reel-shots.json", "scripts/test_reel.py"]:
             self.assertFalse(hub_push.BLOCKED_PATHS.search(path), path)
         for path in ["target/.metadata_never_index", "build/.metadata_never_index", "artifacts/.metadata_never_index",
                      "reel/.metadata_never_index"]:
@@ -177,6 +180,41 @@ class HubRepoTest(unittest.TestCase):
         self.assertIn("joined scorecard rows", self.quietly(hub_push.sync))
         rows = hub_push.scorecard_store.load_at("HEAD", self.here)["rows"]
         self.assertEqual(sorted(row["scenario"] for row in rows), ["base", "ours", "theirs"])
+        self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
+
+    def change_log(self, clone, changes, start="2026-12-12"):
+        path = clone / hub_push.CHANGE_LOG
+        path.parent.mkdir(parents=True, exist_ok=True)
+        entries = ",\n".join('    ' + json.dumps({"date": "2026-12-24", "change": c}) for c in changes)
+        path.write_text('{\n  "start": "%s",\n  "changes": [\n%s\n  ],\n  "verdict": null\n}\n' % (start, entries))
+        sh(clone, "add", hub_push.CHANGE_LOG)
+        sh(clone, "commit", "-q", "-m", "log a change")
+
+    def test_sync_joins_change_log_entries_that_each_host_appended(self):
+        self.change_log(self.here, ["base"])
+        sh(self.here, "push", "-q", "origin", f"{hub_push.LOCAL}:{hub_push.HUB}")
+        sh(self.there, "pull", "-q", "origin", hub_push.HUB)
+        self.change_log(self.there, ["base", "theirs"])
+        sh(self.there, "push", "-q", "origin", f"HEAD:{hub_push.HUB}")
+        self.change_log(self.here, ["base", "ours one", "ours two"])
+        self.assertIn("change log entries", self.quietly(hub_push.sync))
+        log = json.loads((self.here / hub_push.CHANGE_LOG).read_text())
+        self.assertEqual([c["change"] for c in log["changes"]], ["base", "theirs", "ours one", "ours two"])
+        self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
+        self.assertEqual(sh(self.here, "status", "--porcelain"), "")
+
+    def test_sync_stops_when_the_change_log_differs_outside_its_list(self):
+        self.change_log(self.here, ["base"])
+        sh(self.here, "push", "-q", "origin", f"{hub_push.LOCAL}:{hub_push.HUB}")
+        sh(self.there, "pull", "-q", "origin", hub_push.HUB)
+        self.change_log(self.there, ["base", "theirs"], start="2026-12-13")
+        sh(self.there, "push", "-q", "origin", f"HEAD:{hub_push.HUB}")
+        self.change_log(self.here, ["base", "ours"], start="2026-12-14")
+        head = sh(self.here, "rev-parse", "HEAD")
+        with self.assertRaises(SystemExit) as stop:
+            self.quietly(hub_push.sync)
+        self.assertIn("outside its `changes` list", str(stop.exception.code))
+        self.assertEqual(sh(self.here, "rev-parse", "HEAD"), head)
         self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
 
     def test_sync_stops_when_both_hosts_changed_one_row(self):

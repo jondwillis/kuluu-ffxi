@@ -2,9 +2,10 @@
 //!
 //! The menu input records the row's intent on the menu stack. This owner
 //! sends the party command, prints the setting line and moves the menu. It
-//! also opens the party-list member picker of Chg. Leader and Rmv. Member,
-//! sends the command for the picked member and closes the picker when the
-//! party or the zone changes.
+//! also opens the party-list member picker of Chg. Leader, Rmv. Member,
+//! Rearrange and Focus, acts on the picked member and closes the picker when
+//! the party or the zone changes. Rearrange and Focus change client state and
+//! send nothing.
 
 use bevy::prelude::*;
 use kuluu_render::audio::SfxEvent;
@@ -12,6 +13,7 @@ use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigKey};
 use kuluu_render::hud::party_menu::{
     level_sync_designee, LevelSyncQuestion, LevelSyncState, PartyIntent, PartyLanguagesEdit,
     PartyMemberPick, PartyMemberPickRows, PartyMenuMemory, PartyPickAction, PartyRole,
+    PartyRowOrder,
 };
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuStack};
@@ -19,8 +21,10 @@ use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
+use crate::view_native::focus_target::{self, FocusChange, FocusTarget};
 use crate::view_native::input::CommandTx;
 use crate::view_native::text_input::{PlayerSearchSubmit, SearchList, SearchOrigin};
+use crate::view_native::AppPhase;
 
 /// The notice "Current setting: Your treasure is being pooled.".
 const NOTICE_TREASURE_POOLED: u16 = 0;
@@ -35,6 +39,14 @@ impl Plugin for PartyMenuActionsPlugin {
             .add_message::<SfxEvent>()
             .add_message::<PlayerSearchSubmit>()
             .init_resource::<YesNoPrompt>()
+            .add_systems(
+                OnExit(AppPhase::InGame),
+                |order: Option<ResMut<PartyRowOrder>>| {
+                    if let Some(mut order) = order {
+                        order.0.clear();
+                    }
+                },
+            )
             .add_systems(
                 Update,
                 (
@@ -64,6 +76,7 @@ fn apply_party_request(
     mut sfx: MessageWriter<SfxEvent>,
     mut searches: MessageWriter<PlayerSearchSubmit>,
     memory: Option<Res<PartyMenuMemory>>,
+    order: Option<Res<PartyRowOrder>>,
 ) {
     let (Some(mut mode), Some(scene)) = (mode, scene) else {
         return;
@@ -222,16 +235,26 @@ fn apply_party_request(
             }
         }
         PartyIntent::ChangeLeader => {
-            stack.party_pick = Some(PartyMemberPick::open(
+            open_pick(
+                stack,
                 PartyPickAction::ChangeLeader,
-                &scene.snapshot,
-            ));
+                &scene,
+                order.as_deref(),
+            );
         }
         PartyIntent::RemoveMember => {
-            stack.party_pick = Some(PartyMemberPick::open(
+            open_pick(
+                stack,
                 PartyPickAction::RemoveMember,
-                &scene.snapshot,
-            ));
+                &scene,
+                order.as_deref(),
+            );
+        }
+        PartyIntent::Rearrange => {
+            open_pick(stack, PartyPickAction::Rearrange, &scene, order.as_deref());
+        }
+        PartyIntent::Focus => {
+            open_pick(stack, PartyPickAction::Focus, &scene, order.as_deref());
         }
         // The reference sent one config-flag packet for the raised or lowered
         // bit and kept the Party rows open; the server's 0x0B4 reply sets the
@@ -257,6 +280,20 @@ fn apply_party_request(
             });
         }
     }
+}
+
+fn open_pick(
+    stack: &mut MenuStack,
+    action: PartyPickAction,
+    scene: &kuluu_render::SceneState,
+    order: Option<&PartyRowOrder>,
+) {
+    let fallback = PartyRowOrder::default();
+    stack.party_pick = Some(PartyMemberPick::open(
+        action,
+        &scene.snapshot,
+        order.unwrap_or(&fallback),
+    ));
 }
 
 /// Puts a freshly pushed list on the row it was left on.
@@ -387,14 +424,17 @@ fn publish_level_sync_question(
     }
 }
 
-/// Sends the command for a confirmed pick and closes a picker whose party or
-/// zone changed. The command is the one '/pcmd leader <name>' or
-/// '/pcmd kick <name>' sends (docs/party-menu-observations.json
+/// Acts on a confirmed pick and closes a picker whose party or zone changed.
+/// The leader and kick commands are those '/pcmd leader <name>' and
+/// '/pcmd kick <name>' send (docs/party-menu-observations.json
 /// `member_picker`).
 fn apply_party_pick(
     mode: Option<ResMut<InputMode>>,
     scene: Option<Res<kuluu_render::SceneState>>,
     cmd_tx: Option<Res<CommandTx>>,
+    mut order: Option<ResMut<PartyRowOrder>>,
+    mut focus: Option<ResMut<FocusTarget>>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     let (Some(mut mode), Some(scene)) = (mode, scene) else {
         return;
@@ -406,8 +446,47 @@ fn apply_party_pick(
         return;
     };
     let snapshot = &scene.snapshot;
-    let applies = pick.still_applies(snapshot);
+    let applies = match order.as_deref() {
+        Some(order) => pick.still_applies(snapshot, order),
+        None => pick.still_applies(snapshot, &PartyRowOrder::default()),
+    };
     if applies && !pick.confirmed {
+        return;
+    }
+    if applies && pick.action.closes_menus() {
+        let InputMode::Menu(stack) = &mut *mode else {
+            return;
+        };
+        let Some(pick) = stack.party_pick.as_mut() else {
+            return;
+        };
+        if pick.action == PartyPickAction::Rearrange {
+            if pick.pick_swap(snapshot.self_char_id) {
+                if let Some(order) = order.as_mut() {
+                    order.0 = pick.rows.clone();
+                }
+            }
+            return;
+        }
+        // Enter on the own row does nothing.
+        let Some(id) = pick
+            .member()
+            .filter(|&id| Some(id) != snapshot.self_char_id)
+        else {
+            pick.confirmed = false;
+            return;
+        };
+        if let (Some(focus), Some(name)) = (focus.as_mut(), member_name(snapshot, id)) {
+            let (change, line) = if focus.id() == Some(id) {
+                (FocusChange::Clear, focus_target::disabled_feedback())
+            } else {
+                let line = focus_target::enabled_feedback(&name);
+                (FocusChange::Set { id, name }, line)
+            };
+            focus.apply(change);
+            feedback.write(CommandFeedbackEmitted(line));
+        }
+        stack.party_pick = None;
         return;
     }
     let own_row = pick.member() == snapshot.self_char_id;
@@ -421,6 +500,7 @@ fn apply_party_pick(
             // On the own row it sent nothing and closed the picker.
             PartyPickAction::RemoveMember if own_row => None,
             PartyPickAction::RemoveMember => Some(AgentCommand::PartyKick { name }),
+            PartyPickAction::Rearrange | PartyPickAction::Focus => None,
         });
     let action = pick.action;
     let InputMode::Menu(stack) = &mut *mode else {
@@ -968,5 +1048,114 @@ mod tests {
             )]
         );
         assert_eq!(top(&app), MenuKind::Party(PartyRole::Solo));
+    }
+
+    /// A party of three led by the own character, with the pick of `intent`
+    /// open.
+    fn pick_of_three(intent: PartyIntent) -> Trial {
+        let (tx, rx) = tokio::sync::mpsc::channel(4);
+        let mut app = App::new();
+        app.add_message::<CommandFeedbackEmitted>()
+            .add_message::<ConfigFieldEdited>()
+            .add_message::<SfxEvent>()
+            .add_message::<PlayerSearchSubmit>()
+            .insert_resource(CommandTx(tx))
+            .init_resource::<PartyRowOrder>()
+            .init_resource::<FocusTarget>()
+            .add_systems(Update, (apply_party_request, apply_party_pick).chain());
+        let mut scene = kuluu_render::SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![member(1, true), member(2, false), member(3, false)];
+        for (member, name) in scene.snapshot.party.iter_mut().zip(["One", "Two", "Three"]) {
+            member.name = Some(name.into());
+        }
+        app.insert_resource(scene);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Leader));
+        stack.party_request = Some(intent);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        Trial { app, rx }
+    }
+
+    /// Presses Enter on row `row` of the open pick.
+    fn confirm_row(trial: &mut Trial, row: usize) {
+        {
+            let mut stack = stack(&mut trial.app);
+            let pick = stack.party_pick.as_mut().expect("picker open");
+            pick.row = row;
+            pick.confirmed = true;
+        }
+        trial.app.update();
+    }
+
+    #[test]
+    fn rearrange_swaps_two_rows_and_stays_in_the_pick() {
+        let mut trial = pick_of_three(PartyIntent::Rearrange);
+        let open = |trial: &mut Trial| stack(&mut trial.app).party_pick.clone().unwrap();
+        assert_eq!(open(&mut trial).rows, [1, 2, 3]);
+
+        confirm_row(&mut trial, 0);
+        assert_eq!(open(&mut trial).mark, None, "the own row takes no mark");
+        confirm_row(&mut trial, 1);
+        assert_eq!(open(&mut trial).mark, Some(1));
+        confirm_row(&mut trial, 0);
+        assert_eq!(open(&mut trial).mark, Some(1), "nor is it a second pick");
+        assert_eq!(open(&mut trial).rows, [1, 2, 3]);
+
+        confirm_row(&mut trial, 2);
+        let pick = open(&mut trial);
+        assert_eq!(pick.rows, [1, 3, 2]);
+        assert_eq!((pick.mark, pick.row, pick.confirmed), (None, 2, false));
+        assert_eq!(trial.app.world().resource::<PartyRowOrder>().0, [1, 3, 2]);
+        trial.app.update();
+        assert_eq!(open(&mut trial).rows, [1, 3, 2], "the pick stays open");
+        assert!(trial.rx.try_recv().is_err(), "nothing is sent");
+        assert!(notices(&mut trial.app).is_empty(), "no chat line");
+    }
+
+    #[test]
+    fn focus_pick_toggles_switches_and_prints_mode_121() {
+        let mut trial = pick_of_three(PartyIntent::Focus);
+        let line = |text: &str| CommandFeedback::ModeLine {
+            log_mode: 121,
+            text: text.into(),
+        };
+        let focus = |trial: &Trial| trial.app.world().resource::<FocusTarget>().id();
+        let reopen = |trial: &mut Trial| {
+            stack(&mut trial.app).party_request = Some(PartyIntent::Focus);
+            trial.app.update();
+        };
+
+        confirm_row(&mut trial, 0);
+        assert!(stack(&mut trial.app).party_pick.is_some(), "own row");
+        assert_eq!(focus(&trial), None);
+        assert!(notices(&mut trial.app).is_empty());
+
+        confirm_row(&mut trial, 1);
+        assert!(stack(&mut trial.app).party_pick.is_none());
+        assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+        assert_eq!(focus(&trial), Some(2));
+        assert_eq!(
+            notices(&mut trial.app),
+            [line("Focus targeting is enabled. (Two)")]
+        );
+
+        reopen(&mut trial);
+        confirm_row(&mut trial, 2);
+        assert_eq!(focus(&trial), Some(3));
+        assert_eq!(
+            notices(&mut trial.app),
+            [line("Focus targeting is enabled. (Three)")]
+        );
+
+        reopen(&mut trial);
+        confirm_row(&mut trial, 2);
+        assert_eq!(focus(&trial), None);
+        assert_eq!(
+            notices(&mut trial.app),
+            [line("Focus targeting is disabled.")]
+        );
+        assert!(trial.rx.try_recv().is_err(), "nothing is sent");
     }
 }

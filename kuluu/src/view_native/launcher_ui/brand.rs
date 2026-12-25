@@ -50,7 +50,8 @@ fn upload_brand_mark(app: &mut App) -> BrandMark {
     }
 }
 
-/// The emblem plus wordmark retail shows above its world-selection screen.
+/// The emblem plus wordmark above the world-selection screen. Unverified lead:
+/// does the reference show them there?
 /// Spawn as the first child of a `common::screen_root`, before the panel.
 /// The emblem's explicit size is load-bearing, not decorative: ImageNode's
 /// intrinsic size is the 256px source art.
