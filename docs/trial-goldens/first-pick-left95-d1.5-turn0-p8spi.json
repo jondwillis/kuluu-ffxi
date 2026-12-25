@@ -1,0 +1,25 @@
+{
+ "name": "first-pick-left95-d1.5-turn0-p8spi",
+ "specs": [
+  "target.id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "turn0 d1.5 a-95",
+ "recorded_at": 1798156800,
+ "ref": {
+  "target.id": 17720018
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/nearest-target-boundary-and-tie-reference-observations-implement-d433-w36-20261225.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "build": "FFXiMain 2026-11-02, unpacked sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+  }
+ },
+ "keys": [
+  "tab"
+ ]
+}
