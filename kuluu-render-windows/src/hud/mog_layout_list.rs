@@ -51,10 +51,12 @@ pub fn list_counter(
     Some((listed, usize::from(view.capacity)))
 }
 
-/// The name of the Mog Safe that `container` is, as list titles show it.
+/// The name of the Mog Safe that `container` is, as list titles show it. The
+/// reference shortens the second safe's to "Safe 2", which fits the title box
+/// whole.
 pub fn safe_name(container: u8) -> &'static str {
     if container == ffxi_proto::map::container::LOC_MOGSAFE2 {
-        "Mog Safe 2"
+        "Safe 2"
     } else {
         "Mog Safe"
     }
