@@ -1,0 +1,54 @@
+{
+  "record": "Kuluu landed check of kuluu-next-zqlo.31.62, .31.63, .31.64, .31.65 and .31.68 against stored reference frames",
+  "actor": "implement-084c-w272",
+  "date": "2026-12-25",
+  "host": "laptop",
+  "kuluu": "commit 5f5598ffb (build/implement-084c-w253/bin/kuluu-5f5598ffb), run-client.py baseline menu, minimal-ui, 1280x720 window (2560x1440 capture), shared server xi-trial, key-drive capture",
+  "reference": "not launched; stored frames in artifacts/implement-084c-w251/, artifacts/implement-084c-w222/ and artifacts/implement-084c-w248/ cover every appearance decision",
+  "characters": "Kuluu Surveysixn (charid 21, sv6nat1114); bazaar holder Surveysixr (charid 20, sv6ref1114) as a hidden-window Kuluu client of the same binary",
+  "evidence_dir": "artifacts/implement-084c-w272/",
+  "delivery_fixture": "Surveysixn staged in its own Mog House (chars.moghouse=21, zone 230, 0 0 0). Bag size raised 40 to 60 with 40 items held, so a taken-back parcel has room. Fire crystal stack in inventory slot 31 raised 4 to 12. Recipient Surveysixr. Nothing sent; one stack staged and taken back.",
+  "delivery_inputs": "Tab, Enter on the Moogle; Down, Enter (Delivery Box); Down, Enter (Send); Enter, type Surveysixr, Enter; Down, Enter (recipient OK); Enter on slot 1 (item pick); Down to each row; Enter on Fire Crystal x12 (count prompt); count keys; Enter (stage 12); Right x4 (OK); Down (Cancel); Up, Left x4, Enter (take back).",
+  "beads": {
+    "kuluu-next-zqlo.31.62": {
+      "kuluu_result": "The send list draws a scrollbar at its right edge before and during item pick with 40 held items. The thumb moves down as the cursor scrolls.",
+      "reference_used": "artifacts/implement-084c-w251/delivery_pick_pair.png",
+      "evidence": ["s0_kuluu.png", "pick_kuluu.png", "fire_kuluu.png", "delivery_pick_pair.png"],
+      "note": "Kuluu uses its shared list bar (blue thumb, dark track); the reference bar has a pale pink thumb. Judged inside tolerance.",
+      "verdict": "matched"
+    },
+    "kuluu-next-zqlo.31.63": {
+      "kuluu_result": "Item pick and count prompt keep grid slot 1 and the Recipient OK lit. The count prompt draws no row bar, pointer or cursor text colour in the list. Staged, focused OK and focused Cancel frames light the Recipient OK and read 'Recipient (preparing)' then 'Recipient'.",
+      "reference_used": "artifacts/implement-084c-w251/delivery_pick_pair.png, delivery_count_pair.png; artifacts/implement-084c-w248/delivery-count-prompt_ref.png; artifacts/implement-084c-w222/delivery_staged_pair.png and send0_ref.png to send8_ref.png",
+      "evidence": ["accepted_kuluu.png", "pick_kuluu.png", "count01_kuluu.png", "staged_kuluu.png", "okf_kuluu.png", "canf_kuluu.png", "takeback_kuluu.png", "delivery_count_pair.png"],
+      "not_observed": "The Recipient OK after leaving that pane from Exit or the field with an accepted name.",
+      "verdict": "matched"
+    },
+    "kuluu-next-zqlo.31.64": {
+      "kuluu_result": "The card name of the equipped Willow Fish. Rod is green (mean of the brightest pixels 183,255,228; reference 203,254,211). The equipped Little Worm name is green too. The unworn Adventurer coupon and Fire crystal names keep the normal blue-white.",
+      "reference_used": "artifacts/implement-084c-w251/delivery_pick_pair.png (rod only; the worm name was not observed in the reference)",
+      "evidence": ["pick_kuluu.png", "worm_kuluu.png", "unworn_kuluu.png", "fire_kuluu.png"],
+      "verdict": "matched"
+    },
+    "kuluu-next-zqlo.31.65": {
+      "fixture": "Both at !pos -100 2 114 230 (holder at z 112). Holder: rod, worm and linkshell Surveyls equipped, bazaar message 'Survey goods' as found, Apple Pie slot 5 price set to 100.",
+      "inputs": "/target Surveysixr, /check <t>.",
+      "kuluu_result": "Grid margins about 21 px and 20 px at 1280 wide (reference about 24 and 24). The View Wares pill is centred under the grid within 1 px. Card about 175 px wide.",
+      "reference_used": "artifacts/implement-084c-w222/ck1_ref.png",
+      "evidence": ["check_kuluu.png", "check_window_pair.png"],
+      "verdict": "matched: equal margins and centred pill; the 3 to 4 px narrower margin is inside the 0.9 tolerance",
+      "new_differences": ["kuluu-next-zqlo.31.72 (empty slot labels upright and faint)"]
+    },
+    "kuluu-next-zqlo.31.68": {
+      "inputs": "Count prompt on Fire Crystal x12: open, Up, Up, Up, Down, Left, Up, Right, Down, Up, Up, Left, Right, Right, Left.",
+      "kuluu_result": "Values 1, 2, 3, 4, 3, 12, 12, 1, 1, 2, 3, 12, 1, 1, 12. Identical to the reference sequence.",
+      "reference_used": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json; artifacts/implement-084c-w248/count-keys.png",
+      "evidence": ["count01_kuluu.png to count15_kuluu.png", "count_keys_kuluu.png", "delivery_count_pair.png"],
+      "unit_test": "the_item_count_keys_step_by_one_and_jump_to_the_ends (passed in the batch 15 lib tests of 5f5598ffb)",
+      "verdict": "matched",
+      "new_differences": ["kuluu-next-zqlo.31.71 (All and 1 captions overflow the count card)"]
+    }
+  },
+  "golden": "none recorded: no key-drive or agent state path reads the delivery count, so the frames decide",
+  "state_restored": "chars position, moghouse and pos_prevzone, bag size 40, fire crystal stack 4, bazaar price 0 and char_flags.disconnecting restored by UPDATE; the before and after row dumps agree. No delivery_box row was left. Left different: playtime, lastupdate, last_logout."
+}
