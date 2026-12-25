@@ -2566,28 +2566,20 @@
   {
    "family": "slash-commands",
    "scenario": "/equipset N with the Equipment window open is refused with the close-window line",
-   "needs": [
-    "kuluu-next-1yjl.117"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference refuses /equipset 1; Kuluu equips the set.",
+   "status": "matched",
+   "reason": "Kuluu prints the stored reference line (mode 123) and leaves the slot unchanged.",
    "bead": "kuluu-next-1yjl.117",
-   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
-   "identity": "0e8f-w90-6b7cc771f"
+   "evidence": "docs/moghouse-commands-and-equip-gate-kuluu-check-implement-084c-w451-20261225.json",
+   "identity": "084c-w451-a8490daa9"
   },
   {
    "family": "slash-commands",
    "scenario": "/equip with the Items or Status window open is refused with the close-window line",
-   "needs": [
-    "kuluu-next-1yjl.117"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference refuses /equip body; Kuluu runs it.",
+   "status": "matched",
+   "reason": "Kuluu prints the stored reference line (mode 123) and leaves the slot unchanged; the command still runs over the main menu and spell list.",
    "bead": "kuluu-next-1yjl.117",
-   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
-   "identity": "0e8f-w90-6b7cc771f"
+   "evidence": "docs/moghouse-commands-and-equip-gate-kuluu-check-implement-084c-w451-20261225.json",
+   "identity": "084c-w451-a8490daa9"
   },
   {
    "family": "slash-commands",
@@ -2613,15 +2605,11 @@
   {
    "family": "slash-commands",
    "scenario": "/ma with no target in a Mog House prints only the area refusal",
-   "needs": [
-    "kuluu-next-1yjl.119"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the command error echo and line instead.",
+   "status": "matched",
+   "reason": "Kuluu prints only the stored reference refusal (mode 123).",
    "bead": "kuluu-next-1yjl.119",
-   "evidence": "docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json",
-   "identity": "0e8f-w90-6b7cc771f"
+   "evidence": "docs/moghouse-commands-and-equip-gate-kuluu-check-implement-084c-w451-20261225.json",
+   "identity": "084c-w451-a8490daa9"
   },
   {
    "family": "slash-commands",
@@ -2683,41 +2671,29 @@
   {
    "family": "slash-commands",
    "scenario": "/fish with no argument in the Mog House",
-   "needs": [
-    "kuluu-next-1yjl.120"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints nothing; Kuluu prints 'You cannot fish here.'.",
+   "status": "matched",
+   "reason": "Kuluu prints nothing, as the stored reference does.",
    "bead": "kuluu-next-1yjl.120",
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
-   "identity": "november"
+   "evidence": "docs/moghouse-commands-and-equip-gate-kuluu-check-implement-084c-w451-20261225.json",
+   "identity": "084c-w451-a8490daa9"
   },
   {
    "family": "slash-commands",
    "scenario": "/map with no argument in the Mog House",
-   "needs": [
-    "kuluu-next-1yjl.121"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference refuses with 'You cannot use that command here.'; Kuluu opens the Map menu.",
+   "status": "matched",
+   "reason": "Kuluu prints the stored reference refusal (mode 123) and opens nothing.",
    "bead": "kuluu-next-1yjl.121",
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
-   "identity": "november"
+   "evidence": "docs/moghouse-commands-and-equip-gate-kuluu-check-implement-084c-w451-20261225.json",
+   "identity": "084c-w451-a8490daa9"
   },
   {
    "family": "slash-commands",
    "scenario": "Storage commands in the Mog House print the Moogle line",
-   "needs": [
-    "kuluu-next-1yjl.122"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference also prints the Moogle's storage line for /bank, /storage, /sack, /case and the wardrobes; Kuluu prints nothing.",
+   "status": "matched",
+   "reason": "Kuluu opens each window with the stored reference line (mode 141); /recycle opens without it.",
    "bead": "kuluu-next-1yjl.122",
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
-   "identity": "november"
+   "evidence": "docs/moghouse-commands-and-equip-gate-kuluu-check-implement-084c-w451-20261225.json",
+   "identity": "084c-w451-a8490daa9"
   },
   {
    "family": "slash-commands",
