@@ -20,6 +20,7 @@ class ReelTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.base = Path(self.tmp.name)
         self.root = self.base / "reel"
+        reel.TRACKED = [self.base / "reel-shots.json"]
         reel.init(self.root)
         data = reel.load(self.root)
         data["shots"]["ice-cluster"] = {"title": "Ice", "what": "Ice cluster", "sides": ["kuluu", "reference"],
@@ -27,15 +28,19 @@ class ReelTest(unittest.TestCase):
         reel.save(self.root, data)
 
     def tearDown(self):
+        reel.TRACKED = None
         self.tmp.cleanup()
 
-    def burst(self, name, step, count=10):
-        """A capture_keydrive.py burst directory: PNG frames with readback times `step` seconds apart."""
+    def burst(self, name, step, count=10, repeat=1):
+        """A capture_keydrive.py burst directory: PNG frames with readback times `step` seconds apart.
+
+        Each picture is written `repeat` times in a row, as a recorder does when the client draws slower.
+        """
         directory = self.base / name
         directory.mkdir()
         frames = []
         for i in range(count):
-            (directory / f"f{i:06d}.png").write_bytes(PNG)
+            (directory / f"f{i:06d}.png").write_bytes(PNG + bytes([i // repeat]))
             frames.append({"file": f"f{i:06d}.png", "index": i, "readback_s": i * step})
         (directory / "timestamps.json").write_text(json.dumps({"frames": frames, "started_unix_s": 100.5}))
         return directory
@@ -46,7 +51,7 @@ class ReelTest(unittest.TestCase):
         (capture / "ref").mkdir(parents=True)
         frames = []
         for i in range(count):
-            (capture / "ref" / f"f{i:06d}.jpg").write_bytes(JPEG)
+            (capture / "ref" / f"f{i:06d}.jpg").write_bytes(JPEG + bytes([i]))
             frames.append({"file": f"f{i:06d}.jpg", "t_mono": 5000 + i * step, "t_wall": 100.0 + i * step})
         (capture / "ref" / "timestamps.json").write_text(json.dumps({"frames": frames, "frame_size": [640, 374]}))
         (capture / "capture.json").write_text(json.dumps({"captures": {"ref": {"frame_count": count}}}))
@@ -106,6 +111,34 @@ class ReelTest(unittest.TestCase):
         self.assertTrue((self.root / "stills" / "ice-cluster" / "reference__pair.png").exists())
         self.assertEqual(reel.load(self.root)["shots"]["ice-cluster"]["status"], "stills")
 
+    def test_repeated_pictures_do_not_count_toward_the_rate(self):
+        slow = self.burst("slow", 1 / 36, count=72, repeat=3)
+        side = reel.take(self.root, "ice-cluster", {"kuluu": slow})["sides"]["kuluu"]
+        self.assertEqual((side["use"], side["new_pictures"]), ("stills", 24))
+        self.assertGreater(side["fps"], 30)
+        self.assertLess(side["content_fps"], 13)
+        self.assertIn("new pictures a second", side["reasons"][0])
+        held = reel.take(self.root, "ice-cluster", {"kuluu": slow}, static=True)
+        self.assertEqual(held["sides"]["kuluu"]["use"], "video")
+        listed = (self.root / "footage" / "ice-cluster" / held["take"] / "kuluu" / "frames.ffconcat").read_text()
+        self.assertEqual(listed.count("duration"), 24)
+        self.assertIn(f"duration {3 / 36:.6f}", listed)
+        self.assertNotIn("f000001.png", listed)
+
+    def test_shot_definitions_come_from_the_tracked_list_and_host_state_stays_local(self):
+        reel.TRACKED[0].write_text(json.dumps({"shots": {
+            "ice-cluster": {"title": "Ice, retitled", "what": "w", "sides": ["kuluu"]},
+            "new-shot": {"title": "New", "what": "n", "sides": ["kuluu", "reference"]}}}))
+        (self.base / "s.png").write_bytes(PNG)
+        reel.still(self.root, "new-shot", [self.base / "s.png"])
+        shots = reel.load(self.root)["shots"]
+        self.assertEqual((shots["ice-cluster"]["title"], shots["new-shot"]["status"]), ("Ice, retitled", "stills"))
+        path = reel.define({"third": {"title": "Third", "what": "t", "takes": [{"take": "x"}]}})
+        tracked = json.loads(path.read_text())["shots"]
+        self.assertEqual(sorted(tracked), ["ice-cluster", "new-shot", "third"])
+        self.assertNotIn("takes", tracked["third"])
+        self.assertNotIn("stills", json.dumps(tracked))
+
     def test_two_stills_of_one_name_are_both_kept_and_a_repeat_adds_no_entry(self):
         (self.base / "a").mkdir()
         (self.base / "b").mkdir()
@@ -153,7 +186,7 @@ class ReelTest(unittest.TestCase):
         side_dir = self.root / "footage" / "ice-cluster" / record["take"] / "kuluu"
         command = reel.ffmpeg_command(side_dir, record["sides"]["kuluu"], Path("out.mov"), "prores", 30)
         self.assertIn(str(side_dir / "frames.ffconcat"), command)
-        self.assertIn("fps=30", command)
+        self.assertIn(f"fps=30,{reel.COLOUR}", command)
         (side_dir / "frames.ffconcat").unlink()
         command = reel.ffmpeg_command(side_dir, record["sides"]["kuluu"], Path("out.mov"), "prores", 30)
         self.assertIn(str(side_dir / "f%06d.png"), command)

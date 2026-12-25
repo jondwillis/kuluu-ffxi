@@ -196,7 +196,7 @@ impl Plugin for FootmarkPlugin {
                 Update,
                 place_footmarks
                     .run_if(kuluu_render_core::view_camera::in_game)
-                    .after(crate::audio::footstep::emit_self_footsteps)
+                    .after(crate::audio::footstep::emit_motion_footsteps)
                     .before(crate::particle_sim::tick_particle_simulator),
             );
     }

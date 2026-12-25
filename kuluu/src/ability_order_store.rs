@@ -57,7 +57,7 @@ impl AbilityOrderStore {
             .with_context(|| format!("parse {}", self.path.display()))?;
         if file.version > ABILITY_ORDER_FILE_VERSION {
             return Err(anyhow!(
-                "{} has ability order schema version {}, this build understands up to {ABILITY_ORDER_FILE_VERSION}",
+                "{} has order schema version {}, this build understands up to {ABILITY_ORDER_FILE_VERSION}",
                 self.path.display(),
                 file.version,
             ));
@@ -112,7 +112,7 @@ impl AbilityOrderStoreRes {
             None => Ok(AbilityOrders::new()),
         };
         let orders = loaded.unwrap_or_else(|(path, e)| {
-            tracing::warn!(path = %path.display(), error = %e, "ability order: load failed");
+            tracing::warn!(path = %path.display(), error = %e, "list order: load failed");
             self.load_failed = true;
             AbilityOrders::new()
         });
@@ -131,7 +131,7 @@ impl AbilityOrderStoreRes {
         };
         if let Err(e) = store.save_for(char_id, orders) {
             if !self.save_issue_notified {
-                tracing::warn!(path = %store.path().display(), error = %e, "ability order: save failed");
+                tracing::warn!(path = %store.path().display(), error = %e, "list order: save failed");
                 self.save_issue_notified = true;
             }
         }

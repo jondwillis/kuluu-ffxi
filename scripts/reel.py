@@ -5,8 +5,9 @@ usage: reel.py init
        reel.py shot add ID --title T --what W [--sides kuluu,reference] [--fixture F] [--seconds N]
                            [--bead ID] [--row SCENARIO] [--tag TAG]...
        reel.py shot list [--json]
+       reel.py shot share
        reel.py take SHOT [--kuluu DIR] [--reference DIR] [--capture DIR] [--kuluu-commit REV]
-                         [--note TEXT] [--move] [--from SECONDS] [--to SECONDS]
+                         [--note TEXT] [--move] [--from SECONDS] [--to SECONDS] [--static]
        reel.py still SHOT FILE... [--side SIDE] [--note TEXT]
        reel.py drop SHOT (--take TAKE | --still FILE)
        reel.py encode [SHOT] [--take TAKE] [--codec prores|h264] [--fps N]
@@ -16,7 +17,9 @@ usage: reel.py init
 docs/reel.md gives the layout, the quality bar and the capture commands.
 
   init     make the directories and the Spotlight marker
-  shot     keep the shot list in reel/shots.json: what to film, on which clients, from which fixture
+  shot     keep the shot list: what to film, on which clients, from which fixture
+           the definitions are tracked in docs/reel-shots.json, so both hosts film from one list
+           reel/shots.json holds what this host has filed for each shot
   take     copy one capture into reel/footage/SHOT/TAKE/SIDE/ and write take.json beside it
            --kuluu and --reference take a frame directory (a capture_keydrive.py burst, or any fNNNNNN files)
            --capture takes a capture_windows.py output directory and files each label under its side
@@ -26,11 +29,13 @@ docs/reel.md gives the layout, the quality bar and the capture commands.
   encode   write one constant-rate movie for each take side into reel/clips/ (needs a working ffmpeg)
   status   print counts and disk use
 
-A take side is `video` when its frames arrived at MIN_FPS or more with no gap over MAX_GAP_S.
+A take side is `video` when its frames arrived at MIN_FPS or more with no gap over MAX_GAP_S,
+and at least MIN_FPS of them a second show a new picture. --static drops the last test.
 Other sides are `stills`: the frames are kept, and `encode` leaves them out.
 """
 import argparse
 import datetime
+import hashlib
 import itertools
 import json
 import os
@@ -49,6 +54,12 @@ SIDES = ("kuluu", "reference")
 FRAME = re.compile(r"^f\d+\.(png|jpe?g)$", re.IGNORECASE)
 SHOT_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,60}$")
 DIRECTORIES = ("footage", "clips", "stills", "audio", "edit")
+# What a shot is, kept in Git so every host films from one list. What a host has filed stays in reel/shots.json.
+DEFINITION = ("title", "what", "sides", "fixture", "seconds", "bead", "row", "tags")
+# Tests set this to their own list of tracked shot list paths.
+TRACKED = None
+# Tags the colour of an encoded movie. ffmpeg leaves both fields unknown without it.
+COLOUR = "setparams=color_primaries=bt709:color_trc=bt709"
 CODECS = {
     "prores": (["-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le"], "mov"),
     "h264": (["-c:v", "libx264", "-crf", "16", "-preset", "slow", "-pix_fmt", "yuv420p"], "mp4"),
@@ -67,9 +78,37 @@ def reel_root(arg=None):
     return Path(arg or os.environ.get("KULUU_REEL") or main_checkout() / "reel")
 
 
+def tracked_lists():
+    """The tracked shot lists: docs/reel-shots.json of this checkout, then of the main checkout."""
+    if TRACKED is not None:
+        return list(TRACKED)
+    here = Path(__file__).resolve().parents[1]
+    return list(dict.fromkeys(base / "docs" / "reel-shots.json" for base in (here, main_checkout())))
+
+
+def load_tracked(path):
+    return json.loads(path.read_text()).get("shots", {}) if path.exists() else {}
+
+
 def load(root):
+    """Return this host's shot index, with each shot's definition taken from the tracked list."""
     path = root / "shots.json"
-    return json.loads(path.read_text()) if path.exists() else {"version": 1, "shots": {}}
+    data = json.loads(path.read_text()) if path.exists() else {"version": 1, "shots": {}}
+    for tracked in reversed(tracked_lists()):
+        for shot_id, definition in load_tracked(tracked).items():
+            data["shots"].setdefault(shot_id, {"status": "planned", "takes": [], "stills": []}).update(definition)
+    return data
+
+
+def define(shots):
+    """Write shot definitions to this checkout's tracked list. Commit that file to share the shots."""
+    path = tracked_lists()[0]
+    listed = load_tracked(path)
+    for shot_id, shot in shots.items():
+        listed[shot_id] = {key: shot.get(key) for key in DEFINITION}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"version": 1, "shots": listed}, indent=1, ensure_ascii=False) + "\n")
+    return path
 
 
 def save(root, data):
@@ -119,10 +158,25 @@ def frame_times(meta):
     return None
 
 
-def measure(directory, start=None, end=None):
+def new_pictures(directory, files):
+    """Return the indexes of the frames that differ from the frame before them.
+
+    A window recorder delivers frames faster than a slow client draws them, and repeats the last picture.
+    """
+    kept, last = [], None
+    for index, name in enumerate(files):
+        digest = hashlib.sha1((directory / name).read_bytes()).digest()
+        if digest != last:
+            kept.append(index)
+        last = digest
+    return kept
+
+
+def measure(directory, start=None, end=None, static=False):
     """Describe one frame directory: count, size, achieved rate, largest gap and the video verdict.
 
     start and end, in seconds after the first frame, keep only that excerpt of a long capture.
+    The rate that decides is the rate of new pictures, unless static says the picture holds still.
     """
     directory = Path(directory)
     files = sorted(p.name for p in directory.iterdir() if FRAME.match(p.name))
@@ -145,14 +199,19 @@ def measure(directory, start=None, end=None):
         gaps = [b - a for a, b in zip(times, times[1:])]
         span = times[-1] - times[0]
         fps, max_gap = ((len(times) - 1) / span if span > 0 else 0.0), max(gaps)
+        fresh = new_pictures(directory, files)
+        content_fps = (len(fresh) - 1) / span if span > 0 else 0.0
     else:
-        times, fps, max_gap = None, None, None
+        times, fps, max_gap, fresh, content_fps = None, None, None, None, None
     reasons = []
     if fps is None:
         reasons.append("no per-frame times")
     else:
         if fps < MIN_FPS:
             reasons.append(f"{fps:.1f} fps is below {MIN_FPS:g}")
+        elif content_fps < MIN_FPS and not static:
+            reasons.append(f"{content_fps:.1f} new pictures a second is below {MIN_FPS:g} "
+                           "(pass --static for a shot whose picture holds still)")
         if max_gap > MAX_GAP_S:
             reasons.append(f"largest gap {max_gap * 1000:.0f} ms is over {MAX_GAP_S * 1000:.0f} ms")
     first = meta.get("frames", [{}])[0] if isinstance(meta, dict) and meta.get("frames") else {}
@@ -162,6 +221,8 @@ def measure(directory, start=None, end=None):
         "frames": len(files), "first": files[0], "extension": files[0].rsplit(".", 1)[1].lower(),
         "size": list(size) if size else None,
         "fps": round(fps, 2) if fps is not None else None,
+        "content_fps": round(content_fps, 2) if content_fps is not None else None,
+        "new_pictures": len(fresh) if fresh is not None else None,
         "max_gap_s": round(max_gap, 4) if max_gap is not None else None,
         "seconds": round(times[-1] - times[0], 2) if times else None,
         "start_wall": start_wall + skipped if start_wall is not None else None,
@@ -169,17 +230,22 @@ def measure(directory, start=None, end=None):
         "use": "stills" if reasons else "video",
         "reasons": reasons,
         "source": str(directory),
-        "_files": files, "_times": times,
+        "_files": files, "_times": times, "_fresh": fresh,
     }
 
 
-def write_concat(directory, files, times):
-    """Write an ffconcat list that keeps each frame's real duration, so a movie plays at true speed."""
+def write_concat(directory, files, times, fresh=None):
+    """Write an ffconcat list that keeps each picture's real duration, so a movie plays at true speed.
+
+    Only new pictures are listed. A repeated frame adds its time to the picture it repeats.
+    """
+    fresh = list(range(len(files))) if fresh is None else fresh
+    usual = (times[-1] - times[0]) / max(1, len(times) - 1)
     lines = ["ffconcat version 1.0"]
-    for i, name in enumerate(files):
-        gap = times[i + 1] - times[i] if i + 1 < len(times) else (times[-1] - times[0]) / max(1, len(times) - 1)
-        lines += [f"file '{name}'", f"duration {max(gap, 0.001):.6f}"]
-    lines.append(f"file '{files[-1]}'")
+    for at, i in enumerate(fresh):
+        gap = times[fresh[at + 1]] - times[i] if at + 1 < len(fresh) else times[-1] - times[i] + usual
+        lines += [f"file '{files[i]}'", f"duration {max(gap, 0.001):.6f}"]
+    lines.append(f"file '{files[fresh[-1]]}'")
     (directory / "frames.ffconcat").write_text("\n".join(lines) + "\n")
 
 
@@ -218,7 +284,7 @@ def settle_status(shot):
         shot["status"] = "stills" if takes or shot.get("stills") else "planned"
 
 
-def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False, start=None, end=None):
+def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False, start=None, end=None, static=False):
     data = load(root)
     shot = data["shots"].get(shot_id)
     if shot is None:
@@ -228,7 +294,7 @@ def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False, start
     init(root)
     if move and (start is not None or end is not None):
         raise SystemExit("reel: --move takes a whole capture; file an excerpt without it")
-    measured = {side: measure(directory, start, end) for side, directory in sources.items()}
+    measured = {side: measure(directory, start, end, static) for side, directory in sources.items()}
     take_id = next_take(root / "footage" / shot_id)
     take_dir = root / "footage" / shot_id / take_id
     sides = {}
@@ -236,13 +302,13 @@ def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False, start
         target = take_dir / side
         target.mkdir(parents=True)
         source = Path(info["source"])
-        frames, times = info.pop("_files"), info.pop("_times")
+        frames, times, fresh = info.pop("_files"), info.pop("_times"), info.pop("_fresh")
         # An excerpt keeps its times in frames.ffconcat only: the source's timestamps.json lists every frame.
         whole = info["excerpt_s"] is None and (source / "timestamps.json").exists()
         for name in frames + (["timestamps.json"] if whole else []):
             (shutil.move if move else shutil.copy2)(str(source / name), str(target / name))
         if times:
-            write_concat(target, frames, times)
+            write_concat(target, frames, times, fresh)
         sides[side] = info
     starts = {s: i["start_wall"] for s, i in sides.items() if i.get("start_wall")}
     record = {
@@ -332,11 +398,11 @@ def ffmpeg_command(side_dir, info, out, codec, fps):
     """Return the ffmpeg command that turns one take side into a constant-rate movie."""
     options, _ = CODECS[codec]
     if (side_dir / "frames.ffconcat").exists():
-        source = ["-f", "concat", "-safe", "0", "-i", str(side_dir / "frames.ffconcat"), "-vf", f"fps={fps}"]
+        source = ["-f", "concat", "-safe", "0", "-i", str(side_dir / "frames.ffconcat"), "-vf", f"fps={fps},{COLOUR}"]
     else:
         digits = len(re.search(r"\d+", info["first"]).group())
         source = ["-framerate", str(fps), "-start_number", str(int(re.search(r"\d+", info["first"]).group())),
-                  "-i", str(side_dir / f"f%0{digits}d.{info['first'].rsplit('.', 1)[1]}")]
+                  "-i", str(side_dir / f"f%0{digits}d.{info['first'].rsplit('.', 1)[1]}"), "-vf", COLOUR]
     return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *source, *options, str(out)]
 
 
@@ -396,6 +462,7 @@ def main(argv=None):
     add.add_argument("--row", help="scorecard scenario the shot shows")
     add.add_argument("--tag", action="append", default=[])
     shot.add_parser("list").add_argument("--json", action="store_true")
+    shot.add_parser("share", help="write every shot this host knows to the tracked list")
     tk = sub.add_parser("take")
     tk.add_argument("shot")
     tk.add_argument("--kuluu")
@@ -404,6 +471,7 @@ def main(argv=None):
     tk.add_argument("--kuluu-commit")
     tk.add_argument("--note")
     tk.add_argument("--move", action="store_true", help="move the frames instead of copying them")
+    tk.add_argument("--static", action="store_true", help="the picture holds still, so judge the frame rate only")
     tk.add_argument("--from", dest="start", type=float, help="file only the frames from this second of the capture")
     tk.add_argument("--to", dest="end", type=float, help="file only the frames up to this second of the capture")
     st = sub.add_parser("still")
@@ -438,7 +506,10 @@ def main(argv=None):
             "tags": args.tag, "status": "planned", "takes": [], "stills": [],
         }
         save(root, data)
-        print(f"added shot {args.id}")
+        print(f"added shot {args.id}; commit {define({args.id: data['shots'][args.id]})} to share it")
+    elif args.command == "shot" and args.verb == "share":
+        data = load(root)
+        print(f"wrote {len(data['shots'])} shots to {define(data['shots'])}; commit it to share them")
     elif args.command == "shot":
         data = load(root)
         if args.json:
@@ -449,10 +520,11 @@ def main(argv=None):
     elif args.command == "take":
         sources = capture_sides(args.capture) if args.capture else {}
         sources.update({s: Path(d) for s, d in (("kuluu", args.kuluu), ("reference", args.reference)) if d})
-        record = take(root, args.shot, sources, args.kuluu_commit, args.note, args.move, args.start, args.end)
+        record = take(root, args.shot, sources, args.kuluu_commit, args.note, args.move, args.start, args.end, args.static)
         for side, info in record["sides"].items():
             why = f" ({'; '.join(info['reasons'])})" if info["reasons"] else ""
-            print(f"{record['shot']} {record['take']} {side}: {info['frames']} frames, {info['fps']} fps, "
+            print(f"{record['shot']} {record['take']} {side}: {info['frames']} frames, {info['fps']} fps "
+                  f"({info['content_fps']} new pictures a second), "
                   f"{info['size']}, use as {info['use']}{why}")
     elif args.command == "still":
         print("\n".join(still(root, args.shot, args.files, args.side, args.note)))

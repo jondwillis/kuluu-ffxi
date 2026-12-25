@@ -1,0 +1,26 @@
+{
+  "bead": "kuluu-next-f6s0.110",
+  "date": "2026-12-24",
+  "actor": "implement-0e8f-w69",
+  "kind": "Kuluu check against the stored reference records; no live reference",
+  "identity": {
+    "kuluu": "ba3471e5d target/debug/kuluu, --timing --sound --master-volume 0.001, baseline profile, RUST_LOG=info,audio=info,audio::footstep=debug",
+    "reference": "docs/west-ronfaure-periodic-sound-paired-observations-implement-0e8f-w56-20261224.json and docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json",
+    "server": "shared xi-trial",
+    "characters": "Shadenative (8) observer; Shadecheck (7) headless partner moved by agent move commands",
+    "zone": "West Ronfaure (100), several spots near the w56 spot; the hares of that spot had moved"
+  },
+  "results": {
+    "mobs": "se124006 (Forest Hare), se127001 (Mouse Bat), se109006 (Wild Sheep), se107006 and se121006 (Scarab Beetle) requested",
+    "other_pc": "se101006 requested for the partner, running and walking",
+    "volume": "471 of 471 steps of other actors with a logged index equal the law: trunc(base x (1 - (d - 3) / 27)), base 127 running or 101.6 walking, d from the camera eye with vertical x 3",
+    "range": "largest d with a request 29.08; no request at d 29.9 and beyond",
+    "hare_cadence": "mean step interval of eight bursts 0.46 to 0.83 s, median about 0.67 s; reference six bursts 0.54 to 0.73 s, median about 0.66 s",
+    "still": "a still Forest Hare made no step in five still spans of 8 to 37 s at 4 to 20 yalms, except one step at one span; still Mouse Bat steps 107",
+    "behind": "no step in 14 moving hare samples and 18 moving sheep samples behind the camera; every step logged had view depth above -0.67; the partner behind the camera made no step below depth -0.66",
+    "self": "se101006 at index 127 about every 0.35 s while running, unchanged law"
+  },
+  "not_observed": "se115006 (no Orcish Fodder was near), a Large movement type (joints 10 and 11), a mounted rider, the walk or run pick against the reference motion blend (Kuluu uses its gait)",
+  "evidence": "artifacts/implement-0e8f-w69/ (client_audio.log, ents_*.jsonl, an.py, cad.py, behind.py, still.py, fixture_*.tsv)",
+  "restore": "characters 7 and 8 position fields set back by UPDATE and equal to the before dump; no accounts_sessions row"
+}
