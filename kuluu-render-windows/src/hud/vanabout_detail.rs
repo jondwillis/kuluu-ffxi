@@ -93,7 +93,7 @@ pub enum DetailQuestion {
     Claim,
 }
 
-/// Where the objective stands, which sets the title colour and the mark.
+/// Where the objective stands, which sets the title colour.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum DetailState {
     /// A white title: the record is not in the log, or the pane's colour for
@@ -119,6 +119,9 @@ pub struct VanaboutDetail {
     pub rewards: String,
     pub repeatable: bool,
     pub state: DetailState,
+    /// The record has been completed at least once, which draws the small mark
+    /// whatever the log state is.
+    pub completed: bool,
     /// The description has a second page, marked by the down triangle.
     pub has_next_page: bool,
     pub prompt: bool,
@@ -407,6 +410,11 @@ fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
         DetailState::Done => VanaboutRowClass::Done,
     };
     let look = class.look();
+    let small = VanaboutRowClass::Done.look();
+    let (orb, orb_size) = match detail.state {
+        DetailState::Plain | DetailState::InLog if detail.completed => (small.orb, small.orb_size),
+        _ => (look.orb, look.orb_size),
+    };
     let colour = match detail.state {
         DetailState::Plain => theme::TITLE,
         DetailState::InLog | DetailState::Claimable | DetailState::Done => look.text,
@@ -421,8 +429,8 @@ fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
         row.spawn(row_mark(
             MARK_LEFT,
             Length::points(LINE_PITCH),
-            look.orb_size,
-            look.orb,
+            orb_size,
+            orb,
         ));
         row.spawn(line(detail.title.clone(), colour));
     });
