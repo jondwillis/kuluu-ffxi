@@ -1165,7 +1165,7 @@ mod tests {
                 Heading("Next tally in".into()),
                 Days("146 days.".into()),
                 Heading("Regional Influence".into()),
-                Value("The beastmen are dominant.".into()),
+                PanelLine::Sentence("The beastmen are dominant.".into()),
             ]
         );
         assert_eq!(lines(2, false).len(), 11);
@@ -1285,17 +1285,12 @@ mod tests {
 
     #[test]
     fn the_influence_byte_packs_one_tier_for_each_nation() {
-        const ARROWS: [(&str, &str); 4] = [
-            ("\u{2193}", "Minimal"),
-            ("\u{2198}", "Minor"),
-            ("\u{2197}", "Major"),
-            ("\u{2191}", "Dominant"),
-        ];
+        const WORDS: [&str; 4] = ["Minimal", "Minor", "Major", "Dominant"];
         let rows = |tiers: [usize; 3]| -> Vec<String> {
             NATIONS
                 .iter()
                 .zip(tiers)
-                .flat_map(|((name, _), tier)| [*name, ARROWS[tier].0, ARROWS[tier].1])
+                .flat_map(|((name, _), tier)| [*name, WORDS[tier]])
                 .map(str::to_string)
                 .collect()
         };
@@ -1324,6 +1319,125 @@ mod tests {
                 .collect();
             assert_eq!(fills, shares.map(|share| Val::Percent(f32::from(share))));
         }
+    }
+
+    /// docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json,
+    /// `zdd_23_9_conquest.states`: artifacts/implement-084c-w410/conquest/
+    /// A_open_ref.png and B_open_ref.png highlight the largest share.
+    #[test]
+    fn the_largest_share_leads_and_no_share_leads_an_empty_region() {
+        assert_eq!(leading_share(&[60, 30, 10, 0]), Some(0));
+        assert_eq!(leading_share(&[10, 10, 80, 0]), Some(2));
+        assert_eq!(leading_share(&[30, 15, 5, 50]), Some(3));
+        assert_eq!(leading_share(&[40, 40, 20, 0]), Some(0));
+        assert_eq!(leading_share(&[0; 4]), None);
+    }
+
+    #[test]
+    fn the_leading_row_alone_is_highlighted() {
+        for (shares, leader) in [([60, 30, 10, 0], 0), ([10, 10, 80, 0], 2)] {
+            let mut world = world();
+            world.current_shares = shares;
+            let (ecs, tree) = region_panel(world, true);
+            let color = |entity: Entity| ecs.get::<BackgroundColor>(entity).unwrap().0;
+            let fills: Vec<Entity> = tree
+                .iter()
+                .copied()
+                .filter(|entity| {
+                    ecs.get::<Node>(*entity)
+                        .is_some_and(|node| matches!(node.width, Val::Percent(_)))
+                })
+                .collect();
+            let tracks: Vec<Entity> = fills
+                .iter()
+                .map(|fill| ecs.get::<ChildOf>(*fill).unwrap().parent())
+                .collect();
+            let names: Vec<Color> = tree
+                .iter()
+                .filter(|entity| {
+                    ecs.get::<Text>(**entity).is_some_and(|text| {
+                        NATIONS.iter().any(|(name, _)| *name == text.0) || text.0 == "Beastmen"
+                    })
+                })
+                .map(|entity| ecs.get::<TextColor>(*entity).unwrap().0)
+                .collect();
+            // The panel's controller line is a nation name too.
+            let names = &names[names.len() - 4..];
+            let other = (leader + 1) % 4;
+            for row in 0..4 {
+                let lit = row == leader;
+                let like = if lit { leader } else { other };
+                assert_eq!(color(fills[row]), color(fills[like]), "fill {row}");
+                assert_eq!(color(tracks[row]), color(tracks[like]), "track {row}");
+                assert_eq!(names[row], names[like], "name {row}");
+            }
+            assert_ne!(color(fills[leader]), color(fills[other]));
+            assert_ne!(color(tracks[leader]), color(tracks[other]));
+            assert_ne!(names[leader], names[other]);
+        }
+    }
+
+    /// The same record: B_zulk3_ref.png draws block arrows about 11 pixels
+    /// high at 720 lines, one direction for each tier.
+    #[test]
+    fn each_tier_draws_a_block_arrow_turned_to_its_direction() {
+        // Tiers 0, 1 and 2 for San d'Oria, Bastok and Windurst; then 3.
+        for (byte, turns) in [(0x24, [180.0, 135.0, 45.0]), (0x03, [0.0, 180.0, 180.0])] {
+            let mut world = world();
+            world.influence[8] = byte;
+            let (ecs, tree) = region_panel(world, false);
+            let arrows: Vec<(&Node, &UiTransform)> = tree
+                .iter()
+                .filter_map(|entity| {
+                    Some((ecs.get::<Node>(*entity)?, ecs.get::<UiTransform>(*entity)?))
+                })
+                .filter(|(node, _)| node.height == Length::points(11.0).val())
+                .collect();
+            assert_eq!(arrows.len(), 3, "byte {byte}");
+            for ((_, transform), turn) in arrows.iter().zip(turns) {
+                assert!(transform.rotation.angle_to(Rot2::degrees(turn)).abs() < 1e-3);
+            }
+        }
+    }
+
+    /// The same record, `norvallen_beastmen_byte_64`: B_norv_ref.png keeps the
+    /// panel's width and height and breaks the sentence over two lines.
+    #[test]
+    fn the_beastmen_sentence_wraps_inside_the_panel() {
+        let mut world = world();
+        world.influence[8] = INFLUENCE_BEASTMEN_DOMINANT;
+        let (ecs, tree) = region_panel(world, false);
+        let sentence = *tree
+            .iter()
+            .find(|entity| {
+                ecs.get::<Text>(**entity)
+                    .is_some_and(|text| text.0 == "The beastmen are dominant.")
+            })
+            .unwrap();
+        assert_eq!(
+            ecs.get::<TextLayout>(sentence).unwrap().linebreak,
+            LineBreak::WordBoundary
+        );
+        let node = ecs.get::<Node>(sentence).unwrap();
+        assert_eq!(node.width, Length::points(92.0).val());
+        assert_eq!(node.min_height, Length::points(89.0).val());
+    }
+
+    /// The same record's frames set "Regional Influence" condensed, within the
+    /// 112 pixel panel.
+    #[test]
+    fn the_influence_heading_is_set_smaller_to_keep_the_panel_width() {
+        let (ecs, tree) = region_panel(world(), false);
+        let size = |wanted: &str| {
+            let entity = tree
+                .iter()
+                .find(|entity| ecs.get::<Text>(**entity).is_some_and(|t| t.0 == wanted))
+                .unwrap();
+            format!("{:?}", ecs.get::<TextFont>(*entity).unwrap().font_size)
+        };
+        let of = |points| format!("{:?}", style::text_font(Length::points(points)).font_size);
+        assert_eq!(size("Regional Control"), of(11.0));
+        assert_eq!(size("Regional Influence"), of(10.0));
     }
 
     #[test]
