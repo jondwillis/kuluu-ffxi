@@ -658,12 +658,11 @@
   {
    "family": "transport",
    "scenario": "Manaclipper departure cutscene from Sunset Docks",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.11.7",
-   "evidence": "docs/ship-departure-bystander-check-implement-084c-w444-20261225.json; docs/manaclipper-departure-camera-paired-implement-084c-w376-20261225.json; artifacts/implement-084c-w444/shot2_pair_sheet.jpg; docs/ship-event-flare-gesture-paired-implement-084c-w430-20261225.json",
+   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
    "identity": "november",
-   "reason": "Kuluu 0675659b8: no own character or nameplate in shot 1, and the ship is drawn past status DISAPPEAR and hidden at its 45 s sequence end (bystander runs). Kuluu draws white panels, slabs and a translucent column on the deck in shots 1 and 2; the stored reference frames of the same views do not (kuluu-next-yxn4.11.7).",
-   "reason_class": "needs-fix"
+   "reason": "No white panel, slab or column on the deck in event 14; hull, mast and sail drawn. After stage 6 is on the hub."
   },
   {
    "family": "transport",
