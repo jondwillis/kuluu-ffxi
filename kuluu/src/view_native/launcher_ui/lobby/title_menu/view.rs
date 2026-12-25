@@ -1,15 +1,15 @@
-//! Title menu view: the brand mark, the five rows centred under it and the
-//! help bar.
+//! Title menu view: the brand mark and the five rows in a column left of
+//! centre, and the help bar.
 
 use bevy::picking::events::{PointerClick, PointerOver};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, Length};
+use kuluu_render::hud::style::{space, text_size, Length};
 
 use super::super::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::super::feature_icons::spawn_feature_icons;
 use super::super::help_bar;
-use super::super::text::{lobby_entry, proportional};
+use super::super::text::{lobby_entry, proportional_at};
 use super::super::title_config::TitleConfigOpen;
 use super::banners::{spawn_banners, spawn_version};
 use super::input::perform;
@@ -29,6 +29,20 @@ pub(super) struct TitleRowNode(usize);
 /// A row's width, the reference's title pill (178 points at 1280x720). It holds
 /// the longest entry on one line.
 const ROW_WIDTH: Length = Length::points(178.0);
+/// A row's height; with the gap it gives the reference's 27 point pitch.
+const ROW_HEIGHT: Length = Length::points(23.0);
+/// The reference's Config and Back letters are larger and wider than the other
+/// entries'. These bring them to its ink width
+/// (artifacts/survey-568a-lobby-title/title-start-ref.png).
+const SHORT_ENTRY_SIZE: Length = text_size::BODY.times(1.2);
+const SHORT_ENTRY_TRACKING_PX: f32 = 1.8;
+/// The menu column's share of the screen width, which centres it where the
+/// reference centres its logo and menu.
+const COLUMN_WIDTH_PERCENT: f32 = 83.0;
+/// The free height above and below the column's content, which puts the first
+/// row at the reference's height.
+const SPACE_ABOVE: f32 = 3.5;
+const SPACE_BELOW: f32 = 1.0;
 
 pub(super) fn spawn_title_menu(
     mut commands: Commands,
@@ -49,19 +63,11 @@ pub(super) fn spawn_title_menu(
             root.spawn(Node {
                 flex_grow: 1.0,
                 flex_direction: FlexDirection::Column,
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                row_gap: space::GUTTER.times(2.0).val(),
                 ..default()
             })
-            .with_children(|column| {
-                if let Some(mark) = mark.as_deref() {
-                    spawn_brand_mark(column, mark);
-                }
-                for (index, row) in TitleRow::ALL.into_iter().enumerate() {
-                    spawn_row(column, index, row, index == cursor.0);
-                }
-                spawn_version(column, stamp.as_deref());
+            .with_children(|area| {
+                spawn_menu_column(area, mark.as_deref(), cursor.0);
+                spawn_version(area, stamp.as_deref());
             });
             spawn_banners(root, &opened);
             spawn_feature_icons(root, &opened);
@@ -69,49 +75,85 @@ pub(super) fn spawn_title_menu(
         });
 }
 
+/// The brand mark and the rows, left of centre and low on the screen.
+fn spawn_menu_column(area: &mut ChildSpawnerCommands, mark: Option<&BrandMark>, cursor: usize) {
+    area.spawn(Node {
+        flex_grow: 1.0,
+        width: Val::Percent(COLUMN_WIDTH_PERCENT),
+        flex_direction: FlexDirection::Column,
+        align_items: AlignItems::Center,
+        row_gap: space::GUTTER.times(2.0).val(),
+        ..default()
+    })
+    .with_children(|column| {
+        spawn_spacer(column, SPACE_ABOVE);
+        if let Some(mark) = mark {
+            spawn_brand_mark(column, mark);
+        }
+        for (index, row) in TitleRow::ALL.into_iter().enumerate() {
+            spawn_row(column, index, row, index == cursor);
+        }
+        spawn_spacer(column, SPACE_BELOW);
+    });
+}
+
+/// A share `grow` of a column's free height.
+fn spawn_spacer(column: &mut ChildSpawnerCommands, grow: f32) {
+    column.spawn(Node {
+        flex_grow: grow,
+        flex_basis: Val::ZERO,
+        ..default()
+    });
+}
+
 fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow, lit: bool) {
     let pill = Node {
         width: ROW_WIDTH.val(),
+        height: ROW_HEIGHT.val(),
+        flex_shrink: 0.0,
         flex_direction: FlexDirection::Row,
         align_items: AlignItems::Center,
         justify_content: JustifyContent::Center,
-        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+        padding: UiRect::horizontal(space::MARGIN.val()),
         border_radius: BorderRadius::MAX,
         ..default()
     };
-    cursor_row::spawn_sized(
-        column,
-        pill,
-        (proportional(row.label()), TextLayout::no_wrap()),
-        lit,
-    )
-    // The game pointer rings over hovered UI.
-    .insert((TitleRowNode(index), Hovered::default()))
-    // The open Config window owns the pointer, as it owns the keys.
-    .observe(
-        move |_: On<PointerOver>,
-              config: Option<Res<TitleConfigOpen>>,
-              mut cursor: ResMut<TitleCursor>| {
-            if config.is_some() {
-                return;
-            }
-            cursor.set_if_neq(TitleCursor(index));
-        },
-    )
-    .observe(
-        move |_: On<PointerClick>,
-              config: Option<Res<TitleConfigOpen>>,
-              mut cursor: ResMut<TitleCursor>,
-              mut commands: Commands,
-              mut next: ResMut<NextState<LauncherState>>,
-              mut exit: MessageWriter<AppExit>| {
-            if config.is_some() {
-                return;
-            }
-            cursor.set_if_neq(TitleCursor(index));
-            perform(row.action(), &mut commands, &mut next, &mut exit);
-        },
+    let (size, tracking) = match row {
+        TitleRow::Config | TitleRow::Back => (SHORT_ENTRY_SIZE, SHORT_ENTRY_TRACKING_PX),
+        _ => (text_size::BODY, text_size::LIST_ROW_TRACKING_PX),
+    };
+    let lettering = (
+        proportional_at(row.label(), size, tracking),
+        TextLayout::no_wrap(),
     );
+    cursor_row::spawn_sized(column, pill, lettering, lit)
+        // The game pointer rings over hovered UI.
+        .insert((TitleRowNode(index), Hovered::default()))
+        // The open Config window owns the pointer, as it owns the keys.
+        .observe(
+            move |_: On<PointerOver>,
+                  config: Option<Res<TitleConfigOpen>>,
+                  mut cursor: ResMut<TitleCursor>| {
+                if config.is_some() {
+                    return;
+                }
+                cursor.set_if_neq(TitleCursor(index));
+            },
+        )
+        .observe(
+            move |_: On<PointerClick>,
+                  config: Option<Res<TitleConfigOpen>>,
+                  mut cursor: ResMut<TitleCursor>,
+                  mut commands: Commands,
+                  mut next: ResMut<NextState<LauncherState>>,
+                  mut exit: MessageWriter<AppExit>| {
+                if config.is_some() {
+                    return;
+                }
+                cursor.set_if_neq(TitleCursor(index));
+                perform(row.action(), &mut commands, &mut next, &mut exit);
+            },
+        );
 }
 
 /// Moves the cursor pill and the help line to the cursor row.

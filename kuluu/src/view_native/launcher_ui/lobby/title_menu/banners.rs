@@ -87,6 +87,8 @@ pub(super) fn version_text(stamp: &str) -> Option<String> {
 #[derive(Component)]
 pub(super) struct TitleBanner;
 
+/// The reference banner width, which holds the longest name on one line.
+const BANNER_WIDTH: Length = Length::points(240.0);
 const DIM_TEXT_ALPHA: f32 = 0.45;
 const DIM_EDGE_ALPHA: f32 = 0.25;
 
@@ -141,9 +143,12 @@ pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobb
                     // The reference rings over the expansion buttons.
                     Hovered::default(),
                     Node {
-                        width: space::PANEL_WIDTH.times(2.0).val(),
+                        width: BANNER_WIDTH.val(),
                         justify_content: JustifyContent::Center,
-                        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.times(2.0).val()),
+                        padding: UiRect::axes(
+                            space::GUTTER.times(2.0).val(),
+                            space::GUTTER.times(2.0).val(),
+                        ),
                         border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
                         border_radius: BorderRadius::all(space::MARGIN.val()),
                         ..default()
@@ -165,7 +170,10 @@ pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobb
                     } else {
                         theme::MUTED.with_alpha(DIM_TEXT_ALPHA)
                     };
-                    panel.spawn(banner_text(banner.name, text_size::BODY, color, lit));
+                    panel.spawn((
+                        banner_text(banner.name, text_size::BODY, color, lit),
+                        TextLayout::no_wrap(),
+                    ));
                 });
         }
     });

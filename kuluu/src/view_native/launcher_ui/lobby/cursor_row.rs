@@ -3,7 +3,7 @@
 //! lettering on the one the cursor is on.
 
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, theme, Length};
+use kuluu_render::hud::style::{space, text_outline, theme, Length};
 
 use super::question_box::{ANSWER_WIDTH, OK_WIDTH};
 use super::text::proportional;
@@ -46,6 +46,15 @@ fn label_color(lit: bool) -> Color {
         theme::PILL_CURSOR_TEXT
     } else {
         theme::TEXT
+    }
+}
+
+/// The dark shadow under pill lettering, about 2 points as on the reference
+/// pills (artifacts/survey-568a-lobby-title/title-start-ref.png).
+fn pill_shadow() -> TextShadow {
+    TextShadow {
+        offset: Vec2::splat(2.0),
+        ..text_outline()
     }
 }
 
@@ -116,9 +125,11 @@ pub(crate) fn spawn_sized<'a>(
             shown(lit),
             Pickable::IGNORE,
         ));
-        answer
-            .spawn((lettering, Pickable::IGNORE))
-            .insert((AnswerLabel, TextColor(label_color(lit))));
+        answer.spawn((lettering, Pickable::IGNORE)).insert((
+            AnswerLabel,
+            TextColor(label_color(lit)),
+            pill_shadow(),
+        ));
     });
     row
 }
