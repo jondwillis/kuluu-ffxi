@@ -1,0 +1,21 @@
+{
+ "schema": "observation",
+ "date": "2026-12-25",
+ "observer": "implement-084c-w523",
+ "host": "MacBook (laptop.tail03a8f6.ts.net), other clients and builds running",
+ "kuluu": "build/implement-084c-stage11/bin/kuluu-461346ed7, baseline profile, --timing",
+ "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, 1280x720, baseline profile, --timing",
+ "server": "shared xi-trial; Surveyfour (reference) and Surveyfoun (Kuluu); focal 350 and Vana hour matched by pair_drive preflight",
+ "beads": [
+  "kuluu-next-fk50.31.7"
+ ],
+ "scenario": "Barfire (spell 60, ROM/10/68.DAT) on self by RDM99 in zone 230; generator fir1 links weighted mesh morp (texture rej_fir fir)",
+ "authored": "morp: 96 corners BGRA (200,200,200,128) and 96 corners (0,0,0,0), read from the DAT.",
+ "kuluu_applied": "weighted.rs stores byte/128 (1.5625 for 200); the stage clamps to 1.0, so drawn diffuse over authored byte/255 = 1.275 (the clamp limit of 2.0).",
+ "candidates": "reference 2.0 gives D=min(400,255)/255=1.0, the same as Kuluu; reference 1.0 gives D=0.784.",
+ "frame_probe": "bf4: reference capture_windows 30 fps, Kuluu capture_burst. At matched flame pixel counts in the fade, reference added colour over Kuluu added colour is about 0.87-1.17 per channel.",
+ "result": "Not decided. Byte 200 leaves only a 0.78 to 1.0 contrast, which age matching, the overlapping blue sphere and texture saturation do not resolve. The frames do not show the reference dimmer than Kuluu.",
+ "deciding_probe": "Build the pinned reference with scripts/reference-patches/drawlog-frames.patch, run Barfire with FFXI_DRAWLOG, create <log>.go during the flames, and read dif0 of the morp draw: ffffffff-range rgb (ff) means 2.0, c8c8c8 means authored 1.0. A stock or xi-ref-fog build lacks dif0.",
+ "evidence": "artifacts/implement-084c-w523/barfire/",
+ "goldens": "None."
+}

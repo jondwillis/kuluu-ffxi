@@ -11316,6 +11316,15 @@
    "bead": "kuluu-next-ctw2.3.1.3",
    "evidence": "docs/ground-shadow-stage3-kuluu-check-implement-084c-w440-20261225.json; artifacts/implement-084c-w440/death/ (local only); reference docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json",
    "identity": "084c-w440-23eb07231"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 230 floor at (60,-2,-40): the flat tan polygon under the player draws as the reference does",
+   "status": "matched",
+   "reason": "Both clients draw the same flat untextured floor, RGB (227,179,116) against (226,178,117).",
+   "bead": "kuluu-next-fk50.185",
+   "evidence": "docs/zone230-flat-floor-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/floor/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
+   "identity": "november"
   }
  ]
 }

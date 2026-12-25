@@ -2463,9 +2463,9 @@
    "family": "combat",
    "scenario": "Target body overlay: Break on a monster",
    "status": "unverified",
-   "reason": "The stone slabs cover the monster during the overlay window in both clients.",
-   "bead": "kuluu-next-dwfc.4.42",
-   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "reason": "A side view shows the body between the slabs and both brighten it, but the rise over rest is 0.70-0.82 with 1-2 Kuluu samples and slab haze, so the overlay is not decided.",
+   "bead": "kuluu-next-dwfc.4.45",
+   "evidence": "docs/blizzard4-break-body-overlay-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/break/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
    "identity": "november"
   },
   {
@@ -2495,6 +2495,15 @@
    "bead": "kuluu-next-zqlo.31.154",
    "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/raise_kuluu720.png",
    "identity": "084c-w472-f037a74a7"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: Blizzard IV on a monster, body once the ice particles clear",
+   "status": "matched",
+   "reason": "Both return to the settled body colour and show a similar blue-white glow while the particles thin. The overlay itself is under the particles, so this is not a positive overlay witness.",
+   "bead": "kuluu-next-dwfc.4.45",
+   "evidence": "docs/blizzard4-break-body-overlay-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/bz/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
+   "identity": "november"
   }
  ]
 }
