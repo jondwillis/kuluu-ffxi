@@ -88,8 +88,97 @@
   "ints at frame 0, eved at frame 160: at frame 600 zz01 has zero colour."
  ],
  "unverified": [
-  "Kuluu draws the plate pink when eved comes 4.2 to 6.6 s after evst.",
   "The reference draws the plate dull green when event 7 starts more than 7 s after the previous event ends."
  ],
- "separate_lead": "With the plinth open, the reference cs 6 orb is a clear sphere with a star and Kuluu's cs 9 orb is a solid white disc. Not researched here."
+ "separate_lead": "With the plinth open, the reference cs 6 orb is a clear sphere with a star and Kuluu's cs 9 orb is a solid white disc. Not researched here.",
+ "live_check_implement_0e8f_w35": {
+  "method": "One Kuluu launch (ba4aa9e7f, --timing, shared server), !pos 54.229 0 119.506 48, events sent over the agent socket. Gaps from the client log routine lines. Mean RGB of a plate box in the frame resized to 640x360.",
+  "cs7_box": [
+   285,
+   190,
+   345,
+   250
+  ],
+  "cs7_reference_t4_rgb": [
+   139,
+   98,
+   117
+  ],
+  "runs": {
+   "cs7_in2": {
+    "evst_to_eved_s": 5.08,
+    "plate": "pink",
+    "rgb": [
+     165,
+     121,
+     139
+    ]
+   },
+   "cs7_in": {
+    "evst_to_eved_s": 14.43,
+    "plate": "dull green",
+    "rgb": [
+     38,
+     49,
+     47
+    ]
+   },
+   "cs7_ctl": {
+    "evst_to_eved_s": 14.34,
+    "plate": "dull green",
+    "rgb": [
+     40,
+     50,
+     45
+    ]
+   }
+  },
+  "cs7_in2_t6": {
+   "rgb": [
+    211,
+    161,
+    143
+   ],
+   "reference_rgb": [
+    194,
+    149,
+    122
+   ]
+  },
+  "cs10_box": [
+   301,
+   130,
+   328,
+   190
+  ],
+  "cs10_reference_t16_rgb": [
+   65,
+   60,
+   46
+  ],
+  "cs10_runs": {
+   "cs10_in": {
+    "evst_to_eved_s": 5.03,
+    "plate": "pink",
+    "rgb": [
+     78,
+     69,
+     70
+    ]
+   },
+   "cs10_ctl": {
+    "evst_to_eved_s": 13.34,
+    "plate": "dull green",
+    "rgb": [
+     47,
+     54,
+     54
+    ]
+   }
+  },
+  "cs10_note": "The cs 10 gate shot is small and moving; the box samples are about 2.5 yalm from the reference eye. Colour judged by eye as well.",
+  "result": "The difference was trial timing. In-window runs draw the pink plate and late runs draw dull green. No source change.",
+  "orb": "The plinth orb still differs: solid white disc in Kuluu, clear sphere with a star in the reference. Bead kuluu-next-f6s0.67.99.",
+  "evidence": "artifacts/implement-0e8f-w35/ (cs7_sheet.jpg, cs10_sheet.jpg, cs10_more.jpg, orb_t6.jpg, plate_rgb.json, runs.log, events.log)"
+ }
 }

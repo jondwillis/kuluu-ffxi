@@ -253,7 +253,7 @@ enum State {
         remaining: f32,
         /// What is left of the input lockout.
         lockout: f32,
-        /// Enter, Esc or a direction key was pressed. It ends the cast once the lockout
+        /// Confirm was pressed during the lockout. It ends the cast once the lockout
         /// is over, and the hook wait stops counting down.
         early_reel: bool,
     },
@@ -465,11 +465,18 @@ impl FishingMachine {
             ..
         } = &mut self.state
         {
-            *early_reel = true;
-            return if *lockout <= 0.0 {
-                self.end_early()
-            } else {
-                Vec::new()
+            // Only Confirm survives the lockout; Cancel inside it is lost and the direction
+            // keys never end the wait (docs/fishing-release-send-reference-observations-
+            // implement-0e8f-w27-20261224.json).
+            let locked = *lockout > 0.0;
+            return match input {
+                FishingInput::Confirm | FishingInput::Hook if locked => {
+                    *early_reel = true;
+                    Vec::new()
+                }
+                FishingInput::Confirm | FishingInput::Hook => self.end_early(),
+                FishingInput::Cancel if !locked => self.end_early(),
+                _ => Vec::new(),
             };
         }
         // Snapshot the bits we need so the borrow on `self.state` ends before we mutate it.
@@ -797,20 +804,45 @@ mod tests {
 
     /// docs/fishing-paired-observations-20261202.json case W.
     #[test]
-    fn enter_or_esc_in_the_wait_lockout_ends_the_cast_when_the_lockout_ends() {
-        for input in [
-            FishingInput::Confirm,
-            FishingInput::Cancel,
-            FishingInput::Left,
-        ] {
+    fn enter_in_the_wait_lockout_ends_the_cast_when_the_lockout_ends() {
+        let mut m = FishingMachine::with_seed(false, 1);
+        m.start();
+        m.on_cast(10);
+        assert!(m.tick(1.0).is_empty());
+        assert!(m.input(FishingInput::Confirm).is_empty());
+        assert!(m.tick(1.75).is_empty());
+        assert_eq!(m.tick(0.25), vec![EARLY_REEL]);
+        assert!(m.tick(20.0).is_empty(), "no hook check follows");
+    }
+
+    /// docs/fishing-release-send-reference-observations-implement-0e8f-w27-20261224.json.
+    #[test]
+    fn esc_in_the_wait_lockout_is_lost_and_the_wait_runs_to_its_hook_check() {
+        let mut m = FishingMachine::with_seed(false, 1);
+        m.start();
+        m.on_cast(10);
+        assert!(m.tick(1.0).is_empty());
+        assert!(m.input(FishingInput::Cancel).is_empty());
+        assert!(m.tick(8.75).is_empty());
+        assert_eq!(
+            requests(&m.tick(0.25)),
+            vec![(FishingMode::CheckHook, 0, 0)]
+        );
+    }
+
+    #[test]
+    fn direction_keys_never_end_the_wait() {
+        for at in [1.0, 5.0] {
             let mut m = FishingMachine::with_seed(false, 1);
             m.start();
             m.on_cast(10);
-            assert!(m.tick(1.0).is_empty());
-            assert!(m.input(input).is_empty());
-            assert!(m.tick(1.75).is_empty());
-            assert_eq!(m.tick(0.25), vec![EARLY_REEL]);
-            assert!(m.tick(20.0).is_empty(), "no hook check follows");
+            assert!(m.tick(at).is_empty());
+            assert!(m.input(FishingInput::Left).is_empty());
+            assert!(m.input(FishingInput::Right).is_empty());
+            assert_eq!(
+                requests(&m.tick(10.0 - at)),
+                vec![(FishingMode::CheckHook, 0, 0)]
+            );
         }
     }
 

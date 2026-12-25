@@ -1,0 +1,25 @@
+{
+ "title": "Full Map Markers with an allied-party member on another map region or in another zone (kuluu-next-rvly.32)",
+ "actor": "implement-0e8f-w38",
+ "date": "2026-12-24",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, 1280x720, 15 FPS",
+  "kuluu": "main build target/debug/kuluu, commit ba4aa9e7f, baseline menu profile, minimal-ui, 15 FPS",
+  "server": "shared xi-trial"
+ },
+ "fixture": {
+  "characters": "A = Surveyfour (reference observer), B = Surveyfoun (Kuluu observer), X = Surveysevn (headless Kuluu partner)",
+  "formation": "B invites X, X accepts and leaves, which leaves B as a one-member party. A invites X, X accepts and stays. A sends /acmd add B, B accepts. accounts_parties: allianceid 15, A alliance leader with X in party 1, B leader of party 2.",
+  "zone": "Tavnazian Safehold (26). !pos 0 -23 30 26 is map 2, !pos 0 -2 -8 26 is map 3. A and B were given key item 440 (Map of Tavnazia).",
+  "inputs": "/map, then Enter on Markers, then capture. One capture per Markers open."
+ },
+ "cases": [
+  {"id": "same-region-control", "positions": "A, B, X on map 2", "reference": "A lists X and B and draws the square", "kuluu": "B lists A and X and draws the square", "verdict": "shown in both"},
+  {"id": "ally-on-other-region-observer-map2", "positions": "reference case: A and X on map 2, B on map 3. Kuluu case: B and X on map 2, A on map 3", "reference": "A lists only X; no row or square for B", "kuluu": "B lists only X; no row or square for A", "verdict": "ally hidden in both"},
+  {"id": "ally-on-other-region-observer-map3", "positions": "reference case: A on map 3, B and X on map 2. Kuluu case: B on map 3, A and X on map 2", "reference": "A lists no member (ten empty rows)", "kuluu": "B lists no member (ten empty rows)", "verdict": "hidden in both"},
+  {"id": "ally-in-another-zone", "positions": "observer and X on map 2 of zone 26, the other observer character in Southern San d'Oria (230)", "reference": "A lists only X; no row or square for B", "kuluu": "B lists only X; no row or square for A", "verdict": "ally hidden in both"}
+ ],
+ "evidence": "artifacts/implement-0e8f-w38/rvly32/: ref-map2-ally-same-map.png, kuluu-map2-ally-same-map.png, ref-map2-ally-on-map3.png, kuluu-map2-ally-on-map3.png, ref-map3-allies-on-map2.png, kuluu-map3-allies-on-map2.png, ref-map2-ally-zone230.png, kuluu-map2-ally-zone230.png",
+ "not_covered": "The Change Map view of the other map.",
+ "golden": "none: menu_stack labels for the Markers list are null on the reference and absent on Kuluu."
+}
