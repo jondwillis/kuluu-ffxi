@@ -65,6 +65,7 @@ async fn zone_change_reconnects_with_rotated_key() {
         dat_root: None,
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
         casting_time: Default::default(),
+        event_ground: Default::default(),
         chocobo_race_data: None,
     };
 

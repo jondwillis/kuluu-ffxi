@@ -382,7 +382,110 @@ fn the_spawned_panel_draws_the_shared_count_control() {
     .into_iter()
     .map(part)
     .collect();
-    assert_eq!(row, "All \u{25c4}  1  /12 \u{25ba} 1");
+    assert_eq!(row, "All\u{25c4}1/12\u{25ba}1");
+}
+
+/// The value field has one width at the floor and at the maximum, and the
+/// count row fits the box over Current Gil.
+#[test]
+fn the_count_row_fits_its_box_and_the_value_field_keeps_one_width() {
+    use crate::hud::style::space;
+    use bevy::text::FontSize;
+    use kuluu_render_ui::ui_font::text_width_px;
+
+    let mut app = App::new();
+    app.add_plugins(bevy::asset::AssetPlugin::default());
+    app.init_asset::<Image>();
+    app.init_resource::<ItemDatRoot>();
+    app.init_resource::<ItemIconCache>();
+    app.init_resource::<DeliveryInventory>();
+    app.init_resource::<crate::hud::party_frame::PartyFrameSettings>();
+    let mut screen = DeliveryScreenState::default();
+    screen.open(DeliveryBoxNo::Outgoing);
+    screen.selector = Some(SpinnerBinding {
+        spinner: DigitSpinner::item(999),
+        target: SpinnerTarget::ItemQty {
+            inv_slot: 1,
+            out_slot: 0,
+        },
+    });
+    app.insert_resource(screen);
+    app.insert_resource(SceneState {
+        snapshot: SceneSnapshot {
+            delivery_box: Some(DeliveryBoxState {
+                box_no: DeliveryBoxNo::Outgoing,
+                slots: vec![None; GRID_SLOTS],
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+        ..Default::default()
+    });
+    app.add_systems(Startup, spawn_delivery_screen);
+    app.add_systems(Update, update_delivery_screen);
+
+    let text_entity = |app: &mut App, part| {
+        let world = app.world_mut();
+        let mut q = world.query::<(Entity, &DeliveryText)>();
+        q.iter(world)
+            .find_map(|(entity, tag)| (tag.0 == Role::Count(part)).then_some(entity))
+            .expect("the count control draws every part")
+    };
+    let mut widths = Vec::new();
+    for value in [1, 999] {
+        app.world_mut()
+            .resource_mut::<DeliveryScreenState>()
+            .selector
+            .as_mut()
+            .unwrap()
+            .spinner
+            .value = value;
+        app.update();
+        let value_text = text_entity(&mut app, StackCountPart::Value);
+        let all = text_entity(&mut app, StackCountPart::All);
+        let world = app.world();
+        assert_eq!(world.get::<Text>(value_text).unwrap().0, value.to_string());
+        let field = world.get::<ChildOf>(value_text).unwrap().parent();
+        let field_width = world.get::<Node>(field).unwrap().width;
+        widths.push(field_width);
+
+        let width_of = |entity: Entity| {
+            let text = &world.get::<Text>(entity).unwrap().0;
+            let FontSize::Px(px) = world.get::<TextFont>(entity).unwrap().font_size else {
+                panic!("count text is sized in points");
+            };
+            text_width_px(text, px)
+        };
+        let row = world.get::<ChildOf>(all).unwrap().parent();
+        let children = world.get::<Children>(row).unwrap();
+        let field_points = space::MARGIN.pt() * 1.75;
+        assert_eq!(field_width, pt(field_points));
+        assert!(width_of(value_text) + space::GUTTER.pt() <= field_points);
+        let gap = world.get::<Node>(row).unwrap().column_gap;
+        assert_eq!(gap, space::GUTTER.val());
+        let row_width: f32 = children
+            .iter()
+            .map(|child| {
+                if world.get::<Text>(child).is_some() {
+                    width_of(child)
+                } else {
+                    field_points
+                }
+            })
+            .sum::<f32>()
+            + space::GUTTER.pt() * (children.len() - 1) as f32;
+
+        let lines = world.get::<ChildOf>(row).unwrap().parent();
+        let cover = world.get::<ChildOf>(lines).unwrap().parent();
+        let cover = world.get::<Node>(cover).unwrap();
+        assert_eq!(cover.padding.left, space::GUTTER.val());
+        assert_eq!(cover.padding.right, space::GUTTER.val());
+        let border = 1.0;
+        let inner =
+            crate::hud::exchange_panes::GIL_PANE_SIZE.0 - 2.0 * (border + space::GUTTER.pt());
+        assert!(row_width <= inner, "{row_width} > {inner}");
+    }
+    assert_eq!(widths[0], widths[1]);
 }
 
 /// Until the menu art loads, cells and the recipient field keep a flat

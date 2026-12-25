@@ -172,6 +172,9 @@ const VALUE_BG: Color = theme::FIELD_ACTIVE_BG;
 /// Width of the price value field: three quarters of a panel-width unit,
 /// 84 pt at scale 1 (docs/bazaar-observations.md).
 const PRICE_FIELD_WIDTH: f32 = space::PANEL_WIDTH.pt() * 0.75;
+/// Width of the count value field. It holds three digits, so it does not move
+/// with the value, and the row still fits the box over Current Gil.
+const COUNT_FIELD_WIDTH: f32 = space::MARGIN.pt() * 1.75;
 
 /// Spawn the control as flex children of `parent`. The plus and minus arrows
 /// share a column with the number, so they stay over and under it at any
@@ -218,24 +221,30 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|number| {
+                    let width = if cap_below {
+                        PRICE_FIELD_WIDTH
+                    } else {
+                        COUNT_FIELD_WIDTH
+                    };
+                    number
+                        .spawn((
+                            Node {
+                                width: style::pt(width),
+                                flex_shrink: 0.0,
+                                flex_direction: FlexDirection::Row,
+                                align_items: AlignItems::Center,
+                                justify_content: JustifyContent::FlexEnd,
+                                padding: UiRect::right(space::GUTTER.val()),
+                                ..default()
+                            },
+                            BackgroundColor(VALUE_BG),
+                        ))
+                        .with_children(|field| {
+                            field.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
+                            field.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
+                            field.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
+                        });
                     if cap_below {
-                        number
-                            .spawn((
-                                Node {
-                                    width: style::pt(PRICE_FIELD_WIDTH),
-                                    flex_direction: FlexDirection::Row,
-                                    align_items: AlignItems::Center,
-                                    justify_content: JustifyContent::FlexEnd,
-                                    padding: UiRect::right(space::GUTTER.val()),
-                                    ..default()
-                                },
-                                BackgroundColor(VALUE_BG),
-                            ))
-                            .with_children(|field| {
-                                field.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
-                                field.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
-                                field.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
-                            });
                         number.spawn((
                             text(StackCountPart::Unit, VALUE_TEXT_PX),
                             Node {
@@ -243,10 +252,6 @@ fn spawn_with<M: Component>(
                                 ..default()
                             },
                         ));
-                    } else {
-                        number.spawn(text(StackCountPart::Value, VALUE_TEXT_PX));
-                        number.spawn(text(StackCountPart::Cursor, VALUE_TEXT_PX));
-                        number.spawn(text(StackCountPart::Tail, VALUE_TEXT_PX));
                     }
                 });
             column.spawn(text(StackCountPart::Minus, ARROW_TEXT_PX));
@@ -259,6 +264,7 @@ fn spawn_with<M: Component>(
             .spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
+                column_gap: space::GUTTER.times(3.0).val(),
                 ..default()
             })
             .with_children(|row| {
@@ -292,6 +298,7 @@ fn spawn_with<M: Component>(
                         .spawn(Node {
                             flex_direction: FlexDirection::Row,
                             align_items: AlignItems::Center,
+                            column_gap: space::GUTTER.times(3.0).val(),
                             ..default()
                         })
                         .with_children(|line| {
@@ -315,6 +322,7 @@ fn spawn_with<M: Component>(
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::Center,
+                    column_gap: space::GUTTER.val(),
                     ..default()
                 })
                 .with_children(|row| {
@@ -335,8 +343,8 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
         return (String::new(), theme::TEXT, Color::NONE);
     };
     match part {
-        StackCountPart::All => ("All ".into(), theme::TEXT, Color::NONE),
-        StackCountPart::Less => ("\u{25c4} ".into(), ARROW, Color::NONE),
+        StackCountPart::All => ("All".into(), theme::TEXT, Color::NONE),
+        StackCountPart::Less => ("\u{25c4}".into(), ARROW, Color::NONE),
         StackCountPart::Plus => ("\u{25b2}+".into(), ARROW, Color::NONE),
         StackCountPart::Value if count.digitwise => {
             (count.digit_parts().0, Color::WHITE, Color::NONE)
@@ -352,19 +360,19 @@ pub fn part_style(count: Option<&StackCount>, part: StackCountPart) -> (String, 
             (String::new(), Color::WHITE, Color::NONE)
         }
         StackCountPart::Value if count.gil => (
-            format!(" {} G ", group_digits(count.value)),
+            format!("{} G", group_digits(count.value)),
             Color::WHITE,
-            VALUE_BG,
+            Color::NONE,
         ),
-        StackCountPart::Value => (format!(" {} ", count.value), Color::WHITE, VALUE_BG),
+        StackCountPart::Value => (count.value.to_string(), Color::WHITE, Color::NONE),
         StackCountPart::Minus => ("\u{25bc}-".into(), ARROW, Color::NONE),
         StackCountPart::Max if count.gil => (
             format!("/{} G", group_digits(count.max)),
             theme::TEXT,
             Color::NONE,
         ),
-        StackCountPart::Max => (format!(" /{} ", count.max), theme::TEXT, Color::NONE),
-        StackCountPart::More => ("\u{25ba} ".into(), ARROW, Color::NONE),
+        StackCountPart::Max => (format!("/{}", count.max), theme::TEXT, Color::NONE),
+        StackCountPart::More => ("\u{25ba}".into(), ARROW, Color::NONE),
         StackCountPart::One => (count.min.to_string(), theme::TEXT, Color::NONE),
     }
 }
@@ -413,7 +421,7 @@ mod tests {
         let (_, cursor, _) = part_style(Some(&price), StackCountPart::Cursor);
         assert_eq!(cursor, CURSOR_DIGIT, "the cursor digit is orange");
         let (_, _, bg) = part_style(Some(&price), StackCountPart::Value);
-        assert_eq!(bg, Color::NONE, "the wide field carries the background");
+        assert_eq!(bg, Color::NONE, "the value field carries the background");
         assert_eq!(
             part_style(Some(&price), StackCountPart::Max).0,
             "/99,999,999 G"
@@ -496,7 +504,7 @@ mod tests {
         .into_iter()
         .map(|part| part_style(Some(&count), part).0)
         .collect();
-        assert_eq!(row, "All \u{25c4}  2  /12 \u{25ba} 1");
+        assert_eq!(row, "All\u{25c4}2/12\u{25ba}1");
         assert!(part_style(None, StackCountPart::Value).0.is_empty());
     }
 }

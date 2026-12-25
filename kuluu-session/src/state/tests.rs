@@ -3740,6 +3740,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellKick { .. } => (),
         AgentCommand::LinkshellRoster { .. } => (),
         AgentCommand::PlayerSearch { .. } => (),
+        AgentCommand::PlayerCriterionSearch { .. } => (),
         AgentCommand::PlayerSearchEmptyList { .. } => (),
         AgentCommand::PlayerSearchIds { .. } => (),
         AgentCommand::MuteListSearch { .. } => (),

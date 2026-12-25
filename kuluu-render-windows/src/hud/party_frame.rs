@@ -16,6 +16,7 @@ use bevy::prelude::*;
 
 use crate::hud::gauge::{Gauge, GaugeKind};
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::party_menu::PartyRowOrder;
 use crate::hud::style::{self, theme, Length};
 use crate::hud::HudCursorArt;
 use kuluu_render_core::snapshot::SceneState;
@@ -147,6 +148,7 @@ impl Plugin for PartyFramePlugin {
                     update_party_frame_system.after(load_zone_short_names_system),
                     update_party_invite_icon_system,
                     update_party_row_pointer_system.after(update_party_frame_system),
+                    pick_columns::update_party_pick_columns_system.after(update_party_frame_system),
                     party_row_click_system,
                 )
                     .in_set(PartyFrameSet),
@@ -209,20 +211,6 @@ fn party_windows(
     windows
 }
 
-/// The member on a row of the own party's list, counted from zero. Row
-/// zero is the player. Keyboard party targeting uses this so that it
-/// follows the drawn rows, not the server's roster order.
-pub fn own_party_row_member(
-    party: &[kuluu_snapshot::PartyMember],
-    self_id: Option<u32>,
-    row: usize,
-) -> Option<u32> {
-    if row == 0 {
-        return self_id;
-    }
-    party_windows(party, self_id)[0].get(row).map(|m| m.id)
-}
-
 /// The leader of an allied party window, counted from one in drawn order: one
 /// is the first allied window and two the second. The reference's F11 and F12
 /// pick that leader (reference observation:
@@ -257,7 +245,7 @@ pub fn member_out_of_zone(
     m.zone_no != 0 && Some(m.zone_no) != snap.zone_id
 }
 
-/// The members on the own party's list in drawn order, the player first.
+/// The members on the own party's list in the server's order, the player first.
 /// Without a published self id the list is empty.
 pub fn own_party_rows(party: &[kuluu_snapshot::PartyMember], self_id: Option<u32>) -> Vec<u32> {
     let Some(self_id) = self_id else {
@@ -566,9 +554,11 @@ pub fn update_party_frame_system(
     mut marker_q: Query<&mut Node, (With<PartyTreasureFlag>, Without<PartyFrameRoot>)>,
     host_q: Query<(Entity, &PartyRowsHost, Option<&Children>)>,
     mut last_key: Local<Option<PartyContentKey>>,
+    order: Option<Res<PartyRowOrder>>,
 ) {
     let snap = &state.snapshot;
-    if !settings.is_changed() {
+    let restyled = settings.is_changed() || order.as_ref().is_some_and(|o| o.is_changed());
+    if !restyled {
         if let Some(last) = last_key.as_ref() {
             let cheap_equal = snap.zone_id == last.zone_id
                 && snap.stage == last.stage
@@ -586,7 +576,7 @@ pub fn update_party_frame_system(
     }
     let short_generation = short_names.as_ref().map_or(0, |t| t.generation);
     let key = party_content_key(snap, colors.generation(), short_generation);
-    if !settings.is_changed() && Some(&key) == last_key.as_ref() {
+    if !restyled && Some(&key) == last_key.as_ref() {
         return;
     }
     *last_key = Some(key);
@@ -594,7 +584,11 @@ pub fn update_party_frame_system(
     let self_member = kuluu_render_core::snapshot::resolve_self(&snap.party, snap.self_char_id);
     let self_id = snap.self_char_id.or(self_member.map(|m| m.id));
 
-    let windows = party_windows(&snap.party, self_id);
+    let mut windows = party_windows(&snap.party, self_id);
+    if let Some(order) = order.as_deref() {
+        // Stable, so members outside the order keep the server's.
+        windows[0].sort_by_key(|m| order.position(m.id));
+    }
 
     let solo = windows[0].len() <= 1;
     let self_in_party = self_member
@@ -925,6 +919,10 @@ fn spawn_row_ref(
             ZIndex(1),
         ))
         .with_children(|line| {
+            if !alliance {
+                // Before the pointer, which draws over the mark.
+                pick_columns::spawn_pick_columns(line, m);
+            }
             line.spawn((
                 PartyRowPointer(m.id),
                 Node {
@@ -1145,5 +1143,6 @@ pub fn party_row_click_system(
 }
 
 mod owned_art;
+mod pick_columns;
 #[cfg(test)]
 mod tests;

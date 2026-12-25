@@ -387,13 +387,17 @@ pub(super) fn redraw_form_system(
     }
 }
 
-/// The name as entry keeps it: ASCII letters only, at most 15. The
-/// reference drops other characters as they are typed.
+/// The longest character name.
+pub(super) const NAME_MAX_LETTERS: usize = 15;
+
+/// The name as entry keeps it: ASCII letters only, at most
+/// [`NAME_MAX_LETTERS`]. The reference drops other characters as they are
+/// typed.
 pub(super) fn name_entry(typed: &str) -> String {
     typed
         .chars()
         .filter(|c| c.is_ascii_alphabetic())
-        .take(15)
+        .take(NAME_MAX_LETTERS)
         .collect()
 }
 

@@ -322,6 +322,7 @@ impl<'a> Keepalive<'a> {
             dialog_session.set_player_race(race);
         }
         dialog_session.set_casting_time_readout(ctx.casting_time.clone());
+        dialog_session.set_event_ground(ctx.event_ground.clone());
         dialog_session.set_event_work(ctx.event_work.clone());
         dialog_session.set_chocobo_race_data(ctx.chocobo_race.0.clone());
         // The zone-in 0x00A reached the handlers before this loop began.
@@ -630,6 +631,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellKick { .. }
             | AgentCommand::LinkshellRoster { .. }
             | AgentCommand::PlayerSearch { .. }
+            | AgentCommand::PlayerCriterionSearch { .. }
             | AgentCommand::PlayerSearchEmptyList { .. }
             | AgentCommand::PlayerSearchIds { .. }
             | AgentCommand::MuteListSearch { .. }

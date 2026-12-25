@@ -7,6 +7,8 @@
 
 use ffxi_proto::map::search_comment::{Genre, Subtype};
 
+use crate::menu_nav::ListFocus;
+
 /// The longest name the Name field takes.
 pub const NAME_MAX_LEN: usize = 15;
 /// Level range bounds.
@@ -175,7 +177,9 @@ impl SearchCriteriaNav {
             }
             CriteriaKey::Confirm => match self.kind {
                 CriteriaKind::Job => CriteriaOutcome::SubmitJob((self.list_cursor + 1) as u8),
-                // The requests of these criteria were not captured; Enter stays inert.
+                CriteriaKind::Country => CriteriaOutcome::SubmitCountry(self.list_cursor as u8),
+                CriteriaKind::Race => CriteriaOutcome::SubmitRace(self.list_cursor as u8),
+                CriteriaKind::Rank => CriteriaOutcome::SubmitRank(self.list_cursor as u8 + 1),
                 _ => CriteriaOutcome::None,
             },
             CriteriaKey::Cancel => CriteriaOutcome::Close,
@@ -355,7 +359,9 @@ impl SearchCriteriaNav {
                     CriteriaKind::Level => {
                         CriteriaOutcome::SubmitLevels(self.range_min, self.range_max)
                     }
-                    // The master level request was not captured; Enter stays inert.
+                    CriteriaKind::MasterLevel => {
+                        CriteriaOutcome::SubmitMasterLevels(self.range_min, self.range_max)
+                    }
                     _ => CriteriaOutcome::None,
                 },
                 RangeField::Cancel => CriteriaOutcome::Close,
@@ -388,6 +394,70 @@ pub enum CriteriaOutcome {
     SubmitName(String),
     SubmitJob(u8),
     SubmitLevels(u8, u8),
+    /// The nation row index.
+    SubmitCountry(u8),
+    /// The race row index.
+    SubmitRace(u8),
+    /// The mission rank, from 1.
+    SubmitRank(u8),
+    SubmitMasterLevels(u8, u8),
+}
+
+/// The Unity leaders, ids 1 through 11.
+pub const UNITY_LEADERS: usize = 11;
+/// Unity list rows: the player's own Unity, then every leader.
+pub const UNITY_PICK_ROWS: usize = UNITY_LEADERS + 1;
+/// Current Area, Current Region and All Areas.
+pub const MONSTROSITY_PICK_ROWS: usize = 3;
+
+/// A Search row that opens a list and sends when a row is picked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SearchPickKind {
+    Unity,
+    Monstrosity,
+    Comment,
+}
+
+impl SearchPickKind {
+    /// The Search row label that opens this list.
+    pub fn from_search_label(label: &str) -> Option<Self> {
+        match label {
+            "Unity" => Some(Self::Unity),
+            "Monstrosity" => Some(Self::Monstrosity),
+            "Comment" => Some(Self::Comment),
+            _ => None,
+        }
+    }
+
+    /// The number of rows the list holds.
+    pub fn rows(self) -> usize {
+        match self {
+            Self::Unity => UNITY_PICK_ROWS,
+            Self::Monstrosity => MONSTROSITY_PICK_ROWS,
+            Self::Comment => Genre::ALL.len(),
+        }
+    }
+}
+
+/// The open pick list on the Search level.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SearchPickNav {
+    pub kind: SearchPickKind,
+    pub focus: ListFocus,
+}
+
+impl SearchPickNav {
+    pub fn new(kind: SearchPickKind) -> Self {
+        Self {
+            kind,
+            focus: ListFocus::default(),
+        }
+    }
+
+    /// One Down or Up press.
+    pub fn step(&mut self, down: bool) {
+        self.focus = self.focus.step(down, self.kind.rows());
+    }
 }
 
 /// The number of rows a list criterion draws.

@@ -9,8 +9,8 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
 
 use crate::hud::chat_log_settings::{
-    row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView, DEFAULT_RESIZE_LEVEL,
-    WIDTH_LEVELS,
+    is_multi_window, row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView,
+    DEFAULT_RESIZE_LEVEL, WIDTH_LEVELS,
 };
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
@@ -388,6 +388,8 @@ pub struct ChatArea {
 
 const CHAT_SPLIT_MIN_WIDTH_PX: f32 = 960.0;
 pub(super) const CHAT_WINDOW_GAP_PX: f32 = 4.0;
+/// Border of a log window.
+pub(super) const PANEL_BORDER: style::Length = style::Length::points(1.0);
 const CHAT_TAB_HEIGHT_PX: f32 = 20.0;
 /// Leave breathing room above the log controls at large text scales.
 const CHAT_TOP_CLEARANCE_PX: f32 = 16.0;
@@ -893,7 +895,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                 flex_shrink: 1.0,
                 height: pt(0.0),
                 padding: UiRect::axes(pt(4.0), pt(2.0)),
-                border: UiRect::all(pt(1.0)),
+                border: UiRect::all(PANEL_BORDER.val()),
                 flex_direction: FlexDirection::Column,
                 justify_content: JustifyContent::FlexEnd,
                 // Lines stack at the reference 16 px pitch.
@@ -962,15 +964,39 @@ fn visible_row_lines<'a>(
         .collect()
 }
 
-/// Returns whether the active panel is expanded and whether `kind` is held.
+/// The open tab of the full-screen log and the panel that draws it.
+fn full_log_view(mode: &InputMode, layout: ChatLayout, active: ChatKind) -> (usize, ChatKind) {
+    let tab = match mode.passive_cursor() {
+        Some(s) if s.chat_expanded => s.full_log_tab,
+        _ => 0,
+    };
+    (tab, super::log_view::full_log_kind(tab, layout, active))
+}
+
+/// Whether panel `kind` lists a line of `channel`. `full` holds the active log
+/// and the open tab while the panel draws the full-screen log.
+fn panel_lists(
+    log: &ChatLogSettings,
+    kind: ChatKind,
+    full: Option<(ChatKind, usize)>,
+    layout: ChatLayout,
+    channel: ChatChannel,
+) -> bool {
+    match full {
+        Some((active, tab)) => super::log_view::full_log_accepts(log, active, tab, layout, channel),
+        None => log.panel_accepts(kind, channel, layout),
+    }
+}
+
+/// Returns whether `kind` is the expanded panel `full` and whether it is held.
 /// Log Window mode (F) holds every displayed window, not only the active
 /// panel.
-fn log_window_focus(mode: &InputMode, kind: ChatKind, active: ChatKind) -> (bool, bool) {
+fn log_window_focus(mode: &InputMode, kind: ChatKind, full: ChatKind) -> (bool, bool) {
     let chat = mode
         .passive_cursor()
         .filter(|s| s.focus == PassiveCursorFocus::Chat);
     let expanded = chat
-        .filter(|_| kind == active)
+        .filter(|_| kind == full)
         .is_some_and(|s| s.chat_expanded);
     (expanded, chat.is_some() && kind != ChatKind::Debug)
 }
@@ -1071,6 +1097,8 @@ pub fn update_chat_panel(
 
     let mut all = refill.then(|| rendered_chat(&state));
 
+    let (full_log_tab, full_kind) = full_log_view(&mode, graphics.chat_layout, active.0);
+
     for (
         panel,
         mut border,
@@ -1082,13 +1110,16 @@ pub fn update_chat_panel(
         speaker,
     ) in &mut panel_q
     {
-        let scroll_offset = match panel.kind {
+        let (chat_expanded, log_window_held) = log_window_focus(&mode, panel.kind, full_kind);
+        // The full-screen log's cursor scrolls the active log, whichever panel
+        // the open tab draws.
+        let scrolled = if chat_expanded { active.0 } else { panel.kind };
+        let scroll_offset = match scrolled {
             ChatKind::Social => scroll.rows,
             ChatKind::Battle => battle_scroll.rows,
             ChatKind::Debug => debug_scroll.rows,
         };
 
-        let (chat_expanded, log_window_held) = log_window_focus(&mode, panel.kind, active.0);
         let focused = scroll_offset != 0 || log_window_held;
         let want_border = crate::hud::chrome::PANEL_EDGE; // no focus outline
         if border.left != want_border {
@@ -1119,13 +1150,9 @@ pub fn update_chat_panel(
         let compact_limit = compact_height_limit - PANEL_CHROME_PX;
         let mut cap = rows_that_fit(&row_px, compact_limit);
 
-        let full_log_tab = match mode.passive_cursor() {
-            Some(s) if chat_expanded => s.full_log_tab,
-            _ => 0,
-        };
+        let full = chat_expanded.then_some((active.0, full_log_tab));
         let accepts = |l: &ChatLine| {
-            log.panel_accepts(panel.kind, l.channel, graphics.chat_layout)
-                && super::log_view::full_log_tab_shows(full_log_tab, l.channel)
+            panel_lists(&log, panel.kind, full, graphics.chat_layout, l.channel)
                 && kuluu_render_core::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
         };
         // A positive viewport can clip the newest line when no complete row fits.
@@ -1934,14 +1961,11 @@ pub fn chat_wheel_scroll_system(
     }
     let kind = active.0;
     let tab = open.full_log_tab;
+    let log = log.as_deref().copied().unwrap_or_default();
     let lines = rendered_chat(&state)
         .iter()
         .filter(|l| {
-            log.as_deref().copied().unwrap_or_default().panel_accepts(
-                kind,
-                l.channel,
-                graphics.chat_layout,
-            ) && super::log_view::full_log_tab_shows(tab, l.channel)
+            super::log_view::full_log_accepts(&log, kind, tab, graphics.chat_layout, l.channel)
                 && kuluu_render_core::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
         })
         .count();
@@ -2170,9 +2194,10 @@ pub fn apply_chat_layout(
             })
             .collect();
     let tallest = preferred.iter().copied().fold(0.0_f32, f32::max);
-    let mut horizontal = horizontal_chat_layout(graphics.chat_layout, viewport.x);
+    // The full-screen log is one panel in every layout.
+    let mut horizontal = !expanded && horizontal_chat_layout(graphics.chat_layout, viewport.x);
     let layout_region = |horizontal: bool| {
-        let rows = if tabbed || horizontal {
+        let rows = if tabbed || horizontal || expanded {
             1
         } else {
             preferred.len()
@@ -2184,9 +2209,9 @@ pub fn apply_chat_layout(
                 0.0
             }
             + CHAT_WINDOW_GAP_PX * rows as f32
-            // The strip rests on the first panel, so it has one gap less.
+            // The strip rests on the panel's rule, so it has no gap or border.
             + if expanded {
-                super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX
+                super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX - PANEL_BORDER.pt()
             } else {
                 0.0
             };
@@ -2249,7 +2274,8 @@ pub fn apply_chat_layout(
         // Window 1's right edge, also where that runs past the screen.
         let second = horizontal && panel.kind == ChatKind::Social;
         let mut want = node.clone();
-        want.width = Val::Percent(if routed {
+        let full_width = expanded && is_multi_window(graphics.chat_layout);
+        want.width = Val::Percent(if routed && !full_width {
             width_percent(panel.kind)
         } else {
             100.0
@@ -2457,6 +2483,7 @@ pub fn update_chat_tab_visuals_system(
     unread: Res<ChatUnread>,
     auto: Res<ChatAutoSwitch>,
     graphics: Res<GraphicsSettings>,
+    mode: Option<Res<InputMode>>,
     mut panel_q: Query<(&ChatPanel, &mut Node), Without<ChatTabButton>>,
     mut tab_q: Query<
         (
@@ -2489,10 +2516,18 @@ pub fn update_chat_tab_visuals_system(
         ),
     >,
 ) {
+    // The one panel of two log windows that the full-screen log draws.
+    let full_window = mode
+        .as_deref()
+        .and_then(InputMode::passive_cursor)
+        .filter(|s| s.focus == PassiveCursorFocus::Chat && s.chat_expanded)
+        .filter(|_| is_multi_window(graphics.chat_layout))
+        .map(|s| super::log_view::full_log_kind(s.full_log_tab, graphics.chat_layout, active.0));
     for (panel, mut node) in &mut panel_q {
         let want = if ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
             .contains(&panel.kind)
             && (graphics.chat_layout != ChatLayout::Tabbed || panel.kind == active.0)
+            && full_window.is_none_or(|full| panel.kind == full)
         {
             Display::Flex
         } else {
@@ -2964,6 +2999,53 @@ mod tests {
         );
         let room = region.height() - super::super::log_view::FULL_LOG_STRIP_PX;
         assert!(room >= PANEL_EXPANDED_HEIGHT_PX, "room {room}");
+    }
+
+    #[test]
+    fn the_full_screen_log_is_one_full_width_panel_with_two_windows() {
+        let mut app = App::new();
+        app.insert_resource(GraphicsSettings {
+            chat_layout: ChatLayout::SideBySide,
+            ..Default::default()
+        })
+        .insert_resource(UiScale(1.0))
+        .init_resource::<ActiveChatTab>()
+        .init_resource::<ChatUnread>()
+        .init_resource::<ChatAutoSwitch>()
+        .add_systems(Update, (apply_chat_layout, update_chat_tab_visuals_system));
+        app.world_mut().spawn((
+            Window {
+                resolution: bevy::window::WindowResolution::new(1280, 720)
+                    .with_scale_factor_override(1.0),
+                ..default()
+            },
+            bevy::window::PrimaryWindow,
+        ));
+        app.world_mut()
+            .commands()
+            .spawn(Node::default())
+            .with_children(spawn_chat_panels_as_children);
+        for (tab, shown) in [(0, ChatKind::Battle), (1, ChatKind::Social)] {
+            app.insert_resource(InputMode::PassiveCursor(
+                kuluu_render_ui::input_mode::PassiveCursorState {
+                    chat_expanded: true,
+                    full_log_tab: tab,
+                    ..kuluu_render_ui::input_mode::PassiveCursorState::fresh_chat()
+                },
+            ));
+            app.update();
+            let world = app.world_mut();
+            assert!(!world.query::<&ChatArea>().single(world).unwrap().horizontal);
+            for (panel, node) in world.query::<(&ChatPanel, &Node)>().iter(world) {
+                if panel.kind == shown {
+                    assert_eq!(node.display, Display::Flex, "tab {tab}");
+                    assert_eq!(node.width, Val::Percent(100.0), "tab {tab}");
+                    assert_eq!(node.position_type, PositionType::Relative, "tab {tab}");
+                } else {
+                    assert_eq!(node.display, Display::None, "tab {tab}");
+                }
+            }
+        }
     }
 
     #[test]

@@ -13,15 +13,16 @@ use kuluu_snapshot::{
     MANNEQUIN_UNEQUIP_ALL,
 };
 
-use super::chrome::{equip_plate_colors, menu_frame, unusable_equip_plate_colors};
+use super::chrome::menu_frame;
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
+use super::exchange_panes::{self, CELL_PX};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_grid::slot_name_style;
 use super::item_screen::CoversCompassClock;
 use super::item_ui::{self, text_font, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
-use super::menu_cell_art::{self, MenuCellCursor};
+use super::menu_cell_art::{self, MenuCellArt, MenuCellCursor, MenuCellFocus, DIM_FILL};
 use super::menu_list::{self, MenuList};
 use super::mog_layout_list::page_top;
 use super::style::{self, pt};
@@ -31,7 +32,6 @@ use kuluu_render_ui::input_mode::InputMode;
 
 const ROWS: usize = list_view::LIST_ROWS;
 const GRID_COLUMNS: usize = 4;
-const CELL: f32 = 33.0;
 const GRID_WIDTH: f32 = 182.0;
 const LIST_WIDTH: f32 = 182.0;
 const CARD_WIDTH: f32 = GRID_WIDTH + LIST_WIDTH + 2.0;
@@ -49,6 +49,10 @@ pub(super) struct CellLabel(usize);
 
 #[derive(Component)]
 pub(super) struct CellIcon(usize);
+
+/// Fades the cell of a slot the mannequin cannot use.
+#[derive(Component)]
+pub(super) struct UnusableVeil(usize);
 
 #[derive(Component)]
 pub(super) struct UnequipAll;
@@ -142,12 +146,17 @@ fn unequip_all_button(focused: bool) -> MenuList {
     menu_list::centered_pill_button("Unequip All", focused)
 }
 
-/// The plate of a grid cell: dim on a slot the mannequin cannot use.
-fn cell_plate(cell: usize, here: bool) -> (BackgroundColor, BorderColor) {
-    if !here && MANNEQUIN_CELLS[cell].1.is_none() {
-        unusable_equip_plate_colors()
+/// The share of the dimming fill that leaves the bevel of an unusable cell visible, as
+/// the reference mannequin window does
+/// (artifacts/implement-084c-w191/mq_pairs.png).
+const UNUSABLE_DIM_SHARE: f32 = 0.5;
+
+/// Whether an unusable slot's cell is faded. The cursor lifts the fade.
+fn veil(cell: usize, here: bool) -> Visibility {
+    if MANNEQUIN_CELLS[cell].1.is_none() && !here {
+        Visibility::Inherited
     } else {
-        equip_plate_colors(here)
+        Visibility::Hidden
     }
 }
 
@@ -161,21 +170,22 @@ fn cell_cursor(here: bool, listing: bool) -> MenuCellCursor {
 }
 
 fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<Image>) {
-    line.spawn((
-        Cell(cell),
-        Node {
-            width: pt(CELL),
-            height: pt(CELL),
-            border: UiRect::all(pt(1.0)),
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
+    let node = exchange_panes::cell_node();
+    menu_cell_art::spawn_menu_cell(line, Cell(cell), MenuCellArt::Slot, node, |plate| {
+        let outer = || Node {
+            position_type: PositionType::Absolute,
+            left: pt(-1.0),
+            top: pt(-1.0),
+            width: pt(CELL_PX),
+            height: pt(CELL_PX),
             ..default()
-        },
-        cell_plate(cell, false),
-        MenuCellCursor::Hidden,
-    ))
-    .with_children(|plate| {
-        menu_cell_art::spawn_pointer_anchor(plate);
+        };
+        plate.spawn((
+            UnusableVeil(cell),
+            outer(),
+            BackgroundColor(DIM_FILL.with_alpha(DIM_FILL.alpha() * UNUSABLE_DIM_SHARE)),
+            veil(cell, false),
+        ));
         plate.spawn((
             CellLabel(cell),
             Text::new(MANNEQUIN_CELLS[cell].0),
@@ -188,8 +198,8 @@ fn spawn_cell(line: &mut ChildSpawnerCommands, cell: usize, placeholder: Handle<
                 position_type: PositionType::Absolute,
                 left: pt(0.0),
                 top: pt(0.0),
-                width: pt(CELL - 2.0),
-                height: pt(CELL - 2.0),
+                width: pt(CELL_PX - 2.0),
+                height: pt(CELL_PX - 2.0),
                 ..default()
             },
             ImageNode::new(placeholder),
@@ -339,15 +349,11 @@ pub(super) fn update_mannequin_window(
     mut top: Local<usize>,
     mut nodes: ParamSet<(
         Query<&mut Node, With<MogMannequinWindow>>,
-        Query<(
-            &Cell,
-            &mut BackgroundColor,
-            &mut BorderColor,
-            &mut MenuCellCursor,
-        )>,
+        Query<(&Cell, &mut MenuCellFocus, &mut MenuCellCursor)>,
         Query<&mut MenuList, With<UnequipAll>>,
         Query<(&ListBar, &mut Visibility)>,
         Query<(&CardLine, &mut Text, &mut Node)>,
+        Query<(&UnusableVeil, &mut Visibility), Without<CellLabel>>,
     )>,
     mut labels: Query<(&CellLabel, &mut TextColor, &mut Visibility), Without<ListBar>>,
     mut names: Query<(&ListName, &mut Text, &mut TextColor), NameFilter>,
@@ -398,12 +404,13 @@ pub(super) fn update_mannequin_window(
     };
     *top = page_top(*top, shown.row.unwrap_or(0), shown.rows.len());
     let listed = |slot: usize| shown.rows.get(*top + slot);
-    for (Cell(cell), mut fill, mut border, mut pointer) in &mut nodes.p1() {
+    for (Cell(cell), mut focus, mut pointer) in &mut nodes.p1() {
         let here = shown.cell == Some(*cell);
-        let (want_fill, want_border) = cell_plate(*cell, here);
-        fill.set_if_neq(want_fill);
-        border.set_if_neq(want_border);
+        focus.set_if_neq(MenuCellFocus(here));
         pointer.set_if_neq(cell_cursor(here, shown.row.is_some()));
+    }
+    for (UnusableVeil(cell), mut visibility) in &mut nodes.p5() {
+        visibility.set_if_neq(veil(*cell, shown.cell == Some(*cell)));
     }
     for mut list in &mut nodes.p2() {
         list.set_if_neq(unequip_all_button(shown.unequip_all));
@@ -491,6 +498,7 @@ pub(super) fn update_mannequin_window(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu_cell_art::BareCell;
     use crate::hud::typography::MenuLabelFace;
 
     /// Bevy refuses a system whose queries could reach one component twice.
@@ -518,26 +526,28 @@ mod tests {
     }
 
     #[test]
-    fn the_grid_takes_the_shared_plate_and_unequip_all_the_shared_pill() {
+    fn the_grid_takes_the_shared_slot_cell_and_unequip_all_the_shared_pill() {
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
             .add_systems(Startup, spawn_mannequin_window);
         app.update();
         let world = app.world_mut();
         let cells = world
-            .query::<(&Cell, &BackgroundColor, &BorderColor)>()
+            .query_filtered::<(&Cell, &Children), With<BareCell>>()
             .iter(world)
-            .map(|(Cell(cell), fill, border)| (*cell, *fill, *border))
+            .map(|(Cell(cell), children)| (*cell, children[0], children[1]))
             .collect::<Vec<_>>();
         assert_eq!(cells.len(), MANNEQUIN_CELLS.len());
-        for (cell, fill, border) in cells {
-            let want = match MANNEQUIN_CELLS[cell].1 {
-                Some(_) => equip_plate_colors(false),
-                None => unusable_equip_plate_colors(),
+        for (cell, face, shade) in cells {
+            assert_eq!(world.get::<MenuCellArt>(face), Some(&MenuCellArt::Slot));
+            let want = if MANNEQUIN_CELLS[cell].1.is_some() {
+                Visibility::Hidden
+            } else {
+                Visibility::Inherited
             };
-            assert_eq!((fill, border), want, "cell {cell}");
+            assert_eq!(world.get::<Visibility>(shade), Some(&want), "cell {cell}");
+            assert_eq!(veil(cell, true), Visibility::Hidden);
         }
-        assert_ne!(equip_plate_colors(false), unusable_equip_plate_colors());
         let named = world
             .query_filtered::<&TextShadow, (With<CellLabel>, With<MenuLabelFace>)>()
             .iter(world)

@@ -106,6 +106,7 @@ async fn delivery_box_against_live_lsb() {
         dat_root: None,
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
         casting_time: Default::default(),
+        event_ground: Default::default(),
         chocobo_race_data: None,
     };
 

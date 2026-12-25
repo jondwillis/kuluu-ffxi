@@ -838,6 +838,19 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // The Search title stays while a pick list owns the keys, with the
+        // list's own line.
+        mode if crate::hud::search_criteria::pick_open(mode).is_some() => (
+            crate::hud::search_criteria::pick_open(mode).map(|pick| BarContent {
+                title: crate::hud::player_search::results_title(mode).to_string(),
+                counter: None,
+                hint: crate::hud::search_criteria::pick_help(
+                    pick,
+                    sources.search_comment.as_deref(),
+                ),
+            }),
+            false,
+        ),
         // The Search title stays while a criterion window or the refine menu
         // owns the keys, with the window's own line.
         mode if crate::hud::search_criteria::active(mode) => (
