@@ -16,13 +16,12 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use bevy::text::{LetterSpacing, LineHeight};
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{
-    set_display, DETAIL_FONT_PX, DETAIL_ICON_GAP_PX, DETAIL_ICON_PX, DETAIL_INSET_X,
-    DETAIL_LINE_PX, DETAIL_WIDTH_PX,
+    detail_text_style, set_display, DETAIL_ICON_GAP_PX, DETAIL_ICON_PX, DETAIL_INSET_X,
+    DETAIL_WIDTH_PX,
 };
 use crate::hud::item_ui::{self, set_icon};
 use crate::hud::style::{self, theme};
@@ -153,9 +152,7 @@ pub(super) fn spawn_item_card(
                     .spawn((
                         EventItemCardName,
                         Text::new(String::new()),
-                        style::text_font(DETAIL_FONT_PX),
-                        LineHeight::Px(DETAIL_LINE_PX),
-                        LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
+                        detail_text_style(),
                         TextLayout::no_wrap(),
                         TextColor(theme::TITLE),
                         Node {
@@ -169,9 +166,7 @@ pub(super) fn spawn_item_card(
                     let row = c.spawn((
                         EventItemCardRow(i),
                         crate::hud::tinted_text::TintedText::default(),
-                        style::text_font(DETAIL_FONT_PX),
-                        LineHeight::Px(DETAIL_LINE_PX),
-                        LetterSpacing::Px(style::text_size::NARROW_TRACKING_PX),
+                        detail_text_style(),
                         TextColor(theme::TEXT),
                         Node {
                             width: Val::Percent(100.0),
@@ -300,6 +295,7 @@ pub(super) fn show_item_card(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::text::LetterSpacing;
     use kuluu_snapshot::DialogState;
 
     fn app_with_card() -> App {

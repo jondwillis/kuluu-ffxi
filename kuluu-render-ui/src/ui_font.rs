@@ -581,6 +581,26 @@ pub fn fit_mono_font_size(text: &str, maximum: f32, minimum: f32, width: f32) ->
     }
 }
 
+/// Fits one [`LIST_FONT`] line, drawn with `tracking` pixels after each character, within a width
+/// budget. Callers clip text that still exceeds the budget at the minimum size.
+pub fn fit_list_font_size(
+    text: &str,
+    maximum: f32,
+    minimum: f32,
+    width: f32,
+    tracking: f32,
+) -> f32 {
+    let maximum = maximum.max(1.0);
+    let minimum = minimum.clamp(1.0, maximum);
+    let per_point = list_text_width_px(text, 1.0);
+    if per_point == 0.0 {
+        maximum
+    } else {
+        let room = width.max(0.0) - tracking * text.chars().count() as f32;
+        (room / per_point).clamp(minimum, maximum)
+    }
+}
+
 /// Height of one laid-out line at `font_size` — what a caller must clear to sit
 /// something below a single-line label.
 pub fn line_height_px(font_size: f32) -> f32 {
