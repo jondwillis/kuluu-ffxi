@@ -2995,6 +2995,19 @@ impl FfxiRenderActor {
         self.action.is_some_and(|a| a.cast_pose)
     }
 
+    /// Ends the local player's cast pose when the player moves. The server's interrupt arrives
+    /// later and ends the cast's effects
+    /// (docs/cast-effect-interrupt-census-implement-b978-w65-20261223.json `rule`).
+    ///
+    /// The Casting Time gauge does not own this pose. Its state reaches the renderer after the
+    /// cast start does, and the gauge of a short cast ends before the finish.
+    fn end_cast_pose_on_move(&mut self) {
+        if self.cast_posing() {
+            self.action = None;
+            self.action_clips.clear();
+        }
+    }
+
     /// The weapon is mid draw or mid sheathe: retail holds the player in
     /// place for the transition (record:
     /// .agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
@@ -3342,6 +3355,43 @@ impl FfxiRenderActor {
         if self.action.is_some_and(|a| a.item_preparation) {
             self.action = None;
             self.action_clips.clear();
+        }
+    }
+
+    /// Releases the cast pose of a caster whose spell finish has no motion to replace it. The
+    /// pose of a later cast stays.
+    pub fn release_finished_cast(&mut self) {
+        if self
+            .action
+            .is_some_and(|a| a.cast_pose && a.remaining <= CAST_FINISH_WAIT_FRAMES)
+        {
+            self.action = None;
+            self.action_clips.clear();
+        }
+    }
+
+    /// Ends a held start pose on an action that starts no pose of its own.
+    ///
+    /// A spell or item finish names an effect DAT, and that DAT's routine starts the finish clip
+    /// after this event. The held clip stays until then, so no idle clip starts between them
+    /// (docs/play-clip-sequences-paired-implement-084c-w316-20261224.json `cast_remote_player`,
+    /// docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json).
+    /// [`Self::release_finished_cast`] and [`Self::release_item_preparation`] end the pose when
+    /// the routine plays no clip.
+    fn finish_held_action(&mut self, action_kind: u8, action_id: u32, animation: Option<u16>) {
+        let Some(action) = self.action.as_mut().filter(|a| a.held()) else {
+            return;
+        };
+        match action_kind {
+            ffxi_proto::melee::CATEGORY_ITEM_FINISH
+                if action.item_preparation && animation.is_some() => {}
+            ffxi_proto::melee::CATEGORY_MAGIC_FINISH
+                if action.cast_pose
+                    && ffxi_vocab::action_anim::spell_file_id(action_id, animation).is_some() =>
+            {
+                action.remaining = action.remaining.min(CAST_FINISH_WAIT_FRAMES);
+            }
+            _ => self.action = None,
         }
     }
 
@@ -8135,8 +8185,8 @@ pub struct SnapshotActorState {
     /// The status is `DISAPPEAR`: the reference holds no actor, so no motion fills its slot.
     disappeared: bool,
     // The server broadcasts the fsh* and /heal//sit states in the entity's
-    // animation byte (server_status), the same channel as engage. Self drives
-    // its rest pose from local state and its fishing pose from
+    // animation byte (server_status), the same channel as engage. Self takes
+    // its rest pose from RestStance and its fishing pose from
     // crate::fishing_rod::angler_phase, so these are consulted only for observed entities.
     fishing_phase: Option<u8>,
     rest: ffxi_actor::actor_state::RestKind,
@@ -9007,7 +9057,8 @@ pub fn tick_live_ffxi_actors(
     let zone_changed = matches!(*prev_zone, Some(p) if p != zone);
     *prev_zone = Some(zone);
 
-    // Self rest pose comes from local input (RestStance), not the wire byte.
+    // RestStance holds the sit and the heal rest of the server status; the kneel and the chair
+    // come from the status byte here.
     let self_rest_kind = match rest.kind {
         combat_stance::RestKind::None
             if state.snapshot.self_server_status == ffxi_proto::decode::animation::SYNTH =>
@@ -9030,11 +9081,6 @@ pub fn tick_live_ffxi_actors(
         .and_then(|id| state.snapshot.entities.iter().find(|e| e.id == id))
         .and_then(|e| crate::fishing_rod::angler_phase(&state.snapshot, e))
         .or_else(|| crate::fishing_rod::predicted_phase(&state.snapshot));
-    let self_casting = state
-        .snapshot
-        .self_casting
-        .as_ref()
-        .is_some_and(|c| !c.interrupted);
     let self_walking = self_move.walking(walk_mode.walking);
     // The input-driven player's clip and rate follow its packet speed (actor_motion::self_motion_speed).
     // Scripted walks and mounts keep their own gait owners.
@@ -9427,9 +9473,8 @@ pub fn tick_live_ffxi_actors(
             // closed ⇒ Suppressed, otherwise Aiming.
             let look_state = look_at_gates::look_state_of(look_gates_open, look.is_some());
 
-            if is_self && actor.action.map(|a| a.cast_pose).unwrap_or(false) && !self_casting {
-                actor.action = None;
-                actor.action_clips.clear();
+            if is_self && moving_flag {
+                actor.end_cast_pose_on_move();
             }
 
             let mount_attach = mount_attach_by_rider.get(&world_id).copied();
@@ -9504,6 +9549,11 @@ pub fn tick_live_ffxi_actors(
 }
 
 const CAST_TIMEOUT_FRAMES: f32 = 60.0 * FRAME_RATE;
+
+/// How long a cast pose waits for the finish routine's clip after the finish event. The clip
+/// follows in one frame when the spell's effect DAT is loaded. This Kuluu limit only ends the
+/// pose of a caster whose clip never starts.
+const CAST_FINISH_WAIT_FRAMES: f32 = 3.0 * FRAME_RATE;
 
 // The cast-motion clip keys on the retail spell DAT's magicType (research/xim
 // DatResource.kt::castSuffix), which splits enfeebling across white/black — unlike
@@ -9595,17 +9645,7 @@ pub fn dispatch_action_overlay(
             .or_else(|| action_routine(action_kind, action_id, cast_suffix, animation))
         {
             None => {
-                // An item finish has no start routine: its motion arrives once the item's DAT
-                // loads, and the preparation pose stays until that motion replaces it
-                // (docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json).
-                let awaits_item_motion =
-                    action_kind == ffxi_proto::melee::CATEGORY_ITEM_FINISH && animation.is_some();
-                if actor
-                    .action
-                    .is_some_and(|a| a.held() && !(awaits_item_motion && a.item_preparation))
-                {
-                    actor.action = None;
-                }
+                actor.finish_held_action(action_kind, action_id, animation);
             }
             Some((mut routine, mut looping)) => {
                 // `calg` and `shlg` author no motion of their own: they name the `lc??` aim or the
@@ -20499,6 +20539,10 @@ mod pose_graph_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/event_motion_tests.rs"]
 mod event_motion_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/cast_pose_tests.rs"]
+mod cast_pose_tests;
 
 #[path = "ffxi_actor_render/motion_playback.rs"]
 mod motion_playback;
