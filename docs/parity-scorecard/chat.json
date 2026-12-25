@@ -1472,10 +1472,20 @@
    "scenario": "Full-screen log: the tab strip rests on the log panel top",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu leaves a gap of about 5 px between the tabs and the panel rule; reference tabs touch it.",
+   "reason": "Gap is 1 px at 1280x720 (was 9 px); the reference has none",
    "bead": "kuluu-next-zqlo.31.61",
-   "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/tabs_pair.png",
-   "identity": "084c-w249-d40dabfad"
+   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/fulllog_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log in Horizontal multi-window: one full panel with the tab strip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Narrow right column, detached tab strip, no Window 2 tab",
+   "bead": "kuluu-next-zqlo.31.75",
+   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/horiz_fulllog_pair.png",
+   "identity": "november"
   }
  ]
 }

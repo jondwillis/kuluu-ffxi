@@ -1,0 +1,44 @@
+{
+ "actor": "implement-084c-w270",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "commit 5f5598ffb (build/implement-084c-w253/bin/kuluu-5f5598ffb), batch 15",
+ "setup": "private local server slot 1 (--why db, seeded from xi-trial), Surveythrn, run-client.py baseline minimal-ui 15 FPS, KULUU_WINDOW_HIDDEN=1, key-drive captures 2560x1440 compared at 1280x720",
+ "reference": "Stored frames, except one reference launch (pin 4cb22de1, game 30261102_0, baseline, 1280x720, Surveythrr, same local server) for the 'Search by Area' help title and the Horizontal full-screen log, which no stored frame covered",
+ "evidence": "artifacts/implement-084c-w270/",
+ "beads": {
+  "kuluu-next-zqlo.31.53": {
+   "inputs": "Config > Chat Filters, Effects, Font Colors > Chat, Log > Window 1 > Chat",
+   "kuluu": "Longest label: Chat Filters 260 px against 268 (0.97), Effects 183 against 189 (0.97), Font Colors 264 against 280 (0.94). Row pitch 16 px on toggle pages and 18 px on Font Colors, as the reference. Capital height about equal; stroke weight lighter than the reference bold, not heavier. Log Settings (Window 1) rows still draw monospace (187 px against 206, 0.91).",
+   "reference_evidence": "artifacts/implement-084c-w115/{config_chatfilters_ref,config_effects_ref,fontcolors_chat_ref,log_w1_chat_ref}.png; pairs chatfilters_pair.png, effects_pair.png, fontchat_pair.png, logtitle_pair.png",
+   "verdict": "three named lists matched; acceptance 3 (list presenters use the face) not met: the Log Settings panel list does not use ProportionalFace"
+  },
+  "kuluu-next-zqlo.31.33": {
+   "inputs": "help title of Config, Font Colors, Log Settings, Items (with counter); Map > Change Map; !addallmonstrosity, !pos -358 -3.15 -470 285, Customization > Species; own Mog House (chars.moghouse set), Mog House > Layout > mannequin (safe slot 11, item 256) > Equip",
+   "kuluu": "Ordinary titles are proportional and 0.92 to 1.02 of the reference width, not scrolled. 'Customization' and 'Search by Area' scroll. Mannequin grid: Main, Sub, Range, Head, Body, Hands, Legs, Feet lit, the other eight dim and italic, orange focused edge.",
+   "reference_evidence": "artifacts/implement-084c-w115/{configroot_ref,fontcolors_chat_ref,log_w1_chat_ref,itemmenu_ref}.png; artifacts/implement-084c-w162/{03-customization,04-species}.png; live refsearch_ref.png and refsearch2_ref.png (the reference scrolls 'Search by Area'); slot lit/dim list from docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json (its frames are not on this host, so the dim amount is not compared)",
+   "not_checked": "Trust Ascension and Alter Ego Points (the Status menu draws no title box), Linkshells Seeking Members, Recycling Bin, friend list handle box",
+   "observed_only": "with no usable Storage item the mannequin side list draws ten empty icon plates; the reference state for this was not observed",
+   "verdict": "matched"
+  },
+  "kuluu-next-zqlo.31.46": {
+   "inputs": "Config > Windows > Shared > Multi-window Vertical; Config > Log > Window 1 > Chat > Enter",
+   "kuluu": "'Log Settings (Window 1)' is italic bold, 181 px against 169 (1.07). The page arrows at the strip ends draw as red dashes.",
+   "reference_evidence": "artifacts/implement-084c-w115/log_w1_chat_ref.png",
+   "verdict": "matched; page arrows filed as kuluu-next-zqlo.31.76"
+  },
+  "kuluu-next-zqlo.31.61": {
+   "inputs": "numpad+, Enter with multi-window OFF, Vertical and Horizontal",
+   "kuluu": "OFF and Vertical: the gap falls from 9 px to 1 px at 1280x720 (tab bottom y 57, panel rule y 58; 2 capture pixels of background). Horizontal: the tab strip floats at the left with no panel under it; d40dabfad draws the same.",
+   "reference_evidence": "artifacts/implement-084c-w136/fulllog_ref.png (tabs meet the panel, no gap); live refhoriz_full_ref.png (one full panel)",
+   "verdict": "different: a 1 px gap remains against the 'no gap' acceptance; Horizontal filed as kuluu-next-zqlo.31.75"
+  },
+  "kuluu-next-zqlo.31.55": {
+   "inputs": "!exec learnMazeVoucher 1 and 2, learnMazeRune 1 2 3 9 38, !setbag 80, !additem 28672; !addeffect 253 0 64800; Items > Maze Tabula M01 > Use > Voucher 01; !deleffect 253; Type > third pill",
+   "kuluu": "With Signet, '18h' shows on the voucher and rune pages at the Signet timer's position. After !deleffect the rune page has no label. The third type pill narrows the list from five runes to Maze Rune 038 (the shape of 038 was not checked independently).",
+   "reference_evidence": "artifacts/implement-084c-w243/equip_labels_pair.png (the reference also shows status timers through a window at a similar strength); artifacts/implement-b978-w39/maze/filt_ref.png",
+   "verdict": "not a difference; filter narrowing confirmed, row stays matched"
+  }
+ },
+ "new_beads": ["kuluu-next-zqlo.31.74", "kuluu-next-zqlo.31.75", "kuluu-next-zqlo.31.76"]
+}
