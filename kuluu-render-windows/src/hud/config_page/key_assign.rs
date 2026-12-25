@@ -318,7 +318,7 @@ fn spawn_list_window(mut commands: Commands) {
 fn spawn_reset_prompt(mut commands: Commands) {
     let (list, mut node, fill, chrome) = menu_list::frame();
     // The reference wraps the question inside its in-game question box.
-    menu_list::shape_question_box(&mut node);
+    menu_list::shape_column_question_box(&mut node);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -428,7 +428,7 @@ fn draw_reset_prompt(
     let want = match view.screen {
         Some(KeyAssignScreen::ResetPrompt { yes }) => Some(MenuList {
             question: Some(RESET_QUESTION.into()),
-            rows: vec![MenuListRow::new("Yes"), MenuListRow::new("No")],
+            rows: vec![MenuListRow::pill("Yes"), MenuListRow::pill("No")],
             cursor: Some(usize::from(!yes)),
             focused: true,
         }),

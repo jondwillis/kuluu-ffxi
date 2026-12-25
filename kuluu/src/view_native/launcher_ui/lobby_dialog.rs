@@ -21,7 +21,7 @@ use super::lobby::text::proportional as lobby_proportional;
 use super::lobby::{help_bar, question_box, screen_root as lobby_screen_root, warning_mark};
 use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
 use crate::view_native::DatRootRes;
-use kuluu_render::hud::style::{space, text_size, Length};
+use kuluu_render::hud::style::text_size;
 
 /// The lobby text entry `index`, or `fallback` when no install is set up or
 /// the entry is missing. The fallbacks repeat the game 30261102_0 text.
@@ -49,10 +49,6 @@ pub(crate) struct LobbyNotice {
 /// The nation stage's help, which the reference keeps under the registration
 /// notice.
 const NATION_HELP: (usize, &str) = (114, "Select a country to start in.");
-
-/// The reference's OK notice is taller than its questions
-/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
-pub(super) const NOTICE_HEIGHT: Length = space::MARGIN.times(13.0);
 
 /// The reference draws box text on a 16 point pitch.
 const PROMPT_PITCH: f32 = 16.0;
@@ -276,7 +272,7 @@ pub(super) fn light_focused_answer(
 pub(super) fn spawn_box_screen(
     commands: &mut Commands,
     root: impl Bundle,
-    height: Length,
+    frame: impl Bundle,
     help: Option<&str>,
     body: impl FnOnce(&mut ChildSpawnerCommands),
 ) -> Entity {
@@ -292,8 +288,7 @@ pub(super) fn spawn_box_screen(
                     ..default()
                 })
                 .with_children(|area| {
-                    area.spawn((question_box::frame_at_least(height), TabGroup::default()))
-                        .with_children(body);
+                    area.spawn((frame, TabGroup::default())).with_children(body);
                 });
             if let Some(line) = help {
                 help_bar::spawn(screen, line);
@@ -318,31 +313,29 @@ pub(super) fn spawn_notice_screen(
         .map(|n| n.text.clone())
         .unwrap_or_default();
     let help = notice.0.as_ref().and_then(|n| n.help.clone());
-    spawn_box_screen(commands, root, NOTICE_HEIGHT, help.as_deref(), |panel| {
-        panel.spawn((
-            Node {
-                flex_grow: 1.0,
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                ..default()
-            },
-            children![(dialog_text(text), TextLayout::justify(Justify::Center))],
-        ));
-        panel.spawn(cursor_row::answers()).with_children(|answers| {
-            spawn_ok_answer(answers, "OK").observe(
-                |_ev: On<Activate>,
-                 mut notice: ResMut<PendingLobbyNotice>,
-                 chars: Res<CharListData>,
-                 mut sel: ResMut<SelectedChar>,
-                 mut next: ResMut<NextState<LauncherState>>| {
-                    let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
-                    if slot.is_some() {
-                        sel.0 = slot;
-                    }
-                    next.set(state);
-                },
-            );
-        });
+    let frame = question_box::notice_frame();
+    spawn_box_screen(commands, root, frame, help.as_deref(), |panel| {
+        panel.spawn(question_box::notice_body((
+            dialog_text(text),
+            TextLayout::justify(Justify::Center),
+        )));
+        panel
+            .spawn(question_box::notice_answers())
+            .with_children(|answers| {
+                spawn_ok_answer(answers, "OK").observe(
+                    |_ev: On<Activate>,
+                     mut notice: ResMut<PendingLobbyNotice>,
+                     chars: Res<CharListData>,
+                     mut sel: ResMut<SelectedChar>,
+                     mut next: ResMut<NextState<LauncherState>>| {
+                        let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
+                        if slot.is_some() {
+                            sel.0 = slot;
+                        }
+                        next.set(state);
+                    },
+                );
+            });
     })
 }
 
