@@ -705,6 +705,8 @@ impl DialogSession {
                 runner.set_cancel_enable(enable);
                 runner.set_actor_types(&self.entity_types);
                 runner.set_entity_positions(&self.entity_positions);
+                runner.set_server_height_holds(self.server_height_holds.clone());
+                runner.set_event_ground(self.event_ground.for_zone(event_zone));
                 if let Some(forecast) = self.weather_forecast.clone() {
                     runner.set_weather_forecast(forecast);
                 }
@@ -1421,6 +1423,8 @@ impl DialogSession {
         runner.set_actor_types(&types);
         runner.set_dat_root(self.dat_root.clone());
         runner.set_entity_positions(&self.entity_positions);
+        runner.set_server_height_holds(self.server_height_holds.clone());
+        runner.set_event_ground(self.event_ground.for_zone(active.event_zone));
         runner.set_motion_residency(self.motion_loader.residency());
         let previous_policy = runner.cancel_armed();
         let outcome = step(runner, strings);

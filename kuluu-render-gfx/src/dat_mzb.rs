@@ -267,15 +267,6 @@ pub struct MzbCollisionBlock {
     /// short means a clear code.
     pub tri_place_code: Vec<bool>,
 
-    /// Which shell [`Self::for_each_hit_in_column`] walks past. Retail suppresses
-    /// at query time rather than by rebuilding the block —
-    /// `CollisionManager::KO_CharaCollision` admits an object only while
-    /// `CollisionMng.field_4 != objectData->something2` — so this is settable on a
-    /// block already loaded, and a doorway crossing costs no reload. Mirrors
-    /// [`MzbCollisionGeometry`]'s copy; only [`MzbCollisionGeometry::set_suppressed`]
-    /// and [`MzbCollisionGeometry::set_block`] may write it.
-    pub(crate) suppressed: Option<u32>,
-
     /// Placement visibility lists of this block's collision objects, read
     /// through `TerrainContactFace::object_index`.
     pub visibility: Arc<mzb::CollisionVisibilityLists>,
@@ -338,9 +329,14 @@ pub enum SeedResolution {
 /// parent block only, and that is the doorway approach itself. So the two
 /// blocks are folded into a single column read rather than replacing one with
 /// the other, and each query applies its selection rule once over the union.
-#[derive(Resource, Default)]
+///
+/// The blocks are shared and immutable once set, so a clone is a cheap snapshot that
+/// another thread can query.
+#[derive(Resource, Default, Clone)]
 pub struct MzbCollisionGeometry {
-    slots: [MzbCollisionBlock; ZONE_BLOCK_SLOTS],
+    slots: [Arc<MzbCollisionBlock>; ZONE_BLOCK_SLOTS],
+    /// Which shell every query walks past. It belongs to the query, not to the blocks:
+    /// the suppression changes at a doorway, and a doorway crossing costs no reload.
     suppressed: Option<u32>,
 }
 
@@ -420,7 +416,7 @@ impl MzbCollisionGeometry {
                         continue;
                     };
                     for &index in indices {
-                        if block.is_suppressed(index) {
+                        if block.is_suppressed(index, self.suppressed) {
                             continue;
                         }
                         let contact = block.tri_contacts[index]?;
@@ -450,7 +446,7 @@ impl MzbCollisionGeometry {
             let base = positions.len() as u32;
             positions.extend_from_slice(&block.positions);
             for (i, t) in block.indices.as_chunks::<3>().0.iter().enumerate() {
-                if block.is_suppressed(i) {
+                if block.is_suppressed(i, self.suppressed) {
                     continue;
                 }
                 tris.push([base + t[0], base + t[1], base + t[2]]);
@@ -717,7 +713,7 @@ impl MzbCollisionBlock {
     /// Filtering happens here, before the BVH is built, because `CollisionBvh`
     /// reorders its triangle copy by leaf order: no per-triangle array can be
     /// mapped back once it has, so the skip cannot be applied afterwards.
-    pub fn camera_triangles(&self) -> Vec<[Vec3; 3]> {
+    fn camera_triangles(&self, suppressed: Option<u32>) -> Vec<[Vec3; 3]> {
         let desynced = !self.camera_skip.is_empty() && self.camera_skip.len() != self.tri_count();
         if desynced {
             warn!(
@@ -733,7 +729,7 @@ impl MzbCollisionBlock {
             .iter()
             .enumerate()
             .filter(|(i, _)| desynced || !self.camera_skip.get(*i).copied().unwrap_or(false))
-            .filter(|(i, _)| !self.is_suppressed(*i))
+            .filter(|(i, _)| !self.is_suppressed(*i, suppressed))
             .map(|(_, t)| {
                 [
                     self.positions[t[0] as usize],
@@ -744,16 +740,26 @@ impl MzbCollisionBlock {
             .collect()
     }
 
-    fn is_suppressed(&self, tri_id: usize) -> bool {
+    fn is_suppressed(&self, tri_id: usize, suppressed: Option<u32>) -> bool {
         self.tri_sub_area
             .get(tri_id)
-            .is_some_and(|link| mzb::is_suppressed_placeholder(*link, self.suppressed))
+            .is_some_and(|link| mzb::is_suppressed_placeholder(*link, suppressed))
     }
 
-    fn for_each_hit_in_column(&self, xz: Vec2, mut visit: impl FnMut(usize, f32, Vec3)) {
+    fn for_each_hit_in_column(
+        &self,
+        xz: Vec2,
+        suppressed: Option<u32>,
+        mut visit: impl FnMut(usize, f32, Vec3),
+    ) {
         const RAY_ORIGIN_Y: f32 = 1000.0;
         let orig = Vec3::new(xz.x, RAY_ORIGIN_Y, xz.y);
         let dir = Vec3::new(0.0, -1.0, 0.0);
+        let mut visit_tri = |tri_id: usize| {
+            if !self.is_suppressed(tri_id, suppressed) {
+                self.visit_tri(orig, dir, tri_id, &mut visit);
+            }
+        };
 
         if !self.cell_index.is_empty() {
             let cell = (
@@ -762,14 +768,14 @@ impl MzbCollisionBlock {
             );
             if let Some(tri_ids) = self.cell_index.get(&cell) {
                 for &tri_id in tri_ids {
-                    self.visit_tri(orig, dir, tri_id as usize, &mut visit);
+                    visit_tri(tri_id as usize);
                 }
             }
             return;
         }
 
         for tri_id in 0..(self.indices.len() / 3) {
-            self.visit_tri(orig, dir, tri_id, &mut visit);
+            visit_tri(tri_id);
         }
     }
 
@@ -780,9 +786,6 @@ impl MzbCollisionBlock {
         tri_id: usize,
         visit: &mut impl FnMut(usize, f32, Vec3),
     ) {
-        if self.is_suppressed(tri_id) {
-            return;
-        }
         let base = tri_id * 3;
         let v0 = self.positions[self.indices[base] as usize];
         let v1 = self.positions[self.indices[base + 1] as usize];
@@ -828,12 +831,11 @@ impl MzbCollisionGeometry {
     }
 
     pub fn set_block(&mut self, slot: u8, block: MzbCollisionBlock) {
-        self.slots[slot as usize] = block;
-        self.slots[slot as usize].suppressed = self.suppressed;
+        self.slots[slot as usize] = Arc::new(block);
     }
 
     pub fn clear_block(&mut self, slot: u8) {
-        self.slots[slot as usize] = MzbCollisionBlock::default();
+        self.slots[slot as usize] = Arc::default();
     }
 
     /// Stop colliding with the shell the given interior replaced, the way
@@ -843,9 +845,6 @@ impl MzbCollisionGeometry {
     /// suppressed link is suppressed everywhere retail walks.
     pub fn set_suppressed(&mut self, sub_area: Option<u32>) {
         self.suppressed = sub_area;
-        for block in &mut self.slots {
-            block.suppressed = sub_area;
-        }
     }
 
     /// DAT file the main zone block came from — the zone the player is in. An
@@ -856,13 +855,13 @@ impl MzbCollisionGeometry {
     }
 
     pub fn tri_count(&self) -> usize {
-        self.slots.iter().map(MzbCollisionBlock::tri_count).sum()
+        self.slots.iter().map(|block| block.tri_count()).sum()
     }
 
     pub fn camera_triangles(&self) -> Vec<[Vec3; 3]> {
         self.slots
             .iter()
-            .flat_map(MzbCollisionBlock::camera_triangles)
+            .flat_map(|block| block.camera_triangles(self.suppressed))
             .collect()
     }
 
@@ -887,7 +886,7 @@ impl MzbCollisionGeometry {
                     };
                     for &tri_id in tri_ids {
                         let tri_id = tri_id as usize;
-                        if !seen.insert(tri_id) || block.is_suppressed(tri_id) {
+                        if !seen.insert(tri_id) || block.is_suppressed(tri_id, self.suppressed) {
                             continue;
                         }
                         let base = tri_id * 3;
@@ -972,7 +971,9 @@ impl MzbCollisionGeometry {
         ref_y: f32,
         window: RemoteGroundWindow,
     ) -> Option<f32> {
+        // Segment 2 runs only after segment 1 missed, so its floor lies over segment 1.
         self.ground_remote(xz, ref_y, window)
+            .filter(|height| *height <= ref_y + window.start_above)
     }
 
     /// [`Self::ground_remote`] with the normal of the triangle it chose.
@@ -1461,7 +1462,7 @@ impl MzbCollisionGeometry {
     /// break ties between blocks.
     fn for_each_hit_in_column(&self, xz: Vec2, mut visit: impl FnMut(u8, usize, f32, Vec3)) {
         for (slot, block) in self.slots.iter().enumerate() {
-            block.for_each_hit_in_column(xz, |tri_id, hit_y, normal| {
+            block.for_each_hit_in_column(xz, self.suppressed, |tri_id, hit_y, normal| {
                 visit(slot as u8, tri_id, hit_y, normal)
             });
         }
@@ -1628,7 +1629,6 @@ pub fn build_collision_geometry(
         tri_water_height,
         tri_map_number,
         tri_place_code,
-        suppressed: None,
         source_file_id: file_id,
         visibility: Arc::default(),
     }
@@ -4030,7 +4030,6 @@ pub mod ground_tests {
             tri_water_height: Vec::new(),
             tri_map_number: Vec::new(),
             tri_place_code: Vec::new(),
-            suppressed: None,
             cell_index: std::collections::HashMap::new(),
             source_file_id: None,
             visibility: Arc::default(),
@@ -4139,7 +4138,8 @@ pub mod ground_tests {
         assert!(geom.visibility_list_at(Vec3::Y * -16.0).is_none());
 
         let mut unlisted = listed_floors();
-        Arc::make_mut(&mut unlisted.slots[0].visibility).object_list = vec![None, None];
+        let floors = Arc::make_mut(&mut unlisted.slots[0]);
+        Arc::make_mut(&mut floors.visibility).object_list = vec![None, None];
         assert!(unlisted.visibility_list_at(Vec3::ZERO).is_none());
     }
 
@@ -4172,7 +4172,7 @@ pub mod ground_tests {
         let mut geom = MzbCollisionGeometry::from_block(block);
         assert_eq!(geom.lighting_at(Vec3::ZERO), Some(indoor));
         assert_eq!(geom.lighting_at(Vec3::Y * CEILING_HEIGHT), Some(outdoor));
-        geom.slots[0].tri_sub_area = vec![INDOOR; 4];
+        Arc::make_mut(&mut geom.slots[0]).tri_sub_area = vec![INDOOR; 4];
         geom.set_suppressed(Some(INDOOR));
         assert_eq!(geom.lighting_at(Vec3::ZERO), None);
         geom.clear_block(ZONE_SLOT_MAIN);
@@ -5069,8 +5069,8 @@ pub mod ground_tests {
             mzb::TerrainType::from_nibble(DEEP_WATER_NIBBLE),
             Some(mzb::TerrainType::DeepWater)
         );
-        geom.slots[ZONE_SLOT_SUB_AREA as usize].tri_terrain =
-            vec![DEEP_WATER_NIBBLE; geom.block(ZONE_SLOT_SUB_AREA).tri_count()];
+        let interior = Arc::make_mut(&mut geom.slots[ZONE_SLOT_SUB_AREA as usize]);
+        interior.tri_terrain = vec![DEEP_WATER_NIBBLE; interior.tri_count()];
 
         assert_eq!(
             geom.terrain_nearest(INTERIOR_COLUMN, INTERIOR_FLOOR_Y),
@@ -5100,7 +5100,7 @@ pub mod ground_tests {
     #[test]
     fn the_interior_block_does_not_claim_to_be_the_zone() {
         let mut geom = town_and_interior();
-        geom.slots[ZONE_SLOT_SUB_AREA as usize].source_file_id = Some(554);
+        Arc::make_mut(&mut geom.slots[ZONE_SLOT_SUB_AREA as usize]).source_file_id = Some(554);
         assert_eq!(geom.source_file_id(), None);
     }
 }
@@ -5799,11 +5799,16 @@ impl MzbCollisionBlock {
     /// Geometry-side half of the player walker: `point_tri_dist_sq` is its
     /// distance primitive; the sweep that consumes them lives in
     /// kuluu::view_native::walker.
-    pub fn nearest_wall_contact(&self, center: Vec3, r: f32) -> Option<(f32, Vec3)> {
+    fn nearest_wall_contact(
+        &self,
+        center: Vec3,
+        r: f32,
+        suppressed: Option<u32>,
+    ) -> Option<(f32, Vec3)> {
         let r2 = r * r;
         let mut best: Option<(f32, Vec3)> = None;
         let mut test = |tri_id: usize| {
-            if self.is_suppressed(tri_id) {
+            if self.is_suppressed(tri_id, suppressed) {
                 return;
             }
             let normal = match self.tri_normals.get(tri_id) {
@@ -5908,7 +5913,7 @@ impl MzbCollisionGeometry {
     pub fn nearest_wall_contact(&self, center: Vec3, r: f32) -> Option<(f32, Vec3)> {
         let mut best: Option<(f32, Vec3)> = None;
         for block in &self.slots {
-            if let Some(c) = block.nearest_wall_contact(center, r) {
+            if let Some(c) = block.nearest_wall_contact(center, r, self.suppressed) {
                 if best.is_none_or(|(bd, _)| c.0 < bd) {
                     best = Some(c);
                 }
@@ -6276,7 +6281,7 @@ mod terrain_contact_metadata_tests {
         assert!(geometry
             .terrain_contact_candidates(center, center)
             .is_some());
-        geometry.slots[0].tri_contacts[0]
+        Arc::make_mut(&mut geometry.slots[0]).tri_contacts[0]
             .as_mut()
             .unwrap()
             .source_order_supported = false;

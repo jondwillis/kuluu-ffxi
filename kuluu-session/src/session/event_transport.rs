@@ -465,6 +465,7 @@ pub(super) fn receive(
                     dialog.note_entity_position(head.unique_no, pose);
                     if sub.opcode == map::s2c::CHAR_NPC {
                         cutscene.actors().server_position(head.unique_no, pose);
+                        dialog.note_server_height_hold(head.unique_no, head.keeps_server_height());
                     }
                 }
                 // The 0x5B/0x66 gate's input: the entity Type byte this 0x0E's

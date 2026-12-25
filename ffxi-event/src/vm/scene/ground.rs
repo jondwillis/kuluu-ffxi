@@ -3,7 +3,11 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use crate::vm::EventVm;
+use ffxi_dat::event_dat::ZONE_PLAYER_ACTOR;
+
+use super::{EventPosition, EVENT_COORD_UNITS};
+use crate::cue::EventCue;
+use crate::vm::{ActorLookup, EventVm, SharedActorState};
 
 /// The zone collision that event actors stand on. The host supplies it, because
 /// the interpreter has no terrain.
@@ -29,5 +33,76 @@ impl EventVm {
     /// (s2c 0x00E Flags0 bit 15).
     pub fn set_server_height_holds(&mut self, holds: Arc<HashSet<u32>>) {
         self.server_height_holds = holds;
+    }
+
+    /// Set the work height of every event actor to the floor under it. This is a pass of
+    /// the frame, not of an opcode: it runs before the walk steps, and also for an actor
+    /// that stands (docs/event-move2-reground-reference-observations-20261221.json,
+    /// `owner` and `not_only_move2`).
+    ///
+    /// An actor keeps its height while the server or 0x33 holds it. The host grounds the
+    /// local player. A miss keeps the height too: the reference went back to the last
+    /// grounded point on a forced miss, and no natural miss is recorded.
+    ///
+    /// Returns the actors whose drawn height changed, for [`Self::publish_regrounded`].
+    pub(in crate::vm) fn ground_event_actors(&mut self) -> Vec<(u32, EventPosition)> {
+        let mut regrounded = Vec::new();
+        let Some(ground) = self.event_ground.clone() else {
+            return regrounded;
+        };
+        let Some(scheduler) = self
+            .scene
+            .as_ref()
+            .filter(|scene| scene.scheduler.is_owner())
+            .and_then(|scene| scene.scheduler.get())
+        else {
+            return regrounded;
+        };
+        let actors: Vec<(u32, SharedActorState)> = scheduler
+            .lock()
+            .unwrap()
+            .actors
+            .iter()
+            .filter(|(&actor, _)| actor != ZONE_PLAYER_ACTOR)
+            .map(|(&actor, queue)| (actor, queue.state.clone()))
+            .collect();
+        for (actor, shared) in actors {
+            let mut state = shared.lock().unwrap();
+            let movement = &mut state.movement;
+            let skip = std::mem::take(&mut movement.skip_ground);
+            if skip || movement.floor_snap_hold || self.server_height_holds.contains(&actor) {
+                continue;
+            }
+            let Some(mut position) = movement.position else {
+                continue;
+            };
+            let [x, y, z] =
+                [position.x, position.y, position.z].map(|axis| axis as f32 / EVENT_COORD_UNITS);
+            let Some(floor) = ground.ground(x, z, y) else {
+                continue;
+            };
+            let floor = (floor * EVENT_COORD_UNITS).round() as i32;
+            if floor == position.y {
+                continue;
+            }
+            position.y = floor;
+            movement.position = Some(position);
+            // The host grounds the steps and places of every other opcode when it draws them.
+            if movement.walk_spatial {
+                regrounded.push((actor, position));
+            }
+        }
+        regrounded
+    }
+
+    /// Publish the ground heights that no walk step replaced in this frame. A step
+    /// publishes its own position, so a walking actor still draws once per frame.
+    pub(in crate::vm) fn publish_regrounded(&mut self, regrounded: Vec<(u32, EventPosition)>) {
+        for (actor, position) in regrounded {
+            let actor = ActorLookup(actor);
+            if self.loaded_position(actor) == Some(position) {
+                self.cues.push(EventCue::ActorTransform { actor, position });
+            }
+        }
     }
 }

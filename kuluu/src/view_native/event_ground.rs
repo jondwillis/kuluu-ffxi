@@ -3,7 +3,11 @@
 
 use super::AppPhase;
 use bevy::prelude::*;
-use kuluu_session::event_ground::EventGroundSlot;
+use kuluu_render::dat_mzb::{MzbCollisionGeometry, RemoteGroundWindow};
+use kuluu_render::snapshot::effective_zone_file_id;
+use kuluu_render::SceneState;
+use kuluu_session::event_ground::{EventGround, EventGroundSlot};
+use std::sync::Arc;
 
 /// The running session's floor query slot. The session bridge inserts it with each
 /// session.
@@ -16,14 +20,79 @@ pub(crate) struct EventGroundHandle(pub EventGroundSlot);
 pub struct EventGroundPlugin;
 
 impl Plugin for EventGroundPlugin {
-    fn build(&self, _app: &mut App) {}
+    fn build(&self, app: &mut App) {
+        // The snapshot ingest runs in PreUpdate, so a new zone number drops the old floor
+        // in the same frame. The collision loaders need no order: a model that lands later
+        // in the frame is published in the next one.
+        app.add_systems(
+            Update,
+            publish_event_ground.run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(OnExit(AppPhase::InGame), withdraw_event_ground);
+    }
+}
+
+/// A snapshot of one zone's collision, in event coordinates.
+struct ZoneCollisionGround {
+    collision: MzbCollisionGeometry,
+    window: RemoteGroundWindow,
+}
+
+impl EventGround for ZoneCollisionGround {
+    fn ground(&self, x: f32, z: f32, ref_y: f32) -> Option<f32> {
+        // Event height grows downward, and event z runs against Bevy z.
+        self.collision
+            .ground_remote_down(Vec2::new(x, -z), -ref_y, self.window)
+            .map(|height| -height)
+    }
+}
+
+/// Follows the collision resource and the zone. `published` is the zone and model file
+/// that the slot holds.
+fn publish_event_ground(
+    handle: Option<Res<EventGroundHandle>>,
+    collision: Res<MzbCollisionGeometry>,
+    scene: Res<SceneState>,
+    mut published: Local<Option<(u16, u32)>>,
+) {
+    let Some(handle) = handle else {
+        *published = None;
+        return;
+    };
+    let current = scene
+        .snapshot
+        .zone_id
+        .zip(collision.source_file_id())
+        .filter(|&(_, file)| effective_zone_file_id(&scene.snapshot) == Some(file));
+    // A new session brings an empty slot.
+    if *published == current && !collision.is_changed() && !handle.is_changed() {
+        return;
+    }
+    match current {
+        Some((zone, _)) => handle.0.publish(
+            zone,
+            Arc::new(ZoneCollisionGround {
+                collision: collision.clone(),
+                window: RemoteGroundWindow::for_zone(Some(zone)),
+            }),
+        ),
+        None => handle.0.clear(),
+    }
+    *published = current;
+}
+
+/// Leaving the game phase drops the collision snapshot and the session's handle.
+fn withdraw_event_ground(mut commands: Commands, handle: Option<Res<EventGroundHandle>>) {
+    if let Some(handle) = handle {
+        handle.0.clear();
+        commands.remove_resource::<EventGroundHandle>();
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::dat_mzb::{MzbCollisionBlock, MzbCollisionGeometry};
-    use kuluu_render::SceneState;
+    use kuluu_render::dat_mzb::MzbCollisionBlock;
 
     const JUGNER_FOREST: u16 = 104;
     const ARRAPAGO_REEF: u16 = 54;

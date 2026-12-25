@@ -45,6 +45,8 @@ impl Default for super::ActorMovement {
             position: None,
             speed: INITIAL_ACTOR_SPEED,
             walk_spatial: false,
+            floor_snap_hold: false,
+            skip_ground: false,
         }
     }
 }
@@ -203,6 +205,9 @@ pub(super) struct Scene {
     motion: Option<EventPosition>,
     /// Opcode 0x5A steps along the three-dimensional line; 0x1F and 0x31 snap height.
     motion_spatial: bool,
+    /// The 0x5A walk made a step without ground-plane progress. The rest of it runs
+    /// without the ground pass, which would undo each step toward a goal off the floor.
+    motion_settling: bool,
     /// The SMOVE time budget of this task's walk, in frame-delay units. None
     /// for a MOVE walk, which waits only for arrival.
     smove_budget: Option<i16>,
@@ -518,6 +523,7 @@ impl EventVm {
             actor,
             motion: None,
             motion_spatial: false,
+            motion_settling: false,
             smove_budget: None,
             pending_position: false,
             pending_event: false,
@@ -1107,6 +1113,7 @@ impl EventVm {
                 return;
             };
             let spatial = scene.motion_spatial;
+            let start = (current.x, current.z);
             let dx = (goal.x - current.x) as f32;
             let dz = (goal.z - current.z) as f32;
             let dy = if spatial {
@@ -1124,9 +1131,8 @@ impl EventVm {
             // along the three-dimensional line to the goal, so a climb
             // shortens the planar part, and it arrives on all three axes
             // (docs/event-npc-move-provider-live-implement-846d-r46-20261221.json,
-            // phase "progress, MOVE2 0x5A"). The reference starts each 0x5A
-            // step from the ground under the current point. This VM has no
-            // terrain, so the step starts from the work height.
+            // phase "progress, MOVE2 0x5A"). The step starts from the work
+            // height, which `ground_event_actors` set for this frame.
             if distance <= travel {
                 current.x = goal.x;
                 current.z = goal.z;
@@ -1141,7 +1147,17 @@ impl EventVm {
             if !spatial || scene.motion.is_none() {
                 current.y = goal.y;
             }
-            *current
+            let position = *current;
+            // A goal off the floor can be farther than one step from the ground
+            // under it, so a pass before every step would hold the actor there.
+            // Reference actor 682 in Jugner Forest stops over its goal for four
+            // frames and then arrives; what ends the wait is not recorded
+            // (docs/event-move2-reground-reference-observations-20261221.json).
+            if spatial && travel >= 1.0 && (position.x, position.z) == start {
+                scene.motion_settling = true;
+            }
+            actor.movement.skip_ground = scene.motion_settling && scene.motion.is_some();
+            position
         };
         if player {
             self.scene_actions
@@ -1245,29 +1261,34 @@ impl EventVm {
         }
     }
 
-    /// Sets the event speed of the actor that `target` names, in MainSpeed units. The target may
-    /// be the executing actor. With no scene, the executing actor is the only context, so a speed
-    /// for any other actor is dropped.
-    pub(super) fn set_actor_movement_speed(&mut self, target: ActorLookup, speed: i32) {
+    /// The shared state of the actor that `target` names, which may be the executing actor.
+    /// With no scene, the executing actor is the only context, so any other actor has none.
+    fn named_actor_state(&self, target: ActorLookup) -> Option<SharedActorState> {
         let Some(scene) = self.scene.as_ref() else {
-            if target.is_event_entity() {
-                self.set_movement_speed(speed);
-            }
-            return;
+            return target.is_event_entity().then(|| self.actor_state.clone());
         };
-        let Some(actor) = self.reqset_actor(target) else {
-            return;
-        };
-        let state = if actor == ZONE_PLAYER_ACTOR {
-            self.shared_player.clone()
-        } else {
-            scene
-                .scheduler
-                .get()
-                .map(|scheduler| scheduler.lock().unwrap().context(actor))
-        };
-        if let Some(state) = state {
+        let actor = self.reqset_actor(target)?;
+        if actor == ZONE_PLAYER_ACTOR {
+            return self.shared_player.clone();
+        }
+        scene
+            .scheduler
+            .get()
+            .map(|scheduler| scheduler.lock().unwrap().context(actor))
+    }
+
+    /// Sets the event speed of the actor that `target` names, in MainSpeed units.
+    pub(super) fn set_actor_movement_speed(&mut self, target: ActorLookup, speed: i32) {
+        if let Some(state) = self.named_actor_state(target) {
             state.lock().unwrap().movement.speed = speed;
+        }
+    }
+
+    /// Sets or clears the floor-snap hold of the actor that `target` names (0x33, and 0x59
+    /// case 5).
+    pub(super) fn set_floor_snap_hold(&mut self, target: ActorLookup, set: bool) {
+        if let Some(state) = self.named_actor_state(target) {
+            state.lock().unwrap().movement.floor_snap_hold = set;
         }
     }
 
@@ -1919,14 +1940,17 @@ impl EventVm {
                     let goal = self.position_operands(MOVE_GOAL_OFS, false);
                     let speed = self.movement_speed();
                     let known = self.seed_actor_work_position().is_some();
+                    let spatial = op == OP_CODE_MOVE2;
+                    self.actor_state.lock().unwrap().movement.walk_spatial = spatial;
                     let scene = self.scene.as_mut().unwrap();
                     scene.motion = known.then_some(goal);
-                    scene.motion_spatial = op == OP_CODE_MOVE2;
+                    scene.motion_spatial = spatial;
+                    scene.motion_settling = false;
                     self.cues.push(EventCue::ActorMove {
                         actor: ActorLookup::EVENT_ENTITY,
                         goal,
                         speed,
-                        spatial: op == OP_CODE_MOVE2,
+                        spatial,
                     });
                     self.advance(op);
                 } else if self.byte_at(1) == 1 {
