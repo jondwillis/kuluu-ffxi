@@ -1,0 +1,35 @@
+{
+ "bead": "kuluu-next-f6s0.67.114",
+ "actor": "implement-084c-w332",
+ "date": "2026-12-24",
+ "identity": "november",
+ "build": "Kuluu 1c157d340 (build/implement-084c-w286/bin) and 324cc2919 (build/implement-084c-w269/bin, the w316 build); reference November tree at build/reference-november",
+ "setup": "Shared xi-trial, East Ronfaure (101), zone lease. Caster A = Surveyfivn (charid 18, Hume M WHM99/BLM5), driven first by a reference client and then by Kuluu. Watcher B = Surveyref (charid 9), a reference client 6 yalms behind A and facing it (front), or 10 yalms to the side with A off screen (side). A Wild Rabbit (17190919) pinned 3 yalms in front of A. GodMode off during the trial. motion_trace.py in B (and in A), reference_packet_tap.py c2s in the reference A and s2c in B, Kuluu map_packet TRACE. Both clients at --timing (30 FPS). The host was loaded (load 12 to 20 on 10 CPUs) and the shared map server ran at about 110% CPU: read clip order and in-run delays, not wall times. Cast length (mw00 to mw10) ranged from 0.8 s to 8.4 s.",
+ "q1_reference_driven_caster": {
+  "casts": "Cure on self x3 and Dia on the rabbit x3",
+  "sequence_in_B": "mw00 (loop limit 23) starts; the previous idl0 ends 0.24 s later (cross-fade out); mw00 holds until mw10 starts (0.82 to 2.12 s), and ends 0.14 s after it; then mw20, then idl0",
+  "idl0_started_between_mw00_and_mw10": "0 of 6",
+  "own_view_of_A": "same sequence"
+ },
+ "q2_kuluu_driven_caster": {
+  "drop_reproduced": "no: mw00 held until mw10 in every traced cast; no idl0 or btl0 start between them",
+  "1c157d340_front": "6 of 6 (Cure x3, Dia x3), loop limit 23, mw10 1.78 to 6.99 s after mw00",
+  "1c157d340_front_B_casting_at_once": "6 of 6",
+  "1c157d340_side_A_off_screen": "3 of 3",
+  "324cc2919_side_B_casting_at_once": "3 of 3, two with both mw00 starts in the same frame",
+  "324cc2919_side_after_rest_stand_up_warcry": "3 of 3, one with both mw00 starts in the same frame",
+  "kuluu_own_view": "no mw00 in 5 of 6 and mw00 cut by idl0 in 1 of 6 (kuluu-next-f6s0.67.111, unchanged)"
+ },
+ "what_the_w316_drop_was": "Not determined. In the w316 layer samples the actor 18 stack holds idl0 (depth 0), mw00 (depth 1) and a second idl0 (depth 2) from the cast-start frame; the second idl0 is the pushed pose that wins the blend. In w316 rep3 the pushed clip was btl0 for an engaged caster, so it is the status base pose. It did not recur with the w316 Kuluu binary, concurrent casts, the caster off screen, or rest and Warcry before the cast. Not reproduced conditions: jobs WHM75/WAR37, watcher charid 17, and the full w316 step sequence (walk, run, turns, engage).",
+ "q3_packets": {
+  "note": "The clip sequences of 1 and 2 do not differ, so no packet field explains a difference. The c2s differences below did not change the reference view.",
+  "0x01A": "identical apart from the sequence number",
+  "0x015_send_interval": "reference 0.41 s (steady); Kuluu median 0.50 s, 0.40 to 1.00 s",
+  "0x015_MoveFlame": "reference 2; Kuluu 0",
+  "0x015_facetarget": "reference: its own index 1024 (self Cure) or the rabbit 7; Kuluu: the selected target 7, or 0 with none",
+  "0x015_MovTime_and_flags": "reference sends 0x7265 and 0x70 in a few packets (with non-zero padding), otherwise 0; Kuluu 0",
+  "0x015_position_and_dir": "identical (60, -62, 262, dir 192) for both casters"
+ },
+ "server_response_delay": "0x01A to the B-view mw00 start was 0.3 to 1.0 s for the reference caster and 1.3 to 4.9 s for the Kuluu caster. The two sets ran at different times on a loaded server, so this is an observation, not a finding.",
+ "evidence": "artifacts/implement-084c-w332/ (p1 reference caster front, p2 Kuluu front, p3k Kuluu front with B casting, p4k Kuluu side, p5s 324cc2919 side with B casting, p6s the same after rest and Warcry)"
+}

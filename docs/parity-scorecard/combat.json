@@ -2431,7 +2431,7 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu starts a one-frame idl0 before mw10; the reference goes from mw00 to mw10.",
    "bead": "kuluu-next-f6s0.67.112",
-   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json; reference remote view of a reference-driven caster holds mw00 to mw10, 6 of 6: docs/remote-caster-mw00-control-implement-084c-w332-20261224.json, artifacts/implement-084c-w332/",
    "identity": "november"
   }
  ]
