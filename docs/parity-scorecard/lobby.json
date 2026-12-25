@@ -310,9 +310,9 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "docs/title-config-music-kuluu-check-implement-084c-w200-20261224.json",
+   "evidence": "docs/lobby-check-batch11-implement-084c-w237-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 on 63e11bedc: title music choices 0-5, volume curve, persistence and window rows match. Differ: the title track jumps to full volume as it fades at world entry; music icons overflow the panel; Logout Destination default is Title Screen, reference underlines Select Character; no lobby menu cues; choice 0 does not change track after 145 s; aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9).",
+   "reason": "2026-12-24 on 6078dbc7d: window rows, music icons inside the panel, title-volume fade at world entry and lobby menu cues match; choices 0-5 and persistence matched on 63e11bedc. Differ: choice * does not change track from 034 to 108 after about 145 s; aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9).",
    "identity": "november",
    "needs": [
     "kuluu-next-f6s0.32.1.5",
@@ -1150,6 +1150,24 @@
    "reason": "Source reading: the game reloads the 64-record content table; Kuluu sends nothing.",
    "bead": "kuluu-next-7m8.27.23",
    "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby menu cues: cursor, confirm, cancel and title-volume scaling",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.12",
+   "evidence": "docs/lobby-check-batch11-implement-084c-w237-20261224.json; reference docs/lobby-logout-default-and-menu-cues-reference-implement-084c-w213-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Login confirm: Escape leaves the dialog open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores Escape on the dialog (3 of 3, cursor stays on Yes, no cue); Kuluu closes it with no cue (6078dbc7d).",
+   "bead": "kuluu-next-f6s0.32.1.14",
+   "evidence": "docs/lobby-check-batch11-implement-084c-w237-20261224.json",
    "identity": "november"
   }
  ]

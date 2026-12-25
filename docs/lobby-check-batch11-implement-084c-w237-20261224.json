@@ -1,0 +1,46 @@
+{
+  "beads": ["kuluu-next-f6s0.32.1.10", "kuluu-next-f6s0.32.1.5", "kuluu-next-f6s0.32.1.12", "kuluu-next-f6s0.32.1.14"],
+  "date": "2026-12-24",
+  "actor": "implement-084c-w237",
+  "kuluu": {
+    "commit": "6078dbc7d",
+    "binary": "build/implement-084c-w211/bin/kuluu-6078dbc7d",
+    "profile": "baseline, --timing (30 FPS), --sound, --master-volume 0.001, private settings copy, 1280x720 window captured at 2560x1440 by key-drive",
+    "account": "sv8nat1128 (Lobbykone, Lobbyktwo, Lobbymithk), shared server",
+    "launches": 1
+  },
+  "reference": "Stored halves only, no reference launch: docs/lobby-logout-default-and-menu-cues-reference-implement-084c-w213-20261224.json, docs/menu-fill-helpdesk-and-login-escape-paired-implement-084c-w229-20261224.json, artifacts/implement-084c-w200/strip-ref.png",
+  "evidence": "artifacts/implement-084c-w237/ (run1.log, cues-bgm.txt, fade-first-steps.txt, *_kuluu.png)",
+  "title_config_icon_row": {
+    "bead": "kuluu-next-f6s0.32.1.10",
+    "verdict": "matched",
+    "observed": "* 1 2 3 4 5 6 ? all inside the Config panel, none under the logo (config_kuluu.png). Cursor on ?: ring inside the panel and the help line changes to the random-music sentence (config-q_kuluu.png). Same count and order as strip-ref.png."
+  },
+  "title_music_fade": {
+    "bead": "kuluu-next-f6s0.32.1.5",
+    "verdict": "the fade matches the title volume",
+    "world_entry_at_volume_50": "23:59:34.130 audio::bgm transition Some((8, 34)) -> None; first db-linear fade step millibel=-6827 at t=0.034 (expected about -6830; before the fix -6137).",
+    "other_first_steps_mB": {"track_change_at_100": -6130, "track_change_at_50": -6830},
+    "tracks_seen": "34 at sign-in, 108 on choice 1, 34 on choice *; 107 (zone) after world entry",
+    "still_differs": "Choice * : the reference changes 034 to 108 by itself about 145 s after the start; Kuluu does not. This launch did not retest it."
+  },
+  "menu_cues": {
+    "bead": "kuluu-next-f6s0.32.1.12",
+    "verdict": "matched",
+    "title_menu": "Down, Up, Escape se_id=1 each; Escape moves the cursor to Back. Enter on Config and Select Character se_id=2.",
+    "title_config": "Row and icon or button moves se_id=1; Enter on an icon, a button, slider entry and slider exit se_id=2; Left and Right inside the volume slider and on the unentered aspect row give no line (also 50 Left presses); Escape from the slider and from the window se_id=3, one line each.",
+    "character_list": "Right, Left, Down, Up se_id=1; Enter se_id=2; Escape se_id=3.",
+    "login_dialog": "Right to No se_id=1; Enter on No and on Yes se_id=2; Escape no line.",
+    "gain": {
+      "volume_100": {"index": 127, "request_volume": 0.0007095777546055615, "relative_to_master_mB": -298, "reference_mB": -298},
+      "volume_50": {"index": 63, "request_volume": 0.00031841977033764124, "relative_to_master_mB": -994, "reference_mB": -994},
+      "pan": 64
+    },
+    "not_checked": "Cue latency; Create, rename and notice screens; Gamepad and Display rows; pad input."
+  },
+  "lobby_escape": {
+    "bead": "kuluu-next-f6s0.32.1.14",
+    "title_menu": "matched: Escape moves the cursor to Back with one se_id=1 line (esc-back_kuluu.png). After Config, the closing Escape gives only se_id=3 and the cursor stays on Config (config-closed_kuluu.png).",
+    "login_confirm": "different: Escape closes the dialog with no cue and returns to the character list, three of three presses (dlg-before_kuluu.png, dlg-esc1_kuluu.png; presses 2 and 3 judged by the log: the next Enter reopened the dialog with se_id=2). The reference keeps the dialog open with the cursor on Yes, three of three."
+  }
+}
