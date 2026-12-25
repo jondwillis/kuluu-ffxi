@@ -1047,6 +1047,11 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
         // The server sends that record for any job.
         wire.monstrosity |= kuluu_snapshot::shows_monster_plate(s.received_clistatus_main_job)
             && crate::self_monster::self_monster(&s.monstrosity).is_some();
+    } else if wire.char_flags.new_character {
+        // Another monipulator who is a new adventurer shows that mark, not the monster icon
+        // (docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json). The own
+        // monster plate keeps its icon. A monipulator who is not new is not observed.
+        wire.monstrosity = false;
     }
     wire.char_flags.visibility_listed = s
         .visibility_list
