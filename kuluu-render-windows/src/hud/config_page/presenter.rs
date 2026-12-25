@@ -40,6 +40,8 @@ const CONTROL_INDENT: Length = space::MARGIN.times(5.0);
 /// [`space::SECTION_GAP`]; its other sections follow on the row pitch
 /// (artifacts/implement-084c-w115/config_global_ref.png).
 const SPACED_SECTIONS: &[(ConfigPageId, &str)] = &[(ConfigPageId::Global, "Auto-Disconnect")];
+/// How far a label beside a section heading sits below it.
+const BESIDE_LABEL_DROP: Length = space::MARGIN.times(0.5);
 /// Extra room between the title strip and the first row of every page.
 const TITLE_GAP: Length = space::MARGIN.times(0.5);
 /// Room the page rows keep clear of the window's right edge.
@@ -351,11 +353,22 @@ fn spawn_page(body: &mut ChildSpawnerCommands, page: ConfigPageId) {
         } else {
             Val::ZERO
         };
+        // A label beside the heading sits lower than it, so the two read as group and label.
+        // The line keeps that drop as room under itself.
+        let drop = if first.is_some_and(|field| field.placement == LabelPlacement::BesideHeading) {
+            BESIDE_LABEL_DROP.val()
+        } else {
+            Val::ZERO
+        };
         body.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
             padding: UiRect::left(HEADING_INDENT.val()),
-            margin: UiRect::top(gap),
+            margin: UiRect {
+                top: gap,
+                bottom: drop,
+                ..default()
+            },
             ..default()
         })
         .with_children(|row| {
@@ -377,7 +390,13 @@ fn spawn_page(body: &mut ChildSpawnerCommands, page: ConfigPageId) {
             if let Some(field) =
                 first.filter(|field| field.placement == LabelPlacement::BesideHeading)
             {
-                row.spawn(label(field.label, theme::TEXT));
+                row.spawn((
+                    Node {
+                        top: drop,
+                        ..default()
+                    },
+                    label(field.label, theme::TEXT),
+                ));
             }
         });
         for field in section.fields {
@@ -936,20 +955,19 @@ mod tests {
             texts
                 .iter(world)
                 .find(|(text, ..)| text.0 == want)
-                .map(|(_, node, child)| (node.margin.top, child.parent()))
+                .map(|(_, node, child)| (node.top, child.parent()))
                 .unwrap_or_else(|| panic!("{want} is drawn"))
         };
         let (title_top, title_row) = find("Sound");
-        let (label_top, row) = find("Sound Effects Volume");
-        assert_eq!(title_top, Val::ZERO);
+        let (label_top, label_row) = find("Sound Effects Volume");
+        assert_eq!(title_row, label_row);
+        assert_eq!(title_top, Val::Auto);
         assert_eq!(label_top, space::MARGIN.times(0.5).val());
         let ratio = points_of(label_top).unwrap() / 8.0;
         assert!((0.9..=1.1).contains(&ratio), "label drop: {ratio}");
-        assert_ne!(title_row, row);
-        assert_eq!(world.get::<ChildOf>(title_row).unwrap().parent(), row);
         assert_eq!(
-            world.get::<Node>(row).unwrap().align_items,
-            AlignItems::FlexStart
+            world.get::<Node>(title_row).unwrap().margin.bottom,
+            label_top
         );
     }
 
