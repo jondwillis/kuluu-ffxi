@@ -3456,26 +3456,20 @@
   {
    "family": "config",
    "scenario": "Term Filter entry without (n) also tests the sender name",
-   "needs": [
-    "kuluu-next-vxne.9.6"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "With the sender's name as an entry the reference drops (On) or replaces (Display Name Only) that sender's neutral shout; Kuluu shows it. With (n)<name> both show it (reference 4cb22de + ffxiuser-dir patch, game 30261102_0; Kuluu fb31be66c; 2026-12-24).",
-   "bead": "kuluu-next-vxne.9.3",
+   "bead": "kuluu-next-vxne.9.6",
    "evidence": "docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Term Filter Display Name Only replacement line carries an info icon before the sender name",
-   "needs": [
-    "kuluu-next-vxne.9.7"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference draws a blue info icon before the replaced line; Kuluu draws none (reference 4cb22de + ffxiuser-dir patch, game 30261102_0; Kuluu fb31be66c; 2026-12-24).",
-   "bead": "kuluu-next-vxne.9.3",
+   "bead": "kuluu-next-vxne.9.7",
    "evidence": "docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
    "identity": "november"
   },
@@ -3491,13 +3485,10 @@
   {
    "family": "config",
    "scenario": "Font Colors defaults: tint of HP/MP recover lines for self and another player",
-   "needs": [
-    "kuluu-next-vxne.83"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Mean bright RGB other: reference 212,227,243, Kuluu 211,216,219; self: reference 211,247,253, Kuluu 167,221,223.",
-   "bead": "kuluu-next-vxne.14",
+   "bead": "kuluu-next-vxne.83",
    "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
    "identity": "0e8f-w68-62c6934ff"
   }
