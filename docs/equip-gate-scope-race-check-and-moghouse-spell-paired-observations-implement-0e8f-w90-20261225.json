@@ -1,0 +1,366 @@
+{
+ "bead": "kuluu-next-1yjl.114",
+ "leg": "close-window refusal scope, race check by menu and /equipset, spell line in the Mog House",
+ "date": "2026-12-25",
+ "actor": "implement-0e8f-w90",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 1280x720, 15 FPS (no timing claim)",
+  "kuluu": "commit 6b7cc771f debug build (implement-0e8f-w85/kuluu-6b7cc771f, includes 8488276e8), run-client.py default baseline profile",
+  "server": "shared xi-trial",
+  "host": "Mac mini, loaded"
+ },
+ "fixture": {
+  "reference": "Surveythrr (charid 13), Hume M, WHM99/WHM49",
+  "kuluu": "Surveythrn (charid 14), Hume M, WHM99/WHM49",
+  "items": "Hume Tunic 12631 (held), !additem 12633 Elvaan Jerkin on both, !additem 4112 potions; !delitem 856 and 642 on Surveythrn to free two slots (its bag was full)",
+  "sets": "es0.dat written into each per-launch USER folder (ref-user/d, kul-user/e): Set001 body = Hume Tunic, Set002 body = Elvaan Jerkin, other slots Keep",
+  "macros": "mcr.dat in the same folders: Ctrl+1 '/wait 30', '/equip body', '/echo m1'; Ctrl+2 '/wait 30', '/equip body \"Hume Tunic\"', '/echo m2'",
+  "staging": "both characters started inside their own Mog House (chars.moghouse = charid, zone 230), then !pos -110 0 -55 230",
+  "restore": "child rows and chars restored from the before dump after the session rows cleared; the second dump is identical: artifacts/implement-0e8f-w90/fixture-before.sql, fixture-after.sql"
+ },
+ "delivery": "Kuluu lines were typed after / (Equipment window and world) or run by a macro (/wait, then the window opened). Reference lines used the control port chat_send, which got the same close-window refusal; the Items refusal was repeated with the macro.",
+ "cases": {
+  "a_equipment_window_open": [
+   {
+    "input": "/equipset 1",
+    "reference": [
+     [
+      123,
+      "You must close the currently open window to use that command."
+     ]
+    ],
+    "reference_slot": "body stays empty",
+    "kuluu": [],
+    "kuluu_slot": "body = Hume Tunic",
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w90/a3-equipset_ref.png",
+     "artifacts/implement-0e8f-w90/a3-equipset_kuluu.png"
+    ]
+   },
+   {
+    "input": "/lockstyle on",
+    "reference": [
+     [
+      121,
+      "Style lock mode enabled."
+     ]
+    ],
+    "kuluu": [
+     [
+      121,
+      "Style lock mode enabled."
+     ]
+    ],
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w90/a4-lockstyle_ref.png",
+     "artifacts/implement-0e8f-w90/a4-lockstyle_kuluu.png"
+    ]
+   },
+   {
+    "input": "/lockstyle off, wait, /lockstyleset 1",
+    "reference": [
+     [
+      121,
+      "Style lock mode disabled."
+     ],
+     [
+      121,
+      "Style lock mode enabled."
+     ],
+     [
+      121,
+      "Failed to execute command."
+     ],
+     [
+      121,
+      "Failed to execute command."
+     ]
+    ],
+    "kuluu": "same lines",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w90/a6-lockoff_ref.png",
+     "artifacts/implement-0e8f-w90/a6-lockoff_kuluu.png",
+     "artifacts/implement-0e8f-w90/a7-lockstyleset_ref.png",
+     "artifacts/implement-0e8f-w90/a7-lockstyleset_kuluu.png"
+    ]
+   },
+   {
+    "input": "/item \"Potion\" <me>",
+    "reference": [
+     [
+      122,
+      "Unable to use item."
+     ]
+    ],
+    "kuluu": [
+     [
+      122,
+      "Unable to use item."
+     ]
+    ],
+    "result": "same",
+    "note": "HP full; the command ran in both",
+    "frames": [
+     "artifacts/implement-0e8f-w90/a8-item_ref.png",
+     "artifacts/implement-0e8f-w90/a8-item_kuluu.png"
+    ]
+   },
+   {
+    "input": "/sit",
+    "reference": [],
+    "kuluu": [],
+    "result": "same",
+    "note": "both characters sit (player status 47)",
+    "frames": [
+     "artifacts/implement-0e8f-w90/a9-sit_ref.png",
+     "artifacts/implement-0e8f-w90/a9-sit_kuluu.png"
+    ]
+   }
+  ],
+  "a_equip_with_other_windows": [
+   {
+    "open": "main menu only",
+    "reference": [
+     [
+      121,
+      "Equipment changed."
+     ]
+    ],
+    "kuluu": [
+     [
+      121,
+      "Equipment removed."
+     ]
+    ],
+    "result": "same, the command runs",
+    "note": "reference line typed on the chat line, Kuluu by macro; each toggled the slot",
+    "frames": [
+     "artifacts/implement-0e8f-w90/a1d-main-sent_ref.png",
+     "artifacts/implement-0e8f-w90/a1d-main-sent_kuluu.png",
+     "artifacts/implement-0e8f-w90/k10-main-before_kuluu.png",
+     "artifacts/implement-0e8f-w90/k11-main-after_kuluu.png"
+    ]
+   },
+   {
+    "open": "Magic category menu",
+    "reference": [
+     [
+      121,
+      "Equipment removed."
+     ]
+    ],
+    "kuluu": "not observed",
+    "result": "reference only",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r11-magic-equip_ref.png"
+    ]
+   },
+   {
+    "open": "White Magic spell list",
+    "reference": [
+     [
+      121,
+      "Equipment changed."
+     ]
+    ],
+    "kuluu": [
+     [
+      121,
+      "Equipment changed."
+     ]
+    ],
+    "result": "same, the command runs",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r14-spelllist-equip_ref.png",
+     "artifacts/implement-0e8f-w90/k12-spells-before_kuluu.png",
+     "artifacts/implement-0e8f-w90/k13-spells-after_kuluu.png"
+    ]
+   },
+   {
+    "open": "Items list",
+    "reference": [
+     [
+      123,
+      "You must close the currently open window to use that command."
+     ]
+    ],
+    "reference_slot": "unchanged (chat_send and macro)",
+    "kuluu": [
+     [
+      121,
+      "Equipment removed."
+     ]
+    ],
+    "kuluu_slot": "body removed",
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r12-items-equip_ref.png",
+     "artifacts/implement-0e8f-w90/r23-items-macro-before_ref.png",
+     "artifacts/implement-0e8f-w90/r24-items-macro-after_ref.png",
+     "artifacts/implement-0e8f-w90/k5-items-before_kuluu.png",
+     "artifacts/implement-0e8f-w90/k6-items-after_kuluu.png"
+    ]
+   },
+   {
+    "open": "Status screen",
+    "reference": [
+     [
+      123,
+      "You must close the currently open window to use that command."
+     ]
+    ],
+    "reference_slot": "unchanged",
+    "kuluu": [
+     [
+      121,
+      "Equipment changed."
+     ]
+    ],
+    "kuluu_slot": "body = Hume Tunic",
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r13-status-equip_ref.png",
+     "artifacts/implement-0e8f-w90/k3-status-before_kuluu.png",
+     "artifacts/implement-0e8f-w90/k4-status-after_kuluu.png"
+    ]
+   },
+   {
+    "open": "Equipment body item list (one level deeper)",
+    "reference": [
+     [
+      123,
+      "You must close the currently open window to use that command."
+     ]
+    ],
+    "kuluu": [
+     [
+      123,
+      "You must close the currently open window to use that command."
+     ]
+    ],
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r2-list-equip_ref.png",
+     "artifacts/implement-0e8f-w90/k14-equiplist-typed_kuluu.png"
+    ]
+   }
+  ],
+  "b_equipment_menu": [
+   {
+    "input": "Equipment > Body list",
+    "reference": "Elvaan Jerkin listed, dimmed",
+    "kuluu": "Elvaan Jerkin listed, white like a wearable item",
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r1-list_ref.png",
+     "artifacts/implement-0e8f-w90/r3-list_kuluu.png"
+    ]
+   },
+   {
+    "input": "cursor on Elvaan Jerkin",
+    "reference": "detail box: [Body] E male, DEF:2, Lv.1 All Jobs",
+    "kuluu": "same detail box",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r4-jerkin-cursor_ref.png",
+     "artifacts/implement-0e8f-w90/r4-jerkin-cursor_kuluu.png"
+    ]
+   },
+   {
+    "input": "Enter on Elvaan Jerkin",
+    "reference": "nothing: the list stays, no line, slot unchanged",
+    "kuluu": "the list closes to the slot grid, no line seen, slot unchanged (Hume Tunic)",
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r5-jerkin-enter_ref.png",
+     "artifacts/implement-0e8f-w90/r5-jerkin-enter_kuluu.png"
+    ]
+   }
+  ],
+  "b_equipset": [
+   {
+    "input": "/equipset 2 with the body slot empty",
+    "reference": [],
+    "kuluu": [],
+    "slots": "body stays empty in both",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r7-equipset2_ref.png",
+     "artifacts/implement-0e8f-w90/r7-equipset2_kuluu.png"
+    ]
+   },
+   {
+    "input": "/equipset 1, then /equipset 2",
+    "reference": [],
+    "kuluu": [],
+    "slots": "/equipset 1 equips Hume Tunic; /equipset 2 leaves it on, in both",
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w90/r8-equipset1_ref.png",
+     "artifacts/implement-0e8f-w90/r8-equipset1_kuluu.png",
+     "artifacts/implement-0e8f-w90/r9-equipset2-worn_ref.png",
+     "artifacts/implement-0e8f-w90/r9-equipset2-worn_kuluu.png"
+    ]
+   }
+  ],
+  "c_mog_house": [
+   {
+    "input": "/ma \"Cure\"",
+    "reference": [
+     [
+      123,
+      "You cannot use that command here."
+     ]
+    ],
+    "kuluu": [
+     [
+      157,
+      ">> /ma \"Cure\""
+     ],
+     [
+      157,
+      "...A command error occurred."
+     ]
+    ],
+    "result": "different",
+    "frames": [
+     "artifacts/implement-0e8f-w90/c1-ma-notarget_ref.png",
+     "artifacts/implement-0e8f-w90/c1-ma-notarget_kuluu.png"
+    ]
+   },
+   {
+    "input": "/ma \"Cure\" <me>",
+    "reference": [
+     [
+      123,
+      "You cannot use that command here."
+     ]
+    ],
+    "kuluu": [
+     [
+      123,
+      "You cannot use that command here."
+     ]
+    ],
+    "result": "same",
+    "frames": [
+     "artifacts/implement-0e8f-w90/c2-ma-me_ref.png",
+     "artifacts/implement-0e8f-w90/c2-ma-me_kuluu.png"
+    ]
+   }
+  ]
+ },
+ "fix_beads": [
+  "kuluu-next-1yjl.117",
+  "kuluu-next-1yjl.118",
+  "kuluu-next-1yjl.119"
+ ],
+ "not_observed": [
+  "Kuluu /equip under the Magic category menu",
+  "/equipset under the Items and Status windows",
+  "the chat key over the main menu and other windows: the control-port slash key did not open the reference line reliably, also not in the world"
+ ]
+}
