@@ -300,6 +300,15 @@
    "evidence": "docs/root-menu-help-observations-20261214.json",
    "reason": "Root rows: fresh reference frame 2026-12-14 against Kuluu baseline frames. Auto/Manual: the reference half is the stored frame of 2026-12-12 (artifacts/zqlo3-catalogue-pointer-20261212/lp.png). Kuluu draws owned gradient pills in the same order with the cursor row emphasised.",
    "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Commands menu page arrows: on both root pages, none on submenus, Config list or quick menu",
+   "status": "matched",
+   "reason": "Kuluu 1c157d340, stored reference half. Red page arrows stand beside the first row of both Commands pages. Status, Items, Party, Search, Macros, Config and the quick menu draw none, as the recorded reference.",
+   "bead": "kuluu-next-zqlo.31.73",
+   "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/root_compare.png",
+   "identity": "november"
   }
  ]
 }
