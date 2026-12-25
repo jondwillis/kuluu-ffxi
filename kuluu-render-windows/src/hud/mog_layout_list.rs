@@ -1,5 +1,7 @@
 //! The Layout furnishing list and its detail card
-//! (docs/mog-layout-reference-observations-20261216.json).
+//! (docs/mog-layout-reference-observations-20261216.json). The names of placed
+//! furnishings are pale green
+//! (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
 //!
 //! Layout > Mog Safe drew the safe's furnishings in slot order, ten rows at a
 //! time with their icons, at the upper left, and a detail card for the row
@@ -231,6 +233,7 @@ type WindowFilter = (
     Or<(With<MogLayoutListWindow>, With<MogLayoutDetailCard>)>,
     Without<CardLine>,
 );
+type NameParts = (&'static ListName, &'static mut Text, &'static mut TextColor);
 type NameFilter = (Without<CardLine>, Without<ListCount>);
 type CountFilter = (
     With<ListCount>,
@@ -246,7 +249,7 @@ pub(super) struct ListParts<'w, 's> {
     windows: Query<'w, 's, &'static mut Node, WindowFilter>,
     bars: Query<'w, 's, (&'static ListBar, &'static mut Visibility)>,
     icons: Query<'w, 's, (&'static ListIcon, &'static mut ImageNode), Without<CardIcon>>,
-    names: Query<'w, 's, (&'static ListName, &'static mut Text), NameFilter>,
+    names: Query<'w, 's, NameParts, NameFilter>,
     counts: Query<'w, 's, (&'static ListCount, &'static mut Text, &'static mut Node), CountFilter>,
 }
 
@@ -267,11 +270,22 @@ pub(super) struct CardParts<'w, 's> {
     icon: Query<'w, 's, &'static mut ImageNode, With<CardIcon>>,
 }
 
-/// One row of an open list: the item and the count its icon shows.
+/// The colour of a row's name.
+fn name_colour(placed: bool, under_cursor: bool) -> Color {
+    match (placed, under_cursor) {
+        (false, _) => theme::TEXT,
+        (true, false) => theme::PLACED_FURNISHING_TEXT,
+        (true, true) => theme::PLACED_FURNISHING_CURSOR_TEXT,
+    }
+}
+
+/// One row of an open list: the item, the count its icon shows, and whether it
+/// is a furnishing that stands in the room.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ListedItem {
     item: u16,
     count: String,
+    placed: bool,
 }
 
 /// The rows of the open list frame, or `None` when no list is open. The
@@ -306,6 +320,16 @@ fn listed_items(
             .find(|item| item.index == slot)?;
         crate::hud::item_screen::stack_count_label(stack.item_no, stack.quantity)
     };
+    // The session lists no furnishing that stands on the other floor.
+    let placed = |row: usize| {
+        dialog
+            .layout_list_slot(row)
+            .is_some_and(|(container, slot)| {
+                snap.furnishings
+                    .iter()
+                    .any(|placed| (placed.container, placed.slot) == (container, slot))
+            })
+    };
     Some(
         dialog
             .item_rows
@@ -315,6 +339,7 @@ fn listed_items(
             .map(|(row, &item)| ListedItem {
                 item,
                 count: count(row).unwrap_or_default(),
+                placed: placed(row),
             })
             .collect(),
     )
@@ -363,9 +388,11 @@ pub(super) fn update_layout_list(
         let handle = row_item(*slot).and_then(|item| art.icon(item));
         item_ui::set_icon(&mut image, handle);
     }
-    for (ListName(slot), mut text) in &mut list.names {
+    for (ListName(slot), mut text, mut colour) in &mut list.names {
         let name = row_item(*slot).map(|item| art.name(item));
         text.set_if_neq(Text(name.unwrap_or_default()));
+        let placed = items.get(*top + slot).is_some_and(|row| row.placed);
+        colour.set_if_neq(TextColor(name_colour(placed, *top + slot == cursor)));
     }
     for (ListCount(slot), mut text, mut node) in &mut list.counts {
         let count = items

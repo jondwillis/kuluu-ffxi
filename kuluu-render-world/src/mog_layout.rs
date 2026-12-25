@@ -530,9 +530,10 @@ enum LayoutPart {
     Arrow,
     /// The outlines round the wall slot under the cursor.
     WallFrame,
-    /// The outlines of a free wall slot, one for the slot of its
-    /// [`PartShape`].
-    FreeWallFrame,
+    /// The outlines of a wall slot the cursor is not on, one for the slot of
+    /// its [`PartShape`]. A held slot keeps them
+    /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
+    OtherWallFrame,
 }
 
 /// The Bevy-space centre of `footprint` on `floor` and its size along x and z.
@@ -757,11 +758,11 @@ fn draw_layout_grid(
         view.cursor_mark = mark;
     }
     let is_frame =
-        |part: &LayoutPart| matches!(part, LayoutPart::WallFrame | LayoutPart::FreeWallFrame);
+        |part: &LayoutPart| matches!(part, LayoutPart::WallFrame | LayoutPart::OtherWallFrame);
     if wall.is_some() && !parts.iter().any(|(_, part, ..)| is_frame(part)) {
         let slots = 0..ffxi_dat::furnishing::wall_slot_count(cursor.floor);
-        let free = slots.map(|slot| (LayoutPart::FreeWallFrame, slot, GRID_TINT));
-        for (part, slot, tint) in free.chain([(LayoutPart::WallFrame, 0, WALL_CURSOR_TINT)]) {
+        let others = slots.map(|slot| (LayoutPart::OtherWallFrame, slot, GRID_TINT));
+        for (part, slot, tint) in others.chain([(LayoutPart::WallFrame, 0, WALL_CURSOR_TINT)]) {
             let current = part == LayoutPart::WallFrame;
             commands.spawn((
                 part,
@@ -792,7 +793,7 @@ fn draw_layout_grid(
     for (entity, part, mut transform, mut visibility, shape) in &mut parts {
         let want_shape = match (part, placing) {
             (LayoutPart::Grid, _) => PartShape(cursor.floor as i8, 0),
-            (LayoutPart::Arrow | LayoutPart::WallFrame | LayoutPart::FreeWallFrame, _)
+            (LayoutPart::Arrow | LayoutPart::WallFrame | LayoutPart::OtherWallFrame, _)
             | (_, None) => *shape,
             (_, Some(footprint)) => PartShape(footprint.width, footprint.depth),
         };
@@ -801,7 +802,7 @@ fn draw_layout_grid(
                 LayoutPart::Grid => grid_mesh(cursor.floor),
                 LayoutPart::Cells => Some(cell_lines_mesh(want_shape.0, want_shape.1)),
                 LayoutPart::RedCells => Some(cell_squares_mesh(want_shape.0, want_shape.1)),
-                LayoutPart::Arrow | LayoutPart::WallFrame | LayoutPart::FreeWallFrame => None,
+                LayoutPart::Arrow | LayoutPart::WallFrame | LayoutPart::OtherWallFrame => None,
             };
             if let Some(mesh) = mesh {
                 commands
@@ -820,11 +821,11 @@ fn draw_layout_grid(
                 .as_ref()
                 .zip(wall)
                 .map(|(wall, position)| wall_frame_pose(cursor.floor, wall.slot, position)),
-            LayoutPart::FreeWallFrame => cursor
+            LayoutPart::OtherWallFrame => cursor
                 .wall
                 .as_ref()
                 .map(|wall| (wall, shape.0 as u8))
-                .filter(|(wall, slot)| *slot != wall.slot && !wall.taken.contains(slot))
+                .filter(|(wall, slot)| *slot != wall.slot)
                 .and_then(|(wall, slot)| {
                     ffxi_dat::furnishing::wall_position(wall.room_model, cursor.floor, slot)
                         .map(|position| wall_frame_pose(cursor.floor, slot, position))
