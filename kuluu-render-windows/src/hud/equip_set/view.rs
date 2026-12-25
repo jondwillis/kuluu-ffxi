@@ -29,7 +29,7 @@ use crate::hud::menu::{MainPaneRows, ProviderMenuRow};
 use crate::hud::menu_cell_art::{
     self, spawn_menu_cell, MenuCellArt, MenuCellCursor, MenuCellFocus,
 };
-use crate::hud::menu_list::{self, MenuList, MenuListRow, RowIconCounts, ICON_ROW_HEIGHT};
+use crate::hud::menu_list::{self, MenuList, MenuListRow, RowIconCounts, RowText, ICON_ROW_HEIGHT};
 use crate::hud::style;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use crate::hud::yes_no_prompt::YesNoPrompt;
@@ -45,10 +45,6 @@ const GRID_PANE_HEIGHT: style::Length = style::Length::points(189.0);
 pub const PIECE_ROWS: usize = 9;
 
 const _: () = assert!(PIECE_ROWS + 1 == list_view::LIST_ROWS);
-
-/// Texels on a side of the empty piece box, and in its bevel.
-const BLANK_PIECE_SIDE: u32 = 16;
-const BLANK_PIECE_BEVEL: u32 = 2;
 
 /// Draws the equipment set windows. The client's set owner moves the
 /// cursors and changes the sets; this plugin only reads them.
@@ -104,8 +100,8 @@ struct PieceWindow;
 #[derive(Component)]
 struct StorageWindow;
 
-/// The picture of a piece row with no item: the reference draws an empty box
-/// there, which also keeps the labels in one column.
+/// The picture of a piece row with no item: nothing, so the row's plate shows as the empty box
+/// the reference draws there, which also keeps the labels in one column.
 #[derive(Component)]
 struct BlankPiece(Handle<Image>);
 
@@ -230,6 +226,7 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     // edges of the two windows line up, as in the reference.
     let (list, mut node, fill, border) = menu_list::frame();
     node.min_height = GRID_PANE_HEIGHT.val();
+    let placeholder = transparent_placeholder(&mut images);
     let pieces = commands
         .spawn((
             PieceWindow,
@@ -238,11 +235,12 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             node,
             fill,
             border,
-            BlankPiece(images.add(blank_piece_image())),
+            BlankPiece(placeholder.clone()),
             RowIconCounts::default(),
+            RowText::Item,
         ))
         .with_children(|pane| {
-            menu_list::spawn_slots(pane, PIECE_ROWS + 1, |row, _| {
+            menu_list::spawn_slots_in(pane, RowText::Item, PIECE_ROWS + 1, |row, _| {
                 row.entry::<Node>()
                     .and_modify(|mut node| node.height = ICON_ROW_HEIGHT.val());
             });
@@ -251,7 +249,6 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         })
         .id();
 
-    let placeholder = transparent_placeholder(&mut images);
     let (mut node, fill, border) = crate::hud::chrome::menu_frame();
     node.display = Display::None;
     node.width = style::pt(PANE_WIDTH_PX);
@@ -713,7 +710,10 @@ fn piece_list(
         counts.push(storage_mark(container).map(str::to_owned));
         drawn.push(MenuListRow {
             header: true,
-            ..piece_list_row(list_view::header_label(STORAGE_ROW), icon(SetPiece::Keep))
+            ..piece_list_row(
+                list_view::storage_heading_label(STORAGE_ROW),
+                icon(SetPiece::Keep),
+            )
         });
     }
     for row in rows
@@ -873,36 +873,6 @@ fn present_piece_detail(
             row.input = badge_input;
         }
     }
-}
-
-/// A sunken grey box, which the reference draws where a row has no item.
-fn blank_piece_image() -> Image {
-    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-    let far = BLANK_PIECE_SIDE - BLANK_PIECE_BEVEL;
-    let texels = (0..BLANK_PIECE_SIDE)
-        .flat_map(|y| (0..BLANK_PIECE_SIDE).map(move |x| (x, y)))
-        .flat_map(|(x, y)| {
-            let color = if x >= far || y >= far {
-                theme::EMPTY_ICON_LIGHT
-            } else if x < BLANK_PIECE_BEVEL || y < BLANK_PIECE_BEVEL {
-                theme::EMPTY_ICON_SHADE
-            } else {
-                theme::EMPTY_ICON_FACE
-            };
-            color.to_srgba().to_u8_array()
-        })
-        .collect();
-    Image::new(
-        Extent3d {
-            width: BLANK_PIECE_SIDE,
-            height: BLANK_PIECE_SIDE,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        texels,
-        TextureFormat::Rgba8UnormSrgb,
-        bevy::asset::RenderAssetUsages::default(),
-    )
 }
 
 fn is_own_question(text: &str) -> bool {
@@ -1072,20 +1042,33 @@ mod tests {
         assert_eq!(styles, [(theme::TEXT, style::text_outline()); 16]);
     }
 
+    /// The reference draws these rows upright, each picture on the grey plate of its Equipment
+    /// list (artifacts/implement-084c-w115/equipset_edit_ref.png).
     #[test]
-    fn a_row_with_no_item_draws_a_bevelled_box() {
-        let image = blank_piece_image();
-        let texels = image.data.as_deref().unwrap();
-        let at = |x: u32, y: u32| {
-            let i = ((y * BLANK_PIECE_SIDE + x) * 4) as usize;
-            texels[i..i + 4].to_vec()
-        };
-        let want = |color: Color| color.to_srgba().to_u8_array().to_vec();
-        let middle = BLANK_PIECE_SIDE / 2;
-        let last = BLANK_PIECE_SIDE - 1;
-        assert_eq!(at(0, 0), want(theme::EMPTY_ICON_SHADE));
-        assert_eq!(at(middle, middle), want(theme::EMPTY_ICON_FACE));
-        assert_eq!(at(last, last), want(theme::EMPTY_ICON_LIGHT));
+    fn the_piece_rows_take_the_item_list_face() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows);
+        menu_list::probe::add_draw(&mut app);
+        app.update();
+        let pane = app
+            .world_mut()
+            .query_filtered::<Entity, With<PieceWindow>>()
+            .single(app.world())
+            .unwrap();
+        app.world_mut().get_mut::<MenuList>(pane).unwrap().rows =
+            vec![MenuListRow::new("Hume Tunic")];
+        app.update();
+        let styles = menu_list::probe::label_styles(app.world(), pane);
+        assert_eq!(
+            styles[0],
+            (
+                style::text_size::LIST.into(),
+                style::text_size::ITEM_TRACKING_PX,
+                false,
+                true
+            )
+        );
     }
 
     #[test]
@@ -1099,7 +1082,7 @@ mod tests {
         let page = piece_list(&snapshot, 0, rows, Some(0), view, &mut icon);
         let heading = &page.list.rows[0];
         assert!(heading.header);
-        assert_eq!(heading.label, list_view::header_label(STORAGE_ROW));
+        assert_eq!(heading.label, list_view::storage_heading_label(STORAGE_ROW));
         assert_eq!(page.list.cursor, Some(0));
         assert_eq!(page.total, 4, "the heading counts as an entry");
     }
@@ -1338,7 +1321,7 @@ mod tests {
         assert_eq!(
             labels[..3],
             [
-                "Storage Options\u{25b8}",
+                "Storage Options \u{25B6}",
                 "Remove piece.",
                 "Keep same piece."
             ]

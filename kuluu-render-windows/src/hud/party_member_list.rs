@@ -17,6 +17,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::menu_list::{self, FRAME_PADDING, ROW_END, ROW_HEIGHT};
 use super::player_search::{DETAIL_WIDTH, MARK_SIZE, ROW_TEXT_SIZE};
 use super::style::{self, space, theme, Length};
+use super::typography::CatalogueItalic;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -276,6 +277,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
         .with_children(|mark| {
             mark.spawn((
                 Part::EmblemRank,
+                CatalogueItalic,
                 Text::new(""),
                 style::text_font(Length::points(9.0)),
                 TextColor(Color::WHITE),
@@ -286,6 +288,7 @@ fn spawn_row(row: &mut ChildSpawnerCommands) {
         .with_children(|cell| {
             cell.spawn((
                 Part::Name,
+                CatalogueItalic,
                 Text::new(""),
                 TextLayout::no_wrap(),
                 style::text_font(ROW_TEXT_SIZE),
@@ -447,6 +450,23 @@ mod tests {
             .find(|(mark, ..)| matches!(mark, Mark::Unknown))
             .unwrap();
         assert_eq!((unknown.1, unknown.2, unknown.3), (&badge, &fill, &edge));
+    }
+
+    /// The reference draws the name and the party number italic, and the details upright
+    /// (artifacts/implement-084c-w351/r19_ref.png).
+    #[test]
+    fn a_row_name_and_party_number_are_italic() {
+        use crate::hud::typography::CatalogueItalic;
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(spawn_row);
+        });
+        app.update();
+        let world = app.world_mut();
+        for (part, italic) in world.query::<(&Part, Has<CatalogueItalic>)>().iter(world) {
+            let want = matches!(part, Part::Name | Part::EmblemRank);
+            assert_eq!(italic, want);
+        }
     }
 
     /// The reference starts a row's name 133 px right of its opening bracket and draws the

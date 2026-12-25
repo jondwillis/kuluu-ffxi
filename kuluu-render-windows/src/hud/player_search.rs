@@ -29,6 +29,7 @@ use super::menu_list::{
     self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_END, ROW_HEIGHT,
 };
 use super::style::{self, space, theme, Length};
+use super::typography::CatalogueItalic;
 use super::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -789,6 +790,7 @@ fn spawn_title_row(row: &mut ChildSpawnerCommands) {
                 Text::new("Search Results"),
                 TextLayout::no_wrap(),
                 style::text_font(LABEL_SIZE),
+                super::list_view::list_heading_style(),
                 TextColor(theme::TEXT),
                 style::text_outline(),
             ));
@@ -820,6 +822,7 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
         .with_children(|mark| {
             mark.spawn((
                 Part::EmblemRank,
+                CatalogueItalic,
                 Text::new(""),
                 style::text_font(Length::points(9.0)),
                 TextColor(Color::WHITE),
@@ -832,7 +835,10 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
         ..default()
     })
     .with_children(|cell| {
-        cell.spawn(text_part(Part::Name, ROW_TEXT_SIZE, theme::TEXT));
+        cell.spawn((
+            text_part(Part::Name, ROW_TEXT_SIZE, theme::TEXT),
+            CatalogueItalic,
+        ));
     });
     row.spawn(Node {
         flex_shrink: 0.0,
@@ -1049,6 +1055,34 @@ mod tests {
             nation_rank: Some(1),
             ..Default::default()
         }
+    }
+
+    /// The reference draws the header bold italic, and each row's name and party number italic
+    /// (artifacts/implement-084c-w351/r21_ref.png).
+    #[test]
+    fn the_results_header_names_and_party_number_are_italic() {
+        use crate::hud::typography::{CatalogueItalic, MenuLabelFace};
+        use bevy::text::LetterSpacing;
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_results_window);
+        app.update();
+        let world = app.world_mut();
+        for (part, italic) in world.query::<(&Part, Has<CatalogueItalic>)>().iter(world) {
+            let want = matches!(part, Part::Name | Part::EmblemRank);
+            assert_eq!(italic, want);
+        }
+        let header = world
+            .query_filtered::<(&Text, &LetterSpacing), With<MenuLabelFace>>()
+            .iter(world)
+            .map(|(text, spacing)| (text.0.clone(), *spacing))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            header,
+            [(
+                "Search Results".to_string(),
+                LetterSpacing::Px(style::text_size::FORM_TRACKING_PX)
+            )]
+        );
     }
 
     #[test]
