@@ -207,6 +207,7 @@ fn apply_role_fonts(
             | EquipRole::StatusCombat
             | EquipRole::Resistance(_) => &italic,
             EquipRole::CellLabel(_) => &menu_face,
+            EquipRole::StorageRow(_) => &list_face,
             _ => &regular,
         };
         select(entity, source, false);
@@ -379,6 +380,24 @@ mod tests {
         let bold = FontSource::Handle(app.world().resource::<MenuFont>().0.clone());
         assert_eq!(font(&app, label), bold);
         assert_ne!(font(&app, label), regular(&app));
+    }
+
+    #[test]
+    fn an_equipment_storage_row_keeps_the_list_face() {
+        use crate::hud::equipment_screen::{EquipRole, EquipText};
+        let mut app = app(Some(HudFace::Oblique), None);
+        let row = app
+            .world_mut()
+            .spawn((
+                EquipText(EquipRole::StorageRow(0)),
+                ProportionalFace,
+                Text::new("Mog Safe"),
+                TextFont::from_font_size(15.0),
+            ))
+            .id();
+        app.update();
+        let list = FontSource::Handle(app.world().resource::<ListFont>().0.clone());
+        assert_eq!(font(&app, row), list);
     }
 
     #[test]
