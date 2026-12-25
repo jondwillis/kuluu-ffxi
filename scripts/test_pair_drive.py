@@ -746,6 +746,69 @@ class CompareGoldenTest(unittest.TestCase):
         self.assertIn("dt", row)
 
 
+class GoldenFromRecordTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        patcher = mock.patch.object(pd, "ROOT", self.tmp)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.reference = {"pin": "4cb2", "game": "30261102_0", "platform": "macOS", "launch": "not identity"}
+        self.write_record({"date": "2026-12-21", "reference": self.reference})
+        self.spec = {"record": "record.json", "keys": ["tab"], "note": "press 1",
+                     "paths": [{"path": "target.id", "value": 7}]}
+
+    def write_record(self, data):
+        (self.tmp / "record.json").write_text(json.dumps(data))
+
+    def pair(self, state):
+        kuluu = mock.Mock()
+        pair = pd.Pair(None, kuluu)
+        pair.side_values = lambda side, specs: {"target.id": state}
+        return pair
+
+    def build(self, spec=None, **kwargs):
+        return pd.Pair(None, None).golden("g1", directory=self.tmp, from_record=spec or self.spec, **kwargs)
+
+    def test_converts_to_the_recorded_shape_and_checks_kuluu(self):
+        spec_file = self.tmp / "spec.json"
+        spec_file.write_text(json.dumps(self.spec))
+        self.assertEqual(self.build(str(spec_file))["mode"], "from-record")
+        self.assertEqual(json.loads((self.tmp / "g1.json").read_text()), {
+            "name": "g1", "specs": ["target.id"], "loose": False, "tol": 0.0, "note": "press 1",
+            "recorded_at": 1797811200, "ref": {"target.id": 7}, "ref_missing": [],
+            "source": {"record": "record.json",
+                       "reference": {"pin": "4cb2", "game": "30261102_0", "platform": "macOS"}},
+            "keys": ["tab"]})
+        self.assertTrue(self.pair(7).golden("g1", directory=self.tmp, require_match=True)["match"])
+        with self.assertRaises(pd.StateMismatch):
+            self.pair(8).golden("g1", directory=self.tmp, require_match=True)
+
+    def test_keeps_a_two_sided_spec_and_its_tolerance(self):
+        self.build(dict(self.spec, tol=0.5, paths=[{"name": "z", "ref": "a.z", "kuluu": "b.z", "value": 1.0}]))
+        data = json.loads((self.tmp / "g1.json").read_text())
+        self.assertEqual((data["specs"], data["ref"], data["tol"]),
+                         ([{"name": "z", "ref": "a.z", "kuluu": "b.z"}], {"z": 1.0}, 0.5))
+
+    def test_refuses_bad_specs(self):
+        for change in ({"record": "absent.json"}, {"record": "../x.json"}, {"paths": []},
+                       {"paths": [{"path": "target.id"}]}, {"paths": self.spec["paths"] * 2},
+                       {"tol": -1}, {"keys": []}, {"pin": "other"}):
+            with self.assertRaises(pd.DriveError, msg=change):
+                self.build(dict(self.spec, **change))
+        with self.assertRaises(pd.DriveError):
+            self.build(tol=1.0)
+        self.assertFalse((self.tmp / "g1.json").exists())
+
+    def test_refuses_a_record_without_reference_identity_or_date(self):
+        for data in ({"date": "2026-12-21", "reference": "no reference launch"},
+                     {"date": "2026-12-21", "reference": {"pin": "4cb2"}}, {"reference": self.reference}):
+            self.write_record(data)
+            with self.assertRaises(pd.DriveError, msg=data):
+                self.build()
+
+
 class FakeCallReference(pd.Reference):
     """A Reference whose control port is a dict of canned replies; no socket."""
 

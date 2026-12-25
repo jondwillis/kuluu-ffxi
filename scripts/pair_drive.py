@@ -29,7 +29,8 @@ Verbs (--side ref|kuluu|both, default both):
                        --match-focal first sets the Kuluu zoom to the reference focal.
                        Unavailable: weekday and anon on both sides, the Effects word on Kuluu
   golden NAME          with the reference attached, record its values for --path into
-                       docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
+                       docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it.
+                       --from-record SPEC builds NAME from a stored observation record, with no reference
   menu-seek LABEL      seek a row label on both sides, paging with Left when it is not on the page
                        (--kuluu-label / --reference-label override LABEL per side)
   menu-goto LABEL      put the menu cursor on the row named LABEL and verify it by readback
@@ -115,6 +116,7 @@ Add "optional":true to a step to continue after its failure. Each step prints on
 Exit codes: 0 ok, 1 drive error, 2 usage, 3 wait timeout, 4 producer died, 5 capture not fresh, 6 state mismatch or failed preflight.
 """
 import argparse
+import datetime
 import hashlib
 import json
 import math
@@ -417,6 +419,87 @@ def golden_path(name, directory=None):
     if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
         raise DriveError(f"golden name {name!r} may hold only letters, digits, '.', '_' and '-'")
     return Path(directory or GOLDEN_DIR) / f"{name}.json"
+
+
+def write_golden(path, name, specs, values, loose=False, tol=0.0, note="", recorded_at=None, extra=None):
+    """Write one golden. It is the only writer, so a golden from a stored record keeps the recorded shape.
+
+    `values` maps each spec's name to its reference value, or MISSING. `extra` holds the optional
+    `source` and `keys` fields, which the check does not read.
+    """
+    names = [parse_path_spec(spec)[0] for spec in specs]
+    if not names or len(set(names)) != len(names) or set(names) != set(values):
+        raise DriveError(f"a golden needs one value for each distinct spec name, not specs {names} and values {list(values)}")
+    if isinstance(tol, bool) or not isinstance(tol, (int, float)) or not 0 <= tol < math.inf:
+        raise DriveError(f"a golden tolerance is a number of 0 or more, not {tol!r}")
+    if not isinstance(loose, bool) or not isinstance(note, str):
+        raise DriveError('a golden needs a true or false "loose" and a text "note"')
+    data = {"name": name, "specs": specs, "loose": loose, "tol": tol, "note": note,
+            "recorded_at": int(time.time()) if recorded_at is None else recorded_at,
+            "ref": {k: (None if v is MISSING else v) for k, v in values.items()},
+            "ref_missing": [k for k, v in values.items() if v is MISSING], **(extra or {})}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    return data
+
+
+def _json_object(path, what):
+    try:
+        data = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as err:
+        raise DriveError(f"{what} {path}: {err}")
+    if not isinstance(data, dict):
+        raise DriveError(f"{what} {path} is not a JSON object")
+    return data
+
+
+def golden_from_record(spec):
+    """Turn a --from-record spec (an object, or the path of one) into write_golden arguments.
+
+    The spec names the stored `record`, the `paths` with a `value` each, and optionally `tol`, `loose`,
+    `note` and `keys`. The reference identity and the date come from the record, never from the spec.
+    """
+    if not isinstance(spec, dict):
+        spec = _json_object(spec, "record spec")
+    unknown = set(spec) - {"record", "paths", "tol", "loose", "note", "keys"}
+    if unknown:
+        raise DriveError(f"record spec has unknown fields {sorted(unknown)}")
+    if not isinstance(spec.get("record"), str) or not spec["record"]:
+        raise DriveError('a record spec needs "record", the stored observation file')
+    root = ROOT.resolve()
+    record = (root / spec["record"]).resolve()
+    if not record.is_relative_to(root):
+        raise DriveError(f"record {record} is outside the repository, so other hosts cannot read it")
+    stored = _json_object(record, "record")
+    reference = stored.get("reference")
+    if not isinstance(reference, dict) or not all(isinstance(reference.get(f), str) and reference[f] for f in ("pin", "game")):
+        raise DriveError(f'record {spec["record"]} names no reference identity ("reference" with "pin" and "game")')
+    try:
+        day = datetime.datetime.strptime(stored.get("date"), "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
+    except (TypeError, ValueError):
+        raise DriveError(f'record {spec["record"]} needs a "date" as YYYY-MM-DD')
+    entries = spec.get("paths")
+    if not isinstance(entries, list) or not entries:
+        raise DriveError('a record spec needs a list of "paths"')
+    specs, values = [], {}
+    for entry in entries:
+        if not isinstance(entry, dict) or "value" not in entry or not (entry.get("path") or entry.get("ref")):
+            raise DriveError(f'record spec path {entry!r} needs "path" (or "ref" and "kuluu") and "value"')
+        path_spec = {k: v for k, v in entry.items() if k != "value"}
+        name = parse_path_spec(path_spec)[0]
+        if name in values:
+            raise DriveError(f"record spec names {name!r} twice")
+        specs.append(path_spec["path"] if set(path_spec) == {"path"} else path_spec)
+        values[name] = entry["value"]
+    extra = {"source": {"record": record.relative_to(root).as_posix(),
+                        "reference": {f: reference[f] for f in ("pin", "game", "build", "platform") if f in reference}}}
+    if "keys" in spec:
+        keys = spec["keys"]
+        if not isinstance(keys, list) or not keys or not all(isinstance(k, str) and k for k in keys):
+            raise DriveError('record spec "keys" is a list of key or button names')
+        extra["keys"] = keys
+    return {"specs": specs, "values": values, "loose": spec.get("loose", False), "tol": spec.get("tol", 0.0),
+            "note": spec.get("note", ""), "recorded_at": int(day.timestamp()), "extra": extra}
 
 
 def parse_value(text):
@@ -1727,22 +1810,27 @@ class Pair:
             raise StateMismatch(json.dumps(result))
         return result
 
-    def golden(self, name, specs=None, loose=False, require_match=False, directory=None, note="", tol=0.0):
+    def golden(self, name, specs=None, loose=False, require_match=False, directory=None, note="", tol=0.0,
+               from_record=None):
         """Record the reference side, or check Kuluu against an earlier record.
 
         With the reference attached it writes the golden, then compares Kuluu when that is attached too.
         With only Kuluu attached it loads the golden and compares, so a re-check needs no reference client.
+        With `from_record` it writes the golden from a stored observation and reads no reference client.
         """
         path = golden_path(name, directory)
-        if self.ref:
+        if from_record is not None:
+            if specs or loose or tol or note:
+                raise DriveError("a record spec gives the paths, loose, tol and note; do not pass them with it")
+            built = golden_from_record(from_record)
+            write_golden(path, name, **built)
+            specs, values, loose, tol = built["specs"], built["values"], built["loose"], built["tol"]
+            mode = "from-record"
+        elif self.ref:
             if not specs:
                 raise DriveError("recording a golden needs paths")
             values = self.side_values("ref", specs)
-            data = {"name": name, "specs": specs, "loose": loose, "tol": tol, "note": note, "recorded_at": int(time.time()),
-                    "ref": {k: (None if v is MISSING else v) for k, v in values.items()},
-                    "ref_missing": [k for k, v in values.items() if v is MISSING]}
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+            write_golden(path, name, specs, values, loose, tol, note)
             mode = "record"
         else:
             if not path.exists():
@@ -1910,7 +1998,8 @@ def run_step(pair, step):
         return {"compare": pair.compare(step["paths"], step.get("loose", False), step.get("require_match", False), step.get("tol", 0.0))}
     elif verb == "golden":
         return {"golden": pair.golden(step["name"], step.get("paths"), step.get("loose", False),
-                                      step.get("require_match", False), step.get("dir"), step.get("note", ""), step.get("tol", 0.0))}
+                                      step.get("require_match", False), step.get("dir"), step.get("note", ""), step.get("tol", 0.0),
+                                      step.get("from_record"))}
     elif verb == "menu_goto":
         return {"menu_goto": pair.menu_goto(step["label"], step.get("reset", True), step.get("max_steps", 40), step.get("mirror_ref", False))}
     elif verb == "menu_seek":
@@ -2196,6 +2285,8 @@ def build_parser():
     g.add_argument("--tol", type=float, default=0.0)
     g.add_argument("--dir")
     g.add_argument("--note", default="")
+    g.add_argument("--from-record", metavar="SPEC",
+                   help="JSON file that names a stored observation record, its paths and values; builds the golden with no reference")
     ms = sub.add_parser("menu-seek", parents=[common], help="seek a menu row label on each side, paging when needed")
     ms.add_argument("label")
     ms.add_argument("--page-key", default="left")
@@ -2296,7 +2387,8 @@ def _run_verb(args):
                 print("pair_drive: preflight failed: " + ", ".join(result["failed"]), file=sys.stderr)
                 return EXIT_MISMATCH
         elif args.verb == "golden":
-            print(json.dumps(pair.golden(args.name, cli_path_specs(args.path), args.loose, args.require_match, args.dir, args.note, args.tol)))
+            print(json.dumps(pair.golden(args.name, cli_path_specs(args.path), args.loose, args.require_match, args.dir, args.note, args.tol,
+                                         args.from_record)))
         elif args.verb == "menu-goto":
             print(json.dumps(pair.menu_goto(args.label, not args.no_reset, args.max_steps, args.mirror_ref)))
         elif args.verb == "menu-seek":
