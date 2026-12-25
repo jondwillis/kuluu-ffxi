@@ -114,7 +114,10 @@ fn party_menu_key(
         } else if bindings.matches_logical(Action::NavConfirm, key) {
             pick.confirmed = true;
         } else if bindings.matches_logical(Action::NavCancel, key) {
-            stack.party_pick = None;
+            // Escape drops a Rearrange mark before it leaves the pick.
+            if pick.mark.take().is_none() {
+                stack.party_pick = None;
+            }
         }
         return true;
     }

@@ -2170,6 +2170,13 @@ fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pan
     if super::player_search::hides_search_rows(stack) || super::row_options::replaces_rows(stack) {
         return None;
     }
+    if stack
+        .party_pick
+        .as_ref()
+        .is_some_and(|pick| pick.action.closes_menus())
+    {
+        return None;
+    }
     let view = current_view(stack)?;
     // `EmoteListUiPlugin` draws its own window.
     if view.kind == MenuKind::EmoteList {
