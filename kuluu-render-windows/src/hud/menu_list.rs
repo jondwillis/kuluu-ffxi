@@ -671,7 +671,14 @@ fn draw_row_icons(
 ) {
     for (list, list_children) in &lists {
         for (slot, children) in list_children.iter().filter_map(|row| slots.get(row).ok()) {
-            let handle = list.rows.get(slot.0).and_then(|row| row.icon.as_ref());
+            let row = list.rows.get(slot.0);
+            let handle = row.and_then(|row| row.icon.as_ref());
+            // A header row right-aligns its label; its picture stays at the left.
+            let margin = if row.is_some_and(|row| row.header) {
+                UiRect::right(Val::Auto)
+            } else {
+                UiRect::ZERO
+            };
             for part in children
                 .iter()
                 .filter_map(|cell| cells.get(cell).ok())
@@ -688,6 +695,9 @@ fn draw_row_icons(
                         Display::None
                     },
                 );
+                if node.margin != margin {
+                    node.margin = margin;
+                }
                 if let Some(handle) = handle {
                     if image.image != *handle {
                         image.image = handle.clone();

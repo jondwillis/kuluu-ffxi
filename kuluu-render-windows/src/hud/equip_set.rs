@@ -278,6 +278,16 @@ pub fn apply_plan(set: &EquipSet, snapshot: &kuluu_snapshot::SceneSnapshot) -> A
     plan
 }
 
+/// The piece list's header row, above the pieces. The reference opened the
+/// list with its cursor on it (artifacts/implement-084c-w222/s00_main_ref.png).
+pub const STORAGE_ROW: &str = "Storage Options";
+
+/// The index in [`piece_rows`] of the list cursor's row. Cursor 0 is
+/// [`STORAGE_ROW`], which names no piece.
+pub fn piece_row_index(cursor: usize) -> Option<usize> {
+    cursor.checked_sub(1)
+}
+
 /// The first two rows of a slot's piece list.
 pub const REMOVE_ROW: &str = "Remove piece.";
 pub const KEEP_ROW: &str = "Keep same piece.";
