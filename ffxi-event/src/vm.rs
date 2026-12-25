@@ -7067,6 +7067,139 @@ mod tests {
         );
     }
 
+    /// One `5f 03` load of motion `references[0]`, with `actor` as both actors.
+    fn subsched_load(actor: u32, key: FourCc) -> Vec<u8> {
+        let mut data = vec![OP_SUBSCHED, SUBSCHED_EXT_SCHEDULER];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&actor.to_le_bytes());
+        data.extend_from_slice(&actor.to_le_bytes());
+        data.extend_from_slice(&key);
+        data
+    }
+
+    /// The Type table that lets the `5f 03` gate accept each of `actors`.
+    fn subsched_types(actors: &[u32]) -> std::collections::HashMap<u32, u8> {
+        actors
+            .iter()
+            .map(|&actor| {
+                let index = ActorLookup::member(actor).target_index().unwrap();
+                (u32::from(index), 2u8)
+            })
+            .collect()
+    }
+
+    /// Zone 261 event 36 from 0x1BB9: a `5f 03` whose motion is resident, or whose load is
+    /// refused, runs the next opcode in the same update
+    /// (docs/event36-clip-start-drift-analysis-implement-084c-w300-20261225.json).
+    #[test]
+    fn subsched_load_with_a_ready_motion_does_not_end_the_update() {
+        const FRAME: f32 = 0.034;
+        const FILE: u32 = 3437;
+        const WAIT_UNITS: u32 = 40;
+        const FIRST: u32 = 17_846_787;
+        const SECOND: u32 = 17_846_796;
+        let mut data = subsched_load(FIRST, *b"tou0");
+        data.extend(subsched_load(SECOND, *b"tou0"));
+        data.push(OP_WAIT);
+        data.extend_from_slice(&REF1);
+        data.extend(subsched_load(FIRST, *b"kak0"));
+        data.push(OP_END);
+        let mut e = vm(data, vec![FILE, WAIT_UNITS]);
+        e.set_actor_types(&subsched_types(&[FIRST, SECOND]));
+        let mut cues = Vec::new();
+        let mut done = None;
+        for update in 1..=40 {
+            e.tick(FRAME);
+            let result = e.step();
+            for cue in e.take_cues() {
+                if let EventCue::ExtScheduler { actor1, key, .. } = cue {
+                    cues.push((update, actor1, key));
+                }
+            }
+            if result == StepResult::Done {
+                done = Some(update);
+                break;
+            }
+        }
+        assert_eq!(
+            cues,
+            [
+                (1, ActorLookup::member(FIRST), *b"tou0"),
+                (1, ActorLookup::member(SECOND), *b"tou0"),
+                (22, ActorLookup::member(FIRST), *b"kak0"),
+            ]
+        );
+        assert_eq!(done, Some(22));
+
+        let mut data = subsched_load(FIRST, *b"tou0");
+        data.push(OP_END);
+
+        let mut refused = vm(data.clone(), vec![FILE]);
+        assert_eq!(refused.step(), StepResult::Done);
+        assert!(refused.take_cues().is_empty());
+
+        let motion = ExtSchedulerMotion::Event(event_motion_dat_id(FILE as i32));
+        let mut late = vm(data, vec![FILE]);
+        late.set_actor_types(&subsched_types(&[FIRST]));
+        late.set_motion_residency(MotionResidency::Resident(Default::default()));
+        for _ in 0..3 {
+            assert_eq!(late.step(), StepResult::Waiting);
+        }
+        late.set_motion_residency(MotionResidency::Resident([motion].into()));
+        assert_eq!(late.step(), StepResult::Done);
+        assert!(matches!(
+            late.take_cues()[..],
+            [EventCue::ExtScheduler { .. }]
+        ));
+    }
+
+    /// 0x5B and 0x66 end the update after a ready load, and a `5f 03` whose motion is not
+    /// resident holds at the op.
+    #[test]
+    fn subsched_load_change_keeps_the_other_loads_yield_and_the_motion_hold() {
+        const FILE: u32 = 3437;
+        const ACTOR: u32 = 17_846_787;
+        for (op, actor) in [
+            (OP_LOADEXTSCHEDULER, ACTOR),
+            (OP_LOADEXTSCHEDULER2, ActorLookup::LOCAL_PLAYER.0),
+        ] {
+            let mut data = vec![op];
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&actor.to_le_bytes());
+            data.extend_from_slice(&actor.to_le_bytes());
+            data.extend_from_slice(b"tou0");
+            data.push(OP_END);
+            let mut e = vm(data, vec![FILE]);
+            e.set_actor_types(&subsched_types(&[ACTOR]));
+            assert_eq!(e.step(), StepResult::Waiting, "op 0x{op:02X}");
+            assert_eq!(e.park(), Park::Yield, "op 0x{op:02X}");
+            assert!(
+                matches!(e.take_cues()[..], [EventCue::ExtScheduler { .. }]),
+                "op 0x{op:02X}"
+            );
+            assert_eq!(e.step(), StepResult::Done, "op 0x{op:02X}");
+        }
+
+        let motion = ExtSchedulerMotion::Event(event_motion_dat_id(FILE as i32));
+        let mut data = subsched_load(ACTOR, *b"tou0");
+        let width = data.len();
+        data.push(OP_END);
+        let mut e = vm(data, vec![FILE]);
+        e.set_actor_types(&subsched_types(&[ACTOR]));
+        e.set_motion_residency(MotionResidency::Resident(Default::default()));
+        for _ in 0..2 {
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), 0, "the load holds at the op");
+            assert_eq!(e.park(), Park::Yield);
+            assert_eq!(e.take_motion_requests(), [motion]);
+            assert!(e.take_cues().is_empty());
+        }
+        e.set_motion_residency(MotionResidency::Resident([motion].into()));
+        e.step();
+        assert_eq!(e.exec_pointer(), width);
+        assert!(matches!(e.take_cues()[..], [EventCue::ExtScheduler { .. }]));
+    }
+
     /// Actor 17846786 of zone 261 runs `ac 01` with value 1 at 0x00DD and with value 0 at
     /// 0x00E2. Its reference pose is `btl0` between the two.
     #[test]
