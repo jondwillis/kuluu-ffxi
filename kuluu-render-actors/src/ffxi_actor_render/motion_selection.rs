@@ -19,8 +19,14 @@ pub(super) struct MotionSelection {
     pub(super) travel: actor_state::Direction,
     pub(super) special_clip_id: Option<DatId>,
     /// Every motion the draw or sheathe has started by now, in start order.
-    pub(super) engage_overlay: Vec<DatId>,
+    pub(super) engage_overlay: Vec<StageMotion>,
+    /// The routine stage that asks for this pose, when the selection itself follows a routine. An
+    /// action carries its own stage values.
+    pub(super) stage: Option<StageMotion>,
     pub(super) one_shot_rest: bool,
+    /// Whether the window of a one-pass clip ran out this frame: a draw or sheathe, a stand-up, or
+    /// an action. The window counts apart from the queue, so its clip can have a step left to play.
+    pub(super) one_pass_ended: bool,
     pub(super) fishing: Option<actor_state::FishingClip>,
     /// Whether a standing actor keeps a gait clip that no tier asked for this frame. Its rate
     /// stays at the last value it played with, because no new pick updates it.
@@ -48,7 +54,11 @@ pub(super) struct EngageOverlayProgress {
 
 impl EngageOverlayProgress {
     /// The motions of `started` that are still the draw's or sheathe's to play.
-    fn remaining(&mut self, engage: EngageMachine, mut started: Vec<DatId>) -> Vec<DatId> {
+    fn remaining(
+        &mut self,
+        engage: EngageMachine,
+        mut started: Vec<StageMotion>,
+    ) -> Vec<StageMotion> {
         let sheathing = match engage {
             EngageMachine::Drawing { .. } => false,
             EngageMachine::Sheathing { .. } => true,
@@ -66,6 +76,17 @@ impl EngageOverlayProgress {
         self.started = started.len();
         started.drain(..self.taken.min(started.len()));
         started
+    }
+
+    /// Whether the routine that ran on the last frame has played out: a draw ends engaged and a
+    /// sheathe ends not engaged.
+    fn ran_out(&self, engage: EngageMachine) -> bool {
+        self.started > 0
+            && match engage {
+                EngageMachine::Engaged => !self.sheathing,
+                EngageMachine::NotEngaged => self.sheathing,
+                EngageMachine::Drawing { .. } | EngageMachine::Sheathing { .. } => false,
+            }
     }
 
     /// Whether the routine has started a motion that the pose has not shown.
@@ -142,8 +163,8 @@ impl MotionSelection {
                     .expect("admitted clip")
             };
             let mut layers: Vec<&SkeletonAnimation> = Vec::new();
-            for &id in &self.engage_overlay {
-                for clip in resolve(id) {
+            for motion in &self.engage_overlay {
+                for clip in resolve(motion.clip) {
                     layers.retain(|held| slot_of(held) != slot_of(clip));
                     layers.push(clip);
                 }
@@ -208,7 +229,7 @@ fn engage_overlay_motions(
     battle_clips: &[SkeletonAnimation],
     animations: &[SkeletonAnimation],
     (world_id, name, model_dat): (u32, Option<&str>, &str),
-) -> Vec<DatId> {
+) -> Vec<StageMotion> {
     match engage {
         EngageMachine::Drawing { remaining } | EngageMachine::Sheathing { remaining } => {
             let routine = if matches!(engage, EngageMachine::Drawing { .. }) {
@@ -231,7 +252,7 @@ fn engage_overlay_motions(
                     .motions
                     .iter()
                     .filter(|&&(start, _)| start <= elapsed)
-                    .map(|&(_, clip)| clip)
+                    .map(|&(_, motion)| motion)
                     .collect()
             }
         }
@@ -342,7 +363,8 @@ fn holds_event_end(
 struct SteppedSelection {
     action_id: Option<DatId>,
     action_just_ended: bool,
-    engage_overlay: Vec<DatId>,
+    one_pass_ended: bool,
+    engage_overlay: Vec<StageMotion>,
     fishing: Option<actor_state::FishingClip>,
     special_clip_id: Option<DatId>,
     dead: bool,
@@ -443,6 +465,7 @@ fn step_selection_state(
     inputs.routine_corpse = *routine_corpse;
 
     let action_pre = action.is_some();
+    let mut one_pass_ended = false;
     // Moving ends an item preparation at once, before the server's interruption arrives. The
     // reference shows running 0.07-0.14 s after key down and receives `spit` 0.72 s after it
     // (docs/item-use-precision-observations.json `interrupt`). The pose does not come back
@@ -466,12 +489,12 @@ fn step_selection_state(
             if act.remaining <= 0.0 && !animation_locked && !end_pending {
                 match act.settle {
                     Some(settled) => {
-                        act.clip_id = settled;
+                        act.take_stage(settled);
                         act.settle = None;
                         act.looping = true;
                         act.num_loops = None;
                         act.remaining = CAST_TIMEOUT_FRAMES;
-                        Some(settled)
+                        Some(settled.clip)
                     }
                     None => {
                         let slot = coordinator.role_admission().animation_slot(act.clip_id);
@@ -497,6 +520,7 @@ fn step_selection_state(
                             }
                             *action = None;
                             action_clips.clear();
+                            one_pass_ended = true;
                             None
                         }
                     }
@@ -521,6 +545,7 @@ fn step_selection_state(
         animations,
         (actor.world_id, name, model_dat),
     );
+    one_pass_ended |= engage_overlay_progress.ran_out(*engage) && !inputs.dead;
     let engage_overlay = engage_overlay_progress.remaining(*engage, started_motions);
 
     // research/xim Actor.kt (updateFishingState) — the fishing macro-pose overrides
@@ -611,12 +636,34 @@ fn step_selection_state(
             }
         });
 
-    // Retail's `dead` routine outranks locomotion and any in-flight action, so the collapse
-    // heads the selection chain; when its timer expires the held `cor?` takes over through the
-    // locomotion tier (ffxi-actor/src/actor_state.rs next_death_phase). A missing collapse clip
-    // would stall the corpse in Collapsing behind a pose that does not draw, so the clip is
-    // filtered to what this model ships: a dead actor without `ded?` settles straight to the
-    // held `cor?`.
+    let (dead, collapse_id) =
+        advance_collapse(inputs, routines, animations, death_phase, elapsed_frames);
+    SteppedSelection {
+        action_id,
+        action_just_ended,
+        one_pass_ended,
+        engage_overlay,
+        fishing,
+        special_clip_id,
+        dead,
+        collapse_id,
+    }
+}
+
+/// Steps the death phase. Returns whether the actor holds a corpse pose, and the collapse clip
+/// while it plays.
+///
+/// The collapse heads the selection chain, above any action in flight. When its timer expires the
+/// held `cor?` takes over through the locomotion tier ([`actor_state::next_death_phase`]). A
+/// missing collapse clip would leave the corpse waiting on a pose that does not draw, so an actor
+/// whose model lacks `ded?` settles straight to the held `cor?`.
+fn advance_collapse(
+    inputs: &ActorAnimInputs,
+    routines: &HashMap<DatId, Scheduler>,
+    animations: &[SkeletonAnimation],
+    death_phase: &mut actor_state::DeathPhase,
+    elapsed_frames: f32,
+) -> (bool, Option<DatId>) {
     let dead = actor_state::corpse_pose_selected(inputs);
     let collapse = (dead && inputs.dead)
         .then(|| death_collapse_clip(routines))
@@ -636,15 +683,7 @@ fn step_selection_state(
         actor_state::DeathPhase::Collapsing { .. } => collapse.map(|(id, _)| id),
         _ => None,
     };
-    SteppedSelection {
-        action_id,
-        action_just_ended,
-        engage_overlay,
-        fishing,
-        special_clip_id,
-        dead,
-        collapse_id,
-    }
+    (dead, collapse_id)
 }
 
 /// A swing routine that authors several Motion stages plays each in turn, once: the next stage
@@ -657,22 +696,22 @@ fn advance_swing_chain(
     let Some(next) = act.chain[0].filter(|c| act.elapsed >= c.start) else {
         return;
     };
-    act.clip_id = next.clip;
+    act.take_stage(next.stage);
     act.chain = [act.chain[1], None];
     match fitted_clip_rate(
         battle_clips,
         animations,
-        next.clip,
-        next.duration * next.speed,
+        next.stage.clip,
+        next.stage.duration * next.speed,
     ) {
         Some(rate) => {
             act.authored_rate = Some(rate * next.speed);
-            act.remaining = (next.duration * 0.5).max(1.0);
+            act.remaining = (next.stage.duration * 0.5).max(1.0);
         }
         None => {
             act.authored_rate = None;
-            act.remaining = rest_clip_len_frames(battle_clips, next.clip)
-                .max(rest_clip_len_frames(animations, next.clip))
+            act.remaining = rest_clip_len_frames(battle_clips, next.stage.clip)
+                .max(rest_clip_len_frames(animations, next.stage.clip))
                 .max(1.0);
         }
     }
@@ -718,6 +757,7 @@ pub(super) fn select_motion(
     let SteppedSelection {
         mut action_id,
         mut action_just_ended,
+        mut one_pass_ended,
         engage_overlay,
         fishing,
         special_clip_id,
@@ -730,6 +770,7 @@ pub(super) fn select_motion(
     let FfxiRenderActor {
         animations,
         battle_clips,
+        routines,
         coordinator,
         inputs,
         current_clip,
@@ -871,7 +912,7 @@ pub(super) fn select_motion(
             engage_overlay
                 .iter()
                 .rev()
-                .find_map(|&id| try_tier(id, false, PoseTier::EngageOverlay))
+                .find_map(|motion| try_tier(motion.clip, false, PoseTier::EngageOverlay))
         })
         .or_else(|| fishing.and_then(|fc| try_tier(fc.id, fc.looping, PoseTier::Fishing)))
         .or_else(|| special_clip_id.and_then(|id| try_tier(id, false, PoseTier::Special)))
@@ -879,7 +920,16 @@ pub(super) fn select_motion(
             // SAFETY (ffxi-actor/src/actor_state.rs RestPhase): the rest state machine advances
             // only once selection reaches the Rest tier; a higher-priority override that
             // resolved above leaves it untouched.
-            let id = advance_rest_phase(rest_phase, inputs.rest, animations, elapsed_frames)?;
+            let standing_up = matches!(rest_phase, RestPlayback::Stopping { .. });
+            let clip = advance_rest_phase(
+                rest_phase,
+                inputs.rest,
+                routines,
+                animations,
+                elapsed_frames,
+            );
+            one_pass_ended |= standing_up && clip.is_none();
+            let id = clip?;
             let looping = matches!(rest_phase, RestPlayback::Looping { .. });
             let chosen = try_tier(id, looping, PoseTier::Rest)?;
             one_shot_rest = !looping;
@@ -950,6 +1000,14 @@ pub(super) fn select_motion(
         && matches!(*engage, EngageMachine::Drawing { .. })
         && action.as_ref().is_some_and(|a| a.turn);
     engage_overlay_progress.settle(tier, turn_over_draw);
+    let stage = match tier {
+        PoseTier::EngageOverlay => engage_overlay
+            .iter()
+            .rfind(|motion| motion.clip == id)
+            .copied(),
+        PoseTier::Rest => stage_motion::rest_stage(routines, id),
+        _ => None,
+    };
     MotionSelection {
         id,
         is_idle,
@@ -959,7 +1017,9 @@ pub(super) fn select_motion(
         travel,
         special_clip_id,
         engage_overlay,
+        stage,
         one_shot_rest,
+        one_pass_ended,
         fishing,
         holds_gait: held_gait.is_some() && !inputs.moving && !inputs.dead,
         turn_over_draw,

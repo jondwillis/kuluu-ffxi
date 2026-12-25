@@ -363,7 +363,6 @@ mod plugin_tests {
     fn app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
         let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
         let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
-        app.insert_resource(Time::<()>::default());
         app.insert_resource(InputMode::World);
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<AppPhase>();

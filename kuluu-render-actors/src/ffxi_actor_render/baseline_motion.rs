@@ -4,7 +4,9 @@
 //! completion; nothing registers into the native coordinator.
 
 use super::*;
-use ffxi_actor::motion_queue::{MotionNodeId, MotionQueue, MotionRole};
+use ffxi_actor::motion_queue::{
+    MotionNodeId, MotionNodeState, MotionQueue, MotionRole, MotionStart,
+};
 use ffxi_actor::named_motion::{
     route_named_motion, MotionDirectory, MotionResource, MotionSource, NamedMotionPolicy,
     NamedMotionRequest, NamedMotionSources,
@@ -89,34 +91,77 @@ fn source(resources: &[MotionResource]) -> [MotionDirectory<'_>; 1] {
 
 /// The clip rate a selection plays at. As on the native path, the wire's AnimationSpeed
 /// (`ActorAnimInputs::playback_rate`) scales only a winning non-idle locomotion clip. Whether the
-/// original request carries it as clip speed is not observed yet.
-pub(super) fn selection_speed(selection: &MotionSelection, inputs: &ActorAnimInputs) -> f32 {
-    if matches!(selection.tier, PoseTier::Locomotion) && !selection.is_idle {
+/// original request carries it as clip speed is not observed yet. A rest or sit clip plays one pass
+/// in its stage's time: the reference plays the 14 keys of Hume M's `rx1?` in 93 units
+/// (docs/clip-handover-blend-static-implement-084c-w346-20261224.json `also_seen`).
+pub(super) fn selection_speed(
+    selection: &MotionSelection,
+    inputs: &ActorAnimInputs,
+    animations: &[SkeletonAnimation],
+) -> f32 {
+    if matches!(selection.tier, PoseTier::Rest) {
+        let fitted = selection
+            .stage
+            .and_then(|stage| stage.fitted_rate(animations));
+        fitted.unwrap_or(1.0)
+    } else if matches!(selection.tier, PoseTier::Locomotion) && !selection.is_idle {
         inputs.playback_rate
     } else {
         1.0
     }
 }
 
-/// The blend of a base pick (idle, walk, run) over a clip that still plays, in queue units of
-/// 1/60 s. PCs and NPCs share it
-/// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
-const BASE_PICK_BLEND: f32 = 15.0;
+/// The blend of a base pick (idle, walk, run, battle stance) over clips that still play, in queue
+/// units of 1/60 s. PCs and NPCs share it
+/// (docs/clip-handover-blend-static-implement-084c-w346-20261224.json `rule`).
+const BASE_PICK_BLEND: f32 = 16.0;
 
-/// The blend a base pick comes in over: a body clip that has played its last loop hands over
-/// across its own authored outgoing time, where 0 is a cut.
-fn base_pick_blend(queue: &MotionQueue) -> f32 {
-    queue
-        .nodes(MotionRole::try_from(0).expect("body role"))
-        .last()
-        .filter(|node| node.remaining_loops < 0)
-        .map_or(BASE_PICK_BLEND, |node| node.outgoing_duration)
+/// The slots a played-out clip counts on for a base pick: the legs and the upper body. Whether the
+/// waist slot counts too is not observed; the recorded traces hold no clip on it.
+const PLAYED_OUT_SLOTS: usize = 2;
+
+/// Whether a clip has played its last loop. A clip on its last loop counts as played out on the
+/// frame its window ends, also when the queue still has a step of it to play.
+fn played_out(node: &MotionNodeState, one_pass_ended: bool) -> bool {
+    node.remaining_loops < 0 || (one_pass_ended && node.remaining_loops == 1)
 }
 
-/// The named request for one selection. An action's routine supplies its own transition
-/// durations and clip rate. The caller sets the blend of a base pick ([`base_pick_blend`]);
-/// every other selection keeps the request defaults, because the original application's
-/// durations for them are not observed yet. One-shot selections play a
+/// Whether a base pick of `clip` over a playing clip starts in phase with it. A corpse pose starts
+/// on its first key, as the `dead` routine stage it stands in for does. The jump exclusion comes
+/// from a static reading and no trace covers it. It has no effect here today: a jump plays as an
+/// action.
+fn starts_in_phase(clip: DatId) -> bool {
+    clip != actor_state::corpse_pose_id() && !clip.as_str().starts_with("jmp")
+}
+
+/// The blend a base pick of `clip` comes in over, and where it starts. Once a slot has played its
+/// clip out, the pick starts on its first key over the larger transition-out of the slots, where 0
+/// is a cut. Over playing clips it takes [`BASE_PICK_BLEND`] and the phase of the clip it replaces.
+fn base_pick_blend(queue: &MotionQueue, clip: DatId, one_pass_ended: bool) -> (f32, MotionStart) {
+    let newest: Vec<_> = (0..PLAYED_OUT_SLOTS)
+        .filter_map(|slot| {
+            queue
+                .nodes(MotionRole::try_from(slot).expect("body role"))
+                .last()
+        })
+        .collect();
+    let first_key = MotionStart::KeyClock(0.0);
+    if newest.iter().any(|node| played_out(node, one_pass_ended)) {
+        let outgoing = newest.iter().map(|node| node.outgoing_duration);
+        (outgoing.fold(0.0, f32::max), first_key)
+    } else if starts_in_phase(clip) {
+        (BASE_PICK_BLEND, MotionStart::Aligned)
+    } else {
+        (BASE_PICK_BLEND, first_key)
+    }
+}
+
+/// The named request for one selection. A pose that a routine's Motion stage asks for blends in
+/// and out over the times that stage authors
+/// (docs/clip-handover-blend-static-implement-084c-w346-20261224.json `rule.stage_in`), and an
+/// action's stage also sets its clip rate. The caller sets the blend and start of a base pick
+/// ([`base_pick_blend`]); every other selection keeps the request defaults, because the original
+/// application's durations for them are not observed yet. One-shot selections play a
 /// single finite pass and hold on completion; loops request zero, the queue's endless count.
 pub(super) fn selection_request(
     selection: &MotionSelection,
@@ -137,6 +182,9 @@ pub(super) fn selection_request(
         if let Some(rate) = action.authored_rate {
             request.speed = rate;
         }
+    } else if let Some(stage) = selection.stage {
+        request.incoming_duration = stage.blend.incoming.routine_units();
+        request.outgoing_duration = stage.blend.outgoing.routine_units();
     }
     request
 }
@@ -198,11 +246,11 @@ pub(super) fn request_baseline_motion(
         .action
         .as_ref()
         .filter(|action| action.clip_id == selection.id);
+    let speed = selection_speed(&selection, &actor.inputs, &actor.animations);
     // An action's authored rate holds on every frame, not only on the frame it is asked for.
     let paced = action
         .and_then(|action| action.authored_rate)
-        .unwrap_or_else(|| selection_speed(&selection, &actor.inputs));
-    let speed = selection_speed(&selection, &actor.inputs);
+        .unwrap_or(speed);
     let key = (selection.id, selection.use_battle);
     let gated = actor.waist_role_closed
         || waist_gated_selection(
@@ -239,7 +287,8 @@ pub(super) fn request_baseline_motion(
     }
     let mut request = selection_request(&selection, action, speed);
     if action.is_none() && matches!(selection.tier, PoseTier::Locomotion) {
-        request.incoming_duration = base_pick_blend(&prepared.queue);
+        (request.incoming_duration, request.start) =
+            base_pick_blend(&prepared.queue, selection.id, selection.one_pass_ended);
     }
     // The queue counts in the routine units that stage 0x28 authors.
     if let Some(blend) = actor
@@ -249,6 +298,7 @@ pub(super) fn request_baseline_motion(
         .flatten()
     {
         request.incoming_duration = blend;
+        request.start = MotionStart::KeyClock(0.0);
         for &node in &state.nodes {
             prepared.queue.set_outgoing_duration(node, blend);
         }
@@ -426,6 +476,19 @@ mod tests {
                 ("ded ".to_owned(), 0),
             ]
         );
+    }
+
+    #[test]
+    fn a_corpse_pose_and_a_jump_start_on_their_first_key() {
+        for (clip, in_phase) in [
+            ("idl?", true),
+            ("wlk?", true),
+            ("btl?", true),
+            ("cor?", false),
+            ("jmp?", false),
+        ] {
+            assert_eq!(starts_in_phase(DatId::from_str(clip)), in_phase, "{clip}");
+        }
     }
 
     #[test]

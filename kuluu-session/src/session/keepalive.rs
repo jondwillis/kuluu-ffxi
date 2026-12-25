@@ -179,6 +179,7 @@ struct Keepalive<'a> {
     locked_recipient: Option<String>,
     inv_mirror: std::collections::BTreeMap<u8, (u16, u32, bool)>,
     is_healing: bool,
+    rest_send_gate: rest_send_gate::RestSendGate,
     search_comment: [String; 3],
     search_comment_sent: Option<[String; 3]>,
     inbound_injection: crate::inbound_injection::InboundInjection,
@@ -465,6 +466,7 @@ impl<'a> Keepalive<'a> {
             locked_recipient,
             inv_mirror,
             is_healing,
+            rest_send_gate: Default::default(),
             search_comment,
             search_comment_sent,
             inbound_injection,
@@ -1314,7 +1316,12 @@ impl<'a> Keepalive<'a> {
             self.last_rubber_band_step = std::time::Instant::now();
         }
 
-        if self.is_healing && self.last_keepalive_pos != self.ctx.self_pos.pos {
+        if self.is_healing
+            && self.last_keepalive_pos != self.ctx.self_pos.pos
+            && self
+                .rest_send_gate
+                .admit(codec::CAMP, std::time::Instant::now())
+        {
             payload.extend(build_subpacket_camp(self.sub_seq, HealMode::Off));
             self.sub_seq = self.sub_seq.wrapping_add(1);
             self.is_healing = false;

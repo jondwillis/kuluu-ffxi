@@ -3451,7 +3451,7 @@ impl FfxiRenderActor {
             action.remaining /= speed;
             for later in action.chain.iter_mut().flatten() {
                 later.start /= speed;
-                later.duration /= speed;
+                later.stage.duration /= speed;
                 later.speed *= speed;
             }
         }
@@ -3676,8 +3676,8 @@ impl Default for EngageRoutines {
 /// [`kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR`].
 #[derive(Clone, Debug, Default, PartialEq)]
 struct EngageTimeline {
-    /// The motion clips it plays, by start time. One starting later takes the slots it shares with an earlier one.
-    motions: Vec<(f32, DatId)>,
+    /// The Motion stages it runs, by start time. One starting later takes the slots it shares with an earlier one.
+    motions: Vec<(f32, StageMotion)>,
     /// The hold changes its stages make, by time: (frame, hand, holds).
     holds: Vec<(f32, WeaponHand, bool)>,
     /// The busy stages it runs ([`StageKind::BusyFor`]), by start: (start, end).
@@ -3735,9 +3735,9 @@ fn engage_timeline(
             }
             let at = start + t.frame;
             match (t.stage.kind, t.stage.hand) {
-                (StageKind::Motion, _) => out
-                    .motions
-                    .push((frames(at), DatId::from_name(&t.stage.id))),
+                (StageKind::Motion, _) => {
+                    out.motions.push((frames(at), StageMotion::new(&t.stage)))
+                }
                 (StageKind::WeaponHoldFor, Some(hand)) => {
                     out.holds.push((frames(at), hand.hand, true));
                     let end = at + t.stage.duration_u32();
@@ -3798,13 +3798,13 @@ fn engage_window(
     timeline
         .motions
         .iter()
-        .map(|&(start, clip)| {
-            let battle = rest_clip_len_frames(battle_clips, clip);
+        .map(|&(start, motion)| {
+            let battle = rest_clip_len_frames(battle_clips, motion.clip);
             start
                 + if battle > 0.0 {
                     battle
                 } else {
-                    rest_clip_len_frames(animations, clip)
+                    rest_clip_len_frames(animations, motion.clip)
                 }
         })
         .fold(0.0, f32::max)
@@ -4042,6 +4042,11 @@ impl HalfFrames {
     pub const fn whole_frames(self) -> f32 {
         self.0 as f32 * 0.5
     }
+
+    /// The value in routine units of 1/60 s, which the prepared motion queue counts in.
+    pub const fn routine_units(self) -> f32 {
+        self.0 as f32
+    }
 }
 
 pub struct CompletionMotion<'a> {
@@ -4096,8 +4101,8 @@ struct ActionPlayback {
     cast_pose: bool,
 
     /// The stage this playback hands off to when `clip_id` runs out, held until the action
-    /// resolves (see [`settle_motion_clip`]). `None` releases the overlay to idle instead.
-    settle: Option<DatId>,
+    /// resolves (see [`settle_motion_stage`]). `None` releases the overlay to idle instead.
+    settle: Option<StageMotion>,
 
     /// Clip frames per skeleton frame for an item Motion stage or a sped-up swing
     /// ([`FfxiRenderActor::speed_up_action`]), shared by every layer.
@@ -4127,9 +4132,8 @@ struct ActionPlayback {
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct ChainedClip {
     start: f32,
-    clip: DatId,
-    /// The stage duration in routine frames. The clip is fitted to it ([`fitted_loop_rate`]).
-    duration: f32,
+    /// The clip is fitted to the stage's duration ([`fitted_loop_rate`]).
+    stage: StageMotion,
     /// The speed of the round this swing belongs to, as for [`FfxiRenderActor::speed_up_action`].
     speed: f32,
 }
@@ -4161,18 +4165,17 @@ fn routine_motion_chain(
         .filter(|t| t.stage.kind == StageKind::Motion && t.stage.random_group.is_none())
         .skip(1)
     {
-        let clip = DatId::from_name(&t.stage.id);
-        if clip == previous {
+        let stage = StageMotion::new(&t.stage);
+        if stage.clip == previous {
             continue;
         }
         let Some(slot) = slots.next() else { break };
         *slot = Some(ChainedClip {
             start: t.frame as f32 / kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR,
-            clip,
-            duration: t.stage.duration_u32() as f32,
+            stage,
             speed: 1.0,
         });
-        previous = clip;
+        previous = stage.clip;
     }
     (first_duration, chain)
 }
@@ -4193,6 +4196,13 @@ fn fitted_clip_rate(
 }
 
 impl ActionPlayback {
+    /// Hands the pose to a later stage of the routine, which blends over its own times.
+    fn take_stage(&mut self, stage: StageMotion) {
+        self.clip_id = stage.clip;
+        self.transition_in = stage.blend.incoming.whole_frames();
+        self.transition_out = stage.blend.outgoing.whole_frames();
+    }
+
     /// Whether this playback outlives its own clip and so needs the action's resolution or
     /// interrupt to end it. A wind-up with a settled stage still pending counts: it is one
     /// frame away from the hold.
@@ -5024,13 +5034,6 @@ fn pose_clip_matches<'a>(
         .collect()
 }
 
-/// Whether `clips` holds a legs clip (final digit 0) of this motion.
-fn covers_legs(clips: &[SkeletonAnimation], clip_id: DatId) -> bool {
-    clips
-        .iter()
-        .any(|clip| clip.id.parameterized_match(&clip_id) && clip.id.final_digit() == Some(0))
-}
-
 fn rest_clip_len_frames(animations: &[SkeletonAnimation], id: DatId) -> f32 {
     animations
         .iter()
@@ -5045,6 +5048,7 @@ fn rest_clip_len_frames(animations: &[SkeletonAnimation], id: DatId) -> f32 {
 fn advance_rest_phase(
     phase: &mut RestPlayback,
     desired: RestKind,
+    routines: &HashMap<DatId, Scheduler>,
     animations: &[SkeletonAnimation],
     elapsed_frames: f32,
 ) -> Option<DatId> {
@@ -5054,7 +5058,7 @@ fn advance_rest_phase(
         let id = actor_state::rest_animation_id_phase(kind, RestPhase::In).unwrap();
         *phase = RestPlayback::Starting {
             kind,
-            remaining: rest_clip_len_frames(animations, id),
+            remaining: rest_window(routines, animations, id),
         };
         Some(id)
     };
@@ -5063,7 +5067,7 @@ fn advance_rest_phase(
         let id = actor_state::rest_animation_id_phase(kind, RestPhase::Out).unwrap();
         *phase = RestPlayback::Stopping {
             kind,
-            remaining: rest_clip_len_frames(animations, id),
+            remaining: rest_window(routines, animations, id),
         };
         Some(id)
     };
@@ -5166,39 +5170,6 @@ fn routine_motion_lookup(
     }
 }
 
-/// How far down a wind-up routine's links are followed for its motion; deeper is a cycle.
-const LINKED_MOTION_DEPTH: usize = 4;
-
-/// The first Motion clip a routine reaches through the routines it links, its own stages first. A mob DAT's `cate`
-/// holds no Motion stage: it links `nerm` (particles) and `cast`, which holds the wind-up's clip (ROM/4/123.DAT).
-fn linked_motion_clip(routines: &HashMap<DatId, Scheduler>, routine: DatId) -> Option<DatId> {
-    fn walk(routines: &HashMap<DatId, Scheduler>, name: DatId, depth: usize) -> Option<DatId> {
-        let sched = routines.get(&name)?;
-        if let Some(t) = sched
-            .stages
-            .iter()
-            .find(|t| t.stage.kind == StageKind::Motion)
-        {
-            return Some(DatId::from_name(&t.stage.id));
-        }
-        if depth >= LINKED_MOTION_DEPTH {
-            return None;
-        }
-        sched
-            .stages
-            .iter()
-            .filter(|t| {
-                t.stage.random_group.is_none()
-                    && matches!(
-                        t.stage.kind,
-                        StageKind::SubRoutine | StageKind::BlockingSubRoutine
-                    )
-            })
-            .find_map(|t| walk(routines, DatId::from_name(&t.stage.id), depth + 1))
-    }
-    walk(routines, routine, 0)
-}
-
 /// Whether `routine` names no Motion stage after its first one, so its lead motion is the pose
 /// it ends in. A routine this model does not ship counts as ending on its lead motion.
 fn routine_ends_on_lead_motion(routines: &HashMap<DatId, Scheduler>, routine: DatId) -> bool {
@@ -5246,24 +5217,6 @@ fn routine_motion_miss(id: u32, name: &str, model: &str, routine: DatId, miss: &
         RoutineMiss::NoMotionStage => "routine_no_motion_stage",
     };
     clip_warn_once(id, name, model, &routine, reason);
-}
-
-/// The stage a once-through start routine settles into after its wind-up, or `None` when the
-/// routine carries a single Motion stage and so has nothing to hold. `cait` is authored this way
-/// (`dat-routine-stages 7072 ca`: `mi0?` dur=28 half-frames at frame 0, then `mi1?` dur=99) to
-/// cover an item's activation window — `item_usable.activation`, 2s for the Hatchling Shield
-/// (vendor/server/src/map/ai/states/item_state.cpp CItemState::Update) — which the wind-up alone
-/// is a third of.
-fn settle_motion_clip(
-    routines: &HashMap<DatId, Scheduler>,
-    rejected_routines: &[ffxi_dat::resource_dir::RejectedRoutine],
-    routine: DatId,
-    wind_up: DatId,
-) -> Option<DatId> {
-    routine_motion_lookup(routines, rejected_routines, routine, true)
-        .ok()
-        .flatten()
-        .filter(|last| *last != wind_up)
 }
 
 /// The `ded?` collapse clip and the routine-authored frames retail plays it for
@@ -5322,7 +5275,7 @@ pub fn action_routine(
             // A valid "ca??" start keeps its category's looping semantics
             // (vendor/server/src/map/enums/four_cc.h): the generic `cast`/`calg` loops its single
             // Motion stage until resolution, while `cate`/`cait` are authored as a wind-up plus a
-            // settled stage and hold the second one instead (see `settle_motion_clip`).
+            // settled stage and hold the second one instead (see `settle_motion_stage`).
             Some(m) => (DatId::from_name(&m.id), matches!(action_kind, 10 | 12)),
             None => match action_kind {
                 7 => (DatId::from_str("cate"), false),
@@ -9784,65 +9737,61 @@ pub fn dispatch_action_overlay(
                         looping = false;
                     }
                 }
-                let clip_id =
-                    match routine_motion_clip(&actor.routines, &actor.rejected_routines, routine) {
-                        Some(id) => id,
-                        // A mob DAT may lack the spell school's cast routine (cawh & co);
-                        // the generic `cast` is the race-base fallback the start pose still
-                        // reads.
-                        None if action_kind == MAGIC_START_CATEGORY
-                            && routine != DatId::from_str("cast") =>
-                        {
-                            match routine_motion_clip(
-                                &actor.routines,
-                                &actor.rejected_routines,
-                                DatId::from_str("cast"),
-                            ) {
-                                Some(id) => id,
-                                None => {
-                                    tracing::debug!(
-                                        target: "combat",
-                                        actor_id,
-                                        ?routine,
-                                        "no cast clip on this model; start pose skipped"
-                                    );
-                                    continue;
-                                }
+                let stage = match first_motion_stage(&actor.routines, routine) {
+                    Some(stage) => stage,
+                    // A mob DAT may lack the spell school's cast routine (cawh & co);
+                    // the generic `cast` is the race-base fallback the start pose still
+                    // reads.
+                    None if action_kind == MAGIC_START_CATEGORY
+                        && routine != DatId::from_str("cast") =>
+                    {
+                        match first_motion_stage(&actor.routines, DatId::from_str("cast")) {
+                            Some(stage) => stage,
+                            None => {
+                                tracing::debug!(
+                                    target: "combat",
+                                    actor_id,
+                                    ?routine,
+                                    "no cast clip on this model; start pose skipped"
+                                );
+                                continue;
                             }
                         }
-                        // A monster skill's wind-up loops the linked clip until the finish or an
-                        // interrupt drops it
-                        // (docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json).
-                        None if action_kind == ffxi_proto::melee::CATEGORY_SKILL_START
-                            && start.is_some() =>
-                        {
-                            match linked_motion_clip(&actor.routines, routine) {
-                                Some(id) => {
-                                    looping = true;
-                                    id
-                                }
-                                None => {
-                                    tracing::debug!(
-                                        target: "combat",
-                                        actor_id,
-                                        ?routine,
-                                        "no linked motion clip on this model; wind-up pose skipped"
-                                    );
-                                    continue;
-                                }
+                    }
+                    // A monster skill's wind-up loops the linked clip until the finish or an
+                    // interrupt drops it
+                    // (docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json).
+                    None if action_kind == ffxi_proto::melee::CATEGORY_SKILL_START
+                        && start.is_some() =>
+                    {
+                        match linked_motion_stage(&actor.routines, routine) {
+                            Some(stage) => {
+                                looping = true;
+                                stage
+                            }
+                            None => {
+                                tracing::debug!(
+                                    target: "combat",
+                                    actor_id,
+                                    ?routine,
+                                    "no linked motion clip on this model; wind-up pose skipped"
+                                );
+                                continue;
                             }
                         }
-                        None => {
-                            tracing::debug!(
-                                target: "combat",
-                                actor_id,
-                                action_kind,
-                                ?routine,
-                                "no motion clip for this action; pose skipped"
-                            );
-                            continue;
-                        }
-                    };
+                    }
+                    None => {
+                        tracing::debug!(
+                            target: "combat",
+                            actor_id,
+                            action_kind,
+                            ?routine,
+                            "no motion clip for this action; pose skipped"
+                        );
+                        continue;
+                    }
+                };
+                let clip_id = stage.clip;
 
                 let len = rest_clip_len_frames(&actor.battle_clips, clip_id)
                     .max(rest_clip_len_frames(&actor.animations, clip_id));
@@ -9875,28 +9824,18 @@ pub fn dispatch_action_overlay(
                 // Only a start (vendor/server/src/map/enums/four_cc.h) holds a pose past its
                 // wind-up; a swing or a completion motion is over when its clip is.
                 let settle = (is_start && !looping)
-                    .then(|| {
-                        settle_motion_clip(
-                            &actor.routines,
-                            &actor.rejected_routines,
-                            routine,
-                            clip_id,
-                        )
-                    })
+                    .then(|| settle_motion_stage(&actor.routines, routine, clip_id))
                     .flatten();
-                // A travelling swing has upper-body clips only. A monster's gait names no clip for
-                // that slot, so only a played-out one-shot leaves it.
-                let one_pass = action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK
-                    && !looping
-                    && !covers_legs(&actor.battle_clips, clip_id)
-                    && !covers_legs(&actor.animations, clip_id);
                 actor.action = Some(ActionPlayback {
                     clip_id,
                     looping,
                     remaining,
-                    num_loops: one_pass.then_some(1),
-                    transition_in: LOCOMOTION_XFADE_IN,
-                    transition_out: LOCOMOTION_XFADE_OUT,
+                    // A pose that does not loop plays one pass, so the queue knows when it has
+                    // played out. The base pick after it then takes its transition-out, and the
+                    // upper-body slot that only a travelling swing fills is emptied.
+                    num_loops: (!looping).then_some(1),
+                    transition_in: stage.blend.incoming.whole_frames(),
+                    transition_out: stage.blend.outgoing.whole_frames(),
                     cast_pose: action_kind == MAGIC_START_CATEGORY,
                     settle,
                     authored_rate,
@@ -14357,13 +14296,6 @@ mod pose_resolution_tests {
         assert!(coordinator.animations[1].is_some() && registered[1].is_some());
     }
 
-    #[test]
-    fn a_travelling_swing_has_no_legs_clip_and_a_standing_one_has() {
-        let clips = [synth_anim(b"at00", 2), synth_anim(b"atm1", 2)];
-        assert!(covers_legs(&clips, DatId::from_str("at0?")));
-        assert!(!covers_legs(&clips, DatId::from_str("atm?")));
-    }
-
     /// Stopping into a battle idle that ships legs and upper body but no waist clip: the waist the run left
     /// looping is let go, where a travelling selection that leaves it out keeps it running.
     #[test]
@@ -15265,7 +15197,7 @@ mod pose_resolution_tests {
         let anims: Vec<SkeletonAnimation> = Vec::new();
         let mut phase = RestPlayback::Inactive;
         let step = |phase: &mut RestPlayback, desired| {
-            advance_rest_phase(phase, desired, &anims, 1.0).map(|d| d.as_str())
+            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0).map(|d| d.as_str())
         };
 
         assert_eq!(step(&mut phase, RestKind::Kneel).as_deref(), Some("rx0?"));
@@ -15282,7 +15214,7 @@ mod pose_resolution_tests {
         let anims = vec![synth_anim(b"rx00", 4), synth_anim(b"rx20", 4)];
         let mut phase = RestPlayback::Inactive;
         let looping = |phase: &mut RestPlayback, desired| {
-            advance_rest_phase(phase, desired, &anims, 1.0)
+            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0)
                 .map(|_| matches!(phase, RestPlayback::Looping { .. }))
         };
 
@@ -15397,6 +15329,18 @@ mod pose_resolution_tests {
             );
         }
         out
+    }
+
+    /// The stage [`synth_routines`] authors for `clip`: no duration and no blend times.
+    fn unblended(clip: &[u8; 4]) -> StageMotion {
+        StageMotion {
+            clip: DatId::from_name(clip),
+            duration: 0.0,
+            blend: stage_motion::StageBlend {
+                incoming: HalfFrames::ZERO,
+                outgoing: HalfFrames::ZERO,
+            },
+        }
     }
 
     fn synth_anim(id: &[u8; 4], length: usize) -> SkeletonAnimation {
@@ -16329,14 +16273,12 @@ mod pose_resolution_tests {
             [
                 Some(ChainedClip {
                     start: 8.0,
-                    clip: DatId::from_name(b"ats?"),
-                    duration: 0.0,
+                    stage: unblended(b"ats?"),
                     speed: 1.0,
                 }),
                 Some(ChainedClip {
                     start: 19.0,
-                    clip: DatId::from_name(b"atb?"),
-                    duration: 0.0,
+                    stage: unblended(b"atb?"),
                     speed: 1.0,
                 }),
             ],
@@ -16405,7 +16347,7 @@ mod pose_resolution_tests {
         let cate = DatId::from_str("cate");
         assert_eq!(routine_motion_clip(&routines, &[], cate), None);
         assert_eq!(
-            linked_motion_clip(&routines, cate).map(|d| d.as_str()),
+            linked_motion_stage(&routines, cate).map(|stage| stage.clip.as_str()),
             Some("ma0?".to_string())
         );
     }
@@ -16415,7 +16357,10 @@ mod pose_resolution_tests {
         let mut routines = synth_routines(&[(b"cate", b"xxx?"), (b"cast", b"xxx?")]);
         link_only_routine(&mut routines, b"cate", &[b"cast"]);
         link_only_routine(&mut routines, b"cast", &[b"cate"]);
-        assert_eq!(linked_motion_clip(&routines, DatId::from_str("cate")), None);
+        assert_eq!(
+            linked_motion_stage(&routines, DatId::from_str("cate")),
+            None
+        );
     }
 
     // Retail-DAT guard (skips without an install): Ooze, model 292.
@@ -16435,17 +16380,17 @@ mod pose_resolution_tests {
         let cate = DatId::from_str("cate");
         assert_eq!(routine_motion_clip(&routines, &[], cate), None);
         assert_eq!(
-            linked_motion_clip(&routines, cate).map(|d| d.as_str()),
+            linked_motion_stage(&routines, cate).map(|stage| stage.clip.as_str()),
             Some("ma0?".to_string())
         );
     }
 
     #[test]
-    fn settle_motion_clip_is_the_stage_after_the_wind_up() {
+    fn settle_motion_stage_is_the_stage_after_the_wind_up() {
         let mut routines = synth_routines(&[(b"cait", b"mi0?"), (b"cast", b"mb0?")]);
         let wind_up = routine_motion_clip(&routines, &[], DatId::from_str("cait")).unwrap();
         assert_eq!(
-            settle_motion_clip(&routines, &[], DatId::from_str("cait"), wind_up),
+            settle_motion_stage(&routines, DatId::from_str("cait"), wind_up),
             None,
             "a routine with one Motion stage has nothing to hand off to"
         );
@@ -16464,14 +16409,14 @@ mod pose_resolution_tests {
                 ..stage
             });
         assert_eq!(
-            settle_motion_clip(&routines, &[], DatId::from_str("cait"), wind_up)
-                .map(|d| d.as_str()),
+            settle_motion_stage(&routines, DatId::from_str("cait"), wind_up)
+                .map(|stage| stage.clip.as_str()),
             Some("mi1?".to_string())
         );
 
         let cast = routine_motion_clip(&routines, &[], DatId::from_str("cast")).unwrap();
         assert_eq!(
-            settle_motion_clip(&routines, &[], DatId::from_str("cast"), cast),
+            settle_motion_stage(&routines, DatId::from_str("cast"), cast),
             None,
             "the magic cast pose loops its single stage; it never settles elsewhere"
         );
@@ -16516,8 +16461,7 @@ mod pose_resolution_tests {
         let routines = loaded.all_routines();
         let routine = DatId::from_str("cait");
         let wind_up = routine_motion_clip(&routines, &[], routine).expect("HumeM cait wind-up");
-        let settled =
-            settle_motion_clip(&routines, &[], routine, wind_up).expect("HumeM cait settles");
+        let settled = settle_motion_stage(&routines, routine, wind_up).expect("HumeM cait settles");
 
         let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
         let len = rest_clip_len_frames(&actor.battle_clips, wind_up)
@@ -16558,7 +16502,7 @@ mod pose_resolution_tests {
         assert!(
             actor
                 .last_clip
-                .is_some_and(|c| c.parameterized_match(&settled)),
+                .is_some_and(|c| c.parameterized_match(&settled.clip)),
             "the settled stage owns the pose until the use resolves"
         );
     }
@@ -16574,8 +16518,7 @@ mod pose_resolution_tests {
         let routines = loaded.all_routines();
         let routine = DatId::from_str("cait");
         let wind_up = routine_motion_clip(&routines, &[], routine).expect("HumeM cait wind-up");
-        let settled =
-            settle_motion_clip(&routines, &[], routine, wind_up).expect("HumeM cait settles");
+        let settled = settle_motion_stage(&routines, routine, wind_up).expect("HumeM cait settles");
         let playback = |item_preparation: bool| ActionPlayback {
             clip_id: wind_up,
             looping: !item_preparation,
@@ -16895,7 +16838,7 @@ mod pose_resolution_tests {
         );
     }
 
-    fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
+    pub(super) fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
         let mut world = World::new();
         world.init_resource::<kuluu_render_core::snapshot::EventLog>();
         world.init_resource::<SpellSuffixCache>();
@@ -17090,7 +17033,11 @@ mod pose_resolution_tests {
         push_and_dispatch(&mut world, 7, start, None);
         let aim = action(&mut world).expect("the start arms the aim");
         assert_eq!(aim.clip_id, DatId::from_str("yu0?"), "wind-up first");
-        assert_eq!(aim.settle, Some(DatId::from_str("yu1?")), "then the hold");
+        assert_eq!(
+            aim.settle.map(|stage| stage.clip),
+            Some(DatId::from_str("yu1?")),
+            "then the hold"
+        );
         assert!(aim.held());
 
         push_and_dispatch(
@@ -17222,7 +17169,11 @@ mod pose_resolution_tests {
             );
             let aim = world.get::<FfxiRenderActor>(ent).unwrap().action.unwrap();
             assert_eq!(aim.clip_id, DatId::from_str(wind_up), "model {model}");
-            assert_eq!(aim.settle, Some(DatId::from_str(hold)), "model {model}");
+            assert_eq!(
+                aim.settle.map(|stage| stage.clip),
+                Some(DatId::from_str(hold)),
+                "model {model}"
+            );
             let (_, aiming) = step(&mut world, 90);
             assert!(
                 aiming > 0.5,
@@ -17985,10 +17936,7 @@ mod pose_resolution_tests {
         assert_eq!(
             timeline,
             EngageTimeline {
-                motions: vec![
-                    (0.0, DatId::from_str("om1?")),
-                    (2.0, DatId::from_str("os2?"))
-                ],
+                motions: vec![(0.0, unblended(b"om1?")), (2.0, unblended(b"os2?"))],
                 holds: vec![
                     (1.0, WeaponHand::Main, true),
                     (2.0, WeaponHand::Sub, true),
@@ -20604,6 +20552,11 @@ mod cast_pose_tests;
 
 #[path = "ffxi_actor_render/motion_playback.rs"]
 mod motion_playback;
+#[path = "ffxi_actor_render/stage_motion.rs"]
+mod stage_motion;
+use stage_motion::{
+    first_motion_stage, linked_motion_stage, rest_window, settle_motion_stage, StageMotion,
+};
 #[path = "ffxi_actor_render/motion_selection.rs"]
 mod motion_selection;
 use motion_selection::{select_motion, step_weapon_holds, ClipSets, MotionSelection};
@@ -20724,3 +20677,7 @@ mod look_change_gap_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/engage_turn_tests.rs"]
 mod engage_turn_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/clip_handover_tests.rs"]
+mod clip_handover_tests;
