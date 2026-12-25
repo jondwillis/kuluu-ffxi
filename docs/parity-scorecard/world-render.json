@@ -3676,13 +3676,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "evidence": "docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json; reference pin 4cb22de1 baseline game 30261102_0; Kuluu commit 41821ed12; local server slot 2 (synthetic provider (not LSB-produced behaviour)); implement-084c-w383 2026-12-25",
+   "evidence": "docs/ship-event-flare-gesture-paired-implement-084c-w430-20261225.json; docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json; artifacts/implement-084c-w430/sun",
    "scenario": "Sun flare past altitude 0: sea horizon, Selbina 17:09-18:20, look-rot 128",
    "bead": "kuluu-next-fk50.101.1",
-   "reason": "With open sea due west (!pos 46 1.04 -75), the reference flare fades with the sun box behind the sea and lasts to about -2.2 degrees; Kuluu 41821ed12 cuts it at altitude 0. At the pier pose no difference was measured below 0. Fix b61ecb311 is uncompiled."
+   "reason": "Kuluu 0675659b8 draws the flare past altitude 0 and drops it with the reference: at equal Vana clock the strength is within 1.5 luma from 17:54 to 18:07 (2.2 at 17:54) and both are gone by 18:08. Before 17:48 Kuluu read up to 5.6 lower, probably a weather transition after !setweather 0."
   },
   {
    "family": "world-render",

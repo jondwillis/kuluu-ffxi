@@ -9402,13 +9402,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.101.1",
-   "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "sun flare: sun below the sea line, box fully hidden in both (reference 1.00, Kuluu 1.00) at Selbina dock Vana 18:08 to 18:18, look-rot 120: reference keeps rim glow, Kuluu none",
-   "evidence": "docs/sun-flare-below-horizon-paired-implement-084c-w383-20261225.json; reference pin 4cb22de1 baseline game 30261102_0; Kuluu commit 41821ed12; local server slot 2 (synthetic provider (not LSB-produced behaviour)); implement-084c-w383 2026-12-25",
-   "reason": "Not reproduced on 2026-12-25 at look-rot 120 (!pos 44.5 1.04 -44.5): both clients draw the rim glow, and the box under the sun differs by 0.7 luma levels or less below altitude 0. Kept different until a build with b61ecb311 is checked."
+   "evidence": "docs/ship-event-flare-gesture-paired-implement-084c-w430-20261225.json; artifacts/implement-084c-w430/sunC",
+   "reason": "At look-rot 120 both clients draw the rim glow; the box under the sun differs by 0.8 luma or less from 17:58 to 18:15 (Kuluu 0675659b8 against the stored reference). The recorded difference did not reproduce."
   },
   {
    "family": "world-render",
