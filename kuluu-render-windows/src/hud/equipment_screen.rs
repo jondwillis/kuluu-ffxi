@@ -702,6 +702,9 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: C
     if matches!(role, EquipRole::StatusJob | EquipRole::StatusSubJob) {
         entity.insert(super::typography::MenuLabelFace);
     }
+    if role == EquipRole::StorageTitle {
+        entity.insert(super::list_view::list_heading_style());
+    }
     entity.insert((
         super::status_sidebar::value_line_height(size),
         TextLayout {

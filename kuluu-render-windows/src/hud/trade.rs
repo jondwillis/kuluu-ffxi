@@ -832,7 +832,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                                 col.spawn((
                                     TradeText(TradeRole::RowName(i)),
                                     Text::new(""),
-                                    style::text_font(13.0),
+                                    list_view::item_text_style(),
                                     TextColor(theme::TEXT),
                                     list_view::row_label_layout(),
                                 ));
