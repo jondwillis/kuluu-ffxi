@@ -876,11 +876,10 @@
   {
    "family": "activities",
    "scenario": "Chocobo digging: /dig and the Dig row are silent in a Conflict match",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: at allegiance 3 and 5 /dig and the Dig row send nothing and print nothing; the row stays listed. Kuluu source sends: dig_gate has no Conflict term and the menu route does not read the gate (code reading, not launched).",
+   "status": "matched",
+   "reason": "Kuluu 9b08a54a8 (stage 8): allegiance 3 and 5 send nothing and print nothing for /dig and the row, the list keeps Chat, Dig, Dismount; allegiance 0 sends 0x01A 0x11 for both.",
    "bead": "kuluu-next-4zobj",
-   "evidence": "docs/observation-readings-reference-implement-084c-w468-20261225.json",
+   "evidence": "docs/observation-readings-kuluu-check-implement-084c-w495-20261225.json",
    "identity": "november"
   }
  ]
