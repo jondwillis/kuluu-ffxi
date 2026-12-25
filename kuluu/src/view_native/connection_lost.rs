@@ -15,7 +15,6 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 use kuluu_render::hud::chrome;
-use kuluu_render::hud::style::{self, theme};
 
 use super::logout_flow::{ResumeSignIn, SessionEndHold};
 use super::AppPhase;
@@ -62,11 +61,7 @@ fn spawn_notice(
             let (_, fill, border) = chrome::menu_frame();
             root.spawn((chrome::message_box_node(), fill, border))
                 .with_children(|panel| {
-                    panel.spawn((
-                        Text::new(NOTICE_LINES.join("\n")),
-                        style::text_font(13.0),
-                        TextColor(theme::TEXT),
-                    ));
+                    chrome::spawn_message_text(panel, NOTICE_LINES.join("\n"));
                     chrome::spawn_ok_button(
                         panel,
                         |_: On<Activate>, mut lost: ResMut<ConnectionLost>| {

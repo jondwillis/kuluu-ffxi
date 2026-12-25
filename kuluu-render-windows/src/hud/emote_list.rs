@@ -14,11 +14,11 @@ use ffxi_dat::{DatRoot, MenuTextTable};
 use kuluu_render_core::dat_root::ItemDatRoot;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
-use super::chrome::apply_panel_chrome;
+use super::chrome::{self, apply_panel_chrome};
 use super::list_view;
 use super::menu::{self, DynamicMenu, DynamicMenuAction, DynamicMenuRow};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
-use super::style::space;
+use super::style::{self, space};
 
 /// Rows the reference window shows at once.
 const VISIBLE_ROWS: usize = 12;
@@ -27,6 +27,7 @@ const ICON_TINT: Color = Color::srgb_u8(196, 214, 120);
 pub const MANUAL_LABEL: &str = "Manual";
 /// The Option box line that names the key opening it.
 const OPTION_HINT: &str = "+ : Sort";
+const OPTION_TITLE: &str = "Option";
 pub const MANUAL_TITLE: &str = "Manual Sort";
 const MANUAL_HELP: &str = "Manually rearrange emotes.";
 const SOURCE_HELP: &str = "Select emote to move.";
@@ -271,7 +272,12 @@ fn spawn_window(mut commands: Commands) {
             let (list, mut node, fill, border) = menu_list::frame();
             node.display = Display::Flex;
             root.spawn((EmoteOptionList, list, node, fill, border))
-                .with_children(|pane| menu_list::spawn_slots(pane, 2, |_, _| {}));
+                .with_children(|pane| {
+                    chrome::spawn_title_row(pane, |row| {
+                        style::spawn_title(row, (), OPTION_TITLE);
+                    });
+                    menu_list::spawn_slots(pane, 2, |_, _| {});
+                });
         });
 }
 
@@ -522,6 +528,31 @@ mod tests {
             .expect("the list frame")
             .min_width;
         assert_eq!(width, space::NARROW_LIST_WIDTH.val());
+    }
+
+    #[test]
+    fn the_option_box_carries_the_shared_title() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_window);
+        app.update();
+        let world = app.world_mut();
+        let pane = world
+            .query_filtered::<Entity, With<EmoteOptionList>>()
+            .single(world)
+            .expect("the option box");
+        let (title, _) = world
+            .query::<(Entity, &Text)>()
+            .iter(world)
+            .find(|(_, text)| text.0 == OPTION_TITLE)
+            .expect("the title");
+        let above: Vec<Entity> = std::iter::successors(Some(title), |&entity| {
+            world.get::<ChildOf>(entity).map(ChildOf::parent)
+        })
+        .collect();
+        assert!(above
+            .iter()
+            .any(|&entity| world.get::<chrome::TitleRow>(entity).is_some()));
+        assert!(above.contains(&pane));
     }
 
     #[test]
