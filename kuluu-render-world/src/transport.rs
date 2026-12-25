@@ -8,10 +8,14 @@ use ffxi_dat::{
     walk, ChunkKind, DatRoot,
 };
 pub use kuluu_render_gfx::zone_spawn_tags::{VoyageBackdrop, VoyageState};
-use kuluu_snapshot::EntityLook;
+use kuluu_snapshot::{status_type, EntityLook};
 use std::collections::HashMap;
 use {
-    kuluu_render_core::{components::WorldEntity, entity_table::EntityTable, vana_time::VanaClock},
+    kuluu_render_core::{
+        components::WorldEntity,
+        entity_table::{EntityRecord, EntityTable},
+        vana_time::VanaClock,
+    },
     kuluu_render_gfx::dat_mmb::LoadMmbRequest,
 };
 
@@ -158,17 +162,24 @@ fn load_transport_models(
     }
 }
 
+fn sequence_name(animation: u8) -> Option<[u8; 4]> {
+    let sequence = animation
+        .checked_sub(FIRST_SHIP_ANIMATION)
+        .filter(|s| *s < SHIP_ANIMATION_COUNT)?;
+    Some([b's', b'e', b'q', b'0' + sequence])
+}
+
+fn sequence_routine(asset: &TransportAsset, animation: u8) -> Option<&Scheduler> {
+    let name = sequence_name(animation)?;
+    asset.routines.iter().find(|r| r.name == name)
+}
+
 fn transport_pose(
     asset: &TransportAsset,
     animation: u8,
     elapsed_frames: f32,
 ) -> Option<(Vec3, Option<f32>)> {
-    let sequence = animation.checked_sub(FIRST_SHIP_ANIMATION)?;
-    if sequence >= SHIP_ANIMATION_COUNT {
-        return None;
-    }
-    let name = [b's', b'e', b'q', b'0' + sequence];
-    let routine = asset.routines.iter().find(|r| r.name == name)?;
+    let routine = sequence_routine(asset, animation)?;
     let mut position = None;
     let mut yaw = None;
     for stage in &routine.stages {
@@ -230,9 +241,34 @@ pub struct RenderedTransportPose {
 struct TransportPlayback {
     key: Option<(u8, Option<u32>)>,
     offset_frames: f32,
+    /// The sequence this client last drew the ship in.
+    drawn: Option<(u8, Option<u32>)>,
 }
 
 impl TransportPlayback {
+    /// Whether the ship draws this frame. A ship that departs while its sequence plays stays
+    /// until the sequence ends
+    /// (docs/manaclipper-departure-camera-paired-implement-084c-w376-20261225.json).
+    /// `age` and `length` are in routine frames.
+    fn draws(
+        &mut self,
+        record: &EntityRecord,
+        start: Option<u32>,
+        age: Option<f32>,
+        length: Option<u32>,
+    ) -> bool {
+        let key = (record.entity.animation, start);
+        let departing = record.entity.status == status_type::DISAPPEAR
+            && !record.event_hidden()
+            && self.drawn == Some(key)
+            && age
+                .zip(length)
+                .is_some_and(|(age, length)| age < length as f32);
+        let draws = departing || !record.is_invisible();
+        self.drawn = draws.then_some(key);
+        draws
+    }
+
     // FFXiMain.dll horizonxi-2023 RVA 0x96E90 / retail-2026-09 RVA 0x97A80 hands (start, now)
     // frames to the seek routine at horizonxi-2023 RVA 0xC36A0 / retail-2026-09 RVA 0xC4730
     // whose `cmp eax, 0x258` is SEEK_THRESHOLD_FRAMES.
@@ -270,15 +306,18 @@ fn pose_transports(
             continue;
         };
         let wire = &record.entity;
-        *visibility = if record.is_invisible() {
-            Visibility::Hidden
-        } else {
-            Visibility::Inherited
+        let shown = |draws| {
+            if draws {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            }
         };
         let Some(EntityLook::Transport {
             animation_start, ..
         }) = wire.look
         else {
+            *visibility = shown(!record.is_invisible());
             continue;
         };
         let native = wire_native_position(wire.pos);
@@ -289,16 +328,8 @@ fn pose_transports(
             .filter(|_| started.get(&world.id) != Some(&(wire.animation, animation_start)))
         {
             started.insert(world.id, (wire.animation, animation_start));
-            if let Some(sequence) = wire
-                .animation
-                .checked_sub(FIRST_SHIP_ANIMATION)
-                .filter(|s| *s < SHIP_ANIMATION_COUNT)
-            {
-                cache.start_file_routine(
-                    asset.file_id,
-                    world.id,
-                    [b's', b'e', b'q', b'0' + sequence],
-                );
+            if let Some(name) = sequence_name(wire.animation) {
+                cache.start_file_routine(asset.file_id, world.id, name);
             }
         }
         let elapsed = animation_start.map(|start| {
@@ -308,14 +339,11 @@ fn pose_transports(
                 .max(0.0) as f32
                 * kuluu_render_effects::scheduler_runtime::ROUTINE_FPS
         });
-        let (position, yaw) = elapsed
-            .and_then(|time| {
-                transport_pose(
-                    asset,
-                    wire.animation,
-                    playback.elapsed(wire.animation, animation_start, time),
-                )
-            })
+        let age = elapsed.map(|time| playback.elapsed(wire.animation, animation_start, time));
+        let length = sequence_routine(asset, wire.animation).map(Scheduler::end_frame);
+        *visibility = shown(playback.draws(record, animation_start, age, length));
+        let (position, yaw) = age
+            .and_then(|age| transport_pose(asset, wire.animation, age))
             .unwrap_or((native, None));
         let yaw = yaw.unwrap_or_else(|| heading_yaw(wire.heading));
         *transform = native_model_transform(position, yaw);
@@ -442,7 +470,6 @@ fn pose_voyage(
 mod tests {
     use super::*;
     use ffxi_dat::scheduler::{FollowPoints, SchedulerStage, StageKind, TimedStage};
-    use kuluu_snapshot::status_type;
 
     fn stage(frame: u32, id: [u8; 4], flags: u32, easing: u32) -> TimedStage {
         TimedStage {
