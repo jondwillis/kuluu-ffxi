@@ -183,6 +183,19 @@ pub(super) fn contextual_blue_reads_qualified_main_sub_slots_without_empty_senti
         contextual_spell_included(&snapshot, 513, &metadata, selector),
         Ok(false)
     );
+    let jobs = snapshot.received_clistatus_jobs.unwrap();
+    assert_eq!(blue_spell_set(&snapshot, 512, jobs), Ok(Some(true)));
+    assert_eq!(blue_spell_set(&snapshot, 513, jobs), Ok(Some(false)));
+    assert_eq!(blue_spell_set(&snapshot, 1, jobs), Ok(None));
+    assert!(blue_spell_unavailable(&snapshot, 513, jobs));
+    assert!(!blue_spell_unavailable(&snapshot, 512, jobs));
+    snapshot.received_self_status_effects = Some([None; 32]);
+    assert!(blue_spell_unavailable(&snapshot, 737, jobs));
+    snapshot.received_self_status_effects = Some([Some(485); 32]);
+    assert!(!blue_spell_unavailable(&snapshot, 737, jobs));
+    let mut other = jobs;
+    (other.main_job, other.sub_job) = (1, 3);
+    assert_eq!(blue_spell_set(&snapshot, 513, other), Ok(None));
     snapshot.self_blue_magic_sources.as_mut().unwrap().tables[0] = Table::ReceivedBlue {
         selected: std::array::from_fn(|slot| if slot == 19 { 223 } else { 255 }),
         opaque_prefix: None,
@@ -1224,6 +1237,19 @@ pub(super) fn capabilities_and_retained_membership_do_not_synthesize_readiness()
     assert_eq!(order, [2, 1, 3]);
     reconcile_order(&mut order, &[1, 3]);
     assert_eq!(order, [1, 3]);
+}
+/// A learned spell stays last after the reset a zone change makes
+/// (docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).
+#[test]
+pub(super) fn a_learned_spell_stays_last_after_the_state_resets() {
+    let mut state = MagicState::default();
+    reconcile_order(&mut state.order, &[576, 578]);
+    reconcile_order(&mut state.order, &[576, 577, 578]);
+    state.order_owner = Some(7);
+    state.reset();
+    reconcile_order(&mut state.order, &[576, 577, 578]);
+    assert_eq!(state.order, [576, 578, 577]);
+    assert_eq!(state.order_owner, Some(7));
 }
 /// The retained list appends newly known ids last and closes gaps, so the
 /// history C -> A -> WAR99/WHM37 -> B reproduces the four recorded lists

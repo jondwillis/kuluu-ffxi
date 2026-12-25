@@ -1,0 +1,14 @@
+{
+ "name": "blue-magic-list-right-past-end",
+ "specs": [
+  "menu_stack.top.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798172619,
+ "ref": {
+  "menu_stack.top.row": 155
+ },
+ "ref_missing": []
+}

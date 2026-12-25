@@ -118,10 +118,11 @@ fn submit_session_exit(
     }
 }
 
-/// Confirm the entry under the cursor. Retail lists Use for every item and
-/// refuses an unusable or cooling-down one silently: no sub-target cursor, no
+/// Confirm the entry under the cursor. Use is listed for every item, and an
+/// unusable or cooling-down one is refused silently: no sub-target cursor, no
 /// chat line, the submenu stays put. The item drop confirm unwinds both the
-/// confirm and the Item submenu back to the list on either answer.
+/// confirm and the Item submenu back to the list on either answer. Unverified
+/// lead: does the reference refuse the same way?
 pub(super) fn confirm_menu_at_cursor(
     stack: &mut MenuStack,
     scene_state: &mut SceneState,

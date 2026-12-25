@@ -324,12 +324,11 @@
   {
    "family": "jobs",
    "scenario": "Blue Mage: learning a spell from a monster ('learns X!' line)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-jxrbk",
-   "evidence": "docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
-   "identity": "0e8f-w46-ba4aa9e7f",
-   "reason": "Live learn on both: same text and order (defeats, learns, EXP); reference line is white (mode 129), Kuluu line is yellow.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-0e8f-w55/learn_kuluu.png, artifacts/implement-0e8f-w55/loop.log; reference docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
+   "identity": "0e8f-w55-fb31be66c",
+   "reason": "Kuluu logs 'learns Foot Kick!' as mode 129 in the white of the reference line, after the defeat line and before EXP. Another character's learn line is unobserved."
   },
   {
    "family": "jobs",
@@ -455,32 +454,30 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic list: position of a newly learned spell",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference appends the new spell at the end (row 157); Kuluu inserts it in spell-id order.",
+   "status": "matched",
+   "reason": "Kuluu d7f02e092: learned Foot Kick stays last after a relaunch; after Auto sort and a relaunch it stays first, same end rows as the reference. Each relaunch seeded the client's spell-order.json into the new isolated settings folder.",
    "bead": "kuluu-next-jtfvd",
-   "evidence": "docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
-   "identity": "0e8f-w46-ba4aa9e7f"
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w70/relog_end_kuluu.png, sorted_relog_kuluu.png, sorted_relog_end_kuluu.png",
+   "identity": "0e8f-w70-d7f02e092",
+   "reason_class": "needs-fix"
   },
   {
    "family": "jobs",
    "scenario": "Blue Magic browse list: enabled state of spells that are not set",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "No set spells: reference dims all rows; Kuluu draws most rows white.",
+   "status": "matched",
+   "reason": "With no spell set both clients dim every row. With Sandspin set both enable only that row. An over-level set spell and Unbridled Learning are unobserved.",
    "bead": "kuluu-next-cql5o",
-   "evidence": "docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
-   "identity": "0e8f-w46-ba4aa9e7f"
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/b_list_ref.png, b_list_kuluu.png",
+   "identity": "0e8f-w55-fb31be66c"
   },
   {
    "family": "jobs",
    "scenario": "Magic spell list: Left/Right page step",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference Right moves the cursor 12 rows; Kuluu left, right, numpad4/6 and pagedown do not move it.",
+   "status": "matched",
+   "reason": "Both clients page 12 rows with Right and Left, move the window with the cursor and clamp at both ends; Left and Right from a row inside a page keep the offset.",
    "bead": "kuluu-next-o7lfg",
-   "evidence": "docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
-   "identity": "0e8f-w46-ba4aa9e7f"
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/a_end_ref.png, a_end_kuluu.png",
+   "identity": "0e8f-w55-fb31be66c"
   },
   {
    "family": "jobs",
@@ -491,6 +488,16 @@
    "bead": "kuluu-next-zqlo.31.77",
    "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/set_compare.png; artifacts/implement-084c-w323/k_type_list.png",
    "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells list: rows the job level does not allow",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu d7f02e092 at BLU5: Sandspin white, higher-level rows muted, the same rows as the reference frame.",
+   "bead": "kuluu-next-f6s0.25.2",
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/b_set_ref.png; artifacts/implement-0e8f-w70/setspells5_kuluu_kuluu.png",
+   "identity": "0e8f-w70-d7f02e092"
   }
  ]
 }

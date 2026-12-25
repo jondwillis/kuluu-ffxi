@@ -218,6 +218,12 @@ pub(super) const MSG_ROE_START: u16 = 704;
 /// modes from the ynvc re-trial: 131 for limit points, 123 for restrictions.
 const MSG_LIMIT_POINTS: u16 = 371;
 const MSG_LEVEL_RESTRICTION: [u16; 3] = [314, 107, 477];
+/// "<player> learns <spell>!", a Blue Magic spell learned from a defeated monster. The
+/// reference logged the player's own line as mode 129
+/// (docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).
+/// Another character's line was not observed.
+const MSG_LEARNS_SPELL: u16 = 419;
+const OWN_LEARNS_SPELL_MODE: u8 = 129;
 /// "<target> is too far away." from the server, reference mode 122.
 const MSG_TOO_FAR_AWAY: u16 = 78;
 /// "You cannot call for help at this time.", the refusal to `/help`
@@ -798,6 +804,9 @@ pub(super) fn battle_log_mode(
             return Some(NPC_STATUS_EFFECT_MODE);
         }
     }
+    if message_num == MSG_LEARNS_SPELL && on_self {
+        return Some(OWN_LEARNS_SPELL_MODE);
+    }
     if message_num == MSG_TIME_LEFT && caster == self_id && on_self {
         return Some(209);
     }
@@ -1220,6 +1229,19 @@ mod tests {
                 Some(133)
             );
         }
+    }
+
+    #[test]
+    fn the_players_own_learn_line_logs_on_mode_129() {
+        let party = PartyRoster::default();
+        assert_eq!(
+            battle_log_mode(MSG_LEARNS_SPELL, ME, ME, ME, &party, None),
+            Some(129)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_LEARNS_SPELL, ALLY, ALLY, ME, &party, None),
+            None
+        );
     }
 
     #[test]

@@ -828,6 +828,55 @@
    "bead": "kuluu-next-ql85m",
    "evidence": "docs/nameplate-overlap-and-event-10098-status-observation-implement-084c-w278-20261225.json; artifacts/implement-084c-w278/ql85m/ (reference 4cb22de1, Kuluu 5f5598ffb, zone 230, same camera)",
    "identity": "084c-w278-5f5598ffb"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<bt> in chat text expands while the party holds a battle that is not the player's own engagement",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu d7f02e092: idle with a claimed Forest Hare prints the mob name; without a claim <bt> stays literal. A party member's claim is covered by unit test; the pet-fight state was not staged.",
+   "bead": "kuluu-next-1yjl.99",
+   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json; artifacts/implement-0e8f-w70/tokens-kuluu-d7f02e092.txt",
+   "identity": "0e8f-w70-d7f02e092"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Hard target on a monster or an NPC shows no model pulse with Target Expressions ON or OFF",
+   "status": "matched",
+   "reason": "Both clients keep the model flat and draw the arrow and Target box.",
+   "bead": "kuluu-next-vxne.23",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target Expressions ON pulse strength on a sub-targeted monster and NPC (Cure <stnpc>, night)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference crop brightness max/min 2.23 (sheep) and 1.9 (Survival Guide); Kuluu 1.14 and 1.11. OFF is flat in both.",
+   "bead": "kuluu-next-vxne.80",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
+  },
+  {
+   "family": "targeting",
+   "scenario": "In-range sub-target arrow colour (Cure <stnpc> on a monster or NPC)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference blue-violet, Kuluu cyan.",
+   "bead": "kuluu-next-vxne.81",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> Tab ring lists only targetable named entities (West Ronfaure camp with a model-only prop)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu also offers a nameless model-only entity that the reference skips.",
+   "bead": "kuluu-next-vxne.82",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
   }
  ]
 }

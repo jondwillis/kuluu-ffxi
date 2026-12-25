@@ -207,7 +207,9 @@ impl Plugin for EquipmentUiPlugin {
                     prepare_equipment_list
                         .in_set(EquipmentListSet)
                         .after(super::menu::refresh_dynamic_menu_rows),
-                    update_equipment_screen.after(EquipmentListSet),
+                    update_equipment_screen
+                        .after(EquipmentListSet)
+                        .before(super::item_screen::yield_compass_and_clock),
                     update_equipment_box_input,
                     load_resist_icons,
                     (
@@ -313,6 +315,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
         .spawn((
             kuluu_render_core::components::InGameEntity,
             EquipScreenRoot,
+            super::item_screen::CoversCompassClock,
             GlobalZIndex(super::style::WINDOW_Z),
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
             Node {
@@ -1893,6 +1896,43 @@ mod tests {
                 .display,
             Display::None
         );
+    }
+
+    #[test]
+    fn the_equipment_screen_takes_the_place_of_the_compass_and_clock() {
+        use crate::hud::item_screen::{yield_compass_and_clock, CompassClockCluster};
+        let mut equipment = kuluu_render_ui::input_mode::MenuStack::root();
+        equipment.push(MenuKind::Equipment);
+        let mut state = SceneState::default();
+        state.snapshot.stage = kuluu_snapshot::Stage::InZone;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<super::super::menu::DynamicMenu>()
+            .insert_resource(state)
+            .insert_resource(InputMode::Menu(
+                kuluu_render_ui::input_mode::MenuStack::root(),
+            ))
+            .add_plugins(EquipmentUiPlugin::new(Startup))
+            .add_systems(Update, yield_compass_and_clock);
+        let cluster = app
+            .world_mut()
+            .spawn((CompassClockCluster, Node::default()))
+            .id();
+        let display = |app: &App| app.world().get::<Node>(cluster).unwrap().display;
+        app.update();
+        assert_eq!(display(&app), Display::Flex, "Commands alone keeps them");
+
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(equipment);
+        app.update();
+        assert_eq!(display(&app), Display::None);
+
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(kuluu_render_ui::input_mode::MenuStack::root());
+        app.update();
+        assert_eq!(display(&app), Display::Flex, "both return on Escape");
     }
 
     #[test]

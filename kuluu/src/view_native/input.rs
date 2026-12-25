@@ -264,14 +264,14 @@ use kuluu_session::state::{
     ground_correction_matches, move_speed_yps, walk_speed_yps, GROUND_CORRECTION_XY_EPSILON_YALMS,
 };
 
-// Retail's movement tick: StepControl turns the actor's yalms/second speed into
-// a per-tick step by dividing by 60, and the locked-on side-step lengths are
-// per-tick constants in that same unit
-// (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
-// ControllableActor::StepControl, ControllableActor::ChangeVectorLengthByDirection).
-// GameManager::SmoothedTimeDeltaScale = 60 / EffectiveFramerate puts every other
-// retail "tick" countdown in this same unit, so the walker's contact budget
-// (walker::consts) imports it rather than re-typing the rate.
+// Movement tick (unverified lead:
+// research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
+// ControllableActor::StepControl, ControllableActor::ChangeVectorLengthByDirection):
+// StepControl turns the actor's yalms/second speed into a per-tick step by
+// dividing by 60, and the locked-on side-step lengths are per-tick constants in
+// that same unit. GameManager::SmoothedTimeDeltaScale = 60 / EffectiveFramerate
+// puts every other "tick" countdown in this same unit, so the walker's contact
+// budget (walker::consts) imports it rather than re-typing the rate.
 pub(crate) const RETAIL_MOVE_TICKS_PER_SEC: f32 = 60.0;
 const LOCKED_SIDE_STEP_DIVISOR: f32 = 16.0;
 const LOCKED_SIDE_STEP_DIVISOR_MOUNTED: f32 = 8.0;
@@ -2323,9 +2323,10 @@ pub fn dispatch_movement_system(
         strafe = ds;
         resolved.rotate_dir += dt;
     }
-    // Pad-vs-keyboard analog resolution is retail's larger-magnitude rule
-    // (pick_mag). `pf`/`ps` keep the stick's direction ratio for the
-    // camera-relative run, and `locked_axes` keeps it for the locked walk.
+    // Pad-vs-keyboard analog resolution is the larger-magnitude rule (pick_mag).
+    // `pf`/`ps` keep the stick's direction ratio for the camera-relative run, and
+    // `locked_axes` keeps it for the locked walk. Unverified lead: does the
+    // reference resolve them this way?
     let pf = pick_mag(forward as f32, pad_move.y);
     let ps = if first_person || locked {
         0.0
@@ -2360,10 +2361,10 @@ pub fn dispatch_movement_system(
         ROTATE_KEY_RATE_RAD_PER_SEC * fp_turn,
         time.delta_secs(),
     );
-    // Retail holds the player for the weapon draw and the sheathe (record:
-    // .agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
-    // "The one real player lock is the weapon draw and sheathe"). The
-    // enhanced build lifts it unless the Debug row forces it back on.
+    // The player is held for the weapon draw and the sheathe (unverified lead,
+    // untracked note 2026-09-21-action-confirm-and-locks.md: does the reference
+    // lock the player there?). The enhanced build lifts it unless the Debug row
+    // forces it back on.
     #[cfg(feature = "enhanced-engage-move-lock-off")]
     let hold_applies = env.hud_panels.engage_anim_lock;
     #[cfg(not(feature = "enhanced-engage-move-lock-off"))]
@@ -6945,11 +6946,11 @@ mod tests {
         );
     }
 
-    /// Both keyboard diagonals sit exactly on retail's bucket tie-break, so
-    /// the travel must not depend on where the target - and with it the body
-    /// heading the movement vector is built from - happens to sit: W+A is the
-    /// forward bucket at the full run, S+A a side one at the flat sixteenth.
-    /// A heading-dependent answer here is the float-noise bug.
+    /// Both keyboard diagonals sit exactly on the bucket tie-break (unverified
+    /// lead for the reference's rule), so the travel must not depend on where the
+    /// target - and with it the body heading the movement vector is built from -
+    /// happens to sit: W+A is the forward bucket at the full run, S+A a side one at
+    /// the flat sixteenth. A heading-dependent answer here is the float-noise bug.
     #[test]
     fn locked_diagonals_keep_one_speed_whatever_the_heading() {
         for heading in [0u8, 37, 96, 200] {
@@ -7129,9 +7130,9 @@ mod tests {
         }
     }
 
-    /// A lock takes the camera keys away, as retail's does: the arrows neither turn nor tilt a locked
-    /// camera, while the pad stick, one of the analog axes retail keeps reading, still turns it. Unlocked,
-    /// the arrows turn and tilt it again.
+    /// A lock takes the camera keys away: the arrows neither turn nor tilt a locked
+    /// camera, while the pad stick still turns it. Unlocked, the arrows turn and tilt
+    /// it again. Unverified lead: does the reference keep reading that analog axis?
     #[test]
     fn camera_keys_leave_a_locked_camera_alone() {
         const ARROWS: [KeyCode; 4] = [
@@ -7510,8 +7511,9 @@ mod tests {
         }
     }
 
-    /// Retail tilts the horizon from Ctrl+Up, Alt+Up and Ctrl+Down as from the bare arrows, and Home
-    /// returns a swung camera behind the character (paired survey 131d-w293, fixed-keys-camera).
+    /// The horizon tilts from Ctrl+Up, Alt+Up and Ctrl+Down as from the bare arrows, and Home
+    /// returns a swung camera behind the character. Reference observation:
+    /// docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json.
     #[test]
     fn ctrl_alt_tilt_and_home_return_camera() {
         let mut drive = MoveDrive::new();

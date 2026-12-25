@@ -116,7 +116,8 @@ impl MogHouseOccupancy {
 }
 
 // Mog Menu labels, order, prompts, and disabled rules follow a private-server
-// client observed 2026-07-17; an unverified lead, not a pinned-executable record (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
+// client observed 2026-07-17 (untracked note 2026-07-17-moghouse-menu.md): an
+// unverified lead, not a pinned-executable record.
 pub const MOG_MENU_PROMPT: &str = kuluu_snapshot::MOG_MENU_ROOT_PROMPT;
 pub const STORAGE_ROW: &str = "Storage";
 pub const DELIVERY_BOX_ROW: &str = "Delivery Box";
@@ -458,9 +459,9 @@ pub enum Back {
 
 #[derive(Default)]
 pub struct LocalMenuSession {
-    /// Root first. Retail backs out one level per Esc and closes only from the
-    /// root (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md,
-    /// "How the menu opens").
+    /// Root first. Unverified private-server lead (untracked note
+    /// 2026-07-17-moghouse-menu.md): does the reference back out one level per
+    /// Esc and close only from the root?
     levels: Vec<Menu>,
     /// A dedicated modal screen (the delivery panel) owns the display while the
     /// levels below it wait to be unwound back into.
@@ -1111,8 +1112,8 @@ impl LocalMenuSession {
                 Advance::DeliveryTake { box_no, slot }
             }
             Action::Delivery { op } => {
-                // Retail keeps the locked recipient until the Send panel
-                // closes; PostClose is the panel closing.
+                // The locked recipient stays until the Send panel closes; PostClose is the
+                // panel closing. Unverified lead: does the reference keep it that long?
                 let recipient = (!matches!(op, DeliveryBoxOp::PostClose { .. }))
                     .then(|| self.recipient.take())
                     .flatten();
@@ -1819,8 +1820,9 @@ mod tests {
         }
     }
 
-    /// Retail: "Esc backs out one level; esc at top level closes the menu."
-    /// (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md)
+    /// Esc backs out one level and closes the menu only at the top level.
+    /// Unverified private-server lead (untracked note
+    /// 2026-07-17-moghouse-menu.md): does the reference do the same?
     #[test]
     fn esc_unwinds_one_level_and_closes_only_at_the_root() {
         let mut s = LocalMenuSession::new();
@@ -2700,8 +2702,9 @@ mod tests {
         assert_eq!(colour_code(&grid, 3), Some(JOB_RUN_MAIN_LEVEL));
     }
 
-    /// Top-level order from a private-server client observed 2026-07-17, an
-    /// unverified lead rather than a pinned-executable record (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
+    /// Top-level order from a private-server client observed 2026-07-17
+    /// (untracked note 2026-07-17-moghouse-menu.md): an unverified lead rather
+    /// than a pinned-executable record.
     #[test]
     fn mog_menu_matches_retail_order() {
         let mut s = LocalMenuSession::new();

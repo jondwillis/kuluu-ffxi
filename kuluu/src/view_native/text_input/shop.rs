@@ -340,8 +340,8 @@ fn handle_list_key(
         screen.move_cursor(1, rows.len());
         return;
     }
-    // Retail's item lists page ten rows on Left/Right
-    // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
+    // Item lists page ten rows on Left/Right (unverified lead, untracked note
+    // 2026-09-11-items-window.md: does the reference page ten?).
     if bindings.matches_logical(Action::NavLeft, key) {
         screen.page(-1, rows.len());
         return;

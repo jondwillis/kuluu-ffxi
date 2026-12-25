@@ -39,8 +39,9 @@ pub struct CheckTarget {
 }
 
 impl CheckTarget {
-    /// Retail opens the window with the cursor already on View Wares whenever
-    /// that entry is live, so a bazaar is one keypress away.
+    /// The window opens with the cursor on View Wares whenever that entry is
+    /// live (reference observation:
+    /// docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json).
     pub fn open(&mut self, target_id: u32, wares_enabled: bool) {
         *self = Self {
             open: true,
@@ -498,12 +499,27 @@ pub fn target_name(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> Stri
         .unwrap_or_else(|| UNKNOWN_NAME.to_string())
 }
 
-/// Whether View Wares is live for `target_id`. The target's own bazaar flag is
-/// the reference gate (unverified lead): LSB sets `Flags1.BazaarFlag` from `PChar->hasBazaar()`, i.e.
-/// from having any priced inventory slot
-/// (vendor/server/src/map/packets/char_update.cpp CCharUpdatePacket::updateWith). Shared with the input
-/// layer so the rendered state and the key that fires cannot disagree.
+/// Whether View Wares is live for `target_id`. On a check of another player
+/// it is live whether or not that player sells anything (reference
+/// observation:
+/// docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json).
+/// A check of oneself was not observed and follows [`has_wares`]. Shared with
+/// the input layer so the rendered state and the cursor cannot disagree.
 pub fn wares_enabled(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> bool {
+    has_wares(snap, target_id)
+        || (snap.self_char_id != Some(target_id)
+            && snap
+                .entities
+                .iter()
+                .any(|e| e.id == target_id && e.kind == kuluu_snapshot::EntityKind::Pc))
+}
+
+/// Whether confirming View Wares has a wares list to open: the target's
+/// nameplate bazaar flag, which LSB sets from `PChar->hasBazaar()`, that is
+/// from any priced inventory slot (server contract:
+/// vendor/server/src/map/packets/char_update.cpp
+/// CCharUpdatePacket::updateWith).
+pub fn has_wares(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> bool {
     snap.entities
         .iter()
         .any(|e| e.id == target_id && e.char_flags.bazaar)
@@ -979,6 +995,40 @@ mod tests {
         t.move_focus(0, -1, true);
         assert!(!t.on_wares);
         assert_eq!(t.slot, EquipmentIndex::Waist as u8);
+    }
+
+    #[test]
+    fn view_wares_is_live_for_another_player_with_nothing_to_sell() {
+        let player = |id, bazaar| {
+            let mut entity: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
+                "id": id,
+                "act_index": 1,
+                "kind": "pc",
+                "name": null,
+                "pos": { "x": 0.0, "y": 0.0, "z": 0.0 },
+                "heading": 0,
+                "hp_pct": null,
+                "bt_target_id": 0,
+            }))
+            .unwrap();
+            entity.char_flags.bazaar = bazaar;
+            entity
+        };
+        let mut npc = player(3, false);
+        npc.kind = kuluu_snapshot::EntityKind::Npc;
+        let snap = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(4),
+            entities: vec![player(1, false), player(2, true), npc, player(4, false)],
+            ..default()
+        };
+        assert_eq!(
+            [1, 2, 3, 4].map(|id| wares_enabled(&snap, id)),
+            [true, true, false, false]
+        );
+        assert_eq!(
+            [1, 2, 3, 4].map(|id| has_wares(&snap, id)),
+            [false, true, false, false]
+        );
     }
 
     #[test]

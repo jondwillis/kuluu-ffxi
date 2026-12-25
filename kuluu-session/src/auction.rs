@@ -99,9 +99,9 @@ pub struct AuctionFlow {
     sales_filled: [bool; AUCTION_SLOTS],
 }
 
-/// What an s2c push asks of the session: events to fan out, plus the retail
-/// open handshake (the client answers Open with WorkCheck — observation record
-/// .agents/skills/retail-observe/references/auction-house.md).
+/// What an s2c push asks of the session: events to fan out, plus the open
+/// handshake (the client answers Open with WorkCheck). Unverified lead,
+/// untracked note auction-house.md: does the reference send WorkCheck on Open?
 #[derive(Debug, Default)]
 pub struct AucOutcome {
     pub events: Vec<AgentEvent>,

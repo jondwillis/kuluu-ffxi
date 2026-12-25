@@ -1,0 +1,18 @@
+{
+ "name": "term-filter-display-name-only-replacement",
+ "specs": [
+  {
+   "name": "replaced",
+   "path": "chat",
+   "contains": "***This message has been deleted.***"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-vxne.9.3: Display Name Only replacement line in the chat log; replay after a filtered shout is received with Term Filter Display Name Only",
+ "recorded_at": 1798174831,
+ "ref": {
+  "replaced": true
+ },
+ "ref_missing": []
+}

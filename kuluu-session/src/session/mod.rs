@@ -1549,7 +1549,8 @@ fn record_name_miss(
 /// 191, empty sender) in docs/event-overlap-live-observations.json.
 const EVENT_OVERLAP_WARNING: &str = "Another event was called while current event was running.";
 
-/// Retail chat mode of the overlap warning; it draws white like event dialogue.
+/// Chat mode of the overlap warning; it draws white like event dialogue.
+/// Unverified lead: does the reference use this mode?
 const EVENT_OVERLAP_LOG_MODE: u8 = 191;
 
 fn is_participant_cue(cue: &crate::event_dialog::ResolvedCue) -> bool {
@@ -2313,9 +2314,10 @@ fn zone_message_chat_line(
     // The concierge's records belong to its event too.
     let raw = crate::event_dialog::substitute_concierge_names(raw, nums, &[]);
 
-    // Item names stay their own span so the HUD can colour them apart, the way
-    // retail does for every line that substitutes one — the fished-up catch
-    // included (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
+    // Item names stay their own span so the HUD can colour them apart, the
+    // fished-up catch included. Unverified lead (untracked note
+    // treasure-pool-chat.md): does the reference colour the name on every line
+    // that substitutes one?
     let substituted = crate::event_dialog::substitute_title_names(
         crate::event_dialog::substitute_nums(
             crate::event_dialog::substitute_text_params(

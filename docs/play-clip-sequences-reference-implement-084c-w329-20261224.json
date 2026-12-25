@@ -1,0 +1,46 @@
+{
+ "bead": "kuluu-next-f6s0.67.113",
+ "actor": "implement-084c-w329",
+ "date": "2026-12-24",
+ "host": "MacBook",
+ "side": "reference only; no scorecard row",
+ "build": "reference baseline pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, launched with --timing (30 FPS)",
+ "setup": "Shared xi-trial. Surveyfivr (charid 17, Hume M, WAR11, no GodMode). East Ronfaure (101) and Port Jeuno (246). Own character only: motion_trace.py reference ids 0; c2s 0x0E8/0x0EA payloads by reference_packet_tap.py; a second read-only listener under another name recorded s2c 0x037 (server status at packet offset 0x30). All three share the control clock converted to t_mono. Host load average 7 to 21 during the runs.",
+ "keybind_preset": "Fresh USER folder per launch. Bare H with no target sent c2s 0x0E8, and W/S walked, so the fixture is a Compact keyboard size. Compact 1 and 2 were not told apart.",
+ "clip_names": "Slot 0 clips; slot 1 plays the same names ending in 1. Seconds. One key time is the driver's time.monotonic() just before the control call.",
+ "server_delay": "Send to s2c status ranged 0.30 to 9.34 s over 12 plain /heal and /sit sends. Every pose clip started -0.003 to +0.054 s from the s2c status.",
+ "control_heal": {
+  "repeats": 3,
+  "c2s": "0x0E8 mode 0 for rest and for stand, 0.13 to 2.78 s after the send",
+  "send_to_status": [0.299, 0.643, 0.500, 0.986, 9.340, 8.498],
+  "clips": "rx00 at status 33, rx10 0.855 to 0.862 later; rx20 at status 0, idl0 0.993 to 0.995 later",
+  "verdict": "server status"
+ },
+ "movement_key_while_resting": {
+  "repeats": "21 presses (1 s, 2 s, 3 s, 8 s and 9 s holds; numpad8 and numpad2)",
+  "c2s": "0x0E8 mode 2, first one 0.08 to 1.00 s after the key; sent again about every 1 s (0.7 to 3.4 s) while the key is held and the status is still 33",
+  "rx20": "starts with the s2c status 0 (-0.008 to +0.019 s), 0.99 to 6.10 s after the key",
+  "movement": "No turn or displacement before rx20 ends (9 s holds, position polled every 50 ms: first change 1.02, 1.04, 1.03 s after rx20 start). run0 starts 0.987 to 0.995 s after rx20 when the key is still held. A key released before the stand causes no movement afterwards.",
+  "verdict": "server status"
+ },
+ "sit_and_stand": {
+  "repeats": 3,
+  "c2s": "0x0EA mode 0 for sit and for stand, 0.23 to 1.10 s after the send",
+  "send_to_status": {"sit": [0.768, 6.666, 5.763], "stand": [0.778, 7.687, 4.131]},
+  "clips": "si00 at status 47, si10 2.018 to 2.021 later; si20 at status 0, idl0 2.079 to 2.088 later",
+  "verdict": "server status"
+ },
+ "heal_key_twice_0_3_s": {
+  "repeats": 3,
+  "c2s": "exactly one 0x0E8 mode 0 in 3 of 3; status 33 arrived at 0.18, 5.09 and 3.83 s, so in 2 of 3 the second press came before the answer",
+  "clips": "one rx00 and rx10 at status 33; the character stays resting (checked for 15 s)",
+  "verdict": "server status; the second press sends nothing"
+ },
+ "heal_key_twice_later": {
+  "1_9_s_apart": "Two 0x0E8 mode 0 in 3 of 3 and the character rests, then stands. Status 33 came at 0.43, 2.49 and 2.47 s; in the second the second packet left (2.24 s) before the answer.",
+  "after_rx10_(5_to_6_s)": "Two 0x0E8 mode 0 in 3 of 3; rest, then stand at the second status.",
+  "not_observed": "The interval below which the second press is dropped lies between 0.3 and 1.9 s and was not measured."
+ },
+ "discarded": "The first repeat of a first run: the shared map server's watchdog killed the process (06:46:17 UTC). Position readings from East Ronfaure 70,-62,262: the character was blocked there, so movement evidence comes from Port Jeuno -67.5,11,75.5.",
+ "evidence": "artifacts/implement-084c-w329/ (rep<N>-<input>.json.gz with marks, c2s and s2c; -motion and -poll files; run*.py drivers)"
+}

@@ -3086,6 +3086,36 @@ mod tests {
         app
     }
 
+    /// The menu and the log windows build and update in a composition that
+    /// omits the Equipment window.
+    #[test]
+    fn the_menu_and_the_log_update_without_the_equipment_window() {
+        use crate::hud::chat_panel::{ChatPanel, ChatPanelPlugin};
+        use crate::hud::equipment_screen::EquipScreenRoot;
+        use bevy::input::mouse::MouseWheel;
+        use bevy::picking::events::PointerPress;
+        use kuluu_render_core::pointer_state::MousePointer;
+
+        let mut app = root_menu_app(0);
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<UiScale>()
+            .init_resource::<MousePointer>()
+            .add_message::<MouseWheel>()
+            .add_message::<PointerPress>()
+            .add_systems(PreStartup, crate::hud::spawn_bottom_left_stack)
+            .add_plugins(ChatPanelPlugin::new(PreStartup));
+        app.world_mut().run_schedule(PreStartup);
+        app.update();
+        app.update();
+
+        assert_eq!(title_text(&mut app), "Commands");
+        assert!(!visible_rows(&mut app).is_empty());
+        let world = app.world_mut();
+        assert!(world.query::<&ChatPanel>().iter(world).count() > 0);
+        assert_eq!(world.query::<&EquipScreenRoot>().iter(world).count(), 0);
+    }
+
     fn title_text(app: &mut App) -> String {
         let mut q = app.world_mut().query::<(&MainMenuTitle, &Text)>();
         q.iter(app.world())
