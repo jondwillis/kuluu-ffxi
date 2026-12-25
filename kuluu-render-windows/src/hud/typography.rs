@@ -1,6 +1,7 @@
 use bevy::prelude::*;
-use bevy::text::{Font, FontSource};
+use bevy::text::{Font, FontSource, LetterSpacing};
 
+use super::style::text_size;
 use super::{
     equipment_screen, gil_panel, menu_help_bar, network_status, party_frame, status_panel,
 };
@@ -29,10 +30,20 @@ pub use kuluu_render_ui::ui_font::{LIST_FONT, MENU_FONT};
 pub struct MenuLabelFace;
 
 /// Text the reference draws proportional and upright takes [`LIST_FONT`]: Config page and colour
-/// list rows, the Font Colors sample, item list rows, the help bar title and hint, chat log lines
-/// and unboxed event messages. The entity's text runs take the face with it.
+/// list rows, the Font Colors sample, item and other list rows, the help bar title and hint, chat
+/// log lines, the chat composer and unboxed event messages. The entity's text runs take the face
+/// with it.
 #[derive(Component)]
 pub struct ProportionalFace;
+
+/// The components of a list row or heading line in the proportional list face, with the list row
+/// letter spacing.
+pub(super) fn list_row_face() -> (ProportionalFace, LetterSpacing) {
+    (
+        ProportionalFace,
+        LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
+    )
+}
 
 #[derive(Resource, Default)]
 struct HudFont(Handle<Font>);
@@ -94,8 +105,6 @@ type ItalicLabels = Or<(
     With<super::vana_clock::VanaClockLabel>,
     With<menu_help_bar::MenuHelpCounter>,
     With<menu_help_bar::MenuHelpCaption>,
-    With<super::status_sidebar::StatusSidebarText>,
-    With<super::status_sidebar::ValueRaise>,
     With<gil_panel::GilText>,
 )>;
 

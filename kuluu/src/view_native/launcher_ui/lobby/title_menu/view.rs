@@ -4,11 +4,11 @@
 use bevy::picking::events::{PointerClick, PointerOver};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use kuluu_render::hud::style::space;
+use kuluu_render::hud::style::{space, Length};
 
 use super::super::feature_icons::spawn_feature_icons;
 use super::super::help_bar;
-use super::super::text::{label, lobby_entry};
+use super::super::text::{lobby_entry, proportional};
 use super::super::title_config::TitleConfigOpen;
 use super::banners::{spawn_banners, spawn_version};
 use super::input::perform;
@@ -31,6 +31,9 @@ pub(super) struct TitleRowPointer;
 /// The soft bar behind the cursor row.
 const FOCUS_BAR: Color = kuluu_render::hud::style::theme::CURSOR_BG;
 const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
+/// A row's width, the reference's title pill (178 points at 1280x720). It holds
+/// the longest entry on one line.
+const ROW_WIDTH: Length = Length::points(178.0);
 
 pub(super) fn spawn_title_menu(
     mut commands: Commands,
@@ -78,7 +81,7 @@ fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow) {
             // The game pointer rings over hovered UI.
             Hovered::default(),
             Node {
-                width: space::PANEL_WIDTH.times(1.5).val(),
+                width: ROW_WIDTH.val(),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
@@ -103,7 +106,11 @@ fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow) {
                 Visibility::Hidden,
                 Pickable::IGNORE,
             ));
-            cell.spawn((label(row.label()), Pickable::IGNORE));
+            cell.spawn((
+                proportional(row.label()),
+                TextLayout::no_wrap(),
+                Pickable::IGNORE,
+            ));
         })
         // The open Config window owns the pointer, as it owns the keys.
         .observe(
@@ -166,5 +173,49 @@ pub(super) fn despawn_title_menu(
 ) {
     for root in &roots {
         commands.entity(root).despawn();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render::hud::style::text_outline;
+    use kuluu_render::hud::typography::ProportionalFace;
+
+    /// An entry stays on one line in a pill-wide row, with the thin dark
+    /// shadow of the reference's title pills
+    /// (artifacts/survey-568a-lobby-title/title-start-ref.png, recorded in
+    /// docs/lobby-roster-observations-20261122.json).
+    #[test]
+    fn each_title_entry_stays_on_one_line_with_a_thin_shadow() {
+        let mut app = App::new();
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|column| {
+                    for (index, row) in TitleRow::ALL.into_iter().enumerate() {
+                        spawn_row(column, index, row);
+                    }
+                });
+            })
+            .unwrap();
+        app.world_mut().flush();
+        let world = app.world_mut();
+        let entries: Vec<(TextLayout, TextShadow)> = world
+            .query_filtered::<(&TextLayout, &TextShadow), With<ProportionalFace>>()
+            .iter(world)
+            .map(|(layout, shadow)| (*layout, *shadow))
+            .collect();
+        assert_eq!(entries.len(), TitleRow::ALL.len());
+        for (layout, shadow) in entries {
+            assert_eq!(layout.linebreak, bevy::text::LineBreak::NoWrap);
+            assert_eq!(shadow.offset, text_outline().offset);
+        }
+        let widths: Vec<Val> = world
+            .query_filtered::<&Node, With<TitleRowNode>>()
+            .iter(world)
+            .map(|node| node.width)
+            .collect();
+        assert_eq!(widths, [ROW_WIDTH.val(); 5]);
     }
 }

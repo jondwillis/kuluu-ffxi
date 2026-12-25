@@ -1310,7 +1310,7 @@ pub fn update_chat_panel(
     }
 }
 
-/// The spacing of every chat log text, root and span.
+/// The spacing of every chat log and chat input text, root and span.
 pub(crate) fn chat_letter_spacing() -> LetterSpacing {
     LetterSpacing::Px(style::text_size::PROSE_TRACKING_PX)
 }

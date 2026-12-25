@@ -340,8 +340,7 @@ fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
 fn list_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
     p.spawn((
         Text::new(text),
-        text_font(text_size::LIST),
-        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        list_view::list_row_text_style(),
         TextColor(color),
         row_label_layout(),
     ));
@@ -766,6 +765,54 @@ mod tests {
         let mut grips: Vec<&str> = grips.iter(app.world()).map(|key| key.0).collect();
         grips.sort_unstable();
         assert_eq!(grips, [CHOICE_GRIP.0, SLOT_GRIP.0]);
+    }
+
+    #[test]
+    fn slot_and_spell_rows_take_the_proportional_list_face() {
+        let mut view = data(Cursor::default());
+        view.slots[0] = Some("Maelstrom".to_owned());
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut rows = app.world_mut().query::<(
+            &Text,
+            &LetterSpacing,
+            Has<crate::hud::typography::ProportionalFace>,
+        )>();
+        for name in ["Maelstrom", "Venom Shell", "(Remove All)"] {
+            let (_, spacing, proportional) = rows
+                .iter(app.world())
+                .find(|(text, ..)| text.0 == name)
+                .expect(name);
+            assert_eq!(
+                *spacing,
+                LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
+                "{name}"
+            );
+            assert!(proportional, "{name}");
+        }
+    }
+
+    /// Row widths measured in the reference at 1280x720
+    /// (artifacts/implement-084c-w302/setup/setsp.png).
+    #[test]
+    fn spell_rows_lay_out_near_the_reference_width() {
+        for (name, reference) in [
+            ("Venom Shell", 94.0),
+            ("Metallic Body", 104.0),
+            ("Smite of Rage", 109.0),
+        ] {
+            let width = kuluu_render_ui::ui_font::list_text_width_px(name, text_size::LIST.pt())
+                + text_size::LIST_ROW_TRACKING_PX * name.chars().count() as f32;
+            assert!(
+                (0.9..=1.1).contains(&(width / reference)),
+                "{name}: {width}"
+            );
+        }
     }
 
     #[test]
