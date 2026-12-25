@@ -1760,6 +1760,29 @@ mod tests {
     }
 
     #[test]
+    fn a_tinted_pill_keeps_its_colour_until_the_cursor_is_on_it() {
+        let mut tinted = rows(&["Monstrosity", "Comment"]);
+        for row in &mut tinted {
+            row.slot_pill = Some(theme::TEXT);
+        }
+        tinted[0].pill_tint = Some(theme::PILL_TINT_RED);
+        let (mut app, entity) = app(MenuList {
+            rows: tinted,
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        });
+        let fill = |app: &App, slot: usize| {
+            let cell = cells_and_icons(app, entity)[slot].0;
+            app.world().get::<BackgroundGradient>(cell).unwrap().clone()
+        };
+        assert_ne!(fill(&app, 0), slot_pill::pill_fill(false));
+        app.world_mut().get_mut::<MenuList>(entity).unwrap().cursor = Some(0);
+        app.update();
+        assert_eq!(fill(&app, 0), slot_pill::pill_fill(true));
+    }
+
+    #[test]
     fn detail_column_and_label_tint_are_opt_in() {
         let tint = Color::srgb_u8(128, 255, 160);
         let mut row = MenuListRow::new("Linkshell");

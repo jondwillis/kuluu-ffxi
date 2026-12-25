@@ -2844,6 +2844,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_search_menu_tints_monstrosity_and_edit_comment() {
+        use crate::hud::style::theme;
+        let tint = |label| search_row_tint(MenuKind::Search, label);
+        assert_eq!(tint("Monstrosity"), Some(theme::PILL_TINT_RED));
+        assert_eq!(tint("Edit Comment"), Some(theme::PILL_TINT_OLIVE));
+        for plain in ["Area", "Unity", "Comment"] {
+            assert_eq!(tint(plain), None, "{plain}");
+        }
+        assert_eq!(search_row_tint(MenuKind::Root, "Monstrosity"), None);
+    }
+
+    #[test]
     fn menu_lists_draw_pills_except_the_item_style_lists() {
         use kuluu_render_ui::config_ids::{ConfigPageId, ConfigSubmenuId};
         let pills = [
