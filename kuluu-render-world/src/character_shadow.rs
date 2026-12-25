@@ -1332,6 +1332,65 @@ mod tests {
     }
 
     #[test]
+    fn the_shadows_setting_maps_to_its_quality() {
+        use RetailCharacterShadowQuality::{High, Normal, Off};
+        assert_eq!(RetailCharacterShadowQuality::from_values(None), Normal);
+        for (value, quality) in [(0, High), (1, Normal), (2, Off), (9, Normal)] {
+            let mut values = ConfigFieldValues::default();
+            values.set(SHADOW_QUALITY_KEY, value);
+            assert_eq!(
+                RetailCharacterShadowQuality::from_values(Some(&values)),
+                quality,
+                "{value}"
+            );
+        }
+    }
+
+    /// Config Shadows Off draws no ground shadow, from the next update
+    /// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json).
+    #[test]
+    fn shadows_off_hides_the_shadow_and_stops_the_camera() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render_core::graphics_settings::GraphicsSettings;
+        let (mut world, quad) = flat_quad_world();
+        let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
+        let actor = world
+            .spawn((
+                ShadowCaster::default(),
+                GlobalTransform::from(at),
+                InheritedVisibility::VISIBLE,
+            ))
+            .id();
+        world.spawn((
+            FfxiActorMeshChild,
+            Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
+            GlobalTransform::from(at),
+            InheritedVisibility::VISIBLE,
+            ChildOf(actor),
+        ));
+        let settings = GraphicsSettings::default();
+        world.insert_resource(settings.clone());
+        world.insert_resource(ConfigFieldValues::default());
+        let camera = world.resource::<CharacterShadowAssets>();
+        let camera = camera.ready.as_ref().expect("entities").camera;
+        for (value, expected) in [
+            (1, Visibility::Inherited),
+            (2, Visibility::Hidden),
+            (1, Visibility::Inherited),
+            (0, Visibility::Inherited),
+        ] {
+            world
+                .resource_mut::<ConfigFieldValues>()
+                .set(SHADOW_QUALITY_KEY, value);
+            world.get_mut::<Camera>(camera).unwrap().is_active = true;
+            world.run_system_once(update_character_shadows).unwrap();
+            assert_eq!(world.get::<Visibility>(quad), Some(&expected), "{value}");
+            assert!(!world.get::<Camera>(camera).unwrap().is_active, "{value}");
+        }
+        assert_eq!(world.resource::<GraphicsSettings>(), &settings);
+    }
+
+    #[test]
     fn a_switched_off_shadow_returns_when_the_bit_clears() {
         use bevy::ecs::system::RunSystemOnce;
         use kuluu_snapshot::{CharFlags, Entity as WireActor, EventActorFlags, SceneSnapshot};
