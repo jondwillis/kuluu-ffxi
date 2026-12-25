@@ -1,0 +1,104 @@
+{
+ "id": "mog-house-zone-black-screen-length-static-implement-d433-w41-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w41",
+ "bead": "kuluu-next-o1jr",
+ "question": "What decides the length of the black 'Downloading data' screen on a Mog House exit and a floor change?",
+ "evidence_class": "Static reading of pin 4cb22de1 (game 30261102_0, generated/all), Kuluu source at 878c7fcfc, the vendored server source, and stored observations. No client or server ran, and nothing was compiled. Items marked inferred were not read directly.",
+ "answer": "No constant sets the length. The reference has no minimum hold. The black lasts for a short teardown, a login round trip to the map server, and one blocking zone load. Then a timed fade-in starts. Kuluu has fixed waits that the reference does not have, and a shorter fade-in constant.",
+ "units": "1 unit is 1/60 s. At the baseline 30 FPS one frame is 2 units.",
+ "reference": {
+  "1_fixed_client_times": {
+   "fade_out": "Mog House door: starts about 1.22 s after the confirm, lasts 1.03 s, black at 2.25 s (stored measurement, docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json). The code asks for 60 units, which agrees.",
+   "minimum_hold": "None found in a town arrival. In a Mog House a counter of 20 world updates (0.67 s at 30 FPS) holds back the rest of the world update. The fade step runs before that counter test, so its effect on the black is not established.",
+   "fade_in": "60 units (1.0 s) by the code: the routine's own 30-unit length is stretched to 60, as for the fade-out. A stored coarse walked-line observation says about 0.4 s (kuluu-next-faa5, walk5). Not resolved.",
+   "indicator_start": "No timer. The lower-right 'Downloading data' indicator starts on the frame the old zone is torn down, after s2c 0x00B. It slides in over 4 frames. Its five dot phases last 4 frames each, 20 frames in all (0.67 s at 30 FPS; 0.68 to 0.69 s was measured, docs/downloading-data-animation-observations-20261120.json).",
+   "indicator_end": "It closes one step before the world setup, not at the fade-in."
+  },
+  "2_server_waits": [
+   "s2c 0x00B. The client queues c2s 0x00D and leaves the old zone after its next outgoing datagram. Stored: 0x00D 0.38 s after 0x00B; black 0.56 to 0.95 s after 0x00B.",
+   "s2c 0x00A on a new connection. This is the only arrival packet that every fade-in needs. The client resends an unanswered login every 2.0 s (docs/map-login-retry-observation-20261215.json), so a missed first login adds about 2 s. In the zone change stored there, the server moved the session 4.1 s after the character left, on a resend.",
+   "Actor count, towns only: the client waits until the actors marked for the count reach the u16 at 0x00A offset 0xAC (header included), or until 600 units (10 s) pass. With 0 there is no wait. The vendored server sends 0 without a zone-in event and 1 with one.",
+   "No frame count follows these packets. The inventory, conquest (0x05E) and 0x008 packets do not hold the fade-in. The top bar over the drawn world is a separate wait on 0x05E."
+  ],
+  "3_loading_work": "Yes, in part. After 0x00A the client loads the zone map in the same frame and uses it at once, so that frame lasts as long as disk and CPU need (inferred from the immediate use of the result). The fade-in then starts when the own character object exists. No test for loaded character models or other actors was found.",
+  "4_floor_change": "Same path as a zone change: 0x00B, a new connection, 0x00A, the zone load and the same fade-in. Two differences: a Mog House arrival skips the actor-count wait, and it has the 20-update counter. A Mog House exit arrives in a town, so the actor-count rule applies there.",
+  "zone_in_event": "When 0x00A carries an event, the client does not start this fade-in. The event script owns the reveal."
+ },
+ "kuluu": {
+  "owners": {
+   "exit fade": "kuluu-render-world/src/mog_house_exit_hold.rs",
+   "report hold, reconnect, login": "kuluu-session/src/session/keepalive.rs (zone_report_hold), kuluu-session/src/session/mod.rs (run loop, run_map_session, drain_zone_flood)",
+   "black overlay, indicator, fade-in": "kuluu/src/view_native/zone_transition.rs (ZoneTransitionOverlayPlugin)"
+  },
+  "constants": {
+   "exit fade": "HUD close 1.22 s, fade 1.03 s, black 2.25 s",
+   "ZONE_OUT_HOLD": "0.5 s after 0x00B, or until the exit fade is black, whichever is later",
+   "reconnect sleep": "1.5 s before the new login, literal in the run loop's Reconnect arm",
+   "drain idle": "0.5 s without a datagram ends the zone-in drain, once the own position is known; cap 8 s",
+   "FADE_OUT_SECS": 0.2,
+   "FADE_HOLD_MIN_SECS": 0.35,
+   "FADE_IN_SECS": 0.4,
+   "MAX_HOLD_SECS": 15.0
+  },
+  "hold_ends_when": "All hold: stage InZone (the drain ended and 0x00C was sent), the zone file is the wanted one and not in flight, its collision is ready, and the own position is placed or no event can place it. MAX_HOLD_SECS ends the hold otherwise.",
+  "indicator": "Shown with the overlay from the start of the fade-out to the end of the fade-in."
+ },
+ "differences": [
+  {"item": 1, "differs": true, "detail": "Kuluu waits a fixed 1.5 s before the login and 0.5 s idle after the last arrival datagram. Neither has a reference counterpart. Kuluu also has a 0.35 s minimum hold. Fade-in: Kuluu 0.4 s, reference 1.0 s by code."},
+  {"item": 2, "differs": true, "detail": "Kuluu waits for the arrival traffic to go idle; the reference waits for 0x00A. Kuluu does not read the actor count; the vendored server sends 0 here, so that has no effect in this scenario."},
+  {"item": 3, "differs": false, "detail": "Both holds end only after the zone data is loaded, so both lengths follow disk and CPU. Kuluu loads while it waits; the reference loads in one blocked frame. Load speed differs."},
+  {"item": 4, "differs": false, "detail": "Both use one path for a floor change and a zone change."}
+ ],
+ "reading_of_the_20261203_numbers": "Kuluu was shorter (3 to 4 s against 5 to 9 s) although it alone has about 2 s of fixed waits. So those constants do not explain the reference's longer time. The remaining candidates are the 2 s login resend and the blocked load on a loaded host. The stored capture has no packet times, so it cannot separate them.",
+ "reason_class": "undecided",
+ "unobserved": [
+  "The split of the reference's 5 to 9 s between login wait, resends and zone load.",
+  "The drawn fade-in length: 1.0 s by code, about 0.4 s in one coarse capture.",
+  "What is on screen between the indicator closing and the fade-in, and whether the blocked frame leaves the indicator drawn.",
+  "Whether the 20-update counter delays the visible scene in a Mog House.",
+  "An own-character flag that sends the fade-in down a second branch, which waits for that character's setup. Its meaning was not found.",
+  "The actor-count wait with a non-zero count, live."
+ ],
+ "paired_measurement": {
+  "host": "host_capacity.py quiet, no builds; both clients --timing; shared server. Record host load with each run.",
+  "cases": "One 'Area you entered from' exit and one 1F to 2F change, three times each per client. Run one client at a time, so the two loads do not compete.",
+  "clock": "time.monotonic(): capture_windows.py t_mono and reference_packet_tap.py t_mono. Convert Kuluu log times with one offset taken at launch.",
+  "stamps": {
+   "T0": "confirming Enter",
+   "T1": "s2c 0x00B. Reference: packet tap. Kuluu: KULUU_TRACE_IN_IDS=0x00B on the map_packet TRACE target.",
+   "T2": "first login of the new connection. Reference: the frame the main-loop state leaves zone-out (locators.main_loop), because the tap may not see the plain login datagram. Kuluu: 1.5 s after the log line 'reconnecting to new map server after zone change'; add a log line at send_bootstrap for a direct stamp.",
+   "T3": "s2c 0x00A accepted. Reference: packet tap. Kuluu: login ids are refused by the trace selector, so log it in drain_zone_flood. 'zone-in flood drained' is an upper bound.",
+   "T4": "fade-in start. Reference: the frame the arrival fade state becomes 2 (locators.arrival_fade). Kuluu: debug line 'zone-in: overlay state' with FadingIn.",
+   "T5": "fade-in end: the arrival fade state returns to 0, or the overlay state is Idle",
+   "server": "map server log lines for the login and its retry word, to count resends",
+   "video": "capture_windows.py for first black, first indicator, first non-black and full-brightness frames; it checks T4 and T5"
+  },
+  "segments": {
+   "A": "T1 to T2, client teardown",
+   "B": "T2 to T3, server answer and resends",
+   "C": "T3 to T4, load",
+   "D": "T4 to T5, fade-in"
+  },
+  "decision": "Fixed before the trial. Exclude B: it belongs to the server. Matched when the median of A + C + D differs by no more than 0.5 s or 10 percent of the reference value, whichever is larger, in both cases, and the median D differs by no more than 0.25 s. Report B and the resend count for each run.",
+  "if_different": {
+   "A": "needs-fix: remove or shorten the 1.5 s sleep. First check that the server accepts an early login; an early login that is dropped costs a 2 s resend.",
+   "C": "Report the load time. A faster Kuluu load is not a defect; the coordinator sets the class.",
+   "D": "needs-fix: set FADE_IN_SECS to the measured length."
+  }
+ },
+ "locators": {
+  "note": "Function addresses in generated/all; file in brackets. Evidence only.",
+  "main_loop": "0x10011a00 [funcs_000.c], state at main object +0x44, step at +4: 12 zone-out (0x10014a20), 7 reconnect (0x10013f10), 10 arrival (0x10014170; steps 0x10014200, 0x100142b0, 0x10014350). Zone-out is entered from 0x10014390.",
+  "network_modes": "0x100da750 and 0x100db170 [funcs_014.c]; mode 6 login 0x100ef220, step handlers 0x100ef590 and 0x100ef5f0; mode 10 leave 0x100ef780 with 0x100ef710, 0x100ef730, 0x100ef750 [funcs_015.c]",
+  "zone_out_packet": "0x100fb880 (0x00B); send routine 0x100fab40 [funcs_016.c]",
+  "login_packet": "0x100fae40 [funcs_016.c]; the count is stored at 0x100fb576; login state 1 sets the Mog House flag",
+  "world_update": "0x10096640 [funcs_010.c]: setup 0x10094190, 0x00C 0x10093db0, count test 0x1009670d to 0x10096749, limit 600 set at 0x10093753, counter 0x104867e0 raised at 0x1009c75b",
+  "mog_house_counter": "set to 20 at 0x101d43e8, tested at 0x10096773",
+  "arrival_fade": "state 0x104819a3, stepped by 0x1008abe0; 1 waits for the own character, 2 runs 60 units, 3 ends; second branch 0x1008ad83 and 0x1008ac3e",
+  "fade_length": "0x10062e20 to 0x100573e0 (stretch factor at 0x1005747c); routine length 30 from docs/event-opening-fade-research-implement-9e1d-r16-20261215.json",
+  "indicator": "draw 0x1023aad0, mode set at 0x10012172 and 0x10013f27, window close at 0x100142bb",
+  "zone_load": "0x1018c970, 0x1018cad0, 0x1017a3c0, 0x1018cc70",
+  "server": "vendor/server/src/map/packets/s2c/0x00a_login.cpp lines 211, 229, 231 and 257"
+ }
+}
