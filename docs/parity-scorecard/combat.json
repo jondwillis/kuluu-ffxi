@@ -2470,7 +2470,7 @@
   },
   {
    "family": "combat",
-   "scenario": "Break cast by a player: the target monster is not lit while the cast orb passes",
+   "scenario": "Break cast by a player: the target monster is lit pink while the cast orb passes",
    "status": "matched",
    "reason": "Both clients light the monster pink while the orb passes, seen from behind the caster (2 casts each). Lit colour ratio Kuluu / reference 0.95-1.01 per channel; mean rise ratio 0.86 with a different unlit base.",
    "bead": "kuluu-next-dwfc.4.44",
