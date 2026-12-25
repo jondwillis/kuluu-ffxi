@@ -68,6 +68,7 @@ pub mod routine_overlay;
 pub mod routine_timeline;
 pub mod scene;
 pub mod self_battle_status;
+pub mod self_facing;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod skeleton_authority;
 #[cfg(not(target_arch = "wasm32"))]
