@@ -62,6 +62,11 @@ fn open_slash(app: &mut App) {
 
 fn submit_line(app: &mut App, line: &str) {
     open_slash(app);
+    type_after_slash(app, line);
+}
+
+/// Types the rest of `line` on an open slash line and sends it.
+fn type_after_slash(app: &mut App, line: &str) {
     for c in line.chars().skip(1) {
         match c {
             ' ' => press(app, KeyCode::Space, Key::Space),
@@ -69,6 +74,17 @@ fn submit_line(app: &mut App, line: &str) {
         }
     }
     press(app, KeyCode::Enter, Key::Enter);
+}
+
+/// Sends `line` from a slash line that lies over `window`. The reference reading sent
+/// its line through the control port, so the key that opens a line over the Items window
+/// or the Status screen is not recorded. The test places the line itself.
+fn submit_line_over(app: &mut App, window: MenuStack, line: &str) {
+    let mut buffer = ChatBuffer::with_prefix("/");
+    buffer.origin = kuluu_render::input_mode::ChatOrigin::World;
+    buffer.under_menu = Some(Box::new(InputMode::Menu(window)));
+    app.insert_resource(InputMode::Chat(buffer));
+    type_after_slash(app, line);
 }
 
 fn feedback(app: &mut App) -> Vec<CommandFeedback> {
@@ -224,7 +240,7 @@ fn a_typed_equipset_over_the_items_window_or_the_status_screen_is_refused() {
     for kind in [MenuKind::Items, MenuKind::Status] {
         let (mut app, mut rx) = app(window(kind));
         store_body_removal_set(&mut app);
-        submit_line(&mut app, WEAR_SET);
+        submit_line_over(&mut app, window(kind), WEAR_SET);
         assert_eq!(feedback(&mut app), [close_window_line()], "{kind:?}");
         assert!(!sent_equip(&mut rx), "{kind:?}");
         assert_window_stays(&app, kind);
