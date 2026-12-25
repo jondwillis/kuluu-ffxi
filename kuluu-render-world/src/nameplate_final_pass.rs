@@ -1100,11 +1100,14 @@ mod tests {
                 PlateDepthMode::Subrect,
             ] {
                 for msaa in [Msaa::Off, Msaa::Sample2, Msaa::Sample4, Msaa::Sample8] {
-                    keys.push(PlatePipelineKey {
-                        format,
-                        depth,
-                        msaa,
-                    });
+                    for additive in [false, true] {
+                        keys.push(PlatePipelineKey {
+                            format,
+                            depth,
+                            msaa,
+                            additive,
+                        });
+                    }
                 }
             }
         }
@@ -1240,5 +1243,35 @@ mod tests {
         assert_eq!(&bytes[..64], &expected_head);
         assert_eq!(f32::from_le_bytes(bytes[64..68].try_into().unwrap()), 0.5);
         assert!(bytes[68..].iter().all(|&b| b == 0));
+    }
+
+    #[test]
+    fn an_additive_quad_keeps_the_background_under_its_colour() {
+        let descriptor = |additive| {
+            let target = plate_pipeline_descriptor(
+                &Handle::default(),
+                &plate_bgl_descriptor(),
+                &depth_bgl_descriptor(),
+                &ss_depth_bgl_descriptor(),
+                TextureFormat::Rgba8UnormSrgb,
+                PlateDepthMode::Hardware,
+                1,
+                additive,
+            );
+            target.fragment.unwrap().targets[0]
+                .clone()
+                .unwrap()
+                .blend
+                .unwrap()
+        };
+        assert_eq!(
+            descriptor(false).color.dst_factor,
+            BlendFactor::OneMinusSrcAlpha
+        );
+        let add = descriptor(true);
+        assert_eq!(add.color.src_factor, BlendFactor::One);
+        assert_eq!(add.color.dst_factor, BlendFactor::One);
+        assert_eq!(add.alpha.src_factor, BlendFactor::Zero);
+        assert_eq!(add.alpha.dst_factor, BlendFactor::One);
     }
 }
