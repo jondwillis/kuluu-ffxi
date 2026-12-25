@@ -15,8 +15,6 @@ use kuluu_render_core::components::InGameEntity;
 use kuluu_render_ui::hud_hide::HudHideExempt;
 use kuluu_render_ui::input_mode::InputMode;
 
-/// Width of the window. The question wraps inside it.
-const WINDOW_WIDTH_PX: f32 = 250.0;
 /// Height above the window bottom over the full-screen log, as a share of the
 /// window height.
 const OVER_LOG_BOTTOM: Val = Val::Percent(26.0);
@@ -45,7 +43,7 @@ struct YesNoPromptRoot;
 
 fn spawn_yes_no_prompt(mut commands: Commands) {
     let (list, mut node, fill, border) = menu_list::frame();
-    node.width = style::Length::points(WINDOW_WIDTH_PX).val();
+    menu_list::shape_question_box(&mut node);
     commands
         .spawn((
             InGameEntity,
@@ -117,7 +115,7 @@ fn update_yes_no_prompt(
             &mut node,
             &mut list,
             want.clone(),
-            style::Length::points(WINDOW_WIDTH_PX).val(),
+            menu_list::QUESTION_BOX_WIDTH.val(),
         );
     }
 }

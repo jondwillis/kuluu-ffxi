@@ -50,10 +50,6 @@ pub const REWARDS_LABEL: &str = "Rewards:";
 pub const NOT_REPEATABLE: &str = "(Not Repeatable)";
 
 const PANE_WIDTH: Length = Length::points(366.0);
-/// The question box, narrower than the detail window and level with its right
-/// edge. The reference draws it 252 by 88 at 1280x720.
-const QUESTION_WIDTH: Length = Length::points(252.0);
-const QUESTION_HEIGHT: Length = Length::points(88.0);
 /// The reference line pitch of the pane's text.
 const LINE_PITCH: f32 = 16.0;
 const NOT_REPEATABLE_COLOR: Color = rgb8(255, 140, 190);
@@ -377,10 +373,7 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
             focused: true,
         }),
     );
-    node.width = QUESTION_WIDTH.val();
-    node.min_width = QUESTION_WIDTH.val();
-    node.min_height = QUESTION_HEIGHT.val();
-    node.align_content = AlignContent::SpaceBetween;
+    menu_list::shape_question_box(&mut node);
     surface
         .spawn((list, node, background, border, WrappedQuestion))
         .with_children(|window| {

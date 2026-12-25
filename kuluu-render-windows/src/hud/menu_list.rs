@@ -53,6 +53,11 @@ const SIDEWAYS_MARK: &str = ">";
 const PILL_SIDEWAYS_MARK: &str = "\u{25ba}";
 /// Room between a question and its answers.
 const QUESTION_GAP: Length = Length::points(24.0);
+/// The reference's in-game question box, 252 by 88 at 1280x720, with the
+/// question at its top left and Yes and No at its lower right
+/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+pub(super) const QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH.times(2.25);
+pub(super) const QUESTION_BOX_HEIGHT: Length = Length::points(88.0);
 /// Room between a list frame's rules and its first and last rows, for windows that size
 /// their own frame.
 pub(super) const FRAME_PADDING: Length = Length::points(4.0);
@@ -137,6 +142,10 @@ pub(super) const FOCUS_BAR_HEIGHT: Length = Length::points(14.0);
 const FOCUS_BAR_RADIUS: Length = Length::points(3.0);
 /// Room between the focus bar's left end and its label.
 pub(super) const LABEL_INSET: Length = Length::points(4.0);
+/// A question's Yes and No pills each take 85 of the box's 252.
+const ANSWER_PILL_WIDTH: Length = QUESTION_BOX_WIDTH.times(85.0 / 252.0);
+/// An answer row is its pill and the room on both sides of it.
+const ANSWER_ROW_WIDTH: Length = POINTER_ROOM.plus(ANSWER_PILL_WIDTH).plus(ROW_END);
 
 /// The rows of one menu list, as its owner wants them drawn.
 #[derive(Component, Clone, Debug, Default, PartialEq)]
@@ -432,6 +441,14 @@ pub(super) fn frame() -> (MenuList, Node, BackgroundColor, (BorderColor, PanelCh
     (MenuList::default(), node, fill, border)
 }
 
+/// Gives a question list the one shape of the in-game question box.
+pub(super) fn shape_question_box(node: &mut Node) {
+    node.width = QUESTION_BOX_WIDTH.val();
+    node.min_width = QUESTION_BOX_WIDTH.val();
+    node.min_height = QUESTION_BOX_HEIGHT.val();
+    node.align_content = AlignContent::SpaceBetween;
+}
+
 /// Shows `want` in a list frame, or hides the frame. A hidden list keeps no
 /// cursor, so the shared pointer cannot stay on it.
 ///
@@ -580,7 +597,9 @@ pub(super) fn spawn_slots_in(
             ..default()
         },
         Text::new(""),
-        style::text_font(LABEL_SIZE),
+        style::text_font(style::text_size::LIST),
+        ProportionalFace,
+        LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX),
         TextColor(theme::TEXT),
         TextLayout::no_wrap(),
         style::text_outline(),
@@ -965,7 +984,7 @@ fn draw_menu_lists(
                 (
                     FlexDirection::Row,
                     FlexWrap::Wrap,
-                    JustifyContent::Center,
+                    JustifyContent::FlexEnd,
                     QUESTION_GAP.val(),
                 )
             } else {
@@ -1003,14 +1022,23 @@ fn draw_menu_lists(
                 continue;
             };
             let slot = slot.0;
-            let row_width =
-                if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
-                    style::space::PANEL_WIDTH.times(0.65).val()
-                } else {
-                    Val::ZERO
-                };
+            let answers = list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked);
+            let row_width = if answers {
+                ANSWER_ROW_WIDTH.val()
+            } else {
+                Val::ZERO
+            };
             if node.min_width != row_width {
                 node.min_width = row_width;
+            }
+            // The last answer stands clear of the frame by the pointer room.
+            let clear = if answers && slot + 1 == list.rows.len() {
+                POINTER_ROOM.val()
+            } else {
+                Val::ZERO
+            };
+            if node.margin.right != clear {
+                node.margin.right = clear;
             }
             let row = list.rows.get(slot);
             let pill_bar = row.is_some_and(|row| row.pill) && list.question.is_none();
