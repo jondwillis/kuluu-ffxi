@@ -217,6 +217,25 @@ class HubRepoTest(unittest.TestCase):
         self.assertEqual(sh(self.here, "rev-parse", "HEAD"), head)
         self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
 
+    def test_fetch_tries_again_only_when_the_network_did_not_answer(self):
+        answers = [("ssh: connect to host github.com port 22: Operation timed out", 128), ("", 0)]
+        waits = []
+
+        def fake_git(*args, check=True, timeout=None, env=None):
+            stderr, code = answers.pop(0)
+            return subprocess.CompletedProcess(args, code, "", stderr)
+
+        real, hub_push.git = hub_push.git, fake_git
+        try:
+            self.quietly(lambda: hub_push.fetch_hub(wait=waits.append))
+            self.assertEqual((waits, answers), ([hub_push.FETCH_WAITS[0]], []))
+            answers[:] = [("fatal: couldn't find remote ref kuluu-main", 128), ("", 0)]
+            with self.assertRaises(SystemExit):
+                self.quietly(lambda: hub_push.fetch_hub(wait=waits.append))
+            self.assertEqual(len(answers), 1)
+        finally:
+            hub_push.git = real
+
     def test_sync_stops_when_both_hosts_changed_one_row(self):
         self.shard_rows(self.here, [("base", "different")])
         sh(self.here, "push", "-q", "origin", f"{hub_push.LOCAL}:{hub_push.HUB}")

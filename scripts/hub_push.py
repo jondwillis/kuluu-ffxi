@@ -33,6 +33,7 @@ import re
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_gate  # noqa: E402
@@ -97,6 +98,24 @@ def git(*args, check=True, timeout=None, env=None):
     if check and result.returncode:
         sys.exit(f"git {' '.join(args)} failed:\n{result.stderr.strip()}")
     return result
+
+
+# A fetch that could not reach the hub at all. A refusal by the hub is not in this list.
+UNREACHABLE = re.compile(r"(?i)operation timed out|connection (timed out|refused|reset)|could not resolve host"
+                         r"|network is unreachable|kex_exchange_identification")
+FETCH_WAITS = (5, 20)
+
+
+def fetch_hub(wait=time.sleep):
+    """Fetch the hub branch. Try again after a short wait when the network did not answer."""
+    for delay in (*FETCH_WAITS, None):
+        result = git("fetch", "-q", REMOTE, HUB, check=False)
+        if not result.returncode:
+            return
+        if delay is None or not UNREACHABLE.search(result.stderr):
+            sys.exit(f"git fetch -q {REMOTE} {HUB} failed:\n{result.stderr.strip()}")
+        print(f"hub: the fetch did not reach {REMOTE}; trying again in {delay} s", file=sys.stderr)
+        wait(delay)
 
 
 def install_hooks():
@@ -259,7 +278,7 @@ def publish(check_only):
     rust_format.install_driver()
     install_hooks()
     for attempt in range(ATTEMPTS):
-        git("fetch", "-q", REMOTE, HUB)
+        fetch_hub()
         if is_ancestor("HEAD", HUB_REF):
             print(f"{LOCAL} has nothing to publish; {HUB_REF} contains it")
             if not check_only:
@@ -291,7 +310,7 @@ def sync():
     require_main()
     rust_format.install_driver()
     install_hooks()
-    git("fetch", "-q", REMOTE, HUB)
+    fetch_hub()
     if is_ancestor(HUB_REF, "HEAD"):
         print(f"{LOCAL} already includes {HUB_REF}")
         return

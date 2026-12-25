@@ -2392,6 +2392,72 @@
    "bead": "kuluu-next-1yjl.101",
    "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
    "identity": "0e8f-w76-c5413a14b"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nin and /song with a valid target: casting, effect and recast lines",
+   "status": "matched",
+   "reason": "Utsusemi on self, Katon on an enemy, Valor Minuet on self, Foe Requiem on an enemy and a cast inside the recast print the same lines.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nin and /song at a target the spell cannot take: refusal line",
+   "status": "matched",
+   "reason": "Self spell at an enemy or party member, enemy spell at self or party member: 'You cannot attack that target.' in both.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/nin and /song with no target argument: command error",
+   "needs": [
+    "kuluu-next-1yjl.103"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints '>> line' and the command error and sends nothing; Kuluu opens the typed-spell cursor, or casts a self-only spell.",
+   "bead": "kuluu-next-1yjl.103",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Macro /equip: equip, remove, worn item, unknown item and unknown slot lines",
+   "status": "matched",
+   "reason": "Weapon, range and ammo equip and removal, silent worn, unknown and wrong-slot items, and the command error for an unknown slot agree. Line order is a separate row.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Macro /equip of an item the race cannot wear: refusal line",
+   "needs": [
+    "kuluu-next-1yjl.104"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You were unable to change your equipped items.' and sends nothing; Kuluu prints 'Equipment changed.' and the slot stays empty.",
+   "bead": "kuluu-next-1yjl.104",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Macro command feedback order against a following /echo line",
+   "needs": [
+    "kuluu-next-1yjl.105"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints the echo before the feedback of the line above it.",
+   "bead": "kuluu-next-1yjl.105",
+   "evidence": "docs/command-sweep-magic-trust-equipment-paired-observations-implement-0e8f-w78-20261225.json",
+   "identity": "november"
   }
  ]
 }

@@ -949,6 +949,15 @@
    "bead": "kuluu-next-rmo.2",
    "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
    "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment Commands under Full: assigned Ranged Attack and Call For Help with a mob targeted, screenshot chords with windows hidden and shown, numpad minus",
+   "status": "matched",
+   "reason": "Both: Ctrl/Alt+G send 0x01A ranged attack at the target and Ctrl/Alt+D send call for help, with the same lines; bare G and D do nothing; numpad minus opens the menu; Ctrl/Alt+[ with windows hidden writes one album JPEG and prints 'Screenshot saved. (n/200)', and writes nothing with windows shown or unmodified. Reference 4cb22de1, Kuluu 96b186dcb. File name suffix question: kuluu-next-6hgf7.",
+   "bead": "kuluu-next-vxne.77",
+   "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w77/",
+   "identity": "november"
   }
  ]
 }

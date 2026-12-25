@@ -831,23 +831,54 @@ pub(super) fn observed_pet_kinds(ordinal: u16) -> Option<(u8, Option<u8>)> {
     })
 }
 
-#[test]
-pub(super) fn pet_command_rows_need_a_pet_and_follow_the_observed_order() {
-    let known = [16, 281, 73, 69, 85, 225, 251, 72, 282, 70, 71, 78];
-    assert!(pet_command_ordinals(false, &known, &[3], observed_pet_kinds).is_empty());
-    let names: Vec<_> = pet_command_ordinals(true, &known, &[], observed_pet_kinds)
+/// The Pet Command rows a fresh or `retained` list draws once reconciled with
+/// the job abilities in `known`.
+fn pet_rows_after(retained: &mut Vec<u16>, known: &[u16], has_pet: bool) -> Vec<u16> {
+    reconcile_order(
+        retained,
+        &pet_command_ordinals(known, &[], observed_pet_kinds),
+    );
+    drawn_pet_ordinals(retained.clone(), has_pet, observed_pet_kinds)
         .into_iter()
         .map(|ordinal| ordinal - JOB_ORDINAL_BASE)
-        .collect();
-    // Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl.
-    assert_eq!(names, [281, 282, 69, 70, 71, 72, 73, 225]);
+        .collect()
+}
+
+/// BST99 knows Spur and Run Wild with no pet; the charm adds the rest.
+const WITHOUT_PET: [u16; 4] = [16, 281, 282, 78];
+const WITH_PET: [u16; 10] = [16, 281, 282, 78, 69, 70, 71, 72, 73, 225];
+
+#[test]
+pub(super) fn pet_command_list_consulted_before_a_charm_keeps_its_commands_first() {
+    let mut retained = Vec::new();
+    assert!(pet_rows_after(&mut retained, &WITHOUT_PET, false).is_empty());
     assert_eq!(
-        pet_command_ordinals(true, &[70, 69], &[3], observed_pet_kinds),
-        [
-            JOB_ORDINAL_BASE + 69,
-            JOB_ORDINAL_BASE + 70,
-            PET_ORDINAL_BASE + 3
-        ]
+        retained,
+        [JOB_ORDINAL_BASE + 281, JOB_ORDINAL_BASE + 282],
+        "no pet draws no row and keeps the order"
+    );
+    // Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl.
+    assert_eq!(
+        pet_rows_after(&mut retained, &WITH_PET, true),
+        [281, 282, 69, 70, 71, 72, 73, 225]
+    );
+}
+
+#[test]
+pub(super) fn pet_command_list_first_consulted_with_a_pet_is_in_ordinal_order() {
+    assert_eq!(
+        pet_rows_after(&mut Vec::new(), &WITH_PET, true),
+        [69, 70, 71, 72, 73, 225, 281, 282]
+    );
+}
+
+#[test]
+pub(super) fn pet_command_group_rows_wait_for_a_pet_ability_of_their_kind() {
+    let ids = pet_command_ordinals(&[251, 69], &[], observed_pet_kinds);
+    assert_eq!(ids, [JOB_ORDINAL_BASE + 69, JOB_ORDINAL_BASE + 251]);
+    assert_eq!(
+        drawn_pet_ordinals(ids, true, observed_pet_kinds),
+        [JOB_ORDINAL_BASE + 69]
     );
 }
 
@@ -870,7 +901,14 @@ pub(super) fn summoner_kinds(ordinal: u16) -> Option<(u8, Option<u8>)> {
 pub(super) fn summoner_pet_commands_list_the_pact_groups_in_ability_order() {
     // Elemental Siphon (75) is a plain job ability.
     let known = [250, 172, 91, 90, 89, 88, 75];
-    let ordinals = pet_command_ordinals(true, &known, &[0, 1], summoner_kinds);
+    let drawn = |pet: &[u16]| {
+        drawn_pet_ordinals(
+            pet_command_ordinals(&known, pet, summoner_kinds),
+            true,
+            summoner_kinds,
+        )
+    };
+    let ordinals = drawn(&[0, 1]);
     // Assault, Retreat, Release, Blood Pact: Rage, Blood Pact: Ward,
     // Avatar's Favor, then the pacts.
     assert_eq!(ordinals, [600, 601, 602, 603, 684, 762, 1024, 1025]);
@@ -893,10 +931,7 @@ pub(super) fn summoner_pet_commands_list_the_pact_groups_in_ability_order() {
         ]
     );
     // A pact group with no pact of its kind is not listed.
-    assert_eq!(
-        pet_command_ordinals(true, &known, &[0], summoner_kinds),
-        [600, 601, 602, 684, 762, 1024]
-    );
+    assert_eq!(drawn(&[0]), [600, 601, 602, 684, 762, 1024]);
 }
 
 #[test]
@@ -1133,6 +1168,14 @@ pub(super) fn canonical_mount_and_pet_command_lists_use_the_install_text() {
     {
         let mut scene = app.world_mut().resource_mut::<SceneState>();
         scene.snapshot.mounts_known = Some(vec![1, 0]);
+        scene.snapshot.job_abilities_known = vec![281, 16];
+    }
+    app.update();
+    // Opening an Abilities list with no pet puts Spur into the retained order.
+    root(&mut app, "Abilities");
+    press(&mut app, Key::Enter);
+    {
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
         scene.snapshot.job_abilities_known = vec![73, 281, 16, 69];
         scene.snapshot.self_pet_targid = Some(0x0111);
     }
