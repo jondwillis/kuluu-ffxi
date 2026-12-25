@@ -181,18 +181,16 @@ pub fn macro_help(
             },
         ),
         // The grid help names the selected slot, as the reference's Edit
-        // frame showed. The piece list keeps the slot help and a question
-        // keeps its Options row help (unobserved).
+        // frame showed. A question keeps its Options row help (unobserved).
         MenuKind::EquipSetEdit { set } => titled(
             &set_label(set),
             kuluu_render_core::equip_slot::EquipmentIndex::from_index(cursor as u8)
                 .map_or("", super::equipment_screen::slot_help),
         ),
-        MenuKind::EquipSetPiece { set, slot } => titled(
-            &set_label(set),
-            kuluu_render_core::equip_slot::EquipmentIndex::from_index(slot)
-                .map_or("", super::equipment_screen::slot_help),
-        ),
+        // artifacts/implement-084c-w222/s00_main_ref.png.
+        MenuKind::EquipSetPiece { set, .. } => {
+            titled(&set_label(set), kuluu_snapshot::prompt_text::SELECT_AN_ITEM)
+        }
         MenuKind::EquipSetConfirm { set, ask } => {
             use super::equip_set::EquipSetAsk;
             let row = match ask {
@@ -344,6 +342,21 @@ mod tests {
         assert_eq!(
             macro_help(MenuKind::Macros, 1, None),
             Some((MACRO_HELP_TITLE.into(), "Edit equipment sets.".into()))
+        );
+    }
+
+    #[test]
+    fn the_piece_list_asks_for_an_item_and_the_grid_names_its_slot() {
+        let help = |kind| macro_help(kind, 0, None).unwrap().1;
+        assert_eq!(
+            help(MenuKind::EquipSetPiece { set: 0, slot: 0 }),
+            "Select an item."
+        );
+        assert_eq!(
+            help(MenuKind::EquipSetEdit { set: 0 }),
+            super::super::equipment_screen::slot_help(
+                kuluu_render_core::equip_slot::EquipmentIndex::Main
+            )
         );
     }
 
