@@ -17,18 +17,18 @@ Use one of these routes:
   The AppImage bundles no system libraries. The Vulkan loader, ALSA, udev, Wayland and X11 come from SteamOS.
 - Release tarball: the `kuluu-<tag>-x86_64-linux.tar.gz` asset of a release, built by `.github/workflows/release.yml`.
 - Local build on an Apple Silicon Mac: `docker/build-linux.sh`. It builds in an amd64 container on OrbStack and writes `build/deck/kuluu`.
-- CI artifact: `python3 scripts/sync_to_deck.py --run-id <id>` takes the `linux` artifact of a release run.
+- CI artifact: `python3 scripts/deck.py deploy --run-id <id>` takes the `linux` artifact of a release run. It needs `gh`.
 
-`scripts/sync_to_deck.py` copies the binary to the Deck through the Syncthing folder `ffxi-deck`.
+`scripts/deck.py deploy` copies the binary to the Deck over ssh, checks its hash, and keeps the previous one.
 Options: `--build`, `--binary <path>`, `--run-id <id>`, `--archive <tarball>`.
-Replacing Syncthing with ssh is planned ([kva4.9](#known-gaps)).
+[Kuluu hosts](../hosts.md#devices-under-test) lists the other commands and the ssh setup.
 
 ## Install in Desktop Mode
 
 1. Switch to Desktop Mode.
 2. Put the tarball on the Deck and unpack it. It holds `kuluu`, `install-local.sh`, `share/` (with the controller layout), and `THIRD_PARTY_NOTICES`.
 3. Run `./install-local.sh`. It installs `~/.local/bin/kuluu` and a desktop entry (`io.github.jondwillis.kuluu`).
-   A bare binary from `sync_to_deck.py` needs no install. Run it where it lies.
+   A bare binary from `deck.py deploy` needs no install. Run it where it lies.
 4. You also need a retail FFXI install that Kuluu can find. Proton prefix detection is planned ([kva4.7](#known-gaps)).
 
 ## Add the Steam shortcut
@@ -75,7 +75,8 @@ Button map:
 
 Gamepad names above follow `PadBindings::retail` in `kuluu-render-ui/src/keybinds/pad.rs`.
 The grips send keyboard keys, because a gamepad has no extra buttons for them. Keys follow the Standard keyboard preset.
-The layout has not been run on a Deck. The Game Mode check waits on [kva4.9](#known-gaps).
+On a Deck on 2026-12-25, Steam did not apply this layout after `install`.
+It loaded its `controller_neptune_gamepad+mouse.vdf` template for the shortcut, so the grip keys are unverified ([kva4.8](#known-gaps)).
 
 ## Launch in Game Mode
 
@@ -98,7 +99,8 @@ That file holds the password in plain text. Treat the Deck as the trust boundary
 
 With no terminal, a Linux client writes its log to `kuluu.log` beside the executable. Each start replaces the file.
 Set `KULUU_LOG_FILE=<path>` to write elsewhere.
-Today the file comes back through the Syncthing folder. An ssh pull is planned ([kva4.9](#known-gaps)).
+`python3 scripts/deck.py logs` copies the file from the Deck.
+An AppImage writes no `kuluu.log`, because the executable is in a read-only mount ([kva4.8](#known-gaps)).
 
 ## Known gaps
 
@@ -108,8 +110,7 @@ Tracked under the epic `kuluu-next-kva4`.
 | --- | --- |
 | `kuluu-next-kva4.5` | `PlatformProfile`: one owner for per-OS seams and form-factor detection |
 | `kuluu-next-kva4.7` | Install detection for Steam and Proton prefixes and SD-card libraries |
-| `kuluu-next-kva4.8` | AppImage and shipped layout are built; the Game Mode run on a Deck is unverified |
-| `kuluu-next-kva4.9` | Deck host registration and ssh deploy, launch, and log pull, replacing Syncthing |
+| `kuluu-next-kva4.8` | The AppImage runs in Game Mode; Steam does not apply the shipped layout; the AppImage writes no log |
 | `kuluu-next-kva4.11` | Launcher login: pad focus cannot reach the username and password fields; chip delete needs a deliberate press |
 | `kuluu-next-kva4.12` | Verify the Steam on-screen keyboard request in Game Mode |
 | `kuluu-next-kva4.13` | HorizonXI server profile does not match on the Deck |
