@@ -15398,6 +15398,52 @@ mod pose_resolution_tests {
         assert!(id.starts_with("run"), "{id}");
     }
 
+    /// docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `item_use_move_during_ready_pose`: a use that completes while the user runs stops the user
+    /// at `mi20`, and `idl0` starts when the lock lapses, about one second later, in place of the
+    /// rest of the finish. A user who stood still keeps the finish clip.
+    #[test]
+    fn a_stopped_runner_leaves_the_item_finish_when_the_lock_lapses() {
+        for ran in [true, false] {
+            let mut actor = prepared_motion_tests::actor_with_membership(Some(vec![0]));
+            actor.animations = Arc::new(
+                ["idl0", "run0", "mi30"]
+                    .into_iter()
+                    .map(|name| (*prepared_motion_tests::clip(name)).clone())
+                    .collect(),
+            );
+            let select = |actor: &mut FfxiRenderActor, locked: bool| {
+                motion_selection::select_motion(actor, 1.0, locked, None)
+                    .id
+                    .as_str()
+            };
+            actor.inputs.moving = ran;
+            actor.inputs.forward_vel = 1.0;
+            select(&mut actor, false);
+            actor.begin_item_motion(
+                DatId::from_str("mi3?"),
+                CompletionMotion {
+                    local_clips: &[],
+                    duration_frames: 120.0,
+                    max_loops: 1,
+                    transition_in: HalfFrames::ZERO,
+                    transition_out: HalfFrames::ZERO,
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                },
+            );
+            actor.inputs.moving = false;
+            for _ in 0..30 {
+                let id = select(&mut actor, true);
+                assert!(id.starts_with("mi3"), "ran={ran}: {id}");
+            }
+            let id = select(&mut actor, false);
+            assert!(
+                id.starts_with(if ran { "idl" } else { "mi3" }),
+                "ran={ran}: {id}"
+            );
+        }
+    }
+
     pub(super) fn synth_routines(pairs: &[(&[u8; 4], &[u8; 4])]) -> HashMap<DatId, Scheduler> {
         use ffxi_dat::scheduler::{SchedulerStage, TimedStage};
         let mut out = HashMap::new();

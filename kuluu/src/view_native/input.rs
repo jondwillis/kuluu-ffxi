@@ -3963,6 +3963,93 @@ mod tests {
         assert!(!app.world().resource::<RestStance>().move_waiting);
     }
 
+    /// An item finish's movement lock holds a user who keeps a movement key down
+    /// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `item_use_move_during_ready_pose`).
+    #[test]
+    fn an_item_finish_movement_lock_stops_a_held_run() {
+        use ffxi_dat::scheduler::{Scheduler, SchedulerStage, StageKind, TimedStage};
+        use kuluu_render::frame_clock::ROUTINE_FPS;
+        use kuluu_render::routine_timeline::{ActiveScheduler, ActiveSchedulers, RoutineLookup};
+        let stage = |kind: StageKind, raw_type: u8, stage_words: u8, frames: i16| TimedStage {
+            frame: 0,
+            stage: SchedulerStage {
+                hand_off_to: None,
+                kind,
+                raw_type,
+                stage_words,
+                delay_frames: frames,
+                duration_frames: frames,
+                id: [0; 4],
+                max_loops: 0,
+                transition_in: 0,
+                transition_out: 0,
+                model_transform: None,
+                follow_points: None,
+                screen_color: None,
+                afterimage: None,
+                actor_fade: None,
+                idle_transition_time: None,
+                flinch_duration: None,
+                knockback: None,
+                defend_pose: None,
+                model_visibility: None,
+                look: None,
+                death_motion_file_scope: None,
+                actor_rotation: None,
+                turn_toward_step_degrees: None,
+                overlay: None,
+                animation_mode: None,
+                hand: None,
+                spell_effect: None,
+                light_multiplier: None,
+                sound_range: None,
+                control_flow: None,
+                random_group: None,
+                local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
+            },
+        };
+        let schedulers = vec![Scheduler {
+            name: *b"main",
+            stages: vec![
+                stage(StageKind::MovementLock, 0x2E, 4, 60),
+                stage(StageKind::Unknown, 0x00, 2, 0),
+            ],
+        }];
+        let mut active =
+            ActiveScheduler::item_completion(&RoutineLookup::new().with_dat(&schedulers))
+                .expect("item graph");
+        active.tick_tasks(1.0 / ROUTINE_FPS);
+
+        let (mut app, _commands) = movement_app();
+        let user = app.world_mut().spawn(ActiveSchedulers::one(active)).id();
+        app.world_mut()
+            .resource_mut::<kuluu_render::scene::TrackedEntities>()
+            .by_id
+            .insert(1, user);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyW);
+        app.update();
+        assert!(
+            !app.world()
+                .resource::<kuluu_render::combat_stance::SelfMoveIntent>()
+                .moving
+        );
+
+        app.world_mut()
+            .entity_mut(user)
+            .remove::<ActiveSchedulers>();
+        app.update();
+        assert!(
+            app.world()
+                .resource::<kuluu_render::combat_stance::SelfMoveIntent>()
+                .moving
+        );
+    }
+
     #[test]
     fn selected_aim_owner_receives_target_without_legacy_angle_writes() {
         use kuluu_render::first_person_aim::FirstPersonAimTarget;
