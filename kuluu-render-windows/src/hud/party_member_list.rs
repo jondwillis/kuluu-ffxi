@@ -485,6 +485,22 @@ mod tests {
         assert_eq!(row.details, "[WHM05/     ]Hum");
     }
 
+    /// A Monstrosity job slot is blank and the row has no race tag.
+    #[test]
+    fn a_monstrosity_job_is_blank_and_omits_the_race() {
+        let details = |jobs, levels| {
+            project_row(&PartyMemberListRow {
+                jobs: Some(jobs),
+                levels: Some(levels),
+                race: Some(5),
+                ..Default::default()
+            })
+            .details
+        };
+        assert_eq!(details((23, 23), (99, 99)), "[     /     ]");
+        assert_eq!(details((13, 23), (99, 1)), "[NIN99/     ]");
+    }
+
     #[test]
     fn a_shown_row_has_details_emblem_and_name() {
         let row = project_row(&shown_leader());

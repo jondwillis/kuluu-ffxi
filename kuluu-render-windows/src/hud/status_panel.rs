@@ -1602,6 +1602,7 @@ mod tests {
     fn job_abbrev_uses_canonical_codes() {
         assert_eq!(job_abbrev(0), "---");
         assert_eq!(job_abbrev(1), "WAR");
+        assert_eq!(job_abbrev(23), ""); // Monstrosity has no code
         assert_eq!(job_abbrev(2), "MNK"); // not "MON"
         assert_eq!(job_abbrev(3), "WHM"); // not "WHI"
         assert_eq!(job_abbrev(4), "BLM"); // not "BLA"

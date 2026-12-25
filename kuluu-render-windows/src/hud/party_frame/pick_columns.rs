@@ -188,5 +188,13 @@ mod tests {
         member.main_job = 0;
         member.sub_job = 0;
         assert_eq!(job_column_text(&member), "[     /     ]");
+        // A Monstrosity slot is blank whatever its level.
+        member.main_job = 13;
+        member.main_job_lv = 99;
+        member.sub_job = 23;
+        member.sub_job_lv = 1;
+        assert_eq!(job_column_text(&member), "[NIN99/     ]");
+        member.main_job = 23;
+        assert_eq!(job_column_text(&member), "[     /     ]");
     }
 }

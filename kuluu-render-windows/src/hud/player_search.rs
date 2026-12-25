@@ -1080,6 +1080,26 @@ mod tests {
         assert_eq!(second.zone, None);
     }
 
+    /// A Monstrosity job slot is blank and the row has no race tag.
+    #[test]
+    fn a_monstrosity_job_is_blank_and_omits_the_race() {
+        let main = PlayerSearchRow {
+            jobs: Some((23, 23)),
+            levels: Some((99, 99)),
+            ..shown()
+        };
+        let sub = PlayerSearchRow {
+            jobs: Some((13, 23)),
+            levels: Some((99, 1)),
+            ..shown()
+        };
+        let rows = project(&answer(vec![main, sub], 2), None, &PartyNames::default())
+            .expect("rows")
+            .rows;
+        assert_eq!(rows[0].details, "[     /     ]");
+        assert_eq!(rows[1].details, "[NIN99/     ]");
+    }
+
     /// '/sea all' in Southern San d'Oria: a support level of 6 reads
     /// 'BLM06', and a player without a support job keeps the brackets with
     /// that side blank ('[WHM99/     ]Hum').
