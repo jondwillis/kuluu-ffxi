@@ -23,8 +23,8 @@
 //! The same window draws each page in [`QuestsListPages`]: the Records of
 //! Eminence Current list and Objective List levels share the reference list
 //! layout (docs/roe-observations.json). Such a page sets its own heading and
-//! an optional text for an empty list. A row with a name and no progress
-//! draws only its name.
+//! an optional text for an empty list. A row with a name and no progress,
+//! such as a category, draws the small row mark and its name.
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;

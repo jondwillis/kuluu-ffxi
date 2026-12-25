@@ -36,8 +36,8 @@ pub struct MenuLabelFace;
 #[derive(Component)]
 pub struct ProportionalFace;
 
-/// The face and letter spacing of a list row or heading line in the proportional list face at
-/// [`text_size::LIST_ROW_TRACKING_PX`]'s row size.
+/// The components of a list row or heading line in the proportional list face, with the list row
+/// letter spacing.
 pub(super) fn list_row_face() -> (ProportionalFace, LetterSpacing) {
     (
         ProportionalFace,
