@@ -870,6 +870,12 @@ mod tests {
         app.update();
         assert_eq!(shown(&mut app), 0);
         assert!(texts(&mut app).is_empty(), "the heading goes with the rows");
+        let pointers = app
+            .world_mut()
+            .query_filtered::<(), With<menu_cell_art::ListMenuPointerAnchor>>()
+            .iter(app.world())
+            .count();
+        assert_eq!(pointers, 0, "no row pointer over the detail");
         app.insert_resource(QuestsDetailOverlay::default());
         app.update();
         assert_eq!(shown(&mut app), 3);
