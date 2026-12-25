@@ -1,0 +1,114 @@
+{
+ "bead": "kuluu-next-k6rwp.2",
+ "host": "Mac mini",
+ "kuluu_commit": "9466a341e",
+ "sound": false,
+ "reel_clock_patch": "artifacts/implement-d433-w40/reel-burst-clock.patch",
+ "takes": [
+  {
+   "shot": "west-ronfaure-walk",
+   "take": "20261225-02",
+   "result": "pass",
+   "load_1min": "3.9",
+   "sync_offset_s": {
+    "reference": 0.0,
+    "kuluu": 0.029
+   },
+   "sides": {
+    "reference": {
+     "seconds": 33.42,
+     "fps": 28.72,
+     "content_fps": 28.72,
+     "max_gap_s": 0.0629,
+     "excerpt_s": [
+      7.5,
+      41.0
+     ],
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 33.47,
+     "fps": 30.14,
+     "content_fps": 30.14,
+     "max_gap_s": 0.071,
+     "excerpt_s": [
+      7.5,
+      41.0
+     ],
+     "use": "video"
+    }
+   }
+  },
+  {
+   "shot": "west-ronfaure-walk",
+   "take": "20261225-03",
+   "result": "pass",
+   "load_1min": "4.7-5.9",
+   "sync_offset_s": {
+    "reference": 0.0,
+    "kuluu": 0.039
+   },
+   "sides": {
+    "reference": {
+     "seconds": 39.97,
+     "fps": 28.4,
+     "content_fps": 28.4,
+     "max_gap_s": 0.0629,
+     "excerpt_s": [
+      0.0,
+      40.0
+     ],
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 40.0,
+     "fps": 30.0,
+     "content_fps": 30.0,
+     "max_gap_s": 0.0958,
+     "excerpt_s": [
+      0.0,
+      40.0
+     ],
+     "use": "video"
+    }
+   }
+  },
+  {
+   "shot": "spell-cast-pair",
+   "take": "20261225-01",
+   "result": "pass",
+   "load_1min": "4.2-5.0",
+   "sync_offset_s": {
+    "reference": 0.0,
+    "kuluu": 0.03
+   },
+   "sides": {
+    "reference": {
+     "seconds": 12.03,
+     "fps": 28.1,
+     "content_fps": 28.1,
+     "max_gap_s": 0.0621,
+     "excerpt_s": null,
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 11.96,
+     "fps": 30.02,
+     "content_fps": 30.02,
+     "max_gap_s": 0.064,
+     "excerpt_s": null,
+     "use": "video"
+    }
+   }
+  }
+ ],
+ "left": [
+  "weather-and-night",
+  "kamihr-ice-cluster",
+  "al-zahbi-orb",
+  "trove-chest-fade",
+  "jugner-s-event-200",
+  "feiyin-event-14",
+  "handheld-fireworks"
+ ]
+}

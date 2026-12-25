@@ -2,6 +2,8 @@
 
 Author: implement-d433-w20, 2026-12-25. File-only. Nothing here was run: no client, server, lease, lock or build.
 Scripts and flags were checked against `--help` and source. Lines marked UNCHECKED were not.
+implement-d433-w40 ran group A on 2026-12-25 with build `9466a341e`; its takes are in
+`docs/reel-takes-20261225.json`. Groups B to D are still unrun.
 Not in this runsheet: `ceizak-event-36`. It stays with the MacBook session (kuluu-next-yo5ip) until its fixes land.
 
 Placeholders: `<A>` actor, `<SOCK>` agent socket, `<KD>` key-drive port, `<RP>` reference control port,
@@ -53,7 +55,7 @@ python3 scripts/pair_drive.py --ref-port <RP> --agent <SOCK> --key-drive <KD>
 ```sh
 PD preflight --match-focal                 # must exit 0: zone, focal, Vana hour; weather is not a preflight field
 PD state --path player                     # position and heading agree on both sides
-PD state --path env.weather                # UNCHECKED: path taken from the w53 driver; reads weather on both
+PD state --path env.weather                # reads weather on both (checked in group A)
 PD capture --out build/<A>/reel/match --name <shot>     # look at both stills before the take
 ```
 
@@ -97,6 +99,16 @@ while doc is None and time.monotonic() < end:
         time.sleep(0.2)
 if doc is None:
     sys.exit("take: no Kuluu timestamps.json")
+# A burst abandoned for missing readbacks leaves frame files that timestamps.json does not list,
+# some written after this point. reel.py needs one time per file, so wait, then move them aside.
+time.sleep(10)
+listed = {f["file"] for f in doc.get("frames", [])}
+extra = [n for n in os.listdir(kdir) if n.endswith(".png") and n not in listed]
+if extra:
+    os.makedirs(out + "/unlisted", exist_ok=True)
+    for n in extra:
+        os.rename(os.path.join(kdir, n), os.path.join(out, "unlisted", n))
+    print("moved", len(extra), "unlisted frames")
 ok, why = ck.verdict(doc, kdir, 24, 0.1)
 print("reference exit", refrc, "| kuluu", "PASS" if ok else "FAIL " + "; ".join(why))
 print("action exit", act.wait())
@@ -112,7 +124,10 @@ BEADS_ACTOR=<A> python3 scripts/focus_cue.py hold --note kuluu-next-k6rwp.2 -- \
 
 Set `ACTION='...'` (given per shot) in the same shell call as the take command.
 
-The helper filename `f000000.jpg` as the first-frame signal is UNCHECKED (recorder naming from docs/reel.md layout).
+The first-frame signal `refcap/ref/f000000.jpg` works.
+Both 45 s bursts were abandoned (`readbacks missing`) about 42 s in. File with `--to 40`, or keep a burst under 40 s.
+Cut a single gap over 100 ms with `--from/--to`. `reel.py` must time a burst by `client_elapsed_s`: `readback_s` is
+the later GPU delivery and shows false gaps of seconds (see the patch named in `docs/reel-takes-20261225.json`).
 If a burst costs Kuluu so much that a side fails, record one `capture_windows.py` run over both windows instead
 (`ref=pid:<RPID> kuluu=pid:<KPID> --fps 30 --scale 1 --quality 0.95`, the Bead note's method), and say so in the take note.
 The verify skill says ScreenCaptureKit can return stale Kuluu frames: check the new-pictures rate.
@@ -149,13 +164,13 @@ Then Launch.
 ### A1. west-ronfaure-walk (45 s)
 
 Fixture: zone 100, `!pos -203 -29.5 -9`, Vana 18:00, any weather (note it). Matches reel-shots.json and the Bead.
-No stored walk key schedule exists. The w56 record stood still at this spot. The script below is new and UNCHECKED:
-walk it once untimed, and change holds or heading if a wall or an orc stops a character.
+No stored walk key schedule exists. The w56 record stood still at this spot. The script below walks clear in both
+clients and ends at the same view (group A).
 
 ```sh
 python3 scripts/vana_time.py to --at 18:00        # wait that many seconds; never send !addtime here. A cycle is 57.6 min; if too long, note the hour
 PD chat '!pos -203 -29.5 -9 100'
-PD face -203 -29.5 -9 -203 40                     # heading target UNCHECKED
+PD face -203 -29.5 -9 -203 40                     # heading north; both cameras match
 cat > build/<A>/reel/walk.jsonl <<'EOF'
 {"do":"key","keys":["numpad8"],"hold":4}
 {"do":"sleep","s":1}
@@ -178,7 +193,8 @@ ACTION='python3 scripts/pair_drive.py --ref-port <RP> --side ref script build/<A
 
 Audio is wanted by the shot's "what" text. These recorders take no sound; record that gap in the take note.
 Open risk: both characters stand on one spot, so each client draws the other PC on top of its own.
-Offsetting them breaks the matched camera. Trying `!hide` on both (the command exists) is UNCHECKED.
+Offsetting them breaks the matched camera. Do not use `!hide`: it draws your own character translucent.
+The reference log box hides too, but a GM line was still on screen about 45 s after it was sent. Read the match still.
 Before the next shot, `PD chat '!pos -203 -29.5 -9 100'` again.
 
 ### A2. spell-cast-pair refilm (12 s)
@@ -186,7 +202,11 @@ Before the next shot, `PD chat '!pos -203 -29.5 -9 100'` again.
 Fixture: a held Forest Hare (17187005, seen at this spot by w56) and Holy (spell id 21) from both, on one mob.
 Disagreements: reel-shots.json names `burst_capture.py or cast_capture.py`; neither is used, because `cast_capture.py`
 has no quality flag (it records at 0.6). The stored take was a Blink self cast; the Bead asks for a held mob.
-Both characters join one party so that one claim serves both. Party, hold and Holy are UNCHECKED live.
+Both characters join one party so that one claim serves both. Party, hold and Holy work (group A).
+Surveyref and Surveynat already know Holy, so `!addspell` is not needed. `<IDX>` of 17187005 is 189.
+`PD face` with a changed heading turned the Kuluu camera but not the reference camera. Keep the heading north and
+move the mob aside instead.
+Restore jobs and positions by UPDATE after both clients exit, then read them back.
 
 ```sh
 PD state --path player                                                          # jobs; record them before any change
@@ -197,7 +217,7 @@ PD chat '!pos -203 -29.5 -9 100'
 PD chat --side ref '/pcmd add <NATNAME>'
 PD chat --side kuluu '/join'
 PD state --scene --side kuluu                                                   # read the hare's id and act_index <IDX>; it must be listed
-PD hold-mob 17187005 -203 -29.5 -5 --side ref                                   # 4 yalms from the casters
+PD hold-mob 17187005 -200.5 -29.5 -4 --side ref                                 # aside, so no PC hides it
 PD face -203 -29.5 -9 -203 -5
 PD chat '!mp 9999'
 python3 scripts/reference_target.py --port <RP> --index <IDX> --wait 20         # must report the Forest Hare
