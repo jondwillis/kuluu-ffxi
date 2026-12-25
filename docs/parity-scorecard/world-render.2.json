@@ -11327,7 +11327,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "DNC99 Quickstep, hare EVA 3000, engaged. Reference: Miss! (light green) over the hare, about 1.9 to 2.5 s after the 0x028 (ja-miss3 is the clean swing-free sample). Kuluu 9b08a54a8: no popup.",
-   "bead": "kuluu-next-ptu4.23",
+   "bead": "kuluu-next-ptu4.36",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ja-miss3/; artifacts/implement-084c-w506/ja-miss3.tap.json",
    "identity": "november"
   },
@@ -11340,7 +11340,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "DRG99 Jump, hare EVA 3000, not engaged. Reference: Miss! over the hare, about 1.35 to 1.95 s after the 0x028. Kuluu 9b08a54a8: no popup.",
-   "bead": "kuluu-next-ptu4.23",
+   "bead": "kuluu-next-ptu4.36",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/jump324/; artifacts/implement-084c-w506/jump324.tap.json",
    "identity": "november"
   },
@@ -11353,7 +11353,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "DNC99 Violent Flourish, hare made stun immune. Reference: near-white number 167 over the hare, about 2.0 to 2.55 s after the 0x028. Kuluu 9b08a54a8: no popup.",
-   "bead": "kuluu-next-ptu4.23",
+   "bead": "kuluu-next-ptu4.36",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/flourish110/; artifacts/implement-084c-w506/flourish110.tap.json",
    "identity": "november"
   },
@@ -11366,7 +11366,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "DNC99 Violent Flourish on a hare. Reference: near-white number 165 over the hare, about 2.0 to 2.55 s after the 0x028. Kuluu 9b08a54a8: no popup.",
-   "bead": "kuluu-next-ptu4.23",
+   "bead": "kuluu-next-ptu4.36",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/flourish522/; artifacts/implement-084c-w506/flourish522.tap.json",
    "identity": "november"
   },
@@ -11379,7 +11379,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Wind Knife +1 (20568) melee. Reference: 37 then a second number 1 over the hare, second about 0.3 s after the first. Kuluu 9b08a54a8: only 37.",
-   "bead": "kuluu-next-ptu4.23",
+   "bead": "kuluu-next-ptu4.37",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ae163/; artifacts/implement-084c-w506/ae163.tap.json",
    "identity": "november"
   },
@@ -11392,7 +11392,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "player Enfire, melee. Reference: 36 then a second number 25 over the hare, second about 0.4 s after the first. Kuluu 9b08a54a8: only 36.",
-   "bead": "kuluu-next-ptu4.23",
+   "bead": "kuluu-next-ptu4.37",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ae229/; artifacts/implement-084c-w506/ae229.tap.json",
    "identity": "november"
   },
@@ -11405,7 +11405,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "player Blaze Spikes (power 30), hare melee. Reference: salmon 1 over the player at 0.5 s, near-white 30 over the hare at about 1.4 to 2.0 s. Kuluu 9b08a54a8: no 30 (and no flames, see kuluu-next-ptu4.38).",
-   "bead": "kuluu-next-ptu4.23",
+   "bead": "kuluu-next-ptu4.37",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/spikes44/; artifacts/implement-084c-w506/spikes44.tap.json",
    "identity": "november"
   },
