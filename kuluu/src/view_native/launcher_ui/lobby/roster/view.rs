@@ -590,4 +590,93 @@ mod tests {
         app.update();
         assert_eq!(fills(app.world()), [theme::PILL_FILL; 2]);
     }
+
+    /// The reference Options box is 112 wide and 54 tall at 1280x720, its
+    /// "Settings Management" line 102 wide and its title on the top rule
+    /// (docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json,
+    /// artifacts/implement-084c-w414/06-roster.png).
+    #[test]
+    fn the_options_box_takes_the_reference_size() {
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::LetterSpacing;
+        use kuluu_render::hud::chrome::PanelChrome;
+        use kuluu_render::hud::style::{text_size, Length, PanelTitle};
+        use kuluu_render::ui_font::list_text_width_px;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(spawn_options);
+            })
+            .unwrap();
+        world.flush();
+        let panel = world
+            .query_filtered::<Entity, (With<RosterOptions>, With<PanelChrome>)>()
+            .single(&world)
+            .expect("one box under the shared chrome");
+        assert!(world
+            .query_filtered::<&Text, With<PanelTitle>>()
+            .iter(&world)
+            .any(|text| text.0 == "Options"));
+        let node = world.get::<Node>(panel).unwrap();
+        assert_eq!(node.width, Length::points(112.0).val());
+
+        let (hint, tracking, size) = world
+            .query::<(&Text, &LetterSpacing, &TextFont)>()
+            .iter(&world)
+            .find(|(text, ..)| text.0 == SETTINGS_HINT)
+            .map(|(text, tracking, font)| (text.0.clone(), *tracking, font.font_size))
+            .expect("the hint line");
+        assert_eq!(size, text_size::SMALL.into());
+        let LetterSpacing::Px(tracking) = tracking else {
+            panic!("pixel tracking");
+        };
+        let width = list_text_width_px(&hint, text_size::SMALL.pt())
+            + tracking * hint.chars().count() as f32;
+        assert!((0.9..=1.1).contains(&(width / 102.0)), "{width}");
+
+        // The shared frame's 1 px border adds a row above and below.
+        let height = laid_out_height(&world, panel) + 2.0;
+        assert!((0.9..=1.1).contains(&(height / 54.0)), "{height}");
+    }
+
+    /// The pixels of a length on the HUD scale; other values take no room.
+    fn declared_px(val: Val) -> Option<f32> {
+        match val {
+            Val::Rem(rem) => Some(rem * bevy::text::DEFAULT_REM_SIZE_PX),
+            _ => None,
+        }
+    }
+
+    /// The height flexbox gives a column from its declared lengths: a text is
+    /// one line and an absolute child takes no room.
+    fn laid_out_height(world: &World, entity: Entity) -> f32 {
+        if world.get::<Text>(entity).is_some() {
+            let font = world.get::<TextFont>(entity).unwrap();
+            let bevy::text::FontSize::Rem(rem) = font.font_size else {
+                panic!("a scalable size");
+            };
+            return rem * bevy::text::DEFAULT_REM_SIZE_PX * 1.2;
+        }
+        let node = world.get::<Node>(entity).expect("a UI node");
+        if let Some(height) = declared_px(node.height) {
+            return height;
+        }
+        let children: Vec<f32> = world
+            .get::<Children>(entity)
+            .into_iter()
+            .flat_map(|children| children.iter())
+            .filter(|child| {
+                world
+                    .get::<Node>(*child)
+                    .is_some_and(|node| node.position_type != PositionType::Absolute)
+            })
+            .map(|child| laid_out_height(world, child))
+            .collect();
+        let gaps = children.len().saturating_sub(1) as f32;
+        let edges = [node.padding.top, node.padding.bottom];
+        children.iter().sum::<f32>()
+            + gaps * declared_px(node.row_gap).unwrap_or(0.0)
+            + edges.into_iter().filter_map(declared_px).sum::<f32>()
+    }
 }
