@@ -600,12 +600,12 @@
   {
    "family": "ui",
    "scenario": "Records of Eminence Set, Remove and claim pages: Commands column and question box",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Commands column and box position match; Yes/No pills are 0.75 wide and the question text 0.86 to 0.91 in a fixed-pitch face.",
+   "reason": "Box, pill extents and question widths (0.96 to 1.0) match the three stored frames.",
    "bead": "kuluu-next-zqlo.31.113",
-   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_claim_kuluu720.png",
-   "identity": "084c-w395-e00492145"
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_claim_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
   },
   {
    "family": "ui",
@@ -734,12 +734,12 @@
   {
    "family": "ui",
    "scenario": "Records of Eminence objective detail: title mark, indent, line positions and Number Required colon",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "No title mark or colon; title and description 12 to 21 px higher and 28 px left of the reference.",
+   "reason": "Mark 13 against 14 px, title, description lines and foot rows within 2 px, wraps and colon as the reference. State colours are tracked on kuluu-next-zqlo.31.134.",
    "bead": "kuluu-next-zqlo.31.112",
-   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_set_callforth_kuluu720.png",
-   "identity": "084c-w395-e00492145"
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_set_deeds_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
   },
   {
    "family": "ui",
@@ -809,6 +809,26 @@
    "bead": "kuluu-next-tyq",
    "evidence": "draws-trade.txt (reference draw log #880)",
    "identity": "october"
+  },
+  {
+   "family": "ui",
+   "scenario": "Return to Home Point? question box: size and Yes/No pill buttons",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu box is 224 wide against 252 and the answers have no pills.",
+   "bead": "kuluu-next-zqlo.31.132",
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/hp_question_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key item examine question: question and Yes/No row positions",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Question 25 px higher than the reference; answer pitch 29 against 39 px.",
+   "bead": "kuluu-next-zqlo.31.133",
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/keyq_kuluu720.png",
+   "identity": "084c-w427-0675659b8"
   }
  ]
 }
