@@ -2441,6 +2441,44 @@
    "bead": "kuluu-next-w7r7.165",
    "evidence": "docs/motion-stage-kuluu-check-implement-084c-w387-20261225.json; artifacts/implement-084c-w387/; stored reference artifacts/implement-084c-w316/, -w329/, -w346/",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: Dark Harvest tints the monster it hits, not the caster",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Presence, red colour and actor match in 3 casts. Kuluu peaks 4.14-4.27 s after send, reference 3.73-3.85 s, with equal effect onset. The actor was the Kuluu client, so the cause is open.",
+   "bead": "kuluu-next-dwfc.4.43",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: Thunder Thrust on a monster draws as the reference does",
+   "status": "matched",
+   "reason": "Three casts: neither client shows a measurable overlay on the monster (below 3 of 255 levels) or on the caster.",
+   "bead": "kuluu-next-dwfc.4.42",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Target body overlay: Break on a monster",
+   "status": "unverified",
+   "reason": "The stone slabs cover the monster during the overlay window in both clients.",
+   "bead": "kuluu-next-dwfc.4.42",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Break cast by a player: the target monster is not lit while the cast orb passes",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu turns the monster pink at 5.8-6.4 s in 2 casts; the reference leaves it unchanged. Camera viewpoints differ.",
+   "bead": "kuluu-next-dwfc.4.44",
+   "evidence": "docs/particles-overlay-paired-implement-084c-w413-20261225.json; artifacts/implement-084c-w413/; ref 4cb22de1; Kuluu b74c69bff; 2026-12-25",
+   "identity": "november"
   }
  ]
 }
