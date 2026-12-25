@@ -3,11 +3,11 @@
  "specs": [
   "chat[-1].text",
   "menu_stack.open",
-  "zone.id"
+  "zone.id=zone_id"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "menu migrated to menu_stack.open (recorded reference menu 'rem4li2' -> true): Kuluu publishes menu_stack, not the reference window name; menu identity is no longer checked.",
+ "note": "menu migrated to menu_stack.open (recorded reference menu 'rem4li2' -> true): Kuluu publishes menu_stack, not the reference window name; menu identity is no longer checked. zone.id reads world_input zone_id on Kuluu (kuluu-next-5rels).",
  "recorded_at": 1796609844,
  "ref": {
   "chat[-1].text": "Pherimociel : The airship Endymion is all fueled up and going through a final flight check.",
