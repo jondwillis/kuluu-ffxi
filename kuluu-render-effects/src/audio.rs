@@ -629,9 +629,9 @@ pub fn apply_bgm_system(
     };
 
     let now = time.elapsed_secs();
-    let resolved = title
-        .and_then(|title| title.0)
-        .map(|track| (TITLE_SLOT, track))
+    let title_track = title.and_then(|title| title.0);
+    let resolved = title_track
+        .map(|track| (TITLE_SLOT, track.id))
         .or_else(|| resolve_audible_slot(&slots, &state));
 
     if bgm_swap_needed(slots.active, resolved) {
@@ -647,14 +647,16 @@ pub fn apply_bgm_system(
             .filter(|&(slot, _)| slot == TITLE_SLOT)
             .and(*title_volume);
         if let Some(e) = slots.active_entity.take() {
+            let fade_secs =
+                title_track.map_or(BGM_SWITCH_FADE_OUT_SECS, |track| track.lead_fade_secs);
             if let Ok(mut ent) = commands.get_entity(e) {
-                let fade = AudioFade::db_fade_out(BGM_SWITCH_FADE_OUT_SECS);
+                let fade = AudioFade::db_fade_out(fade_secs);
                 ent.insert(
                     fade.starting_at(fade_from.unwrap_or(UNITY_SLOT_GAIN))
                         .holding_title(held_title),
                 );
             }
-            *fade_clear_at = now + BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS;
+            *fade_clear_at = now + fade_secs + BGM_SWITCH_GAP_SECS;
         }
         let ramp_in = is_return_to_field(slots.active, resolved);
         slots.active = resolved;
