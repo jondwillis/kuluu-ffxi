@@ -293,6 +293,24 @@ pub struct TerrainContactGrid {
     pub extended: bool,
 }
 
+impl TerrainContactGrid {
+    /// Column and row of the 4-yalm cell over a Bevy position. Either can lie outside the grid.
+    pub fn cell_of(&self, x: f32, z: f32) -> (i32, i32) {
+        (
+            ((x + f32::from(self.width) * 2.0) * 0.25) as i32,
+            ((-z + f32::from(self.depth) * 2.0) * 0.25) as i32,
+        )
+    }
+}
+
+/// One step of the contact cell walk.
+enum CellStep<'a> {
+    Face(&'a TerrainContactFace),
+    /// The sections that the reference links into this main-grid cell while it runs
+    /// come here: after the cell's own faces and before the interior's.
+    Linked(TerrainContactGrid, (u16, u16)),
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct TerrainContactPlacement {
     pub source_order_supported: bool,
@@ -348,14 +366,29 @@ impl MzbCollisionGeometry {
         start: Vec3,
         end: Vec3,
     ) -> Option<Vec<TerrainContactFace>> {
+        self.terrain_contact_candidates_linked(start, end, |contact| *contact, |_, _, _| {})
+    }
+
+    /// [`Self::terrain_contact_candidates`] with the caller's own sections in the walk:
+    /// `linked` runs once for each main-grid cell, at the place of that cell's linked sections.
+    pub fn terrain_contact_candidates_linked<T>(
+        &self,
+        start: Vec3,
+        end: Vec3,
+        face: impl Fn(&TerrainContactFace) -> T,
+        mut linked: impl FnMut(TerrainContactGrid, (u16, u16), &mut Vec<T>),
+    ) -> Option<Vec<T>> {
         let mut result = Vec::new();
-        let loaded = self.visit_contact_cells(start, |contact| {
-            if contact.valid
-                && contact.vertical_bounds[0] <= start.y.max(end.y) + 0.5
-                && contact.vertical_bounds[1] >= start.y.min(end.y) - 0.5
-            {
-                result.push(*contact);
+        let loaded = self.visit_contact_cells(start, |step| match step {
+            CellStep::Face(contact) => {
+                if contact.valid
+                    && contact.vertical_bounds[0] <= start.y.max(end.y) + 0.5
+                    && contact.vertical_bounds[1] >= start.y.min(end.y) - 0.5
+                {
+                    result.push(face(contact));
+                }
             }
+            CellStep::Linked(grid, cell) => linked(grid, cell, &mut result),
         })?;
         loaded.then_some(result)
     }
@@ -371,7 +404,10 @@ impl MzbCollisionGeometry {
         let (top, bottom) = (feet.y + above, feet.y - depth);
         let point = Vec2::new(feet.x, feet.z);
         let mut raw = Vec::new();
-        self.visit_contact_cells(feet, |contact| {
+        self.visit_contact_cells(feet, |step| {
+            let CellStep::Face(contact) = step else {
+                return;
+            };
             if contact.vertical_bounds[0] > top || contact.vertical_bounds[1] < bottom {
                 return;
             }
@@ -386,49 +422,66 @@ impl MzbCollisionGeometry {
         best
     }
 
-    /// Visits each loaded block's contacts in the cells around `at`, in contact order.
+    /// Visits the contacts in the cells around `at`, in contact order. The first loaded
+    /// block gives the grid. In each of its cells come that block's contacts, the linked
+    /// step, then the other blocks' contacts at the same world cell.
     /// Returns whether any block is loaded, or `None` when contact metadata is
-    /// missing or `at` is outside a block's grid.
-    fn visit_contact_cells(
-        &self,
-        at: Vec3,
-        mut visit: impl FnMut(&TerrainContactFace),
-    ) -> Option<bool> {
-        let mut loaded = false;
-        for block in &self.slots {
-            if block.indices.is_empty() {
-                continue;
-            }
-            loaded = true;
-            let grid = block.contact_grid?;
-            let width = i32::from(grid.width);
-            let depth = i32::from(grid.depth);
-            let column = ((at.x + width as f32 * 2.0) * 0.25) as i32;
-            let row = ((-at.z + depth as f32 * 2.0) * 0.25) as i32;
-            if column < 0 || column >= width || row < 0 || row >= depth {
-                return None;
-            }
-            let reach = if grid.extended { 2 } else { 1 };
-            for row in (row - reach).max(0)..=(row + reach).min(depth - 1) {
-                for column in (column - reach).max(0)..=(column + reach).min(width - 1) {
-                    let Some(indices) = block.contact_cells.get(&(column as u16, row as u16))
-                    else {
-                        continue;
-                    };
-                    for &index in indices {
-                        if block.is_suppressed(index, self.suppressed) {
-                            continue;
-                        }
-                        let contact = block.tri_contacts[index]?;
-                        if !contact.source_order_supported {
-                            return None;
-                        }
-                        visit(&contact);
+    /// missing or `at` is outside the grid.
+    fn visit_contact_cells(&self, at: Vec3, mut visit: impl FnMut(CellStep<'_>)) -> Option<bool> {
+        let mut blocks = self.slots.iter().filter(|block| !block.indices.is_empty());
+        let Some(main) = blocks.next() else {
+            return Some(false);
+        };
+        let grid = main.contact_grid?;
+        let interiors = blocks
+            .map(|block| block.contact_grid.map(|own| (block, own)))
+            .collect::<Option<Vec<_>>>()?;
+        let width = i32::from(grid.width);
+        let depth = i32::from(grid.depth);
+        let (column, row) = grid.cell_of(at.x, at.z);
+        if column < 0 || column >= width || row < 0 || row >= depth {
+            return None;
+        }
+        let reach = if grid.extended { 2 } else { 1 };
+        for row in (row - reach).max(0)..=(row + reach).min(depth - 1) {
+            for column in (column - reach).max(0)..=(column + reach).min(width - 1) {
+                let cell = (column as u16, row as u16);
+                self.visit_block_cell(main, cell, &mut visit)?;
+                visit(CellStep::Linked(grid, cell));
+                for &(block, own) in &interiors {
+                    // Both grids share their centre.
+                    let own_column = column - (width - i32::from(own.width)) / 2;
+                    let own_row = row - (depth - i32::from(own.depth)) / 2;
+                    if (0..i32::from(own.width)).contains(&own_column)
+                        && (0..i32::from(own.depth)).contains(&own_row)
+                    {
+                        let own_cell = (own_column as u16, own_row as u16);
+                        self.visit_block_cell(block, own_cell, &mut visit)?;
                     }
                 }
             }
         }
-        Some(loaded)
+        Some(true)
+    }
+
+    /// One block's contacts in one of its cells. `None` when contact metadata is missing.
+    fn visit_block_cell(
+        &self,
+        block: &MzbCollisionBlock,
+        cell: (u16, u16),
+        visit: &mut impl FnMut(CellStep<'_>),
+    ) -> Option<()> {
+        for &index in block.contact_cells.get(&cell).into_iter().flatten() {
+            if block.is_suppressed(index, self.suppressed) {
+                continue;
+            }
+            let contact = block.tri_contacts[index]?;
+            if !contact.source_order_supported {
+                return None;
+            }
+            visit(CellStep::Face(&contact));
+        }
+        Some(())
     }
 
     /// Merged triangle soup of every loaded block (suppressed slot skipped),
@@ -1156,7 +1209,10 @@ impl MzbCollisionGeometry {
         );
         let (mut down, mut up): (Option<f32>, Option<f32>) = (None, None);
         let mut raw = Vec::new();
-        let loaded = self.visit_contact_cells(Vec3::new(x, seed_y, -y), |contact| {
+        let loaded = self.visit_contact_cells(Vec3::new(x, seed_y, -y), |step| {
+            let CellStep::Face(contact) = step else {
+                return;
+            };
             // A down-facing underside is no support: the column hold of the recorded
             // Northern San d'Oria placement past an upper floor edge lands under an
             // overhang's underside on the ground floor.
@@ -6222,6 +6278,7 @@ mod poll_change_detection_tests {
 
 #[cfg(test)]
 mod terrain_contact_metadata_tests {
+    use super::ground_tests::slab_block;
     use super::*;
 
     #[test]
@@ -6327,6 +6384,74 @@ mod terrain_contact_metadata_tests {
             }),
         };
         MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[instance], None))
+    }
+
+    /// One flat face in contact cell `cell` of a square grid `width` cells wide.
+    fn cell_floor(width: u16, extended: bool, cell: (u16, u16)) -> MzbCollisionBlock {
+        let mut block = slab_block(&[(0.0, Vec3::Y)]);
+        block.tri_contacts = (0..2)
+            .map(|triangle| {
+                Some(TerrainContactFace {
+                    source_order_supported: true,
+                    vertices: [Vec3::ZERO; 3],
+                    normal: Vec3::Y,
+                    valid: triangle == 0,
+                    reverse_winding: false,
+                    deferred: false,
+                    object_index: Some(u32::from(width)),
+                    source_cell: cell,
+                    vertical_bounds: [-1.0, 1.0],
+                })
+            })
+            .collect();
+        block.contact_grid = Some(TerrainContactGrid {
+            width,
+            depth: width,
+            extended,
+        });
+        block.contact_cells = [(cell, vec![0, 1])].into_iter().collect();
+        block
+    }
+
+    #[test]
+    fn linked_sections_come_between_a_cells_main_and_interior_faces() {
+        let mut geometry = MzbCollisionGeometry::from_block(cell_floor(32, false, (15, 15)));
+        // Interior cell (7, 7) of a 16-cell grid is main cell (15, 15).
+        geometry.set_block(ZONE_SLOT_SUB_AREA, cell_floor(16, false, (7, 7)));
+        let order = geometry
+            .terrain_contact_candidates_linked(
+                Vec3::ZERO,
+                Vec3::ZERO,
+                |face| face.object_index,
+                |_, cell, faces| {
+                    if cell == (15, 15) || cell == (16, 15) {
+                        faces.push(None);
+                    }
+                },
+            )
+            .unwrap();
+        assert_eq!(order, vec![Some(32), None, Some(16), None]);
+    }
+
+    /// The 5 by 5 window of the extended flag is from static reading; it was not observed live.
+    #[test]
+    fn an_extended_grid_visits_five_by_five_cells_from_static_reading() {
+        let geometry = MzbCollisionGeometry::from_block(cell_floor(32, true, (18, 14)));
+        let mut cells = Vec::new();
+        let faces = geometry
+            .terrain_contact_candidates_linked(
+                Vec3::ZERO,
+                Vec3::ZERO,
+                |face| face.object_index,
+                |_, cell, _| cells.push(cell),
+            )
+            .unwrap();
+        assert_eq!(faces, vec![Some(32)]);
+        assert_eq!(cells.len(), 25);
+        assert_eq!(
+            (cells[0], cells[1], cells[24]),
+            ((14, 14), (15, 14), (18, 18))
+        );
     }
 
     #[test]

@@ -22,6 +22,7 @@
 //! an actor on a deck above or below does not block. [`ActorBlockPolicy`] chooses the kinds that block. Dead
 //! entities (wire 0x0E hp 0), undrawn actors and self are never in the set.
 
+use super::door_contact::DoorSection;
 use bevy::prelude::*;
 use ffxi_dat::zone_interaction::ZoneInteraction;
 use ffxi_proto::decode::animation;
@@ -48,11 +49,13 @@ pub(crate) fn rid_door_closed(rect: &ZoneInteraction, entities: &[WireEntity]) -
 
 pub(crate) fn rid_obstacle(rect: &ZoneInteraction) -> DoorObstacle {
     // research/XIClient/src/XIClient/source/World/Zone/Triggers/RidManager.cpp RidManager::InitUnderscoreRid.
-    box_obstacle(kuluu_render::dat_mzb::placement_bevy_transform(
+    let mut door = box_obstacle(kuluu_render::dat_mzb::placement_bevy_transform(
         Vec3::from_array(rect.size).abs(),
         Vec3::new(0.0, rect.orientation[1], 0.0),
         Vec3::from_array(rect.position),
-    ))
+    ));
+    door.section = DoorSection::from_rid(rect);
+    door
 }
 
 /// The solid faces of a drawn furnishing's box.
@@ -101,6 +104,7 @@ fn box_obstacle(matrix: Mat4) -> DoorObstacle {
         tris,
         min: vertices.into_iter().fold(Vec3::INFINITY, Vec3::min),
         max: vertices.into_iter().fold(Vec3::NEG_INFINITY, Vec3::max),
+        section: None,
     }
 }
 
@@ -167,6 +171,9 @@ pub struct DoorObstacle {
     /// Bounding box for cheap culling in both contact and column queries.
     pub min: Vec3,
     pub max: Vec3,
+    /// The contact-cell section of a RID door. Without one, the box faces come after
+    /// every cell face.
+    pub section: Option<DoorSection>,
 }
 
 /// A mob's block position and contact size. The contact distance is 3D, so the height counts.
@@ -384,7 +391,12 @@ pub fn rebuild_obstacles_system(
                 max = max.max(*p);
             }
         }
-        doors.push(DoorObstacle { tris, min, max });
+        doors.push(DoorObstacle {
+            tris,
+            min,
+            max,
+            section: None,
+        });
     }
 
     let mut mobs = Vec::new();
