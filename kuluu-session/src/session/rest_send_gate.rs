@@ -1,3 +1,33 @@
+//! The send interval of the rest and sit requests, c2s 0x0E8 and 0x0EA.
+//!
+//! The reference refuses a packet id that it accepted 1000 ms ago or less. The rule is by time
+//! only and covers every sender: the keys, the typed commands and the movement stand-up
+//! (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json).
+
+use std::collections::HashMap;
+use std::time::{Duration, Instant};
+
+const SEND_INTERVAL: Duration = Duration::from_secs(1);
+
+#[derive(Debug, Default)]
+pub(super) struct RestSendGate {
+    accepted: HashMap<u16, Instant>,
+}
+
+impl RestSendGate {
+    /// Whether a packet of `packet_id` may leave at `now`. A yes restarts that id's interval.
+    pub(super) fn admit(&mut self, packet_id: u16, now: Instant) -> bool {
+        let admitted = self
+            .accepted
+            .get(&packet_id)
+            .is_none_or(|&at| now.saturating_duration_since(at) > SEND_INTERVAL);
+        if admitted {
+            self.accepted.insert(packet_id, now);
+        }
+        admitted
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
