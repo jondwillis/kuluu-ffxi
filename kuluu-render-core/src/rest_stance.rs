@@ -2,6 +2,8 @@
 
 use bevy::prelude::*;
 
+/// The own character's rest. A rest or stand-up request does not write it: the owner system in
+/// `kuluu-render-actors` sets it from the server status.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq)]
 pub struct RestStance {
     pub kind: RestKind,
@@ -26,7 +28,7 @@ pub enum RestExit {
 
 impl RestExit {
     /// A self actor with no rest clips — missing DATs, or the actor not spawned
-    /// yet — never reaches `Playing`, so the bridge from the input cancel to the
+    /// yet — never reaches `Playing`, so the bridge from the server's stand-up to the
     /// pose machine's Out phase has to expire on its own.
     pub const HANDOFF_SECS: f32 = 0.25;
 }

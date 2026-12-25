@@ -316,8 +316,7 @@ pub enum PartyPickAction {
 }
 
 impl PartyPickAction {
-    /// The reference closed the menus for these picks and drew each row's
-    /// jobs beside the list.
+    /// The reference closed the menus for these picks.
     pub fn closes_menus(self) -> bool {
         matches!(self, Self::Rearrange | Self::Focus)
     }

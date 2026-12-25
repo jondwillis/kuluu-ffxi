@@ -637,4 +637,112 @@ mod tests {
             assert!(sample.is_chasing());
         }
     }
+
+    /// The server pose and the walked pose of NPC 17924184 in Mog Garden event 2044
+    /// (docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json).
+    #[cfg(not(target_arch = "wasm32"))]
+    const KEPT_NPC_SERVER: ([f32; 3], u8) = ([10.779, 0.274, 0.101], 142);
+    #[cfg(not(target_arch = "wasm32"))]
+    const KEPT_NPC_WALKED: ([f32; 3], u8) = ([-1.695, -2.106, 0.379], 188);
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn pose_npc(entity: &mut Entity, ([x, y, z], heading): ([f32; 3], u8)) {
+        entity.pos = kuluu_snapshot::Vec3 { x, y, z };
+        entity.heading = heading;
+    }
+
+    /// An NPC at rest on its `server` pose, whose root a running event then moved to `event`.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn event_moved_npc(server: ([f32; 3], u8), event: ([f32; 3], u8)) -> (App, Entity) {
+        let mut app = app(true);
+        app.init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .add_systems(
+                Update,
+                crate::cutscene_actor_state::release_cutscene_actors.after(predict_entities_system),
+            );
+        let mut entity = npc();
+        pose_npc(&mut entity, server);
+        for _ in 0..6 {
+            publish(&mut app, &entity, 2.0);
+        }
+        app.world_mut()
+            .resource_mut::<CutsceneActorState>()
+            .touch(entity.id);
+        let mut moved = entity.clone();
+        pose_npc(&mut moved, event);
+        let root = app.world().resource::<TrackedEntities>().by_id[&entity.id];
+        *app.world_mut().get_mut::<Transform>(root).unwrap() =
+            Transform::from_translation(ffxi_to_bevy(moved.pos))
+                .with_rotation(kuluu_render_core::coords::heading_to_quat(moved.heading));
+        publish(&mut app, &entity, 2.0);
+        (app, entity)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn end_event(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn assert_root_at(app: &App, entity: &Entity, context: &str) {
+        let root = app.world().resource::<TrackedEntities>().by_id[&entity.id];
+        let drawn = app.world().get::<Transform>(root).unwrap();
+        let position = ffxi_to_bevy(entity.pos);
+        assert!(
+            drawn.translation.distance(position) < 1e-3,
+            "{context}: drawn at {:?}, not {position:?}",
+            drawn.translation
+        );
+        let turn = drawn
+            .rotation
+            .angle_between(kuluu_render_core::coords::heading_to_quat(entity.heading));
+        assert!(turn < 0.01, "{context}: {turn} rad off the heading");
+    }
+
+    /// The snapshot with the kept pose shares no order with the event end, so it can arrive on
+    /// the frame of the end or after it. Both place the root at once and start no turn routine.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_kept_npc_stays_at_the_event_pose_that_arrives_with_or_after_the_event_end() {
+        let turned = (KEPT_NPC_SERVER.0, KEPT_NPC_WALKED.1);
+        for (event_pose, late) in [
+            (KEPT_NPC_WALKED, true),
+            (KEPT_NPC_WALKED, false),
+            (turned, true),
+        ] {
+            let (mut app, mut entity) = event_moved_npc(KEPT_NPC_SERVER, event_pose);
+            end_event(&mut app);
+            if late {
+                publish(&mut app, &entity, 2.0);
+            }
+            pose_npc(&mut entity, event_pose);
+            for frame in 0..4 {
+                publish(&mut app, &entity, 2.0);
+                let context = format!("pose {event_pose:?}, late {late}, frame {frame}");
+                assert_root_at(&app, &entity, &context);
+            }
+            assert_eq!(
+                app.world_mut()
+                    .resource_mut::<EntityPrediction>()
+                    .take_turn_at_rest(entity.id),
+                None
+            );
+        }
+    }
+
+    /// Bastok Mines event 1 moves NPC 17735682 and sets no keep flag, so no new pose arrives
+    /// (docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json, `case_control`).
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_npc_without_the_keep_flag_returns_to_its_server_pose_at_the_event_end() {
+        let server = ([-26.116, -88.075, 0.0], 197);
+        let (mut app, entity) = event_moved_npc(server, ([-46.102, 26.419, 0.0], 102));
+        end_event(&mut app);
+        for frame in 0..4 {
+            publish(&mut app, &entity, 2.0);
+            assert_root_at(&app, &entity, &format!("frame {frame}"));
+        }
+    }
 }
