@@ -1,0 +1,43 @@
+{
+ "actor": "implement-084c-w344",
+ "date": "2026-12-25",
+ "bead": "kuluu-next-d69im",
+ "host": "laptop",
+ "identities": {
+  "kuluu": "build/implement-084c-w322/bin/kuluu-d7bf330db (commit d7bf330db), baseline menu profile, 15 FPS",
+  "kuluu_before_fix": "build/implement-084c-w269/bin/kuluu-324cc2919 (commit 324cc2919), home point regression only",
+  "reference": "not launched; stored half docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json and artifacts/implement-084c-w294/",
+  "server": "private local slot (--why db), lazy, discarded after the run; Surveyfivn (charid 18)"
+ },
+ "evidence": "artifacts/implement-084c-w344/ (stills at 1280x720, kuluu-d7bf330db_map_packet.log, kuluu-324cc2919_homepoint_0x05B.log)",
+ "fixture": "linkshells 101 AlphaShell 61680, 102 BetaShell 4095, 103 GammaShell. linkshell_concierge zone 231 slots 1, 4 (flag 1) and 7 (flag 0) with the w294 values. GammaShell started at colour 61455 (drawn red) and was set to 3855 before the later talk; the reference frames draw it magenta, which 3855 is.",
+ "inputs": "!pos 78.5 0 9.7 231; talk npc 17723854 index 462; Enter, Enter; Down, Enter, Enter; list opens on the header; Down to a row; Enter; Enter; Down through the detail rows",
+ "kuluu": {
+  "confirm_line": ["Linkshell Concierge : AlphaShell, correct?", "Linkshell Concierge : BetaShell, correct?", "Linkshell Concierge : GammaShell, correct? (flag 0)"],
+  "detail": {
+   "AlphaShell": ["Information for AlphaShell:", "EN", "3", "7-18", "JST", "MWF", "6:00 p.m. to 11:00 p.m.", "10:00 a.m. to 11:00 p.m.", "New players welcome. / Adults only.", "12/19/2026"],
+   "BetaShell": ["Information for BetaShell:", "JP", "8", "19+", "GMT", "Su", "6:00 p.m. to 11:00 p.m.", "10:00 a.m. to 11:00 p.m.", "New players welcome. / Adults only.", "12/19/2026"]
+  },
+  "packets": "no 0x05B at the pick. After the confirm line: c2s 0x05B option 0x6505 (AlphaShell) or 0x6605 (BetaShell), 0x6, 0xF; s2c 0x052, 0x052, 0x05C, 0x052 in that order. BetaShell bytes after the header equal the reference: ce710e01 <option> ce01 0100 e700 d417. AlphaShell 0x05C parameters: 817646677, 787924800, 0, 0, 0, 2, 0, 0, equal to the reference.",
+  "back": "Back from characteristics returns to the detail on that row. Back from the detail returns to the list with the cursor on the header row and sends no packet. A later talk opens the list on the header row."
+ },
+ "differences": {
+  "1_confirm_line_name": {"result": "gone", "frames": "a6_pick_alpha_kuluu.png, b2_detail_beta_kuluu.png"},
+  "2_detail_title_name": {"result": "gone", "frames": "a7_detail_alpha_kuluu.png, b2_detail_beta_kuluu.png"},
+  "3_language": {"result": "gone", "frames": "a7_detail_alpha_kuluu.png (EN), b2_detail_beta_kuluu.png (JP)"},
+  "4_wanted": {"result": "gone", "frames": "a7_detail_alpha_kuluu.png (3), b2_detail_beta_kuluu.png (8)"},
+  "5_active_members": {"result": "gone", "frames": "a7_detail_alpha_kuluu.png (7-18), b2_detail_beta_kuluu.png (19+)"},
+  "6_characteristics": {"result": "gone", "frames": "a11_chars_kuluu.png, b5_chars_kuluu.png"},
+  "7_times_active_cut": {"result": "gone", "frames": "a8_row6_kuluu.png, a9_row9_kuluu.png, b4_row9_kuluu.png"},
+  "8_linkpearl_green": {"result": "gone", "frames": "a10_row11_kuluu.png, against artifacts/implement-084c-w294/r14_ref.png"},
+  "9_list_cursor": {"result": "gone", "frames": "a13_back_list_kuluu.png, d1_talk_kuluu.png, against artifacts/implement-084c-w294/r10_ref.png"},
+  "10_flag_0_row": {"result": "present, kept", "frames": "c1_pick_gamma_kuluu.png, c2_detail_gamma_kuluu.png", "note": "Kuluu prints the name and opens the detail; the reference hangs on this record. A normal registration writes flag 1 to 3."}
+ },
+ "regression_list_contract": {
+  "scope": "Only the list window (DialogState.concierge_list) answers with the list slot. Other event windows take the unchanged choice path.",
+  "check": "Home Point #3 in Northern San d'Oria (npc 17723506, index 114), Down, Enter on 'Set this as your home point.', Enter, Escape, on both builds.",
+  "result": "Both send c2s 0x05B option 0x00000008 then 0x40000000, equal bytes after the header: 72700e01 08000000 72000100 e700fe21 and 72700e01 00000040 72000000 e700fe21."
+ },
+ "goldens": ["docs/trial-goldens/concierge-pick-confirm-alpha-d69im.json", "docs/trial-goldens/concierge-pick-detail-alpha-d69im.json"],
+ "not_observed": ["language filter across a pick and Back", "reference cancel work values", "a literal item tag in a query title", "s2c 0x05C parameter 7 error path", "Receive linkpearl (not chosen)"]
+}
