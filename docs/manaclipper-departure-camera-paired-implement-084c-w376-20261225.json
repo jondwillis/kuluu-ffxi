@@ -1,0 +1,298 @@
+{
+ "schema": "manaclipper-departure-camera-paired/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w376",
+ "beads": [
+  "kuluu-next-yxn4.11.2",
+  "kuluu-next-yxn4.11"
+ ],
+ "scope": "Two paired 17:30 departures of the Manaclipper from Sunset Docks (zone 4, event 14) on a private local server with transport. No build, no Kuluu source change, no scorecard change.",
+ "identity": {
+  "host": "MacBook",
+  "kuluu": "commit 41821ed12, sha256 74da93c1abb190d39985df947a20ee2734ad5c2cc8bec8628043e69ed49a3b9b, baseline menu profile, minimal-ui graphics, --timing",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --timing; artifacts/implement-084c-w376/reference-profile.json",
+  "server": "synthetic_provider.py local slot 0, --why transport",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), both at (489, -3, 700)"
+ },
+ "frame_rates": {
+  "reference": "29.2 presented frames per second in the event in both runs",
+  "kuluu": "29.5 in the event in run 2; 28 to 29.5 in run 1, with one 5 s summary at 25.4 around the load of zone 3"
+ },
+ "clocks": "Reference samples (xi.clock) are moved to time.monotonic with an offset measured on the same connection (27584.072 s, control round trip 0.07 s). Kuluu samples use time.monotonic at the query. All seconds below count from the first frame of shot 1 on each side, unless a row says absolute.",
+ "routine": {
+  "source": "effect file 30765, routine sp01, started by the zone script of event 14 with duration operand 0; routine frames at 60 a second",
+  "stages": [
+   {
+    "route": "cp10",
+    "fire_frame": 0,
+    "frames": 540,
+    "attach": "world",
+    "points": 2
+   },
+   {
+    "route": "cp11",
+    "fire_frame": 540,
+    "frames": 900,
+    "attach": "world",
+    "points": 6
+   },
+   {
+    "route": "cp12",
+    "fire_frame": 1440,
+    "frames": 840,
+    "attach": "world",
+    "points": 3
+   },
+   {
+    "stage": "shot dissolve",
+    "fire_frame": 1440,
+    "frames": 60
+   }
+  ],
+  "length_frames": 2330,
+  "after": "fade to black fdo2, 120 frames, then the event ends"
+ },
+ "shots": {
+  "unit": "seconds; eye and target in zone coordinates (x, height with down positive, north); field of view 57.5 degrees (focal 350) in every sample of both clients",
+  "reference_run1": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "length": 9.17,
+    "eye": [
+     [
+      497.85,
+      -3.06,
+      708.15
+     ],
+     [
+      497.85,
+      -16.21,
+      708.15
+     ]
+    ],
+    "target": [
+     [
+      485.98,
+      -3.04,
+      703.31
+     ],
+     [
+      485.98,
+      -3.04,
+      703.31
+     ]
+    ]
+   },
+   {
+    "shot": 2,
+    "start": 9.17,
+    "length": 15.4,
+    "eye": [
+     [
+      471.04,
+      -5.28,
+      669.1
+     ],
+     [
+      370.77,
+      -12.15,
+      604.06
+     ]
+    ],
+    "target": [
+     [
+      471.37,
+      -4.53,
+      683.54
+     ],
+     [
+      385.11,
+      -4.53,
+      598.77
+     ]
+    ]
+   },
+   {
+    "shot": 3,
+    "start": 24.56,
+    "length": 17.38,
+    "eye": [
+     [
+      403.08,
+      -24.36,
+      483.06
+     ],
+     [
+      410.06,
+      -24.36,
+      477.13
+     ]
+    ],
+    "target": [
+     [
+      415.89,
+      -12.28,
+      506.25
+     ],
+     [
+      436.23,
+      -12.28,
+      481.23
+     ]
+    ],
+    "note": "moves 14.8 s, then holds until the event ends"
+   }
+  ],
+  "kuluu_run1": [
+   {
+    "shot": 1,
+    "start": 0.0,
+    "length": 9.16,
+    "eye": [
+     [
+      497.85,
+      -3.11,
+      708.15
+     ],
+     [
+      497.85,
+      -16.26,
+      708.15
+     ]
+    ]
+   },
+   {
+    "shot": 2,
+    "start": 9.16,
+    "length": 15.28,
+    "eye": [
+     [
+      470.72,
+      -5.28,
+      669.09
+     ],
+     [
+      370.77,
+      -12.15,
+      604.06
+     ]
+    ]
+   },
+   {
+    "shot": 3,
+    "start": 24.44,
+    "length": 17.4,
+    "eye": [
+     [
+      403.08,
+      -24.36,
+      483.06
+     ],
+     [
+      410.06,
+      -24.36,
+      477.13
+     ]
+    ]
+   }
+  ],
+  "kuluu_targets": "Kuluu's polled view direction agrees with the reference direction within 1 degree outside the cuts and the fast turn at 19.5 s (6 degrees there, from the 0.05 s sampling skew).",
+  "run2_starts": {
+   "reference": [
+    0.0,
+    9.18,
+    24.58,
+    41.96
+   ],
+   "kuluu": [
+    0.0,
+    9.19,
+    24.5,
+    41.89
+   ]
+  },
+  "difference": "None in start, length, attach frame, target or field of view. Mean eye difference outside the cuts is 0.37 yalm, the largest 1.4 yalm on the fastest part of shot 2; both fit the sampling skew."
+ },
+ "black": {
+  "definition": "first captured frame whose picture mean is below 2 of 255, after shot 3",
+  "seconds_from_first_shot_run1": {
+   "reference": 41.88,
+   "kuluu": 41.65
+  },
+  "seconds_from_event_packet_run1": {
+   "reference": 49.0,
+   "kuluu": 47.5
+  },
+  "seconds_from_event_packet_run2": {
+   "reference": 44.8,
+   "kuluu": 44.2,
+   "note": "end of the fade routine or of the shot; no Kuluu frames in run 2"
+  },
+  "event_packet_to_first_shot": {
+   "run1": {
+    "reference": 7.15,
+    "kuluu": 5.81
+   },
+   "run2": {
+    "reference": 2.9,
+    "kuluu": 2.34
+   }
+  },
+  "nine_second_symptom": "A reading error. The two older frame series counted from their own first frame. The stored reference burst (survey-8409-f, 10-depart-1730) starts about 18 s after the first shot: its dissolve at 6.57 s, its palm frames at 12.67 and 18.65 s and its black at 24.9 s are 24.5, 30.6, 36.6 and 42.9 s of this timeline, within its 3 s frame spacing. The Kuluu series of implement-e757-w54 started about 8 s after the first shot."
+ },
+ "palms": {
+  "placements": "Seven _pal_w03c_m placements stand 5.5 to 15.7 yalms from the eye of shot 3, for example (410.1,-18.9,483.3), (402.0,-19.9,474.0) and (398.6,-20.0,480.2). Their far draw distance is 120 yalms. The older statement that no palm lies within 100 yalms of this eye is wrong; the zone file has them at north +483, and that check used -483.",
+  "cause": "Kuluu loaded a zone model only near the player, who stands about 235 yalms from shot 3. Commit 82cbe04b3 (2026-12-24) also loads around the view camera while a cutscene runs.",
+  "kuluu_41821ed12": "Spawned _pal_w03c_m entities grow from 32 at the dock to 132 at the start of shot 3; 25 are drawn there, the nearest 6.9 yalms away. The palm frames match the reference at 25, 27, 30, 33, 36 and 38 s (pair_sheet.jpg)."
+ },
+ "ship": {
+  "entity_position": "The ship entity stays at (491.728, 0, 687.394), heading 128, in both clients. The hull moves by its own sequence seq1 (animation 19), 2700 routine frames.",
+  "sequence_start_absolute_run1": {
+   "reference": 286939.69,
+   "kuluu": 286939.74
+  },
+  "hull_at_equal_sequence_age": "Same path and order. Kuluu trails by about 0.3 to 0.6 s, read by eye from frames 0.14 s apart (equal_ship_age_sheet.jpg). Cause not decided.",
+  "phase_against_shots": "The sequence starts with the server packet, and the first shot follows after the event load. That load took 1.34 s less in Kuluu in run 1 and 0.56 s less in run 2, so in run 1 the hull is still near the shot 2 camera at 9.6 to 18 s.",
+  "removal": {
+   "rule_observed": "The server sends status 2 for the ship 38.5 s (run 1) and 41.45 s (run 2) after the sequence starts. The reference goes on drawing and moving the ship. It is last drawn at 38.86 s and gone at 39.15 s in run 1, when its sequence ends (39.07 s, 46 s after its start). In run 2 it is still drawn 2.6 s after the status packet, until the picture is black.",
+   "kuluu": "The hull disappears with the status packet, at 32.64 s in run 1 and about 39.3 s in run 2. In run 1 the last 6 s of shot 3 have no ship."
+  }
+ },
+ "player_characters": {
+  "reference": "Own and other character are not drawn from 0.1 to 0.2 s after the event packet, before the hide flag packets arrive (run 2: event packet -2.90, last drawn -2.84, gone -2.70, own 0x037 with HideFlag and other 0x00D with HideFlag -2.49). They stay out of every shot.",
+  "kuluu": "The own character and its nameplate are drawn before the first shot and stand on the water in shot 1.",
+  "packet_values": "0x032 mode word 0x010B (bit 0x02 set). 0x037 packet offset 0x28 bit 0 and 0x00D packet offset 0x20 bit 1 are set for the whole event.",
+  "kuluu_reading": "The 0x032 mode word does not reach EventOtherPcHide, and neither HideFlag bit is decoded.",
+  "not_decided": "Which input keeps the own character hidden after it is admitted to the event: mode bit 0x02 or the own HideFlag. Both are set here."
+ },
+ "evidence": {
+  "run1": [
+   "artifacts/implement-084c-w376/run1/pair_sheet.jpg",
+   "artifacts/implement-084c-w376/run1/ship_phase_sheet.jpg",
+   "artifacts/implement-084c-w376/run1/hide_moments_sheet.jpg",
+   "artifacts/implement-084c-w376/run1/equal_ship_age_sheet.jpg",
+   "artifacts/implement-084c-w376/run1/ref_cam.txt",
+   "artifacts/implement-084c-w376/run1/ref_routines.jsonl",
+   "artifacts/implement-084c-w376/run1/kuluu_poll.jsonl",
+   "artifacts/implement-084c-w376/run1/kuluu_client.log",
+   "artifacts/implement-084c-w376/run1/cap/"
+  ],
+  "run2": [
+   "artifacts/implement-084c-w376/run2/ref_cam.txt",
+   "artifacts/implement-084c-w376/run2/ref_routines.jsonl",
+   "artifacts/implement-084c-w376/run2/ref_packets.json",
+   "artifacts/implement-084c-w376/run2/kuluu_poll.jsonl",
+   "artifacts/implement-084c-w376/run2/kuluu_client.log",
+   "artifacts/implement-084c-w376/run2/cap/ref/",
+   "artifacts/implement-084c-w376/run2/ref_ship_after_status2.jpg",
+   "artifacts/implement-084c-w376/run2/ref_hide_at_event_start.jpg"
+  ],
+  "tools": "artifacts/implement-084c-w376/tools/"
+ },
+ "limits": [
+  "Run 2 has no Kuluu frames: the window lookup picked another worker's client, and those frames were removed. The Kuluu camera, ship status and log of run 2 are from the right client.",
+  "Both characters stood on the same point, so the frames before the event do not show the own reference character apart from the other one.",
+  "The reference routine clock in run 1 was read through the sampler; the packet times of run 1 are inferred from Kuluu's receipt of the same broadcast."
+ ]
+}
