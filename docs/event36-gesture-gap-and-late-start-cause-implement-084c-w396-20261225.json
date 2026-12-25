@@ -1,0 +1,102 @@
+{
+ "id": "event36-gesture-gap-and-late-start-cause-implement-084c-w396-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w396",
+ "beads": ["kuluu-next-f6s0.67.91", "kuluu-next-f6s0.67.92"],
+ "method": "Static. No client and no build. Stored Kuluu c8aab94ae run artifacts/implement-084c-w390/run1, stored reference artifacts/implement-084c-w240/run1 and artifacts/implement-084c-w182/event30, the event script listing artifacts/implement-084c-w254/event-script/m84.txt, the motion DATs of install 30261102_0, and the generated code of the pinned reference (read as evidence only).",
+ "units": "Times are seconds after !cs 36. Client log time less 11:53:53.763 UTC gives them. One DAT unit is 1/60 s. Offsets such as 0x1C53 are positions in the event script.",
+ "question_1_gap_of_17846796": {
+  "answer": "17846796 drives the camera. The reference starts no base pick on an actor that drives the camera, so a finished clip keeps its last frame. Kuluu lacks this rule and picks idl0 when the clip ends.",
+  "columns": "Kuluu s / source / step",
+  "span_389_73": [
+   ["389.136", "client.log and script 0x1BF6", "kak0 of motion DAT 3437 starts: one Motion stage a3f0, 28 units, one loop, transition-in 0, transition-out 0"],
+   ["389.667", "trace frame 12090", "a3f0 has played its loop (finished) and holds its last frame"],
+   ["389.731", "client.log and script 0x1C53", "the 28-unit wait at 0x1C40 has ended; the script starts jmp0 (a3g0)"],
+   ["389.733", "trace frame 12091", "idl0"],
+   ["389.762", "trace frame 12092", "a3g0"]
+  ],
+  "span_394_41": [
+   ["393.505", "client.log and script 0x1CD1", "tyk0 starts: a3h0, 48 units, one loop, transitions 0"],
+   ["394.357", "trace frame 12202", "a3h0 finished, last frame held"],
+   ["394.396", "client.log and script 0x1D52", "the waits at 0x1D02, 0x1D30 and 0x1D4F have ended; the script starts tyk1 (a3i0)"],
+   ["394.412", "trace frame 12203", "idl0"],
+   ["394.440", "trace frame 12204", "a3i0"]
+  ],
+  "frames_between": "One drawn frame of idl0 in each span. A cue shows on the drawn frame after it (also at 389.136 and 389.185).",
+  "kuluu_path": "kuluu-render-actors/src/ffxi_actor_render/motion_selection.rs: holds_event_end returns false once the body node has no loop left (remaining_loops below 0, precedes_motion false, holds_end false); step_selection_state then clears the action, and the selection falls to the base pick idl0. The next stage enters through dispatch_motion_stages (kuluu-render-effects/src/scheduler_runtime.rs) and begin_event_motion.",
+  "why_the_others_are_clean": {
+   "17846787": "Same script steps, same clip lengths, same frames. At 389.733 it still shows aa60, finished. Its routines tou0, kak0, jmp0 (3757) and tyk0 (3755) carry stage 0xBA with 1, the end hold that Kuluu has followed since implement-084c-w205.",
+   "17846782": "odo0 and miu0 (3606) carry 0xBA with 1 too; it holds adh0 to 394.412.",
+   "17846796": "None of tou0, kak0, jmp0, tyk0, tyk1, slo0, slo1, kak1 (3437) carries 0xBA. tou0 carries 0xB9 with 1, the actor-camera stage. Kuluu gives that stage to the camera only.",
+   "796_changes_that_are_clean": "a3e0 to a3f0 (389.185) and a3g0 to a3h0 (393.559) start before the old clip ends, so nothing falls to idle. The wait and the clip are equal in length (28 units at 0x1C40 and kak0; 40 at 0x1BD9 and tou0; 45 and 48 for tyk0), so frame pacing decides which change shows the gap. That explains the 0.04 to 0.24 s spans of implement-084c-w313.",
+   "not_the_cause": "Transition values (all 0) and the actor type"
+  },
+  "reference_rule": {
+   "rule": "While an actor drives the camera (stage 0xB9 with 1, until 0xB9 with 0), its per-frame motion update starts no idle, walk or run. The clip that plays goes on, and a finished one-shot keeps its last frame until a routine starts another clip.",
+   "static": "Stage handler 0x1005C4CB (0xB9) calls the actor's virtual slot 0x150 with the stage dword; 0x100D6F50 stores it as bit 1 of actor +0x8AC, and slot 0x154 (0x100D6F70) reads it. The actor motion update calls slot 0x154 at 0x100C7241 and jumps past the base pick 0x100C83C0 when it is set. Stage 0xBA is a different gate: bit 23 of actor +0x840, set at 0x100D5430 and read inside the base pick at 0x100C8662.",
+   "trace": [
+    ["a3f0, camera on", "finished at 389.544, held to 389.682 (5 frames), then a3g0"],
+    ["a3h0, camera on", "finished at 394.272, held to 394.442 (6 frames), then a3i0"],
+    ["a3k0, camera off since cmof at 0x2335 (about 407.5 s)", "finished at 408.019, idl0 at 408.053: one frame later"]
+   ],
+   "why_the_pair_decides": "kak0, tyk0 and kak1 have the same stage shape (one loop, transitions 0, no 0xBA). Only the camera state differs."
+  },
+  "does_the_w346_rule_predict_it": "Rule 1 (transition-in 0 is a cut) gives the cut into a3g0 and a3i0. No rule gives the hold before it: rule 2 lets the base pick start as soon as the clip has played its last loop, with transition-out 0, so it predicts the idl0 cut that Kuluu shows. The rule needs two exceptions: the 0xBA end hold and the actor camera.",
+  "visible_effect": "Kuluu computes the event camera from the drawn pose of the actor that drives it (cutscene_camera.rs actor_camera_frame reads the eye, look-at and lens points). By that code the one idl0 frame moves the camera for one frame, not a body on screen. This is a code reading; no stored frame or camera trace covers 389.7 or 394.4 s.",
+  "fix_contract": {
+   "owner": "State: FfxiRenderActor (kuluu-render-actors), a flag that says the actor drives the event camera. Setter: switch_actor_camera and its callers in kuluu-render-effects/src/scheduler_runtime.rs, which already see each 0xB9 stage, and the event-end teardown of CutsceneCameraTasks. Reader: step_selection_state and holds_event_end in motion_selection.rs.",
+   "rule": "While the flag is set, no base pick replaces the clip that plays: a one-shot holds its last frame without a time limit and a changed pick does not cut it. A routine stage still replaces it by its own transition-in. When the flag clears, the normal rule applies from the next frame.",
+   "unit_test": "kuluu-render-actors baseline_motion_tests: start a 7-frame one-shot event motion with transitions 0 and no 0xBA on an actor with the flag set; step 5 drawn frames past its end; the body clip is that clip, finished, on each frame; start the next one-shot; the next frame shows it at its start and no frame shows idl?. Today the first frame after the finished one shows idl?. Second case: flag clear, idl? one frame after the finish (passes today; keep it). In kuluu-render-effects event_routine_tests: a routine with 0xB9 1 sets the flag, 0xB9 0 and the event end clear it.",
+   "paired_reading": "Event 36 on the golden keys, motion_trace of 17846796 from 388 to 409 s: no idl0 sample between 388.6 and 398.9 s, idl0 within two frames after a3m0 (399.0) and a3k0 (408.05). Add the event camera eye and look-at for each frame from 389.5 to 390.0 and 394.2 to 394.6 s: no one-frame step away and back.",
+   "status": "Proposed; not implemented"
+  }
+ },
+ "question_2_late_start_of_17846781": {
+  "answer": "Not a wait rule. The w240 reference was recorded with two keys that the schedule no longer has. The key at 20.476 s closed the first message before the script reached its wait, so the reference spent 0 s there and Kuluu waited for the key at 23.541 s. The rest is the start time of the event. Against the w182 reference, where the 23.541 s key closed the message, Kuluu is within 0.17 s.",
+  "columns": "clip start of 17846781 / reference w240 / reference w182 / Kuluu w390 / against w240 / against w182",
+  "clips": [
+   ["wlk0, request 0x67 at 0x022C", 16.31, 16.63, 17.08, 0.77, 0.45],
+   ["idl0", 18.84, 19.20, 19.75, 0.91, 0.55],
+   ["wlk0, request 0x68 at 0x0277", 22.75, 23.99, 24.05, 1.30, 0.06],
+   ["idl0", 25.52, 26.76, 26.93, 1.41, 0.17],
+   ["aa60", 28.71, 29.94, 29.98, 1.27, 0.04],
+   ["aa70", 30.93, 32.16, 32.26, 1.33, 0.10],
+   ["aa80", 34.21, 34.20, 34.24, 0.03, 0.04]
+  ],
+  "first_difference_over_0_2_s": "The first walk, 17.08 against 16.31 s (+0.77). The step before it is request 0x67 at 0x022C, after the 0x1C of 240 units at 0x0229 and the 0x55 for fdi1 at 0x021A. This offset is the start of the event.",
+  "event_start_in_kuluu": [
+   ["0.473", "client.log", "the chat packet leaves the client"],
+   ["0.90 to 4.98", "client.log", "actor packets arrive, one each 0.41 s"],
+   ["5.09", "client.log", "event program resolved"],
+   ["6.21", "client.log", "first script cues (actors shown and placed)"],
+   ["11.85", "client.log", "camera routine s000, script 0x01F8"],
+   ["17.008", "client.log", "move request of 17846781"]
+  ],
+  "where_the_1_3_s_goes": {
+   "event_start": "+0.77 s, already there at the first walk",
+   "op": "0x23 MESWAIT at 0x026C (no operand): it waits for the player to close message 8369, opened by the 0xB0 at 0x025D",
+   "kuluu": "The look-at at 19.349 s ends the first walk step. The 0x1C of 90 units (0x0242) and of 120 units (0x0269) put the script at 0x026C at about 22.96 s (computed). It waits there to the key at 23.541 s, about 0.6 s. The next cue, sha1, leaves at 23.639 s and the walk request at 23.952 s.",
+   "reference_w240": "0 s. The second walk starts at 22.75 s, before any key at 23.541 s, so the message had closed by then. The key at 20.476 s, which the schedule had on that day, falls between the message (about 20.3 s) and the end of the 120-unit wait (about 22.4 s).",
+   "sum": "0.77 + 0.6 = about 1.4 s; measured 1.30 s. The split has an error of about 0.1 s."
+  },
+  "schedule_evidence": "Commit 3d55026cd (2026-12-24 20:57 -0800) removed the keys at 19.075 and 20.476 s from docs/trial-goldens/event-36-ceizak-keys.json, after the w240 run. The w390 drive log has its first key at 23.541 s. docs/event36-clip-start-drift-analysis-implement-084c-w300-20261225.json window_3 gives the same cause and says to compare 22 to 34 s with w182; the checks of w255 and w390 used w240.",
+  "limits": "The w240 poll log does not store the keys that were sent, and no reference trace holds the event exec pointer or the message state. The message times in the reference are computed from the script waits. How the 0.77 s of event start divides between the chat send, the server's packets and Kuluu's load is not shown: the reference trace has no time for the 0x032 packet or for the first script update.",
+  "fix_contract": {
+   "client": "None. No Kuluu system is at fault in 22 to 34 s.",
+   "owner": "The comparison data: reference reads of event 36 before 34 s. scripts/pair_drive.py replay_keys should write each key it sends and the hash of the schedule to the poll log.",
+   "rule": "A paired reading of an event is valid only between runs with the same key schedule.",
+   "unit_test": "scripts/test_pair_drive.py: replay_keys returns the schedule hash and one row for each key sent, on each side. The w390 driver logged its keys itself; the stored w240 log has none.",
+   "paired_reading": "Now: score 17846781 from 22 to 34 s against w182 with w390 (offsets 0.04 to 0.17 s, last column above). Later: record a new reference on the present schedule; wlk0 23.9 to 24.1 and aa70 32.1 to 32.3 s in both clients."
+  }
+ },
+ "smaller_items": {
+  "17846786_wlk0_at_407_5": "Lead, from the drawn steps. After the placement at 0x2374 the reference starts the move request from rest: steps of 0.070, 0.124, 0.165, 0.197, 0.221 yalm a frame up to 0.295 in 0.5 s, so the pick is walk for 0.14 s and then run. Kuluu steps at the full 0.305 from the first moving frame. The likely cause is that Kuluu keeps the smoothed speed of the earlier run through the placement. Next: read the speed state that a scene placement resets in the event move code.",
+  "17846780_abf0_while_hidden": "Lead. ded0 of motion DAT 3319 has a second Motion stage abf0 (loop count 0, 2 units) 269 units after abe0. The script hides 780 at 171.136 s, before that stage; Kuluu plays it at 173.31 s and holds it without limit, and the reference shows idl0 at 173.36 s and no abf0 sample. The trace does not separate a stage that a hidden actor skips from a loop-count-0 stage of 2 units that ends at once. Deciding reading: the routine stages of 780 in the reference from 173.0 to 173.6 s (scripts/reference_routine_trace.py)."
+ },
+ "unverified": [
+  "That the idl0 frame of 17846796 moves the picture. Missing capture: the event camera eye and look-at for each frame.",
+  "The reference time of message 8369 and of its close. Missing trace field: exec pointer or message state of 17846829.",
+  "The two causes under smaller_items."
+ ],
+ "evidence": "artifacts/implement-084c-w396/ (handover-samples.txt; client-cues.txt; ho.py samples of one actor in both clients; tab.py and dis.py stage handlers of the pinned reference)"
+}
