@@ -910,8 +910,8 @@
    "family": "movement",
    "scenario": "Another PC moved by an in-zone rezone (!pos with zone): the observer redraws the PC after the spawn packet",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu d7bf330db draws the PC 0.10-0.16 s after the spawn 0x00D (10 rezones, late draws gone); the reference draws it 1.07-1.75 s after. The reference delay rule is not researched.",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu d7bf330db draws the PC 0.10-0.16 s after the spawn 0x00D (10 rezones, late draws gone); the reference draws it 1.07-1.75 s after. Kuluu is about 1 s early. The reference delay rule is not researched (kuluu-next-9go4a); if it is model load time only, reclassify as intentional.",
    "bead": "kuluu-next-9go4a",
    "evidence": "docs/engage-teleport-talk-turn-check-implement-084c-w338-20261224.json; artifacts/implement-084c-w338/teleport-result.json; against docs/other-pc-teleport-update-delay-paired-implement-084c-w292-20261225.json",
    "identity": "084c-w338-d7bf330db"
