@@ -310,6 +310,15 @@
    "kuluu_profile": "baseline, minimal-ui, keyboard Standard, 15 FPS",
    "server": "local server slot 0 on the Mac mini from trial"
   },
+  "0e8f-w94-4dcc96f77": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames of implement-c262-w43, baseline",
+   "kuluu_commit": "4dcc96f77",
+   "kuluu_profile": "baseline, minimal-ui, keyboard Standard, 15 FPS",
+   "server": "shared xi-trial"
+  },
   "0e8f-w69-ba3471e5d": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

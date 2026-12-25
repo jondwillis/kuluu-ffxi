@@ -1,0 +1,179 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-xfr0.11"
+ ],
+ "date": "2026-12-25",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "stored frames of implement-c262-w43 (2026-12-12, baseline, build/reference-november), source record in the kuluu-next-xfr0.11 notes",
+  "kuluu_build": "4dcc96f77 (.claude/worktrees/implement-0e8f-w69/build/implement-0e8f-w81/kuluu-4dcc96f77)",
+  "kuluu_profile": "baseline, minimal-ui, keyboard Standard, 15 FPS",
+  "server": "shared xi-trial, zone 100"
+ },
+ "fixture": {
+  "character": "Surveythrn (charid 14, account sv3nat1114)",
+  "job": "!changejob 16 99 (BLU99/WHM49; reference character was also BLU99/WHM49 with !addallspells)",
+  "spells": "157 blue spells already known (513..743); no spell added",
+  "set_spells": "none set",
+  "restore": "UPDATE char_stats mjob, hp, mp to the pre-run dump; second dump differs only in chars playtime and last_logout. Dump: artifacts/implement-0e8f-w94/fixture_before.sql"
+ },
+ "ordered_inputs": [
+  "menu, Magic, Down to Blue Magic, Enter",
+  "Numpad+, Down to Set Spells, Enter",
+  "Enter on slot 01 (cursor on Type)",
+  "Down to 513 (2), 519 (+3), 521 (+1), 522 (+1), 547 (+20), 650 (+76), 699 (+47), capture at each",
+  "Escape, Enter, Enter (Type window), Down (Amorphs), Enter"
+ ],
+ "spells": [
+  {
+   "spell": 513,
+   "name": "Venom Shell",
+   "reference": "artifacts/build-implement-c262-w43/ref/s08_513_ref.png",
+   "kuluu": "artifacts/implement-0e8f-w94/k_513_kuluu.png",
+   "lines": [
+    "2 description rows",
+    "MND+2",
+    "Job Trait: Clear Mind (4)",
+    "Lv.42 MP cost 86 Blue Magic Points 3",
+    "(Aquans - Magical)"
+   ],
+   "text_order_wrap": "same"
+  },
+  {
+   "spell": 519,
+   "name": "Screwdriver",
+   "reference": "artifacts/build-implement-c262-w43/ref/s09_519_ref.png",
+   "kuluu": "artifacts/implement-0e8f-w94/k_519_kuluu.png",
+   "lines": [
+    "2 description rows",
+    "VIT+1 CHR+1 HP+10",
+    "Job Trait: Evasion Bonus (4)",
+    "Lv.26 MP cost 21 Blue Magic Points 3",
+    "(Aquans - Physical)"
+   ],
+   "text_order_wrap": "same"
+  },
+  {
+   "spell": 521,
+   "name": "MP Drainkiss",
+   "reference": "artifacts/build-implement-c262-w43/ref/s09_521_ref.png",
+   "kuluu": "artifacts/implement-0e8f-w94/k_521_kuluu.png",
+   "lines": [
+    "2 description rows",
+    "MP+5",
+    "Job Trait: None",
+    "Lv.42 MP cost 20 Blue Magic Points 4",
+    "(Amorphs - Magical)"
+   ],
+   "text_order_wrap": "same"
+  },
+  {
+   "spell": 522,
+   "name": "Death Ray",
+   "reference": "artifacts/build-implement-c262-w43/ref/s09_522_ref.png",
+   "kuluu": "artifacts/implement-0e8f-w94/k_522_kuluu.png",
+   "lines": [
+    "1 description row",
+    "HP-5 MP+5",
+    "Job Trait: None",
+    "Lv.34 MP cost 49 Blue Magic Points 2",
+    "(Amorphs - Magical)"
+   ],
+   "text_order_wrap": "same"
+  },
+  {
+   "spell": 547,
+   "name": "Cocoon",
+   "reference": "artifacts/build-implement-c262-w43/ref/s10_547_ref.png",
+   "kuluu": "artifacts/implement-0e8f-w94/k_547_kuluu.png",
+   "lines": [
+    "1 description row",
+    "VIT+3",
+    "Job Trait: None",
+    "Lv.8 MP cost 10 Blue Magic Points 1",
+    "(Vermin - Magical)"
+   ],
+   "text_order_wrap": "same"
+  },
+  {
+   "spell": 650,
+   "name": "Seedspray",
+   "reference": "artifacts/build-implement-c262-w43/ref/s11_650_ref.png",
+   "kuluu": "artifacts/implement-0e8f-w94/k_650_kuluu.png",
+   "lines": [
+    "3 description rows",
+    "VIT+1",
+    "Job Trait: Beast Killer (4)",
+    "Lv.61 MP cost 61 Blue Magic Points 2",
+    "(Plantoids - Physical)"
+   ],
+   "text_order_wrap": "same"
+  },
+  {
+   "spell": 699,
+   "name": "Barbed Crescent",
+   "reference": "artifacts/build-implement-c262-w43/ref/s14_716_ref.png",
+   "kuluu": "artifacts/implement-0e8f-w94/k_699_kuluu.png",
+   "lines": [
+    "2 description rows",
+    "STR-3 DEX+4",
+    "Job Trait: Dual Wield (4)",
+    "Lv.99 MP cost 52 Blue Magic Points 2",
+    "(Undead - Physical)"
+   ],
+   "text_order_wrap": "same"
+  }
+ ],
+ "items": {
+  "detail_text_order_and_grouping": {
+   "verdict": "same",
+   "note": "Name and family row, description, stat line, Job Trait line, facts line, pane under both columns at full width, growing with the line count."
+  },
+  "detail_appearance": {
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "frames": [
+    "artifacts/build-implement-c262-w43/ref/s09_519_ref.png",
+    "artifacts/implement-0e8f-w94/k_519_kuluu.png"
+   ],
+   "reference": "All detail text is white. Body lines, stat, trait and facts are indented about one character from the name (x 146 against 134). Facts fields are two spaces apart. Proportional face.",
+   "kuluu": "Name light blue, family and facts line grey-blue, body indent about 2 px, one space between facts fields, fixed-pitch face."
+  },
+  "type_header_placement": {
+   "verdict": "same",
+   "note": "Right-aligned Type header above (Remove All) in the spell column, as reference s05_ref.png.",
+   "frames": [
+    "artifacts/build-implement-c262-w43/ref/s05_ref.png",
+    "artifacts/implement-0e8f-w94/k_editor_kuluu.png"
+   ]
+  },
+  "spell_icons": {
+   "verdict": "same",
+   "note": "Box and curl icons and their element colours on the ten rows around Seedspray; the reference cursor bar also tints the icon under it.",
+   "frames": [
+    "artifacts/build-implement-c262-w43/ref/s11_650_ref.png",
+    "artifacts/implement-0e8f-w94/k_650_kuluu.png"
+   ]
+  },
+  "type_family_window": {
+   "verdict": "not rescored",
+   "note": "18 family pill rows in order. Build 4dcc96f77 titles it 'Type Refine'; the existing row (kuluu-next-zqlo.31.77, Kuluu 41821ed12) already scores the newer 'Refine by Type' title.",
+   "frames": [
+    "artifacts/implement-0e8f-w94/k_type_am_kuluu.png"
+   ]
+  },
+  "type_filter_application": {
+   "verdict": "not scored",
+   "note": "Amorphs filter lists MP Drainkiss, Death Ray, Sandspin, Digest, Amplification, Corrosive Ooze, Amorphic Spikes; the column shrinks to the row count. No stored reference frame of a filtered list was available on this host.",
+   "frames": [
+    "artifacts/implement-0e8f-w94/k_filtered_kuluu.png"
+   ]
+  },
+  "slot_level_tints": {
+   "verdict": "not observed",
+   "note": "No stored reference frame shows a filled slot. Every empty slot number is the same violet on both sides. The reference help says set numbers are coloured by level (Lv.20/30/40/50/60/70/80/90). Kuluu has one slot colour (theme SLOT_TILE). A live reference observation is needed."
+  }
+ }
+}
