@@ -417,6 +417,14 @@
    "bead": "kuluu-next-zqlo.31.45",
    "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/eqaction_kuluu.png",
    "identity": "084c-w228-ff6675e15"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: item list row bar and Status heading band",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.13",
+   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "identity": "november"
   }
  ]
 }

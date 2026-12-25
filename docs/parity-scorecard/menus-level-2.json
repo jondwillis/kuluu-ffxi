@@ -182,11 +182,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Macros: Edit Equip. Set > Edit slot editor",
-   "status": "matched",
-   "bead": "kuluu-next-kdo9",
-   "evidence": "Reference: docs/menu-family-november-reobserve-survey-131d-w439-20261208.json; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
-   "reason": "t05, t14, t15: Edit opens the 16-slot grid titled with the set name and the slot item list under 'Storage Options' (Remove piece., Keep same piece., items); a pick shows the item icon.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.49",
+   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "reason": "Piece list filters by job and level, adds (LvN), orders differently and shows no item detail; reference lists every item of the slot mask",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "menus-level-2",
