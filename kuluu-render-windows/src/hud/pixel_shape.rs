@@ -60,6 +60,7 @@ const PAGE_ARROW_ROWS: u8 = 9;
 /// A window's page arrow, pointing out from the side it stands on.
 #[derive(Component)]
 pub(super) struct PageArrow {
+    #[cfg_attr(not(test), allow(dead_code, reason = "read by the window tests"))]
     pub(super) points_left: bool,
 }
 
