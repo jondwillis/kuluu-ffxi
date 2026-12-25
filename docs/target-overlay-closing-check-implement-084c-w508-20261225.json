@@ -1,0 +1,34 @@
+{
+  "schema": "observation",
+  "date": "2026-12-25",
+  "observer": "implement-084c-w508",
+  "beads": ["kuluu-next-dwfc.4.42"],
+  "host": "Laptop (Apple M1 Max, 10 CPUs), load average about 20",
+  "kuluu": "commit 9b08a54a8 (build/implement-084c-stage8/bin/kuluu-9b08a54a8), --timing, baseline profile",
+  "reference": "Stored frames only; no reference launch. Pin 4cb22de1, game 30261102_0.",
+  "break_body_overlay": {
+    "source": "artifacts/implement-084c-w492/ (rn1, rn2, kn8, kn9; 4.0 to 9.2 s after send)",
+    "overlay_window": "Routine frames 181 to 209 (3.0 to 3.5 s after the effect start), about a quarter strength",
+    "result": "Not decidable for presence, colour, start or end. The pink monster tint at 4.8 to 5.2 s precedes the texture attach (frame 102) and is not this overlay. The slab ring is on screen at the overlay window. A visible cap patch rises and falls there in both clients, but slabs crossing and fading change it by as much, and no overlay-free control exists.",
+    "kuluu_launch": "Not taken for Break: the stored reference half is covered by the slabs, so a Kuluu-only cast cannot decide the row."
+  },
+  "level_up_caster_control": {
+    "reference_half": "artifacts/parity-o9ra1-combo-20261220/kill/ref f000050 to f000130 (self view, West Ronfaure, about 14:33 game time)",
+    "kuluu": "Ephemeral local slot 1 (--why db, discarded). Shadenative (Hume male, no gear), WAR 7 set on the copy, West Ronfaure (147, -49.7, 116). Three level-ups by !givexp 3000, 5000 and 6000, capture_burst from 9 s after the command. lv1 at about 14:20 game time (daylight); lv2 and lv3 near dusk.",
+    "method": "Leg box, pixels that are not grass. Glow gain is against frames without glow. t = 0 is the first banner frame. Glow span is where mean blue-minus-red is above 25 percent of its peak.",
+    "glow_span_s": {"reference": [0.34, 1.01], "lv1": [1.12, 1.94], "lv2": [0.38, 1.22], "lv3": [0.37, 1.13]},
+    "start_offset_s": {"lv2": 0.04, "lv3": 0.03},
+    "end_offset_s": {"lv2": 0.21, "lv3": 0.12},
+    "peak_blue_gain": {"reference": 22.7, "lv1": 20.6, "lv2": 15.6, "lv3": 15.4},
+    "peak_blue_gain_ratio": {"lv1_same_daylight": 0.91, "lv2_dusk": 0.69, "lv3_dusk": 0.68},
+    "peak_coverage_blue_minus_red_over_20": {"reference": 0.16, "lv1": 0.18, "lv2": 0.11, "lv3": 0.12},
+    "lv1_stall": "The first level-up after login has a 0.95 s frame gap just after the banner appears, so its glow offsets are not used. lv2 and lv3 have no such gap at the onset. Seen once; the host was loaded.",
+    "result": "Unchanged and within tolerance: deep blue glow with the stripe pattern on the body, same colour, coverage and span as the reference by eye (artifacts/implement-084c-w508/glow_cmp.png). The V scroll repeats on later uses."
+  },
+  "rows": {
+    "Target body overlay: Break on a monster": "unverified",
+    "Level-up effect and colour of the line": "matched (rechecked)"
+  },
+  "evidence": "artifacts/implement-084c-w508/ (local to this host; not published)",
+  "goldens": "None. The deciding values are pixel colours and onsets, which pair_drive.py state paths do not read."
+}
