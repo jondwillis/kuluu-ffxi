@@ -1360,8 +1360,9 @@ pub struct PassiveCursorState {
     /// on the focused log window expands it, cancel contracts).
     pub chat_expanded: bool,
 
-    /// Highlighted channel tab of the full-screen log, an index into
-    /// [`kuluu_render_windows::hud::log_view::FULL_LOG_TABS`]. Entering the full log resets it.
+    /// Highlighted channel tab of the full-screen log, an index into the tabs that
+    /// [`kuluu_render_windows::hud::log_view::full_log_tabs`] returns for the chat layout.
+    /// Entering the full log resets it.
     pub full_log_tab: usize,
 
     /// Line cursor of the full-screen log, counted back from the newest line
