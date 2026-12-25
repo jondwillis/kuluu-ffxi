@@ -1225,6 +1225,19 @@ pub(super) fn capabilities_and_retained_membership_do_not_synthesize_readiness()
     reconcile_order(&mut order, &[1, 3]);
     assert_eq!(order, [1, 3]);
 }
+/// A learned spell stays last after the reset a zone change makes
+/// (docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).
+#[test]
+pub(super) fn a_learned_spell_stays_last_after_the_state_resets() {
+    let mut state = MagicState::default();
+    reconcile_order(&mut state.order, &[576, 578]);
+    reconcile_order(&mut state.order, &[576, 577, 578]);
+    state.order_owner = Some(7);
+    state.reset();
+    reconcile_order(&mut state.order, &[576, 577, 578]);
+    assert_eq!(state.order, [576, 578, 577]);
+    assert_eq!(state.order_owner, Some(7));
+}
 /// The retained list appends newly known ids last and closes gaps, so the
 /// history C -> A -> WAR99/WHM37 -> B reproduces the four recorded lists
 /// (kuluu-next-f6s0.90, docs/ability-list-order-aix-dat-20261219.md).

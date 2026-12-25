@@ -244,9 +244,26 @@ impl MagicPublishMemo {
 pub(super) struct MagicState {
     pub(super) context: Option<CatalogueContext>,
     pub(super) order: Vec<u16>,
+    /// The character whose spells `order` holds.
+    pub(super) order_owner: Option<u32>,
     pub(super) sort: MagicSortState,
     pub(super) blue_magic_source: Option<(u64, u64)>,
 }
+impl MagicState {
+    /// Drops the publication state. The spell order stays with its character:
+    /// the reference still listed a learned spell last after a zone change
+    /// (docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json).
+    pub(super) fn reset(&mut self) {
+        let order = std::mem::take(&mut self.order);
+        let order_owner = self.order_owner;
+        *self = Self {
+            order,
+            order_owner,
+            ..Self::default()
+        };
+    }
+}
+
 #[derive(Default, Clone, PartialEq)]
 pub(super) struct MagicSortState {
     pub(super) option: usize,

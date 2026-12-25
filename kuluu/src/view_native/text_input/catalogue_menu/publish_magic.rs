@@ -349,8 +349,7 @@ pub(super) fn publish_magic_pages(
             .expect("Magic explicit legacy handback");
         models.magic.clear();
         memory.clear_magic();
-        state.sort = MagicSortState::default();
-        *state = MagicState::default();
+        state.reset();
         return;
     }
     let qualified = scene
@@ -370,8 +369,7 @@ pub(super) fn publish_magic_pages(
         providers.clear_route(MenuRoute::Magic);
         models.magic.clear();
         memory.clear_magic();
-        state.sort = MagicSortState::default();
-        *state = MagicState::default();
+        state.reset();
         return;
     };
     let snapshot = &scene.snapshot;
@@ -381,6 +379,9 @@ pub(super) fn publish_magic_pages(
         memory.clear_magic();
         state.sort = MagicSortState::default();
         state.context = Some(context);
+    }
+    if state.order_owner != Some(context.self_id) {
+        state.order_owner = Some(context.self_id);
         state.order.clear();
     }
     let literals = MagicCategory::ALL
