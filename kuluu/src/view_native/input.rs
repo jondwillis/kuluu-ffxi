@@ -8290,7 +8290,8 @@ mod tests {
 
     /// A movement key asks the server to end the rest. The character stays down, and in place,
     /// until the status changes; then the held key moves it. The reference repeats the request of
-    /// a heal rest about once a second while the key is held (kuluu-next-f6s0.67.113).
+    /// a heal rest or a sit about once a second while the key is held
+    /// (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json).
     #[test]
     fn a_movement_key_leaves_a_rest_at_the_server_status() {
         use ffxi_proto::decode::animation;
@@ -8339,18 +8340,16 @@ mod tests {
 
             drive.press(KeyCode::KeyW);
             let sent = run(&mut drive);
-            let expected = if kind == RestKind::Heal {
-                vec![
-                    AgentCommand::Heal {
-                        mode: HealMode::Off
-                    };
-                    3
-                ]
-            } else {
-                vec![AgentCommand::Sit {
+            let request = if kind == RestKind::Heal {
+                AgentCommand::Heal {
                     mode: HealMode::Off,
-                }]
+                }
+            } else {
+                AgentCommand::Sit {
+                    mode: HealMode::Off,
+                }
             };
+            let expected = vec![request; 3];
             assert_eq!(sent, expected, "{kind:?}");
             assert_eq!(drive.app.world().resource::<RestStance>().kind, kind);
 
