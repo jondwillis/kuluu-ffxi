@@ -2413,6 +2413,53 @@ mod tests {
     }
 
     #[test]
+    fn the_count_prompt_lights_no_item_list_row() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(Assets::<Image>::default());
+        world.init_resource::<crate::hud::item_dat_root::ItemDatRoot>();
+        world.init_resource::<crate::hud::item_dat_root::ItemIconCache>();
+        let mut scene = SceneState::default();
+        scene
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 80,
+                items: vec![kuluu_snapshot::InventoryItem {
+                    container: 0,
+                    index: 1,
+                    item_no: 4358,
+                    quantity: 12,
+                    locked: false,
+                    unselectable: false,
+                    lock_flg: 0,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                    bazaar_price: 0,
+                }],
+            });
+        world.insert_resource(scene);
+        let mut trade = TradeState::open(7);
+        trade.picker = Some(0);
+        world.insert_resource(trade);
+        world.run_system_once(spawn_trade_window).unwrap();
+        let lit = |world: &mut World| {
+            world.run_system_once(update_trade_window).unwrap();
+            world
+                .query_filtered::<&Visibility, With<TradeRowBar>>()
+                .iter(world)
+                .filter(|shown| **shown != Visibility::Hidden)
+                .count()
+        };
+        assert_eq!(lit(&mut world), 1);
+        world.resource_mut::<TradeState>().quantity = Some(StackCount::new(12));
+        assert_eq!(lit(&mut world), 0);
+    }
+
+    #[test]
     fn row_counts_follow_the_stacking_rule_and_the_bar_needs_a_second_page() {
         assert_eq!(cell_count(1021, 3), "3");
         assert_eq!(cell_count(1021, 1), "1", "a stackable single still counts");
