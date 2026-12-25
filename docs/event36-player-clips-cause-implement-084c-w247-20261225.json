@@ -1,0 +1,113 @@
+{
+ "id": "event36-player-clips-cause-implement-084c-w247-20261225",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w247",
+ "bead": "kuluu-next-1unu7",
+ "method": "Static. Stored traces only: Kuluu 6078dbc7d artifacts/implement-084c-w233/trace, reference pin 4cb22de1 artifacts/implement-084c-w182/event30 (same key schedule). Game data 30261102_0: package file 87827, emote file 10057, event DAT of zone 261 block 17846829. No client, no build. Times are seconds after !cs 36.",
+ "corrects": [
+  "docs/event36-batch11-check-implement-084c-w233-20261224.json b_pfc0_pfd0: pfd0 does play in Kuluu, at 402.58 s for 0.41 s (frames 0.25 to 3.0); it is cut, not dropped.",
+  "The cs955 NPC tail and the event 36 player tail do not conflict: they are two actor classes."
+ ],
+ "fault1_pfd0": {
+  "routines": {
+   "slo0": "pfc? dur 566, 0xBA dword 1 at frame 142",
+   "slo1": "pfd? dur 128, 0xBA dword 1 at frame 108"
+  },
+  "difference": "None that matters to dispatch. The script places the player with 0xBA (283.596, -279.599) just before slo1, and 45 yalms away before slo0.",
+  "cause": "The placement before slo1 moves the player 1.31 yalms (reference drawn 282.440,278.989 to 283.596,279.599 at 402.25 s). DialogWalk took any change under 2.5 yalms for a walk step: 1.31 yalm / 0.1 s = 13 yalm/s, a run. run0 at 402.51 s; the false run ends 0.48 s later (0.1 s lerp and 0.4 s tail), the base pick changes, and an event motion yields to a changed pick.",
+  "kuluu_s": {
+   "run0": [
+    402.507,
+    402.576
+   ],
+   "pfd0": [
+    402.576,
+    402.983
+   ]
+  },
+  "reference_s": {
+   "pfd0": [
+    402.25,
+    404.19
+   ]
+  }
+ },
+ "fault2_wav0": {
+  "source": "Script opcode 0x6E, emote 8, on the player, then 0x99. File 10057 em02: wav? dur 148, one loop, no 0xBA stage.",
+  "reference": "wav0 finishes at 406.65 s and holds frame 36.5 at rate 0 to 414.54 s, where the script stops the player's action with idl0 (0x6B) and hides the player.",
+  "rule": "Stage 0xBA with dword 1 sets a state of the actor, not of its routine. Every later one-shot motion of that actor keeps its last frame, until a 0xBA with dword 0 or a new actor. slo0 and slo1 set it before the wave.",
+  "evidence": "Reference trace: no actor of the event holds a last frame before its first routine with the stage, and all of 17, 17846782, 17846784 and 17846787 hold after it. The generated reference code, read as evidence, writes one actor flag in the stage handler and tests it where a base motion would start; only actor construction clears it otherwise.",
+  "kuluu_cause": "The hold was scoped to the routine instance that carries the stage, and the emote takes the fitted-motion path, which had no hold.",
+  "second_gap": "apply_cutscene_actor_cues dropped ActorStopAction for the local player, so a held wave would have no end at the scene change."
+ },
+ "fault3_walk_end": {
+  "reference_player_walks_s": [
+   [
+    64.19,
+    68.09
+   ],
+   [
+    290.54,
+    296.26
+   ],
+   [
+    297.07,
+    304.39
+   ]
+  ],
+  "kuluu_player_walks_s": [
+   [
+    64.04,
+    68.39
+   ],
+   [
+    290.41,
+    295.83
+   ],
+   [
+    296.78,
+    304.5
+   ]
+  ],
+  "reference_rule": "The reference draws every event walker eased behind its walk: after the last step the drawn step shrinks by about 0.77 a frame. The player's clip ends 1 to 2 frames after that decay begins, while the drawn step is still 2.9 cm at 64 s. Another event actor keeps the clip until its drawn step is under about 1 cm: 5 to 6 frames at 4.3 cm a frame, 8 to 10 at 13 cm, about 12 at 30 cm (0.15 to 0.4 s).",
+  "npc_sample_step_cm_last_walk_frame_then_first_idle_frame": {
+   "17846781@66.72": [
+    1.13,
+    0.87
+   ],
+   "17846781@93.54": [
+    1.0,
+    0.8
+   ],
+   "17846781@301.65": [
+    1.3,
+    1.0
+   ],
+   "17846782@291.74": [
+    1.0,
+    0.8
+   ],
+   "17846786@397.61": [
+    1.2,
+    0.9
+   ]
+  },
+  "what_distinguishes_them": "The actor, not the data: both kinds walk by a move request and a wait on it. The player's clip follows its walk state; another actor's clip follows its drawn movement.",
+  "placement_rule": "A placement ends the clip on the next frame for both kinds (17 and 17846781 at 296.22 s, 17846780 at 168.45 s, 17846786 at 407.72 s).",
+  "middle_walk": "Not a clip fault. Both clients end it on the scene-change placement: reference 296.22 s, Kuluu 295.83 s. The walk is 5.68 s and 5.42 s long because the span from its start to the placement differs by 0.26 s. The w182 driver sent each key to Kuluu first, so the reference key times are later by an unlogged, varying delay.",
+  "middle_walk_undecided": "Whether 0.26 s is only that delay. One measurement decides it: in a run that logs the reference's own key time, the span from the Enter at 292.74 s to the placement near 296 s in both clients.",
+  "expected_after_fix_s": {
+   "64": 3.99,
+   "297": 7.37
+  }
+ },
+ "fault4_run0": {
+  "at_402.5": "The false run of fault 1.",
+  "at_300.4": "A frame of 0.257 s (300.087 to 300.344, a screenshot stall, log spike 213 ms) joined up to three session samples into one. note_sample divides each sample by the fixed 0.1 s period, so the pace read two to three times 1.3 yalm/s, over the 3.0 yalm/s run boundary, and a slower pace needs two samples: run0 from 300.363 to 300.559 s.",
+  "not_covered": "A stall over the first sample of a walk still sets a fast pace for two samples."
+ },
+ "found_beside": {
+  "npc_tail_after_placement": "track_entity_motion_system keeps its 0.4 s tail after a placement: 17846781 at 296.21 s in Kuluu, 0.38 s after the placement at 295.83 s; the reference ends the clip on the next frame. Clearing last_event_step on a placement would fix it. Not changed here: the Bead is about the player.",
+  "ri00": "The player's ri00 lasts 2.31 s in Kuluu (117.6 s) and 6.85 s, 14 loops, in the reference. Cause not examined."
+ }
+}

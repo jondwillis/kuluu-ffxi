@@ -919,6 +919,23 @@ mod event_gestures {
     }
 
     #[test]
+    fn a_held_emote_keeps_its_last_frame_until_a_walk() {
+        // The player at 404 s: the wave emote's fitted motion ends, and its last frame stays.
+        let mut actor = gesture_actor(&[("wav0", 38)]);
+        let mut sequence = 0;
+        frame(&mut actor, &mut sequence);
+        actor.begin_fitted_motion(DatId::from_str("wav?"), gesture(1, 0));
+        actor.hold_event_motion_end();
+        for passed in 0..400 {
+            frame(&mut actor, &mut sequence);
+            assert_eq!(newest(&actor), "wav0", "{passed} frames after the start");
+        }
+        actor.inputs = inputs_for_pose(PoseState::Walk, false);
+        frame(&mut actor, &mut sequence);
+        assert_eq!(newest(&actor), "wlk0");
+    }
+
+    #[test]
     fn a_walk_replaces_a_held_last_frame() {
         // Actor 17846782 at 404 s: the walk replaces the held adi0.
         let mut actor = gesture_actor(&[("adi0", 35)]);
