@@ -1,0 +1,143 @@
+{
+ "schema": "event-preempted-wait-witness-selection/1",
+ "bead": "kuluu-next-f6s0.18.11.8.10",
+ "actor": "implement-0e8f-w51",
+ "date": "2026-12-24",
+ "kind": "Static DAT selection with a Python event scheduler model. No client was launched and nothing was built. Predicted times are not observations.",
+ "identity": {
+  "game_version": "30261102_0",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "server_npc_data": "build/lsb-server/data/zones/*/npcs.yaml (73e01519)"
+ },
+ "method": {
+  "candidates": "The 287 events of artifacts/implement-0e8f-w47/preempt_scan.json.gz.",
+  "model": "artifacts/implement-0e8f-w51/sim.py runs every participant block in execution order at 30 FPS: 16 records per actor, lowest priority number selected, highest slot on a tie, waits that step only when selected, routine length = sum of the stage delays in the resource DAT. all.py lists each update on which a task parked on a live routine is not selected.",
+  "result": "The model found 26 preempted waits in 20 events with parameters 0. Scripts of 6 events were read; 2 pass all conditions.",
+  "limits": [
+   "Parameters are 0, so other branches were not run. 0x44 and 0x82 always fall through.",
+   "0x2C and 0x66 routine lengths were not read (120 units assumed); events that depend on them were not selected.",
+   "A walk whose actor has no known start uses an assumed 3 yalms. Both selected witnesses use known positions or no walk in the preempting task.",
+   "0x70 (turn wait) is modelled as no wait."
+  ]
+ },
+ "release_rule": "docs/event-0x55-wait-count-static-trace-implement-0e8f-w23-20261224.json: a routine of U units started on update S is gone, and the wait advances, on S + ceil(U/2) + 1 at 30 FPS. A paused routine would add the preempted updates.",
+ "witnesses": [
+  {
+   "rank": 1,
+   "zone": 204,
+   "zone_name": "Fei'Yin",
+   "event": 14,
+   "start": "!pos -186 0 190 204, wait until Rukususu (17613240, standing at -194.133 0.014 191.077) is loaded, then !cs 14 with no parameters. No quest state.",
+   "input_before_wait": "none (parameter 1 is not 1, so the jump at 736 goes to 806)",
+   "actor": "17613240 (0x10CC1B8) for both tasks",
+   "waiting_task": {
+    "priority": 16,
+    "ordinal": 17,
+    "start": "0x45 at 806",
+    "wait": "0x55 at 867",
+    "after": "882 0x45 ovl1, 899 0x45 s001, 916 0x4E hides the player, 939 0x29 to tag 14, whose 0x1D at 661 opens the dialog 'Qu'est-ce que c'est?'"
+   },
+   "routine": {
+    "key": "s000",
+    "file": 30719,
+    "actors": "player, player",
+    "units": 378,
+    "frames_30fps": 189,
+    "content": "one camera route stage c000"
+   },
+   "preempting_task": {
+    "priority": 11,
+    "tag": 11,
+    "request": "0x27 at 860",
+    "ops": "619 0x32 speed 13, 622 0x1F to (-192.975, 189.916), 630 0x1F poll, 632 end",
+    "length": "walk of 1.640 yalms at 1.3 yalms/s = 1.26 s, 38 updates; starts no routine"
+   },
+   "timeline_updates_from_routine_start": {
+    "wait_100_ends": 51,
+    "0x55_first_polled": 120,
+    "preempted": [
+     121,
+     158
+    ],
+    "routine_ends_and_release_if_clock_runs": 190,
+    "release_if_paused": 228
+   },
+   "predicted_release_s": {
+    "clock_runs": 6.33,
+    "paused": 7.6,
+    "difference": 1.27
+   },
+   "checks": [
+    "The preempting walk must end before update 190. The margin is 31 updates; a long 0x70 turn wait at 859 uses it.",
+    "The dialog also needs the player walk (tag 14, ends near update 176) to finish, because of the 0x2A at 922. Time the s001 start and camera cut first."
+   ]
+  },
+  {
+   "rank": 2,
+   "zone": 240,
+   "zone_name": "Port Windurst",
+   "event": 265,
+   "start": "!pos -111 -4 100 240, then !cs 265 with no parameters. No quest state. Do not Talk to Hakkuru-Rinkuru first: his event 265 finish handler gives a quest reward.",
+   "input_before_wait": "22 dialog pages, about 73 s in the model",
+   "actor": "17760273 (0x10F0011, Hakkuru-Rinkuru) for both tasks",
+   "waiting_task": {
+    "priority": 16,
+    "start": "0x45 at 3295",
+    "wait": "0x55 at 3336",
+    "after": "3351 0x45 s079 (next camera route), 3388 0x79, 3398 0x29"
+   },
+   "routine": {
+    "key": "s077",
+    "file": 30844,
+    "actors": "player, player",
+    "units": 287,
+    "frames_30fps": 143.5,
+    "content": "one camera route stage c077"
+   },
+   "preempting_task": {
+    "priority": 11,
+    "tag": 61,
+    "request": "0x27 at 3329",
+    "ops": "4079 to 4232: 0x4A turns of four actors between 0x1C waits of 10, 50 and 100 units",
+    "length": "160 units, 81 updates; starts no routine and has no walk"
+   },
+   "timeline_updates_from_routine_start": {
+    "0x55_first_polled": 9,
+    "preempted": [
+     10,
+     90
+    ],
+    "release_if_clock_runs": 145,
+    "release_if_paused": 226
+   },
+   "predicted_release_s": {
+    "clock_runs": 4.83,
+    "paused": 7.53,
+    "difference": 2.7
+   }
+  }
+ ],
+ "rejected_after_reading": [
+  {
+   "zone": 242,
+   "event": 335,
+   "why": "nothing follows the 0x53 of the waiting task (condition 5)"
+  },
+  {
+   "zone": 179,
+   "event": 17,
+   "why": "nothing follows the 0x53 (condition 5)"
+  },
+  {
+   "zone": 244,
+   "event": 107,
+   "why": "nothing follows the 0x53 (condition 5)"
+  },
+  {
+   "zone": 256,
+   "event": 5039,
+   "why": "the preempting task lasts one update, so the two readings differ by 0.03 s, below the 0.1 s acceptance"
+  }
+ ],
+ "other_model_hits": "artifacts/implement-0e8f-w51/hits.json"
+}
