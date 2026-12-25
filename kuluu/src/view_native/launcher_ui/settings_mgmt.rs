@@ -1032,6 +1032,14 @@ mod tests {
     }
 
     #[test]
+    fn a_save_with_no_settings_reports_file_not_found() {
+        let line = |outcome| result_line(SettingsMode::Save, &outcome).0;
+        assert_eq!(line(Ok(true)), entry::SAVED);
+        assert_eq!(line(Ok(false)), entry::SAVE_NOT_FOUND);
+        assert_eq!(line(Err(anyhow::anyhow!("disk"))), entry::UNABLE_TO_SAVE);
+    }
+
+    #[test]
     fn the_slot_line_names_the_saver_and_time_or_shows_dashes() {
         assert_eq!(
             slot_line(None, Slot::A, None),

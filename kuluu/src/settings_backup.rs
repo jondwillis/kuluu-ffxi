@@ -391,6 +391,39 @@ mod tests {
     }
 
     #[test]
+    fn saving_a_character_with_no_settings_writes_no_slot() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = fixture(root.path());
+        let user = crate::macro_store::user_dir(&root.path().join("game"), 30);
+        assert!(!save_slot(&paths, Slot::A, 30, "Newcomer", 0).unwrap());
+        std::fs::create_dir_all(&user).unwrap();
+        assert!(!save_slot(&paths, Slot::A, 30, "Newcomer", 0).unwrap());
+        write(&user.join("timestamp.dat"), "outside the backup set");
+        assert!(!save_slot(&paths, Slot::A, 30, "Newcomer", 0).unwrap());
+        assert!(read_slot(&paths, Slot::A).unwrap().is_none());
+
+        assert!(save_slot(&paths, Slot::A, 26, "Lobbyrone", 0).unwrap());
+        let before = read_slot(&paths, Slot::A).unwrap();
+        assert!(!save_slot(&paths, Slot::A, 30, "Newcomer", 1).unwrap());
+        assert_eq!(read_slot(&paths, Slot::A).unwrap(), before);
+    }
+
+    #[test]
+    fn one_store_entry_or_one_backup_file_is_enough_to_save() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = fixture(root.path());
+        let user = crate::macro_store::user_dir(&root.path().join("game"), 30);
+        write(&user.join("mcr.sys"), "active");
+        assert!(save_slot(&paths, Slot::A, 30, "Newcomer", 0).unwrap());
+
+        write(
+            &paths.config_dir.join("markers.json"),
+            r#"{"version":1,"chars":{"31":{}}}"#,
+        );
+        assert!(save_slot(&paths, Slot::B, 31, "Marked", 0).unwrap());
+    }
+
+    #[test]
     fn loading_an_empty_slot_changes_nothing() {
         let root = tempfile::tempdir().unwrap();
         let paths = fixture(root.path());
