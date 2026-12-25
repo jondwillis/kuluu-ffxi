@@ -1633,6 +1633,36 @@
    "bead": "kuluu-next-wr1qr",
    "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Tab on a typed prefix of a Key Item name completes it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'Limit' + Tab lists the owned key item Limit breaker in the one sorted list. Kuluu (implement-084c-stage8 phrase_picker.rs matches, from code) leaves key items out.",
+   "bead": "kuluu-next-wr1qr",
+   "evidence": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json; artifacts/implement-084c-w489/tab/p2.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Tab on a prefix that is both a dictionary entry and an item name",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'Linkshell' + Tab gives three rows: the dictionary phrase, the item, the typed word. Kuluu (implement-084c-stage8 matches, from code) keeps one row for equal texts.",
+   "bead": "kuluu-next-wr1qr",
+   "evidence": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json; artifacts/implement-084c-w489/tab/p1.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat key: Space and slash open a chat line over the Items window and the Status screen",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Space and slash open a line over either window, which stays; Escape returns to it. Kuluu (implement-084c-stage8 chat_over_equipment, from code) opens a line only by slash and only over Equipment.",
+   "bead": "kuluu-next-1yjl.129",
+   "evidence": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json; artifacts/implement-084c-w489/chatkey/",
+   "identity": "november"
   }
  ]
 }
