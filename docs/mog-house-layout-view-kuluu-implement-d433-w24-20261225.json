@@ -1,0 +1,175 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.24.37"
+ ],
+ "identity": {
+  "actor": "implement-d433-w24",
+  "kuluu": "commit 9641e01e5 (implement-d433-w12 build), baseline profile, run-client.py --timing (30 FPS)",
+  "reference": "not launched; reference half is docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json and artifacts/implement-d433-w9/",
+  "server": "shared xi-trial, char 65 Trialmk (Hume M), own Southern San d'Oria Mog House 1F",
+  "host": "Mac mini, quiet hold, no cargo or rustc; one other Kuluu client ran; 1-minute load 2.5 to 7.0"
+ },
+ "fixture": "As w9: Simple Bed (item 2) at X 14, row byte 4 and armor box (item 46, inserted) at X 4, row byte 16; flowerpot unplaced; mannequin not present. Restored and read back equal to artifacts/implement-d433-w24/fixture-before.tsv. In furnishing exdata the row is byte 8 (LSB setRow writes Y), byte 7 is the level.",
+ "evidence": "artifacts/implement-d433-w24/ (k-*.json camera polls, compare.py, compare.json, frames, fixture-*.tsv)",
+ "golden": "mog-layout-top-down-eye-1f: match, exit 0, Kuluu only",
+ "settled": "Every settled eye equals the reference within 0.001: bed modes 0,1,2 and box modes 0,1,2. Nothing selected: mode 0 (0,7.298,0.149), mode 1 (0,4.5,4.0) in Kuluu axes.",
+ "keys": "V and numpad 5 cycle 0>1>2>0. No change with the Rearrange/Remove menu open, with nothing selected (after Remove All), or in the Mog Safe list of the Layout submenu. After Escape the camera is the chase camera, not first person. In the world, numpad 5 still toggles first person and back; bare V does nothing there.",
+ "ease": {
+  "method": "world_input polls (about one per 35 ms) against the 30 Hz reference rows interpolated in time; eye distance in yalms. first_changed_aligned is the w9 method. best_offset shifts one capture by a single constant of -10 to 44 ms.",
+  "cases": {
+   "opening mode 0": {
+    "start_offset": 0.001,
+    "first_changed_aligned": {
+     "offset_ms": 0,
+     "max": 0.334,
+     "mean": 0.041,
+     "n": 34
+    },
+    "best_offset": {
+     "offset_ms": 7,
+     "max": 0.172,
+     "mean": 0.027,
+     "n": 34
+    },
+    "settled_diff": 0.0,
+    "load_1m": 3.81
+   },
+   "box step mode 0": {
+    "start_offset": 0.0,
+    "first_changed_aligned": {
+     "offset_ms": 0,
+     "max": 0.202,
+     "mean": 0.022,
+     "n": 34
+    },
+    "best_offset": {
+     "offset_ms": -3,
+     "max": 0.202,
+     "mean": 0.026,
+     "n": 34
+    },
+    "settled_diff": 0.0,
+    "load_1m": 6.86
+   },
+   "0>1": {
+    "start_offset": 0.0,
+    "first_changed_aligned": {
+     "offset_ms": 0,
+     "max": 0.475,
+     "mean": 0.033,
+     "n": 35
+    },
+    "best_offset": {
+     "offset_ms": 10,
+     "max": 0.198,
+     "mean": 0.02,
+     "n": 35
+    },
+    "settled_diff": 0.0,
+    "load_1m": 6.71
+   },
+   "1>2": {
+    "start_offset": 0.0,
+    "first_changed_aligned": {
+     "offset_ms": 0,
+     "max": 0.576,
+     "mean": 0.037,
+     "n": 34
+    },
+    "best_offset": {
+     "offset_ms": 8,
+     "max": 0.28,
+     "mean": 0.026,
+     "n": 34
+    },
+    "settled_diff": 0.0,
+    "load_1m": 6.58
+   },
+   "2>0": {
+    "start_offset": 0.0,
+    "first_changed_aligned": {
+     "offset_ms": 0,
+     "max": 0.182,
+     "mean": 0.03,
+     "n": 34
+    },
+    "best_offset": {
+     "offset_ms": 8,
+     "max": 0.105,
+     "mean": 0.019,
+     "n": 34
+    },
+    "settled_diff": 0.0,
+    "load_1m": 4.87
+   },
+   "mode 1 re-entry": {
+    "start_offset": 0.01,
+    "first_changed_aligned": {
+     "offset_ms": 0,
+     "max": 0.24,
+     "mean": 0.022,
+     "n": 33
+    },
+    "best_offset": {
+     "offset_ms": 9,
+     "max": 0.11,
+     "mean": 0.012,
+     "n": 33
+    },
+    "settled_diff": 0.0,
+    "load_1m": 3.04
+   },
+   "mode 2 box>bed": {
+    "start_offset": 0.0,
+    "first_changed_aligned": {
+     "offset_ms": 0,
+     "max": 0.318,
+     "mean": 0.04,
+     "n": 34
+    },
+    "best_offset": {
+     "offset_ms": 10,
+     "max": 0.104,
+     "mean": 0.014,
+     "n": 34
+    },
+    "settled_diff": 0.0,
+    "load_1m": 6.37
+   },
+   "mode 2 bed>box": {
+    "start_offset": 0.0,
+    "first_changed_aligned": {
+     "offset_ms": 0,
+     "max": 0.368,
+     "mean": 0.03,
+     "n": 33
+    },
+    "best_offset": {
+     "offset_ms": 7,
+     "max": 0.098,
+     "mean": 0.015,
+     "n": 33
+    },
+    "settled_diff": 0.0,
+    "load_1m": 6.02
+   }
+  },
+  "over_limit": "At equal times, 9 of 271 samples differ by more than 0.2 yalm, all in the first 0.22 s. The implied frame count log(remaining)/log(0.7) stays within about 0.5 frame of 30 Hz time, and one frame moves the eye up to 2.7 yalm, so the poll time stamp limits the reading.",
+  "distance": "Opening in mode 0: eye minus 7 times forward lies on the line from the chase target to the selection, so eye-target distance is 7.0 on the first eased sample. 2>0: distance 7.0 on the first changed sample."
+ },
+ "opening_start": "The reference chase pose (eye 0,2.65,4.0) was set with the key-drive camera command (pitch 0.3588, distance 4.0) before k-open2 and k-reenter2. Without it the re-entry started 0.51 yalm away (k-reenter.json).",
+ "arrows_mode2": "From the box, Right does nothing and Left selects the bed; from the bed, Left does nothing and Right selects the box. Compass flipped (S at top).",
+ "reentry": "Left in mode 1 with the box selected; re-entered in mode 1 with the bed selected.",
+ "zone_change": "Exit to Southern San d'Oria and back: Mog Menu, chase camera and Layout work; Layout mode is 0 again.",
+ "leaving": "Kuluu shows the chase camera on the first changed sample. The reference shows one eased row first; a 35 ms poll cannot exclude one eased frame in Kuluu.",
+ "roof": "Modes 1 and 2 with the box selected (g_mode1_box.png, a_mode2_box.png) show the same timbers as r-mode1_ref.png and r-mode2_ref.png. No frame of either client identifies the link-999 placements, so whether they draw is not decided live.",
+ "other_observation": "The reference mode 1 and 2 frames show a round dark patch on the rug near the Moogle; Kuluu frames do not. Not part of this Bead's rows.",
+ "not_observed": [
+  "2F pose values",
+  "gamepad button for the view change",
+  "placement-mode arrow reversal and option 0xC1",
+  "link-999 roof in modes 1 and 2",
+  "mannequin close view",
+  "gardening close-view offset"
+ ]
+}
