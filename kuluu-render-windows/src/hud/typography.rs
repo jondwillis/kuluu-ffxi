@@ -29,8 +29,8 @@ pub use kuluu_render_ui::ui_font::{LIST_FONT, MENU_FONT};
 pub struct MenuLabelFace;
 
 /// Text the reference draws proportional and upright takes [`LIST_FONT`]: Config page and colour
-/// list rows, the Font Colors sample, item list rows, the help bar title and hint, chat log lines
-/// and unboxed event messages. The entity's text runs take the face with it.
+/// list rows, the Font Colors sample, item and other list rows, the help bar title and hint, chat
+/// log lines and unboxed event messages. The entity's text runs take the face with it.
 #[derive(Component)]
 pub struct ProportionalFace;
 

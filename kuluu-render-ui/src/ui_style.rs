@@ -615,8 +615,9 @@ pub mod text_size {
     /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance
     /// near the reference's narrower proportional lettering.
     pub const NARROW_TRACKING_PX: f32 = -0.6;
-    /// Letter spacing, in logical pixels, of a Config page or colour list row, which the
-    /// proportional list face draws at [`LIST`] size.
+    /// Letter spacing, in logical pixels, of a list row in the proportional list face at [`LIST`]
+    /// size: Config page and colour lists, Currencies, phrase picker and spell or attachment
+    /// lists.
     pub const LIST_ROW_TRACKING_PX: f32 = 0.3;
     /// Letter spacing, in logical pixels, of running text in the proportional list face: log
     /// lines, the help bar hint and unboxed event messages. Predicted from the face's advances,
