@@ -1244,6 +1244,7 @@ impl EventVm {
         }
         let heading = heading_toward(dx, dz);
         self.set_work_heading(actor, heading);
+        self.start_turn(actor);
         Some(heading)
     }
 

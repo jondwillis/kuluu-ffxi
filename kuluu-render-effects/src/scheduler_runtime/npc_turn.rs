@@ -80,6 +80,7 @@ impl Plugin for NpcTurnRoutinePlugin {
     fn build(&self, app: &mut App) {
         #[cfg(not(target_arch = "wasm32"))]
         app.init_resource::<event_turn::EventActorTurns>()
+            .add_message::<CutsceneMotionDone>()
             .add_systems(
                 Update,
                 (

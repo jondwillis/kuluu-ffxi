@@ -3704,6 +3704,52 @@ fn apply_actor_pose_cue(state: &mut CutsceneActorState, id: u32, cue: CutsceneCu
     }
 }
 
+/// Gives the actor of a 0x39 facing or a 0x4B yaw its heading: the facing at once, the yaw by the
+/// ease of [`event_turn`]. The local player is left to `crate::cutscene_self_placement`.
+#[cfg(not(target_arch = "wasm32"))]
+fn apply_heading_cue(
+    state: &mut CutsceneActorState,
+    tracked: &kuluu_render_actors::scene::TrackedEntities,
+    q_xform: &mut Query<&mut Transform, With<WorldEntity>>,
+    mut turns: Option<&mut event_turn::EventActorTurns>,
+    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+    self_id: Option<u32>,
+    cue: CutsceneCue,
+) {
+    let (actor, heading, eased) = match cue {
+        CutsceneCue::ActorFace { actor, heading } => (actor, heading, false),
+        CutsceneCue::ActorTurn { actor, heading } => (actor, heading, true),
+        _ => return,
+    };
+    let named = cutscene_actor_server_id(self_id, actor);
+    if eased {
+        event_turn::await_turn(turns.as_deref_mut(), actor, named);
+    }
+    let Some(id) = named.filter(|id| Some(*id) != self_id) else {
+        return;
+    };
+    let Some(&entity) = tracked.by_id.get(&id) else {
+        return;
+    };
+    let Ok(mut t) = q_xform.get_mut(entity) else {
+        return;
+    };
+    let rotation = event_heading_to_quat(heading);
+    if eased {
+        event_turn::look(turns, snapshot, id, &mut t, rotation);
+    } else {
+        t.rotation = rotation;
+    }
+    state.touch(id);
+    tracing::debug!(
+        target: "kuluu_render::scheduler_runtime",
+        id,
+        heading,
+        eased,
+        "cutscene actor face"
+    );
+}
+
 // The five client-side actor cues (research/XiEvents/OpCodes/0x001F.md, 0x0037.md, 0x0039.md,
 // 0x004A.md, 0x005E.md): the event script's NPC choreography. Every write is client-side
 // transform state scoped to the running cutscene. At event end each actor uses its snapshot pose.
@@ -3855,25 +3901,18 @@ pub fn apply_cutscene_actor_cues(
                     );
                 }
             }
-            CutsceneCue::ActorFace { actor, heading } => {
-                let Some(id) = moved(actor) else {
-                    continue;
-                };
-                let Some(&entity) = tracked.by_id.get(&id) else {
-                    continue;
-                };
-                if let Ok(mut t) = q_xform.get_mut(entity) {
-                    t.rotation = event_heading_to_quat(heading);
-                    state.touch(id);
-                    tracing::debug!(
-                        target: "kuluu_render::scheduler_runtime",
-                        id,
-                        heading,
-                        "cutscene actor face"
-                    );
-                }
-            }
+            CutsceneCue::ActorFace { .. } | CutsceneCue::ActorTurn { .. } => apply_heading_cue(
+                &mut state,
+                &tracked,
+                &mut q_xform,
+                event_turns.as_deref_mut(),
+                snapshot,
+                self_id,
+                cue,
+            ),
             CutsceneCue::ActorLookAt { actor, target } => {
+                let named = cutscene_actor_server_id(self_id, actor);
+                event_turn::await_turn(event_turns.as_deref_mut(), actor, named);
                 let Some(id) = moved(actor) else {
                     continue;
                 };

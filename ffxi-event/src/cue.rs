@@ -154,6 +154,11 @@ pub const SCHEDULER_DURATION_FROM_DAT: u16 = 0;
 /// this constant (research/XiEvents/OpCodes/0x006E.md, 0x0099.md).
 pub const EMOTE_ANIMATION_KEY: FourCc = *b"emot";
 
+/// The hold key of a body turn: the host arms it for a turn cue and releases it when the drawn
+/// heading of the actor is within 16/4096 of a turn of the event heading. 0x76 polls it. It is
+/// no animation, so 0x9B does not wait for it.
+pub const TURN_HOLD_KEY: FourCc = *b"turn";
+
 /// `GameStatus` values opcode 0x7E writes to the target's `StatusEvent`
 /// (research/XIClient/src/XIClient/include/World/Actor/GameStatus.h; the case-to-value mapping is
 /// research/XiEvents/OpCodes/0x007E.md).
@@ -667,6 +672,10 @@ pub enum EventCue {
     /// 0x39 on a non-player actor: set the event entity's facing from its work
     /// operand (research/XiEvents/OpCodes/0x0039.md).
     ActorFace { actor: ActorLookup, heading: i32 },
+    /// 0x4B: turn `actor` to the work heading of its operand. The body eases there from its
+    /// drawn heading, and 0x76 waits under [`TURN_HOLD_KEY`] until the host reports it there
+    /// (docs/event-758-pause-causes-static-implement-d433-w7-20261225.json).
+    ActorTurn { actor: ActorLookup, heading: i32 },
     /// 0x4A DTURA, 0x79 lookat case 0 and the motion half of 0x1E
     /// look-and-talk: turn `actor` toward `target`
     /// (research/XiEvents/OpCodes/0x004A.md, 0x0079.md, 0x001E.md).
@@ -886,6 +895,10 @@ impl EventCue {
                 position,
             },
             Self::ActorFace { actor, heading } => Self::ActorFace {
+                actor: resolve(actor),
+                heading,
+            },
+            Self::ActorTurn { actor, heading } => Self::ActorTurn {
                 actor: resolve(actor),
                 heading,
             },

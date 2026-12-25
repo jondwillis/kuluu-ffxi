@@ -1045,7 +1045,14 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
         wire.costume = costume_to_wire(s.self_costume);
         // The own character gets no 0x00D General block, so its monster
         // marker comes from the record behind the snapshot's `self_monster`.
-        wire.monstrosity |= crate::self_monster::self_monster(&s.monstrosity).is_some();
+        // The server sends that record for any job.
+        wire.monstrosity |= kuluu_snapshot::shows_monster_plate(s.received_clistatus_main_job)
+            && crate::self_monster::self_monster(&s.monstrosity).is_some();
+    } else {
+        // Another player's monipulator never shows the monster icon: the normal player marks
+        // apply, new adventurer or not. Only the own plate has the icon
+        // (docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json).
+        wire.monstrosity = false;
     }
     wire.char_flags.visibility_listed = s
         .visibility_list
