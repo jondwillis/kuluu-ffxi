@@ -8,12 +8,12 @@ use bevy::picking::events::PointerClick;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::ValueChange;
-use kuluu_render::hud::style::{space, theme, Length};
+use kuluu_render::hud::style::{space, text_size, theme, Length};
 
 use super::super::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::super::help_bar;
 use super::super::question_box;
-use super::super::text::{label, lobby_entry, proportional};
+use super::super::text::{label, lobby_entry, proportional_at};
 use super::crest;
 use super::input::confirm;
 use super::model::{self, CreationStage};
@@ -421,9 +421,13 @@ fn spawn_entered(parent: &mut ChildSpawnerCommands, heading: &str, value: &str) 
     });
 }
 
-/// A choice as a pill, its label at the left edge.
+/// A choice as a pill, its label on one line at the left edge.
 fn spawn_pill_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
-    let row = cursor_row::spawn_sized(list, cursor_row::small_pill(), proportional(text), false);
+    let lettering = (
+        proportional_at(text, text_size::PILL, text_size::LIST_ROW_TRACKING_PX),
+        TextLayout::no_wrap(),
+    );
+    let row = cursor_row::spawn_sized(list, cursor_row::small_pill(), lettering, false);
     choose_on_click(row, value);
 }
 
