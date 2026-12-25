@@ -222,6 +222,8 @@ pub(super) struct MenuListRow {
     /// whose owner draws a mark there.
     pub label_inset: Option<Length>,
     pub label_tint: Option<Color>,
+    /// The pill's own colour, for a pill row set apart from its neighbours.
+    pub pill_tint: Option<Color>,
     pub detail_column: bool,
     /// A fixed width for the label cell, so cells the owner adds after it
     /// line up from row to row. The cell grows to fill the row otherwise.
@@ -269,6 +271,7 @@ impl MenuListRow {
             leading_icon: false,
             label_inset: None,
             label_tint: None,
+            pill_tint: None,
             detail_column: false,
             label_width: None,
             slot_pill: None,
@@ -1073,7 +1076,10 @@ fn draw_menu_lists(
                             FOCUS_BAR_RADIUS,
                         )
                     } else if row.pill || row.slot_pill.is_some() {
-                        (slot_pill::pill_fill(on_cursor), slot_pill::PILL_RADIUS)
+                        (
+                            slot_pill::row_pill_fill(row.pill_tint, on_cursor),
+                            slot_pill::PILL_RADIUS,
+                        )
                     } else {
                         (
                             focus_fill(on_cursor && mark == CursorRow::Bar),
@@ -1763,7 +1769,7 @@ mod tests {
     fn a_tinted_pill_keeps_its_colour_until_the_cursor_is_on_it() {
         let mut tinted = rows(&["Monstrosity", "Comment"]);
         for row in &mut tinted {
-            row.slot_pill = Some(theme::TEXT);
+            row.pill = true;
         }
         tinted[0].pill_tint = Some(theme::PILL_TINT_RED);
         let (mut app, entity) = app(MenuList {
