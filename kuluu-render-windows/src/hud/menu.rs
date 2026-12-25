@@ -84,6 +84,16 @@ fn linkshell_equipped(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
         .is_some_and(|sources| sources.linkshell_name(0).is_some())
 }
 
+/// The pill colour of the Search rows the reference sets apart.
+fn search_row_tint(kind: MenuKind, label: &str) -> Option<Color> {
+    use crate::hud::style::theme;
+    match (kind, label) {
+        (MenuKind::Search, "Monstrosity") => Some(theme::PILL_TINT_RED),
+        (MenuKind::Search, "Edit Comment") => Some(theme::PILL_TINT_OLIVE),
+        _ => None,
+    }
+}
+
 /// Search rows the reference draws dimmed for a solo character without
 /// friends or linkshells; the cursor still lands on them.
 pub fn search_entry_dimmed(label: &str) -> bool {
@@ -2448,6 +2458,7 @@ pub(super) fn update_main_menu(
                     .then(|| super::friend_list::row_badge(list_idx))
                     .flatten(),
                 label_tint: provided.and_then(|row| dynamic.set_row_tint(view.kind, row.id)),
+                pill_tint: search_row_tint(view.kind, &label_owned),
                 icon: provided
                     .and_then(|row| dynamic.row_icon(view.kind, row.id))
                     .and_then(|item| {
@@ -2842,6 +2853,18 @@ pub fn debug_panel_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_search_menu_tints_monstrosity_and_edit_comment() {
+        use crate::hud::style::theme;
+        let tint = |label| search_row_tint(MenuKind::Search, label);
+        assert_eq!(tint("Monstrosity"), Some(theme::PILL_TINT_RED));
+        assert_eq!(tint("Edit Comment"), Some(theme::PILL_TINT_OLIVE));
+        for plain in ["Area", "Unity", "Comment"] {
+            assert_eq!(tint(plain), None, "{plain}");
+        }
+        assert_eq!(search_row_tint(MenuKind::Root, "Monstrosity"), None);
+    }
 
     #[test]
     fn menu_lists_draw_pills_except_the_item_style_lists() {

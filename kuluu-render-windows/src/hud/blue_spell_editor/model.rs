@@ -200,10 +200,10 @@ pub fn help(choices_open: bool, row: Option<Row>) -> &'static str {
     }
 }
 
-/// Title-bar text: the Type window renames the bar to "Type Refine".
+/// Title-bar text: the Type window renames the bar to "Refine by Type".
 pub fn title(families_open: bool) -> &'static str {
     if families_open {
-        "Type Refine"
+        "Refine by Type"
     } else {
         "Blue Magic"
     }

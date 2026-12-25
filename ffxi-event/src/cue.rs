@@ -673,6 +673,9 @@ pub enum EventCue {
     ActorLookAt {
         actor: ActorLookup,
         target: ActorLookup,
+        /// The work heading the turn gave `actor`; `None` when it gave none, because an actor
+        /// is not loaded or both stand on one spot.
+        heading: Option<i32>,
     },
     /// Stop the current action; `key` supplies the replacement idle motion.
     /// FFXiMain.dll retail-2026-09 RVA 0xB71E0 / 0xB7070.
@@ -886,9 +889,14 @@ impl EventCue {
                 actor: resolve(actor),
                 heading,
             },
-            Self::ActorLookAt { actor, target } => Self::ActorLookAt {
+            Self::ActorLookAt {
+                actor,
+                target,
+                heading,
+            } => Self::ActorLookAt {
                 actor: resolve(actor),
                 target: resolve(target),
+                heading,
             },
             Self::ActorStopAction { actor, key } => Self::ActorStopAction {
                 actor: resolve(actor),
