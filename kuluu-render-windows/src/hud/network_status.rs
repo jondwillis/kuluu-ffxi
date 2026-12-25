@@ -201,6 +201,45 @@ struct OwnedArrowSegment {
     segment: usize,
 }
 
+#[derive(Component)]
+struct OwnedArrowShaft {
+    send: bool,
+}
+
+#[derive(Component)]
+struct OwnedArrowHead {
+    send: bool,
+}
+
+/// A dark break that splits the shaft into dashes at zero health.
+#[derive(Component)]
+struct OwnedArrowGap {
+    send: bool,
+}
+
+/// Each gap's left edge along the dashed shaft, as a percentage of its width.
+const GAP_LEFTS: [f32; 2] = [23.0, 65.0];
+const GAP_WIDTH: f32 = 8.0;
+
+/// The owned shaft's left edge and width, as percentages of the arrow slot.
+/// At zero health it covers the whole arrow, which has no head.
+fn owned_shaft_span(send: bool, band: HealthBand) -> (f32, f32) {
+    match (band, send) {
+        (HealthBand::Down, true) => (4.0, 88.0),
+        (HealthBand::Down, false) => (7.0, 89.0),
+        (_, true) => (4.0, 72.0),
+        (_, false) => (24.0, 72.0),
+    }
+}
+
+fn owned_shaft_border(band: HealthBand) -> UiRect {
+    if band == HealthBand::Down {
+        UiRect::ZERO
+    } else {
+        UiRect::all(Val::Rem(0.5 / style::ROOT_SIZE))
+    }
+}
+
 fn load_owned_arrow_art(
     mut commands: Commands,
     art: Option<Res<HudCursorArt>>,
@@ -213,6 +252,7 @@ fn load_owned_arrow_art(
         for child in children.iter() {
             commands.entity(child).insert(Visibility::Hidden);
         }
+        let (left, width) = owned_shaft_span(slot.send, HealthBand::Good);
         commands
             .entity(entity)
             .insert((ArrowArtReady, ArrowProvider(HudCursorArt::Owned)))
@@ -220,13 +260,14 @@ fn load_owned_arrow_art(
                 arrow
                     .spawn((
                         ArrowProviderChild,
+                        OwnedArrowShaft { send: slot.send },
                         Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Percent(if slot.send { 4.0 } else { 24.0 }),
+                            left: Val::Percent(left),
                             top: Val::Percent(25.0),
-                            width: Val::Percent(72.0),
+                            width: Val::Percent(width),
                             height: Val::Percent(50.0),
-                            border: UiRect::all(Val::Rem(0.5 / style::ROOT_SIZE)),
+                            border: owned_shaft_border(HealthBand::Good),
                             ..default()
                         },
                         BorderColor::all(Color::BLACK),
@@ -247,10 +288,25 @@ fn load_owned_arrow_art(
                                 },
                             ));
                         }
+                        for left in GAP_LEFTS {
+                            shaft.spawn((
+                                Node {
+                                    position_type: PositionType::Absolute,
+                                    left: Val::Percent(left),
+                                    width: Val::Percent(GAP_WIDTH),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(theme::NETWORK_DOWN_GAP),
+                                Visibility::Hidden,
+                                OwnedArrowGap { send: slot.send },
+                            ));
+                        }
                     });
                 arrow
                     .spawn((
                         ArrowProviderChild,
+                        OwnedArrowHead { send: slot.send },
                         Node {
                             position_type: PositionType::Absolute,
                             left: Val::Percent(if slot.send { 73.0 } else { 7.0 }),
@@ -288,14 +344,50 @@ fn update_owned_arrow_art(
     time: Res<Time>,
     state: Res<SceneState>,
     mut segments: Query<(&OwnedArrowSegment, &mut BackgroundColor)>,
+    mut shafts: Query<(&OwnedArrowShaft, &mut Node)>,
+    mut heads: Query<(&OwnedArrowHead, &mut Visibility), Without<OwnedArrowGap>>,
+    mut gaps: Query<(&OwnedArrowGap, &mut Visibility), Without<OwnedArrowHead>>,
 ) {
     let phase = arrow_phase(time.elapsed_secs_f64());
-    for (segment, mut color) in &mut segments {
-        let health = shown_health(if segment.send {
+    let health_of = |send: bool| {
+        shown_health(if send {
             state.snapshot.net_stats.send_health
         } else {
             state.snapshot.net_stats.recv_health
+        })
+    };
+    for (shaft, mut node) in &mut shafts {
+        let band = HealthBand::of(health_of(shaft.send));
+        let (left, width) = owned_shaft_span(shaft.send, band);
+        let (left, width, border) = (
+            Val::Percent(left),
+            Val::Percent(width),
+            owned_shaft_border(band),
+        );
+        if (node.left, node.width, node.border) != (left, width, border) {
+            node.left = left;
+            node.width = width;
+            node.border = border;
+        }
+    }
+    for (head, mut visibility) in &mut heads {
+        visibility.set_if_neq(
+            if HealthBand::of(health_of(head.send)) == HealthBand::Down {
+                Visibility::Hidden
+            } else {
+                Visibility::Inherited
+            },
+        );
+    }
+    for (gap, mut visibility) in &mut gaps {
+        visibility.set_if_neq(if HealthBand::of(health_of(gap.send)) == HealthBand::Down {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
         });
+    }
+    for (segment, mut color) in &mut segments {
+        let health = health_of(segment.send);
         let base = health_color(health);
         let shaft_phase = if segment.send { phase } else { 3 - phase };
         let highlighted = HealthBand::of(health) != HealthBand::Down

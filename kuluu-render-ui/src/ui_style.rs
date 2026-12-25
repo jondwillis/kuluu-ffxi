@@ -877,6 +877,8 @@ pub mod theme {
     pub const NETWORK_FAIR: Color = Color::srgb_u8(163, 157, 99);
     pub const NETWORK_POOR: Color = Color::srgb_u8(139, 89, 82);
     pub const NETWORK_DOWN: Color = Color::srgb_u8(135, 88, 80);
+    /// The breaks between the dashes the reference draws at 0 percent.
+    pub const NETWORK_DOWN_GAP: Color = Color::srgb_u8(107, 59, 52);
     /// Fill behind the active numeric field (stack count, digit spinner).
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.
