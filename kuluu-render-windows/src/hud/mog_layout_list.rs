@@ -356,6 +356,13 @@ pub(super) fn update_layout_list(
     let snap = &frame.state.snapshot;
     let hidden = frame.hud_hidden.as_deref().is_some_and(HudHidden::any);
     let items = listed_items(snap, &frame.owned, hidden);
+    // The reference rests the cursor on the first slot of an empty Layout list.
+    let empty_layout = items.as_ref().is_some_and(Vec::is_empty)
+        && snap
+            .dialog
+            .as_ref()
+            .and_then(|dialog| dialog.mog_house_menu_level())
+            == Some(MogHouseMenuLevel::LayoutList);
     let cursor = match &*frame.mode {
         InputMode::Dialog(cursor) => cursor.cursor as usize,
         _ => 0,
@@ -367,7 +374,8 @@ pub(super) fn update_layout_list(
     *top = page_top(*top, cursor, items.len());
     let row_item = |slot: usize| items.get(*top + slot).map(|row| row.item);
     for (ListBar(slot), mut visibility) in &mut list.bars {
-        let want = if row_item(*slot).is_some() && *top + slot == cursor {
+        let under_cursor = row_item(*slot).is_some() && *top + slot == cursor;
+        let want = if under_cursor || (empty_layout && *slot == 0) {
             Visibility::Inherited
         } else {
             Visibility::Hidden
