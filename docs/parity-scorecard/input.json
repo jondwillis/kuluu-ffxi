@@ -1007,11 +1007,10 @@
   {
    "family": "input",
    "scenario": "Stunned sit: a held movement key keeps sending the stand-up 0x0EA mode 2 about every 1 s",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends about every 1 s while stunned (n=8, mean 1.03 s); Kuluu 8c645b35d sends nothing until the stun ends (2 of 2).",
+   "status": "matched",
+   "reason": "Kuluu 78326630d sends 0x0EA mode 2 on the first press and repeats it while the key is held under stun (8 and 13 sends), holds the body until the stun ends, then stands; none when dead. Loaded-host mean interval 1.07 s against the reference 1.03 s.",
    "bead": "kuluu-next-f6s0.67.86.5",
-   "evidence": "docs/sit-standup-resend-interval-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w3/resend/",
+   "evidence": "docs/sit-standup-stunned-kuluu-check-implement-d433-w26-20261225.json; docs/sit-standup-resend-interval-paired-implement-d433-w3-20261225.json; artifacts/implement-d433-w26/sit/",
    "identity": "november"
   },
   {
