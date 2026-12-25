@@ -1,0 +1,259 @@
+{
+ "record": "UI checks: shared components, slot cells, Edit Equip Set piece list",
+ "actor": "implement-084c-w222",
+ "date": "2026-12-24",
+ "host": "laptop",
+ "beads": [
+  "kuluu-next-zqlo.31.13",
+  "kuluu-next-zqlo.31.8",
+  "kuluu-next-zqlo.31.35"
+ ],
+ "kuluu": "commit 3f9a1151d (build/implement-084c-w194/bin/kuluu-3f9a1151d), baseline menu, --chat-keep-visible",
+ "reference": "build/reference-november, launcher baseline profile, 1280x720; shared server xi-trial",
+ "characters": "reference Surveysixr (charid 20), Kuluu Surveysixn (charid 21); Hume male, WAR 10 main (ref WHM 5 sub, Kuluu BST 5 sub)",
+ "evidence_dir": "artifacts/implement-084c-w222/",
+ "equip_set_piece_list": {
+  "fixture": "Bag size 40 raised to 60 by UPDATE; !additem 13074 10847 13358 13440 13606 16391 19043 12584 10240 12637 on both.",
+  "held_equippable": {
+   "main_or_sub": [
+    "Bronze Dagger 16448 (lv1)",
+    "Brass Dagger 16449 x3 ref, x2 Kuluu (lv9)",
+    "Brass Knuckles 16391 (lv9, main only)"
+   ],
+   "sub_only": [
+    "Hatchling Shield 28652",
+    "Tenax Strap 19043 (lv5)"
+   ],
+   "range": [
+    "Judge's Bow 17174",
+    "Troll Gun 21272",
+    "Willow Fish. Rod 17391 (equipped)",
+    "Chakram 17284 (lv28, job mask without WAR)"
+   ],
+   "ammo": [
+    "Judge's Arrow 17326",
+    "Bronze Bullet 17343",
+    "Little Worm 17396 (equipped)"
+   ],
+   "head": [
+    "Scarlet Ribbon 13568 (lv14)"
+   ],
+   "body": [
+    "Hume Tunic 12631",
+    "Galkan Surcoat 12637 (other race)",
+    "Kenpogi 12584 (lv8, MNK job mask)",
+    "Hexed Haubert 10240 (lv99)"
+   ],
+   "hands": [
+    "Hume M Gloves 12754"
+   ],
+   "legs": [
+    "Hume Slacks 12883"
+   ],
+   "feet": [
+    "Hume M Boots 13005"
+   ],
+   "neck": [
+    "Judge's Gorget 13074"
+   ],
+   "waist": [
+    "Orc Belt 10847"
+   ],
+   "ear": [
+    "Judge's Earring 13358"
+   ],
+   "ring": [
+    "Ascetic's Ring 13440"
+   ],
+   "back": [
+    "Judge's Cape 13606"
+   ]
+  },
+  "reference_lists_in_order": {
+   "Main": [
+    "Brass Knuckles",
+    "Brass Dagger",
+    "Brass Dagger",
+    "Brass Dagger",
+    "Bronze Dagger"
+   ],
+   "Sub": [
+    "Brass Dagger",
+    "Brass Dagger",
+    "Brass Dagger",
+    "Bronze Dagger",
+    "Tenax Strap",
+    "Hatchling Shield"
+   ],
+   "Range": [
+    "Judge's Bow",
+    "Troll Gun",
+    "Willow Fish. Rod (green, equipped)",
+    "Chakram"
+   ],
+   "Ammo": [
+    "Judge's Arrow",
+    "Bronze Bullet",
+    "Little Worm (green, equipped)"
+   ],
+   "Head": [
+    "Scarlet Ribbon"
+   ],
+   "Neck": [
+    "Judge's Gorget"
+   ],
+   "Ear1": [
+    "Judge's Earring"
+   ],
+   "Ear2": [
+    "Judge's Earring"
+   ],
+   "Body": [
+    "Hexed Haubert",
+    "Kenpogi",
+    "Hume Tunic",
+    "Galkan Surcoat"
+   ],
+   "Hands": [
+    "Hume M Gloves"
+   ],
+   "Ring1": [
+    "Ascetic's Ring"
+   ],
+   "Ring2": [
+    "Ascetic's Ring"
+   ],
+   "Back": [
+    "Judge's Cape"
+   ],
+   "Waist": [
+    "Orc Belt"
+   ],
+   "Legs": [
+    "Hume Slacks"
+   ],
+   "Feet": [
+    "Hume M Boots"
+   ]
+  },
+  "kuluu_lists_in_order": {
+   "Main": [
+    "Brass Knuckles (Lv9)",
+    "Bronze Dagger (Lv1)",
+    "Brass Dagger (Lv9)",
+    "Brass Dagger (Lv9)"
+   ],
+   "Sub": [
+    "Bronze Dagger",
+    "Brass Dagger",
+    "Brass Dagger",
+    "Tenax Strap",
+    "Hatchling Shield"
+   ],
+   "Range": [
+    "Judges Bow",
+    "Willow Fishing Rod (green)",
+    "Troll Gun"
+   ],
+   "Ammo": [
+    "Judges Arrow",
+    "Bronze Bullet",
+    "Little Worm (green)"
+   ],
+   "Head": [],
+   "Body": [
+    "Hume Tunic",
+    "Galkan Surcoat"
+   ],
+   "other_slots": "same single item as the reference"
+  },
+  "rule": [
+   "A slot list is: Storage Options row, Remove piece., Keep same piece., then every held item whose item slot mask has the slot. Ear1 and Ear2 share the ear mask; Ring1 and Ring2 share the ring mask.",
+   "No job, level or race filter: a lv99 item, a lv28 item, items whose job mask lacks the jobs and another race's item are all listed.",
+   "Equipped items stay in the list, in green. An item already chosen for a set slot stays in the list for that slot and for Sub.",
+   "Row labels are the short item names (Judge's Bow, Willow Fish. Rod) with no level suffix. Ammo icons carry the stack count.",
+   "Order: observed groups are by item kind (H2H before dagger; dagger before grip before shield; bow, gun, rod, throwing), then higher level first (Brass before Bronze; Haubert lv99, Kenpogi lv8, then lv1 items by item id). This order is inferred from one fixture; a sort key is not established.",
+   "Grid focus: the side list is not filtered by the grid cursor. A fresh open lists all equippable items, equipped first, then bag order. After a slot list was visited, it showed a weapons-first list instead; why is unknown.",
+   "With the list cursor on an item, the box under the grid shows its description. Picking an item puts its icon in the slot cell."
+  ],
+  "unknown": [
+   "sort key inside a kind",
+   "other storage containers (only Inventory held gear)",
+   "Sub list with a two-handed or hand-to-hand main",
+   "female or other-race character"
+  ],
+  "evidence": [
+   "w.png (Main, Sub, Range, Ammo)",
+   "abc.png (other 12 slots)",
+   "kabc.png (Kuluu; identify a frame by its lit slot, not its file name)",
+   "g3.png and h.png (grid-focus list)",
+   "f.png and fk.png (filled slot)"
+  ]
+ },
+ "slot_cells": {
+  "delivery_send": {
+   "route": "Mog House Moogle > Delivery Box > Send; /deliverybox opens only Receive",
+   "nothing_sent": true,
+   "matched": [
+    "8 slot cells, staged item icon with count 3, focused OK, focused Cancel, pointer, 'Recipient (preparing)' label"
+   ],
+   "differs": [
+    "send list does not put equipped items first",
+    "item pick keeps the Deliveries title; reference shows 'Items / Select an item.'",
+    "count prompt is a separate box below the detail box with no +/- arrows; reference draws it over Current Gil with title 'No. of Items'",
+    "'(preparing)' stays on focused OK and Cancel; the reference shows 'Recipient' there"
+   ],
+   "evidence": [
+    "delivery_staged_pair.png",
+    "delivery_count_pair.png",
+    "delivery_list_pair.png"
+   ]
+  },
+  "check_bazaar": {
+   "matched": [
+    "live pair: title '? ? ?', 16 cells, range and ammo icons, focused View Wares pill with side pointer, linkshell row, bazaar comment box text"
+   ],
+   "differs": [
+    "View Wares pill about 134 px wide at 1280, reference about 83 px",
+    "comment text grey, reference white"
+   ],
+   "evidence": [
+    "ckp.png",
+    "ck1_ref.png",
+    "ck0_kuluu.png"
+   ]
+  },
+  "synthesis_empty_description": {
+   "differs": "reference draws an empty icon plate; Kuluu draws none",
+   "evidence": [
+    "synthesis_pair.png"
+   ]
+  },
+  "criterion_2_grep": "0 hits outside tests in trade, delivery, synthesis, check_view, equip_set/view, linkshell, item_bag_tabs"
+ },
+ "shared_components": {
+  "item_list_plum_bar": {
+   "result": "matched",
+   "evidence": "items_pair.png"
+  },
+  "heading_band": {
+   "result": "matched (Status Profile, both bands)",
+   "evidence": "profile_pair.png"
+  },
+  "list_header_bar": {
+   "result": "matched from stored frames: the 'Type' header bar in artifacts/implement-084c-w167/blue_pair.png (Kuluu 03dba39fb); not relaunched",
+   "extra": "the extra 'Type >' row w167 reported is still built at kuluu/src/view_native/text_input/blue_spells_menu.rs"
+  },
+  "view_wares_pill": {
+   "result": "pill and side pointer present; width differs",
+   "evidence": "ckp.png"
+  }
+ },
+ "follow_ups": {
+  "equip_set_list": "kuluu-next-zqlo.31.49",
+  "delivery_send": "kuluu-next-zqlo.31.50",
+  "synthesis_plate": "kuluu-next-zqlo.31.51",
+  "view_wares_width": "kuluu-next-zqlo.31.52"
+ },
+ "state_restored": "chars 20 and 21 restored by SQL from a dump taken before; the only differences left are playtime, last_logout and lastupdate. The reference equip set 1 was left empty."
+}

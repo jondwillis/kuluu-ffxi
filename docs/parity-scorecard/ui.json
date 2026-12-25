@@ -377,6 +377,14 @@
    "bead": "kuluu-next-zqlo.31.37",
    "evidence": "docs/ui-check-batch10-dedupe-implement-084c-w206-20261224.json",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "UI style: item list row bar and Status heading band",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.13",
+   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "identity": "november"
   }
  ]
 }
