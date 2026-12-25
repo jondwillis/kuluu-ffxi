@@ -877,40 +877,52 @@ mod tests {
     }
 
     #[test]
-    fn the_composer_takes_the_chat_tracking_and_counts_it_in_its_advance() {
+    fn the_composer_and_its_runs_take_the_proportional_face_and_the_prose_tracking() {
         let mut app = App::new();
-        app.add_systems(Startup, spawn_chat_input);
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("abcd")))
+            .insert_resource(PhrasePickerView {
+                preview: Some("Hello!".into()),
+                ..default()
+            })
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
         app.update();
-        let mut text = app
-            .world_mut()
-            .query_filtered::<&bevy::text::LetterSpacing, With<ChatInputText>>();
-        assert_eq!(
-            *text.single(app.world()).unwrap(),
-            composer_letter_spacing()
-        );
-        assert!(
-            (chat_input_advance() - style::text_size::CHAT_CELL_PX).abs() < 0.05,
-            "{}",
-            chat_input_advance()
-        );
+        let mut texts = app.world_mut().query_filtered::<(
+            &bevy::text::LetterSpacing,
+            Has<crate::hud::typography::ProportionalFace>,
+        ), Or<(With<ChatInputText>, With<TextSpan>)>>();
+        let texts: Vec<_> = texts.iter(app.world()).collect();
+        assert!(texts.len() > 1, "the preview span is drawn");
+        for (spacing, proportional) in texts {
+            assert_eq!(*spacing, crate::hud::chat_panel::chat_letter_spacing());
+            assert!(proportional);
+        }
+    }
+
+    /// The reference line spans 959 px at 1280x720
+    /// (artifacts/implement-084c-w153/pchat_long_ref.png).
+    #[test]
+    fn a_long_composer_line_lays_out_near_the_reference_width() {
+        let line = "two three four five six seven eight nine ten eleven twelve thirteen \
+                    fourteen fifteen sixteen seventeen eighteen nineteen|";
+        let width = composer_width_px(line);
+        assert!((0.9..=1.1).contains(&(width / 959.0)), "{width}");
     }
 
     #[test]
-    fn caret_follow_offset_scrolls_the_overflow_left() {
-        let advance = chat_input_advance();
-        // 123 cells ("> ", 120 chars, caret) in a 116-cell bar: the tail stays
-        // visible and the row shifts left by 7 cells.
-        let offset = caret_follow_offset(2, 120, 116.0 * advance, advance);
-        assert!((offset - 7.0 * advance).abs() < 1e-3, "{offset}");
-        // A short draft never scrolls; Home on a long draft reveals the start.
-        assert_eq!(caret_follow_offset(2, 10, 116.0 * advance, advance), 0.0);
-        assert_eq!(caret_follow_offset(2, 0, 116.0 * advance, advance), 0.0);
-        // A caret in the middle scrolls only when its cell passes the edge.
-        let middle = caret_follow_offset(2, 118, 116.0 * advance, advance);
-        assert!((middle - 5.0 * advance).abs() < 1e-3, "{middle}");
-        // A part of a cell past the edge scrolls the whole cell.
-        let part = caret_follow_offset(2, 120, 116.5 * advance, advance);
-        assert!((part - 7.0 * advance).abs() < 1e-3, "{part}");
+    fn caret_follow_offset_scrolls_the_overflow_left_by_whole_glyphs() {
+        let line = "> wide WWW narrow iii|";
+        let width = composer_width_px(line);
+        // A draft that fits never scrolls.
+        assert_eq!(caret_follow_offset(line, width), 0.0);
+        assert_eq!(caret_follow_offset(line, width + 50.0), 0.0);
+        // The first glyph is the narrowest scroll step.
+        let first = composer_width_px(">");
+        assert!((caret_follow_offset(line, width - 1.0) - first).abs() < 1e-3);
+        // A larger overflow scrolls to the next glyph edge at or past it.
+        let two = composer_width_px("> ");
+        let offset = caret_follow_offset(line, width - first - 1.0);
+        assert!((offset - two).abs() < 1e-3, "{offset}");
     }
 
     #[test]
@@ -930,8 +942,7 @@ mod tests {
             Overflow::clip(),
             "the bar clips the row it scrolls"
         );
-        let advance = chat_input_advance();
-        let visible = 12.0 * advance;
+        let visible = 100.0;
         app.world_mut().entity_mut(bar).insert(ComputedNode {
             size: Vec2::new(visible, 24.0),
             inverse_scale_factor: 1.0,
@@ -939,7 +950,6 @@ mod tests {
         });
         if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
             buffer.insert_text(&"0123456789".repeat(12));
-            buffer.insert_text("-./-9");
         }
         app.update();
         let line = app
@@ -947,11 +957,18 @@ mod tests {
             .query_filtered::<Entity, With<ChatInputLine>>()
             .single(app.world())
             .unwrap();
-        // 123 cells ("> ", 120 chars, caret) in a 12-cell bar.
-        assert_eq!(
-            app.world().get::<Node>(line).unwrap().left,
-            pt(-111.0 * advance)
-        );
+        // The caret ends inside the bar, less than one glyph short of its edge.
+        let follows = |app: &App, through_caret: String| {
+            let Val::Px(left) = app.world().get::<Node>(line).unwrap().left else {
+                panic!("the line shifts in pixels");
+            };
+            let caret_right = composer_width_px(&through_caret) + left;
+            assert!(
+                (visible - style::text_size::BODY.pt()..=visible + 1e-2).contains(&caret_right),
+                "{caret_right}"
+            );
+        };
+        follows(&app, format!("> {}|", "0123456789".repeat(12)));
         let text = app
             .world_mut()
             .query_filtered::<&Text, With<ChatInputText>>()
@@ -975,11 +992,7 @@ mod tests {
             }
         }
         app.update();
-        // 2 prefix cells + 20 draft cells + caret = 23 cells in a 12-cell bar.
-        assert_eq!(
-            app.world().get::<Node>(line).unwrap().left,
-            pt(-11.0 * advance)
-        );
+        follows(&app, format!("> {}|", "0123456789".repeat(2)));
     }
 
     #[test]
