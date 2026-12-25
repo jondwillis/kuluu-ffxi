@@ -880,7 +880,7 @@ pub fn sort_arriving_items_system(
 }
 
 pub fn item_detail_open(mode: &InputMode) -> bool {
-    match mode {
+    match mode.menu_presentation() {
         InputMode::Menu(stack) => stack
             .current()
             .map(|l| matches!(l.kind, MenuKind::Items))

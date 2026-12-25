@@ -565,7 +565,7 @@ pub fn item_list_level(stack: &MenuStack) -> Option<&MenuLevel> {
 }
 
 pub(crate) fn item_screen_mode(mode: &InputMode) -> Option<ItemScreenMode> {
-    let InputMode::Menu(stack) = mode else {
+    let InputMode::Menu(stack) = mode.menu_presentation() else {
         return None;
     };
     match item_list_level(stack)?.kind {
@@ -581,14 +581,14 @@ pub fn items_open(mode: &InputMode) -> bool {
 }
 
 fn submenu_open(mode: &InputMode) -> bool {
-    match mode {
+    match mode.menu_presentation() {
         InputMode::Menu(stack) => stack.current().is_some_and(|l| is_item_submenu(l.kind)),
         _ => false,
     }
 }
 
 fn items_cursor(mode: &InputMode) -> usize {
-    match mode {
+    match mode.menu_presentation() {
         InputMode::Menu(stack) => item_list_level(stack).map(|l| l.cursor).unwrap_or(0),
         _ => 0,
     }
@@ -1967,6 +1967,9 @@ pub(crate) fn item_row_mouse_click_system(
     parents: Query<&ChildOf>,
 ) {
     let pressed_rows = super::primary_clicked_rows(&mut clicks, &rows, &parents);
+    if !matches!(*mode, InputMode::Menu(_)) {
+        return;
+    }
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
     };
@@ -2003,6 +2006,9 @@ pub(crate) fn sort_option_mouse_system(
 ) {
     let moved = pointer_moved(pointer_events.as_deref(), &mut pointer_cursor);
     let pressed_rows = super::primary_pressed_rows(&mut presses, &targets, &parents);
+    if !matches!(*mode, InputMode::Menu(_)) {
+        return;
+    }
     // The pool window's Done button takes a slot of the same box and has no action.
     if item_screen_mode(&mode) != Some(ItemScreenMode::Inventory) || submenu_open(&mode) {
         return;
@@ -2059,6 +2065,20 @@ fn reset_list_cursor(mode: &mut InputMode) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_items_window_stays_drawn_under_a_chat_line() {
+        use super::{item_screen_mode, ItemScreenMode};
+        use kuluu_render_ui::input_mode::{ChatBuffer, InputMode, MenuKind, MenuStack};
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        let mut line = ChatBuffer::from_world();
+        line.under_menu = Some(Box::new(InputMode::Menu(stack)));
+        let mode = InputMode::Chat(line);
+        assert_eq!(item_screen_mode(&mode), Some(ItemScreenMode::Inventory));
+        assert!(crate::hud::item_detail::item_detail_open(&mode));
+    }
+
     #[test]
     fn the_refused_locker_lists_no_placeholder_row() {
         let locker = ffxi_proto::map::container::LOC_MOGLOCKER;
