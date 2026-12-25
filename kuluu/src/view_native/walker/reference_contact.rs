@@ -704,6 +704,13 @@ mod tests {
         Some((bytes, meshes, instances))
     }
 
+    /// The interior grid's column or row at a main grid's. The grids share their centre,
+    /// and either can be the larger one.
+    fn interior_index(main: u16, main_size: u16, own_size: u16) -> u16 {
+        let offset = (i32::from(main_size) - i32::from(own_size)) / 2;
+        u16::try_from(i32::from(main) - offset).unwrap()
+    }
+
     /// The contact face of triangle `triangle` of the `pair`-th object of `cell`.
     fn mesh_face(
         meshes: &[MzbSubMesh],
@@ -833,8 +840,8 @@ mod tests {
                             let (meshes, instances) = interior.as_ref().unwrap();
                             let own = instances.iter().find_map(|i| i.contact).unwrap().grid;
                             let cell = (
-                                cell.0 - (grid.width - own.width) / 2,
-                                cell.1 - (grid.depth - own.depth) / 2,
+                                interior_index(cell.0, grid.width, own.width),
+                                interior_index(cell.1, grid.depth, own.depth),
                             );
                             mesh_face(meshes, instances, cell, pair, triangle)
                         }
