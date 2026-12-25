@@ -1,0 +1,56 @@
+{
+ "actor": "implement-084c-w294",
+ "date": "2026-12-25",
+ "bead": "kuluu-next-d69im",
+ "host": "laptop",
+ "identities": {
+  "reference": "build/reference-november (pin 4cb22de1a999), game 30261102_0, baseline profile, 1280x720, --timing",
+  "kuluu": "build/implement-084c-w269/bin/kuluu-324cc2919 (commit 324cc2919), baseline menu profile, --timing",
+  "server": "private local slot (--why db), lazy, discarded after the run; Surveyfour (reference), Surveyfoun (Kuluu)",
+  "static_read": "docs/linkshell-concierge-pick-exchange-static-read-implement-084c-w291-20261225.json"
+ },
+ "evidence": "artifacts/implement-084c-w294/ (r*_ref.png, k*_kuluu.png, tap_ref_*.json, kuluu_map_packet.log, reference-profile.json)",
+ "fixture": {
+  "sql": "linkshells 101 AlphaShell, 102 BetaShell, 103 GammaShell. linkshell_concierge zone 231: slot 1 ls101 flag 1 lang 2 goal 3 tier 1 char 5 tz 1 days 21 times 798483; slot 4 ls102 flag 1 lang 1 goal 8 tier 2 char 5 tz 3 days 64; slot 7 ls103 flag 0 lang 2 goal 4 tier 1 char 1; posted_date 787924800",
+  "attribute_words_s2c_0x048": {"AlphaShell": "0x000540C5", "BetaShell": "0x00058203", "GammaShell": "0x00014105"},
+  "exdata_type_byte": {"AlphaShell": 1, "BetaShell": 1, "GammaShell": 0}
+ },
+ "inputs": "!pos 78.5 0 9.7 231; target npc 17723854 (index 462, drawn name 'Chat Manual'); Enter, Enter, Enter; Down, Enter, Enter; list cursor starts on the header row; Down to a row; Enter; Enter; Down through the detail rows",
+ "claim": "CONFIRMED. A flag=1 pick prints the confirm line and the event works. The flag=0 pick closes the list and hangs: no chat line, window or c2s 0x05B for over 70 s; Enter and Escape do nothing.",
+ "reference": {
+  "confirm_line": {"AlphaShell": "Linkshell Concierge : AlphaShell, correct?", "BetaShell": "Linkshell Concierge : BetaShell, correct?"},
+  "packets": "no s2c 0x048/0x052/0x05C and no c2s 0x05B at the pick. Confirm: c2s 0x05B option 0x6605 (BetaShell; op 5, value 102), s2c 0x052, c2s option 0x6, s2c 0x052, c2s option 0xF, s2c 0x05C, s2c 0x052. 0x05B bytes after the header: ce710e01 <option> ce01 0100 e700 d417. s2c order taken on the AlphaShell pick, c2s bytes on the BetaShell pick.",
+  "s2c_0x05C_alpha": [817646677, 787924800, 0, 0, 0, 2, 0, 0],
+  "detail_title": "Information for <name>:",
+  "detail_rows_in_order": ["Language: .", "Number of New Members Wanted: .", "Active Members: .", "Time Zone: .", "Days Active: .", "Times Active (Weekdays): .", "Times Active (Weekend): .", "Linkshell characteristics.", "Date posted: .", "Receive linkpearl. ('linkpearl' green)", "Back."],
+  "values": {
+   "AlphaShell": ["EN", "3", "7-18", "JST", "MWF", "6:00 p.m. to 11:00 p.m.", "10:00 a.m. to 11:00 p.m.", "New players welcome. / Adults only.", "12/19/2026"],
+   "BetaShell": ["JP", "8", "19+", "GMT", "Su", "6:00 p.m. to 11:00 p.m.", "10:00 a.m. to 11:00 p.m.", "New players welcome. / Adults only.", "12/19/2026"]
+  },
+  "window": "three rows under the title, scrolls; a long row draws in full past the right border",
+  "characteristics": "Enter opens 'Linkshell characteristics.' with one row per set bit and 'Back'; Back returns to the detail on that row",
+  "back": "Back returns to the list with the cursor on the header row; no packet in either direction"
+ },
+ "kuluu": {
+  "confirm_line": "Linkshell Concierge : , correct? (all three rows)",
+  "detail": "Information for : / Language: .. / Number of New Members Wanted: 0. / Active Members: 1-6. / Time Zone, Days Active, Date posted as the reference / Times Active rows cut at the window edge ('6:00 p.m. t', '10:00 a.m. t') / characteristics: 'No info provided.' / 'Receive linkpearl.' all white",
+  "packets": "no 0x05B at the pick; after the confirm line the same op 5, 6, 0xF exchange in the same order, BetaShell payloads byte-identical after the header, s2c 0x05C before the last 0x052; AlphaShell 0x05C parameters equal the reference",
+  "flag_0": "GammaShell does not hang: prints ', correct?' and opens the detail",
+  "back": "the list cursor returns to the picked row and stays there in a later talk"
+ },
+ "differences": [
+  "confirm line: name blank",
+  "detail title: name blank",
+  "Language '..' against EN/JP",
+  "Wanted 0 against 3/8",
+  "Active Members 1-6 against 7-18/19+",
+  "characteristics 'No info provided.' against two rows",
+  "Times Active rows truncated",
+  "'linkpearl' in the detail row not green",
+  "list cursor after a pick: picked row against header row",
+  "flag 0 row: Kuluu continues, reference hangs (keep: the reference behavior is a defect on a record a normal registration never makes)"
+ ],
+ "static_prediction_corrections": ["Days Active is 'MWF', not 'M, W, F'", "date posted is 12/19/2026, not 12/20/2026"],
+ "not_observed": ["list cancel work values", "Receive linkpearl on the reference", "language filter", "s2c 0x05C parameter 7 error path", "language Other"],
+ "side_effect": "A Kuluu key sequence chose Receive linkpearl on GammaShell; the server gave item 514 and the count fell 4 to 3. It was removed with !delitem 514. The database was discarded."
+}
