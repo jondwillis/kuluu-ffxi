@@ -336,7 +336,8 @@ fn mode_detail(mode: WorldChatMode, details: Option<&ChatModeDetails>) -> Option
 
 /// The chat mode and tab word of a drafted command prefix such as `/linkshell2 `.
 /// The reference reads the prefix as the line is typed, so a typed prefix and a
-/// chord-opened one share this path. `/assiste` has a tab word but no mode row.
+/// chord-opened one share this path. The Assist channels have a tab word but
+/// no mode row (docs/assist-channel-research-20261202.md, F1).
 fn prefix_mode(text: &str) -> Option<(&'static str, Option<WorldChatMode>)> {
     let (word, _) = text.strip_prefix('/')?.split_once(' ')?;
     Some(match word.to_ascii_lowercase().as_str() {
@@ -347,7 +348,8 @@ fn prefix_mode(text: &str) -> Option<(&'static str, Option<WorldChatMode>)> {
         "linkshell" | "l" => ("Linkshell", Some(WorldChatMode::Linkshell1)),
         "linkshell2" | "l2" => ("Linkshell 2", Some(WorldChatMode::Linkshell2)),
         "unity" | "u" => ("Unity", Some(WorldChatMode::Unity)),
-        "assiste" => ("Assist E", None),
+        "assistj" | "aj" => ("Assist J", None),
+        "assiste" | "ae" => ("Assist E", None),
         _ => return None,
     })
 }
