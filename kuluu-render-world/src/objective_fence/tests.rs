@@ -326,13 +326,17 @@ fn texture_rows<M: Component>(app: &mut App) -> Vec<Vec<[u8; 4]>> {
         .collect()
 }
 
-/// One channel of `texel` blended over dark ground, in linear light as the
+/// One channel of `texel` blended over `ground`, in linear light as the
 /// renderer blends it, back in sRGB.
-fn over_dark_ground(texel: [u8; 4], channel: usize) -> f32 {
+fn over_ground(texel: [u8; 4], channel: usize, ground: u8) -> f32 {
     let linear = |value: u8| Color::srgb_u8(value, value, value).to_linear().red;
     let alpha = texel[3] as f32 / 255.0;
-    let blended = linear(texel[channel]) * alpha + linear(30) * (1.0 - alpha);
+    let blended = linear(texel[channel]) * alpha + linear(ground) * (1.0 - alpha);
     Color::linear_rgb(blended, blended, blended).to_srgba().red * 255.0
+}
+
+fn over_dark_ground(texel: [u8; 4], channel: usize) -> f32 {
+    over_ground(texel, channel, 30)
 }
 
 /// The width in yalms of the columns of `row` that `inside` accepts.
@@ -340,13 +344,12 @@ fn width_yalms(row: &[[u8; 4]], inside: impl Fn([u8; 4]) -> bool) -> f32 {
     row.iter().filter(|texel| inside(**texel)).count() as f32 / row.len() as f32 * PILLAR_WIDTH
 }
 
-/// docs/fence-conquest-stage3-kuluu-check-implement-084c-w439-20261225.json,
-/// `core_width_px` and `half_brightness_width_px`: at radius 6 and 3 the
-/// reference core and half-brightness widths are about 0.03 and 0.16 yalm.
-/// docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json,
-/// `halo_width`: the soft glow spans about 0.65 yalm.
+/// docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json,
+/// `median_px_1280`: the reference core is about 1.5 px and its half-brightness
+/// width about 11 px at radius 6, where a yalm spans about 88 px (kuluu-next-hogax
+/// calibration). The soft glow spans about 0.6 yalm.
 #[test]
-fn a_pillar_is_a_thin_core_in_a_narrow_bright_band_and_a_wide_faint_glow() {
+fn a_pillar_is_a_hairline_core_in_a_narrow_bright_band_and_a_wide_glow() {
     let mut app = app();
     set(&mut app, Some(fence(3.0, true)));
     let rows = texture_rows::<ObjectiveFencePillar>(&mut app);
@@ -354,12 +357,46 @@ fn a_pillar_is_a_thin_core_in_a_narrow_bright_band_and_a_wide_faint_glow() {
     let core = width_yalms(foot, |texel| over_dark_ground(texel, 1) >= 190.0);
     let half = width_yalms(foot, |texel| over_dark_ground(texel, 2) >= 160.0);
     let glow = width_yalms(foot, |texel| texel[3] > 25);
-    assert!((0.025..=0.055).contains(&core), "core {core}");
-    assert!((0.14..=0.19).contains(&half), "half brightness {half}");
-    assert!((0.55..=0.7).contains(&glow), "glow {glow}");
+    assert!((0.005..=0.02).contains(&core), "core {core}");
+    assert!((0.11..=0.15).contains(&half), "half brightness {half}");
+    assert!((0.52..=0.63).contains(&glow), "glow {glow}");
     assert_eq!(foot[0][3], 0);
     assert_eq!(foot[foot.len() - 1][3], 0);
-    assert_eq!(foot[foot.len() / 2], [176, 236, 255, 255]);
+    assert_eq!(foot[foot.len() / 2], [203, 255, 255, 255]);
+}
+
+/// The same record, `glow_colour_r10_rgb_6px_from_centre`: on bright ground the
+/// reference halo there reads (67, 65, 155), darker than the ground in red and
+/// green. At radius 10 that point is about a fifth of the way to the glow's edge.
+#[test]
+fn the_halo_darkens_bright_ground() {
+    let mut app = app();
+    set(&mut app, Some(fence(10.0, true)));
+    let rows = texture_rows::<ObjectiveFencePillar>(&mut app);
+    let foot = rows.last().unwrap();
+    let ground = [116, 112, 121];
+    let halo = foot[foot.len() / 2 + foot.len() / 10];
+    let [r, g, b] = std::array::from_fn(|channel| over_ground(halo, channel, ground[channel]));
+    assert!(r < 90.0 && g < 90.0 && b > 135.0, "{r} {g} {b}");
+}
+
+/// Scene fog lifted the pillars' dark halo toward the fog colour, where the
+/// reference's stays dark at radius 10.
+#[test]
+fn scene_fog_leaves_the_fence_alone() {
+    let mut app = app();
+    set(&mut app, Some(fence(10.0, true)));
+    let handles: Vec<Handle<StandardMaterial>> = app
+        .world_mut()
+        .query::<&MeshMaterial3d<StandardMaterial>>()
+        .iter(app.world())
+        .map(|material| material.0.clone())
+        .collect();
+    assert!(!handles.is_empty());
+    let materials = app.world().resource::<Assets<StandardMaterial>>();
+    for handle in handles {
+        assert!(!materials.get(&handle).unwrap().fog_enabled);
+    }
 }
 
 /// The w439 check record, `verdict`: the reference pillar tips taper, as in
