@@ -1,0 +1,175 @@
+{
+ "record": "config-items-mogsafe-party-kuluu-check",
+ "actor": "implement-084c-w397",
+ "date": "2026-12-25",
+ "host": "Laptop.local, loaded (no quiet hold)",
+ "kuluu": {
+  "commit": "e00492145 (branch implement-084c-w389-b, not on main; its unit test pass was still running at hand-off)",
+  "build": "build/implement-084c-w389/bin/kuluu-e00492145",
+  "profile": "run-client.py defaults (baseline, minimal-ui, 15 FPS, 1280x720; 2560x1440 frames downscaled with Lanczos), KULUU_WINDOW_HIDDEN=1",
+  "server": "shared xi-trial"
+ },
+ "reference": "stored frames only; no reference client launched. Pin and game as recorded in each cited frame's record.",
+ "characters": "Trialxk (tp24nat1212, charid 87), Trialyk (tp25nat1212, charid 89; headless partner, then Mog House 1F, mhflag 39)",
+ "method": "string ink extent: max-channel luminance, threshold half way between the box median and 99th percentile. No golden: no pair_drive state path exposes glyph geometry. Stroke coverage not remeasured (kuluu-next-zqlo.31.98).",
+ "evidence_dir": "artifacts/implement-084c-w397/",
+ "beads": {
+  "kuluu-next-zqlo.31.74": {
+   "verdict": "matched",
+   "frames": [
+    "artifacts/implement-084c-w397/items*.png",
+    "artifacts/implement-084c-w397/equip.png",
+    "artifacts/implement-084c-w397/use.png",
+    "artifacts/implement-084c-w397/glob2.png",
+    "artifacts/implement-084c-w397/w1b.png",
+    "artifacts/implement-084c-w397/fc2.png"
+   ],
+   "item_rows_width_ratio": {
+    "Hume Slacks": 1.01,
+    "Hume Tunic": 1.01,
+    "Hume M Gloves": 1.02,
+    "Adventurer Cpn.": 1.02,
+    "Fire Crystal": 0.93,
+    "Judge's Bow": 0.96,
+    "Judge's Arrow": 0.96,
+    "Troll Gun": 0.94,
+    "Bronze Bullet": 0.98,
+    "Willow Fish. Rod": 0.94,
+    "Little Worm": 0.97,
+    "Mandraguard": 1.08,
+    "Chakram": 1.08,
+    "Bronze Sword": 0.99,
+    "Rabbit Hide": 0.99,
+    "Apple Pie": 0.97,
+    "Hume M Boots": 0.99,
+    "Linkshell": 0.96
+   },
+   "help_width_ratio": {
+    "Use an item.": 1.01,
+    "Main Weapon (...)": 0.995,
+    "Automatically adjust ...": 0.97
+   },
+   "form_label_width_ratio": {
+    "Language Filter": 1.01,
+    "Chat Language Filter": 1.03,
+    "Auto-Disconnect": 0.93,
+    "Idle time ...": 1.01,
+    "Log Window": 1.06,
+    "Reactive window sizing": 0.96,
+    "Maximum lines displayed": 0.99,
+    "Minimum lines displayed": 0.99,
+    "Window Width": 1.07,
+    "Resize Time": 0.99,
+    "Window Settings (Window 1)": 1.09
+   },
+   "font_colours": {
+    "preview": 0.96,
+    "rows": [
+     0.92,
+     1.04
+    ],
+    "help": 0.94
+   },
+   "row_pitch_px": {
+    "reference": 18,
+    "kuluu": 18
+   }
+  },
+  "kuluu-next-zqlo.31.97": {
+   "verdict": "matched for face and widths",
+   "trade_rows_width_ratio": {
+    "Hume Slacks": 1.01,
+    "Hume Tunic": 1.01,
+    "Hume M Gloves": 1.02,
+    "Adventurer Cpn.": 1.02
+   },
+   "storage_header": {
+    "reference_px": 110,
+    "kuluu_px": 106,
+    "face": "bold italic in both"
+   },
+   "other": [
+    "kuluu-next-zqlo.31.118 trade indent",
+    "kuluu-next-zqlo.31.119 header colour and arrow"
+   ],
+   "frames": [
+    "artifacts/implement-084c-w397/tr4.png",
+    "artifacts/implement-084c-w397/trc.png",
+    "artifacts/implement-084c-w397/equip.png",
+    "artifacts/implement-084c-w397/hdr.png"
+   ]
+  },
+  "kuluu-next-zqlo.31.101": {
+   "verdict": "matched",
+   "header_x": {
+    "reference": 49,
+    "kuluu": 48
+   },
+   "sub_label_x": {
+    "reference": 65,
+    "kuluu": 65
+   },
+   "on_pill_x": {
+    "reference": 96,
+    "kuluu": 98
+   },
+   "on_pill_to_second_header_px": {
+    "reference": 34.5,
+    "kuluu": 34
+   },
+   "clipping": "Gameplay and Mouse/Camera pages show no clipped labels",
+   "other": [
+    "kuluu-next-zqlo.31.120 first header gap and pill pitch"
+   ],
+   "frames": [
+    "artifacts/implement-084c-w397/glob2.png",
+    "artifacts/implement-084c-w397/w1b.png",
+    "artifacts/implement-084c-w397/gp.png",
+    "artifacts/implement-084c-w397/mc.png"
+   ],
+   "observation": "Mouse/Camera Screen Edge Panning underlines OFF in Kuluu and ON in the stored reference; character setting not controlled, not filed."
+  },
+  "kuluu-next-q8f1e.8": {
+   "verdict": "Mog Safe matched; title 'Mog Safe' with stacked 9/50, whole and still across two captures 5 s apart. Floor 1F.",
+   "title_x_px": {
+    "reference": [
+     21,
+     90
+    ],
+    "kuluu": [
+     20,
+     89
+    ]
+   },
+   "other": [
+    "kuluu-next-zqlo.31.122 row pitch and card face",
+    "kuluu-next-zqlo.31.123 Mog Safe 2 title scrolls"
+   ],
+   "staging": "SQL: Mog Safe slots 1-9 set to Simple Bed (placed), Maple Table, Brass Flowerpot (placed), six Vana'clock; moghouse=89, zone 230 pos 0. Restored.",
+   "frames": [
+    "artifacts/implement-084c-w397/mh6.png",
+    "artifacts/implement-084c-w397/mh6b.png",
+    "artifacts/implement-084c-w397/s2b.png",
+    "artifacts/implement-084c-w397/s2c.png"
+   ]
+  },
+  "kuluu-next-zdd.6.14": {
+   "verdict": "matched",
+   "party_job_column_sub_23": "[RDM99/     ]",
+   "member_list_sub_23": "[RDM99/     ] with no race; other row [RDM99/BLM49]Hum",
+   "search_sub_23": "[RDM99/     ]",
+   "search_main_23": "[     /     ]",
+   "other": [
+    "kuluu-next-zqlo.31.121 name column and job column width"
+   ],
+   "staging": "!changesjob 23 1 then !changejob 23 99 on the headless partner; restored by UPDATE",
+   "frames": [
+    "artifacts/implement-084c-w397/ml2.png",
+    "artifacts/implement-084c-w397/rr.png",
+    "artifacts/implement-084c-w397/sea.png",
+    "artifacts/implement-084c-w397/sea2.png"
+   ]
+  }
+ },
+ "cleanup": "Clients and partner stopped; char rows restored by UPDATE and compared with the pre-run dump (differences: playtime, last_logout, lastupdate only). Added inventory rows (slots 30-36 of 87) deleted; bag sizes restored."
+}

@@ -1674,12 +1674,11 @@
   {
    "family": "communication",
    "scenario": "Party list, job column and Search results: a Monstrosity job (23) slot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a job 23 slot blank and omits the race text. Kuluu d7bf330db draws J23 with the level and keeps the race.",
+   "status": "matched",
+   "reason": "Job 23 slot blank and race omitted in member list, job column and search rows, sub and main cases.",
    "bead": "kuluu-next-zdd.6.14",
-   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
-   "identity": "november"
+   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
+   "identity": "084c-w397-e00492145"
   },
   {
    "family": "communication",
