@@ -506,22 +506,28 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
 fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let cursor = &data.cursor;
     let active = cursor.focus == Focus::Choices && !takes_input_elsewhere(cursor);
-    // The Type row is the list's header, which holds the cursor like any row.
-    let on_type = active && cursor.row == TYPE_ROW;
-    let (state, mut node, fill, edge) = menu_field::cursor_row(false, on_type);
-    list_view::place_header_label(&mut node);
-    p.spawn((state, node, fill, edge)).with_children(|header| {
-        list_view::spawn_list_header_parts(header, &list_view::header_label("Type"), on_type);
-        menu_field::spawn_pointer(header);
-    });
     for (row, line) in data
         .choices
         .iter()
         .enumerate()
-        .skip(cursor.row_offset + 1)
-        .take(CHOICE_PAGE_ROWS)
+        .skip(cursor.row_offset)
+        .take(VISIBLE_ROWS)
     {
         let selected = active && row == cursor.row;
+        // The Type row is the list's header, which holds the cursor like any row.
+        if row == TYPE_ROW {
+            let (state, mut node, fill, edge) = menu_field::cursor_row(false, selected);
+            list_view::place_header_label(&mut node);
+            p.spawn((state, node, fill, edge)).with_children(|header| {
+                list_view::spawn_list_header_parts(
+                    header,
+                    &list_view::header_label("Type"),
+                    selected,
+                );
+                menu_field::spawn_pointer(header);
+            });
+            continue;
+        }
         p.spawn(menu_field::cursor_row(selected, selected))
             .with_children(|entry| {
                 menu_field::spawn_cursor_row_parts(entry, selected);
@@ -544,8 +550,8 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         p,
         CHOICE_GRIP,
         cursor.row_offset,
-        data.choices.len().saturating_sub(1),
-        CHOICE_PAGE_ROWS,
+        data.choices.len(),
+        VISIBLE_ROWS,
     );
 }
 
@@ -761,11 +767,42 @@ mod tests {
         assert_eq!(types.count(), 1);
         assert!(texts.contains(&("(Remove All)".to_owned(), theme::WARN)));
         let spells = texts.iter().filter(|(text, _)| text == "Venom Shell");
-        assert_eq!(spells.count(), CHOICE_PAGE_ROWS - 1);
+        assert_eq!(
+            spells.count(),
+            VISIBLE_ROWS - 2,
+            "the header and Remove All"
+        );
         let mut grips = app.world_mut().query::<&ScrollGripKey>();
         let mut grips: Vec<&str> = grips.iter(app.world()).map(|key| key.0).collect();
         grips.sort_unstable();
         assert_eq!(grips, [CHOICE_GRIP.0, SLOT_GRIP.0]);
+    }
+
+    #[test]
+    fn a_scrolled_list_drops_the_type_header() {
+        let mut view = data(Cursor {
+            focus: Focus::Choices,
+            row: 20,
+            row_offset: 11,
+            ..default()
+        });
+        let spell = view.choices[2].clone();
+        view.choices.resize(30, spell);
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut texts = app.world_mut().query::<&Text>();
+        let texts: Vec<&str> = texts
+            .iter(app.world())
+            .map(|text| text.0.as_str())
+            .collect();
+        assert!(!texts.iter().any(|text| text.starts_with("Type")));
+        let spells = texts.iter().filter(|text| **text == "Venom Shell");
+        assert_eq!(spells.count(), VISIBLE_ROWS);
     }
 
     #[test]

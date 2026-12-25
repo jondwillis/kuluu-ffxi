@@ -653,6 +653,46 @@
    "bead": "kuluu-next-zqlo.31.101",
    "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/c1_global_kuluu.png; artifacts/implement-084c-w364/c3_w1_kuluu.png",
    "identity": "084c-w364-41821ed12"
+  },
+  {
+   "family": "ui",
+   "scenario": "Chat log box at Window Width max: width as a fraction of the screen",
+   "status": "matched",
+   "reason": "Reference 0.887, Kuluu 0.885.",
+   "bead": "kuluu-next-vxne.13",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Multi-window Horizontal: window widths, Window 2 position and independent heights",
+   "status": "matched",
+   "reason": "Window 2 starts at Window 1 right edge on both, at max and narrowed width.",
+   "bead": "kuluu-next-vxne.13",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Multi-window Horizontal: party panel draws over Window 2",
+   "status": "matched",
+   "reason": "Solo party panel is on top of Window 2 on both.",
+   "bead": "kuluu-next-vxne.13",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Multi-window Horizontal: Window 1 title sits on its top edge at maximum rows",
+   "needs": [
+    "kuluu-next-vxne.87"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At max width with 10 rows Kuluu draws the title about 35 px above the window.",
+   "bead": "kuluu-next-vxne.87",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
   }
  ]
 }

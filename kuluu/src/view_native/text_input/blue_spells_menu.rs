@@ -1,4 +1,4 @@
-use super::catalogue_menu::{active_action, magic_sort_page, MagicSortPage};
+use super::catalogue_menu::{active_action, magic_sort_page, MagicSortPage, MagicState};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::*;
 
@@ -96,6 +96,7 @@ fn editor_data(
     snapshot: &SceneSnapshot,
     catalog: &OriginalSpellCatalog,
     costs: Option<&BlueMagicSetCosts>,
+    order: &[u16],
     filter: Option<u8>,
 ) -> Option<(Data, usize, [u8; 2])> {
     let (table, level) = binding(snapshot)?;
@@ -123,8 +124,7 @@ fn editor_data(
             })
         })
         .collect();
-    learned.sort_by_key(|choice| choice.id);
-    learned.dedup_by_key(|choice| choice.id);
+    settable_in_order(&mut learned, order);
     Some((
         Data {
             slots,
@@ -136,6 +136,18 @@ fn editor_data(
         table,
         prefix,
     ))
+}
+
+/// Drops the spells that take no slot and orders the rest as the Magic list retains them,
+/// so a learned spell is last and an Auto sort shows. A spell that order has not taken in
+/// yet follows in id order.
+fn settable_in_order(learned: &mut Vec<editor::Choice>, order: &[u16]) {
+    learned.retain(|choice| choice.cost != Some(0));
+    learned.sort_by_cached_key(|choice| {
+        let retained = order.iter().position(|&id| id == choice.id);
+        (retained.unwrap_or(usize::MAX), choice.id)
+    });
+    learned.dedup_by_key(|choice| choice.id);
 }
 
 fn edit_command(data: &Data, table: usize, prefix: [u8; 2], edit: Edit) -> Option<AgentCommand> {
@@ -329,6 +341,7 @@ pub(super) fn open_editor(
 #[derive(bevy::ecs::system::SystemParam)]
 pub(super) struct EditorData<'w> {
     state: ResMut<'w, BlueSpellsState>,
+    magic: Res<'w, MagicState>,
     scene: Res<'w, SceneState>,
     catalog: Option<Res<'w, OriginalSpellCatalog>>,
     dat_root: Option<Res<'w, ItemDatRoot>>,
@@ -367,6 +380,7 @@ pub(super) fn editor_system(
 ) {
     let EditorData {
         state,
+        magic,
         scene,
         catalog,
         dat_root,
@@ -393,6 +407,7 @@ pub(super) fn editor_system(
         &scene.snapshot,
         catalog,
         state.costs.costs.as_deref(),
+        magic.retained_order(),
         state.cursor.filter,
     ) else {
         // The session, zone or job binding is gone: the editor closes with it.
@@ -789,6 +804,34 @@ mod tests {
         press(&mut cursor, &data, Key::ArrowRight, false);
         press(&mut cursor, &data, Key::ArrowRight, false);
         assert_eq!(cursor.slot, 19);
+    }
+
+    #[test]
+    fn choice_rows_follow_the_retained_magic_order_without_spells_that_take_no_slot() {
+        let choice = |id, cost| Choice {
+            id,
+            cost: Some(cost),
+            family: None,
+        };
+        let learned = vec![
+            choice(513, 3),
+            choice(577, 2),
+            choice(700, 6),
+            choice(736, 0),
+        ];
+        let rows_for = |order: &[u16]| {
+            let mut data = data(&[]);
+            data.learned = learned.clone();
+            settable_in_order(&mut data.learned, order);
+            data.rows()[2..].to_vec()
+        };
+        let spells = |ids: [u16; 3]| ids.map(Row::Spell).to_vec();
+        // Learned last: the retained order holds the new spell after the rest.
+        assert_eq!(rows_for(&[513, 700, 736, 577]), spells([513, 700, 577]));
+        // Auto sorted.
+        assert_eq!(rows_for(&[577, 513, 700, 736]), spells([577, 513, 700]));
+        // A spell the order has not taken in yet follows.
+        assert_eq!(rows_for(&[700]), spells([700, 513, 577]));
     }
 
     #[test]

@@ -1539,6 +1539,28 @@
    "bead": "kuluu-next-zqlo.31.98",
    "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/log_zoom_ref_top_kuluu_bottom.png",
    "identity": "084c-w364-41821ed12"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log: a wrapped line counts as two rows of the reactive box",
+   "status": "matched",
+   "reason": "A short line and a wrapped line give a 3-row box on both.",
+   "bead": "kuluu-next-vxne.13",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input line opened on the log: box position and visible rows at maximum rows",
+   "needs": [
+    "kuluu-next-vxne.86"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At 10 rows the reference keeps the box top and shows 8 rows; Kuluu lifts the log 32 px and keeps 10.",
+   "bead": "kuluu-next-vxne.86",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
   }
  ]
 }
