@@ -660,9 +660,9 @@
    "scenario": "Manaclipper departure cutscene from Sunset Docks",
    "status": "different",
    "bead": "kuluu-next-yxn4.11.4",
-   "evidence": "docs/manaclipper-departure-camera-paired-implement-084c-w376-20261225.json; artifacts/implement-084c-w376/run1/pair_sheet.jpg",
+   "evidence": "docs/ship-event-flare-gesture-paired-implement-084c-w430-20261225.json; docs/manaclipper-departure-camera-paired-implement-084c-w376-20261225.json; artifacts/implement-084c-w430/mc2",
    "identity": "november",
-   "reason": "Palms, cameras and timing match at Kuluu 41821ed12 (black 41.65 s after the first shot against 41.88 s). Two differences remain: the ship leaves the last shot up to 6 s early (kuluu-next-yxn4.11.4), and the own character and its nameplate are drawn in shot 1 (kuluu-next-yxn4.11.5).",
+   "reason": "Kuluu 0675659b8: no own character or nameplate in shot 1, and the ship stays drawn after status DISAPPEAR to the black. Not yet seen: the hide at the sequence end (the event ended first). Flat white quads on the deck in shot 2, not compared with the reference.",
    "reason_class": "needs-fix"
   },
   {
