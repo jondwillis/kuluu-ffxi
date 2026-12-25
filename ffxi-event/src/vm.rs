@@ -12,7 +12,9 @@ mod race_data;
 mod ranking;
 pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
+mod model_load;
 mod motion_load;
+pub use model_load::{ModelRequest, ModelResidency};
 pub use motion_load::MotionResidency;
 mod event_timer;
 mod event_work;
@@ -562,11 +564,10 @@ const OP_PLAYANIM: u8 = 0x63;
 const OP_BITTEST: u8 = 0x3E;
 const OP_QUERYWAIT2: u8 = 0x7F;
 
-// Advances the load/turn/transpar opcodes take when their entity does not
-// resolve — retail's own `!GetActorIndex` / `!entity` early exit, which is the
-// only path this actor-less VM can be on (research/XiEvents/OpCodes/0x0080.md,
-// 0x0076.md, 0x006C.md).
+// The widths of 0x80, 0x76 and 0x6C. Each op also advances by its width when its
+// entity does not resolve (docs/reference-citation-events-vm-contracts.json).
 const LOADWAIT_SIZE: usize = 5;
+const LOADWAIT_ACTOR_OFS: usize = 1;
 const TRANSPAR_SIZE: usize = 9;
 const TRANSPAR_ACTOR_OFS: usize = 1;
 const TRANSPAR_ALPHA_OFS: usize = 5;
@@ -1392,6 +1393,10 @@ struct EventSignals {
     motion_residency: MotionResidency,
     /// Motion resources a 0x5B or 0x66 found not resident, for the host loader.
     motion_requests: Vec<ExtSchedulerMotion>,
+    /// The host loader's model residency for this update.
+    model_residency: ModelResidency,
+    /// Model loads the event's tasks started, for the host loader.
+    model_requests: Vec<ModelRequest>,
     message_open: u8,
     send_tag_pending: bool,
     /// One enable state for all actor tasks. Kuluu completes setup when the VM starts.
@@ -1481,6 +1486,8 @@ impl Default for EventSignals {
             delivery_readiness: DeliveryReadiness::default(),
             motion_residency: MotionResidency::default(),
             motion_requests: Vec::new(),
+            model_residency: ModelResidency::default(),
+            model_requests: Vec::new(),
             message_open: 0,
             send_tag_pending: false,
             cancel_enable: CancelEnable::started(),
@@ -4850,11 +4857,20 @@ impl EventVm {
                         return StepResult::Unimplemented(op);
                     }
                 }
-                // The load/turn waits: retail yields only once the named entity
-                // resolves and reports mid-load/mid-turn, and this VM resolves no
-                // actors, so each takes its own "no such entity" advance
-                // (research/XiEvents/OpCodes/0x0080.md, 0x0076.md).
-                OP_LOADWAIT | OP_TURNCHECK => self.exec_pointer += LOADWAIT_SIZE,
+                // Holds in place while the named actor's model loads. A resident model
+                // costs no update (see `model_load`).
+                OP_LOADWAIT => {
+                    let actor = ActorLookup(self.eventgetcode2(LOADWAIT_ACTOR_OFS));
+                    if self.actor_model_loading(actor) {
+                        self.update_yielded = true;
+                        return StepResult::Waiting;
+                    }
+                    self.exec_pointer += LOADWAIT_SIZE;
+                }
+                // The turn wait yields only while the named entity turns. This VM does not
+                // read that state, so it takes the advance for an entity that does not
+                // resolve (docs/reference-citation-events-vm-contracts.json).
+                OP_TURNCHECK => self.exec_pointer += LOADWAIT_SIZE,
                 OP_TRANSPAR => {
                     self.cues.push(EventCue::Transpar {
                         actor: ActorLookup(self.eventgetcode2(TRANSPAR_ACTOR_OFS)),
@@ -4961,6 +4977,7 @@ impl EventVm {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 model: self.getworkofs(2, 0) as u16,
                             });
+                            self.request_look_model();
                         }
                         // Race, face word and the look words, one work operand
                         // each from +2. Case 0x0B carries no ranged word.
@@ -8849,9 +8866,8 @@ mod tests {
         }
     }
 
-    /// The actor-driven waits all reduce to retail's own "no such entity"
-    /// advance here, and the width is load-bearing: each carries an actor
-    /// lookup the VM steps over blind.
+    /// With no host loader and no actors, each op takes its plain advance. The width
+    /// is load-bearing: a wrong one lands the VM inside the next instruction.
     #[test]
     fn actor_early_exit_opcodes_skip_by_size_and_continue() {
         for (op, size) in [

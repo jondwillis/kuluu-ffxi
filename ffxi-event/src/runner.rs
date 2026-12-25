@@ -732,6 +732,16 @@ impl DialogRunner {
         self.vm.take_motion_requests()
     }
 
+    /// Supply this update's model residency; see [`EventVm::set_model_residency`].
+    pub fn set_model_residency(&mut self, residency: crate::ModelResidency) {
+        self.vm.set_model_residency(residency);
+    }
+
+    /// Drain the model loads the event started; see [`EventVm::take_model_requests`].
+    pub fn take_model_requests(&mut self) -> Vec<crate::ModelRequest> {
+        self.vm.take_model_requests()
+    }
+
     /// Why the VM is not advancing right now, for the host's liveness check;
     /// see [`EventVm::park`].
     pub fn park(&self) -> crate::vm::Park {
