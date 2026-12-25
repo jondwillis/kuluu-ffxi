@@ -14,13 +14,19 @@
 //! - A change during a fade adds a third weather without renormalising: the newest holds
 //!   its own progress w, the one before it 1 - w, and an older one 1 - the progress of the
 //!   weather after it. All older weathers are dropped together when the newest settles.
-//! - A change to the current weather does nothing.
+//! - A change to the tag the newest weather reads (its own, else the fallback) does
+//!   nothing: after sunny -> rain in a zone without `rain`, rain -> sunny changes nothing.
+//! - Any other change makes a new weather, even when it reads the set the newest one reads.
+//!   That set then draws once, at the new weather's weight, so it restarts from zero
+//!   (docs/weather-cloud-restart-reference-implement-084c-w507-20261225.json).
 //! - A weather the zone ships neither as weat/<tag> nor as the fallback leaves the previous
 //!   weather in place at full weight.
 //! - Zone-in shows the current weather at once.
 //!
 //! Kuluu assumption, not observed: a change back to a weather that is still fading out
 //! replaces that older entry instead of adding a second one.
+
+use std::collections::HashMap;
 
 use bevy::prelude::*;
 use ffxi_dat::weather::WeatherTypeId;
@@ -49,6 +55,16 @@ struct Source {
     weather: WeatherTypeId,
     started: f32,
     duration: f32,
+    /// Distinct for every weather that joins the sky.
+    object: u32,
+}
+
+/// The newest weather that reads one `weat/<type>` set.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SetShare {
+    pub weight: f32,
+    /// Changes when a newer weather takes the set over, which restarts its generators.
+    pub object: u32,
 }
 
 /// One entry of [`WeatherTransition::objects`].
@@ -66,11 +82,13 @@ pub struct WeatherObject {
 ///
 /// Weights are keyed by the requested `weat/<type>` tag (the 0x057 weather mapped through
 /// `ffxi_dat::weather::weather_type_id_or_default`), before any fallback to `suny`.
-/// Consumers that resolve two tags to one container add their weights.
+/// Where two tags resolve to one container, cloud and celestial sets take the newest weather's
+/// weight ([`Self::set_shares`]); the other consumers add the weights.
 #[derive(Resource, Debug, Clone, Default)]
 pub struct WeatherTransition {
     /// Newest first. The first entry is the target; the rest are fading out.
     sources: Vec<Source>,
+    objects_made: u32,
     now: f32,
     /// The (zone DAT, weather) the last [`Self::observe`] saw. A weather change counts as
     /// a transition only when the zone stays the same and both weathers are known.
@@ -135,6 +153,24 @@ impl WeatherTransition {
             .sum()
     }
 
+    /// The share of each set `resolve` names, taken from the newest weather that reads it.
+    /// Older weathers that read the same set add nothing.
+    pub fn set_shares(
+        &self,
+        resolve: impl Fn(WeatherTypeId) -> Option<WeatherTypeId>,
+    ) -> HashMap<WeatherTypeId, SetShare> {
+        let mut shares = HashMap::new();
+        for (index, source) in self.sources.iter().enumerate() {
+            if let Some(set) = resolve(source.weather) {
+                shares.entry(set).or_insert(SetShare {
+                    weight: self.source_weight(index),
+                    object: source.object,
+                });
+            }
+        }
+        shares
+    }
+
     /// Every weather with a share of the sky, the target first, with its fade length,
     /// the fade time left and its current weight. A settled target keeps the length of
     /// the fade that brought it in.
@@ -160,33 +196,40 @@ impl WeatherTransition {
 
     /// Shows `weather` at once, ending any transition.
     pub fn snap(&mut self, weather: WeatherTypeId) {
-        self.sources = vec![Source {
+        let source = self.source(weather, self.now, 0.0);
+        self.sources = vec![source];
+    }
+
+    fn source(&mut self, weather: WeatherTypeId, started: f32, duration: f32) -> Source {
+        self.objects_made = self.objects_made.wrapping_add(1);
+        Source {
             weather,
-            started: self.now,
-            duration: 0.0,
-        }];
+            started,
+            duration,
+            object: self.objects_made,
+        }
     }
 
     /// Starts a fade to `weather` at real time `now` that lasts `duration` real seconds.
     /// A zero duration, or an unknown sky, shows the weather at once.
     pub fn begin(&mut self, weather: WeatherTypeId, now: f32, duration: f32) {
-        if self.to() == Some(weather) {
-            return;
+        if self.to() != Some(weather) {
+            self.push(weather, now, duration);
         }
+    }
+
+    fn push(&mut self, weather: WeatherTypeId, now: f32, duration: f32) {
         self.now = now;
         if self.sources.is_empty() || duration <= 0.0 {
             self.snap(weather);
             return;
         }
-        self.sources.retain(|s| s.weather != weather);
-        self.sources.insert(
-            0,
-            Source {
-                weather,
-                started: now,
-                duration,
-            },
-        );
+        // The newest entry stays even under the same tag: it holds 1 - w.
+        let mut newest = true;
+        self.sources
+            .retain(|s| std::mem::take(&mut newest) || s.weather != weather);
+        let source = self.source(weather, now, duration);
+        self.sources.insert(0, source);
     }
 
     /// Moves the clock to real time `now`, and drops every older weather once the target
@@ -200,20 +243,21 @@ impl WeatherTransition {
 
     /// Feeds one frame's zone DAT, weather and fade length in Vana'diel minutes.
     ///
-    /// A weather change within one zone, between two known weathers, starts a fade when
-    /// `available` reports that the zone ships the new weather or its fallback; otherwise
-    /// the previous weather stays. Anything else (zone-in, a zone change, an unknown
-    /// weather) snaps.
+    /// A weather change within one zone, between two known weathers, starts a fade.
+    /// `resolve` names the set the zone reads for a tag, or `None` when the zone ships
+    /// neither the tag nor the fallback; the previous weather then stays, as it does when
+    /// the new tag is the set the newest weather reads. Anything else (zone-in, a zone
+    /// change, an unknown weather) snaps.
     pub fn observe(
         &mut self,
         zone: Option<u32>,
         weather: Option<Weather>,
         transition_minutes: u16,
         now: f32,
-        available: impl Fn(WeatherTypeId) -> bool,
+        resolve: impl Fn(WeatherTypeId) -> Option<WeatherTypeId>,
     ) {
         let duration = f32::from(transition_minutes) * REAL_SECS_PER_VANA_MINUTE;
-        self.observe_over(zone, weather, duration, now, available);
+        self.observe_over(zone, weather, duration, now, resolve);
     }
 
     /// [`Self::observe`] with the blend length given in real seconds.
@@ -223,15 +267,19 @@ impl WeatherTransition {
         weather: Option<Weather>,
         duration: f32,
         now: f32,
-        available: impl Fn(WeatherTypeId) -> bool,
+        resolve: impl Fn(WeatherTypeId) -> Option<WeatherTypeId>,
     ) {
         let want = crate::weather::weather_type_fourcc(weather);
-        let continuous = weather.is_some()
-            && matches!(self.observed, Some((prev_zone, Some(_))) if prev_zone == zone);
+        let previous = match self.observed {
+            Some((prev_zone, prev)) if prev_zone == zone => prev,
+            _ => None,
+        };
+        let continuous = weather.is_some() && previous.is_some();
         self.observed = Some((zone, weather));
         if continuous {
-            if available(want) {
-                self.begin(want, now, duration);
+            let changed = crate::weather::weather_type_fourcc(previous) != want;
+            if changed && resolve(want).is_some() && self.to().and_then(&resolve) != Some(want) {
+                self.push(want, now, duration);
             }
         } else if self.to() != Some(want) || self.is_transitioning() {
             self.now = now;
@@ -287,7 +335,11 @@ pub fn track_weather_transition(
         current_weather.0,
         duration,
         time.elapsed_secs(),
-        |weather| zone_weather.ships_weather(weather),
+        |weather| {
+            zone_weather
+                .ships_weather(weather)
+                .then(|| zone_weather.resolved_weather_type(weather))
+        },
     );
 }
 
@@ -356,8 +408,54 @@ mod tests {
         t
     }
 
-    fn everywhere(_: WeatherTypeId) -> bool {
-        true
+    fn everywhere(weather: WeatherTypeId) -> Option<WeatherTypeId> {
+        Some(weather)
+    }
+
+    const SUNY: WeatherTypeId = *b"suny";
+
+    // A zone that ships no `rain` set.
+    fn without_rain(weather: WeatherTypeId) -> Option<WeatherTypeId> {
+        Some(if weather == RAIN { SUNY } else { weather })
+    }
+
+    // Offset 18 and the sample 20 s after the change are the recorded 1 -> 6 run.
+    #[test]
+    fn a_new_tag_on_the_same_set_restarts_it_from_the_new_weight() {
+        let duration = 18.0 * REAL_SECS_PER_VANA_MINUTE;
+        let mut t = WeatherTransition::default();
+        t.observe(Some(248), Some(Weather::Sunshine), 0, 0.0, without_rain);
+        let settled = t.set_shares(without_rain)[&SUNY];
+        assert_eq!(settled.weight, 1.0);
+
+        t.observe(Some(248), Some(Weather::Rain), 18, 10.0, without_rain);
+        let restarted = t.set_shares(without_rain)[&SUNY];
+        assert_eq!(restarted.weight, 0.0);
+        assert_ne!(restarted.object, settled.object);
+
+        t.observe(Some(248), Some(Weather::Rain), 18, 30.0, without_rain);
+        let later = t.set_shares(without_rain)[&SUNY];
+        assert!((later.weight - 20.0 / duration).abs() < EPS);
+        assert_eq!(later.object, restarted.object);
+    }
+
+    #[test]
+    fn a_change_to_the_set_the_newest_weather_reads_does_nothing() {
+        let mut t = WeatherTransition::default();
+        t.observe(Some(248), Some(Weather::Sunshine), 0, 0.0, without_rain);
+        t.observe(Some(248), Some(Weather::Rain), 18, 1.0, without_rain);
+        let before = t.set_shares(without_rain)[&SUNY];
+        t.observe(Some(248), Some(Weather::Sunshine), 18, 1.0, without_rain);
+        assert_eq!(t.to(), Some(RAIN));
+        assert_eq!(t.set_shares(without_rain)[&SUNY], before);
+
+        // Rain again is a tag the newest weather does not read, so it restarts, and the
+        // rain weather before it stays in the sky.
+        t.advance(90.0);
+        t.observe(Some(248), Some(Weather::Rain), 18, 100.0, without_rain);
+        assert_eq!(t.set_shares(without_rain)[&SUNY].weight, 0.0);
+        assert!((t.weight_of(RAIN) - 1.0).abs() < EPS);
+        assert_eq!(t.weights().count(), 2);
     }
 
     #[test]
@@ -468,7 +566,7 @@ mod tests {
         let blizzards = crate::weather::weather_type_fourcc(Some(Weather::Blizzards));
         let mut t = WeatherTransition::default();
         t.observe(Some(111), Some(Weather::Blizzards), 0, 0.0, everywhere);
-        let ships = |weather: WeatherTypeId| weather == blizzards;
+        let ships = |weather: WeatherTypeId| (weather == blizzards).then_some(weather);
         t.observe(Some(111), Some(Weather::None), 9, 1.0, ships);
         t.observe(Some(111), Some(Weather::None), 9, 80.0, ships);
         assert_eq!(t.weights().collect::<Vec<_>>(), vec![(blizzards, 1.0)]);
