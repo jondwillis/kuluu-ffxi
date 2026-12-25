@@ -33,6 +33,12 @@ impl ColonizationPacket {
     const AREAS: usize = 20;
     const BAYLD: usize = 52;
     const END: usize = Self::BAYLD + 4;
+    // An area word's fields: ColonizationRate:7, CurrentBivouacs:3, MaxBivouacs:3
+    // (`colonizationzone_t`, vendor/server/src/map/packets/s2c/0x071_influence_colonization.h).
+    const RATE_MASK: u32 = 0x7F;
+    const BIVOUACS_SHIFT: u32 = 7;
+    const MAX_BIVOUACS_SHIFT: u32 = 10;
+    const BIVOUACS_MASK: u32 = 0x7;
 
     /// `Ok(None)` for another mode of the same opcode.
     pub fn decode(body: &[u8]) -> Result<Option<Self>, DecodeError> {
@@ -51,9 +57,9 @@ impl ColonizationPacket {
             areas: std::array::from_fn(|i| {
                 let area = word(Self::AREAS + 4 * i);
                 ColonizationArea {
-                    rate: (area & 0x7F) as u8,
-                    bivouacs: ((area >> 7) & 7) as u8,
-                    bivouacs_max: ((area >> 10) & 7) as u8,
+                    rate: (area & Self::RATE_MASK) as u8,
+                    bivouacs: ((area >> Self::BIVOUACS_SHIFT) & Self::BIVOUACS_MASK) as u8,
+                    bivouacs_max: ((area >> Self::MAX_BIVOUACS_SHIFT) & Self::BIVOUACS_MASK) as u8,
                 }
             }),
             bayld: word(Self::BAYLD) as i32,
