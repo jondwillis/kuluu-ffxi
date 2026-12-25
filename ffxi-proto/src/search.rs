@@ -2287,4 +2287,107 @@ mod tests {
             assert_eq!(page.total, total, "{request:?}");
         }
     }
+
+    /// The request type and condition hex of a criterion search from zone 230,
+    /// the zone of the recorded picks
+    /// (docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json).
+    fn assert_recorded_conditions(criterion: SearchCriterion, recorded: &str) {
+        let (request_type, conditions) = PlayerSearchRequest::criterion(230, criterion)
+            .expect("observed criterion")
+            .wire();
+        assert_eq!(request_type, TCP_SEARCH);
+        let hex: String = conditions.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(hex, recorded);
+    }
+
+    #[test]
+    fn request_row() {
+        assert_recorded_conditions(SearchCriterion::Request, "0014e608640002c200000000");
+    }
+
+    #[test]
+    fn own_unity_row() {
+        assert_recorded_conditions(SearchCriterion::Unity(1), "0014e608640002c008000000");
+    }
+
+    #[test]
+    fn unity_ayame_row() {
+        assert_recorded_conditions(SearchCriterion::Unity(2), "0014e608640002c010000000");
+    }
+
+    #[test]
+    fn unity_sylvie_row() {
+        assert_recorded_conditions(SearchCriterion::Unity(11), "0014e608640002c058000000");
+    }
+
+    #[test]
+    fn linkshell_row() {
+        assert_recorded_conditions(SearchCriterion::Linkshell(5), "0014e608b000000050");
+    }
+
+    #[test]
+    fn monstrosity_current_area_row() {
+        assert_recorded_conditions(SearchCriterion::Monstrosity, "0014e608640002c006000000");
+    }
+
+    #[test]
+    fn comment_exp_party_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::ExpParty),
+            "0014e6091000000100",
+        );
+    }
+
+    #[test]
+    fn comment_battle_content_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::BattleContent),
+            "0014e6091000000200",
+        );
+    }
+
+    #[test]
+    fn comment_missions_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::MissionsAndQuests),
+            "0014e6091000000300",
+        );
+    }
+
+    #[test]
+    fn race_elvaan_puts_race_before_the_area() {
+        assert_recorded_conditions(SearchCriterion::Race(1), "0054429cc100");
+    }
+
+    #[test]
+    fn country_windurst_puts_nation_before_the_area() {
+        assert_recorded_conditions(SearchCriterion::Country(2), "00260a7304");
+    }
+
+    #[test]
+    fn rank_five_follows_the_area_end() {
+        assert_recorded_conditions(SearchCriterion::Rank(5), "0014e609041414");
+    }
+
+    #[test]
+    fn master_level_three_puts_the_range_before_the_area() {
+        assert_recorded_conditions(SearchCriterion::MasterLevels(3, 3), "00740c0c29cc10");
+    }
+
+    #[test]
+    fn unobserved_comment_categories_have_no_request() {
+        use crate::map::search_comment::Genre;
+        for genre in [
+            Genre::Item,
+            Genre::Linkshell,
+            Genre::LookingForFriends,
+            Genre::Others,
+        ] {
+            let criterion = SearchCriterion::Comment(genre);
+            assert_eq!(PlayerSearchRequest::criterion(230, criterion), None);
+        }
+    }
 }

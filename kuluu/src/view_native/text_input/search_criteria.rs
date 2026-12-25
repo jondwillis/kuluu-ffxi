@@ -464,4 +464,72 @@ mod tests {
             assert_eq!(refine_kind(inert), None, "{inert}");
         }
     }
+
+    #[test]
+    fn request_and_linkshell_send_at_once_and_the_pick_rows_open_a_list() {
+        assert_eq!(
+            row_start("Request", None),
+            RowStart::Send(SearchCriterion::Request)
+        );
+        assert_eq!(
+            row_start("Linkshell", Some(5)),
+            RowStart::Send(SearchCriterion::Linkshell(5))
+        );
+        assert_eq!(row_start("Linkshell", None), RowStart::Inert);
+        for (label, kind) in [
+            ("Unity", SearchPickKind::Unity),
+            ("Monstrosity", SearchPickKind::Monstrosity),
+            ("Comment", SearchPickKind::Comment),
+        ] {
+            assert_eq!(row_start(label, Some(5)), RowStart::List(kind), "{label}");
+        }
+        for inert in ["Area", "Friend", "Linkshell 2", "Ballista", "Edit Comment"] {
+            assert_eq!(row_start(inert, Some(5)), RowStart::Inert, "{inert}");
+        }
+    }
+
+    #[test]
+    fn a_picked_list_row_sends_its_criterion() {
+        use ffxi_proto::map::search_comment::Genre;
+        let unity = |cursor, own| pick_confirm(SearchPickKind::Unity, cursor, own);
+        assert_eq!(unity(0, Some(1)), Some((SearchCriterion::Unity(1), false)));
+        assert_eq!(unity(2, Some(1)), Some((SearchCriterion::Unity(2), false)));
+        assert_eq!(unity(11, None), Some((SearchCriterion::Unity(11), false)));
+        assert_eq!(unity(0, Some(0)), None);
+        assert_eq!(unity(0, None), None);
+        let monstrosity = |cursor| pick_confirm(SearchPickKind::Monstrosity, cursor, None);
+        assert_eq!(
+            monstrosity(0),
+            Some((SearchCriterion::Monstrosity, true)),
+            "the list stays open"
+        );
+        assert_eq!(monstrosity(1), None);
+        assert_eq!(monstrosity(2), None);
+        let comment = |cursor| pick_confirm(SearchPickKind::Comment, cursor, None);
+        assert_eq!(
+            comment(2),
+            Some((SearchCriterion::Comment(Genre::MissionsAndQuests), false))
+        );
+        assert_eq!(comment(3), None);
+    }
+
+    #[test]
+    fn country_race_rank_and_master_level_submit_their_criterion() {
+        for (outcome, criterion) in [
+            (
+                CriteriaOutcome::SubmitCountry(2),
+                SearchCriterion::Country(2),
+            ),
+            (CriteriaOutcome::SubmitRace(1), SearchCriterion::Race(1)),
+            (CriteriaOutcome::SubmitRank(5), SearchCriterion::Rank(5)),
+            (
+                CriteriaOutcome::SubmitMasterLevels(3, 3),
+                SearchCriterion::MasterLevels(3, 3),
+            ),
+        ] {
+            let submit = submit_for(&outcome).unwrap();
+            assert_eq!(submit.scope, PlayerSearchScope::CurrentArea);
+            assert_eq!(submit.list, SearchList::Criterion(criterion));
+        }
+    }
 }
