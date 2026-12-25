@@ -864,23 +864,11 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 ))
                 .with_children(|card| {
                     // The reference draws the plate with or without an item.
-                    let (slot, mut node, face, edge) = list_view::slot_plate();
-                    node.width = pt(CELL_PX);
-                    node.height = pt(CELL_PX);
-                    card.spawn((slot, node, face, edge)).with_children(|plate| {
-                        plate.spawn((
-                            TradeDetailIcon,
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: pt(-1.0),
-                                top: pt(-2.0),
-                                width: pt(CELL_PX),
-                                height: pt(CELL_PX),
-                                ..default()
-                            },
-                            ImageNode::new(placeholder.clone()),
-                        ));
-                    });
+                    list_view::spawn_item_plate(
+                        card,
+                        pt(CELL_PX),
+                        (TradeDetailIcon, ImageNode::new(placeholder.clone())),
+                    );
                     card.spawn(Node {
                         flex_direction: FlexDirection::Column,
                         ..default()

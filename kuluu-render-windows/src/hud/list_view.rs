@@ -156,6 +156,31 @@ pub fn slot_plate() -> (ListSlot, Node, BackgroundColor, BorderColor) {
     )
 }
 
+/// The slot plate of an item card, `side` square, with `icon` over the whole
+/// of it. The plate is drawn with or without an item, so the owner fills or
+/// hides the icon only. `icon` carries the `ImageNode`.
+pub(super) fn spawn_item_plate(parent: &mut ChildSpawnerCommands, side: Val, icon: impl Bundle) {
+    let (slot, mut node, face, edge) = slot_plate();
+    node.width = side;
+    node.height = side;
+    parent
+        .spawn((slot, node, face, edge))
+        .with_children(|plate| {
+            plate.spawn((
+                icon,
+                // Over the plate's border as well as its face.
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: pt(-1.0),
+                    top: pt(-2.0),
+                    width: side,
+                    height: side,
+                    ..default()
+                },
+            ));
+        });
+}
+
 fn slot_border(focused: bool) -> BorderColor {
     if focused {
         BorderColor {

@@ -668,16 +668,11 @@ fn spawn_detail(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>, 
         space::GUTTER.times(3.0).val(),
     );
     parent.spawn((card, fill, border)).with_children(|card| {
-        card.spawn((
-            DetailIcon,
-            Node {
-                width: CELL.val(),
-                height: CELL.val(),
-                flex_shrink: 0.0,
-                ..default()
-            },
-            ImageNode::new(placeholder.clone()),
-        ));
+        list_view::spawn_item_plate(
+            card,
+            CELL.val(),
+            (DetailIcon, ImageNode::new(placeholder.clone())),
+        );
         card.spawn(Node {
             flex_direction: FlexDirection::Column,
             ..default()
@@ -1810,6 +1805,35 @@ mod tests {
     fn count<T: Component>(app: &mut App) -> usize {
         let world = app.world_mut();
         world.query_filtered::<(), With<T>>().iter(world).count()
+    }
+
+    /// With no item under the cursor the description panel still draws its
+    /// slot plate.
+    #[test]
+    fn the_description_panel_keeps_its_plate_with_nothing_selected() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>().add_systems(
+            Startup,
+            |mut commands: Commands, mut images: ResMut<Assets<Image>>| {
+                let placeholder = images.add(Image::default());
+                commands.spawn(Node::default()).with_children(|root| {
+                    spawn_detail(root, &placeholder, DETAIL_WIDTH);
+                });
+            },
+        );
+        app.update();
+        let world = app.world_mut();
+        let plates: Vec<Entity> = world
+            .query_filtered::<&ChildOf, With<DetailIcon>>()
+            .iter(world)
+            .map(ChildOf::parent)
+            .collect();
+        assert_eq!(plates.len(), 1);
+        assert!(world.get::<list_view::ListSlot>(plates[0]).is_some());
+        assert_eq!(
+            world.get::<Node>(plates[0]).map(|node| node.display),
+            Some(Display::Flex)
+        );
     }
 
     #[test]

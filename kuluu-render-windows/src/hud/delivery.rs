@@ -1006,26 +1006,14 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                 ..default()
                             })
                             .with_children(|detail| {
-                                let (slot, mut node, face, edge) = list_view::slot_plate();
-                                node.width = pt(CELL_PX);
-                                node.height = pt(CELL_PX);
-                                detail
-                                    .spawn((slot, node, face, edge))
-                                    .with_children(|plate| {
-                                        plate.spawn((
-                                            DeliveryIcon(IconId::Detail),
-                                            Node {
-                                                position_type: PositionType::Absolute,
-                                                left: pt(-1.0),
-                                                top: pt(-2.0),
-                                                width: pt(CELL_PX),
-                                                height: pt(CELL_PX),
-                                                display: Display::None,
-                                                ..default()
-                                            },
-                                            ImageNode::new(placeholder.clone()),
-                                        ));
-                                    });
+                                list_view::spawn_item_plate(
+                                    detail,
+                                    pt(CELL_PX),
+                                    (
+                                        DeliveryIcon(IconId::Detail),
+                                        ImageNode::new(placeholder.clone()),
+                                    ),
+                                );
                                 detail
                                     .spawn(Node {
                                         flex_direction: FlexDirection::Column,
