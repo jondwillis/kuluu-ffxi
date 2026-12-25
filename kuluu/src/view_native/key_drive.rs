@@ -116,6 +116,7 @@ use effect_draws::Read as Draw;
 use input_injection::{Injection, Request, SyntheticInput};
 use key_names::{char_keycode, digit_keycode, punctuation_key};
 use knob_query::knob_query_reply;
+pub use state_query::StateQuery;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -307,8 +308,6 @@ pub enum KeyMsg {
     /// its press so `just_pressed` consumers see the edge.
     TypedRelease(char),
 }
-
-pub use state_query::StateQuery;
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
