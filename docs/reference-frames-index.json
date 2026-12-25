@@ -67,6 +67,13 @@
   "equip-set/options": [
    {"path": "artifacts/implement-084c-w115/equipset_options_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Equip. Set options box"}
   ],
+  "equipment/set-list": [
+   {"path": "artifacts/implement-084c-w443/t03-setlist-a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Equipment set list, header Equipment, static"}
+  ],
+  "equipment/sets-title": [
+   {"path": "artifacts/implement-084c-w443/t08-title-series-crops.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Equipment Sets window title scrolling, 16 successive crops"},
+   {"path": "artifacts/implement-084c-w443/t06-piece-a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Edit Equip. Set piece list with the scrolling title"}
+  ],
   "equipment/storage-containers": [
    {"path": "artifacts/implement-084c-w302/item3_edit_equip/so_open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Storage Options container list open in Edit Equip. Set"},
    {"path": "artifacts/implement-084c-w302/item3_edit_equip/heading_cells.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Container heading pictures (Mog Wardrobe number plate)"}
@@ -238,6 +245,12 @@
    {"path": "artifacts/implement-084c-w412/04-mogsafe1-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Layout list for Mog Safe: title \"Mog Safe\", count 3/50"},
    {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Layout list for Mog Safe, full: 18 px rows, furnishing card with a pale element orb (Vana'clock)"}
   ],
+  "mog-house/layout-menu": [
+   {"path": "artifacts/implement-084c-w443/m04-chooser.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Layout mode menu: Rearrange, Remove, Layout, Remove All"}
+  ],
+  "mog-house/layout-refusal": [
+   {"path": "artifacts/implement-084c-w443/m02-layout-12.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Layout mode command refusals in the log"}
+  ],
   "party/job-column": [
    {"path": "artifacts/implement-084c-w351/r20_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Job strings left of the party box: [NIN99/WHM49] and a blank sub job"}
   ],
@@ -245,14 +258,28 @@
    {"path": "artifacts/implement-084c-w351/r19_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Party Member List: bracket, job column and name"}
   ],
   "question-box/home-point": [
-   {"path": "artifacts/implement-084c-w412/05-homepoint-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Home Point question after KO: side-by-side Yes and No pills, cursor No"}
+   {"path": "artifacts/implement-084c-w412/05-homepoint-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Home Point question after KO: side-by-side Yes and No pills, cursor No"},
+   {"path": "artifacts/implement-084c-w443/h08-homepoint-box.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Home Point question with the log faded: y 617..703"}
+  ],
+  "question-box/raise": [
+   {"path": "artifacts/implement-084c-w443/h02-raise-box.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Raise question: small box at the lower left with stacked Yes and No pills"},
+   {"path": "artifacts/implement-084c-w443/h03-raise-box-6x.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Raise question box, 6x crop"}
+  ],
+  "question-box/tractor": [
+   {"path": "artifacts/implement-084c-w443/h06-tractor-box.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Accept Tractor? question: Home Point box with Yes and No pills"}
   ],
   "quests/roe-current": [
    {"path": "artifacts/implement-084c-w302/item4_eminence/roe_current.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "RoE Current page with 1/30, page arrows"}
   ],
   "quests/roe-detail": [
    {"path": "artifacts/implement-084c-w336/roe_set_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "RoE objective detail with the Set question box below"},
-   {"path": "artifacts/implement-084c-w336/roe_remove_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "RoE objective detail with the Remove question box below"}
+   {"path": "artifacts/implement-084c-w336/roe_remove_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "RoE objective detail with the Remove question box below"},
+   {"path": "artifacts/implement-084c-w443/r56-title-marks-compare.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "RoE detail title colour and mark for eight record states"},
+   {"path": "artifacts/implement-084c-w443/r23-detail-completed.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Completed non-repeatable record: grey title, small mark"},
+   {"path": "artifacts/implement-084c-w443/r34-repeat-inlog-completed.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Completed repeatable record in the log: green title, small mark"},
+   {"path": "artifacts/implement-084c-w443/r38-repeat-completed-notinlog.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Completed repeatable record not in the log: white title, small mark"},
+   {"path": "artifacts/implement-084c-w443/r43-deeds-p1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Deeds are the Best! page 1 with the down arrow"},
+   {"path": "artifacts/implement-084c-w443/r55-box-sub.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Deeds are the Best! page 2 after numpad minus, question box open"}
   ],
   "quests/roe-objective-list": [
    {"path": "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "RoE Objective List page; scroll track runs the whole window"},
@@ -321,7 +348,9 @@
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at 1"}
   ],
   "trade/window": [
-   {"path": "artifacts/implement-b978-w40/trade-ref-tr7.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Trade window with slot cells and OK, Cancel"}
+   {"path": "artifacts/implement-b978-w40/trade-ref-tr7.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Trade window with slot cells and OK, Cancel"},
+   {"path": "artifacts/implement-084c-w443/e04-esc1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape: focus on Cancel"},
+   {"path": "artifacts/implement-084c-w443/e09-esc-from-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape from the item list: focus back on the slot"}
   ],
   "windows/shared": [
    {"path": "artifacts/implement-084c-w115/windows_shared_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Shared settings page"}

@@ -1,0 +1,82 @@
+{
+ "id": "ui-open-questions-reference-implement-084c-w443-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w443",
+ "beads": ["kuluu-next-zqlo.31.125", "kuluu-next-zqlo.31.134", "kuluu-next-zqlo.31.136", "kuluu-next-1yjl.123", "kuluu-next-zqlo.31.132"],
+ "kind": "reference observation only; no Kuluu client, no build",
+ "identity": {
+  "host": "MacBook (laptop)",
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "launcher baseline, default 15 FPS pacing (no timing claim), 1280x720; manifest build/reference-november/build/milestone-evidence/launches/baseline-9aw62v3z/runtime/reference-profile.json",
+  "server": "shared xi-trial",
+  "characters": "Surveyref (charid 9, svref1111, control port 54301); Surveynat (charid 10, svnat1111, port 54300) only for the raise and tractor offers",
+  "input": "control-port keys and chat_send; control-port capture; one synthetic SDL mouse click (RoE arrow)"
+ },
+ "fixture": {
+  "staging": "Surveyref moghouse=9, pos_zone 230, pos 0,0,0 (offline UPDATE). GM: !additem 16535 (refused, bag full), !setbag 40, !exec setEminenceProgress 1 and 12, !exec setHP(0); partner !raise 3 and !exec sendTractor",
+  "restore": "chars, char_stats, char_exp, char_jobs, char_points and char_storage rows restored from artifacts/implement-084c-w443/fixture-before.sql by restore.sql; expLost var and the meat jerky row deleted; read back equal. char_effects and char_recast times are server drift and were left",
+  "exit": "Surveyref was still K.O. at /shutdown; stop_client.py forced PID 54306 and reset char_flags.disconnecting"
+ },
+ "frames_dir": "artifacts/implement-084c-w443/ (local only; not published)",
+ "q1_equipment_sets_title": {
+  "bead": "kuluu-next-zqlo.31.125",
+  "route": "numpad minus > Right > Macros > Edit Equip. Set > Set001 > Edit (grid focus), then Enter on Main (piece list)",
+  "answer": "The Edit Equip. Set window title 'Equipment Sets' scrolls without a pause, with grid focus and with the piece list. It repeats with a gap of two spaces and is clipped to the title box (about x16..129).",
+  "speed": "4 px per rendered frame, about 60 px/s, in this 15 FPS launch. Not timing evidence",
+  "set_list": "The set list is a different window with the header 'Equipment'. It fits and stays still (three frames over 9 s)",
+  "frames": ["t03-setlist-a.png", "t03-setlist-b.png", "t03-setlist-c.png", "t05-edit-a.png", "t05-edit-b.png", "t06-piece-a.png", "t07-series-00.png..t07-series-15.png", "t08-title-series-crops.png"]
+ },
+ "q2_trade_escape": {
+  "route": "own Mog House, Moogle targeted > numpad minus > Trade (menu handover). NPC trade only; a player trade was not staged",
+  "answer": "Escape never closes the Trade window. From a slot cell it moves focus to Cancel. A second and third Escape on Cancel do nothing. From the item list it returns to the slot cell. Enter on Cancel closes and returns to the Commands menu on Trade.",
+  "kuluu": "kuluu/src/view_native/text_input/trade.rs already calls trade::cancel_focus on Escape (kuluu-next-zdd.11)",
+  "frames": ["e03-trade.png", "e04-esc1.png", "e05-esc2.png", "e06-esc3.png", "e08-enter.png", "e09-esc-from-list.png", "e10-esc-to-cancel.png", "e11-enter-cancel.png"]
+ },
+ "q3_roe_detail": {
+  "beads": ["kuluu-next-zqlo.31.134", "kuluu-next-zqlo.31.136"],
+  "records": "1 First Step Forward (not repeatable), 12 Vanquish Multiple Enemies I (repeatable), 'Deeds are the Best!'",
+  "title_and_mark": {
+   "not_in_log_never_completed": {"title": "white", "mark": "large orb", "frames": ["r06-detail-unset.png", "r27-repeat-unset.png"]},
+   "in_log_never_completed": {"title": "mint green", "mark": "large orb", "frames": ["r07-after-set.png", "r28-repeat-inlog.png"]},
+   "claimable": {"title": "yellow", "mark": "small dot", "frames": ["r08-claimable-detail.png", "r29-repeat-claimable.png"]},
+   "completed_not_repeatable": {"title": "grey", "mark": "small dot", "count": "'1/1' in light blue", "frames": ["r23-detail-completed.png"]},
+   "completed_repeatable_in_log": {"title": "mint green", "mark": "small dot", "question": "Remove objective?", "frames": ["r34-repeat-inlog-completed.png"]},
+   "completed_repeatable_not_in_log": {"title": "white", "mark": "small dot", "question": "Set objective?", "frames": ["r38-repeat-completed-notinlog.png"]},
+   "compare": "r56-title-marks-compare.png rows: r06, r07, r08, r23, r27, r28, r29, r34"
+  },
+  "rule": "Title colour follows the log state (white, green, yellow, grey). Mark size follows completion: small once completed or claimable, large before. The Current and Objective lists use the same small mark",
+  "paging": {
+   "answer": "numpad minus shows the second page, and a second press returns to the first. It works with the question box open or closed. The second page replaces only the description lines. The arrow points down on both pages; no up arrow appears.",
+   "no_effect": "Down, Up, Left, Right, PageDown, Tab, numpad +, numpad 2, numpad 3, numpad 9, and one synthetic mouse click on the arrow",
+   "page_1": ["Complete any objective from the", "Monthly Objectives list and speak with", "an A.M.A.N. Validator while in", "possession of 10 or more deeds.", "Special reward: 10 deeds of heroism. (arrow)"],
+   "page_2": ["A.M.A.N. Validator locations:", "Southern San d'Oria (G-10)", "Bastok Markets (E-11)", "Windurst Woods (J-10) (arrow)"],
+   "frames": ["r43-deeds-p1.png", "r45-after-esc.png", "r52-page2.png", "r53-sub2.png", "r55-box-sub.png"]
+  },
+  "not_observed": "Vana'Bout details"
+ },
+ "q4_layout_mode_commands": {
+  "bead": "kuluu-next-1yjl.123",
+  "entry": "typed /layout (menu rmlo1, help 'Layout | Select furniture to place in your room.'), as w86; Enter opens rmlo2 (Rearrange, Remove, Layout, Remove All)",
+  "line_layout": "You cannot use that command while changing the layout of your room.",
+  "line_here": "You cannot use that command here.",
+  "chat_mode": 123,
+  "in_layout_mode": {
+   "layout_line": ["/map", "/bank", "/layout", "/garden", "/equip range \"Chakram\"", "/equip main \"Chakram\"", "/check", "/checkparam <me>", "/target <me>", "/equipset 1", "/search all"],
+   "here_line": ["/ma \"Cure\" <me>", "/ja \"Convert\" <me>", "/item \"Apple Pie\" <me>"],
+   "runs": ["/sit (sits and stands)", "/wave", "/say hello", "/clock", "/servmes", "!pos"],
+   "silent": ["/attack", "/lockon", "/inventory", "/jobchange"],
+   "other": {"/heal while sitting": "You cannot perform that action while sitting. (123)", "/party": ">> /party then ...A command error occurred. (157)"}
+  },
+  "furnishing_chooser": "rmlo2 > Layout (bankmenu, 'Select furnishing from your Mog Safe.'): /map, /check, /bank give the layout line; /ma gives the here line. In the Mog Safe item list (menu inventor): /map gives the layout line and /sit still runs",
+  "frames": ["m01-layout-mode.png", "m02-layout-00.png..m02-layout-12.png", "m03-layout-00.png..m03-layout-13.png", "m04-chooser.png", "m05-chooser.png", "m06-chooser-cmd-00.png..m06-chooser-cmd-03.png", "m07-safe-list.png", "m08-list-cmd-00.png..m08-list-cmd-02.png"]
+ },
+ "q5_ko_questions": {
+  "bead": "kuluu-next-zqlo.31.132",
+  "home_point": {"text": "Return to Home Point?", "box": "x 130..381, y 617..703 with the log faded", "note": "w412 saw y 497..584 with the log shown: the box sits above the log", "pills": "side by side", "cursor": "No", "frames": ["h08-homepoint-box.png"]},
+  "tractor": {"text": "Accept Tractor?", "box": "x 130..381, y 617..703, the same box as Home Point", "pills": "side by side Yes, No", "cursor": "No", "help_title": "none", "frames": ["h06-tractor-box.png"]},
+  "raise": {"text": ["Allow yourself", "to be revived?"], "second_line": "indented", "box": "x 16..128, y 632..696", "pills": "stacked, x about 53..125; Yes y about 662..676, No y about 679..693", "cursor": "Yes", "help_title": "Revival | Accept revival.", "menu": "resynus", "frames": ["h02-raise-box.png", "h03-raise-box-6x.png", "h04-raise-no.png"]},
+  "declined": "No on either offer returns to the K.O. window (h05-after-no.png, h07-after-tractor-no.png)",
+  "offer_source": "partner GM: !raise 3 Surveyref, and !exec GetPlayerByName(\"Surveyref\"):sendTractor(-108,0,-55,0). No spell cast"
+ }
+}
