@@ -74,23 +74,19 @@ pub(crate) fn apply_status_menu_outcomes(
                     ));
                     continue;
                 }
-                let (kind, mode) = match toggle {
-                    SitToggle::On => (RestKind::Sit, HealMode::On),
-                    SitToggle::Off => (RestKind::None, HealMode::Off),
-                    SitToggle::Toggle => match slash_writers.rest_stance.kind {
-                        RestKind::Sit => (RestKind::None, HealMode::Toggle),
-                        RestKind::Heal | RestKind::None => (RestKind::Sit, HealMode::Toggle),
-                    },
+                let mode = match toggle {
+                    SitToggle::On => HealMode::On,
+                    SitToggle::Off => HealMode::Off,
+                    SitToggle::Toggle => HealMode::Toggle,
                 };
-                // The server owns the pose that other players see. The reference
-                // sends the request for each command, also when the pose is the same.
+                // The server status changes the pose. The reference sends the request for each
+                // command, also when the pose is the same.
                 if let Err(err) = cmd_tx.try_send(AgentCommand::Sit { mode }) {
                     push_system_chat_line(
                         scene_state,
                         format!("command dropped (channel issue): {err}"),
                     );
                 }
-                slash_writers.rest_stance.kind = kind;
             }
             #[cfg(debug_assertions)]
             SlashOutcome::Widescan => {

@@ -2787,9 +2787,11 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::ActorLookAt {
             actor: from,
             target: toward,
+            heading,
         } => CutsceneCue::ActorLookAt {
             actor: actor(from),
             target: actor(toward),
+            heading,
         },
         EventCue::ActorStopAction { actor: target, key } => CutsceneCue::ActorStopAction {
             actor: actor(target),
@@ -6582,6 +6584,65 @@ pub(crate) mod tests {
                 "floor of {zone:?}, height held {held}: {linear:?}"
             );
         }
+    }
+
+    /// The reference NPC that Mog Garden event 2044 keeps ends on the heading of its last turn
+    /// toward another actor, not on its walk heading
+    /// (docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json, `case_kept`).
+    #[test]
+    fn a_kept_actor_keeps_the_heading_of_its_last_turn_toward_an_actor() {
+        use ffxi_event::{cue::ActorRetention, vm::scene::EventPosition};
+        // Place the event entity at heading 0, turn it toward the local player, then hold.
+        let mut program = vec![0x37, 0, 0x80, 1, 0x80, 2, 0x80, 3, 0x80, 0x4A];
+        program.extend(ActorLookup::EVENT_ENTITY.0.to_le_bytes());
+        program.extend(ActorLookup::LOCAL_PLAYER.0.to_le_bytes());
+        program.push(0x26);
+        let (mut session, trigger) = position_update_session();
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![selected_event(
+                NPC,
+                trigger.event_id,
+                program,
+                vec![(-1_695i32) as u32, (-2_106i32) as u32, 379, 0],
+            )],
+        }));
+        session.note_entity_position(NPC, EventPosition::default());
+        session.set_player_position(EventPosition {
+            x: -1_695,
+            y: 379,
+            z: -1_106,
+            heading: 0,
+        });
+        session.begin_ready(trigger).unwrap();
+        session.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32());
+
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        for cue in session.take_cues() {
+            scope.push(cue, &tx);
+        }
+        scope.push(
+            ResolvedCue::ActorRetention {
+                actor: CutsceneActor::Entity { server_id: NPC },
+                change: ActorRetention::Keep,
+            },
+            &tx,
+        );
+        scope.end(EventSessionExit::ScriptEnded, &tx);
+        let kept: Vec<_> = drain(&mut rx)
+            .into_iter()
+            .filter_map(|event| match event {
+                AgentEvent::EventActorPlaced {
+                    id: NPC,
+                    position,
+                    heading,
+                } => Some((position.x, position.y, heading)),
+                _ => None,
+            })
+            .collect();
+        // The player stands along +y, a quarter turn from heading 0.
+        assert_eq!(kept, [(-1.695, -2.106, 192)]);
     }
 
     /// The admission update runs initialization only; the session's next event

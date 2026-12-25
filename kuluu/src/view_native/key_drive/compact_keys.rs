@@ -23,7 +23,6 @@ fn press_key(app: &mut App, queue: &Arc<Mutex<Vec<KeyMsg>>>, msg: KeyMsg) {
 /// compact2-h). A locked target takes no heal request.
 #[test]
 fn compact2_h_locks_on_with_a_target_and_heals_without_one() {
-    use kuluu_render::combat_stance::{RestKind, RestStance};
     use kuluu_render::keybinds::Preset;
     use kuluu_render::{LockOn, SceneState, Target};
     use kuluu_session::state::{AgentCommand, HealMode};
@@ -43,12 +42,10 @@ fn compact2_h_locks_on_with_a_target_and_heals_without_one() {
         Some(TARGET),
         "H with a target locks on"
     );
-    assert_eq!(
-        app.world().resource::<RestStance>().kind,
-        RestKind::None,
-        "H with a target does not heal"
+    assert!(
+        rx.try_recv().is_err(),
+        "H with a target sends no heal request"
     );
-    assert!(rx.try_recv().is_err(), "no heal request was sent");
 
     press_key(&mut app, &queue, KeyMsg::Release("h".into()));
     press_key(&mut app, &queue, KeyMsg::Press("h".into()));
@@ -63,13 +60,11 @@ fn compact2_h_locks_on_with_a_target_and_heals_without_one() {
     app.world_mut().resource_mut::<Target>().id = None;
     press_key(&mut app, &queue, KeyMsg::Press("h".into()));
     assert_eq!(
-        app.world().resource::<RestStance>().kind,
-        RestKind::Heal,
-        "H without a target heals"
-    );
-    assert_eq!(
         rx.try_recv().ok(),
-        Some(AgentCommand::Heal { mode: HealMode::On })
+        Some(AgentCommand::Heal {
+            mode: HealMode::Toggle
+        }),
+        "H without a target heals"
     );
 }
 

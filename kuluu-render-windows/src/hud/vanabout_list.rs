@@ -464,10 +464,10 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
         });
 }
 
-/// The heading line: the heading, level with the row names, between the page
-/// arrows. The reference draws both arrows red at the top of a list that only
-/// scrolls down, so neither dims.
-fn spawn_header(panel: &mut ChildSpawnerCommands, heading: String) {
+/// The heading line of a Quests or Missions list window: the heading, level
+/// with the row names, between the page arrows. The reference draws both arrows
+/// red at the top of a list that only scrolls down, so neither dims.
+pub(super) fn spawn_header(panel: &mut ChildSpawnerCommands, heading: String) {
     panel
         .spawn(Node {
             flex_direction: FlexDirection::Column,
@@ -493,6 +493,9 @@ fn spawn_header(panel: &mut ChildSpawnerCommands, heading: String) {
                         style::text_font(text_size::BODY),
                         style::text_outline(),
                         TextColor(theme::TEXT),
+                        // The longest area title takes the right padding
+                        // instead of a second line.
+                        TextLayout::no_wrap(),
                         Node {
                             flex_grow: 1.0,
                             ..default()
