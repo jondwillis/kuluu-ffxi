@@ -10,7 +10,7 @@
 //! publishes it.
 
 use bevy::prelude::*;
-use kuluu_render_gfx::skinned_ffxi_material::FadeAlpha;
+use kuluu_render_gfx::fade_alpha::FadeAlpha;
 
 /// Opacity of the own body while the server flags it invisible: actor colour alpha 0x27 over
 /// the neutral 0x80, the value the reference gives the own player.

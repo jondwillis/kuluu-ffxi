@@ -29,6 +29,7 @@ pub use kuluu_render_effects::celestial_particles;
 pub use kuluu_render_gfx::action_assets;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::byte_space_target;
+pub use kuluu_render_gfx::fade_alpha;
 pub use kuluu_render_ui::byte_space_ui;
 pub use kuluu_render_ui::catalogue_art;
 pub use kuluu_render_ui::catalogue_panel_gate;

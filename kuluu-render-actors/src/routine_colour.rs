@@ -33,7 +33,7 @@ use crate::scene::mount_actor_rider;
 use kuluu_render_core::components::WorldEntity;
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
-use kuluu_render_gfx::skinned_ffxi_material::FadeAlpha;
+use kuluu_render_gfx::fade_alpha::FadeAlpha;
 
 /// The channel value that leaves an actor's colour unchanged.
 const NEUTRAL_CHANNEL: f32 = 128.0;
