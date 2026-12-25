@@ -2326,21 +2326,64 @@ pub fn dispatch_actor_camera_stages(
     mut tasks: ResMut<CutsceneCameraTasks>,
 ) {
     for ev in events.read() {
-        let takes = match ev.stage.stage.kind {
-            StageKind::ActorCamera => true,
-            StageKind::ActorCameraRelease => false,
-            _ => continue,
-        };
         if !q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.runs_event_cue(ev.identity.routine_instance))
         {
             continue;
         }
-        if takes {
-            tasks.take_actor_camera(ev.actor);
-        } else {
-            tasks.release_actor_camera(ev.actor);
+        switch_actor_camera(ev.stage.stage.kind, ev.actor, &mut tasks);
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn switch_actor_camera(kind: StageKind, actor: Entity, tasks: &mut CutsceneCameraTasks) {
+    match kind {
+        StageKind::ActorCamera => tasks.take_actor_camera(actor),
+        StageKind::ActorCameraRelease => tasks.release_actor_camera(actor),
+        _ => {}
+    }
+}
+
+/// Removes the routines named `key`, or all of them, for a stop cue.
+#[cfg(not(target_arch = "wasm32"))]
+fn stop_routines(
+    scheds: &mut ActiveSchedulers,
+    key: Option<[u8; 4]>,
+    actor: Entity,
+    camera_tasks: Option<&mut CutsceneCameraTasks>,
+) {
+    if let Some(tasks) = camera_tasks {
+        switch_actor_camera_of_unrun_routines(scheds, key, actor, tasks);
+    }
+    match key {
+        Some(name) => scheds.remove_routine_named(&name),
+        None => scheds.stop_all(),
+    }
+}
+
+/// Applies the camera switches that the event routines named `key`, or all of them, make at their
+/// start, for the routines that have not run yet. A stop cue takes such a routine away before its
+/// first tick when its file finished loading in the same update, but the script started it before
+/// the stop, so its switch holds.
+#[cfg(not(target_arch = "wasm32"))]
+fn switch_actor_camera_of_unrun_routines(
+    scheds: &ActiveSchedulers,
+    key: Option<[u8; 4]>,
+    actor: Entity,
+    tasks: &mut CutsceneCameraTasks,
+) {
+    let unrun = scheds.routines.iter().filter(|r| {
+        r.cutscene_motion_actor.is_some()
+            && r.cursor == 0
+            && r.elapsed == 0.0
+            && key.is_none_or(|key| r.name == key)
+    });
+    for routine in unrun {
+        for (index, timed) in routine.stages.iter().enumerate() {
+            if timed.frame == 0 && routine.branches.stage_admitted(index) == Some(true) {
+                switch_actor_camera(timed.stage.kind, actor, tasks);
+            }
         }
     }
 }
@@ -3678,6 +3721,7 @@ pub fn apply_cutscene_actor_cues(
     collision: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     self_placement: Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
+    mut camera_tasks: Option<ResMut<CutsceneCameraTasks>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -3873,10 +3917,7 @@ pub fn apply_cutscene_actor_cues(
                     continue;
                 };
                 let queue_now_empty = if let Ok(mut scheds) = q_scheds.get_mut(entity) {
-                    match key {
-                        Some(name) => scheds.remove_routine_named(&name),
-                        None => scheds.stop_all(),
-                    }
+                    stop_routines(&mut scheds, key, entity, camera_tasks.as_deref_mut());
                     scheds.is_empty()
                 } else {
                     false
@@ -7417,6 +7458,66 @@ mod tests {
                 actor,
                 key: emote.motion_key
             }]
+        );
+    }
+
+    /// Steps an event emote made of `stages` in 1 s frames and returns the time of its finish
+    /// report.
+    fn event_emote_report_secs(stages: Vec<TimedStage>) -> Option<u32> {
+        const LIMIT_SECS: u32 = 5;
+        const WAVE_ROUTINE: [u8; 4] = *b"em02";
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedMotionDone>()
+            .add_systems(
+                Update,
+                (tick_active_schedulers, capture_motion_done).chain(),
+            );
+        let mut sched = ActiveScheduler::from_scheduler(&make_scheduler(WAVE_ROUTINE, stages));
+        sched.cutscene_motion_actor = Some(kuluu_snapshot::CutsceneActor::LocalPlayer);
+        sched.cutscene_motion_key = Some(WAVE_ROUTINE);
+        app.world_mut().spawn(ActiveSchedulers::one(sched));
+        (1..=LIMIT_SECS).find(|_| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs(1));
+            app.update();
+            !app.world().resource::<CapturedMotionDone>().0.is_empty()
+        })
+    }
+
+    /// The event wait after an emote (0x99) ends when the emote has started, unless a busy stage
+    /// of its routine holds the actor. In zone 261 event 36 the wave, the nod and the blush have
+    /// none and the script goes on at once; a gathering emote has 0x1F for 180 frames and its
+    /// event stays open that long
+    /// (docs/event-emote-wait-rule-implement-084c-w256-20261225.json).
+    #[test]
+    fn an_event_emote_holds_its_event_only_for_its_busy_stages() {
+        const BUSY_FOR: u8 = 0x1F;
+        const BUSY_FRAMES: i16 = 180;
+        const WAVE_FRAMES: u32 = 148;
+        let motion = |end: u32| {
+            vec![
+                stage(0, StageKind::Motion, 0x05, *b"wav?"),
+                stage(end, StageKind::SoundOnCaster, 0x53, *b"snd1"),
+            ]
+        };
+        assert_eq!(
+            event_emote_report_secs(motion(WAVE_FRAMES)),
+            Some(1),
+            "the wave still plays, and the event goes on"
+        );
+
+        let mut busy = stage(0, StageKind::BusyFor, BUSY_FOR, [0; 4]);
+        busy.stage.duration_frames = BUSY_FRAMES;
+        let mut gathering = motion(0);
+        gathering.push(busy);
+        assert_eq!(
+            event_emote_report_secs(gathering),
+            Some(3),
+            "every stage has run, and the busy stage still holds the event"
         );
     }
 
