@@ -317,11 +317,10 @@
   {
    "family": "macros",
    "scenario": "Macro book list: mark on the book in use",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference underlines the current book row; Kuluu draws no mark",
+   "status": "matched",
+   "reason": "Both underline the book in use in red.",
    "bead": "kuluu-next-zdd.20.5",
-   "evidence": "docs/ui-check-batch13b-record-implement-084c-w250-20261225.json",
+   "evidence": "docs/ui-check-batch15d-implement-084c-w273-20261225.json; artifacts/implement-084c-w273/macro-books_kuluu.png (Kuluu 5f5598ffb); artifacts/implement-084c-w260/33_books.png",
    "identity": "november"
   }
  ]
