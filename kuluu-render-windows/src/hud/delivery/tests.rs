@@ -1,6 +1,54 @@
 use super::*;
 use kuluu_snapshot::DeliverySlot;
 
+/// The item list and the count control take the help bar from the Send box.
+#[test]
+fn the_item_pick_and_the_count_control_have_their_own_titles() {
+    let d = DeliveryBoxState {
+        box_no: DeliveryBoxNo::Outgoing,
+        slots: vec![None; GRID_SLOTS],
+        ..Default::default()
+    };
+    let mut screen = DeliveryScreenState {
+        focus: DeliveryFocus::InvRow(0),
+        ..Default::default()
+    };
+    assert_eq!(
+        help_bar_content(&screen, Some(&d)),
+        Some(("Items", "Select an item."))
+    );
+    screen.selector = Some(SpinnerBinding {
+        spinner: DigitSpinner::item(12),
+        target: SpinnerTarget::ItemQty {
+            inv_slot: 1,
+            out_slot: 0,
+        },
+    });
+    assert_eq!(
+        help_bar_content(&screen, Some(&d)),
+        Some(("No. of Items", "Set the number of items."))
+    );
+}
+
+/// A parcel is staged, yet the grid's OK and Cancel name no state.
+#[test]
+fn the_grid_buttons_read_a_bare_recipient() {
+    let mut d = status_of(None, RecipientStatus::Unset);
+    d.slots = vec![None; GRID_SLOTS];
+    d.slots[0] = Some(DeliverySlot {
+        item_no: 9,
+        quantity: 1,
+        ..Default::default()
+    });
+    for focus in [DeliveryFocus::SendOk, DeliveryFocus::GridCancel] {
+        let screen = DeliveryScreenState {
+            focus,
+            ..Default::default()
+        };
+        assert_eq!(recipient_label(&d, &screen), "Recipient");
+    }
+}
+
 #[test]
 fn the_send_box_names_its_observed_help_text() {
     let outgoing = DeliveryBoxState {
@@ -281,7 +329,7 @@ fn the_window_root_covers_the_compass_and_clock() {
 /// off the entities. Covers the spawn/marker/update wiring that a direct
 /// `slot_style` call cannot.
 #[test]
-fn the_spawned_panel_draws_the_shared_quantity_row() {
+fn the_spawned_panel_draws_the_shared_count_control() {
     let mut app = App::new();
     app.add_plugins(bevy::asset::AssetPlugin::default());
     app.init_asset::<Image>();
@@ -316,8 +364,25 @@ fn the_spawned_panel_draws_the_shared_quantity_row() {
     app.add_systems(Update, update_delivery_screen);
     app.update();
 
-    let drawn = drawn_spinner_row(&mut app);
-    assert_eq!(drawn, "All \u{25c4} 1/12 \u{25ba}");
+    let world = app.world_mut();
+    let mut q = world.query::<(&DeliveryText, &Text)>();
+    let part = |want| {
+        q.iter(world)
+            .find_map(|(tag, text)| (tag.0 == Role::Count(want)).then(|| text.0.clone()))
+            .expect("the count control draws every part")
+    };
+    let row: String = [
+        StackCountPart::All,
+        StackCountPart::Less,
+        StackCountPart::Value,
+        StackCountPart::Max,
+        StackCountPart::More,
+        StackCountPart::One,
+    ]
+    .into_iter()
+    .map(part)
+    .collect();
+    assert_eq!(row, "All \u{25c4}  1  /12 \u{25ba} 1");
 }
 
 /// Until the menu art loads, cells and the recipient field keep a flat
@@ -546,27 +611,6 @@ fn a_gil_amount_draws_price_set_in_the_detail_strip() {
         .unwrap()
         .display;
     assert_eq!((panel, card), (Display::Flex, Display::None));
-}
-
-/// Concatenate the panel's spinner cells in draw order.
-fn drawn_spinner_row(app: &mut App) -> String {
-    let mut cells: Vec<(usize, String)> = app
-        .world_mut()
-        .query::<(&DeliveryText, &Text)>()
-        .iter(app.world())
-        .filter_map(|(tag, text)| match tag.0 {
-            Role::Spinner(slot) => Some((slot_order(slot), text.0.clone())),
-            _ => None,
-        })
-        .collect();
-    cells.sort_by_key(|(order, _)| *order);
-    cells.into_iter().map(|(_, s)| s).collect()
-}
-
-fn slot_order(slot: SpinnerSlot) -> usize {
-    digit_spinner::slots()
-        .position(|s| s == slot)
-        .expect("slot is drawn by this panel")
 }
 
 fn ctx_out(inv_len: usize, recipient_ok: bool) -> DeliveryCtx {
@@ -1265,11 +1309,16 @@ fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
         };
         (format!("i{no}"), flags, 0)
     });
+    // The equipped row leads; the rest keep bag order.
+    assert_eq!(
+        rows.iter().map(|r| r.item_no).collect::<Vec<_>>(),
+        vec![300, 100, 200]
+    );
     assert_eq!(
         rows.iter().map(|r| r.dim).collect::<Vec<_>>(),
-        vec![true, false, true]
+        vec![true, true, false]
     );
     assert_eq!(inv_row_color(&rows[0], true), theme::FAINT);
-    assert_eq!(inv_row_color(&rows[1], false), theme::TEXT);
-    assert_eq!(inv_row_color(&rows[2], false), theme::FAINT);
+    assert_eq!(inv_row_color(&rows[1], false), theme::FAINT);
+    assert_eq!(inv_row_color(&rows[2], false), theme::TEXT);
 }

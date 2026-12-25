@@ -24,6 +24,8 @@ use bevy::ui_widgets::Button;
 
 use super::chrome::{menu_frame, spawn_title_row, PanelChrome};
 use super::icon_cell::{add_icon_cells, sync_line_runs, IconShadow, LineRun, RunChild, RunStyle};
+use super::item_grid;
+use super::list_view;
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::pixel_shape::Span;
 use super::style::{self, theme, Length};
@@ -365,6 +367,7 @@ impl Plugin for MenuListPlugin {
             (
                 (draw_menu_lists, draw_label_strokes, draw_label_spans).chain(),
                 draw_row_icons,
+                draw_row_counts,
                 row_badge::draw,
                 wrap_questions,
             )
@@ -509,6 +512,15 @@ pub(super) fn centered_pill_button(label: &str, focused: bool) -> MenuList {
         row.centered = true;
     }
     button
+}
+
+/// The node of a pill button that is as wide as its label: the list hugs its
+/// row and does not stretch across its parent.
+pub(super) fn fitted_pill_node() -> Node {
+    Node {
+        align_self: AlignSelf::FlexStart,
+        ..default()
+    }
 }
 
 /// Spawns the question line and `slots` hidden rows under a list node. `mark`
@@ -1334,6 +1346,65 @@ fn draw_mark(
     }
 }
 
+/// A count over each row's picture, one entry per slot. A list node carries
+/// it when its rows name items by the stack, such as ammunition.
+#[derive(Component, Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct RowIconCounts(pub Vec<Option<String>>);
+
+#[derive(Component)]
+pub(super) struct RowIconCount;
+
+/// Writes each [`RowIconCounts`] entry over its row's picture, with the count
+/// widget of the compact item rows. A picture gets its widget the first time.
+fn draw_row_counts(
+    mut commands: Commands,
+    lists: Query<(&RowIconCounts, &Children)>,
+    slots: Query<(&MenuListSlot, &Children)>,
+    cells: Query<&Children>,
+    icons: Query<Option<&Children>, With<RowIcon>>,
+    mut counts: Query<(&mut Text, &mut Node), With<RowIconCount>>,
+) {
+    for (list, list_children) in &lists {
+        for (slot, children) in list_children.iter().filter_map(|row| slots.get(row).ok()) {
+            let want = list.0.get(slot.0).and_then(Option::as_deref);
+            for icon in children
+                .iter()
+                .filter_map(|cell| cells.get(cell).ok())
+                .flat_map(|parts| parts.iter())
+            {
+                let Ok(parts) = icons.get(icon) else {
+                    continue;
+                };
+                let count = parts
+                    .into_iter()
+                    .flat_map(|parts| parts.iter())
+                    .find(|part| counts.contains(*part));
+                let Some(count) = count else {
+                    commands.entity(icon).with_children(|icon| {
+                        item_grid::spawn_stack_count(
+                            icon,
+                            (RowIconCount, item_grid::CompactStackCount),
+                            list_view::compact_count_node(),
+                        );
+                    });
+                    continue;
+                };
+                if let Ok((mut text, mut node)) = counts.get_mut(count) {
+                    set_text(&mut text, want.unwrap_or_default());
+                    set_display(
+                        &mut node,
+                        if want.is_some() {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        },
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// What a list shows, for tests of the list and of its owners.
 #[cfg(test)]
 pub(super) mod probe {
@@ -1490,6 +1561,37 @@ mod tests {
             .id();
         app.update();
         (app, entity)
+    }
+
+    #[test]
+    fn a_row_picture_carries_the_count_its_list_names() {
+        let mut app = App::new();
+        app.add_systems(Update, draw_row_counts);
+        let mut commands = app.world_mut().commands();
+        commands
+            .spawn((
+                Node::default(),
+                MenuList::default(),
+                RowIconCounts(vec![Some("98".into()), None]),
+            ))
+            .with_children(|list| spawn_slots(list, 2, |_, _| {}));
+        // The first pass spawns the widgets and the second writes them.
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut shown: Vec<(String, Display)> = world
+            .query_filtered::<(&Text, &Node), With<RowIconCount>>()
+            .iter(world)
+            .map(|(text, node)| (text.0.clone(), node.display))
+            .collect();
+        shown.sort_by(|a, b| a.0.cmp(&b.0));
+        assert_eq!(
+            shown,
+            [
+                (String::new(), Display::None),
+                ("98".to_string(), Display::Flex)
+            ]
+        );
     }
 
     #[test]

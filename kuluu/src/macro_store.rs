@@ -1,18 +1,24 @@
 //! Retail macro files. The reference reads and writes
 //! them in `<install>/USER/<char id>/`: `mcr{n}.dat` per set (n = book * 10 + set, `mcr.dat` for 0),
-//! `mcr.ttl`/`mcr_2.ttl` for the book names. Each file starts with a u32
-//! version, a u32, and the MD5 of the rest. Text is in the game's coding
+//! `mcr.ttl`/`mcr_2.ttl` for the book names, `mcr.sys` for the active book and
+//! set. Each file starts with a u32 version, a u32, and the MD5 of the rest. Text is in the game's coding
 //! (`ffxi_proto::text`), and a later save writes the same bytes back.
 use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Result};
-use bevy::prelude::{App, IntoScheduleConfigs, Plugin, Res, ResMut, Update};
+use bevy::prelude::{
+    in_state, App, AppExit, IntoScheduleConfigs, Last, MessageReader, OnExit, Plugin, Res, ResMut,
+    Resource, Update,
+};
 use ffxi_dat::DatRoot;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
 use kuluu_render::hud::macro_bar::{
     Macro, MacroLibrary, BOOKS, MACROS_PER_SET, MACRO_LINES, SETS_PER_BOOK,
 };
 use kuluu_render::snapshot::SceneState;
+use kuluu_snapshot::Stage;
+
+use crate::view_native::AppPhase;
 
 const HEADER_LEN: usize = 24;
 const LINE_LEN: usize = 61;
@@ -301,10 +307,38 @@ fn read_into_library(
     }
 }
 
-/// The active set index from `mcr.sys`: a 24-byte header and a 4-byte
-/// combined index selecting the set loaded at login (survey-485f-h23).
+const ACTIVE_FILE: &str = "mcr.sys";
+
+/// What `mcr.sys` stores for one set index: the value after the header is
+/// twice `book * 10 + set`, both zero-based
+/// (docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json).
+const ACTIVE_VALUE_PER_INDEX: u32 = 2;
+
+/// Encode `mcr.sys` for the set `index`. `tag` is header bytes 4..8.
+fn encode_active(tag: [u8; 4], index: u16) -> Vec<u8> {
+    let body = (u32::from(index) * ACTIVE_VALUE_PER_INDEX).to_le_bytes();
+    let mut bytes = Vec::with_capacity(HEADER_LEN + body.len());
+    bytes.extend_from_slice(&1u32.to_le_bytes());
+    bytes.extend_from_slice(&tag);
+    bytes.extend_from_slice(&md5_of(&body));
+    bytes.extend_from_slice(&body);
+    bytes
+}
+
+/// Save the active set, keeping the header bytes 4..8 of an existing file
+/// because their meaning is unobserved.
+fn write_active_index(dir: &Path, index: u16) -> std::io::Result<()> {
+    let path = dir.join(ACTIVE_FILE);
+    let tag = std::fs::read(&path)
+        .ok()
+        .and_then(|bytes| bytes.get(4..8).and_then(|tag| tag.try_into().ok()))
+        .unwrap_or(HEADER_TAG);
+    crate::atomic_file::write_atomically(&path, &encode_active(tag, index))
+}
+
+/// The active set index from `mcr.sys`, selecting the set loaded at login.
 fn read_active_index(dir: &Path) -> Option<u16> {
-    let bytes = std::fs::read(dir.join("mcr.sys")).ok()?;
+    let bytes = std::fs::read(dir.join(ACTIVE_FILE)).ok()?;
     if bytes.len() < HEADER_LEN + 4 {
         return None;
     }
@@ -317,7 +351,7 @@ fn read_active_index(dir: &Path) -> Option<u16> {
         bytes[HEADER_LEN + 1],
         bytes[HEADER_LEN + 2],
         bytes[HEADER_LEN + 3],
-    ]);
+    ]) / ACTIVE_VALUE_PER_INDEX;
     let max = u32::from(BOOKS) * u32::from(SETS_PER_BOOK);
     u16::try_from(index).ok().filter(|i| u32::from(*i) < max)
 }
@@ -426,6 +460,77 @@ pub fn save_dirty_sets(dat_root: Res<ItemDatRoot>, mut library: ResMut<MacroLibr
     }
 }
 
+/// The reference wrote `mcr.sys` at zone change, `/logout` and `/shutdown`,
+/// and not when a book or set was chosen or the macro menus closed.
+fn save_active(dat_root: &ItemDatRoot, library: &MacroLibrary) {
+    let (Some(root), Some(id)) = (dat_root.0.as_deref(), library.char_id) else {
+        return;
+    };
+    let dir = user_dir(root.root(), id);
+    let index = MacroLibrary::set_index(library.book, library.set);
+    if let Err(e) = write_active_index(&dir, index) {
+        tracing::warn!(dir = %dir.display(), error = %e, "macros: save active set failed");
+    }
+}
+
+/// The character and zone generation last seen in a zone, cleared when the
+/// session ends so a relog is not taken for a zone change.
+#[derive(Resource, Debug, Default)]
+struct ArrivedZone(Option<(u32, u64)>);
+
+impl ArrivedZone {
+    /// Records an arrival and returns true when the same character was last
+    /// seen in an earlier zone.
+    fn changed(&mut self, id: u32, generation: u64) -> bool {
+        let before = self.0.replace((id, generation));
+        before.is_some_and(|(seen, at)| seen == id && at != generation)
+    }
+}
+
+fn save_active_on_zone_change(
+    scene_state: Res<SceneState>,
+    dat_root: Res<ItemDatRoot>,
+    library: Res<MacroLibrary>,
+    mut arrived: ResMut<ArrivedZone>,
+) {
+    let snapshot = &scene_state.snapshot;
+    if snapshot.stage != Stage::InZone {
+        return;
+    }
+    let Some(id) = library
+        .char_id
+        .filter(|id| snapshot.self_char_id == Some(*id))
+    else {
+        return;
+    };
+    if arrived.changed(id, snapshot.zone_generation) {
+        save_active(&dat_root, &library);
+    }
+}
+
+/// Leaving the game for the launcher: `/logout`, or a server that ended the
+/// session.
+fn save_active_on_leave(
+    dat_root: Res<ItemDatRoot>,
+    library: Res<MacroLibrary>,
+    mut arrived: ResMut<ArrivedZone>,
+) {
+    arrived.0 = None;
+    save_active(&dat_root, &library);
+}
+
+/// `/shutdown`, `/exit` and closing the window write `AppExit` while the game
+/// phase is still current, so the state exit never runs for them.
+fn save_active_on_app_exit(
+    mut exit: MessageReader<AppExit>,
+    dat_root: Res<ItemDatRoot>,
+    library: Res<MacroLibrary>,
+) {
+    if exit.read().count() > 0 {
+        save_active(&dat_root, &library);
+    }
+}
+
 /// Host storage for the macro palette: the retail files in the install's
 /// USER folder, shared with the reference as retail shares them.
 pub struct MacroStorePlugin;
@@ -434,12 +539,28 @@ impl Plugin for MacroStorePlugin {
     fn build(&self, app: &mut App) {
         // Save before a character switch reloads the library, so edits made
         // in the frame of the switch land in the previous character's folder.
-        app.init_resource::<MacroLibrary>().add_systems(
-            Update,
-            (save_dirty_sets, sync_macro_library)
-                .chain()
-                .run_if(has_dat_root),
-        );
+        app.init_resource::<MacroLibrary>()
+            .init_resource::<ArrivedZone>()
+            .add_systems(
+                Update,
+                (
+                    save_dirty_sets,
+                    sync_macro_library,
+                    save_active_on_zone_change,
+                )
+                    .chain()
+                    .run_if(has_dat_root),
+            )
+            .add_systems(
+                OnExit(AppPhase::InGame),
+                save_active_on_leave.run_if(has_dat_root),
+            )
+            .add_systems(
+                Last,
+                save_active_on_app_exit
+                    .run_if(in_state(AppPhase::InGame))
+                    .run_if(has_dat_root),
+            );
     }
 }
 
@@ -654,7 +775,7 @@ mod tests {
         let dir = temp_dir("sys-set");
         let mut sys = vec![0u8; HEADER_LEN + 4];
         sys[0] = 1;
-        sys[HEADER_LEN] = 2;
+        sys[HEADER_LEN] = 4;
         std::fs::write(dir.join("mcr.sys"), &sys).unwrap();
         let mut scene = SceneState::default();
         let library = load_at_login(&dir, None, 6, &mut scene);
@@ -700,14 +821,14 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    /// mcr.sys is a 24-byte header and a 4-byte active set index; book names
+    /// mcr.sys is a 24-byte header and twice the active set index; book names
     /// round-trip through mcr.ttl and mcr_2.ttl.
     #[test]
     fn active_index_and_book_names_round_trip() {
         let dir = temp_dir("sys-names");
         let mut sys = vec![0u8; HEADER_LEN + 4];
         sys[0] = 1;
-        sys[HEADER_LEN] = 12;
+        sys[HEADER_LEN] = 24;
         std::fs::write(dir.join("mcr.sys"), &sys).unwrap();
         assert_eq!(read_active_index(&dir), Some(12));
 
@@ -724,6 +845,43 @@ mod tests {
             HEADER_LEN + 20 * BOOK_NAME_LEN
         );
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// The observed values: Book02 Set3 wrote 24, Book05 Set7 wrote 92 and
+    /// Book01 Set1 wrote 0, in 28 bytes with the MD5 of the last four.
+    #[test]
+    fn the_active_set_is_written_as_twice_its_index_and_read_back() {
+        let dir = temp_dir("active");
+        for (book, set, value) in [(1, 2, 24u32), (4, 6, 92), (0, 0, 0)] {
+            let index = MacroLibrary::set_index(book, set);
+            write_active_index(&dir, index).unwrap();
+            let bytes = std::fs::read(dir.join("mcr.sys")).unwrap();
+            assert_eq!(bytes.len(), 28);
+            assert_eq!(&bytes[..4], &1u32.to_le_bytes());
+            assert_eq!(&bytes[8..24], &md5_of(&bytes[24..]));
+            assert_eq!(&bytes[24..], &value.to_le_bytes());
+            assert_eq!(read_active_index(&dir), Some(index));
+        }
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_rewrite_keeps_the_existing_header_bytes() {
+        let dir = temp_dir("active-tag");
+        std::fs::write(dir.join("mcr.sys"), encode_active([1, 2, 3, 4], 0)).unwrap();
+        write_active_index(&dir, 12).unwrap();
+        let bytes = std::fs::read(dir.join("mcr.sys")).unwrap();
+        assert_eq!(&bytes[4..8], &[1, 2, 3, 4]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn only_a_later_zone_of_the_same_character_is_a_zone_change() {
+        let mut arrived = ArrivedZone::default();
+        assert!(!arrived.changed(6, 1));
+        assert!(!arrived.changed(6, 1));
+        assert!(arrived.changed(6, 2));
+        assert!(!arrived.changed(7, 3));
     }
 
     /// The reference wrote USER/a for character 10 and USER/1f for 31.

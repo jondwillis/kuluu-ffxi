@@ -1831,6 +1831,14 @@ pub fn dispatch_motion_stages(
             }
             continue;
         }
+        if ev.stage.stage.kind == StageKind::MotionEndHold && event_routine() {
+            for &child in q_children.get(ev.actor).into_iter().flatten() {
+                if let Ok(mut actor) = q_actors.get_mut(child) {
+                    actor.keep_event_motion_ends();
+                }
+            }
+            continue;
+        }
         if ev.stage.stage.kind == StageKind::MotionEndRelease && event_routine() {
             for &child in q_children.get(ev.actor).into_iter().flatten() {
                 if let Ok(mut actor) = q_actors.get_mut(child) {
@@ -1916,19 +1924,24 @@ pub fn dispatch_motion_stages(
                     ),
                     clip_range: stage.motion_clip_range,
                 };
+                let keeps_end = stage.max_loops != 0 && actor.keeps_event_motion_ends();
                 if item_motion {
                     actor.begin_item_motion(clip, motion);
                 } else if fitted_motion {
                     actor.begin_fitted_motion(clip, motion);
+                    if event_motion && keeps_end {
+                        actor.hold_event_motion_end();
+                    }
                 } else if event_motion {
                     actor.begin_event_motion(clip, motion);
                     if q_scheds.get(ev.actor).is_ok_and(|s| {
                         !s.plays_final_motion(ev.identity.routine_instance, ev.identity.stage_slot)
                     }) {
                         actor.expect_next_event_motion();
-                    } else if q_scheds
-                        .get(ev.actor)
-                        .is_ok_and(|s| s.holds_motion_end(ev.identity.routine_instance))
+                    } else if keeps_end
+                        || q_scheds
+                            .get(ev.actor)
+                            .is_ok_and(|s| s.holds_motion_end(ev.identity.routine_instance))
                     {
                         actor.hold_event_motion_end();
                     }
@@ -3850,8 +3863,10 @@ pub fn apply_cutscene_actor_cues(
             CutsceneCue::ActorEventField { actor, change } => {
                 apply_actor_event_field(&mut commands, &tracked, self_id, actor, change);
             }
+            // The local player's action stops too: at the scene change after its wave, zone 261
+            // event 36 returns the player to idl0 with this cue.
             CutsceneCue::ActorStopAction { actor, key } => {
-                let Some(id) = moved(actor) else {
+                let Some(id) = cutscene_actor_server_id(self_id, actor) else {
                     continue;
                 };
                 let Some(&entity) = tracked.by_id.get(&id) else {
@@ -12365,6 +12380,52 @@ mod tests {
         );
         let state = app.world().resource::<CutsceneActorState>();
         assert!(!state.hides_any());
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_stop_action_cue_ends_the_action_of_the_local_player() {
+        const SELF: u32 = 7;
+        let mut app = actor_cue_app();
+        let player = spawn_tracked_actor(&mut app, SELF);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .set_self_id(Some(SELF));
+        let mut render =
+            kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_skeleton_clips(
+                SELF,
+                Vec::new(),
+            );
+        render.begin_fitted_motion(
+            ffxi_dat::datid::DatId::from_name(b"wav?"),
+            kuluu_render_actors::ffxi_actor_render::CompletionMotion {
+                local_clips: &[],
+                duration_frames: 148.0,
+                max_loops: 1,
+                transition_in: kuluu_render_actors::ffxi_actor_render::HalfFrames::from_dat(10),
+                transition_out: kuluu_render_actors::ffxi_actor_render::HalfFrames::from_dat(10),
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        render.hold_event_motion_end();
+        let child = app.world_mut().spawn((render, ChildOf(player))).id();
+        let has_action = |app: &App| {
+            app.world()
+                .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+                .unwrap()
+                .has_action()
+        };
+        assert!(has_action(&app));
+
+        push_cue(
+            &mut app,
+            CutsceneCue::ActorStopAction {
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                key: Some(*b"idl0"),
+            },
+        );
+        app.update();
+        assert!(!has_action(&app));
     }
 
     /// EVENT_HIDE_SELF routes here: the motion cues' `moved` closure excludes self, but a

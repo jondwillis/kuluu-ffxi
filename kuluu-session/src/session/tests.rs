@@ -11109,7 +11109,7 @@ fn style_lock_request_matches_the_observed_bytes() {
         (StyleLockMode::OnSilent, 1),
         (StyleLockMode::Set, 4),
     ] {
-        let buf = codec::build_subpacket_style_lock(0x0063, mode.as_u8(), &[]);
+        let buf = codec::build_subpacket_style_lock(0x0063, mode.as_u8(), false, &[]);
         let mut want = vec![0u8; 136];
         want[..6].copy_from_slice(&[0x53, 0x44, 0x63, 0x00, 0x00, byte]);
         assert_eq!(buf, want, "{mode:?}");
@@ -11130,8 +11130,30 @@ fn style_lock_set_request_matches_the_observed_bytes() {
     items[5] = piece(3, 12631);
     items[6] = piece(4, 12754);
     items[7] = piece(2, 12883);
-    let buf = codec::build_subpacket_style_lock(0x05b2, ffxi_proto::map::style_lock::SET, &items);
+    let buf =
+        codec::build_subpacket_style_lock(0x05b2, ffxi_proto::map::style_lock::SET, false, &items);
     let observed = "5344b2050903000000000000000000000001000000000000000200000000000000030000000000000004000000000000030500005731000004060000d2310000020700005332000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    let hex: String = buf.iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(hex, observed);
+}
+
+/// The request Edit Equip. Set > Options > Style Lock sent: the
+/// `/lockstyleset` bytes with the flag after the mode set
+/// (docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json).
+#[test]
+fn style_lock_menu_request_matches_the_observed_bytes() {
+    use crate::state::StyleLockItem;
+    let piece = |index, item_no| StyleLockItem {
+        container: 0,
+        index,
+        item_no,
+    };
+    let mut items = [StyleLockItem::default(); 9];
+    items[0] = piece(0x11, 0x49af);
+    items[3] = piece(0x15, 0x43a6);
+    let buf =
+        codec::build_subpacket_style_lock(0x00c8, ffxi_proto::map::style_lock::SET, true, &items);
+    let observed = "5344c8000903010011000000af4900000001000000000000000200000000000015030000a6430000000400000000000000050000000000000006000000000000000700000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
     let hex: String = buf.iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(hex, observed);
 }
