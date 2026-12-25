@@ -1039,6 +1039,28 @@ pub struct LocalPlayerPrediction {
     snapshot_driven: bool,
     dialog_walk: Option<DialogWalk>,
     event_walk: Option<EventWalk>,
+    event_spots: EventSpots,
+}
+
+/// Event positions count thousandths of a yalm.
+const EVENT_UNITS_PER_YALM: f32 = 1000.0;
+
+/// The ground positions that the running event last named for the local player.
+#[derive(Clone, Copy, Default)]
+struct EventSpots {
+    /// Where the event placed the player. The change of position to this spot is no step.
+    placed: Option<Vec2>,
+}
+
+impl EventSpots {
+    /// The wire ground position of an event position, whose x and z are the ground plane.
+    fn ground(x: i32, z: i32) -> Vec2 {
+        Vec2::new(x as f32, z as f32) / EVENT_UNITS_PER_YALM
+    }
+
+    fn at(spot: Option<Vec2>, position: Vec3) -> bool {
+        spot.is_some_and(|spot| spot.distance(position.truncate()) <= DIALOG_WALK_MIN_STEP_YALMS)
+    }
 }
 
 /// A scripted event walk of the local player, open from its move request until the
@@ -1112,8 +1134,13 @@ impl DialogWalk {
     /// position comes back as a sample of no length. The gait holds through those gaps, for the
     /// same tail as every other actor an event walks.
     // research/XiEvents/OpCodes/0x001F.md CodeMOVE advances with frame delay.
-    fn advance(&mut self, current: Vec3, target: Vec3, dt: f32) -> (Vec3, f32) {
-        if current.distance(target) > PREDICTION_RESYNC_YALMS {
+    fn advance(&mut self, current: Vec3, target: Vec3, spots: EventSpots, dt: f32) -> (Vec3, f32) {
+        // The reference starts no gait when an event places the player, however short the move:
+        // at 402 s of zone 261 event 36 it is 1.3 yalms
+        // (docs/event36-player-clips-cause-implement-084c-w247-20261225.json).
+        if EventSpots::at(spots.placed, target)
+            || current.distance(target) > PREDICTION_RESYNC_YALMS
+        {
             *self = Self::new(target);
             return (target, 0.0);
         }
@@ -1754,10 +1781,11 @@ pub fn dispatch_movement_system(
         let target = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
         if dialog_driven && prediction.initialized {
             let current = prediction.pos;
+            let spots = prediction.event_spots;
             let walk = prediction
                 .dialog_walk
                 .get_or_insert_with(|| DialogWalk::new(current));
-            let (position, speed) = walk.advance(current, target, time.delta_secs());
+            let (position, speed) = walk.advance(current, target, spots, time.delta_secs());
             // An event scene map is a stage, and the server pose stays in the zone below it.
             let walking = prediction.event_walk.as_mut().is_some_and(|walk| {
                 if walk.target.distance(target) > DIALOG_WALK_MIN_STEP_YALMS {
@@ -1851,6 +1879,7 @@ pub fn dispatch_movement_system(
             prediction.pos = target;
             prediction.dialog_walk = None;
             prediction.event_walk = None;
+            prediction.event_spots = EventSpots::default();
         }
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
@@ -3142,7 +3171,8 @@ pub fn note_server_reposition_system(
     }
 }
 
-/// Opens the event walk that a move request for the local player starts.
+/// Opens the event walk that a move request for the local player starts, and records where the
+/// event places the player.
 pub fn note_event_walk_system(
     events: Res<kuluu_render::snapshot::EventLog>,
     mut prediction: ResMut<LocalPlayerPrediction>,
@@ -3151,30 +3181,33 @@ pub fn note_event_walk_system(
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
     *last_seen = events.pushed_total;
-    let requested = events
-        .recent
-        .iter()
-        .rev()
-        .take(new_count)
-        .find_map(|event| match event {
-            kuluu_snapshot::ViewerEvent::Cutscene {
-                cue:
-                    kuluu_snapshot::CutsceneCue::ActorMove {
-                        actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
-                        spatial,
-                        ..
-                    },
-            } => Some(*spatial),
-            _ => None,
-        });
-    if let Some(spatial) = requested {
-        let target = prediction.pos;
-        prediction.event_walk = Some(EventWalk {
-            spatial,
-            target,
-            still_secs: 0.0,
-            since_report: 0.0,
-        });
+    for event in events.recent.iter().rev().take(new_count).rev() {
+        let kuluu_snapshot::ViewerEvent::Cutscene { cue } = *event else {
+            continue;
+        };
+        match cue {
+            kuluu_snapshot::CutsceneCue::ActorMove {
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                spatial,
+                ..
+            } => {
+                prediction.event_spots = EventSpots::default();
+                let target = prediction.pos;
+                prediction.event_walk = Some(EventWalk {
+                    spatial,
+                    target,
+                    still_secs: 0.0,
+                    since_report: 0.0,
+                });
+            }
+            kuluu_snapshot::CutsceneCue::ActorPlace {
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                x,
+                z,
+                ..
+            } => prediction.event_spots.placed = Some(EventSpots::ground(x, z)),
+            _ => {}
+        }
     }
 }
 
@@ -5526,15 +5559,58 @@ mod tests {
         let start = Vec3::new(-84.0, 93.0, -12.403);
         let placed = Vec3::new(-85.764, 89.679, -6.949);
         let mut walk = DialogWalk::new(start);
-        let (position, speed) = walk.advance(start, placed, TICK);
+        let (position, speed) = walk.advance(start, placed, EventSpots::default(), TICK);
         assert_eq!((position, speed), (placed, 0.0), "a far placement snaps");
         let lifted = Vec3::new(placed.x + 1e-5, placed.y, -7.000061);
         for tick in 0..10 {
-            let (_, speed) = walk.advance(lifted, placed, TICK);
+            let (_, speed) = walk.advance(lifted, placed, EventSpots::default(), TICK);
             assert_eq!(speed, 0.0, "tick {tick} after the placement must not walk");
         }
-        let (_, speed) = walk.advance(lifted, placed + Vec3::new(0.1, 0.0, 0.0), TICK);
+        let (_, speed) = walk.advance(
+            lifted,
+            placed + Vec3::new(0.1, 0.0, 0.0),
+            EventSpots::default(),
+            TICK,
+        );
         assert!(speed > 0.5, "a scripted step still walks, speed {speed}");
+    }
+
+    // Zone 261 event 36 at 402 s places the player 1.3 yalms away with 0xBA and starts pfd0. The
+    // move read as a run, and its end cut pfd0 after 0.4 s.
+    #[test]
+    fn a_short_event_placement_of_the_local_player_reads_as_no_walk() {
+        const TICK: f32 = 1.0 / 60.0;
+        let before = Vec3::new(282.44, -278.989, 0.0);
+        let after = Vec3::new(283.596, -279.599, -0.027);
+        let mut log = kuluu_render::snapshot::EventLog::default();
+        log.push(kuluu_snapshot::ViewerEvent::Cutscene {
+            cue: kuluu_snapshot::CutsceneCue::ActorPlace {
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                x: 283_596,
+                y: -27,
+                z: -279_599,
+                heading: 2473,
+            },
+        });
+        let mut app = App::new();
+        app.insert_resource(log)
+            .init_resource::<LocalPlayerPrediction>()
+            .add_systems(Update, note_event_walk_system);
+        app.update();
+        let spots = app.world().resource::<LocalPlayerPrediction>().event_spots;
+
+        let mut walk = DialogWalk::new(before);
+        for tick in 0..60 {
+            let current = if tick == 0 { before } else { after };
+            assert_eq!(
+                walk.advance(current, after, spots, TICK),
+                (after, 0.0),
+                "tick {tick}"
+            );
+        }
+        let mut unnamed = DialogWalk::new(before);
+        let (_, speed) = unnamed.advance(before, after, EventSpots::default(), TICK);
+        assert!(speed > 0.0, "a step the event did not place still walks");
     }
 
     // Event 36 in zone 261: the player's own clip restarted between idle, walk and run every
@@ -5559,7 +5635,7 @@ mod tests {
                 ECHO_TICK => target = current,
                 _ => {}
             }
-            let (position, speed) = walk.advance(current, target, TICK);
+            let (position, speed) = walk.advance(current, target, EventSpots::default(), TICK);
             current = position;
             assert!(
                 kuluu_render::combat_stance::infers_walk_gait(speed),
@@ -5567,11 +5643,11 @@ mod tests {
             );
         }
         for _ in 0..SAMPLE_TICKS {
-            current = walk.advance(current, sample, TICK).0;
+            current = walk.advance(current, sample, EventSpots::default(), TICK).0;
         }
 
         sample += Vec3::new(0.004, 0.0, 0.0);
-        let (position, speed) = walk.advance(current, sample, TICK);
+        let (position, speed) = walk.advance(current, sample, EventSpots::default(), TICK);
         assert!(
             kuluu_render::combat_stance::infers_walk_gait(speed),
             "a short last step keeps the walk: {speed}"
@@ -5580,7 +5656,7 @@ mod tests {
         let tail_ticks = (kuluu_render::combat_stance::EVENT_WALK_TAIL_SECS / TICK).ceil() as usize;
         let mut speed = f32::INFINITY;
         for _ in 0..tail_ticks + SAMPLE_TICKS {
-            let (position, next) = walk.advance(current, sample, TICK);
+            let (position, next) = walk.advance(current, sample, EventSpots::default(), TICK);
             current = position;
             speed = next;
         }
