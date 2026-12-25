@@ -681,23 +681,23 @@ mod tests {
 
     /// The title colour follows the log state and the mark size follows
     /// completion: a large mark until the record has been completed once or can
-    /// be claimed, a small one after
-    /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
+    /// be claimed, the one small tan dot after
+    /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json,
+    /// docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json).
     #[test]
     fn the_title_colour_follows_the_log_and_the_mark_size_follows_completion() {
         let in_log = VanaboutRowClass::InLog.look();
         let claimable = VanaboutRowClass::Completable.look();
         let done = VanaboutRowClass::Done.look();
         let large = (in_log.orb_size, in_log.orb);
-        let claim = (claimable.orb_size, claimable.orb);
-        let small = (done.orb_size, done.orb);
+        let small = (done.orb_size, theme::ROE_DOT);
         for (state, completed, colour, mark_look) in [
             (DetailState::Plain, false, theme::DETAIL_TITLE, large),
             (DetailState::Plain, true, theme::DETAIL_TITLE, small),
             (DetailState::InLog, false, theme::DETAIL_TITLE_IN_LOG, large),
             (DetailState::InLog, true, theme::DETAIL_TITLE_IN_LOG, small),
-            (DetailState::Claimable, false, claimable.text, claim),
-            (DetailState::Claimable, true, claimable.text, claim),
+            (DetailState::Claimable, false, claimable.text, small),
+            (DetailState::Claimable, true, claimable.text, small),
             (DetailState::Done, true, done.text, small),
         ] {
             let mut app = app(VANABOUT_DETAIL_PAGE, 0);
