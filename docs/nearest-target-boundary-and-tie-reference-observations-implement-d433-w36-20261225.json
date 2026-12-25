@@ -1,0 +1,749 @@
+{
+ "bead": "kuluu-next-p8spi",
+ "actor": "implement-d433-w36",
+ "date": "2026-12-25",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "build": "FFXiMain 2026-11-02, unpacked sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "profile": "baseline, --timing (30 FPS), 1280x720",
+  "host": "JonathaMini8044, macOS Metal"
+ },
+ "fixture": "Local server slot 1 (--why empty-zone, discarded), Surveythrr (charid 13), Southern San d'Oria (230). Fulchia 17719323 at x 158.522, z 164.928. Player placed with !exec player:setPos. Tie rows: Fulchia and Rumoie 17719605 placed by server setPos, then the player left past 50 yalms and returned, so both spawned at exact positions.",
+ "method": "For each pose: Escape until the Target window name is empty; one input; 1 s; read the Target window name. Inputs in order: Tab, F8, typed /targetnpc. Camera direction from FFXI_MOTIONLOG. Camera turned with held Left/Right after placement.",
+ "rule": {
+  "scope": "First pick with no target: Tab, F8 and /targetnpc use the same geometry and differ only in the kinds they admit. Tab admits every kind. /targetnpc admits every non-player. F8 does a monster pass, then a non-player pass.",
+  "angle": "Accept an actor when its offset from the player, projected on the body heading, is 0 or more. The limit is 90 degrees to each side, inclusive, and does not change with distance. The camera direction does not enter the angle test.",
+  "exact_boundary_rounding": "At exactly 90 degrees, and on the player's own spot, single-precision rounding of the player's world position decides. The model that reproduces all 6 exact cases: s and c are sin and cos of the heading in single precision; t = -(c*px - s*pz) rounded to single; accept when c*x - s*z + t >= 0 evaluated in double (x, z are the horizontal server axes, heading in radians, forward = (c, -s)). The residue is below about 0.00002 yalm here.",
+  "distance": "3D squared distance from the player strictly below 2500 (50 yalms). Smallest wins. No angle weight.",
+  "camera": "Only through the drawn test: an actor must be drawn this frame and have a camera view depth of 0 or more. The cull window is in docs/nearest-target-cull-window-implement-ad37-w56-20261216.md.",
+  "position": "The drawn actor position is used, not the last server position.",
+  "tie": "At an exactly equal squared distance the actor with the smaller depth along the camera view axis wins. At equal depth too, the earlier one in the draw list wins; the list keeps its previous order and a new actor enters at its head. The actor kind is not compared.",
+  "none": "If no actor qualifies the target stays empty."
+ },
+ "static_evidence": {
+  "note": "Read as evidence only; no code copied.",
+  "tree": "reference/xi-on-anything/generated/all",
+  "first_pick": "f_10083620 (Tab)",
+  "kind_filtered_pick": "f_10083f20 through f_10083ec0 (players), f_10083ee0 (non-players), f_10083f00 (monster or attackable)",
+  "eligibility": "f_10083430",
+  "draw_list_order": "f_10082d70 (depth order), f_10081ae0 (new actor at head)",
+  "input_dispatch": "f_10159dc0",
+  "slash_handlers": "f_1007a600, f_1007a640, f_1007a680"
+ },
+ "observations": {
+  "angle": [
+   {
+    "label": "probe",
+    "dist": 3.0,
+    "along_forward": 3.0,
+    "body_angle": -0.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d3 a85",
+    "dist": 3.0,
+    "along_forward": 0.262,
+    "body_angle": 84.99,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d3 a89",
+    "dist": 3.0,
+    "along_forward": 0.052,
+    "body_angle": 89.01,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d3 a90",
+    "dist": 3.0,
+    "along_forward": 0.0,
+    "body_angle": 90.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d3 a91",
+    "dist": 3.0,
+    "along_forward": -0.052,
+    "body_angle": 90.99,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   },
+   {
+    "label": "turn0 d3 a95",
+    "dist": 3.0,
+    "along_forward": -0.261,
+    "body_angle": 94.99,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   },
+   {
+    "label": "turn0 d8 a85",
+    "dist": 8.0,
+    "along_forward": 0.697,
+    "body_angle": 85.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d8 a89",
+    "dist": 8.0,
+    "along_forward": 0.14,
+    "body_angle": 89.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d8 a90",
+    "dist": 8.0,
+    "along_forward": 0.0,
+    "body_angle": 90.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d8 a91",
+    "dist": 8.0,
+    "along_forward": -0.14,
+    "body_angle": 91.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   },
+   {
+    "label": "turn0 d8 a95",
+    "dist": 8.0,
+    "along_forward": -0.697,
+    "body_angle": 95.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   },
+   {
+    "label": "turn90 d3 a85",
+    "dist": 3.0,
+    "along_forward": 0.262,
+    "body_angle": 84.99,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn90 d3 a89",
+    "dist": 3.0,
+    "along_forward": 0.052,
+    "body_angle": 89.01,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn90 d3 a90",
+    "dist": 3.0,
+    "along_forward": 0.0,
+    "body_angle": 90.0,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn90 d3 a91",
+    "dist": 3.0,
+    "along_forward": -0.052,
+    "body_angle": 90.99,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   },
+   {
+    "label": "turn90 d3 a95",
+    "dist": 3.0,
+    "along_forward": -0.261,
+    "body_angle": 94.99,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   },
+   {
+    "label": "turn90 d8 a85",
+    "dist": 8.0,
+    "along_forward": 0.697,
+    "body_angle": 85.0,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn90 d8 a89",
+    "dist": 8.0,
+    "along_forward": 0.14,
+    "body_angle": 89.0,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn90 d8 a90",
+    "dist": 8.0,
+    "along_forward": 0.0,
+    "body_angle": 90.0,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn90 d8 a91",
+    "dist": 8.0,
+    "along_forward": -0.14,
+    "body_angle": 91.0,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   },
+   {
+    "label": "turn90 d8 a95",
+    "dist": 8.0,
+    "along_forward": -0.697,
+    "body_angle": 95.0,
+    "heading_deg": 0.0,
+    "camera_deg": 89.6,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   },
+   {
+    "label": "turn-90 d3 a-85",
+    "dist": 3.0,
+    "along_forward": 0.262,
+    "body_angle": -84.99,
+    "heading_deg": 0.0,
+    "camera_deg": -89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn-90 d3 a-89",
+    "dist": 3.0,
+    "along_forward": 0.052,
+    "body_angle": -89.01,
+    "heading_deg": 0.0,
+    "camera_deg": -89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn-90 d3 a-90",
+    "dist": 3.0,
+    "along_forward": 0.0,
+    "body_angle": -90.0,
+    "heading_deg": 0.0,
+    "camera_deg": -89.6,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn-90 d3 a-91",
+    "dist": 3.0,
+    "along_forward": -0.052,
+    "body_angle": -90.99,
+    "heading_deg": 0.0,
+    "camera_deg": -89.6,
+    "tab": null,
+    "f8": null,
+    "targetnpc": null
+   },
+   {
+    "label": "turn-90 d3 a-95",
+    "dist": 3.0,
+    "along_forward": -0.261,
+    "body_angle": -94.99,
+    "heading_deg": 0.0,
+    "camera_deg": -89.6,
+    "tab": null,
+    "f8": null,
+    "targetnpc": null
+   },
+   {
+    "label": "turn-90 d8 a-90",
+    "dist": 8.0,
+    "along_forward": 0.0,
+    "body_angle": -90.0,
+    "heading_deg": 0.0,
+    "camera_deg": -94.4,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn-90 d8 a-91",
+    "dist": 8.0,
+    "along_forward": -0.14,
+    "body_angle": -91.0,
+    "heading_deg": 0.0,
+    "camera_deg": -89.6,
+    "tab": null,
+    "f8": null,
+    "targetnpc": null
+   },
+   {
+    "label": "turn0 d1.5 a-85",
+    "dist": 1.5,
+    "along_forward": 0.131,
+    "body_angle": -84.99,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d1.5 a-90",
+    "dist": 1.5,
+    "along_forward": 0.0,
+    "body_angle": -90.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "turn0 d1.5 a-95",
+    "dist": 1.5,
+    "along_forward": -0.131,
+    "body_angle": -95.01,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "A.M.A.N. Liaison",
+    "f8": "A.M.A.N. Liaison",
+    "targetnpc": "A.M.A.N. Liaison"
+   }
+  ],
+  "own_spot": [
+   {
+    "label": "own-spot rot0",
+    "dist": 0.0,
+    "along_forward": 0.0,
+    "body_angle": null,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "own-spot rot64",
+    "dist": 0.0,
+    "along_forward": -0.0,
+    "body_angle": null,
+    "heading_deg": 90.0,
+    "camera_deg": 90.0,
+    "tab": "Rumoie",
+    "f8": "Rumoie",
+    "targetnpc": "Rumoie"
+   },
+   {
+    "label": "own-spot rot128",
+    "dist": 0.0,
+    "along_forward": 0.0,
+    "body_angle": null,
+    "heading_deg": -179.99,
+    "camera_deg": -180.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "own-spot rot192",
+    "dist": 0.0,
+    "along_forward": 0.0,
+    "body_angle": null,
+    "heading_deg": -89.99,
+    "camera_deg": -90.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   }
+  ],
+  "range": [
+   {
+    "label": "range 49.5",
+    "dist": 49.025,
+    "along_forward": 49.025,
+    "body_angle": -0.0,
+    "heading_deg": 90.0,
+    "camera_deg": -90.0,
+    "tab": null,
+    "f8": null,
+    "targetnpc": null
+   },
+   {
+    "label": "range 49.95",
+    "dist": 49.95,
+    "along_forward": 49.95,
+    "body_angle": -0.0,
+    "heading_deg": 90.0,
+    "camera_deg": 90.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "label": "range 49.95",
+    "dist": 49.95,
+    "along_forward": 49.95,
+    "body_angle": -0.0,
+    "heading_deg": 90.0,
+    "camera_deg": 90.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   }
+  ],
+  "tie": [
+   {
+    "draw_list_after": {
+     "list_order_name_xyz_depth": [
+      [
+       "player",
+       150.0,
+       -2.0,
+       162.0,
+       5.3277
+      ],
+      [
+       "Fulchia",
+       154.0,
+       -1.9999998807907104,
+       164.0,
+       9.1667
+      ],
+      [
+       "Rumoie",
+       154.0,
+       -1.9999998807907104,
+       160.0,
+       9.1667
+      ]
+     ],
+     "d2": {
+      "Fulchia": 20.000000000000014,
+      "Rumoie": 20.000000000000014
+     }
+    }
+   },
+   {
+    "label": "respawn tie Fz164 turn0 cum",
+    "dist": 4.472,
+    "along_forward": 4.0,
+    "body_angle": -26.57,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "draw_list_after": {
+     "list_order_name_xyz_depth": [
+      [
+       "player",
+       150.0,
+       -2.0,
+       162.0,
+       5.3277
+      ],
+      [
+       "Fulchia",
+       154.0,
+       -1.9999998807907104,
+       164.0,
+       9.1667
+      ],
+      [
+       "Rumoie",
+       154.0,
+       -1.9999998807907104,
+       160.0,
+       9.1667
+      ]
+     ],
+     "d2": {
+      "Fulchia": 20.000000000000014,
+      "Rumoie": 20.000000000000014
+     }
+    }
+   },
+   {
+    "label": "respawn tie Fz164 turn18 cum",
+    "dist": 4.472,
+    "along_forward": 4.0,
+    "body_angle": -26.57,
+    "heading_deg": 0.0,
+    "camera_deg": 19.2,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "draw_list_after": {
+     "list_order_name_xyz_depth": [
+      [
+       "player",
+       150.0,
+       -2.0,
+       162.0,
+       5.5066
+      ],
+      [
+       "Fulchia",
+       154.0,
+       -1.9999998807907104,
+       164.0,
+       8.547
+      ],
+      [
+       "Rumoie",
+       154.0,
+       -1.9999998807907104,
+       160.0,
+       9.7787
+      ]
+     ],
+     "d2": {
+      "Fulchia": 20.000000000000014,
+      "Rumoie": 20.000000000000014
+     }
+    }
+   },
+   {
+    "label": "respawn tie Fz164 turn-36 cum",
+    "dist": 4.472,
+    "along_forward": 4.0,
+    "body_angle": -26.57,
+    "heading_deg": 0.0,
+    "camera_deg": -16.0,
+    "tab": "Rumoie",
+    "f8": "Rumoie",
+    "targetnpc": "Rumoie"
+   },
+   {
+    "draw_list_after": {
+     "list_order_name_xyz_depth": [
+      [
+       "player",
+       150.0,
+       -2.0,
+       162.0,
+       5.4829
+      ],
+      [
+       "Rumoie",
+       154.0,
+       -1.9999998807907104,
+       160.0,
+       8.6829
+      ],
+      [
+       "Fulchia",
+       154.0,
+       -1.9999998807907104,
+       164.0,
+       9.7152
+      ]
+     ],
+     "d2": {
+      "Fulchia": 20.000000000000014,
+      "Rumoie": 20.000000000000014
+     }
+    }
+   },
+   {
+    "draw_list_after": {
+     "list_order_name_xyz_depth": [
+      [
+       "player",
+       150.0,
+       -2.0,
+       162.0,
+       5.3277
+      ],
+      [
+       "Fulchia",
+       154.0,
+       -1.9999998807907104,
+       162.0,
+       9.1667
+      ],
+      [
+       "Rumoie",
+       154.0,
+       -1.9999998807907104,
+       162.0,
+       9.1667
+      ]
+     ],
+     "d2": {
+      "Fulchia": 16.000000000000014,
+      "Rumoie": 16.000000000000014
+     }
+    }
+   },
+   {
+    "label": "respawn tie Fz162 turn0 cum",
+    "dist": 4.0,
+    "along_forward": 4.0,
+    "body_angle": -0.0,
+    "heading_deg": 0.0,
+    "camera_deg": -0.0,
+    "tab": "Fulchia",
+    "f8": "Fulchia",
+    "targetnpc": "Fulchia"
+   },
+   {
+    "draw_list_after": {
+     "list_order_name_xyz_depth": [
+      [
+       "player",
+       150.0,
+       -2.0,
+       162.0,
+       5.3277
+      ],
+      [
+       "Fulchia",
+       154.0,
+       -1.9999998807907104,
+       162.0,
+       9.1667
+      ],
+      [
+       "Rumoie",
+       154.0,
+       -1.9999998807907104,
+       162.0,
+       9.1667
+      ]
+     ],
+     "d2": {
+      "Fulchia": 16.000000000000014,
+      "Rumoie": 16.000000000000014
+     }
+    }
+   }
+  ]
+ },
+ "observation_notes": [
+  "In the turn-90 rows at 91 and 95 degrees nothing else was drawn, so no target resulted, although Fulchia stood in front of the camera.",
+  "The range row at 49.025 was sampled while the camera still faced away from Fulchia; the null result is the drawn test, not the range.",
+  "At 50.05 yalms the server had already removed the NPC, so the limit was confirmed live only from below (49.95 accepted).",
+  "The raw trial.jsonl also holds tie attempts before the respawn step. They are not ties: placed NPCs came to rest up to 0.00006 yalm, or 3 yalms, from the commanded point, and the nearer one won. The own-spot2 rows there ran after Fulchia had moved and are not own-spot cases."
+ ],
+ "exact_boundary_model_check": [
+  {
+   "case": "Fulchia spot, heading 0",
+   "residue": 0.0,
+   "observed": "accepted"
+  },
+  {
+   "case": "Fulchia spot, rotation 64 (1.57079625)",
+   "residue": -3.29e-06,
+   "observed": "rejected"
+  },
+  {
+   "case": "Fulchia spot, rotation 128 (-3.14140749)",
+   "residue": 5.86e-06,
+   "observed": "accepted"
+  },
+  {
+   "case": "Fulchia spot, rotation 192 (-1.570611)",
+   "residue": 5.2e-06,
+   "observed": "accepted"
+  },
+  {
+   "case": "-432,368 rotation 64 (kuluu-next-nhp9, implement-3471-w237)",
+   "residue": -2.1e-06,
+   "observed": "rejected"
+  },
+  {
+   "case": "Mog House, actor beside at heading 0 (implement-d433-w31)",
+   "residue": 0.0,
+   "observed": "accepted"
+  }
+ ],
+ "kuluu_differences": [
+  {
+   "what": "nearest_matching requires a projection above 0, so it rejects exactly 90 degrees and the own spot at heading 0",
+   "reason_class": "needs-fix"
+  },
+  {
+   "what": "exact_tie_rank orders ties by kind; the reference orders by camera depth, then draw-list order",
+   "reason_class": "needs-fix"
+  }
+ ],
+ "unobserved": [
+  "Mobs and players as the boundary actor (the static reading shows the same test for every kind)",
+  "an actor loaded beyond 50 yalms",
+  "equal-depth ties between a newly spawned and an older actor",
+  "a large height difference",
+  "F9 and /targetpc at the boundary (/targetpc shares the filtered pick by static reading)"
+ ],
+ "evidence": "artifacts/implement-d433-w36/ (trial.jsonl, trial.py, r2.py to r9.py, ref.log, motion.log)",
+ "cleanup": "Reference exited through stop_client.py; local slot, reservation and leases released."
+}
