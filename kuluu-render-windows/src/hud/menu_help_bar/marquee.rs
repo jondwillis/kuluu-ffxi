@@ -328,7 +328,7 @@ mod tests {
     fn a_title_wider_than_the_name_box_scrolls() {
         use kuluu_render_ui::ui_font::list_text_width_px;
         let inner = super::super::TITLE_BOX_W - 2.0 * (1.0 + super::super::TITLE_PAD_X);
-        let width = |title| list_text_width_px(title, style::text_size::HELP.pt());
+        let width = |title: &str| list_text_width_px(title, style::text_size::HELP.pt());
         let scrolls = |title: &str| {
             Marquee::default()
                 .advance(title, width(title), inner, 8.0, 0.0, true)
