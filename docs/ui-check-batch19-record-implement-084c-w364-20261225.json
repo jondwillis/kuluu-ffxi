@@ -1,0 +1,181 @@
+{
+ "record": "ui-check-batch19",
+ "actor": "implement-084c-w364",
+ "date": "2026-12-25",
+ "host": "Laptop.local, loaded (no quiet hold)",
+ "kuluu": {
+  "commit": "41821ed12",
+  "profile": "run-client.py defaults (baseline, minimal-ui, 15 FPS, 1280x720, frames 2560x1440 downscaled with Lanczos), KULUU_WINDOW_HIDDEN=1, --chat-keep-visible",
+  "server": "shared xi-trial"
+ },
+ "reference": "stored frames only; no reference client launched",
+ "character": "Surveythrn (account sv3nat1114); position restored by UPDATE, no other row changed",
+ "method": "ink extent of each string: max-channel luminance, threshold half way between region median and 99th percentile. Stroke coverage = ink mass per pixel of line width, Kuluu over reference. No golden: no pair_drive state path exposes glyph geometry or the list highlight.",
+ "evidence_dir": "artifacts/implement-084c-w364/",
+ "beads": {
+  "kuluu-next-zqlo.31.74": {
+   "verdict": "not ready: three item row strings are below 0.90",
+   "help_hint_width_ratio": {
+    "Use an item.": 1.01,
+    "Main Weapon (...)": 0.995,
+    "Filter out words ...": 0.956,
+    "Automatically adjust ...": 0.967
+   },
+   "help_cap_height_px": {
+    "reference": 11,
+    "kuluu": "10-11"
+   },
+   "form_label_width_ratio": {
+    "Language Filter": 1.009,
+    "Chat Language Filter": 1.0,
+    "Auto-Disconnect": 0.928,
+    "Idle time": 0.912,
+    "Log Window": 1.063,
+    "Reactive window sizing": 0.959,
+    "Maximum lines displayed": 0.994,
+    "Window Width": 1.065,
+    "Resize Time": 0.988
+   },
+   "preview_line_width_ratio": 0.962,
+   "font_colour_list_width_ratio": [
+    0.92,
+    1.04
+   ],
+   "row_pitch_px": {
+    "reference": 18,
+    "kuluu": 18.0
+   },
+   "items_list_width_ratio": {
+    "Hume M Boots": 0.936,
+    "Hume Slacks": 0.958,
+    "Hume Tunic": 0.953,
+    "Hume M Gloves": 0.966,
+    "Mandraguard": 1.022,
+    "Fire Crystal": 0.865,
+    "Arrowwood Lbr.": 0.924
+   },
+   "equipment_list_width_ratio": {
+    "Bronze Sword": 0.932,
+    "Judge's Bow": 0.905,
+    "Troll Gun": 0.884,
+    "Judge's Arrow": 0.907,
+    "Bronze Bullet": 0.922,
+    "Willow Fish. Rod": 0.882,
+    "Little Worm": 0.909
+   },
+   "stroke_coverage_ratio": {
+    "help": [
+     0.85,
+     0.91
+    ],
+    "items": [
+     0.85,
+     0.99
+    ],
+    "form": [
+     1.01,
+     1.27
+    ],
+    "preview": 0.94
+   }
+  },
+  "kuluu-next-zqlo.31.78": {
+   "verdict": "ready to close",
+   "width_ratio": {
+    "Please visit ...": 0.962,
+    "Thank you ...": 0.974,
+    "<<< Welcome to Nameless! >>>": 1.07,
+    "=== Area: West Ronfaure ===": 1.053
+   },
+   "cap_height_px": {
+    "reference": 12,
+    "kuluu": 11
+   },
+   "row_pitch_px": {
+    "reference": 16,
+    "kuluu": 16
+   },
+   "full_screen_log": "same face and widths",
+   "stroke_coverage_ratio": [
+    0.69,
+    0.73
+   ],
+   "not_checked": "wrap position of a long line, element icons in a line",
+   "composer": "still fixed pitch, tracked by kuluu-next-zqlo.31.87"
+  },
+  "kuluu-next-zqlo.31.79": {
+   "verdict": "ready to close",
+   "lines": {
+    "The young queen ...": {
+     "reference_w": 628,
+     "kuluu_w": 622,
+     "ratio": 0.99
+    },
+    "And her many great deeds ...": {
+     "reference_w": 693,
+     "kuluu_w": 676,
+     "ratio": 0.975
+    }
+   },
+   "left_px": {
+    "reference": 469,
+    "kuluu": 469
+   },
+   "ink_top_px": {
+    "reference": 584,
+    "kuluu": 583
+   },
+   "stroke_coverage_ratio": 1.1,
+   "cause": "face: the DejaVu Sans Mono Bold override, replaced by the proportional list face (b71ae5cc3)",
+   "schedule": "docs/trial-goldens/event-36-ceizak-keys.json, --max-late 1.5"
+  },
+  "kuluu-next-zqlo.31.84": {
+   "verdict": "ready to close",
+   "kuluu": "Trade, Fire Crystal x12: row lit with pointer before the prompt; no lit row and no pointer in the prompt at 1 and 12",
+   "not_checked": "Delivery count prompt"
+  },
+  "kuluu-next-zqlo.31.85": {
+   "verdict": "ready to close",
+   "kuluu": "Set Prices draws 12 on Fire Crystal, 9 on Little Worm, 1 on Arrowwood Lbr.",
+   "placement": "upright top left against italic lower right (kuluu-next-zqlo.31.99)"
+  },
+  "kuluu-next-zqlo.31.86": {
+   "verdict": "ready to close",
+   "width_ratio": {
+    "All": 0.93,
+    "value 12": 1.0,
+    "/ 12": [
+     0.91,
+     1.0
+    ],
+    "floor 1": 1.0
+   },
+   "cap_height_px": {
+    "All": [
+     7,
+     7
+    ],
+    "digits": [
+     9,
+     9
+    ]
+   },
+   "value_field_digit_1_px": {
+    "reference": 4,
+    "kuluu": "5 at half coverage, 6 at 0.3; the only glyph outside 1.1"
+   },
+   "inside_card_at": [
+    1,
+    12
+   ],
+   "prompts": "Shop buy (Aveline grapes) and NPC Trade"
+  }
+ },
+ "new_beads": [
+  "kuluu-next-zqlo.31.97",
+  "kuluu-next-zqlo.31.98",
+  "kuluu-next-zqlo.31.99",
+  "kuluu-next-zqlo.31.100",
+  "kuluu-next-zqlo.31.101"
+ ]
+}
