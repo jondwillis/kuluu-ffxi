@@ -45,6 +45,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import lsof_deadline  # noqa: E402
 from reference_packet_tap import Control  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -1659,15 +1660,28 @@ APP_MARK = "/build/Final Fantasy XI.app/"
 
 
 def _run_text(argv):
+    """Standard output of `argv`. A call to `lsof` that gets no answer raises lsof_deadline.NoAnswer."""
+    if argv[0] == "lsof":
+        return lsof_deadline.lsof(*argv[1:], wait=20.0).stdout
     try:
         return subprocess.run(argv, capture_output=True, text=True, timeout=10).stdout
     except (OSError, subprocess.SubprocessError):
         return ""
 
 
-def listening_pid(port, run=_run_text):
-    """The PID that listens on TCP `port`, or None."""
-    for word in run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"]).split():
+def _recorded_reference(port):
+    """The reference PID the launcher recorded for `port`, the fallback when `lsof` gives no answer."""
+    import stop_client
+    return stop_client.recorded_client(port)
+
+
+def listening_pid(port, run=_run_text, record=_recorded_reference):
+    """The PID that listens on TCP `port`, or None. Without an `lsof` answer it is the recorded client."""
+    try:
+        words = run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"]).split()
+    except lsof_deadline.NoAnswer:
+        return record(port)
+    for word in words:
         if word.isdigit():
             return int(word)
     return None
@@ -1683,7 +1697,13 @@ def _reference_processes(run):
     return found
 
 
-def running_reference_root(port, run=_run_text):
+def _tree_of(args):
+    """The tree of a reference app path inside `args`, or None."""
+    at = args.find(APP_MARK)
+    return None if at < 0 else args[args.rfind(" /", 0, at) + 1:at]
+
+
+def running_reference_root(port, run=_run_text, record=_recorded_reference):
     """The tree whose app listens on control `port`, read from the process; None when unknown.
 
     A port lookup over every process takes seconds on a busy host, so lsof first checks only reference apps.
@@ -1691,24 +1711,25 @@ def running_reference_root(port, run=_run_text):
     candidates = _reference_processes(run)
     if candidates:
         listed = ",".join(str(pid) for pid in candidates)
-        for word in run(["lsof", "-nP", "-a", "-p", listed, f"-iTCP:{port}", "-sTCP:LISTEN", "-t"]).split():
+        try:
+            words = run(["lsof", "-nP", "-a", "-p", listed, f"-iTCP:{port}", "-sTCP:LISTEN", "-t"]).split()
+        except lsof_deadline.NoAnswer:
+            # A second lookup would leave a second stuck process.
+            pid = record(port)
+            return _tree_of(candidates[pid]) if pid in candidates else None
+        for word in words:
             if word.isdigit() and int(word) in candidates:
-                args = candidates[int(word)]
-                at = args.find(APP_MARK)
-                return args[args.rfind(" /", 0, at) + 1:at]
-    pid = listening_pid(port, run)
+                return _tree_of(candidates[int(word)])
+    pid = listening_pid(port, run, record)
     if pid is None:
         return None
     lines = run(["ps", "-o", "command=", "-p", str(pid)]).splitlines()
-    for line in run(["lsof", "-a", "-p", str(pid), "-d", "txt,cwd", "-Fn"]).splitlines():
-        if line.startswith("n"):
-            lines.append(line[1:])
-    for line in lines:
-        at = line.find(APP_MARK)
-        if at >= 0:
-            start = line.rfind(" /", 0, at) + 1
-            return line[start:at]
-    return None
+    try:
+        files = run(["lsof", "-a", "-p", str(pid), "-d", "txt,cwd", "-Fn"]).splitlines()
+    except lsof_deadline.NoAnswer:
+        files = []  # the command line from `ps` is the other source of the path
+    lines += [line[1:] for line in files if line.startswith("n")]
+    return next((tree for tree in map(_tree_of, lines) if tree is not None), None)
 
 
 def resolve_reference_root(explicit=None, port=None, run=_run_text, environment=os.environ):

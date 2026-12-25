@@ -53,6 +53,7 @@ import time
 
 from actor_guard import inherited_owner_problem
 from checkout_root import link_beads, main_checkout, resolve
+import lsof_deadline
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs/trial-characters.json"
@@ -358,17 +359,38 @@ def port_free(port):
     return True
 
 
-def listeners(port):
-    """Return (pid, executable) for each process listening on the TCP port."""
-    pids = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
-                          capture_output=True, text=True).stdout.split()
+def listeners(port, wait=None):
+    """Return (pid, executable) for each process listening on the TCP port.
+
+    When `lsof` gives no answer, the launch record of the port names the client. Without a usable record the
+    listener is unknown, and this raises lsof_deadline.NoAnswer."""
+    try:
+        pids = lsof_deadline.lsof("-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t", wait=wait).stdout.split()
+    except lsof_deadline.NoAnswer:
+        import stop_client
+        pid = stop_client.recorded_client(port)
+        if pid is None:
+            raise
+        return [(pid, stop_client.executable(pid))]
     found = []
     for pid in dict.fromkeys(pids):
-        exe = subprocess.run(["lsof", "-nP", "-a", "-p", pid, "-d", "txt", "-Fn"],
-                             capture_output=True, text=True).stdout
-        path = next((line[1:] for line in exe.splitlines() if line.startswith("n")), "")
+        try:
+            exe = lsof_deadline.lsof("-nP", "-a", "-p", pid, "-d", "txt", "-Fn", wait=wait).stdout
+            path = next((line[1:] for line in exe.splitlines() if line.startswith("n")), "")
+        except lsof_deadline.NoAnswer:
+            import stop_client
+            path = stop_client.executable(int(pid))
         found.append((int(pid), path))
     return found
+
+
+def busy_port_holder(port):
+    """Name what keeps the port busy, for a refusal message."""
+    try:
+        # The caller holds the lease store lock, so the wait is short.
+        return describe(listeners(port, wait=10.0)) or 'a closing socket'
+    except lsof_deadline.NoAnswer:
+        return 'an unknown process (lsof gave no answer)'
 
 
 def describe(procs):
@@ -579,7 +601,7 @@ def acquire(args):
             port = port_of(resource)
             renewing = state.get(resource, {}).get("owner") == args.owner
             if port is not None and not renewing and not port_free(port):
-                busy.append(f"{resource}: port still in use by {describe(listeners(port)) or 'a closing socket'}")
+                busy.append(f"{resource}: port still in use by {busy_port_holder(port)}")
                 continue
             grant(state, [resource], args.owner, args.ttl, args.note)
             print(resource)
@@ -643,7 +665,12 @@ def clear(args):
             print(f"{args.resource}: held by {lease['owner']}; its process may be live. "
                   "Use --force only when that session is gone.", file=sys.stderr)
             return EXIT_HELD
-    procs = listeners(port)
+    try:
+        procs = listeners(port)
+    except lsof_deadline.NoAnswer:
+        print(f"refusing: lsof gave no answer for port {port} and no launch record names its client; "
+              "nothing was signalled", file=sys.stderr)
+        return EXIT_HELD
     if not procs:
         print(f"port {port} has no listener" + ("" if port_free(port) else "; a closing socket will settle"))
         return 0
