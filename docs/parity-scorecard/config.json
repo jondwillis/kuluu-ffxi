@@ -713,7 +713,7 @@
    "scenario": "Config > Misc.: Shadows High, Normal and Off change the character ground shadow",
    "status": "different",
    "evidence": "docs/config-visuals-paired-observations-20261201.json case shadows-high-normal-off (reference 4cb22de baseline launch baseline-bq0yr8ho, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wh)",
-   "reason": "Reference High is a soft lighter silhouette, Normal a darker silhouette and Off no shadow. Kuluu draws the same round blob for all three and Off does not hide it.",
+   "reason": "Kuluu reads no Config Shadows value: it draws the player silhouette and blobs or flat quads for other actors at High, Normal and Off. The reference draws none at Off, and at High gives every actor a silhouette (static reading docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json). Fix split: kuluu-next-ctw2.3.1.1 to .5.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-ctw2.3.1"
