@@ -25,6 +25,8 @@ use crate::hud::item_ui::{text_font, theme, EQUIPPED};
 use crate::hud::list_view::{self, row_label_layout, ScrollGripKey};
 use crate::hud::menu_cell_art::MenuCellArtPlugin;
 use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
+use crate::hud::status_panel::PRIMARY_ATTRS;
+use crate::hud::status_sidebar::{spawn_value_line, status_name_style};
 use crate::hud::style::{spawn_title, text_size, Length};
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::snapshot::SceneState;
@@ -363,7 +365,7 @@ fn element_color(element: usize) -> Color {
     })
 }
 
-/// Text of the status column and the element counts.
+/// Text of the element counts.
 fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
     p.spawn((
         Text::new(text),
@@ -406,6 +408,7 @@ fn frame_node(width: f32, height: Option<f32>) -> impl Bundle {
 }
 
 const STATUS_WIDTH: f32 = 114.0;
+const SKILL_GAP: Length = crate::hud::style::space::GUTTER.times(4.0);
 const PANE_WIDTH: f32 = 184.0;
 const UPPER_HEIGHT: f32 = 200.0;
 const CELL: f32 = 31.0;
@@ -490,17 +493,29 @@ fn status_column(p: &mut ChildSpawnerCommands, automaton: Option<&SelfAutomaton>
     let Some(a) = automaton else {
         return;
     };
-    label(p, a.name.clone(), theme::TITLE);
-    label(p, format!("HP  {}/{}", a.hp[0], a.hp[1]), theme::TEXT);
-    label(p, format!("MP  {}/{}", a.mp[0], a.mp[1]), theme::TEXT);
-    for (name, skill) in ["Melee", "Ranged", "Magic"].into_iter().zip(a.skills) {
-        label(p, format!("{name} {}/{}", skill[0], skill[1]), theme::TEXT);
-    }
-    for (name, value) in ["STR", "DEX", "VIT", "AGI", "INT", "MND", "CHR"]
+    p.spawn((
+        Text::new(a.name.clone()),
+        status_name_style(),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+    ));
+    spawn_value_line(p, "HP", &format!("{}/{}", a.hp[0], a.hp[1]), UiRect::ZERO);
+    spawn_value_line(p, "MP", &format!("{}/{}", a.mp[0], a.mp[1]), UiRect::ZERO);
+    for (index, (name, skill)) in ["Melee", "Ranged", "Magic"]
         .into_iter()
-        .zip(a.attributes)
+        .zip(a.skills)
+        .enumerate()
     {
-        label(p, format!("{name}  {value}"), theme::TEXT);
+        // The reference leaves a gap between the vitals and the skills.
+        let margin = if index == 0 {
+            UiRect::top(SKILL_GAP.val())
+        } else {
+            UiRect::ZERO
+        };
+        spawn_value_line(p, name, &format!("{}/{}", skill[0], skill[1]), margin);
+    }
+    for (name, value) in PRIMARY_ATTRS.iter().zip(a.attributes) {
+        spawn_value_line(p, name, &value.to_string(), UiRect::ZERO);
     }
 }
 
@@ -822,6 +837,64 @@ mod tests {
             prompt_for(&automaton_mode(), &screen),
             Some((REMOVE_ALL_QUESTION.to_owned(), 1))
         );
+    }
+
+    /// The reference Status column draws the Status window's face, with each
+    /// attribute value mid-column and the vitals at the right edge
+    /// (artifacts/cf72-w28/ref/s3.png).
+    #[test]
+    fn the_status_column_takes_the_status_window_face_with_values_mid_column() {
+        let automaton = SelfAutomaton {
+            sub: false,
+            opaque_prefix: [0; 2],
+            set: [0; 14],
+            unlocked_heads: 0,
+            unlocked_frames: 0,
+            unlocked_attachments: [0; 8],
+            name: "Mk.IV".into(),
+            hp: [2205, 2205],
+            mp: [344, 344],
+            skills: [[388, 388]; 3],
+            attributes: [98, 93, 95, 92, 89, 92, 96],
+        };
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|column| status_column(column, Some(&automaton)));
+        });
+        app.update();
+        let mut texts = app
+            .world_mut()
+            .query_filtered::<(&Text, Has<crate::hud::typography::MenuLabelFace>), (
+                Without<crate::hud::style::PanelTitle>,
+                Without<crate::hud::style::OutlineStroke>,
+            )>();
+        for (text, slanted) in texts.iter(app.world()) {
+            assert!(slanted, "{}", text.0);
+        }
+        let mut rows = app.world_mut().query::<(&Text, &ChildOf)>();
+        for (label, value, width) in [
+            ("HP", "2205/2205", Val::Auto),
+            ("Melee", "388/388", Val::Auto),
+            ("STR", "98", crate::hud::style::pt(68.0)),
+            ("CHR", "96", crate::hud::style::pt(68.0)),
+        ] {
+            let row = rows
+                .iter(app.world())
+                .find(|(text, _)| text.0 == label)
+                .unwrap_or_else(|| panic!("{label} is a text of its own"))
+                .1
+                .parent();
+            assert_eq!(
+                app.world().get::<Node>(row).unwrap().width,
+                width,
+                "{label}"
+            );
+            assert!(rows
+                .iter(app.world())
+                .any(|(text, of)| of.parent() == row && text.0 == value));
+        }
     }
 
     fn marked<M: Component>(app: &mut App) -> Vec<(bool, bool)> {

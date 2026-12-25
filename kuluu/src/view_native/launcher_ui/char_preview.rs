@@ -31,7 +31,7 @@ pub(super) fn spawn_preview(
     chars: Res<CharListData>,
     install: Res<crate::view_native::DatRootRes>,
 ) {
-    // Cancelling the delete prompt returns to a preview that stayed in place.
+    // A screen over the roster returns to a preview that stayed in place.
     if !existing.is_empty() {
         return;
     }
@@ -68,38 +68,68 @@ pub(in crate::view_native::launcher_ui) fn entering(
         .is_some_and(|event| event.entered == Some(state))
 }
 
-/// The roster and the delete prompt drawn over it share one scene.
-pub(in crate::view_native::launcher_ui) fn roster_or_delete_prompt(
-    state: Option<Res<State<LauncherState>>>,
-) -> bool {
-    state.is_some_and(|s| {
-        matches!(
-            s.get(),
-            LauncherState::CharList | LauncherState::CharDeleteConfirm
-        )
-    })
+/// Whether `state` is drawn over the character list, which stays behind it:
+/// the delete prompt, the File Slot picker and its confirm.
+pub(in crate::view_native::launcher_ui) fn over_roster(state: &LauncherState) -> bool {
+    matches!(
+        state,
+        LauncherState::CharDeleteConfirm
+            | LauncherState::SettingsSlots
+            | LauncherState::SettingsConfirm
+    )
 }
 
-/// Leaves the models and camera subject in place behind the delete prompt.
+/// Whether the transition now running opens a screen over the character list.
+pub(in crate::view_native::launcher_ui) fn entering_over_roster(
+    transitions: &mut MessageReader<StateTransitionEvent<LauncherState>>,
+) -> bool {
+    transitions
+        .read()
+        .last()
+        .and_then(|event| event.entered.as_ref())
+        .is_some_and(over_roster)
+}
+
+/// Whether the transition now running returns to the character list or stays
+/// over it.
+pub(in crate::view_native::launcher_ui) fn keeping_roster(
+    transitions: &mut MessageReader<StateTransitionEvent<LauncherState>>,
+) -> bool {
+    transitions
+        .read()
+        .last()
+        .and_then(|event| event.entered.as_ref())
+        .is_some_and(|state| *state == LauncherState::CharList || over_roster(state))
+}
+
+/// The roster and the screens drawn over it share one scene.
+pub(in crate::view_native::launcher_ui) fn roster_scene_shown(
+    state: Option<Res<State<LauncherState>>>,
+) -> bool {
+    state.is_some_and(|s| *s.get() == LauncherState::CharList || over_roster(s.get()))
+}
+
+/// Leaves the models and camera subject in place behind a screen over the
+/// roster.
 pub(super) fn despawn_preview_unless_prompting(
     mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
     commands: Commands,
     roots: Query<Entity, With<CharPreviewRoot>>,
 ) {
-    if entering(&mut transitions, LauncherState::CharDeleteConfirm) {
+    if entering_over_roster(&mut transitions) {
         return;
     }
     despawn_preview(commands, roots);
 }
 
-/// Removes the preview the delete prompt left in place, unless the prompt
-/// returns to the roster.
+/// Removes the preview such a screen left in place, unless it returns to the
+/// roster or opens another over it.
 pub(super) fn despawn_preview_after_prompt(
     mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
     commands: Commands,
     roots: Query<Entity, With<CharPreviewRoot>>,
 ) {
-    if entering(&mut transitions, LauncherState::CharList) {
+    if keeping_roster(&mut transitions) {
         return;
     }
     despawn_preview(commands, roots);
@@ -266,10 +296,13 @@ mod tests {
             OnExit(LauncherState::CharList),
             despawn_preview_unless_prompting,
         );
-        app.add_systems(
-            OnExit(LauncherState::CharDeleteConfirm),
-            despawn_preview_after_prompt,
-        );
+        for state in [
+            LauncherState::CharDeleteConfirm,
+            LauncherState::SettingsSlots,
+            LauncherState::SettingsConfirm,
+        ] {
+            app.add_systems(OnExit(state), despawn_preview_after_prompt);
+        }
         app.world_mut()
             .resource_mut::<NextState<LauncherState>>()
             .set(LauncherState::CharList);
@@ -306,6 +339,30 @@ mod tests {
         let mut app = preview_app();
         goto(&mut app, LauncherState::CharDeleteConfirm);
         goto(&mut app, LauncherState::CharDeleteInFlight);
+        assert_eq!(roots(&mut app), 0);
+    }
+
+    /// The File Slot picker and its confirm stand over the character list, so
+    /// its models stay (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+    #[test]
+    fn preview_stays_through_the_file_slot_picker_and_confirm() {
+        let mut app = preview_app();
+        for state in [
+            LauncherState::SettingsSlots,
+            LauncherState::SettingsConfirm,
+            LauncherState::SettingsSlots,
+            LauncherState::CharList,
+        ] {
+            goto(&mut app, state.clone());
+            assert_eq!(roots(&mut app), 1, "{state:?}");
+        }
+    }
+
+    #[test]
+    fn preview_goes_when_a_settings_task_reports() {
+        let mut app = preview_app();
+        goto(&mut app, LauncherState::SettingsConfirm);
+        goto(&mut app, LauncherState::LobbyNotice);
         assert_eq!(roots(&mut app), 0);
     }
 

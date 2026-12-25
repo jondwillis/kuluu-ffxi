@@ -188,6 +188,7 @@ pub(super) fn handle(
                         cs.server_status,
                     );
                     let _ = event_tx.send(AgentEvent::SelfFrozenUpdated { frozen: cs.frozen });
+                    let _ = event_tx.send(AgentEvent::SelfHideFlagUpdated { hide: cs.hide_flag });
                     let _ = event_tx.send(AgentEvent::SelfCostumeUpdated {
                         model: cs.costume_id,
                     });

@@ -930,6 +930,94 @@ mod event_gestures {
         assert_eq!(newest(&actor), "idl0");
     }
 
+    /// A one-loop gesture that authors no blend in or out, as every gesture of 17846796 does.
+    fn cut_gesture() -> CompletionMotion<'static> {
+        CompletionMotion {
+            transition_in: HalfFrames::from_dat(0),
+            ..gesture(1, 0)
+        }
+    }
+
+    #[test]
+    fn an_actor_that_drives_the_event_camera_never_shows_idle_between_gestures() {
+        // Actor 17846796 at 389.7 s (`kak0` to `jmp0`) and at 394.4 s (`tyk0` to `tyk1`): first
+        // clip, its length in drawn frames, second clip, reference frames between the two starts
+        // (docs/event36-gesture-gap-and-late-start-cause-implement-084c-w396-20261225.json).
+        for (first, length, second, next_start) in
+            [("a3f0", 14, "a3g0", 18), ("a3h0", 24, "a3i0", 29)]
+        {
+            let mut actor = gesture_actor(&[(first, length), (second, 74)]);
+            let mut sequence = 0;
+            frame(&mut actor, &mut sequence);
+            actor.set_drives_event_camera(true);
+            actor.begin_event_motion(DatId::from_str(&format!("{}?", &first[..3])), cut_gesture());
+            for passed in 0..next_start {
+                frame(&mut actor, &mut sequence);
+                assert_eq!(newest(&actor), first, "{passed} frames after the start");
+            }
+            actor.begin_event_motion(
+                DatId::from_str(&format!("{}?", &second[..3])),
+                cut_gesture(),
+            );
+            frame(&mut actor, &mut sequence);
+            assert_eq!(
+                newest(&actor),
+                second,
+                "the next cue replaces the held frame"
+            );
+        }
+    }
+
+    #[test]
+    fn a_gesture_ends_in_idle_when_its_actor_does_not_drive_the_camera() {
+        // Actor 17846796 at 408 s: `kak1` has the same stage shape as `kak0`, but `cmof` has given
+        // the camera up, so a3k0 falls to idle one frame after its end.
+        let mut actor = gesture_actor(&[("a3k0", 120)]);
+        let mut sequence = 0;
+        frame(&mut actor, &mut sequence);
+        actor.begin_event_motion(DatId::from_str("a3k?"), cut_gesture());
+        for _ in 0..124 {
+            frame(&mut actor, &mut sequence);
+        }
+        assert_eq!(newest(&actor), "idl0");
+    }
+
+    #[test]
+    fn the_hold_ends_when_the_actor_gives_up_the_camera() {
+        for (pose, follows) in [(PoseState::Idle, "idl0"), (PoseState::Walk, "wlk0")] {
+            let mut actor = gesture_actor(&[("a3m0", 70)]);
+            let mut sequence = 0;
+            frame(&mut actor, &mut sequence);
+            actor.set_drives_event_camera(true);
+            actor.begin_event_motion(DatId::from_str("a3m?"), cut_gesture());
+            actor.inputs = inputs_for_pose(pose, false);
+            for passed in 0..200 {
+                frame(&mut actor, &mut sequence);
+                assert_eq!(newest(&actor), "a3m0", "{passed} frames after the start");
+            }
+            actor.set_drives_event_camera(false);
+            frame(&mut actor, &mut sequence);
+            frame(&mut actor, &mut sequence);
+            assert_eq!(newest(&actor), follows);
+        }
+    }
+
+    #[test]
+    fn a_standing_actor_starts_no_walk_while_it_drives_the_camera() {
+        let mut actor = gesture_actor(&[]);
+        let mut sequence = 0;
+        frame(&mut actor, &mut sequence);
+        actor.set_drives_event_camera(true);
+        actor.inputs = inputs_for_pose(PoseState::Walk, false);
+        for _ in 0..30 {
+            frame(&mut actor, &mut sequence);
+            assert_eq!(newest(&actor), "idl0");
+        }
+        actor.set_drives_event_camera(false);
+        frame(&mut actor, &mut sequence);
+        assert_eq!(newest(&actor), "wlk0");
+    }
+
     #[test]
     fn a_held_emote_keeps_its_last_frame_until_a_walk() {
         // The player at 404 s: the wave emote's fitted motion ends, and its last frame stays.

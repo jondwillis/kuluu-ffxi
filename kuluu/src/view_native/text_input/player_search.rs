@@ -550,6 +550,7 @@ fn submit_player_search(
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
     cmd_tx: Option<Res<CommandTx>>,
+    mut mode: ResMut<InputMode>,
 ) {
     let table = table.as_deref().and_then(|table| table.0.as_ref());
     for submit in submits.read() {
@@ -577,6 +578,11 @@ fn submit_player_search(
         } else {
             submit.scope
         };
+        if submit.origin == SearchOrigin::Menu {
+            if let InputMode::Menu(stack) = &mut *mode {
+                stack.search_sent = true;
+            }
+        }
         queries.last_revision = revision;
         queries.pending = Some(PendingSearch {
             revision,
@@ -838,6 +844,35 @@ mod tests {
             snapshot,
             false,
         )
+    }
+
+    #[test]
+    fn a_menu_search_marks_the_search_session_as_sent() {
+        let sent_after = |origin| {
+            let (tx, _rx) = tokio::sync::mpsc::channel(4);
+            let mut app = App::new();
+            app.add_message::<PlayerSearchSubmit>()
+                .init_resource::<PlayerSearchQueries>()
+                .init_resource::<SceneState>()
+                .insert_resource(CommandTx(tx))
+                .insert_resource(InputMode::Menu(search_stack()))
+                .add_systems(Update, submit_player_search);
+            app.world_mut().write_message(PlayerSearchSubmit {
+                scope: PlayerSearchScope::AllAreas,
+                origin,
+                filter: SearchFilter::default(),
+                zone: None,
+                name: None,
+                list: SearchList::Criterion(SearchCriterion::Monstrosity),
+            });
+            app.update();
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                panic!("menu mode");
+            };
+            stack.search_sent
+        };
+        assert!(sent_after(SearchOrigin::Menu));
+        assert!(!sent_after(SearchOrigin::Command));
     }
 
     #[test]

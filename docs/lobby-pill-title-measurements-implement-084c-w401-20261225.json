@@ -1,0 +1,46 @@
+{
+ "record": "lobby-pill-and-title-measurements",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w401",
+ "evidence_class": "reference observation, read from stored 1280x720 frames of the pinned reference; no new launch",
+ "frames": {
+  "title": "artifacts/survey-568a-lobby-title/title-start-ref.png",
+  "settings_confirm": "artifacts/implement-084c-w336/settings_confirm_ref.png",
+  "settings_picker": "artifacts/implement-084c-w336/settings_picker_ref.png",
+  "registration_notice": "artifacts/implement-084c-w336/registered_ref.png",
+  "name_refused": "artifacts/implement-084c-w336/name_refused_ok_box_ref.png"
+ },
+ "pills": {
+  "every_entry_and_answer": "filled blue-violet pill; middle tone about rgb(112,112,164), top highlight about rgb(143,149,208)",
+  "cursor": "orange-brown pill, middle tone about rgb(134,84,52), gold lettering about rgb(255,204,100)",
+  "lettering_shadow": "dark, about 2 px offset",
+  "notice_ok_width_px": 88,
+  "yes_no_width_px": "about 118",
+  "question_box_width_px": 512
+ },
+ "title_menu": {
+  "centre_x_px": 531,
+  "first_row_centre_y_px": 421,
+  "row_pitch_px": 26.6,
+  "pill_width_px": 178,
+  "ink_width_px": {
+   "Create Character": 128,
+   "Delete Character": 129,
+   "Config": 67,
+   "Back": 49
+  },
+  "cap_and_descender_height_px": "13 on every entry (16 on Config, which has a descender)",
+  "expansion_banner_width_px": 240,
+  "expansion_banner_names": "each on one line"
+ },
+ "file_slot_screens": {
+  "behind_picker_and_confirm": "roster grid, character model, character info, logo and content ID lines stay",
+  "options_box": "the File Slot window takes its place",
+  "empty_slot_line_width_px": 263
+ },
+ "refusal_box": "the framed striped question box, code line and sentence as a left-aligned block centred in it, one pill OK",
+ "not_observed": [
+  "whether the settings result notice keeps the roster behind it",
+  "roster music during the File Slot screens"
+ ]
+}

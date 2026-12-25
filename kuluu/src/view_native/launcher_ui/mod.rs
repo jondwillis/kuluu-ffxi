@@ -1054,6 +1054,14 @@ pub(crate) fn register(
             char_preview::despawn_preview_after_prompt,
         )
         .add_systems(
+            OnExit(LauncherState::SettingsSlots),
+            char_preview::despawn_preview_after_prompt,
+        )
+        .add_systems(
+            OnExit(LauncherState::SettingsConfirm),
+            char_preview::despawn_preview_after_prompt,
+        )
+        .add_systems(
             Update,
             direct_mode_charlist_autoselect.run_if(in_state(LauncherState::CharList)),
         );
@@ -1067,7 +1075,7 @@ pub(crate) fn register(
             char_preview::seat_actors,
         )
             .chain()
-            .run_if(char_preview::roster_or_delete_prompt),
+            .run_if(char_preview::roster_scene_shown),
     );
 
     app.add_systems(

@@ -16,9 +16,9 @@ use super::model::{
     character_at, count_lines, list_cursor, InfoBlock, RosterCursor, SLOTS_PER_COLUMN, SLOT_COUNT,
 };
 use crate::view_native::launcher_ui::char_list::CharCursor;
-use crate::view_native::launcher_ui::char_preview::entering;
+use crate::view_native::launcher_ui::char_preview::{entering_over_roster, keeping_roster};
 use crate::view_native::launcher_ui::settings_mgmt::{
-    focused_button_help, spawn_list_button_pair, ListButton,
+    focused_button_help, spawn_list_button_pair, ListButton, RosterOptions,
 };
 use crate::view_native::launcher_ui::{CharListData, DefaultCharName, LauncherState, OpenedLobby};
 use crate::view_native::DatRootRes;
@@ -71,7 +71,7 @@ pub(super) fn spawn_roster(
     mode: Res<RosterMode>,
     dat: Option<Res<DatRootRes>>,
 ) {
-    // Cancelling the delete prompt returns to a roster that stayed drawn.
+    // A screen over the roster returns to a roster that stayed drawn.
     if !existing.is_empty() {
         return;
     }
@@ -133,6 +133,7 @@ pub(super) fn spawn_roster(
 
 fn spawn_options(top: &mut ChildSpawnerCommands) {
     top.spawn((
+        RosterOptions,
         Node {
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Stretch,
@@ -421,26 +422,26 @@ fn spawn_info(column: &mut ChildSpawnerCommands, block: &InfoBlock) {
         });
 }
 
-/// Leaves the roster drawn behind the delete prompt.
+/// Leaves the roster drawn behind a screen over it.
 pub(super) fn despawn_roster_unless_prompting(
     mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
     commands: Commands,
     roots: Query<Entity, With<RosterRoot>>,
 ) {
-    if entering(&mut transitions, LauncherState::CharDeleteConfirm) {
+    if entering_over_roster(&mut transitions) {
         return;
     }
     despawn_roster(commands, roots);
 }
 
-/// Removes the roster the delete prompt left drawn, unless the prompt
-/// returns to the roster.
+/// Removes the roster such a screen left drawn, unless it returns to the
+/// roster or opens another over it.
 pub(super) fn despawn_roster_after_prompt(
     mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
     commands: Commands,
     roots: Query<Entity, With<RosterRoot>>,
 ) {
-    if entering(&mut transitions, LauncherState::CharList) {
+    if keeping_roster(&mut transitions) {
         return;
     }
     despawn_roster(commands, roots);
@@ -466,10 +467,13 @@ mod tests {
             OnExit(LauncherState::CharList),
             despawn_roster_unless_prompting,
         );
-        app.add_systems(
-            OnExit(LauncherState::CharDeleteConfirm),
-            despawn_roster_after_prompt,
-        );
+        for state in [
+            LauncherState::CharDeleteConfirm,
+            LauncherState::SettingsSlots,
+            LauncherState::SettingsConfirm,
+        ] {
+            app.add_systems(OnExit(state), despawn_roster_after_prompt);
+        }
         app.world_mut()
             .resource_mut::<NextState<LauncherState>>()
             .set(LauncherState::CharList);
@@ -499,6 +503,23 @@ mod tests {
         assert_eq!(roster_count(&mut app), 1);
         goto(&mut app, LauncherState::CharList);
         assert_eq!(roster_count(&mut app), 1);
+    }
+
+    /// The reference keeps the roster grid and character info behind the File
+    /// Slot picker and its confirm
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+    #[test]
+    fn roster_stays_through_the_file_slot_picker_and_confirm() {
+        let mut app = roster_app();
+        for state in [
+            LauncherState::SettingsSlots,
+            LauncherState::SettingsConfirm,
+            LauncherState::SettingsSlots,
+            LauncherState::CharList,
+        ] {
+            goto(&mut app, state.clone());
+            assert_eq!(roster_count(&mut app), 1, "{state:?}");
+        }
     }
 
     #[test]

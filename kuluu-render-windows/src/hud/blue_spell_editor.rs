@@ -18,7 +18,7 @@ use bevy::text::{LetterSpacing, LineHeight};
 use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
 
 use crate::hud::catalogue_menu::spawn_prepared;
-use crate::hud::chrome::{menu_frame, spawn_title_row};
+use crate::hud::chrome::{menu_frame, spawn_title_row, TitlePlace};
 use crate::hud::item_screen::DETAIL_LINE_PX;
 use crate::hud::list_view::{self, row_label_layout, ScrollGripKey};
 use crate::hud::menu_cell_art::MenuCellArtPlugin;
@@ -26,6 +26,7 @@ use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
 use crate::hud::menu_list::{
     self, MenuList, MenuListPlugin, MenuListRow, MenuListSet, LIST_PADDING, TITLED_PANE_PADDING,
 };
+use crate::hud::status_sidebar::IDENTITY_PADDING;
 use crate::hud::style::{space, spawn_title, text_font, text_size, theme, Length};
 use kuluu_render_ui::catalogue_art::CatalogueArt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -327,7 +328,7 @@ const DETAIL_MIN_HEIGHT: Length = Length::points(DETAIL_LINE_PX)
 const SLOT_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_slots");
 const CHOICE_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_choices");
 
-/// Text of the status, points and question boxes.
+/// Text of the slot numbers and the question box.
 fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
     p.spawn((
         Text::new(text),
@@ -396,7 +397,10 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     })
     .with_children(|left| {
         if let Some(status) = &data.status {
-            left.spawn(titled_frame(space::PANEL_WIDTH))
+            let mut frame = titled_frame(space::PANEL_WIDTH);
+            frame.0.padding.left = IDENTITY_PADDING.val();
+            frame.0.padding.right = IDENTITY_PADDING.val();
+            left.spawn(frame)
                 .with_children(|panel| status_box(panel, status));
         }
         let mut points_frame = titled_frame(space::PANEL_WIDTH);
@@ -405,8 +409,15 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         points_frame.0.justify_content = JustifyContent::FlexEnd;
         points_frame.0.align_items = AlignItems::FlexEnd;
         left.spawn(points_frame).with_children(|points| {
-            box_title(points, "Total Points/Max");
-            label(points, format!("{}/{}", data.used, data.max), theme::TEXT);
+            // The title fills the box, and the reference draws no rule beside it.
+            crate::hud::chrome::spawn_title_row_at(points, TitlePlace::Bare, |row| {
+                spawn_title(row, (), "Total Points/Max");
+            });
+            points.spawn((
+                Text::new(format!("{}/{}", data.used, data.max)),
+                crate::hud::status_sidebar::status_text_style(),
+                TextColor(theme::TEXT),
+            ));
         });
     });
     // The detail pane sits under the slot and choice columns and spans both of them.
@@ -599,35 +610,32 @@ fn status_box(
     p: &mut ChildSpawnerCommands,
     status: &crate::hud::status_sidebar::StatusSidebarModel,
 ) {
+    use crate::hud::status_sidebar::{
+        spawn_value_line, status_job_style, status_name_style, value_row_margin,
+    };
     box_title(p, "Status");
-    label(p, status.name.clone(), theme::TITLE);
-    label(p, status.job.clone(), status.job_emphasis.colour());
-    if !status.sub_job.is_empty() {
-        label(p, status.sub_job.clone(), theme::TEXT);
+    p.spawn((
+        Text::new(status.name.clone()),
+        status_name_style(),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+    ));
+    let jobs = [
+        (&status.job, status.job_emphasis.colour()),
+        (&status.sub_job, theme::TEXT),
+    ];
+    for (line, color) in jobs {
+        if !line.is_empty() {
+            p.spawn((
+                Text::new(line.clone()),
+                status_job_style(),
+                TextColor(color),
+                TextLayout::no_wrap(),
+            ));
+        }
     }
     for (name, value) in &status.lines {
-        p.spawn(Node {
-            justify_content: JustifyContent::SpaceBetween,
-            width: Val::Percent(100.0),
-            ..default()
-        })
-        .with_children(|line| {
-            label(line, *name, theme::MUTED);
-            // A gear or buff bonus follows the base value as "+N" and is drawn green.
-            match crate::hud::status_sidebar::split_raise(value) {
-                (base, Some(bonus)) => {
-                    line.spawn(Node {
-                        column_gap: space::GUTTER.val(),
-                        ..default()
-                    })
-                    .with_children(|pair| {
-                        label(pair, base, theme::TEXT);
-                        label(pair, bonus, theme::GOOD);
-                    });
-                }
-                (_, None) => label(line, value.clone(), theme::TEXT),
-            }
-        });
+        spawn_value_line(p, name, value, value_row_margin(name));
     }
 }
 
@@ -927,6 +935,79 @@ mod tests {
             Some(JobLineEmphasis::Highlight.colour())
         );
         assert_eq!(colour_of("Lv37 Black Mage"), Some(theme::TEXT));
+    }
+
+    /// The reference draws this box as the Status window draws its own: slanted
+    /// text, attribute values mid-column and no rule beside the points title
+    /// (artifacts/implement-084c-w302/setup/setsp.png).
+    #[test]
+    fn the_status_box_takes_the_status_window_rows_and_the_points_title_no_rule() {
+        let mut status = status_sidebar_model(&Default::default(), &Default::default());
+        status.name = "Surveyfour".to_owned();
+        status.job = "Lv99 Blue Mage".to_owned();
+        status.lines = vec![("HP", "9999/9999".to_owned()), ("STR", "79".to_owned())];
+        let mut view = data(Cursor::default());
+        view.status = Some(status);
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut texts =
+            app.world_mut()
+                .query::<(&Text, &ChildOf, Has<crate::hud::typography::MenuLabelFace>)>();
+        for line in [
+            "Surveyfour",
+            "Lv99 Blue Mage",
+            "HP",
+            "9999/9999",
+            "STR",
+            "79",
+            "0/55",
+        ] {
+            assert!(
+                texts
+                    .iter(app.world())
+                    .any(|(text, _, slanted)| text.0 == line && slanted),
+                "{line}"
+            );
+        }
+        for (label, width) in [("HP", Val::Auto), ("STR", crate::hud::style::pt(68.0))] {
+            let row = texts
+                .iter(app.world())
+                .find(|(text, ..)| text.0 == label)
+                .map(|(_, of, _)| of.parent())
+                .expect(label);
+            assert_eq!(
+                app.world().get::<Node>(row).unwrap().width,
+                width,
+                "{label}"
+            );
+        }
+        let mut titles = app
+            .world_mut()
+            .query_filtered::<(&Text, &ChildOf), With<crate::hud::style::PanelTitle>>();
+        let holder = titles
+            .iter(app.world())
+            .find(|(text, _)| text.0 == "Total Points/Max")
+            .map(|(_, of)| of.parent())
+            .expect("points title");
+        let row = app.world().get::<ChildOf>(holder).unwrap().parent();
+        let sides: Vec<Display> = app
+            .world()
+            .get::<Children>(row)
+            .unwrap()
+            .iter()
+            .filter(|child| {
+                app.world()
+                    .get::<crate::hud::chrome::TitleRule>(*child)
+                    .is_some()
+            })
+            .map(|child| app.world().get::<Node>(child).unwrap().display)
+            .collect();
+        assert!(sides.iter().all(|display| *display == Display::None));
     }
 
     #[test]

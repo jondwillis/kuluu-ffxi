@@ -843,18 +843,39 @@ pub(crate) fn detail_text_style() -> impl Bundle {
     )
 }
 
+/// The hidden frame of an item description card. The owner sets the direction
+/// of its parts.
+pub(crate) fn detail_card_frame() -> (Node, BackgroundColor, (BorderColor, chrome::PanelChrome)) {
+    let (mut node, fill, border) = menu_frame();
+    node.width = pt(DETAIL_WIDTH_PX);
+    node.min_height = pt(56.0);
+    node.padding = UiRect::axes(pt(DETAIL_INSET_X), pt(3.0));
+    node.row_gap = pt(0.0);
+    node.display = Display::None;
+    (node, fill, border)
+}
+
+/// The card's item icon on its slot plate, level with the card text. `icon`
+/// carries the `ImageNode`.
+pub(crate) fn spawn_detail_icon(parent: &mut ChildSpawnerCommands, icon: impl Bundle) {
+    parent
+        .spawn(Node {
+            margin: UiRect::top(pt(8.0)),
+            flex_shrink: 0.0,
+            ..default()
+        })
+        .with_children(|slot| {
+            list_view::spawn_item_plate(slot, pt(DETAIL_ICON_PX), icon);
+        });
+}
+
 /// Spawned inside the bottom-left stack's compass column so the card sits
 /// where the reference docks it: above the chat log, in the compass/clock slot.
 pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
-    let (mut n, bg, bd) = menu_frame();
-    n.width = pt(DETAIL_WIDTH_PX);
+    let (mut n, bg, bd) = detail_card_frame();
     n.max_width = Val::Percent(100.0);
-    n.min_height = pt(56.0);
-    n.padding = UiRect::axes(pt(DETAIL_INSET_X), pt(3.0));
-    n.row_gap = pt(0.0);
     // Offset the card toward the log without changing its parent's intrinsic height.
     n.top = pt(2.0);
-    n.display = Display::None;
     col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd))
         .with_children(|p| {
             p.spawn((ItemDetailBadges, DetailBadges::node()));
@@ -886,18 +907,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                 ..default()
             })
             .with_children(|h| {
-                h.spawn((
-                    ItemIcon(IconSlot::Detail),
-                    Node {
-                        width: pt(DETAIL_ICON_PX),
-                        height: pt(DETAIL_ICON_PX),
-                        margin: UiRect::top(pt(8.0)),
-                        flex_shrink: 0.0,
-                        display: Display::None,
-                        ..default()
-                    },
-                    ImageNode::new(placeholder),
-                ));
+                spawn_detail_icon(h, (ItemIcon(IconSlot::Detail), ImageNode::new(placeholder)));
                 h.spawn(Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
@@ -923,7 +933,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                             Text::new(""),
                             detail_text_style(),
                             TextLayout::no_wrap(),
-                            TextColor(theme::TITLE),
+                            TextColor(theme::TEXT),
                         ));
                     });
                     for i in 0..style::DETAIL_ROWS {
@@ -1825,7 +1835,7 @@ fn role_value(
                 equipped.get(cursor) == Some(&true),
                 false,
                 false,
-                theme::TITLE,
+                theme::TEXT,
             ),
         ),
         ItemRole::DetailRow(i) => match detail_rows.get(i) {

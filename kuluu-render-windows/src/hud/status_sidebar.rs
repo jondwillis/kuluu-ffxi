@@ -57,6 +57,93 @@ pub(super) fn value_line_height(size: f32) -> LineHeight {
     LineHeight::RelativeToFont(line_pitch(size).pt() / size)
 }
 
+/// The face, size, pitch and outline of a value line in a Status column. The
+/// automaton and Blue Magic set Status columns draw the same lines.
+pub(super) fn status_text_style() -> impl Bundle {
+    (
+        style::text_font(TEXT_SIZE),
+        value_line_height(TEXT_SIZE.pt()),
+        style::text_outline(),
+        super::typography::MenuLabelFace,
+    )
+}
+
+/// The name line of a Status column, on the value lines' pitch.
+pub(super) fn status_name_style() -> impl Bundle {
+    (
+        style::text_font(NAME_TEXT_SIZE),
+        LineHeight::RelativeToFont(line_pitch(TEXT_SIZE.pt()).pt() / NAME_TEXT_SIZE.pt()),
+        style::text_outline(),
+        super::typography::MenuLabelFace,
+    )
+}
+
+/// A job line of a Status column.
+pub(super) fn status_job_style() -> impl Bundle {
+    (
+        style::text_font(JOB_TEXT_SIZE),
+        value_line_height(JOB_TEXT_SIZE.pt()),
+        style::text_outline(),
+        super::typography::MenuLabelFace,
+    )
+}
+
+/// The width of the line labelled `label`: the TP and attribute values end
+/// mid-window, and every other value ends at the window's edge.
+fn value_row_width(label: &str) -> Val {
+    if label == VITAL_LABELS[3] || PRIMARY_ATTRS.contains(&label) {
+        STAT_COLUMN_WIDTH.val()
+    } else {
+        Val::Auto
+    }
+}
+
+/// The reference sets the HP line apart from the lines above it.
+pub(super) fn value_row_margin(label: &str) -> UiRect {
+    if label == VITAL_LABELS[1] {
+        UiRect::top(space::GUTTER.val())
+    } else {
+        UiRect::ZERO
+    }
+}
+
+/// One label and value line of a Status column that is drawn once, with the
+/// value's gear or buff bonus in [`theme::GOOD`].
+pub(super) fn spawn_value_line(
+    column: &mut ChildSpawnerCommands,
+    label: &str,
+    value: &str,
+    margin: UiRect,
+) {
+    let (base, bonus) = split_raise(value);
+    column
+        .spawn(Node {
+            width: value_row_width(label),
+            margin,
+            ..line(JustifyContent::SpaceBetween)
+        })
+        .with_children(|row| {
+            row.spawn((
+                Text::new(label),
+                status_text_style(),
+                TextColor(theme::TEXT),
+            ));
+            let mut text = row.spawn((
+                Text::new(base),
+                status_text_style(),
+                TextColor(theme::TEXT),
+                TextLayout::no_wrap(),
+            ));
+            if let Some(bonus) = bonus {
+                text.with_child((
+                    TextSpan::new(format!(" {bonus}")),
+                    status_text_style(),
+                    TextColor(theme::GOOD),
+                ));
+            }
+        });
+}
+
 /// The emphasis of the main job line and the Level readout. The reference
 /// draws them blue, and the EXP and NEXT Level lines grey, while the merit word
 /// reports capped experience. Otherwise all of them are white, at any level
@@ -375,11 +462,8 @@ fn text(parent: &mut ChildSpawnerCommands, role: StatusSidebarText, initial: &st
     parent.spawn((
         role,
         Text::new(initial),
-        style::text_font(TEXT_SIZE),
-        value_line_height(TEXT_SIZE.pt()),
+        status_text_style(),
         TextColor(theme::TEXT),
-        style::text_outline(),
-        super::typography::MenuLabelFace,
     ));
 }
 
@@ -458,23 +542,15 @@ fn spawn_status_sidebar(mut commands: Commands) {
                 panel.spawn((
                     StatusSidebarText::Name,
                     Text::new(""),
-                    style::text_font(NAME_TEXT_SIZE),
-                    LineHeight::RelativeToFont(
-                        line_pitch(TEXT_SIZE.pt()).pt() / NAME_TEXT_SIZE.pt(),
-                    ),
+                    status_name_style(),
                     TextColor(theme::TEXT),
-                    style::text_outline(),
-                    super::typography::MenuLabelFace,
                 ));
                 for role in [StatusSidebarText::Job, StatusSidebarText::SubJob] {
                     panel.spawn((
                         role,
                         Text::new(""),
-                        style::text_font(JOB_TEXT_SIZE),
-                        value_line_height(JOB_TEXT_SIZE.pt()),
+                        status_job_style(),
                         TextColor(theme::TEXT),
-                        style::text_outline(),
-                        super::typography::MenuLabelFace,
                         // Without a support job the line stays as a blank one.
                         Node {
                             min_height: line_pitch(JOB_TEXT_SIZE.pt()).val(),
@@ -865,16 +941,8 @@ fn arrange_value_rows(
         } else {
             Display::Flex
         };
-        let margin = if label == VITAL_LABELS[1] {
-            UiRect::top(space::GUTTER.val())
-        } else {
-            UiRect::ZERO
-        };
-        let width = if label == VITAL_LABELS[3] || PRIMARY_ATTRS.contains(&label) {
-            STAT_COLUMN_WIDTH.val()
-        } else {
-            Val::Auto
-        };
+        let margin = value_row_margin(label);
+        let width = value_row_width(label);
         if node.width != width {
             node.width = width;
         }

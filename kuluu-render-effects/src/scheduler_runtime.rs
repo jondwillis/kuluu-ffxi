@@ -5510,6 +5510,7 @@ impl Plugin for SchedulerRuntimePlugin {
                 (
                     dispatch_animation_mode_stages,
                     dispatch_actor_camera_stages,
+                    crate::cutscene_camera::mark_actor_camera_driver,
                     hold_orientations_from_stages,
                     spawn_actor_rotation_drives,
                     queue_turns_from_stages,

@@ -415,8 +415,10 @@ fn sync_layout_cursor(
     };
 }
 
-/// The wall cursor of `edit`: on the stored slot for Rearrange, else on the
-/// first free slot.
+/// The wall cursor of `edit`: on the stored slot for Rearrange, else on slot 0,
+/// held or not
+/// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
+/// The second floor takes the same rule; the reference was not read there.
 fn wall_cursor(
     table: &ffxi_dat::furnishing::FurnishingTable,
     snapshot: &SceneSnapshot,
@@ -434,10 +436,6 @@ fn wall_cursor(
     let slot = edit
         .from
         .and_then(|cell| u8::try_from(cell.column).ok())
-        .or_else(|| {
-            (0..ffxi_dat::furnishing::wall_slot_count(current_floor(snapshot)))
-                .find(|slot| !taken.contains(slot))
-        })
         .unwrap_or(0);
     WallCursor {
         slot,
@@ -1154,6 +1152,58 @@ mod tests {
         assert_eq!(cursor.target(), None);
         cursor.step(0, -1);
         assert_eq!(cursor.target().map(|cell| cell.rotation), Some(3));
+    }
+
+    /// A new wall placement opens on slot 0 even while another clock holds it,
+    /// where Enter is refused
+    /// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
+    #[test]
+    fn a_new_wall_placement_opens_on_slot_zero_even_when_held() {
+        // Item 3706, a Vana'clock, is the wall row at index 0x27A.
+        let item = 0x0E7A;
+        let mut body = vec![0u8; 0x400 * 8];
+        body[0x27A * 8..0x27B * 8].copy_from_slice(&[1, 0, 0x7A, 0x0E, 1, 1, 0xF0, 0]);
+        let mut dat = b"furn".to_vec();
+        let units = (16 + body.len()) / 16;
+        dat.extend_from_slice(&(0x59u32 | (units as u32) << 7).to_le_bytes());
+        dat.extend_from_slice(&[0; 8]);
+        dat.extend_from_slice(&body);
+        let table = ffxi_dat::furnishing::FurnishingTable::parse(&dat).unwrap();
+        let held = FurnishingPlacement {
+            container: 0,
+            slot: 1,
+            item,
+            floor: 0,
+            column: 0,
+            level: 0,
+            row: 0,
+            rotation: 0,
+            growth: 0,
+            seed: 0,
+            mannequin: None,
+        };
+        let snapshot = SceneSnapshot {
+            furnishings: vec![held],
+            myroom: Some(kuluu_snapshot::MyRoom {
+                model: 0x101,
+                sub_map: 0,
+            }),
+            ..Default::default()
+        };
+        let edit = LayoutEdit {
+            container: 0,
+            slot: 2,
+            item,
+            from: None,
+        };
+        let wall = wall_cursor(&table, &snapshot, edit);
+        assert_eq!(wall.slot, 0);
+        assert_eq!(wall.taken, [0]);
+        let cursor = MogLayoutCursor {
+            wall: Some(wall),
+            ..Default::default()
+        };
+        assert_eq!(cursor.target(), None);
     }
 
     /// The wall slots drawn with an outline other than the cursor's, for a

@@ -38,6 +38,7 @@ use kuluu_render_actors::ffxi_actor_render::{
 use kuluu_render_actors::routine_colour::RoutineActorColour;
 use kuluu_render_actors::scene::{box_corners, BakedActor, ShadowCaster};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
+use kuluu_render_core::config_values::{ConfigFieldValues, ConfigKey};
 use kuluu_render_core::element_sort::GROUND_SHADOW_SORT_BIAS;
 use kuluu_render_gfx::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
 use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
@@ -105,6 +106,32 @@ const MIN_MSS: f32 = 0.01;
 /// The silhouette camera: `pi/16` field of view, `12 * mss` from the actor.
 const SILHOUETTE_FOV: f32 = PI / 16.0;
 const SILHOUETTE_DISTANCE_PER_MSS: f32 = 12.0;
+
+pub const SHADOW_QUALITY_KEY: ConfigKey = ConfigKey::new("shadows");
+/// The Config > Misc. page's initial value of [`SHADOW_QUALITY_KEY`].
+pub const SHADOW_QUALITY_INITIAL: u16 = 1;
+
+/// Config > Misc. Shadows
+/// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RetailCharacterShadowQuality {
+    /// Draws as [`Self::Normal`]: a silhouette for every actor is not implemented.
+    High,
+    Normal,
+    Off,
+}
+
+impl RetailCharacterShadowQuality {
+    pub fn from_values(values: Option<&ConfigFieldValues>) -> Self {
+        match values.map_or(SHADOW_QUALITY_INITIAL, |values| {
+            values.get_or(SHADOW_QUALITY_KEY, SHADOW_QUALITY_INITIAL)
+        }) {
+            0 => Self::High,
+            2 => Self::Off,
+            _ => Self::Normal,
+        }
+    }
+}
 
 /// Draws the retail ground shadows in the baseline profile.
 pub struct CharacterShadowPlugin;
@@ -783,9 +810,10 @@ fn blob_shape(taken_by_event: bool, place_code: bool, deep: bool) -> BlobShape {
 fn update_character_shadows(
     mut commands: Commands,
     state: Res<CharacterShadowAssets>,
-    (settings, owners): (
+    (settings, owners, config): (
         Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
         Option<Res<kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners>>,
+        Option<Res<ConfigFieldValues>>,
     ),
     (scene, geom, weather, clock, mut ground_memo): (
         Option<Res<kuluu_render_core::snapshot::SceneState>>,
@@ -848,7 +876,9 @@ fn update_character_shadows(
                 .as_ref()
                 .is_some_and(|s| owners.character_shadow_cast(s))
     });
-    let (Some(geom), Some((eye, _))) = (geom, eye) else {
+    let off = RetailCharacterShadowQuality::from_values(config.as_deref())
+        == RetailCharacterShadowQuality::Off;
+    let (Some(geom), Some((eye, _)), false) = (geom, eye, off) else {
         set_shown(&mut visibility, entities, false, false, false);
         if let Ok((mut camera, _)) = cameras.get_mut(entities.camera) {
             if camera.is_active {
@@ -1329,6 +1359,65 @@ mod tests {
             tried: true,
         });
         (world, quad)
+    }
+
+    #[test]
+    fn the_shadows_setting_maps_to_its_quality() {
+        use RetailCharacterShadowQuality::{High, Normal, Off};
+        assert_eq!(RetailCharacterShadowQuality::from_values(None), Normal);
+        for (value, quality) in [(0, High), (1, Normal), (2, Off), (9, Normal)] {
+            let mut values = ConfigFieldValues::default();
+            values.set(SHADOW_QUALITY_KEY, value);
+            assert_eq!(
+                RetailCharacterShadowQuality::from_values(Some(&values)),
+                quality,
+                "{value}"
+            );
+        }
+    }
+
+    /// Config Shadows Off draws no ground shadow, from the next update
+    /// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json).
+    #[test]
+    fn shadows_off_hides_the_shadow_and_stops_the_camera() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render_core::graphics_settings::GraphicsSettings;
+        let (mut world, quad) = flat_quad_world();
+        let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
+        let actor = world
+            .spawn((
+                ShadowCaster::default(),
+                GlobalTransform::from(at),
+                InheritedVisibility::VISIBLE,
+            ))
+            .id();
+        world.spawn((
+            FfxiActorMeshChild,
+            Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
+            GlobalTransform::from(at),
+            InheritedVisibility::VISIBLE,
+            ChildOf(actor),
+        ));
+        let settings = GraphicsSettings::default();
+        world.insert_resource(settings.clone());
+        world.insert_resource(ConfigFieldValues::default());
+        let camera = world.resource::<CharacterShadowAssets>();
+        let camera = camera.ready.as_ref().expect("entities").camera;
+        for (value, expected) in [
+            (1, Visibility::Inherited),
+            (2, Visibility::Hidden),
+            (1, Visibility::Inherited),
+            (0, Visibility::Inherited),
+        ] {
+            world
+                .resource_mut::<ConfigFieldValues>()
+                .set(SHADOW_QUALITY_KEY, value);
+            world.get_mut::<Camera>(camera).unwrap().is_active = true;
+            world.run_system_once(update_character_shadows).unwrap();
+            assert_eq!(world.get::<Visibility>(quad), Some(&expected), "{value}");
+            assert!(!world.get::<Camera>(camera).unwrap().is_active, "{value}");
+        }
+        assert_eq!(world.resource::<GraphicsSettings>(), &settings);
     }
 
     #[test]
