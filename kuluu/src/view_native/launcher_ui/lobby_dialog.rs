@@ -566,6 +566,54 @@ mod tests {
         assert!(body, "the notice text takes the proportional face");
     }
 
+    /// The reference centres its notice box on the whole screen (512x208 at
+    /// y257 of 720), so neither the help bar nor the footer moves it
+    /// (docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json).
+    #[test]
+    fn a_notice_is_centred_on_the_whole_window_with_the_help_bar_at_the_foot() {
+        use super::super::lobby::help_bar::LobbyHelpText;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(PendingLobbyNotice(Some(PendingLobbyNotice::registered(
+                None,
+                "Kuluunew".into(),
+            ))));
+        let world = app.world_mut();
+        world.run_system_once(spawn_notice).unwrap();
+        world.flush();
+
+        let frame = world
+            .query_filtered::<Entity, With<question_box::NoticeBox>>()
+            .single(world)
+            .expect("one notice box");
+        let area = world.get::<ChildOf>(frame).unwrap().parent();
+        let node = world.get::<Node>(area).unwrap();
+        assert_eq!(node.position_type, PositionType::Absolute);
+        assert_eq!((node.left, node.top), (Val::ZERO, Val::ZERO));
+        assert_eq!(
+            (node.width, node.height),
+            (Val::Percent(100.0), Val::Percent(100.0))
+        );
+        assert_eq!(
+            (node.justify_content, node.align_items),
+            (JustifyContent::Center, AlignItems::Center)
+        );
+
+        let help = world
+            .query_filtered::<Entity, With<LobbyHelpText>>()
+            .single(world)
+            .expect("the help line");
+        let band = world.get::<ChildOf>(help).unwrap().parent();
+        let screen = world.get::<ChildOf>(band).unwrap().parent();
+        assert_eq!(world.get::<ChildOf>(area).unwrap().parent(), screen);
+        let parts = world.get::<Children>(screen).unwrap();
+        let at = parts.iter().position(|part| part == band).unwrap();
+        assert!(at > 0, "a spacer holds the bar at the foot");
+        assert_eq!(world.get::<Node>(parts[at - 1]).unwrap().flex_grow, 1.0);
+    }
+
     #[test]
     fn a_pending_notice_comes_before_the_list() {
         let none = PendingLobbyNotice(None);
