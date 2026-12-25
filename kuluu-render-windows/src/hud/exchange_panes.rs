@@ -27,7 +27,7 @@ const PANE_PADDING_PX: f32 = 5.0;
 /// The grid pane, the lower pane and the list pane share one width.
 pub(super) const PANE_WIDTH_PX: f32 = 182.0;
 const LOWER_PANE_MIN_HEIGHT_PX: f32 = 94.0;
-const GIL_PANE_SIZE: (f32, f32) = (112.0, 56.0);
+pub(super) const GIL_PANE_SIZE: (f32, f32) = (112.0, 56.0);
 const DETAIL_PANE_WIDTH_PX: f32 = 366.0;
 const GRID_COLS: u16 = 4;
 
@@ -140,6 +140,9 @@ pub(super) fn spawn_gil_cover(
     node.display = Display::None;
     node.align_items = AlignItems::Center;
     node.justify_content = JustifyContent::Center;
+    // The control's row takes nearly the whole box.
+    node.padding.left = style::space::GUTTER.val();
+    node.padding.right = style::space::GUTTER.val();
     panel.spawn((marker, node, fill)).with_children(control);
 }
 
