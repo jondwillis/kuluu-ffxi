@@ -1203,16 +1203,50 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
-/// With the Equipment window open the reference answers `/equip`, typed or
-/// from a macro line, with the close-window line and changes nothing
-/// (docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json).
-fn refuse_equip_with_equipment_open(
+/// The open windows that refuse a gear command.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct GearWindows {
+    equipment: bool,
+    /// The Items window or the Status screen.
+    items_or_status: bool,
+}
+
+impl GearWindows {
+    /// The windows open in `mode`, alone or under a chat line.
+    fn open(mode: &InputMode) -> Self {
+        let items_or_status = matches!(mode.menu_presentation(), InputMode::Menu(stack)
+            if stack
+                .levels
+                .iter()
+                .any(|level| matches!(level.kind, MenuKind::Items | MenuKind::Status)));
+        Self {
+            equipment: mode.equipment_window_open(),
+            items_or_status,
+        }
+    }
+
+    fn any(self) -> bool {
+        self.equipment || self.items_or_status
+    }
+}
+
+/// With the Equipment window open the reference answers `/equip` and
+/// `/equipset`, typed or from a macro line, with the close-window line and
+/// changes nothing. With the Items window or the Status screen open it answers
+/// `/equip` the same way; `/equipset` was not observed there
+/// (docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json).
+fn refuse_gear_command_with_window_open(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
-    equipment_window_open: bool,
+    windows: GearWindows,
 ) {
     use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
-    if equipment_window_open && word == Some("equip") {
+    let refused = match word {
+        Some("equip") => windows.any(),
+        Some("equipset") => windows.equipment,
+        _ => false,
+    };
+    if refused {
         *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
             MessageResource::Errors,
             error_message::CLOSE_OPEN_WINDOW,
@@ -1720,10 +1754,10 @@ fn apply_chat_action_in(
                     slash_writers.check_target.open,
                 );
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
-                refuse_equip_with_equipment_open(
+                refuse_gear_command_with_window_open(
                     &mut outcome,
                     word.as_deref(),
-                    mode.equipment_window_open(),
+                    GearWindows::open(mode),
                 );
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
