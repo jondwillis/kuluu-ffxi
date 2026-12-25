@@ -1142,6 +1142,15 @@
    "bead": "kuluu-next-f6s0.24.39",
    "evidence": "docs/mog-house-2f-zone-in-and-trust-ascension-check-implement-084c-w127-20261224.json; artifacts/implement-084c-w127/mh-moogle-pair.png; artifacts/implement-084c-w83/e-montage.png",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Patio style stays after leaving the house and entering again",
+   "status": "matched",
+   "reason": "Kuluu ba4aa9e7f 2026-12-24: after the Patio remodel, leaving to town and re-entering, 2F is the same brick, grass and flagstone room in both clients; mhflag keeps the Patio bits.",
+   "bead": "kuluu-next-f6s0.24.9",
+   "evidence": "docs/mog-remodel-reentry-and-equipment-viewport-paired-observations-implement-0e8f-w29-20261224.json; artifacts/implement-0e8f-w29/remodel/g0_2f_reentry_ref.png, g0_2f_reentry_kuluu.png",
+   "identity": "november"
   }
  ]
 }

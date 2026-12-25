@@ -5,9 +5,11 @@
   stop_client.py --reference-port 54300  (reference: send /shutdown through control first)
   stop_client.py --pid 4242              (no request; signal only)
 
-A port names your client: the tool takes the PID from the process that listens on it. Give `--pid` only when you
-launched the process and read its PID then. Never take a PID from a `ps` or `pgrep` search: other sessions run
-clients on this host, and the search returns theirs. With both a port and `--pid`, the two must agree.
+A port names your client: the tool takes the PID from the process that listens on it. When `lsof` gives no answer,
+it takes the PID that the launcher recorded for the port, if that process is still the same client.
+Give `--pid` only when you launched the process and read its PID then. Never take a PID from a `ps` or `pgrep`
+search: other sessions run clients on this host, and the search returns theirs. With both a port and `--pid`,
+the two must agree.
 
 The request is sent once. `/shutdown` alone is not a reliable stop: Kuluu sends it as say text during an event
 and returns to the launcher without exiting, and the pinned reference can hang after its addons unload.
@@ -18,22 +20,26 @@ A Kuluu copy under any name starting with "kuluu" counts when the PID owns the `
 A forced exit leaves a server session for about 65 s; `run-client.py` and `run-reference.py` wait for it.
 For a forced reference exit, also see `reference_stop.py reset-sql`.
 Exit codes: 0 the process is gone; 1 it survived SIGKILL; 2 the PID is not a client, or does not own the port;
-3 the port lookup gave no answer, and nothing was signalled.
+3 the port lookup gave no answer and no launch record was usable, and nothing was signalled.
 """
 
 import argparse
+import functools
 import os
 import signal
 import subprocess
 import sys
 import time
 
+import client_pacing
 import host_capacity
 import reference_stop
 
 DEFAULT_WAIT = 20.0
 # lsof takes about 15 s on this host under load, and did not return in 6 minutes once (2026-12-24).
 LOOKUP_WAIT = 90.0
+# With a usable launch record there is a second route, so the tool does not wait as long.
+RECORD_LOOKUP_WAIT = 20.0
 TERM_WAIT = 10.0
 KILL_WAIT = 5.0
 
@@ -50,22 +56,56 @@ def alive(pid):
 
 
 class LookupSlow(Exception):
-    """`lsof` gave no answer for a port in LOOKUP_WAIT seconds."""
+    """`lsof` gave no answer for a port."""
 
 
-def listener(port):
-    """The PID that listens on local TCP `port`, or None. Raises LookupSlow when `lsof` does not answer.
+def lsof_listener(port, wait):
+    """The PID that listens on local TCP `port`, or None. Raises LookupSlow when `lsof` does not answer in `wait` s."""
+    try:
+        process = subprocess.Popen(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    except OSError:
+        raise LookupSlow(port) from None
+    try:
+        text = process.communicate(timeout=wait)[0]
+    except subprocess.TimeoutExpired:
+        # No wait() after the kill: an lsof stuck in the kernel never ends, and subprocess.run would block on it.
+        process.kill()
+        process.stdout.close()
+        raise LookupSlow(port) from None
+    pids = [int(line) for line in text.split() if line.isdigit()]
+    return pids[0] if pids else None
+
+
+def recorded_client(port, clients=host_capacity.running_clients, started=client_pacing.started,
+                    name_of=lambda pid: executable(pid)):
+    """The PID the launcher recorded for `port`, when that process is still the same client, else None."""
+    record = client_pacing.recorded_process(port)
+    if record is None or started(record["pid"]) != record["started"]:
+        return None
+    pid = record["pid"]
+    kind = clients().get(pid)
+    if record["side"] == "reference":
+        return pid if kind == "reference" else None
+    if kind in ("kuluu", "headless"):
+        return pid
+    name = os.path.basename(name_of(pid))
+    return pid if kind is None and name.startswith("kuluu") else None
+
+
+def listener(port, lsof=lsof_listener, record=recorded_client):
+    """The PID that listens on local TCP `port`, or None. Raises LookupSlow when neither route can tell.
 
     An unanswered lookup is not "no listener": the caller would report a running client as exited."""
     try:
-        text = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
-                              capture_output=True, text=True, timeout=LOOKUP_WAIT).stdout
-    except subprocess.TimeoutExpired:
-        raise LookupSlow(port) from None
-    except OSError:
-        return None
-    pids = [int(line) for line in text.split() if line.isdigit()]
-    return pids[0] if pids else None
+        return lsof(port, RECORD_LOOKUP_WAIT if record(port) else LOOKUP_WAIT)
+    except LookupSlow:
+        pid = record(port)
+        if pid is None:
+            raise
+        print(f"stop_client: lsof gave no answer for port {port}; using the launch record (pid {pid})",
+              file=sys.stderr)
+        return pid
 
 
 def resolve(pid, port, listener=listener):
@@ -127,12 +167,15 @@ def stop(pid, send, *, wait=DEFAULT_WAIT, alive=alive, kill=os.kill,
     return "stuck" if alive(pid) else "killed"
 
 
-def main(argv=None, clients=host_capacity.running_clients, listener=listener):
+def main(argv=None, clients=host_capacity.running_clients, listener=None):
+    if listener is None:
+        listener = functools.partial(globals()["listener"], record=lambda port: recorded_client(port, clients))
     try:
-        return run(argv, clients, listener)
+        # One lookup per port and run: each unanswered lsof can stay behind as a stuck process.
+        return run(argv, clients, functools.lru_cache(maxsize=None)(listener))
     except LookupSlow as slow:
-        print(f"stop_client: lsof gave no answer for port {slow} in {LOOKUP_WAIT:.0f} s; nothing was signalled. "
-              "Run the command again, or give --pid with the PID you read at launch.", file=sys.stderr)
+        print(f"stop_client: lsof gave no answer for port {slow} and no launch record names a running client; "
+              "nothing was signalled. Give --pid alone, with the PID you read at launch.", file=sys.stderr)
         return 3
 
 

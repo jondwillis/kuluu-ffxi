@@ -127,9 +127,9 @@
    "scenario": "Chat log visible with the Equipment window open",
    "status": "matched",
    "bead": "kuluu-next-smjg.6.1",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json | artifacts/implement-0e8f-w22/equip/q0-00.png to q7status-00.png",
+   "evidence": "docs/mog-remodel-reentry-and-equipment-viewport-paired-observations-implement-0e8f-w29-20261224.json | artifacts/implement-0e8f-w29/equip/ (q, i, z frames)",
    "identity": "november",
-   "reason": "Kuluu ba4aa9e7f 2026-12-24: the same log lines and box before, during and after Equipment; one Escape returns to Commands on Equipment, a second to the world with movement working; a zone change with the window open closes it and keeps the history. The stored record has no reference state for Escape, focus or zoning."
+   "reason": "Kuluu ba4aa9e7f 2026-12-24 paired: the log box is the same with and without Equipment; both retract it on idle. Escape returns to Commands on Equipment, then to the world with movement. A zone change with the window open closes it in both. Plugin omission not run. The compass difference is its own row."
   },
   {
    "family": "menus-level-2",
@@ -182,11 +182,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Macros: Edit Equip. Set > Edit slot editor",
-   "status": "matched",
-   "bead": "kuluu-next-kdo9",
-   "evidence": "Reference: docs/menu-family-november-reobserve-survey-131d-w439-20261208.json; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
-   "reason": "t05, t14, t15: Edit opens the 16-slot grid titled with the set name and the slot item list under 'Storage Options' (Remove piece., Keep same piece., items); a pick shows the item icon.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.49",
+   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "reason": "Piece list filters by job and level, adds (LvN), orders differently and shows no item detail; reference lists every item of the slot mask",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "menus-level-2",
@@ -819,6 +820,16 @@
    "reason": "implement-c399-w49 2026-12-24, Kuluu 9b1e17667, local shim server, stored reference half 4cb22de1: with Besieged, Campaign, Colonization and Conquest open, numpad and arrow holds left position and heading unchanged; numpad8 walks in the world. Golden region-map-cursor-keys-player-still exit 0.",
    "bead": "kuluu-next-zdd.23.20",
    "evidence": "artifacts/implement-c399-w49/k_selbina_besiege_after_holds.png, artifacts/implement-c399-w49/k_besieged_after_holds.png, artifacts/implement-c399-w49/k_campaign_after_holds.png, artifacts/implement-c399-w49/k_colonization_after_holds.png, artifacts/implement-c399-w49/k_conquest_after_holds.png, artifacts/implement-c399-w49/readbacks.txt, artifacts/implement-c399-w39/bes/move_both_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment window open: compass and clock are hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while Equipment is open; Kuluu draws both.",
+   "bead": "kuluu-next-9hy2h",
+   "evidence": "docs/mog-remodel-reentry-and-equipment-viewport-paired-observations-implement-0e8f-w29-20261224.json; artifacts/implement-0e8f-w29/equip/z2equip_ref.png, z2equip_kuluu.png",
    "identity": "november"
   }
  ]

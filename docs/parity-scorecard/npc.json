@@ -3151,9 +3151,9 @@
    "scenario": "Valentione NPCs 17719826, 17719827, 17719656-17719659: spawn state readback after !synvalentione (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1.1",
-   "evidence": "docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json (survey-131d-w326 2026-12-07, local slot 1 MacBookPro, synthetic provider (not LSB-produced behaviour), reference 4cb22de1 baseline, game 30261102_0, Kuluu main 6efd86a7e baseline)",
+   "evidence": "docs/valentione-actors-paired-implement-0e8f-w31-20261224.json (implement-0e8f-w31 2026-12-24, local slot 0 Mac mini, synthetic provider (not LSB-produced behaviour), reference 4cb22de1 baseline, game 30261102_0, Kuluu ba4aa9e7f baseline)",
    "identity": "november",
-   "reason": "Both clients load the same two of six ids (17719657 Valentione Single and model 1293 id 17719826); the other four are loaded in neither. After off Kuluu drops both and the reference hides them. Repeats survey-131d-w267."
+   "reason": "All six ids load and draw in both clients at their own positions; the dynamic lantern draws in both. The earlier 2 of 6 was a range artifact."
   },
   {
    "family": "npc",
@@ -4592,9 +4592,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Walk clip ends 0.4 s after the reference; pfc0/pfd0 not played; 0.45 s run0",
+   "reason": "Kuluu 6078dbc7d plays pfc0 but not pfd0; wav0 ends after 2.4 s (reference 10.35 s); 0.2 s run0 inside the 297 s walk; walks at 64 and 297 s last 0.4 s longer.",
    "bead": "kuluu-next-1unu7",
-   "evidence": "artifacts/implement-084c-w168/ (docs/event36-walk-clip-and-zone-bar-check-implement-084c-w168-20261224.json), Kuluu 03dba39fb",
+   "evidence": "docs/event36-batch11-check-implement-084c-w233-20261224.json; artifacts/implement-084c-w233/, Kuluu 6078dbc7d; reference artifacts/implement-084c-w182/event30",
    "identity": "november"
   },
   {
@@ -4602,16 +4602,10 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "With the reference key times, batch 10 starts the clips within 0.5 s of the reference. Ten one-shot gestures with routine stage 0xBA return to idle and do not keep their last frame, which also shows as idle flashes. Three runs play only wlk0, 786 lacks btl0 and 780 adds abf0.",
-   "bead": "kuluu-next-f6s0.67.94",
-   "evidence": "artifacts/implement-084c-w205/ (docs/event36-input-schedule-and-end-hold-implement-084c-w205-20261224.json), Kuluu 3f9a1151d; reference trace artifacts/implement-084c-w182/event30",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-f6s0.67.94",
-    "kuluu-next-f6s0.67.89",
-    "kuluu-next-f6s0.67.91",
-    "kuluu-next-f6s0.67.92"
-   ]
+   "reason": "Kuluu 6078dbc7d holds the 0xBA gestures and runs the three walks. 780 holds abf0 where the reference shows idl0 at 173 s. From 405 s the walk of 786 and the scene change are 1-3 s late (kuluu-next-f6s0.67.100).",
+   "bead": "kuluu-next-f6s0.67.89",
+   "evidence": "docs/event36-batch11-check-implement-084c-w233-20261224.json; artifacts/implement-084c-w233/, Kuluu 6078dbc7d; reference artifacts/implement-084c-w182/event30",
+   "identity": "november"
   },
   {
    "family": "npc",

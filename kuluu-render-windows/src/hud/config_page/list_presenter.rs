@@ -8,6 +8,7 @@
 
 use bevy::prelude::*;
 use bevy::text::LetterSpacing;
+use bevy::ui::UiSystems;
 
 use super::list::{
     ListCursor, ListPage, ListPageCursors, STATE_CHIME, STATE_HOLD, STATE_MASK, STATE_ON,
@@ -46,6 +47,12 @@ const ICON_OFF: Color = Color::srgb_u8(122, 86, 52);
 const ICON_ON: Color = Color::srgb_u8(54, 96, 196);
 const ICON_HOLD: Color = Color::srgb_u8(54, 140, 74);
 const ICON_EDGE: Color = Color::srgb_u8(30, 34, 70);
+/// The width a title strip leaves its text: the pane less the frame border, the
+/// indent on each side and the scroll bar.
+const TITLE_ROOM_PT: f32 = space::LIST_PANE_WIDTH.pt()
+    - 2.0 * HAIRLINE.pt()
+    - 2.0 * HEADING_INDENT.pt()
+    - space::SCROLL_BAR_WIDTH.pt();
 const HEADING_BAR: Color = Color::srgba_u8(115, 102, 140, 140);
 const SCROLL_TRACK: Color = Color::srgb_u8(51, 59, 107);
 const SCROLL_THUMB: Color = Color::srgb_u8(214, 150, 160);
@@ -76,7 +83,8 @@ impl Plugin for ListPagePresenterPlugin {
                 (show_list_window, style_list_rows, publish_list_help)
                     .chain()
                     .in_set(ConfigPagePresenterSet),
-            );
+            )
+            .add_systems(PostUpdate, fit_heading_titles.before(UiSystems::Layout));
     }
 }
 
@@ -168,6 +176,37 @@ fn spawn_list_window(mut commands: Commands) {
         });
 }
 
+/// The letter spacing of a title strip's text in `room_pt`: the title tracking,
+/// or tighter for a title that would run past the panel.
+fn title_tracking_px(title: &str, room_pt: f32) -> f32 {
+    let chars = title.chars().count().max(1) as f32;
+    let width = kuluu_render_ui::ui_font::menu_text_width_px(title, TITLE_SIZE.pt());
+    ((room_pt - width) / chars).min(text_size::RULE_TITLE_TRACKING_PX)
+}
+
+/// The main text of a [`spawn_title`] strip. [`ListPagePresenterPlugin`] keeps
+/// it inside the panel.
+#[derive(Component)]
+struct HeadingTitle;
+
+fn fit_heading_titles(
+    titles: Query<(&Text, &ChildOf), (Changed<Text>, With<HeadingTitle>)>,
+    children: Query<&Children>,
+    mut spacings: Query<&mut LetterSpacing>,
+) {
+    for (text, parent) in &titles {
+        let Ok(layers) = children.get(parent.parent()) else {
+            continue;
+        };
+        let spacing = LetterSpacing::Px(title_tracking_px(&text.0, TITLE_ROOM_PT));
+        for layer in layers.iter() {
+            if let Ok(mut current) = spacings.get_mut(layer) {
+                current.set_if_neq(spacing);
+            }
+        }
+    }
+}
+
 /// The title strip at the top of a list window. `title` marks its text.
 pub(super) fn spawn_title(window: &mut ChildSpawnerCommands, title: impl Bundle) {
     window
@@ -187,7 +226,7 @@ pub(super) fn spawn_title(window: &mut ChildSpawnerCommands, title: impl Bundle)
             style::spawn_outlined_tracked(
                 strip,
                 Node::default(),
-                (title, MenuLabelFace),
+                (title, HeadingTitle, MenuLabelFace),
                 "",
                 TITLE_SIZE,
                 theme::TEXT,

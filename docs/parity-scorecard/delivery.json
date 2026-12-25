@@ -47,11 +47,12 @@
   {
    "family": "delivery",
    "scenario": "Deliveries: send window item rows",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.39",
-   "evidence": "Reference artifacts/zdd39-delivery-research (reference pin 4cb22de, game 30261102_0, baseline, Surveyref, Port San d'Oria, 2026-11-15); Kuluu main 4ac54f93 (build sha256 20261899ad132f5c or 589defb0124e87e1, baseline menu profile, Shadenative with Shadecheck, Port San d'Oria, 2026-11-16) artifacts/a40b-int-kuluu/d1_open.png, k_sheet.png",
-   "reason": "Counts are drawn on the icons, rows dim by the Ex tag only and a Rare-only item stays bright in both clients (re-trial 2026-11-16). Beastmen's Seal and New Linkshell rows were not in either inventory.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.50",
+   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "reason": "Send list does not put equipped items first; item pick keeps the Deliveries title",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "delivery",
@@ -327,6 +328,24 @@
    "status": "matched",
    "bead": null,
    "evidence": "Paired 2026-12-05 (survey-67d9-p6), xi-trial chars 7 Shadecheck (reference, acct jwref1102) and 8 Shadenative (Kuluu, acct jwnat1102), reference pin 4cb22de baseline port 54367, Kuluu target/debug/kuluu sha a3496d96, game 30261102_0; !addtempitem on both (both printed 'Obtained: ...'); Equipment > Hands list in both holds only Hume M Gloves; Main list in the reference holds no Bronze sword (Kuluu BLM Main list empty); docs/delivery-paired-observations-survey-67d9-p6-20261205.json; frames build/survey-67d9-p6 (git-ignored)",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send window: staged slot cells with count, focused OK and Cancel",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.8",
+   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send: item count prompt placement and title",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Count box sits below the detail box without +/- arrows; reference draws it over Current Gil with 'No. of Items' title",
+   "bead": "kuluu-next-zqlo.31.50",
+   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
    "identity": "november"
   }
  ]

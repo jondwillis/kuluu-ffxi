@@ -348,6 +348,8 @@ Use the in-game `/shutdown` command or the supported normal shutdown action.
 For lobby sessions, use the normal application exit.
 A logout to the lobby or a closed control connection does not establish process exit.
 Verify that the exact owned process exits; wait for normal shutdown to finish.
+`scripts/stop_client.py` finds the PID for a port with `lsof`. When `lsof` gives no answer, it uses the PID the launcher recorded.
+It trusts that record only for a live Kuluu or reference client with the same start time; otherwise it exits 3.
 If normal shutdown fails, inspect diagnostics before terminating only the owned process.
 Record any forced exit and possible stale server reservation in Beads.
 Never terminate another session's client or restart shared containers for cleanup.

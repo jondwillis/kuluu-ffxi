@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 use ffxi_dat::DatRoot;
 
+use super::item_screen::CoversCompassClock;
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuRoute, MenuRowSelection,
@@ -206,6 +207,7 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Surface(art.epoch),
+            CoversCompassClock,
             node,
             background,
             border,
@@ -566,6 +568,11 @@ mod tests {
         app.update();
         let world = app.world_mut();
         assert_eq!(world.query::<&Surface>().iter(world).count(), 1);
+        let covering = world
+            .query_filtered::<(), (With<Surface>, With<CoversCompassClock>)>()
+            .iter(world)
+            .count();
+        assert_eq!(covering, 1, "the root page hides the compass and clock");
         let visible: Vec<_> = world
             .query::<(&HandFrame, &Visibility)>()
             .iter(world)

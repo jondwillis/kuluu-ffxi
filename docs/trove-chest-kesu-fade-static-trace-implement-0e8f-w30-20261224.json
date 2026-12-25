@@ -1,0 +1,188 @@
+{
+ "id": "trove-chest-kesu-fade-static-trace-implement-0e8f-w30-20261224",
+ "date": "2026-12-24",
+ "worker": "implement-0e8f-w30",
+ "bead": "kuluu-next-8g2j",
+ "kind": "Static reference and DAT reading, Kuluu source reading, and re-measurement of two stored frame bursts. No client was launched and nothing was built.",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "image_read": "reference/xi-on-anything/generated/FFXiMain.unpacked.dll and generated/all (evidence only, no code copied)",
+  "routine_dat": "file 0, ROM/0/0.DAT, SHA-256 prefix 5b2ac1bc3efbb73a, directory syst/acti, routine kesu, chunk offset 0x81620",
+  "chest_model_dat": "model 967: file 2267, ROM/220/40.DAT, SHA-256 prefix abc14c4752da1dd0. It has 22 routines and no kesu, so the 0x038 search falls through to the global DAT.",
+  "kuluu_source": "0fb49256b (trial build ba4aa9e7f)"
+ },
+ "answer": "kesu is one DAT stage: caster colour to (128,128,128,0) over 90 routine frames at 60 per second, with no delay before it. In the reference the chest starts from alpha 128, stays opaque until its factor falls below 0.8 (0.30 s), and reaches zero at 1.50 s. Kuluu runs the same 90-frame stage, but starts from alpha 255 and applies no 1.25 gain, so it stays opaque for 0.75 s and then fades in 0.75 s. Both clients reach zero at 1.50 s. The stored reading that the reference chests are gone at about 0.9 s is wrong: the same frames show them at about 40 percent then, and gone at about 1.6 s.",
+ "reference_timeline": {
+  "stages": [
+   {
+    "frame": 0,
+    "opcode": "0x29 (caster colour)",
+    "delay_frames": 90,
+    "duration_frames": 90,
+    "rgba": [
+     128,
+     128,
+     128,
+     0
+    ]
+   },
+   {
+    "frame": 90,
+    "opcode": "0x00 (end)"
+   }
+  ],
+  "stage_note": "A stage fires before its own delay is charged. The 90-frame delay only holds the routine open until the fade ends.",
+  "rules": [
+   {
+    "rule": "The 0x038 handler starts the named routine on the actor in the frame that handles the packet.",
+    "locator": "handler 0x1009dee0, vtable +0x298 call at 0x1009e079; docs/s2c-038-schedulor-spec-20261205.md"
+   },
+   {
+    "rule": "The colour task moves each byte linearly from the actor's present colour to the target and truncates it to an integer. It counts scaled frame time in 1/60 s units, not rendered frames.",
+    "locator": "constructor 0x1005f6c0, update 0x1005f820"
+   },
+   {
+    "rule": "A model is built with colour 0x80808080, so its alpha is 128. A spop spawn is built with alpha 0. The chest routine pop0 also ends on (128,128,128,128).",
+    "locator": "0x100c6100, 0x100c5793; box_/pop0 stage at frame 12"
+   },
+   {
+    "rule": "Each frame the actor factor is alpha/128, multiplied by the near-camera ramp.",
+    "locator": "0x100cd040 (scale 0.0078125), alpha getter 0x100a4850, stored at actor +0x664 by 0x100c7d92"
+   },
+   {
+    "rule": "The drawn opacity is 1 when the factor is 0.8 or more, else 1.25 times the factor.",
+    "locator": "0x100cbef6 to 0x100cbf27; constants 0.8 and 1.25",
+    "corroboration": "docs/near-camera-fade-alpha-paired-implement-b978-w38-20261223.json fitted min(1, 1.25 * factor) from frames and left the cause open. This is the cause."
+   },
+   {
+    "rule": "The draw ends when the colour alpha reaches 0. The body then stays hidden until the entity despawns.",
+    "locator": "zero test at 0x100cbf51; docs/synmob-dead-routine-fade-research-20261211.md"
+   }
+  ],
+  "expected": [
+   {
+    "s": 0.0,
+    "routine_frame": 0,
+    "rendered_frame_30fps": 0,
+    "factor": 1.0,
+    "drawn": 1.0
+   },
+   {
+    "s": 0.3,
+    "routine_frame": 18,
+    "rendered_frame_30fps": 9,
+    "factor": 0.797,
+    "drawn": 0.996
+   },
+   {
+    "s": 0.75,
+    "routine_frame": 45,
+    "rendered_frame_30fps": 22.5,
+    "factor": 0.5,
+    "drawn": 0.625
+   },
+   {
+    "s": 1.2,
+    "routine_frame": 72,
+    "rendered_frame_30fps": 36,
+    "factor": 0.195,
+    "drawn": 0.244
+   },
+   {
+    "s": 1.5,
+    "routine_frame": 90,
+    "rendered_frame_30fps": 45,
+    "factor": 0.0,
+    "drawn": 0.0
+   }
+  ]
+ },
+ "kuluu_timeline": {
+  "path": [
+   "kuluu-session emits ActorRoutineStart for each 0x038; there is no wait for the second batch or the 0x00E despawn.",
+   "kuluu-render-effects/src/scheduler_runtime/server_routine.rs dispatch_server_actor_routines finds kesu in the global DAT and starts it.",
+   "kuluu-render-actors/src/routine_colour.rs dispatch_routine_colour_stages starts a RoutineActorColour from INITIAL_COLOUR (alpha 255) when the actor has no colour task.",
+   "routine_colour.rs tick_routine_colour adds delta_secs * ROUTINE_FPS (60).",
+   "routine_colour.rs RoutineActorColour::alpha returns alpha/128 clamped to 1; actor_arrival.rs WholeActorFade::composed_gain passes it on with no 1.25 gain."
+  ],
+  "counts": "Time, not rendered frames. A low frame rate does not stretch the fade. It only makes the sampling coarser.",
+  "predicted_30fps_idle": {
+   "opaque_until_s": 0.75,
+   "alpha_at_0.9_s": 0.79,
+   "alpha_at_1.2_s": 0.39,
+   "zero_at_s": 1.5,
+   "visible_ramp_s": 0.75
+  }
+ },
+ "difference": {
+  "cause_1": "INITIAL_COLOUR alpha is 255. The reference model colour starts at 128.",
+  "cause_2": "The routine alpha lacks the reference opacity rule min(1, 1.25 * factor).",
+  "effect": "Kuluu starts to fade about 0.45 s late and then fades about 1.6 times as steeply. The end time is the same.",
+  "not_the_cause": [
+   "fade length in a wrong unit",
+   "a delay counted twice",
+   "a wait for a later packet",
+   "a frame-counted fade"
+  ],
+  "fix_target": "routine_colour.rs: start at alpha 128 and draw min(1, 1.25 * alpha/128). Apply the gain to the routine factor only: ActorVisibility::body_opacity already contains it. Prefer the shared actor_visibility.rs actor_colour_blend_alpha, whose display exponent is under separate review in docs/near-camera-fade-paired-observation-implement-084c-w216-20261224.json.",
+  "test_to_change": "a_fade_to_zero_from_the_initial_colour_stays_opaque_for_its_first_half pins the 255 start.",
+  "unit_test_values": "From no colour task, to (128,128,128,0) over 90 frames: drawn 1.0 at 0 and 17, 0.996 at 18, 0.625 at 45, 0.244 at 72, 0 at 90 (before any display exponent)."
+ },
+ "stored_frames_check": {
+  "method": "Per frame, project a chest crop on the difference between its mean before the packet and its mean after the fade. 1 is the full chest, 0 is none. Seconds are from the first 0x038.",
+  "reference_m2b": {
+   "source": "build/survey-8d0c-w139/runs/m2b (20 fps window capture, packet tap on the same host clock, clock error 0.03 s)",
+   "first_0x038_after_trigger_s": 4.266,
+   "left_chest": {
+    "0.33": 1.0,
+    "0.37": 0.66,
+    "0.58": 0.55,
+    "0.91": 0.39,
+    "1.21": 0.21,
+    "1.41": 0.1,
+    "1.54": 0.04,
+    "1.66": 0.0
+   },
+   "right_chest": {
+    "0.33": 1.01,
+    "0.37": 0.69,
+    "0.58": 0.6,
+    "0.91": 0.45,
+    "1.21": 0.29,
+    "1.41": 0.15,
+    "1.54": 0.09,
+    "1.66": 0.01
+   },
+   "reading": "Onset at 0.33 to 0.37 s and end at about 1.6 s fit the rule plus about 0.07 to 0.1 s. The tap lists the same nine packets in three consecutive frames (to +0.067 s); a restart by the last one is inferred to give most of that offset. A start from alpha 255 would keep the chest fully opaque past 0.9 s and is excluded.",
+   "correction": "The earlier reading 'gone at about 0.9 s' came from small, low-contrast chests judged by eye."
+  },
+  "kuluu_w27": {
+   "source": "artifacts/implement-0e8f-w27/trove, build ba4aa9e7f, 10.8 fps",
+   "clock": "screenshot request time, which can lead the drawn frame",
+   "near_left_chest": {
+    "0.57": 1.0,
+    "0.68": 0.94,
+    "0.74": 0.85,
+    "0.91": 0.68,
+    "1.03": 0.5,
+    "1.24": 0.32,
+    "1.32": 0.12,
+    "1.39": 0.0
+   },
+   "reading": "Fits the predicted 0.75 to 1.5 s ramp shifted about 0.1 s early by the clock."
+  }
+ },
+ "acceptance_note": "The Bead asks for no chest drawn within 1 s of the 0x038 in both clients. The reference does not meet that. Proposed: opacity curves agree within 0.15 s at onset, half and end; expected onset 0.3 s and end 1.5 s.",
+ "uncertainty": [
+  {
+   "item": "docs/synmob-routine-fade-onset-abyssea-death-implement-e757-w45-20261220.json chose the 255 start to fit two dead routines. Model 2092 (120-frame stage, fade seen 7.2 to 8.8 s in w45) fits the rule here: 0.4 s opaque, then 1.6 s. Model 2804 (90-frame stage, read as opaque to 1.22 s and gone at 2.1 s) fits the 255 start better, and the dense w41 series for 2092 lies between the two.",
+   "also": "docs/survival-guide-departure-player-fade-20261214.json logged 0xFFFFFFFF on the player after a zone change. Its writer was not found.",
+   "deciding_reading": "Log actor +0x660 each frame in the reference on synmob 2804 from alive to body gone. If it reads 0x80808080 before the dead routine, replace the 255 start everywhere. If it reads 0xFFFFFFFF, keep 255 for that build path only."
+  },
+  {
+   "item": "The reference chest drops from 1.0 to about 0.66 in one captured frame at the onset, then fades linearly. The opacity rule alone is continuous there. The off-screen composite path starts at that moment, so its texture alpha is a likely cause, not established."
+  }
+ ],
+ "evidence": "artifacts/implement-0e8f-w30/kesu (stages.txt, reference-m2b-alpha.txt, kuluu-w27-alpha.txt, reference-m2b-zoom.png, scripts)"
+}

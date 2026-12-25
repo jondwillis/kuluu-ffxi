@@ -16,7 +16,8 @@ use ffxi_dat::map_marker::{MapMarkerTable, MAP_MARKER_FILE_ID};
 use kuluu_snapshot::EventMapMarker;
 
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::style::{self, theme};
+use crate::hud::map_teleport_markers::{eschan_parts, BLEND_GAMMA, ESCHAN_PORTAL, ICON_BOX};
+use crate::hud::style::{self, pt, theme};
 use crate::minimap::retail::{load_zone_map_image, MapCalibration, MapOwnership, MinimapDatRoot};
 use crate::minimap::{MapImagePlacement, MinimapAabb};
 use kuluu_render_core::components::{InGameEntity, IsSelf};
@@ -43,6 +44,14 @@ const FADE_OUT_SECS: f32 = 10.0 / 30.0;
 /// image itself (the same record).
 const HOME_POINT_SHEET_SHADE: Color = Color::srgb_u8(170, 170, 170);
 
+/// The reference lets a little of the scene through the map of a portal sheet,
+/// though not through the black beside it: about a twentieth of the scene in
+/// linear light (docs/event-map-query-observations.md). The map texture's own
+/// alpha, a dithered half, is replaced by this one, and the tint keeps the
+/// brightness the sheet has over black.
+const PORTAL_SHEET_ALPHA: u8 = 242;
+const PORTAL_SHEET_SHADE: Color = Color::srgb_u8(127, 127, 127);
+
 /// The pulse of the crystal of an unregistered Home Point, and of its label: a
 /// linear rise, then a linear fall, with no hold
 /// (docs/home-point-preview-crystal-rule-implement-084c-w27-20261224.json).
@@ -68,12 +77,20 @@ const DOWN_CATEGORY: u16 = 8;
 /// Home Point.
 const MAX_TICKS: usize = 8;
 
+/// Eschan Portal icons on one sheet. The November install places at most 15 on
+/// one map (Escha - Ru'Aun).
+const MAX_PORTALS: usize = 16;
+
+/// From a portal's map point to the left edge of its label.
+const PORTAL_LABEL_OFFSET: f32 = ICON_BOX * 0.5 + 2.0;
+
 /// The name the reference draws beside a marker of `category`. Only the
 /// categories the event menus preview have one.
 fn category_label(category: u16) -> &'static str {
     match category {
         HOME_POINT_CATEGORY => "Home Point",
         SURVIVAL_GUIDE_CATEGORY => "Survival Guide",
+        ESCHAN_PORTAL => "Eschan Portal",
         _ => "",
     }
 }
@@ -113,6 +130,7 @@ impl Plugin for EventMapPreviewPlugin {
                 load_preview_map,
                 spawn_preview_when_first_shown,
                 draw_preview_map,
+                draw_preview_portals,
                 fade_preview,
             )
                 .chain()
@@ -250,6 +268,9 @@ struct ShownMap {
     watermark: bool,
     /// The sheet's brightness.
     shade: Color,
+    /// The Eschan Portal icons of the map, the hovered one included. Empty for
+    /// every other category.
+    portals: Vec<SheetPortal>,
 }
 
 #[derive(Component)]
@@ -274,6 +295,40 @@ struct PreviewLabel;
 
 #[derive(Component)]
 struct PreviewCrystal;
+
+/// An Eschan Portal icon on the sheet: its place on the map plane and whether
+/// its registration bit is clear.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct SheetPortal {
+    at: Vec2,
+    pulses: bool,
+}
+
+/// Sets the alpha of the RGBA8 texels of a portal sheet's map image.
+fn let_scene_through(texels: &mut [u8]) {
+    for texel in texels.as_chunks_mut::<4>().0 {
+        texel[3] = PORTAL_SHEET_ALPHA;
+    }
+}
+
+/// Every Eschan Portal of one map. The reference draws the unregistered ones
+/// too, and they pulse (the paired record in
+/// docs/event-map-query-observations.md).
+fn sheet_portals(
+    markers: &MapMarkerTable,
+    zone: u16,
+    sub_map: u8,
+    masks: &kuluu_snapshot::MapMarkerMasks,
+) -> Vec<SheetPortal> {
+    markers
+        .on_map(ESCHAN_PORTAL, zone, sub_map)
+        .map(|portal| SheetPortal {
+            at: Vec2::new(portal.position[0], -portal.position[1]),
+            pulses: !masks.registered(ESCHAN_PORTAL, u16::from(portal.registration_bit)),
+        })
+        .take(MAX_PORTALS)
+        .collect()
+}
 
 /// A tick on the sheet: its place on the map plane and its colour.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -346,6 +401,49 @@ struct PreviewTick(usize);
 #[derive(Component)]
 struct PreviewWatermark;
 
+/// One of [`MAX_PORTALS`] Eschan Portal icons.
+#[derive(Component)]
+struct PreviewPortal(usize);
+
+/// A shape of the portal icon [`PreviewPortal`] `index`, at full strength.
+#[derive(Component)]
+struct PreviewPortalPart {
+    index: usize,
+    fill: Color,
+    edge: Color,
+}
+
+fn spawn_portal_icons(root: &mut ChildSpawnerCommands) {
+    for index in 0..MAX_PORTALS {
+        root.spawn((
+            PreviewPortal(index),
+            Node {
+                display: Display::None,
+                position_type: PositionType::Absolute,
+                width: pt(ICON_BOX),
+                height: pt(ICON_BOX),
+                margin: UiRect {
+                    left: pt(-ICON_BOX * 0.5),
+                    top: pt(-ICON_BOX * 0.5),
+                    ..default()
+                },
+                ..default()
+            },
+        ))
+        .with_children(|icon| {
+            for (node, fill, edge, turn) in eschan_parts() {
+                icon.spawn((
+                    PreviewPortalPart { index, fill, edge },
+                    node,
+                    turn,
+                    BackgroundColor(Color::NONE),
+                    BorderColor::all(Color::NONE),
+                ));
+            }
+        });
+    }
+}
+
 /// The view exists from the first preview of a game session. The host
 /// despawns it with the other `InGameEntity` roots.
 fn spawn_preview_when_first_shown(
@@ -395,6 +493,9 @@ fn spawn_preview_when_first_shown(
                     ..default()
                 },
                 layer(),
+                // Fills the window beside the image where no backdrop lies
+                // under it.
+                Outline::new(Val::VMax(100.0), Val::ZERO, Color::NONE),
             ));
             root.spawn((
                 PreviewMarker,
@@ -440,6 +541,7 @@ fn spawn_preview_when_first_shown(
                     BorderColor::all(Color::WHITE),
                 ));
             }
+            spawn_portal_icons(root);
             crate::hud::map_screen::spawn_preview_self_marker(root);
             root.spawn((
                 PreviewWatermark,
@@ -570,9 +672,21 @@ fn load_preview_map(
         preview.refuse(entry.zone, ownership.key_item);
         return;
     }
+    let is_portal = marker.category == ESCHAN_PORTAL;
     let loaded = match previous {
         Some(shown) if shown.map == map => Some((shown.image, shown.full)),
-        _ => record.and_then(|record| load_zone_map_image(root, &record, &mut images)),
+        _ => record
+            .and_then(|record| load_zone_map_image(root, &record, &mut images))
+            .inspect(|(image, _)| {
+                if !is_portal {
+                    return;
+                }
+                if let Some(mut image) = images.get_mut(image) {
+                    if let Some(texels) = image.data.as_mut() {
+                        let_scene_through(texels);
+                    }
+                }
+            }),
     };
     let Some((image, full)) = loaded else {
         return;
@@ -590,7 +704,16 @@ fn load_preview_map(
     // all clear until it arrives. The bit index of a Home Point is its marker
     // id.
     let masks = scene.snapshot.map_marker_masks.unwrap_or_default();
-    let mut others = sheet_ticks(&data.markers, entry.zone, entry.sub_map, &masks, !is_guide);
+    let portals = if is_portal {
+        sheet_portals(&data.markers, entry.zone, entry.sub_map, &masks)
+    } else {
+        Vec::new()
+    };
+    let mut others = if is_portal {
+        Vec::new()
+    } else {
+        sheet_ticks(&data.markers, entry.zone, entry.sub_map, &masks, !is_guide)
+    };
     if !is_guide {
         // A Home Point sheet draws its other crystals pale, like the hovered one.
         others.retain(|tick| tick.at != focus);
@@ -605,10 +728,20 @@ fn load_preview_map(
         focus,
         anchor: marker_anchor(marker.category),
         others,
-        pulses: !is_guide && !masks.registered(marker.category, marker.id),
+        pulses: !is_guide
+            && !masks.registered(
+                marker.category,
+                if is_portal {
+                    u16::from(entry.registration_bit)
+                } else {
+                    marker.id
+                },
+            ),
         watermark: is_guide && !self_name.is_empty(),
         shade: if is_guide {
             Color::WHITE
+        } else if is_portal {
+            PORTAL_SHEET_SHADE
         } else {
             HOME_POINT_SHEET_SHADE
         },
@@ -618,6 +751,7 @@ fn load_preview_map(
             .filter(|name| !name.is_empty())
             .cloned(),
         label: category_label(marker.category),
+        portals,
     });
     preview.watermark_name = self_name;
 }
@@ -774,6 +908,63 @@ fn draw_preview_map(
     }
 }
 
+/// Places the portal icons, and puts the label beside the hovered one in place
+/// of the crystal.
+fn draw_preview_portals(
+    preview: Res<EventMapPreview>,
+    root_q: Query<&ComputedNode, With<PreviewRoot>>,
+    mut portal_q: Query<(&PreviewPortal, &mut Node)>,
+    mut marker_q: Query<&mut Node, (With<PreviewMarker>, Without<PreviewPortal>)>,
+    mut crystal_q: Query<
+        &mut Node,
+        (
+            With<PreviewCrystal>,
+            Without<PreviewMarker>,
+            Without<PreviewPortal>,
+        ),
+    >,
+) {
+    let (Some(shown), Ok(computed)) = (&preview.shown, root_q.single()) else {
+        return;
+    };
+    let size = computed.size();
+    if size.x <= 0.0 || size.y <= 0.0 {
+        return;
+    }
+    let window = preview_window(shown.full, shown.focus, shown.anchor, size.y / size.x);
+    let span = window.max - window.min;
+    for (portal, mut node) in &mut portal_q {
+        let mut want = node.clone();
+        match shown.portals.get(portal.0) {
+            Some(at) => {
+                let pct = (at.at - window.min) / span * 100.0;
+                want.left = Val::Percent(pct.x);
+                want.top = Val::Percent(pct.y);
+                want.display = Display::Flex;
+            }
+            None => want.display = Display::None,
+        }
+        node.set_if_neq(want);
+    }
+    let portal = !shown.portals.is_empty();
+    for mut node in &mut marker_q {
+        let mut want = node.clone();
+        // A zero-height row centres the label on the map point.
+        want.height = if portal { pt(0.0) } else { Val::Auto };
+        want.margin = UiRect::left(if portal {
+            pt(PORTAL_LABEL_OFFSET)
+        } else {
+            Val::ZERO
+        });
+        node.set_if_neq(want);
+    }
+    for mut node in &mut crystal_q {
+        let mut want = node.clone();
+        want.display = if portal { Display::None } else { Display::Flex };
+        node.set_if_neq(want);
+    }
+}
+
 type BackdropOnly = (
     With<PreviewBackdrop>,
     Without<PreviewCrystal>,
@@ -785,7 +976,7 @@ fn fade_preview(
     preview: Res<EventMapPreview>,
     time: Res<Time>,
     mut backdrop_q: Query<&mut BackgroundColor, BackdropOnly>,
-    mut image_q: Query<&mut ImageNode, With<PreviewImage>>,
+    mut image_q: Query<(&mut ImageNode, &mut Outline), With<PreviewImage>>,
     mut crystal_q: Query<
         (&mut BackgroundColor, &mut BorderColor),
         (With<PreviewCrystal>, Without<PreviewTick>),
@@ -795,6 +986,14 @@ fn fade_preview(
         (Without<PreviewCrystal>, Without<PreviewBackdrop>),
     >,
     mut label_q: Query<(&mut TextColor, &mut TextShadow), With<PreviewLabel>>,
+    mut portal_q: Query<
+        (&PreviewPortalPart, &mut BackgroundColor, &mut BorderColor),
+        (
+            Without<PreviewCrystal>,
+            Without<PreviewTick>,
+            Without<PreviewBackdrop>,
+        ),
+    >,
     mut watermark_q: Query<&mut TextColor, (With<PreviewWatermark>, Without<PreviewLabel>)>,
 ) {
     let Some(shown) = &preview.shown else {
@@ -807,13 +1006,35 @@ fn fade_preview(
         let color = faded(color);
         color.with_alpha(color.alpha() * if pulses { pulse } else { 1.0 })
     };
-    for mut fill in &mut backdrop_q {
-        fill.set_if_neq(BackgroundColor(faded(Color::BLACK)));
+    // A portal sheet blends like the Full Map's icons, label included.
+    let portal = !shown.portals.is_empty();
+    let pulsed_portal = |color: Color, pulses: bool| {
+        let color = faded(color);
+        let level = if pulses { pulse.powf(BLEND_GAMMA) } else { 1.0 };
+        color.with_alpha(color.alpha() * level)
+    };
+    for (part, mut fill, mut rim) in &mut portal_q {
+        if let Some(at) = shown.portals.get(part.index) {
+            fill.set_if_neq(BackgroundColor(pulsed_portal(part.fill, at.pulses)));
+            rim.set_if_neq(BorderColor::all(pulsed_portal(part.edge, at.pulses)));
+        }
     }
-    for mut image in &mut image_q {
+    for mut fill in &mut backdrop_q {
+        let black = if portal { Color::NONE } else { Color::BLACK };
+        fill.set_if_neq(BackgroundColor(faded(black)));
+    }
+    for (mut image, mut surround) in &mut image_q {
         let want = faded(shown.shade);
         if image.color != want {
             image.color = want;
+        }
+        let beside = if portal {
+            faded(Color::BLACK)
+        } else {
+            Color::NONE
+        };
+        if surround.color != beside {
+            surround.color = beside;
         }
     }
     for (mut fill, mut rim) in &mut crystal_q {
@@ -832,9 +1053,16 @@ fn fade_preview(
         }
     }
     for (mut color, mut shadow) in &mut label_q {
-        color.set_if_neq(TextColor(pulsed(theme::FAINT, shown.pulses)));
+        let level = |color| {
+            if portal {
+                pulsed_portal(color, shown.pulses)
+            } else {
+                pulsed(color, shown.pulses)
+            }
+        };
+        color.set_if_neq(TextColor(level(theme::FAINT)));
         let outline = style::text_outline();
-        let want = pulsed(outline.color, shown.pulses);
+        let want = level(outline.color);
         if shadow.color != want {
             shadow.color = want;
         }
@@ -881,6 +1109,30 @@ mod tests {
             }
         }
         MapMarkerTable::parse(&bytes).unwrap()
+    }
+
+    #[test]
+    fn a_portal_sheet_map_is_nearly_opaque() {
+        let mut texels = vec![0, 0, 0, 119, 110, 90, 60, 136];
+        let_scene_through(&mut texels);
+        assert_eq!(
+            (texels[3], texels[7]),
+            (PORTAL_SHEET_ALPHA, PORTAL_SHEET_ALPHA)
+        );
+    }
+
+    #[test]
+    fn a_portal_sheet_marks_every_portal_of_the_map() {
+        let table = marker_table(&[(10, 601, 288), (10, 602, 288), (10, 610, 289), (0, 4, 288)]);
+        let portals = sheet_portals(&table, 288, 0, &Default::default());
+        assert_eq!(portals.len(), 2);
+        assert!(portals.iter().all(|portal| portal.pulses));
+        assert_eq!(portals[0].at, Vec2::new(10.0, -95.0));
+        let mut masks = kuluu_snapshot::MapMarkerMasks::default();
+        masks.words[14] = 1;
+        let portals = sheet_portals(&table, 288, 0, &masks);
+        assert!(portals.iter().all(|portal| !portal.pulses));
+        assert_eq!(category_label(ESCHAN_PORTAL), "Eschan Portal");
     }
 
     #[test]
@@ -1061,6 +1313,7 @@ mod tests {
             pulses: false,
             watermark: false,
             shade: HOME_POINT_SHEET_SHADE,
+            portals: Vec::new(),
         });
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
         let step = |app: &mut App, secs: f32| {

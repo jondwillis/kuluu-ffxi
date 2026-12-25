@@ -294,6 +294,26 @@
    "bead": "kuluu-next-zqlo.31.34",
    "evidence": "artifacts/implement-0e8f-w15/palette_pair_ctrl.png, ref_palette_ctrl_ref.png, kuluu_palette_ctrl_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Equipment sets: Options > Style Lock on a filled set sends the set request and prints the lock lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends 0x053 set request with Flags 1 and prints 'Appearance locked to equipment set 1.' then 'Style lock mode enabled.'; Kuluu sends nothing and prints nothing.",
+   "bead": "kuluu-next-zdd.20.2",
+   "evidence": "docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json style_lock; artifacts/implement-084c-w231/reference/r8.png; artifacts/implement-084c-w231/kuluu/kuluu-run1.log",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro book and set in use persist across logout and relaunch",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference writes mcr.sys at zone change, logout and shutdown and restores the book and set; Kuluu never writes it and starts at Book01 Set1.",
+   "bead": "kuluu-next-zdd.20.3",
+   "evidence": "docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json active_set; artifacts/implement-084c-w231/reference/r23.png; artifacts/implement-084c-w231/kuluu/k9.png",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,127 @@
+{
+ "actor": "implement-084c-w233",
+ "date": "2026-12-24",
+ "kuluu": "6078dbc7d (batch 11), kuluu run with --timing",
+ "server": "private local server (local slot 0, --from trial, lazy), character Trialak",
+ "schedule": "docs/trial-goldens/event-36-ceizak-keys.json, replay-keys through artifacts/implement-084c-w233/drive.py; all keys late <=0.01 s",
+ "reference": "stored only, no reference launch: artifacts/implement-084c-w182/event30 (same key schedule, traces), artifacts/implement-084c-w199/run1 (frames; 6 s Enter driver)",
+ "discarded_run": "run1-late: shared xi-trial map server at about 115% CPU sent datagrams every 2.8 s; actors loaded 10-36 s after !cs 36 (reference 1.4-4.4 s)",
+ "time_alignment": "w199 frame time = w182 time + 13.8 s; Kuluu time = w182 time + 0.4 s before 405 s, + 1.7 to 2.8 s after it",
+ "f6s0.67.94": {
+  "result": "end hold works; two durations exceed 0.8 s because the scene change is late (kuluu-next-f6s0.67.100)",
+  "start_and_duration_ref_kuluu_s": {
+   "782 ad40": [
+    "6.4 +168.59",
+    "6.4 +168.51"
+   ],
+   "782 ad80": [
+    "198.7",
+    "198.6"
+   ],
+   "782 adz0": [
+    "232.2 +35.40",
+    "232.1 +35.37"
+   ],
+   "782 adi0": [
+    "394.7 +9.15",
+    "394.8 +9.30"
+   ],
+   "784 aec0": [
+    "404.2 +66.74",
+    "404.6 +67.98"
+   ],
+   "787 ae80": [
+    "393.7 +77.24",
+    "393.9 +78.68"
+   ],
+   "782 aal0": [
+    "449.9 +20.98",
+    "452.1 +20.46"
+   ]
+  }
+ },
+ "f6s0.67.89": {
+  "result": "three walks show run0 as the reference; whole-sequence acceptance not met",
+  "walks_run_wlk_seconds_ref_kuluu": {
+   "780@384": [
+    "5.3/0.3",
+    "5.2/0.4"
+   ],
+   "780@478": [
+    "1.3/0.3 at 478.3",
+    "1.2/0.4 at 479.5"
+   ],
+   "785@286": [
+    "4.9/0.3",
+    "4.8/0.4"
+   ]
+  },
+  "open": [
+   "780 at 173 s: Kuluu abe0 then abf0 (frame 0) for 53 s; reference idl0",
+   "786 second walk 411-417 s alternates wlk0/run0; every switch falls in a span with 0.2-0.26 s samples caused by this run's screenshot and query requests, so it is not evidence",
+   "starts after 405 s are 1-3 s late (kuluu-next-f6s0.67.100)"
+  ]
+ },
+ "f6s0.67.95": {
+  "result": "camera pose and roll now match; not accepted",
+  "pairs_ref_kuluu": [
+   [
+    "r-0408.0",
+    "k-0394.5",
+    "match"
+   ],
+   [
+    "r-0413.0",
+    "k-0399.0",
+    "reference draws the beast paws; Kuluu draws none; Kuluu log hides 17846786 at 396.85"
+   ],
+   [
+    "r-0414.0",
+    "k-0400.0",
+    "match: level close view of the beast back"
+   ]
+  ],
+  "scale_781": "actor_joints rows of 17846781 at 412 s have length 0.600",
+  "note": "the check times 408-416 s are w199 times; Kuluu frames k-0408 to k-0416 are a later scene. Sky colour differs (tan and blue); server time was not matched",
+  "sheet": "artifacts/implement-084c-w233/sheet-95-aligned.png"
+ },
+ "f6s0.67.90": {
+  "result": "book on black and second map now drawn; end part not accepted",
+  "pairs_ref_kuluu": [
+   [
+    "r-0452.0",
+    "k-0433.0",
+    "match: open book on black"
+   ],
+   [
+    "r-0486.0 to r-0490.0",
+    "k-0476.0, k-0478.0",
+    "match: cave terrain, two monsters"
+   ],
+   [
+    "r-0500.0",
+    "k-0488.0",
+    "same cave; tiger nearer the camera in Kuluu and no green plant on its back; phase not confirmed"
+   ]
+  ],
+  "sheets": [
+   "artifacts/implement-084c-w233/sheet-late.png",
+   "artifacts/implement-084c-w233/sheet-late2.png",
+   "artifacts/implement-084c-w233/pair-r500-k488.png"
+  ]
+ },
+ "f6s0.67.93": {
+  "result": "btl0 plays",
+  "btl0_ref": "144.7 +20.46",
+  "btl0_kuluu": "144.5 +20.18",
+  "frame": "artifacts/implement-084c-w233/frames/k-0155.0.png"
+ },
+ "1unu7_readings": {
+  "a_walk_clip_end": "Player walk durations ref/Kuluu: 64 s 3.90/4.34, 290 s 5.72/5.42, 297 s 7.32/7.72. Kuluu's trace gives no drawn position for the player, so the last drawn step was not read. In the reference the clip ends 0.2 s before the last measured step at 64 and 297 s.",
+  "b_pfc0_pfd0": "Cue 'Tpc package a=87827 key=slo0' arrives at 397.06 s and pfc0 plays at 397.1 (ref 396.9, 5.38/5.36 s). Cue key=slo1 arrives at 402.55 s; pfd0 (ref 402.2, 1.94 s) does not play; Kuluu shows idl0 at 403.0 and no warning names it. The cue arrives; the fault is after it.",
+  "c_run0": "Player run0 0.20 s at 300.4 s inside the walk 296.8-304.5, and 0.07 s at 402.5 s. DialogWalk logs no pace at debug level, so the pace was not read.",
+  "also": "Player wav0 lasts 2.44 s (404.6), reference 10.35 s (404.2)."
+ },
+ "deadline_releases_s_age": "30.0/6, 71.0/7, 99.2/17, 99.4/7, 132.5/14, 132.5/9, 148.7/7, 170.0/5.3, 170.4/3.7, 180.1/5, 276.6/7, 288.6/7, 292.6/7.7, 294.0/4.5, 303.8/12, 303.9/7.3, 312.4/8, 390.6/4.5, 406.4/7, 458.1/6",
+ "evidence": "artifacts/implement-084c-w233/ (frames/, trace/*.json.gz, poll.jsonl, client.log, scripts)"
+}
