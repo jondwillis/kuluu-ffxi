@@ -2464,7 +2464,7 @@
    "scenario": "Target body overlay: Break on a monster",
    "status": "unverified",
    "reason": "Not decidable from stored paired frames: the stone slabs are on screen at the overlay window (routine frames 181 to 209) in both clients, and no overlay-free control exists.",
-   "bead": "kuluu-next-dwfc.4.42",
+   "bead": "kuluu-next-dwfc.4.45",
    "evidence": "docs/target-overlay-closing-check-implement-084c-w508-20261225.json; artifacts/implement-084c-w492/; ref 4cb22de1; 2026-12-25",
    "identity": "november"
   },
