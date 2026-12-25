@@ -421,10 +421,8 @@ fn set_opens_on_yes_and_yes_sends_one_request_and_keeps_the_detail() {
         .clone()
         .unwrap();
     assert_eq!(detail.detail.required_line(), "Number Required  0/1");
-    assert_eq!(
-        detail.detail.rewards_line(),
-        "Rewards: (Not Repeatable) 100 Spa. 300 EXP"
-    );
+    assert_eq!(detail.detail.rewards, "100 Spa. 300 EXP");
+    assert!(!detail.detail.repeatable);
     select(&mut app, DETAIL_PAGE, YES);
     assert_eq!(requests(&mut app), [EminenceRequest::Set(FIRST_STEP)]);
     let (kind, cursor, _) = top(&app);
