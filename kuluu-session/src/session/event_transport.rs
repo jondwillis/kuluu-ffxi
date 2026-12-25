@@ -516,6 +516,12 @@ pub(super) fn receive(
                 );
             }
         }
+        ffxi_proto::linkshell_concierge::S2C_LIST => {
+            if let Some(packet) = ffxi_proto::linkshell_concierge::ConciergePacket::decode(sub.data)
+            {
+                dialog.note_concierge_packet(&packet);
+            }
+        }
         map::s2c::EVENTUCOFF => match super::eventucoff_control(sub.data) {
             Some(control)
                 if u32::from(control.case) == map::event_position_wire::EVENT_RECV_PENDING =>

@@ -4274,7 +4274,7 @@ pub struct DialogState {
     #[serde(default)]
     pub text_entry: bool,
     /// The linkshell list window over `SceneSnapshot.concierge_listing`; the
-    /// answer is the picked entry's group id.
+    /// answer is the picked entry's list slot.
     #[serde(default)]
     pub concierge_list: bool,
     /// The open zone window of an event; `None` for every other frame.

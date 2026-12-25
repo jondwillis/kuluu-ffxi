@@ -418,10 +418,8 @@ impl DialogRunner {
                     .unwrap_or(row)
             })),
             Pending::TextInput => self.vm.submit_text_input(None),
-            // The host answers a list window with the picked group id.
-            Pending::ListSelect => self
-                .vm
-                .submit_list_selection(choice.map(|group_id| ListSelection { group_id })),
+            // A pick comes through `answer_list`; a plain answer names no record.
+            Pending::ListSelect => self.vm.submit_list_selection(None),
             // The host answers a zone window with the picked zone id.
             Pending::AreaPick => self.vm.answer_area_picker(area_pick_result(choice)),
             Pending::Start => {}
@@ -451,6 +449,16 @@ impl DialogRunner {
     /// for the cancel path, and run to the next step.
     pub fn submit_text(&mut self, text: Option<&str>, strings: &StringDat) -> DialogStep {
         self.vm.submit_text_input(text);
+        self.run(strings)
+    }
+
+    /// Answer the open list window with the picked record, or `None` for the
+    /// cancel path, and run to the next step. With no window open, nothing runs.
+    pub fn answer_list(&mut self, pick: Option<ListSelection>, strings: &StringDat) -> DialogStep {
+        if !self.list_window_pending() {
+            return DialogStep::Waiting;
+        }
+        self.vm.submit_list_selection(pick);
         self.run(strings)
     }
 

@@ -281,7 +281,15 @@ pub fn dialog_mode_sync_system(
         return;
     };
     let first_row = dialog.and_then(default_grid_choice).unwrap_or_default();
-    let authored = dialog.and_then(|d| d.default_choice);
+    // A list window opens on its header row each time
+    // (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    let authored = dialog.and_then(|d| {
+        if d.concierge_list {
+            Some(0)
+        } else {
+            d.default_choice
+        }
+    });
     if let Some(row) = cursors.switch(dialog.map(frame_id), cursor.cursor, first_row, authored) {
         cursor.cursor = row;
     }

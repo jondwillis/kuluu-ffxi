@@ -2305,6 +2305,8 @@ fn zone_message_chat_line(
 
     // The name slots belong to events, so a line outside one reads empty slots.
     let raw = crate::event_dialog::substitute_name_slots(raw, nums, &Default::default());
+    // The concierge's records belong to its event too.
+    let raw = crate::event_dialog::substitute_concierge_names(raw, nums, &[]);
 
     // Item names stay their own span so the HUD can colour them apart, the way
     // retail does for every line that substitutes one — the fished-up catch

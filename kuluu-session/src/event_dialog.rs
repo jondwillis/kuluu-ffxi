@@ -20,8 +20,10 @@ use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
 use ffxi_dat::DatRoot;
 use ffxi_event::{
-    ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, PendingTag, QueryConfirm,
+    ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, ListSelection, PendingTag,
+    QueryConfirm,
 };
+use ffxi_proto::linkshell_concierge::{ConciergeEntry, ConciergePacket};
 
 use crate::state::{AgentEvent, CutsceneActor, CutsceneCue, DialogState};
 
@@ -351,6 +353,9 @@ pub struct DialogSession {
     group: ffxi_event::vm::scene::GroupRoster,
     /// Member names and open Mog Houses, which the roster does not carry.
     member_details: group_roster::MemberDetails,
+    /// The concierge records of the talk, in slot order (s2c 0x048). A list pick
+    /// and the `7F 81` text code read them until the next event starts.
+    concierge_listing: Vec<ConciergeEntry>,
     /// The global weather forecast table 0x72 GETWEATHER reads, loaded once
     /// from the install's forecast DATs and shared across every runner
     /// (research/XiEvents/OpCodes/0x0072.md). `None` until the first event
@@ -463,6 +468,7 @@ impl DialogSession {
             actor_table_positions: std::collections::HashMap::new(),
             actor_names: Arc::default(),
             group: Default::default(),
+            concierge_listing: Vec::new(),
             weather_forecast: None,
             game_clock: None,
             zone_songs: Default::default(),
@@ -793,6 +799,7 @@ impl DialogSession {
                     frame.finished(),
                     &self.player,
                     &self.item_wording,
+                    &self.concierge_listing,
                     runner.cancel_armed(),
                 )
             }));
@@ -803,6 +810,7 @@ impl DialogSession {
                     *frame,
                     &self.player,
                     &self.item_wording,
+                    &self.concierge_listing,
                     runner.cancel_armed(),
                 );
                 self.runner = Some(runner);
@@ -932,7 +940,39 @@ impl DialogSession {
     ///
     /// [`active_end`]: Self::active_end
     fn advance(&mut self, choice: Option<u32>) -> Advance {
+        let list_open = self
+            .runner
+            .as_ref()
+            .is_some_and(DialogRunner::list_window_pending);
+        if let (true, Some(slot)) = (list_open, choice) {
+            return self.pick_concierge_slot(slot);
+        }
         self.drive(|runner, strings| runner.answer(choice, strings))
+    }
+
+    /// Answer the open list window with the record in list slot `slot`. A slot
+    /// that holds no record leaves the window open.
+    fn pick_concierge_slot(&mut self, slot: u32) -> Advance {
+        let Some(pick) = self.concierge_entry(slot).map(|entry| ListSelection {
+            slot: entry.slot,
+            group_id: entry.group_id,
+            attributes: entry.attributes,
+        }) else {
+            return Advance::Waiting;
+        };
+        self.drive(|runner, strings| runner.answer_list(Some(pick), strings))
+    }
+
+    /// The concierge record in list slot `slot`.
+    pub(crate) fn concierge_entry(&self, slot: u32) -> Option<&ConciergeEntry> {
+        self.concierge_listing
+            .iter()
+            .find(|entry| u32::from(entry.slot) == slot)
+    }
+
+    /// Keep the records of one s2c 0x048 for the running talk.
+    pub(crate) fn note_concierge_packet(&mut self, packet: &ConciergePacket) {
+        packet.apply_to(&mut self.concierge_listing);
     }
 
     /// Answer the open text-input window. An empty line is a reply: the
@@ -1012,6 +1052,7 @@ impl DialogSession {
             next.clone(),
             &self.player,
             &self.item_wording,
+            &self.concierge_listing,
             runner.cancel_armed(),
         );
         self.arm_segment(Some(next));
@@ -1444,6 +1485,7 @@ impl DialogSession {
                     frame.finished(),
                     &self.player,
                     &self.item_wording,
+                    &self.concierge_listing,
                     runner.cancel_armed(),
                 )
             }));
@@ -1477,6 +1519,7 @@ impl DialogSession {
                 *frame,
                 &self.player,
                 &self.item_wording,
+                &self.concierge_listing,
                 runner.cancel_armed(),
             ))),
             DialogStep::Ended { end_para } => Advance::Ended {
@@ -2006,6 +2049,7 @@ impl DialogSession {
         self.published_dialogs.clear();
         self.cues.clear();
         self.scene_actions.clear();
+        self.concierge_listing.clear();
         self.clear_zone_nums();
         self.finish();
     }
@@ -3524,7 +3568,7 @@ fn text_input_dialog(
 }
 
 /// The frame for an open list window: no choice rows, and the viewer answers
-/// with the picked group id as the event choice.
+/// with the picked row's list slot as the event choice.
 fn list_window_dialog(active: &ActiveEvent, cancel_armed: bool) -> DialogState {
     DialogState {
         event_id: active.agent_event_id,
@@ -3543,6 +3587,7 @@ fn frame_to_dialog(
     frame: ffxi_event::DialogFrame,
     player: &DialogPlayer,
     items: &ItemWording,
+    concierge: &[ConciergeEntry],
     cancel_armed: bool,
 ) -> DialogState {
     let ffxi_event::DialogFrame {
@@ -3575,6 +3620,7 @@ fn frame_to_dialog(
         let text = substitute_member_names(text, &player.member_names);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_name_slots(text, &params, &name_slots);
+        let text = substitute_concierge_names(text, &params, concierge);
         let text = substitute_title_names(text, &params, items);
         let text = substitute_roe_objective_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
@@ -3722,7 +3768,7 @@ fn key_item_runs(text: &str, names: &[String]) -> Vec<kuluu_snapshot::ChoiceColo
 }
 
 /// The item each choice row names through an item tag. A row's first item tag
-/// gives its item id, read from the frame parameters. The query window draws
+/// gives its item id, itself or through a frame parameter. The query window draws
 /// that item's name in the item colour; the tag does not make the row an
 /// item-aware query, so no item card opens for it.
 fn tagged_item_rows(choices: &[String], params: &[i32]) -> Vec<Option<u16>> {
@@ -3732,19 +3778,31 @@ fn tagged_item_rows(choices: &[String], params: &[i32]) -> Vec<Option<u16>> {
         .collect()
 }
 
-/// The item a string names through its first item tag, read from `params`.
+/// The item a string names through its first item tag. A literal tag holds the
+/// item id; the other tags hold the index of the parameter that has it.
 fn tagged_item(text: &str, params: &[i32]) -> Option<u16> {
-    [MARKER_ITEM, MARKER_ITEM_LOG]
-        .into_iter()
-        .filter_map(|marker| {
+    const TAGS: [(&str, bool); 6] = [
+        (MARKER_ITEM, false),
+        (MARKER_ITEM_LOG, false),
+        (MARKER_LITERAL_ITEM, true),
+        (MARKER_LITERAL_ITEM_PLURAL, true),
+        (MARKER_LITERAL_ITEM_ARTICLED, true),
+        (MARKER_LITERAL_ITEM_DEFINITE, true),
+    ];
+    TAGS.into_iter()
+        .filter_map(|(marker, literal)| {
             let open = format!("{{{marker}:");
             let at = text.find(&open)?;
             let digits: String = text[at + open.len()..]
                 .chars()
                 .take_while(char::is_ascii_digit)
                 .collect();
-            let index = digits.parse::<usize>().ok()?;
-            let id = u16::try_from(*params.get(index)?).ok()?;
+            let operand = digits.parse::<usize>().ok()?;
+            let id = if literal {
+                u16::try_from(operand).ok()?
+            } else {
+                u16::try_from(*params.get(operand)?).ok()?
+            };
             (id != 0).then_some((at, id))
         })
         .min_by_key(|&(at, _)| at)
@@ -3854,6 +3912,26 @@ pub fn substitute_name_slots(
         Some(slot.map(ffxi_event::NameSlot::text).unwrap_or_default())
     });
     ffxi_event::resolve_slot_choice_brackets(&text, params, slots)
+}
+
+/// Print the linkshell name of a concierge record in the `{ConciergeName:N}`
+/// markers of dialog text. The value of parameter N is the record's list slot; a
+/// slot with no record prints nothing.
+///
+/// The reference stops the event when the record's linkshell type byte is 0,
+/// which no registration at the concierge writes. Kuluu prints the name of such
+/// a record too
+/// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+pub(crate) fn substitute_concierge_names(
+    text: String,
+    params: &[i32],
+    listing: &[ConciergeEntry],
+) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_CONCIERGE_NAME, &|index| {
+        let slot = params.get(index).copied().unwrap_or(0);
+        let entry = listing.iter().find(|entry| i32::from(entry.slot) == slot);
+        Some(entry.map(|entry| entry.name.clone()).unwrap_or_default())
+    })
 }
 
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog

@@ -51,6 +51,11 @@ pub struct ConciergeEntry {
     pub language: Option<ConciergeLanguage>,
     /// New members the linkshell still wants.
     pub members_left: u8,
+    /// The attribute word as received. The concierge event splits it itself: the
+    /// language, the members wanted, the active members in bits 14 and 15 and the
+    /// characteristics from bit 16
+    /// (docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json).
+    pub attributes: u32,
 }
 
 /// One s2c 0x048 packet.
@@ -89,9 +94,25 @@ impl ConciergePacket {
                 color: u16::from_le_bytes([record[COLOR_OFFSET], record[COLOR_OFFSET + 1]]),
                 language,
                 members_left: ((attrs >> ATTR_MEMBERS_SHIFT) & ATTR_MEMBERS_MASK) as u8,
+                attributes: attrs,
             });
         }
         Some(Self::Records(entries))
+    }
+
+    /// Updates `listing`, which stays in slot order: a header empties it and a
+    /// record replaces the entry in its slot.
+    pub fn apply_to(&self, listing: &mut Vec<ConciergeEntry>) {
+        match self {
+            Self::Header => listing.clear(),
+            Self::Records(entries) => {
+                for entry in entries {
+                    listing.retain(|e| e.slot != entry.slot);
+                    listing.push(entry.clone());
+                }
+                listing.sort_by_key(|e| e.slot);
+            }
+        }
     }
 }
 

@@ -109,12 +109,18 @@ pub struct AreaPicker {
     pub belligerency: bool,
 }
 
-/// The pick in a 0x71 0x40 list window: what 0x71 0x41 stores for the script.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// The pick in a 0x71 0x40 list window: the three words 0x71 0x41 stores for
+/// the script. A window closed without a pick stores the zero default.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ListSelection {
+    /// The chosen entry's list slot. The text code `7F 81` names the linkshell
+    /// through it.
+    pub slot: u8,
     /// The chosen entry's linkshell group id; the script branches on it being
     /// non-zero.
     pub group_id: u32,
+    /// The chosen entry's attribute word, which the script splits.
+    pub attributes: u32,
 }
 
 /// An open event text-input window (0x71). The host shows an input bar and
@@ -945,11 +951,12 @@ const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
 /// 0x71 case 0x40 opens a list window over the concierge records and case 0x41
 /// polls its pick (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).
+/// The open case's operand belongs to the language filter window, and the poll
+/// does not return it
+/// (docs/linkshell-concierge-pick-exchange-static-read-implement-084c-w291-20261225.json).
 const LIST_WINDOW_OPEN: u8 = 0x40;
 const LIST_WINDOW_POLL: u8 = 0x41;
-/// The operand the open case passes to the window.
-const LIST_WINDOW_ARGUMENT_OFS: usize = 2;
-/// The three destinations of the poll.
+/// The poll's destinations for the slot, the group id and the attribute word.
 const LIST_WINDOW_RESULT_OFS: [usize; 3] = [2, 4, 6];
 /// 0x71 case 0x20 shows a Maze tabula view only; case 0x21 closes it
 /// (docs/maze-monger-research-20261202.md, F3).
@@ -1411,11 +1418,10 @@ struct EventSignals {
     /// A 0x71 string window waits for the server. Case 0x02 holds on this
     /// flag; s2c 0x052 case 3 (CancelInput) clears it.
     text_server_wait: bool,
-    /// The 0x71 0x40 list window is open: the operand passed to it, which case
-    /// 0x41 writes back beside the pick.
-    list_window: Option<i32>,
-    /// The pick 0x71 0x41 stores once the window closes.
-    list_pick: Option<(i32, Option<ListSelection>)>,
+    /// The 0x71 0x40 list window is open.
+    list_window: bool,
+    /// The pick 0x71 0x41 stores once the window closes. Zero after a cancel.
+    list_pick: ListSelection,
     /// The open 0xCC 0x10 zone window.
     area_picker: Option<AreaPicker>,
     /// The closed zone window's result, which case 0x11 stores. 0 is a cancel.
@@ -1490,8 +1496,8 @@ impl Default for EventSignals {
             text_reply: [0; TEXT_INPUT_LEN],
             text_input_pending: false,
             text_server_wait: false,
-            list_window: None,
-            list_pick: None,
+            list_window: false,
+            list_pick: ListSelection::default(),
             area_picker: None,
             area_pick: 0,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
@@ -1968,15 +1974,15 @@ impl EventVm {
     /// Whether 0x71 0x40 has a list window open that the player has not
     /// answered.
     pub fn list_window_open(&self) -> bool {
-        self.event_signals.lock().unwrap().list_window.is_some()
+        self.event_signals.lock().unwrap().list_window
     }
 
     /// Close the open list window. `None` is the cancel path, which leaves the
     /// three destinations zero.
     pub fn submit_list_selection(&mut self, pick: Option<ListSelection>) {
         let mut signals = self.event_signals.lock().unwrap();
-        if let Some(argument) = signals.list_window.take() {
-            signals.list_pick = Some((argument, pick));
+        if std::mem::take(&mut signals.list_window) {
+            signals.list_pick = pick.unwrap_or_default();
         }
     }
 
@@ -5026,40 +5032,32 @@ impl EventVm {
                             }
                         }
                         (OP_MENU, LIST_WINDOW_OPEN) => {
-                            let argument = self.getworkofs(LIST_WINDOW_ARGUMENT_OFS, 0);
                             {
                                 let mut signals = self.event_signals.lock().unwrap();
-                                signals.list_window = Some(argument);
-                                signals.list_pick = None;
+                                signals.list_window = true;
+                                signals.list_pick = ListSelection::default();
                             }
                             self.exec_pointer += width as usize;
                             self.update_yielded = true;
                             return StepResult::Waiting;
                         }
                         // Holds until the window closes, then writes the
-                        // argument, the picked group id and a third record
-                        // word to the three destinations; a cancel writes zero.
+                        // picked slot, group id and attribute word to the
+                        // three destinations; a cancel writes zeros.
                         (OP_MENU, LIST_WINDOW_POLL) => {
                             let pick = {
                                 let mut signals = self.event_signals.lock().unwrap();
-                                if signals.list_window.is_some() {
-                                    None
-                                } else {
-                                    Some(signals.list_pick.take())
-                                }
+                                (!signals.list_window)
+                                    .then(|| std::mem::take(&mut signals.list_pick))
                             };
                             let Some(pick) = pick else {
                                 self.update_yielded = true;
                                 return StepResult::Waiting;
                             };
-                            let (argument, group_id) = match pick {
-                                Some((argument, Some(pick))) => (argument, pick.group_id as i32),
-                                _ => (0, 0),
-                            };
-                            let [argument_ofs, group_ofs, record_ofs] = LIST_WINDOW_RESULT_OFS;
-                            self.setworkofs(argument_ofs, argument, 0);
-                            self.setworkofs(group_ofs, group_id, 0);
-                            self.setworkofs(record_ofs, 0, 0);
+                            let [slot_ofs, group_ofs, attributes_ofs] = LIST_WINDOW_RESULT_OFS;
+                            self.setworkofs(slot_ofs, i32::from(pick.slot), 0);
+                            self.setworkofs(group_ofs, pick.group_id as i32, 0);
+                            self.setworkofs(attributes_ofs, pick.attributes as i32, 0);
                             self.exec_pointer += width as usize;
                             self.update_yielded = true;
                             return StepResult::Waiting;

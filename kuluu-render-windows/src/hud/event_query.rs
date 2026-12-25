@@ -80,7 +80,8 @@ const ROW_LEFT_PX: f32 = 28.0;
 /// Top of each row slot's line box. The reference rows sit 20, 41 and 61 px
 /// below the title: a 20.5 px pitch on whole pixels.
 const ROW_TOPS_PX: [f32; QUERY_SLOTS] = [27.0, 48.0, 68.0, 89.0];
-/// Labels stop short of the scrollbar column.
+/// The row's pointer target stops short of the scrollbar column. A longer label
+/// draws in full, past the window's right border.
 const ROW_WIDTH_PX: f32 = 326.0;
 /// The hand's node from the focused row's top-left. The hand's quads hang
 /// left of the node, over the window edge.
@@ -431,7 +432,6 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
                         Node {
                             width: pt(ROW_WIDTH_PX),
                             height: pt(LINE_PX),
-                            overflow: Overflow::clip(),
                             ..at(Vec2::new(ROW_LEFT_PX, top) - BORDER_PX)
                         },
                         ZIndex(1),

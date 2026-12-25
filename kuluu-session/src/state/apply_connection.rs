@@ -434,17 +434,7 @@ impl SessionState {
                 true
             }
             AgentEvent::ConciergeListed { packet } => {
-                use ffxi_proto::linkshell_concierge::ConciergePacket;
-                match packet {
-                    ConciergePacket::Header => self.concierge_listing.clear(),
-                    ConciergePacket::Records(entries) => {
-                        for entry in entries {
-                            self.concierge_listing.retain(|e| e.slot != entry.slot);
-                            self.concierge_listing.push(entry.clone());
-                        }
-                        self.concierge_listing.sort_by_key(|e| e.slot);
-                    }
-                }
+                packet.apply_to(&mut self.concierge_listing);
                 true
             }
             AgentEvent::BlacklistRequested { op } => {
