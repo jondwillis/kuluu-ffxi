@@ -1280,6 +1280,16 @@
    "bead": "kuluu-next-xgt2",
    "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: arrow animation phases at 100 percent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: per frame a dark 2 px notch moves toward the arrow head and the head alternates bright and dim; period 4 frames. Kuluu lightens a moving shaft segment (w471 run; implement-084c-stage8 update_owned_arrow_art).",
+   "bead": "kuluu-next-xgt2",
+   "evidence": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json; artifacts/implement-084c-w489/net/netsheet.png; artifacts/implement-084c-w471/",
+   "identity": "november"
   }
  ]
 }

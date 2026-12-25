@@ -6,6 +6,16 @@
   "character/ground-shadow": [
    {"path": "artifacts/implement-084c-w468/ctw2/bare56b_normal.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Shadows Normal: partner blob 49x12 under status 56 with no rod equipped, 29x7 standing"}
   ],
+  "chat/auto-translate-tab-matches": [
+   {"path": "artifacts/implement-084c-w489/tab/p1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 60 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "Tab matches: last word only; Linkshell gives three rows"},
+   {"path": "artifacts/implement-084c-w489/tab/p2.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 60 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "Tab matches with key items and cached items"}
+  ],
+  "chat/over-items-window": [
+   {"path": "artifacts/implement-084c-w489/chatkey/i1_space.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 60 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "Space opens an empty Say line over the Items window"}
+  ],
+  "chat/over-status-screen": [
+   {"path": "artifacts/implement-084c-w489/chatkey/s3_slash.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 60 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "Slash opens a '/' line over the Status screen"}
+  ],
   "check/window": [
    {"path": "artifacts/implement-084c-w302/item6_check/check_a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "/check of a PC: slot labels drawn under equipped items"},
    {"path": "artifacts/implement-084c-w109/check-self-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Check window of self: 4x4 cells with slot names"}
@@ -289,6 +299,9 @@
   ],
   "nameplate/moghouse-moogle": [
    {"path": "artifacts/implement-084c-w469/ref/mh_f8_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "1F Mog House at zone-in rest, F8: player and Moogle plates"}
+  ],
+  "network/arrow-phases": [
+   {"path": "artifacts/implement-084c-w489/net/netsheet.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "32 consecutive frames at 100 percent: four phases"}
   ],
   "party/job-column": [
    {"path": "artifacts/implement-084c-w351/r20_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Job strings left of the party box: [NIN99/WHM49] and a blank sub job"}
