@@ -143,7 +143,8 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 18] = [
+    const SPAWNS: [&str; 19] = [
+        "spawn_equipment_screen",
         "spawn_item_screen",
         "spawn_check_view",
         "spawn_bazaar_view",
@@ -179,6 +180,7 @@ mod tests {
                 );
             }
         }
+        without::<equipment_screen::EquipmentUiPlugin>("spawn_equipment_screen");
         without::<item_screen::ItemsWindowPlugin>("spawn_item_screen");
         without::<check_view::CheckViewPresentationPlugin>("spawn_check_view");
         without::<bazaar_view::BazaarViewPresentationPlugin>("spawn_bazaar_view");

@@ -3258,27 +3258,19 @@
   {
    "family": "content",
    "scenario": "Besieged Region Info with 0x05E unavailable (0x9C=0): status panel",
-   "needs": [
-    "kuluu-next-zdd.23.23"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Both show the calculating-influences help and no Imperial Standing box. The reference shows no status panel; Kuluu keeps an empty Orders:/Battle Status: panel. Synthetic 0x05E, Kuluu ba4aa9e7f.",
+   "status": "matched",
+   "reason": "Neither client shows a status panel or an Imperial Standing box. Kuluu 62c6934ff, synthetic 0x05E, against the stored w50 reference frames; 0x9C=1 unchanged.",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "artifacts/implement-0e8f-w50/unavail_menu_ref.png, artifacts/implement-0e8f-w50/unavail_menu_kuluu.png; docs/slash-command-windows-reference-observations-implement-0e8f-w45-20261224.json",
+   "evidence": "artifacts/implement-0e8f-w59/unavail_open_kuluu.png, unavail_menu_kuluu.png, avail_open_kuluu.png; artifacts/implement-0e8f-w50/unavail_open_ref.png",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Besieged Region Info with 0x05E unavailable (0x9C=0): city marker",
-   "needs": [
-    "kuluu-next-zdd.23.23"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws West Aht Urhgan with a \"?\" icon; Kuluu keeps the plain dot. Synthetic 0x05E, Kuluu ba4aa9e7f.",
+   "status": "matched",
+   "reason": "Both draw West Aht Urhgan as a round \"?\" marker. Kuluu 62c6934ff, synthetic 0x05E, against the stored w50 reference frames; 0x9C=1 keeps the dot.",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "artifacts/implement-0e8f-w50/unavail_menu_ref.png, artifacts/implement-0e8f-w50/unavail_menu_kuluu.png",
+   "evidence": "artifacts/implement-0e8f-w59/unavail_open_kuluu.png, unavail_menu_kuluu.png, avail_open_kuluu.png; artifacts/implement-0e8f-w50/unavail_open_ref.png",
    "identity": "november"
   }
  ]

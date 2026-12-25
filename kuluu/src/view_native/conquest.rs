@@ -283,6 +283,16 @@ mod tests {
     }
 
     #[test]
+    fn region_info_menu_plugin_registers_the_map_commands_once() {
+        let mut app = App::new();
+        app.add_plugins(RegionInfoMenuPlugin);
+        let mut registry = app.world_mut().resource_mut::<SlashCommandRegistry>();
+        assert!(registry
+            .register("Region Info", REGION_INFO_COMMANDS)
+            .is_err());
+    }
+
+    #[test]
     fn each_map_row_opens_its_titled_page_with_its_help() {
         let app = region_info_app(Some(true), true);
         let row = |label: &str, page| (label.to_owned(), true, MenuRowAction::OpenPage(page));

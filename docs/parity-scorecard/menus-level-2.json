@@ -825,11 +825,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Equipment window open: compass and clock are hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while Equipment is open; Kuluu draws both.",
+   "status": "matched",
+   "reason": "Neither client draws the compass or clock with Equipment open; both return on Escape. Kuluu 62c6934ff against the stored w29 reference frames; Commands keeps them.",
    "bead": "kuluu-next-9hy2h",
-   "evidence": "docs/mog-remodel-reentry-and-equipment-viewport-paired-observations-implement-0e8f-w29-20261224.json; artifacts/implement-0e8f-w29/equip/z2equip_ref.png, z2equip_kuluu.png",
+   "evidence": "artifacts/implement-0e8f-w59/commands_kuluu.png, equip_kuluu.png, esc1_kuluu.png, esc2_kuluu.png; artifacts/implement-0e8f-w29/equip/z2equip_ref.png",
    "identity": "november"
   }
  ]
