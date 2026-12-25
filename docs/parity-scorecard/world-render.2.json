@@ -11176,9 +11176,9 @@
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25, Kuluu 9b08a54a8, local server: the band remains by day and night. It is most likely Kuluu's far wave-crest sheets 1enq/2enq/3enq (MMB nm1a), which the reference draws much fainter. The cause of the strength difference is not yet known.",
+   "reason": "Paired 2026-12-25 by element age (Kuluu 9b08a54a8, local server): 1enq has equal count, scale, UV, colour and alpha by day, yet its sheet darkens the Kuluu sky by 24 G levels and the reference sky by at most 1. By night the sheet lightens the reference by 9 and Kuluu by 4 (Kuluu alpha is 0.24 of the reference element colour). Count, alpha and fog range are ruled out; the render-state cause is unknown.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "artifacts/implement-084c-w499/yah_n2_pair.png, yah_d1_pair.png, yah_d3_pair.png, draw.txt; docs/zhayolm-yahse-cause-probe-implement-084c-w499-20261225.json",
+   "evidence": "docs/yahse-sea-band-element-reading-implement-084c-w515-20261225.json; artifacts/implement-084c-w515/day_ridge.png, night_ridge.png, day_samples.jsonl, night_samples.jsonl",
    "identity": "november"
   },
   {
