@@ -2187,6 +2187,15 @@ pub struct SceneSnapshot {
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
 pub const MONSTROSITY_JOB: u8 = 23;
 
+/// Whether the own nameplate is a monster's: the icon, and the words with the species. `main_job`
+/// is the s2c 0x061 CLISTATUS main job. The login word and the 0x01B job stay on Monstrosity
+/// after a job change out of it, because the server keeps the monster record until logout
+/// (vendor/server/src/map/packets/s2c/0x01b_job_info.cpp)
+/// (docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json).
+pub fn shows_monster_plate(main_job: Option<u8>) -> bool {
+    main_job == Some(MONSTROSITY_JOB)
+}
+
 /// The first special instinct value; values below it are `3 * species + tier`.
 pub const SPECIAL_INSTINCT_BASE: u16 = 0x300;
 
@@ -5908,6 +5917,13 @@ mod tests {
         ));
     }
     use super::*;
+
+    #[test]
+    fn only_the_monstrosity_main_job_shows_the_monster_plate() {
+        assert!(super::shows_monster_plate(Some(super::MONSTROSITY_JOB)));
+        assert!(!super::shows_monster_plate(Some(1)));
+        assert!(!super::shows_monster_plate(None));
+    }
 
     fn sample_auction() -> AuctionUi {
         let mut sales_status = [None; AH_SALES_SLOT_COUNT];

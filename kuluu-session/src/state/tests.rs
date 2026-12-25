@@ -466,7 +466,12 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
     const SELF_ID: u32 = 7;
     let mut s = SessionState {
         char_id: Some(SELF_ID),
+        stage: Stage::InZone,
         ..Default::default()
+    };
+    let clistatus = |main_job| AgentEvent::SelfCliStatusMainJobReceived {
+        char_id: SELF_ID,
+        main_job,
     };
     let info = |mjob_no| AgentEvent::JobInfoUpdated {
         info: JobInfoState {
@@ -499,6 +504,8 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
         words: [1, 128],
     };
     assert!(s.apply_event(&AgentEvent::MonstrosityPartyNameReceived { name: Some(name) }));
+    assert!(!marked(&s, SELF_ID), "the record alone marks nothing");
+    s.apply_event(&clistatus(23));
     assert!(marked(&s, SELF_ID));
     assert!(!marked(&s, SELF_ID + 1));
     let shown = |s: &SessionState| {
@@ -515,6 +522,9 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
     );
     s.apply_event(&AgentEvent::MonstrosityPartyNameReceived { name: None });
     assert_eq!(shown(&s), None);
+    // A job change in place: 0x061 names the new job, and 0x01B still says Monstrosity.
+    s.apply_event(&clistatus(1));
+    assert!(!marked(&s, SELF_ID));
     s.apply_event(&info(1));
     assert!(!marked(&s, SELF_ID));
 }

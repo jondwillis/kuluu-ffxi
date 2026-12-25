@@ -656,9 +656,9 @@ fn project_nameplate(
 ) {
     let text = scene.and_then(|scene| {
         let snapshot = &scene.snapshot;
-        let monster = snapshot
-            .self_monster
-            .filter(|_| snapshot.is_monipulator())?;
+        let monster = snapshot.self_monster.filter(|_| {
+            kuluu_snapshot::shows_monster_plate(snapshot.received_clistatus_main_job)
+        })?;
         let species = data.table.species(monster.species)?;
         Some(monster_name(
             &data.words,
