@@ -150,6 +150,17 @@
    "host": "Mac mini",
    "date": "2026-12-24"
   },
+  "0e8f-w55-fb31be66c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames of 0e8f-w46, baseline, 30 FPS",
+   "kuluu_commit": "fb31be66c",
+   "kuluu_profile": "baseline menu profile, Reference Minimum graphics, 30 FPS",
+   "server": "ephemeral local server, trial copy",
+   "host": "mac-mini",
+   "date": "2026-12-24"
+  },
   "0e8f-w46-ba4aa9e7f": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
