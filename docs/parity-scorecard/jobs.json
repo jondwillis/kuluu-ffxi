@@ -564,6 +564,44 @@
    "bead": "kuluu-next-xfr0.11",
    "evidence": "docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json; artifacts/implement-0e8f-w94/k_editor_kuluu.png; artifacts/build-implement-c262-w43/ref/s05_ref.png",
    "identity": "0e8f-w94-4dcc96f77"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: slot number tile tint at level 99, filled and empty",
+   "status": "matched",
+   "reason": "Lv.42 in slot 01 and Lv.8 in slot 02: both clients draw all 20 tiles in one violet tint, filled or empty, with white row text. Level restriction tints not observed.",
+   "bead": "kuluu-next-f6s0.25.6",
+   "evidence": "docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json",
+   "identity": "0e8f-w95-4dcc96f77"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: Type-filtered list rows and order",
+   "status": "matched",
+   "reason": "Amorphs filter: both list Type, (Remove All) and the same seven spells in the same order.",
+   "bead": "kuluu-next-f6s0.25.6",
+   "evidence": "docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json",
+   "identity": "0e8f-w95-4dcc96f77"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: spell column height under a Type filter",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the ten-row column; Kuluu shrinks it to nine rows and shows the world above the detail pane.",
+   "bead": "kuluu-next-f6s0.25.8",
+   "evidence": "docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json",
+   "identity": "0e8f-w95-4dcc96f77"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: list cursor on entering the list again",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the cursor on the last chosen spell; Kuluu returns to the Type header.",
+   "bead": "kuluu-next-f6s0.25.7",
+   "evidence": "docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json",
+   "identity": "0e8f-w95-4dcc96f77"
   }
  ]
 }

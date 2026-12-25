@@ -1,0 +1,88 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-f6s0.25.6"
+ ],
+ "date": "2026-12-25",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 1280x720, 15 FPS",
+  "kuluu_commit": "4dcc96f77",
+  "kuluu_build": "kuluu-4dcc96f77 (stable copy of the implement-0e8f-w81 build)",
+  "kuluu_profile": "baseline, minimal-ui, keyboard Standard, 15 FPS",
+  "server": "shared xi-trial, zone 103"
+ },
+ "fixture": {
+  "reference": "Surveysixr (charid 20), !changejob 16 99 (BLU99/WHM49)",
+  "kuluu": "Surveysixn (charid 21), !changejob 16 99 (BLU99/BST49; the stored sub job differs)",
+  "spells": "190 blue spell rows already known on both; none added",
+  "set_spells": "all 20 slots empty before the run",
+  "sequence": "reference first, then Kuluu: the host admitted no pair, so each client had its own single-kind reservation",
+  "restore_dump": "artifacts/implement-0e8f-w95/fixture_before.sql"
+ },
+ "ordered_inputs": [
+  "menu, Down x2 (Magic), Enter, Down x5 (Blue Magic), Enter, Numpad+, Down x2 (Set Spells), Enter",
+  "Enter (slot 01 list), Down x2 (Venom Shell), Enter",
+  "Down (slot 02), Enter, move to Cocoon (reference Down x25 from Venom Shell; Kuluu Down x27 from Type), Enter",
+  "Down x4 (slot 06) capture, Down x14 (slot 20) capture",
+  "Escape, Enter, Enter, reference Up x9 to Type, Enter (Type window), Down (Amorphs), Enter"
+ ],
+ "items": {
+  "slot_level_tints": {
+   "verdict": "same",
+   "reference": "At BLU99 all 20 number tiles have one grey-violet tint, filled or empty; Lv.42 slot 01 and Lv.8 slot 02 do not differ. Row text white. Only the cursor tile differs.",
+   "kuluu": "All 20 tiles have one violet tint, filled or empty. Row text white. Only the cursor tile differs.",
+   "frames": [
+    "artifacts/implement-0e8f-w95/r_tints_ref.png",
+    "artifacts/implement-0e8f-w95/r_tints20_ref.png",
+    "artifacts/implement-0e8f-w95/k_tints_kuluu.png",
+    "artifacts/implement-0e8f-w95/k_tints20_kuluu.png"
+   ],
+   "not_observed": "Tile colours under a level restriction or a low main level. The reference help names Lv.20 to 90 colours."
+  },
+  "type_filter_rows": {
+   "verdict": "same",
+   "rows": [
+    "Type",
+    "(Remove All)",
+    "MP Drainkiss",
+    "Death Ray",
+    "Sandspin",
+    "Digest",
+    "Amplification",
+    "Corrosive Ooze",
+    "Amorphic Spikes"
+   ],
+   "window_titles": "Type window: 'Magic Spells', 18 family rows in the same order. Status title 'Refine by Type' on the reference; this older Kuluu build says 'Type Refine' (already scored at 41821ed12).",
+   "frames": [
+    "artifacts/implement-0e8f-w95/r_type_ref.png",
+    "artifacts/implement-0e8f-w95/r_filtered_ref.png",
+    "artifacts/implement-0e8f-w95/k_type_kuluu.png",
+    "artifacts/implement-0e8f-w95/k_filtered_kuluu.png"
+   ]
+  },
+  "type_filter_column_height": {
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.25.8",
+   "reference": "The spell column keeps the ten-row height.",
+   "kuluu": "The column shrinks to nine rows; the world shows above the detail pane.",
+   "frames": [
+    "artifacts/implement-0e8f-w95/r_filtered_ref.png",
+    "artifacts/implement-0e8f-w95/k_filtered_kuluu.png"
+   ]
+  },
+  "list_cursor_on_reentry": {
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.25.7",
+   "reference": "Enter on slot 02 puts the list cursor on Venom Shell, the last chosen row (the editor had also been closed and reopened).",
+   "kuluu": "Enter on slot 02 puts the list cursor on Type.",
+   "frames": [
+    "artifacts/implement-0e8f-w95/r_slot2_ref.png",
+    "artifacts/implement-0e8f-w95/k_slot2_kuluu.png"
+   ]
+  }
+ }
+}
