@@ -478,7 +478,7 @@ mod tests {
     }
 
     #[test]
-    fn the_title_counts_the_listed_furnishings_against_the_capacity() {
+    fn the_counter_is_the_listed_furnishings_against_the_capacity() {
         let item = |index, item_no| InventoryItem {
             container: 1,
             index,
@@ -501,8 +501,10 @@ mod tests {
             }],
             ..SceneSnapshot::default()
         };
-        assert_eq!(list_title(1, 2, &snapshot), "Mog Safe 2/50");
-        assert_eq!(list_title(9, 0, &snapshot), "Mog Safe 2");
+        assert_eq!(list_counter(1, 2, &snapshot), Some((2, 50)));
+        assert_eq!(list_counter(9, 0, &snapshot), None);
+        assert_eq!(safe_name(1), "Mog Safe");
+        assert_eq!(safe_name(9), "Mog Safe 2");
     }
 
     /// Placed furnishings read in pale green, paler still under the cursor, and

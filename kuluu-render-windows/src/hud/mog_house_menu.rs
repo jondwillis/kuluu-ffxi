@@ -930,7 +930,7 @@ mod tests {
             &[],
             Some(0),
             true,
-            Some("Mog Safe 3/50".into()),
+            Some("Mog Safe".into()),
             ["", ""],
             |_| None,
             false,
@@ -938,7 +938,7 @@ mod tests {
         assert!(list.lower.is_none() && list.chooser.is_none());
         assert_eq!(
             list.help,
-            Some(("Mog Safe 3/50".into(), "Select an item.".into()))
+            Some(("Mog Safe".into(), "Select an item.".into()))
         );
 
         for level in [
@@ -1072,6 +1072,48 @@ mod tests {
             let asked = at(level, &yes_no, Some(1), None);
             assert!(asked.lower.is_none() && asked.chooser.is_none());
         }
+    }
+
+    /// The count goes to the help bar's stacked counter, so the title stays
+    /// the safe's name (artifacts/implement-084c-w315/l-full.png showed
+    /// "Mog Safe" with a small stacked 9/50).
+    #[test]
+    fn the_layout_list_titles_the_bar_with_the_name_and_a_separate_count() {
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{ContainerView, DialogState, SceneSnapshot, MOG_MENU_NPC_ID};
+        let level = MogHouseMenuLevel::LayoutList;
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![1, 1, 2],
+                item_rows: vec![Some(2), Some(23)],
+                ..Default::default()
+            }),
+            containers: vec![ContainerView {
+                id: 1,
+                capacity: 50,
+                items: Vec::new(),
+            }],
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        app.insert_resource(SceneState {
+            snapshot,
+            ..Default::default()
+        })
+        .insert_resource(InputMode::Dialog(DialogCursor::default()))
+        .insert_resource(MogHouseMenuOwned)
+        .init_resource::<MogHouseMenuHelp>()
+        .add_systems(Update, update_mog_house_menu);
+        app.update();
+        assert_eq!(
+            *app.world().resource::<MogHouseMenuHelp>(),
+            MogHouseMenuHelp(
+                Some(("Mog Safe".into(), "Select an item.".into())),
+                Some((2, 50)),
+            )
+        );
     }
 
     #[test]
