@@ -5,8 +5,9 @@
 //! the top menu level:
 //! the objective title after a round mark, the indented description,
 //! `Number Required : count/required`, the reward heading with the repeatable
-//! flag, and the rewards. The last three stay at the window's foot while the description clips above them. The
-//! question stands in a second box under it, with pill Yes and No answers
+//! flag, and the rewards. The last three stay at the window's foot while the
+//! description clips above them. The question stands in a second box under it,
+//! with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
 //! reference shows two questions in turn: `Remove
 //! objective?` with the cursor on Yes, then a hold prompt with the cursor on
