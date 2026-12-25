@@ -399,6 +399,24 @@
    "bead": "kuluu-next-zqlo.31.72",
    "evidence": "artifacts/implement-084c-w321/ck8.png against artifacts/implement-084c-w222/ck1_ref.png",
    "identity": "084c-w321-1c157d340"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send to an unknown recipient name prints no chat line",
+   "status": "matched",
+   "reason": "Paired 2026-12-25 at Vaquelage: recipient stays unaccepted and no line or bracketed notice in either client.",
+   "bead": "kuluu-next-zdd.6.2.4",
+   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
+   "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send of one item to another character prints no chat line",
+   "status": "matched",
+   "reason": "Paired 2026-12-25: both send one item with no chat line or bracketed notice. The receive side is not observed.",
+   "bead": "kuluu-next-zdd.6.2.4",
+   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
+   "identity": "0e8f-w89-2ddb5046f"
   }
  ]
 }

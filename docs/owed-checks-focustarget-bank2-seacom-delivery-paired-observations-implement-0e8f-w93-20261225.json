@@ -1,0 +1,162 @@
+{
+ "date": "2026-12-25",
+ "actor": "implement-0e8f-w93",
+ "host": "Mac mini (load about 15 to 20)",
+ "server": "xi-trial shared",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline, 1280x720, control port 54872",
+  "kuluu": "binary kuluu-2ddb5046f (code commit 2ddb5046f, merged into main), run-client.py --executable --chat-keep-visible, baseline menu, 15 FPS",
+  "timing_evidence": false
+ },
+ "fixture": {
+  "reference": "Surveyfivr (charid 17, account sv5ref1114), anonymous flag on",
+  "kuluu": "Surveyfivn (charid 18, account sv5nat1114)",
+  "place": "Southern San d'Oria: !pos -142 -6 47 230; delivery at !pos 17.4 1.7 -28 230 (NPC Vaquelage)",
+  "char_stats_mhflag": "167 on both (bit 0x20 already set; not changed)",
+  "restore": "chars rows restored from the before dump by UPDATE; the two delivered items re-inserted in char_inventory and the four delivery_box rows deleted; second dump differs only in server drift (char_effects timestamps, char_history counters, idle char_recast rows, char_flags.disconnecting)"
+ },
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.100",
+   "input": "/target <me>; /focustarget (solo)",
+   "reference": "mode 123 'Focus targeting can only be applied to other party members.'",
+   "kuluu": "same line, mode 123",
+   "result": "same"
+  },
+  {
+   "bead": "kuluu-next-f6s0.100",
+   "input": "other player not in party targeted; /focustarget",
+   "reference": "mode 123 refusal",
+   "kuluu": "same",
+   "result": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w93/ft_nonparty_ref.png",
+    "artifacts/implement-0e8f-w93/ft_nonparty_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.100",
+   "input": "party of two, partner targeted; /focustarget; /focustarget again; then self target in party",
+   "reference": "mode 121 'Focus targeting is enabled. (Name)' and '<Name>' indicator; mode 121 'Focus targeting is disabled.'; mode 123 refusal on self",
+   "kuluu": "same",
+   "result": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w93/ft_party_ref.png",
+    "artifacts/implement-0e8f-w93/ft_party_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.100",
+   "input": "no target; /focustarget",
+   "reference": "'>> /focustarget' and '...A command error occurred.' mode 157",
+   "kuluu": "same",
+   "result": "same"
+  },
+  {
+   "bead": "kuluu-next-1yjl.116",
+   "input": "outdoors, mhflag bit 0x20 set; /bank2",
+   "reference": "no line; window 'Safe 2 0/50'",
+   "kuluu": "same",
+   "result": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w93/bank2_ref.png",
+    "artifacts/implement-0e8f-w93/bank2_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-1yjl.116",
+   "input": "/bank",
+   "reference": "no line; window 'Mog Safe 5/50', all names white",
+   "kuluu": "same window and rows; 'Simple Bed' and 'Brass Flowerpot' (installed) grey",
+   "result": "different (name colour)",
+   "frames": [
+    "artifacts/implement-0e8f-w93/bank_ref.png",
+    "artifacts/implement-0e8f-w93/bank_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-1yjl.116",
+   "input": "self target; /bank or /bank2; Escape once",
+   "reference": "window closes, target kept",
+   "kuluu": "window closes, target cleared",
+   "result": "different"
+  },
+  {
+   "bead": "kuluu-next-zdd.7.4",
+   "input": "/seacom 1-3 with 40-character lines, /seacomup on both; /sea all <other>; select row; Enter (Options)",
+   "reference": "mode 204 header; lines cut with '...' ('AAAAAAAAA1 AAAAAAAAA2 AAAAAAAAA...', 'BBBBBBBBB1 BBBBBBBBB2 BBBBBBBBB...', 'CCCCCCCCC1 CCCCCCCCC2 CCCCCCCCC3 LI...'), no trailing blank lines",
+   "kuluu": "header (anonymous target: '? ? ?'); all three lines whole, indented two spaces",
+   "result": "different",
+   "frames": [
+    "artifacts/implement-0e8f-w93/opt1_ref.png",
+    "artifacts/implement-0e8f-w93/opt1_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.7.4",
+   "input": "lines 40 x 'i', 40 x 'W', 'short line'; reference character /anon off",
+   "reference": "header 'Surveyfivn (Lv99  White Mage / Lv 5  Black Mage):'; i line whole; 23 W then '...'; short line",
+   "kuluu": "header 'Surveyfivr (Lv11  Warrior / Lv 5  Red Mage):' (same format); all lines whole",
+   "result": "header format same, long line different",
+   "frames": [
+    "artifacts/implement-0e8f-w93/opt2_ref.png",
+    "artifacts/implement-0e8f-w93/opt2_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.7.4",
+   "input": "all three lines cleared, /seacomup; Options again",
+   "reference": "no mode-204 line",
+   "kuluu": "no mode-204 line",
+   "result": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w93/opt3empty_ref.png",
+    "artifacts/implement-0e8f-w93/opt3empty_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.6.2.4",
+   "input": "talk to Vaquelage",
+   "reference": "mode 142 NPC line; Deliveries send window",
+   "kuluu": "same",
+   "result": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w93/dbox_open_ref.png",
+    "artifacts/implement-0e8f-w93/dbox_open_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.6.2.4",
+   "input": "Up from the recipient field into the grid with no recipient",
+   "reference": "mode 121 'Entering cancel delivery mode.'; Up on the top row stays",
+   "kuluu": "same text, chat log mode not reported (local toast, drawn yellow); Up stays",
+   "result": "text same; line colour not compared"
+  },
+  {
+   "bead": "kuluu-next-zdd.6.2.4",
+   "input": "recipient 'Zzznobody', recipient OK",
+   "reference": "no chat line; recipient stays unaccepted",
+   "kuluu": "same; no bracketed line",
+   "result": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w93/dbox_badname_sent_ref.png",
+    "artifacts/implement-0e8f-w93/dbox_badname_sent_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.6.2.4",
+   "input": "recipient = the other character, one item (reference Bronze Sword, Kuluu Rabbit Hide), grid OK",
+   "reference": "no chat line; slot sent",
+   "kuluu": "same; no bracketed line",
+   "result": "same",
+   "frames": [
+    "artifacts/implement-0e8f-w93/dbox_sent_ref.png",
+    "artifacts/implement-0e8f-w93/dbox_sent_kuluu.png"
+   ]
+  }
+ ],
+ "not_observed": [
+  "receive side (Mog House delivery box): lines on Take",
+  "the client-made notices 'Specify a recipient first.' (gil field and item list are unreachable without a recipient in both clients) and 'The delivery box is full.' (needs eight staged items)"
+ ]
+}
