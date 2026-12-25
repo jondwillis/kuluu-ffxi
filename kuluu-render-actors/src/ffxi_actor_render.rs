@@ -2392,6 +2392,11 @@ pub struct FfxiRenderActor {
     engage: EngageMachine,
     /// Which of the running draw's or sheathe's motions the pose has used up.
     engage_overlay_progress: motion_selection::EngageOverlayProgress,
+    /// A turn toward the target that a draw interrupts.
+    turn_into_draw: TurnIntoDraw,
+    /// The heading is far enough off this frame for the turn routine to play. The prediction writes it before the
+    /// pose pass takes it ([`Self::set_turn_due`]).
+    turn_due: bool,
     /// Whether a snapshot's engage state has reached this actor ([`settle_first_engage`]).
     engage_observed: bool,
 
@@ -2704,6 +2709,8 @@ impl FfxiRenderActor {
         self.deferred_action_slot = None;
         self.death_holds_action = false;
         self.engage = EngageMachine::NotEngaged;
+        self.turn_into_draw = TurnIntoDraw::default();
+        self.turn_due = false;
         self.engage_observed = false;
         self.weapon_holds = WeaponHolds::default();
         self.head_look = HeadLook::default();
@@ -2876,6 +2883,28 @@ impl FfxiRenderActor {
     /// Whether the draw motion has finished and the weapons are out.
     pub fn weapons_fully_drawn(&self) -> bool {
         matches!(self.engage, EngageMachine::Engaged)
+    }
+
+    /// Tells the engage machine whether the actor stands and is due a turn toward its heading this frame.
+    pub(crate) fn set_turn_due(&mut self, due: bool) {
+        self.turn_due = due;
+    }
+
+    /// Whether the draw holds the drawn yaw in a frame of `elapsed_frames`: from the frame the draw starts on, which
+    /// follows the prediction in the same update, until the draw ends or stops.
+    pub(crate) fn draw_holds_yaw(&self, elapsed_frames: f32) -> bool {
+        match self.turn_into_draw {
+            TurnIntoDraw::Straight => false,
+            TurnIntoDraw::Leading { remaining } => {
+                TurnIntoDraw::lead_after(remaining, elapsed_frames).is_none()
+            }
+            TurnIntoDraw::Drawing => matches!(self.engage, EngageMachine::Drawing { .. }),
+        }
+    }
+
+    /// Whether a turn leads into the draw or waits for it to end.
+    pub(crate) fn turns_into_draw(&self) -> bool {
+        self.turn_into_draw != TurnIntoDraw::Straight
     }
 
     /// Whether a corpse of this model has no `cor?` clip to hold, so a rebuild at death draws
@@ -3158,12 +3187,17 @@ impl FfxiRenderActor {
     /// newest clip of a body role plays out ([`base_replay::BaseReplay`]). One loop of the clip
     /// fits the stage duration: `wlk?` plays at rate 1.5 and `idl?` at 0.467
     /// (docs/base-pick-replay-implement-1462-w91-20261223.json).
+    ///
+    /// A weapon draw that starts later takes the pose from it, and a stage that starts while the draw runs takes only
+    /// slot 0 from the draw
+    /// (docs/engage-draw-during-turn-paired-observation-implement-084c-w295-20261225.json).
     pub fn begin_turn_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
         self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
         self.hold_unlimited(unlimited, false);
         if let Some(action) = self.action.as_mut() {
             action.yields_to_pick = true;
+            action.turn = true;
         }
     }
 
@@ -3465,6 +3499,7 @@ impl FfxiRenderActor {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            turn: false,
         });
     }
 
@@ -3834,6 +3869,58 @@ enum EngageMachine {
     Sheathing { remaining: f32 },
 }
 
+/// Skeleton frames from a heading change to the draw it leads into, 0.1 s
+/// (docs/engage-draw-during-turn-paired-observation-implement-084c-w295-20261225.json).
+const TURN_LEAD_FRAMES: f32 = 3.0;
+
+/// How a standing monster's turn toward its target runs into its weapon draw. The turn starts first, the draw follows
+/// after [`TURN_LEAD_FRAMES`], and the drawn yaw waits where it is until the draw ends. A turn below the turn routine's
+/// dead zone, or one that starts after the draw, leads into nothing; the reference is not observed there.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+enum TurnIntoDraw {
+    /// No turn led into the draw, or no draw runs.
+    #[default]
+    Straight,
+    /// The turn has started and the draw has not.
+    Leading { remaining: f32 },
+    /// The draw that followed the turn runs.
+    Drawing,
+}
+
+impl TurnIntoDraw {
+    /// The lead left after a frame, `None` when the draw starts on it. The start takes the nearest frame, so rounding
+    /// in the frame time does not add one.
+    fn lead_after(remaining: f32, elapsed_frames: f32) -> Option<f32> {
+        let left = remaining - elapsed_frames;
+        (left > elapsed_frames * 0.5).then_some(left)
+    }
+
+    /// The next state, stepped before the engage machine. `turn_due` counts only on an actor whose model has a draw to
+    /// play.
+    fn step(
+        self,
+        machine: EngageMachine,
+        want_engaged: bool,
+        turn_due: bool,
+        elapsed_frames: f32,
+    ) -> Self {
+        if !want_engaged {
+            return Self::Straight;
+        }
+        match (self, machine) {
+            (Self::Straight, EngageMachine::NotEngaged) if turn_due => Self::Leading {
+                remaining: TURN_LEAD_FRAMES,
+            },
+            (Self::Leading { remaining }, EngageMachine::NotEngaged) => {
+                Self::lead_after(remaining, elapsed_frames)
+                    .map_or(Self::Drawing, |remaining| Self::Leading { remaining })
+            }
+            (Self::Drawing, EngageMachine::Drawing { .. }) => Self::Drawing,
+            _ => Self::Straight,
+        }
+    }
+}
+
 // research/xim EffectRoutineInterpolatedEffects.kt KnockBackInstance: the knock-down clip
 // plays for the stage's animationDuration and the stand-up for standUpTime = 8 frames after
 // it. Frames are routine frames (scheduler_runtime::ROUTINE_FPS). The motion is
@@ -3977,6 +4064,9 @@ struct ActionPlayback {
     /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`],
     /// [`FfxiRenderActor::begin_swing_motion`]).
     yields_to_pick: bool,
+
+    /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
+    turn: bool,
 }
 
 /// One later Motion stage of a routine that plays several clips in a row.
@@ -4488,6 +4578,8 @@ pub fn make_render_actor(
         dead_effect_by_mode: [None; 4],
         engage: EngageMachine::NotEngaged,
         engage_overlay_progress: Default::default(),
+        turn_into_draw: Default::default(),
+        turn_due: false,
         engage_observed: false,
         observed_battle: Default::default(),
         knockback: None,
@@ -5425,6 +5517,34 @@ fn settle_first_engage(actor: &mut FfxiRenderActor, engaged: bool) {
     }
 }
 
+/// The engaged state the engage machine steps with: false while a turn leads into the draw ([`TurnIntoDraw`]).
+fn engaged_after_turn(
+    actor: &mut FfxiRenderActor,
+    want_engaged: bool,
+    knocked_out: bool,
+    elapsed_frames: f32,
+) -> bool {
+    let turn_due = std::mem::take(&mut actor.turn_due)
+        && want_engaged
+        && actor.engage == EngageMachine::NotEngaged
+        && engage_window(
+            &engage_timeline(
+                actor.engage_routines.draw,
+                &actor.routines,
+                actor.engage_routines,
+            ),
+            &actor.battle_clips,
+            &actor.animations,
+        ) > 0.0;
+    actor.turn_into_draw = actor.turn_into_draw.step(
+        actor.engage,
+        want_engaged && !knocked_out,
+        turn_due,
+        elapsed_frames,
+    );
+    want_engaged && !matches!(actor.turn_into_draw, TurnIntoDraw::Leading { .. })
+}
+
 /// Steps the actor's engage machine, which a K.O. stops. A player that falls with its weapons
 /// drawn keeps them in hand on the ground and plays no sheathe; a revive puts them back without
 /// one (reference, sword in hand: kuluu-next-txo02). An unarmed one plays no sheathe either.
@@ -5492,6 +5612,8 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.action = None;
     actor.base_pick = None;
     actor.engage = EngageMachine::NotEngaged;
+    actor.turn_into_draw = TurnIntoDraw::default();
+    actor.turn_due = false;
     actor.engage_observed = false;
     actor.observed_battle = Default::default();
     actor.weapon_holds = WeaponHolds::default();
@@ -9147,6 +9269,7 @@ pub fn tick_live_ffxi_actors(
                 if !is_self && snap.is_some_and(|s| s.pc_speed_base.is_none()) {
                     settle_first_engage(actor, engaged && !knocked_out);
                 }
+                let engaged = engaged_after_turn(actor, engaged, knocked_out, elapsed_frames);
                 let state = step_engage(actor, engaged, knocked_out, elapsed_frames);
                 // Timing evidence: the sheathe starts on the frame the applied battle status falls.
                 if is_self
@@ -9670,6 +9793,7 @@ pub fn dispatch_action_overlay(
                     chain,
                     elapsed: 0.0,
                     yields_to_pick: false,
+                    turn: false,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 });
@@ -15073,7 +15197,7 @@ mod pose_resolution_tests {
         }
     }
 
-    fn synth_routines(pairs: &[(&[u8; 4], &[u8; 4])]) -> HashMap<DatId, Scheduler> {
+    pub(super) fn synth_routines(pairs: &[(&[u8; 4], &[u8; 4])]) -> HashMap<DatId, Scheduler> {
         use ffxi_dat::scheduler::{SchedulerStage, TimedStage};
         let mut out = HashMap::new();
         for &(name, clip) in pairs {
@@ -16265,6 +16389,7 @@ mod pose_resolution_tests {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            turn: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         });
@@ -16317,6 +16442,7 @@ mod pose_resolution_tests {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            turn: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
@@ -20442,3 +20568,7 @@ mod dual_wield_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/look_change_gap_tests.rs"]
 mod look_change_gap_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/engage_turn_tests.rs"]
+mod engage_turn_tests;

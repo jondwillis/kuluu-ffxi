@@ -25,6 +25,8 @@ pub(super) struct MotionSelection {
     /// Whether a standing actor keeps a gait clip that no tier asked for this frame. Its rate
     /// stays at the last value it played with, because no new pick updates it.
     pub(super) holds_gait: bool,
+    /// A turn's motion that starts while the draw runs. It plays on slot 0 only and leaves the draw the others.
+    pub(super) turn_over_draw: bool,
 }
 
 /// How far the running draw or sheathe has got with its motions. A Motion stage registers its clips once, when it
@@ -40,6 +42,8 @@ pub(super) struct EngageOverlayProgress {
     played: usize,
     /// Of those, how many another pose has taken over.
     taken: usize,
+    /// That other pose is a turn's, so slot 1 still plays the motion ([`MotionSelection::turn_over_draw`]).
+    shared_with_turn: bool,
 }
 
 impl EngageOverlayProgress {
@@ -64,11 +68,27 @@ impl EngageOverlayProgress {
         started
     }
 
-    /// Records which tier won this frame's pose.
-    fn settle(&mut self, tier: PoseTier) {
+    /// Whether the routine has started a motion that the pose has not shown.
+    fn starts_motion(&self) -> bool {
+        self.started > self.played
+    }
+
+    /// Whether the running draw plays on under a turn's motion, or under the idle that followed it.
+    pub(super) fn shared_with_turn(&self) -> bool {
+        self.shared_with_turn
+    }
+
+    /// Records which tier won this frame's pose, and whether a turn's motion won it from a running draw.
+    fn settle(&mut self, tier: PoseTier, turn_over_draw: bool) {
         match tier {
-            PoseTier::EngageOverlay => self.played = self.started,
-            PoseTier::Action | PoseTier::Death => self.taken = self.played,
+            PoseTier::EngageOverlay => {
+                self.played = self.started;
+                self.shared_with_turn = false;
+            }
+            PoseTier::Action | PoseTier::Death => {
+                self.taken = self.played;
+                self.shared_with_turn = turn_over_draw && self.played > 0;
+            }
             _ => {}
         }
     }
@@ -129,6 +149,9 @@ impl MotionSelection {
                 }
             }
             matches = layers;
+        }
+        if self.turn_over_draw {
+            matches.retain(|clip| sets.role_admission.animation_slot(clip.id) == Some(0));
         }
         matches
     }
@@ -726,6 +749,15 @@ pub(super) fn select_motion(
         motion_slot,
         ..
     } = actor;
+    // The draw is the later Motion stage, so it replaces the turn's clip instead of waiting for it.
+    if matches!(*engage, EngageMachine::Drawing { .. })
+        && engage_overlay_progress.starts_motion()
+        && action.as_ref().is_some_and(|a| a.turn)
+    {
+        *action = None;
+        action_clips.clear();
+        action_id = None;
+    }
     // The chooser reads travel through the side-step flip latch, which steps every frame whatever tier ends
     // up owning the pose. It counts retail's rendered frames, so the skeleton-frame step is converted.
     let travel = side_step_latch.advance(
@@ -762,7 +794,11 @@ pub(super) fn select_motion(
         let changed = base_pick.replace(pick).is_some_and(|last| last != pick);
         // A dying actor keeps its swing: the death that waits for it decides what follows.
         // An event motion yields to a changed pick only: its own end is the action's countdown.
-        let replayed = changed || (base_replay.is_due() && event_motion.is_none());
+        // The end of a draw on slot 1 replays nothing either: the stance follows it.
+        let replayed = changed
+            || (base_replay.is_due()
+                && event_motion.is_none()
+                && !engage_overlay_progress.shared_with_turn());
         if replayed && !inputs.dead && action.as_ref().is_some_and(|a| a.yields_to_pick) {
             *action = None;
             // The base clip plays again even when it is the clip the queue was last asked for.
@@ -910,7 +946,10 @@ pub(super) fn select_motion(
     if let Some((_, held_battle)) = held_gait {
         use_battle = held_battle;
     }
-    engage_overlay_progress.settle(tier);
+    let turn_over_draw = matches!(tier, PoseTier::Action)
+        && matches!(*engage, EngageMachine::Drawing { .. })
+        && action.as_ref().is_some_and(|a| a.turn);
+    engage_overlay_progress.settle(tier, turn_over_draw);
     MotionSelection {
         id,
         is_idle,
@@ -923,6 +962,7 @@ pub(super) fn select_motion(
         one_shot_rest,
         fishing,
         holds_gait: held_gait.is_some() && !inputs.moving && !inputs.dead,
+        turn_over_draw,
     }
 }
 
