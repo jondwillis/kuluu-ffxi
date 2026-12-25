@@ -100,6 +100,7 @@ mod routine_clock;
 mod rumble;
 mod scene_reads;
 mod screen_colour;
+mod state_query;
 mod sun_screen;
 #[cfg(test)]
 mod target_keys;
@@ -306,6 +307,8 @@ pub enum KeyMsg {
     /// its press so `just_pressed` consumers see the edge.
     TypedRelease(char),
 }
+
+pub use state_query::StateQuery;
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -566,40 +569,6 @@ fn chat_sources_response(scene: Option<&kuluu_render::SceneState>) -> serde_json
         "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
         "self_chat_sources": snapshot.and_then(|snapshot| snapshot.self_chat_sources.as_ref()),
     })
-}
-
-#[derive(Clone, Copy, Debug)]
-pub enum StateQuery {
-    Rumble(bool),
-    ChatSources,
-    WorldInput,
-    ZoneLod(Option<[u8; 16]>),
-    ParticleCensus {
-        filter: Option<[u8; 4]>,
-        elements: bool,
-    },
-    DistortionDraws,
-    EffectDraws,
-    SunScreen,
-    ClockHold,
-    EventActors,
-    RoutineClock,
-    RoutineCensus(Option<[u8; 4]>),
-    ModelDraws,
-    ActorJoints(u32),
-    TransportPose,
-    FogRange,
-    ScreenColour,
-    MenuStack,
-    UnityInfo,
-    Recasts,
-    Entities,
-    EventState,
-    ChatLog {
-        since: u64,
-        limit: usize,
-    },
-    Config,
 }
 
 #[cfg(test)]
